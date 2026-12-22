@@ -76,9 +76,9 @@ export function paketliYaz(CIKTI, sonuc) {
   sonuc.sort((a, b) => SIRA.indexOf(a.kat) - SIRA.indexOf(b.kat) || a.ad.localeCompare(b.ad, 'tr'));
 // Sıkışık satır: [id, ad, marka, kategori sırası, k, p, c, f, l, s, sk|null, por, barkod, tür görseli sırası, bayrak, grup?]; yüklenirken
 // nesneye açılır. Tür görseli (gt): PTUR içindeki 1'den başlayan sıra, 0 ortak görsel yok (ambalaj kartı)
-// bayrak: 1 lif yaklaşık (lt), 2 tuz yaklaşık (st), 4 besin değerleri tahmini (th); toplamı yazılır
+// bayrak: 1 lif yaklaşık (lt), 2 tuz yaklaşık (st), 4 besin değerleri tahmini (th), 8 aramada gizli (gz: yiyecek değil); toplamı yazılır
   const PTUR = [...new Set(sonuc.map((x) => x.gt).filter(Boolean))].sort();
-  const satir = (x) => '  ' + JSON.stringify([x.id, x.ad, x.marka, SIRA.indexOf(x.kat), x.k, x.p, x.c, x.f, x.l, x.s, x.sk ?? null, x.por, x.barkod, x.gt ? PTUR.indexOf(x.gt) + 1 : 0, (x.lt ? 1 : 0) + (x.st ? 2 : 0) + (x.th ? 4 : 0), ...(x.gr ? [x.gr] : [])]);
+  const satir = (x) => '  ' + JSON.stringify([x.id, x.ad, x.marka, SIRA.indexOf(x.kat), x.k, x.p, x.c, x.f, x.l, x.s, x.sk ?? null, x.por, x.barkod, x.gt ? PTUR.indexOf(x.gt) + 1 : 0, (x.lt ? 1 : 0) + (x.st ? 2 : 0) + (x.th ? 4 : 0) + (x.gz ? 8 : 0), ...(x.gr ? [x.gr] : [])]);
   const bas = `// Markalı paketli ürünler (17 Aralık): Open Food Facts (https://world.openfoodfacts.org), Türkiye'de satılan ürünler.
 // Veri lisansı: Open Database License (ODbL 1.0). Görseller ürünün fotoğrafı değil, türünün ortak ve temsilî görseli (22 Aralık).
 // Kayıt ve atıf: docs/gorsel/KAYNAKLAR.md "Paketli ürünler". Değerler ürünün etiketinden, 100 g (içecekte 100 ml) için;
@@ -93,7 +93,7 @@ const PSATIR = [
   const son = `];
 export const PAKETLI = PSATIR.map(([id, ad, marka, kat, k, p, c, f, l, s, sk, por, barkod, gt, by, gr]) => ({
   id, ad, marka, kat: PKAT[kat], k, p, c, f, l, s, ...(sk == null ? {} : { sk }),
-  por: por.length ? por : [[PKAT[kat] === 'İçecekler' || PKAT[kat] === 'Kahve & Çay' ? '100 ml' : '100 g', 100]], barkod, ...(gt ? { gt: PTUR[gt - 1] } : {}), ...(by & 1 ? { lt: 1 } : {}), ...(by & 2 ? { st: 1 } : {}), ...(by & 4 ? { th: 1 } : {}), ...(gr ? { gr } : {}),
+  por: por.length ? por : [[PKAT[kat] === 'İçecekler' || PKAT[kat] === 'Kahve & Çay' ? '100 ml' : '100 g', 100]], barkod, ...(gt ? { gt: PTUR[gt - 1] } : {}), ...(by & 1 ? { lt: 1 } : {}), ...(by & 2 ? { st: 1 } : {}), ...(by & 4 ? { th: 1 } : {}), ...(by & 8 ? { gz: 1 } : {}), ...(gr ? { gr } : {}),
 }));
 `;
 // js/paketli.js bütünüyle üretilir (js/foods.js paketliYukle ile tembel yükler)

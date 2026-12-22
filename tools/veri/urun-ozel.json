@@ -1,5 +1,11 @@
 {
-  "_aciklama": "Türü tools/urun-tur.mjs ile bulunamayan ya da türünün görseli olmayan paketli ürünün görseli: kayıt kimliği → img/urun/tur/<ad>.webp. Yalnız ürünün ne olduğu adından belli olanlar; belli olmayan ürün ambalaj kartında kalır.",
+  "_aciklama": "Türü tools/urun-tur.mjs ile bulunamayan ya da türünün görseli olmayan paketli ürünün görseli: kayıt kimliği → img/urun/tur/<ad>.webp. Yalnız ürünün ne olduğu adından belli olanlar; belli olmayan ürün ambalaj kartında kalır. gizli: yiyecek olmayan kayıtlar (kullanıcı kararı, 22 Aralık 2026) ve nedeni; eski öğün, favori ve barkod bozulmasın diye silinmez, aramada görünmez.",
+  "gizli": {
+    "target-bonibox-tuplu-oyuncak": "oyuncak (yanında 8 g şeker)",
+    "target-hello-kitty-cift-sleeve-top-kumbara": "kumbara (yanında 10 g şeker)",
+    "target-kuromi-cift-sleeve-top-kumbara": "kumbara (yanında 10 g şeker)",
+    "unibon-barbie-petbox-kitty-surprize": "oyuncak kutusu (yanında 10 g şeker)"
+  },
   "urunler": {
     "acikel-antep-fistikli-hindistan-cevizli-kakaolu": "lokum-hindistan",
     "acikel-antep-fistikli-hindistan-cevizli-sultan-l": "lokum-hindistan",

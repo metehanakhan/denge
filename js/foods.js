@@ -1678,12 +1678,16 @@ export const EK = [...EK1, ...EK2, ...EK3];
 // paketliYukle() ile getirir; gelince FOODS ve PAKETLI dizilerine eklenir, dizin tutan modüller paketliDinle ile haber alır.
 export const FOODS = [...TEMEL, ...EK];
 export const PAKETLI = [];
+// Yiyecek olmayan paketli kayıtlar (gz: oyuncak, kumbara): aramada, rafta ve öneride yok. Silinmez: eski öğün kaydı, favori ve
+// barkod kayitBul ile bulmaya devam eder.
+export const GIZLI = [];
+export const kayitBul = (f) => FOODS.find(f) || GIZLI.find(f) || null;
 const paketliDinleyici = [];
 let paketliSoz = null;
 export function paketliYukle() {
   if (!paketliSoz) {
     paketliSoz = import('./paketli.js').then((m) => {
-      if (!PAKETLI.length) { PAKETLI.push(...m.PAKETLI); FOODS.push(...m.PAKETLI); for (const f of paketliDinleyici) f(m.PAKETLI); }
+      if (!PAKETLI.length) { const acik = m.PAKETLI.filter((b) => !b.gz); GIZLI.push(...m.PAKETLI.filter((b) => b.gz)); PAKETLI.push(...acik); FOODS.push(...acik); for (const f of paketliDinleyici) f(acik); }
       return PAKETLI;
     }).catch((e) => { paketliSoz = null; throw e; });
   }
