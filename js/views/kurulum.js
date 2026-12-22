@@ -236,8 +236,8 @@ function govde(t) {
   if (e === 'hosgeldin') return `${TASARIMLAR[TASARIM()]()}
     <div class="k-hos">
       <h1 class="karsilama k-soru">Hoş <span>geldin</span></h1>
-      <p class="k-alt">Diyet listesi yok. Her gün küçük bir adım var.</p>
-      <p class="kt-gizli">${ikon('kilit', 'k')}<span>Hesap açılmaz, verilerin telefonunda kalır.</span></p>
+      <p class="k-alt">Diyet listesi yok.<br>Her gün küçük bir adım var.</p>
+      <p class="krs-gizli">${ikon('kilit', 'k')}<span>Hesap açılmaz, verilerin telefonunda kalır.</span></p>
     </div>
     ${altDugmeler('<button class="dugme tam" data-ileri>Başlayalım</button>', '<button class="metin-dugme k-yedek" data-yedek>Yedekten geri yükle</button><input type="file" accept="application/json,.json" data-yedek-dosya hidden>')}`;
   if (e === 'ad') return `${baslik('Sana nasıl seslenelim?', 'İsteğe bağlı; ana ekranda seni adınla selamlarız.')}
@@ -359,7 +359,7 @@ export function render(kok) {
   const g = donus + govde(t);
   const i = g.indexOf('<div class="k-alt-dugmeler">');
   const [ic, alt] = i >= 0 ? [g.slice(0, i), g.slice(i)] : [g, ''];
-  kok.innerHTML = `<div class="kurulum k-${EKRANLAR[adim]}${EKRANLAR[adim] === 'hosgeldin' ? ` kt-${TASARIM()}` : ''} ${azHareket() ? '' : yon > 0 ? 'k-gir-sag' : 'k-gir-sol'}">${ust(adim, t)}<div class="k-govde">${ic}</div>${alt}</div>`;
+  kok.innerHTML = `<div class="kurulum k-${EKRANLAR[adim]}${EKRANLAR[adim] === 'hosgeldin' ? ` krs-${TASARIM()}` : ''} ${azHareket() ? '' : yon > 0 ? 'k-gir-sag' : 'k-gir-sol'}">${ust(adim, t)}<div class="k-govde">${ic}</div>${alt}</div>`;
   cetvelBagla(kok, (id, v) => {
     if (id === 'k-yas') t.yas = v;
     if (id === 'k-boy') t.boy = v;

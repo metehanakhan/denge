@@ -4,7 +4,7 @@ import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tarayiciAc, bekle, KOK } from './tarayici.mjs';
 const C = join(KOK, 'docs', 'tasarim', 'onay', 'ilk-acilis', 'karsilama'); await mkdir(C, { recursive: true });
-await Promise.all([['koyu', 390, 844], ['acik', 390, 844], ['koyu', 360, 640], ['acik', 412, 915]].map(async ([tema, g, y]) => {
+await Promise.all([['koyu', 390, 844], ['acik', 390, 844], ['koyu', 360, 640], ['acik', 360, 640]].map(async ([tema, g, y]) => {
   const t = await tarayiciAc({ genislik: g, yukseklik: y, olcek: 2 });
   for (const n of [1, 2, 3]) {
     await t.git(`/?s=${n}`);
