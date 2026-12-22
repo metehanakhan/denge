@@ -1,2 +1,2 @@
 # GitHub'daki "Denetim" iş akışının çekim adımı bu komutları sırayla koşar (satır başına bir komut)
-node tools/kolaylik-hepsi.mjs sonra
+node tools/kolaylik-hepsi.mjs sonra icsayfa ayarlar
