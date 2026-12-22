@@ -85,7 +85,7 @@ export function hizGostergesi(oran) {
 // Planın hazır: bugünden hedefe mezura yolu. duraklar: [{ oran (geçen sürenin payı, 0–1), dusus (verilen kilonun payı, 0–1), kg, ay }]
 // Yerler gerçek plandan gelir: yatayda süre, dikeyde kilo. Yazılar kağıtta kalsın diye duraklar arası yumuşak inilir.
 export function planYolu(duraklar) {
-  const W = 342, H = 176, x0 = 26, x1 = 312, y0 = 68, y1 = 156, E = 9;
+  const W = 342, H = 186, x0 = 26, x1 = 312, y0 = 68, y1 = 156, E = 9;
   const n = duraklar.map((d) => ({ ...d, x: x0 + d.oran * (x1 - x0), y: y0 + d.dusus * (y1 - y0) }));
   const parca = n.slice(1).map((b, i) => { const a = n[i], m = (b.x - a.x) * 0.5; return [[a.x, a.y], [a.x + m, a.y], [b.x - m, b.y], [b.x, b.y]]; });
   const f = (v) => v.toFixed(1);
@@ -104,7 +104,7 @@ export function planYolu(duraklar) {
   const son = n.length - 1;
   const yazi = (d, i) => {
     // Bugün ve hedef üst köşelerde aynı hizada; ilk durak yolun altında, kenardan taşmaz
-    const [x, y, yer] = i === 0 ? [14, 26, 'start'] : i === son ? [328, 26, 'end'] : [Math.max(d.x + 12, 140), d.y + 36, 'end'];
+    const [x, y, yer] = i === 0 ? [14, 26, 'start'] : i === son ? [328, 26, 'end'] : [Math.max(d.x + 12, 140), d.y + 32, 'end'];
     return `<g class="py-yazi${i === son ? ' son' : ''}" style="--i:${i}" text-anchor="${yer}"><text class="py-kg" x="${f(x)}" y="${f(y)}">${d.kg}<tspan class="py-birim" dx="3">kg</tspan></text><text class="py-ay" x="${f(x)}" y="${f(y + 17)}">${d.ay}</text></g>`;
   };
   return `<svg class="py" viewBox="0 0 ${W} ${H}" role="img" aria-label="${n.map((d) => `${d.kg} kg, ${d.ay}`).join('; ')}"><defs><linearGradient id="py-r" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="0"><stop offset="0" stop-color="#FF9A72"/><stop offset="1" stop-color="#F4573A"/></linearGradient>
