@@ -204,11 +204,11 @@ MK('ramen', 'Kâsede yumurtalı ramen', ramen)
 def tencere(sos_, L, ust=(), z=.60):
     """L: [(şablon, adet, eğim, aralık)]; parçalar sosa yarı gömülü"""
     kase(); m = mal('sos', hx(sos_[0]), hx(sos_[1]), 3, puruz=.18, ss=.35, ssr=(1, .4, .2), sso=.06, cila=.45, kab=[('gurultu', 9, .15)]); yuzey(z, lambda x, y: .02 * gur(x * 2, y * 2) + .06 * yum(1, .2, math.hypot(x, y)), m); P = []
-    for f, n, eg, ar in L:
+    for f, n, eg, ar, *R in L:
         s = [f() for _ in range(2)]
         for i in range(n):
             for d in range(60):
-                q, a = .92 * rnd.random() ** .5, rnd.uniform(0, 6.3); p = (q * cos(a), q * sin(a))
+                q, a = (R[0] if R else .92) * rnd.random() ** .5, rnd.uniform(0, 6.3); p = (q * cos(a), q * sin(a))
                 if all(math.dist(p, u) > (ar + v) / 2 * (1 - d / 90) for u, v in P): break
             P.append((p, ar)); kopya(s[i % 2], (p[0], p[1], z + .08 + .09 * yum(.9, .1, q) + rnd.uniform(-.02, .03)), (rnd.uniform(-eg, eg), rnd.uniform(-eg, eg), rnd.uniform(0, 360)), rnd.uniform(.88, 1.12))
         sil(*s)
@@ -254,7 +254,7 @@ def tart(ic, sus=None, hamur=('#D9A254', '#C98E3C')):
         t = halkalar('t', [[(0, 0, 0)]] + H + [[(0, 0, .26)]], m); boz(t, .008, 6); f = levha('f', dis_daire(.755, 240, .01), .07, .03, lambda x, y: .03 * yum(.75, .2, math.hypot(x, y)) + .008 * gur(x * 3, y * 3), m=ic(), nr=40, kenar_k=0); f.location.z = .26; uygula(f); L = [t, f]
         if sus: L += sus()
         return birles(L)
-    yer(bir(), (-.38, .42, 0)); yer(bir(), (.40, -.42, .0), (0, 0, 40))
+    yer(bir(), (-.67, .57, 0)); yer(bir(), (.67, -.57, .0), (0, 0, 40))  # iki tart birbirine girmez
 def TR(ad, acik, *a, **k): tur(ad, 32, 0, .9, acik, True)(lambda: tart(*a, **k))
 def t_serp(ad, n, r, R=.66):
     def f():
