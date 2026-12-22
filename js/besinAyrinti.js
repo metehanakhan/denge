@@ -8,14 +8,14 @@ import { besinDeger } from './calc.js';
 import { kaynakNotu } from './besinKaynak.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret } from './ui.js';
 import { yemekTarifi, yemekGorseli, yemekTarifHesabi, HAFIF_BAG } from './yemekTarifleri.js';
-import { TABAK_CIZIMI, MALZEME_FOTOLARI, fotoAltyazi } from './yemekGorsel.js';
+import { TABAK_CIZIMI, MALZEME_FOTOLARI, fotoAltyazi, fotoYeri } from './yemekGorsel.js';
 import { tarifBul } from './tarifler.js';
 
 const besinBy = new Map(FOODS.map((f) => [f.id, f]));
 const malzemeAdi = (fid) => (besinBy.get(fid)?.ad || fid).replace(/\s*\(.*\)$/, '');
 
 // Fotoğrafın sağ altındaki kısa kaynak (18 Aralık): "Wikimedia Commons, Ad Soyad" ya da "Pexels"; dokununca tam atıf
-const fotoKisa = (g) => (g.lisans ? `Wikimedia Commons, ${g.foto}` : 'Pexels');
+const fotoKisa = (g) => (g.lisans ? `Wikimedia Commons, ${g.foto}` : fotoYeri(g));
 export const ayrintiVar = (besin) => !!besin && besinBy.get(besin.id) === besin && !!(yemekTarifi(besin.id) || yemekGorseli(besin.id));
 
 // Ev ölçüsünü porsiyonla ölçekler (koordinatör G2b-c). Tarifin kendi ev ölçüsü (oran 1) aynen kalır; ölçek değişince:

@@ -194,7 +194,7 @@ export const YEMEK_GORSELLERI = {
   'makarna-tam-bugday-cig': { dosya: 'makarna-cig' }, 'nohut-unu': { dosya: 'bugday-unu' }, 'karides-cig': { dosya: 'karides' }, 'hindi-gogsu-cig': { dosya: 'tavuk-gogsu-cig' },
   'somon-cig': { dosya: 'somon-izgara' }, 'hamsi-cig': { dosya: 'hamsi-tava' }, 'mezgit-cig': { dosya: 'levrek-bugulama' }, 'bamya-cig': { dosya: 'bamya-etli' }, 'enginar-cig': { dosya: 'zeytinyagli-enginar' },
   'kiymali-patates': { dosya: 'kiymali-bezelye' }, // temsilî: bezelyeli ve patatesli kıymalı yemek
-  'hunkar-begendi': { alt: 'Tabakta püre üstünde et yahnisi, tam üstten', foto: 'Cosmin Ursea', temsili: true },
+  'hunkar-begendi': { alt: 'Tabakta püre üstünde et yahnisi, tam üstten', foto: 'Cosmin Ursea', kaynak: 'Unsplash', temsili: true },
   iskender: { dosya: 'pilav-ustu-doner' }, // temsilî: pilav üstü döner
   'tas-kebabi': { alt: 'Kâsede etli, salçalı yahni, tam üstten', foto: 'Pexels User', temsili: true },
   'sulu-kofte': { alt: 'Beyaz kâsede İzmir köfte, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0', temsili: true }, // temsilî: fotoğraf İzmir köfte (köfte ve patates salçalı suda)
@@ -1547,28 +1547,38 @@ export const TABAK_CIZIMI = '<svg class="tabak-cizim" viewBox="0 0 120 100" aria
 
 // Ayarlar > Hakkında > Fotoğraf kaynakları (KOC_PAKETI §5.2): fotoğrafçılara teşekkür. Tam kayıt docs/gorsel/KAYNAKLAR.md.
 // Sayfa başındaki fotoğrafçı yazısı (çok küçük ve silik; lisans gereği adı ve kaynağı yazılır).
-// lisans alanı yoksa fotoğraf Pexels'tendir; Wikimedia Commons fotoğraflarında lisans kısa adı yazılır (ör. "CC BY-SA 4.0").
-export const fotoAltyazi = (g) => (g?.foto ? `Fotoğraf: ${g.foto}, ${g.lisans ? `Wikimedia, ${g.lisans}` : 'Pexels'}` : '');
+// lisans alanı yoksa fotoğraf Pexels'tendir (kaynak alanı varsa oradandır); Wikimedia Commons fotoğraflarında lisans kısa adı yazılır
+// (ör. "CC BY-SA 4.0"). CC BY ve CC BY-SA değişikliğin belirtilmesini ister: zemini ayırıp ışığı eşitlediğimiz için "değiştirildi".
+const ccMi = (g) => /^CC BY/.test(g?.lisans || '');
+export const fotoYeri = (g) => (g.lisans ? 'Wikimedia' : g.kaynak || 'Pexels');
+export const fotoAltyazi = (g) => (g?.foto ? `Fotoğraf: ${g.foto}, ${fotoYeri(g)}${g.lisans ? `, ${g.lisans}` : ''}${ccMi(g) ? ', değiştirildi' : ''}` : '');
+// "CC BY-SA 4.0" → creativecommons.org/licenses/by-sa/4.0/ ("CC BY-SA 2.0 kr" ülke uyarlaması)
+export const lisansAdresi = (l) => { const m = /^CC (BY(?:-SA)?) (\d\.\d)(?: (\w\w))?$/.exec(l || ''); return m ? `https://creativecommons.org/licenses/${m[1].toLowerCase()}/${m[2]}/${m[3] ? `${m[3]}/` : ''}` : ''; };
 
 export async function fotoKaynaklariAc() {
-  const [{ sayfaAc, esc }, { FOODS }] = await Promise.all([import('./ui.js'), import('./foods.js')]);
+  const [{ sayfaAc, esc }, { FOODS }, { COMMONS }] = await Promise.all([import('./ui.js'), import('./foods.js'), import('./fotoKaynak.js')]);
   const ad = new Map(FOODS.map((f) => [f.id, f.ad]));
-  const kisi = new Map();
-  // Anahtar: fotoğrafçı + kaynak; Commons fotoğraflarında lisans adı da yazılır (CC BY-SA atıf koşulu).
+  const sirala = (l) => l.sort((a, b) => a[0].localeCompare(b[0], 'tr'));
+  const satir = (f, y, alt) => `<div class="liste-ogesi"><span class="esnek"><b>${esc(f)}</b><span>${esc(y)}</span><span class="ikincil kucuk">${alt}</span></span></div>`;
+  const dis = (adres, yazi) => `<a href="${esc(adres)}" target="_blank" rel="noopener">${esc(yazi)}</a>`;
+  const cc = []; const kisi = new Map();
   for (const [id, g] of Object.entries(YEMEK_GORSELLERI)) {
     if (g.eksik || !g.foto) continue;
-    const k = `${g.foto}|${g.lisans ? `Wikimedia Commons, ${g.lisans}` : 'Pexels'}`;
+    if (ccMi(g)) { cc.push([g.foto, ad.get(id) || id, `${dis(`https://commons.wikimedia.org/wiki/File:${COMMONS[id]}`, 'Özgün fotoğraf')}, ${dis(lisansAdresi(g.lisans), g.lisans)}, değiştirildi`]); continue; }
+    const k = `${g.foto}|${g.lisans ? `Wikimedia Commons, ${g.lisans}` : fotoYeri(g)}`;
     kisi.set(k, [...(kisi.get(k) || []), ad.get(id) || id]);
   }
-  const satirlar = [...kisi.entries()].sort((a, b) => a[0].localeCompare(b[0], 'tr'))
-    .map(([k, l]) => { const [f, kay] = k.split('|'); return `<div class="liste-ogesi"><span class="esnek"><b>${esc(f)}</b><span>${esc(l.join(', '))}</span><span class="ikincil kucuk">${esc(kay)}</span></span></div>`; }).join('');
   sayfaAc({
     baslik: 'Fotoğraf kaynakları',
-    icerik: `<p class="ikincil">Yemek fotoğrafları Pexels'ten (Pexels Lisansı) ve Wikimedia Commons'tan (yanında yazan Creative Commons lisansıyla) alındı ve uygulamanın içine kondu; internet gerekmez. Tabaklar ortak zemine alındı, ışık ve renk hafifçe eşitlendi; yemeğin kendisi değiştirilmedi. Eğik ya da kesik çıkan tabaklar düzleştirildi, birkaçında yemek düz bir tabağa alındı. Fotoğrafçılara teşekkürler.</p>
-      <div class="liste">${satirlar}</div>
-      <p class="ikincil kucuk">"Temsilî" yazan içecek, tatlı, sandviç ve benzeri görselleri biz çizdik: yemeğin genel hâlini gösterir.</p>
+    icerik: `<p class="ikincil">Yemek fotoğrafları Wikimedia Commons, Pexels ve Unsplash'ten alındı ve uygulamanın içine kondu. Hepsinde yemeği zemininden ayırdık, boyutunu küçülttük, ışığını ve rengini hafifçe eşitledik; bazı tabakları düzleştirdik. Fotoğrafçılara teşekkürler.</p>
+      <h3>Creative Commons fotoğrafları</h3>
+      <p class="ikincil kucuk">CC BY-SA fotoğrafların bizim düzenlediğimiz hâli de aynı lisansla paylaşılır.</p>
+      <div class="liste" data-cc>${sirala(cc).map((x) => satir(...x)).join('')}</div>
+      <h3>Diğer fotoğraflar</h3>
+      <div class="liste">${sirala([...kisi.entries()]).map(([k, l]) => { const [f, kay] = k.split('|'); return satir(f, l.join(', '), esc(kay)); }).join('')}</div>
+      <p class="ikincil kucuk">"Temsilî" yazan görselleri biz çizdik: yemeğin genel hâlini gösterir.</p>
       <p class="ikincil kucuk">Fotoğrafı henüz bulunmayan yemeklerde tabak çizimi görürsün.</p>
-      <p class="ikincil kucuk">Markalı paketli ürünlerin görselleri temsilîdir: ürünün paketini değil, türünü gösterir ve yukarıdaki fotoğraflardan hazırlandı. Etiket değerleri Open Food Facts katkıcılarından (openfoodfacts.org), Open Database License (ODbL).</p>`,
+      <p class="ikincil kucuk">Paketli ürünlerin görselleri temsilîdir: ürünün paketini değil, türünü gösterir. Çoğunu biz çizdik, kalanı yukarıdaki fotoğraflardan hazırlandı. Etiket değerleri Open Food Facts katkıcılarından (openfoodfacts.org), Open Database License (ODbL).</p>`,
   });
 }
 

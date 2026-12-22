@@ -160,6 +160,7 @@ const DOSYALAR = [
   './js/urunDetay.js',
   './js/besinKaynak.js',
   './js/katkiSozlugu.js',
+  './js/fotoKaynak.js',
   './js/yemekGorsel.js',
   './js/yemekTarifleri.js',
   './js/besinAyrinti.js',

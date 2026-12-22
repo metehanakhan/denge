@@ -70,3 +70,25 @@ test('lisans: paketsiz kayıtların ortak görselleri kendi üretimimiz; büyük
   const idler = Object.values(URETIM).flatMap(([, l]) => l.split(' '));
   assert.equal(new Set(idler).size, idler.length, 'bir kayıt iki görsele bağlı');
 });
+
+test('lisans: Creative Commons fotoğrafların hepsinde fotoğrafçı, kaynak adresi, lisans adresi ve değişiklik notu uygulamada', async () => {
+  const { YEMEK_GORSELLERI, fotoAltyazi, lisansAdresi } = await import('../js/yemekGorsel.js');
+  const { COMMONS } = await import('../js/fotoKaynak.js');
+  const { uret } = await import('../tools/foto-kaynak-uret.mjs');
+  assert.equal(oku('js/fotoKaynak.js'), uret(), 'node tools/foto-kaynak-uret.mjs');
+  const satirlar = new Map(oku('docs/gorsel/KAYNAKLAR.md').split('\n').map((s) => s.split('|').map((x) => x.trim()))
+    .filter((h) => /^`img\/yemek\/[a-z0-9-]+\.webp`$/.test(h[1] || '')).map((h) => [h[1].slice(11, -6), h]));
+  const cc = readdirSync(yol('img/yemek/')).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)).filter((id) => /^CC BY/.test(satirlar.get(id)?.[5] || ''));
+  assert.ok(cc.length > 100);
+  for (const id of cc) {
+    const g = YEMEK_GORSELLERI[id]; const h = satirlar.get(id);
+    assert.ok(g?.foto && h[4].includes(g.foto), `${id}: fotoğrafçı`);
+    assert.equal(g.lisans, h[5], `${id}: lisans`);
+    assert.equal(`https://commons.wikimedia.org/wiki/File:${decodeURI(COMMONS[id] || '')}`, decodeURI(h[3]), `${id}: kaynak adresi`);
+    assert.match(lisansAdresi(g.lisans), /^https:\/\/creativecommons\.org\/licenses\/by(-sa)?\/\d\.\d\/([a-z]{2}\/)?$/, `${id}: lisans adresi`);
+    assert.equal(fotoAltyazi(g), `Fotoğraf: ${g.foto}, Wikimedia, ${g.lisans}, değiştirildi`);
+  }
+  for (const [id, g] of Object.entries(YEMEK_GORSELLERI)) if (/^CC BY/.test(g.lisans || '')) assert.ok(COMMONS[id], `${id}: Commons adresi`);
+  // Pexels dışındaki kaynak Pexels diye yazılmaz
+  for (const [id, h] of satirlar) if (/unsplash\.com/.test(h[3]) && YEMEK_GORSELLERI[id]) assert.equal(YEMEK_GORSELLERI[id].kaynak, 'Unsplash', id);
+});
