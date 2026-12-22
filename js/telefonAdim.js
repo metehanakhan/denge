@@ -28,9 +28,17 @@ export function telBirlestir(s, saatler) {
   return degisen;
 }
 
+// Oturumda bir kez abonelik yenilenir (yeni telefona yedekten dönüş, Play Hizmetleri verisi silinmesi). İzin yoksa pencere açılmaz.
+let yenilendi = false;
+async function aboneYenile(h) {
+  if (yenilendi) return;
+  yenilendi = true;
+  try { const d = await sureli(h.durum(), 5000, 'telefon adımı'); if (d?.destek && d.izin === 'granted') await sureli(h.baslat(), 10000, 'telefon adımı'); } catch { /* okuma yine denenir */ }
+}
 export async function telSenkron() {
   const h = T();
   if (!h || !store.get().telAdim?.acik) return 0;
+  await aboneYenile(h);
   let saatler;
   try { ({ saatler } = await sureli(h.oku({ gun: 10 }), 15000, 'telefon adımı')); } catch (e) {
     const izin = e?.code === 'red' || /izin/i.test(e?.message || '');
@@ -54,6 +62,7 @@ export async function telBaslat() {
   let r;
   try { r = await h.baslat(); } catch { r = { ok: false, neden: 'hata' }; }
   if (!r?.ok) return { ok: false, neden: r?.neden || 'hata' };
+  yenilendi = true;
   store.guncelle((s) => { s.telAdim = { acik: true, tarih: new Date().toISOString() }; });
   await telSenkron();
   hcBaslat();

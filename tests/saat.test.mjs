@@ -103,6 +103,17 @@ test('telefon sayacı: izin yok, desteklenmiyor ve okuma hatası sessizce geçil
   tel.telKapat(); assert.equal(store.get().gunler[T].adim, 800, 'kapatınca kayıt durur');
 });
 
+test('telefon sayacı: yedekten dönünce abonelik bir kez yenilenir; izin yoksa pencere açılmaz', async () => {
+  const m = await import('../js/telefonAdim.js?yeni');
+  temiz(); let n = 0;
+  eklentiler.TelefonAdim = { durum: async () => ({ destek: true, izin: 'prompt' }), baslat: async () => { n++; return { ok: true }; }, oku: async () => ({ saatler: [] }) };
+  store.guncelle((s) => { s.telAdim = { acik: true }; });
+  await m.telSenkron(); assert.equal(n, 0, 'izin yok');
+  const m2 = await import('../js/telefonAdim.js?yeni2');
+  eklentiler.TelefonAdim.durum = async () => ({ destek: true, izin: 'granted' });
+  await m2.telSenkron(); await m2.telSenkron(); assert.equal(n, 1);
+});
+
 test('egzersiz: aynı antrenmanı iki uygulama yazınca bir kez; aynı uygulamanın iki antrenmanı ayrı', () => {
   temiz(); const s = store.get(), w = (b, dk, sourceId, platformId) => ({ workoutType: 'walking', startDate: new Date(saat(6) + b * 60000).toISOString(), endDate: new Date(saat(6) + (b + dk) * 60000).toISOString(), duration: dk * 60, sourceId, platformId });
   hv.egzersizBirlestir(s, [w(1, 40, 'com.fitbit.FitbitMobile', 'b')], 90);

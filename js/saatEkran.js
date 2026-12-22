@@ -124,7 +124,9 @@ export function saatBaglaAc({ secili = null, sec = false } = {}) {
     if (document.visibilityState !== 'visible' || d.mesgul) return;
     if (d.ekran === 'sorun' && d.sorun === 'ayar') { if (await hcIzinBak()) git('canli'); return; }
     if (d.ekran === 'canli') { setTimeout(() => { if (d.ekran === 'canli' && kok.isConnected) ciz(); }, 2500); return; } // hcYenile bu arada okur
-    if (d.ekran === 'adim') git('adim');
+    // Uygulama kurulup dönüldüyse düğmenin adı değişir; seçilen türler ve kaydırma yeri bozulmaz
+    const h = d.ekran === 'adim' ? d.m.adimlar[d.n]?.hedef : null;
+    if (h) { const y = await yukluMu(h); if (y != null && y !== d.yuklu && kok.isConnected && d.ekran === 'adim' && d.m.adimlar[d.n]?.hedef === h) { d.yuklu = y; ciz(); } }
   };
   document.addEventListener('visibilitychange', donus);
   sayfa.addEventListener('click', (e) => {
