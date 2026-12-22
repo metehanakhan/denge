@@ -55,7 +55,7 @@ test('çizim: nokta sayısı, yuvarlak eksen, en az 200 kcal aralık, dokunma ve
   assert.equal((svg.match(/class="hrc-nokta/g) || []).length, 4);
   assert.equal((svg.match(/class="g-isabet"/g) || []).length, 4);
   const y = [...svg.matchAll(/<text class="ilg-y"[^>]*>([^<]+)</g)].map((m) => Number(m[1].replace('.', '')));
-  assert.ok(y.length === 3 && y.every((v) => v % 100 === 0) && Math.max(...y) - Math.min(...y) >= 200, `${y}`);
+  assert.ok(y.length === 3 && y.every((v) => v % 50 === 0) && Math.max(...y) - Math.min(...y) >= 200, `${y}`);
   assert.match(svg, /aria-label="Haftalık harcama, son 4 hafta: ilk 2\.840 kcal, şimdi 2\.820 kcal"/);
   assert.match(svg, /data-deger="2\.850 kcal" data-durum="± 90 kcal"/);
   assert.equal(G.harcamaCizgisi({ noktalar: noktalar.slice(0, 1) }), '');

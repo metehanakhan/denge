@@ -5360,9 +5360,9 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .rz-olcu, .rozet-daire.rz-olcu::before { border-radius: 0; clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%, 9px 50%); }
 .rozet-daire.rz-olcu { width: 80px; height: 42px; margin: 7px 0; background: linear-gradient(90deg, var(--mezura) calc(var(--o) * 1%), rgb(var(--k-orta) / .55) 0); }
 .rozet-daire.rz-olcu::before { inset: 3px 5px; }
-.rozet-oge.kazanildi .rozet-daire.rz-olcu, .rozet-buyuk.rz-olcu { background: repeating-linear-gradient(90deg, var(--mezura-cizgi) 0 1.5px, transparent 1.5px 8px) 16px 100% / calc(100% - 32px) 6px no-repeat, var(--mezura); }
+.rozet-oge.kazanildi .rozet-daire.rz-olcu, .rozet-buyuk.rz-olcu { background: repeating-linear-gradient(90deg, var(--mezura-cizgi) 0 1.5px, transparent 1.5px 8px) 50% 100% / var(--rz-cetvel, 41.5px) 6px no-repeat, var(--mezura); }
 .rozet-oge.kazanildi .rozet-daire.rz-olcu .ikon { transform: translateY(-2px); }
 .rozet-buyuk.rz-seri { width: 108px; height: 108px; }
-.rozet-buyuk.rz-olcu { width: 148px; height: 80px; margin: 8px 0; }
+.rozet-buyuk.rz-olcu { --rz-cetvel: 97.5px; width: 148px; height: 80px; margin: 8px 0; }
 .rozet-grup { margin: var(--b-4) 0 var(--b-3); }
 .rozet-grup:first-child { margin-top: 0; }

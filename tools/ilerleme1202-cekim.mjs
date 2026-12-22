@@ -26,7 +26,7 @@ export const EKRANLAR = [
   { id: 'rozetler', profil: 'demo', rota: 'ilerleme?sekme=ozet', tikla: '[data-rozet-tum]', cek: [[360, 'koyu'], [412, 'acik']] },
   // Ö-01: seçim (düşen hedef) ve güvenlik nedeniyle yükselen hedef; önceki haftanın hedefi yapay olarak yazılır
   { id: 'kontrol-secim', profil: 'demo', veri: KONTROL(120), rota: 'bugun', tikla: '[data-koc-ac="kontrol"]', hedefSonra: '.kontrol-kart', cek: [[360, 'koyu'], [412, 'acik']] },
-  { id: 'kontrol-guvenlik', profil: 'demo', veri: KONTROL(-900), rota: 'bugun', tikla: '[data-koc-ac="kontrol"]', hedefSonra: '.kontrol-kart', cek: [[360, 'acik']] },
+  { id: 'kontrol-guvenlik', profil: 'demo', veri: KONTROL(-200), rota: 'bugun', tikla: '[data-koc-ac="kontrol"]', hedefSonra: '.kontrol-kart', cek: [[360, 'acik']] },
 ];
 const YUKSEKLIK = { 360: 780, 412: 915 };
 const t = await tarayiciAc({ genislik: 412, yukseklik: 915, olcek: 2 });

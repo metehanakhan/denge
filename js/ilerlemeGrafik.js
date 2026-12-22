@@ -167,7 +167,7 @@ export function harcamaCizgisi({ noktalar = [], genislik = 328, yukseklik = 128 
   if (N.length < 2) return '';
   const W = Math.max(220, Math.round(genislik)), H = yukseklik, SAG = 44, x0 = 6, x1 = W - SAG - 8, ust = 12, alt = H - 26;
   const mn = Math.min(...N.map((p) => p.y)), mx = Math.max(...N.map((p) => p.y)), pay = Math.max(0, 200 - (mx - mn)) / 2;
-  const e = yuvarlakEksen(mn - pay, mx + pay, 2, [100, 200, 500, 1000]);
+  const e = yuvarlakEksen(mn - pay, mx + pay, 2, [100, 250, 500, 1000]);
   const x = (i) => x0 + (i / (N.length - 1)) * (x1 - x0), y = (v) => alt - ((v - e.alt) / (e.ust - e.alt || 1)) * (alt - ust);
   const P = N.map((p, i) => [x(i), y(p.y)]);
   const kcal = (v) => `${sayiYaz(v)} kcal`;
