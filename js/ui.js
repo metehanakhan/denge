@@ -75,7 +75,7 @@ export const ANLATIM = { trend: 'kilo', yolculuk: 'hedef-tarihi', harcama: 'harc
 export const anlatDugmesi = (konu, baslik, sinif = '') => {
   const id = ANLATIM[konu], kure = '<span class="mbr-kure" aria-hidden="true"><i></i><i></i></span>', ek = sinif ? ' ' + sinif : '';
   return id ? `<button type="button" class="mb-anlat-d${ek}" data-anlat="${id}" aria-expanded="false" aria-label="${esc(baslik)}: Mebran anlatsın">${kure}</button>`
-    : `<button type="button" class="mbr-anlat${ek}" data-mebran-anlat="${esc(konu)}" aria-label="${esc(baslik)}: Mebran anlatsın">${kure}<span aria-hidden="true">Anlat</span></button>`;
+    : `<button type="button" class="mb-anlat-d${ek}" data-mebran-anlat="${esc(konu)}" aria-label="${esc(baslik)}: Mebran anlatsın">${kure}</button>`;
 };
 export function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

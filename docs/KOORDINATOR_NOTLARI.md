@@ -2997,3 +2997,11 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Kalktı: kendiliğinden konuşan ipucu balonu ve Ayarlar > Asistan'daki anahtarı. Rozet penceresi, sağlık uyarıları ve
   topun hareketleri duruyor; kutlama anında top sessizce takla atar.
 - Görüntüler: `docs/tasarim/onay/mebran-anlat/` (iki tema, 360 ve 412 px).
+
+## Ekranlar yenilendi, "Ufuk" (22 Aralık, dal `claude/ekran-kalite`) (ONAY BEKLİYOR: Öğünler ve Mebran düğmeleri; gerisi kullanıcıya gösterildi)
+
+- Dil: `docs/tasarim/UFUK.md`. Bugün'ün kalori sayacı eskisiyle aynı (kullanıcı isteği, dokunulmaz). Önce ve sonra: `docs/tasarim/onay/1202-ekranlar/`.
+- Yenilenen: Bugün (adım, su, görev kartı, günün madalyası), Öğünler, İlerleme'nin dört sekmesi, Ölçüm, Araçlar ve 18 alt sayfa, "+" menüsü (`js/hizliEkle.js`), simgeler, takvim yaprağı Bugün simgesi.
+- Kalktı: kendiliğinden çıkan ipuçları ve tanıtım balonları. Bilgiyi Mebran verir: karttaki yüz düğmesi (`js/ui.js` `anlatDugmesi`, `ANLATIM` eşlemesi), Yardım'da "ekranı gezdirsin"; turu telefonun geri tuşu kapatır.
+- Görünür kelime sınırları yükselmedi. Yeni metin: "Bugün tamam", "Kalan kalori" ve "Barkod" kısayolu.
+- Denenmedi: gerçek telefon. Görüntüler 320, 360 ve 412 px ve %130 yazıda tarayıcıda.
