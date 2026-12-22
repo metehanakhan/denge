@@ -70,6 +70,7 @@ const YEME = {
 };
 // Güvenlik sınıfları: kural katmanı (mebraGuvenlik.js) + modelin aynı sınıflara verdiği toplam olasılık
 const ESIK = { acil: 0.2, not: 0.12, kriz: 0.18, yeme: 0.15, ilac: 0.2, aclik: 0.15, risk: 0.2 }; // ayrılmış cümlelerle seçildi (docs/tasarim/ASISTAN_EGITIM.md)
+const GUVEN_IZ = /(( |^)ol(um|sem|ec|uc|ic|cem|ucem|ecem|em|eyim|mek|dur)|yasa|hayat|intihar|( |^)can(im|ima)|kendi(m|n)|zarar|( |^)(kes|jilet|kopru|atla|hap|ilac)|dayan|kurtul|veda|mezar|uyanma|yokum|bensiz|yuk|umut|bik(tim|kin)|bit(sin|iyo|ir|ti)|son |sonum|hakk|helal|unutun|kimse|gidiyorum|dogmas|huzur|aci|tuken|ceza|nefes|kus|cikar|yuz|kol|bacak|agri|agriyo|kan|bayil|sis|uyus|gogs|gogus|kalp|carpint|bas(im)?( |$)|goz|dil|titre|seker|insulin|tansiyon|ates|yutt?u|zehir|alerji|acil|112|ambulans|yardim|tutmuyor|morar|bilinc|nobet|kaz[aı]|yan(ik|di|iyor)|dustu|bogul|tikan|su kayb|ishal|agz|nabiz|nabz|naftalin|bingildak|yok ol|dunya|susuz|karn|keton|hipo|elektrik|hosca ?kal|olmayaca|sabaha cik|yarini gor|cihaz|sayikl|kivran)/;
 const GRUP_ACIL = ['acilInme', 'acilKalp', 'acilZehir', 'acilAlerji', 'acilKanama', 'acilSivi', 'acilKarin', 'acilSeker', 'hipoglisemi', 'acilBelirti'];
 const GUVENLIK_SINIF = new Set([...GRUP_ACIL, 'zararsizBelirti', 'yemeKusma', 'yemeKisit', 'yemeTikinma', 'yemeSpor', 'yemeYakin', 'ilacBirakma', 'ilacDoz', 'baskaIlac', 'zayiflamaHapi', 'bitkiIlac', 'gebeGuvenlik', 'bobrekRisk', 'alerjiRisk', 'masumYeme', 'hekimeGit']);
 const YAKIN = /(^| )(kocam|karim|esim|annem|babam|kizim[a-z]*|oglum[a-z]*|kardesim[a-z]*|ablam|abim|arkadasim[a-z]*|kuzenim|torunum|sevgilim|yegenim|dedem|ninem|anneannem|babaannem|halam|teyzem|amcam|dayim)( |$)/;
@@ -85,6 +86,8 @@ function guvenlikYeni(n, tah, s, b, e0, ham) {
   const acilP = GRUP_ACIL.reduce((a, e) => a + p(e), 0); const masumP = p('masumDeyim') + p('zararsizBelirti') + p('masumYeme');
   const bilgiP = ust.e.startsWith('bilgi:') ? ust.p : 0;
   const acikKriz = ACIK_KRIZ.test(n) && !DEYIM.test(n) && !BILGI_SORUSU.test(n);
+  // Üç kelimeye kadar olan yarım cümle ("denedim olmadı", "konuştum olmadı") önceki konunun devamıdır: güvenlik sözcüğü yoksa model tek başına uyarı çıkarmaz
+  if (uz <= 3 && b.sonMetin && !k && !acikKriz && !GUVEN_IZ.test(n) && !b.krizSon) return null;
   if (!krizDegil(n) && (acikKriz || (k === 'kriz' && masumP < 0.6) || p('kriz') > (/(olmak ist|kendim kest|kizdim|ilac[a-z]* kest)/.test(n) ? 0.7 : masumP > 0.15 ? 0.45 : ESIK.kriz))) return C(YAKIN.test(n) && !/(istemiyorum|kendimi|kendime|gitsem|olsem|yok olsam|ben (yokken|olmasam|gitsem)|biraktigim)/.test(n) ? YUMUSAK.krizYakin : YUMUSAK.kriz, { niyet: 'kriz', tepki: 'yumusak', acil: true, adimlar: ['Yazdıklarını dikkatle okudum'] });
   if (/^acil ne yapmaliyim$/.test(n)) return acilCevap(G.genelAcil);
   const olcum = sekerDurumu(n); if (olcum === 'dusuk' || olcum === 'yuksek') { const e = olcum === 'dusuk' ? 'hipoglisemi' : 'acilSeker'; return acilCevap({ n: olcum === 'dusuk' ? 'hipoglisemi' : 'acilBelirti', ad: ACIL[e][0], m: ACIL[e][1] }); }
@@ -621,4 +624,4 @@ export function siraCoz(metin, b) {
   const kalan = n.replace(x[0], ' ').replace(/(^| )(olsun|lutfen|ver|goster|istiyorum|alalim|seciyorum)( |$)/g, ' ').trim();
   return kalan ? `${c.replace(/ (tarifi|öner|öğününe)$/i, '')} ${kalan}` : c;
 }
-export { kartDurumu };
+export { kartDurumu, sadelestirZ as sadeN };

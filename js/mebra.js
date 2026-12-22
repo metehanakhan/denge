@@ -19,10 +19,11 @@ import { tumTablolar, bulGirisiGerekli, favoriler, olculerTahminli, oner } from 
 import { sonrakiHedef } from './bedenTakvimEkran.js';
 import { bulunmaEki, yonelmeEki, OLCU_AD } from './beden.js';
 import { ASISTAN_ADI } from './asistanAd.js';
-import { tarifAra, tarifEsle, tarifAdaylari, tarifDetayi, sureYaz, TARIF_ISTEK, KALORI_SORU, hafifAnahtar, tarifGorsel, tarifBilgi, KATEGORI, kategoriBul, kategoriTarifleri, sadeceTur, ONERI_ISTEK, oneriSec, istekAdi, benzerler, RED, EVET, tercihOku, tercihYaz, tercihUnut } from './mebraTarif.js';
+import { istekBul, tarifAra, tarifEsle, tarifAdaylari, tarifDetayi, sureYaz, TARIF_ISTEK, KALORI_SORU, hafifAnahtar, tarifGorsel, tarifBilgi, KATEGORI, kategoriBul, kategoriTarifleri, sadeceTur, ONERI_ISTEK, oneriSec, istekAdi, benzerler, RED, EVET, tercihOku, tercihYaz, tercihUnut } from './mebraTarif.js';
 import * as B from './bedenSohbet.js';
 import { acikYaz } from './mebraAcik.js';
 import * as DY from './mebraDiyalog.js'; // eğitilmiş anlama modeli, kaynaklı bilgi ve geniş komutlar (docs/tasarim/ASISTAN_EGITIM.md)
+import { hastaBul } from './mebraGunluk.js';
 import { ayristir } from './ayristir.js';
 import { MENU_ISTEK, MENU_TABAN, malzemeyleTarif, yarininMenusu, alisverisListesi, menuMetni, menuTavanlari } from './mebraMenu.js';
 import { besinDeger } from './calc.js';
@@ -1181,7 +1182,7 @@ const CEVAP = {
     const d = X.gun(0);
     const ogun = ogunSec(a.v.n, yarin ? 12 : d.saat);
     const kalan = yarin || d.kayit || d.ogrenme ? null : Math.max(0, d.kalan);
-    const o = oneriSec({ kalan: kalan != null && kalan < 2000 ? kalan : null, ogun, gosterilen: X.b.gosterilen || [] });
+    const o = oneriSec({ kalan: kalan != null && kalan < 2000 ? kalan : null, ogun, gosterilen: X.b.gosterilen || [], istek: istekBul(a.v.n) });
     const liste = o.kler.map(tarifBilgi).filter(Boolean);
     const sigmadi = o.sigmadi;
     const adim = [kalan != null ? `Kalan kalorine baktım: ${kcal(kalan)}` : 'Günün kayıtlarına baktım', `${buyukBas(OGUN_AD[ogun])} için ${sayi(o.havuz || 0) ? '' : ''}tariflerden uygun olanları seçtim`, 'Proteini yüksek olanları öne aldım', o.yenilendi ? 'Hepsini göstermiştim; listeyi baştan karıştırdım' : 'Daha önce göstermediklerimi seçtim'];
@@ -2220,7 +2221,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
     // ==== 119/mebran-plan ==== rutin görüşmesi, son plan konusu (bir tur) ve son güvenlik anı (yoğun mod 30 gün sunulmaz)
     akis: sonuc.akis ?? null, turEkran: sonuc.turEkran || null, // 120/mebran gece: bekleyen netleştirme ya da görüşme adımı; "Bana göster" ekranı
     ...(DY.zekaHazir() ? DY.baglamEki(sonuc, baglam, metin) : {}), // son konu ve takibi, bekleyen onay kartı, yarım komut
-    ...(DY.zekaHazir() ? { sonCevap: String(m || '').slice(0, 400), krizSon: sonuc.niyet === 'kriz' ? { yakin: /^Anlattıkların ciddi/.test(m), model: !!sonuc.model, tur: 0 } : !sonuc.krizBitti && baglam.krizSon && (baglam.krizSon.tur || 0) < 2 ? { ...baglam.krizSon, tur: (baglam.krizSon.tur || 0) + 1 } : null } : {}),
+    ...(DY.zekaHazir() ? { gkEkle: sonuc.gkEkle || null, gkSpor: sonuc.gkSpor || null, gkHasta: hastaBul(DY.sadeN(metin)) || (sonuc.niyet === 'bilgi' ? baglam.gkHasta : null) || null, sonCevap: String(m || '').slice(0, 400), krizSon: sonuc.niyet === 'kriz' ? { yakin: /^Anlattıkların ciddi/.test(m), model: !!sonuc.model, tur: 0 } : !sonuc.krizBitti && baglam.krizSon && (baglam.krizSon.tur || 0) < 2 ? { ...baglam.krizSon, tur: (baglam.krizSon.tur || 0) + 1 } : null } : {}),
     rutin: sonuc.rutin ?? null, plan: sonuc.planBag || null, guvenlikGun: ['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? bugun : baglam.guvenlikGun || null,
   };
   // 118/anlama: her cevabın ardından en az üç takip sorusu (niyetin kendi çipleri, eksikse EK_CIP, sonra kişisel öneriler);

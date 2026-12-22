@@ -296,7 +296,12 @@ export function tercihUnut() {
   store.sessiz((d) => { if (d.mebra) delete d.mebra.tercih; });
 }
 
-export function oneriSec({ kalan = null, ogun = 'aksam', gosterilen = [], adet = 4, kat = null, rast = Math.random, tercih = tercihOku() } = {}) {
+// Kendiliğinden önerilmeyenler: hazır yemek ağırlıklı, yağı ve tuzu yüksek tarifler (adıyla istenirse yine bulunur)
+const AGIR = /(burger|pizza|tantuni|kumpir|kokore[cç]|lahmacun|iskender|k[ıi]zart|sosisli|nugget|d[oö]ner|patates k[ıi]z|waffle|bazlama tost|kar[ıi][sş][ıi]k tost)/i;
+// istek: { hafif, pratik, etsiz } — cümlede istenen özellik ("hafif bir şey", "pratik", "etsiz"); uyan yeterince yoksa gevşer
+const ETLI = ['et', 'eti', 'etli', 'dana', 'kuzu', 'kiyma', 'kofte', 'tavuk', 'pilic', 'hindi', 'balik', 'somon', 'levrek', 'hamsi', 'ton', 'sucuk', 'pastirma', 'kavurma', 'ciger', 'karides', 'iskembe', 'kelle', 'jambon', 'salam', 'sosis', 'biftek', 'bonfile'];
+export const istekBul = (n) => ({ hafif: /(^| )(hafif|diyet|az kalori|dusuk kalori|fit)[a-z]*/.test(n), pratik: /(pratik|hizli|kolay|cabuk|yorgun|ugrastirma|bes dakika|10 dakika|15 dakika|usen|vaktim yok|zamanim yok)/.test(n), etsiz: /(etsiz|vejetaryen|vegan|et (yemiyorum|yemem|olmasin|istemiyorum))/.test(n) });
+export function oneriSec({ kalan = null, ogun = 'aksam', gosterilen = [], adet = 4, kat = null, rast = Math.random, tercih = tercihOku(), istek = {} } = {}) {
   const sevme = new Set(tercih.sevme), sev = new Set(tercih.sev);
   const ust = Math.min(kalan ?? 700, 700);
   const goster = new Set(gosterilen);
@@ -305,6 +310,7 @@ export function oneriSec({ kalan = null, ogun = 'aksam', gosterilen = [], adet =
   let aday = uygun(false);
   let yenilendi = false;
   if (aday.length < adet) { aday = uygun(true); yenilendi = true; }
+  for (const suz of [!kat && ((b) => !AGIR.test(b.ad.toLocaleLowerCase('tr'))), istek.etsiz && ((b) => ![...b.ad_n, ...b.mal_n].some((w) => ETLI.includes(w) || /^(tavuk|kofte|kiyma|sucuk|balik|dana|kuzu|hindi)/.test(w))), istek.hafif && ((b) => b.kcal <= 380), istek.pratik && ((b) => b.sure && b.sure <= 25)].filter(Boolean)) { const y = aday.filter(suz); if (y.length >= Math.min(adet, 3)) aday = y; }
   const sigan = aday.filter((b) => b.kcal <= ust);
   const l = (sigan.length >= adet || kat ? (sigan.length ? sigan : aday) : aday)
     .map((b) => [b, (b.kcal <= ust ? 2 : 0) + (b.foto ? 1.5 : 0) + (sev.has(b.k) ? 3 : 0) + (b.p / Math.max(1, b.kcal)) * 10 + rast() * 1.2])
