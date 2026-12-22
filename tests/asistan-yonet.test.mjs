@@ -17,7 +17,7 @@ const Z = await import('../js/mebraZeka.js'); const G = await import('../js/mebr
 const Y = await import('../js/mebraYonet.js'); const E = await import('../js/mebraEylem.js'); const S = await import('../js/store.js'); const { store } = S;
 const oku = (y) => readFileSync(new URL('../' + y, import.meta.url));
 Z.modelKur(oku(Z.MODEL_YOL)); G.bilgiKur(oku(Z.BILGI_YOL).toString());
-const { demoVeri } = await import('../js/demo.js'); const { zenginKur } = await import('../tools/asistan-egitim/zengin.mjs');
+const { demoVeri } = await import('../js/demo.js'); const { zenginKur, ONKOSUL } = await import('../tools/asistan-egitim/zengin.mjs');
 store.sifirla(); store.guncelle((s) => { Object.assign(s, demoVeri()); });
 zenginKur({ store, S, P: await import('../js/plan.js'), E, T: await import('../js/tarif.js'), B: await import('../js/beden-tablolari.js'), G: await import('../js/giysiOlcu.js') });
 const ILK = JSON.stringify(store.get()); const simdi = new Date(); simdi.setHours(14, 5, 0, 0);
@@ -37,6 +37,15 @@ for (const p of [0, 1]) test(`203 işin ${p + 1}. cümlesi doğru işe gider; on
     E.geriAl('d'); if (duz() !== once) hata.push(`${x.no} ${q}: geri al eski hâline getirmedi`);
   }
   assert.deepEqual(hata, []);
+});
+test('karşıt durumda da aynı iş yapılır ve geri alınır (kapalıyken aç, açıkken kapat, süren yokken başlat…)', () => {
+  const hata = []; const sonuclar = [];
+  for (const [no, kod] of Object.entries(ONKOSUL)) for (const q of ISLER.find((x) => x.no === +no).cumle) {
+    const c = sor(q, (y) => new Function('d', 't', kod)(y, S.anahtar())); sonuclar.push(`${no} ${q}: ${sonuc(c)} ${c.metin.slice(0, 60)}`); if (c.w?.tip !== 'eylemOnay') continue;
+    const once = duz(); const u = E.eylemUygula(c.w.eylem, { id: 'd' }); if (!u.tamam) { hata.push(`${no} ${q}: uygulanmadı (${u.neden})`); continue; }
+    if (duz() === once) hata.push(`${no} ${q}: kayıt değişmedi`); E.geriAl('d'); if (duz() !== once) { const a = JSON.parse(once); const b2 = JSON.parse(duz()); hata.push(`${no} ${q}: geri al farkı ${Object.keys({ ...a.profil, ...b2.profil }).filter((k) => JSON.stringify(a.profil[k]) !== JSON.stringify(b2.profil[k])).map((k) => `${k}:${JSON.stringify(a.profil[k])}>${JSON.stringify(b2.profil[k])}`)} ${Object.keys({ ...a, ...b2 }).filter((k) => JSON.stringify(a[k]) !== JSON.stringify(b2[k]))}`); }
+  }
+  if (process.env.DOKUM) console.log(sonuclar.join('\n')); assert.deepEqual(hata, []); assert.ok(sonuclar.filter((x) => /: kart:/.test(x)).length >= 45, String(sonuclar.filter((x) => /: kart:/.test(x)).length));
 });
 test('soru ve anlatı cümleleri yönetme komutu sayılmaz', () => {
   const l = ['Aç karnına antrenman yapınca daha çok yağ mı yanıyor?', 'Akıllı saatim gecelik ortalamamı beş saat gösteriyor, az mı?', 'molada herkes sucuklu ekmek yiyo ben ne alıyım', 'ofiste kalkıp hareket edeyim mola başlat', 'Kan tahlilinde referans aralığı ne demek?', 'eski fotolarımı buldum, şimdi aynısını çeksem olur mu', 'fotoğraflarım nerede saklanıyor',
