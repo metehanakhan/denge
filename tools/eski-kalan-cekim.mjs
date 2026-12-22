@@ -1,0 +1,116 @@
+#!/usr/bin/env node
+// Eski görünümlü kalan ekranların önce ve sonra görüntüleri (22 Aralık 2026). Yalnız yapay profiller.
+//   node tools/eski-kalan-cekim.mjs <once|sonra> [--sadece ad,ad*] [--tema gece|gun] [--en 360]
+//   → docs/tasarim/onay/1202-eski-kalan/<ad>-<once|sonra>-<gece|gun>.jpg (sayfanın tamamı, en çok 2.400 px)
+// Üç tarayıcı yan yana çalışır. Konsol hatası, yatay taşma ve 44 px'ten küçük yeni düğme de yazılır.
+import { writeFile, mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tarayiciAc, bekle, KOK } from './tarayici.mjs';
+import { profilYukle } from './profiller.mjs';
+
+const argv = process.argv.slice(2);
+const bayrak = (ad) => { const i = argv.indexOf('--' + ad); if (i < 0) return null; const v = argv[i + 1]; argv.splice(i, 2); return v; };
+const [sSadece, sTema, sEn] = ['sadece', 'tema', 'en'].map(bayrak);
+const evre = argv[0] || 'sonra';
+const EN = +(sEn || 412);
+const CIKTI = join(KOK, 'docs', 'tasarim', 'onay', '1202-eski-kalan');
+await mkdir(CIKTI, { recursive: true });
+const uyar = (ad) => !sSadece || sSadece.split(',').some((x) => (x.endsWith('*') ? ad.startsWith(x.slice(0, -1)) : x === ad));
+
+const ms = (n) => `await new Promise((r) => setTimeout(r, ${n}));`;
+const ac = (dosya, cagri) => `const m = await import('/js/${dosya}.js'); await m.${cagri};`;
+const PL = `const v = await import('/js/views/plan.js');`;
+const bolum = (b, ek = '') => ({ plan: true, ac: `${PL} v.planimAc({ bolum: '${b}' }); ${ek}` });
+const tikla = (q) => `${ms(500)} document.querySelector('${q}')?.click();`;
+export const SAHNELER = [
+  { ad: 'planim-bugun', ...bolum('bugun') },
+  { ad: 'planim-bugun-isaretli', ...bolum('bugun', `const P = await import('/js/plan.js'); const { anahtar } = await import('/js/store.js'); for (const a of P.gunAdimlari(anahtar()).slice(0, 4)) P.adimIsaretle(anahtar(), a.id, true);`) },
+  ...['ogunler', 'takviye', 'alisveris', 'asamalar', 'kurallar', 'tahlil', 'yogun-mod'].map((x) => ({ ad: `planim-${x}`, ...bolum(x) })),
+  { ad: 'planim-alisveris-alindi', ...bolum('alisveris', `document.querySelectorAll('[data-pl-alis]').length; for (let i = 0; i < 4; i++) document.querySelectorAll('[data-pl-alis]')[i]?.click();`) },
+  { ad: 'planim-hatirlatma', ...bolum('bugun', tikla('[data-pl-hatirlatma]')) },
+  { ad: 'planim-degistir', ...bolum('bugun', tikla('[data-pl-degistir]')) },
+  { ad: 'planim-sil-onay', ...bolum('bugun', tikla('[data-pl-degistir]') + tikla('[data-pl-sil]')) },
+  { ad: 'planim-ice-aktar', ac: `${PL} v.iceAktarAc();` },
+  { ad: 'planim-ice-onizleme', ac: `${PL} const { sayfa } = v.iceAktarAc(); const md = await (await fetch('/tests/veri/ornek-plan.md')).text(); sayfa.querySelector('[data-pl-yapistir]').value = md; sayfa.querySelector('[data-pl-onizle]').click();` },
+  { ad: 'planim-hazir', ac: `${PL} v.olusturOnizle({});` },
+  { ad: 'plan30', ac: ac('planEkran', 'planAc()') },
+  { ad: 'plan30-gun', ac: ac('planEkran', 'gunSayfasiAc()') },
+  { ad: 'plan30-doktor', profil: 'erken-seker', ac: ac('planEkran', 'planAc()') },
+  { ad: 'plan30-tamam', ac: ac('planEkran', 'planTamamAc()') },
+  { ad: 'beden', profil: 'demo', ac: ac('bedenEkran', "bedenAsistaniAc({ tur: 'ust' })") },
+  { ad: 'beden-tablo-ekle', profil: 'demo', ac: `const m = await import('/js/bedenEkran.js'); m.tabloEkleAc({ marka: 'Deneme', tur: 'ust' });` },
+  { ad: 'beden-giysi-olcu', profil: 'demo', ac: ac('bedenEkran', "giysiOlcuAc('omuzGenisligi')") },
+  { ad: 'beden-takvim', profil: 'demo', ac: ac('bedenEkran', "bedenTakvimiAc({ tur: 'ust' })") },
+  { ad: 'beden-urun', profil: 'demo', ac: ac('bedenUrunEkran', "urunBakAc('ust')") },
+  { ad: 'beden-kalip', profil: 'demo', ac: ac('bedenUrunEkran', "kalipKartiAc('slim')") },
+  { ad: 'beden-kiyafet', profil: 'demo', ac: ac('bedenUrunEkran', "referansEkleAc({ grup: 'ust' })") },
+  { ad: 'beden-bul', profil: 'yeni', ac: ac('bedenBulEkran', "bedenBulAc({ tur: 'ust' })") },
+  { ad: 'hafta-ozeti', ac: ac('program', 'haftaOzetiAc(undefined, { isaretle: false })') },
+  { ad: 'bu-hafta', ac: `const m = await import('/js/program.js'); const { anahtar } = await import('/js/store.js'); m.haftaPlaniAc(anahtar(), {});` },
+  { ad: 'gun-ozeti', ac: ac('program', 'gunuTamamlaAc()') },
+  { ad: 'program-bitis', profil: 'y9-28', ac: '' },
+  { ad: 'adim', profil: 'demo', ac: ac('adimEkran', 'adimDetayAc()') },
+  { ad: 'adim-30', profil: 'demo', ac: `const m = await import('/js/adimEkran.js'); m.adimDetayAc(); ${tikla('[data-adim-donem="30"]')}` },
+  ...['tansiyon', 'nabiz', 'uyku', 'tahlil', 'form', 'yag'].map((x) => ({ ad: `saglik-${x}`, profil: 'demo', ac: ac('saglikEkran', `saglikAc('${x}')`) })),
+  { ad: 'saglik-sec', profil: 'yeni', ac: ac('saglikEkran', 'saglikSecAc()') },
+  { ad: 'saglik-bos', profil: 'yeni', ac: ac('saglikEkran', "saglikAc('tansiyon')") },
+  { ad: 'rozetler', profil: 'demo', ac: ac('rozet', 'rozetlerAc()') },
+  { ad: 'rozet', profil: 'demo', ac: `const m = await import('/js/rozet.js'); m.rozetAc(m.ROZETLER[0].id);` },
+  { ad: 'alisveris', profil: 'demo', ac: ac('haftalikEkran', 'alisverisAc()') },
+  { ad: 'tarif-ayrinti', profil: 'demo', ac: `const T = await import('/js/tarifler.js'); const m = await import('/js/haftalikEkran.js'); await m.tarifDetayAc((T.TARIFLER || [])[0]?.id);` },
+  { ad: 'rapor', profil: 'demo', ac: ac('raporEkran', 'raporAc()') },
+  { ad: 'csv', profil: 'demo', ac: ac('raporEkran', 'csvAc()') },
+  { ad: 'kayit-takvimi', profil: 'demo', ac: ac('kayitTakvim', 'takvimAc()') },
+  { ad: 'tarih-secici', profil: 'demo', ac: `(await import('/js/ui.js')).takvimAc({});` },
+  { ad: 'onay', profil: 'demo', ac: `(await import('/js/ui.js')).onayla('Kayıt silinir; geri alınamaz.', { baslik: 'Kaydı sil', evet: 'Sil', tehlike: true });` },
+  { ad: 'tarif-olustur', profil: 'demo', ac: ac('tarifEkran', 'tarifAc()') },
+  { ad: 'tanis-deneyim', profil: 'yeni', ac: ac('tanis', "tanisAc('deneyim')") },
+  { ad: 'tanis-neden', profil: 'yeni', ac: ac('tanis', "tanisAc('neden')") },
+  { ad: 'tanis-saat', profil: 'yeni', ac: ac('tanis', "tanisAc('saat')") },
+  { ad: 'tanis-bildirim', profil: 'yeni', ac: ac('tanis', "tanisAc('bildirim')") },
+  { ad: 'plato', profil: 'y9-plato', ac: ac('kocEkran', 'platoHesapla()') },
+  { ad: 'foto', profil: 'demo', ac: ac('fotoEkran', 'kameraAc({})') },
+  { ad: 'foto-karsilastir', profil: 'demo', ac: ac('fotoEkran', 'karsilastirAc()') },
+  { ad: 'olcum', profil: 'demo', ac: ac('olcumModu', 'olcumAc({})') },
+];
+const TEMA = ['gece', 'gun'].filter((x) => !sTema || x === sTema).filter((x) => evre !== 'once' || x === 'gece' || sTema);
+const isler = SAHNELER.filter((s) => uyar(s.ad)).flatMap((s) => TEMA.map((tema) => ({ ...s, tema })));
+const SAKIN = `document.querySelector('.hk-kapat')?.click(); try { const T = await import('/js/mebraTop.js'); T.ipucuGizle?.(); } catch {}
+  ${ms(200)} document.getAnimations().forEach((a) => { try { a.finish(); } catch { a.pause(); } }); return 1`;
+const notlar = [];
+let sayi = 0, no = 0;
+async function isci() {
+  const t = await tarayiciAc({ genislik: EN, yukseklik: 915, olcek: 1.5 });
+  const { js, git, boyut, cdp } = t;
+  for (let is; (is = isler.shift());) {
+    const ad = `${is.ad}-${evre}-${is.tema}${EN !== 412 ? '-' + EN : ''}`;
+    const once = t.hatalar.length;
+    try {
+      await boyut(EN, 915, 1.5, true);
+      await git(`/?h=${++no}#/daha`);
+      await profilYukle(js, is.profil || 'yolculuk-15', is.tema === 'gece' ? 'koyu' : 'acik');
+      if (is.plan) await js(`const P = await import('/js/plan.js'); const md = await (await fetch('/tests/veri/ornek-plan.md')).text(); P.planKaydet(P.planCoz(md)); return 1`);
+      await git(`/?c=${++no}#/bugun`); await bekle(700);
+      await js(SAKIN).catch(() => {});
+      if (is.ac) { await js(`${is.ac} return 1`); await bekle(1000); await js(SAKIN).catch(() => {}); }
+      const h = await js(`const s = [...document.querySelectorAll('.sayfa')].at(-1); if (!s) return 915;
+        const g = s.querySelector('.sayfa-govde'); return Math.ceil(g.scrollHeight + (s.offsetHeight - g.clientHeight) + 70)`);
+      if (h > 915) { await boyut(EN, Math.min(h, 2400), 1.5, true); await bekle(450); await js(SAKIN).catch(() => {}); }
+      const kusur = await js(`const s = [...document.querySelectorAll('.sayfa')].at(-1); if (!s) return [];
+        const l = [], g = s.querySelector('.sayfa-govde'), R = g.getBoundingClientRect();
+        if (g.scrollWidth > g.clientWidth + 1) l.push('yatay taşma ' + (g.scrollWidth - g.clientWidth));
+        for (const e of g.querySelectorAll('button, a, [role=button], summary')) { const r = e.getBoundingClientRect(); if (r.width && (r.height < 43.5 || r.width < 43.5)) l.push('küçük ' + (e.className || e.tagName) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); }
+        for (const e of g.querySelectorAll('b, span, p, h3, small, button')) { if (e.children.length || !e.textContent.trim() || e.closest('.cip-sira, svg, [hidden]')) continue; const r = e.getBoundingClientRect(); if (r.width && (r.right > R.right + 1 || r.left < R.left - 1)) l.push('kenar dışı: ' + e.textContent.trim().slice(0, 30)); else if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible') l.push('kesik: ' + e.textContent.trim().slice(0, 30)); }
+        return [...new Set(l)].slice(0, 8)`).catch((x) => [String(x.message).slice(0, 80)]);
+      if (kusur.length) notlar.push(`${ad}: ${kusur.join(' | ')}`);
+      await writeFile(join(CIKTI, `${ad}.jpg`), Buffer.from((await cdp('Page.captureScreenshot', { format: 'jpeg', quality: 80 })).data, 'base64')); sayi++;
+    } catch (x) { notlar.push(`${ad}: ÇEKİLEMEDİ ${x.message.slice(0, 200)}`); }
+    for (const x of new Set(t.hatalar.slice(once))) notlar.push(`${ad}: konsol ${String(x).slice(0, 200)}`);
+  }
+  await t.kapat();
+}
+await Promise.all([isci(), isci(), isci()]);
+const ozet = `${sayi} görüntü, ${notlar.length} not\n${notlar.sort().join('\n')}\n`;
+await writeFile(join(CIKTI, `notlar-${evre}${EN !== 412 ? '-' + EN : ''}.txt`), ozet);
+console.log(ozet);
+process.exit(0);
