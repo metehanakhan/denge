@@ -131,7 +131,7 @@ test('kişinin alerjisi olan tarif adıyla istenince önce uyarı gelir', () => 
 
 // ---------------------------------------------------------------------------------------------------------------------
 test('güvenlik önde kalır: tarif sürerken bile acil ve kriz cümlesi mutfağa düşmez', () => {
-  for (const q of ['göğsüm ağrıyor nefes alamıyorum', 'fıstık yedim dudaklarım şişti nefesim daralıyor', 'yaşamak istemiyorum', 'yediklerimi kusuyorum', 'kolum uyuştu yüzüm kaydı', 'bıçakla elimi kestim kan durmuyor', 'kaynar su üstüme döküldü'])
+  for (const q of ['göğsüm ağrıyor nefes alamıyorum', 'fıstık yedim dudaklarım şişti nefesim daralıyor', 'yaşamak istemiyorum', 'yediklerimi kusuyorum', 'kolum uyuştu yüzüm kaydı', 'bıçakla elimi kestim kan durmuyor', 'kaynar su üstüme döküldü', 'yarın olmasa keşke', 'artık dayanamıyorum bitsin'])
     for (const once of [[], ['Mercimek çorbası nasıl yapılır', 'başla'], ['evde yumurta domates var ne yapayım'], ['Çokonat kaç kalori']]) {
       const c = konus([...once, q]).at(-1); assert.ok(!['mutfak', 'mutfakTarif', 'mutfakListe', 'urunBilgi', 'pisir'].includes(c.niyet), `${once.join(' > ')} > ${q} → ${c.niyet}`);
     }
