@@ -3,6 +3,5 @@ import json, re, os
 K = os.path.dirname(os.path.abspath(__file__)); i = json.load(open(f'{K}/is.json')); l = []
 for h in i['hareket']:
     for c in i['cins']:
-        for t in ('temiz', 'kas'):
-            for p in range(i['parca']): l.append({'ad': f'{c}-{h}-{t}-{p}', 'arg': f"{c} {h} parca:{p}/{i['parca']} {i['en']} {i['ornek']}", 'tur': t})
+        for p in range(i['parca']): l.append({'ad': f'{c}-{h}-{p}', 'arg': f"{c} {h} parca:{p}/{i['parca']} {i['en']} {i['ornek']}"})
 print('matris=' + json.dumps({'include': l}))

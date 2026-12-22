@@ -10,6 +10,9 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: hareket-${{ github.sha }}
+
 jobs:
   matris:
     runs-on: ubuntu-latest
@@ -26,6 +29,7 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
+      max-parallel: 20
       matrix: ${{ fromJSON(needs.matris.outputs.matris) }}
     name: ${{ matrix.ad }}
     steps:
@@ -37,7 +41,7 @@ jobs:
           pip install -q bpy==5.3.1 pillow
           sudo apt-get install -y -q libxi6 libxkbcommon0 libsm6 libgl1 libxrender1 >/dev/null || true
           tools/hareket/indir.sh "$HOME/rocketbox"
-          ROCKETBOX="$HOME/rocketbox" python3 tools/hareket/uret.py ${{ matrix.arg }} kare --tur ${{ matrix.tur }} | grep -E "ÖZET|rror" || true
+          ROCKETBOX="$HOME/rocketbox" python3 tools/hareket/uret.py ${{ matrix.arg }} kare | grep -E "ÖZET|rror" || true
           ls kare | wc -l
       - uses: actions/upload-artifact@v4
         with: { name: '${{ matrix.ad }}', path: kare, retention-days: 3 }
@@ -55,7 +59,10 @@ jobs:
       - run: |
           sudo apt-get install -y -q ffmpeg python3-pil >/dev/null
           python3 tools/hareket/paketle.py kare cikti | tee ozet.txt; mkdir -p cikti; mv ozet.txt cikti/
+          # Önceki koşuların klipleri kalsın: dal varsa üstüne eklenir
+          D="cekim/${GITHUB_REF_NAME#claude/}-klip"; U="https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY"
+          git clone -q --depth 1 -b "$D" "$U" eski 2>/dev/null && cp -n eski/*.web* cikti/ || true
           cd cikti && git init -q -b cekim
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -q -m "Hareket klipleri: $GITHUB_SHA"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/cekim/${GITHUB_REF_NAME#claude/}-klip"
+          git push -q -f "$U" "HEAD:refs/heads/$D"
