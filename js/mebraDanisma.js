@@ -289,6 +289,8 @@ function bankaSec(n, tah) {
   if (DISI.test(n) || (UZGUN.test(n) && !YEMEK_SOZ.test(n))) return null; const r = !/(kalori|kac|nedir|tarif)/.test(n) && ROTA.find(([, re]) => re.test(n)); const u = tah[0];
   return sohbetSec(n, tah, kardes, r && !(u?.p > 0.6 && !u.e.startsWith('n:dn-') && !kardes(u.e) && !/^bilgi:/.test(u.e)) ? YENI[r[0]] || r[0] : null);
 }
+// "muz mu elma mı": iki besinin karşılaştırması kutuyla cevaplanır
+const ikiBesin = (n) => { const m = n.match(/^([a-z]+) m[iu] ([a-z]+) m[iu]$/); return !!m && [m[1], m[2]].every((x) => besinKalemleri(x).length); };
 const KOMUTSU = /(planda|planimda) isaretle|(kumas|kalip|beden) ayar/;
 const DISI = /(planda isaretle|planimda isaretle|(kumas|kalip|beden) ayar|(dar|bol|buyuk|kucuk|kisa|uzun) geldi.{0,14}(not|kaydet|yaz)|kali[bp][a-z]* .{0,12}(dar|bol|rahat|normal|genis) (yap|olsun|sec)|(profil|hesab|ayar)[a-z]* .{0,40}(isaretle|yap( |$)|degistir)|uygulamay|tanitim tur|turu(nu)? yeniden|health connect|bildirim|hatirlatma (kur|ekle|ac)|tahlil sonuc)|(gunluk|haftalik|bana) .{0,20}(menu|liste|program)/;
 export function konuSec(n, tah) { if (/(uygulamay|tanitim tur|turu(nu)? yeniden|health connect|bildirim|hatirlatma (kur|ekle|ac)|tahlil sonuc)/.test(n)) return null; const bs = bankaSec(n, tah); if (bs) return { id: ESKI[bs.konu] || bs.konu, p: bs.p }; const r = ROTA.find(([, re]) => re.test(n)); return r && !/(gunluk|haftalik|bana) .{0,20}(menu|liste|program)/.test(n) ? { id: r[0], p: 0.9 } : modeldenKonu(tah); }
@@ -340,7 +342,7 @@ export function kaloriSorusu(n, s, b, bugun = anahtar()) {
 }
 const bankaKur = (k, konu, metin, K, n) => { const r = bankaCevabi(k, K, {}, ['kalori.hedefteacim', 'kalori.saymaksart', 'hizli.ayda'], n); return r && { sonuc: { ...r.sonuc, metin, dn: { ...r.sonuc.dn, sy: ['hedef', 'ortK'] }, adimlar: ['Hedefine baktım', 'Güvenli alt sınırla karşılaştırdım'] } }; };
 export function danisma(metin, n0, s, b, { bugun = anahtar(), saat = 12, tah = [] } = {}) {
-  if (engel(s, b) || KOMUTSU.test(n0)) return null; const n = n0.replace(/^(peki |ya |abi |hocam |hoca |merhaba |selam |bir sey soracagim |sey |ama |yaa )+/, ''); if (n.split(' ').length > 40) return null;
+  if (engel(s, b) || KOMUTSU.test(n0) || ikiBesin(n0)) return null; const n = n0.replace(/^(peki |ya |abi |hocam |hoca |merhaba |selam |bir sey soracagim |sey |ama |yaa )+/, ''); if (n.split(' ').length > 40) return null;
   if (UZGUN.test(n) && !YEMEK_SOZ.test(n)) return null; const bs = bankaSec(n, tah); if (bs) { const ay = b.dn?.konu === bs.konu ? b.dn : {}; if (!(ay.gorK || []).includes(bs.k)) return bankaCevabi(bs.k, kisi(s, bugun), ay, bs.yakin, n); }
   if (n.split(' ').length > 24) return null;
   const m = konuSec(n, tah); if (m?.id === 'vakit' && /(saat|gec(e|iyo|iyor)?( |$)|kacta|( |^)(9|10|11|dokuz|on|onbir|on bir) ?(da|de|du|u|bucuk)?( |$)).*(yesem|yenir|yiyeyim|yemek|olur)/.test(n) && !/dk|dakika/.test(n)) m.id = 'gecsaat'; const r = D.filter((x) => x.re.test(n) && !(x.ex && x.ex.test(n)))[0];
