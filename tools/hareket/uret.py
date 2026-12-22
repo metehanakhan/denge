@@ -459,7 +459,7 @@ class Sinav:
 class Kopru:
     sure = 4.5; kas = {'kalca': 1, 'arka_bacak': .8}; kam = (-14, 9, .02, .26, 1.92, 0)
     def __init__(s, i):
-        s.i = i; s.nz = .12; s.ay = None; s.nz += mindere_oturt(i, s)
+        s.i = i; s.nz = .12; s.ay = None; s.omy = .445 if i.cins == 'k' else .43; s.nz += mindere_oturt(i, s)
         for k in range(2):
             i.poz(s.poz(1.9)); H = i.nokta('L Thigh'); s.ay = H.y - i.L1 * .93; s.poz(0)
     def esya(s): oda(.12, (.85, 2.05), bitki=(-1.75, .95))
@@ -471,27 +471,28 @@ class Kopru:
         N = V((0, .52, s.nz)); kal = N.copy(); z = [B + n for n in ('Neck', 'Spine2', 'Spine1', 'Spine', 'Pelvis')]
         for a, b, r in zip(z, z[1:], (g[3], g[2], g[1], g[0])): kal = kal + X(r) @ (i.h[b] - i.h[a])
         kal = kal + X(g[0]) @ (i.kalca0 - i.h[B + 'Pelvis']); ay = s.ay if s.ay is not None else kal.y - .42
-        el = lambda sx: {'hedef': V((sx * (.27 if i.cins == 'k' else .32), .13, .045)), 'dirsek': (.5, .3, -.6), 'el': ((.05, -1, 0), (0, 0, -1)), 'kavra': 4}
+        el = lambda sx: {'hedef': V((sx * (.27 if i.cins == 'k' else .32), s.omy - i.kol * .955, .067)), 'dirsek': (1, 0, .12), 'el': ((.05, -1, 0), (0, 0, -1)), 'kavra': 4}
         return {'kalca': (kal.y, kal.z), 'govde': g, 'ayak': {y: {'y': ay, 'z': i.h[B + 'L Foot'].z + .01, 'diz': (-.25, 1), 'acik': .06} for y in 'LR'}, 'kol': {'L': el(1), 'R': el(-1)}}
 
 
 class Cekis:
     sure = 4.0; kas = {'sirt@L': 1, 'biseps@L': .6}; kam = (14, 17, -.14, .64, 1.95, 0)
     def __init__(s, i):
-        s.i = i; s.dest = None; i.poz(s.poz(0)); O = i.nokta('R UpperArm'); s.dest = V((O.x - .02, O.y - .13, .41 + .035)); s.torba = None
+        s.i = i; s.dest = None; i.poz(s.poz(0)); O = i.nokta('R UpperArm'); s.dest = V((O.x - .02, O.y - .10, .41 + .055)); s.torba = None
     def esya(s):
-        oda(None, bitki=(-1.75, 1.3)); sandalye(s.dest.y - .04, .41, -1)
-        kum = duz('kum', '3E6F8E', .9); s.torba = kutu((0, 0, 0), (.15, .30, .24), kum, .05); ip = duz('ip', 'E9E3D8', .8); s.ip = [silindir((0, y, .10), (0, y * .35, .27), .009, .009, ip) for y in (-.09, .09)]
+        oda(None, bitki=(-1.75, 1.3)); once = set(bpy.data.objects); sandalye(s.dest.y - .04, .41, -1)
+        for o in set(bpy.data.objects) - once: o.location.x -= .17
+        kum = duz('kum', '3E6F8E', .9); s.torba = kutu((0, 0, 0), (.15, .30, .18), kum, .045); ip = duz('ip', 'E9E3D8', .8); s.ip = [silindir((0, y, .07), (0, y * .35, .20), .009, .009, ip) for y in (-.09, .09)]
         for q in s.ip: q.parent = s.torba
     def S(s, t): return egri(t, (.2, 0), (1.4, 1), (1.8, 1), (3.6, 0))
     def caba(s, t): return egri(t, (0, .25), (.3, .3), (1.1, 1), (2.0, 1), (3.6, .25))
     def poz(s, t):
         i = s.i; S = s.S(t); k = i.bacak / .82
         sag = {'yon': (50, 20)} if s.dest is None else {'hedef': s.dest, 'dirsek': (.5, .7, 0), 'el': ((0, -1, 0), (0, 0, -1)), 'kavra': 4}
-        return {'kalca': (.20, .1 + i.bacak * .935), 'govde': [58, 63, 67, 68, 60, 50], 'burk': lerp(-3, 5, S), 'ayak': {'L': {'y': .30, 'egim': 0, 'x': .02}, 'R': {'y': -.10, 'x': .02}},
+        return {'kalca': (.22, .1 + i.bacak * (.868 if i.cins == 'k' else .945)), 'govde': [x + (4 if i.cins == 'k' else 0) for x in (71, 77, 81, 81, 66, 52)], 'burk': lerp(-3, 5, S), 'ayak': {'L': {'y': .30, 'egim': 0, 'x': .02}, 'R': {'y': -.10, 'x': .02}},
                 'kol': {'R': sag, 'L': {'yon': (lerp(3, -84, S), lerp(2, 6, S)), 'yan': (lerp(.05, .14, S), .02), 'el': ((0, 0, -1), (-1, 0, 0)), 'kavra': 62}}}
     def sonra(s, t):
-        h = s.i.nokta('L Hand'); s.torba.location = h + V((0, 0, -.375)); s.torba.rotation_euler = (math.radians(4 * math.sin(2 * math.pi * t / s.sure)), 0, 0)
+        h = s.i.nokta('L Hand'); s.torba.location = h + V((0, 0, -.305)); s.torba.rotation_euler = (math.radians(4 * math.sin(2 * math.pi * t / s.sure)), 0, 0)
 
 
 class DuvarPlank:
@@ -507,13 +508,13 @@ class DuvarPlank:
 
 
 class Basamak:
-    sure = 5.2; kas = {'on_bacak': 1, 'kalca': 1}; kam = (-52, 6, -.24, .90, 2.25, .02); BH, BD = .165, .30
-    def __init__(s, i): s.i = i; s.y0 = i.h[B + 'L Foot'].y; s.b0 = s.y0 - .235
+    sure = 5.2; kas = {'on_bacak': 1, 'kalca': 1, 'arka_bacak': .5}; kam = (28, 8, -.22, .92, 2.25, .0); BH, BD = .165, .30
+    def __init__(s, i): s.i = i; s.y0 = i.h[B + 'L Foot'].y; s.b0 = s.y0 - .235; s.rx = -.50 if i.cins == 'k' else -.56
     def esya(s):
         oda(None, bitki=(-1.75, 1.3)); ah = duz('bs', MEŞE, .4, (1.2, 14, 14)); by = duz('by', 'F4F2EC', .6)
         for k in range(4): (lambda y0, y1, z: kutu((-.12, (y0 + y1) / 2, z / 2), (1.12, y0 - y1, z), by, .002))(s.b0 - .30 * k, s.b0 - (.30 * (k + 1) if k < 3 else 3.0), s.BH * (k + 1) - .03); kutu((-.12, s.b0 - .30 * k - .15 + .012, s.BH * (k + 1) - .015), (1.14, .325, .03), ah, .006)
-        for k in range(5): silindir((-.60, s.b0 + .14 - .30 * k, max(0, s.BH * k)), (-.60, s.b0 + .14 - .30 * k, s.BH * k + .92), .012, .012, by)
-        silindir((-.60, s.b0 + .30, .90 - s.BH * .53 + .02), (-.60, s.b0 - 1.2, .90 + s.BH * 4.47 + .02), .024, .024, ah)
+        for k in range(5): silindir((s.rx, s.b0 + .14 - .30 * k, max(0, s.BH * k)), (s.rx, s.b0 + .14 - .30 * k, s.BH * k + .92), .012, .012, by)
+        silindir((s.rx, s.b0 + .30, .90 - s.BH * .53 + .02), (s.rx, s.b0 - 1.2, .90 + s.BH * 4.47 + .02), .024, .024, ah)
     def caba(s, t): return egri(t, (0, .15), (.5, .2), (1.1, 1), (1.9, 1), (2.4, .25), (2.9, .3), (3.4, .9), (4.0, .8), (4.7, .15))
     def poz(s, t):
         i = s.i; a0 = i.h[B + 'L Foot'].z; ust, D = s.BH, -.30
@@ -526,22 +527,22 @@ class Basamak:
         kr = egri(t, (.9, 0), (1.45, 24), (1.75, 30), (2.2, 0)); ki = egri(t, (2.75, 0), (3.5, 14), (3.8, 20), (4.6, 0))
         ay = {'L': {'y': fy(L), 'z': fz(L), 'egim': egri(t, (2.75, 0), (3.3, 22), (3.6, 0))}, 'R': {'y': fy(R), 'z': fz(R) + .16 * math.sin(math.radians(kr)) * (1 - R[0]) , 'egim': kr if t < 2.4 else ki * R[0]}}
         if t >= 2.4: ay['R']['z'] += .16 * math.sin(math.radians(ki)) * R[0]
-        gy = s.y0 + D * g; el = V((-.60 + .02, gy - .26, .945 + .55 * (-(gy - .26) + s.b0 + .30 - .30) + .02))
+        gy = s.y0 + D * g; ey = gy - (.17 if i.cins == 'k' else .20); el = V((s.rx + .012, ey, 1.022 + .55 * (s.b0 - ey)))
         sal = egri(t, (.2, 4), (1.0, -14), (2.0, 4), (2.8, 4), (3.5, 16), (4.5, 4))
         return {'kalca': (gy - .01, i.kalca0.z - .010 + ust * yk - cok), 'govde': [le * .8, le, le, le, le * .5, le * .3 + 4], 'ayak': ay,
                 'kol': {'R': {'hedef': el, 'dirsek': (.6, .7, -.3), 'el': ((.1, -1, .5), (.3, -.3, -1)), 'kavra': 38}, 'L': {'yon': (sal, sal + 14)}}}
 
 
 class Superman:
-    sure = 7.2; kas = {'bel': 1, 'kalca': .7}; kam = (-24, 13, -.02, .16, 2.42, 0)
+    sure = 7.2; kas = {'bel': 1, 'kalca': .7, 'sirt': .4}; kam = (-24, 13, -.02, .16, 2.42, 0)
     def __init__(s, i): s.i = i; s.hz = .115; s.hz += mindere_oturt(i, s)
     def esya(s): oda(0, (.85, 2.3), bitki=(-1.75, 1.0)); kutu((0, s.i.nokta('Head').y - .07 if hasattr(s.i, 'D') else -.6, .028), (.26, .20, .034), duz('hav', 'F4EFE6', .95), .014)
     def ab(s, t): return egri(t, (.2, 0), (1.2, 1), (2.7, 1), (3.5, 0)), egri(t, (3.8, 0), (4.8, 1), (6.3, 1), (7.1, 0))
     def caba(s, t): return .15 + .85 * max(s.ab(t))
     def poz(s, t):
         i = s.i; a, b = s.ab(t); m = max(a, b); hz = s.hz; hy = .12
-        def bacak(q): r = math.radians(1.5 + 13 * q); L = i.bacak - .006; return {'y': hy + math.cos(r) * L, 'z': hz - .012 + math.sin(r) * L - .035 * (1 - q), 'egim': 158, 'parmak': 150, 'diz': (0, -1), 'acik': 0}
-        kol = lambda q: {'yon': (90 + 17 * q - 2, 91 + 17 * q), 'yan': (.10, .02), 'el': ((0, -1, .22 * q), (0, -.2 * q, -1)), 'kavra': 5}
+        def bacak(q): r = math.radians(.3 + 7.2 * q); L = i.bacak - .006; return {'y': hy + math.cos(r) * L, 'z': hz - .012 + math.sin(r) * L - .048 * (1 - q), 'egim': 158, 'parmak': 150, 'diz': (0, -1), 'acik': 0}
+        kol = lambda q: {'yon': (77 + 27 * q, 79 + 27 * q), 'yan': (.10, .02), 'el': ((0, -1, .22 * q), (0, -.2 * q, -1)), 'kavra': 5}
         return {'kalca': (hy, hz), 'govde': [90, 89 - 2 * m, 88 - 4 * m, 87 - 6 * m, 86 - 7 * m, 84 - 5 * m], 'burk': 3 * (a - b), 'ayak': {'L': bacak(b), 'R': bacak(a)}, 'kol': {'L': kol(a), 'R': kol(b)}}
 
 
@@ -623,7 +624,7 @@ class LastikGogus:
     def caba(s, t): return .2 + .8 * dalga(t, s.sure)
     def poz(s, t):
         i = s.i; S = dalga(t, s.sure); y = i.h[B + 'L Foot'].y; Z = i.h[B + 'L UpperArm'].z - .05; O = i.h[B + 'L UpperArm']; w = lambda sx: V((sx * lerp(O.x + .10, .14, S), O.y - lerp(.10, i.kol * .95, S), Z - lerp(.06, .02, S)))
-        return ayakta(i, kalca=(y - .03, i.kalca0.z - .035), govde=[3, 4, 4, 4, 1, 0], ayak={'L': {'y': y - .20, 'x': .02}, 'R': {'y': y + .22, 'x': .02, 'egim': 0}}, kol={q: {'hedef': w(1 if q == 'L' else -1), 'dirsek': (1, .45, -.45), 'el': ((-.08, -1, 0), (0, 0, -1)), 'kavra': 66} for q in 'LR'})
+        return ayakta(i, kalca=(y - .03, i.kalca0.z - .035), govde=[3, 4, 4, 4, 1, 0], ayak={'L': {'y': y - .20, 'x': .02}, 'R': {'y': y + .22, 'x': .02, 'egim': 0}}, kol={q: {'hedef': w(1 if q == 'L' else -1), 'dirsek': (.75, .3, -1), 'el': ((-.08, -1, 0), (0, 0, -1)), 'kavra': 66} for q in 'LR'})
     def sonra(s, t):
         i = s.i; a, b = i.avuc('L')[0], i.avuc('R')[0]; z = i.nokta('L UpperArm').z - .115; y = i.nokta('Spine2').y; g = .165 if i.cins == 'k' else .20; k = lambda x, d, h=0: V((x, y + d, z + h))
         s.b.kur([a, a.lerp(k(g + .02, -.05), .6), k(g + .012, .0), k(g - .02, .085), k(g * .5, .135), k(0, .142), k(-g * .5, .135), k(-g + .02, .085), k(-g - .012, .0), b.lerp(k(-g - .02, -.05), .6), b], i)
@@ -732,18 +733,23 @@ class YanaAdim:
 
 class YanaBacak:
     sure = 3.8; kas = {'kalca_yan@L': 1, 'kalca@L': .6}; kam = (34, 7, -.12, .82, 2.05, .0)
-    def __init__(s, i): s.i = i; s.y = i.h[B + 'L Foot'].y; s.el = .97
-    def esya(s): oda(None, bitki=(-1.75, 1.6)); sandalye(-.31 + .29, .41, -1, .13)
+    def __init__(s, i): s.i = i; s.y = i.h[B + 'L Foot'].y; s.el = .97; s.ey = -.262 if i.cins == 'k' else -.285
+    def esya(s): oda(None, bitki=(-1.75, 1.6)); sandalye(s.ey - .36, .41, 1, .13)
     def caba(s, t): return .2 + .8 * dalga(t, s.sure)
     def poz(s, t):
         i = s.i; S = dalga(t, s.sure); f = math.radians(26 * S); L = i.bacak - .004; hx = i.h[B + 'L Thigh'].x; kz = i.kalca0.z - .008; x = -.05 * ease(min(1, t / .4)) * 0 - .045
-        return {'x': x, 'kalca': (s.y - .015, kz), 'govde': [3, 3, 3, 3, 0, 0], 'ayak': {'R': {'y': s.y, 'dx': -.02}, 'L': {'y': s.y - .01 - .02 * S, 'z': kz - math.cos(f) * L + .004 + .012 * S, 'dx': x + math.sin(f) * L - .02 * (1 - S), 'acik': .2}}, 'kol': {q: {'hedef': V((.15 * (1 if q == 'L' else -1), -.285, s.el + .035)), 'dirsek': (.7, .8, -.3), 'el': ((0, -1, -.1), (0, 0, -1)), 'kavra': 22} for q in 'LR'}}
+        return {'x': x, 'kalca': (s.y - .015, kz), 'govde': [3, 3, 3, 3, 0, 0], 'ayak': {'R': {'y': s.y, 'dx': -.02}, 'L': {'y': s.y - .01 - .02 * S, 'z': kz - math.cos(f) * L + .004 + .012 * S, 'dx': x + math.sin(f) * L - .02 * (1 - S), 'acik': .2}}, 'kol': {q: {'hedef': V((.15 * (1 if q == 'L' else -1), s.ey, s.el + .035)), 'dirsek': (.7, .8, -.3), 'el': ((0, -1, -.1), (0, 0, -1)), 'kavra': 22} for q in 'LR'}}
 
 
 class DortAyak:
     """Dizler kalçanın, eller omzun altında."""
-    kam = (-20, 9, .0, .38, 1.95, 0); diz = 0
-    def __init__(s, i): s.i = i; s.hz = i.L1 + .052; s.hy = .30; s.ky = s.hy; s.w = None; i.poz(s.poz(0)); O = i.nokta('L UpperArm'); s.w = V((O.x, O.y - .02, .052))
+    kam = (-20, 9, .0, .38, 1.95, 0); anlar = {0: 0}
+    def __init__(s, i): s.i = i; s.hz = i.L1 + .052; s.hy = .30; s.ky = s.hy; s.w = None; s.ek = {0: 0, 1: 0, -1: 0}; s.kur()
+    def kur(s):  # gövde eğimi: omuz, düz kolun avucu mindere tam bastığı yükseklikte
+        for u, t in s.anlar.items():
+            for _ in range(6): s.i.poz(s.poz(t)); O = s.i.nokta('L UpperArm'); s.ek[u] += math.degrees(((O.z - (.064 + s.i.kol * .985))) / .46)
+            if u == 0: s.i.poz(s.poz(t)); O = s.i.nokta('L UpperArm'); w = V((O.x, O.y - .01, .064))
+        s.w = w
     def esya(s): oda(.05, (.85, 2.1), bitki=(-1.75, .95))
     def taban(s, g):
         i = s.i; ay = {'y': s.hy + i.L2 * .995, 'z': .062, 'egim': 162, 'parmak': 156, 'diz': (-.15, -1), 'acik': 0}
@@ -756,7 +762,7 @@ class KusKopek(DortAyak):
     def ab(s, t): return egri(t, (.2, 0), (1.2, 1), (2.5, 1), (3.3, 0)), egri(t, (3.6, 0), (4.6, 1), (5.9, 1), (6.7, 0))
     def caba(s, t): return .25 + .75 * max(s.ab(t))
     def poz(s, t):
-        a, b = s.ab(t); i = s.i; p = s.taban([87, 86, 85, 84, 82, 78]); p['burk'] = 2 * (a - b)
+        a, b = s.ab(t); i = s.i; p = s.taban([x + s.ek[0] for x in (87, 86, 85, 84, 82, 78)]); p['burk'] = 2 * (a - b)
         for q, k, m in (('L', a, b), ('R', b, a)):  # k: bu yanın kolu, m: bu yanın bacağı
             if k > 0:
                 w = V(p['kol'][q]['hedef']) if s.w is not None else V((0, 0, 0)); O = i.h[B + 'L UpperArm']; sx = 1 if q == 'L' else -1; uc = V((sx * (O.x + .02), s.w.y + .02 - i.kol * .97, s.hz + .06)); yol = w.lerp(uc, k); yol.z += .06 * math.sin(math.pi * k)
@@ -767,11 +773,11 @@ class KusKopek(DortAyak):
 
 
 class KediDeve(DortAyak):
-    sure = 6.0; kas = {'bel': 1, 'sirt': .7, 'karin': .6}; kam = (-16, 7, -.02, .40, 1.85, 0)
+    anlar = {0: 0, 1: 2.0, -1: 4.8}; sure = 6.0; kas = {'bel': 1, 'sirt': .7, 'karin': .6}; kam = (-16, 7, -.02, .40, 1.85, 0)
     def caba(s, t): return .7 + .3 * math.sin(2 * math.pi * t / s.sure)
     def poz(s, t):
         k = egri(t, (.2, 0), (1.5, 1), (2.6, 1), (4.4, -1), (5.2, -1), (6.0, 0)); d, c = max(k, 0), max(-k, 0)
-        f = lambda n, u, a: n + (u - n) * d + (a - n) * c; g = [f(87, 62, 103), f(86, 72, 97), f(85, 96, 84), f(84, 116, 74), f(82, 140, 52), f(78, 150, 40)]; p = s.taban(g); p['kalca'] = (s.hy + .0, s.hz + .01 * d - .008 * c); return p
+        f = lambda n, u, a: n + (u - n) * d + (a - n) * c; e = s.ek[0] + (s.ek[1] - s.ek[0]) * d + (s.ek[-1] - s.ek[0]) * c; g = [f(87, 62, 103), f(86, 72, 97), f(85, 96, 84), f(84, 116, 74), f(82, 140, 52), f(78, 150, 40)]; p = s.taban([x + e for x in g]); p['kalca'] = (s.hy + .0, s.hz + .01 * d - .008 * c); return p
 
 
 class OluBocek:
@@ -804,28 +810,30 @@ class ArkaBacakGerme:
     def caba(s, t): return .3 + .5 * egri(t, (.2, 0), (1.8, 1), (4.2, 1), (5.4, 0))
     def poz(s, t):
         i = s.i; S = egri(t, (.2, 0), (1.8, 1), (4.2, 1), (5.4, 0)); g = lerp(4, 33, S) + math.sin(2 * math.pi * t / 2.8) * .6 * S; hz = .505; hy = s.hy; ot = hy - math.sqrt(max(.01, (i.bacak * .985) ** 2 - (hz - .085) ** 2))
-        diz = lambda sx: V((sx * -1 * 0 + sx * .11 * 1.0, 0, 0)); w = lambda sx: V((-.105 + sx * .035, lerp(hy - .20, hy - .33, S), hz + .105))
+        diz = lambda sx: V((sx * -1 * 0 + sx * .11 * 1.0, 0, 0)); w = lambda sx: V((-.13 if sx < 0 else lerp(.10, -.055, S), lerp(hy - .24, hy - .34, S), hz + .105))
         return {'kalca': (hy, hz), 'govde': [g * .9, g, g * 1.02, g * 1.02, g * .8, g * .5], 'ayak': {'L': {'y': ot, 'z': .085, 'egim': -26, 'diz': (-.3, 1), 'acik': .03}, 'R': {'y': s.y - .06}}, 'kol': {q: {'hedef': w(1 if q == 'L' else -1), 'dirsek': (.8, .5, -.3), 'el': ((-.2, -1, -.05), (0, 0, -1)), 'kavra': 10} for q in 'LR'}}
 
 
 class BaldirGerme:
     sure = 5.6; kas = {'baldir@L': 1}; kam = (20, 5, -.22, .82, 2.02, 0)
-    def __init__(s, i): s.i = i; O = i.h[B + 'L UpperArm']; s.w = V((O.x + .02, -.62, O.z - .10)); s.yuz = -.62 - .034; s.y = i.h[B + 'L Foot'].y
+    def __init__(s, i): s.i = i; O = i.h[B + 'L UpperArm']; s.w = V((O.x + .02, -.62, O.z - .10)); s.y = i.h[B + 'L Foot'].y; i.poz(s.poz(0)); q = i.nokta('L UpperArm'); s.w = V((q.x + .015, q.y - i.kol * .965, q.z - .09)); s.yuz = s.w.y - .034
     def esya(s): oda(None, on_duvar=s.yuz, bitki=(-1.8, 1.1))
     def caba(s, t): return .3 + .5 * egri(t, (.2, 0), (1.6, 1), (4.2, 1), (5.4, 0))
     def poz(s, t):
-        i = s.i; S = egri(t, (.2, 0), (1.6, 1), (4.2, 1), (5.4, 0)); a = lerp(9, 19, S) + math.sin(2 * math.pi * t / 2.8) * .3 * S; ar = .34; L = i.bacak - .003; r = math.radians(a + 6); hy = ar - math.sin(r) * L; hz = i.h[B + 'L Foot'].z + math.cos(r) * L
-        return {'kalca': (hy, hz), 'govde': [a - 3, a - 2, a - 1, a - 1, a - 8, a - 12], 'ayak': {'L': {'y': ar, 'x': 0}, 'R': {'y': -.17}}, 'kol': {q: {'hedef': V((s.w.x * (1 if q == 'L' else -1), s.w.y, s.w.z)), 'dirsek': (.55, .3, -.8), 'el': ((.08, 0, 1), (0, -1, 0)), 'kavra': 3} for q in 'LR'}}
+        i = s.i; S = egri(t, (.2, 0), (1.6, 1), (4.2, 1), (5.4, 0)); a = lerp(11.5, 19, S) + math.sin(2 * math.pi * t / 2.8) * .3 * S; ar = .34; L = i.bacak - .003; r = math.radians(a + 6); hy = ar - math.sin(r) * L; hz = i.h[B + 'L Foot'].z + math.cos(r) * L
+        return {'kalca': (hy, hz), 'govde': [a - 3, a - 2, a - 1, a - 1, a - 8, a - 12], 'ayak': {'L': {'y': ar, 'x': 0}, 'R': {'y': -.12}}, 'kol': {q: {'hedef': V((s.w.x * (1 if q == 'L' else -1), s.w.y, s.w.z)), 'dirsek': (.45, .2, -1), 'el': ((.08, 0, 1), (0, -1, 0)), 'kavra': 3} for q in 'LR'}}
 
 
 class OnBacakGerme:
     sure = 5.6; kas = {'on_bacak@L': 1}; kam = (-38, 5, -.06, .84, 2.02, 0)
-    def __init__(s, i): s.i = i; s.y = i.h[B + 'L Foot'].y
-    def esya(s): oda(None, bitki=(-1.75, 1.3)); sandalye(-.33 + .29, .41, -1, .13)
+    def __init__(s, i): s.i = i; s.y = i.h[B + 'L Foot'].y; s.om = None; s.ey = -.262 if i.cins == 'k' else -.295; i.poz(s.poz(0)); s.om = i.nokta('L UpperArm').copy()
+    def esya(s): oda(None, bitki=(-1.75, 1.3)); sandalye(s.ey - .36, .41, 1, .13)
     def caba(s, t): return .3 + .5 * egri(t, (.2, .3), (1.6, 1), (4.2, 1), (5.4, .3))
     def poz(s, t):
-        i = s.i; S = egri(t, (.2, 0), (1.6, 1), (4.2, 1), (5.4, 0)); hz = i.kalca0.z - .008; hy = s.y - .01; hx = i.h[B + 'L Thigh'].x; d = math.radians(lerp(-2, 6, S)); K = V((hx, hy + math.sin(d) * i.L1 - .02, hz - math.cos(d) * i.L1)); f = math.radians(lerp(118, 139, S)); A = K + V((0, math.sin(f) * i.L2, -math.cos(f) * i.L2))
-        return {'x': -.04, 'kalca': (hy, hz), 'govde': [2, 2, 2, 2, 0, 0], 'ayak': {'R': {'y': s.y, 'dx': -.02}, 'L': {'y': A.y, 'z': A.z, 'dx': -.04, 'egim': 128 - 20 * (1 - S), 'diz': (0, -1), 'acik': 0}}, 'kol': {'R': {'hedef': V((-.14, -.305, 1.005)), 'dirsek': (.7, .8, -.3), 'el': ((0, -1, -.1), (0, 0, -1)), 'kavra': 22}, 'L': {'hedef': V((hx + .02, A.y + .035, A.z + .085)), 'dirsek': (.5, 1, .1), 'el': ((-.12, -.25, -1), (-.3, -1, .2)), 'kavra': 46}}}
+        i = s.i; S = egri(t, (.2, 0), (1.6, 1), (4.2, 1), (5.4, 0)); hz = i.kalca0.z - .008; hy = s.y - .01; hx = i.h[B + 'L Thigh'].x; d = math.radians(lerp(-2, 6, S)); K = V((hx, hy + math.sin(d) * i.L1 - .02, hz - math.cos(d) * i.L1)); f = math.radians(lerp(141, 153, S)); A = K + V((0, math.sin(f) * i.L2, -math.cos(f) * i.L2))
+        # el ayak bileğini hep tutar: bilek ekleminden omza doğru bir avuç geride
+        q = V((hx - .04, A.y, A.z)); u = ((s.om or V((.13, .09, 1.37))) - q).normalized(); el = q + u * .092 + V((.014, .012, 0))
+        return {'x': -.04, 'kalca': (hy, hz), 'govde': [2, 2, 2, 2, 0, 0], 'ayak': {'R': {'y': s.y, 'dx': -.02}, 'L': {'y': A.y, 'z': A.z, 'dx': -.04, 'egim': 128 - 20 * (1 - S), 'diz': (0, -1), 'acik': 0}}, 'kol': {'R': {'hedef': V((-.14, s.ey, 1.005)), 'dirsek': (.7, .8, -.3), 'el': ((0, -1, -.1), (0, 0, -1)), 'kavra': 22}, 'L': {'hedef': el, 'dirsek': (.5, 1, .1), 'el': (tuple(-u), (-.35, -1, -.2)), 'kavra': 52}}}
 
 
 YENI = {'lastik-otur-kalk': LastikOturKalk, 'lastik-cekis': LastikCekis, 'lastik-gogus': LastikGogus, 'lastik-acis': LastikAcis, 'lastik-biseps': LastikBiseps, 'lastik-yana': LastikYana,
