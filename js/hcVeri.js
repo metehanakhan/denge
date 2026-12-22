@@ -17,7 +17,9 @@ const gunKaydi = (s, t) => (s.gunler[t] ??= { ogun: { kahvalti: [], ogle: [], ak
 // ---------- Kaynak adı: paket adından okunur ad
 const KAYNAK_AD = [
   [/huawei\.health|com\.huawei/i, 'Huawei Health'], [/healthsync|health\.sync|appyhapps/i, 'Health Sync'], [/samsung/i, 'Samsung Health'],
-  [/xiaomi|mi\.health|mifit|zepp/i, 'Mi Fitness / Zepp'], [/google\.android\.apps\.fitness|fit\b/i, 'Google Fit'], [/fitbit/i, 'Fitbit'],
+  // Telefonun kendi sayacı: Haziran 2026'ya dek "android", sonra cihaza özel com.android.healthconnect.phone.* (Android belgesi)
+  [/^android$|healthconnect\.phone/i, 'Telefon'], [/xiaomi|mi\.health|mifit|mi fitness/i, 'Mi Fitness'], [/zepp|huami|amazfit/i, 'Zepp'],
+  [/google\.android\.apps\.fitness|google fit|\.fit\b/i, 'Google Fit'], [/fitbit|google health/i, 'Google Health'],
   [/garmin/i, 'Garmin Connect'], [/withings/i, 'Withings'], [/renpho/i, 'Renpho'], [/strava/i, 'Strava'], [/kiloa|denge|io\.github\.denge/i, 'Kiloa'],
 ];
 export function kaynakAdi(ham) {
@@ -75,39 +77,54 @@ export function egzersizBirlestir(s, workouts, kg = s.profil.kilo) {
   return n;
 }
 
-/** Uyku: oturumlar (8.x 'sleep' örnekleri, evreler varsa stages) → saglikVeri.uyku. Elle girilen gece önceliklidir. */
+/** Uyku: oturumlar (8.x 'sleep' örnekleri, evreler varsa stages) → saglikVeri.uyku. Elle girilen gece önceliklidir.
+ *  Bir gece = aralarında en çok 3 saat uyanıklık olan parçalar; aradaki boşluk uyku sayılmaz. Öğle uykusu geceye katılmaz,
+ *  sekerleme (dk) olarak ayrı durur. Aynı geceyi iki uygulama yazdıysa (ör. Health Sync ve Google Health) yalnız biri alınır. */
+const UYKU_ARA = 180; // dk
 export function uykuBirlestir(s, ornekler) {
-  const geceler = {};
+  const kaynaklar = {};
   for (const x of ornekler || []) {
     if (kendiKaydimiz(x)) continue;
     const bas = new Date(x.startDate), son = new Date(x.endDate);
     if (!(son > bas)) continue;
-    const t = gunAnahtari(son); // gece, uyanılan güne yazılır
-    const ge = (geceler[t] ??= { bas, son, uyanik: 0, derin: 0, rem: 0, evreli: false, kaynak: x.sourceName || x.sourceId });
-    if (bas < ge.bas) ge.bas = bas;
-    if (son > ge.son) ge.son = son;
     const dk = (son - bas) / 60000;
-    if (x.sleepState === 'awake') ge.uyanik += dk;
-    if (x.sleepState === 'deep') ge.derin += dk;
-    if (x.sleepState === 'rem') ge.rem += dk;
+    const p = { bas, son, uyanik: x.sleepState === 'awake' ? dk : 0, derin: x.sleepState === 'deep' ? dk : 0, rem: x.sleepState === 'rem' ? dk : 0, evreli: ['deep', 'rem', 'light'].includes(x.sleepState) };
     for (const e of x.stages || []) {
-      ge.evreli = true;
+      p.evreli = true;
       const edk = e.durationMinutes ?? (new Date(e.endDate) - new Date(e.startDate)) / 60000;
-      if (e.stage === 'awake') ge.uyanik += edk;
-      else if (e.stage === 'deep') ge.derin += edk;
-      else if (e.stage === 'rem') ge.rem += edk;
+      if (['awake', 'deep', 'rem'].includes(e.stage)) p[{ awake: 'uyanik', deep: 'derin', rem: 'rem' }[e.stage]] += edk;
     }
-    if (['deep', 'rem', 'light'].includes(x.sleepState)) ge.evreli = true;
+    (kaynaklar[x.sourceId || x.sourceName || '?'] ??= { ad: x.sourceName || x.sourceId, l: [] }).l.push(p);
+  }
+  // Kaynak kaynak bloklar; blok, uyanılan güne yazılır
+  const gunler = {};
+  for (const { ad, l } of Object.values(kaynaklar)) {
+    l.sort((a, b) => a.bas - b.bas || b.son - a.son);
+    const bloklar = [];
+    for (const p of l) {
+      const o = bloklar.at(-1);
+      if (o && p.son <= o.son) continue; // aynı oturumun tekrarı ya da içinde kalan parça
+      if (o && (p.bas - o.son) / 60000 <= UYKU_ARA) {
+        o.uyanik += p.uyanik + Math.max(0, (p.bas - o.son) / 60000); o.derin += p.derin; o.rem += p.rem; o.evreli ||= p.evreli; o.son = p.son;
+      } else bloklar.push({ ...p, kaynak: ad });
+    }
+    for (const o of bloklar) {
+      o.uyku = (o.son - o.bas) / 60000 - o.uyanik;
+      const sa = o.bas.getHours();
+      o.gunduz = o.uyku < 180 && sa >= 10 && sa < 20;
+      ((gunler[gunAnahtari(o.son)] ??= {})[ad] ??= []).push(o);
+    }
   }
   s.saglikVeri ??= {};
   const l = (s.saglikVeri.uyku ??= []);
   let n = 0;
-  for (const [t, ge] of Object.entries(geceler)) {
-    const toplam = (ge.son - ge.bas) / 60000;
-    const uyku = toplam - ge.uyanik;
-    if (uyku < 60 || toplam > 16 * 60) continue;
-    const kayit = { t, yatis: saatDk(ge.bas), kalkis: saatDk(ge.son), saat: Math.round((uyku / 60) * 10) / 10, kaynak: 'hc', kaynakAd: kaynakAdi(ge.kaynak),
-      ...(ge.evreli && uyku > 0 ? { derin: Math.round((ge.derin / uyku) * 100), rem: Math.round((ge.rem / uyku) * 100) } : {}) };
+  for (const [t, kay] of Object.entries(gunler)) {
+    const gece = (bl) => bl.filter((o) => !o.gunduz && o.uyku >= 60 && (o.son - o.bas) / 60000 <= 16 * 60).sort((a, b) => b.uyku - a.uyku)[0];
+    const aday = Object.values(kay).map((bl) => ({ bl, g: gece(bl) })).filter((x) => x.g).sort((a, b) => (b.g.evreli - a.g.evreli) || (b.g.uyku - a.g.uyku))[0];
+    if (!aday) continue;
+    const ge = aday.g, sekerleme = Math.round(aday.bl.filter((o) => o.gunduz && o.uyku >= 10).reduce((a, o) => a + o.uyku, 0));
+    const kayit = { t, yatis: saatDk(ge.bas), kalkis: saatDk(ge.son), saat: Math.round((ge.uyku / 60) * 10) / 10, kaynak: 'hc', kaynakAd: kaynakAdi(ge.kaynak),
+      ...(ge.evreli ? { derin: Math.round((ge.derin / ge.uyku) * 100), rem: Math.round((ge.rem / ge.uyku) * 100) } : {}), ...(sekerleme ? { sekerleme } : {}) };
     const i = l.findIndex((x) => x.t === t);
     if (i >= 0 && l[i].kaynak !== 'hc') continue; // elle girilen (ya da düzeltilen) gece
     if (i >= 0) { if (JSON.stringify(l[i]) !== JSON.stringify(kayit)) { l[i] = kayit; n++; } } else { l.push(kayit); n++; }

@@ -71,6 +71,29 @@ test('uyku: oturum + evreler → uyanılan güne bir gece; elle girilen ya da d�
   assert.equal(s.saglikVeri.uyku[0].yatis, '00:15');
 });
 
+test('uyku: öğle uykusu geceye katılmaz, gece uyanıp yeniden uyumak bölmez; aynı geceyi iki uygulama yazınca biri alınır', () => {
+  const o = (b, s1, e, s2, sourceId = 'nl.appyhapps.healthsync', ek = {}) => ({ startDate: yerel(b, s1), endDate: yerel(e, s2), sourceId, ...ek });
+  const s = bos();
+  hv.uykuBirlestir(s, [o('2026-12-20', '23:30', '2026-12-21', '07:00'), o('2026-12-21', '14:00', '2026-12-21', '15:00')]);
+  assert.deepEqual(s.saglikVeri.uyku, [{ t: '2026-12-21', yatis: '23:30', kalkis: '07:00', saat: 7.5, kaynak: 'hc', kaynakAd: 'Health Sync', sekerleme: 60 }]);
+  // 02:00-03:00 uyanık: tek gece, aradaki saat uyku değil
+  const b = bos();
+  hv.uykuBirlestir(b, [o('2026-12-20', '23:00', '2026-12-21', '02:00'), o('2026-12-21', '03:00', '2026-12-21', '07:00')]);
+  assert.deepEqual([b.saglikVeri.uyku[0].yatis, b.saglikVeri.uyku[0].kalkis, b.saglikVeri.uyku[0].saat], ['23:00', '07:00', 7]);
+  // Yalnız öğle uykusu gelen gün "1 saat uyudu" diye yazılmaz (gece saati takılmamış)
+  const y = bos();
+  assert.equal(hv.uykuBirlestir(y, [o('2026-12-21', '14:00', '2026-12-21', '15:20')]), 0);
+  // İki kaynak: evreli olan, evreler ikiye katlanmadan
+  const evre = { stages: [{ startDate: yerel('2026-12-21', '00:00'), endDate: yerel('2026-12-21', '02:00'), stage: 'deep', durationMinutes: 120 }] };
+  const k = bos();
+  hv.uykuBirlestir(k, [o('2026-12-20', '23:30', '2026-12-21', '07:30', 'com.fitbit.FitbitMobile'), o('2026-12-20', '23:30', '2026-12-21', '07:30', undefined, evre)]);
+  assert.deepEqual([k.saglikVeri.uyku.length, k.saglikVeri.uyku[0].saat, k.saglikVeri.uyku[0].derin, k.saglikVeri.uyku[0].kaynakAd], [1, 8, 25, 'Health Sync']);
+});
+
+test('kaynak adı: telefonun kendi sayacı (eski ve yeni paket adı), Google Health, Zepp', () => {
+  for (const [p, ad] of [['android', 'Telefon'], ['com.android.healthconnect.phone.a1b2', 'Telefon'], ['com.fitbit.FitbitMobile', 'Google Health'], ['com.huami.watch.hmwatchmanager', 'Zepp'], ['com.xiaomi.wearable', 'Mi Fitness'], ['com.google.android.apps.fitness', 'Google Fit']]) assert.equal(hv.kaynakAdi(p), ad, p);
+});
+
 test('dinlenme nabzı: gün başına bir kayıt, elle girilen gün öncelikli; 4 haftada ≥ 3 atım düşüş tartı dışı zafer', () => {
   const s = bos();
   s.saglikVeri.nabiz = [{ t: '2026-11-03', deger: 80 }];
