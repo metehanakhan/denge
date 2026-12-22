@@ -7,6 +7,7 @@ import { tahmin, modelKur, modelVar, sadelestirZ } from './mebraZeka.js';
 import { sinyaller, ACIL, YUMUSAK } from './mebraGuvenlik.js';
 import { yonetCevabi } from './mebraYonet.js';
 import { konuSec } from './mebraDanisma.js';
+import { sohbetKur } from './mebraBanka.js';
 import { gunluk, krizDevam, GUNLUK_SINIF } from './mebraGunluk.js';
 import { acilDurum, sekerDurumu, ACIL_NOT, ACIL_SORU, acilSade, ACIK_KRIZ, krizDegil, NEDEN_YAZ, DEYIM, YARDIM, GECMIS, BILGI_SORUSU } from './mebraAcil.js';
 import { komutCevabi, kartIslet, yemekAnlatimi, sorguEk, besinKalemleri, kartDurumu, KOMUT_IPUCU, sayilariCevir, ekAyir } from './mebraKomut.js';
@@ -17,7 +18,7 @@ import { soruBul } from './mebraSorular.js';
 import { anahtar } from './store.js';
 
 let V = { yer: {}, yeni: {}, ek: {} };
-export function bilgiKur(v) { V = typeof v === 'string' ? JSON.parse(v) : v; }
+export function bilgiKur(v) { V = typeof v === 'string' ? JSON.parse(v) : v; sohbetKur(V.sohbet); }
 // Model ve bilgi dosyası sohbet ilk açıldığında okunur (uygulama açılışını ağırlaştırmaz); servis çalışanı ikisini de saklar.
 // Okunamazsa asistan eski kural motoruyla çalışır; bir sonraki soruda yeniden denenir.
 let yukleme = null;
@@ -458,12 +459,13 @@ export function karar(metin, s, b, sec) {
     const guvenliMi = !sinyaller(n).length && !ACIK_KRIZ.test(n) && !acilDurum(acilSade(n));
     const kd = !ic && b.krizSon && (guvenliMi || /^(evet|hayir)/.test(n)) ? krizDevam(n, b.krizSon) : null; if (kd) return { sonuc: { ...C(''), ...kd } };
     // Modelin güvenlik sınıflarına verdiği toplam olasılık yüksekse danışma ve hazırlama katmanı araya girmez; karar güvenlik katmanınındır
-    const tm = guvenliMi ? tahmin(metin, 25) : []; const kusku = tm.reduce((a, x) => a + (x.e === 'n:kriz' || GUVENLIK_SINIF.has(x.e.slice(2)) && !['n:zararsizBelirti', 'n:masumYeme', 'n:hekimeGit'].includes(x.e) || ['n:uzunAclik', 'n:asiriDusukKalori', 'n:cocukDiyet', 'n:hamileZayiflama'].includes(x.e) ? x.p : 0), 0);
+    const tm = guvenliMi ? tahmin(metin, 40) : []; const kusku = tm.reduce((a, x) => a + (x.e === 'n:kriz' || GUVENLIK_SINIF.has(x.e.slice(2)) && !['n:zararsizBelirti', 'n:masumYeme', 'n:hekimeGit'].includes(x.e) || ['n:uzunAclik', 'n:asiriDusukKalori', 'n:cocukDiyet', 'n:hamileZayiflama'].includes(x.e) ? x.p : 0), 0);
     // Uygulama komutu (kayıt, düzeltme, ekran açma, ayar) danışma cevabının önüne geçer; başkası için sorulan soru kişisel cevap almaz
     let kayitsal = false; let komut = guvenliMi && !b.kart && !/(menuden .*(cikar|koy))/.test(n) ? (() => { if (NEDEN_YAZ.test(n) || baskasi(n) || /(^| )(plandaki|planima|planimi|planim|rapor[a-z]*|pdf|depolama[a-z]*|sesli)( |$)/.test(n) && !/(karne|genel|vejet|menu)/.test(n)) return true; const y = yonetCevabi(metin, s, { bugun: anahtar(sec.simdi), saat: (sec.simdi || new Date()).getHours(), sira: b.sayac || 0 }); if (y) return true; if (/(olcusunu|olcumu) nereden|nereden (alacagim|olcecegim)/.test(n)) return true; const k = komutCevabi(metin, s, { bugun: anahtar(sec.simdi), saat: (sec.simdi || new Date()).getHours(), et: tm[0]?.e.startsWith('k-') ? tm[0] : null, b }); kayitsal = k?.w?.tip === 'yazKayit' || k?.w?.eylem?.tip === 'toplu'; return !!k?.w && k.w.tip !== 'eylemSecim' && !/(oner|ne yap|liste|menu|program|hedef koy)/.test(n); })() : false;
     // Dert anlatan cümle ("yürüyüşü zaten yapıyorum", "110 kiloyum nereden başlasam") açık bir kayıt ya da ayar sözü taşımıyorsa komut değildir
     const konuVar = guvenliMi && !b.kart ? konuSec(n, tm) : null;
     if (kayitsal && !baskasi(n) && !/(^| )(ekle|yaz|kaydet|gir|sil|duzelt|degistir|guncelle|ayarla|hatirlat|goster|ac|kapat|baslat|bitir|yap|geri al|isle|yukle|paylas|indir|yedim|ictim|yurudum|kostum|yattim|kalktim|ne yedim|cikar|iptal)[a-z]{0,4}( |$)/.test(n) && n.split(' ').length >= 2 && (konuVar?.p > 0.35 || (b.dn?.tip === 'konu' && /(zaten|sadece|hep|genelde|gibi|falan|kac gun|hangisi|arasinda|yatiyo|oldu( |$)|ne olsun|olur)/.test(n) && !NEDEN_YAZ.test(n)))) komut = false;
+    if (globalThis.IZ) console.log({ komut, kayitsal, kusku, konuVar, guvenliMi });
     const g = guvenliMi ? gunluk(metin, n, s, b, { bugun: anahtar(sec.simdi), saat: (sec.simdi || new Date()).getHours(), X: sec.X, tah: tm.slice(0, 3), genis: tm, ic, kusku: kusku > KUSKU && !krizDegil(n), komut, akista: !!(b.gorusme && !b.gorusme.ara || b.rutin && !b.rutin.ara && !b.rutin.durdu || b.akis) }) : null;
     if (g?.yanlis && !ic && !komut) return { sonuc: yanlisAnlama(s, b, sec.X) };
     if (g?.devret && !ic) return g;

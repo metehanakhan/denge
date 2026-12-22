@@ -33,7 +33,13 @@ for (const x of oku('mevcut')) {
 }
 for (const x of Object.values(ek)) kz(x, [['merak', x.merak], ...Object.entries(x.f)]);
 for (const x of Object.values(yeni)) { if (x.mi && !x.mi.startsWith('f:')) x.mi = git(x.mi); x.il = x.il.map(git); }
+// Danışma sohbeti (js/mebraBanka.js): alt soru başına cevap (c), kayıtlı hâli (v), sonda sorulan (s) ve çip olarak kısa soru (q)
+const sohbet = {};
+for (const x of oku('sohbet')) {
+  const q = x.cip || x.soru.map((z) => z.trim()).filter((z) => /^[A-ZÇĞİÖŞÜ]/.test(z) && /\?$/.test(z) && z.length <= 52).sort((a, b) => a.length - b.length)[0];
+  sohbet[`${x.konu}.${x.alt}`] = { c: duz(x.cevap), ...(x.veri ? { v: duz(x.veri) } : {}), ...(x.son ? { s: duz(x.son) } : {}), ...(q ? { q } : {}) };
+}
 fs.mkdirSync(join(KOK, 'js', 'zeka'), { recursive: true });
-fs.writeFileSync(join(KOK, 'js', 'zeka', 'bilgi.json'), JSON.stringify({ surum: '2026-12-22', yer, yeni, ek }));
+fs.writeFileSync(join(KOK, 'js', 'zeka', 'bilgi.json'), JSON.stringify({ surum: '2026-12-22', yer, yeni, ek, sohbet }));
 fs.writeFileSync(join(KOK, 'docs', 'saglik', 'ASISTAN_KAYNAKLAR.md'), `# Asistanın kaynaklı bilgi konuları\n\nÜreten: \`tools/asistan-egitim/bilgi-uret.mjs\` (elle düzenleme). ${belge.length} konu. Metinler kendi cümlelerimizle yazıldı; yıl yazmayan kaynaklar tarih göstermeyen kurum sayfalarıdır (Aralık 2026'da okundu).\n\n${belge.join('\n')}\n`);
-console.log(Object.keys(yeni).length, 'yeni konu;', Object.keys(ek).length, 'mevcut konu eki;', Object.keys(yer).length, 'yerine geçen;', fs.statSync(join(KOK, 'js', 'zeka', 'bilgi.json')).size, 'bayt');
+console.log(Object.keys(yeni).length, 'yeni konu;', Object.keys(ek).length, 'mevcut konu eki;', Object.keys(yer).length, 'yerine geçen;', Object.keys(sohbet).length, 'sohbet cevabı;', fs.statSync(join(KOK, 'js', 'zeka', 'bilgi.json')).size, 'bayt');

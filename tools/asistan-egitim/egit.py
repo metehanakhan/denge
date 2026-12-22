@@ -35,6 +35,15 @@ def yukle():
         i=x['id']; i='bilgi:'+yer.get(i[6:],i[6:]) if i.startswith('bilgi:') else i
         if i=='n:protein': i='s-protein'
         assert i in V,i; EK.append((i,x['q']))
+    # Danışma konuşması (veri/sohbet): her alt soru bir sınıf (n:dn-konu.alt). Konu açıkken söylenen eksik cümleler, açık konuyu
+    # söyleyen "zq<konu>" ön ekiyle öğretilir; başka işlere ait cümleler de aynı ön ekle verilir ki konu açıkken komut kaçmasın.
+    S=[x for f in sorted(glob.glob(KOK+'sohbet/*.jsonl')) for x in oku(f)]
+    for x in S: e='n:dn-'+x['konu']+'.'+x['alt']; V[e]+=x['soru']
+    r=random.Random(7); hep=[(q,e) for e in sorted(V) for q in V[e] if q]; konular=sorted({x['konu'] for x in S})
+    for x in S:
+        e='n:dn-'+x['konu']+'.'+x['alt']; V[e]+=['zq'+x['konu']+' '+q for q in x['takip']*2+r.sample(x['soru'],6)]
+    for k in konular:
+        for q,e in r.sample(hep,150): V[e].append('zq'+k+' '+q)
     return V,ters,yer,B,M
 
 import json,random,zlib,sys,time,math,numpy as np,torch,torch.nn as nn

@@ -7,7 +7,7 @@ import { gunHedefi, gunToplam, plan, suHedefi, adimHedefi, kayitModu } from './c
 import { sayi, ondalikSabit } from './ui.js';
 import { sadelestirZ } from './mebraZeka.js';
 import { besinKalemleri, sayilariCevir } from './mebraKomut.js';
-import { danisma, danismaTakip } from './mebraDanisma.js';
+import { danisma, danismaTakip, kaloriSorusu } from './mebraDanisma.js';
 import { uretec, uretecTakip, kisitOku, haricMetni } from './mebraUretec.js';
 
 const kcal = (x) => `${sayi(Math.round(x))} kcal`;
@@ -278,6 +278,7 @@ export function gunluk(metin, n, s, b, { bugun, saat = 12, X, akista = false, ta
   const serbest = !b.kart && !b.akis && !b.gorusme && !b.rutin && !b.bilmece && !akista;
   // Son hazırlanan menü, liste ya da program ve açık danışma konusu (js/mebraUretec.js, js/mebraDanisma.js) önce gelir
   if (!b.akis && !b.gorusme && !b.rutin && !b.bilmece && !akista && !kayitModu(s.profil) && !(b.yemeSay > 0) && !kusku && !komut) { const t = baglamdan(metin, n, s, b, { X, bugun, saat, ic }); if (t) return t; }
+  if (serbest && !ic) { const t = kaloriSorusu(n, s, b, bugun); if (t) return t; }
   if (serbest && !ic && !kusku) { const t = (!komut || b.dn?.tip === 'menu') && uretecTakip(metin, n, s, b, { bugun }) || !komut && danismaTakip(metin, n, s, b, { bugun, saat, tah: genis }) ; if (t) return t; }
   if (serbest && !ic) { const t = takipCoz(metin, n, s, b, { X }); if (t) return t; }
   // Kısa cevaplar: son mesajdaki sorunun ya da çiplerin karşılığı

@@ -19,6 +19,8 @@ const SAHNE = {
   coklu: ['45 dakika yürüdüm, 2 bardak su içtim', 'onayla'],
   anlatim: ['ara öğüne 10 badem 3 ceviz', 'evet', 'badem 8di aslında'],
   takip: ['magnezyum takviyesi alayım mı', 'böbreklerimde sorun var bu arada'],
+  danisma: ['yarın akşam düğün var ne yapacağım', 'aç mı gitsem'],
+  dert: ['başaramıyorum galiba, diyetten soğudum'],
   acil: ['babamın yüzü kaydı, konuşamıyor'],
   sorgu: ['bu ay kaç kilo verdim', 'dün akşam ne yedim'],
   yonet: ['Bardak boyumu 330 ml yap', 'evet', 'Akşam öğün payını yüzde 40 yap'],
