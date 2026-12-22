@@ -20,6 +20,7 @@ import { bulunmaEki, yonelmeEki, OLCU_AD } from './beden.js';
 import { ASISTAN_ADI } from './asistanAd.js';
 import { tarifAra, tarifEsle, tarifAdaylari, tarifDetayi, sureYaz, TARIF_ISTEK, KALORI_SORU, hafifAnahtar, tarifGorsel, tarifBilgi, KATEGORI, kategoriBul, kategoriTarifleri, sadeceTur, ONERI_ISTEK, oneriSec, istekAdi, benzerler, RED, EVET, tercihOku, tercihYaz, tercihUnut } from './mebraTarif.js';
 import * as B from './bedenSohbet.js';
+import * as DY from './mebraDiyalog.js'; // eğitilmiş anlama modeli, kaynaklı bilgi ve geniş komutlar (docs/tasarim/ASISTAN_EGITIM.md)
 import { ayristir } from './ayristir.js';
 import { MENU_ISTEK, MENU_TABAN, malzemeyleTarif, yarininMenusu, alisverisListesi, menuMetni, menuTavanlari } from './mebraMenu.js';
 import { besinDeger } from './calc.js';
@@ -2156,14 +2157,22 @@ export const birimBag = (m) => B.birimBag(String(m ?? '')).replace(/(\d) (kcal|g
 
 // Bir kullanıcı mesajına cevap (saf: s ve baglam değişmez). simdi: saat (kalıp seçimi, selam, zaman soruları)
 export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
-  const a = anla(metin, baglam, s);
   const saat = simdi.getHours();
   const bugun = anahtar(simdi);
+  // Eğitilmiş model yüklüyse önce konuşma yöneticisi karar verir (js/mebraDiyalog.js); null ise kural motoru aynen çalışır
+  let a = null; let hazir = null;
+  if (DY.zekaHazir()) {
+    let e0 = null; const eskiAnla = () => (e0 ||= anla(metin, baglam, s));
+    const sx = secici(baglam, saat);
+    const k = DY.karar(metin, s, baglam, { simdi, eskiAnla, X: { ...sx, saat, simdi }, kayitCumlesi });
+    if (k?.sonuc) { hazir = { ...k.sonuc, son: sx.son, kul: sx.kul }; a = { niyet: hazir.niyet, motor: 'zeka', puan: 0, v: eskiAnla().v }; } else a = k?.anla || eskiAnla();
+  } else a = anla(metin, baglam, s);
   // Uzun aradan sonra: "Seni görmeyeli N gün oldu" (gündelik ve güvenlik niyetlerinde değil)
   const ara = baglam.sonGun ? gunFarki(baglam.sonGun, bugun) : 0;
   let sonuc;
   let bYeni = baglam.b || {};
-  if (a.motor === 'beden') {
+  if (hazir) sonuc = hazir;
+  else if (a.motor === 'beden') {
     const c = B.cevapla(a.yonMetin || metin, s, bYeni, { simdi }); // 120/mebran gece: yönlendirilen soru ("Kilo verince beden ne zaman düşer?")
     bYeni = c.baglam;
     sonuc = { metin: c.metin, kartlar: c.kartlar.map((k) => ({ tip: 'beden', ...k })), ciplar: c.ciplar, eylemler: c.eylemler, kayit: c.kayit, adimlar: bedenAdimlari(c), tepki: c.kartlar.length ? 'mutlu' : null, niyet: c.niyet };
@@ -2174,7 +2183,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
   }
   sonuc = diyetisyenKanca(sonuc, a, s, baglam, simdi); // ==== 118/diyetisyen ==== kişisel dokunuş ve görüşme bağlamı
   sonuc = planKanca(sonuc, s, baglam, metin); // ==== 119/mebran-plan ==== rutin görüşmesi ve plan konusu bağlamı
-  let m = K.kisalt(sonuc.metin, sonuc.niyet, s); // 118/anlama: s.mebra.uzunluk 'kisa' ise ilk cümle (kartlar aynı)
+  let m = hazir ? sonuc.metin : K.kisalt(sonuc.metin, sonuc.niyet, s); // 118/anlama: s.mebra.uzunluk 'kisa' ise ilk cümle (kartlar aynı)
   if (m !== sonuc.metin) sonuc.teklif = null; // teklif sorusu kesildiyse "evet" ona bağlanmaz
   if (ara >= 2 && !['kriz', 'yemeSinyali', 'moral', 'hakaret', 'saglik', ...SG.SAGLIK_NIYETLERI].includes(sonuc.niyet)) m = `Seni görmeyeli ${ara} gün oldu. ${m}`;
   const yeni = {
@@ -2202,11 +2211,12 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     gorusme: sonuc.gorusme ?? null, dokunus: sonuc.dokunus || baglam.dokunus || [], // ==== 118/diyetisyen ====
     // ==== 119/mebran-plan ==== rutin görüşmesi, son plan konusu (bir tur) ve son güvenlik anı (yoğun mod 30 gün sunulmaz)
     akis: sonuc.akis ?? null, turEkran: sonuc.turEkran || null, // 120/mebran gece: bekleyen netleştirme ya da görüşme adımı; "Bana göster" ekranı
+    ...(DY.zekaHazir() ? DY.baglamEki(sonuc, baglam) : {}), // son konu ve takibi, bekleyen onay kartı, yarım komut
     rutin: sonuc.rutin ?? null, plan: sonuc.planBag || null, guvenlikGun: ['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? bugun : baglam.guvenlikGun || null,
   };
   // 118/anlama: her cevabın ardından en az üç takip sorusu (niyetin kendi çipleri, eksikse EK_CIP, sonra kişisel öneriler);
   // kriz ve yeme sinyalinde çip yok
-  const guvenli = ['kriz', 'yemeSinyali'].includes(sonuc.niyet) || !!sonuc.w?.acil; // 118/saglik: acil kartında koçluk çipi yok
+  const guvenli = ['kriz', 'yemeSinyali'].includes(sonuc.niyet) || !!sonuc.w?.acil || a.motor === 'zeka'; // 118/saglik: acil kartında koçluk çipi yok
   // ==== 120/mebran ==== senaryo: sıradaki adımın çipi önde (js/mebraSenaryo.js); kayıt modunda kalori çipi yok
   if (!guvenli && a.motor !== 'beden' && !a.akis) { // 120/mebran gece: akış adımı kendi seçenek çiplerini verir
     const sc = SN.sonrakiCipler(sonuc, a, { saat, kayit: kayitModu(s.profil) });
@@ -2222,7 +2232,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     niyet: sonuc.niyet, alan: yeni.alan, motor: a.motor, puan: a.puan,
     metin: birimBag(m), kartlar: (sonuc.kartlar || []).map((k) => ({ ...k, ...(k.neden ? { neden: birimBag(k.neden) } : {}), ...(k.alt ? { alt: birimBag(k.alt) } : {}) })),
     ciplar, eylemler: (sonuc.eylemler || []).slice(0, 2), adimlar: (sonuc.adimlar || []).slice(0, 5).map(birimBag), tepki: sonuc.tepki || null, kayit: sonuc.kayit || null,
-    w: sonuc.w || null, neden: sonuc.neden || null, baglam: yeni, tur: sonuc.tur || null, // 120/mebran gece: tur (kiloa:mebranTur)
+    w: sonuc.w || null, neden: sonuc.neden || null, baglam: yeni, tur: sonuc.tur || null, islem: sonuc.islem || null, // 120/mebran gece: tur (kiloa:mebranTur)
     // ==== 119/mebran-plan ==== güvenlik anı (Planım yoğun mod koşulu son 30 günü s.mebra.sinyaller'den okur; sinyalUygula)
     ...(['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? { sinyal: { tur: sonuc.niyet, t: simdi.getTime() } } : {}),
   };

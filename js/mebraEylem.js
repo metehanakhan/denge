@@ -574,9 +574,12 @@ function yollar(s, e) {
     case 'planYedim': return [...gunYolu(e.tarih, ['ogun', e.hedef]), ['son'], ...(e.akisId ? [['plan', 'gunluk', e.tarih]] : [])];
     case 'planYumusat': return e.alan === 'pencere' ? [['plan', 'hedefler', 'pencere']] : [['plan', 'akis']];
     case 'yogunKapat': return [['plan', 'yogunMod']];
-    default: return [];
+    default: return EK_TUR[e.tur]?.yollar(s, e) || [];
   }
 }
+// Başka modülün eylem türü (js/mebraKomut.js 'toplu'): { yollar(s, e), denetle(s, e), uygula(e) }; onay ve geri alma ortaktır
+const EK_TUR = {};
+export function eylemTuruEkle(tur, x) { EK_TUR[tur] = x; }
 // Son eylemin önceki hâli (yalnız bir tane; sohbet kapanınca boşalır: geriBellegiBosalt)
 let sonGeri = null;
 export const geriVar = (id) => !!sonGeri && sonGeri.id === id;
@@ -625,7 +628,7 @@ export function eylemUygula(e, { id = eid(), simdi = new Date() } = {}) {
       if (e.yeni.bitis) x.bitis = e.yeni.bitis;
     }); break;
     case 'yogunKapat': store.guncelle((d) => { d.plan.yogunMod = { ...d.plan.yogunMod, acik: false, bitis: anahtar(simdi) }; }); break;
-    default: return { tamam: false, neden: 'bilinmeyen' };
+    default: if (!EK_TUR[e.tur]) return { tamam: false, neden: 'bilinmeyen' }; EK_TUR[e.tur].uygula(e, simdi);
   }
   sonGeri = { id, once };
   return { tamam: true, id };
@@ -660,7 +663,7 @@ function denetle(s, e) {
     case 'planYedim': return !s.plan ? 'yok' : e.kalem && e.kalem.k >= 0 && e.kalem.k <= SINIR.planOgun ? null : 'sinir';
     case 'planYumusat': return !s.plan ? 'yok' : e.alan === 'pencere' ? (/^\d{2}:\d{2}$/.test(e.yeni?.bas) && /^\d{2}:\d{2}$/.test(e.yeni?.bit) ? null : 'sinir') : (s.plan.akis || []).some((x) => x.id === e.akisId) && /^\d{2}:\d{2}$/.test(e.yeni?.saat) ? null : 'yok';
     case 'yogunKapat': return s.plan?.yogunMod && s.plan.yogunMod.acik !== false ? null : 'yok';
-    default: return null;
+    default: return EK_TUR[e.tur]?.denetle(s, e) ?? null;
   }
 }
 // 119/mebran-plan: s.plan.gunluk[tarih][akisId] = true
