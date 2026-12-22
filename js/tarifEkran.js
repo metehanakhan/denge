@@ -5,7 +5,7 @@ import { besinDeger } from './calc.js';
 import { elOlculeri } from './ayristir.js';
 import { ayristir } from './ayristir.js';
 import { YAGLAR, SALCALAR, ykGram, cigPismisGrubu, tarifHesapla, tarifKaydet, tarifSil, TUZ_CK } from './tarif.js';
-import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, titret, onayla } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, titret, onayla, bosDurum } from './ui.js';
 import { ara, besinBul, porsiyonAc, ogunTahmin } from './yemekSec.js';
 
 // Tarifte malzemeler çiğ tartılır: gündelik ad pişmiş yemeğe eşleşirse çiğ satıra çevir.
@@ -42,19 +42,19 @@ export function tarifAc(duzenle = null, { tarih = null, ogun = null } = {}) {
         <div class="alan"><label>Tarifin adı</label><input class="girdi" data-ad value="${esc(t.ad)}" maxlength="50" placeholder="Ör. Annemin kuru fasulyesi"></div>
         <div class="alan"><label>Malzemeleri yaz (çiğ hâlleriyle)</label>
           <div class="satir"><input class="girdi esnek" data-hizli placeholder="500 g kuru fasulye, 1 soğan, 250 g kıyma"><button class="dugme" data-hizli-ekle>Ekle</button></div>
-          <span class="ikincil kucuk">Yağ ve salçayı burada ekleme; bir sonraki adımda ayrıca soracağız.</span></div>
+          <span class="ikincil kucuk">Yağ ve salça sonraki adımda.</span></div>
         <div class="liste">${t.malzemeler.map((m, i) => malzemeSatiri(m, i)).join('') || '<div class="bos-durum">Malzemeleri yukarıya yaz ya da aşağıdan ara.</div>'}</div>
         <button class="dugme ikincil-d tam" data-ara-ekle>${ikon('ara', 'k')} Malzeme ara</button>`;
     } else if (adim === 1) {
       const kcal = Object.entries(t.yag).reduce((a, [id, yk]) => a + ((besinBul(id)?.k || 0) * yk * ykGram(id)) / 100, 0);
       ic = `
-        <div class="oneri">${ikon('bilgi')}<div><b>Kaç yemek kaşığı yağ ve ne kadar tuz koydun?</b><p>Ev yemeğinin kalorisini en çok tencereye giren yağ belirler: 1 yemek kaşığı ≈ 120 kcal. Hazır veritabanı bunu bilemez; sen söylersen doğru hesaplarız.</p></div></div>
+        <div class="oneri">${ikon('bilgi')}<div><b>Kaç yemek kaşığı yağ ve ne kadar tuz koydun?</b><p>1 yemek kaşığı yağ ≈ 120 kcal</p></div></div>
         ${[...YAGLAR, ...SALCALAR].map((x) => `
           <div class="satir arasi yag-satir"><span><b>${x.ad}</b><span class="ikincil kucuk">, yemek kaşığı</span></span>
             <div class="sayac-dugme"><button class="ikon-dugme" data-yag="${x.id}:-0.5" aria-label="Azalt">${ikon('eksi', 'k')}</button><b>${ondalik(t.yag[x.id])}<span class="birim">kaşık</span></b><button class="ikon-dugme" data-yag="${x.id}:0.5" aria-label="Artır">${ikon('arti', 'k')}</button></div></div>`).join('')}
         <div class="satir arasi yag-satir"><span><b>Tuz</b><span class="ikincil kucuk">, çay kaşığı (≈ ${TUZ_CK} g)</span></span>
           <div class="sayac-dugme"><button class="ikon-dugme" data-tuz="-0.5" aria-label="Tuzu azalt">${ikon('eksi', 'k')}</button><b>${ondalik(t.tuz || 0)}<span class="birim">kaşık</span></b><button class="ikon-dugme" data-tuz="0.5" aria-label="Tuzu artır">${ikon('arti', 'k')}</button></div></div>
-        <p class="ikincil kucuk"><b>Tuz koydun mu?</b> Tuz kalori getirmez ama sodyumun asıl kaynağıdır: 1 çay kaşığı ≈ 1.160 mg, günlük hedefin yarısından fazlası. Porsiyona bölününce ne kadar düştüğünü sonuçta görürsün.</p>
+        <p class="ikincil kucuk">1 çay kaşığı tuz ≈ 1.160 mg sodyum, günlük sınırın yarısından fazla.</p>
         ${t.malzemeler.some((m) => YAG_IDLERI.has(m.fid)) ? kocKarti({ seviye: 'dikkat', simge: 'tencere', ust: 'Tarif', baslik: 'Malzemelerde de yağ ya da salça var', kompakt: true, metin: 'Aynısını burada da girersen iki kez sayılır.' }) : ''}
         <p class="ikincil kucuk">Yağ ve salçadan gelen: <b>${sayi(kcal)} kcal</b></p>`;
     } else if (adim === 2) {
@@ -63,7 +63,7 @@ export function tarifAc(duzenle = null, { tarih = null, ogun = null } = {}) {
           <div class="adimlayici"><button class="ikon-dugme" data-porsiyon="-1">${ikon('eksi')}</button><input class="girdi" inputmode="numeric" data-porsiyon-g value="${t.porsiyon}"><button class="ikon-dugme" data-porsiyon="1">${ikon('arti')}</button></div></div>
         <div class="alan"><label>Pişmiş toplam ağırlık (isteğe bağlı, önerilir)</label>
           <div class="girdi-birim"><input class="girdi" inputmode="numeric" data-pismis value="${t.pismisG || ''}" placeholder="Ör. 1800"><span>g</span></div>
-          <span class="ikincil kucuk">Boş tencereyi tart, yemek pişince dolu tencereyi tart; farkı yaz. Böylece “1 kepçe” gibi her porsiyonu doğru hesaplarız. Girmezsen çiğ ağırlıktan yaklaşık hesaplanır.</span></div>`;
+          <span class="ikincil kucuk">Dolu tencereden boş tencereyi çıkar. Boş bırakırsan yaklaşık hesaplanır.</span></div>`;
     } else {
       const h = tarifHesapla(t);
       const pay = h.toplam.k ? Math.round((h.yagKcal / h.toplam.k) * 100) : 0;
@@ -218,8 +218,7 @@ export function tariflerimAc() {
   const ciz = () => {
     const l = store.get().tarifler || [];
     return `<button class="dugme tam" data-yeni>${ikon('arti', 'k')} Yeni tarif</button>
-      <div class="liste">${l.map((t) => { const h = tarifHesapla(t); return `<button class="liste-ogesi" data-t="${t.id}"><span class="esnek"><b>${esc(t.ad)}</b><span>${t.porsiyon} porsiyon, ${sayi(h.porsiyonDeger.k)} kcal, ${ondalik(h.porsiyonDeger.p)} g protein</span></span>${ikon('kalem', 'k')}</button>`; }).join('')
-        || '<div class="bos-durum">Kendi yemeklerini malzemelerinden hesapla: annenin kuru fasulyesi, senin menemenin…</div>'}</div>`;
+      ${l.length ? `<div class="liste">${l.map((t) => { const h = tarifHesapla(t); return `<button class="liste-ogesi" data-t="${t.id}"><span class="esnek"><b>${esc(t.ad)}</b><span>${t.porsiyon} porsiyon, ${sayi(h.porsiyonDeger.k)} kcal, ${ondalik(h.porsiyonDeger.p)} g protein</span></span>${ikon('sag', 'k')}</button>`; }).join('')}</div>` : bosDurum({ cizim: 'tarif', metin: 'Tencerendeki yemeği malzemesinden hesapla.' })}`;
   };
   const { sayfa, kapat } = sayfaAc({ baslik: 'Tariflerim', sinif: 'tam-boy', icerik: '<div class="yigin" data-ic></div>' });
   const ic = sayfa.querySelector('[data-ic]');

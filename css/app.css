@@ -5358,6 +5358,58 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .ds-say { position: absolute; top: 8px; right: 8px; min-width: 22px; padding: 1px 6px; border-radius: var(--r-tam); background: rgb(var(--k-metin) / .1); font-size: .75rem; font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; }
 .ds-kutular + .ds-kart { margin-top: var(--b-2); }
 
+/* ==== İç sayfa dili (22 Aralık 2026; kullanıcı: "daha şık, zarif, sade, premium; uzun açıklamadan kaçın") ====
+   Alt sayfa = sakin başlık + kartlaşmış liste + tek kısa satır. Gerekçe ve kaynak .ic-ayrinti içinde. Yardımcılar: ui.js icGrup,
+   ayrinti, bosDurum. Yemek seçici ve ölçüm modu kendi düzeninde kalır. */
+.sayfa-tutamak { width: 36px; height: 4px; opacity: .45; }
+.sayfa-bas { padding: 14px var(--b-4) var(--b-3) var(--b-5); }
+.sayfa-bas h2 { font-size: 1.375rem; font-weight: 640; letter-spacing: -.018em; line-height: 1.2; text-wrap: balance; }
+.ikon-dugme.sayfa-kapat { position: relative; width: 36px; height: 36px; border-radius: 50%; background: rgb(var(--k-metin) / .07); color: var(--metin-2); }
+.sayfa-kapat::after { content: ''; position: absolute; inset: -5px; }
+/* Bölüm adı küçük ve sakin; ardından gelen kart konuşur */
+.sayfa .bolum-baslik { margin: var(--b-4) 4px 0; font-size: var(--y-14); font-weight: 600; letter-spacing: 0; line-height: 1.35; color: var(--metin-2); }
+.sayfa .bolum-baslik:first-child { margin-top: 0; }
+.sayfa .bolum-baslik + .liste, .sayfa .bolum-baslik + .cip-sira { margin-top: var(--b-2); }
+.sayfa-govde > * + .ic-grup, .sayfa-govde > * + div > .bolum-baslik:first-child { margin-top: var(--b-3); }
+.ic-not { margin: 0 4px; font-size: .8125rem; line-height: 1.45; color: var(--metin-2); }
+.ic-grup > .ic-not { margin-top: var(--b-2); }
+/* Liste = tek kart, içinde ince ayraçlar */
+.sayfa:not(.yemek-sayfa):not(.olcum-modu) .liste:not(.kart *):not(.grup *):not(.uzun-liste) { padding-inline: var(--b-4); border-radius: var(--r-3); border: var(--kart-cerceve); background: var(--kart-zemin); box-shadow: var(--kart-golge); overflow: hidden; }
+.sayfa .liste:empty { display: none; }
+.sayfa .liste-ogesi { border-bottom-color: rgb(var(--k-metin) / .07); padding-block: 13px; }
+.sayfa a.liste-ogesi { color: inherit; text-decoration: none; }
+.sayfa .liste-ogesi > .ikon:last-child { color: var(--metin-2); opacity: .75; }
+.sayfa .liste-ogesi .esnek b { font-weight: 560; }
+.sayfa .liste-ogesi .esnek > span { display: block; font-size: .8125rem; line-height: 1.4; }
+.sayfa .liste-ogesi .sag-deger { font-size: 1.125rem; font-weight: 600; }
+.sayfa .liste-ogesi .ds-deger { flex: none; font-size: var(--y-14); color: var(--metin-2); font-variant-numeric: tabular-nums; }
+/* Ayrıntı: listede bir satır gibi durur, dokununca açılır */
+.ic-ayrinti > summary { display: flex; align-items: center; gap: var(--b-3); min-height: 52px; cursor: pointer; list-style: none; font-size: 1rem; font-weight: 560; color: var(--metin-guclu); }
+.ic-ayrinti > summary::-webkit-details-marker { display: none; }
+.ic-ayrinti > summary .ikon { color: var(--metin-2); opacity: .75; transition: transform var(--gecis); }
+.ic-ayrinti[open] > summary .ikon { transform: rotate(90deg); }
+.ic-ayrinti > div { padding-bottom: var(--b-4); font-size: var(--y-14); line-height: 1.5; color: var(--metin-2); }
+.ic-ayrinti b { color: var(--metin); font-weight: 600; }
+.liste > .ic-ayrinti + .ic-ayrinti, .liste > .ic-ayrinti:not(:last-child) { border-bottom: 1px solid rgb(var(--k-metin) / .07); }
+.liste > .ic-ayrinti:last-child { border-bottom: 0; }
+.ic-ayrinti.hk-kaynak > ul { margin-bottom: var(--b-3); }
+.ic-formul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--b-2); }
+.ic-formul li { display: grid; gap: 1px; }
+.ic-formul b { font-size: .8125rem; }
+/* Formda katlanan bölüm (Profil › Hedef ayarları): kendi kartı */
+.sayfa-govde > .ic-ayrinti { padding-inline: var(--b-4); border-radius: var(--r-3); border: var(--kart-cerceve); background: var(--kart-zemin); box-shadow: var(--kart-golge); }
+.pr-gelismis > .yigin { gap: var(--b-4); color: var(--metin); }
+/* Seçenek: kalın beyaz çerçeve yerine yumuşak dolgu ve ince çizgi */
+.sayfa .secenek { padding: 14px var(--b-4); border: 1px solid rgb(var(--k-metin) / .08); box-shadow: none; }
+.sayfa .secenek b { font-weight: 560; }
+.sayfa .secenek span { font-size: .8125rem; line-height: 1.4; }
+.sayfa .secenek[aria-pressed="true"] { border: 1px solid rgb(var(--k-metin) / .5); background: rgb(var(--k-metin) / .07); }
+.sayfa .alan label, .sayfa .alan .etiket { font-size: .8125rem; font-weight: 600; }
+/* Boş durum */
+.sayfa .bos-cizimli { padding-block: var(--b-6); }
+.simge-kart { gap: var(--b-2); padding-block: var(--b-4) var(--b-3); }
+.simge-kart[aria-checked="true"] { border-color: rgb(var(--k-metin) / .5); outline: 0; background: rgb(var(--k-metin) / .07); }
+
 /* ==== 1.20.1 birleşim: kayan menü ve süzgeç şeritlerinde kenar soluklaştırma (Denetim 8 / A7) ==== */
 .sz-sira.solma { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
 .sz-sira.solma-sol { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent); }

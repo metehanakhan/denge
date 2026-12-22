@@ -251,11 +251,11 @@ export async function yedekAl() {
     baslik: 'Yedek al',
     icerik: `${f.adet ? `<label class="liste-ogesi" style="cursor:pointer"><input type="checkbox" data-foto style="width:22px;height:22px;accent-color:var(--nane)">
         <span class="esnek"><b>Fotoğrafları yedeğe dahil et</b><span>${f.adet} fotoğraf, yaklaşık ${boyutYazi(f.bayt * 1.37)} ek boyut</span></span></label>
-      <p class="ikincil kucuk">Dahil etmezsen yedek küçük kalır ve kolay paylaşılır; fotoğraflar telefonda kalmaya devam eder.</p>` : ''}
+      <p class="ikincil kucuk">Seçmezsen fotoğraflar yalnız telefonda kalır.</p>` : ''}
       ${globalThis.crypto?.subtle ? `<details class="ps-kutu"><summary>${ikon('kilit', 'k')}<span class="esnek">Parola ekle (isteğe bağlı)</span>${ikon('sag', 'k ps-ok')}</summary>
         <div class="yigin">${parolaAlani('ps-1', 'Parola')}${parolaAlani('ps-2', 'Parola, yeniden')}
           <p class="ps-hata" id="ps-hata" role="alert" hidden></p>
-          <p class="ikincil kucuk">Parolayı unutursan bu yedek açılamaz; parola geri getirilemez.</p></div></details>` : ''}
+          <p class="ikincil kucuk">Parolayı unutursan bu yedek açılamaz.</p></div></details>` : ''}
       <button class="dugme tam" data-al>${ikon('indir', 'k')} Yedeği oluştur</button>`,
   });
   sayfa.querySelector('[data-al]').addEventListener('click', async () => {

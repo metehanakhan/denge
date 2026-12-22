@@ -120,7 +120,7 @@ for (const tema of ['koyu', 'acik'].filter((x) => !sTema || x === sTema)) {
       await profil('demo');
       await ac('daha');
       const l = await js("return [...document.querySelectorAll('#icerik [data-e]')].map((x) => x.dataset.e)");
-      for (const e of [...new Set(l)]) { await ac('daha'); await dokun(`#icerik [data-e="${e}"]`, 900); await cek('ayar-' + e); await kapat(); }
+      for (const e of [...new Set(l)]) { await ac('daha'); await dokun(`#icerik [data-e="${e}"]`, 900); await cek('ayar-' + e); if (await js("const g = [...document.querySelectorAll('.sayfa-arka:not(.kapaniyor) .sayfa-govde')].at(-1); return !!g && g.scrollHeight > g.clientHeight + 40")) await cek('ayar-' + e + '-tam', { tam: true }); await kapat(); }
     },
     async kurulum() {
       await ac('bugun'); await js(`const { store } = await import('/js/store.js'); store.sifirla(); store.guncelle((s) => { s.profil.tema = '${tema}'; });`);

@@ -96,7 +96,7 @@ export function modlarAc() {
       ${pl.kayit ? `<div class="oneri">${ikon('kalp')}<div><b>${KAYIT.baslik}</b><p>${KAYIT.cumle} Günlük harcaman ≈${sayi(pl.hedef)} kcal. ${KAYIT.not}</p></div></div>` : `
       <div class="liste">${MODLAR.map((m) => `<button class="liste-ogesi" data-mod-sec="${m.id}" aria-pressed="${md.mod === m.id}">
         <span class="radyo ${md.mod === m.id ? 'secili' : ''}"></span><span class="esnek"><b>${m.ad}</b><span>${m.metin}</span></span></button>`).join('')}</div>
-      <p class="ikincil kucuk">Şu an günlük hedefin ${sayi(pl.hedef)} kcal (harcaman ~${sayi(pl.tdee)} kcal). Mod değiştirmek geçmiş kayıtlarını değiştirmez.</p>`}
+      <p class="ic-not">Günlük hedefin ${sayi(pl.hedef)} kcal. Geçmiş kayıtların değişmez.</p>`}
       ${pl.kayit ? `<div class="kart duz yigin" style="gap:var(--b-3)" data-rz-kayit>
         <div class="satir arasi"><p class="bolum-baslik" style="margin:0">Ramazan modu</p>
           <label class="anahtar-dugme"><input type="checkbox" disabled aria-label="Ramazan modu kapalı"><span></span></label></div>

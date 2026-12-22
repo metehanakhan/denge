@@ -15,9 +15,9 @@ export const MOD = {
 // otursun diye; aynı kart dönüş satırının hemen ardından yeniden çıkmasın).
 export const TOPARLANMA = { gun: 14, kcal: 300, redGun: 30, sonraSessizGun: 14, donusGun: 3 };
 export const MODLAR = [
-  { id: 'kayip', ad: 'Kilo verme', metin: 'Hedefe göre günlük kalori açığı.' },
-  { id: 'bakim', ad: 'Bakım', metin: 'Ulaştığın kiloyu koru. Kalori birkaç haftada kademeli olarak harcamana çıkar.' },
-  { id: 'mola', ad: 'Diyet molası', metin: '1–2 hafta harcaman kadar ye; sonra kilo vermeye kendiliğinden dönersin.' },
+  { id: 'kayip', ad: 'Kilo verme', metin: 'Günlük kalori açığı' },
+  { id: 'bakim', ad: 'Bakım', metin: 'Kaloriyi yavaşça artır, kilonu koru' },
+  { id: 'mola', ad: 'Diyet molası', metin: '1–2 hafta harcaman kadar ye' },
 ];
 
 // O günkü etkin mod. Biten mola kendiliğinden kilo vermeye döner (profili değiştirmeden).

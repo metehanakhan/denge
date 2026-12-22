@@ -275,7 +275,7 @@ export function sayfaAc({ baslik, icerik, sinif = '', onAc, onKapat }) {
       <div class="sayfa-tutamak" aria-hidden="true"></div>
       <header class="sayfa-bas">
         <h2>${esc(baslik)}</h2>
-        <button class="ikon-dugme" data-kapat aria-label="Kapat">${ikon('kapat')}</button>
+        <button class="ikon-dugme sayfa-kapat" data-kapat aria-label="Kapat">${ikon('kapat', 'k')}</button>
       </header>
       <div class="sayfa-govde">${icerik}</div>
     </section>`;
@@ -537,6 +537,12 @@ export function bosDurum({ cizim = 'mezura', metin, eylem = '', dugme = '' }) {
     <p>${esc(metin)}</p>${dugme && eylem ? `<button class="dugme ikincil-d kucuk-d" ${eylem}>${esc(dugme)}</button>` : ''}</div>`;
 }
 
+// ---------- İç sayfa dili (22 Aralık, kullanıcı: "daha şık, zarif, sade; uzun açıklamadan kaçın") ----------
+// Sayfada tek kısa satır kalır; gerekçe, kaynak ve yasal metin "Ayrıntı"da durur, silinmez. css: "İç sayfa dili".
+export const ayrinti = (ic, ad = 'Ayrıntı') => `<details class="ic-ayrinti"><summary><span class="esnek">${ad}</span>${ikon('sag', 'k')}</summary><div>${ic}</div></details>`;
+// Başlıklı liste kartı: ad (isteğe bağlı) üstte küçük, not altta tek satır
+export const icGrup = (ad, satirlar, not = '') => `<section class="ic-grup">${ad ? `<p class="bolum-baslik">${ad}</p>` : ''}<div class="liste">${satirlar}</div>${not ? `<p class="ic-not">${not}</p>` : ''}</section>`;
+
 // ---------- "Devamı": uzun açıklama iki satıra iner, dokununca açılır ----------
 export function devami(metin, sinif = 'ikincil') {
   return `<p class="${sinif} devami">${esc(metin)}</p><button type="button" class="metin-dugme devami-d" data-devami>Devamı</button>`;
@@ -553,9 +559,9 @@ if (typeof document !== 'undefined') {
 
 // ---------- Uygulama simgesi: F6 (varsayılan), Mevcut, T6 (icons/simgeler.json ile aynı) ----------
 export const SIMGELER = [
-  { id: 'f6', ad: 'F6', aciklama: 'Mercan dalgalı şerit, siyah zemin' },
-  { id: 'mevcut', ad: 'Mevcut', aciklama: 'Yuvarlak mezura, lacivert zemin' },
-  { id: 't6', ad: 'T6', aciklama: 'Dalgalı şerit, petrol mavisi zemin' },
+  { id: 'f6', ad: 'Mercan', aciklama: 'Mercan dalgalı şerit, siyah zemin' },
+  { id: 'mevcut', ad: 'Mezura', aciklama: 'Yuvarlak mezura, lacivert zemin' },
+  { id: 't6', ad: 'Petrol', aciklama: 'Dalgalı şerit, petrol mavisi zemin' },
 ];
 export const simgeId = (id) => (SIMGELER.some((x) => x.id === id) ? id : 'f6');
 export const simgeYolu = (id, dosya = 'icon.svg') => `icons/${simgeId(id)}/${dosya}`;

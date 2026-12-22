@@ -76,11 +76,11 @@ function bosAc() {
       <section class="kart pl-karsilama">
         <div class="pl-karsilama-simge">${simgeKutusu('takvimOnay', 56)}</div>
         <h3>Günün bir planı olsun</h3>
-        <p>Kalkıştan uykuya kadar ne yapacağın, ne yiyeceğin ve ne alacağın tek yerde. Her adımı yaptıkça işaretlersin.</p>
+        <p>Ne yapacağın, ne yiyeceğin tek yerde.</p>
       </section>
       <div class="pl-secim">
-        <button class="kart pl-secim-kart" data-pl-olustur>${simgeKutusu('program', 44)}<b>Planı oluştur</b><span>Profilinden ve uygulamanın yemeklerinden</span></button>
-        <button class="kart pl-secim-kart" data-pl-ice>${simgeKutusu('depo', 44)}<b>Planını içe aktar</b><span>Elindeki plan dosyasını ya da metnini ekle</span></button>
+        <button class="kart pl-secim-kart" data-pl-olustur>${simgeKutusu('program', 44)}<b>Planı oluştur</b><span>Profiline göre</span></button>
+        <button class="kart pl-secim-kart" data-pl-ice>${simgeKutusu('depo', 44)}<b>Planını içe aktar</b><span>Dosya ya da metin</span></button>
       </div>
       <button class="liste-ogesi pl-eski" data-pl-30>${simgeKutusu('takvimOnay', 36)}<span class="esnek"><b>30 günlük başlangıç</b><span>İlk ayın küçük adımları</span></span>${ikon('sag', 'k')}</button>
     </div>`,
