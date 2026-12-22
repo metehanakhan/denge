@@ -96,3 +96,9 @@ test('ekran metinleri: orta nokta ve emoji yok; menü ekranı tembel ve çevrimd
   assert.ok(!/^import .*menuEkran/m.test(oku('js/views/ogunler.js')));
   assert.match(oku('js/haftalikEkran.js'), /g\?\.vitrin \? '<span class="ba-temsili">malzemeleri<\/span>'/);
 });
+
+test('adında söz veren menü sözünü tutar: glutensiz, sütsüz, etsiz, bitkisel', () => {
+  const SOZ = [[/glutensiz|ekmeksiz/i, 'glutensiz'], [/sütsüz/i, 'sutsuz'], [/etsiz/i, 'vejetaryen'], [/bitkisel/i, 'vegan'], [/yirmi dakika/i, 'pratik'], [/bütçe/i, 'butce'], [/protein/i, 'protein']];
+  for (const m of M.MENULER) for (const [re, id] of SOZ) if (re.test(m.ad)) assert.ok(M.menuOzellikleri(m).suzgec.has(id), `${m.ad}: ${id}`);
+  for (const x of M.MENU_SUZGEC) assert.ok(M.menuListesi({ tarih: '2026-12-22', suzgec: [x.id], tercih: A.tercihTemizle({}) }).length >= 5, x.id);
+});

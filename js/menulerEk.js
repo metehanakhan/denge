@@ -239,6 +239,20 @@ export const EK_MENULER = [
       aksam: [t('karnabahar-nohut'), t('pirinc-pilavi-hafif'), t('yesil-salata', 1, S)],
       ara: [t('cilekli-chia'), t('yan-mandalina', 1, S)],
     } },
+  { id: 'glutensiz-protein', tur: 'ev', ad: 'Glutensiz protein günü', aciklama: 'Ispanaklı yumurta, yoğurtlu tavuk ve fırında hamsi; ekmek yerine patates ve pirinç.',
+    ogunler: {
+      kahvalti: [t('ispanakli-yumurta'), t('yan-lor', 2), t('yan-patates')],
+      ogle: [t('yogurtlu-baharatli-tavuk'), t('pirinc-pilavi-hafif', 0.5), t('coban-salata', 1, S)],
+      aksam: [t('firin-hamsi'), t('yan-patates'), t('yesil-salata', 1, S)],
+      ara: [t('yan-suzme'), t('yan-elma', 0.5)],
+    } },
+  { id: 'etsiz-protein', tur: 'is', ad: 'Etsiz protein günü', aciklama: 'Lorlu omlet, yumurtalı piyaz ve lorlu ıspanaklı makarna.',
+    ogunler: {
+      kahvalti: [t('protein-omlet'), t('yan-ekmek'), t('yan-lor', 2)],
+      ogle: [t('yumurtali-piyaz'), t('yan-suzme'), t('yan-mandalina', 1, S)],
+      aksam: [t('lorlu-ispanakli-makarna'), t('yan-suzme', 0.5), t('yesil-salata', 1, S)],
+      ara: [t('yan-kefir'), t('yan-badem', 0.5)],
+    } },
   { id: 'bitkisel-hafta-sonu', tur: 'hafta-sonu', ad: 'Bitkisel hafta sonu', aciklama: 'Zeytinli kahvaltı, ev çiğ köftesi ve sebzeli makarna.',
     not: VEGAN_NOT,
     ogunler: {

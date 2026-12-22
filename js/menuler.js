@@ -264,6 +264,8 @@ const DENGE = { kahvalti: [['muz', 0], ['ceviz', 0], ['sut-yarim-yagli', 0]], og
 // Böbrek hastalığında protein sınırı kişiye özel (calc.js): bu adım hiç çalışmaz.
 export const PROTEIN_DENGE = { hedefPay: 0.9, enerjiUst: 0.35, dolguOran: 0.17, kaynakOran: 0.3, kaynakKat: 2, dolguAlt: 0.5 };
 const PROTEIN_EK = { kahvalti: [['lor-yagsiz', 1], ['suzme-yogurt-yagsiz', 0]], ogle: [['suzme-yogurt-yagsiz', 0]], aksam: [['suzme-yogurt-yagsiz', 0]], ara: [['suzme-yogurt-yagsiz', 0], ['kefir', 0]] };
+// Bitkisel günde süt ürünü eklenemez: haşlanmış mercimek ve leblebi
+const PROTEIN_EK_VEGAN = { kahvalti: [['leblebi', 0]], ogle: [['mercimek-haslanmis', 1]], aksam: [['mercimek-haslanmis', 1]], ara: [['leblebi', 0]] };
 const kalemP = (k) => (besin(k.f).p * k.g * k.m) / 100;
 const pOran = (f) => { const b = besin(f); return b.k > 0 ? (b.p * 4) / b.k : 0; };
 
@@ -410,7 +412,7 @@ export function menuOlcekle(menu, hedef, p, naSinir = gunlukSodyumSiniri(p)) {
       // PROTEIN_EK'ten az tuzlu bir kalem (süzme yoğurt, lor, kefir). Hiçbiri tutmazsa bu dolgu bir daha denenmez.
       const ust = (x) => Math.max(x.pEk ? 2 : 1, (x.mOrj ?? x.m0) * PD.kaynakKat) + 1e-9;
       const adaylar = k.filter((x) => !x.sabit && pOran(x.f) >= PD.kaynakOran && x.m + ADIM <= ust(x)).sort((x, y) => pOran(y.f) - pOran(x.f));
-      for (const [f, pi] of PROTEIN_EK[az.o] || PROTEIN_EK.ara) {
+      for (const [f, pi] of (ic.vegan ? PROTEIN_EK_VEGAN : PROTEIN_EK)[az.o] || PROTEIN_EK.ara) {
         if (!besin(f) || !ekUygun(f) || adaylar.some((x) => x.f === f)) continue;
         if (k.some((x) => x.f === f)) continue; // öğünde var ama sınırında
         adaylar.push({ ...kalemYap([f, pi, 0]), m0: 0, mOrj: 0, pEk: true });
