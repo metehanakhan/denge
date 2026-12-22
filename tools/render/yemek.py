@@ -254,7 +254,7 @@ def tart(ic, sus=None, hamur=('#D9A254', '#C98E3C')):
         t = halkalar('t', [[(0, 0, 0)]] + H + [[(0, 0, .26)]], m); boz(t, .008, 6); f = levha('f', dis_daire(.755, 240, .01), .07, .03, lambda x, y: .03 * yum(.75, .2, math.hypot(x, y)) + .008 * gur(x * 3, y * 3), m=ic(), nr=40, kenar_k=0); f.location.z = .26; uygula(f); L = [t, f]
         if sus: L += sus()
         return birles(L)
-    yer(bir(), (-.38, .42, 0)); yer(bir(), (.40, -.42, .0), (0, 0, 40))
+    yer(bir(), (-.67, .57, 0)); yer(bir(), (.67, -.57, .0), (0, 0, 40))  # iki tart birbirine girmez
 def TR(ad, acik, *a, **k): tur(ad, 32, 0, .9, acik, True)(lambda: tart(*a, **k))
 def t_serp(ad, n, r, R=.66):
     def f():
