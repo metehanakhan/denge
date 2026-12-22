@@ -3,8 +3,8 @@
 set -uo pipefail
 APK=$1; V=$2; C=$3; TUR=$4; P=io.github.denge.saglik; mkdir -p "$C"
 saat() { adb shell "date $(TZ=Europe/Istanbul date +%m%d)$1$(TZ=Europe/Istanbul date +%Y).00" >/dev/null; }
-sahne() { # ad veri düzen [ek]
-  adb shell am start -W -n $P/.SahneActivity --es veri "$([ "$2" = yok ] && echo yok || cat "$V/$2.b64")" --es duzen "'$3'" ${4:-} >/dev/null 2>&1
+sahne() { # ad veri düzen
+  adb shell am start -W -n $P/.SahneActivity --es veri "$([ "$2" = yok ] && echo yok || cat "$V/$2.b64")" --es duzen "'$3'" --es ad "$1" >/dev/null 2>&1
   sleep 2.2; adb exec-out screencap -p > "$C/$TUR-$1.png"
 }
 if [ "$TUR" = once ]; then adb install -r -g "$APK" >/dev/null; adb shell appwidget grantbind --package $P --user 0; else adb install -r "$APK"; fi
@@ -23,4 +23,13 @@ for T in gece gun; do
     saat 0815; sahne tarti-$T tarti "$A1"; saat 1430; sahne su-$T normal "$A2"; saat 2340; sahne gecesaati-$T normal "$A2"
   fi
 done
+if [ "$TUR" = sonra ]; then # Büyük yazı tipi (Ayarlar > Ekran > Yazı boyutu)
+  saat 1910
+  for B in 1.15 1.3; do
+    adb shell settings put system font_scale $B; sleep 2
+    for D in 1 2 3 4; do A=A$D; sahne yazi$B-$D normal "${!A}"; done
+  done
+  sahne yazi1.3-uzun uzun "$A1"
+  adb shell settings put system font_scale 1.0; sleep 2
+fi
 adb logcat -d -s KILOAWG:V AndroidRuntime:E AppWidgetHostView:W AppWidgetServiceImpl:W RemoteViews:W > "$C/$TUR-gunluk.txt"

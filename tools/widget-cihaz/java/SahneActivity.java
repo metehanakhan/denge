@@ -48,7 +48,7 @@ public class SahneActivity extends Activity {
         kur(getIntent());
     }
 
-    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); kur(i); }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); kur(i); }
 
     private void kur(Intent i) {
         String veri = i.getStringExtra("veri"), duzen = i.getStringExtra("duzen");
@@ -91,5 +91,34 @@ public class SahneActivity extends Activity {
         }
         setContentView(kok);
         WidgetTaban.hepsiniGuncelle(this);
+        String ad = i.getStringExtra("ad");
+        kok.postDelayed(() -> {
+            for (int j = 0; j < kok.getChildCount(); j++) denetle(ad + " " + duzen.split(";")[j], kok.getChildAt(j), kok.getChildAt(j));
+        }, 1500);
+    }
+
+    /** Taşma denetimi: görünen her yazı kesilmeden (üç nokta yok) ve widget'ın içinde bütünüyle görünür olmalı. */
+    private static void denetle(String yer, View widget, View v) {
+        if (v.getVisibility() != View.VISIBLE) return;
+        if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) denetle(yer, widget, g.getChildAt(i));
+        }
+        if (!(v instanceof TextView) || ((TextView) v).length() == 0) return;
+        TextView t = (TextView) v;
+        String neden = null;
+        android.text.Layout l = t.getLayout();
+        if (l == null || v.getWidth() == 0 || v.getHeight() == 0) neden = "yer kalmadı";
+        else {
+            for (int k = 0; k < l.getLineCount(); k++) if (l.getEllipsisCount(k) > 0) neden = "kesildi";
+            if (l.getLineEnd(l.getLineCount() - 1) < t.length()) neden = "kesildi";
+            android.graphics.Rect r = new android.graphics.Rect();
+            if (!v.getGlobalVisibleRect(r) || r.width() < v.getWidth() - 1 || r.height() < v.getHeight() - 1) neden = "dışarı taştı";
+            if (l.getHeight() > v.getHeight() + 2) neden = "yüksekliği sığmadı";
+            // Kap içinde komşusuna binmesin: ebeveynin sınırlarını aşan yazı
+            View e = (View) v.getParent();
+            if (v.getLeft() < -1 || v.getRight() > e.getWidth() + 1 || v.getTop() < -1 || v.getBottom() > e.getHeight() + 1) neden = "kutusunu aştı";
+        }
+        if (neden != null) Log.w("KILOAWG", "TASMA " + yer + " \"" + t.getText() + "\" " + neden);
     }
 }

@@ -67,8 +67,8 @@ jobs:
           tools/widget-cihaz/cek.sh "$RUNNER_TEMP/once.apk" "$RUNNER_TEMP/veri" "$RUNNER_TEMP/cikti" once
           # Güncelleme: eklenmiş widget'lar kaldırılmadan yeni sürüm üstüne kurulur; aynı kimlikler yerinde kalmalı
           tools/widget-cihaz/cek.sh "$RUNNER_TEMP/sonra.apk" "$RUNNER_TEMP/veri" "$RUNNER_TEMP/cikti" sonra
-          cat "$RUNNER_TEMP/cikti/sonra-gunluk.txt" | cut -c1-300 | head -80
-          ! grep -E "KAYIP|HATA|FATAL" "$RUNNER_TEMP/cikti/sonra-gunluk.txt"
+          cat "$RUNNER_TEMP/cikti/sonra-gunluk.txt" | grep -v 'DURUYOR\|BAGLA' | cut -c1-300 | head -120
+          ! grep -E "KAYIP|HATA|FATAL|TASMA" "$RUNNER_TEMP/cikti/sonra-gunluk.txt"
       - name: Dokunma
         timeout-minutes: 5
         if: ${{ success() || steps.cek.outcome == 'failure' }}
