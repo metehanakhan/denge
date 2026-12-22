@@ -368,7 +368,7 @@ def makarna_kesme():
                 u = -1 + 2 * j / 12; h = []
                 for i in range(n):
                     a = 2 * pi * i / n; q = (r - t if ic else r + .009 * cos(14 * a)) ; x, y = q * cos(a), q * sin(a)
-                    yv = (.010 if j in (0, 12) else 0) * (-1 if not ic else 1); h.append((u * L / 2 + x * .85 * 1 + (-yv if j == 12 else yv if j == 0 else 0) * 0, y, x * 1.0) if False else (u * L / 2 + x * .85, y, x))
+                    h.append((u * L / 2 + x * .85, y, x))
                 H.append(h)
         H.append(H[0]); return halkalar('kalem', H, m)
     S = [kalem(rnd.uniform(.92, 1.06)) for _ in range(3)]
@@ -389,16 +389,12 @@ def dondurma_cubuk():
             ks = [(.62, .92, .34), (.30, 1.05, .30), (.74, .58, .27), (.02, 1.16, .24)]
             for o, e in ((k, .012), (d, 0)):
                 C = []
-                for x, y, r in ks: C.append(kure(r + e, (x, y, .25), (1, 1, 2.2), ayrinti=20)); 
+                for x, y, r in ks: C.append(kure(r + e, (x, y, .25), (1, 1, 2.2), ayrinti=20));
                 for c in C: boz(c, .025, 5, tohum=3); bool_(o, c); sil(c)
-            boz_yalniz_ic(d)
         s = levha('cubuk', dis_dik(.24, 1.25, .12, 200), .07, .025, m=od, nr=20); s.location = (0, -1.42, .215); uygula(s)
         return birles([k, d, s])
     a = bir(True); b = bir(False)
     yer(b, (-.60, .55, 0), (90, 14, 0)); yer(a, (.50, -.25, -.12), (90, -9, 0))
-
-def boz_yalniz_ic(o):
-    bm = bmesh.new(); bm.from_mesh(o.data); bm.to_mesh(o.data); bm.free()
 
 @tur('biskuvi-kremali', 27, aciklama='Kakao kremalı sandviç bisküviler')
 def biskuvi_kremali():
@@ -621,7 +617,7 @@ def cikolata_dolgulu():
     a, b, w = cikolata(hx('#65361C')), cikolata(hx('#35180C')), mal('beyaz', hx('#EBD9AE'), puruz=.36, ss=.4, sso=.05, ssr=(1, .8, .5))
     def kub(m): return levha('k', dis_dik(.74, .74, .10, 200), .46, .07, lambda x, y: .02 * yum(.3, 0, max(abs(x), abs(y))), m=m, nr=30, yan=6, kenar_k=0)
     def cizgi(m, w_, d_, z, n=6):
-        P = []; 
+        P = [];
         for i in range(161): t = i / 160; P.append(((t - .5) * w_, (d_ / 2) * sin(t * n * 2 * pi), z))
         return tup('c', P, .020, m, 10, 3)
     k1 = birles([kub(a), cizgi(w, .56, .50, .485)]); yer(k1, (-.62, .42, 0), (0, 0, 20))
@@ -753,7 +749,7 @@ def kek_meyveli():
         for p in rnd.sample(T, 26):
             q = kure(rnd.uniform(.04, .07), (0, 0, 0), (1, .75, .5), rnd.choice(mm), 10); boz(q, .012, 14); q.matrix_world = Matrix.Translation(p.center) @ Matrix.Rotation(rnd.uniform(0, 6), 4, 'Z'); uygula(q); L.append(q)
         return birles(L)
-    a = dilim(1.15); a.data.transform(Matrix.Rotation(pi / 2, 4, 'X')); yer(a, (-.25, 1.05, .52), (0, 0, 32)); b = dilim(.26); b.data.transform(Matrix.Rotation(pi / 2, 4, 'X')); yer(b, (.50, -.42, .50), (-14, 0, 32)); 
+    a = dilim(1.15); a.data.transform(Matrix.Rotation(pi / 2, 4, 'X')); yer(a, (-.25, 1.05, .52), (0, 0, 32)); b = dilim(.26); b.data.transform(Matrix.Rotation(pi / 2, 4, 'X')); yer(b, (.50, -.42, .50), (-14, 0, 32));
 
 @tur('kek-kremali', 28, aciklama='Kremalı kakaolu kek', sivi=True)
 def kek_kremali():
@@ -765,7 +761,7 @@ def kek_kremali():
         c = levha('c', dis_dik(1.68, .90, .10, 420, .03), .085, .04, lambda x, y: .016 * gur(x * 2.4, y * 2.4), m=ck, nr=60, kenar_k=0); c.location.z = .665; uygula(c); L.append(c); return birles(L)
     yer(bir(), (-.12, .52, 0), (0, 0, 20)); yer(bir(), (.14, -.52, 0), (0, 0, 20))
 
-@tur('biskuvi-marsmelovlu', 27, aciklama='Çikolata kaplı marşmelovlu bisküvi, biri kesik')
+@tur('biskuvi-marsmelovlu', 27, aciklama='Çikolata kaplı marşmelovlu bisküvi, biri kesik', sivi=True)
 def biskuvi_marsmelovlu():
     bm_ = biskuvi_m('#C98F4A', '#B87C3A'); ma = mal('marsmelov', hx('#EFE6DC'), puruz=.7, ss=.5, ssr=(1, .85, .8), sso=.06, kab=[('gurultu', 30, .25), ('voronoi', 40, -.3)]); ck = cikolata(hx('#542C16'))
     def bir(kesik):
@@ -805,12 +801,6 @@ def misir_patlatmalik():
     for i in range(4):
         o = kure(.125, (0, 0, 0), (1, .72, 1.12), m, 20); bukum(o, lambda x, y, z: (x * (1 - 2.2 * max(0, -z)), y * (1 - 2.4 * max(0, -z)), z)); boz(o, .012, 7); a = o.data.attributes.new('k', 'FLOAT', 'POINT'); a.data.foreach_set('value', [yum(-.06, -.12, v.co.z) for v in o.data.vertices]); S.append(o)
     yigin(S, 300, r=1.02)
-
-@tur('badem-ozel', 36, 0, .85, aciklama='Beyaz (kabuğu soyulmuş) badem')
-def badem_ozel():
-    m = mal('badem', hx('#EBDCBE'), hx('#E0CBA3'), 4, puruz=.5, ss=.35, ssr=(1, .75, .5), sso=.04, rast=(.004, .08, .06), kab=[('dalga', 6, .05), ('gurultu', 30, .15)], uzat=(.6, 2, 2)); S = []
-    for i in range(3): o = kure(.21, (0, 0, 0), (1.15, .66, .42), m, 26); bukum(o, lambda x, y, z: (x + .10 * max(0, x) * 1.2, y * (1 - 1.7 * max(0, x)), z * (1 - .8 * max(0, x)))); S.append(boz(o, .010, 5))
-    yigin(S, 140, r=1.0)
 
 @tur('gevrek-renkli', 38, aciklama='Kâsede renkli halka gevrek')
 def gevrek_renkli():
@@ -889,12 +879,12 @@ def meyve_topu():
 
 @tur('karabugday', 40, aciklama='Kâsede karabuğday')
 def karabugday():
-    m = mal('kb', hx('#B08555'), hx('#94683C'), 4, puruz=.55, ss=.15, sso=.02, rast=(.012, .12, .2), kavruk=hx('#D9BC8C'), kab=[('gurultu', 30, .2)]); S = []
+    m = mal('kb', hx('#B58F62'), hx('#9A7348'), 4, puruz=.68, ss=.15, sso=.02, rast=(.012, .12, .2), kavruk=hx('#D9BC8C'), kab=[('gurultu', 30, .2)]); S = []
     for i in range(2):
         o = kure(.10, m=m, ayrinti=22)
         def f(x, y, z): a = math.atan2(y, x); q = math.hypot(x, y) * (1 + .16 * cos(3 * a)) * (1 - .35 * yum(0, .10, z)); return (q * cos(a), q * sin(a), z * 1.12)
         bukum(o, f); a = o.data.attributes.new('k', 'FLOAT', 'POINT'); a.data.foreach_set('value', [.75 * yum(.75, 1, cos(3 * math.atan2(v.co.y, v.co.x))) for v in o.data.vertices]); S.append(o)
-    kaseye(S, 430, m, .64)
+    kaseye(S, 260, m, .64)
 
 @tur('chia', 42, aciklama='Kâsede çiya tohumu')
 def chia():
@@ -954,7 +944,7 @@ def makarna_hazir():
             for j in (range(22) if not ic else range(21, -1, -1)):
                 a = -A / 2 + A * j / 21; r = .068 if ic else .108; H.append([tuple(P[j] + Vector((cos(a) * cos(b), sin(a) * cos(b), sin(b))) * r) for b in [2 * pi * q / n for q in range(n)]])
         H.append(H[0]); S.append(boz(halkalar('m', H, m), .006, 6))
-    kaseye(S, 105, m, .58)
+    kaseye(S, 60, m, .60)
 
 @tur('makarna-yassi', 36, aciklama='Tagliatelle yuvaları')
 def makarna_yassi():
@@ -970,7 +960,7 @@ def makarna_yassi():
         return birles(L)
     A, B, C = yuva(), yuva(), yuva(); yer(A, (-.62, .30, 0)); yer(B, (.62, .22, 0), (0, 0, 80)); yer(C, (.02, -.62, 0), (0, 0, 160))
 
-@tur('cikolata-kadayifli', 27, aciklama='Kadayıflı fıstık dolgulu çikolata, kesik')
+@tur('cikolata-kadayifli', 27, aciklama='Kadayıflı fıstık dolgulu çikolata, kesik', sivi=True)
 def cikolata_kadayifli():
     ck = cikolata(hx('#5B3018')); g = mal('fistik', hx('#8C9B3C'), hx('#A9AE55'), 8, puruz=.55, ss=.3, ssr=(.8, 1, .3), sso=.04, kab=[('gurultu', 26, .6)]); kd = mal('kadayif', hx('#CFA04E'), hx('#B98434'), 6, puruz=.6)
     gx, gy = .52, .47
@@ -1037,7 +1027,6 @@ def peynir_kuflu():
 @tur('peynir-parmesan', 26, 0, .9, aciklama='Parmesan parçaları')
 def peynir_parmesan():
     m = mal('parmesan', hx('#E6CE94'), hx('#DABD79'), 3, puruz=.6, ss=.35, ssr=(1, .75, .4), sso=.04, benek=(hx('#F3E6C2'), 30, .64), kab=[('gurultu', 9, .5), ('voronoi', 22, .4), ('gurultu', 50, .4)]); kb = mal('kabuk', hx('#B98A3E'), hx('#A5742C'), 4, puruz=.5, kab=[('gurultu', 24, .2)])
-    def kaya(r, ol): o = kure(r, (0, 0, 0), ol, m, 60); s = rnd.uniform(0, 50); 
     P = [(0, 0)] + [(1.7 * cos(t), 1.7 * sin(t)) for t in np.linspace(-.42, .42, 40)] + [(0, 0)]; D = []
     for p, q in zip(P, P[1:]): n = max(1, int(math.dist(p, q) / .011)); D += [(p[0] + (q[0] - p[0]) * i / n - 1.05, p[1] + (q[1] - p[1]) * i / n) for i in range(n)]
     o = levha('d', D, .85, .03, m=m, nr=110, yan=60, kenar_k=0); boz(o, .05, 2.4, 6); boz(o, .02, 9, 4); o.data.materials.append(kb)
@@ -1052,7 +1041,7 @@ def peynir_parmesan():
 def peynir_tulum():
     m = mal('tulum', hx('#EFE4C6'), hx('#E6D6AE'), 3, puruz=.62, ss=.4, ssr=(1, .85, .6), sso=.05, kab=[('gurultu', 10, .5), ('voronoi', 24, .5), ('gurultu', 60, .4)]); S = []
     def parca(r):
-        k = levha('k', dis_dik(1.8 * r, 1.35 * r, .16 * r, 300, .10 * r), 1.15 * r, .08 * r, m=m, nr=54, yan=30, kenar_k=0); boz(k, .24 * r, 1.2 / r, 5); boz(k, .07 * r, 5 / r, 4); s = rnd.uniform(0, 50)
+        b = r > .3; k = levha('k', dis_dik(1.8 * r, 1.35 * r, .16 * r, 260 if b else 101, .10 * r), 1.15 * r, .08 * r, m=m, nr=44 if b else 12, yan=26 if b else 8, kenar_k=0); boz(k, .24 * r, 1.2 / r, 5); boz(k, .07 * r, 5 / r, 4); s = rnd.uniform(0, 50)
         for v in k.data.vertices: a = noise.voronoi(v.co * 5 + Vector((s, s, s)))[0][0]; v.co -= v.normal * .035 * (1 - yum(.08, .25, a))
         k.data.transform(Matrix.Translation((0, 0, -.5 * r))); return k
     yer(parca(.62), (-.50, .40, .30), (0, 0, 20)); yer(parca(.50), (.62, .28, .24), (0, 0, -30)); yer(parca(.40), (.05, -.45, .19), (0, 0, 55)); yer(parca(.36), (.08, .30, .80), (10, 8, 70))
@@ -1061,7 +1050,7 @@ def peynir_tulum():
 @tur('peynir-lor', 38, 0, .85, aciklama='Kâsede lor peyniri')
 def peynir_lor():
     m = mal('lor', hx('#F0EADB'), hx('#E9E0CB'), 3, puruz=.55, ss=.45, ssr=(1, .88, .7), sso=.05, kab=[('gurultu', 14, .4), ('voronoi', 34, .3)]); S = [boz(boz(kure(r, (0, 0, 0), (1.15, .95, .8), m, 26), .30 * r, 2.2 / r * .5, 4), .08 * r, 1.6 / r, 3) for r in (.13, .10, .16, .075, .12)]
-    kaseye(S, 260, m, .62)
+    kaseye(S, 120, m, .62)
 
 @tur('helva-cekme', 32, 0, .9, aciklama='Çekme helva lokmaları')
 def helva_cekme():
@@ -1073,13 +1062,6 @@ def helva_cekme():
     for i, (x, y, z, a) in enumerate(((-.85, .40, .18, 20), (-.25, .50, .18, -8), (.38, .42, .18, 14), (.92, .20, .18, -30), (-.60, -.12, .18, 40), (.04, -.10, .18, 5), (.62, -.24, .18, 24), (-.18, -.62, .18, -20), (-.40, .22, .55, 28), (.24, .18, .55, -14))): kopya(S[i % 3], (x, y, z), (0, 0, a))
     sil(*S)
 
-@tur('kurabiye-sade', 28, aciklama='Sade un kurabiyeleri')
-def kurabiye_sade():
-    m = biskuvi_m('#E8C68A', '#DDB472', '#B97D38', kab=[('gurultu', 16, .4), ('gurultu', 60, .35), ('voronoi', 40, .2)])
-    def bir(): o = levha('k', dis_daire(.72, 280, .05), .30, .14, lambda x, y: .06 * (1 - (math.hypot(x, y) / .7) ** 2) + .012 * gur(x * 4, y * 4), m=m, nr=60, kenar_k=.55); s = rnd.uniform(0, 50); boz(o, .02, 3); return o
-    S = [bir() for _ in range(4)]
-    for i, (x, y, z, a) in enumerate(((-.80, .40, 0, (0, 0, 0)), (.72, .48, 0, (0, 0, 60)), (-.05, .45, .33, (2, 3, 120)), (.05, -.58, .30, (36, 0, 8)))): yer(S[i], (x, y, z), a)
-
 @tur('pankek', 24, aciklama='Üst üste pankekler')
 def pankek():
     m = mal('pankek', hx('#C98B45'), hx('#B06F2C'), 2.4, gecis=(.3, .7), kavruk=hx('#EFCF93'), puruz=.6, ss=.2, ssr=(1, .7, .4), sso=.04, kab=[('gurultu', 40, .25), ('voronoi', 60, -.2)])
@@ -1089,7 +1071,7 @@ def pankek():
 
 @tur('kek-rulo', 26, aciklama='Kremalı rulo kek dilimleri')
 def kek_rulo():
-    ic = kek_m('#5E351C', '#4E2914'); kr = mal('krema', hx('#EFE4D0'), puruz=.5, ss=.4, ssr=(1, .85, .7), sso=.05, kab=[('gurultu', 20, .25)])
+    ic = kek_m('#5E351C', '#432210', benek=(hx('#33190B'), 16, .60), kab=[('voronoi', 13, -1), ('gurultu', 22, 1), ('gurultu', 60, .7)]); kr = mal('krema', hx('#EFE4D0'), puruz=.5, ss=.4, ssr=(1, .85, .7), sso=.05, kab=[('gurultu', 20, .25)])
     def dilim(L=.46):
         # Kek şeridi sarmal, arası krema dolu silindir
         n = 420; T = 2.6; P = []; H = []; b = .148; tk = .100
