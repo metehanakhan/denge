@@ -211,11 +211,12 @@ export const SOZLUK = {
 // Hiç diyet yapmamış biri için: önce görmek, sonra bütçe, sonra hareket, sonra ustalık.
 // kontrol: görevin kendiliğinden işaretlenme koşulu (js/program.js). null = kullanıcı kendisi işaretler.
 // eylem: görevin düğmesi (tarti, yemek, olcu, su, adim, hareket, tamamla, oneri, ozet, kart:<id>).
+// simge ve kisa: "Başlangıç programı" yol haritasındaki hafta kutusu (Y-10); amac: haftanın planında
 export const HAFTALAR = [
-  { no: 1, ad: 'Öğrenme haftası', amac: 'Bu hafta hedefe uymaya çalışma. Yediğin her şeyi dürüstçe yaz; nerede olduğunu görmek ilk adım.' },
-  { no: 2, ad: 'Bütçe haftası', amac: 'Artık günlük kalori hedefini aşmamaya çalışıyoruz. Protein seni tok tutacak, sıvı kalorileri bırakıyoruz.' },
-  { no: 3, ad: 'Hareket haftası', amac: 'Su, yürüyüş ve haftada iki gün 20 dakikalık ev antrenmanı ekliyoruz. Spor salonu şart değil; sandalye ve duvar yeter.' },
-  { no: 4, ad: 'Ustalık haftası', amac: 'Dışarıda, misafirlikte ve zor bir günde ne yapacağını öğreniyorsun. Hafta sonunda kendi koçun olacaksın.' },
+  { no: 1, ad: 'Öğrenme haftası', simge: 'ogun', kisa: 'Yediğini yaz, nerede olduğunu gör.', amac: 'Bu hafta hedefe uymaya çalışma. Yediğin her şeyi dürüstçe yaz; nerede olduğunu görmek ilk adım.' },
+  { no: 2, ad: 'Bütçe haftası', simge: 'hesap', kisa: 'Günlük kalorini aşmamayı dene.', amac: 'Artık günlük kalori hedefini aşmamaya çalışıyoruz. Protein seni tok tutacak, sıvı kalorileri bırakıyoruz.' },
+  { no: 3, ad: 'Hareket haftası', simge: 'adim', kisa: 'Su, yürüyüş ve ev antrenmanı ekle.', amac: 'Su, yürüyüş ve haftada iki gün 20 dakikalık ev antrenmanı ekliyoruz. Spor salonu şart değil; sandalye ve duvar yeter.' },
+  { no: 4, ad: 'Ustalık haftası', simge: 'program', kisa: 'Dışarıda ve zor günde ne yapacağını öğren.', amac: 'Dışarıda, misafirlikte ve zor bir günde ne yapacağını öğreniyorsun. Hafta sonunda kendi koçun olacaksın.' },
 ];
 
 const G = {
@@ -341,6 +342,7 @@ export const KAYIT = {
 };
 export const KAYIT_HAFTALARI = [1, 2, 3, 4].map((no) => ({
   no, ad: no === 1 ? 'Kayıt haftası' : `${no}. kayıt haftası`,
+  simge: ['ogun', 'su', 'kartlar', 'rapor'][no - 1], kisa: ['Yediğini ve içtiğini yaz.', 'Suyunu da yazmaya devam et.', 'Her gün birkaç satır yeter.', 'Kayıtlarını doktoruna götür.'][no - 1],
   amac: no === 1 ? 'Yediğini ve içtiğini yaz. Kayıtların doktorunla konuşurken işine yarar.' : 'Yazmaya devam: düzenli kayıt, doktoruna götüreceğin en net bilgi.',
 }));
 const K = {

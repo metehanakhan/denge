@@ -521,6 +521,7 @@ async function tercihAc() {
 }
 
 // ---------- Bilgi kartları ----------
+import { hikayeAcId } from '../hikaye.js';
 // Sıra 0: hamilelik / emzirmede kilo vermeye yönelik bilgi kartları listelenmez
 // Sıra 0b (H4): yağ oranı, bel hedefi ve oruç konulu kartlar da (bilgi kartı "olcu": "bel küçülmeye devam eder";
 // hikâyeler aralıklı oruç, yağ oranı, sözlükte vücut yağı ve bel / boy). Sözlük terimleri Yardım'da da süzülür.
@@ -528,12 +529,23 @@ async function tercihAc() {
 export const KAYIT_DISI_KARTLAR = new Set(['hafta-sonu', 'plato', 'kucuk', 'kotu-gun',
   'olcu', 'zaman-kisitli', 'yag-orani', 'sozluk-vucutyagi', 'sozluk-belboy', 'sozluk-yolculuk', 'sozluk-denge']);
 const bilgiKartlari = () => (kayitModu() ? BILGI_KARTLARI.filter((k) => !KAYIT_DISI_KARTLAR.has(k.id)) : BILGI_KARTLARI);
+// Y-11: konu kutuları. Her karta kendi simgesi; okunan kutu soluk ve işaretli (okundu bilgisi hikâyenin son kartında yazılır).
+export const BILGI_SIMGE = { kalori: 'alev', porsiyon: 'el', disarida: 'canta', 'kotu-gun': 'yenile', misafir: 'ortak', trend: 'kilo', protein: 'protein', 'sivi-kalori': 'bardak',
+  yag: 'tencere', yuruyus: 'adim', uyku: 'oruc', olcu: 'olcu', tabak: 'ogun', ekmek: 'ekmek', 'su-aclik': 'su', 'hafta-sonu': 'haftalik', plato: 'hiz', tuz: 'tansiyon', lif: 'yaprak', aksam: 'takvimOnay', kucuk: 'program', doktor: 'rapor' };
+export const bilgiKutusu = (k, okundu) => `<button class="konu-kutu${okundu ? ' okundu' : ''}" data-hikaye="${k.id}"${okundu ? ` aria-label="${esc(k.baslik)}, okundu"` : ''}>
+  <span class="kn-ust">${simgeKutusu(BILGI_SIMGE[k.id] || 'kartlar', 42)}<span class="kn-tik" aria-hidden="true">${ikon('tamam', 'k')}</span></span><b>${esc(k.baslik)}</b></button>`;
 function kartlarAc() {
-  sayfaAc({
+  const { sayfa } = sayfaAc({
     baslik: 'Bilgi kartları',
     sinif: 'tam-boy',
-    icerik: `<p class="ikincil kucuk">Dokun, sağa sola kaydır.</p><div class="liste">${bilgiKartlari().map((k) => `
-      <button class="liste-ogesi" data-hikaye="${k.id}">${ikon('kitap')}<span class="esnek"><b>${esc(k.baslik)}</b><span>${esc(k.metin.replace(/\.\s/, '.\u0000').split('\u0000')[0])}</span></span>${store.get().okunanHikayeler?.[k.id] ? `<span class="rozet notr">${ikon('tamam', 'k')}</span>` : ''}${ikon('sag', 'k')}</button>`).join('')}</div>`,
+    icerik: `<div class="konu-izgara">${bilgiKartlari().map((k) => bilgiKutusu(k, store.get().okunanHikayeler?.[k.id])).join('')}</div>`,
+  });
+  // Kart bitince kutu hemen işaretlenir. Genel data-hikaye dinleyicisi (js/hikaye.js) burada devreye girmez.
+  sayfa.addEventListener('click', (e) => {
+    const d = e.target.closest('.konu-kutu');
+    if (!d) return;
+    e.stopPropagation();
+    hikayeAcId(d.dataset.hikaye, { onBitir: () => { d.classList.add('okundu'); d.setAttribute('aria-label', `${d.innerText.trim()}, okundu`); } });
   });
 }
 

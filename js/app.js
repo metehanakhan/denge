@@ -50,6 +50,16 @@ const ustBar = document.querySelector('.ust-bar');
 const altMenu = document.querySelector('.alt-menu');
 const yanMenu = document.querySelector('.yan-menu');
 let aktifRota = null;
+// 1202: menü ve üst bar yalnız yazısı değişince yeniden yazılır (her kayıtta boşuna yıkılıp boyanıyordu). SVG kimlik sayacı
+// (sk1, sk2…) fark sayılmaz. Dönen: yazıldıysa true.
+const sonYazi = new WeakMap();
+function yaz(el, html) {
+  const sade = html.replace(/\bsk\d+/g, 'sk');
+  if (sonYazi.get(el) === sade) return false;
+  sonYazi.set(el, sade);
+  el.innerHTML = html;
+  return true;
+}
 
 function rotaAl() {
   const ad = location.hash.slice(2).split('?')[0];
@@ -63,10 +73,10 @@ function menuCiz(rota) {
     </a>`; };
   const arti = '<button class="menu-arti" data-hizli-ekle aria-label="Hızlı ekle: öğün, su, tartı, ölçü">' + ikon('arti') + '</button>';
   // R4: alt gezinme Bugün, Öğünler, (+), İlerleme, Ölçüm; Daha sağ üstteki profil yuvarlağından
-  altMenu.innerHTML = oge('bugun') + oge('ogunler') + arti + oge('ilerleme') + oge('vucut');
-  yanMenu.innerHTML = `<div class="logo"><img src="${simgeYolu(store.get().profil.simge)}" data-logo width="34" height="34" alt=""><span class="logo-ad">Kiloa<small>Kişisel Kilo Koçu</small></span></div>${['bugun', 'ogunler', 'ilerleme', 'vucut', 'daha'].map(oge).join('')}
+  yaz(altMenu, oge('bugun') + oge('ogunler') + arti + oge('ilerleme') + oge('vucut'));
+  yaz(yanMenu, `<div class="logo"><img src="${simgeYolu(store.get().profil.simge)}" data-logo width="34" height="34" alt=""><span class="logo-ad">Kiloa<small>Kişisel Kilo Koçu</small></span></div>${['bugun', 'ogunler', 'ilerleme', 'vucut', 'daha'].map(oge).join('')}
     <button class="dugme tam yan-arti" data-hizli-ekle>${ikon('arti', 'k')} Hızlı ekle</button>
-    <p class="alt-not">Veriler yalnızca bu cihazda saklanır.</p>`;
+    <p class="alt-not">Veriler yalnızca bu cihazda saklanır.</p>`);
 }
 for (const m of [altMenu, yanMenu]) m.addEventListener('click', (e) => { if (e.target.closest('[data-hizli-ekle]')) import('./hizliEkle.js').then((x) => x.hizliEkleAc()); });
 
@@ -111,7 +121,7 @@ function ustBarCiz(rota) {
     const sl = rota === 'bugun' ? selamlama(s) : null;
     ustBar.classList.toggle('bugun-bas', rota === 'bugun');
     if (rota === 'bugun') {
-      ustBar.innerHTML = `
+      const yeni = yaz(ustBar, `
       <div class="bb-sol">
         ${tarihSatiri(g, bugunA)}
         <h1 class="karsilama"${g === bugunA ? ` data-tam="${esc(sl.metin)}" data-soz="${esc(sl.soz)}"` : ''}>${g === bugunA ? esc(sl.metin) : esc(etiket)}</h1>
@@ -119,21 +129,21 @@ function ustBarCiz(rota) {
       </div>
       <div class="bb-sag">${sd.gun >= 2 ? `<span class="seri-cip" title="${sd.gun} gün üst üste kayıt">${ikon('alev', 'k')}${sd.gun}<span class="birim">gün</span></span>` : ''}
         <a class="avatar" href="#/daha" aria-label="Profil ve ayarlar">${harfKutusu(((s.profil.ad || 'D').trim().charAt(0) || 'D').toLocaleUpperCase('tr'), 44)}</a></div>
-`;
-      selamSigdir(ustBar.querySelector('h1.karsilama'));
+`);
+      if (yeni) selamSigdir(ustBar.querySelector('h1.karsilama'));
       return;
     }
-    ustBar.innerHTML = `
+    yaz(ustBar, `
       <h1>${r.ad}
         <span class="alt-baslik">${tarihYaz(g)}</span></h1>
       <div class="tarih-sec">
         ${rota === 'ogunler' ? '' : `<button class="ikon-dugme" data-gun="-1" aria-label="Önceki gün">${ikon('sol')}</button>`}
         <button class="ikon-dugme tarih-yazi" data-gun-sec aria-label="Tarih seç: ${etiket}">${ikon('takvim')}</button>
         ${rota === 'ogunler' ? '' : `<button class="ikon-dugme" data-gun="1" aria-label="Sonraki gün" ${g >= bugunA ? 'disabled style="opacity:.3"' : ''}>${ikon('sag')}</button>`}
-      </div>`;
+      </div>`);
   } else {
     ustBar.classList.remove('bugun-bas');
-    ustBar.innerHTML = `<h1>${r.uzunAd || r.ad}</h1>`;
+    yaz(ustBar, `<h1>${r.uzunAd || r.ad}</h1>`);
   }
 }
 
@@ -160,7 +170,7 @@ function ciz() {
   { const gorunur = !!s.profil.kurulum, rota = rotaAl(); mebraTop().then((m) => m.mebraTopuKur(gorunur, { rota })); }
   if (!s.profil.kurulum) {
     altMenu.hidden = yanMenu.hidden = true;
-    ustBar.innerHTML = '';
+    yaz(ustBar, '');
     ustBar.hidden = true;
     aktifRota = 'kurulum';
     if (!KURULUM.gorunum) { bekleVeCiz(KURULUM); return; }
