@@ -2678,43 +2678,9 @@ html.olcum-acik body { height: 100vh; height: 100dvh; min-height: 0; overflow: h
 
 /* Sıra 6 (Koç paketi 2): Planım. "30 gün" takvimi: haftada 7 yuvarlak çip, içinde hareket simgesi; bugün halkalı,
    geçmiş günler doluluk oranına göre nane tonunda (0–3), gelecek soluk. Gün sayfası Daha'daki satır kalıbıyla. */
-.p30-lejant { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .75rem; color: var(--metin-2); padding: 0 6px; }
-.p30-lejant span { display: inline-flex; align-items: center; gap: 6px; }
-.p30-lejant .ikon { width: 16px; height: 16px; }
-.p30-hafta { display: grid; gap: 8px; }
-.p30-hafta h3 { margin: 0; padding: 0 6px; font-size: .8125rem; font-weight: 700; color: var(--metin-2); }
-.p30-gunler { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.p30-cip { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 2px 0; background: none; border: 0; color: var(--metin); font: inherit; cursor: pointer; }
-.p30-cip i { display: grid; place-items: center; width: 40px; max-width: 100%; aspect-ratio: 1; border-radius: 50%; background: var(--yuzey-2); border: 1px solid var(--cizgi); color: var(--metin); }
-.p30-cip i .ikon { width: 18px; height: 18px; }
-.p30-cip small { font-size: .6875rem; line-height: 1; color: var(--metin-2); font-variant-numeric: tabular-nums; }
-.p30-cip.ton-1 i { background: color-mix(in srgb, var(--nane) 22%, transparent); border-color: transparent; }
-.p30-cip.ton-2 i { background: color-mix(in srgb, var(--nane) 48%, transparent); border-color: transparent; }
-.p30-cip.ton-3 i { background: var(--nane); border-color: transparent; color: var(--zemin); }
-.p30-cip.gelecek i { background: transparent; border-style: dashed; color: var(--metin-2); }
-.p30-cip.bugun i { box-shadow: 0 0 0 2px var(--zemin), 0 0 0 4px var(--vurgu); }
-.p30-cip.bugun small { color: var(--metin); font-weight: 700; }
-:root[data-tema="acik"] .p30-cip.ton-3 i { color: #FFFFFF; }
 /* Sıra 6b: plan bitince "30 gün tamam" alt sayfası */
 .ikili-rakam.uclu { grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: center; margin-top: var(--b-4); }
-.plan-tamam-dugmeler { display: grid; justify-items: center; gap: var(--b-1); margin-top: var(--b-4); }
 /* Sıra 6b: ay geçişinde çipin altında ay adı ("1 Kas"); lejandın ikinci satırı durum anahtarı (yapıldı / yapılmadı / bugün) */
-.p30-cip small.p30-ay { color: var(--metin); font-weight: 650; white-space: nowrap; }
-.p30-anahtar { margin-top: -8px; }
-.p30-ornek { display: inline-block; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--yuzey-2); border: 1px solid var(--cizgi); }
-.p30-ornekler { display: inline-flex; }
-.p30-ornekler .p30-ornek + .p30-ornek { margin-left: -3px; box-shadow: 0 0 0 1.5px var(--sayfa-2, var(--zemin)); }
-.p30-ornek.ton-1 { background: color-mix(in srgb, var(--nane) 22%, transparent); border-color: transparent; }
-.p30-ornek.ton-2 { background: color-mix(in srgb, var(--nane) 48%, transparent); border-color: transparent; }
-.p30-ornek.ton-3 { background: var(--nane); border-color: transparent; }
-.p30-ornek.bugun { background: transparent; border: 0; box-shadow: inset 0 0 0 2px var(--vurgu); }
-.pg-hafta { margin: 0; padding: 4px 6px 0; }
-.pg-ust { font-weight: 500; }
-.pg-tamam { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--nane); color: var(--zemin); }
-.pg-tamam .ikon { width: 14px; height: 14px; }
-.pg-dur { display: flex; gap: 8px; align-items: flex-start; margin: 0 0 12px; padding: 10px 12px; border-radius: var(--r-1); background: color-mix(in srgb, var(--vurgu) 14%, transparent); color: var(--metin); font-size: .8125rem; line-height: 1.4; }
-.pg-dur .ikon { color: var(--vurgu-yazi); }
-.pg-dur .ikon { flex: none; margin-top: 1px; }
 /* Sıra 6: Bugün'de "Bugünün planı" satırı (görev kartının hemen altı). Sıra 6b (K8): simge ve sayı, en çok 4 kelime.
    Değerli göstergeler (hareket, su) simge + sayı hap; adım ve ölçü yalnız simge; 30 gün sağa yaslı simge.
    Tamamlanan göstergenin dairesi nane. */
@@ -7170,3 +7136,25 @@ button.rk { font: inherit; text-align: left; cursor: pointer; transition: transf
 @media (max-width: 379px) { .pl-adim { grid-template-columns: 46px minmax(0, 1fr); } .pl-blok { gap: 9px; padding-left: 12px; } .pl-alis-ust { grid-template-columns: minmax(0, 1fr) 100px; } .pl-asama { grid-template-columns: 66px minmax(0, 1fr) auto; gap: 10px; } .pl-kutu-d { padding: 14px; } }
 @media (prefers-reduced-motion: reduce) { .pl-sepet .dolu, .pl-alis, button.rk { transition: none; } }
 @media (forced-colors: active) { .rk, .pl-alis, .pl-asama, .pl-tahlil, .pl-basamak span, .pl-oran i, .pl-otuz i, .pl-yg-yol i { border: 1px solid; } }
+/* 30 gün: her gün, yapılanı kadar dolan bir kutu */
+.p30-soz { display: grid; gap: 2px; margin: 0 2px; } .p30-soz p { margin: 0; font-size: 1.75rem; font-weight: 700; line-height: 1; letter-spacing: -.02em; } .p30-soz p b { font-size: clamp(4rem, 23vw, 5.75rem); font-weight: 700; letter-spacing: -.065em; color: var(--metin-guclu); } .p30-soz span { font-size: 1.125rem; font-weight: 650; color: var(--metin-2); } [data-p30-ust]:empty { display: none; }
+.p30-hafta { display: grid; gap: 10px; } .p30-hafta h3 { margin: 0 2px; font-size: 1.0625rem; font-weight: 680; color: var(--metin-2); } .p30-hafta.bu h3 { color: var(--metin-guclu); font-size: 1.25rem; font-weight: 700; letter-spacing: -.015em; }
+.p30-gunler { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.p30-cip { display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-width: 0; height: 78px; padding: 13px 0 10px; border: 0; border-radius: 16px; background: linear-gradient(0deg, #1F9A62 var(--o), rgb(var(--k-metin) / .12) 0); color: var(--metin-guclu); font: inherit; cursor: pointer; } .p30-hafta.bu .p30-cip { height: 104px; }
+:root[data-tema="acik"] .p30-cip { background: linear-gradient(0deg, #7FDDAE var(--o), rgb(20 40 90 / .08) 0); } .p30-cip .ikon { width: 22px; height: 22px; } .p30-cip small { font-size: .9375rem; font-weight: 700; line-height: 1; letter-spacing: -.02em; } .p30-cip small.p30-ay { font-size: .75rem; letter-spacing: -.03em; white-space: nowrap; }
+.p30-cip.gelecek { background: rgb(var(--k-metin) / .055) !important; color: var(--metin-2); } .p30-cip.bugun { box-shadow: 0 0 0 3px var(--metin-guclu); } .p30-cip:active { transform: scale(.95); }
+.p30-lejant { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 2px; font-size: .8125rem; font-weight: 600; color: var(--metin-2); } .p30-lejant span { display: inline-flex; align-items: center; gap: 7px; } .p30-lejant .ikon { width: 18px; height: 18px; } .p30-ornek { width: 14px; height: 18px; border-radius: 5px; background: rgb(var(--k-metin) / .16); } .p30-ornek.ton-3 { background: #1F9A62; } :root[data-tema="acik"] .p30-ornek.ton-3 { background: #7FDDAE; } .p30-ornek.bugun { background: none; box-shadow: inset 0 0 0 2.5px var(--metin-guclu); }
+/* Gün sayfası */
+.plan-gun-sayfa .sayfa-govde { gap: 20px; } .pg-hafta { margin: -4px 2px -6px; font-size: 1.0625rem; font-weight: 620; color: var(--metin-2); }
+.pg-hareket { width: 100%; min-height: 188px; align-content: end; padding: 20px 18px; background: linear-gradient(170deg, color-mix(in srgb, var(--r2) 76%, #141A2C), color-mix(in srgb, var(--r2) 32%, #141A2C)); } :root[data-tema="acik"] .pg-hareket { background: linear-gradient(170deg, color-mix(in srgb, var(--r2) 40%, #FFFFFF), color-mix(in srgb, var(--r2) 15%, #FFFFFF)); } .pg-hareket > b { padding-right: 0; font-size: 1.625rem; letter-spacing: -.025em; } .pg-hareket .pl-an-not { font-size: 1rem; }
+.pg-tamam { position: absolute; right: 14px; top: 14px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #FFFFFF; color: #117048; } .pg-hareket > .pg-tamam { position: absolute; }
+.pg-dur { display: flex; gap: 10px; margin: 10px 0 0; padding: 14px 16px; border-radius: var(--r-3); background: color-mix(in srgb, var(--vurgu) 20%, transparent); font-size: .9375rem; line-height: 1.4; } .pg-dur .ikon { flex: none; margin-top: 1px; color: var(--vurgu-yazi); }
+.pg-kutu { position: relative; overflow: hidden; isolation: isolate; min-height: 156px; } .pg-kutu b { font-size: 1.25rem; letter-spacing: -.02em; } .pg-dolu { position: absolute; z-index: -1; inset: auto 0 0; height: var(--o); background: color-mix(in srgb, var(--r2) 72%, #141A2C); } :root[data-tema="acik"] .pg-dolu { background: color-mix(in srgb, var(--r2) 34%, #FFFFFF); } .pg-kutu:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 124px; }
+.pg-ogun { display: grid; align-content: start; gap: 2px; grid-template-rows: auto auto 1fr auto; padding: 12px 14px 14px; border-radius: var(--r-3); background: rgb(var(--k-metin) / .07); } :root[data-tema="acik"] .pg-ogun { background: #FFFFFF; box-shadow: 0 2px 12px rgb(20 40 30 / .09); } .pg-foto { display: flex; justify-content: center; margin-bottom: 6px; } .pg-foto img { width: 104px; height: 104px; object-fit: contain; filter: drop-shadow(0 7px 9px rgb(0 0 0 / .26)); } .pg-foto.n2 img { width: 84px; height: 84px; } .pg-foto.n2 img + img { margin-left: -22px; }
+.pg-ogun small { font-size: .8125rem; font-weight: 650; color: var(--metin-2); } .pg-ogun > b { font-size: .9375rem; font-weight: 660; line-height: 1.3; } .pg-ogun p { margin: 6px 0 0; font-size: .8125rem; font-weight: 600; } .pg-ogun p b { font-size: 1.375rem; font-weight: 700; letter-spacing: -.03em; }
+/* 30 gün tamam: yanan günler */
+.pt-otuz { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 7px; margin: 4px 0 6px; } .pt-otuz i { height: 44px; border-radius: 12px; background: linear-gradient(0deg, #2FBF7D calc(max(.22, var(--o)) * 100%), rgb(var(--k-metin) / .14) 0); animation: pt-yan 420ms var(--egri) both; animation-delay: calc(var(--i) * 24ms); } @keyframes pt-yan { from { opacity: 0; transform: translateY(10px); } }
+.pt-soz h3 { margin: 0; font-size: 2.5rem; font-weight: 700; line-height: 1.05; letter-spacing: -.045em; } .pt-soz p { margin: 6px 0 0; font-size: 1.0625rem; } .plan-tamam-sayfa p { margin: 0; } .plan-tamam-sayfa .pl-yg-sayi b { font-size: 1.75rem; } .pt-gor { justify-content: center; }
+@media (max-width: 379px) { .p30-gunler { gap: 5px; } .p30-cip { border-radius: 13px; } .p30-cip small.p30-ay { font-size: .6875rem; } }
+@media (prefers-reduced-motion: reduce) { .pt-otuz i { animation: none; } }
+@media (forced-colors: active) { .p30-cip, .pg-ogun, .pt-otuz i { border: 1px solid; } }
