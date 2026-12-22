@@ -19,7 +19,7 @@ const Z = await import('../js/mebraZeka.js');
 const G = await import('../js/mebraDiyalog.js');
 const M = await import('../js/mebra.js');
 const E = await import('../js/mebraEylem.js');
-const { store, anahtar } = await import('../js/store.js');
+const { store, anahtar, gunEkle } = await import('../js/store.js');
 const D = await import('../js/demo.js');
 const kok = new URL('../', import.meta.url);
 Z.modelKur(readFileSync(new URL(Z.MODEL_YOL, kok))); G.bilgiKur(readFileSync(new URL(Z.BILGI_YOL, kok), 'utf8'));
@@ -63,15 +63,22 @@ test('silme önce sorar, onayla uygular, geri al eski hâline getirir', () => {
 
 test('yemek kaydını silme de onay ister ve geri alınır; olmayan kaydı uydurmaz', () => {
   kur();
-  const c = sor('pilavı sil dünden'), gun = () => JSON.stringify(store.get().gunler), once = gun();
-  const d = c.w?.tip === 'eylemOnay' ? c : M.cevapla(c.ciplar[0], store.get(), c.baglam);
-  if (d.w?.tip === 'eylemOnay') {
-    assert.equal(gun(), once, 'sormadan veri değişmez');
-    assert.ok(E.eylemUygula(d.w.eylem, { id: 2 }).tamam);
-    assert.notEqual(gun(), once);
-    assert.ok(E.geriAl(2));
-    assert.equal(gun(), once);
-  } else assert.match(String(d.metin), /(bulamadım|ne yedin|yazılanlar)/i);
+  // Demo öğünleri tarihe göre değişir: dünkü kayıt elle konur, iki durum da (kayıt var, kayıt yok) her gün sınanır
+  const dun = gunEkle(anahtar(), -1), gun = () => JSON.stringify(store.get().gunler);
+  const yaz = (l) => store.guncelle((s) => { s.gunler[dun].ogun = { kahvalti: [], ogle: l, aksam: [], ara: [] }; });
+  const kalem = (id, ad, fid) => ({ id, fid, ad, por: '1 porsiyon', n: 1, g: 150, k: 200, p: 5, c: 35, f: 4 });
+  yaz([kalem('x1', 'Bulgur pilavı', 'bulgur-pilavi'), kalem('x2', 'Çoban salata', 'coban-salata')]);
+  const once = gun(), c = sor('pilavı sil dünden');
+  assert.equal(c.w?.tip, 'eylemOnay', c.metin);
+  assert.equal(gun(), once, 'sormadan veri değişmez');
+  assert.ok(E.eylemUygula(c.w.eylem, { id: 2 }).tamam);
+  assert.deepEqual(store.get().gunler[dun].ogun.ogle.map((x) => x.id), ['x2'], 'yalnız pilav silinir');
+  assert.ok(E.geriAl(2));
+  assert.equal(gun(), once);
+  yaz([kalem('x2', 'Çoban salata', 'coban-salata')]);
+  const y = sor('pilavı sil dünden');
+  assert.notEqual(y.w?.tip, 'eylemOnay', 'olmayan kayıt için kart açılmaz');
+  assert.match(String(y.metin), /bulamadım/i);
   assert.match(String(sor('mercimek çorbasını sil').metin), /mercimek çorbası.*(bulamadım|siliniyor|siliyorum|yazılı)/i);
 });
 
