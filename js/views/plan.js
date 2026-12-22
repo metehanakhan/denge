@@ -140,9 +140,9 @@ function anaHtml(bolum) {
 // Günün dört dilimi: her kutu kendi göğünde; içinde o saatlerin adımları, yapılan beyaz, kutu yapıldıkça dolar
 const GOK_ISIN = '<path d="M20 4v5M8.7 8.7l3.5 3.5M31.3 8.7l-3.5 3.5M4 20h5M31 20h5"/>';
 const DILIMLER = [
-  { id: 'sabah', ad: 'Sabah', bas: 240, r: '#FFC56B,#F08A24', gok: `<circle cx="20" cy="20" r="7.5"/>${GOK_ISIN}<path class="yer" d="M2 21h36v19H2z"/><path d="M5 26h30"/>` },
+  { id: 'sabah', ad: 'Sabah', bas: 240, r: '#FFC56B,#F08A24', gok: '<path class="ay" d="M11.5 22a8.5 8.5 0 0 1 17 0z"/><path d="M20 5v4M9.2 10.200l2.8 2.800M30.8 10.200l-2.8 2.800M4 21h3M33 21h3M5 27.500h30"/>' },
   { id: 'ogle', ad: 'Öğle', bas: 660, r: '#8CD0FF,#2F86EA', gok: `<circle cx="20" cy="20" r="7.5"/>${GOK_ISIN}<path d="M8.7 31.3l3.5-3.5M31.3 31.3l-3.5-3.5M20 31v5"/>` },
-  { id: 'aksam', ad: 'Akşam', bas: 1020, r: '#FF9FA8,#DC4569', gok: '<circle cx="20" cy="22" r="10"/><path class="yer" d="M2 22h36v18H2z"/><path d="M5 26h30M10 32h20"/>' },
+  { id: 'aksam', ad: 'Akşam', bas: 1020, r: '#FF9FA8,#DC4569', gok: '<path class="ay" d="M10 21a10 10 0 0 1 20 0z"/><path d="M5 26h30M10 32h20"/>' },
   { id: 'gece', ad: 'Gece', bas: 1260, r: '#B9A6FF,#6A4BE0', gok: '<path class="ay" d="M30 25.5A12.5 12.5 0 1 1 17 7a10 10 0 0 0 13 18.5z"/>' },
 ];
 const dilimBul = (saat) => { const dk = P.saatDk(saat) ?? 0; return (DILIMLER.filter((d) => d.bas <= dk).at(-1) || DILIMLER[3]).id; };

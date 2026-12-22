@@ -1,3 +1,2 @@
 # GEÇİCİ: eski kalan ekranlar
-node tools/eski-kalan-cekim.mjs sonra --sadece planim-bugun*,planim-hazir,hafta-ozeti,bu-hafta,gun-ozeti,program-bitis,adim*,rozet*,rapor,csv,kayit-takvimi,tarih-secici,onay,tanis*,planim-yogun*
-node tools/eski-kalan-cekim.mjs sonra --en 360 --tema gece --sadece planim-bugun*,hafta-ozeti,gun-ozeti,adim,csv,onay,tarih-secici
+node tools/eski-kalan-cekim.mjs sonra --sadece planim-bugun*
