@@ -451,15 +451,15 @@ test('kayıt modunda (hamilelik/emzirme) oruç başlatılamaz; oruç durumu ve o
   assert.equal(sor('2 bardak su ekle').w?.tip, 'eylemOnay');
 });
 
-test('hedef, kalori, açık ve hız değişmez: profil formuna götürür', () => {
+test('kalori hedefi ve açık elle yazılmaz: profil formuna götürür', () => {
   kur();
   const once = json();
-  for (const q of ['kalori hedefimi 1000 yap', 'hedef kilomu 60 yap', 'kalori açığımı 1500 yap', 'hızımı artır', 'hedefimi değiştir']) {
+  for (const q of ['kalori hedefimi 1000 yap', 'kalori açığımı 1500 yap', 'hedefimi değiştir']) {
     const c = sor(q);
     assert.equal(c.niyet, 'eylem', q);
     assert.equal(c.w, null, q);
     assert.deepEqual(c.eylemler.map((e) => [e.tip, e.alt]), [['altSayfa', 'profil']], q);
-    assert.match(c.metin, /ben değiştirmem/);
+    assert.match(c.metin, /elle yazılmaz/);
   }
   assert.equal(json(), once);
 });
