@@ -231,7 +231,7 @@ function aramaKartHtml(a, ogun) {
       ? `<div class="ye-anla-satir">${besinKucuk(x.besin, { nokta: false })}<span class="esnek"><b>${esc(x.besin.ad)}</b><span>${esc(kalemMiktar(x))}</span></span><span class="sag-deger">${sayi(besinDeger(x.besin, kalemGram(x)).k)}<span class="birim">kcal</span></span></div>`
       : `<div class="ye-anla-satir"><span class="kf ikonlu" aria-hidden="true">${ikon('damla', 'k')}</span><span class="esnek"><b>Su</b><span>${sayi(x.su)} ml</span></span></div>`)).join('')}</div>
     ${a.eksik.length ? `<p class="ikincil kucuk">Bulunamadı: ${esc(a.eksik.join(', '))}</p>` : ''}
-    <div class="ye-anla-alt"><button class="dugme esnek" data-anla-ekle>${ogunYonelme(ogun)} ekle<span class="por-dugme-k">, ${sayi(k)} kcal</span></button><button class="dugme ikincil-d" data-anla-duzenle>Düzelt</button></div>
+    <div class="ye-anla-alt"><button class="dugme tam" data-anla-ekle><span>${ogunYonelme(ogun)} ekle<span class="por-dugme-k">, ${sayi(k)} kcal</span></span></button><button class="metin-dugme" data-anla-duzenle>Miktarı ya da yemeği düzelt</button></div>
   </div>`;
 }
 // Şablonu seçili öğüne ekler (yeni kimlik, ekleme anının saati; store.kalemKopya). Dönen: şablon ya da null
@@ -261,6 +261,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Yemek ekle',
     sinif: 'tam-boy yemek-sayfa',
+    onKapat: () => document.body.classList.remove('sepet-acik'),
     icerik: `
       <div class="ye-ust">
         <div class="ye-arama" data-arama-hap>
@@ -397,6 +398,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
   const sepetKutu = sayfa.querySelector('[data-sepet]');
   const sepetCiz = () => {
     sepetKutu.hidden = !sepet.n;
+    document.body.classList.toggle('sepet-acik', !!sepet.n); // bildirim ("Geri al") sepet çubuğunun üstünde dursun
     sayfa.querySelector('[data-sepet-yazi]').innerHTML = `<b>${sepet.n}</b> kalem eklendi, ${sayi(sepet.k)} kcal`;
   };
   function tekDokun(dugme) {
@@ -443,7 +445,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
     }).join('');
     const eklenecek = satirlar.filter((x) => !x.bilinmeyen).length;
     onay.innerHTML = `<div class="onay-liste">${html}</div>
-      <button class="dugme tam" data-onay-ekle ${eklenecek ? '' : 'disabled'}>${ogunYonelme(ogun)} ekle<span class="por-dugme-k">, ${sayi(toplam)} kcal</span></button>`;
+      <button class="dugme tam" data-onay-ekle ${eklenecek ? '' : 'disabled'}><span>${ogunYonelme(ogun)} ekle<span class="por-dugme-k">, ${sayi(toplam)} kcal</span></span></button>`;
   }
   function ayir() {
     const m = tekGirdi.value.trim();

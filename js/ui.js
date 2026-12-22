@@ -469,7 +469,7 @@ if (typeof document !== 'undefined') {
 // Kolaylık turu: form hatası alanın hemen altında yazılır (kaybolan bildirim klavyenin altında kalabiliyordu); yazınca kalkar.
 let hataNo = 0;
 export function alanHatasi(girdi, metin) {
-  const yer = girdi.closest('.adimlayici, .girdi-birim, .alan') || girdi;
+  const yer = girdi.closest('.adimlayici') || girdi.closest('.girdi-birim') || girdi; // satırın altı; satırın içi değil
   let p = yer.parentElement.querySelector(':scope > .alan-hata');
   if (!p) { p = document.createElement('p'); p.className = 'alan-hata'; p.id = `alan-hata-${++hataNo}`; p.setAttribute('role', 'alert'); yer.after(p); }
   p.textContent = metin;

@@ -7,13 +7,13 @@
 import { store, anahtar, gun } from './store.js';
 import { ortak } from './ortak.js';
 import { sayfaAc, bildir, sayi, ondalik, ikon } from './ui.js';
-import { disaridaSecili, aksamAyrilan, kayitModu, ogrenmeHaftasi, suHedefi } from './calc.js';
+import { disaridaSecili, aksamAyrilan, kayitModu, ogrenmeHaftasi } from './calc.js';
 import { simgeKutusu } from './simgeler.js';
 import { hizliCipleri, DISARIDA, hizliEkleAc as hizliKaloriAc, yemekEkleAc } from './yemekSec.js';
 
 const SECENEK = [
   { id: 'ogun', ad: 'Yemek', alt: 'Ara, yaz ya da barkod okut', simge: 'ogun' },
-  { id: 'su', ad: 'Bir bardak su', alt: 'Hemen eklenir', simge: 'su' },
+  { id: 'su', ad: 'Su', alt: '1 bardak ekle', simge: 'su' },
   { id: 'tarti', ad: 'Kilo', alt: 'Tartını yaz', simge: 'kilo' },
   { id: 'olcu', ad: 'Ölçü', alt: 'Bel, karın, kalça', simge: 'olcu' },
   { id: 'egzersiz', ad: 'Hareket', alt: 'Yürüyüş, spor', simge: 'alev' },
@@ -24,10 +24,10 @@ const SECENEK = [
 
 export function hizliEkleAc() {
   const tarih = ortak.gun || anahtar();
-  // Kolaylık turu: bütün seçenekler tek ekrana sığar (küçük telefonda hazır kaloriler alta kaçıyordu); su kutusu bugünkü
-  // durumu, tartı kutusu bugünkü kiloyu söyler
-  const s = store.get(), g = s.gunler[tarih], bugunKg = s.tarti.find((x) => x.t === tarih)?.kg;
-  const durum = { su: `${ondalik((g?.su || 0) / 1000)} / ${ondalik(suHedefi(s.profil, g) / 1000)} L`, tarti: bugunKg ? `${ondalik(bugunKg)} kg yazıldı` : '' };
+  // Kolaylık turu: bütün seçenekler tek ekrana sığar (küçük telefonda hazır kaloriler alta kaçıyordu); su kutusu
+  // bardak boyunu, tartı kutusu bugün yazılan kiloyu söyler
+  const s = store.get(), bugunKg = s.tarti.find((x) => x.t === tarih)?.kg;
+  const durum = { su: `+${s.profil.bardak || 250} ml`, tarti: bugunKg ? `${ondalik(bugunKg)} kg` : '' };
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Ne eklemek istersin?',
     sinif: 'hizli-sayfa',
