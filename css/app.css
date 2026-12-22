@@ -5720,6 +5720,10 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .mbk-satir > *:not(.mbk-dolu) { position: relative; }
 .mbk-dolu { position: absolute; inset: 0 auto 0 0; background: var(--mercan); opacity: .2; border-radius: inherit; }
 .mbk-metin { flex: 1; min-width: 0; display: flex; flex-direction: column; } .mbk-metin b { font-size: 14.5px; line-height: 1.3; font-weight: 650; color: var(--metin-guclu); } .mbk-metin small { font-size: 12.5px; color: var(--metin-2); }
+@media (max-width: 360px) { /* dar telefon: nokta sayının yanına geçer, ad bütün genişliği alır; yazı kutudan taşmaz */
+  .mbk-ogeler { grid-template-columns: auto auto auto; justify-content: space-between; } .mbk-oge { padding: 4px 2px 4px 6px; column-gap: 5px; } .mbk-oge span { grid-column: 1 / -1; grid-row: 1; } .mbk-oge i { grid-row: 2; } .mbk .mbk-oge b { grid-row: 2; }
+  .mbk-oge { font-size: 12px; } .mbk-metin b { font-size: 13.5px; overflow-wrap: break-word; } .mbk-satir { gap: 8px; padding-right: 10px; }
+}
 .mbk-deger { flex: none; font-size: 14.5px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--metin-guclu); }
 .mbk-ogun { border-radius: var(--r-1); background: color-mix(in srgb, var(--mercan) 8%, var(--mb-kart)); overflow: hidden; }
 .mbk-ogun summary { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 14px 8px 8px; list-style: none; cursor: pointer; background: linear-gradient(90deg, color-mix(in srgb, var(--mercan) 24%, var(--mb-kart)) var(--pay, 0%), transparent var(--pay, 0%)); }
@@ -5728,6 +5732,8 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .mbk-fotolar { flex: none; display: flex; } .mbk-fotolar .mbk-foto + .mbk-foto { margin-left: -18px; } .mbk-fotolar .kf { border-radius: 50%; box-shadow: 0 0 0 2px var(--mb-kart); }
 .mbk-menu-k { padding: 0; text-align: left; color: var(--metin); } .mbk-menu-k .mb-tarif-g > b { font-size: 14px; line-height: 1.3; color: var(--metin-guclu); } .mbk-menu-k .mbk-deger { margin-top: auto; padding-top: 6px; }
 .mbk-uclu { display: flex; justify-content: center; align-items: center; height: 104px; background: var(--mb-balon); } .mbk-uclu .mbk-foto { width: 72px; height: 72px; } .mbk-uclu .mbk-foto + .mbk-foto { margin-left: -22px; } .mbk-uclu .mbk-foto .kf { border-radius: 50%; box-shadow: 0 0 0 3px var(--mb-balon); }
+/* .mb-tarif img kuralı (118 px yükseklik, 1,2 büyütme) bu kartın küçük dairelerine inmesin: tabaklar aşağı kayıp kesiliyordu */
+.mbk-foto .kf img, .mbk-uclu .kf img { width: 100%; height: 100%; padding: 0; object-fit: contain; object-position: 50% 50%; background: none; animation: none; border-radius: 0; }
 .mbk-kollar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
 .mbk-kol { display: flex; flex-direction: column; gap: 6px; align-items: stretch; padding: 0; border: 0; background: none; color: var(--metin-2); } .mbk-kol small { font-size: 12px; text-align: center; }
 .mbk-kol-kap { height: 112px; display: flex; align-items: flex-end; border-radius: 14px; overflow: hidden; background: var(--mb-balon); }
@@ -5739,3 +5745,5 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .mb-tarif-eksik { font-size: 12.5px; line-height: 1.35; color: var(--metin-2); } .mb-tarif-eksik.tamam { color: #3DD68C; font-weight: 650; } :root[data-tema="acik"] .mb-tarif-eksik.tamam { color: #137A4B; }
 button.mb-kars-ad { border: 0; background: none; padding: 0; text-align: left; font: inherit; color: var(--metin); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .mbk-serit i, .mbk-kap i, .mbk-kol i { transition: none; } }
+@media (max-width: 360px) { .mbk-ogun summary { gap: 8px; padding-right: 10px; } .mbk-ogun .mbk-fotolar .mbk-foto { width: 34px; height: 34px; } .mbk-ogun summary > b { font-size: 13.5px; } .mbk-ogun .mbk-deger { font-size: 13.5px; } .mb-durum-yazi { gap: 3px; font-size: 11px; letter-spacing: -.035em; } [data-mb-soru]::placeholder { font-size: 12.5px; } }
+.mb-td-foto { flex: none; width: 64px; height: 64px; overflow: hidden; border-radius: 16px; background: var(--mb-balon); } .mb-td-foto img { display: block; width: 100%; height: 100%; border-radius: 0; object-fit: contain; background: none; }
