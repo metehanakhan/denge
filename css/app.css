@@ -1618,7 +1618,6 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .k-donus { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: -8px 0 20px; padding: 6px 6px 6px 16px; border-radius: var(--r-1); background: rgb(var(--k-metin) / .06); font-size: .9375rem; color: var(--metin); }
 .k-donus .metin-dugme { flex: none; min-height: 44px; padding-inline: 10px; font-size: .9375rem; }
 .k-alan { margin-top: 28px; }
-.k-buyuk-girdi { font-size: 1.5rem; min-height: 64px; padding: 0 20px; }
 .k-ipucu { margin-top: 28px; padding: 16px; border-radius: 20px; background: var(--kart-zemin); border: var(--kart-cerceve); box-shadow: var(--kart-golge); display: flex; gap: 12px; align-items: flex-start; color: var(--metin-2); font-size: .875rem; line-height: 1.45; }
 .k-ipucu .ikon, .k-ipucu .k-sekil { flex: none; color: var(--metin-2); }
 .k-alt-dugmeler { position: sticky; bottom: 0; z-index: 5; margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px 0 calc(24px + var(--alt-guvenli)); background: linear-gradient(180deg, rgb(var(--k-zemin) / 0), var(--zemin) 30%); }
