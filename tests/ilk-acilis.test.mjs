@@ -112,14 +112,19 @@ test('ilk gün ekranı yalnız hiç öğünü olmayana; kaydı olan tanıtımı 
   assert.match(oku('docs/gorsel/KAYNAKLAR.md'), /`img\/yemek\/avokadolu-salata\.webp`[^\n]*pexels\.com[^\n]*\| Pexels License \|/);
 });
 
-test('ad ve cinsiyet: tabak yalnız karşılamada; ad yazıldıkça ana ekrandaki selam görünür; klavye kendiliğinden açılmaz', () => {
+test('ad ve cinsiyet: tabak yalnız karşılamada; isim kartı ve mezuradan simgeler; klavye kendiliğinden açılmaz', async () => {
+  const { mezuraSimge } = await import('../js/karsilama.js');
+  for (const x of ['e', 'k']) {
+    const h = mezuraSimge(x);
+    assert.match(h, /^<svg class="ms ms-[ek]"[^>]*aria-hidden="true"/); // süs; düğmenin adı yazıdan gelir
+    assert.doesNotMatch(h, /<image|NaN|undefined/);
+  }
+  const renk = (h) => h.match(/stop-color="[^"]+"/g).join();
+  assert.equal(renk(mezuraSimge('e')), renk(mezuraSimge('k')), 'renk ayrımı yok');
   const k = oku('js/views/kurulum.js');
   assert.match(k, /EKRANLAR\[adim\] === 'hosgeldin' \? karsilamaGorseli\(\) : ''/);
-  assert.match(k, /id="k-ad"[^`]*aria-label="Adın"/);
-  assert.match(k, /class="k-onizleme" aria-hidden="true"/);
+  assert.match(k, /<label class="k-adkart">[\s\S]*?id="k-ad"[^`]*aria-label="Adın"/);
   assert.doesNotMatch(k, /#k-ad'\)\?\.focus/);
-  // Önizlemedeki selam ana ekrandakiyle aynı saat aralıkları
-  for (const src of [k, oku('js/app.js')]) for (const [a, b, ad] of [[5, 11, 'Günaydın'], [11, 17, 'İyi günler'], [17, 22, 'İyi akşamlar']]) assert.match(src, new RegExp(`>= ${a} && \\w+ < ${b} \\? '${ad}'`));
 });
 
 test('hız: kurulumda ekranda aynı sayıyı gösteren iki kart yok; Dengeli kalır ve nedeni yazar, hesap değişmez', async () => {

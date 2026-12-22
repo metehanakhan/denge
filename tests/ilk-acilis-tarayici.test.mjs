@@ -94,18 +94,19 @@ test('"Önce ana ekrana bakayım": Bugün açılır, iki balonluk tanıtım geli
   assert.equal(await js("return !!document.querySelector('.ilkgun-sayfa')"), false);
 });
 
-test('ad: klavye açıkken soru, ad ve Devam birlikte görünür; selam ada göre değişir; "ileri" tuşu geçirir', ayar, async () => {
+test('ad: klavye açıkken soru, kart ve Devam birlikte görünür; kart selam verir; uzun ad sığar; "ileri" tuşu geçirir', ayar, async () => {
   await basla(); await tikla('[data-ileri]'); await olana(ekran, 'ad'); await bekle(500);
   assert.equal(await js("return document.activeElement?.id === 'k-ad'"), false, 'klavye kendiliğinden açılmaz');
   const yaz = (v) => js(`const g = document.querySelector('#k-ad'); g.focus(); g.value = ${JSON.stringify(v)}; g.dispatchEvent(new Event('input', { bubbles: true }));`);
-  const selam = () => js("return document.querySelector('[data-selam]').textContent");
-  assert.doesNotMatch(await selam(), /,/);
+  const selam = () => js("return getComputedStyle(document.querySelector('.k-adkart-selam')).opacity");
+  assert.equal(await selam(), '0');
   try {
     await yaz('Abdurrahmancan Alp');
-    assert.match(await selam(), /, Abdurrahmancan$/, 'ana ekrandaki gibi ilk ad');
+    await bekle(500); assert.equal(await selam(), '1');
+    assert.equal(await js("const g = document.querySelector('#k-ad'); return g.scrollWidth <= g.clientWidth + 1"), true, '18 harf tek satıra sığar');
     for (const [g, y] of [[360, 340], [390, 510]]) {
       await t.boyut(g, y, 1, true); await bekle(500);
-      const r = await js(`const q = (s) => document.querySelector(s).getBoundingClientRect(), s = q('.k-soru'), k = q('#k-ad'), d = q('.kurulum [data-ileri]');
+      const r = await js(`const q = (s) => document.querySelector(s).getBoundingClientRect(), s = q('.k-soru'), k = q('.k-adkart'), d = q('.kurulum [data-ileri]');
         return { ust: s.top, ad: k.bottom, devam: d.top, dip: d.bottom, boy: innerHeight, yatay: document.documentElement.scrollWidth - innerWidth };`);
       assert.ok(r.ust >= 0 && r.ad <= r.devam && r.dip <= r.boy && r.yatay <= 0, `${g}×${y}: ${JSON.stringify(r)}`);
     }

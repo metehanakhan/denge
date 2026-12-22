@@ -52,7 +52,7 @@ async function gorunum(tema, G, Y) {
         const yaz = (v) => js(`const g = document.querySelector('#k-ad'); g.focus(); g.value = ${JSON.stringify(v)}; g.dispatchEvent(new Event('input', { bubbles: true }));`);
         await yaz('Deniz'); await js('document.activeElement.blur()'); await bekle(500); await cek('01-ad-yazili');
         await t.boyut(G, Y > 700 ? 510 : 340, 2, true); await yaz('Deniz'); await bekle(500); await cek('01-ad-klavye');
-        rapor.ozel.klavye = await js(`const q = (s) => document.querySelector(s).getBoundingClientRect(), k = q('#k-ad'), d = q('[data-ileri]'), h = q('.k-soru'); return { soru: Math.round(h.top), kart: Math.round(k.bottom), devam: Math.round(d.top), dip: Math.round(d.bottom), boy: innerHeight };`);
+        rapor.ozel.klavye = await js(`const q = (s) => document.querySelector(s).getBoundingClientRect(), k = q('.k-adkart'), d = q('[data-ileri]'), h = q('.k-soru'); return { soru: Math.round(h.top), kart: Math.round(k.bottom), devam: Math.round(d.top), dip: Math.round(d.bottom), boy: innerHeight };`);
         await yaz(UZUN_AD); await bekle(400); await cek('01-ad-uzun'); await t.boyut(G, Y, 2, true); await bekle(300);
       },
       cinsiyet: async () => { await bekle(1500); await cek('02-cinsiyet'); await dokun('[data-cins="k"]', 1300); await cek('02-cinsiyet-secili'); },
