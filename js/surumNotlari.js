@@ -1,8 +1,12 @@
-// "Neler yeni" (1.15.0 §2.8): uygulama yeni sürümle ilk açıldığında 3 kartlık kart pencere (js/hikaye.js), bir kez.
-// Sürüm notları tek yerde: SURUM_NOTLARI (sürüm → 3 madde). Kural: 3 madde, başlık + metin toplamı (pencere adı dahil)
-// ≤ NOT_KELIME kelime, sade koç dili; her sayının yanında birimi. Tembel yüklenir (app.js, açılıştan biraz sonra).
-// Gösterim kuralları (nelerYeniKarar):
-//  - Gösterilen son sürüm store'da: s.gorulenSurum. Kartlar açılırken yazılır; kapatılsa da bir daha çıkmaz.
+// "Neler yeni" (1.15.0 §2.8; 1.20.2'de yenilendi, kullanıcı: "yenilikler ekranı güzel karşılasın"): uygulama yeni sürümle ilk
+// açıldığında tek karşılama ekranı, bir kez; tek düğmeyle kapanır. Sonradan Araçlar > Hakkında > Neler yeni.
+// Sürüm notları tek yerde: SURUM_NOTLARI (sürüm → maddeler). Madde: { simge (js/simgeler.js adı; asistan için onun yerine kure: true), baslik, metin }.
+//  - bekliyor: 'dal ya da iş' yazılı madde EKRANDA GÖRÜNMEZ: işi henüz bu sürümde değil. İş birleşince yalnız bu alan silinir;
+//    girmezse madde satırıyla çıkarılır. Ekrana giren her cümle sürümdeki gerçek işe dayanır.
+//  - Sıra önemdir: görünür maddelerin ilk NOT_EN_COK tanesi çizilir.
+// Kural: başlık + metin toplamı (ekran adı dahil) ≤ NOT_KELIME kelime, sade koç dili; her sayının yanında birimi.
+// Tembel yüklenir (app.js, açılıştan biraz sonra). Gösterim kuralları (nelerYeniKarar):
+//  - Gösterilen son sürüm store'da: s.gorulenSurum. Ekran açılırken yazılır; kapatılsa da kendiliğinden bir daha çıkmaz.
 //  - Kurulumu yeni bitiren (js/views/kurulum.js) ya da yedekten geri yükleyen (store.iceAktar) bu sürümle tanışmış sayılır.
 //  - Atlanan sürümlerden yalnız en yenisinin notu gösterilir; yeni sürümün notu yoksa sessizce "görüldü" yazılır.
 //  - Ertelenir (bir sonraki açılışa; hiçbir şey yazılmaz): kurulum bitmemişse, Bugün tanıtım turu henüz görülmemişse
@@ -14,25 +18,37 @@ import { SURUM, surumKarsilastir } from './surum.js';
 export const NOT_KELIME = 40;
 export const NELER_YENI_AD = 'Neler yeni';
 
-// Görsel türleri: numara (kurulumdaki soru ekranı sayısı, EKRANLAR'dan sayılır: kurulum.js SORU_EKRANLARI,
-// "9 soru"), telefon (yaz ve ekle), mikrofon
+export const NOT_EN_COK = 5;
+
 export const SURUM_NOTLARI = {
   '1.15.0': [
-    { gorsel: 'numara', baslik: 'Daha kısa kurulum', metin: 'Koçun ilk günlerde günde bir soruyla seni tanır.' },
-    { gorsel: 'telefon', baslik: 'Öğün 10 saniyede', metin: 'Sık yediğini tek dokunuşla ekle ya da kaloriyi doğrudan yaz.' },
-    { gorsel: 'mikrofon', baslik: 'Sesle yaz', metin: "Android'de yemeği söyle, yazıya dönsün." },
+    { simge: 'takvimOnay', baslik: 'Daha kısa kurulum', metin: 'Koçun ilk günlerde günde bir soruyla seni tanır.' },
+    { simge: 'ogun', baslik: 'Öğün 10 saniyede', metin: 'Sık yediğini tek dokunuşla ekle ya da kaloriyi doğrudan yaz.' },
+    { simge: 'telefon', baslik: 'Sesle yaz', metin: "Android'de yemeği söyle, yazıya dönsün." },
   ],
   '1.20.0': [
-    { gorsel: 'telefon', baslik: 'Raflarda 5 bin ürün', metin: 'İçindekileri, katkıları ve alerjenleri gör.' },
-    { gorsel: 'tik', baslik: 'Mebran daha bilgili', metin: 'Sohbetle haftalık menü kurar, ekranı gezdirir.' },
-    { gorsel: 'tik', baslik: 'Tabağın dengesi', metin: 'Öğünün yarısı sebze mi, tek bakışta gör.' },
+    { simge: 'paket', baslik: 'Raflarda 5 bin ürün', metin: 'İçindekileri, katkıları ve alerjenleri gör.' },
+    { kure: true, baslik: 'Mebran daha bilgili', metin: 'Sohbetle haftalık menü kurar, ekranı gezdirir.' },
+    { simge: 'yaprak', baslik: 'Tabağın dengesi', metin: 'Öğünün yarısı sebze mi, tek bakışta gör.' },
   ],
   '1.20.1': [
-    { gorsel: 'telefon', baslik: 'Market ürünleri ayrı', metin: 'Raf raf gez, fotoğrafıyla seç.' },
-    { gorsel: 'tik', baslik: 'Hazır menüler', metin: 'Tek dokunuşla bütün öğünü ekle.' },
-    { gorsel: 'tik', baslik: 'Akıllı süzgeçler', metin: 'Yüksek protein, lifli, az şekerli ürünleri bul.' },
+    { simge: 'paket', baslik: 'Market ürünleri ayrı', metin: 'Raf raf gez, fotoğrafıyla seç.' },
+    { simge: 'ogun', baslik: 'Hazır menüler', metin: 'Tek dokunuşla bütün öğünü ekle.' },
+    { simge: 'modlar', baslik: 'Akıllı süzgeçler', metin: 'Yüksek protein, lifli, az şekerli ürünleri bul.' },
+  ],
+  '1.20.2': [
+    { simge: 'gorunum', baslik: 'Yepyeni görünüm', metin: 'Sade sayfalar, yeni ikonlar.' },
+    { simge: 'tencere', baslik: 'Tarifli menüler', metin: 'Malzemesi ve yapılışı içinde.' },
+    { kure: true, baslik: 'İnternetsiz asistan', metin: 'Bağlantın yokken de yanıtlar.', bekliyor: 'asistan görevi' },
+    { simge: 'paket', baslik: 'Yeni ürün görselleri', metin: 'Markasız ve sade.' },
+    { simge: 'yaprak', baslik: 'Denetlenen besin değerleri', metin: 'Tahmini olanlar işaretli.' },
+    { simge: 'grafik', baslik: 'Daha net grafikler', metin: 'Dokun, o günü gör.' },
+    { simge: 'ogun', baslik: 'Tek satırda öğün', metin: '“2 yumurta, 1 simit” yaz, ekle.' },
+    { simge: 'takvimOnay', baslik: 'Kayıt takvimi', metin: 'Son 12 haftan tek bakışta.' },
   ],
 };
+// Ekrana çizilecek maddeler: bekleyen iş yazılmaz, ilk NOT_EN_COK
+export const gorunenMaddeler = (maddeler = []) => maddeler.filter((m) => !m.bekliyor).slice(0, NOT_EN_COK);
 
 export const kelimeSay = (t) => (String(t).match(/[\p{L}\p{N}][\p{L}\p{N}'’.,%-]*/gu) || []).length;
 export const notKelime = (maddeler, ad = NELER_YENI_AD) => kelimeSay(ad) + maddeler.reduce((a, m) => a + kelimeSay(m.baslik) + kelimeSay(m.metin), 0);
@@ -40,10 +56,10 @@ export const notKelime = (maddeler, ad = NELER_YENI_AD) => kelimeSay(ad) + madde
 // (gorulen, surum] aralığındaki en yeni not; yoksa null
 export function nelerYeniNotu(gorulen, surum = SURUM, notlar = SURUM_NOTLARI) {
   const aday = Object.keys(notlar)
-    .filter((v) => surumKarsilastir(v, gorulen || '0') > 0 && surumKarsilastir(v, surum) <= 0)
+    .filter((v) => surumKarsilastir(v, gorulen || '0') > 0 && surumKarsilastir(v, surum) <= 0 && gorunenMaddeler(notlar[v]).length)
     .sort(surumKarsilastir);
   const v = aday.at(-1);
-  return v ? { surum: v, maddeler: notlar[v] } : null;
+  return v ? { surum: v, maddeler: gorunenMaddeler(notlar[v]) } : null;
 }
 
 /**
@@ -62,16 +78,21 @@ export function nelerYeniKarar(s, { surum = SURUM, notlar = SURUM_NOTLARI, acikP
   return { durum: 'goster', not };
 }
 
-// ---------- Kart pencere
-const mikrofonCizim = () => `<svg class="hk-svg" viewBox="0 0 300 240" aria-hidden="true"><g class="hk-yuz">
-  <circle class="hk-p" cx="150" cy="112" r="84"/><rect class="hk-v" x="122" y="48" width="56" height="100" rx="28"/>
-  <path class="hk-cv" d="M98 112a52 52 0 0 0 104 0M150 164v26M122 192h56" fill="none" stroke-width="10" stroke-linecap="round"/></g>
-  <g class="hk-belir" style="--g:.3s"><path class="hk-cv" d="M250 82a40 40 0 0 1 0 60M50 82a40 40 0 0 0 0 60" fill="none" stroke-width="8" stroke-linecap="round" opacity=".55"/></g></svg>`;
-
-export async function nelerYeniKartlari(not) {
-  const [C, { SORU_EKRANLARI }] = await Promise.all([import('./hikayeCizim.js'), import('./views/kurulum.js')]);
-  const gorsel = { numara: () => C.sayiKart(`${SORU_EKRANLARI.length} soru`), telefon: () => C.telefon(), mikrofon: mikrofonCizim };
-  return not.maddeler.map((m) => ({ gorsel: (gorsel[m.gorsel] || C.tik)(), baslik: m.baslik, metin: m.metin }));
+// ---------- Karşılama ekranı
+// Kurulumdaki "Hoş geldin"in kardeşi: aynı mezura şeridi bir kez açılır, altında sürümün maddeleri ve tek düğme.
+export function nelerYeniHtml(not, { ad = '', simgeKutusu, kure, dalga, esc }) {
+  return `<div class="ny-ust">${dalga()}
+      <h1 class="karsilama">Kiloa yenilendi</h1>
+      <p class="ny-alt">${ad ? `Hoş geldin ${esc(ad)}` : `Sürüm ${esc(not.surum)}`}</p></div>
+    <ul class="ny-liste">${not.maddeler.map((m, i) => `<li style="--i:${i}">${m.kure ? kure('b') : simgeKutusu(m.simge, 44)}<span><b>${esc(m.baslik)}</b><small>${esc(m.metin)}</small></span></li>`).join('')}</ul>
+    <div class="ny-eylem"><button type="button" class="dugme tam" data-kapat>Başla</button></div>`;
+}
+// Elle de açılır (Hakkında): kurulu sürüme kadarki en yeni not. notlar: testler ve onay görüntüsü için.
+export async function nelerYeniAc({ surum = SURUM, notlar = SURUM_NOTLARI, not = nelerYeniNotu(null, surum, notlar) } = {}) {
+  if (!not) return null;
+  const [{ store }, ui, { simgeKutusu }, { kure }, { dalga }] = await Promise.all([import('./store.js'), import('./ui.js'), import('./simgeler.js'), import('./mebranGiris.js'), import('./views/kurulum.js')]);
+  return ui.sayfaAc({ baslik: NELER_YENI_AD, sinif: 'ny-sayfa', icerik: nelerYeniHtml(not, { ad: store.get().profil?.ad, simgeKutusu, kure, dalga, esc: ui.esc }),
+    onAc: (sayfa) => sayfa.querySelector('.ny-eylem [data-kapat]').focus({ preventScroll: true }) });
 }
 
 // Açılışta bir kez (app.js). kisayolGeldi: APK'da bu açılışta bir simge kısayolu işlendi mi. surum: testler için.
@@ -86,10 +107,10 @@ export async function nelerYeniKontrol({ kisayolGeldi = false, surum = SURUM } =
   let k = karar();
   if (k.durum === 'notYok') store.sessiz((s) => { s.gorulenSurum = surum; });
   if (k.durum !== 'goster') return k;
-  const [{ hikayeAc }, kartlar] = await Promise.all([import('./hikaye.js'), nelerYeniKartlari(k.not)]);
+  await Promise.all([import('./simgeler.js'), import('./mebranGiris.js'), import('./views/kurulum.js')]);
   k = karar(); // modüller gelirken başka bir pencere açılmış olabilir
   if (k.durum !== 'goster') return k;
   store.sessiz((s) => { s.gorulenSurum = surum; });
-  hikayeAc({ konu: NELER_YENI_AD, kartlar });
+  await nelerYeniAc({ not: k.not });
   return k;
 }

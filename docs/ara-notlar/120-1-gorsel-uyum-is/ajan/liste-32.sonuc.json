@@ -1,0 +1,419 @@
+[
+ {
+  "tur": "g-kiymali-patates",
+  "bulundu": false,
+  "neden": "Commons (kÄ±ymalÄ± patates, patates yemeÄŸi, Turkish potato dish minced meat) ve Pexels (potato stew minced meat tomato) arandÄ±; yalnÄ±z kÃ¼p etli gÃ¼veÃ§/gulaÅŸ, patlÄ±canlÄ± oturtma ya da tortilla Ã§Ä±ktÄ±"
+ },
+ {
+  "tur": "simit-tost",
+  "bulundu": false,
+  "neden": "Mevcut commons-simit-tost sucuklu (Ã§eliÅŸki). Commons (simit sandwich, simit tost, simit kaÅŸar) ve Pexels (toasted simit cheese sandwich) arandÄ±; yalnÄ±z domatesli/etiketli simit sandviÃ§ ya da dÃ¼z tost Ã§Ä±ktÄ±"
+ },
+ {
+  "tur": "elmali-yogurt",
+  "bulundu": false,
+  "neden": "Commons (yogurt apple cinnamon) ve Pexels (yogurt apple cinnamon, greek yogurt diced apple) arandÄ±; yalnÄ±z bÃ¶ÄŸÃ¼rtlen/kivi/muzlu kÃ¢seler, elmalÄ± yoÄŸurt yok"
+ },
+ {
+  "tur": "sebzeli-omlet",
+  "bulundu": true,
+  "kaynak": "commons-sebzeli-omlet",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Hungarian_Mushroom_Omelette_(8414795810).jpg",
+  "foto": "Cajsa Lilliehook from Portland",
+  "lisans": "CC BY-SA 2.0",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Beyaz tabakta ortadan kesilmiÅŸ, maydanozlu mantarlÄ± omlet",
+  "not": "genel: mantar dolgusu gÃ¶rÃ¼nÃ¼r, Ä±spanak yok (dolgu hafif kremalÄ±). Zemin beyaz tabak; Ã¼st kenarda koyu zemin ÅŸeridi var."
+ },
+ {
+  "tur": "yumurta-salatalik",
+  "bulundu": false,
+  "neden": "Commons (boiled egg cucumber) ve Pexels (boiled eggs cucumber slices) arandÄ±; yumurta+salatalÄ±k yalnÄ±z baÅŸka yiyeceklerle (salata, mantÄ±, makarna, jambon) birlikte; sade ikili yok"
+ },
+ {
+  "tur": "suzme-cevizli",
+  "bulundu": true,
+  "kaynak": "commons-suzme-cevizli",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Flickr_-_cyclonebill_-_Gr%C3%A6sk_yoghurt_med_honning_og_valn%C3%B8dder.jpg",
+  "foto": "cyclonebill",
+  "lisans": "CC BY-SA 2.0",
+  "mod": "daire",
+  "daire": [
+   0.5,
+   0.4,
+   0.3
+  ],
+  "alt": "KÃ¢sede bal gezdirilmiÅŸ, iri cevizli sÃ¼zme yoÄŸurt, yakÄ±ndan",
+  "not": "Birebir (yoÄŸurt + bal + ceviz, kaÅŸÄ±k yok). KÃ¢se Ã¼stten kesik olduÄŸu iÃ§in daire tabak deÄŸil, kÃ¢se Ä°Ã‡Ä°NDEKÄ° yoÄŸurt-ceviz bÃ¶lgesi (alt kenarÄ± kÃ¢se aÄŸzÄ±na deÄŸiyor); gÃ¶zle doÄŸrulandÄ±. Uygun gÃ¶rÃ¼lmezse elenebilir."
+ },
+ {
+  "tur": "e-kahve-kremasi",
+  "bulundu": false,
+  "neden": "Commons (coffee creamer powder, non-dairy creamer) ve Pexels (coffee creamer powder) arandÄ±; yalnÄ±z paketli 3Ã¼1 arada ya da kimliÄŸi belirsiz beyaz toz (un/ÅŸeker gibi) gÃ¶rselleri var"
+ },
+ {
+  "tur": "e-yesil-cay",
+  "bulundu": true,
+  "kaynak": "commons-e-yesil-cay",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Green_Tea_in_Turkish_Cup_and_Saucer_02.jpg",
+  "foto": "Nizil Shah",
+  "lisans": "CC BY-SA 4.0",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Cam tabaklÄ± ince belli Ã§ay bardaÄŸÄ±nda yeÅŸil Ã§ay",
+  "not": "Sade aÃ§Ä±k zemin; Ã¼stte gri duvar ÅŸeridi. Cam bardak saydam, kesimde dikkat."
+ },
+ {
+  "tur": "e-rezene-cayi",
+  "bulundu": false,
+  "neden": "Commons (fennel tea, Fencheltee) ve Pexels (fennel tea cup) arandÄ±; tek rezene Ã§ayÄ± fotoÄŸrafÄ± gazete yazÄ±lÄ± zeminde, Pexels sonuÃ§larÄ± Ä±sÄ±rgan/naneli Ã§ay"
+ },
+ {
+  "tur": "e-meyve-cayi",
+  "bulundu": false,
+  "neden": "Commons (fruit tea) ve Pexels (red fruit tea glass cup, fruit tea dried fruit) arandÄ±; sade zeminde tek fincan yok: kuru karÄ±ÅŸÄ±m yÄ±ÄŸÄ±nlarÄ±, logolu fincan, Ã§evresi Ã§iÃ§ek/kuru otla dolu kareler. Pexels 38293145 (hibiskus, yanÄ±nda Ã§iÃ§ek) hibiskus tÃ¼rÃ¼nde zaten kardeÅŸ karesi kullanÄ±lÄ±yor"
+ },
+ {
+  "tur": "e-t-frappe-mocha",
+  "bulundu": true,
+  "kaynak": "commons-e-t-frappe-mocha",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Frappe_-_coffee_milkshake_with_whipped_cream_and_chocolate_(KETO,_LCHF,_Low_Carb,_Gluten_free,_FIT)_-_52774791604.jpg",
+  "foto": "Ewelina Podrez-Siama",
+  "lisans": "CC BY 2.0",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "AyaklÄ± bardakta krem ÅŸantili, Ã§ikolata soslu buzlu kahve (frappe), pipetli",
+  "not": "AÃ§Ä±k gri zemin, beyaz tuÄŸla duvar; Ã§evrede daÄŸÄ±nÄ±k kahve Ã§ekirdekleri (kÃ¼Ã§Ã¼k). Marka yok."
+ },
+ {
+  "tur": "e-urfa-porsiyon",
+  "bulundu": false,
+  "neden": "Commons (Urfa kebab) ve Pexels (urfa kebab plate lavash) arandÄ±; yeni aday yok: Commons Urfa kebap.jpg dÃ¼ÅŸÃ¼k Ã§Ã¶zÃ¼nÃ¼rlÃ¼k ve tabak kesik, Pexels sonuÃ§larÄ± Ä°ran kebabÄ± (tavuklu, safranlÄ± pilav). Mevcut commons-e-urfa-porsiyon (bulgurlu, tabak altta kesik) deÄŸiÅŸtirilmedi"
+ },
+ {
+  "tur": "e-kumru",
+  "bulundu": true,
+  "kaynak": "commons-e-kumru",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Izmir_kumru_sandwich_2.jpg",
+  "foto": "Samizambak",
+  "lisans": "CC BY-SA 4.0",
+  "mod": "daire",
+  "daire": [
+   0.49,
+   0.48,
+   0.465
+  ],
+  "alt": "Desenli beyaz tabakta susamlÄ± kumru ekmeÄŸinde peynir, domates ve sivri biber, tam Ã¼stten",
+  "not": "HoughCircles + elle dÃ¼zeltme, gÃ¶zle doÄŸrulandÄ± (tabak hafif elips). Ä°Ã§inde sucuk/salam gÃ¶rÃ¼nmÃ¼yor."
+ },
+ {
+  "tur": "e-tavuklu-sandvic",
+  "bulundu": true,
+  "kaynak": "pexels-10095837",
+  "sayfa": "https://www.pexels.com/photo/close-up-photo-of-baguette-sandwich-10095837/",
+  "foto": "Son Tung Tran",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Beyaz zeminde Ä±zgara tavuklu, domatesli, salatalÄ±klÄ± ve yeÅŸillikli baget sandviÃ§",
+  "not": "SaÄŸ kenarda (x > ~0.73) ayrÄ±k cips parÃ§alarÄ± var; kesimden Ã¶nce sol %72'ye kÄ±rpÄ±lmasÄ± Ã¶nerilir. SandviÃ§in kendisi tek ve net."
+ },
+ {
+  "tur": "e-roast-beef-sandvic",
+  "bulundu": true,
+  "kaynak": "commons-e-roast-beef-sandvic",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Roast_beef_on_bagel_-_Massachusetts.jpg",
+  "foto": "Daderot",
+  "lisans": "CC0",
+  "mod": "daire",
+  "daire": [
+   0.503,
+   0.497,
+   0.461
+  ],
+  "alt": "DalgalÄ± kenarlÄ± beyaz tabakta ekmek Ã¼zerinde ince dilim roast beef, tam Ã¼stten",
+  "not": "genel: aÃ§Ä±k (Ã¼st ekmeksiz) roast beef sandviÃ§. HoughCircles, gÃ¶zle doÄŸrulandÄ±."
+ },
+ {
+  "tur": "e-karisik-kebap-tabagi",
+  "bulundu": true,
+  "kaynak": "pexels-32986489",
+  "sayfa": "https://www.pexels.com/photo/mixed-grill-platter-with-vegetables-and-fries-32986489/",
+  "foto": "J KREATOR",
+  "lisans": "Pexels License",
+  "mod": "daire",
+  "daire": [
+   0.4505,
+   0.4985,
+   0.2975
+  ],
+  "alt": "Beyaz tabakta adana, tavuk ve et ÅŸiÅŸ, kÃ¶zlenmiÅŸ domates, turÅŸu, patates kÄ±zartmasÄ± ve yeÅŸillik, tam Ã¼stten",
+  "not": "HoughCircles + elle dÃ¼zeltme, gÃ¶zle doÄŸrulandÄ±."
+ },
+ {
+  "tur": "e-tavuklu-noodle",
+  "bulundu": true,
+  "kaynak": "pexels-24738507",
+  "sayfa": "https://www.pexels.com/photo/close-up-of-chicken-noodles-dish-24738507/",
+  "foto": "Nadin Sh",
+  "lisans": "Pexels License",
+  "mod": "daire",
+  "daire": [
+   0.555,
+   0.378,
+   0.3275
+  ],
+  "alt": "Turkuaz kÃ¢sede tavuklu, sebzeli, susamlÄ± ve yeÅŸil soÄŸanlÄ± noodle",
+  "not": "KÃ¢se hafif eÄŸik aÃ§Ä±dan; daire kÃ¢seyi tÃ¼mÃ¼yle iÃ§ine alÄ±yor (alt-Ã¼stte biraz gri zemin). GÃ¶zle doÄŸrulandÄ±."
+ },
+ {
+  "tur": "e-falafel",
+  "bulundu": true,
+  "kaynak": "pexels-15481453",
+  "sayfa": "https://www.pexels.com/photo/photo-of-falafel-balls-served-on-a-salad-15481453/",
+  "foto": "Garley Gibson",
+  "lisans": "Pexels License",
+  "mod": "daire",
+  "daire": [
+   0.4853,
+   0.3382,
+   0.2687
+  ],
+  "alt": "Beyaz tabakta marul yataÄŸÄ±nda falafel toplarÄ± ve ortada tahin sosu, tam Ã¼stten",
+  "not": "HoughCircles, gÃ¶zle doÄŸrulandÄ±."
+ },
+ {
+  "tur": "e-midye-tava",
+  "bulundu": true,
+  "kaynak": "commons-e-midye-tava",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Midye_tava.jpg",
+  "foto": "E4024",
+  "lisans": "CC BY-SA 4.0",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "YaÄŸlÄ± kÃ¢ÄŸÄ±t Ã¼zerinde Ã§ubuÄŸa dizili midye tava, roka yapraklarÄ±, limon dilimleri ve tarator sosu",
+  "not": "Birebir. Zemin beyaz yaÄŸlÄ± kÃ¢ÄŸÄ±t; ÅŸiÅŸlerin uÃ§larÄ± sol kenarda kadraj dÄ±ÅŸÄ±na taÅŸÄ±yor, saÄŸda tarator kÃ¢sesi. Kesim zor olabilir; uygun gÃ¶rÃ¼lmezse elenebilir."
+ },
+ {
+  "tur": "e-kuzu-incik",
+  "bulundu": true,
+  "kaynak": "pexels-16588046",
+  "sayfa": "https://www.pexels.com/photo/roasted-lamb-shanks-with-mashed-potatoes-16588046/",
+  "foto": "Rahib Yaqubov",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Beyaz tabakta patates pÃ¼resi Ã¼zerinde soslu, kemikli fÄ±rÄ±n kuzu incik",
+  "not": "Zemin koyu, bulanÄ±k mutfak (Ã¼rÃ¼nle zÄ±t). Tabak saÄŸ kenarda kadraja deÄŸiyor; kesimde tabak + yemek birlikte alÄ±nmalÄ±."
+ },
+ {
+  "tur": "e-kori-soslu-tavuk",
+  "bulundu": true,
+  "kaynak": "pexels-10692534",
+  "sayfa": "https://www.pexels.com/photo/curry-dish-in-a-white-bowl-10692534/",
+  "foto": "Yang Hao",
+  "lisans": "Pexels License",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "GeniÅŸ kenarlÄ± beyaz tabakta sarÄ± kÃ¶ri soslu tavuk parÃ§alarÄ±",
+  "not": "DÃ¼z siyah zemin, beyaz tabak eÄŸik aÃ§Ä±dan (elips; daireye sÄ±ÄŸmÄ±yor) â€” tabakla birlikte kesilmeli."
+ },
+ {
+  "tur": "e-barbun-tava",
+  "bulundu": false,
+  "neden": "Commons (barbun tava) 2 aday: ikisinde de tabak kesik, zemin kareli Ã¶rtÃ¼/masa (ne daire ne nesne). Pexels (fried red mullet) yalnÄ±z Ã§iÄŸ barbun, Ä±zgara ya da fish and chips"
+ },
+ {
+  "tur": "e-kabak-dolmasi",
+  "bulundu": false,
+  "neden": "Commons (kabak dolmasÄ±, stuffed squash) ve Pexels (stuffed zucchini) arandÄ±; piÅŸmiÅŸ etli kabak dolmasÄ± karelerinde kap kesik ya da tepsi/tencere kadrajÄ± dolduruyor (Pexels 38706545 koosa mahshi, kÃ¢se kesik); diÄŸerleri Ã§iÄŸ ya da kabak Ã§iÃ§eÄŸi"
+ },
+ {
+  "tur": "e-zeytinyagli-bamya",
+  "bulundu": false,
+  "neden": "Commons (zeytinyaÄŸlÄ± bamya, okra stew tomato) ve Pexels (okra stew) arandÄ±; bamya yemekleri hep etli/tavuklu/balÄ±klÄ± (Ã§eliÅŸki) ya da Ã§iÄŸ bamya"
+ },
+ {
+  "tur": "e-hasanpasa-kofte",
+  "bulundu": true,
+  "kaynak": "commons-e-hasanpasa-kofte",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Hasanpa%C5%9Fa_k%C3%B6fte.jpg",
+  "foto": "E4024",
+  "lisans": "CC BY-SA 4.0",
+  "mod": "daire",
+  "daire": [
+   0.47,
+   0.272,
+   0.255
+  ],
+  "alt": "Domates soslu, patates pÃ¼resi kaplÄ± HasanpaÅŸa kÃ¶fte, maydanozlu, Ã§ukur tabakta",
+  "not": "Birebir. Tabak Ã¼st/sol kenarda kesik ve altta yazÄ±lÄ± amerikan servis var; bu yÃ¼zden daire tabak deÄŸil, tabaÄŸÄ±n Ä°Ã‡ Ã§ukuru (yemek + sos). YazÄ± dairenin dÄ±ÅŸÄ±nda kalÄ±yor; gÃ¶zle doÄŸrulandÄ±. Telefon fotoÄŸrafÄ±, biraz yumuÅŸak."
+ },
+ {
+  "tur": "e-etli-guvec",
+  "bulundu": true,
+  "kaynak": "commons-e-etli-guvec",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Guvec.jpg",
+  "foto": "E4024",
+  "lisans": "CC BY-SA 4.0",
+  "mod": "daire",
+  "daire": [
+   0.4975,
+   0.333,
+   0.33
+  ],
+  "alt": "Toprak gÃ¼veÃ§ kabÄ±nda domates dilimi, sivri biber ve patlÄ±canlÄ± sebzeli gÃ¼veÃ§, Ã¼stten yakÄ±n",
+  "not": "genel: sebzeler belirgin, et parÃ§alarÄ± koyu sosun iÃ§inde seÃ§ilmiyor. Daire gÃ¼veÃ§ kabÄ±nÄ± alÄ±yor (yanlarda kenar hafif kÄ±rpÄ±lÄ±yor, kadraj Ã¼stÃ¼ne sÄ±ÄŸmasÄ± iÃ§in); gÃ¶zle doÄŸrulandÄ±. Telefon fotoÄŸrafÄ±."
+ },
+ {
+  "tur": "e-kiymali-makarna",
+  "bulundu": true,
+  "kaynak": "commons-e-kiymali-makarna",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Spaghetti_Bolognese_von_Unico_Tauberbischofsheim.jpg",
+  "foto": "Triplec85",
+  "lisans": "CC BY-SA 4.0",
+  "mod": "daire",
+  "daire": [
+   0.4655,
+   0.38,
+   0.369
+  ],
+  "alt": "Beyaz kÃ¢sede kÄ±ymalÄ± domates soslu spagetti (bolonez), Ã¼zerinde rendelenmiÅŸ peynir, tam Ã¼stten",
+  "not": "KÃ¢se alt kenarda kadraja Ã§ok yakÄ±n; daire kadraj iÃ§inde en geniÅŸ hÃ¢liyle kÃ¢seyi alÄ±yor (sol-saÄŸ kenar hafif kÄ±rpÄ±lÄ±yor). KÄ±yma sosun iÃ§inde ince; gÃ¶zle doÄŸrulandÄ±."
+ },
+ {
+  "tur": "e-ic-pilav",
+  "bulundu": true,
+  "kaynak": "commons-e-ic-pilav",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:%C4%B0%C3%A7_pilav.jpg",
+  "foto": "E4024",
+  "lisans": "CC BY-SA 4.0",
+  "mod": "daire",
+  "daire": [
+   0.4875,
+   0.375,
+   0.36
+  ],
+  "alt": "Beyaz tabakta kuÅŸ Ã¼zÃ¼mlÃ¼, fÄ±stÄ±klÄ±, baharatlÄ± iÃ§ pilav, yakÄ±ndan",
+  "not": "Birebir. Tabak kenarlarÄ± kadraj dÄ±ÅŸÄ±nda; daire tabak deÄŸil pilav yÄ±ÄŸÄ±nÄ±nÄ± (Ã§evresinde biraz tabak) alÄ±yor. GÃ¶zle doÄŸrulandÄ±. Telefon fotoÄŸrafÄ±."
+ },
+ {
+  "tur": "e-hamsili-pilav",
+  "bulundu": true,
+  "kaynak": "commons-e-hamsili-pilav",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Hamsili_pilav_-_Flickr_-_gulinvardar.jpg",
+  "foto": "gÃ¼lin vardar",
+  "lisans": "CC BY 2.0",
+  "mod": "daire",
+  "daire": [
+   0.514,
+   0.36,
+   0.352
+  ],
+  "alt": "Yuvarlak tepside Ã¼stÃ¼ hamsiyle kaplÄ± fÄ±rÄ±nda hamsili pilav",
+  "not": "Birebir. Tepsi eÄŸik aÃ§Ä±dan elips; daire tepsinin iÃ§ini alÄ±yor (tepsi kenarÄ± yanlarda kÄ±rpÄ±lÄ±yor), kÃ¶ÅŸelerdeki diÄŸer tabaklar dÄ±ÅŸarÄ±da. Kaynak 1280 px. GÃ¶zle doÄŸrulandÄ±. Tek porsiyon deÄŸil tepsi."
+ },
+ {
+  "tur": "e-zeytinyagli-barbunya",
+  "bulundu": true,
+  "kaynak": "commons-e-zeytinyagli-barbunya",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Barbunya_pilakisi.jpg",
+  "foto": "E4024",
+  "lisans": "CC BY-SA 4.0",
+  "mod": "daire",
+  "daire": [
+   0.419,
+   0.4375,
+   0.232
+  ],
+  "alt": "Beyaz tabakta havuÃ§lu, dereotlu zeytinyaÄŸlÄ± barbunya pilaki",
+  "not": "Birebir. Tabak eÄŸik aÃ§Ä±dan elips ve arkadaki amerikan serviste 'Afiyet olsun' yazÄ±sÄ± var; daire yalnÄ±z tabaÄŸÄ±n iÃ§ Ã§ukurunu (yemek) alÄ±yor, yazÄ± dÄ±ÅŸarÄ±da. GÃ¶zle doÄŸrulandÄ±. Telefon fotoÄŸrafÄ±."
+ },
+ {
+  "tur": "e-brokoli-yemegi",
+  "bulundu": false,
+  "neden": "Commons (brokoli) ve Pexels (sauteed broccoli plate, cooked broccoli bowl) arandÄ±; piÅŸmiÅŸ brokoli tabaklarÄ±nda ya adda olmayan sos (turuncu mayonez, ketÃ§ap)/et/karides var ya da kap kesik/yan tabaklarla kalabalÄ±k. Pexels 5266096 turuncu sos nedeniyle elendi"
+ },
+ {
+  "tur": "e-testi-kebabi",
+  "bulundu": false,
+  "neden": "Commons (testi kebabÄ±) 2 aday: biri kalabalÄ±k masa ve arkada kiÅŸi, diÄŸeri folyolu kapalÄ± testi (yemek gÃ¶rÃ¼nmÃ¼yor). Pexels (testi kebab) yalnÄ±z ÅŸiÅŸ kebap"
+ },
+ {
+  "tur": "e-kremali-tavuk-corbasi",
+  "bulundu": true,
+  "kaynak": "commons-e-kremali-tavuk-corbasi",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Cream_of_Chicken_Soup.jpg",
+  "foto": "Miansari66",
+  "lisans": "CC0",
+  "mod": "nesne",
+  "daire": null,
+  "alt": "Beyaz kÃ¢sede didiklenmiÅŸ tavuklu, havuÃ§lu kremalÄ± tavuk Ã§orbasÄ±, kaÅŸÄ±klÄ±",
+  "not": "Birebir. Zemin desenli koyu kÄ±rmÄ±zÄ± kumaÅŸ (saÄŸ Ã¼stte siyah ÅŸerit); kÃ¢se beyaz, zÄ±t. KaÅŸÄ±k kÃ¢senin iÃ§inde."
+ },
+ {
+  "tur": "e-misir-corbasi",
+  "bulundu": true,
+  "kaynak": "commons-e-misir-corbasi",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Corn_cream_soup.jpg",
+  "foto": "Fumikas Sagisavas",
+  "lisans": "CC0",
+  "mod": "daire",
+  "daire": [
+   0.504,
+   0.364,
+   0.36
+  ],
+  "alt": "Beyaz Ã§ukur tabakta kÄ±tÄ±r ekmekli, maydanozlu sÃ¼tlÃ¼ mÄ±sÄ±r Ã§orbasÄ±",
+  "not": "genel: mÄ±sÄ±r taneleri deÄŸil pÃ¼rÃ¼zsÃ¼z mÄ±sÄ±r kremasÄ± gÃ¶rÃ¼nÃ¼r. Tabak eÄŸik (elips); daire kadraja sÄ±ÄŸacak en geniÅŸ hÃ¢liyle tabaÄŸÄ± alÄ±yor, yanlarda kenar hafif kÄ±rpÄ±lÄ±yor. GÃ¶zle doÄŸrulandÄ±."
+ },
+ {
+  "tur": "e-peynirli-menemen",
+  "bulundu": true,
+  "kaynak": "commons-e-peynirli-menemen",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Peynirli_menemen_in_a_sahan.jpg",
+  "foto": "E4024",
+  "lisans": "CC BY-SA 4.0",
+  "mod": "daire",
+  "daire": [
+   0.486,
+   0.373,
+   0.365
+  ],
+  "alt": "BakÄ±r sahanda Ã¼zeri eritilmiÅŸ kaÅŸarlÄ± peynirli menemen, tam Ã¼stten",
+  "not": "Birebir. Amerikan serviste Ã§izgi film Ã§ocuk Ã§izimleri var; daire yalnÄ±z sahanÄ± alÄ±yor, Ã§izimler dÄ±ÅŸarÄ±da (kulplar da dÄ±ÅŸarÄ±da). GÃ¶zle doÄŸrulandÄ±."
+ },
+ {
+  "tur": "e-yumurtali-ekmek",
+  "bulundu": true,
+  "kaynak": "commons-e-yumurtali-ekmek",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Yumurtal%C4%B1_ekmek.jpg",
+  "foto": "E4024",
+  "lisans": "CC BY-SA 4.0",
+  "mod": "daire",
+  "daire": [
+   0.4625,
+   0.327,
+   0.322
+  ],
+  "alt": "Beyaz tabakta tavada kÄ±zarmÄ±ÅŸ Ã¼Ã§ dilim yumurtalÄ± ekmek, yanÄ±nda domates dilimleri ve beyaz peynir",
+  "not": "Birebir (TÃ¼rk usulÃ¼). YanÄ±nda kahvaltÄ±lÄ±k domates ve beyaz peynir var (Ã§eliÅŸki sayÄ±lmadÄ±, istenirse elenebilir). Tabak Ã¼stte kadraja deÄŸdiÄŸi iÃ§in daire tabaÄŸÄ±n iÃ§ kÄ±smÄ±nÄ± alÄ±yor. GÃ¶zle doÄŸrulandÄ±. Telefon fotoÄŸrafÄ±."
+ },
+ {
+  "tur": "e-ezine-peyniri",
+  "bulundu": true,
+  "kaynak": "commons-e-ezine-peyniri",
+  "sayfa": "https://commons.wikimedia.org/wiki/File:Ezine_peyniri.jpg",
+  "foto": "E4024",
+  "lisans": "CC BY-SA 4.0",
+  "mod": "daire",
+  "daire": [
+   0.481,
+   0.322,
+   0.315
+  ],
+  "alt": "Beyaz tabakta kalÄ±n bir kalÄ±p Ezine beyaz peyniri",
+  "not": "Birebir. Tabak eÄŸik aÃ§Ä±dan elips; daire peyniri ve tabaÄŸÄ± alÄ±yor (tabak kenarÄ± yanlarda hafif kÄ±rpÄ±lÄ±yor, altta biraz mermer zemin). GÃ¶zle doÄŸrulandÄ±. LoÅŸ telefon fotoÄŸrafÄ±."
+ }
+]

@@ -39,7 +39,8 @@ export async function tarayiciAc({ genislik = 412, yukseklik = 915, olcek = 2, m
   const profil = await mkdtemp(join(tmpdir(), 'denge-tarayici-'));
   const indirme = join(profil, 'indirilen');
   await mkdir(indirme);
-  const tarayici = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profil}`, '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--hide-scrollbars', `--window-size=${genislik},${yukseklik}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+  // Linux'ta başsız Chrome harf enlerini tam piksele yuvarlar: metin Windows ve Android'den ~%17 geniş ölçülüyordu. İpucu (hinting) kapalıyken gerçek en kullanılır.
+  const tarayici = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profil}`, '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--hide-scrollbars', ...(process.platform === 'linux' ? ['--font-render-hinting=none'] : []), `--window-size=${genislik},${yukseklik}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
   const wsAdres = await new Promise((coz, red) => {
     let tampon = '';
     tarayici.stderr.on('data', (d) => { tampon += d; const m = /DevTools listening on (ws:\/\/\S+)/.exec(tampon); if (m) coz(m[1]); });

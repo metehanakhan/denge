@@ -1,32 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/wg_zemin" android:clipToOutline="true"
-    android:orientation="horizontal" android:padding="6dp">
-    <LinearLayout android:id="@+id/hizli_kahvalti" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-        android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:background="@drawable/wg_dugme"
-        android:orientation="vertical" android:gravity="center" android:paddingTop="4dp" android:paddingBottom="4dp">
-        <ImageView android:id="@+id/hizli_ikon_kahvalti" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/wg_ikon_kahvalti" android:importantForAccessibility="no" />
-        <TextView android:id="@+id/hizli_ad_kahvalti" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/wg_kahvalti" android:textSize="12sp" android:textColor="@color/wg_dugme_yazi" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginTop="3dp"/>
-        <TextView android:id="@+id/hizli_alt_kahvalti" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/wg_ekle" android:textSize="10sp" android:textColor="@color/wg_yazi_2" android:fontFamily="sans-serif" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginTop="1dp"/>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent"  android:background="@drawable/wg_zemin_kalori" android:clipToOutline="true" android:orientation="horizontal" android:padding="7dp">
+    <LinearLayout android:id="@+id/hizli_kahvalti" android:layout_width="0dp" android:layout_height="match_parent"  android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:background="@drawable/wg_kutu_yan"
+        android:orientation="vertical" android:gravity="center">
+        <ImageView android:id="@+id/hizli_ikon_kahvalti" android:layout_width="22dp" android:layout_height="22dp"  android:src="@drawable/wg_ik_kahvalti" android:importantForAccessibility="no" />
+        <TextView android:id="@+id/hizli_ad_kahvalti" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:text="@string/wg_kahvalti" android:textSize="12sp" android:textColor="@color/wg_yazi" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginTop="5dp"/>
+        <LinearLayout android:id="@+id/hizli_durum_kahvalti" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:layout_marginTop="3dp" android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:id="@+id/hizli_onay_kahvalti" android:layout_width="12dp" android:layout_height="12dp"  android:src="@drawable/wg_ik_onay" android:importantForAccessibility="no" android:layout_marginEnd="3dp"/>
+            <TextView android:id="@+id/hizli_alt_kahvalti" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:text="@string/wg_ekle" android:textSize="11sp" android:textColor="@color/wg_yazi_2" android:fontFamily="sans-serif" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
+        </LinearLayout>
     </LinearLayout>
-    <LinearLayout android:id="@+id/hizli_ogle" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-        android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:background="@drawable/wg_dugme"
-        android:orientation="vertical" android:gravity="center" android:paddingTop="4dp" android:paddingBottom="4dp">
-        <ImageView android:id="@+id/hizli_ikon_ogle" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/wg_ikon_ogle" android:importantForAccessibility="no" />
-        <TextView android:id="@+id/hizli_ad_ogle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/wg_ogle" android:textSize="12sp" android:textColor="@color/wg_dugme_yazi" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginTop="3dp"/>
-        <TextView android:id="@+id/hizli_alt_ogle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/wg_ekle" android:textSize="10sp" android:textColor="@color/wg_yazi_2" android:fontFamily="sans-serif" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginTop="1dp"/>
+    <LinearLayout android:id="@+id/hizli_genis_kahvalti" android:layout_width="0dp" android:layout_height="match_parent"  android:layout_weight="2.5" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:background="@drawable/wg_kutu_ana"
+        android:orientation="horizontal" android:gravity="center" android:paddingStart="8dp" android:paddingEnd="8dp" android:visibility="gone">
+        <ImageView android:id="@+id/hizli_genis_ikon_kahvalti" android:layout_width="26dp" android:layout_height="26dp"  android:src="@drawable/wg_ik_kahvalti_koyu" android:importantForAccessibility="no" android:layout_marginEnd="9dp"/>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"  android:orientation="vertical">
+            <TextView android:id="@+id/hizli_genis_ad_kahvalti" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:text="@string/wg_kahvalti" android:textSize="15sp" android:textColor="@color/wg_murekkep" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
+            <TextView android:id="@+id/hizli_genis_alt_kahvalti" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:text="@string/wg_yemek_ekle" android:textSize="12sp" android:textColor="@color/wg_murekkep" android:fontFamily="sans-serif" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginTop="2dp"/>
+        </LinearLayout>
     </LinearLayout>
-    <LinearLayout android:id="@+id/hizli_aksam" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-        android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:background="@drawable/wg_dugme"
-        android:orientation="vertical" android:gravity="center" android:paddingTop="4dp" android:paddingBottom="4dp">
-        <ImageView android:id="@+id/hizli_ikon_aksam" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/wg_ikon_aksam" android:importantForAccessibility="no" />
-        <TextView android:id="@+id/hizli_ad_aksam" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/wg_aksam" android:textSize="12sp" android:textColor="@color/wg_dugme_yazi" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginTop="3dp"/>
-        <TextView android:id="@+id/hizli_alt_aksam" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/wg_ekle" android:textSize="10sp" android:textColor="@color/wg_yazi_2" android:fontFamily="sans-serif" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginTop="1dp"/>
+    <LinearLayout android:id="@+id/hizli_ogle" android:layout_width="0dp" android:layout_height="match_parent"  android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:background="@drawable/wg_kutu_yan"
+        android:orientation="vertical" android:gravity="center">
+        <ImageView android:id="@+id/hizli_ikon_ogle" android:layout_width="22dp" android:layout_height="22dp"  android:src="@drawable/wg_ik_ogle" android:importantForAccessibility="no" />
+        <TextView android:id="@+id/hizli_ad_ogle" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:text="@string/wg_ogle" android:textSize="12sp" android:textColor="@color/wg_yazi" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginTop="5dp"/>
+        <LinearLayout android:id="@+id/hizli_durum_ogle" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:layout_marginTop="3dp" android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:id="@+id/hizli_onay_ogle" android:layout_width="12dp" android:layout_height="12dp"  android:src="@drawable/wg_ik_onay" android:importantForAccessibility="no" android:layout_marginEnd="3dp"/>
+            <TextView android:id="@+id/hizli_alt_ogle" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:text="@string/wg_ekle" android:textSize="11sp" android:textColor="@color/wg_yazi_2" android:fontFamily="sans-serif" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
+        </LinearLayout>
     </LinearLayout>
-    <LinearLayout android:id="@+id/hizli_ara" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
-        android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:background="@drawable/wg_dugme"
-        android:orientation="vertical" android:gravity="center" android:paddingTop="4dp" android:paddingBottom="4dp">
-        <ImageView android:id="@+id/hizli_ikon_ara" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/wg_ikon_ara" android:importantForAccessibility="no" />
-        <TextView android:id="@+id/hizli_ad_ara" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/wg_ara" android:textSize="12sp" android:textColor="@color/wg_dugme_yazi" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginTop="3dp"/>
-        <TextView android:id="@+id/hizli_alt_ara" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/wg_ekle" android:textSize="10sp" android:textColor="@color/wg_yazi_2" android:fontFamily="sans-serif" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginTop="1dp"/>
+    <LinearLayout android:id="@+id/hizli_genis_ogle" android:layout_width="0dp" android:layout_height="match_parent"  android:layout_weight="2.5" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:background="@drawable/wg_kutu_ana"
+        android:orientation="horizontal" android:gravity="center" android:paddingStart="8dp" android:paddingEnd="8dp" android:visibility="gone">
+        <ImageView android:id="@+id/hizli_genis_ikon_ogle" android:layout_width="26dp" android:layout_height="26dp"  android:src="@drawable/wg_ik_ogle_koyu" android:importantForAccessibility="no" android:layout_marginEnd="9dp"/>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"  android:orientation="vertical">
+            <TextView android:id="@+id/hizli_genis_ad_ogle" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:text="@string/wg_ogle" android:textSize="15sp" android:textColor="@color/wg_murekkep" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
+            <TextView android:id="@+id/hizli_genis_alt_ogle" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:text="@string/wg_yemek_ekle" android:textSize="12sp" android:textColor="@color/wg_murekkep" android:fontFamily="sans-serif" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginTop="2dp"/>
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/hizli_aksam" android:layout_width="0dp" android:layout_height="match_parent"  android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:background="@drawable/wg_kutu_yan"
+        android:orientation="vertical" android:gravity="center">
+        <ImageView android:id="@+id/hizli_ikon_aksam" android:layout_width="22dp" android:layout_height="22dp"  android:src="@drawable/wg_ik_aksam" android:importantForAccessibility="no" />
+        <TextView android:id="@+id/hizli_ad_aksam" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:text="@string/wg_aksam" android:textSize="12sp" android:textColor="@color/wg_yazi" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginTop="5dp"/>
+        <LinearLayout android:id="@+id/hizli_durum_aksam" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:layout_marginTop="3dp" android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:id="@+id/hizli_onay_aksam" android:layout_width="12dp" android:layout_height="12dp"  android:src="@drawable/wg_ik_onay" android:importantForAccessibility="no" android:layout_marginEnd="3dp"/>
+            <TextView android:id="@+id/hizli_alt_aksam" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:text="@string/wg_ekle" android:textSize="11sp" android:textColor="@color/wg_yazi_2" android:fontFamily="sans-serif" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/hizli_genis_aksam" android:layout_width="0dp" android:layout_height="match_parent"  android:layout_weight="2.5" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:background="@drawable/wg_kutu_ana"
+        android:orientation="horizontal" android:gravity="center" android:paddingStart="8dp" android:paddingEnd="8dp" android:visibility="gone">
+        <ImageView android:id="@+id/hizli_genis_ikon_aksam" android:layout_width="26dp" android:layout_height="26dp"  android:src="@drawable/wg_ik_aksam_koyu" android:importantForAccessibility="no" android:layout_marginEnd="9dp"/>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"  android:orientation="vertical">
+            <TextView android:id="@+id/hizli_genis_ad_aksam" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:text="@string/wg_aksam" android:textSize="15sp" android:textColor="@color/wg_murekkep" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
+            <TextView android:id="@+id/hizli_genis_alt_aksam" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:text="@string/wg_yemek_ekle" android:textSize="12sp" android:textColor="@color/wg_murekkep" android:fontFamily="sans-serif" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginTop="2dp"/>
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/hizli_ara" android:layout_width="0dp" android:layout_height="match_parent"  android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:background="@drawable/wg_kutu_yan"
+        android:orientation="vertical" android:gravity="center">
+        <ImageView android:id="@+id/hizli_ikon_ara" android:layout_width="22dp" android:layout_height="22dp"  android:src="@drawable/wg_ik_ara" android:importantForAccessibility="no" />
+        <TextView android:id="@+id/hizli_ad_ara" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:text="@string/wg_ara" android:textSize="12sp" android:textColor="@color/wg_yazi" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginTop="5dp"/>
+        <LinearLayout android:id="@+id/hizli_durum_ara" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:layout_marginTop="3dp" android:orientation="horizontal" android:gravity="center_vertical">
+            <ImageView android:id="@+id/hizli_onay_ara" android:layout_width="12dp" android:layout_height="12dp"  android:src="@drawable/wg_ik_onay" android:importantForAccessibility="no" android:layout_marginEnd="3dp"/>
+            <TextView android:id="@+id/hizli_alt_ara" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:text="@string/wg_ekle" android:textSize="11sp" android:textColor="@color/wg_yazi_2" android:fontFamily="sans-serif" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/hizli_genis_ara" android:layout_width="0dp" android:layout_height="match_parent"  android:layout_weight="2.5" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:background="@drawable/wg_kutu_ana"
+        android:orientation="horizontal" android:gravity="center" android:paddingStart="8dp" android:paddingEnd="8dp" android:visibility="gone">
+        <ImageView android:id="@+id/hizli_genis_ikon_ara" android:layout_width="26dp" android:layout_height="26dp"  android:src="@drawable/wg_ik_ara_koyu" android:importantForAccessibility="no" android:layout_marginEnd="9dp"/>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"  android:orientation="vertical">
+            <TextView android:id="@+id/hizli_genis_ad_ara" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:text="@string/wg_ara" android:textSize="15sp" android:textColor="@color/wg_murekkep" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" />
+            <TextView android:id="@+id/hizli_genis_alt_ara" android:layout_width="wrap_content" android:layout_height="wrap_content"  android:text="@string/wg_yemek_ekle" android:textSize="12sp" android:textColor="@color/wg_murekkep" android:fontFamily="sans-serif" android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false" android:layout_marginTop="2dp"/>
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

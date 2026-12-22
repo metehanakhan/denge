@@ -29,15 +29,15 @@ export function modKarti(a = anahtar()) {
     });
   }
   if (bakimOnerisi(s)) return kart('basari', 'kupa', 'Hedefine ulaştın!',
-    `<p>Trendin ${ondalikSabit(p.hedefKilo)} kg hedefinin altında. Şimdi en önemli dönem başlıyor: kiloyu korumak. Bakım modunda kalori ${MOD.bakimHafta} haftada kademeli olarak harcamana (~${sayi(pl.tdee)} kcal) çıkar; tartı haftada bir, ölçü ayda bir.</p>`,
+    `<p>Trendin ${ondalikSabit(p.hedefKilo)} kg hedefinin altında. Bakım modunda kalori ${MOD.bakimHafta} haftada ~${sayi(pl.tdee)} kcal’e çıkar.</p>`,
     `<button class="dugme" data-mod-eylem="bakim">Bakım moduna geç</button><button class="dugme hayalet" data-mod-eylem="devam">Biraz daha vereceğim</button>`);
   if (!kayit && md.mod === 'bakim' && !md.gecisBitti) return kart('', 'terazi', `Bakıma geçiş, ${md.gecisHaftasi}/${md.hafta}. hafta`,
-    `<p>Günlük hedefin bu hafta ${sayi(pl.hedef)} kcal; geçiş bitince harcaman olan ~${sayi(pl.tdee)} kcal'e oturacak. Kademeli artış kilonun ani geri gelmesini önler. İlk hafta tartı 0,5–1 kg artabilir: bu su ve glikojen, yağ değil.</p>`);
+    `<p>Günlük hedefin bu hafta ${sayi(pl.hedef)} kcal, geçiş bitince ~${sayi(pl.tdee)}. İlk hafta tartı 0,5–1 kg artabilir: su, yağ değil.</p>`);
   if (!kayit && md.mod === 'mola') return kart('', 'yaprak', `Diyet molası, ${md.kalanGun} gün kaldı`,
-    `<p>Bu günlerde harcaman kadar ye: ${sayi(pl.hedef)} kcal. Tartı biraz artabilir (su ve glikojen), mola bitince birkaç günde geri iner. Proteini ve hareketi bırakma.</p>`,
+    `<p>Bu günlerde harcaman kadar ye: ${sayi(pl.hedef)} kcal. Tartı biraz artabilir: su, yağ değil.</p>`,
     `<button class="dugme hayalet" data-mod-eylem="molaBitir">Molayı bitir</button>`);
   if (!kayit && md.molaBitti && p.modBitis && gunFarki(p.modBitis, a) <= 3) return kart('', 'yildiz', 'Mola bitti, yeniden kilo veriyorsun',
-    `<p>Günlük hedefin yeniden ${sayi(pl.hedef)} kcal. Dinlenmiş bir zihinle devam etmek uzun vadede daha çok kilo verdirir.</p>`);
+    `<p>Günlük hedefin yeniden ${sayi(pl.hedef)} kcal.</p>`);
   const mo = molaOnerisi(s, a);
   if (mo) return kart('', 'yaprak', mo.neden === 'aclik' ? 'Son günlerde çok acıktın' : `${mo.hafta} haftadır kilo veriyorsun`,
     `<p>İstersen 1–2 hafta diyet molası ver: harcaman kadar ye${plan().tdee ? ` (~${sayi(plan().tdee)} kcal)` : ''}, sonra kilo vermeye kendiliğinden dön. Tamamen isteğe bağlı. <button class="hikaye-bag" data-hikaye="neden-mola">Neden?</button></p>`,
@@ -45,7 +45,7 @@ export function modKarti(a = anahtar()) {
   if (ramazanMi(a)) {
     const r = ramazanAyar(p);
     return kart('', 'saat', 'Ramazan modu',
-      `<p class="ikincil">Öğünler Sahur, İftar ve Ara öğün. Su iftar (${r.iftar}) ile sahur (${r.sahur}) arasına yayılır; oruç saatlerinde su hatırlatması yok. Tartı iftardan önce. Sahuru proteinli ve lifli yap: yumurta, peynir, yoğurt, tam buğday ekmeği.</p>`);
+      `<p class="ikincil">Öğünler Sahur, İftar ve Ara öğün. Su iftar (${r.iftar}) ile sahur (${r.sahur}) arasına yayılır. Tartı iftardan önce.</p>`);
   }
   return '';
 }
@@ -96,15 +96,15 @@ export function modlarAc() {
       ${pl.kayit ? `<div class="oneri">${ikon('kalp')}<div><b>${KAYIT.baslik}</b><p>${KAYIT.cumle} Günlük harcaman ≈${sayi(pl.hedef)} kcal. ${KAYIT.not}</p></div></div>` : `
       <div class="liste">${MODLAR.map((m) => `<button class="liste-ogesi" data-mod-sec="${m.id}" aria-pressed="${md.mod === m.id}">
         <span class="radyo ${md.mod === m.id ? 'secili' : ''}"></span><span class="esnek"><b>${m.ad}</b><span>${m.metin}</span></span></button>`).join('')}</div>
-      <p class="ikincil kucuk">Şu an günlük hedefin ${sayi(pl.hedef)} kcal (harcaman ~${sayi(pl.tdee)} kcal). Mod değiştirmek geçmiş kayıtlarını değiştirmez.</p>`}
+      <p class="ic-not">Günlük hedefin ${sayi(pl.hedef)} kcal. Geçmiş kayıtların değişmez.</p>`}
       ${pl.kayit ? `<div class="kart duz yigin" style="gap:var(--b-3)" data-rz-kayit>
         <div class="satir arasi"><p class="bolum-baslik" style="margin:0">Ramazan modu</p>
           <label class="anahtar-dugme"><input type="checkbox" disabled aria-label="Ramazan modu kapalı"><span></span></label></div>
         <p class="ikincil kucuk">${KAYIT.ramazan}</p>
-      </div>` : `<div class="kart duz yigin" style="gap:var(--b-3)">
-        <div class="satir arasi"><p class="bolum-baslik" style="margin:0">Ramazan modu</p>
-          <label class="anahtar-dugme"><input type="checkbox" data-rz-acik ${r.acik ? 'checked' : ''}><span></span></label></div>
-        <p class="ikincil kucuk">Öğünler Sahur / İftar / Ara olur, su iftar–sahur arasına bölünür, bildirimler kayar, aralıklı oruç zamanlayıcısı gizlenir, tartı iftardan önce önerilir. Tarihleri Diyanet takvimine göre kontrol et.</p>
+      </div>` : `<div class="liste"><label class="liste-ogesi"><span class="esnek"><b>Ramazan modu</b><span>${tarihYaz(r.bas, true)} – ${tarihYaz(r.bit, true)}</span></span>
+          <span class="anahtar-dugme"><input type="checkbox" data-rz-acik ${r.acik ? 'checked' : ''} aria-label="Ramazan modu"><span></span></span></label></div>
+      <div class="yigin ic-form"${r.acik ? '' : ' hidden'}>
+        <p class="ikincil kucuk rz-satir">Tarihleri Diyanet’ten doğrula. <button type="button" class="hikaye-bag" data-hikaye="ramazan-modu">Neler değişir?</button></p>
         <div class="form-izgara">
           <div class="alan"><label>Başlangıç</label>${tarihAlani({ deger: r.bas, veri: 'data-rz="bas"', etiket: 'Başlangıç' })}</div>
           <div class="alan"><label>Bitiş</label>${tarihAlani({ deger: r.bit, veri: 'data-rz="bit"', etiket: 'Bitiş' })}</div>

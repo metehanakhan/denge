@@ -152,7 +152,8 @@ test('android_hazirla.py: seçilebilir simge (3 alias, varsayılan F6), mipmap s
     }
     assert.match(mw, /<receiver android:name="\.WidgetEylemAlici" android:exported="false" \/>/);
     assert.match(ma, /registerPlugin\(KiloaWidgetPlugin\.class\);[^}]*super\.onCreate/);
-    await access(join(app, 'src', 'main', 'res', 'values-v31', 'wg_renkler.xml'));
+    await access(join(app, 'src', 'main', 'res', 'values-night', 'wg_renkler.xml'));
+    await access(join(app, 'src', 'main', 'res', 'font', 'wg_onest_ince.ttf'));
     assert.match(r.stdout, /5 widget/);
     // İkinci çalıştırma alias'ları çoğaltmaz
     const r2 = spawnSync(python, [join(KOK, 'tools', 'android_hazirla.py'), '--surum', '1.5.0', '--kod', '43'], { cwd: d, encoding: 'utf-8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });

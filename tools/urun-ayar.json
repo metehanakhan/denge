@@ -1702,7 +1702,7 @@
       "foto": "Zé Carlos Barretta",
       "lisans": "CC BY 2.0",
       "mod": "nesne",
-      "alt": "Cam kâsede meyve salatası, tek ürün",
+      "alt": "Beyaz kâsede meyve salatası, tam üstten",
       "model": "birefnet-general-lite",
       "tek": true
     },
@@ -1989,6 +1989,1100 @@
         0.405,
         0.329,
         0.302
+      ]
+    },
+    {
+      "id": "cheesecake-limonlu",
+      "kaynak": "pexels-28377757",
+      "sayfa": "https://www.pexels.com/photo/lemon-cheesecake-slice-on-artistic-plate-close-up-28377757/",
+      "foto": "Zehra K.",
+      "mod": "nesne",
+      "alt": "Benekli tabakta sarı limon kremalı bir dilim cheesecake",
+      "not": "1.20.1 ad ve görsel uyumu; Kaynak, alttaki dergileri dışarıda bırakmak için dilime kırpıldı (x500-2200, y1300-2440 / 2400x3600 aslı). Zemin tabağın beyaz benekli yüzeyi.",
+      "tek": true
+    },
+    {
+      "id": "cheesecake-yaban-mersinli",
+      "kaynak": "commons-cheesecake-yabanmersini",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Cheesecake_with_blueberry_topping.jpg",
+      "foto": "Chris Gladis",
+      "lisans": "CC BY 2.0",
+      "mod": "nesne",
+      "alt": "Yaban mersini soslu bir dilim cheesecake",
+      "not": "1.20.1 ad ve görsel uyumu; Dilim folyo kâğıt üstünde; folyonun alt ucu kadraja değiyor, dilimin kendisi tam.",
+      "tek": true
+    },
+    {
+      "id": "cheesecake-oreo",
+      "kaynak": "pexels-13922384",
+      "sayfa": "https://www.pexels.com/photo/close-up-shot-of-a-delicious-sliced-cake-on-white-ceramic-plate-13922384/",
+      "foto": "Angela Khebou",
+      "mod": "nesne",
+      "alt": "Beyaz tabakta bisküvi parçalı bir dilim Oreo'lu cheesecake",
+      "not": "1.20.1 ad ve görsel uyumu; Kaynak tabağa kırpıldı (x330-1900, y330-1600 / 2400x1600 aslı); üst köşelerde başka tabakların kenarı kısmen kalıyor, rembg sonrası kontrol edilmeli. Bisküvi parçalarında marka yazısı görünmüyor.",
+      "tek": true,
+      "model": "birefnet-general-lite"
+    },
+    {
+      "id": "banana-bread",
+      "kaynak": "pexels-5419311",
+      "sayfa": "https://www.pexels.com/photo/sliced-brown-bread-on-white-surface-5419311/",
+      "foto": "Polina Tankilevitch",
+      "mod": "nesne",
+      "alt": "Beyaz zeminde cevizli muzlu kek ve iki dilimi, üstten",
+      "not": "1.20.1 ad ve görsel uyumu; Somun ve iki dilim birlikte (tek ürün); üstte ceviz var. Kaynak 2000x3000.",
+      "tek": true
+    },
+    {
+      "id": "san-sebastian-cikolatali",
+      "kaynak": "pexels-25746354",
+      "sayfa": "https://www.pexels.com/photo/slice-of-san-sebastian-cheesecake-with-chocolate-25746354/",
+      "foto": "Melike B",
+      "mod": "nesne",
+      "alt": "Beyaz tabakta üstüne çikolata sos dökülmüş bir dilim San Sebastian cheesecake",
+      "not": "1.20.1 ad ve görsel uyumu; Kaynak, üstteki fincanı çıkarmak için kırpıldı (y1050-3300 / 2400x3600 aslı); tabak kenarları kadraj dışında, zemin beyaz.",
+      "tek": true
+    },
+    {
+      "id": "brownie-cevizli",
+      "kaynak": "pexels-33813613",
+      "sayfa": "https://www.pexels.com/photo/delicious-walnut-brownie-on-white-plate-33813613/",
+      "foto": "Ashwin Kumar",
+      "mod": "nesne",
+      "alt": "Beyaz servis tabağında üstü cevizli bir dilim brownie",
+      "not": "1.20.1 ad ve görsel uyumu; Brownie dikdörtgen beyaz tabakta; çevresinde birkaç ceviz ve kırıntı var.",
+      "tek": true
+    },
+    {
+      "id": "waffle-sade",
+      "kaynak": "pexels-32123671",
+      "sayfa": "https://www.pexels.com/photo/golden-belgian-waffle-on-white-background-32123671/",
+      "foto": "Markus Winkler",
+      "mod": "nesne",
+      "alt": "Beyaz zeminde tek, sade altın rengi waffle",
+      "not": "1.20.1 ad ve görsel uyumu; Liège tipi tek waffle, sos ve meyve yok.",
+      "tek": true
+    },
+    {
+      "id": "dondurma-cikolatali",
+      "kaynak": "pexels-9227710",
+      "sayfa": "https://www.pexels.com/photo/ice-cream-in-bowl-9227710/",
+      "foto": "DS stories",
+      "mod": "nesne",
+      "alt": "Beyaz kasede bir top çikolatalı dondurma",
+      "not": "1.20.1 ad ve görsel uyumu; Bej sade zemin.",
+      "tek": true
+    },
+    {
+      "id": "dondurma-limonlu",
+      "kaynak": "pexels-28376175",
+      "sayfa": "https://www.pexels.com/photo/refreshing-lemon-sorbet-in-elegant-glass-28376175/",
+      "foto": "Alexandr Zhukovskyi",
+      "mod": "nesne",
+      "alt": "Kadehte limon kabuğu süslü iki top limonlu sorbe",
+      "not": "1.20.1 ad ve görsel uyumu; Koyu zemin; solda bulanık bir tabak var ve kadeh ayağında okunmayacak kadar küçük kabartma yazı var. İki top (tek porsiyon). rembg sonrası kontrol edilmeli.",
+      "tek": true
+    },
+    {
+      "id": "simit-sarayi-sade-cookie",
+      "kaynak": "pexels-31116122",
+      "sayfa": "https://www.pexels.com/photo/crisp-sugar-cookie-on-simple-background-31116122/",
+      "foto": "Kate L.",
+      "mod": "nesne",
+      "alt": "Beyaz zeminde tek, sade çatlak yüzeyli kurabiye",
+      "not": "1.20.1 ad ve görsel uyumu; Damla çikolatasız, sade cookie; üstten.",
+      "tek": true
+    },
+    {
+      "id": "simit-sarayi-cikolatali-ekler",
+      "kaynak": "pexels-36673065",
+      "sayfa": "https://www.pexels.com/photo/chocolate-eclair-on-minimalist-background-36673065/",
+      "foto": "Max Griss",
+      "mod": "nesne",
+      "alt": "Beyaz zeminde çikolata kaplı tek ekler",
+      "not": "1.20.1 ad ve görsel uyumu; Ekler siyah-yeşil ince bir karton altlık üstünde; rembg altlığı da alabilir.",
+      "tek": true
+    },
+    {
+      "id": "cikolatali-bar",
+      "kaynak": "pexels-4187498",
+      "sayfa": "https://www.pexels.com/photo/stacked-sliced-chocolate-bars-4187498/",
+      "foto": "Polina Tankilevitch",
+      "mod": "nesne",
+      "alt": "Beyaz zeminde üst üste dizilmiş, kesiti görünen karamelli fıstıklı çikolata bar parçaları",
+      "not": "1.20.1 ad ve görsel uyumu; Ambalaj ve marka yok; kesitte karamel, fıstık ve nuga görünüyor. Dört parça üst üste.",
+      "tek": true
+    },
+    {
+      "id": "cookie-lotus",
+      "kaynak": "pexels-40864555",
+      "sayfa": "https://www.pexels.com/photo/delicious-homemade-cookie-with-caramel-topping-40864555/",
+      "foto": "Mirlind Krasniqi",
+      "mod": "nesne",
+      "alt": "Mavi zeminde üstü karamelli krema ve bisküvi kırıntılı tek cookie, üstten",
+      "not": "1.20.1 ad ve görsel uyumu; Lotus kreması ve kırıntısı görünümünde; bütün bisküvi ya da marka kabartması yok.",
+      "tek": true
+    },
+    {
+      "id": "tarif-peynirli-ekmek",
+      "kaynak": "pexels-5150320",
+      "sayfa": "https://www.pexels.com/photo/toast-with-cheese-and-vegetables-5150320/",
+      "foto": "Roman Odintsov",
+      "mod": "nesne",
+      "alt": "Açık renk tabakta beyaz peynir ve domatesli tek dilim kızarmış ekmek",
+      "not": "1.20.1 ad ve görsel uyumu; Üstte fesleğen yaprağı ve altta az miktarda yeşil sebze ezmesi var; tabak kadrajda kesik, rembg ekmeği tabaktan ayırmalı.",
+      "tek": true
+    },
+    {
+      "id": "arabica-visneli-brownie",
+      "kaynak": "pexels-39527510",
+      "sayfa": "https://www.pexels.com/photo/delicious-chocolate-cherry-brownie-close-up-39527510/",
+      "foto": "Arda Kaykısız",
+      "mod": "nesne",
+      "alt": "Desenli tabakta vişneli ve beyaz çikolata parçalı bir dilim brownie",
+      "not": "1.20.1 ad ve görsel uyumu; Üstteki ikinci tabağı çıkarmak için kırpıldı (y850-3200 / 2400x3200 aslı). Tabak desenli; brownie koyu, ayrışma kolay olmalı. Üstte iri beyaz çikolata diskleri de var.",
+      "tek": true
+    },
+    {
+      "id": "cheesecake-frambuazli",
+      "kaynak": "pexels-38058470",
+      "sayfa": "https://www.pexels.com/photo/delicious-berry-cheesecake-on-elegant-plate-38058470/",
+      "foto": "Nati",
+      "mod": "daire",
+      "alt": "Beyaz tabakta frambuazlı ve frambuaz soslu bir dilim cheesecake, üstten",
+      "not": "1.20.1 ad ve görsel uyumu; üstte birkaç yaban mersini de var; tabak dışındaki çilek ve gül daire dışında kalır",
+      "daire": [
+        0.4625,
+        0.968,
+        0.4
+      ]
+    },
+    {
+      "id": "dondurmali-waffle",
+      "kaynak": "pexels-9592625",
+      "sayfa": "https://www.pexels.com/photo/waffle-on-white-ceramic-plate-9592625/",
+      "foto": "April Miyako",
+      "mod": "daire",
+      "alt": "Beyaz tabakta pudra şekerli waffle ve cam kâsede dondurma, tam üstten",
+      "not": "1.20.1 ad ve görsel uyumu; cam kâsenin kulpu tabak kenarından biraz taşıyor",
+      "daire": [
+        0.4793,
+        0.5318,
+        0.3903
+      ]
+    },
+    {
+      "id": "cheesecake-cilekli",
+      "kaynak": "pexels-17749747",
+      "sayfa": "https://www.pexels.com/photo/cheesecake-in-bowl-17749747/",
+      "foto": "Nadin Sh",
+      "mod": "daire",
+      "alt": "Kâsede bol çilek soslu cheesecake ve nane yaprağı, tam üstten",
+      "not": "1.20.1 ad ve görsel uyumu; dilimden bir parça kaşıkla alınmış; çilek sos olarak görünür, taze çilek yok",
+      "daire": [
+        0.536,
+        0.36,
+        0.325
+      ]
+    },
+    {
+      "id": "cheesecake-mango",
+      "kaynak": "pexels-7552455",
+      "sayfa": "https://www.pexels.com/photo/close-up-photo-of-a-slice-of-cake-7552455/",
+      "foto": "Hanna Pad",
+      "mod": "nesne",
+      "alt": "Küçük tabakta üstü mango jöleli, içinde mango parçaları olan bir dilim cheesecake",
+      "not": "1.20.1 ad ve görsel uyumu; açık gri sade zemin; dilim küçük tabağın üstünde",
+      "tek": true
+    },
+    {
+      "id": "cookie-yulafli-uzumlu",
+      "kaynak": "pexels-8837035",
+      "sayfa": "https://www.pexels.com/photo/close-up-photo-of-an-oatmeal-cookie-with-raisins-8837035/",
+      "foto": "Terrance Barksdale",
+      "mod": "nesne",
+      "alt": "Siyah zeminde yulaf taneleri ve kuru üzüm görünen yulaflı kurabiye",
+      "not": "1.20.1 ad ve görsel uyumu; arkasında ikinci bir kurabiye kısmen görünüyor",
+      "tek": true
+    },
+    {
+      "id": "kruvasan-bademli",
+      "kaynak": "pexels-4828336",
+      "sayfa": "https://www.pexels.com/photo/almond-croissant-on-white-round-surface-4828336/",
+      "foto": "Polina Tankilevitch",
+      "mod": "nesne",
+      "alt": "Üstü badem dilimli ve pudra şekerli bademli kruvasan",
+      "not": "1.20.1 ad ve görsel uyumu; kruvasan beyaz silindir kaide üstünde, açık gri zemin; ürün kadrajda küçük (yaklaşık 700 px)",
+      "tek": true
+    },
+    {
+      "id": "tart-cikolatali",
+      "kaynak": "pexels-32333752",
+      "sayfa": "https://www.pexels.com/photo/gourmet-chocolate-tart-on-elegant-plate-32333752/",
+      "foto": "Dilpreetkaur Matta",
+      "mod": "daire",
+      "alt": "Krem tabakta çikolata ağlı küçük çikolatalı tart ve kaşık, tam üstten",
+      "not": "1.20.1 ad ve görsel uyumu",
+      "daire": [
+        0.5123,
+        0.7583,
+        0.4714
+      ]
+    },
+    {
+      "id": "waffle-muzlu-cikolatali",
+      "kaynak": "pexels-18857717",
+      "sayfa": "https://www.pexels.com/photo/waffle-with-banana-and-cream-18857717/",
+      "foto": "Rodrigo kokama",
+      "mod": "daire",
+      "alt": "Koyu tabakta muz dilimli waffle, üstünde dondurma, tam üstten",
+      "not": "1.20.1 ad ve görsel uyumu; muz belirgin; çikolata sosu yerine karamelimsi sos var",
+      "daire": [
+        0.4988,
+        0.6293,
+        0.4599
+      ]
+    },
+    {
+      "id": "dondurma-fistikli",
+      "kaynak": "pexels-39641643",
+      "sayfa": "https://www.pexels.com/photo/delicious-pistachio-ice-cream-in-ceramic-bowl-39641643/",
+      "foto": "Valeria Boltneva",
+      "mod": "nesne",
+      "alt": "Beyaz seramik kâsede antep fıstıklı dondurma topları, üstünde fıstık parçaları",
+      "not": "1.20.1 ad ve görsel uyumu; koyu ahşap sade zemin; dondurma rengi açık, fıstık parçaları belirgin",
+      "tek": true
+    },
+    {
+      "id": "dondurma-kulah-top",
+      "kaynak": "pexels-5796721",
+      "sayfa": "https://www.pexels.com/photo/ice-cream-with-chocolate-syrup-and-sprinkles-5796721/",
+      "foto": "Claudio Ruiz",
+      "mod": "nesne",
+      "alt": "Külahta iki top dondurma, üstünde çikolata sos ve renkli şeker",
+      "not": "1.20.1 ad ve görsel uyumu; açık mavi-beyaz sade zemin; üst top mavi renkli",
+      "tek": true
+    },
+    {
+      "id": "cevizli-baklava",
+      "kaynak": "pexels-8635161",
+      "sayfa": "https://www.pexels.com/photo/pastry-dessert-with-syrup-on-white-ceramic-plate-8635161/",
+      "foto": "Stefan Lakic",
+      "mod": "daire",
+      "alt": "Beyaz tabakta şerbetli cevizli baklava ve çatal, tam üstten",
+      "not": "1.20.1 ad ve görsel uyumu; kaynak açıklaması cevizli Sırp baklavası; üçgen yufka dilimleri, Türk usulü baklava dilimi değil; tabak dışındaki cevizler daire dışında kalır, çatal ucu taşar",
+      "daire": [
+        0.4808,
+        0.3412,
+        0.2348
+      ]
+    },
+    {
+      "id": "tarif-suzme-kase",
+      "kaynak": "pexels-7508116",
+      "sayfa": "https://www.pexels.com/photo/slices-of-strawberries-in-white-bowl-7508116/",
+      "foto": "elif tekkaya",
+      "mod": "daire",
+      "alt": "Beyaz kâsede yoğurt üstünde dilimlenmiş çilekler, tam üstten",
+      "not": "1.20.1 ad ve görsel uyumu; çilekler baskın, yoğurt aralardan görünüyor",
+      "daire": [
+        0.3803,
+        0.9593,
+        0.3144
+      ]
+    },
+    {
+      "id": "mate-cayi",
+      "kaynak": "commons-e-mate-cayi",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Mate_calabaza_fondo_blanco.jpg",
+      "foto": "Jorge Alfonso Hernández",
+      "lisans": "Kamu malı",
+      "mod": "nesne",
+      "alt": "Bombillalı su kabağı mate kabında yerba mate",
+      "not": "1.20.1 ad ve görsel uyumu; Beyaz zemin; altta hafif kâğıt kıvrımı gölgesi var. Uyarı: listede bu türe bağlı adların çoğu (Beyti sarma, domates dolması, şehriye çorbası, caprese, söğüş) mate değil; bu görsel yalnızca 'Mate çayı' için uygun, diğer adlar yanlış eşlenmiş olabilir.",
+      "tek": true
+    },
+    {
+      "id": "espresso",
+      "kaynak": "pexels-129207",
+      "sayfa": "https://www.pexels.com/photo/white-ceramic-coffee-cup-on-white-saucer-129207/",
+      "foto": "Nao Triponez",
+      "mod": "daire",
+      "alt": "Siyah zeminde beyaz fincan tabağında kremalı espresso, tam üstten",
+      "not": "1.20.1 ad ve görsel uyumu; Tabak kadrajda küçük (yarıçap ~270 px); kırpım ~540 px olur.",
+      "daire": [
+        0.5048,
+        0.3638,
+        0.1131
+      ]
+    },
+    {
+      "id": "cappuccino",
+      "kaynak": "pexels-544113",
+      "sayfa": "https://www.pexels.com/photo/coffee-cup-with-latte-art-froth-on-white-surface-544113/",
+      "foto": "Tirachard Kumtanom",
+      "mod": "daire",
+      "alt": "Gri fincan tabağında latte art süslü cappuccino, tam üstten",
+      "not": "1.20.1 ad ve görsel uyumu; Köpük üstünde birkaç küçük şeker/fındık kırıntısı var.",
+      "daire": [
+        0.5062,
+        0.5182,
+        0.2617
+      ]
+    },
+    {
+      "id": "flat-white",
+      "kaynak": "pexels-39472214",
+      "sayfa": "https://www.pexels.com/photo/flat-white-coffee-with-heart-latte-art-39472214/",
+      "foto": "Khushal K",
+      "mod": "daire",
+      "alt": "Beyaz fincan tabağında kalp desenli flat white, tam üstten",
+      "not": "1.20.1 ad ve görsel uyumu; Kaşık ve fincan kulpu daire dışına taşıyor; tabak tam.",
+      "daire": [
+        0.5213,
+        0.7688,
+        0.3508
+      ]
+    },
+    {
+      "id": "latte-buzlu",
+      "kaynak": "pexels-20220698",
+      "sayfa": "https://www.pexels.com/photo/glass-of-iced-latte-with-ice-cubes-20220698/",
+      "foto": "Su La Pyae",
+      "mod": "nesne",
+      "alt": "Ayaklı cam bardakta buzlu latte; sütün üstünde espresso katmanı",
+      "not": "1.20.1 ad ve görsel uyumu; Beyaz masa, arka plan koyu gri bulanık.",
+      "tek": true
+    },
+    {
+      "id": "chai-latte",
+      "kaynak": "pexels-35024895",
+      "sayfa": "https://www.pexels.com/photo/chai-latte-with-cinnamon-on-rustic-table-35024895/",
+      "foto": "Merve Arlı",
+      "mod": "daire",
+      "alt": "Tarçın serpilmiş köpüklü chai latte, cam fincanda tam üstten",
+      "not": "1.20.1 ad ve görsel uyumu; Daire fincan ağzına oturuyor; mavi kulp dışarıda kalır.",
+      "daire": [
+        0.475,
+        0.569,
+        0.2036
+      ]
+    },
+    {
+      "id": "matcha-latte",
+      "kaynak": "pexels-34334882",
+      "sayfa": "https://www.pexels.com/photo/heart-shaped-latte-art-on-matcha-green-tea-34334882/",
+      "foto": "Maria Eduarda Godoi",
+      "mod": "daire",
+      "alt": "Beyaz fincanda kalp desenli yeşil matcha latte, üstten",
+      "not": "1.20.1 ad ve görsel uyumu; Tabak yok; daire fincan ağzına oturuyor, ahşap masa.",
+      "daire": [
+        0.4868,
+        0.3878,
+        0.2467
+      ]
+    },
+    {
+      "id": "frappe-sade",
+      "kaynak": "pexels-36582476",
+      "sayfa": "https://www.pexels.com/photo/iced-coffee-with-foam-in-glass-in-indoor-setting-36582476/",
+      "foto": "Essam Mohammad",
+      "mod": "nesne",
+      "alt": "Uzun cam bardakta köpüklü buzlu kahve, krem şantisiz",
+      "not": "1.20.1 ad ve görsel uyumu; Arkada bulanık beyaz saksılar var; bardak tek ve net.",
+      "tek": true
+    },
+    {
+      "id": "mocha-kremali",
+      "kaynak": "pexels-17506136",
+      "sayfa": "https://www.pexels.com/photo/a-glass-with-coffee-with-whipped-cream-and-chocolate-on-top-17506136/",
+      "foto": "Franco Monsalvo",
+      "mod": "nesne",
+      "alt": "Kulplu cam bardakta krem şanti ve çikolata parçalı mocha",
+      "not": "1.20.1 ad ve görsel uyumu; Bardak dantelli fincan tabağında, yanında kaşık; zemin sade bej.",
+      "tek": true
+    },
+    {
+      "id": "frappe-karamel",
+      "kaynak": "pexels-22222987",
+      "sayfa": "https://www.pexels.com/photo/glass-of-coffee-with-whipped-cream-22222987/",
+      "foto": "Lucas Durães",
+      "mod": "nesne",
+      "alt": "Uzun bardakta krem şantili, karamel soslu buzlu kahve (frappuccino)",
+      "not": "1.20.1 ad ve görsel uyumu; Arka plan bulanık mutfak tezgâhı.",
+      "tek": true
+    },
+    {
+      "id": "sicak-cikolata",
+      "kaynak": "pexels-15149193",
+      "sayfa": "https://www.pexels.com/photo/chocolate-drink-with-whipped-cream-15149193/",
+      "foto": "Doğu Tuncer",
+      "mod": "nesne",
+      "alt": "Cam kupada krem şantili sıcak çikolata",
+      "not": "1.20.1 ad ve görsel uyumu; Koyu mermer masa, bulanık koyu arka plan.",
+      "tek": true
+    },
+    {
+      "id": "cortado",
+      "kaynak": "pexels-4011869",
+      "sayfa": "https://www.pexels.com/photo/clear-drinking-glass-with-coffee-on-brown-wooden-table-4011869/",
+      "foto": "Vova Kras",
+      "mod": "nesne",
+      "alt": "Küçük cam bardakta sütlü espresso (cortado)",
+      "not": "1.20.1 ad ve görsel uyumu; Kısa Gibraltar bardağında cortado; ahşap masa, arka plan bulanık pencere. Espresso macchiato için de yakın görünüm.",
+      "tek": true
+    },
+    {
+      "id": "earl-grey",
+      "kaynak": "pexels-7565516",
+      "sayfa": "https://www.pexels.com/photo/black-tea-in-glass-cup-7565516/",
+      "foto": "Karen Laårk Boshoff",
+      "mod": "nesne",
+      "alt": "Cam fincanda poşet siyah çay, mantar altlık üstünde",
+      "not": "1.20.1 ad ve görsel uyumu; Poşet etiketi boş (yazısız); zemin yeşil, altta mermer desenli yuvarlak altlık.",
+      "tek": true
+    },
+    {
+      "id": "karamel-macchiato",
+      "kaynak": "pexels-22702617",
+      "sayfa": "https://www.pexels.com/photo/caramel-iced-coffee-served-in-glass-on-wooden-table-22702617/",
+      "foto": "Amanda Soucha",
+      "mod": "nesne",
+      "alt": "Cam bardakta süt, üstte kahve köpüğü ve karamel sos süzmeli soğuk kahve",
+      "not": "1.20.1 ad ve görsel uyumu; Bardak cam tabakta, yanında kaşık; önde dağınık kahve çekirdekleri var (kesimde dışarıda bırakılmalı).",
+      "tek": true
+    },
+    {
+      "id": "hazir-kahve-3u1",
+      "kaynak": "pexels-19406138",
+      "sayfa": "https://www.pexels.com/photo/close-up-of-a-cup-of-coffee-with-foamed-milk-19406138/",
+      "foto": "Gülşah Aydoğan",
+      "mod": "nesne",
+      "alt": "Çizgili seramik kupada köpüklü sütlü kahve, mantar altlıkta",
+      "not": "1.20.1 ad ve görsel uyumu; Ahşap masa; arka plan bulanık (saksı, raf).",
+      "tek": true
+    },
+    {
+      "id": "papatya-cayi",
+      "kaynak": "pexels-17125154",
+      "sayfa": "https://www.pexels.com/photo/tea-with-flowers-petals-17125154/",
+      "foto": "hello aesthe",
+      "mod": "daire",
+      "alt": "Beyaz fincanda papatya çiçekleri yüzen papatya çayı, tam üstten",
+      "not": "1.20.1 ad ve görsel uyumu; daire fincan ağzı; kulp dışarıda kalır",
+      "daire": [
+        0.4762,
+        0.8558,
+        0.3094
+      ]
+    },
+    {
+      "id": "nane-limon",
+      "kaynak": "pexels-5648017",
+      "sayfa": "https://www.pexels.com/photo/clear-glass-mug-with-lemon-juice-5648017/",
+      "foto": "Visions of Asia",
+      "mod": "nesne",
+      "alt": "Cam kupada açık sarı nane limon, yanında limon ve nane dalı",
+      "not": "1.20.1 ad ve görsel uyumu; beyaz sade zemin",
+      "tek": true
+    },
+    {
+      "id": "kusburnu-cayi",
+      "kaynak": "pexels-220704",
+      "sayfa": "https://www.pexels.com/photo/white-teacup-with-red-fruits-beside-220704/",
+      "foto": "Pixabay",
+      "mod": "nesne",
+      "alt": "Beyaz fincanda kuşburnu çayı, tabağında kuşburnu meyveleri ve yapraklar",
+      "not": "1.20.1 ad ve görsel uyumu; siyah düz zemin",
+      "tek": true
+    },
+    {
+      "id": "kekik-cayi",
+      "kaynak": "pexels-3604314",
+      "sayfa": "https://www.pexels.com/photo/clear-glass-bowl-with-herbs-and-tea-3604314/",
+      "foto": "Olena Bohovyk",
+      "mod": "daire",
+      "alt": "Cam kâsede içinde kekik dalı olan kekik çayı, tam üstten",
+      "not": "1.20.1 ad ve görsel uyumu; daire cam kâsenin ağzı; çevrede kekik dalları",
+      "daire": [
+        0.4132,
+        0.5888,
+        0.267
+      ]
+    },
+    {
+      "id": "tarcin-cayi",
+      "kaynak": "pexels-5946743",
+      "sayfa": "https://www.pexels.com/photo/mug-of-tea-on-table-in-sunlight-5946743/",
+      "foto": "Charlotte May",
+      "mod": "nesne",
+      "alt": "Gri seramik kupada çubuk tarçınlı tarçın çayı",
+      "not": "1.20.1 ad ve görsel uyumu; açık renk sade zemin, örgü altlık üstünde",
+      "tek": true
+    },
+    {
+      "id": "zencefil-cayi",
+      "kaynak": "pexels-34928359",
+      "sayfa": "https://www.pexels.com/photo/ginger-honey-tea-in-a-glass-cup-34928359/",
+      "foto": "Masuma Rahaman",
+      "mod": "nesne",
+      "alt": "Cam fincanda zencefil çayı, yanında taze zencefil kökü",
+      "not": "1.20.1 ad ve görsel uyumu; yanında küçük bal kaşığı da var; sade açık zemin",
+      "tek": true
+    },
+    {
+      "id": "zencefil-limon-bal",
+      "kaynak": "pexels-36689348",
+      "sayfa": "https://www.pexels.com/photo/ginger-lemon-tea-with-honey-for-a-healthy-boost-36689348/",
+      "foto": "Lusynda <3",
+      "mod": "nesne",
+      "alt": "Fincanda zencefilli limonlu çay, yanında zencefil kökü, limon dilimleri ve bal kavanozu",
+      "not": "1.20.1 ad ve görsel uyumu; etiketsiz bal kavanozu; zemin açık kumaş",
+      "tek": true
+    },
+    {
+      "id": "hibiskus-cayi",
+      "kaynak": "pexels-38293144",
+      "sayfa": "https://www.pexels.com/photo/refreshing-hibiscus-tea-with-vibrant-flowers-38293144/",
+      "foto": "Masuma Rahaman",
+      "mod": "daire",
+      "alt": "Cam fincanda kırmızı hibiskus çayı, yanında hibiskus çiçekleri, tam üstten",
+      "not": "1.20.1 ad ve görsel uyumu; daire cam fincanın dış ağzı",
+      "daire": [
+        0.488,
+        0.574,
+        0.181
+      ]
+    },
+    {
+      "id": "yasemin-cayi",
+      "kaynak": "pexels-7138778",
+      "sayfa": "https://www.pexels.com/photo/cup-of-tasty-herbal-tea-served-on-wooden-table-7138778/",
+      "foto": "Julia Filirovska",
+      "mod": "daire",
+      "alt": "Cam fincanda yüzen beyaz yasemin çiçekleriyle yasemin çayı, tam üstten",
+      "not": "1.20.1 ad ve görsel uyumu; daire cam fincanın ağzı",
+      "daire": [
+        0.4943,
+        0.3548,
+        0.2583
+      ]
+    },
+    {
+      "id": "biberiye-cayi",
+      "kaynak": "pexels-38348897",
+      "sayfa": "https://www.pexels.com/photo/herbal-tea-with-fresh-rosemary-on-white-table-38348897/",
+      "foto": "Masuma Rahaman",
+      "mod": "daire",
+      "alt": "Cam fincanda içinde biberiye dalı olan biberiye çayı, tam üstten",
+      "not": "1.20.1 ad ve görsel uyumu; daire çift cidarlı cam fincanın dış ağzı",
+      "daire": [
+        0.533,
+        0.762,
+        0.19
+      ]
+    },
+    {
+      "id": "bubble-tea",
+      "kaynak": "pexels-11160112",
+      "sayfa": "https://www.pexels.com/photo/fruit-shake-with-tapioca-pearls-on-tall-glass-11160112/",
+      "foto": "Shameel mukkath",
+      "mod": "nesne",
+      "alt": "Uzun bardakta tapyoka incili sütlü bubble tea, pipetli",
+      "not": "1.20.1 ad ve görsel uyumu; siyah zemin; sağ altta kesik bir tapyoka kâsesi var",
+      "tek": true
+    },
+    {
+      "id": "milkshake",
+      "kaynak": "pexels-18142621",
+      "sayfa": "https://www.pexels.com/photo/glass-with-chocolate-cocktail-18142621/",
+      "foto": "Denys Gromov",
+      "mod": "nesne",
+      "alt": "Uzun bardakta çikolata soslu çikolatalı milkshake",
+      "not": "1.20.1 ad ve görsel uyumu; gri sade zemin",
+      "tek": true
+    },
+    {
+      "id": "nar-suyu",
+      "kaynak": "pexels-18142601",
+      "sayfa": "https://www.pexels.com/photo/glass-of-pomegranate-juice-with-lemon-slice-18142601/",
+      "foto": "Denys Gromov",
+      "mod": "nesne",
+      "alt": "Uzun bardakta koyu kırmızı nar suyu, yanında nar taneleri",
+      "not": "1.20.1 ad ve görsel uyumu; gri sade zemin; bardak ağzında limon dilimi",
+      "tek": true
+    },
+    {
+      "id": "havuc-suyu",
+      "kaynak": "pexels-18142602",
+      "sayfa": "https://www.pexels.com/photo/red-cocktail-with-fruit-18142602/",
+      "foto": "Denys Gromov",
+      "mod": "nesne",
+      "alt": "Uzun bardakta turuncu havuç suyu, ağzında havuç dilimi",
+      "not": "1.20.1 ad ve görsel uyumu; gri sade zemin; Pexels başlığı 'Red Cocktail with Fruit' ama görünen turuncu havuç suyu",
+      "tek": true
+    },
+    {
+      "id": "tonik",
+      "kaynak": "pexels-4021993",
+      "sayfa": "https://www.pexels.com/photo/glass-of-cold-drink-with-lemon-4021993/",
+      "foto": "Karolina Grabowska (Kaboompics)",
+      "mod": "nesne",
+      "alt": "Açık zeminde, limon dilimli berrak bir bardak içecek, üstten yakın",
+      "not": "1.20.1 ad ve görsel uyumu; Tonik için markasız berrak içecek + limon seçildi (tonik şişeleri hep markalı). Bardak tabanında çok soluk, okunmaz kabartma yazı var; uygulama boyutunda seçilmez. Sayfadaki ad kaboompics (karola-g).",
+      "tek": true
+    },
+    {
+      "id": "kizarmis-pilav",
+      "kaynak": "commons-e-kizarmis-pilav",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Fried_rice_in_home.jpg",
+      "foto": "Peachyeung316",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "daire",
+      "alt": "Mavi tabakta yumurtalı, yeşil fasulyeli kızarmış pilav",
+      "not": "1.20.1 ad ve görsel uyumu; Tabak tam görünüyor ama açı eğik (üstten ~45°), daire tabağı yaklaşık sarar; tabağın üstünde bir kaşık var. 2400 px genişliğe küçültüldü.",
+      "daire": [
+        0.446,
+        0.357,
+        0.385
+      ]
+    },
+    {
+      "id": "california-roll",
+      "kaynak": "pexels-10692544",
+      "sayfa": "https://www.pexels.com/photo/sushi-roll-on-white-ceramic-plate-10692544/",
+      "foto": "Yang Hao",
+      "mod": "nesne",
+      "alt": "Beyaz tabakta balık yumurtalı dört dilim California roll",
+      "not": "1.20.1 ad ve görsel uyumu; Siyah zemin üstünde beyaz tabak; tabak eğik açıdan, nesne olarak tabakla birlikte kesilebilir.",
+      "tek": true
+    },
+    {
+      "id": "taco",
+      "kaynak": "pexels-6400028",
+      "sayfa": "https://www.pexels.com/photo/cooked-food-on-the-plate-6400028/",
+      "foto": "alleksana",
+      "mod": "daire",
+      "alt": "Gri tabakta kıymalı iki taco, yanında avokado ve domates, tam üstten",
+      "not": "1.20.1 ad ve görsel uyumu; Yeşil zemin; tabağın kenarından biber ve maydanoz biraz taşıyor.",
+      "daire": [
+        0.4882,
+        0.3382,
+        0.21
+      ]
+    },
+    {
+      "id": "quesadilla-tavuklu",
+      "kaynak": "pexels-13243944",
+      "sayfa": "https://www.pexels.com/photo/quesadilla-on-a-white-plate-13243944/",
+      "foto": "Nidhin K S",
+      "mod": "nesne",
+      "alt": "Beyaz tabakta üçgen dilimlenmiş quesadilla ve sos",
+      "not": "1.20.1 ad ve görsel uyumu; Siyah zeminde beyaz tabak (hafif eğik). Dolgu kapalı, tavuk görünmüyor; daha iyisi bulunursa değiştirilebilir.",
+      "tek": true
+    },
+    {
+      "id": "falafel-durum",
+      "kaynak": "pexels-13778610",
+      "sayfa": "https://www.pexels.com/photo/cooked-food-on-blue-ceramic-plate-13778610/",
+      "foto": "Karina Ustiuzhanina",
+      "mod": "daire",
+      "alt": "Mavi tabakta lavaş üstünde falafel, domates, salatalık ve sos, tam üstten",
+      "not": "1.20.1 ad ve görsel uyumu; Dürüm henüz sarılmamış, açık lavaş üzerinde iki falafel. Tabak tam.",
+      "daire": [
+        0.5614,
+        0.5321,
+        0.3423
+      ]
+    },
+    {
+      "id": "sushi-maki",
+      "kaynak": "commons-e-susi-maki",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Maki_Sushi_(26545027206).jpg",
+      "foto": "Tim Reckmann from Hamm, Deutschland",
+      "lisans": "CC BY 2.0",
+      "mod": "nesne",
+      "alt": "Beyaz zeminde avokadolu ve tamagolu altı parça maki suşi",
+      "not": "1.20.1 ad ve görsel uyumu; Beyaz sade zemin.",
+      "tek": true
+    },
+    {
+      "id": "nigiri-somon",
+      "kaynak": "commons-e-somonlu-nigiri",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Nigiri_Sushi_(25966163204).jpg",
+      "foto": "Tim Reckmann from Hamm, Deutschland",
+      "lisans": "CC BY 2.0",
+      "mod": "nesne",
+      "alt": "Beyaz zeminde bir parça somonlu nigiri",
+      "not": "1.20.1 ad ve görsel uyumu; Beyaz sade zemin.",
+      "tek": true
+    },
+    {
+      "id": "levrek-bugulama",
+      "kaynak": "commons-e-levrek-bugulama",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Levrek_bugulama.jpg",
+      "foto": "E4024",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "daire",
+      "alt": "Beyaz çukur tabakta domatesli suyunda levrek buğulama, havuç, patates ve maydanozla",
+      "not": "1.20.1 ad ve görsel uyumu; Kaynak 1920 px (Commons küçük boy; asıl 2560). Tabak hafif açılı ve üst kenarı kadraja değiyor; daire tabağın iç kısmını (yemek + kenar) çerçeveler, kadraj dışına taşmaz.",
+      "daire": [
+        0.478,
+        0.345,
+        0.343
+      ]
+    },
+    {
+      "id": "karides-guvec",
+      "kaynak": "commons-e-karides-guvec",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Karides_güveç_from_the_Turkish_cuisine.jpg",
+      "foto": "E4024",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "daire",
+      "alt": "Toprak güveç kabında kaşarlı karides güveç, tam üstten",
+      "not": "1.20.1 ad ve görsel uyumu; Kaynak 1920 px (Commons küçük boy; asıl 2560). Fotoğraf biraz loş.",
+      "daire": [
+        0.469,
+        0.337,
+        0.33
+      ]
+    },
+    {
+      "id": "ahtapot-izgara",
+      "kaynak": "pexels-39022473",
+      "sayfa": "https://www.pexels.com/photo/grilled-octopus-dish-with-greens-on-white-plate-39022473/",
+      "foto": "Deane Bayas",
+      "mod": "nesne",
+      "alt": "Siyah zeminde beyaz tabakta soslu ızgara ahtapot kolları, roka ile",
+      "not": "1.20.1 ad ve görsel uyumu; Tabak oval olduğu için daire yerine nesne: düz siyah zeminde tek tabak, çevrede başka nesne yok.",
+      "tek": true
+    },
+    {
+      "id": "karnabahar-kizartmasi",
+      "kaynak": "pexels-30615721",
+      "sayfa": "https://www.pexels.com/photo/crispy-cauliflower-appetizer-with-herb-dip-30615721/",
+      "foto": "dytmeri",
+      "mod": "daire",
+      "alt": "Hasır desenli yuvarlak tabakta karnabahar kızartması ve yanında yoğurtlu sos, tam üstten",
+      "not": "1.20.1 ad ve görsel uyumu; Görsel dikey (1792x4032); tabak ortada tam görünüyor.",
+      "daire": [
+        0.5,
+        1.063,
+        0.491
+      ]
+    },
+    {
+      "id": "biber-kizartmasi",
+      "kaynak": "pexels-38681383",
+      "sayfa": "https://www.pexels.com/photo/delicious-spanish-padron-peppers-on-plate-38681383/",
+      "foto": "Gonzalo Guzmán García",
+      "mod": "daire",
+      "alt": "Toprak kâsede kızarmış yeşil biberler, tam üstten",
+      "not": "1.20.1 ad ve görsel uyumu; Padrón biberi; görünüş Türk usulü biber kızartmasıyla aynı (kızarmış küçük yeşil biber).",
+      "daire": [
+        0.4935,
+        0.3235,
+        0.285
+      ]
+    },
+    {
+      "id": "tutmac-corbasi",
+      "kaynak": "commons-e-tutmac-corbasi",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Tutma%C3%A7_soup.jpg",
+      "foto": "E4024",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "daire",
+      "alt": "Beyaz kâsede tutmaç çorbası, kaşıkta erişte ve nohut",
+      "not": "1.20.1 ad ve görsel uyumu; Çekim eğik ve kâse üst kenarı kadraja değiyor; daire kâsenin içindeki çorbaya oturtuldu",
+      "daire": [
+        0.474,
+        0.296,
+        0.25
+      ]
+    },
+    {
+      "id": "arabasi-corbasi",
+      "kaynak": "commons-e-arabasi-corbasi",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Araba%C5%9F%C4%B1_%C3%A7orbas%C4%B1.jpg",
+      "foto": "E4024",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "daire",
+      "alt": "Beyaz kâsede tavuklu arabaşı çorbası",
+      "not": "1.20.1 ad ve görsel uyumu; Eğik çekim; daire kâsenin iç kısmına (çorba yüzeyi) oturtuldu",
+      "daire": [
+        0.48,
+        0.28,
+        0.26
+      ]
+    },
+    {
+      "id": "beyran",
+      "kaynak": "commons-e-beyran-corbasi",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Beyran_soup.jpg",
+      "foto": "E4024",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "daire",
+      "alt": "Bakır kâsede kuzu etli beyran çorbası, kaşıkta didiklenmiş et",
+      "not": "1.20.1 ad ve görsel uyumu; Kâse kadrajdan taşıyor; daire iç kenardaki çorbaya oturtuldu",
+      "daire": [
+        0.555,
+        0.33,
+        0.31
+      ]
+    },
+    {
+      "id": "cilbir",
+      "kaynak": "commons-e-cilbir",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:%D0%A7%D0%B8%D0%BB%D0%B1%D0%B8%D1%80_%D1%98%D0%B0%D1%98%D1%86%D0%B0.jpg",
+      "foto": "Deodora333",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "daire",
+      "alt": "Beyaz tabakta yoğurt üstünde iki haşlanmış yumurta ve pul biberli tereyağı: çılbır, üstten",
+      "not": "1.20.1 ad ve görsel uyumu; Tabak köşeleri yuvarlatılmış kare; dairenin dışında solda üstte başka bir kâse var",
+      "daire": [
+        0.5,
+        0.8,
+        0.47
+      ]
+    },
+    {
+      "id": "babagannus",
+      "kaynak": "commons-e-babagannus",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Baba_ganoush-Jordanie.jpg",
+      "foto": "Ji-Elle",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "daire",
+      "alt": "Beyaz tabakta zeytinyağı ve sumak serpilmiş babagannuş, üstten",
+      "not": "1.20.1 ad ve görsel uyumu; Tabak hafif oval (eğik çekim); daire tabağı kapsar, üst kenarda biraz masa girer. Kaynak 3840x3184.",
+      "daire": [
+        0.51,
+        0.406,
+        0.415
+      ]
+    },
+    {
+      "id": "muz-cipsi",
+      "kaynak": "commons-e-muz-cipsi",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Banana_Chips_from_India.jpg",
+      "foto": "Barthateslisa",
+      "lisans": "CC BY-SA 4.0",
+      "mod": "daire",
+      "alt": "Kırmızı tabakta kızarmış yuvarlak muz cipsi, üstten",
+      "not": "1.20.1 ad ve görsel uyumu; Kaynak 1920x2560 (Commons küçük boyutu). Tabak hafif oval; daire dış kenara oturuyor.",
+      "daire": [
+        0.509,
+        0.725,
+        0.4958
+      ]
+    },
+    {
+      "id": "jole-seker",
+      "kaynak": "commons-e-jelibon-yumusak-seker",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Gummy_bears_(6101051794).jpg",
+      "foto": "David O'Hare",
+      "lisans": "CC BY 2.0",
+      "mod": "nesne",
+      "alt": "Beyaz zeminde bir avuç renkli ayıcık jelibon",
+      "not": "1.20.1 ad ve görsel uyumu; Kaynak 3840 px küçültülmüş sürüm. Yığının alt ucundaki yeşil ayıcık kadrajın alt kenarına değiyor.",
+      "tek": true
+    },
+    {
+      "id": "sakiz-sekerli",
+      "kaynak": "commons-e-sakiz",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Kaugummis.jpg",
+      "foto": "Pascua Theus",
+      "lisans": "CC BY-SA 2.5",
+      "mod": "nesne",
+      "alt": "Siyah zeminde birkaç beyaz draje sakız",
+      "not": "1.20.1 ad ve görsel uyumu; Kaynak 1280 px (asıl 1300 px). Siyah kumaş zemin, ürünle güçlü zıtlık.",
+      "tek": true
+    },
+    {
+      "id": "draje",
+      "kaynak": "commons-e-draje-cikolata",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Smarties_Schokolinsen_(24722845410).jpg",
+      "foto": "Anka Albrecht",
+      "lisans": "CC BY 2.0",
+      "mod": "nesne",
+      "alt": "Beyaz zeminde bir avuç renkli şeker kaplı draje çikolata",
+      "not": "1.20.1 ad ve görsel uyumu; Kaynak 1920 px. Drajelerde baskı ya da logo yok.",
+      "tek": true
+    },
+    {
+      "id": "findikli-cikolata",
+      "kaynak": "pexels-1693027",
+      "sayfa": "https://www.pexels.com/photo/pile-of-chocolate-bar-1693027/",
+      "foto": "Susanne Jutzeler",
+      "mod": "nesne",
+      "alt": "Bütün fındıklı sütlü çikolata parçaları ve fındıklar",
+      "not": "1.20.1 ad ve görsel uyumu; Zemin açık gri; altta koyu desenli altlık ve kenarlarda el yazısı desenli kumaş var (marka değil), rembg ile çikolata yığını ayrılmalı.",
+      "tek": true
+    },
+    {
+      "id": "havuclu-pasta",
+      "kaynak": "pexels-34952091",
+      "sayfa": "https://www.pexels.com/photo/artistic-slice-of-carrot-cake-on-marble-table-34952091/",
+      "foto": "mohammad mohebbi",
+      "mod": "nesne",
+      "alt": "Beyaz tabakta krem peynirli kremalı bir dilim havuçlu pasta",
+      "not": "1.20.1 ad ve görsel uyumu; Tabak gri mermer tezgâhta, yandan yakın açı; dilim ve tabak tam kadrajda.",
+      "tek": true
+    },
+    {
+      "id": "burma-kadayif",
+      "kaynak": "pexels-17255923",
+      "sayfa": "https://www.pexels.com/photo/close-up-of-kadayif-baklava-17255923/",
+      "foto": "Ali Dashti",
+      "mod": "nesne",
+      "alt": "Kesiti görünen, içi bol Antep fıstıklı burma kadayıf dilimleri",
+      "not": "1.20.1 ad ve görsel uyumu; Düz koyu kırmızı zemin; üç parça yan yana, biri kesitten fıstık dolgusunu gösteriyor. Ürün kadrajın alt yarısında.",
+      "tek": true
+    },
+    {
+      "id": "krem-brule",
+      "kaynak": "pexels-10165701",
+      "sayfa": "https://www.pexels.com/photo/white-ceramic-bowl-with-brown-pudding-10165701/",
+      "foto": "Vladimír Sládek",
+      "mod": "nesne",
+      "alt": "Beyaz tırtıklı kapta, karamelize üstlü ve naneli krem brüle",
+      "not": "1.20.1 ad ve görsel uyumu; Açık gri sade zemin; kap beyaz olduğundan kesimde kenar dikkat ister.",
+      "tek": true,
+      "model": "birefnet-general-lite"
+    },
+    {
+      "id": "dondurmali-brownie",
+      "kaynak": "pexels-36032861",
+      "sayfa": "https://www.pexels.com/photo/decadent-dessert-with-ice-cream-and-brownie-36032861/",
+      "foto": "neilstha firman",
+      "mod": "nesne",
+      "alt": "Beyaz tabakta çikolata soslu brownie üstünde bir top vanilyalı dondurma",
+      "not": "1.20.1 ad ve görsel uyumu; Kaynak brownie ve tabak içine kırpıldı (x330-1470, y390-1700 / 2400x1800 aslı); zemin beyaz tabak, üst köşelerde az ahşap.",
+      "tek": true
+    },
+    {
+      "id": "pismaniye",
+      "kaynak": "commons-e-pismaniye",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Pismaniye_3_(Piotr_Kuczynski).jpg",
+      "foto": "Pkuczynski",
+      "lisans": "CC BY 3.0",
+      "mod": "nesne",
+      "alt": "Ahşap masada bir blok ve bir didiklenmiş parça lifli pişmaniye",
+      "not": "1.20.1 ad ve görsel uyumu; Kaynak iki parçaya kırpıldı (x96-1752, y264-1176 / 1920x1440 küçültmesi). Zemin düz ahşap, ürün beyaz; iki parça var (biri bütün, biri açılmış), başka nesne yok.",
+      "tek": true
+    },
+    {
+      "id": "dondurmali-sufle",
+      "kaynak": "commons-e-dondurmali-sufle",
+      "sayfa": "https://commons.wikimedia.org/wiki/File:Petit_gâteau_with_vanilla_ice_cream_and_caramel_sauce,_São_Paulo.jpg",
+      "foto": "Wilfredo Rodríguez (Wilfredor)",
+      "lisans": "CC0",
+      "mod": "nesne",
+      "alt": "Beyaz tabakta çikolatalı sufle ve karamel soslu vanilyalı dondurma",
+      "not": "1.20.1 ad ve görsel uyumu; Tabak kare olduğu için daire değil nesne; koyu ahşap zeminde beyaz tabak, tabakla birlikte kesilmeli.",
+      "tek": true
+    },
+    {
+      "id": "uc-sutlu-pasta",
+      "kaynak": "pexels-37228442",
+      "sayfa": "https://www.pexels.com/photo/delicious-tres-leches-cake-with-cherries-in-quito-ecuador-37228442/",
+      "foto": "Cristian Arteaga",
+      "mod": "nesne",
+      "alt": "Sütlü şerbetine oturmuş bir dilim üç sütlü pasta, kremalı ve vişneli",
+      "not": "1.20.1 ad ve görsel uyumu; Dikdörtgen tabak açık gri ahşap zeminde; tabakla birlikte kesilmeli.",
+      "tek": true
+    },
+    {
+      "id": "banana-split",
+      "kaynak": "pexels-4875225",
+      "sayfa": "https://www.pexels.com/photo/photo-of-a-plate-with-banana-split-4875225/",
+      "foto": "Piriyonel Piri",
+      "mod": "nesne",
+      "alt": "Oval kâsede muz dilimleri üstünde dondurma topları, çikolata sos ve fındıkla banana split",
+      "not": "1.20.1 ad ve görsel uyumu; Oval kâse koyu sade zeminde; iki külah yukarı uzanıyor, kâseyle birlikte kesilmeli.",
+      "tek": true
+    },
+    {
+      "id": "kartopu-pasta",
+      "kaynak": "pexels-5149337",
+      "sayfa": "https://www.pexels.com/photo/piece-of-cake-sprinkles-with-coconut-shrims-5149337/",
+      "foto": "Roman Odintsov",
+      "mod": "nesne",
+      "alt": "Hindistan cevizi rendesiyle kaplı bir dilim kartopu pasta",
+      "not": "1.20.1 ad ve görsel uyumu; Koyu yeşil tabak zemin; beyaz dilim zıt, yalnız dilim kesilmeli.",
+      "tek": true
+    },
+    {
+      "id": "mermer-kek",
+      "kaynak": "pexels-34360287",
+      "sayfa": "https://www.pexels.com/photo/delicious-chocolate-and-vanilla-marble-cake-slice-34360287/",
+      "foto": "Plus Minus",
+      "mod": "nesne",
+      "alt": "Ahşap tahta üstünde kakaolu-sade desenli bir dilim mermer kek",
+      "not": "1.20.1 ad ve görsel uyumu; Üstü çikolata kaplı; arka planda bulanık başka bir hamur işi var, dilim keskin ve tam.",
+      "tek": true
+    },
+    {
+      "id": "kurabiye-yulafli",
+      "kaynak": "pexels-8837035",
+      "sayfa": "https://www.pexels.com/photo/close-up-photo-of-an-oatmeal-cookie-with-raisins-8837035/",
+      "foto": "Terrance Barksdale",
+      "mod": "nesne",
+      "alt": "Siyah zeminde yulaf taneleri görünen kuru üzümlü yulaflı kurabiye",
+      "not": "1.20.1 ad ve görsel uyumu; Önde tek kurabiye, arkasında ikinci kurabiyenin kenarı görünür; zemin düz siyah.",
+      "tek": true
+    },
+    {
+      "id": "zencefilli-kurabiye",
+      "kaynak": "pexels-41565459",
+      "sayfa": "https://www.pexels.com/photo/delicious-gingerbread-snowflake-cookie-with-white-icing-41565459/",
+      "foto": "A G",
+      "mod": "nesne",
+      "alt": "Açık keten zeminde beyaz şekerlemeyle süslenmiş kar tanesi biçimli tek zencefilli kurabiye",
+      "not": "1.20.1 ad ve görsel uyumu",
+      "tek": true
+    },
+    {
+      "id": "fistikli-kurabiye",
+      "kaynak": "pexels-41241615",
+      "sayfa": "https://www.pexels.com/photo/stack-of-pistachio-cookies-on-marble-surface-41241615/",
+      "foto": "Tharun Thejas",
+      "mod": "nesne",
+      "alt": "Açık mermer zeminde üst üste dizilmiş yeşil antep fıstıklı kurabiyeler, yanlarında fıstık taneleri",
+      "not": "1.20.1 ad ve görsel uyumu; Birkaç kurabiye yığın hâlinde (aynı ürün); çevrede fıstık kırıntıları var.",
+      "tek": true
+    },
+    {
+      "id": "kurabiye-kakaolu",
+      "kaynak": "pexels-30957062",
+      "sayfa": "https://www.pexels.com/photo/stack-of-delicious-homemade-chocolate-cookies-30957062/",
+      "foto": "Tomris",
+      "mod": "nesne",
+      "alt": "Açık gri sade zeminde üst üste dizilmiş kakaolu kurabiyeler",
+      "not": "1.20.1 ad ve görsel uyumu; Altı kurabiyelik küçük yığın; zemin düz açık gri.",
+      "tek": true
+    },
+    {
+      "id": "kurabiye-cevizli",
+      "kaynak": "pexels-17741887",
+      "sayfa": "https://www.pexels.com/photo/close-up-of-cookies-with-walnuts-17741887/",
+      "foto": "Fabiano Pimentel",
+      "mod": "nesne",
+      "alt": "Ahşap tahta üstünde üstü ceviz içli kurabiye yığını",
+      "not": "1.20.1 ad ve görsel uyumu; Ortada üst üste kurabiye yığını, yanlarda başka cevizli kurabiyeler; arka plan bulanık pembe. Gerekirse ortadaki yığına kırp.",
+      "tek": true
+    },
+    {
+      "id": "limonlu-kurabiye",
+      "kaynak": "pexels-29493827",
+      "sayfa": "https://www.pexels.com/photo/delicious-lemon-cookies-flat-lay-on-dark-background-29493827/",
+      "foto": "Hilal Bülbül",
+      "mod": "daire",
+      "alt": "Koyu tabakta pudra şekerli limonlu kurabiyeler ve yarım limon, tam üstten",
+      "not": "1.20.1 ad ve görsel uyumu; Tabak dışında da kurabiye ve limon var; daire kırpması tabağı alır. HoughCircles + gözle doğrulandı.",
+      "daire": [
+        0.445,
+        0.715,
+        0.393
       ]
     }
   ]

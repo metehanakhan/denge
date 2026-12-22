@@ -2,6 +2,7 @@
 // tarife gitmemesi, tür listesi (salata), tam adla doğrudan açılış, tarif yoksa benzerler → ret → nazik "yok"
 // (asla uydurmaz) ve önerilen kartların fotoğraf yollarının diskte olması.
 // Profil yalnız tools/profiller.mjs'teki yapay "demo"dan kurulur.
+import './saat-sabit.mjs'; // ilk import: "şimdi" sabit güne kayar
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';

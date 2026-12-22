@@ -36,11 +36,11 @@ Hepsi Pexels License; kaynak sayfa adresleri açılıp "Free Stock Photo / Ücre
 | `img/yemek/cig-kofte.webp` | `cig-kofte` | https://www.pexels.com/photo/traditional-turkish-cig-kofte-platter-with-garnish-38163965/ | Gözde Z. | Pexels License | Tabakta çiğ köfte, ortada limon ve nane, tam üstten |
 | `img/yemek/kuru-fasulye.webp` | `kuru-fasulye` | https://www.pexels.com/photo/stout-with-beans-in-white-bowl-10468384/ | Jenny Sirimis | Pexels License | Beyaz tabakta kuru fasulye, tam üstten |
 | `img/yemek/menemen.webp` | `menemen` | https://www.pexels.com/photo/food-in-a-stainless-pot-3904924/ | Engin Akyurt | Pexels License | Çelik sahanda menemen, tam üstten |
-| `img/yemek/humus.webp` | `humus` | https://www.pexels.com/photo/creamy-hummus-with-chickpeas-and-crackers-30312756/ | Ruken Kobatan | Pexels License | Beyaz tabakta nohutlu humus, tam üstten |
+| `img/yemek/humus.webp` | `humus` | https://www.pexels.com/photo/creamy-hummus-with-chickpeas-and-crackers-30312756/ | Ruken Kobatan | Pexels License | Kâsede nohutlu humus, tam üstten |
 | `img/yemek/kunefe.webp` | `kunefe` | https://www.pexels.com/photo/delicious-traditional-kunafa-dessert-slices-36543156/ | Mohamed Olwy | Pexels License | Koyu tabakta fıstıklı künefe, tam üstten |
 | `img/yemek/pizza-karisik.webp` | `pizza-karisik` | https://www.pexels.com/photo/pizza-on-plate-18637736/ | Alper Tunga Danyıldız | Pexels License | Tabakta karışık pizza, tam üstten |
 | `img/yemek/patates-kizartmasi.webp` | `patates-kizartmasi` | https://www.pexels.com/photo/crispy-french-fries-on-white-plate-32986485/ | J KREATOR | Pexels License | Beyaz tabakta patates kızartması, tam üstten |
-| `img/yemek/pizza-margarita.webp` | `pizza-margarita` | https://www.pexels.com/photo/homemade-pizza-against-wooden-boards-24786266/ | Rene Strgar | Pexels License | Tabakta margarita pizza, tam üstten |
+| `img/yemek/pizza-margarita.webp` | `pizza-margarita` | https://www.pexels.com/photo/homemade-pizza-against-wooden-boards-24786266/ | Rene Strgar | Pexels License | Ahşap tabakta margarita pizza, tam üstten |
 | `img/yemek/hamburger.webp` | `hamburger` | https://www.pexels.com/photo/top-view-of-hamburger-16241419/ | Ardiansyah Putra | Pexels License | Beyaz tabakta hamburger, tam üstten |
 | `img/yemek/makarna-salcali.webp` | `makarna-salcali` | https://www.pexels.com/photo/a-bowl-of-delicious-penne-pasta-topped-with-grated-cheese-5419339/ | Polina Tankilevitch | Pexels License | Kâsede domates soslu penne makarna, tam üstten |
 | `img/yemek/yulaf-lapasi.webp` | `yulaf-lapasi` | https://www.pexels.com/photo/oatmeal-with-sliced-strawberries-7708516/ | Kiro Wang | Pexels License | Beyaz tabakta çilekli yulaf lapası, tam üstten |
@@ -58,8 +58,8 @@ Hepsi Pexels License. Elenenler: tavuk şiş adayı (25856528, başlığı "chic
 | Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
 |---|---|---|---|---|---|
 | `img/yemek/sahanda-yumurta.webp` | `sahanda-yumurta` | https://www.pexels.com/photo/sunny-side-up-egg-on-black-frying-pan-8586051/ | Александр Трубицын | Pexels License | Siyah tavada iki sahanda yumurta, tam üstten |
-| `img/yemek/krep.webp` | `krep` | https://www.pexels.com/photo/crepes-on-white-ceramic-plate-6758325/ | alleksana | Pexels License | Beyaz tabakta katlanmış krep ve bal, tam üstten |
-| `img/yemek/yesil-mercimek-yemegi.webp` | `yesil-mercimek-yemegi` | https://www.pexels.com/photo/hearty-lentil-dish-with-fresh-vegetables-35763746/ | Vural Yavas | Pexels License | Siyah tabakta yeşil mercimek yemeği, tam üstten |
+| `img/yemek/krep.webp` | `krep` | https://www.pexels.com/photo/crepes-on-white-ceramic-plate-6758325/ | alleksana | Pexels License | Tabakta katlanmış krepler, tam üstten |
+| `img/yemek/yesil-mercimek-yemegi.webp` | `yesil-mercimek-yemegi` | https://www.pexels.com/photo/hearty-lentil-dish-with-fresh-vegetables-35763746/ | Vural Yavas | Pexels License | Siyah kâsede yeşil mercimek yemeği, tam üstten |
 | `img/yemek/tavuk-nugget.webp` | `tavuk-nugget` | https://www.pexels.com/photo/fried-meat-with-a-bowl-of-dipping-sauce-20535805/ | Nadin Sh | Pexels License | Siyah tabakta tavuk nugget ve ketçap, tam üstten |
 | `img/yemek/tost-karisik.webp` | `tost-karisik` | https://www.pexels.com/photo/toasted-sandwich-with-cheese-and-ham-on-a-plate-4394139/ | Rulo Davila | Pexels License | Beyaz tabakta peynirli ve jambonlu karışık tost, tam üstten |
 | `img/yemek/mevsim-salata.webp` | `mevsim-salata` | https://www.pexels.com/photo/green-vegetable-salad-on-black-ceramic-plate-11485200/ | Rahul Sapra | Pexels License | Siyah tabakta yeşil mevsim salata, tam üstten |
@@ -130,7 +130,6 @@ Kullanıcı isteğiyle 12 salata kaydı eklendi (tarif ve değer: yemekTarifleri
 | `img/yemek/tavuklu-salata.webp` | `tavuklu-salata` | https://www.pexels.com/photo/delicious-grilled-chicken-salad-on-ceramic-plate-31245925/ | stino .co | Pexels License | Kâsede ızgara tavuklu salata, tam üstten |
 | `img/yemek/akdeniz-salatasi.webp` | `akdeniz-salatasi` | https://www.pexels.com/photo/top-view-of-a-salad-on-white-plate-14016727/ | Christina Petsos | Pexels License | Beyaz tabakta beyaz peynirli Akdeniz salatası, tam üstten |
 | `img/yemek/roka-salatasi.webp` | `roka-salatasi` | https://www.pexels.com/photo/photo-of-salad-on-plate-2750558/ | Anna Tukhfatullina Food Photographer/Stylist | Pexels License | temsilî: fotoğrafta peynir ve ceviz görünmüyor |
-| `img/yemek/cacik.webp` | `cacik` | https://www.pexels.com/photo/overhead-shot-of-tzatziki-in-a-bowl-6271878/ | Shameel mukkath | Pexels License | Pexels başlığı tzatziki (cacığın Yunan karşılığı) |
 | `img/yemek/patlican-salatasi.webp` | `patlican-salatasi` | https://www.pexels.com/photo/close-up-photo-of-eggplant-salad-and-appetizer-4768983/ | Denys Gromov | Pexels License | tava kenarı kadraj dışı; daire salatanın çevresinden |
 | `img/yemek/kinoa-salatasi.webp` | `kinoa-salatasi` | https://www.pexels.com/photo/healthy-quinoa-salad-with-chickpeas-on-wooden-table-38499046/ | Mohammed-Ali Hamadache | Pexels License | temsilî: fotoğrafta nohutlu ve peynirli |
 | `img/yemek/avokadolu-salata.webp` | `avokadolu-salata` | https://www.pexels.com/photo/avocado-on-lettuce-surrounded-by-tomatoes-5115057/ | Lisa Fotios | Pexels License | Beyaz tabakta avokadolu yeşil salata, tam üstten |
@@ -158,7 +157,7 @@ Kullanıcı isteğiyle 12 salata kaydı eklendi (tarif ve değer: yemekTarifleri
 | `img/yemek/haydari.webp` | `haydari` | https://www.pexels.com/photo/a-bowl-of-yogurt-with-olives-and-mint-leaves-14930619/ | Shameel mukkath | Pexels License | Kâsede naneli süzme yoğurt, tam üstten |
 | `img/yemek/trilece.webp` | `trilece` | https://www.pexels.com/photo/delicious-tiramisu-dessert-square-on-plate-32590839/ | Nano Erdozain | Pexels License | temsilî: fotoğrafta tiramisu |
 | `img/yemek/guellac.webp` | `guellac` | https://www.pexels.com/photo/delicious-turkish-dessert-with-pomegranate-garnish-36399799/ | Gözde Z. | Pexels License | Tabakta narlı güllaç, tam üstten |
-| `img/yemek/hamsi-tava.webp` | `hamsi-tava` | https://www.pexels.com/photo/flavorful-fried-anchovies-with-peppers-on-a-plate-39351530/ | Yuen Tou Zan | Pexels License | Beyaz tabakta biberli hamsi tava, tam üstten |
+| `img/yemek/hamsi-tava.webp` | `hamsi-tava` | https://www.pexels.com/photo/flavorful-fried-anchovies-with-peppers-on-a-plate-39351530/ | Yuen Tou Zan | Pexels License | Beyaz kâsede biberli hamsi tava, tam üstten |
 | `img/yemek/patlican-kizartmasi.webp` | `patlican-kizartmasi` | https://www.pexels.com/photo/slices-of-fried-eggplant-on-gray-ceramic-plate-5848465/ | Polina Tankilevitch | Pexels License | Gri tabakta patlıcan kızartması, tam üstten |
 | `img/yemek/barbunya.webp` | `barbunya` | https://www.pexels.com/photo/baked-beans-with-meat-19870148/ | Boryslav Shoot | Pexels License | temsilî: fotoğrafta etli kuru fasulye |
 
@@ -471,6 +470,101 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/yemek/affogato-tatli.webp` | `affogato-tatli` | https://www.pexels.com/photo/an-affogato-drink-on-ceramic-cup-with-saucer-14704659/ | mohammad khorram | Pexels License | 1.20.1 ad ve görsel uyumu; Siyah sade zemin, tek fincan. |
 | `img/yemek/portakal-suyu.webp` | `portakal-suyu` | https://www.pexels.com/photo/glass-of-orange-juice-with-straw-19814164/ | Wart Oxana | Pexels License | 1.20.1 ad ve görsel uyumu; Açık krem sade zemin, tek bardak. |
 | `img/yemek/kuru-armut.webp` | `kuru-armut` | https://commons.wikimedia.org/wiki/File:Ged%C3%B6rrte_Birne_(Seckel_pear).jpg | Joris Egger | CC BY-SA 3.0 | 1.20.1 ad ve görsel uyumu; Kâse tam görünür, beyaz örtü üstünde; daire kâse ağzına göre. |
+| `img/yemek/cheesecake-limonlu.webp` | `cheesecake-limonlu` | https://www.pexels.com/photo/lemon-cheesecake-slice-on-artistic-plate-close-up-28377757/ | Zehra K. | Pexels License | 1.20.1 ad ve görsel uyumu; Kaynak, alttaki dergileri dışarıda bırakmak için dilime kırpıldı (x500-2200, y1300-2440 / 2400x3600 aslı). Zemin tabağın beyaz benekli yüzeyi. |
+| `img/yemek/cheesecake-yaban-mersinli.webp` | `cheesecake-yaban-mersinli` | https://commons.wikimedia.org/wiki/File:Cheesecake_with_blueberry_topping.jpg | Chris Gladis | CC BY 2.0 | 1.20.1 ad ve görsel uyumu; Dilim folyo kâğıt üstünde; folyonun alt ucu kadraja değiyor, dilimin kendisi tam. |
+| `img/yemek/cheesecake-oreo.webp` | `cheesecake-oreo` | https://www.pexels.com/photo/close-up-shot-of-a-delicious-sliced-cake-on-white-ceramic-plate-13922384/ | Angela Khebou | Pexels License | 1.20.1 ad ve görsel uyumu; Kaynak tabağa kırpıldı (x330-1900, y330-1600 / 2400x1600 aslı); üst köşelerde başka tabakların kenarı kısmen kalıyor, rembg sonrası kontrol edilmeli. Bisküvi parçalarında marka yazısı görünmüyor. |
+| `img/yemek/banana-bread.webp` | `banana-bread` | https://www.pexels.com/photo/sliced-brown-bread-on-white-surface-5419311/ | Polina Tankilevitch | Pexels License | 1.20.1 ad ve görsel uyumu; Somun ve iki dilim birlikte (tek ürün); üstte ceviz var. Kaynak 2000x3000. |
+| `img/yemek/san-sebastian-cikolatali.webp` | `san-sebastian-cikolatali` | https://www.pexels.com/photo/slice-of-san-sebastian-cheesecake-with-chocolate-25746354/ | Melike B | Pexels License | 1.20.1 ad ve görsel uyumu; Kaynak, üstteki fincanı çıkarmak için kırpıldı (y1050-3300 / 2400x3600 aslı); tabak kenarları kadraj dışında, zemin beyaz. |
+| `img/yemek/brownie-cevizli.webp` | `brownie-cevizli` | https://www.pexels.com/photo/delicious-walnut-brownie-on-white-plate-33813613/ | Ashwin Kumar | Pexels License | 1.20.1 ad ve görsel uyumu; Brownie dikdörtgen beyaz tabakta; çevresinde birkaç ceviz ve kırıntı var. |
+| `img/yemek/waffle-sade.webp` | `waffle-sade` | https://www.pexels.com/photo/golden-belgian-waffle-on-white-background-32123671/ | Markus Winkler | Pexels License | 1.20.1 ad ve görsel uyumu; Liège tipi tek waffle, sos ve meyve yok. |
+| `img/yemek/dondurma-cikolatali.webp` | `dondurma-cikolatali` | https://www.pexels.com/photo/ice-cream-in-bowl-9227710/ | DS stories | Pexels License | 1.20.1 ad ve görsel uyumu; Bej sade zemin. |
+| `img/yemek/dondurma-limonlu.webp` | `dondurma-limonlu` | https://www.pexels.com/photo/refreshing-lemon-sorbet-in-elegant-glass-28376175/ | Alexandr Zhukovskyi | Pexels License | 1.20.1 ad ve görsel uyumu; Koyu zemin; solda bulanık bir tabak var ve kadeh ayağında okunmayacak kadar küçük kabartma yazı var. İki top (tek porsiyon). rembg sonrası kontrol edilmeli. |
+| `img/yemek/simit-sarayi-sade-cookie.webp` | `simit-sarayi-sade-cookie` | https://www.pexels.com/photo/crisp-sugar-cookie-on-simple-background-31116122/ | Kate L. | Pexels License | 1.20.1 ad ve görsel uyumu; Damla çikolatasız, sade cookie; üstten. |
+| `img/yemek/simit-sarayi-cikolatali-ekler.webp` | `simit-sarayi-cikolatali-ekler` | https://www.pexels.com/photo/chocolate-eclair-on-minimalist-background-36673065/ | Max Griss | Pexels License | 1.20.1 ad ve görsel uyumu; Ekler siyah-yeşil ince bir karton altlık üstünde; rembg altlığı da alabilir. |
+| `img/yemek/cikolatali-bar.webp` | `cikolatali-bar` | https://www.pexels.com/photo/stacked-sliced-chocolate-bars-4187498/ | Polina Tankilevitch | Pexels License | 1.20.1 ad ve görsel uyumu; Ambalaj ve marka yok; kesitte karamel, fıstık ve nuga görünüyor. Dört parça üst üste. |
+| `img/yemek/cookie-lotus.webp` | `cookie-lotus` | https://www.pexels.com/photo/delicious-homemade-cookie-with-caramel-topping-40864555/ | Mirlind Krasniqi | Pexels License | 1.20.1 ad ve görsel uyumu; Lotus kreması ve kırıntısı görünümünde; bütün bisküvi ya da marka kabartması yok. |
+| `img/yemek/tarif-peynirli-ekmek.webp` | `tarif-peynirli-ekmek` | https://www.pexels.com/photo/toast-with-cheese-and-vegetables-5150320/ | Roman Odintsov | Pexels License | 1.20.1 ad ve görsel uyumu; Üstte fesleğen yaprağı ve altta az miktarda yeşil sebze ezmesi var; tabak kadrajda kesik, rembg ekmeği tabaktan ayırmalı. |
+| `img/yemek/arabica-visneli-brownie.webp` | `arabica-visneli-brownie` | https://www.pexels.com/photo/delicious-chocolate-cherry-brownie-close-up-39527510/ | Arda Kaykısız | Pexels License | 1.20.1 ad ve görsel uyumu; Üstteki ikinci tabağı çıkarmak için kırpıldı (y850-3200 / 2400x3200 aslı). Tabak desenli; brownie koyu, ayrışma kolay olmalı. Üstte iri beyaz çikolata diskleri de var. |
+| `img/yemek/cheesecake-frambuazli.webp` | `cheesecake-frambuazli` | https://www.pexels.com/photo/delicious-berry-cheesecake-on-elegant-plate-38058470/ | Nati | Pexels License | 1.20.1 ad ve görsel uyumu; üstte birkaç yaban mersini de var; tabak dışındaki çilek ve gül daire dışında kalır |
+| `img/yemek/dondurmali-waffle.webp` | `dondurmali-waffle` | https://www.pexels.com/photo/waffle-on-white-ceramic-plate-9592625/ | April Miyako | Pexels License | 1.20.1 ad ve görsel uyumu; cam kâsenin kulpu tabak kenarından biraz taşıyor |
+| `img/yemek/cheesecake-cilekli.webp` | `cheesecake-cilekli` | https://www.pexels.com/photo/cheesecake-in-bowl-17749747/ | Nadin Sh | Pexels License | 1.20.1 ad ve görsel uyumu; dilimden bir parça kaşıkla alınmış; çilek sos olarak görünür, taze çilek yok |
+| `img/yemek/cheesecake-mango.webp` | `cheesecake-mango` | https://www.pexels.com/photo/close-up-photo-of-a-slice-of-cake-7552455/ | Hanna Pad | Pexels License | 1.20.1 ad ve görsel uyumu; açık gri sade zemin; dilim küçük tabağın üstünde |
+| `img/yemek/cookie-yulafli-uzumlu.webp` | `cookie-yulafli-uzumlu` | https://www.pexels.com/photo/close-up-photo-of-an-oatmeal-cookie-with-raisins-8837035/ | Terrance Barksdale | Pexels License | 1.20.1 ad ve görsel uyumu; arkasında ikinci bir kurabiye kısmen görünüyor |
+| `img/yemek/kruvasan-bademli.webp` | `kruvasan-bademli` | https://www.pexels.com/photo/almond-croissant-on-white-round-surface-4828336/ | Polina Tankilevitch | Pexels License | 1.20.1 ad ve görsel uyumu; kruvasan beyaz silindir kaide üstünde, açık gri zemin; ürün kadrajda küçük (yaklaşık 700 px) |
+| `img/yemek/tart-cikolatali.webp` | `tart-cikolatali` | https://www.pexels.com/photo/gourmet-chocolate-tart-on-elegant-plate-32333752/ | Dilpreetkaur Matta | Pexels License | 1.20.1 ad ve görsel uyumu |
+| `img/yemek/waffle-muzlu-cikolatali.webp` | `waffle-muzlu-cikolatali` | https://www.pexels.com/photo/waffle-with-banana-and-cream-18857717/ | Rodrigo kokama | Pexels License | 1.20.1 ad ve görsel uyumu; muz belirgin; çikolata sosu yerine karamelimsi sos var |
+| `img/yemek/dondurma-fistikli.webp` | `dondurma-fistikli` | https://www.pexels.com/photo/delicious-pistachio-ice-cream-in-ceramic-bowl-39641643/ | Valeria Boltneva | Pexels License | 1.20.1 ad ve görsel uyumu; koyu ahşap sade zemin; dondurma rengi açık, fıstık parçaları belirgin |
+| `img/yemek/dondurma-kulah-top.webp` | `dondurma-kulah-top` | https://www.pexels.com/photo/ice-cream-with-chocolate-syrup-and-sprinkles-5796721/ | Claudio Ruiz | Pexels License | 1.20.1 ad ve görsel uyumu; açık mavi-beyaz sade zemin; üst top mavi renkli |
+| `img/yemek/cevizli-baklava.webp` | `cevizli-baklava` | https://www.pexels.com/photo/pastry-dessert-with-syrup-on-white-ceramic-plate-8635161/ | Stefan Lakic | Pexels License | 1.20.1 ad ve görsel uyumu; kaynak açıklaması cevizli Sırp baklavası; üçgen yufka dilimleri, Türk usulü baklava dilimi değil; tabak dışındaki cevizler daire dışında kalır, çatal ucu taşar |
+| `img/yemek/tarif-suzme-kase.webp` | `tarif-suzme-kase` | https://www.pexels.com/photo/slices-of-strawberries-in-white-bowl-7508116/ | elif tekkaya | Pexels License | 1.20.1 ad ve görsel uyumu; çilekler baskın, yoğurt aralardan görünüyor |
+| `img/yemek/mate-cayi.webp` | `mate-cayi` | https://commons.wikimedia.org/wiki/File:Mate_calabaza_fondo_blanco.jpg | Jorge Alfonso Hernández | Kamu malı | 1.20.1 ad ve görsel uyumu; Beyaz zemin; altta hafif kâğıt kıvrımı gölgesi var. Uyarı: listede bu türe bağlı adların çoğu (Beyti sarma, domates dolması, şehriye çorbası, caprese, söğüş) mate değil; bu görsel yalnızca 'Mate çayı' için uygun, diğer adlar yanlış eşlenmiş olabilir. |
+| `img/yemek/espresso.webp` | `espresso` | https://www.pexels.com/photo/white-ceramic-coffee-cup-on-white-saucer-129207/ | Nao Triponez | Pexels License | 1.20.1 ad ve görsel uyumu; Tabak kadrajda küçük (yarıçap ~270 px); kırpım ~540 px olur. |
+| `img/yemek/cappuccino.webp` | `cappuccino` | https://www.pexels.com/photo/coffee-cup-with-latte-art-froth-on-white-surface-544113/ | Tirachard Kumtanom | Pexels License | 1.20.1 ad ve görsel uyumu; Köpük üstünde birkaç küçük şeker/fındık kırıntısı var. |
+| `img/yemek/flat-white.webp` | `flat-white` | https://www.pexels.com/photo/flat-white-coffee-with-heart-latte-art-39472214/ | Khushal K | Pexels License | 1.20.1 ad ve görsel uyumu; Kaşık ve fincan kulpu daire dışına taşıyor; tabak tam. |
+| `img/yemek/latte-buzlu.webp` | `latte-buzlu` | https://www.pexels.com/photo/glass-of-iced-latte-with-ice-cubes-20220698/ | Su La Pyae | Pexels License | 1.20.1 ad ve görsel uyumu; Beyaz masa, arka plan koyu gri bulanık. |
+| `img/yemek/chai-latte.webp` | `chai-latte` | https://www.pexels.com/photo/chai-latte-with-cinnamon-on-rustic-table-35024895/ | Merve Arlı | Pexels License | 1.20.1 ad ve görsel uyumu; Daire fincan ağzına oturuyor; mavi kulp dışarıda kalır. |
+| `img/yemek/matcha-latte.webp` | `matcha-latte` | https://www.pexels.com/photo/heart-shaped-latte-art-on-matcha-green-tea-34334882/ | Maria Eduarda Godoi | Pexels License | 1.20.1 ad ve görsel uyumu; Tabak yok; daire fincan ağzına oturuyor, ahşap masa. |
+| `img/yemek/frappe-sade.webp` | `frappe-sade` | https://www.pexels.com/photo/iced-coffee-with-foam-in-glass-in-indoor-setting-36582476/ | Essam Mohammad | Pexels License | 1.20.1 ad ve görsel uyumu; Arkada bulanık beyaz saksılar var; bardak tek ve net. |
+| `img/yemek/mocha-kremali.webp` | `mocha-kremali` | https://www.pexels.com/photo/a-glass-with-coffee-with-whipped-cream-and-chocolate-on-top-17506136/ | Franco Monsalvo | Pexels License | 1.20.1 ad ve görsel uyumu; Bardak dantelli fincan tabağında, yanında kaşık; zemin sade bej. |
+| `img/yemek/frappe-karamel.webp` | `frappe-karamel` | https://www.pexels.com/photo/glass-of-coffee-with-whipped-cream-22222987/ | Lucas Durães | Pexels License | 1.20.1 ad ve görsel uyumu; Arka plan bulanık mutfak tezgâhı. |
+| `img/yemek/sicak-cikolata.webp` | `sicak-cikolata` | https://www.pexels.com/photo/chocolate-drink-with-whipped-cream-15149193/ | Doğu Tuncer | Pexels License | 1.20.1 ad ve görsel uyumu; Koyu mermer masa, bulanık koyu arka plan. |
+| `img/yemek/cortado.webp` | `cortado` | https://www.pexels.com/photo/clear-drinking-glass-with-coffee-on-brown-wooden-table-4011869/ | Vova Kras | Pexels License | 1.20.1 ad ve görsel uyumu; Kısa Gibraltar bardağında cortado; ahşap masa, arka plan bulanık pencere. Espresso macchiato için de yakın görünüm. |
+| `img/yemek/earl-grey.webp` | `earl-grey` | https://www.pexels.com/photo/black-tea-in-glass-cup-7565516/ | Karen Laårk Boshoff | Pexels License | 1.20.1 ad ve görsel uyumu; Poşet etiketi boş (yazısız); zemin yeşil, altta mermer desenli yuvarlak altlık. |
+| `img/yemek/karamel-macchiato.webp` | `karamel-macchiato` | https://www.pexels.com/photo/caramel-iced-coffee-served-in-glass-on-wooden-table-22702617/ | Amanda Soucha | Pexels License | 1.20.1 ad ve görsel uyumu; Bardak cam tabakta, yanında kaşık; önde dağınık kahve çekirdekleri var (kesimde dışarıda bırakılmalı). |
+| `img/yemek/hazir-kahve-3u1.webp` | `hazir-kahve-3u1` | https://www.pexels.com/photo/close-up-of-a-cup-of-coffee-with-foamed-milk-19406138/ | Gülşah Aydoğan | Pexels License | 1.20.1 ad ve görsel uyumu; Ahşap masa; arka plan bulanık (saksı, raf). |
+| `img/yemek/papatya-cayi.webp` | `papatya-cayi` | https://www.pexels.com/photo/tea-with-flowers-petals-17125154/ | hello aesthe | Pexels License | 1.20.1 ad ve görsel uyumu; daire fincan ağzı; kulp dışarıda kalır |
+| `img/yemek/nane-limon.webp` | `nane-limon` | https://www.pexels.com/photo/clear-glass-mug-with-lemon-juice-5648017/ | Visions of Asia | Pexels License | 1.20.1 ad ve görsel uyumu; beyaz sade zemin |
+| `img/yemek/kusburnu-cayi.webp` | `kusburnu-cayi` | https://www.pexels.com/photo/white-teacup-with-red-fruits-beside-220704/ | Pixabay | Pexels License | 1.20.1 ad ve görsel uyumu; siyah düz zemin |
+| `img/yemek/kekik-cayi.webp` | `kekik-cayi` | https://www.pexels.com/photo/clear-glass-bowl-with-herbs-and-tea-3604314/ | Olena Bohovyk | Pexels License | 1.20.1 ad ve görsel uyumu; daire cam kâsenin ağzı; çevrede kekik dalları |
+| `img/yemek/tarcin-cayi.webp` | `tarcin-cayi` | https://www.pexels.com/photo/mug-of-tea-on-table-in-sunlight-5946743/ | Charlotte May | Pexels License | 1.20.1 ad ve görsel uyumu; açık renk sade zemin, örgü altlık üstünde |
+| `img/yemek/zencefil-cayi.webp` | `zencefil-cayi` | https://www.pexels.com/photo/ginger-honey-tea-in-a-glass-cup-34928359/ | Masuma Rahaman | Pexels License | 1.20.1 ad ve görsel uyumu; yanında küçük bal kaşığı da var; sade açık zemin |
+| `img/yemek/zencefil-limon-bal.webp` | `zencefil-limon-bal` | https://www.pexels.com/photo/ginger-lemon-tea-with-honey-for-a-healthy-boost-36689348/ | Lusynda <3 | Pexels License | 1.20.1 ad ve görsel uyumu; etiketsiz bal kavanozu; zemin açık kumaş |
+| `img/yemek/hibiskus-cayi.webp` | `hibiskus-cayi` | https://www.pexels.com/photo/refreshing-hibiscus-tea-with-vibrant-flowers-38293144/ | Masuma Rahaman | Pexels License | 1.20.1 ad ve görsel uyumu; daire cam fincanın dış ağzı |
+| `img/yemek/yasemin-cayi.webp` | `yasemin-cayi` | https://www.pexels.com/photo/cup-of-tasty-herbal-tea-served-on-wooden-table-7138778/ | Julia Filirovska | Pexels License | 1.20.1 ad ve görsel uyumu; daire cam fincanın ağzı |
+| `img/yemek/biberiye-cayi.webp` | `biberiye-cayi` | https://www.pexels.com/photo/herbal-tea-with-fresh-rosemary-on-white-table-38348897/ | Masuma Rahaman | Pexels License | 1.20.1 ad ve görsel uyumu; daire çift cidarlı cam fincanın dış ağzı |
+| `img/yemek/bubble-tea.webp` | `bubble-tea` | https://www.pexels.com/photo/fruit-shake-with-tapioca-pearls-on-tall-glass-11160112/ | Shameel mukkath | Pexels License | 1.20.1 ad ve görsel uyumu; siyah zemin; sağ altta kesik bir tapyoka kâsesi var |
+| `img/yemek/milkshake.webp` | `milkshake` | https://www.pexels.com/photo/glass-with-chocolate-cocktail-18142621/ | Denys Gromov | Pexels License | 1.20.1 ad ve görsel uyumu; gri sade zemin |
+| `img/yemek/nar-suyu.webp` | `nar-suyu` | https://www.pexels.com/photo/glass-of-pomegranate-juice-with-lemon-slice-18142601/ | Denys Gromov | Pexels License | 1.20.1 ad ve görsel uyumu; gri sade zemin; bardak ağzında limon dilimi |
+| `img/yemek/havuc-suyu.webp` | `havuc-suyu` | https://www.pexels.com/photo/red-cocktail-with-fruit-18142602/ | Denys Gromov | Pexels License | 1.20.1 ad ve görsel uyumu; gri sade zemin; Pexels başlığı 'Red Cocktail with Fruit' ama görünen turuncu havuç suyu |
+| `img/yemek/tonik.webp` | `tonik` | https://www.pexels.com/photo/glass-of-cold-drink-with-lemon-4021993/ | Karolina Grabowska (Kaboompics) | Pexels License | 1.20.1 ad ve görsel uyumu; Tonik için markasız berrak içecek + limon seçildi (tonik şişeleri hep markalı). Bardak tabanında çok soluk, okunmaz kabartma yazı var; uygulama boyutunda seçilmez. Sayfadaki ad kaboompics (karola-g). |
+| `img/yemek/kizarmis-pilav.webp` | `kizarmis-pilav` | https://commons.wikimedia.org/wiki/File:Fried_rice_in_home.jpg | Peachyeung316 | CC BY-SA 4.0 | 1.20.1 ad ve görsel uyumu; Tabak tam görünüyor ama açı eğik (üstten ~45°), daire tabağı yaklaşık sarar; tabağın üstünde bir kaşık var. 2400 px genişliğe küçültüldü. |
+| `img/yemek/california-roll.webp` | `california-roll` | https://www.pexels.com/photo/sushi-roll-on-white-ceramic-plate-10692544/ | Yang Hao | Pexels License | 1.20.1 ad ve görsel uyumu; Siyah zemin üstünde beyaz tabak; tabak eğik açıdan, nesne olarak tabakla birlikte kesilebilir. |
+| `img/yemek/taco.webp` | `taco` | https://www.pexels.com/photo/cooked-food-on-the-plate-6400028/ | alleksana | Pexels License | 1.20.1 ad ve görsel uyumu; Yeşil zemin; tabağın kenarından biber ve maydanoz biraz taşıyor. |
+| `img/yemek/quesadilla-tavuklu.webp` | `quesadilla-tavuklu` | https://www.pexels.com/photo/quesadilla-on-a-white-plate-13243944/ | Nidhin K S | Pexels License | 1.20.1 ad ve görsel uyumu; Siyah zeminde beyaz tabak (hafif eğik). Dolgu kapalı, tavuk görünmüyor; daha iyisi bulunursa değiştirilebilir. |
+| `img/yemek/falafel-durum.webp` | `falafel-durum` | https://www.pexels.com/photo/cooked-food-on-blue-ceramic-plate-13778610/ | Karina Ustiuzhanina | Pexels License | 1.20.1 ad ve görsel uyumu; Dürüm henüz sarılmamış, açık lavaş üzerinde iki falafel. Tabak tam. |
+| `img/yemek/sushi-maki.webp` | `sushi-maki` | https://commons.wikimedia.org/wiki/File:Maki_Sushi_(26545027206).jpg | Tim Reckmann from Hamm, Deutschland | CC BY 2.0 | 1.20.1 ad ve görsel uyumu; Beyaz sade zemin. |
+| `img/yemek/nigiri-somon.webp` | `nigiri-somon` | https://commons.wikimedia.org/wiki/File:Nigiri_Sushi_(25966163204).jpg | Tim Reckmann from Hamm, Deutschland | CC BY 2.0 | 1.20.1 ad ve görsel uyumu; Beyaz sade zemin. |
+| `img/yemek/levrek-bugulama.webp` | `levrek-bugulama` | https://commons.wikimedia.org/wiki/File:Levrek_bugulama.jpg | E4024 | CC BY-SA 4.0 | 1.20.1 ad ve görsel uyumu; Kaynak 1920 px (Commons küçük boy; asıl 2560). Tabak hafif açılı ve üst kenarı kadraja değiyor; daire tabağın iç kısmını (yemek + kenar) çerçeveler, kadraj dışına taşmaz. |
+| `img/yemek/karides-guvec.webp` | `karides-guvec` | https://commons.wikimedia.org/wiki/File:Karides_güveç_from_the_Turkish_cuisine.jpg | E4024 | CC BY-SA 4.0 | 1.20.1 ad ve görsel uyumu; Kaynak 1920 px (Commons küçük boy; asıl 2560). Fotoğraf biraz loş. |
+| `img/yemek/ahtapot-izgara.webp` | `ahtapot-izgara` | https://www.pexels.com/photo/grilled-octopus-dish-with-greens-on-white-plate-39022473/ | Deane Bayas | Pexels License | 1.20.1 ad ve görsel uyumu; Tabak oval olduğu için daire yerine nesne: düz siyah zeminde tek tabak, çevrede başka nesne yok. |
+| `img/yemek/karnabahar-kizartmasi.webp` | `karnabahar-kizartmasi` | https://www.pexels.com/photo/crispy-cauliflower-appetizer-with-herb-dip-30615721/ | dytmeri | Pexels License | 1.20.1 ad ve görsel uyumu; Görsel dikey (1792x4032); tabak ortada tam görünüyor. |
+| `img/yemek/biber-kizartmasi.webp` | `biber-kizartmasi` | https://www.pexels.com/photo/delicious-spanish-padron-peppers-on-plate-38681383/ | Gonzalo Guzmán García | Pexels License | 1.20.1 ad ve görsel uyumu; Padrón biberi; görünüş Türk usulü biber kızartmasıyla aynı (kızarmış küçük yeşil biber). |
+| `img/yemek/tutmac-corbasi.webp` | `tutmac-corbasi` | https://commons.wikimedia.org/wiki/File:Tutma%C3%A7_soup.jpg | E4024 | CC BY-SA 4.0 | 1.20.1 ad ve görsel uyumu; Çekim eğik ve kâse üst kenarı kadraja değiyor; daire kâsenin içindeki çorbaya oturtuldu |
+| `img/yemek/arabasi-corbasi.webp` | `arabasi-corbasi` | https://commons.wikimedia.org/wiki/File:Araba%C5%9F%C4%B1_%C3%A7orbas%C4%B1.jpg | E4024 | CC BY-SA 4.0 | 1.20.1 ad ve görsel uyumu; Eğik çekim; daire kâsenin iç kısmına (çorba yüzeyi) oturtuldu |
+| `img/yemek/beyran.webp` | `beyran` | https://commons.wikimedia.org/wiki/File:Beyran_soup.jpg | E4024 | CC BY-SA 4.0 | 1.20.1 ad ve görsel uyumu; Kâse kadrajdan taşıyor; daire iç kenardaki çorbaya oturtuldu |
+| `img/yemek/cilbir.webp` | `cilbir` | https://commons.wikimedia.org/wiki/File:%D0%A7%D0%B8%D0%BB%D0%B1%D0%B8%D1%80_%D1%98%D0%B0%D1%98%D1%86%D0%B0.jpg | Deodora333 | CC BY-SA 4.0 | 1.20.1 ad ve görsel uyumu; Tabak köşeleri yuvarlatılmış kare; dairenin dışında solda üstte başka bir kâse var |
+| `img/yemek/babagannus.webp` | `babagannus` | https://commons.wikimedia.org/wiki/File:Baba_ganoush-Jordanie.jpg | Ji-Elle | CC BY-SA 4.0 | 1.20.1 ad ve görsel uyumu; Tabak hafif oval (eğik çekim); daire tabağı kapsar, üst kenarda biraz masa girer. Kaynak 3840x3184. |
+| `img/yemek/muz-cipsi.webp` | `muz-cipsi` | https://commons.wikimedia.org/wiki/File:Banana_Chips_from_India.jpg | Barthateslisa | CC BY-SA 4.0 | 1.20.1 ad ve görsel uyumu; Kaynak 1920x2560 (Commons küçük boyutu). Tabak hafif oval; daire dış kenara oturuyor. |
+| `img/yemek/jole-seker.webp` | `jole-seker` | https://commons.wikimedia.org/wiki/File:Gummy_bears_(6101051794).jpg | David O'Hare | CC BY 2.0 | 1.20.1 ad ve görsel uyumu; Kaynak 3840 px küçültülmüş sürüm. Yığının alt ucundaki yeşil ayıcık kadrajın alt kenarına değiyor. |
+| `img/yemek/sakiz-sekerli.webp` | `sakiz-sekerli` | https://commons.wikimedia.org/wiki/File:Kaugummis.jpg | Pascua Theus | CC BY-SA 2.5 | 1.20.1 ad ve görsel uyumu; Kaynak 1280 px (asıl 1300 px). Siyah kumaş zemin, ürünle güçlü zıtlık. |
+| `img/yemek/draje.webp` | `draje` | https://commons.wikimedia.org/wiki/File:Smarties_Schokolinsen_(24722845410).jpg | Anka Albrecht | CC BY 2.0 | 1.20.1 ad ve görsel uyumu; Kaynak 1920 px. Drajelerde baskı ya da logo yok. |
+| `img/yemek/findikli-cikolata.webp` | `findikli-cikolata` | https://www.pexels.com/photo/pile-of-chocolate-bar-1693027/ | Susanne Jutzeler | Pexels License | 1.20.1 ad ve görsel uyumu; Zemin açık gri; altta koyu desenli altlık ve kenarlarda el yazısı desenli kumaş var (marka değil), rembg ile çikolata yığını ayrılmalı. |
+| `img/yemek/havuclu-pasta.webp` | `havuclu-pasta` | https://www.pexels.com/photo/artistic-slice-of-carrot-cake-on-marble-table-34952091/ | mohammad mohebbi | Pexels License | 1.20.1 ad ve görsel uyumu; Tabak gri mermer tezgâhta, yandan yakın açı; dilim ve tabak tam kadrajda. |
+| `img/yemek/burma-kadayif.webp` | `burma-kadayif` | https://www.pexels.com/photo/close-up-of-kadayif-baklava-17255923/ | Ali Dashti | Pexels License | 1.20.1 ad ve görsel uyumu; Düz koyu kırmızı zemin; üç parça yan yana, biri kesitten fıstık dolgusunu gösteriyor. Ürün kadrajın alt yarısında. |
+| `img/yemek/krem-brule.webp` | `krem-brule` | https://www.pexels.com/photo/white-ceramic-bowl-with-brown-pudding-10165701/ | Vladimír Sládek | Pexels License | 1.20.1 ad ve görsel uyumu; Açık gri sade zemin; kap beyaz olduğundan kesimde kenar dikkat ister. |
+| `img/yemek/dondurmali-brownie.webp` | `dondurmali-brownie` | https://www.pexels.com/photo/decadent-dessert-with-ice-cream-and-brownie-36032861/ | neilstha firman | Pexels License | 1.20.1 ad ve görsel uyumu; Kaynak brownie ve tabak içine kırpıldı (x330-1470, y390-1700 / 2400x1800 aslı); zemin beyaz tabak, üst köşelerde az ahşap. |
+| `img/yemek/pismaniye.webp` | `pismaniye` | https://commons.wikimedia.org/wiki/File:Pismaniye_3_(Piotr_Kuczynski).jpg | Pkuczynski | CC BY 3.0 | 1.20.1 ad ve görsel uyumu; Kaynak iki parçaya kırpıldı (x96-1752, y264-1176 / 1920x1440 küçültmesi). Zemin düz ahşap, ürün beyaz; iki parça var (biri bütün, biri açılmış), başka nesne yok. |
+| `img/yemek/dondurmali-sufle.webp` | `dondurmali-sufle` | https://commons.wikimedia.org/wiki/File:Petit_gâteau_with_vanilla_ice_cream_and_caramel_sauce,_São_Paulo.jpg | Wilfredo Rodríguez (Wilfredor) | CC0 | 1.20.1 ad ve görsel uyumu; Tabak kare olduğu için daire değil nesne; koyu ahşap zeminde beyaz tabak, tabakla birlikte kesilmeli. |
+| `img/yemek/uc-sutlu-pasta.webp` | `uc-sutlu-pasta` | https://www.pexels.com/photo/delicious-tres-leches-cake-with-cherries-in-quito-ecuador-37228442/ | Cristian Arteaga | Pexels License | 1.20.1 ad ve görsel uyumu; Dikdörtgen tabak açık gri ahşap zeminde; tabakla birlikte kesilmeli. |
+| `img/yemek/banana-split.webp` | `banana-split` | https://www.pexels.com/photo/photo-of-a-plate-with-banana-split-4875225/ | Piriyonel Piri | Pexels License | 1.20.1 ad ve görsel uyumu; Oval kâse koyu sade zeminde; iki külah yukarı uzanıyor, kâseyle birlikte kesilmeli. |
+| `img/yemek/kartopu-pasta.webp` | `kartopu-pasta` | https://www.pexels.com/photo/piece-of-cake-sprinkles-with-coconut-shrims-5149337/ | Roman Odintsov | Pexels License | 1.20.1 ad ve görsel uyumu; Koyu yeşil tabak zemin; beyaz dilim zıt, yalnız dilim kesilmeli. |
+| `img/yemek/mermer-kek.webp` | `mermer-kek` | https://www.pexels.com/photo/delicious-chocolate-and-vanilla-marble-cake-slice-34360287/ | Plus Minus | Pexels License | 1.20.1 ad ve görsel uyumu; Üstü çikolata kaplı; arka planda bulanık başka bir hamur işi var, dilim keskin ve tam. |
+| `img/yemek/kurabiye-yulafli.webp` | `kurabiye-yulafli` | https://www.pexels.com/photo/close-up-photo-of-an-oatmeal-cookie-with-raisins-8837035/ | Terrance Barksdale | Pexels License | 1.20.1 ad ve görsel uyumu; Önde tek kurabiye, arkasında ikinci kurabiyenin kenarı görünür; zemin düz siyah. |
+| `img/yemek/zencefilli-kurabiye.webp` | `zencefilli-kurabiye` | https://www.pexels.com/photo/delicious-gingerbread-snowflake-cookie-with-white-icing-41565459/ | A G | Pexels License | 1.20.1 ad ve görsel uyumu |
+| `img/yemek/fistikli-kurabiye.webp` | `fistikli-kurabiye` | https://www.pexels.com/photo/stack-of-pistachio-cookies-on-marble-surface-41241615/ | Tharun Thejas | Pexels License | 1.20.1 ad ve görsel uyumu; Birkaç kurabiye yığın hâlinde (aynı ürün); çevrede fıstık kırıntıları var. |
+| `img/yemek/kurabiye-kakaolu.webp` | `kurabiye-kakaolu` | https://www.pexels.com/photo/stack-of-delicious-homemade-chocolate-cookies-30957062/ | Tomris | Pexels License | 1.20.1 ad ve görsel uyumu; Altı kurabiyelik küçük yığın; zemin düz açık gri. |
+| `img/yemek/kurabiye-cevizli.webp` | `kurabiye-cevizli` | https://www.pexels.com/photo/close-up-of-cookies-with-walnuts-17741887/ | Fabiano Pimentel | Pexels License | 1.20.1 ad ve görsel uyumu; Ortada üst üste kurabiye yığını, yanlarda başka cevizli kurabiyeler; arka plan bulanık pembe. Gerekirse ortadaki yığına kırp. |
+| `img/yemek/limonlu-kurabiye.webp` | `limonlu-kurabiye` | https://www.pexels.com/photo/delicious-lemon-cookies-flat-lay-on-dark-background-29493827/ | Hilal Bülbül | Pexels License | 1.20.1 ad ve görsel uyumu; Tabak dışında da kurabiye ve limon var; daire kırpması tabağı alır. HoughCircles + gözle doğrulandı. |
 
 ## G4 parti 8, indirme tarihi 6 Aralık 2026 (Wikimedia Commons)
 
@@ -496,7 +590,7 @@ Kullanıcı kararı (6 Aralık gece): birebir fotoğraf Pexels'te yoksa Wikimedi
 | `img/yemek/zeytinyagli-pirasa.webp` | `zeytinyagli-pirasa` | https://commons.wikimedia.org/wiki/File:PIRASA.jpg | E4024 | CC BY-SA 4.0 | tabak kadraj kenarında; daire iç tabaktan |
 | `img/yemek/nohutlu-tavuklu-pilav.webp` | `nohutlu-tavuklu-pilav` | https://commons.wikimedia.org/wiki/File:Muhallebici.jpg | E4024 | CC BY-SA 4.0 | temsilî: nohut görünmüyor |
 | `img/yemek/sulu-kofte.webp` | `sulu-kofte` | https://commons.wikimedia.org/wiki/File:Izmir_k%C3%B6fte_(meatballs).jpg | E4024 | CC BY-SA 4.0 | temsilî: fotoğraf İzmir köfte (köfte ve patates salçalı suda) |
-| `img/yemek/yesil-mercimek-salatasi.webp` | `yesil-mercimek-salatasi` | https://commons.wikimedia.org/wiki/File:Mediterranean_Lentil_Salad_2_(28981797105).jpg | Sharon Chen from Austin, United States | CC BY 2.0 | Beyaz tabakta yeşil mercimek salatası, tam üstten |
+| `img/yemek/yesil-mercimek-salatasi.webp` | `yesil-mercimek-salatasi` | https://commons.wikimedia.org/wiki/File:Mediterranean_Lentil_Salad_2_(28981797105).jpg | Sharon Chen from Austin, United States | CC BY 2.0 | Mavi kâsede yeşil mercimek salatası, tam üstten |
 
 ## G4 parti 16 (Commons, Türk mutfağı ve ürünler), indirme tarihi 7 Aralık 2026 (Wikimedia Commons)
 
@@ -585,6 +679,10 @@ Kullanıcı uyarısı: büyük tabakta küçük kalan yemekler "boş taban" gibi
 Bakılıp değiştirilmeyenler: `dondurma` ve `muhallebi` (kâse zaten dolu).
 
 ## Paketli ürünler (Open Food Facts), indirme tarihi 17 Aralık 2026
+
+> **22 Aralık 2026:** `img/urun/` altındaki bütün ambalaj fotoğrafları (Open Food Facts, market ve marka siteleri) uygulamadan çıkarıldı.
+> Paketli ürünler artık ambalajsız ortak tür görseli gösterir (`img/urun/tur/`); kaynak ve lisans kaydı `tools/veri/urun-tur.json`, özet
+> `docs/LISANSLAR.md`. Aşağıda yalnız **veri** maddeleri geçerlidir; fotoğraf maddeleri geçmiş kaydı olarak durur.
 
 Markalı paketli ürünlerin (cips, çikolata, gofret, bisküvi, kek, dondurma, gazlı içecek, gevrek, bar…) besin değerleri ve ambalaj fotoğrafları **Open Food Facts**'ten (https://world.openfoodfacts.org) alındı.
 
@@ -698,7 +796,7 @@ Tek ürün setiyle aynı işlem (`tools/urun-hazirla.py`, mod `nesne`): arka pla
 | `img/yemek/dut-pestili.webp` | `dut-pestili` | https://commons.wikimedia.org/wiki/File:Artvin-organik-urunleri-pestil-dogal-.jpg | Artvinorganikurunleri | CC BY-SA 4.0 | Dut pestili, tek ürün |
 | `img/yemek/kuru-ananas.webp` | `kuru-ananas` | https://commons.wikimedia.org/wiki/File:Candied_pineapple_rings.jpg | Sebastian Koppehel | CC BY 4.0 | Kuru ananas halkaları, tek ürün |
 | `img/yemek/kuru-visne.webp` | `kuru-visne` | https://commons.wikimedia.org/wiki/File:Dried_cherries.JPG | Geoff | CC BY-SA 3.0 | Tabakta kuru vişne, tek ürün |
-| `img/yemek/meyve-salatasi.webp` | `meyve-salatasi` | https://commons.wikimedia.org/wiki/File:By_Carlos_Barretta_stk_002058_(11100618293).jpg | Zé Carlos Barretta | CC BY 2.0 | Cam kâsede meyve salatası, tek ürün |
+| `img/yemek/meyve-salatasi.webp` | `meyve-salatasi` | https://commons.wikimedia.org/wiki/File:By_Carlos_Barretta_stk_002058_(11100618293).jpg | Zé Carlos Barretta | CC BY 2.0 | Beyaz kâsede meyve salatası, tam üstten |
 | `img/yemek/smoothie-cilek-muz.webp` | `smoothie-cilek-muz` | https://commons.wikimedia.org/wiki/File:Cafe_Tiramisu_(6832292244).jpg | Mack Male | CC BY-SA 2.0 | Bardakta pembe meyveli smoothie, tek ürün |
 | `img/yemek/brownie.webp` | `brownie` | https://commons.wikimedia.org/wiki/File:Brownie_(1).jpg | Renee Comet (Photographer) | Kamu malı | Bir dilim brownie, tek ürün |
 | `img/yemek/muffin-cikolatali.webp` | `muffin-cikolatali` | https://commons.wikimedia.org/wiki/File:02116jfMuffins_in_Philippinesfvf_06.jpg | Judgefloro | CC0 | Çikolatalı muffin, tek ürün |
@@ -728,24 +826,41 @@ Neden fotoğraf değil: kullanıcı ikinci sürümün fotoğrafını (Pexels 805
 ## Kategori kapakları (1.20.1, 18 Aralık 2026)
 `img/kategori/<kimlik>.webp` (16 dosya, 320 px, toplam ~360 KB) yeni indirilmiş görsel değil. Uygulamada zaten bulunan,
 yukarıdaki bölümlerde kaynağı ve fotoğrafçısı yazılı zeminsiz yemek fotoğraflarından (`img/yemek/k/`; Wikimedia Commons
-CC BY / CC BY-SA ve Pexels lisansı) `tools/kategori-kapak.py` ile kurulmuş temsilî kümelerdir. CC BY-SA görselden türeyen
-kapak aynı lisansla paylaşılır. Her kapakta kullanılan fotoğraflar (dosya adı → yukarıdaki kayıt):
+kamu malı, CC0 ve Pexels lisansı) ve kendi çizimlerimizden (`tur/` ile yazılanlar, `img/urun/tur/`) `tools/kategori-kapak.py` ile
+kurulmuş temsilî kümelerdir. 22 Aralık: CC BY ve CC BY-SA fotoğraflar kapaklardan çıkarıldı, yerlerine kendi çizimlerimiz girdi. Her kapakta kullanılan fotoğraflar (dosya adı → yukarıdaki kayıt):
 
 | Kategori | Fotoğraflar |
 |---|---|
 | Kahvaltılık | bal, fistik-ezmesi, siyah-zeytin, haslanmis-yumurta |
-| Ekmek, unlu | tam-bugday-ekmek, lavas, simit |
+| Ekmek, unlu | tam-bugday-ekmek, lavas, tur/ekmek-susamli |
 | Ev yemekleri | kuru-fasulye, pirinc-pilavi, mercimek-corbasi |
 | Salata ve bowl | sezar-salata, akdeniz-salatasi, coban-salata |
 | Fast food | pizza-margarita, lahmacun, hamburger |
 | Hazır yemek | manti, patates-kizartmasi, tavuk-nugget |
-| Atıştırmalık | karisik-kuruyemis, gofret, cookie, cips |
-| Tatlılar | sutlac, tiramisu, baklava |
+| Atıştırmalık | karisik-kuruyemis, tur/gofret, tur/kurabiye-damla, cips |
+| Tatlılar | sutlac, tur/tiramisu, baklava |
 | Dondurma | waffle, dondurma |
-| İçecekler | kola, enerji-icecegi, limonata, meyve-suyu |
+| İçecekler | tur/icecek-kola, tur/icecek-karisik, tur/icecek-limonata, tur/icecek-soguk-cay |
 | Süt, yoğurt | sut-tam-yagli, kefir, yogurt-tam-yagli |
 | Peynir, salam | salam, sucuk, kasar-peyniri |
 | Meyve, sebze | muz, domates, elma |
 | Tahıl, bakliyat | makarna-cig, pirinc-cig, nohut-cig, kirmizi-mercimek-cig |
 | Sos, konserve | zeytinyagi, ketcap, tursu |
-| Kafe zincirleri | latte, muffin-cikolatali, kruvasan-cikolatali |
+| Kafe zincirleri | tur/icecek-sutlu-kahve, muffin-cikolatali, tur/kruvasan |
+
+## Tabağı yenilenen fotoğraflar (22 Aralık 2026)
+Kullanıcı: "Zeytinyağlı enginar resmi ortalanmamış, yamuk tabak." Aşağıdaki fotoğraflarda yemek aynı fotoğraftandır; eğik çekilmiş kap düzleştirildi ya da yemek ortalanıp
+`tools/gorsel-duzelt.py` ile çizilen düz bir tabağa alındı. Her görselde tek fotoğraf vardır; fotoğrafçı ve lisans yukarıdaki satırdaki gibi kalır, CC BY-SA olanların düzeltilmiş hâli de aynı lisanstadır.
+Bu yemekler `tools/gorsel-hazirla.py` ile yeniden üretilirse ardından `tools/gorsel-duzelt.py` çalıştırılır.
+
+`zeytinyagli-enginar`, `piyaz`, `babagannus`, `kizarmis-pilav`, `quesadilla-tavuklu`, `sulu-kofte`, `hamsi-tava`, `etli-taze-fasulye`, `zeytinyagli-taze-fasulye`, `bamya-etli`, `zeytinyagli-pirasa`, `yesil-mercimek-salatasi`, `tavuk-sis`, `mercimek-koftesi`, `levrek-bugulama`, `ispanak-kiymali`, `durum-doner-tavuk`, `meyve-salatasi`, `coban-salata`, `mercimek-corbasi`, `mucver`, `mantar-corbasi`, `lahana-sarmasi`, `mevsim-salata`, `yesil-mercimek-yemegi`, `kinoa-salatasi`, `krep`, `omlet-peynirli`, `sebze-corbasi`, `pizza-margarita`, `humus`
+
+## Tarif görselleri (22 Aralık 2026)
+`img/tarif/<tarif>.webp` ve `img/tarif/k/<tarif>.webp` (72 tarif) yeni indirilmiş görsel değildir; ambalaj, marka ya da market fotoğrafı yoktur, CC BY-SA fotoğraf kullanılmadı.
+
+- 66 pişmiş yemek (`TARIF_TABAK`): yemeğin kendisi tabakta. Tabağı `tools/tarif-tabak.py` çizer; içindekiler uygulamada zaten bulunan, kaynağı ve fotoğrafçısı yukarıda yazılı yemek fotoğraflarından (`img/yemek/`) kesilen parçalardır. Yemeğin gerçek fotoğrafı değildir, ekranda "temsilî" yazar. Hangi tabakta hangi kare var: `tools/tarif-tabak-kaynak.json`. Aynı yemeğin katalog kaydı da bu tabağı gösterir (`YEMEK_GORSELLERI`'nde `tarif:`).
+- 6 çiğ yenen atıştırmalık (`TARIF_VITRIN`): yiyeceğin kendisi yan yana, `tools/tarif-vitrin.py`; ekranda "malzemeleri" yazar.
+
+| Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Özgün boyut | Not |
+|---|---|---|---|---|---|---|
+| `img/yemek/elma-fistik-ezmesi.webp` | Elma dilimleri ve fıstık ezmesi (`elma-fistik-ezmesi`) | https://www.pexels.com/photo/red-and-orange-apple-fruit-102104/ ve https://www.pexels.com/photo/jar-with-peanut-butter-on-table-5149342/ | mali maeder ve ROMAN ODINTSOV | Pexels License | küme | `img/tarif/elma-fistik.webp` ile aynı |

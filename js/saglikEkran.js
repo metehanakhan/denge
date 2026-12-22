@@ -1,7 +1,7 @@
 // Ölçüm > Sağlık: tansiyon, dinlenme nabzı, uyku, kan tahlili, aylık form testi. Her birinde giriş, geçmiş ve trend.
 import { store, anahtar } from './store.js';
 import { veri, tansiyonSinif, tansiyonUyari, nabizSinif, TAHLIL, tahlilDegerlendir, uykuSaati, kisaUyku, FORM, formZamani, kaydet, sil, apneDurumu } from './saglik.js';
-import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, tarihYaz, tarihAlani, gunKisa, saatGirdi, saatOku, saatGecersiz } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, tarihYaz, tarihAlani, gunKisa, saatGirdi, saatOku, saatGecersiz, ayrinti } from './ui.js';
 import { bolgeCizgi, tansiyonGrafigi, tansiyonSinifi, hedefKutulari, miniBolge, grafikYerlestir, grafikBagla, sayiYaz, RENK, lejant, degerlerBag, gunEtiketi, grafikBasi, durumYaziRengi } from './charts.js';
 import { adimGunleri, adimHedefi } from './calc.js';
 import { gunEkle } from './store.js';
@@ -111,18 +111,18 @@ export function saglikKarti() {
         const tB = tn ? tansiyonBolge(tn.buyuk, tn.kucuk) : 'aralik';
         const ul = (v.uyku || []).slice(-14);
         const uB = uy ? (uy.saat < 7 ? 'alt' : uy.saat > 9 ? 'ust' : 'aralik') : 'aralik';
-        const bugun = anahtar(), ah = adimHedefi(bugun, s), al = adimGunleri(bugun, 14, s).map((x) => x.adim || 0), ab = al.at(-1) || 0;
+        const bugun = anahtar(), ah = adimHedefi(bugun, s), adG = adimGunleri(bugun, 14, s), al = adG.map((x) => x.adim || 0), ab = al.at(-1) || 0;
         // Ö TUR 1 (bulgu 7): yalnız verisi olan kutular; boş olanlar tek "ekle" satırına iner (saglikSecAc)
         const kutular = [
           nb && durumKarti({ e: 'nabiz', ad: 'Dinlenik nabız', deger: nb ? sayi(nb.deger) : null, birim: 'atım/dk', durum: nb ? { aralik: 'Normal', ust: 'Olağandan yüksek', alt: 'Olağandan düşük' }[nbB_] : 'Sabah, kalkmadan', b: nb ? nbB_ : 'aralik',
-            mini: nl.length >= 2 ? miniBolge(nl.map((x) => x.deger), { bant: [nbB.alt, nbB.ust], renk: '#FF8E7A', genislik: 128, yukseklik: 40 }) : '' }),
+            mini: nl.length >= 2 ? miniBolge(nl.map((x) => x.deger), { tarihler: nl.map((x) => x.t), bant: [nbB.alt, nbB.ust], renk: '#FF8E7A', genislik: 128, yukseklik: 40 }) : '' }),
           tn && durumKarti({ e: 'tansiyon', ad: 'Tansiyon', deger: tn ? `${tn.buyuk}/${tn.kucuk}` : null, birim: 'mmHg', b: tB, acil: !!tn && tansiyonSinif(tn.buyuk, tn.kucuk).seviye >= TANSIYON_ACIL_SEVIYE,
             durum: tn ? (tansiyonSinif(tn.buyuk, tn.kucuk).seviye >= TANSIYON_ACIL_SEVIYE ? 'Çok yüksek' : { aralik: 'Normal', ust: 'Sınırda', saglik: 'Yüksek' }[tB]) : 'Haftada bir, sabah',
-            mini: tl.length >= 2 ? miniBolge(tl.map((x) => x.buyuk), { bant: [100, 130], renk: '#FF7A90', genislik: 128, yukseklik: 40 }) : '' }),
+            mini: tl.length >= 2 ? miniBolge(tl.map((x) => x.buyuk), { tarihler: tl.map((x) => x.t), bant: [100, 130], renk: '#FF7A90', genislik: 128, yukseklik: 40 }) : '' }),
           uy && durumKarti({ e: 'uyku', ad: 'Uyku', deger: uy ? saatYaz(uy.saat) : null, birim: uy ? saatBirim(uy.saat) : 'sa', durum: uy ? { aralik: 'Yeterli', alt: 'Kısa', ust: 'Uzun' }[uB] : 'Yatış ve kalkış', b: uB,
-            mini: ul.length >= 2 ? miniBolge(ul.map((x) => x.saat), { bant: [7, 9], renk: '#7FA3FF', genislik: 128, yukseklik: 40 }) : '' }),
+            mini: ul.length >= 2 ? miniBolge(ul.map((x) => x.saat), { tarihler: ul.map((x) => x.t), bant: [7, 9], renk: '#7FA3FF', genislik: 128, yukseklik: 40 }) : '' }),
           al.some(Boolean) && durumKarti({ e: 'adim', ad: 'Adım', deger: sayi(ab), birim: 'adım', durum: ab >= ah.hedef ? 'Hedefte' : 'Hedefin altında', b: ab >= ah.hedef ? 'aralik' : 'ust',
-            mini: al.filter(Boolean).length >= 2 ? miniBolge(al, { bant: [ah.hedef, Math.max(ah.hedef * 1.3, ...al)], renk: '#2DB872', genislik: 128, yukseklik: 40 }) : '' }),
+            mini: al.filter(Boolean).length >= 2 ? miniBolge(al.filter(Boolean), { tarihler: adG.filter((x) => x.adim).map((x) => x.t), bant: [ah.hedef, Math.max(ah.hedef * 1.3, ...al)], renk: '#2DB872', genislik: 128, yukseklik: 40 }) : '' }),
         ].filter(Boolean);
         const eksik = [!nb && 'nabız', !tn && 'tansiyon', !uy && 'uyku'].filter(Boolean);
         const eksikAd = eksik.join(', ').replace(/, ([^,]*)$/, ' ve $1').replace(/^./, (c) => c.toLocaleUpperCase('tr'));
@@ -347,7 +347,8 @@ function yagAc() {
   const { sayfa } = sayfaAc({
     baslik: 'Vücut yağı (tartı)',
     icerik: `
-      <p class="ikincil kucuk">Akıllı tartın bunu ayaklarından geçen zayıf akımla tahmin eder; sudan ve saatten çok etkilenir. Mezura ile hesaplanan (Navy) yüzdeden farklı bir yöntem olduğu için ayrı gösterilir; ikisini birbiriyle karşılaştırma, her birinin kendi eğilimine bak. En tutarlısı: her sabah aynı saatte, tuvaletten sonra, aç karnına.</p>
+      <p class="ikincil kucuk">Kendi eğilimine bak.</p>
+      <div class="liste">${ayrinti('<p>Akıllı tartın bunu ayaklarından geçen zayıf akımla tahmin eder; su ve saat sonucu oynatır. Mezurayla bulunan yüzdeden farklı bir yöntemdir, ikisini karşılaştırma. Her sabah aynı saatte, aç karnına tartıl.</p>', 'Nasıl ölçülür?')}</div>
       <div class="grafik-kutu" data-g></div>
       <div class="liste">${[...l].reverse().slice(0, 30).map((x) => `<div class="liste-ogesi"><span class="esnek"><b>%${ondalik(x.yuzde)}${kaynak(x)}</b><span>${tarihYaz(x.t)}</span></span></div>`).join('')}</div>`,
   });

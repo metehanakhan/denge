@@ -335,12 +335,12 @@ export function agacKur(besinler) {
   return { raf, sayi, yer };
 }
 
-// Sıralama: önerilen, kcal artan, protein yüksek, lif yüksek, şeker az. Önerilen: fotoğraflı olan önce (kart tanınır), sonra
+// Sıralama: önerilen, kcal artan, protein yüksek, lif yüksek, şeker az. Önerilen: görselli olan önce (kart tanınır), sonra
 // doyuruculuk (100 g'da protein ve lifin kaloriye oranı, şeker eksi; 80 kcal altı 80 sayılır: neredeyse kalorisiz içecek
 // ya da sebze listeyi kapmasın)
 export const SIRALAMA = [['oneri', 'Önerilen'], ['kcal', 'Kalori artan'], ['protein', 'Protein yüksek'], ['lif', 'Lif yüksek'], ['seker', 'Şeker az']];
 const doyurma = (b) => (b.p + b.l * 1.5 - (b.sk ?? 0) * 0.3) / Math.max(80, b.k);
-export function sirala(l, tur = 'oneri', { gorselVar = (b) => !!b.foto } = {}) {
+export function sirala(l, tur = 'oneri', { gorselVar = (b) => !!b.gt } = {}) {
   const g = new Map();
   const gv = (b) => { if (!g.has(b.id)) g.set(b.id, gorselVar(b) ? 1 : 0); return g.get(b.id); };
   const f = { oneri: (a, b) => gv(b) - gv(a) || doyurma(b) - doyurma(a), kcal: (a, b) => porsiyonKcal(a) - porsiyonKcal(b), protein: (a, b) => b.p - a.p, lif: (a, b) => b.l - a.l, seker: (a, b) => (a.sk ?? 50) - (b.sk ?? 50) }[tur] || (() => 0);

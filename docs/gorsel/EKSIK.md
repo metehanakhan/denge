@@ -47,12 +47,11 @@ Kullanıcı: "İsimle resim uyuşma problemleri yeni sürümde kalksın." Adda g
 Tarifli kayıtlar (tabak çizimi):
 
 - `zeytinyagli-kabak`: görsel zeytinyağlı pırasaydı.
-- `semizotu-salatasi`: görsel cacıktı, semizotu yoktu.
 - `pide-kasarli`: görsel kıymalı pideydi.
 - `simit-tost`: görsel sade simitti; kaşar ve tost yoktu.
 
 Fotoğraf bekleyen meyveler (`GORSEL_BEKLEYEN`): `kuru-elma` (görsel kuru ananastı), `kuru-armut` (kuru incir), `kuru-seftali` (kuru kayısı).
 
-Fotoğraf bekleyen hafif tarifler (`GORSEL_BEKLEYEN_TARIF`): `sebzeli-omlet` (Ispanaklı mantarlı omlet), `suzme-kase` (Çilekli süzme yoğurt kasesi), `yumurtali-durum`, `tavuk-sote` (Mantarlı tavuk sote), `tavuklu-bulgur`, `firin-somon` (somon ve brokoli), `karnabahar-nohut`, `elmali-yogurt`, `leblebi-mandalina`, `humus-havuc`, `kefir-badem`, `cilekli-kefir`, `peynirli-ekmek`, `yumurta-salatalik`, `suzme-cevizli`, `kabak-tatlisi-az-sekerli` (görsel çiğ bal kabağıydı), `semizotu` (görsel rokaydı).
+Fotoğraf bekleyen hafif tarif kalmadı (22 Aralık: `TARIF_TABAK`, bkz. KAYNAKLAR.md).
 
 Görselsiz kalan katalog kayıtlarının tam listesi `js/yemekGorsel.js` `GORSEL_BEKLEYEN`'de (18 Aralık öğle: 650 kayıt); doldurma işi sürüyor, bkz. `docs/ara-notlar/120-1-gorsel-uyum.md`.

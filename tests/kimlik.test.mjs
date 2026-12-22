@@ -83,3 +83,11 @@ test('çubuk: konu rengi, erişilebilir etiket, doluluk, çentiksiz (Denetim 8 /
   assert.match(ui.mezura({ deger: 900, hedef: 2000, acilis: true }), /class="mezura konu-kalori acilis"/);
   assert.equal(ui.mezura({ deger: 1, hedef: 0 }), '');
 });
+
+test('yazı tipi: css yorumları dengeli; yorum dışı metin ilk @font-face\'i (Onest latin) yutmaz', async () => {
+  const { readFileSync } = await import('node:fs');
+  const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
+  const yalin = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  assert.ok(!/\/\*|\*\//.test(yalin), 'fazladan yorum işareti: öncesindeki metin kural başlığı sayılır ve sonraki kural düşer');
+  assert.ok(yalin.trimStart().startsWith("@font-face { font-family: 'Onest'"), 'dosya ilk kural olarak Onest ile başlamalı');
+});

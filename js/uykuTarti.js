@@ -6,7 +6,8 @@
 import { store, anahtar, gunEkle } from './store.js';
 import { trend } from './calc.js';
 import { UYKU_BANDI } from './saglik.js';
-import { ondalik, isaretli, esc } from './ui.js';
+import { ondalik, isaretli, esc, tarihYaz } from './ui.js';
+import { inceCubuklar, gunEtiketi } from './charts.js';
 
 export const UYKU_TARTI = { gun: 28, cizim: 14, enAzGece: 3, enAzGrup: 2, belirgin: 0.2 };
 
@@ -41,18 +42,22 @@ export function uykuTartiOnerisi(v) {
 // Kart: ortalama uyku, son 14 gecenin çubukları (7 saat çizgisi), iki karşılaştırma kutusu, tek öneri
 export function uykuTartiKarti(v) {
   if (!v) return '';
-  const son = v.geceler.slice(-UYKU_TARTI.cizim);
-  const ust = 10;
-  const yuz = (h) => `${Math.round((Math.min(h, ust) / ust) * 100)}%`;
   // Mutlak sapma hızlı kayıpta trendin gerisinde kaldığı için yanıltır; yalnız iki grubun farkı gösterilir
-  const kutu = (sinif, ad, deger, alt) => `<div class="ut-kutu ${sinif}"><span>${ad}</span><b>${deger}</b><small>${alt}</small></div>`;
+  const kutu = (sinif, ad, deger, alt = '') => `<div class="ut-kutu ${sinif}"><span>${ad}</span><b>${deger}</b>${alt ? `<small>${alt}</small>` : ''}</div>`;
   return `<section class="kart genis uyku-tarti-kart" data-tur="uykuTarti">
       <div class="kart-bas"><h2><button type="button" class="kart-bas-dugme" data-mebran-sor="Uyku kiloyu nasıl etkiler?" aria-label="Uyku ve tartı. Asistana sor: Uyku kiloyu nasıl etkiler?">Uyku ve tartı<span class="tbk-soru" aria-hidden="true">?</span></button></h2><span class="sag ut-ort"><b>${ondalik(v.ort)}</b> saat ort.</span></div>
-      <div class="ut-cubuklar" role="img" aria-label="${esc(`Son ${son.length} gecenin uykusu: ${son.map((g) => `${ondalik(g.saat)} saat`).join(', ')}`)}" style="--ut-cizgi:${yuz(UYKU_BANDI.alt)}">
-        ${son.map((g) => `<i class="${g.kisa ? 'kisa' : ''}${g.sapma != null ? ' tartili' : ''}" style="height:${yuz(g.saat)}"></i>`).join('')}
-      </div>
-      <div class="ut-kutular">${kutu('kisa', 'Kısa gece', `${v.kisaGece}<small>/${v.geceler.length}</small>`, `${UYKU_BANDI.alt} saatten az`)}${kutu('', 'Ertesi sabah',
-        v.fark != null ? `${isaretli(v.fark)}<small> kg</small>` : '–', v.fark != null ? 'tartı farkı' : 'az veri')}</div>
+      <div class="g-cizim ut-cizim" data-uyku-tarti-grafik></div>
+      <div class="ut-kutular">${kutu('kisa', 'Kısa gece', `${v.kisaGece}<small>/${v.geceler.length}</small>`)}${kutu('', 'Ertesi sabah',
+        v.fark != null ? `${isaretli(v.fark)}<small> kg</small>` : '–', v.fark != null ? '' : 'az veri')}</div>
       <p class="tk-oneri">${esc(uykuTartiOnerisi(v))}</p>
     </section>`;
+}
+
+// Son 14 gecenin çubukları: 7 saat kesikli çizgi, kısa gece ayrı renk; dokununca gece ve süre (js/views/ilerleme.js yerleştirir)
+export function uykuTartiGrafigi(v, genislik = 328, bugun = anahtar()) {
+  const son = v.geceler.slice(-UYKU_TARTI.cizim), ad = (t) => (t === bugun ? 'Bugün' : tarihYaz(t, true));
+  return inceCubuklar({ degerler: son.map((g) => g.saat), hedef: UYKU_BANDI.alt, enGenis: 14, genislik, yukseklik: 128, birim: 'saat', deger: (h) => `${ondalik(h)} saat`,
+    renkler: (h) => (h < UYKU_BANDI.alt ? 'var(--ut-kisa)' : 'var(--ut-yeterli)'), noktaEtiket: (i) => gunEtiketi(son[i].t),
+    etiketler: [ad(son[0].t), '', ad(son.at(-1).t)], hedefYazi: `${UYKU_BANDI.alt} saat`,
+    etiket: `Son ${son.length} gecenin uykusu: ${son.map((g) => `${ondalik(g.saat)} saat`).join(', ')}` });
 }

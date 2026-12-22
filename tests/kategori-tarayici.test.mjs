@@ -61,11 +61,12 @@ test('kategori sayfası: alt kategori süzer, kaydırınca kart gelir, "+" seçi
   await js(`${sonSayfa}.querySelector('[data-kat-ac="atistirmalik"]').click(); return 1;`);
   for (let i = 0; i < 30 && !(await js(`return !!${sonSayfa}.querySelector('.kt-kart')`)); i++) await bekle(100);
   assert.equal(await js(`return ${sonSayfa}.querySelectorAll('.kt-kart').length`), 24);
-  assert.match(await js(`return ${sonSayfa}.querySelector('[data-ogun-not]').textContent`), /kahvaltı'ya/);
+  assert.match(await js(`return ${sonSayfa}.querySelector('[data-ogun-not]').textContent`), /kahvaltıya/);
   assert.deepEqual(await tasma(), []);
   // Kaydırınca 24 daha
   await js(`const s = ${sonSayfa}; s.querySelector('[data-daha]').scrollIntoView(); s.querySelector('.sayfa-govde')?.scrollBy?.(0, 99999); return 1;`);
-  for (let i = 0; i < 20 && (await js(`return ${sonSayfa}.querySelectorAll('.kt-kart').length`)) <= 24; i++) await bekle(100);
+  // Yüklü CI makinesinde gözcü (IntersectionObserver) 2 saniyede haber vermeyebiliyor; kart yine kendiliğinden gelmeli, yalnız bekleme uzun
+  for (let i = 0; i < 100 && (await js(`return ${sonSayfa}.querySelectorAll('.kt-kart').length`)) <= 24; i++) await bekle(100);
   assert.ok((await js(`return ${sonSayfa}.querySelectorAll('.kt-kart').length`)) >= 48);
   // Alt kategori: Bisküvi
   await js(`${sonSayfa}.querySelector('[data-alt="biskuvi"]').click(); return 1;`);
@@ -78,13 +79,13 @@ test('kategori sayfası: alt kategori süzer, kaydırınca kart gelir, "+" seçi
   const g = await ogunSay();
   assert.deepEqual(g.kahvalti, [id]);
   assert.deepEqual(g.aksam, []);
-  assert.match(await js(`return document.body.textContent`), /Kahvaltı'ya eklendi/);
+  assert.match(await js(`return document.body.textContent`), /Kahvaltıya eklendi/);
   // Karta dokununca ayrıntı ya da porsiyon sayfası açılır (öğün yine kahvaltı)
   const once = await js(`return document.querySelectorAll('.sayfa').length`);
   await js(`${sonSayfa}.querySelector('.kt-kart .kt-kart-ana').click(); return 1;`);
   for (let i = 0; i < 30 && (await js(`return document.querySelectorAll('.sayfa').length`)) === once; i++) await bekle(100);
   assert.equal(await js(`return document.querySelectorAll('.sayfa').length`), once + 1);
-  assert.match(await js(`return ${sonSayfa}.textContent`), /Kahvaltı'ya ekle/);
+  assert.match(await js(`return ${sonSayfa}.textContent`), /Kahvaltıya ekle/);
 });
 
 test('hazır menü ve süzgeçler (1.20.1): menü ayrıntısından hepsi eklenir; iki süzgeç birlikte, sayı canlı, × ile kaldırılır', { skip: atla }, async () => {
@@ -95,7 +96,7 @@ test('hazır menü ve süzgeçler (1.20.1): menü ayrıntısından hepsi eklenir
   await bekle(500);
   const m = await js(`const s = ${sonSayfa}; return { kalem: s.querySelectorAll('.mn-liste .liste-ogesi').length, dugme: s.querySelector('[data-mn-ekle]')?.textContent || '' }`);
   assert.ok(m.kalem >= 2, `kalem ${m.kalem}`);
-  assert.match(m.dugme, /Hepsini akşam'a ekle/);
+  assert.match(m.dugme, /Hepsini akşam yemeğine ekle/);
   const once = await js(`const { store, anahtar } = await import('/js/store.js'); return (store.get().gunler[anahtar()]?.ogun?.aksam || []).length`);
   await js(`${sonSayfa}.querySelector('[data-mn-ekle]').click(); return 1;`);
   await bekle(600);

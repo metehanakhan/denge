@@ -59,7 +59,7 @@
         0.24
       ],
       "ek": false,
-      "alt": "Yeşil tabakta kırmızı mercimek çorbası, tam üstten"
+      "alt": "Kiremit rengi kâsede kırmızı mercimek çorbası, tam üstten"
     },
     {
       "id": "domates-corbasi",
@@ -167,7 +167,7 @@
         0.355
       ],
       "ek": false,
-      "alt": "Beyaz tabakta nohutlu humus, tam üstten"
+      "alt": "Kâsede nohutlu humus, tam üstten"
     },
     {
       "id": "kunefe",
@@ -215,7 +215,7 @@
         0.4315
       ],
       "ek": false,
-      "alt": "Tabakta margarita pizza, tam üstten"
+      "alt": "Ahşap tabakta margarita pizza, tam üstten"
     },
     {
       "id": "hamburger",
@@ -349,7 +349,7 @@
         0.2107
       ],
       "ek": false,
-      "alt": "Beyaz tabakta katlanmış krep ve bal, tam üstten"
+      "alt": "Tabakta katlanmış krepler, tam üstten"
     },
     {
       "id": "yesil-mercimek-yemegi",
@@ -361,7 +361,7 @@
         0.2653
       ],
       "ek": false,
-      "alt": "Siyah tabakta yeşil mercimek yemeği, tam üstten"
+      "alt": "Siyah kâsede yeşil mercimek yemeği, tam üstten"
     },
     {
       "id": "tavuk-nugget",
@@ -544,7 +544,7 @@
         0.229
       ],
       "ek": false,
-      "alt": "Beyaz tabakta çoban salata, limonla, tam üstten"
+      "alt": "Beyaz tabakta çoban salata, tam üstten"
     },
     {
       "id": "pide-kiymali",
@@ -654,7 +654,7 @@
         0.4487
       ],
       "ek": false,
-      "alt": "Yuvarlak tepside şiş kebaplar, tam üstten",
+      "alt": "Beyaz tabakta üç şiş kebap, tam üstten",
       "duzeltme": 0.972
     },
     {
@@ -755,19 +755,6 @@
       ],
       "ek": false,
       "alt": "Beyaz tabakta roka salatası, tam üstten"
-    },
-    {
-      "id": "cacik",
-      "kaynak": "pexels-6271878-duz",
-      "url": "https://images.pexels.com/photos/6271878/pexels-photo-6271878.jpeg",
-      "daire": [
-        0.5,
-        0.5,
-        0.4608
-      ],
-      "ek": false,
-      "alt": "Beyaz kâsede cacık, tam üstten",
-      "duzeltme": 0.921
     },
     {
       "id": "patlican-salatasi",
@@ -891,7 +878,7 @@
         0.2725
       ],
       "ek": false,
-      "alt": "Beyaz tabakta zeytinyağlı pırasa, tam üstten"
+      "alt": "Kâsede zeytinyağlı pırasa, tam üstten"
     },
     {
       "id": "zeytinyagli-enginar",
@@ -1002,7 +989,7 @@
         0.364
       ],
       "ek": false,
-      "alt": "Beyaz tabakta İzmir köfte, tam üstten"
+      "alt": "Beyaz kâsede İzmir köfte, tam üstten"
     },
     {
       "id": "musakka",
@@ -1040,7 +1027,7 @@
         0.233
       ],
       "ek": false,
-      "alt": "Beyaz tabakta yeşil mercimek salatası, tam üstten"
+      "alt": "Mavi kâsede yeşil mercimek salatası, tam üstten"
     },
     {
       "id": "simit",
@@ -1228,7 +1215,7 @@
         0.262
       ],
       "ek": false,
-      "alt": "Beyaz tabakta biberli hamsi tava, tam üstten"
+      "alt": "Beyaz kâsede biberli hamsi tava, tam üstten"
     },
     {
       "id": "patlican-kizartmasi",

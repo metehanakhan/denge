@@ -618,13 +618,14 @@ export function geceYayi(yatis = '23:30', kalkis = '07:00', { ornek = false, alt
   const cx = 150, cy = 116, r = 70;
   const nk = (d, rr) => { const a = (d / 1440) * 2 * Math.PI; return [cx + Math.sin(a) * rr, cy - Math.cos(a) * rr]; };
   const [x0, y0] = nk(a0, r), [x1, y1] = nk(a1, r);
-  const etiketYer = (d) => { const [x, y] = nk(d, r + 30); return [Math.max(30, Math.min(270, x)), Math.max(18, Math.min(228, y + 5))]; };
+  const etiketYer = (d) => { const [x, y] = nk(d, r + 30 + 8 * Math.abs(Math.sin((d / 1440) * 2 * Math.PI))); // yandaki saat halkaya değmesin
+    return [Math.max(30, Math.min(270, x)), Math.max(18, Math.min(228, y + 5))]; };
   const [ex0, ey0] = etiketYer(a0), [ex1, ey1] = etiketYer(a1);
   const [mx, my] = nk((a0 + aralik / 2) % 1440, r);
   return S(`<circle class="hk-iz" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke-width="16"/>
     <path ${B(0.2, ornek ? 'hk-cs' : 'hk-cgece')} d="M${f1(x0)} ${f1(y0)} A${r} ${r} 0 ${aralik > 720 ? 1 : 0} 1 ${f1(x1)} ${f1(y1)}" fill="none" stroke-width="16" stroke-linecap="round"/>
     ${['00', '06', '12', '18'].map((t, i) => { const [x, y] = nk(i * 360, r - 30); return yazi(f1(x), f1(y + 5), t, { sinif: 'hk-soluk', boy: 13, agirlik: 650 }); }).join('')}
-    ${sayiYazi(cx, cy + 9, `${ondalikYaz(Math.round(sure * 10) / 10)} sa`, { boy: 24 })}
+    ${sayiYazi(cx, cy + 9, `${ondalikYaz(sure >= 10 ? Math.round(sure) : Math.round(sure * 10) / 10)} sa`, { boy: 24 })}
     <g ${B(0.4)}><circle class="hk-gece" cx="${f1(mx)}" cy="${f1(my)}" r="15"/>${ik('ay', mx, my, 0.55)}</g>${yazi(f1(ex0), f1(ey0), yatis, { boy: 14, agirlik: 750 })}${yazi(f1(ex1), f1(ey1), kalkis, { boy: 14, agirlik: 750 })}`, { alt: ornek ? 'örnek gece' : alt });
 }
 
@@ -770,7 +771,7 @@ export function telefonEkran(tur = 'liste', { metin = '', sayi1 = '', satirlar =
     magaza: `<g ${B(0)}>${kutu(126, 46, 48, 48, 13, 'hk-i')}<path class="hk-c-on" d="M138 76 q12 -18 24 0 M138 76 h24" fill="none" stroke-width="4" stroke-linecap="round"/></g>${yazi(150, 116, 'Health Sync', { boy: 15, agirlik: 800 })}${yazi(150, 136, 'deneme süresi', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}${dugme(160, 'Yükle', 'i')}`,
     form: `${baslik('Kan tahlili')}${['Şeker', 'HbA1c', 'LDL'].map((a, i) => `<g ${B(0.15 * i)}>${yazi(X0, 76 + i * 34, a, { sinif: 'hk-soluk', boy: 13, agirlik: 700, hiza: 'start' })}${kutu(X1 - 34, 62 + i * 34, 36, 22, 6, 'hk-p')}</g>`).join('')}${dugme(176, 'Kaydet')}`,
     adim: `${baslik('Bugün')}<path class="hk-iz" d="M110 132 a40 40 0 1 1 80 0" fill="none" stroke-width="10" stroke-linecap="round"/><path ${B(0.2, 'hk-ci')} d="M110 132 a40 40 0 0 1 62 -33" fill="none" stroke-width="10" stroke-linecap="round"/>
-      ${yazi(150, 128, sayi1 || '—', { boy: sigdir(sayi1 || '—', 20, 60), agirlik: 800 })}${yazi(150, 160, 'adım', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}${dugme(176, 'buraya yaz', 'v')}`,
+      ${yazi(150, 128, sayi1 || '—', { boy: sigdir(sayi1 || '—', 20, 50), agirlik: 800 })}${yazi(150, 160, 'adım', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}${dugme(176, 'buraya yaz', 'v')}`,
     oneri: `${baslik('Akşam için')}${satirlar.slice(0, 3).map(([a, d], i) => satir(64 + i * 36, a, d, { g: 0.15 * i })).join('')}${yazi(150, 196, 'kalan bütçene göre', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}`,
     hafta: `${yazi(X0, 52, 'Cumartesi', { sinif: 'hk-soluk', boy: 13, agirlik: 700, hiza: 'start' })}${satir(60, 'Menemen', '', { g: 0.1 })}${satir(94, 'Lahmacun', '', { g: 0.2 })}${yazi(X0, 146, 'Pazar', { sinif: 'hk-soluk', boy: 13, agirlik: 700, hiza: 'start' })}${satir(154, 'Mangal', '', { g: 0.3 })}`,
   }[tur] || '';
@@ -1158,8 +1159,8 @@ export function yuzdeCetvel(kilo, yuzdeler = [5, 10]) {
 
 // Tarih şeridi: [[ad, tarih, renk]] (erken, plan, geç)
 export function tarihSeridi(liste) {
-  const x = (i) => 48 + i * 102;
-  return S(`<rect class="hk-iz-d" x="30" y="118" width="240" height="4" rx="2"/>${liste.map(([a, t, r], i) => `<g ${B(i * 0.2)}><circle class="${RENK[r]}" cx="${x(i)}" cy="120" r="12"/>${yazi(x(i), 90, a, { boy: 14, agirlik: 800 })}${yazi(x(i), 156, t, { sinif: 'hk-soluk', boy: sigdir(t, 14, 96), agirlik: 700 })}</g>`).join('')}`);
+  const x = (i) => 54 + i * 96; // Onest gerçekten yüklenince "30 Mar 2028" sağdan taşıyordu
+  return S(`<rect class="hk-iz-d" x="30" y="118" width="240" height="4" rx="2"/>${liste.map(([a, t, r], i) => `<g ${B(i * 0.2)}><circle class="${RENK[r]}" cx="${x(i)}" cy="120" r="12"/>${yazi(x(i), 90, a, { boy: 14, agirlik: 800 })}${yazi(x(i), 156, t, { sinif: 'hk-soluk', boy: sigdir(t, 14, 84), agirlik: 700 })}</g>`).join('')}`);
 }
 
 // İlk haftalar: hızlı düşüş (su) sonra yavaş (yağ)

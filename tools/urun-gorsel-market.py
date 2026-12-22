@@ -1,3 +1,5 @@
+# DURDURULDU (kullanıcı kararı, 22 Aralık 2026): market görselleri lisanssız olduğu için uygulamadan çıkarıldı; bu araç çalışmaz.
+# Kod yalnız kayıt içindir. Ürün görselleri artık türe göre ortak: tools/veri/urun-tur.json, tools/urun-tur-gorsel.py.
 # Open Food Facts'te görseli olmayan ürünlere market ürün görseli ekler (18 Aralık 2026, kullanıcı kararı).
 #
 # Kullanıcı 18 Aralık'ta bu iş için açık onay verdi: paketli ürünlerde OFF görseli yoksa marketin ürün görseli
@@ -19,6 +21,14 @@
 # o görselde saydamlaştırma kapatılır, beyaz zeminiyle kırpılır; ürün kutusuna kırpılır, en uzun kenar 160 px, ≤8 KB saydam WebP.
 # Zemini beyaz olmayan fotoğraflarda (kenarın %2'sinden azı beyaz) saydamlaştırma yapılmaz.
 import importlib.util, io, json, os, re, sys
+
+KARAR = ('Durduruldu (kullanıcı kararı, 22 Aralık 2026): market ve marka görselleri lisanssız olduğu için uygulamadan çıkarıldı. '
+         'Ürünler türlerinin ortak görselini alır: tools/veri/urun-tur.json, tools/urun-tur-gorsel.py. '
+         'Bu araç market görselini geri getireceği için çalışmaz.')
+
+if __name__ == '__main__':
+    sys.exit(KARAR)
+
 import numpy as np
 from PIL import Image, ImageFilter
 

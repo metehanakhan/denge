@@ -198,7 +198,7 @@ function olcuGunuBitti(liste) {
   const kalan = BOLGELER.filter((x) => !TEMEL_BOLGELER.includes(x.id)).map((x) => x.id);
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Temel ölçüler tamam',
-    icerik: `<p>Boyun, bel, karın ve kalça kaydedildi. Bunlar vücut yağı ve sağlık riski için yeterli.</p>
+    icerik: `<p>Vücut yağı ve sağlık riski için bu dördü yeter.</p>
       <button class="dugme tam" data-ileri>İleri seviye: kalan ${kalan.length} bölge</button>
       <button class="dugme hayalet tam" data-bitir>Bitir</button>`,
   });
@@ -448,7 +448,7 @@ export function yagAyrintisiAc() {
         ${satir('RFM', 'Boy ve bel', yd.rfm != null ? `%${ondalik(yd.rfm)}` : '—')}
         ${satir('Kullanılan', yd.yontem === 'ortalama' ? 'İkisinin ortalaması' : yd.ayrisma ? 'İki sonuç 6 puandan fazla ayrıştı; RFM' : 'RFM', `%${ondalik(yd.oran)}`)}
       </div>
-      <p class="ikincil kucuk">Yağ kütlen bir kilonun kaç kalori ettiğini belirler; Kiloa hesabı bu sayıyla yapar.</p>
+      <p class="ikincil kucuk">Hedef hesabında bu oran kullanılır.</p>
       <div class="ikili-eylem"><button class="dugme hayalet" data-soru="vucutyagi">Vücut yağı nedir?</button><button class="dugme ikincil-d" data-hikaye="yag-orani">Nasıl hesaplanır?</button></div>`,
   });
 }

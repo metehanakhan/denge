@@ -110,7 +110,7 @@ export function demoVeri({ bugun = new Date(), gun = 45, tohum = 20261130, ad = 
     for (const o of ['kahvalti', 'ogle', 'aksam', 'ara']) {
       if (bugunMu && (o === 'aksam' || o === 'ara')) continue; // bugün: akşam henüz yenmedi
       if (o === 'ara' && r() < 0.2) continue;
-      if (o === 'kahvalti' && !hafta && r() < 0.08) continue; // arada bir atlanan kahvaltı
+      if (o === 'kahvalti' && !hafta && r() < 0.08 && n !== gun - 2) continue; // arada bir atlanan kahvaltı (dün hep dolu: "dünküyü kopyala" denenebilsin)
       const saat = bugunMu ? { kahvalti: 8, ogle: 13 }[o] : null;
       // Yetişkin erkek porsiyonu: ana öğünlerde tabak biraz daha dolu
       const carpan = { kahvalti: 1, ogle: 1.25, aksam: 1.25, ara: 1 }[o];

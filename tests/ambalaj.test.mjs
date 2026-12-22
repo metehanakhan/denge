@@ -7,11 +7,10 @@ const oku = (y) => readFileSync(new URL(`../${y}`, import.meta.url), 'utf8');
 const { PAKETLI } = await import('../js/paketli.js');
 const M = await import('../js/ambalaj.js');
 
-test('ambalaj: görseli olmayan her markalı ürüne kart; şekil türden, ton markadan (kararlı, kırmızı yok)', () => {
-  const yok = PAKETLI.filter((b) => !b.foto);
-  assert.ok(yok.length > 100);
+test('ambalaj: her markalı ürüne kart (görselsizde kendisi, görsellide resim inmezse yedeği); şekil türden, ton markadan (kararlı, kırmızı yok)', () => {
+  assert.ok(PAKETLI.length > 5000);
   const sekil = new Set();
-  for (const b of yok) {
+  for (const b of PAKETLI) {
     const s = M.ambalajSvg(b);
     assert.match(s, /^<svg class="amb" viewBox="0 0 64 64"/, b.id);
     assert.match(s, /class="amb-m"[^>]*>[^<]+</, `${b.id}: marka yazısı`);
@@ -23,6 +22,12 @@ test('ambalaj: görseli olmayan her markalı ürüne kart; şekil türden, ton m
   assert.equal(M.ambalajSekli({ ad: 'Örnek Kaşar Peyniri', kat: 'Süt Ürünleri' }), 'peynir');
   assert.equal(M.ambalajSekli({ ad: 'Örnek Patates Cipsi', kat: 'Paketli Atıştırmalık' }), 'cips');
   assert.equal(M.ambalajSekli({ ad: 'Örnek Sütlü Çikolata', kat: 'Paketli Atıştırmalık' }), 'bar');
+  // Şekil ürünün kendisinden gelir, malzeme ya da marka adındaki hece yanıltmaz (22 Aralık: Milka süt kutusu, patlıcan teneke çiziliyordu)
+  for (const [ad, sekil] of [['Milka Beyaz Çikolata', 'bar'], ['Örnek Peynirli Kraker', 'paket'], ['Örnek Közlenmiş Patlıcan', 'kavanoz'], ['Örnek Acı Biber Turşusu', 'kavanoz'],
+    ['Örnek Peynir Aromalı Mısır Cipsi', 'cips'], ['Örnek Kola Aromalı Şekerleme', 'dikPoset'], ['Örnek Peynirli Noodle', 'kase'], ['Örnek Süt', 'karton'], ['Örnek Çilekli Milkshake', 'karton'], ['Örnek Enerji İçeceği', 'teneke']]) {
+    assert.equal(M.ambalajSekli({ ad, kat: 'Paketli Atıştırmalık' }), sekil, ad);
+  }
+  assert.doesNotMatch(oku('js/ambalaj.js'), /\(\?</, 'geriye bakış eski WebView sürümlerinde modülü düşürür');
   const e = M.etiketYazisi({ marka: 'Örnek', ad: 'Örnek Fındıklı Gofret 40 g' });
   assert.equal(e.marka, 'Örnek'); assert.deepEqual(e.satir, ['Fındıklı', 'Gofret']);
 });

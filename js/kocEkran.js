@@ -47,21 +47,20 @@ export function egerPlanlariAc({ neden = '' } = {}) {
     const l = egerPlanlari();
     const d = duzenle || { eger: '', o: '', gunler: [], saat: '', neden };
     kok.innerHTML = `
-      <p class="ikincil">Zor anlarını önceden düşünüp ne yapacağını yazmak, o an gelince doğru seçimi kolaylaştırır. Araştırmalarda bu tür “uygulama niyetleri” hedefe ulaşmayı belirgin biçimde artırıyor.</p>
+      <p class="ikincil">Zor an gelmeden cevabını yaz.</p>
       ${l.length ? `<div class="liste">${l.map((p) => `<div class="liste-ogesi">
         <button class="esnek metin-sol" data-duzenle="${p.id}"><b>Eğer ${esc(p.eger)}</b><span>o zaman ${esc(p.o)}, ${zamanYaz(p)}</span></button>
         <button class="ikon-dugme" data-sil="${p.id}" aria-label="Sil">${ikon('sil', 'k')}</button></div>`).join('')}</div>` : ''}
-      <div class="kart duz yigin" style="gap:var(--b-3)">
-        <p class="bolum-baslik">${duzenle ? 'Planı düzenle' : 'Yeni plan'}</p>
+      <div class="yigin ic-form">
+        ${l.length ? `<p class="bolum-baslik">${duzenle ? 'Planı düzenle' : 'Yeni plan'}</p>` : ''}
         <div class="alan"><label>Eğer…</label><input class="girdi" data-eger maxlength="120" placeholder="ofiste pasta olursa" value="${esc(d.eger)}"></div>
         <div class="alan"><label>o zaman…</label><input class="girdi" data-o maxlength="120" placeholder="yarım dilim alır, yanına çay içerim" value="${esc(d.o)}"></div>
         <div class="alan"><label>Ne zaman hatırlatayım?</label>
           <div class="cip-sira sarili">${GUNLER.map(([n, ad]) => `<button class="cip" data-gun="${n}" aria-pressed="${d.gunler.includes(n)}">${ad}</button>`).join('')}</div>
-          <div class="satir" style="gap:var(--b-3);margin-top:var(--b-2)">${saatGirdi({ deger: d.saat, attr: 'data-saat style="max-width:150px"', etiket: 'Saat' })}<span class="ikincil kucuk">Gün seçmezsen her gün; saat yoksa gün boyu.</span></div></div>
-        <div class="alan"><label>Ya da bir duyguya bağla</label>
-          <div class="cip-sira sarili"><button class="cip" data-plan-neden="" aria-pressed="${!d.neden}">Yok</button>${NEDENLER.map((n) => `<button class="cip" data-plan-neden="${n.id}" aria-pressed="${d.neden === n.id}">${n.ad}</button>`).join('')}</div>
-          <p class="ikincil kucuk">Bağlarsan, bir atıştırmalığa bu nedeni seçtiğinde plan hemen karşına çıkar.</p></div>
-        <button class="dugme tam" data-kaydet>${ikon('tamam', 'k')} Planı kaydet</button>
+          <div class="satir" style="gap:var(--b-3);margin-top:var(--b-2)">${saatGirdi({ deger: d.saat, attr: 'data-saat style="max-width:150px"', etiket: 'Saat' })}<span class="ikincil kucuk">Boşsa her gün, gün boyu</span></div></div>
+        <div class="alan"><label>Ya da şunu hissedince</label>
+          <div class="cip-sira sarili"><button class="cip" data-plan-neden="" aria-pressed="${!d.neden}">Yok</button>${NEDENLER.map((n) => `<button class="cip" data-plan-neden="${n.id}" aria-pressed="${d.neden === n.id}">${n.ad}</button>`).join('')}</div></div>
+        <button class="dugme tam" data-kaydet>Planı kaydet</button>
       </div>`;
     kok._d = { ...d, gunler: [...d.gunler] };
   };
@@ -103,7 +102,7 @@ export function platoKarti() {
     <div class="kart-bas">${ikon('bilgi')}<h2>${p.gun >= 14 ? 'Tartı 2 haftadır yerinde' : `Tartı ${p.gun} gündür yerinde`}</h2></div>
     <p class="ikincil">Son ${p.gun} günün tartıları düz bir çizgide (iki haftada ${Math.abs(p.degisim).toFixed(1).replace('.', ',')} kg); plato normaldir. <button class="hikaye-bag" data-hikaye="neden-plato">Neden?</button></p>
     ${/* Diyetisyen denetimi P1-3: kilo kartı "−0,7 kg bu hafta" derken bu kart "0,0 kg" diyordu; trend geriden gelir */ ''}
-    ${(kiloOzeti()?.haftalik ?? 0) <= -0.2 ? '<p class="ikincil kucuk">Kilo kartındaki trend birkaç gün daha inebilir: trend son haftaların ortalamasıdır, tartının gerisinden gelir.</p>' : ''}
+    ${(kiloOzeti()?.haftalik ?? 0) <= -0.2 ? '<p class="ikincil kucuk">Trend, tartının birkaç gün gerisinden gelir.</p>' : ''}
     <div class="yigin" style="gap:var(--b-2);margin-top:var(--b-2)">${PLATO_LISTESI.filter((x) => !x.kadin || store.get().profil.cinsiyet === 'k').map((x) => `<label class="kontrol-satir"><input type="checkbox"><span><b>${x.ad}</b><span class="ikincil kucuk">${x.metin}</span></span></label>`).join('')}</div>
     <div class="satir" style="gap:var(--b-2);margin-top:var(--b-3)">
       <button class="dugme esnek" data-plato-hesapla>${ikon('alev', 'k')} Tahmini harcamayı yeniden hesapla</button>

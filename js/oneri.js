@@ -13,8 +13,18 @@ import { ramazanMi } from './store.js';
 const KAHVALTI_TAHIL_DEGIL = /pilav|makarna|eriste|manti|kuskus|kinoa|bulgur|pirinc/;
 const KAHVALTI_ET = /sucuk|pastirma|hindi fume|salam|sosis/;
 const ANA_OGUN_DEGIL = /yulaf|gevregi|granola|recel|bal$|pekmez|kremasi|kaymak|krep|pisi|acma|pogaca/;
-export function ogunUygun(b, ogun) {
+// Sadeleşmiş ad besin başına bir kez hesaplanır: öneriler her yemek eklemede bütün katalogda yeniden çalışıyor, Öğünler
+// çiziminin yarısından çoğu burada geçiyordu. Ad değişirse (kullanıcının kendi besini) yeniden hesaplanır.
+const adBellek = new WeakMap();
+function sadeAd(b) {
+  const v = adBellek.get(b);
+  if (v && v.ham === b.ad) return v.ad;
   const ad = sade(b.ad);
+  adBellek.set(b, { ham: b.ad, ad });
+  return ad;
+}
+export function ogunUygun(b, ogun) {
+  const ad = sadeAd(b);
   const k = b.kat;
   if (ogun === 'kahvalti') {
     if (['Kahvaltılık', 'Meyve'].includes(k)) return true;

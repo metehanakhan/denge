@@ -162,32 +162,8 @@
 "ara": "yerba mate gourd",
 "uye": [
 [
-"beyti-sarma",
-"Beyti sarma (yoğurtlu, domates soslu)"
-],
-[
 "mate-cayi",
 "Mate çayı"
-],
-[
-"domates-dolmasi",
-"Domates dolması (etli)"
-],
-[
-"sehriye-corbasi",
-"Şehriye çorbası (domatesli)"
-],
-[
-"caprese-salata",
-"Caprese salata (domates, mozzarella)"
-],
-[
-"sogus",
-"Söğüş (domates, salatalık)"
-],
-[
-"gnocchi-domates-soslu",
-"Gnocchi (domates soslu)"
 ]
 ]
 },
@@ -340,10 +316,6 @@
 "ara": "mocha with whipped cream",
 "uye": [
 [
-"mocha",
-"Mocha (kremasız)"
-],
-[
 "mocha-kremali",
 "Mocha (krem şantili)"
 ],
@@ -380,10 +352,6 @@
 [
 "frappe-karamel",
 "Karamelli frappuccino (krem şantili)"
-],
-[
-"frappe-mocha",
-"Mocha frappuccino (krem şantili)"
 ]
 ]
 },
@@ -910,10 +878,6 @@
 "Sufle (çikolatalı)"
 ],
 [
-"sufle-beyaz",
-"Beyaz çikolatalı sufle"
-],
-[
 "coffy-sufle",
 "Coffy çikolatalı sufle"
 ],
@@ -952,10 +916,6 @@
 [
 "cikolatali-pasta",
 "Çikolatalı pasta"
-],
-[
-"beyaz-cikolatali-pasta",
-"Beyaz çikolatalı pasta (dilim)"
 ],
 [
 "kahve-dunyasi-cikolatali-pasta",
@@ -1267,10 +1227,6 @@
 "mevcut": null,
 "ara": "cheese sandwich",
 "uye": [
-[
-"kremali-biskuvi",
-"Sandviç bisküvi (kremalı)"
-],
 [
 "starbucks-sandvic-mozzarella",
 "Starbucks mozzarella ve domatesli sandviç"
@@ -4802,6 +4758,116 @@
 [
 "divan-pralin",
 "Divan pralin çikolata (3 adet)"
+]
+]
+},
+"t-beyti-sarma": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"beyti-sarma",
+"Beyti sarma (yoğurtlu, domates soslu)"
+]
+]
+},
+"t-domates-dolmasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"domates-dolmasi",
+"Domates dolması (etli)"
+]
+]
+},
+"t-sehriye-corbasi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"sehriye-corbasi",
+"Şehriye çorbası (domatesli)"
+]
+]
+},
+"t-caprese-salata": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"caprese-salata",
+"Caprese salata (domates, mozzarella)"
+]
+]
+},
+"t-sogus": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"sogus",
+"Söğüş (domates, salatalık)"
+]
+]
+},
+"t-gnocchi-domates-soslu": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"gnocchi-domates-soslu",
+"Gnocchi (domates soslu)"
+]
+]
+},
+"t-mocha": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"mocha",
+"Mocha (kremasız)"
+]
+]
+},
+"t-frappe-mocha": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"frappe-mocha",
+"Mocha frappuccino (krem şantili)"
+]
+]
+},
+"t-kremali-biskuvi": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"kremali-biskuvi",
+"Sandviç bisküvi (kremalı)"
+]
+]
+},
+"t-beyaz-cikolatali-pasta": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"beyaz-cikolatali-pasta",
+"Beyaz çikolatalı pasta (dilim)"
+]
+]
+},
+"t-sufle-beyaz": {
+"mevcut": null,
+"ara": "",
+"uye": [
+[
+"sufle-beyaz",
+"Beyaz çikolatalı sufle"
 ]
 ]
 }

@@ -9,10 +9,10 @@ import { antrenmanHaftasi, haftaPlani, antrenmanYapildi } from './antrenman.js';
 export const KCAL_KG = 7700; // yedek: yağ kütlesi bilinmiyorsa. Enerji 2.0'da kg başına enerji yağ oranına bağlı: kgEnerjisi()
 
 export const AKTIVITE = [
-  { v: 1.2, ad: 'Hareketsiz', acik: 'Masa başı iş, neredeyse hiç spor yok' },
-  { v: 1.375, ad: 'Az hareketli', acik: 'Haftada 1–3 gün hafif egzersiz ya da günde 5–7 bin adım' },
-  { v: 1.55, ad: 'Orta hareketli', acik: 'Haftada 3–5 gün egzersiz ya da günde 8–10 bin adım' },
-  { v: 1.725, ad: 'Çok hareketli', acik: 'Haftada 6–7 gün egzersiz ya da ayakta, bedensel iş' },
+  { v: 1.2, ad: 'Hareketsiz', acik: 'Masa başı iş, spor yok' },
+  { v: 1.375, ad: 'Az hareketli', acik: '5–7 bin adım ya da 1–3 gün spor' },
+  { v: 1.55, ad: 'Orta hareketli', acik: '8–10 bin adım ya da 3–5 gün spor' },
+  { v: 1.725, ad: 'Çok hareketli', acik: '6–7 gün spor ya da bedensel iş' },
 ];
 
 export const HIZLAR = [
@@ -151,9 +151,11 @@ export function plan(p = store.get().profil) {
   let hedef = (insulin ? Math.ceil : Math.round)(Math.max(taban, tdee - acik) / 10) * 10;
   // Haftalık kontrol (BILIM_PLANI §2.4): hedef veriden geliyorsa kontrol gününde yeniden hesaplanır, haftada en fazla
   // ±150 kcal değişir, arada sabit kalır. Formül modunda profil değişikliği hemen yansır.
+  // Ö-01: "Şimdilik kalsın" seçimi de haftalikKontrol'de uygulanır; hedefi okuyan her ekran bu tek sayıyı görür.
   let kontrol = null;
+  const kontrolSinir = { tdee, acik, taban, insulin };
   if (p === store.get().profil && p.kurulum && p.uyarlanabilir && tdeeKaynak !== 'formul' && (md?.mod ?? 'kayip') === 'kayip') {
-    kontrol = haftalikKontrol({ ham: hedef, tdee, acik, taban, uyar });
+    kontrol = haftalikKontrol({ ham: hedef, ...kontrolSinir, uyar });
     hedef = kontrol.hedef;
   }
   // Y2 güvenlik sınırı haftalık yumuşatmadan önce gelir: insülinde açık hiçbir zaman %20 / 500 kcal'i aşmaz
@@ -190,6 +192,7 @@ export function plan(p = store.get().profil) {
     insulin,
     mod: md,
     kontrol,
+    kontrolSinir: kontrol ? kontrolSinir : null, // kontrolSecimi() aynı girdiyle sorar (Ö-01)
     engel,
   };
 }
@@ -788,19 +791,38 @@ export function enerjiGunleri(bugun = anahtar(), s = store.get()) {
   return { gunler, bas };
 }
 
+// Filtrenin gün gün çıktısı; "Gerçek harcaman" sayısı ve haftalık çizgisi (harcamaHaftalari) aynı hesaptan gelir
+function harcamaYolu(gunler, s) {
+  const ilk = { ...s.profil, kilo: s.tarti[0].kg };
+  return kalman(gunler, tdeeFormul(ilk), yagDurumu(ilk, null, ilk.kilo).F);
+}
+// Y-04: harcamanın haftalık değerleri (eskiden bugüne, en çok 12 hafta; son nokta dünün değeri = kartın sayısı). Her
+// nokta o gün bilinen harcamadır. Diyetin ilk 14 günü (su dalgası), 7 tamamlanmış günden önce ve güveni düşük haftalar
+// girmez. En az 3 hafta yoksa boş liste: kart çizgisiz, bugünkü hâliyle kalır.
+export const HARCAMA_CIZGI = { hafta: 12, enAz: 3 };
+export function harcamaHaftalari(bugun = anahtar(), s = store.get()) {
+  if (!s.tarti.length || kayitModu(s.profil)) return [];
+  const { gunler } = enerjiGunleri(bugun, s);
+  if (!gunler.length) return [];
+  const out = harcamaYolu(gunler, s);
+  const l = [];
+  for (let i = gunler.length - 1; i >= TDEE_AYAR.suDonemi && l.length < HARCAMA_CIZGI.hafta; i -= 7) {
+    if (guvenDuzeyi(out[i].T_sd) === 'dusuk' || gunler.slice(0, i + 1).filter((g) => g.yazilan != null).length < TDEE_AYAR.enAzKayitli) break;
+    l.unshift({ t: gunler[i].t, y: Math.round(out[i].T), sd: Math.round(out[i].T_sd) });
+  }
+  return l.length >= HARCAMA_CIZGI.enAz ? l : [];
+}
+
 export function uyarlanabilirHam(bugun = anahtar()) {
   const s = store.get();
   const p = s.profil;
   const A = TDEE_AYAR;
   if (!s.tarti.length) return null;
   const { gunler, bas } = enerjiGunleri(bugun, s);
-  const ilkKg = s.tarti[0].kg;
-  const formul0 = tdeeFormul({ ...p, kilo: ilkKg });
   const formul = tdeeFormul(p);
   const hazirTarih = gunEkle(bas, 28) > bugun ? gunEkle(bas, 28) : gunEkle(bugun, 7);
   if (!gunler.length) return { tdee: null, guven: 'dusuk', hazirTarih, tamamGun: 0, sure: 0, kayitliToplam: 0, sonTartiYeni: true };
-  const yag0 = yagDurumu({ ...p, kilo: ilkKg }, null, ilkKg).F;
-  const out = kalman(gunler, formul0, yag0);
+  const out = harcamaYolu(gunler, s);
   const son = out[out.length - 1];
   const son28 = gunler.slice(-28);
   const tamamGun = son28.filter((g) => g.yazilan != null).length;
@@ -874,7 +896,7 @@ export function hizSecenekleri(t, bugun = anahtar()) {
     const tt = { ...t, hiz: h.v, uyarlanabilir: false };
     const pl = plan(tt);
     const yol = t.hedefKilo < t.kilo ? hallYolu(tt, t.kilo, 1, { gun: 1825 }) : null;
-    const x = { ...h, hedef: pl.hedef, varisGun: yol?.varis ?? null, degerler: [h.v], sinir: null };
+    const x = { ...h, hedef: pl.hedef, haftalikKg: pl.haftalikKg, varisGun: yol?.varis ?? null, degerler: [h.v], sinir: null };
     const once = [...l].reverse().find((y) => !y.kilit);
     if (once && once.hedef === x.hedef) {
       const kalan = once.v === 0.75 ? once : x;
@@ -949,11 +971,69 @@ export function haftalikYeterlilik(kontrolGunu, s = store.get()) {
   const tarti = s.tarti.filter((x) => x.t >= bas && x.t < kontrolGunu).length;
   return { gun, tarti, yeterli: gun >= YETERLILIK.gun && tarti >= YETERLILIK.tarti };
 }
-export function haftalikKontrol({ ham, tdee, acik, taban, uyar }, bugun = anahtar()) {
+// ---------- Ö-01: haftalık kontrolde seçim (kabul et / şimdilik kalsın) ----------
+// Güncel güvenlik sınırlarının izin verdiği en düşük hedef: açık ≤ 1000 kcal ve ≤ %30, insülinde ≤ %20 ve ≤ 500, taban.
+export function kontrolEnAz({ tdee, taban, insulin = false }) {
+  const acikUst = Math.min(1000, tdee * 0.3, ...(insulin ? [tdee * SAGLIK_SINIR.insulinAcikOran, SAGLIK_SINIR.insulinAcikUst] : []));
+  return (insulin ? Math.ceil : Math.round)(Math.max(tdee - acikUst, taban) / 10) * 10;
+}
+// Kilo beklenenden hızlı mı iniyor? Hızlı kayıp uyarısı, o uyarıyla yavaşlatılmış hız (4 hafta) ya da ilk 14 günden
+// sonra son 3 haftanın trendi en hızlı seçenekten (haftada %1) hızlı.
+function kiloHiziFazla(bugun, s) {
+  const p = s.profil, hy = p.hizYavasla;
+  if (hy && hy.yeni < hy.once && gunFarki(hy.tarih, bugun) < HIZ_KILIT_GUN) return true;
+  if (hizliKayip(bugun, s)) return true;
+  if (!s.tarti.length || gunFarki(s.tarti[0].t, bugun) < SAGLIK_SINIR.ilkGun) return false;
+  const h = haftalikHiz();
+  return h != null && -h > (p.kilo * HIZLAR.at(-1).v) / 100;
+}
+// Kontrolün seçimi: { eski, yeni, neden, secilir } ya da null (ilk kontrol, hedef değişmedi).
+// Hedef düşüyorsa eski hedef daha yüksektir, kalması güvenlidir. Yükseliyorsa ve yükselişin güvenlik nedeni varsa seçim
+// sunulmaz, yeni hedef hemen geçerlidir. neden: 'sinir' (eski hedef güncel sınırın altında) | 'acik' (18 yaş altı, BKİ
+// sınırı ya da hedefe ulaşma: planda açık yok) | 'hiz' | 'kisitlama' (5 gün çok düşük alım). Hamilelik ve emzirmede
+// kontrol hiç yapılmaz (kayitPlani). Bu hafta bir kez güvenlik için geri alınan seçim (k.geri) yeniden sunulmaz.
+export function kontrolSecenegi(k, sinir, bugun = anahtar(), s = store.get()) {
+  if (!k || k.onceki == null || !sinir) return null;
+  const enAz = kontrolEnAz(sinir);
+  const eski = k.onceki, yeni = Math.max(k.yeni ?? k.hedef, enAz);
+  if (eski === yeni) return null;
+  const neden = yeni < eski ? null : eski < enAz ? 'sinir' : sinir.acik <= 0 ? 'acik' : k.geri ? k.geri
+    : kiloHiziFazla(bugun, s) ? 'hiz' : asiriKisitlama(bugun, s) ? 'kisitlama' : null;
+  return { eski, yeni, neden, secilir: !neden };
+}
+export const kontrolSecimi = (pl = plan(), bugun = anahtar()) => kontrolSecenegi(pl?.kontrol, pl?.kontrolSinir, bugun);
+// karar: 'kabul' | 'kalsin' | null (geri al). Dönüş: geçerli hedef; seçim sunulmuyorsa 'kalsin' uygulanmaz (null döner).
+export function kontrolKarari(karar, bugun = anahtar()) {
+  const pl = plan(), o = kontrolSecimi(pl, bugun);
+  if (!pl.kontrol || (karar === 'kalsin' && !o?.secilir)) return null;
+  store.guncelle((d) => {
+    const k = d.kontroller.at(-1);
+    k.yeni ??= k.hedef;
+    k.hedef = karar === 'kalsin' ? o.eski : k.yeni;
+    k.goruldu = !!karar;
+    if (karar) k.secim = karar; else delete k.secim;
+  });
+  return plan().hedef;
+}
+// "Şimdilik kalsın" denmiş hafta: tutulan eski hedef her hesapta güncel sınırlardan yeniden geçer. Sınır yükseldiyse hedef
+// sınıra çıkar; bir güvenlik nedeni doğduysa yeni hedefe geçilir ve kart nedeniyle yeniden görünür.
+function kalanKontrol(k, sinir, bugun, s) {
+  const o = kontrolSecenegi(k, sinir, bugun, s);
+  const hedef = o?.neden ? o.yeni : Math.max(k.hedef, kontrolEnAz(sinir));
+  if (hedef === k.hedef) return k;
+  store.sessiz((d) => {
+    const x = d.kontroller.at(-1);
+    x.hedef = hedef;
+    if (o?.neden) { x.geri = o.neden; x.goruldu = false; delete x.secim; }
+  });
+  return store.get().kontroller.at(-1);
+}
+export function haftalikKontrol({ ham, tdee, acik, taban, uyar, insulin = false }, bugun = anahtar()) {
   const s = store.get();
   const kg = kontrolGunuTarihi(bugun);
   const son = s.kontroller?.at(-1);
-  if (son && son.t >= kg) return son; // bu haftanın kontrolü yapılmış: hedef sabit
+  // Bu haftanın kontrolü yapılmış: hedef sabit
+  if (son && son.t >= kg) return son.secim === 'kalsin' ? kalanKontrol(son, { tdee, acik, taban, insulin }, bugun, s) : son;
   const onceki = son?.hedef ?? gecisHedefi({ acik, taban });
   let hedef = onceki == null ? ham : Math.min(onceki + 150, Math.max(onceki - 150, ham));
   // Y3 yeterlilik kapısı: kontrol gününden önceki 7 günde en az 4 tamamlanmış gün ve 3 tartı yoksa hedef değişmez.
@@ -986,12 +1066,67 @@ export function uyarlanabilirTdee(bugun = anahtar()) {
 }
 
 // ---------- Günün kalori hedefi (Denetim 8 / A4: tek kaynak) ----------
-// Bugün, Öğünler, öneriler, görev ve haftalık bütçe aynı sayıyı buradan alır: plan hedefi + o günün hareket payı.
+// Bugün, Öğünler, öneriler, görev ve haftalık bütçe aynı sayıyı buradan alır: plan hedefi + o günün hareket payı
+// (ve kullanıcı açtıysa esnek hafta sonunun günlük farkı, aşağıda esnekFark).
 // Kurulumun son ekranı ve öğrenme haftasındaki "≈N" ise hareket payı olmadan plan().hedef'i gösterir (günden bağımsız).
 // Not: plan() profilin son kilosuyla ve son ölçülerle (yağ oranı → kg başına enerji) hesaplanır; tartı ya da ölçü
 // girildikçe hedef 10 kcal oynayabilir (ör. 114 kg → 113,1 kg: 2.020 → 2.010). Bu yüzden 1. haftada sayı "≈" ile yazılır.
 export function gunHedefi(a, pl = plan()) {
-  return pl.hedef + hareketEki(a, pl).kcal;
+  return pl.hedef + esnekFark(a, pl) + hareketEki(a, pl).kcal;
+}
+
+// ---------- 1202/ayar, Y8b: esnek hafta sonu (ANA_PLAN §4.2 b; varsayılan kapalı) ----------
+// Pazartesiden perşembeye günde 100 ya da 150 kcal az, cuma ve cumartesi aynı haftalık toplamda fazla (4 × az = 2 × fazla),
+// pazar değişmez. Yeni beslenme formülü değil, plan().hedef'in hafta içi dağıtımı: haftalık toplam birebir aynı.
+// Güvenlik: hiçbir gün kalori tabanının (E 1500 / K 1200) ya da günlük en yüksek açığın (1000 kcal, TDEE %30) dışına çıkmaz;
+// az kısmı sınıra takılırsa hafta sonunun fazlası da aynı oranda küçülür. Engel varsa (esnekEngel) fark hep 0.
+// Ayar: profil.esnek = [{ kcal: 0|100|150, bas: 'YYYY-MM-DD' (pazartesi) }]. Değişiklik ilk pazartesi başlar; böylece yarım
+// haftada yalnız fazla ya da yalnız az gün kalmaz ve geçmiş haftaların hedefi değişmez.
+export const ESNEK = { secenek: [100, 150], az: [1, 2, 3, 4], fazla: [5, 6], enAz: 50 };
+export const esnekSecimi = (p = store.get().profil, a = null) => {
+  const x = (Array.isArray(p?.esnek) ? p.esnek : []).filter((e) => !a || e.bas <= a).at(-1);
+  return ESNEK.secenek.includes(x?.kcal) ? x.kcal : 0;
+};
+// Saf: yeni seçimle ayar geçmişi (bugün pazartesiyse bugün, değilse gelecek pazartesi başlar)
+export function esnekAyarla(liste, kcal, bugun = anahtar()) {
+  const bas = haftaBasi(bugun) === bugun ? bugun : gunEkle(haftaBasi(bugun), 7);
+  const l = (Array.isArray(liste) ? liste : []).filter((x) => x.bas < bas);
+  if ((l.at(-1)?.kcal || 0) !== kcal) l.push({ kcal, bas });
+  return l.slice(-30);
+}
+// Kapalı kalmasının nedeni (Profil'de yazılır) ya da null. Hafta bütün olarak değerlendirilir: bir günü bakım, mola ya da
+// Ramazan olan haftada dağıtım yok (toplam bozulmasın).
+export function esnekEngel(p = store.get().profil, pl = plan(p), a = anahtar(), s = store.get()) {
+  if (pl.kayit || kayitModu(p)) return 'Bu dönemde kapalı';
+  if (p.yas != null && p.yas < YETISKIN_YAS) return '18 yaş altında kapalı';
+  if (pl.engel) return 'Güvenlik sınırın nedeniyle kapalı';
+  if (pl.acik < 10) return 'Yalnız kilo verme döneminde açılır'; // açık yok: hedefe ulaşılmış
+  const pzt = haftaBasi(a);
+  for (let i = 0; i < 7; i++) {
+    if (modDurumu(p, gunEkle(pzt, i)).mod !== 'kayip') return 'Yalnız kilo verme döneminde açılır';
+    if (ramazanMi(gunEkle(pzt, i))) return 'Ramazan haftalarında kapalı';
+  }
+  const hy = p.hizYavasla;
+  const yumusak = pl.insulin || pl.tabanaTakildi || (hizliKapali(p) && p.hiz > HIZLI_SINIR.enCok)
+    || (hy && hy.yeni < hy.once && gunFarki(hy.tarih, pzt) < HIZ_KILIT_GUN) || s.plan?.yogunMod?.acik;
+  if (yumusak) return 'Güvenlik sınırın nedeniyle kapalı';
+  return esnekKesinti(ESNEK.secenek[0], p, pl) ? null : 'Günlük açığın sınırda; daha yavaş bir hızda açılır';
+}
+// Saf: hafta içi bir günden gerçekte kısılan kcal (10'un katı); güvenlik sınırına kadar. Sınıra 50 kcal'den az yer kaldıysa
+// 0: 10–40 kcal'lik oynama anlamsız, ayar kapalı görünür.
+export function esnekKesinti(kcal, p, pl) {
+  const taban = p.cinsiyet === 'k' ? 1200 : 1500;
+  const enAz = Math.ceil(Math.max(taban, pl.tdee - Math.min(1000, pl.tdee * 0.3)) / 10) * 10;
+  const k = Math.min(kcal, Math.floor((pl.hedef - enAz) / 10) * 10);
+  return k >= ESNEK.enAz ? k : 0;
+}
+// Günün hedefine eklenen fark (kcal): eksi, sıfır ya da artı. Yalnız gunHedefi ve planGunu kullanır, ekranlar gösterir.
+export function esnekFark(a, pl = plan(), s = store.get()) {
+  const kcal = esnekSecimi(s.profil, a);
+  if (!kcal) return 0;
+  const g = tarihten(a).getDay();
+  const kat = ESNEK.az.includes(g) ? -1 : ESNEK.fazla.includes(g) ? ESNEK.az.length / ESNEK.fazla.length : 0;
+  return !kat || esnekEngel(s.profil, pl, a, s) ? 0 : kat * esnekKesinti(kcal, s.profil, pl);
 }
 
 // Kalori bandı (Denetim 8 / A5, K3): grafiklerdeki "Hedefte (±%7)" bandı ve haftanın özetindeki "hedefi aşmadın" sayımı
@@ -1065,6 +1200,43 @@ export function seriDurumu(bugun = anahtar(), s = store.get()) {
   return { gun, donduruldu, donus };
 }
 export const seri = () => seriDurumu().gun;
+
+// ---------- Tutarlılık oranı ve kayıt takvimi (ANA_PLAN §5 madde 4 ve 5, Ö-04) ----------
+// Seri yerine geçmez, yanında durur: tek boş gün oranı yalnız biraz oynatır. Kayıt tanımı seriyle aynı (kayitGunu: öğün,
+// su ya da tartı). Pencere: son 28 gün; bugün henüz bir şey yazılmadıysa dünde biter (süren gün eksik sayılmaz). Kiloa
+// 28 günden kısa süredir kullanılıyorsa payda başlangıçtan bu yana geçen gündür.
+export const TUTARLILIK = { gun: 28, hafta: 12 };
+// Kullanımın ilk günü: kurulum günü ya da ondan önceye yazılmış ilk öğün / su günü. Kurulumdan önceki tartılar (içe
+// aktarılan geçmiş) günü geriye çekmez; kayıt yoksa ve kurulum günü bilinmiyorsa ilk tartı.
+export function kullanimBasi(bugun = anahtar(), s = store.get()) {
+  const kurulum = s.profil?.baslangicTarih || null;
+  const ilk = Object.keys(s.gunler || {}).filter((a) => a <= bugun && (!kurulum || a < kurulum) && (gunToplam(a).kayit > 0 || (s.gunler[a]?.su || 0) > 0)).sort()[0];
+  return ilk || kurulum || s.tarti?.[0]?.t || null;
+}
+// { yazilan, gun, oran, bas, bit }; henüz sayılacak gün yoksa gun 0
+export function tutarlilik(bugun = anahtar(), s = store.get()) {
+  const bas0 = kullanimBasi(bugun, s);
+  const bit = kayitGunu(bugun, s) ? bugun : gunEkle(bugun, -1);
+  if (!bas0 || bas0 > bit) return { yazilan: 0, gun: 0, oran: 0, bas: null, bit: null };
+  const bas = [bas0, gunEkle(bit, -(TUTARLILIK.gun - 1))].sort()[1];
+  const gun = gunFarki(bas, bit) + 1;
+  let yazilan = 0;
+  for (let i = 0; i < gun; i++) if (kayitGunu(gunEkle(bas, i), s)) yazilan++;
+  return { yazilan, gun, oran: yazilan / gun, bas, bit };
+}
+// Son 12 haftanın günleri, pazartesiden pazara, eski haftadan bu haftaya. Durum: 'tam' (tamamlanmis: üç ana öğün ya da
+// "Günü tamamla"), 'kayit' (bir şey yazıldı), 'bos', 'bugun' (bugün, henüz kayıt yok), 'once' (kullanımdan önce), 'ileri'.
+export function kayitTakvimi(bugun = anahtar(), s = store.get(), hafta = TUTARLILIK.hafta) {
+  const bas = kullanimBasi(bugun, s);
+  const ilk = gunEkle(haftaBasi(bugun), -7 * (hafta - 1));
+  const gunler = Array.from({ length: hafta * 7 }, (_, i) => {
+    const t = gunEkle(ilk, i);
+    const durum = t > bugun ? 'ileri' : !bas || t < bas ? 'once' : tamamlanmis(t) ? 'tam' : kayitGunu(t, s) ? 'kayit' : t === bugun ? 'bugun' : 'bos';
+    return { t, durum };
+  });
+  const say = (...d) => gunler.filter((g) => d.includes(g.durum)).length;
+  return { gunler, hafta, tam: say('tam'), yazilan: say('tam', 'kayit'), gun: say('tam', 'kayit', 'bos') };
+}
 
 // ---------- Adım (Prompt R3): uyarlanan hedef, özet, kaynak ----------
 // Uyarlanan hedef (kademeli artış koçu): son 7 günün ortalaması + 500, 500'e yuvarlı, en az 3.000, en çok 10.000; veri yoksa 5.000.
@@ -1150,11 +1322,32 @@ export function adimKaynagi(tarih = anahtar(), s = store.get()) {
   const g = s.gunler?.[tarih];
   if (!g?.adim) return null;
   if (g.adimKaynak === 'hc') {
-    const saat = s.hc?.sonSenk ? new Date(s.hc.sonSenk).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : null;
+    // 1202/ayar: eşitleme bugün değilse gün de yazılır ("dün 05:07"; yalnız saat bugünkü sanılıyordu)
+    const senk = s.hc?.sonSenk ? new Date(s.hc.sonSenk) : null, fark = senk ? gunFarki(anahtar(senk), tarih) : 0;
+    const gunu = fark === 1 ? 'dün ' : fark > 1 ? `${senk.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })} ` : '';
+    const saat = senk ? gunu + senk.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : null;
     const yer = s.profil.saat && s.profil.saat !== 'yok' ? 'Saatinden' : 'Health Connect';
     return saat && tarih === anahtar() ? `${yer}, ${saat}` : yer;
   }
   return 'Elle girildi';
+}
+
+// 1202/ayar, Y8a (ANA_PLAN §4.2 a): Health Connect'in son eşitlemesi 24 saatten eskiyse { zaman, saat }, değilse null.
+// Bugün'deki adım kutusunda "!" bununla çıkar. Bağlı değilse, adım okuma kapalıysa ya da adım elle giriliyorsa (bugünün,
+// bugün boşsa son 7 günün en yakın adımı elle yazılmışsa) null. Saf: simdi verilebilir.
+export const ESITLEME_ESKI_SAAT = 24;
+export function eskiEsitleme(s = store.get(), simdi = new Date()) {
+  const hc = s.hc;
+  if (!hc?.bagli || hc.oku?.adim === false || !hc.sonSenk) return null;
+  const bugun = anahtar(simdi);
+  for (let i = 0; i < 7; i++) {
+    const g = s.gunler?.[gunEkle(bugun, -i)];
+    if (!(g?.adim > 0)) continue;
+    if (g.adimKaynak !== 'hc') return null;
+    break;
+  }
+  const saat = (simdi.getTime() - new Date(hc.sonSenk).getTime()) / 3600000;
+  return saat > ESITLEME_ESKI_SAAT ? { zaman: hc.sonSenk, saat: Math.floor(saat) } : null;
 }
 
 // ---------- Sıra 6 (Koç paketi 2): "Planım", 30 günlük rutin ----------
@@ -1268,7 +1461,7 @@ export function planGunu(tarih = anahtar(), s = store.get(), { pl = null, bugun 
   const hp = s.haftalikPlan;
   const slotlar = hp?.gunler?.[tarih] && Object.values(hp.gunler[tarih]).some((x) => x?.length) ? hp.gunler[tarih] : null;
   let hedef = null;
-  if (!kayit && !ogrenme) { const pp = pl || plan(p); hedef = gelecek ? pp.hedef : gunHedefi(tarih, pp); }
+  if (!kayit && !ogrenme) { const pp = pl || plan(p); hedef = gelecek ? pp.hedef + esnekFark(tarih, pp, s) : gunHedefi(tarih, pp); }
   const ogunler = { slotlar, hedef, bant: hedef ? { alt: Math.round(hedef * (1 - PLAN.ogunPay)), ust: Math.round(hedef * (1 + PLAN.ogunPay)) } : null, ogrenme };
 
   // Ölçüm: her sabah tartı (kayıt modunda haftada bir); ölçü günü başlangıç programındaki gün (1, 14, 28; sonra 14 günde bir);

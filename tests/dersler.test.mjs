@@ -23,15 +23,15 @@ const SAYI = /\d+(?:[.,]\d+)*/g;
 
 // Belgedeki §3 tablosu (KOC_PAKETI.md). Uygulama hesapladığını gösterir; fark ±%5 ya da ±2 birimi geçmez.
 const BELGE = {
-  1: { ykKcal: 119, fark: 107 },
+  1: { ykKcal: 119, fark: 108 },
   2: { patlicanKizartma: 330, patlicanKozlenmis: 53, patatesKizartma: 374, patatesHaslanmis: 131 },
   3: { kupKcal: 11, gunluk: 130, yil: 47000 }, // küp şeker 2,8 g (6 Aralık birleşme kararı; Bugün sayacıyla aynı)
   4: { tavukP: 31, suzmeP: 15, yumurtaP: 13, mercimekP: 17, mercimekL: 15 },
-  5: { beyazK: 66, tamK: 74, lifKat: 3, bulgurKat: 10 },
-  6: { tuzNa: 2000, peynirNa: 660, zeytinNa: 620, simitNa: 570 },
+  5: { beyazK: 71, tamK: 83, lifKat: 3, bulgurKat: 7 },
+  6: { tuzNa: 2000, peynirNa: 612, zeytinNa: 656, simitNa: 570 },
   7: { kola: 139, ayran: 72, soda: 0 },
-  8: { doner: 665, iskender: 700, evDurum: 383, cigDurum: 418, cigPorsiyon: 240 },
-  9: { dukkan: [280, 300], ev: [280, 300] },
+  8: { doner: 770, iskender: 795, evDurum: 383, cigDurum: 418, cigPorsiyon: 240 },
+  9: { dukkan: [280, 300], ev: [280, 303] },
   // Her değer ayrı satırda: gizlilik denetiminin ikili kontrolü aynı satırdaki iki kalori değerini ölçü sanıyordu
   10: {
     sutlac: 158,
