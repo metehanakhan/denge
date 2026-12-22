@@ -22,7 +22,7 @@ export const ANLATIM = {
   'duvar-plank': f(4, [[2, 'Dümdüz dur', 'Karnını sık, ön kolların duvarda', 'al'], [4, 'Nefesini tutma', 'Kalçan ne geride ne önde', 'ver']],
     [['Karın', 1], ['Omuz', 0]], [['Nefesi tutmak', 'Sakin nefes al, sakin ver'], ['Kalçayı geride bırakmak', 'Karnını sık, bedenini tek çizgiye getir']]),
   basamak: f(5.2, [[1.0, 'Ayağını bas', 'Tabanının tamamı basamakta', 'al'], [2.7, 'İterek çık', 'Topuğundan güç al, dik dur', 'ver'], [5.2, 'Kontrollü in', 'Aynı ayakla başla, acele etme', 'al']],
-    [['Ön bacak', 1], ['Kalça', 1]], [['Arkadaki ayakla zıplamak', 'Yükselten bacak basamaktaki olsun'], ['Yarım basmak', 'Tabanının tamamını basamağa koy']]),
+    [['Ön bacak', 1], ['Kalça', 1], ['Arka bacak', 0]], [['Arkadaki ayakla zıplamak', 'Yükselten bacak basamaktaki olsun'], ['Yarım basmak', 'Tabanının tamamını basamağa koy']]),
   superman: f(7.2, [[1.2, 'Çaprazı kaldır', 'Bir kol ve karşı bacak, birkaç santim', 'ver'], [2.7, 'Bekle', 'Enseni uzun tut, yere bak', 'dogal'], [3.6, 'İndir', 'Yavaşça', 'al'], [4.8, 'Öbür çapraz', 'Diğer kol ve bacak', 'ver'], [6.3, 'Bekle', 'Kalçan yerde kalsın', 'dogal'], [7.2, 'İndir', 'Yavaşça', 'al']],
     [['Bel', 1], ['Kalça', 0], ['Sırt', 0]], [['Çok yükseğe kaldırmak', 'Birkaç santim yeter'], ['Başı geriye atmak', 'Alnın havluya yakın, yere bak']]),
   // ---- Direnç lastiği
@@ -40,7 +40,7 @@ export const ANLATIM = {
     [['Kalçanın yanı', 1], ['Kalça', 0], ['Ön bacak', 0]], [['Ayakları tamamen birleştirmek', 'Lastik hep gergin kalsın'], ['Dizleri kilitlemek', 'Hafif çömelik dur']]),
   // ---- Step tahtası
   'step-cik': f(5.2, [[1.0, 'Step’e bas', 'Tabanının tamamı tahtada', 'al'], [2.7, 'İterek çık', 'Dik dur, karşıya bak', 'ver'], [5.2, 'Kontrollü in', 'Aynı ayakla başla', 'al']],
-    [['Ön bacak', 1], ['Kalça', 1]], [['Kenara basmak', 'Ayağın tahtanın ortasında olsun'], ['Yere çarparak inmek', 'Sessizce, yavaşça in']]),
+    [['Ön bacak', 1], ['Kalça', 1], ['Arka bacak', 0]], [['Kenara basmak', 'Ayağın tahtanın ortasında olsun'], ['Yere çarparak inmek', 'Sessizce, yavaşça in']]),
   'step-dokunus': f(2.8, [[1.4, 'Bir ayak dokun', 'Parmak ucunla hafifçe dokun', 'dogal'], [2.8, 'Öbür ayak dokun', 'Kolların da çalışsın', 'dogal']],
     [['Ön bacak', 1], ['Kalça', 0]], [['Ağırlığı öne vermek', 'Ağırlığın yerdeki ayakta kalsın'], ['Öne eğilmek', 'Gövden dik olsun']]),
   'step-yan': f(5, [[.95, 'Yandan bas', 'Step’e yakın ayağınla', 'al'], [2.6, 'Yüksel', 'Öbür ayağını yanına getir', 'ver'], [5, 'Kontrollü in', 'Önce sonradan çıkan ayak', 'al']],
