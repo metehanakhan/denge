@@ -2920,3 +2920,11 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Birleşimde: zincir kafe poğaçası kafe rafında; menü ve süzgeç şeritlerine kenar soluklaştırma; ürün görseli test sınırı 40 KB (320 px, kalite).
 - Kapılar: birim 1166/1167 (kalan katalog boyut testi düzeltildi), tam taşma temiz (74 yer × 3 genişlik × 2 profil), duman 27/28 (düşen K7 taşma düzeltildi, tam taşma ile doğrulandı).
 - Akşama kalan: zemin turu (4.400 görsel), bulunan 114 görselin işlenmesi, el/masa/çoklu paket denetimi, görselsiz 650 yemek ve 21 tarif, 7 gözle yanlış tarif kartı, urun-kayit.py yineleme hatası, APK boyutu.
+
+## Mebran anlatsın (22 Aralık, dal `claude/mebran-anlat`) (ONAY BEKLİYOR; push yok)
+
+- Yeni: karttaki küçük yüze dokununca Mebran'ın topu karta gelip balonda anlatır (`js/mebraAnlat.js`, konular
+  `js/mebraAnlatKonu.js`, tasarım `docs/tasarim/MEBRAN_ANLAT.md`). Düğme ekranlara bu dalda konmadı.
+- Kalktı: kendiliğinden konuşan ipucu balonu ve Ayarlar > Asistan'daki anahtarı. Rozet penceresi, sağlık uyarıları ve
+  topun hareketleri duruyor; kutlama anında top sessizce takla atar.
+- Görüntüler: `docs/tasarim/onay/mebran-anlat/` (iki tema, 360 ve 412 px).
