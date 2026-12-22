@@ -1,4 +1,5 @@
 // Koçluk katmanı ekran parçaları: "neden yedim?" bloğu, eğer–o zaman kartı ve düzenleyicisi, plato ve içgörü kartları.
+import { simgeKutusu } from './simgeler.js';
 import { anahtar, store, gunEkle, gunFarki, gunOku } from './store.js';
 import { hizliKayip, asiriKisitlama, HIZLAR, plan, gunToplam, tamamlanmis, kayitModu, kiloOzeti } from './calc.js';
 import { kocKarti, aralikSeridi, gunNoktalari, gunCubuklari } from './kocKarti.js';
@@ -33,7 +34,7 @@ export function egerKarti(a = anahtar()) {
   const l = bugunkuPlanlar(a);
   if (!l.length) return '';
   return `<section class="kart eger-kart">
-    <div class="kart-bas">${ikon('ampul')}<h2>Planın hazır</h2></div>
+    <div class="kart-bas">${simgeKutusu('ampul', 32)}<h2>Planın hazır</h2></div>
     ${l.map((p) => `<div class="eger-satir"><p><span class="ikincil">Eğer</span> ${esc(p.eger)}<br><span class="ikincil">o zaman</span> <b>${esc(p.o)}</b></p>
       <button class="metin-dugme soluk-d" data-eger-gizle="${p.id}">Bugün tamam</button></div>`).join('')}
   </section>`;
@@ -99,7 +100,7 @@ export function platoKarti() {
   const p = plato();
   if (!p) return '';
   return `<section class="kart genis plato-kart">
-    <div class="kart-bas">${ikon('bilgi')}<h2>${p.gun >= 14 ? 'Tartı 2 haftadır yerinde' : `Tartı ${p.gun} gündür yerinde`}</h2></div>
+    <div class="kart-bas">${simgeKutusu('hakkinda', 32)}<h2>${p.gun >= 14 ? 'Tartı 2 haftadır yerinde' : `Tartı ${p.gun} gündür yerinde`}</h2></div>
     <p class="ikincil">Son ${p.gun} günün tartıları düz bir çizgide (iki haftada ${Math.abs(p.degisim).toFixed(1).replace('.', ',')} kg); plato normaldir. <button class="hikaye-bag" data-hikaye="neden-plato">Neden?</button></p>
     ${/* Diyetisyen denetimi P1-3: kilo kartı "−0,7 kg bu hafta" derken bu kart "0,0 kg" diyordu; trend geriden gelir */ ''}
     ${(kiloOzeti()?.haftalik ?? 0) <= -0.2 ? '<p class="ikincil kucuk">Trend, tartının birkaç gün gerisinden gelir.</p>' : ''}
@@ -279,11 +280,10 @@ export function icgoruKocKarti(ic, a = anahtar(), { sinif = '' } = {}) {
   if (!ic) return '';
   const gunler = Array.from({ length: 7 }, (_, i) => gunEkle(a, i - 6));
   const dilim = ic.enDilim && ic.enDilim.kcal >= ic.kcal * 0.4 ? DILIM_AD[ic.enDilim.id] : '';
-  // Tek cümle: açlık > en sık neden > "neden yedin?" daveti > kayıt özeti
+  // Tek cümle: açlık > en sık neden > kayıt özeti
   const cumle = ic.aclikYuksek >= 2 ? `${ic.aclikYuksek} kez çok acıktın; ara öğünü önceden planla.`
     : ic.enSik && ic.etiketli >= 3 ? `En sık neden ${nedenAd(ic.enSik.id).toLocaleLowerCase('tr')}; bir plan yazmayı dene.`
-    : ic.adet >= 3 ? 'Ara öğün eklerken “Neden yedin?” sorusuna dokun.'
-    : ic.adet ? `${ic.adet} kayıt${dilim ? `, çoğu ${dilim}` : ''}.` : 'Yediysen yazmayı unutma.';
+    : ic.adet ? `7 günde ${ic.adet} ara öğün yazdın${dilim ? `, çoğu ${dilim}` : ''}.` : 'Yediysen yazmayı unutma.';
   const soru = ayrintiSoru(`icgoru-${a}`, 'Ara öğün içgörüsü', (C) => ic.cumleler.map((m, i) => ({
     gorsel: i === 0 ? C.sayiKart(`${sayi(ic.kcal)} kcal`, `${ic.adet} kayıt, 7 gün`) : /açlığın/i.test(m) ? C.aclikOlcegi(8) : C.egerO(),
     baslik: ['Son 7 günün ara öğünleri', 'Koçun önerisi', 'Açlığın'][i] || 'Koçun önerisi', metin: m,

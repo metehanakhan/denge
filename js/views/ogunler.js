@@ -1,4 +1,5 @@
 // Öğünler: günün kayıtları, öğün bütçeleri, haftalık bütçe, hazır menüler ve kalan kaloriye göre öneriler.
+import { simgeKutusu } from '../simgeler.js';
 import { store, anahtar, OGUNLER, gunOku, gunEkle, gun, uid, ramazanMi, kalemleriCikar, ogunBelirtme } from '../store.js';
 import { sodyumHedefi, plan, gunToplam, ogunToplam, gunHedefi, ogunButceleri, haftalikButce } from '../calc.js';
 import { disaridaGunu } from '../calc.js'; // Y6: dışarıda yemek günü (akşam payı, protein ağırlıklı öneri, ertesi gün dili)
@@ -277,7 +278,7 @@ export function render(kok) {
   // K8: öneriler kapalı ayrıntı kartı (Bugün'den ?oneri= ile gelinirse açık); açıklama paragrafı yok
   const oneriKart = `
     <details class="kart genis ayrinti-kart" data-oneri-kart${oneriAcik ? ' open' : ''}>
-      <summary class="kart-bas">${ikon('ampul')}<h2>${ogrenme ? 'Dengeli seçenekler' : kalan > 80 ? `${sayi(kalan)} kcal için öneriler` : 'Bugünkü hedefe ulaştın'}</h2>${ikon('sag', 'k ayrinti-ok')}</summary>
+      <summary class="kart-bas">${simgeKutusu('ampul', 32)}<h2>${ogrenme ? 'Dengeli seçenekler' : kalan > 80 ? `${sayi(kalan)} kcal için öneriler` : 'Bugünkü hedefe ulaştın'}</h2>${ikon('sag', 'k ayrinti-ok')}</summary>
       <div data-oneri-ic>${oneriAcik ? oneriIci() : ''}</div>
     </details>`;
 

@@ -9,8 +9,8 @@ import { simgeKutusu } from './simgeler.js';
 import { BOLGELER } from './content.js';
 // 119/ilerleme: (?) düğmeleri kaldırıldı (açıklama sekme başındaki tek "sor" girişiyle asistanda); "Bu hafta" kutularında
 // yedi günlük küçük çubuklar
-import { haftaCubuklari } from './ilerlemeGrafik.js';
-import { ikon, esc, sayi, ondalikSabit, mezura, isaretli, sayfaAc } from './ui.js';
+import { inisCizgisi } from './ilerlemeGrafik.js';
+import { ikon, esc, sayi, ondalikSabit, mezura, isaretli, sayfaAc, gunKisa } from './ui.js';
 
 export const SEKMELER = [
   { id: 'ozet', ad: 'Özet' },
@@ -58,28 +58,27 @@ export function kiloOzetKarti(s = store.get(), bugun = anahtar()) {
   const kOz = kiloOzeti(s, { bugun });
   const km = kiloMetinleri(kOz);
   const bugunTarti = s.tarti.find((x) => x.t === bugun);
-  const mini = () => {
-    // 119/ilerleme: küçük çizgide beklenen yol bandı yok (trend ve tartılar yeter; band büyük grafikte)
-    const l = kOz.noktalar;
-    return miniBolge(l.map((x) => x.trend), { soluk: l.map((x) => x.kg), tarihler: l.map((x) => x.t), yAralik: kOz.yAralik, renk: 'var(--mezura-kenar)', bantRenk: 'var(--g-bant)', genislik: 140, yukseklik: 52, etiket: `Son 30 gün: ${km.etiket}` });
-  };
+  // "Ufuk" (22 Aralık): Özet'in sahnesi. Büyük söz son tartı; altında trend çizgisi sahnenin alt kenarı olur (kiloOzetCiz)
   return `
-    <section class="kart kilo-kart ozet-kilo${kOz?.ilkHafta ? ' ilk-hafta' : ''}" data-tur="kilo-ozet">
-      <div class="pk-bas"><h2>${simgeKutusu('kilo', 32)}Kilo</h2><button type="button" class="metin-dugme" data-ilerleme-sekme="kilo">Grafik</button></div>
+    <section class="kilo-kart ozet-kilo gok genis${kOz?.ilkHafta ? ' ilk-hafta' : ''}" data-gok="inis" data-tur="kilo-ozet">
+      <div class="inis-ust">
       ${kOz ? `
         <div class="kilo-ana">
           <div><div class="kutu-deger">${km.deger}<span class="birim">kg</span></div>
             <div class="kutu-not">${km.alt}</div></div>
-          ${kOz.ilkHafta ? '' : `<div class="kilo-sag">${kiloCipi(km)}${mini()}</div>`}
-        </div>
-        ${kOz.ilkHafta ? `<div class="kilo-noktalar" data-ozet-noktalar></div><p class="ikincil kucuk kilo-not">${km.not}</p>` : ''}` : '<p class="ikincil">İlk tartını gir.</p>'}
-      <button type="button" class="kutu-eylem kilo-tarti" data-tarti${bugunTarti ? ` aria-label="Bugün ${ondalikSabit(bugunTarti.kg)} kg, düzenle"` : ''}>${ikon('terazi', 'k')} ${bugunTarti ? 'Düzenle' : 'Tartı'}</button>
+          ${kOz.ilkHafta ? '' : `<div class="kilo-sag">${kiloCipi(km)}</div>`}
+        </div>` : '<p>İlk tartını gir.</p>'}
+        <div class="inis-eylem"><button type="button" class="sahne-dugme kilo-tarti" data-tarti${bugunTarti ? ` aria-label="Bugün ${ondalikSabit(bugunTarti.kg)} kg, düzenle"` : ''}>${ikon('terazi', 'k')} ${bugunTarti ? 'Düzenle' : 'Tartı'}</button><button type="button" class="sahne-dugme" data-ilerleme-sekme="kilo">Grafik</button></div>
+      </div>
+      ${kOz ? (kOz.ilkHafta ? `<div class="kilo-noktalar" data-ozet-noktalar></div><p class="kucuk kilo-not">${km.not}</p>` : '<div class="inis-kap" data-ozet-inis></div>') : ''}
     </section>`;
 }
 export function kiloOzetCiz(kok, s = store.get(), bugun = anahtar()) {
+  const kOz = kiloOzeti(s, { bugun });
+  const inis = kok.querySelector?.('[data-ozet-inis]');
+  if (inis && kOz) grafikYerlestir(inis, (w) => inisCizgisi({ noktalar: kOz.noktalar, yAralik: kOz.yAralik, genislik: w, etiket: `Son 30 gün: ${kiloMetinleri(kOz).etiket}` }));
   const el = kok.querySelector?.('[data-ozet-noktalar]');
   if (!el) return;
-  const kOz = kiloOzeti(s, { bugun });
   if (kOz?.ilkHafta) grafikYerlestir(el, (w) => tartiNoktalari(kOz.noktalar, { yAralik: kOz.yAralik, genislik: w, yukseklik: 52, etiket: kiloMetinleri(kOz).etiket, renk: 'var(--mezura-kenar)' }));
 }
 
@@ -124,20 +123,41 @@ export function buHaftaVerisi(s = store.get(), bugun = anahtar()) {
   };
   return { kayitGun, kalori: ort(kal), kaloriGun: kal.length, adim: ort(adim), adimGun: adim.length, gunluk };
 }
-export function buHaftaKarti(v, { paylas = true } = {}) {
-  const kutu = (etiket, deger, birim, cizim = '') => `<div><div class="etiket">${etiket}</div><div class="deger">${deger}${deger !== '—' && birim ? `<small>${birim}</small>` : ''}</div>${cizim}</div>`;
-  const g = v.gunluk;
-  const kayitNoktalari = g ? `<span class="bh-gunler" aria-hidden="true">${g.kayit.map((k) => `<i${k ? ' class="dolu"' : ''}></i>`).join('')}</span>` : '';
+// "Ufuk" (22 Aralık): üç kutu yerine tek hikâye. Üstte seçili ölçünün büyük sayısı ve hedefe göre tek cümle, ortada yedi
+// günün sütunları (hedef çizgisi hepsinin üstünden geçer), altta ölçü seçimi: Kalori, Adım, Kayıt. Seçim ekran açık
+// kaldıkça hatırlanır (haftaOlcusu). hedef: { kalori, adim } (yoksa çizgi ve cümle yok: öğrenme haftası, kayıt modu).
+export const HAFTA_OLCULERI = ['kalori', 'adim', 'kayit'];
+let haftaOlcusu = 'kalori';
+export const haftaOlcusuYaz = (o) => { if (HAFTA_OLCULERI.includes(o)) haftaOlcusu = o; };
+export function buHaftaKarti(v, { paylas = true, hedef = {}, bugun = anahtar() } = {}) {
+  const g = v.gunluk, gunler = Array.from({ length: 7 }, (_, i) => gunEkle(bugun, i - 6));
+  const fark = (ort, h, alti, ustu) => (ort == null || !h ? '' : Math.abs(ort - h) < h * 0.03 ? 'Tam hedefinde' : `Hedefin ${sayi(Math.abs(ort - h))} ${ort < h ? alti : ustu}`);
+  const O = {
+    kalori: { ad: 'Kalori', deger: v.kalori != null ? sayi(v.kalori) : '—', birim: 'kcal', soz: fark(v.kalori, hedef.kalori, 'altında', 'üstünde'), d: g.kalori, h: hedef.kalori },
+    adim: { ad: 'Adım', deger: v.adim != null ? sayi(v.adim) : '—', birim: 'adım', soz: fark(v.adim, hedef.adim, 'altında', 'üstünde'), d: g.adim, h: hedef.adim },
+    kayit: { ad: 'Kayıt', deger: `${v.kayitGun}/7`, birim: 'gün', soz: v.kayitGun === 7 ? 'Hiç gün atlamadın' : '', d: g.kayit.map((k) => (k ? 1 : 0)), h: null },
+  };
+  const panel = (id) => {
+    const o = O[id], tavan = Math.max(...o.d, o.h || 0, 1) * (o.h ? 1.04 : 1), yuz = (x) => Math.round((x / tavan) * 100);
+    return `<div class="bh-panel" data-bh-panel="${id}"${id === haftaOlcusu ? '' : ' hidden'}>
+        <p class="bh-soz"><b>${o.deger}</b><span>${o.birim}${o.soz ? `<small>${o.soz}</small>` : ''}</span></p>
+        <div class="bh-sutunlar ${id}" role="img" aria-label="${esc(`${o.ad}, son 7 gün: ${o.d.map((x, i) => `${gunKisa(gunler[i])} ${id === 'kayit' ? (x ? 'var' : 'yok') : sayi(x)}`).join(', ')}`)}"${o.h ? ` style="--hedef:${yuz(o.h)}%"` : ''}>${o.d.map((x, i) => `<span class="${[x ? 'd' : '', o.h && x >= o.h ? 'tam' : '', i === 6 ? 'simdi' : ''].filter(Boolean).join(' ')}"><i style="--h:${x ? Math.max(9, yuz(x)) : 0}%;--i:${i}"></i></span>`).join('')}</div>
+      </div>`;
+  };
   return `
     <section class="kart genis bu-hafta" data-tur="bu-hafta">
-      <div class="kart-bas"><h2>Bu hafta</h2></div>
-      <div class="istatistik uclu-ist">
-        ${kutu('Kalori ort.', v.kalori != null ? sayi(v.kalori) : '—', '', g ? haftaCubuklari(g.kalori) : '')}
-        ${kutu('Adım ort.', v.adim != null ? sayi(v.adim) : '—', '', g ? haftaCubuklari(g.adim) : '')}
-        ${kutu('Kayıt günü', `${v.kayitGun}/7`, '', kayitNoktalari)}
-      </div>
-      ${paylas ? `<button type="button" class="metin-dugme bh-paylas" data-hafta-paylas aria-label="Haftayı paylaş">${ikon('paylas', 'k')} Paylaş</button>` : ''}
+      <div class="kart-bas"><h2>Bu hafta</h2>${paylas ? `<button type="button" class="ikon-dugme sag bh-paylas-d" data-hafta-paylas aria-label="Haftayı paylaş">${ikon('paylas', 'k')}</button>` : ''}</div>
+      ${HAFTA_OLCULERI.map(panel).join('')}
+      <div class="bh-gunadi" aria-hidden="true">${gunler.map((t, i) => `<span${i === 6 ? ' class="simdi"' : ''}>${gunKisa(t)}</span>`).join('')}</div>
+      <div class="bh-secim" role="group" aria-label="Ölçü">${HAFTA_OLCULERI.map((id) => `<button type="button" class="${id}" data-bh="${id}" aria-pressed="${id === haftaOlcusu}">${O[id].ad}<b>${O[id].deger}</b></button>`).join('')}</div>
     </section>`;
+}
+// Dokununca kart yeniden çizilmeden panel değişir
+export function haftaOlcusuSec(dugme) {
+  const kart = dugme.closest('.bu-hafta'), id = dugme.dataset.bh;
+  haftaOlcusuYaz(id);
+  for (const p of kart.querySelectorAll('[data-bh-panel]')) p.hidden = p.dataset.bhPanel !== id;
+  for (const b of kart.querySelectorAll('[data-bh]')) b.setAttribute('aria-pressed', b === dugme);
 }
 
 // ---------- Beslenme: protein ortalaması ----------
@@ -172,7 +192,7 @@ export function olcuRozetKarti(tumListe, { tum = false } = {}) {
   const liste = tum ? tumListe : tumListe.filter((x) => secili.has(x.id));
   return `
     <section class="kart olcu-rozet-kart" data-tur="olcu-rozet">
-      <div class="kart-bas">${ikon('mezura')}<h2>İlk ölçümden bu yana</h2></div>
+      <div class="kart-bas">${simgeKutusu('olcu', 32)}<h2>İlk ölçümden bu yana</h2></div>
       <div class="liste">${liste.map((x) => `<button type="button" class="liste-ogesi olcu-satir" data-olcu-sec="${x.id}" aria-label="${esc(x.ad)}: ilk ölçümden ${isaretli(x.fark)} cm">
         <span class="esnek"><b>${esc(x.ad)}</b></span>
         ${miniBolge(x.son4, { renk: 'var(--g-bant)', genislik: 56, yukseklik: 22 })}

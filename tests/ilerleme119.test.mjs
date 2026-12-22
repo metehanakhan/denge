@@ -84,7 +84,7 @@ test('kilo grafiği: az veride boş durum; 360 px dar ekranda da etiketler çizi
 test('kalori çubukları: her gün bir yuva, bölge rengi (kırmızı yok), kayıtsız gün tabanda; öğrenme haftasında tek renk', () => {
   const g = [0, 1, 2, 4, 5].map((i, k) => ({ t: gun(i), y: [1700, 2050, 2400, 1950, 1800][k] }));
   const svg = G.kaloriCubuklari({ gunler: g, bas: gun(0), bit: gun(6), bant: { alt: 1900, ust: 2200 }, genislik: 328 });
-  assert.equal((svg.match(/<path class="ilg-kc /g) || []).length, 5);
+  assert.equal((svg.match(/<rect class="ilg-kc /g) || []).length, 5);
   assert.equal((svg.match(/class="ilg-kc-bos"/g) || []).length, 2, '3. ve 6. gün kayıtsız');
   assert.match(svg, /ilg-kc-alt/); assert.match(svg, /ilg-kc-aralik/); assert.match(svg, /ilg-kc-ust/);
   assert.match(svg, /data-deger="2\.400 kcal" data-durum="Hedefin üstünde"/);
@@ -104,15 +104,17 @@ test('giriş canlandırması: trend çizilir, hareket azaltmada yok; renkler de�
   assert.ok(!/text-transform:\s*uppercase/.test(BLOK));
 });
 
-test('"Bu hafta": yedi günlük çubuklar ve kayıt noktaları; birim sayının altında (yan yana kutudan taşıyordu)', () => {
-  const svg = G.haftaCubuklari([1800, 0, 2100, 1950, null, 2000, 0]);
-  assert.equal((svg.match(/<rect class="ilg-hc/g) || []).length, 7);
-  assert.equal((svg.match(/class="ilg-hc bos"/g) || []).length, 3);
-  assert.match(svg, /aria-hidden="true"/);
-  assert.match(BLOK, /\.bu-hafta \.uclu-ist \.deger small \{ display: block;/);
-  const S = oku('js/ilerlemeSekme.js');
-  assert.match(S, /haftaCubuklari\(g\.kalori\)/);
-  assert.match(S, /class="bh-gunler" aria-hidden="true"/);
+test('"Bu hafta": seçili ölçünün yedi sütunu, hedef çizgisi, bugün işaretli; boş gün sütunsuz; ekran okuyucuya tek cümle', async () => {
+  const S = await import('../js/ilerlemeSekme.js');
+  const v = { kayitGun: 5, kalori: 1950, adim: 6000, gunluk: { kalori: [1800, 0, 2100, 1950, 0, 2000, 900], adim: [6000, 0, 6000, 6000, 0, 6000, 0], kayit: [1, 0, 1, 1, 0, 1, 1] } };
+  const h = S.buHaftaKarti(v, { hedef: { kalori: 2000, adim: 6000 }, bugun: '2026-12-22' });
+  const kal = /<div class="bh-sutunlar kalori"[\s\S]*?<\/div>/.exec(h)[0];
+  assert.equal((kal.match(/<i style="--h:/g) || []).length, 7);
+  assert.equal((kal.match(/--h:0%/g) || []).length, 2, 'kayıtsız iki gün');
+  assert.match(kal, /class="[^"]*simdi"><i[^>]*><\/i><\/span><\/div>$/, 'son sütun bugün');
+  assert.match(kal, /aria-label="Kalori, son 7 gün: Çar 1\.800, Per 0, Cum 2\.100/);
+  assert.match(h, /Tam hedefinde/, 'yüzde 3 içinde kalan fark söylenmez');
+  assert.match(h, /class="bh-gunadi" aria-hidden="true"/);
 });
 
 test('ipucusuz: İlerleme kaynaklarında (?) düğmesi ve ilk açılış balonu yok; ortak kartların (?) düğmesi panelde gizli', () => {

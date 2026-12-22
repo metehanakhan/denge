@@ -678,7 +678,7 @@ export function gorevKarti(a) {
   };
   return `
     <section class="kart gorev-kart genis ${hepsi ? 'bitti' : ''}">
-      <div class="kart-bas">${ikon('yildiz')}<h2>Bugünün görevi</h2>
+      <div class="kart-bas">${simgeKutusu('yildiz', 32)}<h2>Bugünün görevi</h2>
         <button class="rozet sag" data-program style="border:0">${gg.rutin ? 'Rutin' : `${gg.hafta.no}. hafta, ${gg.gunNo}. gün`}</button></div>
       ${gg.hafta && gg.haftaGunu === 1
         ? `<div class="hafta-tanitim"><p class="gorev-hafta">${esc(gg.hafta.ad)} başlıyor</p><p>${esc(gg.hafta.amac)}</p></div>`

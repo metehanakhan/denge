@@ -162,6 +162,9 @@ ustBar.addEventListener('click', (e) => {
   }
 });
 
+// Sahneli ekranlarda (css .gok) üst çubuk saydamdır; içerik altından geçmeye başlayınca zemin gelir
+addEventListener('scroll', () => document.body.classList.toggle('kaydi', scrollY > 12), { passive: true });
+
 function ciz() {
   const s = store.get();
   icerik.onclick = icerik.oninput = icerik.onchange = icerik.onkeydown = null;

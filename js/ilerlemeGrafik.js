@@ -183,12 +183,18 @@ export function harcamaCizgisi({ noktalar = [], genislik = 328, yukseklik = 128 
   return s + '</svg>';
 }
 
-// Yedi günlük küçük çubuklar ("Bu hafta" kutuları): değer yoksa ince taban, bugün son; aria-hidden (sayı kutuda yazılı)
-export function haftaCubuklari(degerler, { genislik = 84, yukseklik = 22 } = {}) {
-  const v = degerler.map((d) => (Number.isFinite(d) && d > 0 ? d : 0));
-  const mx = Math.max(...v, 1), n = v.length, ara = 5, w = (genislik - ara * (n - 1)) / n;
-  return `<svg class="ilg-hafta" width="${genislik}" height="${yukseklik}" viewBox="0 0 ${genislik} ${yukseklik}" preserveAspectRatio="none" aria-hidden="true">${v.map((d, i) => {
-    const h = d ? Math.max(3, (d / mx) * yukseklik) : 2;
-    return `<rect class="${d ? 'ilg-hc' : 'ilg-hc bos'}" x="${f1(i * (w + ara))}" y="${f1(yukseklik - h)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(Math.min(4, w / 2))}" style="--i:${i}"/>`;
-  }).join('')}</svg>`;
+/**
+ * İniş çizgisi (İlerleme sahnesi): son 30 günün kilo trendi sahnenin ufku olur. Çizginin altı sayfanın zemin rengidir,
+ * böylece sahne eğrinin biçiminde biter. Günlük tartılar soluk nokta, son tartı halkalı. genislik: kenardan kenara.
+ */
+export function inisCizgisi({ noktalar = [], yAralik = null, genislik = 412, yukseklik = 128, etiket = '' } = {}) {
+  const N = noktalar.filter((p) => Number.isFinite(p.trend));
+  if (N.length < 2) return '';
+  const W = Math.round(genislik), H = yukseklik, sag = 34, ust = 14, alt = H - 22;
+  const v = N.flatMap((p) => [p.trend, p.kg]), [mn, mx] = yAralik || [Math.min(...v), Math.max(...v)];
+  const g0 = gunNo(N[0].t), top = Math.max(1, gunNo(N.at(-1).t) - g0);
+  const x = (t) => ((gunNo(t) - g0) / top) * (W - sag), y = (d) => alt - ((Math.max(mn, Math.min(mx, d)) - mn) / (mx - mn || 1)) * (alt - ust);
+  const P = N.map((p) => [x(p.t), y(p.trend)]), son = P.at(-1), yol = `${monotonYol(P)}L${W} ${f1(son[1])}`;
+  return `<svg class="inis" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(etiket)}"><path class="inis-zemin" d="${yol}V${H + 2}H0Z"/>${N.map((p) => (Number.isFinite(p.kg) ? `<circle class="inis-tarti" cx="${f1(x(p.t))}" cy="${f1(y(p.kg))}" r="2"/>` : '')).join('')}<path class="inis-cizgi" pathLength="1" d="${yol}"/><circle class="inis-son" cx="${f1(son[0])}" cy="${f1(son[1])}" r="8"/></svg>`;
 }
+

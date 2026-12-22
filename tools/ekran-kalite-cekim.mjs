@@ -37,8 +37,10 @@ if (ayar.parca) {
   let onceki = '', n = 0;
   for (const e of isler) {
     await boyut(G, Y, 2, true);
-    if (onceki !== e.profil + e.tema) { await git('/?hazirla#/daha'); await profilYukle(js, e.profil, e.tema); onceki = e.profil + e.tema; }
-    await git(`/?c=${++n}#/${e.rota}`); await bekle(900);
+    if (onceki !== e.profil + e.tema) { await git('/?hazirla#/daha'); await profilYukle(js, e.profil, e.tema); onceki = e.profil + e.tema; await js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { s.mebra = { ...(s.mebra || {}), ipucuKapali: true }; }); return 1`); }
+    await git(`/?c=${++n}#/${e.rota}`);
+    // Asistan topunun açılış turu bitsin, balon kapansın (karta binmesin)
+    await js(`const M = await import('/js/mebraTop.js'); for (let i = 0; i < 80 && (M.T.durum !== 'kose' || M.T.mesgul); i++) await new Promise((r) => setTimeout(r, 60)); return 1`).catch(() => 0); await bekle(300);
     await js(`for (const b of document.querySelectorAll('.sayfa [data-kapat]')) b.click(); return 1`); await bekle(250);
     let bulundu = true;
     for (const s of e.tikla || []) { bulundu = await js(`const x = document.querySelector(${JSON.stringify(s)}); x?.click(); return !!x`); await bekle(900); }

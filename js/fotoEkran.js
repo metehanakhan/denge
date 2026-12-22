@@ -1,4 +1,5 @@
 // İlerleme fotoğrafı ekranları: çekim (hayalet kalıp, zamanlayıcı, ön/arka kamera), karşılaştırma (yan yana + sürgü), yönetim.
+import { simgeKutusu } from './simgeler.js';
 import { anahtar } from './store.js';
 import { kocKarti } from './kocKarti.js';
 import { ACILAR, FOTO, metaListe, fotoKaydet, fotoOku, fotoSil, isle, setler, fotoZamani, boyutYaz } from './foto.js';
@@ -30,7 +31,7 @@ const SILUET = {
 // Ölçüm ekranı kartı: önce yer tutucu, önizlemeler sonradan (açılışı yavaşlatmaz).
 export function fotoKarti() {
   return `<section class="kart" data-tur="foto">
-    <div class="kart-bas">${ikon('kamera')}<h2>İlerleme fotoğrafları</h2><span class="sag foto-gizli" role="img" aria-label="Yalnız bu telefonda" title="Yalnız bu telefonda">${ikon('kilit', 'k')}</span></div>
+    <div class="kart-bas">${simgeKutusu('kamera', 32)}<h2>İlerleme fotoğrafları</h2><span class="sag foto-gizli" role="img" aria-label="Yalnız bu telefonda" title="Yalnız bu telefonda">${ikon('kilit', 'k')}</span></div>
     <div data-foto-ozet><div class="iskelet-satir"></div></div>
     <div class="ikili-eylem" style="margin-top:var(--b-3)">
       <button class="dugme hayalet" data-foto="karsilastir">Karşılaştır</button>

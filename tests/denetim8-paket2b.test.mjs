@@ -55,16 +55,16 @@ function parca(html, bas) {
 }
 const kaloriBolumu = (h) => parca(h, 'class="bolum-kalori"');
 
-test('C1: kalori göstergesi iki temada aynı yay bileşeni; Gün temasında gizlenmez, beyaz kart', async () => {
+test('C1: kalori göstergesi iki temada aynı yay bileşeni; Gün temasında gizlenmez, gök sahnesinde durur', async () => {
   for (const ad of ['yeni', 'demo']) {
     await profil(ad);
     const k = kaloriBolumu(ciz(bugun));
-    assert.match(k, /class="kalori-gosterge"/, ad);
+    assert.match(k, /class="kalori-gosterge gok" data-gok="(sabah|gun|aksam|gece)"/, ad);
     assert.match(k, /<svg class="yay/, ad + ': yay');
     assert.ok(!/kalori-gun|kalori-gece|class="mezura/.test(k), ad + ': temaya özel ikinci bileşen yok');
   }
   assert.ok(!/\[data-tema="acik"\][^{]*\.kalori-(gosterge|gece)[^{]*\{[^}]*display:\s*none/.test(CSS), 'Gün temasında yay gizlenmez');
-  assert.match(CSS, /:root\[data-tema="acik"\] \.kalori-gosterge \{[^}]*background: var\(--kart-zemin\)/, 'Gün: beyaz kart');
+  assert.match(CSS, /:root\[data-tema="acik"\] \.kalori-gosterge\.gok \{[^}]*background: none/, 'Gün: kart değil, sahne');
 });
 
 test('C2 (K3): Gün temasında Adım ve Su beyaz kart; başlık simgesi Protein ve Kilo ile aynı ortak simge kutusu', async () => {

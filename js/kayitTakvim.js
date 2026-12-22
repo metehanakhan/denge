@@ -33,12 +33,19 @@ export function takvimOzeti(v) {
   return `Son ${v.hafta} haftanın kayıt takvimi: ${v.gun} günün ${sayiInde(v.yazilan)} kayıt var, ${sayi(v.tam)} gün tam yazıldı`;
 }
 
+// Kart: içinde bulunulan hafta ve önceki dört hafta gerçek bir takvim gibi (sütunlar gün, satırlar hafta). Tam gün dolu
+// daire, tek kayıt halka; art arda tam günler arkadaki şeritle bağlanır, seri gözle görülür. Dokununca 12 haftalık sayfa.
+export const KART_HAFTA = 5;
 export function tutarlilikKarti(s = store.get(), bugun = anahtar()) {
-  const v = kayitTakvimi(bugun, s);
+  const v = kayitTakvimi(bugun, s, KART_HAFTA), uzun = kayitTakvimi(bugun, s), tt = tutarlilik(bugun, s);
+  const hucre = v.gunler.map((g, i) => {
+    const bag = (n) => Math.floor(n / 7) === Math.floor(i / 7) && g.durum === 'tam' && v.gunler[n]?.durum === 'tam';
+    return `<i class="kyt-${g.durum}${bag(i - 1) ? ' bag-sol' : ''}${bag(i + 1) ? ' bag-sag' : ''}${g.t === bugun ? ' kyt-simdi' : ''}" data-g="${+g.t.slice(8)}"></i>`;
+  }).join('');
   return `
     <section class="kart genis tutarlilik-kart" data-tur="tutarlilik">
-      <div class="kart-bas"><h2>${tutarlilikCumlesi(tutarlilik(bugun, s))}</h2></div>
-      <button type="button" class="kyt-dugme" data-takvim-ac aria-label="${takvimOzeti(v)}. Ayrıntıyı aç"><span class="kyt-izgara" style="--hafta:${v.hafta}" aria-hidden="true">${izgara(v, bugun)}</span></button>
+      <div class="kart-bas"><h2>${tutarlilikCumlesi(tt)}</h2></div>
+      <button type="button" class="kyt-dugme" data-takvim-ac aria-label="${takvimOzeti(uzun)}. Ayrıntıyı aç"><span class="kyt-ay" aria-hidden="true">${GUN_ADI.map((g) => `<b data-g="${g.charAt(0)}"></b>`).join('')}${hucre}</span></button>
     </section>`;
 }
 

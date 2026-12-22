@@ -1,4 +1,5 @@
 // İlerleme: kilo trendi, tahmin, uyarlanabilir harcama, kalori geçmişi, ölçü grafikleri.
+import { simgeKutusu } from '../simgeler.js';
 import { store, anahtar, gunEkle, gunFarki } from '../store.js';
 import { kocKarti } from '../kocKarti.js';
 import { sayacDegeri, eklenenSeker, hareketGorunumu, ogrenmeIlerleme, ogrenmeCumlesi, OGRENME_EKSIK } from '../calc.js';
@@ -24,7 +25,7 @@ import { nabizDususu } from '../hcVeri.js';
 import { platoKarti, icgoruKarti, kocTiklama } from '../kocEkran.js';
 import { beklentiAraligi } from '../koc.js';
 // Z2: sekmeler ve sekmelerle gelen yeni kartlar (yerleşim burada değil, js/ilerlemeSekme.js'te)
-import { sekmeOku, sekmeYaz, sekmeGecerli, sekmeCubugu, sekmeIcerigi, kocNotlari, SEKMELER, kiloOzetKarti, kiloOzetCiz, yolculukKarti, buHaftaVerisi, buHaftaKarti,
+import { sekmeOku, sekmeYaz, sekmeGecerli, sekmeCubugu, sekmeIcerigi, kocNotlari, SEKMELER, kiloOzetKarti, kiloOzetCiz, yolculukKarti, buHaftaVerisi, buHaftaKarti, haftaOlcusuSec,
   proteinOrtalamasi, proteinKarti, olcuDegisimleri, olcuRozetKarti, haftaPaylasVerisi, haftaPaylasAc } from '../ilerlemeSekme.js';
 
 // Ö-10: seçilen grafik dönemi hatırlanır (profil.grafikDonem); uygulama kapanıp açılınca da kalır
@@ -112,7 +113,7 @@ export function render(kok) {
   else tahminMetin = `Tahmini varış <b>~${tarihYaz(anahtar(th.tarih), true)} ${th.tarih.getFullYear()}</b>`;
   const tahminKart = kayit ? `
     <section class="kart kayit-plan" data-tur="yolculuk">
-      <div class="kart-bas">${ikon('kalp')}<h2>${KAYIT.baslik}</h2></div>
+      <div class="kart-bas">${simgeKutusu('kalp', 32)}<h2>${KAYIT.baslik}</h2></div>
       <p>${KAYIT.cumle}</p>
       <p class="ikincil kucuk" style="margin-top:var(--b-2)">${KAYIT.not} ${KAYIT.ihtiyac}</p>
       <button class="dugme ikincil-d tam" style="margin-top:var(--b-3)" data-rapor>${ikon('kitap', 'k')} Doktor raporu</button>
@@ -164,7 +165,7 @@ export function render(kok) {
   const buH = haftalar.at(-1), gecenH = haftalar.at(-2) || { ort: 0, gun: 0 };
   const hareketKart = `
     <section class="kart hareket-kart" data-tur="hareket">
-      <div class="kart-bas">${ikon('adim')}<h2>Hareket</h2></div>
+      <div class="kart-bas">${simgeKutusu('adim', 32)}<h2>Hareket</h2></div>
       ${dolu.length ? `
         <div class="hr-ust"><b class="hr-sayi">${sayi(buH.ort || gecenH.ort)}<span class="birim">adım/gün</span></b>
           ${buH.gun && gecenH.gun ? `<span class="degisim ${buH.ort >= gecenH.ort ? 'iyi' : 'ikincil'}">${isaretli(buH.ort - gecenH.ort, sayi)} geçen haftadan</span>` : ''}</div>
@@ -173,7 +174,7 @@ export function render(kok) {
         : `<p class="ikincil">Saatini bağla ya da adımını gir; ortalaman burada.</p>
            <button class="dugme ikincil-d tam" style="margin-top:var(--b-3)" data-hikaye="rehber-saat">${ikon('saat', 'k')} Saatini bağla</button>`}
     </section>`;
-  const tdeeKart = `<section class="kart" data-harcama><div class="kart-bas">${ikon('alev')}<h2>Gerçek harcaman</h2></div>${tdeeIcerik}</section>`;
+  const tdeeKart = `<section class="kart" data-harcama><div class="kart-bas">${simgeKutusu('alev', 32)}<h2>Gerçek harcaman</h2></div>${tdeeIcerik}</section>`;
 
   // Kalori (GRAFIK.md kart 2): hedef ±%7 bandı, monoton eğri, nokta arası renk geçişi; bugün (bitmemiş) grafikte yok
   const gunSay = 14;
@@ -238,7 +239,7 @@ export function render(kok) {
   const nsvSatirlar = (ff || []).map((f) => nsvSatir(f.ad, f.ilk, f.son, f.fark, f.birim, f.iyi));
   const nsvKart = `
     <section class="kart" data-tur="nsv">
-      <div class="kart-bas">${ikon('yildiz')}<h2>Kilo dışı ilerleme</h2></div>
+      <div class="kart-bas">${simgeKutusu('yildiz', 32)}<h2>Kilo dışı ilerleme</h2></div>
       <div data-beden-nsv></div>
       ${nd?.iyi ? `<div class="oneri" style="margin-bottom:var(--b-2)">${ikon('kalp')}<div><b>Kondisyonun iyileşiyor</b><p>Dinlenme nabzın 4 haftada ${nd.ilk} – ${nd.son} atım/dk indi.</p></div></div>` : ''}
       ${nsvSatirlar.length ? `<div class="liste">${(tumNsv ? nsvSatirlar : nsvSatirlar.slice(0, NSV_KISA)).join('')}</div>
@@ -258,7 +259,7 @@ export function render(kok) {
         : '<p class="ikincil">Boyun ve karını 3–4 hafta arayla ölçünce burada görünür.</p>'}` : '';
   const kasKart = !kasIc || kayit ? '' : kk.yeterli && !kk.uyari
     ? ayrintiKart('kas', { ikonAd: 'vucut', baslik: 'Kas koruma', deger: 'Kasın korunuyor' }, kasIc).replace('class="kart genis ayrinti-kart', 'class="kart ayrinti-kart')
-    : `<section class="kart"><div class="kart-bas">${ikon('vucut')}<h2>Kas koruma</h2></div>${kasIc}</section>`;
+    : `<section class="kart"><div class="kart-bas">${simgeKutusu('spor', 32)}<h2>Kas koruma</h2></div>${kasIc}</section>`;
 
   // Ölçü grafiği
   const { son: sonO } = sonOlcumler();
@@ -296,7 +297,7 @@ export function render(kok) {
   // Z2: dört sekme (js/ilerlemeSekme.js SEKME_KARTLARI). Yalnız seçili sekmenin kartları çizilir.
   const kartlar = {
     kiloOzet: kiloOzetKarti(s, bugun), yolculuk: tahminKart, ...kocNotlari(platoKarti(), icgoruKarti(bugun)),
-    buHafta: buHaftaKarti(buHaftaVerisi(s, bugun), { paylas: !kayit }), rozet: rozetRafi({ son: 3 }),
+    buHafta: buHaftaKarti(buHaftaVerisi(s, bugun), { paylas: !kayit, bugun, hedef: kayit || kalIlkHafta ? { adim: ah.hedef } : { kalori: pl.hedef, adim: ah.hedef } }), rozet: rozetRafi({ son: 3 }),
     tutarlilik: sekme === 'ozet' ? tutarlilikKarti(s, bugun) : '',
     kilo: kiloKart, harcama: tdeeKart, tarti: listeKart,
     uykuTarti: sekme === 'kilo' ? uykuTartiKarti(uykuTartiVerisi(s, bugun)) : '', // Diyetisyen denetimi: uyku ve tartı
@@ -304,7 +305,7 @@ export function render(kok) {
     // Diyetisyen denetimi: tabak modeli, öğün başına protein ve besin çeşitliliği (yalnız Beslenme sekmesinde hesaplanır)
     ...(sekme === 'beslenme' ? (() => { const q = beslenmeKalitesi(s, bugun, pl); return { tabak: tabakKarti(q), cesitlilik: cesitlilikKarti(q), protein: proteinKarti(proteinOrtalamasi(s, bugun), pl.protein, proteinDagilimi(q)) }; })() : {}),
     olcuRozet: kayit ? '' : olcuRozetKarti(olcuDegisimleri(s), { tum: tumOlcuRozet }), olcu: olcuKart, nsv: nsvKart, kas: kasKart,
-    beden: `<section class="kart" data-beden-gecmis hidden><div class="kart-bas">${ikon('aski')}<h2>Beden geçmişi</h2><button class="metin-dugme sag" data-beden-ac>Asistan</button></div><div data-beden-gecmis-ic></div></section>`,
+    beden: `<section class="kart" data-beden-gecmis hidden><div class="kart-bas">${simgeKutusu('aski', 32)}<h2>Beden geçmişi</h2><button class="metin-dugme sag" data-beden-ac>Asistan</button></div><div data-beden-gecmis-ic></div></section>`,
     hareket: hareketKart,
   };
   kok.innerHTML = `${sekmeCubugu(sekme)}<div class="izgara iki ilerleme-panel" id="il-panel" role="tabpanel" aria-labelledby="il-sekme-${sekme}" data-ilerleme-panel="${sekme}"><div class="mbr-ek genis">${(() => { const q = kayit && sekme === 'vucut' ? 'Nasıl ölçerim?' : SEKME_SORUSU[sekme] || SEKME_SORUSU.ozet; return sorDugmesi(q, { metin: q }); })()}</div>${sekmeIcerigi(sekme, kartlar)}</div>`;
@@ -371,6 +372,8 @@ export function render(kok) {
   kok.onclick = (e) => {
     const sk = e.target.closest('[data-ilerleme-sekme]');
     if (sk) { sekmeGec(sk.dataset.ilerlemeSekme, sk.getAttribute('role') === 'tab'); return; }
+    const bh = e.target.closest('[data-bh]');
+    if (bh) { haftaOlcusuSec(bh); return; }
     if (e.target.closest('[data-hafta-paylas]')) { haftaPaylasAc(haftaPaylasVerisi(s, bugun, pl)); return; }
     // Ö-07: ölçü değişim satırı alttaki ölçü grafiğini o bölgeye geçirir ve açar
     const os = e.target.closest('[data-olcu-sec]');

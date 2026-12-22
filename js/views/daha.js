@@ -279,7 +279,7 @@ function orucKart(s) {
   if (!o.baslangic) {
     const son = o.gecmis?.[o.gecmis.length - 1];
     return `<section class="kart" data-oruc-kart>
-      <div class="kart-bas">${ikon('saat')}<h2>Aralıklı oruç</h2></div>
+      <div class="kart-bas">${simgeKutusu('oruc', 32)}<h2>Aralıklı oruç</h2></div>
       <p class="ikincil"><button class="hikaye-bag" data-hikaye="zaman-kisitli">Zayıflatır mı?</button></p>
       <div class="cip-sira" style="margin-block:var(--b-3)">${[12, 14, 16, 18, 20].map((h) => `<button class="cip" data-oruc="plan-${h}" aria-pressed="${h === plan}">${h}:${24 - h}</button>`).join('')}</div>
       <button class="dugme tam" data-oruc="basla">${ikon('saat', 'k')} Orucu başlat</button>
@@ -292,7 +292,7 @@ function orucKart(s) {
   const bitis = new Date(o.baslangic + plan * 3600000);
   const ss = (h) => `${Math.floor(h)} sa ${String(Math.floor((h % 1) * 60)).padStart(2, '0')} dk`;
   return `<section class="kart" data-oruc-kart>
-    <div class="kart-bas">${ikon('saat')}<h2>Aralıklı oruç, ${plan}:${24 - plan}</h2></div>
+    <div class="kart-bas">${simgeKutusu('oruc', 32)}<h2>Aralıklı oruç, ${plan}:${24 - plan}</h2></div>
     <div class="oruc-ust">
       ${halka({ oran: gecen / plan, boyut: 170, kalinlik: 12, icerik: `<div class="orta-sayi">${ss(gecen)}</div><div class="ikincil kucuk">${kalan > 0 ? ss(kalan) + ' kaldı' : 'Hedef tamam'}</div>` })}
       <div style="text-align:center"><span class="rozet">${evre.ad}</span><p class="ikincil" style="margin-top:var(--b-2)">${evre.metin}</p>

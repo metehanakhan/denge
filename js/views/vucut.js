@@ -1,4 +1,5 @@
 // Vücut: ölçülere göre şekil alan manken, bölgeye dokununca "nasıl ölçülür" kartı, geçmiş ve türetilmiş göstergeler.
+import { simgeKutusu } from '../simgeler.js';
 import { store, anahtar } from '../store.js';
 import { BOLGELER, GIYIM_BOLGELERI, TUM_BOLGELER, OLCUM_GENEL, KAYIT } from '../content.js';
 import { sonOlcumler, vucutYagi, yagSinif, belBoy, belKalca, yagDurumu, kayitModu, sonrakiOlcuGunu, OLCU_ARALIK } from '../calc.js';
@@ -262,7 +263,7 @@ export function render(kok) {
   };
   const liste = `
     <details class="kart olculer-kart ayrinti-kart" data-olculer${olculerAcik ? ' open' : ''}>
-      <summary class="kart-bas">${ikon('mezura')}<h2>Ölçülerim</h2><span class="sag os-ozet"><span class="os-cubuk" aria-hidden="true"><i style="width:${Math.round((doluSay / BOLGELER.length) * 100)}%"></i></span><span class="ikincil kucuk">${doluSay}/${BOLGELER.length} ölçü</span></span>${ikon('sag', 'k ayrinti-ok')}</summary>
+      <summary class="kart-bas">${simgeKutusu('olcu', 32)}<h2>Ölçülerim</h2><span class="sag os-ozet"><span class="os-cubuk" aria-hidden="true"><i style="width:${Math.round((doluSay / BOLGELER.length) * 100)}%"></i></span><span class="ikincil kucuk">${doluSay}/${BOLGELER.length} ölçü</span></span>${ikon('sag', 'k ayrinti-ok')}</summary>
       <div class="liste">${BOLGELER.map(olcuSatir).join('')}</div>
     </details>`;
 
@@ -280,7 +281,7 @@ export function render(kok) {
   // bel / kalça hedefleri gösterilmez; yerine tek satır. Ölçü girişi (Ölçülerim, manken) açık kalır.
   const gosterge = kayitModu(p) ? OLCUT_KAYIT : `
     <section class="kart" data-tur="kompozisyon">
-      <div class="kart-bas">${ikon('kalp')}<h2>Vücut kompozisyonu</h2>${sorDugmesi('Bel boy oranı nasıl hesaplanır?', { metin: '', sinif: 'sag mbr-sor-kure' })}</div>
+      <div class="kart-bas">${simgeKutusu('kalp', 32)}<h2>Vücut kompozisyonu</h2>${sorDugmesi('Bel boy oranı nasıl hesaplanır?', { metin: '', sinif: 'sag mbr-sor-kure' })}</div>
       ${bb ? `
         <div class="vk-ana" data-bel-boy><span class="buyuk-sayi vk-sayi" data-birimsiz="oran">${iki(bb.v)}</span><span class="birim">bel / boy oranı</span></div>
         ${belBoyOlcegi(bb.v)}
@@ -425,7 +426,7 @@ export function bolgeDetayi(id) {
 // Beden bölümü: giyim ölçüleri (pantolon beli, iç bacak); beden asistanı bunları kullanır
 function giyimKarti(olcuSatir) {
   return `<section class="kart" data-giyim>
-    <div class="kart-bas">${ikon('mezura')}<h2>Giyim ölçüleri</h2></div>
+    <div class="kart-bas">${simgeKutusu('olcu', 32)}<h2>Giyim ölçüleri</h2></div>
     <div class="liste">${GIYIM_BOLGELERI.map(olcuSatir).join('')}</div>
   </section>`;
 }
@@ -465,7 +466,7 @@ function kuvvetKarti() {
   const bitti = h ? haftaninAntrenmani(a) : 0;
   return `
     <section class="kart" data-tur="kuvvet">
-      <div class="kart-bas">${ikon('kuvvet')}<h2>Ev kuvvet programı</h2></div>
+      <div class="kart-bas">${simgeKutusu('spor', 32)}<h2>Ev kuvvet programı</h2></div>
       ${h ? `<div class="satir arasi"><span class="ikincil kucuk">${h}. hafta / 8</span><b>Bu hafta ${bitti}/${p.gun} antrenman</b></div>
         <div style="margin-top:var(--b-2)">${mezura({ deger: bitti, hedef: p.gun, adim: 1, etiket: 1, bant: 16, konu: 'adim', yazi: false, etiketAd: `Bu hafta ${bitti} / ${p.gun} antrenman` })}</div>`
         : `<p class="ikincil">Haftada ${p.gun} gün, 20 dakika.${bas ? ` ${tarihYaz(bas, true)} başlar.` : ''}</p>`}
@@ -481,7 +482,7 @@ function kuvvetKarti() {
 // Ö TUR 1 (bulgu 9): tek kart; en çok kullanılan 3 marka, başlıkta "Tümü" (beden asistanı), altta iki eşit eylem: "Asistana sor" (sohbet, BEDEN_SOHBET.md §2) ve "Mağazadayım"
 function bedenKartiYer() {
   return `<section class="kart beden-kart" data-beden-kart>
-    <div class="kart-bas">${ikon('aski')}<h2>Bedenim</h2><button type="button" class="metin-dugme sag" data-beden-ac>Tümü</button></div>
+    <div class="kart-bas">${simgeKutusu('aski', 32)}<h2>Bedenim</h2><button type="button" class="metin-dugme sag" data-beden-ac>Tümü</button></div>
     <div data-beden-ozet><div class="iskelet-satir"></div><div class="iskelet-satir kisa"></div></div>
     <div class="bs-kart-eylem"><button class="dugme ikincil-d" data-sohbet-ac>${ikon('sohbet', 'k')} Asistana sor</button><button class="dugme ikincil-d" data-magaza>${ikon('barkod', 'k')} Mağazadayım</button></div>
   </section>`;
