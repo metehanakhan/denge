@@ -41,7 +41,7 @@ export function egerKarti(a = anahtar()) {
 }
 
 export function egerPlanlariAc({ neden = '' } = {}) {
-  const { sayfa } = sayfaAc({ baslik: 'Eğer–o zaman planlarım', sinif: 'tam-boy', icerik: '<div class="yigin" data-e></div>' });
+  const { sayfa } = sayfaAc({ baslik: 'Eğer–o zaman planlarım', sinif: 'tam-boy as as-eger', icerik: '<div class="yigin" data-e></div>' });
   const kok = sayfa.querySelector('[data-e]');
   let duzenle = null;
   const ciz = () => {
@@ -49,18 +49,18 @@ export function egerPlanlariAc({ neden = '' } = {}) {
     const d = duzenle || { eger: '', o: '', gunler: [], saat: '', neden };
     kok.innerHTML = `
       <p class="ikincil">Zor an gelmeden cevabını yaz.</p>
-      ${l.length ? `<div class="liste">${l.map((p) => `<div class="liste-ogesi">
-        <button class="esnek metin-sol" data-duzenle="${p.id}"><b>Eğer ${esc(p.eger)}</b><span>o zaman ${esc(p.o)}, ${zamanYaz(p)}</span></button>
+      ${l.length ? `<div class="eg-planlar">${l.map((p) => `<div class="eg-plan">
+        <button class="eg-ac" data-duzenle="${p.id}"><b>Eğer ${esc(p.eger)}</b><span>o zaman ${esc(p.o)}</span><small>${zamanYaz(p)}</small></button>
         <button class="ikon-dugme" data-sil="${p.id}" aria-label="Sil">${ikon('sil', 'k')}</button></div>`).join('')}</div>` : ''}
       <div class="yigin ic-form">
         ${l.length ? `<p class="bolum-baslik">${duzenle ? 'Planı düzenle' : 'Yeni plan'}</p>` : ''}
-        <div class="alan"><label>Eğer…</label><input class="girdi" data-eger maxlength="120" placeholder="ofiste pasta olursa" value="${esc(d.eger)}"></div>
-        <div class="alan"><label>o zaman…</label><input class="girdi" data-o maxlength="120" placeholder="yarım dilim alır, yanına çay içerim" value="${esc(d.o)}"></div>
+        <div class="eg-cift"><label class="eg-kutu eg-an"><span>Eğer…</span><input data-eger maxlength="120" placeholder="ofiste pasta olursa" value="${esc(d.eger)}"></label>
+        <label class="eg-kutu eg-cevap"><span>o zaman…</span><input data-o maxlength="120" placeholder="yarım dilim alır, yanına çay içerim" value="${esc(d.o)}"></label></div>
         <div class="alan"><label>Ne zaman hatırlatayım?</label>
-          <div class="cip-sira sarili">${GUNLER.map(([n, ad]) => `<button class="cip" data-gun="${n}" aria-pressed="${d.gunler.includes(n)}">${ad}</button>`).join('')}</div>
-          <div class="satir" style="gap:var(--b-3);margin-top:var(--b-2)">${saatGirdi({ deger: d.saat, attr: 'data-saat style="max-width:150px"', etiket: 'Saat' })}<span class="ikincil kucuk">Boşsa her gün, gün boyu</span></div></div>
+          <div class="eg-gunler">${GUNLER.map(([n, ad]) => `<button class="cip" data-gun="${n}" aria-pressed="${d.gunler.includes(n)}">${ad}</button>`).join('')}</div>
+          <div class="satir eg-saat">${saatGirdi({ deger: d.saat, attr: 'data-saat', etiket: 'Saat' })}<span class="ikincil kucuk">Boşsa her gün, gün boyu</span></div></div>
         <div class="alan"><label>Ya da şunu hissedince</label>
-          <div class="cip-sira sarili"><button class="cip" data-plan-neden="" aria-pressed="${!d.neden}">Yok</button>${NEDENLER.map((n) => `<button class="cip" data-plan-neden="${n.id}" aria-pressed="${d.neden === n.id}">${n.ad}</button>`).join('')}</div></div>
+          <div class="eg-nedenler"><button class="cip" data-plan-neden="" aria-pressed="${!d.neden}">Yok</button>${NEDENLER.map((n) => `<button class="cip" data-plan-neden="${n.id}" aria-pressed="${d.neden === n.id}">${n.ad}</button>`).join('')}</div></div>
         <button class="dugme tam" data-kaydet>Planı kaydet</button>
       </div>`;
     kok._d = { ...d, gunler: [...d.gunler] };

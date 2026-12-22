@@ -5,10 +5,10 @@ import { store, anahtar, gunEkle, ramazanMi } from '../store.js';
 import { adimHedefi, plan, trend, AKTIVITE, bki, bkiSinif, bkiKilo, bmr, tdeeFormul, referansKilo, suHedefi, BKI_SINIRLARI, kayitModu } from '../calc.js';
 import { BILGI_KARTLARI, ORUC_EVRELER, KAYIT } from '../content.js';
 import { ortak } from '../ortak.js';
-import { anlatDugmesi, ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYaz, TEMALAR, SIMGELER, simgeYolu, simgeId, onayla, ondalikSabit, guvenAdi, tire, yuzdeIyelik, iyelikEki, saatGirdi, saatOku, saatDuzelt, saatIsaretle, saatGecersiz, azHareket, ayrinti, icGrup, bosDurum, alanHatasi } from '../ui.js';
+import { anlatDugmesi, ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, halka, tarihYaz, TEMALAR, SIMGELER, simgeYolu, simgeId, onayla, ondalikSabit, guvenAdi, tire, yuzdeIyelik, iyelikEki, saatGirdi, saatOku, saatDuzelt, saatIsaretle, saatGecersiz, azHareket, ayrinti, icGrup, alanHatasi } from '../ui.js';
 import { ASISTAN_ADI, adEki, kure, sorDugmesi } from '../mebranGiris.js'; // 118/tema: Asistan bölümü
 import { ozelYemekAc } from '../yemekSec.js';
-import { suAyarAc, yedekAl, yedekDurumu, yedekDosyasiOku, yedektenGeriYukle, tumVerileriSil } from '../sayfalar.js';
+import { sofraBos, suAyarAc, yedekAl, yedekDurumu, yedekDosyasiOku, yedektenGeriYukle, tumVerileriSil } from '../sayfalar.js';
 import { programAc, programGunu, PROGRAM_GUN } from '../program.js';
 import { soruAc } from '../tur.js';
 import { SOZLUK } from '../content.js';
@@ -609,10 +609,11 @@ function yemeklerimAc() {
   const ciz = () => {
     const s = store.get();
     return `${s.ozel.length ? `<button class="dugme tam" data-yeni>${ikon('arti', 'k')} Yeni yemek</button>` : ''}
-      ${s.ozel.length ? `<div class="liste">${s.ozel.map((b) => `<button class="liste-ogesi" data-id="${esc(b.id)}">
-        <span class="esnek"><b>${esc(b.ad)}</b><span>${b.marka ? esc(b.marka) + ', ' : ''}100 g, ${sayi(b.k)} kcal</span></span>${ikon('sag', 'k')}</button>`).join('')}</div>` : bosDurum({ cizim: 'ogun', metin: 'Eklediğin yemekler burada durur.', eylem: 'data-yeni', dugme: 'Yeni yemek' })}`;
+      ${s.ozel.length ? `<div class="yk-liste">${s.ozel.map((b) => `<button class="yk-satir" data-id="${esc(b.id)}">
+        <span class="yk-yuz">${harfKutusu((b.ad || 'Y').trim().charAt(0).toLocaleUpperCase('tr'), 48)}</span><span class="esnek"><b>${esc(b.ad)}</b><span>${b.marka ? esc(b.marka) + ', ' : ''}100 g</span></span><span class="yk-kcal"><b>${sayi(b.k)}</b> kcal</span></button>`).join('')}</div>`
+    : sofraBos({ foto: ['tarif/klasik-hafif', 'tarif/k/avokadolu-yumurta', 'tarif/k/muzlu-yulaf-pankek', 'tarif/k/cilekli-chia'], metin: 'Eklediğin yemekler burada durur.', eylem: 'data-yeni', dugme: 'Yeni yemek' })}`;
   };
-  const { sayfa } = sayfaAc({ baslik: 'Yemeklerim', sinif: 'tam-boy', icerik: '<div data-ic class="yigin"></div>' });
+  const { sayfa } = sayfaAc({ baslik: 'Yemeklerim', sinif: 'tam-boy as as-yemek', icerik: '<div data-ic class="yigin"></div>' });
   const ic = sayfa.querySelector('[data-ic]');
   ic.innerHTML = ciz();
   const kaldir = store.dinle(() => { if (ic.isConnected) ic.innerHTML = ciz(); else kaldir(); });
@@ -822,13 +823,16 @@ function hcAc() {
 }
 
 // ---------- Yardım ----------
+const TERIM_SIMGE = { kcal: 'alev', protein: 'protein', karbonhidrat: 'ekmek', yag: 'tencere', harcama: 'hiz', makro: 'ogun', trend: 'grafik', bki: 'kilo', yolculuk: 'program', denge: 'modlar',
+  seker: 'bardak', suhedef: 'su', adimhedef: 'adim', vucutyagi: 'olcu', foto: 'kamera', kuvvet: 'spor', tibbi: 'kalpAcil', belboy: 'aski' };
 function yardimAc() {
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Yardım',
+    sinif: 'as as-yardim',
     icerik: `
-      <div class="liste"><button class="liste-ogesi" data-tur-yeniden>${simgeKutusu('program', 36)}<span class="esnek"><b>${ASISTAN_ADI} ekranı gezdirsin</b></span>${ikon('sag', 'k')}</button></div>
-      <div><p class="bolum-baslik">Terimler</p><div class="liste">${Object.entries(SOZLUK).filter(([id]) => !(kayitModu() && KAYIT_DISI_KARTLAR.has('sozluk-' + id))).map(([id, t]) => `
-        <button class="liste-ogesi" data-sozluk="${id}"><span class="esnek"><b>${esc(t.baslik)}</b></span>${ikon('sag', 'k')}</button>`).join('')}</div></div>`,
+      <button class="yd-tur" data-tur-yeniden>${kure('b')}<b>${ASISTAN_ADI} ekranı gezdirsin</b>${ikon('sag', 'k')}</button>
+      <div><p class="bolum-baslik">Terimler</p><div class="yd-izgara">${Object.entries(SOZLUK).filter(([id]) => !(kayitModu() && KAYIT_DISI_KARTLAR.has('sozluk-' + id))).map(([id, t]) => `
+        <button class="yd-terim" data-sozluk="${id}" style="--k1:${CIZIMLER[TERIM_SIMGE[id] || 'kartlar'].r1};--k2:${CIZIMLER[TERIM_SIMGE[id] || 'kartlar'].r2}">${simgeGlif(TERIM_SIMGE[id] || 'kartlar', 26)}<b>${esc(t.baslik)}</b></button>`).join('')}</div></div>`,
   });
   sayfa.addEventListener('click', (e) => {
     if (e.target.closest('[data-tur-yeniden]')) { kapat(); setTimeout(() => globalThis.dispatchEvent(new CustomEvent('kiloa:mebranTur', { detail: { ekran: 'bugun' } })), 300); return; }
