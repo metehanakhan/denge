@@ -8,9 +8,10 @@ import { soru } from './tur.js';
 // Kolaylık turu: verilen günlerin tartısını olduğu gibi geri koyan işlev ("Geri al"). Yalnız o günlere dokunur.
 function tartiYedegi(gunler) {
   const once = store.get().tarti.filter((x) => gunler.includes(x.t)).map((x) => ({ ...x }));
+  const kilo = store.get().profil.kilo;
   return () => store.guncelle((s) => {
     s.tarti = [...s.tarti.filter((x) => !gunler.includes(x.t)), ...once].sort((a, b) => a.t.localeCompare(b.t));
-    if (s.tarti.length) s.profil.kilo = s.tarti[s.tarti.length - 1].kg;
+    s.profil.kilo = s.tarti.at(-1)?.kg ?? kilo; // ilk tartı geri alınınca kurulumdaki kilo kalır
   });
 }
 // Health Connect'e yazma "Geri al" süresi bitince (ya da uygulama arkaya geçince): geri alınan tartı oradan geri gelmesin

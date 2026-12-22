@@ -80,3 +80,7 @@ test('Araçlar: ayarların üstünde, dokuz kutu, arama satır sınıfıyla bulu
   assert.equal((d.match(/\$\{kutu\('/g) || []).length, 9);
   assert.match(d, /class="ds-satir ds-kutu" data-e=/);
 });
+
+test('ilk tartı geri alınınca profildeki kilo eski hâline döner', () => {
+  assert.match(oku('js/sayfalar.js'), /s\.profil\.kilo = s\.tarti\.at\(-1\)\?\.kg \?\? kilo;/);
+});
