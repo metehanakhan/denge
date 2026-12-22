@@ -11,6 +11,11 @@ export const PAKET = {
   healthConnect: 'com.google.android.apps.healthdata',
   healthSync: 'nl.appyhapps.healthsync',
   huaweiHealth: 'com.huawei.health',
+  samsung: 'com.sec.android.app.shealth',
+  xiaomi: 'com.xiaomi.wearable',
+  garmin: 'com.garmin.android.apps.connectmobile',
+  amazfit: 'com.huami.watch.hmwatchmanager',
+  google: 'com.fitbit.FitbitMobile',
 };
 const A = 'android.settings.';
 // Hedef › { ad (web bildirimi), yap(AyarAc, bilgi) }
@@ -24,6 +29,19 @@ const HEDEF = {
     if (h?.openHealthConnectSettings) { try { return await h.openHealthConnectSettings(); } catch {} }
     return ac.ac({ eylem: 'androidx.health.ACTION_HEALTH_CONNECT_SETTINGS' });
   } },
+  // İzin penceresi artık açılmıyorsa (iki ret): Health Connect'te Kiloa'nın kendi sayfası
+  hcAyar: { ad: 'Health Connect › Uygulama izinleri › Kiloa', async yap(ac, b) {
+    if (b.sdk >= 34) { try { return await ac.ac({ eylem: 'android.health.connect.action.MANAGE_HEALTH_PERMISSIONS', ek: { 'android.intent.extra.PACKAGE_NAME': PAKET.denge } }); } catch {} }
+    const h = eklenti('Health');
+    if (h?.openHealthConnectSettings) { try { return await h.openHealthConnectSettings(); } catch {} }
+    return ac.ac({ eylem: 'androidx.health.ACTION_HEALTH_CONNECT_SETTINGS' });
+  } },
+  samsung: { ad: 'Samsung Health', yap: (ac) => acYaDaMagaza(ac, PAKET.samsung) },
+  xiaomi: { ad: 'Mi Fitness', yap: (ac) => acYaDaMagaza(ac, PAKET.xiaomi) },
+  garmin: { ad: 'Garmin Connect', yap: (ac) => acYaDaMagaza(ac, PAKET.garmin) },
+  amazfit: { ad: 'Zepp', yap: (ac) => acYaDaMagaza(ac, PAKET.amazfit) },
+  google: { ad: 'Google Health', yap: (ac) => acYaDaMagaza(ac, PAKET.google) },
+  uygulama: { ad: 'Android ayarları › Kiloa › İzinler', yap: (ac) => ac.ac({ eylem: A + 'APPLICATION_DETAILS_SETTINGS', veri: 'package:' + PAKET.denge }) },
   hcYukle: { ad: 'Play Store: Health Connect', yap: (ac) => magaza(ac, PAKET.healthConnect) },
   healthSync: { ad: 'Health Sync (yüklüyse açılır, değilse Play Store)', yap: (ac) => acYaDaMagaza(ac, PAKET.healthSync) },
   huaweiHealth: { ad: 'Huawei Health', yap: (ac) => acYaDaMagaza(ac, PAKET.huaweiHealth) },
@@ -45,6 +63,13 @@ async function acYaDaMagaza(ac, paket) {
 // Testler ve duman testi için: yapılan yönlendirmeler (web'de sahte)
 export const kayit = [];
 if (typeof window !== 'undefined') window.__yonlendirKayit = kayit;
+
+/** Uygulama telefonda yüklü mü? true / false; web'de ya da bilinmiyorsa null */
+export async function yukluMu(hedef) {
+  const ac = eklenti('AyarAc');
+  if (!ac?.yuklu || !PAKET[hedef]) return null;
+  return ac.yuklu({ paket: PAKET[hedef] }).then((r) => !!r?.yuklu).catch(() => null);
+}
 
 /** Hedefe git. konu: rehber kimliği (dönüşte denetim için). Döner: { ok, web? } */
 export async function yonlendir(hedef, { konu = null } = {}) {

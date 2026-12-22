@@ -1,5 +1,6 @@
 // Daha: profil ve hedefler, hesaplamalar, oruç, bilgi kartları, yemeklerim, yedekleme, hakkında.
 import { simgeKutusu, simgeGlif, harfKutusu, SIMGELER as CIZIMLER } from '../simgeler.js';
+import { saatCiz, kadranVerisi } from '../saatCizim.js';
 import { insulinKarti, kocKarti, tikSvg } from '../kocKarti.js';
 import { store, anahtar, gunEkle, ramazanMi } from '../store.js';
 import { adimHedefi, plan, trend, AKTIVITE, bki, bkiSinif, bkiKilo, bmr, tdeeFormul, referansKilo, suHedefi, BKI_SINIRLARI, kayitModu } from '../calc.js';
@@ -86,7 +87,9 @@ export function render(kok) {
     ? `<span class="dk-sofra" aria-hidden="true">${uc.map((t) => `<i>${t ? `<img src="img/tarif/k/${esc(t)}.webp" alt="" width="104" height="104">` : ''}</i>`).join('')}</span>`
     : `<span class="dk-sofra bos" aria-hidden="true"><svg viewBox="0 0 26 64"><path d="M6 8v11a7 7 0 0 0 14 0V8M13 8v48"/></svg><i>${ikon('arti', 'k')}</i><svg class="bicak" viewBox="0 0 26 64"><path d="M9 6c0-3 3-3 5 0 4 6 6 15 5 28 0 2-1 3-3 3h-1v18a3 3 0 0 1-6 0z"/></svg></span>`;
   const tabaklar = `<span class="dk-tabak" aria-hidden="true">${['ton-salata', 'klasik-hafif', 'firin-sebzeli-yumurta'].map((t) => `<img src="img/tarif/k/${t}.webp" alt="" width="104" height="104" loading="lazy">`).join('')}</span>`;
-  const grup = (ad, ic, ek = '') => `<section class="ds-grup"${ek}><p class="ds-baslik">${ad}</p><div class="kart ds-kart"><div class="liste">${ic}</div></div></section>`;
+  // Büyük ayar kutusu (22 Aralık): kutunun kendisi ayarın bugünkü hâlini gösterir (su seviyesi, adım sütunları, günün saatleri)
+  const karo = (eylem, simge, baslik, deger, alt, cizim = '', sinif = '', ek = '') => `<button class="ds-satir ds-karo ${sinif}" data-e="${eylem}" style="--r:${CIZIMLER[simge].r2}"${ek}><span class="ay-ust">${simgeKutusu(simge, 32)}<b>${baslik}</b></span><span class="ay-deger">${deger}</span>${alt ? `<span class="ay-alt">${alt}</span>` : ''}${cizim}</button>`;
+  const grup = (ad, ic, ek = '', ust = '') => `<section class="ds-grup"${ek}><p class="ds-baslik">${ad}</p>${ust}<div class="kart ds-kart"><div class="liste">${ic}</div></div></section>`;
   const yuklu = window.matchMedia('(display-mode: standalone)').matches;
   const harf = ((p.ad || 'D').trim().charAt(0) || 'D').toLocaleUpperCase('tr');
   const tercih = s.mebra?.tercih || {};
@@ -127,6 +130,16 @@ export function render(kok) {
     </section>
   <div class="izgara iki daha-izgara">
     <div class="yigin ds-yigin">
+      ${(() => {
+        // Saat kartı (22 Aralık): kadranda bugünün adımı ve son gecenin uykusu; bağlı değilken akışın kapısı
+        const destek = hcDestek(), bagli = hcBagli() || !!s.telAdim?.acik, telefon = s.saatKur?.yol === 'telefon' || (!hcBagli() && !!s.telAdim?.acik);
+        const son = s.hc?.sonSenk || s.telAdim?.son, v = bagli ? kadranVerisi(s, anahtar(), adimHedefi().hedef) : null;
+        const durum = bagli ? `<span class="ay-durum">${tikSvg} Bağlı</span>` : destek ? '<span class="ay-durum kapali">Bağlı değil</span>' : '<span class="ay-durum kapali">Yalnız APK’da</span>';
+        return `<section class="ds-grup" data-ds-grup="saat"><button class="ds-satir ay-saat${bagli ? ' bagli' : ''}" data-e="hc">
+          <span class="ay-saat-yazi"><b>${telefon ? 'Telefonunun adımı' : bagli ? 'Saatin' : 'Saatini bağla'}</b>
+            <span>${bagli ? (son ? `Son eşitleme ${esitlemeSaati(son)}` : 'İlk veri bekleniyor') : 'Uyku, adım, nabız'}</span>${durum}<span class="gizli-metin">Health Connect, akıllı saat, tartı</span></span>
+          ${saatCiz(v, { boy: 168, telefon })}</button></section>`;
+      })()}
       <div class="ds-ara" role="search">${ikon('ara', 'k')}<input type="search" class="girdi" data-ds-ara placeholder="Ayar ara" aria-label="Ayarlarda ara" autocomplete="off" enterkeyhint="search"></div>
       <p class="ds-ara-bos" data-ds-ara-bos hidden><span>Bu adla bir ayar yok.</span>${sorDugmesi('', { metin: `${adEki('yonelme')} sor` })}</p>
       ${/* Kolaylık turu: Araçlar dokuz satırla ayarların arasında, 1.800 px aşağıdaydı. Artık aramanın hemen altında üç sütun
@@ -142,6 +155,12 @@ export function render(kok) {
         ${kutu('magaza', 'canta', 'Mağazadayım')}
         ${kutu('eger', 'eger', 'Eğer–o zaman planlarım', (s.egerPlanlari || []).length)}
       </div>${yogunDurumu(anahtar(), s).acik ? `<div class="kart ds-kart"><div class="liste">${satir('yogun-kapat', 'hiz', 'Yoğun modu kapat', 'Normal sınırlara dön')}</div></div>` : ''}</section>
+      <section class="ds-grup" data-ds-grup="gunluk"><p class="ds-baslik">Günlük hedeflerin</p><div class="ay-ikili">
+        ${karo('hesap', 'alev', kayitModu(p) ? 'Harcaman' : 'Kalori', `${sayi(pl.hedef)}<small>kcal</small>`, 'Hesaplamalar', '', 'ay-kalori')}
+        ${karo('su', 'su', 'Su ayarları', `${ondalik(suHedefi(p) / 1000)}<small>L</small>`, `Bardak ${p.bardak || 250} ml`, '', 'ay-su')}
+        ${karo('adim', 'adim', 'Adım hedefi', sayi(adimHedefi().hedef), '', adimSutun(s, adimHedefi().hedef), 'ay-adim')}
+        ${karo('modlar', 'modlar', 'Modlar', kayitModu(p) ? 'Kayıt' : { kayip: 'Kilo verme', bakim: 'Bakım', mola: 'Diyet molası' }[s.profil.mod || 'kayip'], s.profil.ramazan?.acik ? 'Ramazan modu açık' : '', '', 'ay-mod')}
+      </div></section>
       <section class="ds-grup ds-asistan" data-ds-grup="asistan">
         <p class="ds-baslik">Asistan</p>
         <div class="kart ds-kart">
@@ -150,53 +169,43 @@ export function render(kok) {
           <div class="liste">
             ${anahtarSatir('ozet', 'takvimOnay', 'Günün özeti', '', !s.mebra?.ozetKapali)}
             ${satir('tercih', 'ogun', 'Yemek tercihlerim', '', tercihSay ? sayi(tercihSay) : 'Yok')}
-            <div class="liste-ogesi ds-satir ds-bilgi">${simgeKutusu('hiz', 36)}<span class="esnek"><b>Hareketler</b></span><span class="ds-deger">${azHareket() ? 'Azaltılmış' : 'Açık'}</span></div>
+            <div class="liste-ogesi ds-satir ds-bilgi">${simgeKutusu('topZipla', 36)}<span class="esnek"><b>Hareketler</b></span><span class="ds-deger">${azHareket() ? 'Azaltılmış' : 'Açık'}</span></div>
           </div>
         </div>
       </section>
       ${grup('Profil ve hedef', `
         ${satir('profil', 'profil', 'Profil ve hedefler', AKTIVITE.find((a) => a.v === p.aktivite)?.ad || '')}
-        ${satir('hesap', 'hesap', 'Hesaplamalar', '')}
-        ${satir('modlar', 'modlar', 'Modlar', `${kayitModu(p) ? 'Kayıt (hamilelik ya da emzirme)' : { kayip: 'Kilo verme', bakim: 'Bakım', mola: 'Diyet molası' }[s.profil.mod || 'kayip']}${s.profil.ramazan?.acik ? ', Ramazan modu açık' : ''}`)}
-        ${satir('program', 'program', 'Başlangıç programı', programOzet(s))}
-        ${satir('su', 'su', 'Su ayarları', `Bardak ${p.bardak || 250} ml`, `${ondalik(suHedefi(p) / 1000)} L`)}`)}
+        ${satir('program', 'baslangic', 'Başlangıç programı', programOzet(s))}`)}
       ${grup('Hatırlatmalar', `
-        ${satir('hatirlatma', 'hatirlatma', 'Hatırlatmalar', bildirimDestegi() ? 'Tartı, öğün, su' : 'Yalnız APK’da', bildirimDestegi() ? `${acikHatirlatma}/${HATIRLATMALAR.length}` : '')}
-        ${satir('ortak', 'ortak', 'Hesap verme ortağı', s.profil.ortak?.acik ? `Haftalık özet${s.profil.ortak.ad ? ': ' + esc(s.profil.ortak.ad) : ''}` : '', s.profil.ortak?.acik ? 'Açık' : 'Kapalı')}`)}
-      ${grup('Sağlık bağlantısı ve adım', `
-        ${satir('hc', 'saat', 'Health Connect', !hcDestek() ? 'Yalnız APK’da' : hcBagli() ? `Son eşitleme ${store.get().hc?.sonSenk ? new Date(store.get().hc.sonSenk).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }) : '—'}` : 'Saat ve tartı bağlı değil', hcDestek() ? (hcBagli() ? 'Bağlı' : 'Kapalı') : '')}
-        ${satir('adim', 'adim', 'Adım hedefi', '', sayi(adimHedefi().hedef))}`)}
+        ${satir('ortak', 'ortak', 'Hesap verme ortağı', s.profil.ortak?.acik ? `Haftalık özet${s.profil.ortak.ad ? ': ' + esc(s.profil.ortak.ad) : ''}` : '', s.profil.ortak?.acik ? 'Açık' : 'Kapalı')}`, '', karo('hatirlatma', 'zil', 'Hatırlatmalar', bildirimDestegi() ? `${acikHatirlatma}<small>/ ${HATIRLATMALAR.length} açık</small>` : 'Yalnız APK’da', '', gunCizgisi(hatirlatmaAyarlari()), 'ay-genis ay-hat'))}
       <section class="ds-grup" data-ds-grup="gorunum"><p class="ds-baslik">Görünüm</p><div class="kart ds-kart"><div class="liste">
-        <div class="liste-ogesi ds-satir ds-tema">${simgeKutusu('gorunum', 36)}<span class="esnek"><b>Tema</b></span></div>
-        <div class="ds-tema-sec" role="radiogroup" aria-label="Tema">${TEMALAR.map((x) => `<button type="button" role="radio" aria-checked="${x.id === tema}" data-tema-sec="${x.id}">${x.ad}</button>`).join('')}</div>
-        ${satir('gorunum', 'simge', 'Uygulama simgesi', '', SIMGELER.find((x) => x.id === simgeId(p.simge)).ad)}
-        ${yerel() ? satir('widget', 'telefon', 'Ana ekran widget’ları', 'Kalori, su, öğün, asistan') : ''}
+        <div class="ds-satir ay-temalar" role="radiogroup" aria-label="Tema"><span class="gizli-metin">Tema</span>${TEMALAR.map((x) => `<button type="button" role="radio" aria-checked="${x.id === tema}" data-tema-sec="${x.id}"><span class="ay-tel ${x.id}" aria-hidden="true"><i></i><i></i><i></i></span>${x.ad}</button>`).join('')}</div>
+        <button class="liste-ogesi ds-satir" data-e="gorunum"><img class="ay-simge" src="${simgeYolu(p.simge, 'android-yuvarlak.png')}" alt="" width="36" height="36"><span class="esnek"><b>Uygulama simgesi</b></span><span class="ds-deger">${SIMGELER.find((x) => x.id === simgeId(p.simge)).ad}</span>${ikon('sag', 'k')}</button>
+        ${yerel() ? satir('widget', 'widget', 'Ana ekran widget’ları', 'Kalori, su, öğün, asistan') : ''}
       </div></div></section>
     </div>
     <div class="yigin ds-yigin">
       ${kayitModu(p) ? ORUC_KAYIT : ramazanMi() ? '' : orucKart(s)}
       ${grup('Veri ve yedek', `
-        ${(() => {
-          // Y1 yedek satırı: en yeni yedek ve durum; 14 günden eskiyse amber "Yedek eski", dokununca yedekler
+        ${satir('geri', 'geri', 'Yedekten geri yükle', window.Capacitor?.isNativePlatform?.() ? 'Belgeler/Kiloa ya da eski Belgeler/Denge' : '')}
+        <button class="liste-ogesi ds-satir" data-e="kalici">${simgeKutusu('depo', 36)}<span class="esnek"><b>Kalıcı depolama</b><span data-kalici>Kontrol ediliyor…</span></span></button>
+        ${satir('rapor', 'rapor', 'Doktor raporu', 'PDF')}
+        ${satir('csv', 'tablo', 'Dışa aktar (CSV)', '')}`, '', (() => {
+          // Y1: en yeni yedek ve durum; 14 günden eskiyse amber, dokununca yedekler
           const yd = yedekDurumu(s);
           const apk = !!window.Capacitor?.isNativePlatform?.();
           const alt = yd.yok ? (s.otoYedekHata && apk ? 'Otomatik yedek yapılamadı; dokun, yeniden dene' : 'Henüz yedek yok')
             : yd.tur === 'oto' ? `Otomatik: ${yd.ne}, Belgeler/Kiloa` : `Son yedek: ${yd.ne}`;
-          const durum = yd.eski ? `<span class="kk-durum eski">${yd.yok ? 'Yedek yok' : 'Yedek eski'}</span>` : `<span class="kk-durum">${tikSvg} Güvende</span>`;
-          return `<button class="liste-ogesi ds-satir" data-e="yedek" data-yedek-eski="${yd.eski}">${simgeKutusu('yedekOnay', 36)}<span class="esnek"><b>Yedekle ve taşı</b><span>${alt}</span></span>${durum}</button>`;
-        })()}
-        ${satir('geri', 'geri', 'Yedekten geri yükle', window.Capacitor?.isNativePlatform?.() ? 'Belgeler/Kiloa ya da eski Belgeler/Denge' : '')}
-        <button class="liste-ogesi ds-satir" data-e="kalici">${simgeKutusu('depo', 36)}<span class="esnek"><b>Kalıcı depolama</b><span data-kalici>Kontrol ediliyor…</span></span></button>
-        ${satir('rapor', 'rapor', 'Doktor raporu', 'PDF')}
-        ${satir('csv', 'tablo', 'Dışa aktar (CSV)', '')}`)}
+          return karo('yedek', 'yedekOnay', 'Yedekle ve taşı', yd.eski ? (yd.yok ? 'Yedek yok' : 'Yedek eski') : 'Güvende', alt, `<span class="ay-kalkan" aria-hidden="true">${yd.eski ? ikon('yenile') : tikSvg}</span>`, `ay-genis ay-yedek${yd.eski ? ' eski' : ''}`, ` data-yedek-eski="${yd.eski}"`);
+        })())}
       ${grup('Hakkında', `
         ${satir('yardim', 'yardim', 'Yardım', '')}
         ${!yuklu ? satir('yukle', 'telefon', 'Ana ekrana ekle', '') : ''}
         ${yerel() ? satir('guncelle', 'yenile', 'Güncellemeleri denetle', '') : ''}
         ${satir('hakkinda', 'gizlilik', 'Hakkında ve gizlilik', `Sürüm ${SURUM}`)}
-        ${satir('sorun', 'hakkinda', 'Sorun bildir', 'E-posta taslağı')}`)}
+        ${satir('sorun', 'uyari', 'Sorun bildir', 'E-posta taslağı')}`)}
       <section class="kart duz ds-uyari">
-        <p class="ikincil kucuk">Tıbbi cihaz değil; ilaç, hastalık, gebelikte doktora sor. ${anlatDugmesi('tibbi', 'Tıbbi uyarı')}</p>
+        <p class="ikincil kucuk">Tıbbi cihaz değil; ilaç, hastalık, gebelikte doktora sor.</p>${anlatDugmesi('tibbi', 'Tıbbi uyarı')}
         <button class="dugme tehlike tam" data-e="sil">${ikon('sil', 'k')} Tüm verileri sil</button>
       </section>
     </div>
@@ -306,6 +315,25 @@ export function render(kok) {
     if (!k || location.hash.indexOf('#/daha') !== 0) { clearInterval(orucZaman); return; }
     k.outerHTML = orucKart(store.get());
   }, 30000);
+}
+
+// Saat kartı: "14:20", dün "dün 23:10", daha eski "18 Ara"
+function esitlemeSaati(iso) {
+  const d = new Date(iso), g = anahtar(d), saat = d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  if (g === anahtar()) return saat;
+  return new Date(Date.now() - 86400000).toDateString() === d.toDateString() ? `dün ${saat}` : tarihYaz(g, true);
+}
+// Adım hedefi kutusunun tabanı: son 7 günün sütunları, kesikli çizgi hedef (Bugün'deki Adım kutusuyla aynı dil)
+function adimSutun(s, hedef) {
+  const l = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() + i - 6); return s.gunler?.[anahtar(d)]?.adim || 0; });
+  const tavan = Math.max(hedef, Math.min(hedef * 1.25, Math.max(...l)));
+  return `<span class="ay-sutun" style="--h:${Math.round((hedef / tavan) * 100)}%" aria-hidden="true">${l.map((a) => `<i${a >= hedef ? ' class="tamam"' : ''} style="height:${a ? Math.max(10, Math.round((Math.min(a, tavan) / tavan) * 100)) : 4}%"></i>`).join('')}</span>`;
+}
+// Hatırlatmalar kutusu: 06:00-24:00 arası gün çizgisi; açık olanlar saatinde dolu nokta
+function gunCizgisi(ay) {
+  const yer = (sa) => { const [h, m] = String(sa || '').split(':').map(Number); return Number.isFinite(h) ? Math.max(0, Math.min(100, ((h * 60 + (m || 0) - 360) / 1080) * 100)) : null; };
+  const l = HATIRLATMALAR.filter((h) => ay[h.id]?.acik && ay[h.id].saat && !['haftalik', 'olcu', 'su'].includes(h.id)).map((h) => ({ y: yer(ay[h.id].saat), saat: ay[h.id].saat })).filter((x) => x.y != null);
+  return `<span class="ay-gun" aria-hidden="true"><i class="ay-gun-iz"></i>${l.map((x) => `<i class="ay-an" style="left:${x.y.toFixed(1)}%"><em>${esc(x.saat)}</em></i>`).join('')}</span>`;
 }
 
 function programOzet(s) {
@@ -846,11 +874,14 @@ export async function hatirlatmaAc() {
 
 // ---------- Health Connect (js/hcEkran.js, tembel) ----------
 function hcAc() {
-  import('../hcEkran.js').then((m) => m.hcAc());
+  const s = store.get();
+  // Bağlıyken bağlantının ekranı; değilken saat seçimi ve adımlar
+  if (hcBagli() || s.telAdim?.acik) import('../hcEkran.js').then((m) => m.hcAc());
+  else import('../saatEkran.js').then((m) => m.saatBaglaAc());
 }
 
 // ---------- Yardım ----------
-const TERIM_SIMGE = { kcal: 'alev', protein: 'protein', karbonhidrat: 'ekmek', yag: 'tencere', harcama: 'hiz', makro: 'ogun', trend: 'grafik', bki: 'kilo', yolculuk: 'program', denge: 'modlar',
+const TERIM_SIMGE = { kcal: 'alev', protein: 'protein', karbonhidrat: 'ekmek', yag: 'tencere', harcama: 'hiz', makro: 'ogun', trend: 'grafik', bki: 'kilo', yolculuk: 'baslangic', denge: 'modlar',
   seker: 'bardak', suhedef: 'su', adimhedef: 'adim', vucutyagi: 'olcu', foto: 'kamera', kuvvet: 'spor', tibbi: 'kalpAcil', belboy: 'aski' };
 function yardimAc() {
   const { sayfa, kapat } = sayfaAc({

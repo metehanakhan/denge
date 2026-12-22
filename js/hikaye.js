@@ -204,6 +204,8 @@ export function hikayeAc({ id = null, konu, tur = 'bilgi', kartlar, baslangic = 
 // sonEylem (son kartta düğme yoksa bu eklenir, ör. görevin "Hadi başla"sı), onBitir, onKapat
 // ilkNot (Sıra 9 / P1-1): ilk kartın altına küçük satır (ör. görevin "Nasıl?" katmanında günün amacı)
 export async function hikayeAcId(id, { baglam, eylemsiz, sonEylem, ilkNot, ...secenek } = {}) {
+  // Saat bağlama artık kart değil, adım adım ekran (js/saatEkran.js); eski düğmeler aynı kimlikle oraya gider
+  if (id === 'rehber-saat') { (await import('./saatEkran.js')).saatBaglaAc(); return null; }
   const { konuBul } = await import('./hikayeler.js');
   const k = konuBul(id, { ...(baglam || {}), eylemsiz });
   if (!k) return null;

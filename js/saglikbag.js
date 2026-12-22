@@ -68,7 +68,7 @@ export function hcSaatlikBirlestir(s, saatlik) {
   }
   for (const [t, l] of Object.entries(gunluk)) {
     const g = (s.gunler[t] ??= gun(t));
-    if (g.adim && g.adimKaynak !== 'hc') continue;
+    if (g.adim && g.adimKaynak !== 'hc' && g.adimKaynak !== 'tel') continue;
     g.adimSaatlik = l;
   }
 }
@@ -154,6 +154,7 @@ export const hcHataKaydi = (e) => ({ hata: hcHataMetni(e), ayrinti: `${e?.code ?
 // Adım kartının boş durumu (adım yokken alt satır). destek: Health eklentisi var mı (yalnız APK).
 export function adimBosNotu(s, destek = hcDestek()) {
   if (!destek) return 'Telefon uygulamasında kendiliğinden gelir';
+  if (s.telAdim?.acik && !s.hc?.bagli) return 'Henüz adım gelmedi';
   if (!s.hc?.bagli) return 'Health Connect bağlı değil';
   if (s.hc.durum?.hazir === false) return /update/i.test(s.hc.durum.neden || '') ? 'Health Connect güncellenmeli' : 'Health Connect kullanılamıyor';
   if (s.hc.tani?.adim?.izinYok || (Array.isArray(s.hc.izin) && !s.hc.izin.includes('steps'))) return 'Adım izni verilmedi';
@@ -168,7 +169,8 @@ export function hcBirlestir(s, adimlar, kilolar) {
     const adim = Math.round(deger);
     if (!(adim > 0)) continue;
     const g = (s.gunler[t] ??= { ogun: { kahvalti: [], ogle: [], aksam: [], ara: [] }, su: 0, hareket: [], adim: 0 });
-    if (!g.adim || g.adimKaynak === 'hc') {
+    // Telefonun kendi sayacı ('tel') yedektir: Health Connect o gün adım veriyorsa onunki geçer, ikisi toplanmaz
+    if (!g.adim || g.adimKaynak === 'hc' || g.adimKaynak === 'tel') {
       if (g.adim !== adim) degisen++;
       g.adim = adim;
       g.adimKaynak = 'hc';
@@ -208,27 +210,52 @@ export function hcAdimKullan(s, t) {
   return true;
 }
 
-export async function hcBaglan() {
+// turler: { oku: [id], yaz: [id] } verilirse yalnız onlar istenir ve açık kalır (saat akışı, "Telefonum saysın").
+// Android izin penceresini üst üste iki kez reddedince bir daha göstermez: red sayısı tutulur, ekran ayara yönlendirir.
+export async function hcBaglan({ turler: secim } = {}) {
   const h = H();
   if (!h) return { ok: false, neden: 'apk' };
   const uygun = await sureli(h.isAvailable(), 5000, 'durum').catch(() => ({ available: false }));
-  if (!uygun.available) return { ok: false, neden: /update/i.test(uygun.reason || '') ? 'guncelle' : 'yok' };
+  if (!uygun?.available) return { ok: false, neden: /update/i.test(uygun?.reason || '') ? 'guncelle' : 'yok' };
+  if (secim) store.guncelle((s) => {
+    s.hc = { ...(s.hc || {}), oku: Object.fromEntries(HC_OKU.map((x) => [x.id, secim.oku.includes(x.id)])), yaz: Object.fromEntries(HC_YAZ.map((x) => [x.id, (secim.yaz || []).includes(x.id)])) };
+  });
   const { v, oku, yaz } = await hcTurleri();
   const istek = { read: turler(oku), write: turler(yaz), ...(v >= 8 ? { requestHistoryAccess: true } : {}) };
+  const red = () => {
+    const kez = (store.get().hc?.red || 0) + 1;
+    store.guncelle((s) => { s.hc = { ...(s.hc || {}), red: kez }; });
+    return { ok: false, neden: 'red', kez };
+  };
   try {
     await h.requestAuthorization(istek);
   } catch {
-    return { ok: false, neden: 'red' };
+    return red();
   }
   const durum = await sureli(h.checkAuthorization(istek), 10000, 'izin').catch(() => null);
-  const okuma = durum?.readAuthorized || [];
-  if (durum && !okuma.length) return { ok: false, neden: 'red' };
-  store.guncelle((s) => {
-    s.hc = { ...(s.hc || {}), bagli: true, tarih: new Date().toISOString(), izin: okuma, izinYaz: durum?.writeAuthorized || [], gecmisIzin: !!durum?.historyAccessAuthorized };
-  });
-  await hcSenkron();
-  hcBaslat(); // açılışta bağlı değilse dinleyiciler kurulmamıştı: öne gelince yenileme bu oturumda da çalışsın
+  if (durum && !(durum.readAuthorized || []).length) return red();
+  await bagliYaz(durum);
   return { ok: true };
+}
+async function bagliYaz(durum) {
+  store.guncelle((s) => {
+    s.hc = { ...(s.hc || {}), bagli: true, tarih: new Date().toISOString(), izin: durum?.readAuthorized || [], izinYaz: durum?.writeAuthorized || [], gecmisIzin: !!durum?.historyAccessAuthorized };
+    delete s.hc.red;
+  });
+  await hcSenkron().catch((e) => { console.warn('HC ilk eşitleme', e); });
+  hcBaslat(); // açılışta bağlı değilse dinleyiciler kurulmamıştı: öne gelince yenileme bu oturumda da çalışsın
+}
+/** Pencere açmadan izne bakar: kullanıcı izni Health Connect ayarından verip döndüyse bağlar. Döner: bağlı mı */
+export async function hcIzinBak() {
+  const h = H();
+  if (!h?.checkAuthorization) return false;
+  try {
+    const { oku, yaz } = await hcTurleri();
+    const durum = await sureli(h.checkAuthorization({ read: turler(oku), write: turler(yaz) }), 10000, 'izin');
+    if (!(durum?.readAuthorized || []).length) return false;
+    await bagliYaz(durum);
+    return true;
+  } catch { return false; }
 }
 
 export function hcKes() {
@@ -372,12 +399,15 @@ export function hcAyarlariAc() {
 const YENILE_ARALIK = 20 * 1000;
 let sonDeneme = 0;
 export function hcYenile(simdi = Date.now()) {
-  if (!hcBagli() || simdi - sonDeneme < YENILE_ARALIK) return null;
-  return hcSenkron();
+  const tel = !!store.get().telAdim?.acik;
+  if ((!hcBagli() && !tel) || simdi - sonDeneme < YENILE_ARALIK) return null;
+  sonDeneme = simdi;
+  // Önce Health Connect, sonra telefonun kendi sayacı (yalnız Health Connect'in adım vermediği günleri doldurur)
+  return (hcBagli() ? hcSenkron().catch(() => 0) : Promise.resolve(0)).then(async (n) => (tel ? n + (await (await import('./telefonAdim.js')).telSenkron().catch(() => 0)) : n));
 }
 let baslatildi = false;
 export function hcBaslat() {
-  if (!hcBagli() || baslatildi || typeof document === 'undefined') return;
+  if ((!hcBagli() && !store.get().telAdim?.acik) || baslatildi || typeof document === 'undefined') return;
   baslatildi = true;
   hcYenile();
   const gorunur = () => document.visibilityState === 'visible';
