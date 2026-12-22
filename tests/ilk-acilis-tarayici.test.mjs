@@ -41,6 +41,7 @@ test('sağlık: cevap verilmeden Devam geçmez; seçim geri alınınca yine kapa
   const kapali = () => js("return document.querySelector('.kurulum [data-ileri]').disabled");
   assert.equal(await kapali(), true);
   assert.equal(await js("const r = document.querySelector('[data-saglik=\"hamile\"]').getBoundingClientRect(), d = document.querySelector('.kurulum [data-ileri]').getBoundingClientRect(); return r.bottom <= d.top"), true, 'kaydırmadan görünür');
+  assert.equal(await js("const r = document.querySelector('[data-saglik-yok]').getBoundingClientRect(), d = document.querySelector('.kurulum [data-ileri]').getBoundingClientRect(); return r.top > 0 && r.bottom <= d.top"), true, '"Hiçbiri" de kaydırmadan görünür');
   await tikla('[data-saglik="tansiyon"]'); assert.equal(await kapali(), false);
   await tikla('[data-saglik="tansiyon"]'); assert.equal(await kapali(), true);
   await tikla('[data-saglik-yok]'); assert.equal(await kapali(), false);

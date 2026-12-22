@@ -1649,6 +1649,8 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .k-kart-yazi span { color: var(--metin-2); font-size: .875rem; }
 .k-oneri { font-style: normal; font-size: .75rem; font-weight: 700; margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: rgb(var(--k-metin) / .1); vertical-align: 2px; }
 .k-hicbiri { margin-top: 10px; justify-content: center; min-height: 56px; padding-block: 12px; }
+/* Liste ekrana sığmazsa (küçük telefon, büyük yazı) "Hiçbiri" Devam'ın hemen üstünde görünür kalır */
+.kurulum .k-hicbiri { position: sticky; bottom: calc(138px + var(--alt-guvenli)); z-index: 4; flex: none; background: linear-gradient(var(--kart-zemin), var(--kart-zemin)), var(--zemin); }
 .k-hos { display: flex; flex-direction: column; padding-top: 24px; }
 /* Denetim 8 / D3: marka görseli (kayan mezura dalgası) üstte, içerik dikeyde ortada */
 .k-hosgeldin .k-govde { justify-content: center; padding-top: 12px; }
@@ -1747,6 +1749,7 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
   .k-hosgeldin .k-govde { padding-top: 0; }
   .k-plan-hedef b { font-size: 3.25rem; } .k-plan-hedef.ogrenme > span { margin-top: 6px; }
   .k-uclu > div { padding: 10px 12px; } .k-uclu b { margin-top: 4px; }
+  .kurulum .k-hicbiri { bottom: calc(112px + var(--alt-guvenli)); min-height: 48px; padding-block: 8px; }
 }
 .k-gorsel { width: 120px; height: 120px; border-radius: 40px; display: grid; place-items: center; margin: 10px 0 28px; background: rgb(255 122 92 / .16); color: var(--vurgu-yazi); }
 :root[data-tema="acik"] .k-gorsel { background: #FFE3DB; }
