@@ -16,6 +16,12 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
    - Bitmiş promptların ayrıntısını yeniden okuma; YOL_HARITASI'ndan yalnızca sıradaki promptun bölümünü oku.
 
 ## Koordinatör notları
+- **MENÜ VE TARİFLER ONAY BEKLİYOR (claude/menu-tarif, 22 Aralık).** Yayın yok (main / etiket / APK yok); ortak 1.20.2 sürümüne girecek.
+  - 69 yeni adımlı tarif (js/tariflerEk.js), 31 yeni hazır menü (js/menulerEk.js; Ramazan menüleri yalnız Ramazan modunda), 10 çiğ malzeme (USDA). Değerler malzemeden hesaplanır.
+  - 14 alerjen grubu ve beslenme tercihi (js/alerjen.js): tarif, menü, öneri şeridi ve haftalık menüde uymayan yemek çıkmaz. Hiçbir gün alt sınırın (E 1500 / K 1200) altına inmez.
+  - Menü satırı tarifine gider; menü haftanın gününe konur; tarif ve menü tek alışveriş listesine eklenir (js/menuEkran.js, js/haftalikEkran.js).
+  - 58 tarife ambalajsız malzeme görseli (tools/tarif-vitrin.py, "malzemeleri" etiketi); görselsiz hafif tarif 15'ten 1'e indi.
+  - Görüntüler: docs/tasarim/onay/menu-tarif/ (360 ve 412 px, iki tema). Testler: tarif-genisletme, menu-baglanti.
 - **KOORDİNATÖR TEFTİŞİ: on/1.15.0 f51c256, temiz kopya (6 Aralık 17:15).**
   - Birim 641/642 (düşen: android, .git yok).
   - Hamile taraması temiz.
