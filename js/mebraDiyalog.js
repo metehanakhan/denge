@@ -399,7 +399,7 @@ function netlestir(n, metin, tah, s, X, eski) {
   if (kisa && tah[0].p < 0.2 && !adaylar.slice(0, 2).some((x) => sadelestirZ(x.a).split(' ').some((w) => w.length > 3 && n.includes(w.slice(0, 4))))) return C(`“${metin.trim().slice(0, 40)}” derken neyi kastettiğini kaçırdım. Bir yemeği mi eklemek istiyorsun, yoksa bir şey mi soruyorsun? Bir iki kelime daha yazman yeter.`, { niyet: 'belirsiz', kayit: { tip: 'anlasilmayan', n }, ciplar: ['Yemek ekleyeceğim', 'Bir şey soracağım', 'Neler yapabilirsin?'], adimlar: ['Mesajını okudum', 'Kısa kaldığı için emin olamadım'] });
   if (!adaylar.length || (tah[0].p < 0.09 && !kisa)) return null;
   const l = adaylar.slice(0, 3);
-  const m = l.length === 1 || l[0].p > 2.2 * l[1].p ? X.sec('net-tek', [`“${l[0].a}” konusunu mu soruyorsun?`, `Bunu mu demek istedin: ${l[0].a}?`]) : X.sec('net-cok', ['Bunu mu demek istedin? Birini seç ya da biraz daha açık yaz.', 'Emin olmak istiyorum; şunlardan hangisini soruyorsun?', 'Tam yakalayamadım. Bunlardan biri mi?']);
+  const m = l.length === 1 || l[0].p > 2.2 * l[1].p ? X.sec('net-tek', [`“${l[0].a}” konusunu mu soruyorsun?`, `Bunu mu demek istedin: ${l[0].a}?`]) : X.sec('net-cok', ['Bunu mu demek istedin? Birini seç ya da birkaç kelime daha yaz.', 'Emin olmak istiyorum; şunlardan hangisini soruyorsun?', 'Tam yakalayamadım. Bunlardan biri mi?']);
   return C(m, { niyet: 'belirsiz', ciplar: [...l.map((x) => x.a), ...(eski || [])].slice(0, 4), dk: { net: l[0].e.slice(6) }, adimlar: ['Sorunu okudum', `${l.length} yakın konu buldum`] });
 }
 
