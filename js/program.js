@@ -602,7 +602,7 @@ export function programAc() {
     const a = bas ? gunEkle(bas, gunNo - 1) : null;
     return `<div class="liste-ogesi"${h === 'simdi' ? ' aria-current="date"' : ''}>
       <span class="gun-no ${h}">${h === 'bitti' ? ikon('tamam', 'k') : gunNo}</span>
-      <span class="esnek"><b>${esc(g.baslik)}${a ? ` <small>${tarihYaz(a, true)}</small>` : ''}</b><span>${g.gorevler.map((x) => esc(x.kontrol === 'adimHedef' ? 'Adım hedefi' : x.metin)).join(', ')}</span></span></div>`;
+      <span class="esnek"><b>${esc(g.baslik)}</b>${a ? ` <small>${tarihYaz(a, true)}</small>` : ''}<span>${g.gorevler.map((x) => esc(x.kontrol === 'adimHedef' ? 'Adım hedefi' : x.metin)).join(', ')}</span></span></div>`;
   }).join('');
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Başlangıç programı',
