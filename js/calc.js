@@ -1205,7 +1205,10 @@ export function adimKaynagi(tarih = anahtar(), s = store.get()) {
   const g = s.gunler?.[tarih];
   if (!g?.adim) return null;
   if (g.adimKaynak === 'hc') {
-    const saat = s.hc?.sonSenk ? new Date(s.hc.sonSenk).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : null;
+    // 1202/ayar: eşitleme bugün değilse gün de yazılır ("dün 05:07"; yalnız saat bugünkü sanılıyordu)
+    const senk = s.hc?.sonSenk ? new Date(s.hc.sonSenk) : null, fark = senk ? gunFarki(anahtar(senk), tarih) : 0;
+    const gunu = fark === 1 ? 'dün ' : fark > 1 ? `${senk.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })} ` : '';
+    const saat = senk ? gunu + senk.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : null;
     const yer = s.profil.saat && s.profil.saat !== 'yok' ? 'Saatinden' : 'Health Connect';
     return saat && tarih === anahtar() ? `${yer}, ${saat}` : yer;
   }

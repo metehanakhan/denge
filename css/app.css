@@ -5320,6 +5320,9 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .esit-uyari { position: relative; display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; flex: none;
   background: #F2B33D; color: #1B1406; font: inherit; font-size: .875rem; font-weight: 800; line-height: 1; cursor: pointer; }
 .esit-uyari::before { content: ''; position: absolute; inset: -11px; }
+.kutu-bas:has(> .esit-uyari) { position: relative; } /* dar kutuda yüzde halkasını itmesin: simgenin köşesinde */
+.kutu-bas > .esit-uyari { position: absolute; left: 19px; top: 0; width: 18px; height: 18px; font-size: .75rem; box-shadow: 0 0 0 2px var(--zemin); }
+.kutu-bas > .esit-uyari::before { inset: -13px; }
 /* Y-14: hız seçimi, yatay kartlar (js/hizKart.js) */
 .hz-kartlar { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .kurulum .hz { margin-top: 32px; }
@@ -5344,6 +5347,7 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .hc-tur > .rozet { flex: none; margin: 0; }
 .hc-neden { align-items: flex-start; }
 .hc-neden .kucuk { display: block; color: var(--metin-2); }
+.hc-tur b { font-size: .9375rem; }
 .hc-son { display: inline-flex; align-items: center; gap: 8px; }
 /* Y8b: esnek hafta sonu seçimi (Profil) */
 [data-esnek-alan] .kk-secim button { min-height: 44px; }

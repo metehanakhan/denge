@@ -11,7 +11,9 @@ const ayYaz = (gun, bugun) => { const d = new Date(bugun); d.setDate(d.getDate()
 export function hizKartVerisi(p, { hepsi = false, bugun = new Date() } = {}) {
   const l = hizSecenekleri({ ...p, mod: 'kayip' });
   const ver = (h, x) => ({
-    v: h.v, ad: h.ad, acik: h.acik, kilit: x.kilit || null, sinir: x.sinir || null,
+    v: h.v, ad: h.ad, acik: h.acik, kilit: x.kilit || null,
+    // Profil'de aynı sınıra takılan hızlar ayrı kart kalır: neden aynı sayıyı gösterdikleri yazılır
+    sinir: !x.sinir ? null : hepsi ? `${x.degerler.map((v) => HIZLAR.find((y) => y.v === v).ad).join(' ve ')} aynı sonucu verir. ${x.sinir}` : x.sinir,
     kg: !x.kilit && x.haftalikKg > 0.05 ? x.haftalikKg : null, kcal: x.kilit ? null : x.hedef,
     varis: !x.kilit && x.varisGun != null ? ayYaz(x.varisGun, bugun) : null,
   });

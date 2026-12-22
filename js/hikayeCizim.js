@@ -624,7 +624,7 @@ export function geceYayi(yatis = '23:30', kalkis = '07:00', { ornek = false, alt
   return S(`<circle class="hk-iz" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke-width="16"/>
     <path ${B(0.2, ornek ? 'hk-cs' : 'hk-cgece')} d="M${f1(x0)} ${f1(y0)} A${r} ${r} 0 ${aralik > 720 ? 1 : 0} 1 ${f1(x1)} ${f1(y1)}" fill="none" stroke-width="16" stroke-linecap="round"/>
     ${['00', '06', '12', '18'].map((t, i) => { const [x, y] = nk(i * 360, r - 30); return yazi(f1(x), f1(y + 5), t, { sinif: 'hk-soluk', boy: 13, agirlik: 650 }); }).join('')}
-    ${sayiYazi(cx, cy + 9, `${ondalikYaz(Math.round(sure * 10) / 10)} sa`, { boy: 24 })}
+    ${sayiYazi(cx, cy + 9, `${ondalikYaz(sure >= 10 ? Math.round(sure) : Math.round(sure * 10) / 10)} sa`, { boy: 24 })}
     <g ${B(0.4)}><circle class="hk-gece" cx="${f1(mx)}" cy="${f1(my)}" r="15"/>${ik('ay', mx, my, 0.55)}</g>${yazi(f1(ex0), f1(ey0), yatis, { boy: 14, agirlik: 750 })}${yazi(f1(ex1), f1(ey1), kalkis, { boy: 14, agirlik: 750 })}`, { alt: ornek ? 'örnek gece' : alt });
 }
 

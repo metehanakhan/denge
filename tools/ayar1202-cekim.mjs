@@ -43,7 +43,7 @@ for (const y of YERLER.filter((x) => !secili || secili.includes(x.id))) for (con
   await boyut(g, YUKSEKLIK[g], 2, true);
   if (y.kurulum) {
     await git(`/?h=${++n}#/`); await bekle(400);
-    await js(`const { store } = await import('/js/store.js'); store.sifirla(); store.guncelle((s) => { s.profil.tema = '${tema}'; });`);
+    await js(`const { store } = await import('/js/store.js'); localStorage.removeItem('denge.kurulum'); store.sifirla(); store.guncelle((s) => { s.profil.tema = '${tema}'; });`);
     await git(`/?c=${++n}#/`);
     await kurulumuGec({ js, bekle }, { ...y.kurulum, once: { hiz: async () => { await bekle(900); await writeFile(dosya, await t.goruntu()); } }, dur: 'hiz' });
   } else {

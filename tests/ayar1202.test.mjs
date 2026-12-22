@@ -132,7 +132,7 @@ test('Y-13: Ramazan tek satır ve 3 kart (öğün adları, su, oruç ile birleş
   assert.equal(k.length, 3);
   for (const x of [/Sahur/, /İftar/, /iftar ile sahur arasına/, /19:10/, /05:20/, /Aralıklı oruç/, /Bildirimler/, /tartı iftardan önce/]) assert.match(metin, x);
   const m = oku('js/modEkran.js');
-  assert.match(m, /rz-satir">Tarihleri Diyanet takviminden kontrol et\. <button[^>]*data-hikaye="ramazan-modu">Neler değişir\?/);
+  assert.match(m, /rz-satir">Tarihleri Diyanet’ten doğrula\. <button[^>]*data-hikaye="ramazan-modu">Neler değişir\?/);
   store.guncelle((s) => { s.profil.cinsiyet = 'k'; s.profil.saglik = { hamile: true }; });
   assert.ok(!('ramazan-modu' in konular()));
   store.sifirla();
@@ -224,4 +224,14 @@ test('Y8b: değişiklik pazartesi başlar, geçmiş hafta ve süren hafta aynı 
 test('Y8b: Bugün hareket payını esnek farkla karıştırmaz; haftanın özeti günün kendi bandıyla sayar', () => {
   assert.match(oku('js/views/bugun.js'), /const hareketPayi = hedef - pl\.hedef - esnek;/);
   assert.match(oku('js/program.js'), /bolge\(t\.k, bantlar\[i\]\.alt, bantlar\[i\]\.ust\)/);
+});
+
+test('Adım kaynağı: eşitleme bugün değilse gün de yazılır', () => {
+  store.sifirla();
+  const a = anahtar(), dun = new Date(`${gunEkle(a, -1)}T09:40:00`);
+  store.guncelle((s) => { s.gunler[a] = { adim: 5000, adimKaynak: 'hc' }; s.hc = { bagli: true, sonSenk: dun.toISOString() }; });
+  assert.equal(calc.adimKaynagi(a), 'Health Connect, dün 09:40');
+  store.guncelle((s) => { s.hc.sonSenk = new Date(`${a}T00:01:00`).toISOString(); });
+  assert.equal(calc.adimKaynagi(a), 'Health Connect, 00:01');
+  store.sifirla();
 });
