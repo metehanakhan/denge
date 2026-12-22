@@ -844,3 +844,14 @@ kapak aynı lisansla paylaşılır. Her kapakta kullanılan fotoğraflar (dosya 
 | Tahıl, bakliyat | makarna-cig, pirinc-cig, nohut-cig, kirmizi-mercimek-cig |
 | Sos, konserve | zeytinyagi, ketcap, tursu |
 | Kafe zincirleri | latte, muffin-cikolatali, kruvasan-cikolatali |
+
+## Tarif görselleri (22 Aralık 2026)
+`img/tarif/<tarif>.webp` ve `img/tarif/k/<tarif>.webp` (58 tarif) yeni indirilmiş görsel değil. Uygulamada zaten bulunan, kaynağı ve
+fotoğrafçısı yukarıda yazılı zeminsiz malzeme fotoğraflarından (`img/yemek/`) `tools/tarif-vitrin.py` ile kurulmuş kümelerdir: yemeğin
+fotoğrafı değil, malzemeleridir ve ekranda öyle yazar. Ambalaj, marka ya da market fotoğrafı yoktur; CC BY-SA fotoğraf kullanılmadı.
+Hangi tarifte hangi fotoğrafların olduğu: `js/yemekGorsel.js` `TARIF_VITRIN` (dosya adı → yukarıdaki kayıt).
+
+| Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Özgün boyut | Not |
+|---|---|---|---|---|---|---|
+| `img/yemek/elma-fistik-ezmesi.webp` | Elma dilimleri ve fıstık ezmesi (`elma-fistik-ezmesi`) | https://www.pexels.com/photo/red-and-orange-apple-fruit-102104/ ve https://www.pexels.com/photo/jar-with-peanut-butter-on-table-5149342/ | mali maeder ve ROMAN ODINTSOV | Pexels License | küme | `img/tarif/elma-fistik.webp` ile aynı |
+| `img/yemek/humus-havuc-tabagi.webp` | Humus ve havuç tabağı (`humus-havuc-tabagi`) | https://www.pexels.com/photo/creamy-hummus-with-chickpeas-and-crackers-30312756/ ve https://www.pexels.com/photo/bunch-of-carrots-on-white-table-6740693/ | Ruken Kobatan ve Dziana Hasanbekava | Pexels License | küme | `img/tarif/humus-havuc.webp` ile aynı |

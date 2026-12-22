@@ -4,8 +4,8 @@
 import { FOODS } from './foods.js';
 import { besinDeger, ogunButceleri, gunlukSodyumSiniri, referansKilo, proteinKademesi } from './calc.js';
 import { RAMAZAN_DAGILIM } from './mod.js';
-import { ramazanMi } from './store.js';
-import { tarifBul, TARIF_TUZ } from './tarifler.js';
+import { ramazanMi, store, gun, uid } from './store.js';
+import { tarifBul, TARIF_TUZ, azTuzluAd } from './tarifler.js';
 import { besinIcerik, icerikBul, icerikBirlestir, butceDostu, tercihUyar, tercihOku } from './alerjen.js';
 import { EK_MENULER, EK_MENU_TURLERI } from './menulerEk.js';
 
@@ -246,7 +246,7 @@ export const AZ_TUZ_ORANI = 0.5;
 // Tarif kaleminde yalnız eklenen tuz yarılanır (peynirin, ekmeğin kendi tuzu kalır); hazır yemek kaydında ayrım bilinmez, tamamı
 function azTuzCarpani(b) { return b.tuzPay == null ? AZ_TUZ_ORANI : 1 - b.tuzPay * (1 - AZ_TUZ_ORANI); }
 // "Pirinç pilavı (tereyağlı)" → "Pirinç pilavı (tereyağlı, az tuzlu)"
-export const azTuzluAd = (ad) => (/\)$/.test(ad) ? ad.replace(/\)$/, ', az tuzlu)') : `${ad} (az tuzlu)`);
+export { azTuzluAd };
 const PISEN_KAT = new Set(['Ev Yemekleri', 'Çorbalar', 'Baklagil']);
 const PISEN_ID = new Set(['menemen', 'omlet-sade', 'omlet-peynirli', 'sahanda-yumurta', 'cacik', 'coban-salata', 'mevsim-salata', 'kisir',
   'pirinc-pilavi', 'bulgur-pilavi', 'makarna-sade', 'makarna-salcali', 'makarna-tam-bugday', 'izgara-kofte', 'tavuk-kofte', 'tavuk-sis',
@@ -467,4 +467,24 @@ export function menuOlcekle(menu, hedef, p, naSinir = gunlukSodyumSiniri(p)) {
   if (eklenen.size) notlar.push(`Kalori açığı için eklendi: ${[...eklenen].join(', ')}`);
   if (proteinNot.az.size && notlar.length < 4) notlar.push(`Protein için${proteinNot.ek.size ? ` eklendi: ${[...proteinNot.ek].join(', ')};` : ''} azaltıldı: ${[...proteinNot.az].join(', ')}`);
   return { ogunler: sonuc, toplam, sodyum: na, naSinir, tuzNotlari: notlar };
+}
+
+// ---------- Menüyü öğünlere ve haftalık menüye bağlama ----------
+// Menü satırı → öğün kaydı. Tarif satırında fid yok, tarifK var (tarif sayfası ve fotoğrafı onunla bulunur).
+export const satirKaydi = (x) => ({ ...(x.tarif ? { fid: null, tarifK: x.tarif } : { fid: x.besin.id }), ad: x.ad, g: Math.round(x.gram), por: x.porAd, mik: x.mik, k: x.k, p: x.p, c: x.c, f: x.f, l: x.l, s: x.s });
+export function menuyuEkle(menu, tarih, hedef, profil) {
+  const o = menuOlcekle(menu, hedef, profil);
+  store.guncelle(() => {
+    const g = gun(tarih);
+    for (const [ogun, v] of Object.entries(o.ogunler)) for (const x of v.liste) g.ogun[ogun].push({ id: uid(), ...satirKaydi(x) });
+  });
+  return o;
+}
+// Ölçeklenmiş menü → haftalık menünün gün kaydı ({ ogun: [{ t, m, az? }] }): tarif kendi kimliğiyle, diğerleri sanal tarif olarak
+export function menuSlotlari(o) {
+  const g = {};
+  for (const [ogun, v] of Object.entries(o.ogunler)) {
+    g[ogun] = v.liste.map((x) => ({ t: x.tarif || `b:${x.besin.id}:${x.porG}`, m: x.mik, ...(x.azTuz ? { az: Math.round(azTuzCarpani(x.besin) * 100) / 100 } : {}) }));
+  }
+  return g;
 }

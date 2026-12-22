@@ -16,11 +16,11 @@ globalThis.document = { querySelector: () => null, querySelectorAll: () => [], a
 const O = await import('../js/yemekOnbellek.js');
 const T = await import('../js/mebraTarif.js');
 
-test('küçük fotoğraf listesi: tekrarsız, hepsi img/yemek/k/ altında ve diskte var', () => {
+test('küçük fotoğraf listesi: tekrarsız, hepsi img/yemek/k/ ya da img/tarif/k/ altında ve diskte var', () => {
   const l = T.kucukGorseller();
   assert.ok(l.length >= 100, `yalnız ${l.length}`);
   assert.equal(new Set(l).size, l.length);
-  for (const y of l) { assert.match(y, /^img\/yemek\/k\/[^/]+\.webp$/); assert.ok(existsSync(KOK + y), y); }
+  for (const y of l) { assert.match(y, /^img\/(yemek|tarif)\/k\/[^/]+\.webp$/); assert.ok(existsSync(KOK + y), y); }
 });
 
 test('veri tasarrufu ya da yavaş bağlantıda indirilmez', () => {

@@ -193,9 +193,9 @@ test('K3 / A4: 1. haftada gösterge ölçeği sağ alttaki ≈N ile aynı; sonra
 });
 
 test('K3: menü listesi ve menü detayı aynı hedefle ölçeklenir (gunHedefi)', () => {
-  const k = readFileSync(join(JS, 'views', 'ogunler.js'), 'utf8');
+  const k = readFileSync(join(JS, 'menuEkran.js'), 'utf8'); // 22 Aralık: menü ekranları ogunler.js'ten ayrıldı
   assert.ok(!/menuOlcekle\([^,]+, pl\.hedef/.test(k), 'menü pl.hedef ile ölçeklenmez');
-  assert.equal((k.match(/gunHedefi\(tarih, pl\)/g) || []).length >= 3, true);
+  assert.equal((k.match(/gunHedefi\(tarih, pl\)/g) || []).length, 2);
 });
 
 test('K3 / A6: dengeOlcegi dışa aktarılır, NaN değerde şerit çökmez', () => {

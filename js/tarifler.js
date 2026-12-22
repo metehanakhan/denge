@@ -410,15 +410,33 @@ export function hafifSatiri(t) {
   return { hafif: false, baslik, metin: h.neden, kiyas, varsayim: h.varsayim || '', fark };
 }
 let _by = null;
-export const tarifBul = (id) => (_by ||= new Map(tarifler().map((t) => [t.id, t]))).get(id) || null;
+// Sanal tarif "b:<besin>:<porsiyon gramı>": hazır menüdeki tarifsiz ya da klasik tarifli yemek de haftalık menüye ve
+// alışveriş listesine girebilsin. Tarif listesinde ve otomatik doldurmada yer almaz.
+const sanal = new Map();
+function sanalTarif(id) {
+  if (sanal.has(id)) return sanal.get(id);
+  const [, fid, gr] = /^b:([^:]+):([\d.]+)$/.exec(id) || [];
+  const b = besinBy.get(fid), g = Number(gr);
+  let t = null;
+  if (b && g > 0) {
+    const malzemeler = [{ fid, g, o: '' }];
+    t = { id, besin: fid, ad: b.ad, tur: 'yan', sure: 0, porsiyon: 1, etiket: [], malzemeler, adimlar: [], ogun: [...PLAN_OGUNLER], icerik: icerikBul(malzemeler), porsiyonG: g,
+      porAd: b.por?.find(([, x]) => Math.abs(x - g) < 0.01)?.[0] || `${g} g`, deger: tarifHesapla({ malzemeler, porsiyon: 1 }).porsiyonDeger };
+  }
+  sanal.set(id, t);
+  return t;
+}
+export const tarifBul = (id) => (String(id).startsWith('b:') ? sanalTarif(id) : (_by ||= new Map(tarifler().map((t) => [t.id, t]))).get(id) || null);
 export const anaTarifler = () => tarifler().filter((t) => t.tur !== 'yan' || t.adimlar.length);
 
 // Bir tarifin m porsiyonu → öğün kalemi (Öğünler'e eklenecek satır).
-export function tarifKalemi(id, mik = 1) {
+// az: tuz çarpanı (hazır menüden gelen "az tuzlu" yemek; js/menuler.js azTuzCarpani)
+export const azTuzluAd = (ad) => (/\)$/.test(ad) ? ad.replace(/\)$/, ', az tuzlu)') : `${ad} (az tuzlu)`);
+export function tarifKalemi(id, mik = 1, az = 1) {
   const t = tarifBul(id);
   const d = t.deger;
   const y = (x) => Math.round(x * mik * 10) / 10;
-  return { fid: null, tarifK: t.id, ad: t.ad, g: Math.round(t.porsiyonG * mik), por: '1 porsiyon', mik, k: Math.round(d.k * mik), p: y(d.p), c: y(d.c), f: y(d.f), l: y(d.l), s: Math.round(d.s * mik) };
+  return { ...(t.besin ? { fid: t.besin } : { fid: null, tarifK: t.id }), ad: az < 1 ? azTuzluAd(t.ad) : t.ad, g: Math.round(t.porsiyonG * mik), por: t.porAd || '1 porsiyon', mik, k: Math.round(d.k * mik), p: y(d.p), c: y(d.c), f: y(d.f), l: y(d.l), s: Math.round(d.s * mik * az) };
 }
 
 // ---------- Haftalık menü ----------
@@ -451,16 +469,16 @@ export const gunKcal = (g = {}) => PLAN_OGUNLER.reduce((a, o) => a + slotKcal(g[
 // Sodyum sınırı: günlük hedefin (2.000 mg; tansiyonda 1.500) en fazla %125'i.
 export const SODYUM_PAY = 1.25;
 export const sodyumSiniri = (hedefNa = 2000) => Math.round(hedefNa * SODYUM_PAY);
-export const slotNa = (slot = []) => slot.reduce((a, x) => a + (tarifBul(x.t)?.deger.s || 0) * x.m, 0);
+export const slotNa = (slot = []) => slot.reduce((a, x) => a + (tarifBul(x.t)?.deger.s || 0) * x.m * (x.az || 1), 0);
 export const gunNa = (g = {}) => PLAN_OGUNLER.reduce((a, o) => a + slotNa(g[o]), 0);
 
 // Bir günü kaloride ±%5'e, sodyumda sınırın altına getir: önce ana tarifin porsiyonu, sonra yanlar.
 // Yan seçerken düşük tuzlu olan tercih edilir; hiçbir ekleme günü sodyum sınırının üstüne çıkaramaz.
-function gunuDoldur(anaSec, hedef, kullanim = {}, naSinir = Infinity) {
+function gunuDoldur(anaSec, hedef, kullanim = {}, naSinir = Infinity, uygun = () => true, taban = 0) {
   const ceza = (id) => (kullanim[id] || 0) * 45; // hafta içinde aynı yanı tekrar etmemeye çalış
   const tuzCeza = (y) => y.deger.s * 0.15; // ~150 mg sodyum ≈ 22 kcal'lik tercih farkı
   const g = {};
-  const yanlar = tarifler().filter((t) => t.tur === 'yan').sort((a, b) => b.deger.k - a.deger.k);
+  const yanlar = tarifler().filter((t) => t.tur === 'yan' && uygun(t)).sort((a, b) => b.deger.k - a.deger.k);
   for (const o of PLAN_OGUNLER) {
     const butce = (hedef * DAGILIM[o]) / 100;
     const t = anaSec[o];
@@ -485,7 +503,8 @@ function gunuDoldur(anaSec, hedef, kullanim = {}, naSinir = Infinity) {
   for (let i = 0; i < 40; i++) {
     const fark = hedef - gunKcal(g);
     const na = gunNa(g);
-    if (Math.abs(fark) <= hedef * (TOLERANS - 0.01) && na <= naSinir) break;
+    const altta = gunKcal(g) < taban; // güvenli alt sınırın altında kalan gün, hedefe yakın olsa da bir adım büyür
+    if (Math.abs(fark) <= hedef * (TOLERANS - 0.01) && na <= naSinir && !altta) break;
     if (na > naSinir) {
       // Tuz fazla: kalori başına en tuzlu adımı geri al (yan ya da yarım ana porsiyon); kalori sonra az tuzlu yanlarla tamamlanır.
       let en = null;
@@ -517,7 +536,7 @@ function gunuDoldur(anaSec, hedef, kullanim = {}, naSinir = Infinity) {
       const anaArt = PLAN_OGUNLER.map((o) => ({ o, s: g[o][0] })).filter((x) => x.s.m < 2 && na + tarifBul(x.s.t).deger.s * 0.5 <= naSinir)
         .map((x) => ({ ...x, kalan: Math.abs(fark - tarifBul(x.s.t).deger.k * 0.5) })).sort((a, b) => a.kalan - b.kalan)[0];
       if (anaArt && (!en || anaArt.kalan < en.kalan)) { anaArt.s.m += 0.5; continue; }
-      if (!en || en.kalan >= Math.abs(fark)) break;
+      if (!en || (en.kalan >= Math.abs(fark) && !(altta && en.kalan <= hedef * TOLERANS))) break;
       kullanim[en.y.id] = (kullanim[en.y.id] || 0) + 1;
       const var_ = g[en.o].find((s) => s.t === en.y.id);
       if (var_) var_.m += 1; else g[en.o].push({ t: en.y.id, m: 1 });
@@ -540,14 +559,19 @@ function gunuDoldur(anaSec, hedef, kullanim = {}, naSinir = Infinity) {
   }
   return g;
 }
-const gunUygun = (g, hedef, naSinir) => Math.abs(gunKcal(g) - hedef) <= hedef * TOLERANS && gunNa(g) <= naSinir;
+const gunUygun = (g, hedef, naSinir, taban = 0) => Math.abs(gunKcal(g) - hedef) <= hedef * TOLERANS && gunNa(g) <= naSinir && gunKcal(g) >= taban;
 
 // 7 günü doldur: ana tarifler hafta içinde tekrar etmez (yeterli tarif varken).
 // Bir gün sığmazsa (ör. tuzlu kahvaltı + iki tuzlu ana yemek) başka kahvaltı/ara öğün eşleşmeleri denenir.
-export function otomatikDoldur(bas, hedef, tohum = 0, naSinir = sodyumSiniri()) {
+// taban: güvenli günlük alt sınır (E 1500, K 1200; js/calc.js), hiçbir gün altında kalmaz.
+// tercih: beslenme tercihi (js/alerjen.js); uymayan tarif hiç kullanılmaz. Yeterli tarif yoksa null döner (kısıt gevşetilmez).
+export function otomatikDoldur(bas, hedef, tohum = 0, naSinir = sodyumSiniri(), tercih = null, taban = 0) {
+  taban = Math.min(taban, hedef);
+  const uygun = !tercih || tercihBos(tercih) ? () => true : (t) => tercihUyar(t.icerik, tercih);
   const r = rastgele(bas + ':' + tohum);
-  const tur = (x) => karistir(tarifler().filter((t) => t.tur === x), r);
+  const tur = (x) => karistir(tarifler().filter((t) => t.tur === x && uygun(t)), r);
   const kah = tur('kahvalti'), ana = tur('ana'), ara = tur('ara');
+  if (!kah.length || ana.length < 4 || !ara.length) return null;
   const gunler = {};
   const kullanim = {};
   // Ana yemek havuzu: sırayla ikişer alınır; hafta içinde tekrar etmez. Sıradaki çift günü sığdıramazsa
@@ -563,9 +587,9 @@ export function otomatikDoldur(bas, hedef, tohum = 0, naSinir = sodyumSiniri()) 
       for (let d = 0; d < kah.length * 2; d++) {
         const k = { ...kullanim };
         const sec = { kahvalti: kah[(i + d) % kah.length], ogle: havuz[x], aksam: havuz[y], ara: ara[(i + Math.floor(d / 2)) % ara.length] };
-        const g = gunuDoldur(sec, hedef, k, naSinir);
-        if (gunUygun(g, hedef, naSinir)) { en = { g, k, x, y, uygun: true }; break; }
-        const puan = Math.abs(gunKcal(g) - hedef) / hedef + Math.max(0, gunNa(g) - naSinir) / naSinir;
+        const g = gunuDoldur(sec, hedef, k, naSinir, uygun, taban);
+        if (gunUygun(g, hedef, naSinir, taban)) { en = { g, k, x, y, uygun: true }; break; }
+        const puan = Math.abs(gunKcal(g) - hedef) / hedef + Math.max(0, gunNa(g) - naSinir) / naSinir + (gunKcal(g) < taban ? 1 : 0);
         if (!en || puan < en.puan) en = { g, k, x, y, puan };
       }
       if (en?.uygun) break;
@@ -589,24 +613,35 @@ export const REYONLAR = [
 const REYON_OZEL = {
   'haslanmis-yumurta': 'sut', 'ton-baligi-suda': 'kuru', 'humus': 'sarkuteri', 'leblebi': 'kuru', 'badem': 'kuru', 'ceviz': 'kuru',
   'tam-bugday-ekmek': 'diger', 'lavas': 'diger', 'bal': 'diger', 'yulaf-ezmesi': 'kuru', 'nohut-haslanmis': 'kuru', 'misir-haslanmis': 'kuru',
-  'somon-izgara': 'kasap', 'levrek-izgara': 'kasap',
+  'somon-izgara': 'kasap', 'levrek-izgara': 'kasap', 'nohut-unu': 'kuru', 'patates-haslanmis': 'manav', 'simit': 'diger', 'yulaf-ekmek': 'diger', 'cavdar-ekmek': 'diger', 'kepekli-ekmek': 'diger',
+  'siyah-zeytin': 'sarkuteri', 'yesil-zeytin': 'sarkuteri', 'tursu': 'sarkuteri', 'chia-tohumu': 'kuru', 'tahin': 'diger', 'pekmez': 'diger',
 };
 const REYON_KAT = { 'Sebze': 'manav', 'Meyve': 'manav', 'Et, Tavuk & Balık': 'kasap', 'Kahvaltılık': 'sarkuteri', 'Süt Ürünleri': 'sut', 'Baklagil': 'kuru', 'Ekmek & Tahıl': 'kuru', 'Kuruyemiş & Atıştırmalık': 'kuru', 'Paketli Atıştırmalık': 'kuru', 'Yağ, Sos & Ek': 'diger' };
 const besinBy = new Map(FOODS.map((f) => [f.id, f]));
 export const besinAdi = (fid) => besinBy.get(fid)?.ad || fid;
 export const reyon = (fid) => REYON_OZEL[fid] || REYON_KAT[besinBy.get(fid)?.kat] || 'diger';
 // Alışverişte adetle alınanlar (gram → adet)
-const ADETLI = ['haslanmis-yumurta', 'domates', 'salatalik', 'sogan', 'yesil-biber', 'kirmizi-biber', 'patlican-cig', 'kabak', 'havuc', 'patates-cig', 'pirasa-cig', 'elma', 'mandalina', 'muz'];
+const ADETLI = ['haslanmis-yumurta', 'domates', 'salatalik', 'sogan', 'yesil-biber', 'kirmizi-biber', 'patlican-cig', 'kabak', 'havuc', 'patates-cig', 'pirasa-cig', 'elma', 'mandalina', 'muz', 'portakal', 'armut', 'enginar-cig', 'avokado'];
 const YAGLI = ['zeytinyagi', 'ayicek-yagi', 'tereyagi'];
+const ALIS_AD = { 'haslanmis-yumurta': 'Yumurta' };
+const ALINMAZ = new Set(['cay-sekersiz', 'su']);
 const DEMETLI = ['maydanoz', 'dereotu', 'semizotu'];
 
 // Seçilen günlerdeki tüm slotlardan malzeme toplamı: { fid: gram }
-export function malzemeToplami(gunler, tarihler = Object.keys(gunler)) {
+// klasik: { besinId: { malzemeler, pismisG } } (js/yemekTarifleri.js; tembel yüklenir): sanal tarifte pişmiş yemek yerine
+// malzemeleri yazılır. Tarifi olmayan ızgara ve haşlama çiğ hâliyle alınır (pişme kaybı: USDA Cooking Yields, 2014).
+const CIG_HAL = { 'tavuk-gogsu-izgara': ['tavuk-gogsu-cig', 0.75], 'tavuk-gogsu-haslama': ['tavuk-gogsu-cig', 0.75], 'patates-haslanmis': ['patates-cig', 0.95], 'somon-izgara': ['somon-cig', 0.8], 'hamsi-izgara': ['hamsi-cig', 0.8] };
+export function malzemeToplami(gunler, tarihler = Object.keys(gunler), klasik = null) {
   const top = {};
+  const ekle = (fid, g) => { if (fid !== 'tuz') top[fid] = (top[fid] || 0) + g; };
   for (const a of tarihler) for (const o of PLAN_OGUNLER) for (const s of gunler[a]?.[o] || []) {
     const t = tarifBul(s.t);
     if (!t) continue;
-    for (const x of t.malzemeler) if (x.fid !== 'tuz') top[x.fid] = (top[x.fid] || 0) + (x.g * s.m) / t.porsiyon;
+    const kl = t.besin && klasik?.[t.besin];
+    if (kl) { for (const x of kl.malzemeler) ekle(x.fid, (x.g * t.porsiyonG * s.m) / kl.pismisG); continue; }
+    const cig = t.besin && CIG_HAL[t.besin];
+    if (cig) { ekle(cig[0], (t.porsiyonG * s.m) / cig[1]); continue; }
+    for (const x of t.malzemeler) ekle(x.fid, (x.g * s.m) / t.porsiyon);
   }
   return top;
 }
@@ -624,12 +659,16 @@ export function miktarYaz(fid, g) {
   return y >= 1000 ? `${(y / 1000).toLocaleString('tr-TR', { maximumFractionDigits: 2 })} kg` : `${y} g`;
 }
 
-export function alisverisListesi(gunler, tarihler) {
-  const top = malzemeToplami(gunler, tarihler);
+export function alisverisListesi(gunler, tarihler, klasik = null) {
+  const top = malzemeToplami(gunler, tarihler, klasik);
+  // Parantezsiz adı aynı olan iki ürün ("Yoğurt": tam yağlı ve yarım yağlı) parantezli adla ayrılır
+  const kisa = (fid) => ALIS_AD[fid] || (besinBy.get(fid)?.ad || fid).replace(/ \(.*\)$/, '');
+  const sayac = {};
+  for (const fid of Object.keys(top)) sayac[kisa(fid)] = (sayac[kisa(fid)] || 0) + 1;
   return REYONLAR.map((r) => ({
     ...r,
-    kalemler: Object.entries(top).filter(([fid, g]) => reyon(fid) === r.id && g > 0)
-      .map(([fid, g]) => ({ fid, ad: (besinBy.get(fid)?.ad || fid).replace(/ \(.*\)$/, ''), g, metin: miktarYaz(fid, g) }))
+    kalemler: Object.entries(top).filter(([fid, g]) => reyon(fid) === r.id && g > 0 && !ALINMAZ.has(fid))
+      .map(([fid, g]) => ({ fid, ad: sayac[kisa(fid)] > 1 ? besinAdi(fid) : kisa(fid), g, metin: miktarYaz(fid, g) }))
       .sort((a, b) => a.ad.localeCompare(b.ad, 'tr')),
   })).filter((r) => r.kalemler.length);
 }

@@ -24,7 +24,7 @@ const dosyaVar = (yol) => !!yol && existsSync(new URL('../' + yol, import.meta.u
 const BEKLEYEN_SINIRI = 523;
 // 18 Aralık ara durum (arama yarıda bırakıldı): Mebran'da görselsiz tarif ve hafif tarif bekleyeni için tavan; hedef 0.
 const MEBRAN_SINIRI = 19;
-const HAFIF_SINIRI = 15;
+const HAFIF_SINIRI = 1; // 22 Aralık: 14 tarife malzeme görseli geldi (TARIF_VITRIN)
 
 test('Mebran: görsel çözümü olan her tarifin dosyası var; görselsiz tarif tavanı aşmaz (hedef 0)', () => {
   const l = tarifListesi().map((t) => [t, tarifGorsel(t.k)]);

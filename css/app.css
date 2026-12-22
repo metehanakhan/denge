@@ -5309,6 +5309,19 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .sz-simge { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: color-mix(in srgb, var(--sz) 16%, transparent); }
 .sz-simge .ikon { color: var(--sz); }
 
+/* ==== 1202/menü ve tarif: sayı ve tercih satırı, özet, alerjen, alışveriş ekleri ==== */
+.yt-satir { min-height: 44px; }
+.yt-tercih { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; min-width: 0; max-width: 70%; text-align: right; }
+.yt-tercih > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.yt-ozet { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; margin: 0; }
+.yt-ozet > .ikincil { margin-left: auto; }
+.yt-alerjen { display: grid; grid-template-columns: auto 1fr; gap: 2px var(--b-3); margin: 0; padding: var(--b-3) 0; border-block: 1px solid rgb(var(--k-metin) / .08); }
+.yt-alerjen > b { font-weight: 600; color: var(--metin-guclu); }
+.yt-alerjen > small { grid-column: 2; color: var(--metin-2); font-size: .75rem; }
+.yt-not .yigin { padding-top: var(--b-3); }
+.yt-ekler { display: flex; flex-wrap: wrap; gap: var(--b-2); }
+.yt-ekler .cip { display: inline-flex; align-items: center; gap: 6px; }
+
 /* ==== 1.20.1 birleşim: kayan menü ve süzgeç şeritlerinde kenar soluklaştırma (Denetim 8 / A7) ==== */
 .sz-sira.solma { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
 .sz-sira.solma-sol { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent); }

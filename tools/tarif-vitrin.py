@@ -10,6 +10,7 @@ Kullanım: python3 tools/tarif-vitrin.py [id ...]
 """
 import json
 import os
+import shutil
 import subprocess
 import sys
 from multiprocessing import Pool
@@ -83,6 +84,10 @@ def main():
     secili = sys.argv[1:] or list(v)
     with Pool(min(4, os.cpu_count() or 1)) as havuz:
         havuz.starmap(uret, [(k, v[k]) for k in secili])
+    # Katalogdaki aynı atıştırmalıklar da bu görseli kullanır
+    for tarif, besin in (('elma-fistik', 'elma-fistik-ezmesi'), ('humus-havuc', 'humus-havuc-tabagi')):
+        for alt in ('', 'k'):
+            shutil.copyfile(os.path.join(CIKTI, alt, tarif + '.webp'), os.path.join(KAYNAK, alt, besin + '.webp'))
     print(len(v), 'vitrin')
 
 

@@ -509,7 +509,7 @@ const TEMEL = [
   { id: "karides-cig", ad: "Karides (çiğ, ayıklanmış)", kat: "Et, Tavuk & Balık", k: 85, p: 20.1, c: 0, f: 0.5, l: 0, s: 119, por: [["1 porsiyon", 150], ["10 adet", 100]] },
   { id: "hindi-gogsu-cig", ad: "Hindi göğsü (çiğ)", kat: "Et, Tavuk & Balık", k: 114, p: 23.7, c: 0.1, f: 1.5, l: 0, s: 113, por: [["1 dilim", 120], ["500 g paket", 500]] },
   // Bamya: "Okra, raw" (11278). Enginar: "Artichokes, raw" (FDC 169205). Kereviz: "Celeriac, raw" (FDC 170400).
-  { id: "bamya-cig", ad: "Bamya (çiğ)", kat: "Sebze", k: 33, p: 1.9, c: 7.5, f: 0.2, l: 3.2, s: 7, por: [["1 porsiyon", 150], ["Yarım kilo", 500]] },
+  { id: "bamya-cig", ad: "Taze bamya (çiğ)", kat: "Sebze", k: 33, p: 1.9, c: 7.5, f: 0.2, l: 3.2, s: 7, por: [["1 porsiyon", 150], ["Yarım kilo", 500]] },
   { id: "enginar-cig", ad: "Enginar çanağı (çiğ)", kat: "Sebze", k: 47, p: 3.3, c: 10.5, f: 0.2, l: 5.4, s: 94, por: [["1 adet", 125]] },
   { id: "kereviz-cig", ad: "Kereviz kökü (çiğ)", kat: "Sebze", k: 42, p: 1.5, c: 9.2, f: 0.3, l: 1.8, s: 100, por: [["1 adet (orta)", 400]] },
   // Nohut unu: "Chickpea flour (besan)" (FDC 174288). Tam buğday makarna: "Pasta, whole-wheat, dry" (FDC 169738).
