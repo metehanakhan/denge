@@ -196,6 +196,7 @@ export function eksikListesi(sonuc, tur, sozluk = sozlukOku()) {
 - ${l.length} tür, ${n} ürün. Türü adından anlaşılmayan ${say.belirsiz || 0} ürün daha ambalaj kartında (tür: belirsiz); onlara fotoğraf aranmaz.
 - Fotoğraf ölçütü: tek konu, düz ve açık zemin, konu tam görünür (kesik değil), en az 1200 px, marka ve yazı yok, yanında garnitür yok.
 - Ekleme: fotoğraf \`img/yemek/\` setine kaynağıyla girer (\`docs/gorsel/KAYNAKLAR.md\`); \`tools/veri/urun-tur.json\` içinde \`gorseller\` kaydı açılır ve türün \`gorsel\` alanı doldurulur; \`python3 tools/urun-tur-gorsel.py <ad>\`, sonra \`tools/paketli-uret.mjs\`.
+- Fotoğraf yoksa: türün markasız 3B çekimi \`tools/render/urun.py\` (Blender paketi; yalnız derleme aracı), kaydı \`gorseller\` içinde \`uretim\` alanıyla.
 
 | Tür | Ürün | Arama sözleri | Örnek ürünler |
 |---|---|---|---|

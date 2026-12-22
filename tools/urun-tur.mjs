@@ -446,7 +446,7 @@ function temelGida(s, tam, marka) {
   if (/tane misir/.test(s)) return 'misir-konserve';
   if (/yer fistig/.test(s)) return 'yer-fistigi';
   if (/kinoa/.test(s)) return 'kinoa';
-  if (/chia|keten|karabugday|greck|amarant|asurelik|bugday (?!burgu|kalem|spag|penne)/.test(s) && !/makarna|spag|penne|fusil|burgu/.test(s)) return 'tohum';
+  if (/chia|keten|karabugday|greck|amarant|asurelik|bugday (?!burgu|kalem|spag|penne)/.test(s) && !/makarna|spag|penne|fusil|burgu/.test(s)) return /chia/.test(s) ? 'chia' : /keten/.test(s) ? 'keten' : /karabugday|greck/.test(s) ? 'karabugday' : 'tohum';
   if (/pirin[cç]|\brice\b|gonen baldo/.test(s) && !/elbow|fusil|makarna/.test(s)) return /siyah/.test(s) ? 'belirsiz' : 'pirinc';
   if (/linguine|tagliatelle|pappardelle|yassi|mafald/.test(s)) return 'makarna-yassi';
   if (/spag|ince uzun|uzun ince|capelli/.test(s)) return 'spagetti';
@@ -471,6 +471,7 @@ function konserve(s, tam, marka) {
   if (/mantar/.test(s)) return 'mantar';
   if (/asma yapra/.test(s)) return 'asma-yapragi';
   if (/hindi|sardalya|somon|midye/.test(s)) return 'konserve-et-balik';
+  if (/garnitur/.test(s)) return 'konserve-garnitur';
   if (/kuskonmaz|enginar|garnitur|kozlen|filiz|borulce|patlican|suda kay/.test(s)) return 'konserve-sebze';
   return 'belirsiz';
 }
