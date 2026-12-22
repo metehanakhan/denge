@@ -5907,7 +5907,7 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .ay-mod .ay-deger { margin-top: auto; font-size: 1.25rem; letter-spacing: -.02em; }
 .ay-mod { border: 0; background: linear-gradient(170deg, color-mix(in srgb, var(--r) 46%, #141A2C), color-mix(in srgb, var(--r) 16%, #141A2C)); }
 :root[data-tema="acik"] .ay-mod { background: linear-gradient(170deg, color-mix(in srgb, var(--r) 26%, #FFFFFF), color-mix(in srgb, var(--r) 9%, #FFFFFF)); }
-.ay-kalori { border: 0; color: #FFFFFF; background: linear-gradient(170deg, #FF8A5C, #D8362F); }
+.ay-kalori { border: 0; color: #FFFFFF; background: linear-gradient(170deg, #DE5530, #B72B27); }
 .ay-kalori .ay-ust b, .ay-kalori .ay-deger, .ay-kalori .ay-deger small, .ay-kalori .ay-alt { color: #FFFFFF; }
 .ay-su::before { content: ''; position: absolute; z-index: -1; inset: 46% 0 0; background: linear-gradient(180deg, #2C6FD6, #1C4DA8); }
 .ay-su::after { content: ''; position: absolute; z-index: -1; left: 0; right: 0; bottom: calc(54% - 1px); height: 10px; background: #2C6FD6; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0 12V6c20-8 40-8 60 0s40 8 60 0v6z'/%3E%3C/svg%3E") 0 0 / 100% 100%; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath d='M0 12V6c20-8 40-8 60 0s40 8 60 0v6z'/%3E%3C/svg%3E") 0 0 / 100% 100%; }

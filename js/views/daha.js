@@ -137,7 +137,7 @@ export function render(kok) {
         const durum = bagli ? `<span class="ay-durum">${tikSvg} Bağlı</span>` : destek ? '<span class="ay-durum kapali">Bağlı değil</span>' : '<span class="ay-durum kapali">Yalnız APK’da</span>';
         return `<section class="ds-grup" data-ds-grup="saat"><button class="ds-satir ay-saat${bagli ? ' bagli' : ''}" data-e="hc">
           <span class="ay-saat-yazi"><b>${telefon ? 'Telefonunun adımı' : bagli ? 'Saatin' : 'Saatini bağla'}</b>
-            <span>${bagli ? (son ? `Son eşitleme ${esitlemeSaati(son)}` : 'İlk veri bekleniyor') : 'Uyku, adım ve nabız kendiliğinden gelsin'}</span>${durum}<span class="gizli-metin">Health Connect, akıllı saat, tartı</span></span>
+            <span>${bagli ? (son ? `Son eşitleme ${esitlemeSaati(son)}` : 'İlk veri bekleniyor') : 'Uyku, adım, nabız'}</span>${durum}<span class="gizli-metin">Health Connect, akıllı saat, tartı</span></span>
           ${saatCiz(v, { boy: 168, telefon })}</button></section>`;
       })()}
       <div class="ds-ara" role="search">${ikon('ara', 'k')}<input type="search" class="girdi" data-ds-ara placeholder="Ayar ara" aria-label="Ayarlarda ara" autocomplete="off" enterkeyhint="search"></div>
@@ -205,7 +205,7 @@ export function render(kok) {
         ${satir('hakkinda', 'gizlilik', 'Hakkında ve gizlilik', `Sürüm ${SURUM}`)}
         ${satir('sorun', 'hakkinda', 'Sorun bildir', 'E-posta taslağı')}`)}
       <section class="kart duz ds-uyari">
-        <p class="ikincil kucuk">Tıbbi cihaz değil; ilaç, hastalık, gebelikte doktora sor. ${anlatDugmesi('tibbi', 'Tıbbi uyarı')}</p>
+        <p class="ikincil kucuk">Tıbbi cihaz değil; ilaç, hastalık, gebelikte doktora sor.</p>${anlatDugmesi('tibbi', 'Tıbbi uyarı')}
         <button class="dugme tehlike tam" data-e="sil">${ikon('sil', 'k')} Tüm verileri sil</button>
       </section>
     </div>
