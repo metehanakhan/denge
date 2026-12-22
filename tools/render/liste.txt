@@ -1,0 +1,3 @@
+# .github/workflows/cizim.yml bunu okur: betik ve türler
+yemek5 tart-cilekli tart-cikolatali mozzarella-top
+yemek tart-elmali tart-fistikli tart-seftalili
