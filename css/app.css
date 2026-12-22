@@ -5764,8 +5764,8 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
   background: repeating-linear-gradient(90deg, #FFF4EE 0 1.4px, transparent 1.4px 9px) 6px 0 / 100% 7px no-repeat, linear-gradient(90deg, #FF9A72, #F4573A) 0 0 / 100% 16px no-repeat, #FFF8F1; }
 :root[data-tema="acik"] .k-adkart { box-shadow: 0 14px 28px rgb(20 40 30 / .2); }
 .k-adkart:focus-within { outline: 3px solid var(--mercan); outline-offset: 3px; }
-.k-adkart .girdi.k-buyuk-girdi { position: absolute; inset: 16px 0 0; width: 100%; height: auto; min-height: 0; margin: 0; padding: 0 22px; border: 0; border-radius: 0; background: none; box-shadow: none; outline: none; color: #1B1512; caret-color: #F4573A;
-  font: 600 var(--ad-boy, 1.875rem) / 1.2 'Unbounded', Onest, sans-serif; letter-spacing: -.02em; transition: padding 260ms var(--egri); }
+.k-adkart .girdi.karsilama { position: absolute; inset: 16px 0 0; width: 100%; height: auto; min-height: 0; margin: 0; padding: 0 22px; border: 0; border-radius: 0; background: none; box-shadow: none; outline: none; color: #1B1512; caret-color: #F4573A;
+  font-size: var(--ad-boy, 1.875rem); line-height: 1.2; letter-spacing: -.02em; transition: padding 260ms var(--egri); }
 .k-adkart .girdi::placeholder { color: #7A6A60; opacity: 1; }
 .k-adkart .girdi:not(:placeholder-shown) { padding-top: 24px; }
 .k-adkart-selam { position: absolute; left: 22px; top: 29px; font-size: .9375rem; font-weight: 640; color: #B23A1F; opacity: 0; transform: translateY(8px); transition: opacity 260ms, transform 260ms var(--egri); }
@@ -5773,7 +5773,7 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 /* Cinsiyet: mezuradan simgeler. Seçilen yeniden sarılır, öteki geri çekilir. */
 .k-cinsiyet .k-iki { flex: 1; grid-template-columns: 1fr; grid-template-rows: repeat(2, minmax(118px, 1fr)); gap: 14px; margin-top: 26px; max-height: 440px; }
 .k-cinsiyet .k-kart { flex-direction: row; justify-content: flex-start; min-height: 0; padding: 0 24px; text-align: left; overflow: hidden; background-image: radial-gradient(70% 120% at 84% 50%, rgb(255 122 92 / .17), transparent 76%); }
-.k-cinsiyet .k-kart b { font: 600 1.5rem / 1.1 'Unbounded', Onest, sans-serif; letter-spacing: -.02em; color: var(--metin-guclu); }
+.k-cinsiyet .k-kart b { font-size: 1.75rem; line-height: 1.1; font-weight: var(--baslik-agirlik); letter-spacing: -.02em; color: var(--metin-guclu); }
 .ms { overflow: visible; position: absolute; right: 18px; top: 50%; height: min(86%, 200px); aspect-ratio: 1; transform: translateY(-50%); transition: opacity 260ms; }
 .ms-serit { filter: drop-shadow(0 3px 4px rgb(0 0 0 / .3)); }
 .ms-yol { fill: none; stroke: var(--ms-renk); stroke-width: 22; stroke-dasharray: 100; animation: ms-ac 900ms cubic-bezier(.3, .7, .2, 1) both; }
