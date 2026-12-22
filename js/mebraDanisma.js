@@ -285,9 +285,14 @@ const ROTA = [
 ];
 // Kendi sözüyle konusu belli olan cümle (ROTA) doğrudan o konuya gider; ötekilerde model karar verir
 const UZGUN = /(cok |bugun )?(uzgunum|mutsuzum|kotuyum|moralim (cok )?(bozuk|sifir)|agladim|aglamak istiyorum|depresyon)/; const YEMEK_SOZ = /(ye(dim|yo|mek|me|di)|diyet|kilo|tarti|atistir|tatli|dolap|abur|spor)/;
+// Akşam ya da işten eve dönünce kontrolün gevşemesi: hangi günle anlatılırsa anlatılsın ("pazartesi başladım ama akşam…") konu akşam atıştırmasıdır
+const AKSAM = /(aksam(lari|lar|leyin|ustu)?|yemekten sonra|gece(leri|leyin)?|hava karar[a-z]*|isten (gel|don|cik)[a-z]*|eve (gel|gir|don)[a-z]*)( |$)(.{0,30} )?(tutami|hakim (ola|deg)|durami|dayanami|kontrol[a-z]* (kayb|kac|elden)|dagil|saldir|kendimi kaybed|ipin ucu|abarti|talan|duramaz)|(tutami|durami|dayanami|dagil|saldir)[a-z]* .{0,14}(aksam|gece)(lari|leri|leyin)?( |$)/;
 function bankaSec(n, tah) {
-  if (DISI.test(n) || (UZGUN.test(n) && !YEMEK_SOZ.test(n))) return null; const r = !/(kalori|kac|nedir|tarif)/.test(n) && ROTA.find(([, re]) => re.test(n)); const u = tah[0];
-  return sohbetSec(n, tah, kardes, r && !(u?.p > 0.6 && !u.e.startsWith('n:dn-') && !kardes(u.e) && !/^bilgi:/.test(u.e)) ? YENI[r[0]] || r[0] : null);
+  if (DISI.test(n) || (UZGUN.test(n) && !YEMEK_SOZ.test(n))) return null; const r = !/(kalori|kac|nedir|tarif)/.test(n) && (AKSAM.test(n) && !/(hafta ?son|cumartesi|pazar( |lari|$)|davet|misafir|bayram)/.test(n) ? ['gece'] : ROTA.find(([, re]) => re.test(n))); const u = tah[0];
+  const z = sohbetSec(n, tah, kardes, r && !(u?.p > 0.6 && !u.e.startsWith('n:dn-') && !kardes(u.e) && !/^bilgi:/.test(u.e)) ? YENI[r[0]] || r[0] : null);
+  // Yumuşak bir yakınma ne "tıkınma" ne de "dün gece" cevabı alır: konunun genel cevabı daha uygun
+  if (r?.length === 1 && z?.konu === 'gece' && ((/kontrolsuz$/.test(z.k) && !/(gizli|cok fazla|patla|tikin|utan|her gece|aylardir)/.test(n)) || (/dungece$/.test(z.k) && !/(^| )dun/.test(n)))) return { ...z, k: 'gece.genel', yakin: z.yakin.filter((x) => x !== 'gece.genel') };
+  return z;
 }
 // "muz mu elma mı": iki besinin karşılaştırması kutuyla cevaplanır
 const ikiBesin = (n) => { const m = n.match(/^([a-z]+) m[iu] ([a-z]+) m[iu]$/); return !!m && [m[1], m[2]].every((x) => besinKalemleri(x).length); };
@@ -309,7 +314,7 @@ const BK = { disarida: 'disarida-yemek', icecek: 'su-sayilir', meyve: 'meyve-kil
 function bankaCevabi(k, K, dn = {}, yakin = [], n = '', on = '') {
   const konu = k.split('.')[0]; const e = BY.get(ESKI[konu] || konu); const gorK = [...(dn.gorK || []), k]; const sy = dn.sy || [];
   // Telafi için kusma, müshil ya da detoks sorulduysa zararı ve yardım yolu da söylenir
-  const arindir = /(^| )(kus(s|m|t|u|a)[a-z]*|mushil[a-z]*|laksatif|detoks[a-z]*|arin(ma|dir)[a-z]*)( |$)/.test(n) && konu === 'kacamak' ? ' Kusmak, müshil ya da detoks çayı yediğin kaloriyi geri almaz, bedenine zarar verir. Aklına sık geliyorsa bir doktorla konuş, yardımı var.' : '';
+  const arindir = /(^| )(kus(s|m|t|u|a)[a-z]*|mushil[a-z]*|laksatif|detoks[a-z]*|arin(ma|dir)[a-z]*)( |$)/.test(n) && ['kacamak', 'duygusal'].includes(konu) ? ' Kusmak, müshil ya da detoks çayı yediğin kaloriyi geri almaz, bedenine zarar verir. Aklına sık geliyorsa bir doktorla konuş, yardımı var.' : '';
   let m = sohbetMetni(k, K, sy); if (!m) return null; if (!dn.gorK?.length && K.yon === 'iniyor' && /^(veremiyorum\.(genel|azyiyorum|sporla|henuzbasladi)|durma\.(genel|kaloridusur))$/.test(k)) m = { metin: e.c(K, n, {}), sayilar: ['fark28'] }; const soru = k.endsWith('.genel') && !dn.gorK?.length && e?.y?.length ? e.soru?.(K, n) || '' : ''; const bk = e?.bk || BK[konu];
   return { sonuc: { metin: `${on}${basiDuzelt(m.metin, k, n)}${arindir}${soru ? ` ${soru}` : ''}`, niyet: 'danisma', danismaKonu: { konu, alt: k }, dn: { tip: 'konu', id: e?.id || konu, konu, gor: dn.gor || [], gorK, sy: [...sy, ...m.sayilar], sordu: !!soru, n: dn.n || n }, ...(bk ? { dk: { id: bk, gor: [] }, danismaBk: bk } : {}), ciplar: sohbetCip(k, yakin, gorK), adimlar: dn.gorK?.length ? ['Az önceki konuya döndüm', 'Cevabını hesaba kattım'] : ['Sorunu anladım', ...(m.sayilar.length ? ['Kayıtlarına baktım'] : []), 'Sana uyan cevabı seçtim'] } };
 }
