@@ -5,7 +5,10 @@ import { besinDeger } from './calc.js';
 import { elOlculeri } from './ayristir.js';
 import { ayristir } from './ayristir.js';
 import { YAGLAR, SALCALAR, ykGram, cigPismisGrubu, tarifHesapla, tarifKaydet, tarifSil, TUZ_CK } from './tarif.js';
-import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, titret, onayla, bosDurum } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, titret, onayla } from './ui.js';
+import { sofraBos } from './sayfalar.js';
+import { harfKutusu } from './simgeler.js';
+import { MALZEME_FOTOLARI, kalemGorseli } from './yemekGorsel.js';
 import { ara, besinBul, porsiyonAc, ogunTahmin } from './yemekSec.js';
 
 // Tarifte malzemeler çiğ tartılır: gündelik ad pişmiş yemeğe eşleşirse çiğ satıra çevir.
@@ -214,13 +217,22 @@ export function tarifAc(duzenle = null, { tarih = null, ogun = null } = {}) {
   ciz();
 }
 
+// Listede tarifin yüzü: en ağır malzemenin fotoğrafı, yoksa adının baş harfi
+const tarifYuzu = (t) => {
+  for (const m of [...(t.malzemeler || [])].sort((a, b) => b.g - a.g)) {
+    const y = MALZEME_FOTOLARI.has(m.fid) ? `img/malzeme/${m.fid}.webp` : kalemGorseli({ id: m.fid });
+    if (y) return `<img src="${y}" alt="" width="56" height="56" loading="lazy">`;
+  }
+  return harfKutusu((t.ad || 'T').trim().charAt(0).toLocaleUpperCase('tr'), 48);
+};
 export function tariflerimAc() {
   const ciz = () => {
     const l = store.get().tarifler || [];
     return `${l.length ? `<button class="dugme tam" data-yeni>${ikon('arti', 'k')} Yeni tarif</button>` : ''}
-      ${l.length ? `<div class="liste">${l.map((t) => { const h = tarifHesapla(t); return `<button class="liste-ogesi" data-t="${t.id}"><span class="esnek"><b>${esc(t.ad)}</b><span>${t.porsiyon} porsiyon, ${sayi(h.porsiyonDeger.k)} kcal, ${ondalik(h.porsiyonDeger.p)} g protein</span></span>${ikon('sag', 'k')}</button>`; }).join('')}</div>` : bosDurum({ cizim: 'tarif', metin: 'Tencerendeki yemeği malzemesinden hesapla.', eylem: 'data-yeni', dugme: 'Yeni tarif' })}`;
+      ${l.length ? `<div class="yk-liste">${l.map((t) => { const h = tarifHesapla(t); return `<button class="yk-satir" data-t="${t.id}"><span class="yk-yuz">${tarifYuzu(t)}</span><span class="esnek"><b>${esc(t.ad)}</b><span>${t.porsiyon} porsiyon, ${ondalik(h.porsiyonDeger.p)} g protein</span></span><span class="yk-kcal"><b>${sayi(h.porsiyonDeger.k)}</b> kcal</span></button>`; }).join('')}</div>`
+      : sofraBos({ foto: ['tarif/tavuk-sote', 'malzeme/domates', 'malzeme/kirmizi-biber', 'malzeme/limon-suyu', 'malzeme/sarimsak', 'malzeme/maydanoz', 'malzeme/mantar'], metin: 'Tencerendeki yemeği malzemesinden hesapla.', eylem: 'data-yeni', dugme: 'Yeni tarif' })}`;
   };
-  const { sayfa, kapat } = sayfaAc({ baslik: 'Tariflerim', sinif: 'tam-boy', icerik: '<div class="yigin" data-ic></div>' });
+  const { sayfa, kapat } = sayfaAc({ baslik: 'Tariflerim', sinif: 'tam-boy as as-tarif', icerik: '<div class="yigin" data-ic></div>' });
   const ic = sayfa.querySelector('[data-ic]');
   ic.innerHTML = ciz();
   const kaldir = store.dinle(() => { if (ic.isConnected) ic.innerHTML = ciz(); else kaldir(); });

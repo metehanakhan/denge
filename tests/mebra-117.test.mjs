@@ -164,14 +164,14 @@ test('kutlama: gerçek veriden anlar (trend kg, seri, rozet), her an bir kez; k�
   assert.equal(l[0], `kg-${Math.floor(kayip / 5) * 5}`);
 });
 
-test('kutlama: ana sayfa topu balonda bir kez söyler; Mebra karşılaması yine kartla kutlar', () => {
+// 22 Aralık: ipucu balonu kaldırıldı (mebraTop.kutlamaHareketi: top aynı anda sessizce takla atar)
+test('kutlama: ana sayfa topu her anı bir kez kutlar; Mebra karşılaması yine kartla kutlar', () => {
   kur();
-  const ip = M.ipuclari(store.get(), AKSAM);
-  assert.equal(ip[0].konu, 'kutlama');
-  store.guncelle((s) => M.kayitUygula(s, ip[0].kayit));
-  const ip2 = M.ipuclari(store.get(), AKSAM);
-  assert.notEqual(ip2[0].kayit?.ids?.[0], ip[0].kayit.ids[0], 'aynı an topta ikinci kez yok');
-  assert.equal(M.karsilamaVerisi(store.get(), AKSAM).kutlama.id, ip[0].kayit.ids[0], 'karşılamada kartla kutlanır');
+  const gun = '2026-12-07', an = A.kutlamaBekleyen(store.get(), gun, 't');
+  assert.ok(an);
+  store.guncelle((s) => M.kayitUygula(s, A.kutlamaKaydi(an, 't', gun)));
+  assert.notEqual(A.kutlamaBekleyen(store.get(), gun, 't')?.id, an.id, 'aynı an topta ikinci kez yok');
+  assert.equal(M.karsilamaVerisi(store.get(), AKSAM).kutlama.id, an.id, 'karşılamada kartla kutlanır');
 });
 
 test('kutlama: kayıt modunda kilo kaybı kutlanmaz (yalnız seri, su, protein gibi)', () => {
@@ -183,7 +183,6 @@ test('kutlama: kayıt modunda kilo kaybı kutlanmaz (yalnız seri, su, protein g
     assert.doesNotMatch(`${x.baslik} ${x.metin}`, /kg|kilo/i, x.id);
   }
   for (const id of karsilamalar()) assert.ok(['seri-30', 'seri-7', 'su-7', 'protein-7', 'ilk-tam-gun', 'gun-30', 'antrenman-1', 'antrenman-12'].includes(id), id);
-  for (const x of M.ipuclari(store.get(), AKSAM)) assert.doesNotMatch(x.metin, /kg|kilo/i);
 });
 
 test('kutlama: hedef kıyafete ulaşınca bir kez; yeni kullanıcıda kutlama yok', () => {

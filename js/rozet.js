@@ -1,5 +1,6 @@
 // Rozetler: küçük kilometre taşları. Kazanılınca bir kez kutlanır ve İlerleme'deki rafta kalır.
 // 1.20.2: 26 rozet, beş aile; simge yerine her birinin kendi madalyası (docs/tasarim/ROZETLER.md).
+import { simgeKutusu } from './simgeler.js';
 import { store, anahtar, gunEkle } from './store.js';
 import { trend, tamamlanmis, gunToplam, gunHedefi, kaloriBandi, suHedefi, adimHedefi, plan, kayitModu, proteinOnerisiKapali, etkinHedefKilo } from './calc.js';
 import { sayfaAc, ikon, esc, ondalik, sayi, tarihYaz, titret } from './ui.js';
@@ -164,7 +165,7 @@ export function rozetRafi({ son: sonSayi = 2 } = {}) {
   const yakin = l.filter((r) => !r.kazanildi).sort((x, y) => y.oran - x.oran).slice(0, 3 - son.length);
   return `
     <section class="kart genis" data-tur="rozet">
-      <div class="kart-bas">${ikon('yildiz')}<h2>Rozetler</h2><button class="metin-dugme sag" aria-label="Tümü, ${kazanilan.length}/${l.length}" data-rozet-tum>Tümü</button></div>
+      <div class="kart-bas">${simgeKutusu('yildiz', 32)}<h2>Rozetler</h2><button class="metin-dugme sag" aria-label="Tümü, ${kazanilan.length}/${l.length}" data-rozet-tum>Tümü</button></div>
       <div class="rozet-raf kisa">${[...son, ...yakin].map((r) => rozetOge(r, true)).join('')}</div>
     </section>`;
 }

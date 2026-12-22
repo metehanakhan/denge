@@ -86,7 +86,7 @@ test('Her sekme doğru kartları içerir; başka sekmenin kartı görünmez (dem
     BU_HAFTA = /data-tur="bu-hafta"/, ROZET = /data-tur="rozet"/;
   var_('ozet', [KILO_OZET, YOL, BU_HAFTA, ROZET, /class="yol-serit"/]);
   yok('ozet', [KILO, HARCAMA, TARTI, KALORI, DENGE, PROTEIN, CAY, OLCU, NSV, HAREKET]);
-  var_('kilo', [KILO, /g-cizim/, HARCAMA, /Nasıl\?/, TARTI]);
+  var_('kilo', [KILO, /g-cizim/, HARCAMA, /data-anlat="harcama"/, TARTI]);
   yok('kilo', [KILO_OZET, YOL, BU_HAFTA, ROZET, KALORI, DENGE, PROTEIN, OLCU, NSV, HAREKET]);
   var_('beslenme', [KALORI, /data-kalori-grafik/, DENGE, PROTEIN, CAY]);
   yok('beslenme', [KILO, KILO_OZET, HARCAMA, OLCU, NSV, HAREKET, ROZET]);
@@ -115,25 +115,25 @@ test('Koçun notu: plato varsa Özet\'te plato, içgörü Beslenme\'ye iner; yok
   assert.equal(S.sekmeIcerigi('yok', { kiloOzet: 'K' }), 'K');
 });
 
-test('Özet kilo kartı Bugün kuralıyla: ilk hafta tartı noktaları, sonra büyük sayı + haftalık çip + küçük çizgi; "Grafik" Kilo sekmesine', async () => {
+test('Özet kilo kartı Bugün kuralıyla: ilk hafta tartı noktaları, sonra büyük sayı + haftalık çip + iniş çizgisi; "Grafik" Kilo sekmesine', async () => {
   await profil('yeni');
   let h = S.kiloOzetKarti();
-  assert.match(h, /kilo-kart ozet-kilo ilk-hafta/);
+  assert.match(h, /kilo-kart ozet-kilo gok genis ilk-hafta/);
   assert.match(h, /data-ozet-noktalar/);
-  assert.doesNotMatch(h, /class="g-mini"/);
+  assert.doesNotMatch(h, /data-ozet-inis/);
   assert.match(h, /data-ilerleme-sekme="kilo">Grafik/);
   await profil('demo');
   h = S.kiloOzetKarti();
   assert.doesNotMatch(h, /ilk-hafta|data-ozet-noktalar/);
   assert.match(h, /class="kilo-sag"><span class="rozet kilo-hafta/);
-  assert.match(h, /class="g-mini"/);
+  assert.match(h, /data-ozet-inis/, 'trend çizgisi sahnenin ufku');
   assert.match(h, /data-tarti/);
 });
 
 test('Hedefe yolculuk (Y-01): başlangıç → şimdi → hedef şeridi ve tek satır tarih; şelale çubuk yok', () => {
   const h = S.yolculukKarti({ bas: 114, simdi: 108, hedef: 88, tarihMetni: 'Tahmini varış <b>~28 Tem 2027</b>' });
-  assert.match(h, /Başlangıç<b>114,0 kg<\/b>/);
-  assert.match(h, /Şimdi<b>108,0 kg<\/b>/);
+  assert.match(h, /Başlangıç<b>114,0<\/b>/);
+  assert.match(h, /Şimdi<b>108,0<\/b>/);
   assert.match(h, /Hedef<b>88,0 kg<\/b>/);
   assert.match(h, /class="ys-dolu" style="width:23\.1%"/);
   assert.match(h, /class="ys-simdi" style="left:23\.1%"/);
@@ -144,7 +144,7 @@ test('Hedefe yolculuk (Y-01): başlangıç → şimdi → hedef şeridi ve tek s
   assert.doesNotMatch(S.yolculukKarti({ bas: 80, simdi: 80, hedef: 85, tarihMetni: 'x' }), /yol-serit/);
 });
 
-test('"Bu hafta" üç kutu: kayıt günü 7 günden, ortalamalar biten günlerden (yarım bugün ortalamaya girmez)', async () => {
+test('"Bu hafta" tek hikâye, üç ölçü: kayıt günü 7 günden, ortalamalar biten günlerden (yarım bugün ortalamaya girmez)', async () => {
   await profil('ozet-sinir');
   const bugun = anahtar();
   const v = S.buHaftaVerisi(store.get(), bugun);
@@ -154,7 +154,14 @@ test('"Bu hafta" üç kutu: kayıt günü 7 günden, ortalamalar biten günlerde
   assert.equal(Math.round(v.kalori), Math.round(biten.reduce((a, b) => a + b) / 6));
   assert.equal(v.adimGun, 6);
   const h = S.buHaftaKarti(v);
-  assert.match(h, /Kalori ort\.[\s\S]*kcal[\s\S]*Adım ort\.[\s\S]*adım[\s\S]*Kayıt günü[\s\S]*7\/7<small>gün/);
+  // Üç ölçü de kartta: biri açık, ötekiler tek dokunuşta; değerleri seçim düğmelerinde hep yazılı
+  assert.match(h, /data-bh="kalori" aria-pressed="true">Kalori<b>[\d.]+<[\s\S]*data-bh="adim" aria-pressed="false">Adım<b>[\d.]+<[\s\S]*data-bh="kayit" aria-pressed="false">Kayıt<b>7\/7</);
+  assert.equal((h.match(/data-bh-panel="[a-z]+" hidden/g) || []).length, 2);
+  // Hedef verilirse çizgi ve tek cümle; verilmezse ikisi de yok
+  assert.doesNotMatch(h, /--hedef|Hedefin/);
+  const hd = S.buHaftaKarti(v, { hedef: { kalori: Math.round(v.kalori) + 400, adim: 1 } });
+  assert.match(hd, /<small>Hedefin 400 altında<\/small>/);
+  assert.match(hd, /--hedef:\d+%/);
   assert.match(h, /data-hafta-paylas/);
   assert.doesNotMatch(S.buHaftaKarti(v, { paylas: false }), /data-hafta-paylas/);
   // Bugün tamamlanınca ortalamaya girer

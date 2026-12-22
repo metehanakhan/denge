@@ -71,9 +71,16 @@ export function aralikSeridi({ deger, enAz = 0, enCok = 2, bant = [0.5, 1.0], ol
   </div>`;
 }
 
-/** Gün noktaları: [{ ad: 'Pzt', dolu: true }] (7 gün). Dolu = kayıt var (ya da işaretlenen gün). */
-export function gunNoktalari(gunler, etiket = '') {
-  return `<div class="kk-noktalar" role="img" aria-label="${etiket || gunler.map((g) => `${g.ad} ${g.dolu ? 'var' : 'yok'}`).join(', ')}">${gunler.map((g) => `<span class="${g.dolu ? 'd' : ''}"><i></i>${g.ad}</span>`).join('')}</div>`;
+/** Gün noktaları: [{ ad: 'Pzt', dolu: true }] (7 gün). Dolu = kayıt var (tik) ya da isaret 'nokta' ise yalnız işaretlenen gün. */
+const NOKTA_TIK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 12.6 3.7 3.7 7.3-8"/></svg>';
+export function gunNoktalari(gunler, etiket = '', { isaret = 'tik' } = {}) {
+  return `<div class="kk-noktalar" role="img" aria-label="${etiket || gunler.map((g) => `${g.ad} ${g.dolu ? 'var' : 'yok'}`).join(', ')}">${gunler.map((g) => `<span class="${g.dolu ? 'd' : ''}"><i>${g.dolu ? (isaret === 'tik' ? NOKTA_TIK : '<b></b>') : ''}</i>${g.ad}</span>`).join('')}</div>`;
+}
+
+/** Gün çubukları: [{ ad, deger, bugun }] (7 gün). Yuvarlak uçlu ince çubuk, en yüksek günün değeri üstünde yazar; 0 = taban izi. */
+export function gunCubuklari(gunler, { etiket = '', yaz = (v) => String(Math.round(v)) } = {}) {
+  const enCok = Math.max(...gunler.map((g) => g.deger || 0), 1), tepe = gunler.findIndex((g) => g.deger === enCok);
+  return `<div class="kk-cubuklar" role="img" aria-label="${etiket || gunler.map((g) => `${g.ad} ${yaz(g.deger || 0)}`).join(', ')}">${gunler.map((g, i) => `<span class="${[g.deger ? 'd' : '', i === tepe ? 'tepe' : '', g.bugun ? 'bugun' : ''].filter(Boolean).join(' ')}"><span class="kk-c-yol" style="--h:${g.deger ? Math.max(10, Math.round((g.deger / enCok) * 100)) : 0}%">${i === tepe && g.deger ? `<em>${yaz(g.deger)}</em>` : ''}<i></i></span>${g.ad}</span>`).join('')}</div>`;
 }
 
 // İnsülin / şeker düşürücü ilaç (Y2): plan özetinde ve Hesaplamalar'da kalıcı (kapatılamaz) kompakt sağlık notu

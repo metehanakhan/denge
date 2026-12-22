@@ -1,0 +1,3616 @@
+{"q":"BMR nasıl hesaplanıyor?","e":"bilgi:formul-bmr"}
+{"q":"BMR formülü ne?","e":"bilgi:formul-bmr"}
+{"q":"Bazal metabolizma formülü hangisi?","e":"bilgi:formul-bmr"}
+{"q":"Mifflin denklemi nedir?","e":"bilgi:formul-bmr"}
+{"q":"Başka hesap yöntemi var mı?","e":"bilgi:formul-alternatif"}
+{"q":"Harris Benedict ile hesaplasan ne çıkar?","e":"bilgi:formul-alternatif"}
+{"q":"Katch McArdle formülü ne?","e":"bilgi:formul-alternatif"}
+{"q":"Formüller neden farklı sonuç veriyor?","e":"bilgi:formul-alternatif"}
+{"q":"Hangi formül doğru?","e":"bilgi:formul-alternatif"}
+{"q":"TDEE nasıl hesaplanıyor?","e":"bilgi:formul-tdee"}
+{"q":"Aktivite katsayısı ne demek?","e":"bilgi:formul-tdee"}
+{"q":"Günlük harcamamı nasıl hesaplıyorsun?","e":"bilgi:formul-tdee"}
+{"q":"BKİ nasıl hesaplanıyor?","e":"bilgi:formul-bki"}
+{"q":"Vücut kitle indeksi nedir?","e":"bilgi:formul-bki"}
+{"q":"BMI kaç olmalı?","e":"bilgi:formul-bki"}
+{"q":"Bel boy oranı nasıl hesaplanır?","e":"bilgi:formul-belboy"}
+{"q":"Bel kalça oranı nedir?","e":"bilgi:formul-belboy"}
+{"q":"Yağ oranım nasıl hesaplanıyor?","e":"bilgi:formul-yag"}
+{"q":"Navy formülü nedir?","e":"bilgi:formul-yag"}
+{"q":"Vücut yağ oranı nasıl bulunuyor?","e":"bilgi:formul-yag"}
+{"q":"Su hedefi nasıl hesaplanıyor?","e":"bilgi:formul-su"}
+{"q":"Su ihtiyacım nasıl hesaplanır?","e":"bilgi:formul-su"}
+{"q":"Protein hedefi nasıl hesaplanıyor?","e":"bilgi:formul-protein"}
+{"q":"Kilo başına kaç gram protein?","e":"bilgi:formul-protein"}
+{"q":"Kalori açığı nasıl hesaplanıyor?","e":"bilgi:formul-acik"}
+{"q":"1 kilo yağ kaç kalori?","e":"bilgi:formul-acik"}
+{"q":"7700 kalori kuralı doğru mu?","e":"bilgi:formul-acik"}
+{"q":"Hedef kalorim nasıl hesaplanıyor?","e":"bilgi:formul-acik"}
+{"q":"Trend nasıl hesaplanıyor?","e":"bilgi:formul-trend"}
+{"q":"Haftalık ortalama nasıl hesaplanıyor?","e":"bilgi:formul-trend"}
+{"q":"Makrolar nasıl hesaplanıyor?","e":"bilgi:formul-makro"}
+{"q":"Karbonhidrat hedefi nasıl belirleniyor?","e":"bilgi:formul-makro"}
+{"q":"İdeal kilom ne?","e":"bilgi:formul-referans-kilo"}
+{"q":"Referans kilo ne demek?","e":"bilgi:formul-referans-kilo"}
+{"q":"İdeal kilo nasıl hesaplanır?","e":"bilgi:formul-referans-kilo"}
+{"q":"Formülü göster","e":"bilgi:formul-goster"}
+{"q":"Hangi formülleri kullanıyorsun?","e":"bilgi:formul-goster"}
+{"q":"Nasıl hesaplıyorsun?","e":"bilgi:formul-goster"}
+{"q":"Et yemeden protein nasıl alırım?","e":"bilgi:protein-bitkisel"}
+{"q":"Bitkisel protein kaynakları neler?","e":"bilgi:protein-bitkisel"}
+{"q":"Vegan beslenince protein yeter mi?","e":"bilgi:protein-bitkisel"}
+{"q":"Protein tozu kullanmalı mıyım?","e":"bilgi:protein-tozu"}
+{"q":"Whey gerekli mi?","e":"bilgi:protein-tozu"}
+{"q":"Fazla protein zararlı mı?","e":"bilgi:protein-fazla"}
+{"q":"Çok protein böbreğe zarar verir mi?","e":"bilgi:protein-fazla"}
+{"q":"Proteini öğünlere nasıl dağıtayım?","e":"bilgi:protein-dagilim"}
+{"q":"Her öğünde protein şart mı?","e":"bilgi:protein-dagilim"}
+{"q":"Günde kaç yumurta yiyebilirim?","e":"bilgi:yumurta-kolesterol"}
+{"q":"Yumurta kolesterolü yükseltir mi?","e":"bilgi:yumurta-kolesterol"}
+{"q":"Lif ne işe yarar?","e":"bilgi:lif-nedir"}
+{"q":"Hangi yiyeceklerde lif var?","e":"bilgi:lif-nedir"}
+{"q":"Lifli yiyecekler neler?","e":"bilgi:lif-nedir"}
+{"q":"Lifi nasıl artırırım?","e":"bilgi:lif-artir"}
+{"q":"Kabızlık için ne yemeli?","e":"bilgi:lif-artir"}
+{"q":"Lif gaz yapar mı?","e":"bilgi:lif-gaz"}
+{"q":"Kuru fasulye gaz yapıyor, ne yapayım?","e":"bilgi:lif-gaz"}
+{"q":"Günde ne kadar şeker yemeliyim?","e":"bilgi:seker-siniri"}
+{"q":"Eklenmiş şeker sınırı ne?","e":"bilgi:seker-siniri"}
+{"q":"Şekeri nasıl bırakırım?","e":"bilgi:seker-siniri"}
+{"q":"Gizli şeker nerede olur?","e":"bilgi:seker-adlari"}
+{"q":"Glukoz şurubu nedir?","e":"bilgi:seker-adlari"}
+{"q":"Şekerin başka adları neler?","e":"bilgi:seker-adlari"}
+{"q":"Bal şekerden daha mı sağlıklı?","e":"bilgi:bal-pekmez"}
+{"q":"Pekmez sağlıklı mı?","e":"bilgi:bal-pekmez"}
+{"q":"Esmer şeker daha mı iyi?","e":"bilgi:bal-pekmez"}
+{"q":"Tatlandırıcı kullanmalı mıyım?","e":"bilgi:tatlandirici"}
+{"q":"Aspartam zararlı mı?","e":"bilgi:tatlandirici"}
+{"q":"Stevia zayıflatır mı?","e":"bilgi:tatlandirici"}
+{"q":"Gizli tuz nerede?","e":"bilgi:tuz-gizli"}
+{"q":"En tuzlu yiyecekler hangileri?","e":"bilgi:tuz-gizli"}
+{"q":"Tuzu nasıl azaltırım?","e":"bilgi:tuz-azalt"}
+{"q":"Tuz yerine ne kullanabilirim?","e":"bilgi:tuz-azalt"}
+{"q":"Himalaya tuzu daha sağlıklı mı?","e":"bilgi:tuz-cesit"}
+{"q":"Deniz tuzu ile sofra tuzu farkı ne?","e":"bilgi:tuz-cesit"}
+{"q":"Kaya tuzu zararsız mı?","e":"bilgi:tuz-cesit"}
+{"q":"Günde kaç gram tuz yemeliyim?","e":"bilgi:tuz-siniri"}
+{"q":"Günde ne kadar tuz olmalı?","e":"bilgi:tuz-siniri"}
+{"q":"Doymuş yağ nedir?","e":"bilgi:yag-doymus"}
+{"q":"Tereyağı zararlı mı?","e":"bilgi:yag-doymus"}
+{"q":"Trans yağ nedir?","e":"bilgi:yag-trans"}
+{"q":"Margarin zararlı mı?","e":"bilgi:yag-trans"}
+{"q":"Zeytinyağı sağlıklı mı?","e":"bilgi:zeytinyagi"}
+{"q":"Zeytinyağı kilo aldırır mı?","e":"bilgi:zeytinyagi"}
+{"q":"Aç karnına zeytinyağı içmek faydalı mı?","e":"bilgi:zeytinyagi"}
+{"q":"Omega 3 nedir?","e":"bilgi:omega3"}
+{"q":"Balık yağı hapı içmeli miyim?","e":"bilgi:omega3"}
+{"q":"Yağ yemek kilo aldırır mı?","e":"bilgi:yag-korkusu"}
+{"q":"Hiç yağ yememek mi gerekir?","e":"bilgi:yag-korkusu"}
+{"q":"Kızartma yerine ne yapabilirim?","e":"bilgi:kizartma-firin"}
+{"q":"Air fryer daha mı sağlıklı?","e":"bilgi:kizartma-firin"}
+{"q":"Hava fritözü işe yarar mı?","e":"bilgi:kizartma-firin"}
+{"q":"Karbonhidrat kilo aldırır mı?","e":"bilgi:karb-kilo"}
+{"q":"Karbonhidrat zararlı mı?","e":"bilgi:karb-kilo"}
+{"q":"Karbonhidratı kesmeli miyim?","e":"bilgi:karb-kes"}
+{"q":"Keto diyet işe yarar mı?","e":"bilgi:karb-kes"}
+{"q":"Ketojenik beslenme nasıl?","e":"bilgi:karb-kes"}
+{"q":"Basit karbonhidrat nedir?","e":"bilgi:karb-basit"}
+{"q":"Beyaz un neden kötü?","e":"bilgi:karb-basit"}
+{"q":"Kompleks karbonhidrat ne demek?","e":"bilgi:karb-basit"}
+{"q":"Glisemik indeks nedir?","e":"bilgi:glisemik"}
+{"q":"Kan şekerini yükselten yiyecekler hangileri?","e":"bilgi:glisemik"}
+{"q":"Tam tahıl nedir?","e":"bilgi:tam-tahil"}
+{"q":"Tam buğday ekmeği daha mı iyi?","e":"bilgi:tam-tahil"}
+{"q":"Çavdar ekmeği sağlıklı mı?","e":"bilgi:tam-tahil"}
+{"q":"El ölçüsü nedir?","e":"bilgi:el-olcusu"}
+{"q":"Porsiyonu gözle nasıl anlarım?","e":"bilgi:el-olcusu"}
+{"q":"Bir porsiyon ne kadar?","e":"bilgi:el-olcusu"}
+{"q":"Tabak modeli nedir?","e":"bilgi:tabak-modeli"}
+{"q":"Sağlıklı tabak nasıl olmalı?","e":"bilgi:tabak-modeli"}
+{"q":"Dengeli öğün nasıl hazırlanır?","e":"bilgi:tabak-modeli"}
+{"q":"Küçük tabak kullanmak işe yarar mı?","e":"bilgi:kucuk-tabak"}
+{"q":"Tabağı bitirmek zorunda mıyım?","e":"bilgi:kucuk-tabak"}
+{"q":"Yavaş yemek işe yarar mı?","e":"bilgi:yavas-yeme"}
+{"q":"Çok hızlı yemek yiyorum","e":"bilgi:yavas-yeme"}
+{"q":"Doyduğumu anlamıyorum","e":"bilgi:yavas-yeme"}
+{"q":"Günde kaç öğün yemeliyim?","e":"bilgi:ogun-sayisi"}
+{"q":"Az az sık sık yemek mi iyi?","e":"bilgi:ogun-sayisi"}
+{"q":"Kahvaltı yapmazsam olur mu?","e":"bilgi:kahvalti-atla"}
+{"q":"Kahvaltıyı atlamak kilo verdirir mi?","e":"bilgi:kahvalti-atla"}
+{"q":"Kahvaltı şart mı?","e":"bilgi:kahvalti-atla"}
+{"q":"Günde kaç porsiyon meyve yemeliyim?","e":"bilgi:sebze-meyve"}
+{"q":"Günde ne kadar sebze yemeli?","e":"bilgi:sebze-meyve"}
+{"q":"D vitamini neden önemli?","e":"bilgi:d-vitamini"}
+{"q":"D vitamini eksikliği olur mu?","e":"bilgi:d-vitamini"}
+{"q":"B12 vitamini nedir?","e":"bilgi:b12"}
+{"q":"B12 eksikliği neden olur?","e":"bilgi:b12"}
+{"q":"Demir eksikliği için ne yemeli?","e":"bilgi:demir"}
+{"q":"Demir emilimini ne artırır?","e":"bilgi:demir"}
+{"q":"Kalsiyum nereden alınır?","e":"bilgi:kalsiyum"}
+{"q":"Süt içmiyorum, kalsiyumu nereden alırım?","e":"bilgi:kalsiyum"}
+{"q":"Vitamin hapı almalı mıyım?","e":"bilgi:multivitamin"}
+{"q":"Multivitamin gerekli mi?","e":"bilgi:multivitamin"}
+{"q":"Diyet yaparken vitamin takviyesi şart mı?","e":"bilgi:multivitamin"}
+{"q":"Kırmızı et zararlı mı?","e":"bilgi:kirmizi-et"}
+{"q":"Haftada kaç kez et yemeliyim?","e":"bilgi:kirmizi-et"}
+{"q":"İşlenmiş et zararlı mı?","e":"bilgi:islenmis-et"}
+{"q":"Sucuk salam sağlıksız mı?","e":"bilgi:islenmis-et"}
+{"q":"Haftada kaç kez balık yemeliyim?","e":"bilgi:balik"}
+{"q":"Balık yemenin faydası ne?","e":"bilgi:balik"}
+{"q":"Süt ürünleri neden önemli?","e":"bilgi:sut-urunleri"}
+{"q":"Yoğurt sağlıklı mı?","e":"bilgi:sut-urunleri"}
+{"q":"Günde ne kadar yoğurt yemeliyim?","e":"bilgi:sut-urunleri"}
+{"q":"Probiyotik nedir?","e":"bilgi:probiyotik"}
+{"q":"Kefirin faydası ne?","e":"bilgi:probiyotik"}
+{"q":"Bağırsak sağlığı için ne yemeli?","e":"bilgi:probiyotik"}
+{"q":"Baklagiller neden önemli?","e":"bilgi:baklagil"}
+{"q":"Kuru baklagil kilo aldırır mı?","e":"bilgi:baklagil"}
+{"q":"Kuruyemiş kilo aldırır mı?","e":"bilgi:kuruyemis"}
+{"q":"Günde kaç ceviz yiyebilirim?","e":"bilgi:kuruyemis"}
+{"q":"Kuruyemiş ne kadar yemeli?","e":"bilgi:kuruyemis"}
+{"q":"Etiket nasıl okunur?","e":"bilgi:etiket-oku"}
+{"q":"Besin etiketinde neye bakmalıyım?","e":"bilgi:etiket-oku"}
+{"q":"Paketin arkasındaki tabloyu nasıl okurum?","e":"bilgi:etiket-oku"}
+{"q":"Etiketteki porsiyon ne demek?","e":"bilgi:etiket-porsiyon"}
+{"q":"Bir paket kaç kalori nasıl anlarım?","e":"bilgi:etiket-porsiyon"}
+{"q":"Light ürünler zayıflatır mı?","e":"bilgi:etiket-light"}
+{"q":"Diyet ürünler sağlıklı mı?","e":"bilgi:etiket-light"}
+{"q":"İçindekiler listesi neden önemli?","e":"bilgi:etiket-icindekiler"}
+{"q":"Katkı maddeleri zararlı mı?","e":"bilgi:etiket-icindekiler"}
+{"q":"E kodları ne demek?","e":"bilgi:etiket-icindekiler"}
+{"q":"Etikette sodyumu nasıl okurum?","e":"bilgi:etiket-sodyum"}
+{"q":"Sodyumu tuza nasıl çeviririm?","e":"bilgi:etiket-sodyum"}
+{"q":"Markette nelere dikkat etmeliyim?","e":"bilgi:alisveris-ipucu"}
+{"q":"Sağlıklı alışveriş nasıl yapılır?","e":"bilgi:alisveris-ipucu"}
+{"q":"Aç karnına alışveriş yapmak kötü mü?","e":"bilgi:alisveris-ac"}
+{"q":"Aç markete gitmek neden kötü?","e":"bilgi:alisveris-ac"}
+{"q":"Kışın hangi sebzeler yenir?","e":"bilgi:mevsim"}
+{"q":"Mevsiminde beslenmek neden önemli?","e":"bilgi:mevsim"}
+{"q":"Dondurulmuş sebze sağlıklı mı?","e":"bilgi:dondurulmus"}
+{"q":"Konserve sebze yenir mi?","e":"bilgi:dondurulmus"}
+{"q":"Ucuz ve sağlıklı nasıl beslenirim?","e":"bilgi:ucuz-saglikli"}
+{"q":"Sağlıklı beslenmek pahalı mı?","e":"bilgi:ucuz-saglikli"}
+{"q":"Evde ne bulundurmalıyım?","e":"bilgi:evde-bulundur"}
+{"q":"Mutfakta ne olsun ki sağlıklı yiyeyim?","e":"bilgi:evde-bulundur"}
+{"q":"Ekmek kilo aldırır mı?","e":"bilgi:ekmek-kilo"}
+{"q":"Ekmek yemeli miyim?","e":"bilgi:ekmek-kilo"}
+{"q":"Ekmeği tamamen bırakmalı mıyım?","e":"bilgi:ekmek-kilo"}
+{"q":"Ekmeği nasıl azaltırım?","e":"bilgi:ekmek-azalt"}
+{"q":"Ekmeksiz doymuyorum","e":"bilgi:ekmek-azalt"}
+{"q":"Çok ekmek yiyorum, ne yapayım?","e":"bilgi:ekmek-azalt"}
+{"q":"Çaya şeker atmadan içemiyorum","e":"bilgi:cay-seker"}
+{"q":"Çaydaki şeker çok mu?","e":"bilgi:cay-seker"}
+{"q":"Çayı şekersiz içmeye nasıl alışırım?","e":"bilgi:cay-seker"}
+{"q":"Pilav kilo aldırır mı?","e":"bilgi:pilav"}
+{"q":"Pilav yiyebilir miyim?","e":"bilgi:pilav"}
+{"q":"Börek yiyebilir miyim?","e":"bilgi:borek"}
+{"q":"Hamur işi yemek kilo yapar mı?","e":"bilgi:borek"}
+{"q":"Poğaça açma sağlıksız mı?","e":"bilgi:borek"}
+{"q":"Simit sağlıklı mı?","e":"bilgi:simit"}
+{"q":"Kahvaltıda simit yiyebilir miyim?","e":"bilgi:simit"}
+{"q":"Serpme kahvaltıda nasıl dikkat ederim?","e":"bilgi:kahvalti-turk"}
+{"q":"Türk kahvaltısı sağlıklı mı?","e":"bilgi:kahvalti-turk"}
+{"q":"Pazar kahvaltısını nasıl hafifletirim?","e":"bilgi:kahvalti-turk"}
+{"q":"Zeytinyağlı yemekler diyete uygun mu?","e":"bilgi:zeytinyaglilar"}
+{"q":"Sebze yemeği kilo aldırır mı?","e":"bilgi:zeytinyaglilar"}
+{"q":"Yemeklere daha az yağla nasıl pişiririm?","e":"bilgi:yemek-yag-azalt"}
+{"q":"Tencereye ne kadar yağ koymalıyım?","e":"bilgi:yemek-yag-azalt"}
+{"q":"Çorba tok tutar mı?","e":"bilgi:corba"}
+{"q":"Yemeğe çorbayla başlamak iyi mi?","e":"bilgi:corba"}
+{"q":"İftarda ne yemeliyim?","e":"bilgi:ramazan-iftar"}
+{"q":"İftar sofrasında nasıl dikkat ederim?","e":"bilgi:ramazan-iftar"}
+{"q":"İftarda çok yiyorum","e":"bilgi:ramazan-iftar"}
+{"q":"Sahurda ne yemeli?","e":"bilgi:ramazan-sahur"}
+{"q":"Sahurda tok tutan ne var?","e":"bilgi:ramazan-sahur"}
+{"q":"Sahura kalkmasam olur mu?","e":"bilgi:ramazan-sahur"}
+{"q":"Ramazan pidesi kaç dilim yenir?","e":"bilgi:ramazan-tatli"}
+{"q":"Güllaç hafif mi?","e":"bilgi:ramazan-tatli"}
+{"q":"İftarda tatlı yesem olur mu?","e":"bilgi:ramazan-tatli"}
+{"q":"Bayramda nasıl beslenmeli?","e":"bilgi:bayram"}
+{"q":"Bayram ziyaretlerinde tatlıdan nasıl kaçarım?","e":"bilgi:bayram"}
+{"q":"Bayramda kilo almamak için ne yapayım?","e":"bilgi:bayram"}
+{"q":"Şerbetli mi sütlü tatlı mı?","e":"bilgi:serbetli-tatli"}
+{"q":"En hafif tatlı hangisi?","e":"bilgi:serbetli-tatli"}
+{"q":"Hangi tatlı daha hafif?","e":"bilgi:serbetli-tatli"}
+{"q":"Turşu yemek zararlı mı?","e":"bilgi:tursu-salamura"}
+{"q":"Zeytin kilo aldırır mı?","e":"bilgi:tursu-salamura"}
+{"q":"Salamura yiyecekler tuzlu mu?","e":"bilgi:tursu-salamura"}
+{"q":"Kuru meyve kilo aldırır mı?","e":"bilgi:kuru-meyve"}
+{"q":"Hurma kilo yapar mı?","e":"bilgi:kuru-meyve"}
+{"q":"Kuru kayısı sağlıklı mı?","e":"bilgi:kuru-meyve"}
+{"q":"Misafirlikte ikramı nasıl geri çeviririm?","e":"bilgi:misafir-ikram"}
+{"q":"İkram ediyorlar, hayır diyemiyorum","e":"bilgi:misafir-ikram"}
+{"q":"Misafirliğe gidiyorum, ne yapayım?","e":"bilgi:misafir-ikram"}
+{"q":"Düğünde nasıl yemeli?","e":"bilgi:dugun-davet"}
+{"q":"Davete gidiyorum, nasıl dikkat ederim?","e":"bilgi:dugun-davet"}
+{"q":"Doğum günü partisinde ne yapayım?","e":"bilgi:dugun-davet"}
+{"q":"Açık büfede nasıl yemeli?","e":"bilgi:acik-bufe"}
+{"q":"Her şey dahil tatilde nasıl dikkat ederim?","e":"bilgi:acik-bufe"}
+{"q":"Tatilde kilo almamak için ne yapayım?","e":"bilgi:acik-bufe"}
+{"q":"Paket servis söylerken neye dikkat edeyim?","e":"bilgi:paket-servis"}
+{"q":"Yemek siparişi verirken ne seçmeliyim?","e":"bilgi:paket-servis"}
+{"q":"Yemekhanede nasıl seçim yaparım?","e":"bilgi:is-yemegi"}
+{"q":"İş yerinde yemek nasıl olmalı?","e":"bilgi:is-yemegi"}
+{"q":"Ofiste atıştırmayı nasıl bırakırım?","e":"bilgi:is-yemegi"}
+{"q":"Yolculukta ne yemeli?","e":"bilgi:yolculuk"}
+{"q":"Uzun yolda ne yesem?","e":"bilgi:yolculuk"}
+{"q":"Seyahatte nasıl beslenirim?","e":"bilgi:yolculuk"}
+{"q":"Sokak yemeklerinden hangisi hafif?","e":"bilgi:sokak-yemegi"}
+{"q":"Ayaküstü ne yenir?","e":"bilgi:sokak-yemegi"}
+{"q":"Kokoreç çok mu ağır?","e":"bilgi:sokak-yemegi"}
+{"q":"Menüde neye dikkat etmeliyim?","e":"bilgi:menu-kelime"}
+{"q":"Menüde hangi kelimeler hafif yemeği gösterir?","e":"bilgi:menu-kelime"}
+{"q":"Günde kaç bardak çay içebilirim?","e":"bilgi:cay-kac"}
+{"q":"Çok çay içiyorum, zararlı mı?","e":"bilgi:cay-kac"}
+{"q":"Fazla çay içmek zararlı mı?","e":"bilgi:cay-kac"}
+{"q":"Günde kaç kahve içebilirim?","e":"bilgi:kafein"}
+{"q":"Kafein ne kadar olmalı?","e":"bilgi:kafein"}
+{"q":"Kahve zararlı mı?","e":"bilgi:kafein"}
+{"q":"Kahve zayıflatır mı?","e":"bilgi:kahve-kilo"}
+{"q":"Kahve yağ yakar mı?","e":"bilgi:kahve-kilo"}
+{"q":"Sade kahve kilo aldırır mı?","e":"bilgi:kahve-kilo"}
+{"q":"Kahvemi nasıl hafifletirim?","e":"bilgi:kahve-hafif"}
+{"q":"Sütlü kahve kilo yapar mı?","e":"bilgi:kahve-hafif"}
+{"q":"Kahveye süt koymak sorun mu?","e":"bilgi:kahve-hafif"}
+{"q":"Ayran sağlıklı mı?","e":"bilgi:ayran"}
+{"q":"Ayranın faydası ne?","e":"bilgi:ayran"}
+{"q":"Meyve suyu sağlıklı mı?","e":"bilgi:meyve-suyu"}
+{"q":"Meyve suyu meyve yerine geçer mi?","e":"bilgi:meyve-suyu"}
+{"q":"Taze sıkılmış portakal suyu iyi mi?","e":"bilgi:meyve-suyu"}
+{"q":"Kola içmek zararlı mı?","e":"bilgi:sekerli-icecek"}
+{"q":"Gazlı içecekleri nasıl bırakırım?","e":"bilgi:sekerli-icecek"}
+{"q":"Şekerli içecekler neden zararlı?","e":"bilgi:sekerli-icecek"}
+{"q":"Light kola içebilir miyim?","e":"bilgi:light-kola"}
+{"q":"Zero kola zararlı mı?","e":"bilgi:light-kola"}
+{"q":"Diyet kola kilo yapar mı?","e":"bilgi:light-kola"}
+{"q":"Alkol kilo aldırır mı?","e":"bilgi:alkol-kalori"}
+{"q":"Bira kilo yapar mı?","e":"bilgi:alkol-kalori"}
+{"q":"Rakı kaç kalori, kilo yapar mı?","e":"bilgi:alkol-kalori"}
+{"q":"Ne kadar alkol güvenli?","e":"bilgi:alkol-sinir"}
+{"q":"Bir kadeh şarap kalbe iyi gelir mi?","e":"bilgi:alkol-sinir"}
+{"q":"Alkol zararlı mı?","e":"bilgi:alkol-sinir"}
+{"q":"Enerji içeceği zararlı mı?","e":"bilgi:enerji-icecegi"}
+{"q":"Red Bull içmek sorun mu?","e":"bilgi:enerji-icecegi"}
+{"q":"Yeşil çay zayıflatır mı?","e":"bilgi:yesil-cay"}
+{"q":"Zayıflama çayı işe yarar mı?","e":"bilgi:yesil-cay"}
+{"q":"Bitki çayı kilo verdirir mi?","e":"bilgi:yesil-cay"}
+{"q":"Salep kilo yapar mı?","e":"bilgi:kis-icecek"}
+{"q":"Boza içebilir miyim?","e":"bilgi:kis-icecek"}
+{"q":"Sıcak çikolata çok mu kalorili?","e":"bilgi:kis-icecek"}
+{"q":"Maden suyu zayıflatır mı?","e":"bilgi:soda"}
+{"q":"Soda içmek faydalı mı?","e":"bilgi:soda"}
+{"q":"Su neden önemli?","e":"bilgi:su-neden"}
+{"q":"Su içmenin faydası ne?","e":"bilgi:su-neden"}
+{"q":"Susuzluk belirtileri neler?","e":"bilgi:su-neden"}
+{"q":"Su içmek zayıflatır mı?","e":"bilgi:su-kilo"}
+{"q":"Su kilo verdirir mi?","e":"bilgi:su-kilo"}
+{"q":"Su içince kilo alır mıyım?","e":"bilgi:su-kilo"}
+{"q":"Fazla su zararlı mı?","e":"bilgi:su-fazla"}
+{"q":"Çok su içmek zarar verir mi?","e":"bilgi:su-fazla"}
+{"q":"Yemekte su içilir mi?","e":"bilgi:su-yemekte"}
+{"q":"Yemekten sonra su içmek zararlı mı?","e":"bilgi:su-yemekte"}
+{"q":"Su içmeyi unutuyorum","e":"bilgi:su-unutma"}
+{"q":"Su içmeyi sevmiyorum","e":"bilgi:su-unutma"}
+{"q":"Daha çok su içmek için ne yapayım?","e":"bilgi:su-unutma"}
+{"q":"Çay sudan sayılır mı?","e":"bilgi:su-sayilir"}
+{"q":"Kahve sudan sayılır mı?","e":"bilgi:su-sayilir"}
+{"q":"Hangi içecekler sudan sayılır?","e":"bilgi:su-sayilir"}
+{"q":"Sıcakta ne kadar su içmeli?","e":"bilgi:su-sicak-spor"}
+{"q":"Sporda su içmeli miyim?","e":"bilgi:su-sicak-spor"}
+{"q":"Terleyince ne kadar su içmeliyim?","e":"bilgi:su-sicak-spor"}
+{"q":"Susuzluk açlıkla karışır mı?","e":"bilgi:su-aclik"}
+{"q":"Acıkınca su içmek işe yarar mı?","e":"bilgi:su-aclik"}
+{"q":"Gece yemek kilo aldırır mı?","e":"bilgi:gece-yemek"}
+{"q":"Akşam altıdan sonra yememek gerekir mi?","e":"bilgi:gece-yemek"}
+{"q":"Geç yemek yemek zararlı mı?","e":"bilgi:gece-yemek"}
+{"q":"Detoks işe yarar mı?","e":"bilgi:detoks"}
+{"q":"Detoks kürü yapmalı mıyım?","e":"bilgi:detoks"}
+{"q":"Vücuttan toksin atmak için ne yapmalı?","e":"bilgi:detoks"}
+{"q":"Glutensiz zayıflatır mı?","e":"bilgi:glutensiz"}
+{"q":"Gluten zararlı mı?","e":"bilgi:glutensiz"}
+{"q":"Glutensiz beslenmeli miyim?","e":"bilgi:glutensiz"}
+{"q":"Atıştırmalık nasıl seçilir?","e":"bilgi:atistirmalik-secimi"}
+{"q":"Atıştırmalık seçerken neye dikkat etmeliyim?","e":"bilgi:atistirmalik-secimi"}
+{"q":"Paketli atıştırmalık seçerken neye bakmalıyım?","e":"bilgi:atistirmalik-secimi"}
+{"q":"Tatlı yerine ne yiyebilirim?","e":"bilgi:tatli-takas"}
+{"q":"Çikolata yerine ne yesem?","e":"bilgi:tatli-takas"}
+{"q":"Daha hafif tatlı önerisi var mı?","e":"bilgi:tatli-takas"}
+{"q":"Tall mı grande mi venti mi?","e":"bilgi:kahve-boy"}
+{"q":"Kahvenin boyu fark eder mi?","e":"bilgi:kahve-boy"}
+{"q":"Büyük boy kahve almalı mıyım?","e":"bilgi:kahve-boy"}
+{"q":"Kahvede hangi süt daha hafif?","e":"bilgi:kahve-sut"}
+{"q":"Yulaf sütü mü badem sütü mü latte için?","e":"bilgi:kahve-sut"}
+{"q":"Latte için hangi sütü seçmeliyim?","e":"bilgi:kahve-sut"}
+{"q":"İlaç kullanıyorum, bitki çayı içebilir miyim?","e":"bilgi:bitki-cayi-ilac"}
+{"q":"Sarı kantaron ilaçla içilir mi?","e":"bilgi:bitki-cayi-ilac"}
+{"q":"Bitki çayı ilaçla etkileşir mi?","e":"bilgi:bitki-cayi-ilac"}
+{"q":"Hamilelikte bitki çayı içilir mi?","e":"bilgi:bitki-cayi-hamilelik"}
+{"q":"Emzirirken rezene çayı içebilir miyim?","e":"bilgi:bitki-cayi-hamilelik"}
+{"q":"Hamileyken adaçayı içilir mi?","e":"bilgi:bitki-cayi-hamilelik"}
+{"q":"Limonlu su yağ yakar mı?","e":"bilgi:limonlu-su"}
+{"q":"Aç karnına limonlu su içmek faydalı mı?","e":"bilgi:limonlu-su"}
+{"q":"Sıcak su ve limon zayıflatır mı?","e":"bilgi:limonlu-su"}
+{"q":"Meyve şekeri zararlı mı?","e":"bilgi:meyve-seker"}
+{"q":"Meyve kilo aldırır mı?","e":"bilgi:meyve-seker"}
+{"q":"Akşam meyve yenir mi?","e":"bilgi:meyve-seker"}
+{"q":"Aç karnına spor daha çok yağ yakar mı?","e":"bilgi:ac-karna-spor"}
+{"q":"Aç karnına yürüyüş yapmalı mıyım?","e":"bilgi:ac-karna-spor"}
+{"q":"Sabah aç spor yapmak iyi mi?","e":"bilgi:ac-karna-spor"}
+{"q":"Terlemek yağ yakar mı?","e":"bilgi:terlemek"}
+{"q":"Sauna zayıflatır mı?","e":"bilgi:terlemek"}
+{"q":"Naylon giyip spor yapmak işe yarar mı?","e":"bilgi:terlemek"}
+{"q":"Göbek eritmek için ne yapmalıyım?","e":"bilgi:bolgesel"}
+{"q":"Bölgesel incelme olur mu?","e":"bilgi:bolgesel"}
+{"q":"Mekik göbek yağını eritir mi?","e":"bilgi:bolgesel"}
+{"q":"Metabolizmamı nasıl hızlandırırım?","e":"bilgi:metabolizma-hizlandir"}
+{"q":"Metabolizmam yavaş, ne yapayım?","e":"bilgi:metabolizma-hizlandir"}
+{"q":"Metabolizma hızlandıran yiyecekler var mı?","e":"bilgi:metabolizma-hizlandir"}
+{"q":"Yağ yakan yiyecek var mı?","e":"bilgi:yag-yakan-yiyecek"}
+{"q":"Greyfurt yağ yakar mı?","e":"bilgi:yag-yakan-yiyecek"}
+{"q":"Tarçın zayıflatır mı?","e":"bilgi:yag-yakan-yiyecek"}
+{"q":"Elma sirkesi zayıflatır mı?","e":"bilgi:elma-sirkesi"}
+{"q":"Aç karnına sirke içmek işe yarar mı?","e":"bilgi:elma-sirkesi"}
+{"q":"Her kalori aynı mı?","e":"bilgi:kalori-esit"}
+{"q":"Ultra işlenmiş gıdalar neden kötü?","e":"bilgi:kalori-esit"}
+{"q":"Kalori kaloridir, değil mi?","e":"bilgi:kalori-esit"}
+{"q":"Zayıflama hapı işe yarar mı?","e":"bilgi:zayiflama-hapi"}
+{"q":"Yağ yakıcı takviye almalı mıyım?","e":"bilgi:zayiflama-hapi"}
+{"q":"Zayıflama ilacı kullanabilir miyim?","e":"bilgi:zayiflama-hapi"}
+{"q":"Kalori saymak şart mı?","e":"bilgi:kalori-sayma-sart"}
+{"q":"Kalori saymadan zayıflanır mı?","e":"bilgi:kalori-sayma-sart"}
+{"q":"Her şeyi yazmak zorunda mıyım?","e":"bilgi:kalori-sayma-sart"}
+{"q":"Uykusuzluk kilo aldırır mı?","e":"bilgi:uyku-kilo"}
+{"q":"Az uyumak kilo yapar mı?","e":"bilgi:uyku-kilo"}
+{"q":"Uyku ve kilo arasında bağ var mı?","e":"bilgi:uyku-kilo"}
+{"q":"Kaç saat uyumalıyım?","e":"bilgi:uyku-saat"}
+{"q":"Ne kadar uyumalıyım?","e":"bilgi:uyku-saat"}
+{"q":"Uyku düzenimi nasıl düzeltirim?","e":"bilgi:uyku-ipucu"}
+{"q":"İyi uyumak için ne yapmalıyım?","e":"bilgi:uyku-ipucu"}
+{"q":"Uykuya dalamıyorum","e":"bilgi:uyku-ipucu"}
+{"q":"Yatmadan önce ne yenir?","e":"bilgi:uyku-once"}
+{"q":"Yatmadan önce yemek zararlı mı?","e":"bilgi:uyku-once"}
+{"q":"Yatmadan önce süt içmek iyi mi?","e":"bilgi:uyku-once"}
+{"q":"Gece acıkıyorum","e":"bilgi:gece-acikma"}
+{"q":"Gece kalkıp yiyorum","e":"bilgi:gece-acikma"}
+{"q":"Gece atıştırmayı nasıl bırakırım?","e":"bilgi:gece-acikma"}
+{"q":"Gece çalışıyorum, nasıl beslenmeliyim?","e":"bilgi:vardiya"}
+{"q":"Vardiyalı çalışırken ne yemeli?","e":"bilgi:vardiya"}
+{"q":"Nöbet tutuyorum, ne yesem?","e":"bilgi:vardiya"}
+{"q":"Stresliyken yiyorum","e":"bilgi:stres-yeme"}
+{"q":"Stres kilo aldırır mı?","e":"bilgi:stres-yeme"}
+{"q":"Sinirlenince yiyorum","e":"bilgi:stres-yeme"}
+{"q":"Duygusal açlık nedir?","e":"bilgi:duygusal-aclik"}
+{"q":"Gerçek açlık ile duygusal açlık nasıl ayrılır?","e":"bilgi:duygusal-aclik"}
+{"q":"Sıkıntıdan yiyorum","e":"bilgi:duygusal-aclik"}
+{"q":"Stresle nasıl başa çıkarım?","e":"bilgi:stres-azalt"}
+{"q":"Stresi azaltmak için ne yapabilirim?","e":"bilgi:stres-azalt"}
+{"q":"Gevşemek için ne yapabilirim?","e":"bilgi:stres-azalt"}
+{"q":"Motivasyonum düştü","e":"bilgi:motivasyon"}
+{"q":"Motivasyonumu nasıl korurum?","e":"bilgi:motivasyon"}
+{"q":"Hevesim kaçtı","e":"bilgi:motivasyon"}
+{"q":"Yeniden başlamak istiyorum","e":"bilgi:yeniden-basla"}
+{"q":"Diyeti bıraktım, tekrar başlayabilir miyim?","e":"bilgi:yeniden-basla"}
+{"q":"Uzun süre ara verdim","e":"bilgi:yeniden-basla"}
+{"q":"Bir kere bozdum, her şey bitti mi?","e":"bilgi:hepsi-hic"}
+{"q":"Madem bozdum bugün serbest mi?","e":"bilgi:hepsi-hic"}
+{"q":"Pazartesi başlarım diyorum hep","e":"bilgi:hepsi-hic"}
+{"q":"Küçük hedefler nasıl konur?","e":"bilgi:kucuk-hedef"}
+{"q":"Gerçekçi hedef nasıl belirlenir?","e":"bilgi:kucuk-hedef"}
+{"q":"Alışkanlık nasıl oluşur?","e":"bilgi:aliskanlik-olustur"}
+{"q":"Yeni alışkanlık kazanmak ne kadar sürer?","e":"bilgi:aliskanlik-olustur"}
+{"q":"Kaç günde alışkanlık oluşur?","e":"bilgi:aliskanlik-olustur"}
+{"q":"Tartı moralimi bozuyor","e":"bilgi:tarti-moral"}
+{"q":"Tartıya çıkmaktan korkuyorum","e":"bilgi:tarti-moral"}
+{"q":"Tartıya takılmamak için ne yapayım?","e":"bilgi:tarti-moral"}
+{"q":"Ailem desteklemiyor","e":"bilgi:cevre-destek"}
+{"q":"Evde herkes yiyor, ben ne yapayım?","e":"bilgi:cevre-destek"}
+{"q":"Zorla yediriyorlar","e":"bilgi:cevre-destek"}
+{"q":"Hafta sonu bozuyorum","e":"bilgi:hafta-sonu"}
+{"q":"Hafta sonu çok yiyorum","e":"bilgi:hafta-sonu"}
+{"q":"Başkaları daha çabuk veriyor","e":"bilgi:kiyas"}
+{"q":"Arkadaşım daha çok verdi","e":"bilgi:kiyas"}
+{"q":"Herkes veriyor bende işe yaramıyor","e":"bilgi:kiyas"}
+{"q":"Kendimi nasıl ödüllendiririm?","e":"bilgi:odul"}
+{"q":"Yemek dışı ödül fikri","e":"bilgi:odul"}
+{"q":"Plato neden olur?","e":"bilgi:plato-neden"}
+{"q":"Plato nedir?","e":"bilgi:plato-neden"}
+{"q":"Platoya girdim galiba","e":"bilgi:plato-neden"}
+{"q":"Plato ne kadar sürer?","e":"bilgi:plato-sure"}
+{"q":"Plato ne zaman biter?","e":"bilgi:plato-sure"}
+{"q":"Platoyu nasıl kırarım?","e":"bilgi:plato-kir"}
+{"q":"Platodan çıkmak için ne yapmalı?","e":"bilgi:plato-kir"}
+{"q":"Az yemek metabolizmayı yavaşlatır mı?","e":"bilgi:metabolik-adaptasyon"}
+{"q":"Açlık modu gerçek mi?","e":"bilgi:metabolik-adaptasyon"}
+{"q":"Metabolizmam çöktü mü?","e":"bilgi:metabolik-adaptasyon"}
+{"q":"Mezura iniyor ama tartı inmiyor","e":"bilgi:mezura-tarti"}
+{"q":"Kilo aynı ama inceldim, neden?","e":"bilgi:mezura-tarti"}
+{"q":"Kıyafetlerim bol geliyor ama tartı aynı","e":"bilgi:mezura-tarti"}
+{"q":"Kilo verirken kas kaybeder miyim?","e":"bilgi:kas-kaybi"}
+{"q":"Kas kaybı olur mu?","e":"bilgi:kas-kaybi"}
+{"q":"Kaslarım eriyor mu?","e":"bilgi:kas-kaybi"}
+{"q":"Kas kaybını nasıl önlerim?","e":"bilgi:kas-koru"}
+{"q":"Kas kaybetmeden nasıl zayıflarım?","e":"bilgi:kas-koru"}
+{"q":"Kas yağa dönüşür mü?","e":"bilgi:kas-yaga-donusur"}
+{"q":"Spor bırakınca kaslar yağa döner mi?","e":"bilgi:kas-yaga-donusur"}
+{"q":"Hem kas yapıp hem yağ yakabilir miyim?","e":"bilgi:kas-yag-ayni"}
+{"q":"Sıkılaşmak istiyorum","e":"bilgi:kas-yag-ayni"}
+{"q":"Aynı anda kas yapıp zayıflanır mı?","e":"bilgi:kas-yag-ayni"}
+{"q":"Haftada ne kadar hareket etmeliyim?","e":"bilgi:hareket-ne-kadar"}
+{"q":"Ne kadar spor yapmalıyım?","e":"bilgi:hareket-ne-kadar"}
+{"q":"Haftada kaç gün spor yapmalıyım?","e":"bilgi:hareket-ne-kadar"}
+{"q":"Günde kaç adım atmalıyım?","e":"bilgi:adim-kac"}
+{"q":"On bin adım şart mı?","e":"bilgi:adim-kac"}
+{"q":"Adım sayısı ne olmalı?","e":"bilgi:adim-kac"}
+{"q":"Uzun oturmak zararlı mı?","e":"bilgi:oturma"}
+{"q":"Masa başı çalışıyorum, ne yapayım?","e":"bilgi:oturma"}
+{"q":"Çok oturuyorum","e":"bilgi:oturma"}
+{"q":"Hiç spor yapmadım, nereden başlayayım?","e":"bilgi:hareket-baslangic"}
+{"q":"Spora nasıl başlarım?","e":"bilgi:hareket-baslangic"}
+{"q":"Spora başlamak istiyorum","e":"bilgi:hareket-baslangic"}
+{"q":"Gün içinde nasıl daha çok hareket ederim?","e":"bilgi:gunluk-hareket"}
+{"q":"Spor yapmadan hareket nasıl artar?","e":"bilgi:gunluk-hareket"}
+{"q":"Ev işi kalori yakar mı?","e":"bilgi:gunluk-hareket"}
+{"q":"Spor yaptım, daha fazla yiyebilir miyim?","e":"bilgi:spor-telafi"}
+{"q":"Akıllı saatin kalorisi doğru mu?","e":"bilgi:spor-telafi"}
+{"q":"Yaktığımı geri yemeli miyim?","e":"bilgi:spor-telafi"}
+{"q":"Tatilde nasıl hareket ederim?","e":"bilgi:tatil-hareket"}
+{"q":"Tatilde spor yapmalı mıyım?","e":"bilgi:tatil-hareket"}
+{"q":"Dizlerim ağrıyor, hangi sporu yapayım?","e":"bilgi:eklem-spor"}
+{"q":"Kilolu biri koşabilir mi?","e":"bilgi:eklem-spor"}
+{"q":"Eklem dostu spor hangisi?","e":"bilgi:eklem-spor"}
+{"q":"Spordan sonra kas ağrısı normal mi?","e":"bilgi:kas-agrisi"}
+{"q":"Kaslarım ağrıyor, spora devam edeyim mi?","e":"bilgi:kas-agrisi"}
+{"q":"Spordan önce ne yemeli?","e":"bilgi:spor-oncesi"}
+{"q":"Antrenmandan önce ne yesem?","e":"bilgi:spor-oncesi"}
+{"q":"Spordan sonra ne yemeli?","e":"bilgi:spor-sonrasi"}
+{"q":"Antrenmandan sonra ne yesem?","e":"bilgi:spor-sonrasi"}
+{"q":"Spor sonrası protein şart mı?","e":"bilgi:spor-sonrasi"}
+{"q":"Kuvvet antrenmanı şart mı?","e":"bilgi:kuvvet-sart"}
+{"q":"Ağırlık çalışmalı mıyım?","e":"bilgi:kuvvet-sart"}
+{"q":"Kuvvet antrenmanı neden önemli?","e":"bilgi:kuvvet-sart"}
+{"q":"Ağırlık çalışmaya nasıl başlarım?","e":"bilgi:kuvvet-baslangic"}
+{"q":"Salona yeni başladım, ne yapayım?","e":"bilgi:kuvvet-baslangic"}
+{"q":"Kadınlar ağırlık çalışınca iri olur mu?","e":"bilgi:kadin-agirlik"}
+{"q":"Ağırlık çalışırsam kaslanırım diye korkuyorum","e":"bilgi:kadin-agirlik"}
+{"q":"Evde hangi egzersizleri yapabilirim?","e":"bilgi:ev-egzersiz"}
+{"q":"Aletsiz egzersiz önerir misin?","e":"bilgi:ev-egzersiz"}
+{"q":"Salona gidemiyorum, evde ne yapayım?","e":"bilgi:ev-egzersiz"}
+{"q":"Kaç set kaç tekrar yapmalıyım?","e":"bilgi:set-tekrar"}
+{"q":"Tekrar sayısı kaç olmalı?","e":"bilgi:set-tekrar"}
+{"q":"Dinlenme günü gerekli mi?","e":"bilgi:dinlenme-gunu"}
+{"q":"Her gün ağırlık çalışabilir miyim?","e":"bilgi:dinlenme-gunu"}
+{"q":"Isınma şart mı?","e":"bilgi:isinma"}
+{"q":"Esneme gerekli mi?","e":"bilgi:isinma"}
+{"q":"Isınma nasıl yapılır?","e":"bilgi:isinma"}
+{"q":"Bel ölçüsü nasıl alınır?","e":"bilgi:bel-olcu"}
+{"q":"Beli nereden ölçmeliyim?","e":"bilgi:bel-olcu"}
+{"q":"Mezura nasıl kullanılır?","e":"bilgi:bel-olcu"}
+{"q":"Ölçü ne sıklıkla alınmalı?","e":"bilgi:olcu-siklik"}
+{"q":"Ölçülerimi ne zaman almalıyım?","e":"bilgi:olcu-siklik"}
+{"q":"Tartılar neden farklı gösteriyor?","e":"bilgi:tarti-farkli"}
+{"q":"Hangi tartı doğru?","e":"bilgi:tarti-farkli"}
+{"q":"Tartının yeri önemli mi?","e":"bilgi:tarti-farkli"}
+{"q":"Akıllı tartıdaki yağ oranı doğru mu?","e":"bilgi:yag-tartisi"}
+{"q":"Yağ ölçen tartı güvenilir mi?","e":"bilgi:yag-tartisi"}
+{"q":"İlerleme fotoğrafı nasıl çekilir?","e":"bilgi:foto-ilerleme"}
+{"q":"Fotoğrafla takip nasıl yapılır?","e":"bilgi:foto-ilerleme"}
+{"q":"Bel ölçüsü neden önemli?","e":"bilgi:bel-onemi"}
+{"q":"Göbek yağı neden tehlikeli?","e":"bilgi:bel-onemi"}
+{"q":"Karın yağı neden önemli?","e":"bilgi:bel-onemi"}
+{"q":"Adet döneminde kilo artar mı?","e":"bilgi:adet-kilo"}
+{"q":"Regl öncesi tartı neden artıyor?","e":"bilgi:adet-kilo"}
+{"q":"Adet döneminde iştah artar mı?","e":"bilgi:adet-kilo"}
+{"q":"Menopozda kilo neden artıyor?","e":"bilgi:menopoz"}
+{"q":"Menopoz kilo aldırır mı?","e":"bilgi:menopoz"}
+{"q":"Yaşla metabolizma yavaşlar mı?","e":"bilgi:yas-metabolizma"}
+{"q":"Yaş ilerledikçe kilo vermek zorlaşır mı?","e":"bilgi:yas-metabolizma"}
+{"q":"Kırkından sonra kilo neden zor gidiyor?","e":"bilgi:yas-metabolizma"}
+{"q":"Erkekler neden daha kolay kilo veriyor?","e":"bilgi:kadin-erkek"}
+{"q":"Eşim daha çok veriyor, neden?","e":"bilgi:kadin-erkek"}
+{"q":"Yaşlılıkta kilo vermek güvenli mi?","e":"bilgi:ileri-yas"}
+{"q":"Altmış yaşından sonra kilo verilir mi?","e":"bilgi:ileri-yas"}
+{"q":"İleri yaşta kilo vermek nasıl olmalı?","e":"bilgi:ileri-yas"}
+{"q":"Ergenlikte diyet yapılır mı?","e":"bilgi:genc-yas"}
+{"q":"Çocuğum kilolu, ne yapmalıyım?","e":"bilgi:genc-yas"}
+{"q":"18 yaşından küçükler kullanabilir mi?","e":"bilgi:genc-yas"}
+{"q":"Hamilelikte nasıl beslenmeliyim?","e":"bilgi:hamile-beslenme"}
+{"q":"Hamileyken ne yemeli?","e":"bilgi:hamile-beslenme"}
+{"q":"Gebelikte beslenme nasıl olmalı?","e":"bilgi:hamile-beslenme"}
+{"q":"Emzirirken nasıl beslenmeliyim?","e":"bilgi:emzirme-beslenme"}
+{"q":"Emzirirken diyet yapılır mı?","e":"bilgi:emzirme-beslenme"}
+{"q":"Emzirme döneminde ne yemeli?","e":"bilgi:emzirme-beslenme"}
+{"q":"Diyabette nasıl beslenmeli?","e":"bilgi:diyabet"}
+{"q":"Şeker hastası ne yemeli?","e":"bilgi:diyabet"}
+{"q":"Diyabetim var, ne yemeliyim?","e":"bilgi:diyabet"}
+{"q":"İnsülin direnci için ne yemeli?","e":"bilgi:insulin-direnci"}
+{"q":"İnsülin direncim var","e":"bilgi:insulin-direnci"}
+{"q":"Prediyabet nedir?","e":"bilgi:insulin-direnci"}
+{"q":"Tansiyon için beslenme nasıl olmalı?","e":"bilgi:tansiyon"}
+{"q":"Yüksek tansiyon diyeti nedir?","e":"bilgi:tansiyon"}
+{"q":"DASH diyeti nedir?","e":"bilgi:tansiyon"}
+{"q":"Kolesterol için beslenme","e":"bilgi:kolesterol"}
+{"q":"Kolesterolüm yüksek, ne yemeliyim?","e":"bilgi:kolesterol"}
+{"q":"Kolesterol düşüren yiyecekler","e":"bilgi:kolesterol"}
+{"q":"Böbrek hastalığında beslenme","e":"bilgi:bobrek"}
+{"q":"Böbrek hastası ne yemeli?","e":"bilgi:bobrek"}
+{"q":"Tiroid kilo aldırır mı?","e":"bilgi:tiroid"}
+{"q":"Hashimoto ile kilo verilir mi?","e":"bilgi:tiroid"}
+{"q":"Hipotiroidim var, zayıflayabilir miyim?","e":"bilgi:tiroid"}
+{"q":"PKOS ve kilo","e":"bilgi:pkos"}
+{"q":"Polikistik over sendromu kilo yapar mı?","e":"bilgi:pkos"}
+{"q":"Reflü için ne yemeli?","e":"bilgi:reflu"}
+{"q":"Mide yanması için beslenme","e":"bilgi:reflu"}
+{"q":"Reflüm var, nelere dikkat edeyim?","e":"bilgi:reflu"}
+{"q":"İlaçlar kilo aldırır mı?","e":"bilgi:ilac-kilo"}
+{"q":"Antidepresan kilo yapar mı?","e":"bilgi:ilac-kilo"}
+{"q":"Kortizon kilo aldırır mı?","e":"bilgi:ilac-kilo"}
+{"q":"Sebze sevmiyorum, ne yapayım?","e":"bilgi:sebze-sevmiyorum"}
+{"q":"Sebzeyi nasıl sevdiririm?","e":"bilgi:sebze-sevmiyorum"}
+{"q":"Haftalık yemek hazırlığı nasıl yapılır?","e":"bilgi:yemek-hazirlik"}
+{"q":"Toplu pişirmek mantıklı mı?","e":"bilgi:yemek-hazirlik"}
+{"q":"Meal prep nedir?","e":"bilgi:yemek-hazirlik"}
+{"q":"16:8 aralıklı oruç nedir?","e":"bilgi:aralikli-oruc"}
+{"q":"Aralıklı oruç işe yarar mı?","e":"bilgi:aralikli-oruc"}
+{"q":"16:8 diyeti nasıl bir şey?","e":"bilgi:aralikli-oruc"}
+{"q":"HDL nasıl yükselir?","e":"bilgi:hdl-yukselt"}
+{"q":"İyi kolesterolü nasıl artırırım?","e":"bilgi:hdl-yukselt"}
+{"q":"HDL düşük, ne yapayım?","e":"bilgi:hdl-yukselt"}
+{"q":"Metilkobalamin nedir?","e":"bilgi:b12-metilkobalamin"}
+{"q":"B12 hangi formu daha iyi?","e":"bilgi:b12-metilkobalamin"}
+{"q":"Siyanokobalamin mi metil mi?","e":"bilgi:b12-metilkobalamin"}
+{"q":"Ferritin ile demir farkı ne?","e":"bilgi:ferritin-demir"}
+{"q":"Demir ve ferritin aynı şey mi?","e":"bilgi:ferritin-demir"}
+{"q":"Serum demir ile ferritin farkı","e":"bilgi:ferritin-demir"}
+{"q":"Kilo verirken kaç gram protein?","e":"bilgi:protein-kas-koruma"}
+{"q":"Yüksek protein diyeti kas korur mu?","e":"bilgi:protein-kas-koruma"}
+{"q":"Diyette kaç gram protein almalıyım?","e":"bilgi:protein-kas-koruma"}
+{"q":"Sıralama kuralı neden?","e":"bilgi:ogun-siralamasi"}
+{"q":"Önce sebze sonra protein neden?","e":"bilgi:ogun-siralamasi"}
+{"q":"Yemek sırası önemli mi?","e":"bilgi:ogun-siralamasi"}
+{"q":"Günde kaç gram lif yemeliyim?","e":"bilgi:lif-hedef"}
+{"q":"Lif ne kadar olmalı?","e":"bilgi:lif-hedef"}
+{"q":"Eklenen yağ sınırı neden?","e":"bilgi:eklenen-yag"}
+{"q":"Yemeğe kaç kaşık yağ koymalıyım?","e":"bilgi:eklenen-yag"}
+{"q":"Yağ limiti neden var?","e":"bilgi:eklenen-yag"}
+{"q":"Haftalık tartı neden?","e":"bilgi:haftalik-tarti-trend"}
+{"q":"Neden haftada bir tartılmalıyım?","e":"bilgi:haftalik-tarti-trend"}
+{"q":"Haftada bir tartılmak yeter mi?","e":"bilgi:haftalik-tarti-trend"}
+{"q":"Aşamalı hedef nedir?","e":"bilgi:asamali-hedef"}
+{"q":"Hedefi aşamalara bölmek işe yarar mı?","e":"bilgi:asamali-hedef"}
+{"q":"Ara hedef nedir?","e":"bilgi:asamali-hedef"}
+{"q":"Bakım kalorisi nedir?","e":"bilgi:bakim-kalorisi"}
+{"q":"Hedefe ulaşınca ne yiyeceğim?","e":"bilgi:bakim-kalorisi"}
+{"q":"Kiloyu korumak için kaç kalori yemeliyim?","e":"bilgi:bakim-kalorisi"}
+{"q":"Sapmadan sonra ne yapmalıyım?","e":"bilgi:sapma-yonetimi"}
+{"q":"Sapma olunca ne yapmalıyım?","e":"bilgi:sapma-yonetimi"}
+{"q":"Kahve susuzluk yapar mı?","e":"bilgi:kafein-su"}
+{"q":"Kahve vücudu kurutur mu?","e":"bilgi:kafein-su"}
+{"q":"Kafein su kaybettirir mi?","e":"bilgi:kafein-su"}
+{"q":"Stres hormonu kilo aldırır mı?","e":"bilgi:uyku-kortizol"}
+{"q":"Kortizol nedir?","e":"bilgi:uyku-kortizol"}
+{"q":"Kortizolü nasıl düşürürüm?","e":"bilgi:uyku-kortizol"}
+{"q":"Sabah aç yürüyüş işe yarar mı?","e":"bilgi:sabah-ac-yuruyus"}
+{"q":"Kahvaltıdan önce yürüyüş yapmalı mıyım?","e":"bilgi:sabah-ac-yuruyus"}
+{"q":"Aç karnına yürümek iyi mi?","e":"bilgi:sabah-ac-yuruyus"}
+{"q":"Direnç antrenmanı neden önemli?","e":"bilgi:direnc-kilo-verirken"}
+{"q":"Kilo verirken ağırlık çalışmalı mıyım?","e":"bilgi:direnc-kilo-verirken"}
+{"q":"Direnç çalışması şart mı?","e":"bilgi:direnc-kilo-verirken"}
+{"q":"Agresif açık nedir?","e":"bilgi:agresif-acik"}
+{"q":"Açığı neden artırmıyorsun?","e":"bilgi:agresif-acik"}
+{"q":"Neden daha fazla açık vermiyoruz?","e":"bilgi:agresif-acik"}
+{"q":"Yoğun mod nedir?","e":"bilgi:yogun-mod"}
+{"q":"Yoğun modun riskleri neler?","e":"bilgi:yogun-mod"}
+{"q":"Yoğun mod güvenli mi?","e":"bilgi:yogun-mod"}
+{"q":"Lahmacun diyette yenir mi?","e":"bilgi:lahmacun"}
+{"q":"Kaç lahmacun yiyebilirim?","e":"bilgi:lahmacun"}
+{"q":"lahmacun kilo yapar mı","e":"bilgi:lahmacun"}
+{"q":"Pide diyette yenir mi?","e":"bilgi:pide"}
+{"q":"Kıymalı pide yiyebilir miyim?","e":"bilgi:pide"}
+{"q":"pide kilo aldırır mı","e":"bilgi:pide"}
+{"q":"Döner diyette yenir mi?","e":"bilgi:doner"}
+{"q":"Dürüm diyete uygun mu?","e":"bilgi:doner"}
+{"q":"döner yiyebilir miyim","e":"bilgi:doner"}
+{"q":"İskender diyette yenir mi?","e":"bilgi:iskender"}
+{"q":"İskender yiyebilir miyim?","e":"bilgi:iskender"}
+{"q":"Hangi kebap daha hafif?","e":"bilgi:kebap"}
+{"q":"En hafif kebap hangisi?","e":"bilgi:kebap"}
+{"q":"Kebap diyette yenir mi?","e":"bilgi:kebap"}
+{"q":"Köfteyi nasıl hafif yaparım?","e":"bilgi:kofte"}
+{"q":"Köfte diyette yenir mi?","e":"bilgi:kofte"}
+{"q":"köfte yiyebilir miyim","e":"bilgi:kofte"}
+{"q":"Mantı diyette yenir mi?","e":"bilgi:manti"}
+{"q":"Mantı yiyebilir miyim?","e":"bilgi:manti"}
+{"q":"mantı kilo aldırır mı","e":"bilgi:manti"}
+{"q":"Kuru fasulye pilav ağır mı?","e":"bilgi:kuru-fasulye-pilav"}
+{"q":"Kuru fasulye diyette yenir mi?","e":"bilgi:kuru-fasulye-pilav"}
+{"q":"Nohut yemeği diyette yenir mi?","e":"bilgi:nohut-yemegi"}
+{"q":"Etli nohut kilo aldırır mı?","e":"bilgi:nohut-yemegi"}
+{"q":"Karnıyarık diyette yenir mi?","e":"bilgi:patlican-yemekleri"}
+{"q":"Patlıcan yağ çeker mi?","e":"bilgi:patlican-yemekleri"}
+{"q":"İmam bayıldı diyette yenir mi?","e":"bilgi:patlican-yemekleri"}
+{"q":"Yaprak sarma diyette yenir mi?","e":"bilgi:sarma-dolma"}
+{"q":"Kaç sarma yiyebilirim?","e":"bilgi:sarma-dolma"}
+{"q":"Dolma kilo aldırır mı?","e":"bilgi:sarma-dolma"}
+{"q":"Menemen diyette yenir mi?","e":"bilgi:menemen"}
+{"q":"Menemen sağlıklı mı?","e":"bilgi:menemen"}
+{"q":"Sucuklu yumurta ağır mı?","e":"bilgi:sucuklu-yumurta"}
+{"q":"Sucuklu yumurta diyette yenir mi?","e":"bilgi:sucuklu-yumurta"}
+{"q":"Gözleme diyette yenir mi?","e":"bilgi:gozleme"}
+{"q":"Hangi gözleme daha hafif?","e":"bilgi:gozleme"}
+{"q":"Kısır diyette yenir mi?","e":"bilgi:kisir"}
+{"q":"Kısır kilo aldırır mı?","e":"bilgi:kisir"}
+{"q":"Mercimek köftesi diyette yenir mi?","e":"bilgi:mercimek-koftesi"}
+{"q":"Mercimek köftesi kilo yapar mı?","e":"bilgi:mercimek-koftesi"}
+{"q":"Mücver diyette yenir mi?","e":"bilgi:mucver"}
+{"q":"Fırında mücver daha mı hafif?","e":"bilgi:mucver"}
+{"q":"Kavurma diyette yenir mi?","e":"bilgi:kavurma"}
+{"q":"Kurban etini nasıl pişirmeli?","e":"bilgi:kavurma"}
+{"q":"Ciğer sağlıklı mı?","e":"bilgi:ciger"}
+{"q":"Ciğer ne sıklıkla yenmeli?","e":"bilgi:ciger"}
+{"q":"Makarna diyette yenir mi?","e":"bilgi:makarna"}
+{"q":"Makarna şişmanlatır mı?","e":"bilgi:makarna"}
+{"q":"makarna yiyebilir miyim","e":"bilgi:makarna"}
+{"q":"Baklava diyette yenir mi?","e":"bilgi:baklava"}
+{"q":"Kaç dilim baklava yiyebilirim?","e":"bilgi:baklava"}
+{"q":"Künefe diyette yenir mi?","e":"bilgi:kunefe"}
+{"q":"Künefe yiyebilir miyim?","e":"bilgi:kunefe"}
+{"q":"Sütlaç diyette yenir mi?","e":"bilgi:sutlac"}
+{"q":"Muhallebi diyette yenir mi?","e":"bilgi:sutlac"}
+{"q":"Kazandibi ağır mı?","e":"bilgi:sutlac"}
+{"q":"Aşure diyette yenir mi?","e":"bilgi:asure"}
+{"q":"Aşure sağlıklı mı?","e":"bilgi:asure"}
+{"q":"Lokum diyette yenir mi?","e":"bilgi:lokum-helva"}
+{"q":"Tahin helvası kilo aldırır mı?","e":"bilgi:lokum-helva"}
+{"q":"İrmik helvası ağır mı?","e":"bilgi:lokum-helva"}
+{"q":"Dondurma diyette yenir mi?","e":"bilgi:dondurma"}
+{"q":"Kaç top dondurma yiyebilirim?","e":"bilgi:dondurma"}
+{"q":"Tahin pekmez diyette yenir mi?","e":"bilgi:tahin-pekmez"}
+{"q":"Tahinli pekmez kilo aldırır mı?","e":"bilgi:tahin-pekmez"}
+{"q":"Bal kaymak diyette yenir mi?","e":"bilgi:bal-kaymak"}
+{"q":"Kaymak kilo aldırır mı?","e":"bilgi:bal-kaymak"}
+{"q":"Günde kaç zeytin yiyebilirim?","e":"bilgi:zeytin"}
+{"q":"Zeytin diyette yenir mi?","e":"bilgi:zeytin"}
+{"q":"Hangi peynir daha hafif?","e":"bilgi:peynir-secimi"}
+{"q":"Diyette hangi peynir yenir?","e":"bilgi:peynir-secimi"}
+{"q":"Kaç dilim peynir yiyebilirim?","e":"bilgi:peynir-secimi"}
+{"q":"Hangi meze daha hafif?","e":"bilgi:meze"}
+{"q":"Meze diyette yenir mi?","e":"bilgi:meze"}
+{"q":"Haşlanmış mısır diyette yenir mi?","e":"bilgi:misir"}
+{"q":"Koçan mısır kilo aldırır mı?","e":"bilgi:misir"}
+{"q":"Çekirdek diyette yenir mi?","e":"bilgi:cekirdek"}
+{"q":"Ay çekirdeği kilo aldırır mı?","e":"bilgi:cekirdek"}
+{"q":"Leblebi diyette yenir mi?","e":"bilgi:leblebi"}
+{"q":"Leblebi ne kadar yenmeli?","e":"bilgi:leblebi"}
+{"q":"Patlamış mısır diyette yenir mi?","e":"bilgi:patlamis-misir"}
+{"q":"Sinemada mısır yesem olur mu?","e":"bilgi:patlamis-misir"}
+{"q":"Karpuz kilo aldırır mı?","e":"bilgi:karpuz"}
+{"q":"Akşam karpuz yenir mi?","e":"bilgi:karpuz"}
+{"q":"Karpuz şişmanlatır mı?","e":"bilgi:karpuz"}
+{"q":"Ev yemeği kilo aldırır mı?","e":"bilgi:ev-sofrasi"}
+{"q":"Tencere yemeği diyette yenir mi?","e":"bilgi:ev-sofrasi"}
+{"q":"Sofrayı nasıl dengelerim?","e":"bilgi:ev-sofrasi"}
+{"q":"Türk kahvesi diyette içilir mi?","e":"bilgi:turk-kahvesi"}
+{"q":"Türk kahvesi kilo yapar mı?","e":"bilgi:turk-kahvesi"}
+{"q":"Türk kahvesi kalorili mi?","e":"bilgi:turk-kahvesi"}
+{"q":"Şalgam suyu sağlıklı mı?","e":"bilgi:salgam"}
+{"q":"Şalgam diyette içilir mi?","e":"bilgi:salgam"}
+{"q":"Çiğ köfte diyette yenir mi?","e":"bilgi:cig-kofte"}
+{"q":"Çiğ köfte dürüm kilo aldırır mı?","e":"bilgi:cig-kofte"}
+{"q":"Midye dolma diyette yenir mi?","e":"bilgi:midye"}
+{"q":"Kaç midye yiyebilirim?","e":"bilgi:midye"}
+{"q":"Balık ekmek diyette yenir mi?","e":"bilgi:balik-ekmek"}
+{"q":"Balık ekmek kilo aldırır mı?","e":"bilgi:balik-ekmek"}
+{"q":"Tantuni diyette yenir mi?","e":"bilgi:tantuni"}
+{"q":"Tantuni yiyebilir miyim?","e":"bilgi:tantuni"}
+{"q":"Kumpir diyette yenir mi?","e":"bilgi:kumpir"}
+{"q":"Kumpir kilo aldırır mı?","e":"bilgi:kumpir"}
+{"q":"Tost diyette yenir mi?","e":"bilgi:tost"}
+{"q":"Kaşarlı tost kilo yapar mı?","e":"bilgi:tost"}
+{"q":"Hamsi tava diyette yenir mi?","e":"bilgi:hamsi"}
+{"q":"Hamsi sağlıklı mı?","e":"bilgi:hamsi"}
+{"q":"Pizza diyette yenir mi?","e":"bilgi:pizza"}
+{"q":"Kaç dilim pizza yiyebilirim?","e":"bilgi:pizza"}
+{"q":"Hamburger diyette yenir mi?","e":"bilgi:hamburger"}
+{"q":"Burger diyette yenir mi?","e":"bilgi:hamburger"}
+{"q":"Nohutlu pilav diyette yenir mi?","e":"bilgi:nohutlu-pilav"}
+{"q":"Tavuklu pilav diyette olur mu?","e":"bilgi:nohutlu-pilav"}
+{"q":"Waffle diyette yenir mi?","e":"bilgi:waffle"}
+{"q":"Waffle kilo aldırır mı?","e":"bilgi:waffle"}
+{"q":"Ramazanda ilaçlarımı nasıl kullanırım?","e":"bilgi:ramazan-saglik"}
+{"q":"Ramazanda sağlık açısından nelere dikkat etmeli?","e":"bilgi:ramazan-saglik"}
+{"q":"Kimler oruç tutmamalı?","e":"bilgi:ramazan-saglik"}
+{"q":"Ramazanda su nasıl içilir?","e":"bilgi:ramazan-su"}
+{"q":"Ramazanda susuzluk nasıl önlenir?","e":"bilgi:ramazan-su"}
+{"q":"Ramazanda spor yapılır mı?","e":"bilgi:ramazan-hareket"}
+{"q":"İftardan sonra yürüyüş iyi mi?","e":"bilgi:ramazan-hareket"}
+{"q":"Ramazanda neden kilo alıyorum?","e":"bilgi:ramazan-kilo"}
+{"q":"Ramazanda kilo aldım","e":"bilgi:ramazan-kilo"}
+{"q":"Tetikleyici nedir?","e":"bilgi:tetikleyici"}
+{"q":"Beni yemeye ne itiyor?","e":"bilgi:tetikleyici"}
+{"q":"Tetikleyicilerimi nasıl bulurum?","e":"bilgi:tetikleyici"}
+{"q":"Televizyon karşısında atıştırıyorum","e":"bilgi:ekran-yeme"}
+{"q":"Dizi izlerken sürekli yiyorum","e":"bilgi:ekran-yeme"}
+{"q":"akşamları tv karşısında yemek yiyorum","e":"bilgi:ekran-yeme"}
+{"q":"Can sıkıntısından yemek yiyorum","e":"bilgi:sikinti-yeme"}
+{"q":"Sıkılınca yiyorum ne yapayım?","e":"bilgi:sikinti-yeme"}
+{"q":"Farkındalıkla yemek nedir?","e":"bilgi:farkindalik"}
+{"q":"Mindful eating nedir?","e":"bilgi:farkindalik"}
+{"q":"Bilinçli yemek nasıl olur?","e":"bilgi:farkindalik"}
+{"q":"Açlık ölçeği nedir?","e":"bilgi:aclik-olcegi"}
+{"q":"Açlığımı nasıl anlarım?","e":"bilgi:aclik-olcegi"}
+{"q":"Yeme isteği ne kadar sürer?","e":"bilgi:istek-dalgasi"}
+{"q":"Canım çekiyor ne yapayım?","e":"bilgi:istek-dalgasi"}
+{"q":"İstek geçer mi?","e":"bilgi:istek-dalgasi"}
+{"q":"Kayıt tutmak neden önemli?","e":"bilgi:kayit-neden"}
+{"q":"Yediklerimi yazmak işe yarar mı?","e":"bilgi:kayit-neden"}
+{"q":"Kiloyu nasıl korurum?","e":"bilgi:kilo-koruma"}
+{"q":"Verdiğim kiloyu nasıl korurum?","e":"bilgi:kilo-koruma"}
+{"q":"Hedefe ulaştım şimdi ne olacak?","e":"bilgi:kilo-koruma"}
+{"q":"Yo-yo etkisi nedir?","e":"bilgi:yoyo"}
+{"q":"Sürekli verip geri alıyorum","e":"bilgi:yoyo"}
+{"q":"yoyo diyet nedir","e":"bilgi:yoyo"}
+{"q":"Tartı dışı ilerleme nedir?","e":"bilgi:tarti-disi"}
+{"q":"Kilo dışında ilerlemeyi nasıl görürüm?","e":"bilgi:tarti-disi"}
+{"q":"Mükemmel olmak zorunda mıyım?","e":"bilgi:mukemmeliyet"}
+{"q":"Her şeyi tam yapmak istiyorum","e":"bilgi:mukemmeliyet"}
+{"q":"Mükemmeliyetçiyim, hep bırakıyorum","e":"bilgi:mukemmeliyet"}
+{"q":"Kendime kızıyorum","e":"bilgi:kendine-sefkat"}
+{"q":"Kendimi suçluyorum, ne yapayım?","e":"bilgi:kendine-sefkat"}
+{"q":"İkramlara nasıl hayır derim?","e":"bilgi:hayir-demek"}
+{"q":"Israr ediyorlar ne yapayım?","e":"bilgi:hayir-demek"}
+{"q":"Ayıp olur diye yiyorum","e":"bilgi:hayir-demek"}
+{"q":"Tatilden sonra nasıl toparlanırım?","e":"bilgi:tatil-donusu"}
+{"q":"Tatilde kilo aldım","e":"bilgi:tatil-donusu"}
+{"q":"Bayramdan sonra nasıl toparlanırım?","e":"bilgi:tatil-donusu"}
+{"q":"Yılbaşı sofrasında ne yemeli?","e":"bilgi:ozel-gun"}
+{"q":"Doğum günü pastası yiyebilir miyim?","e":"bilgi:ozel-gun"}
+{"q":"Doğum günüm var ne yapayım?","e":"bilgi:ozel-gun"}
+{"q":"Hep aynı şeyleri yiyorum","e":"bilgi:hep-ayni"}
+{"q":"Yemeklerden sıkıldım","e":"bilgi:hep-ayni"}
+{"q":"Sigarayı bırakınca kilo alır mıyım?","e":"bilgi:sigara"}
+{"q":"Sigara bırakınca kilo alınır mı?","e":"bilgi:sigara"}
+{"q":"Kış aylarında kilo alıyorum","e":"bilgi:kis-kilo"}
+{"q":"Kışın çok yiyorum","e":"bilgi:kis-kilo"}
+{"q":"Moda diyetler işe yarar mı?","e":"bilgi:moda-diyet"}
+{"q":"Dukan diyeti nasıl?","e":"bilgi:moda-diyet"}
+{"q":"Lahana çorbası diyeti işe yarar mı?","e":"bilgi:moda-diyet"}
+{"q":"Alışkanlık zinciri nedir?","e":"bilgi:aliskanlik-zinciri"}
+{"q":"Alışkanlık istifleme nasıl yapılır?","e":"bilgi:aliskanlik-zinciri"}
+{"q":"Göz önünde olan yenir mi?","e":"bilgi:gorunur-yiyecek"}
+{"q":"Tezgahta ne dursun?","e":"bilgi:gorunur-yiyecek"}
+{"q":"Görünce yiyorum","e":"bilgi:gorunur-yiyecek"}
+{"q":"Evde abur cubur var ne yapayım?","e":"bilgi:evdeki-atistirmalik"}
+{"q":"Evdekiler cips yiyor, ben ne yapayım?","e":"bilgi:evdeki-atistirmalik"}
+{"q":"Eşimle birlikte diyet yapabilir miyiz?","e":"bilgi:birlikte"}
+{"q":"Arkadaşımla birlikte kilo vermek istiyorum","e":"bilgi:birlikte"}
+{"q":"Sabah rutini nasıl olmalı?","e":"bilgi:sabah-rutini"}
+{"q":"Güne nasıl başlamalıyım?","e":"bilgi:sabah-rutini"}
+{"q":"Akşam rutini nasıl olmalı?","e":"bilgi:aksam-rutini"}
+{"q":"Akşam yemeğinden sonra ne yapmalıyım?","e":"bilgi:aksam-rutini"}
+{"q":"Tek bir şey değiştireceksem ne olmalı?","e":"bilgi:ilk-adim"}
+{"q":"En etkili değişiklik hangisi?","e":"bilgi:ilk-adim"}
+{"q":"Asıl nedenimi nasıl bulurum?","e":"bilgi:asil-neden"}
+{"q":"Asıl nedenim ne olmalı?","e":"bilgi:asil-neden"}
+{"q":"Tek kişilik yemek nasıl yapılır?","e":"bilgi:tek-kisilik"}
+{"q":"Yalnız yaşıyorum yemek yapmaya üşeniyorum","e":"bilgi:tek-kisilik"}
+{"q":"Vaktim yok, nasıl beslenirim?","e":"bilgi:vakit-yok"}
+{"q":"Yemek yapmaya vaktim olmuyor","e":"bilgi:vakit-yok"}
+{"q":"Öğrenciyim nasıl beslenmeliyim?","e":"bilgi:ogrenci"}
+{"q":"Yurtta nasıl beslenirim?","e":"bilgi:ogrenci"}
+{"q":"Glikojen nedir?","e":"bilgi:glikojen"}
+{"q":"İlk hafta neden çok verdim?","e":"bilgi:glikojen"}
+{"q":"Tuzlu yedim, tartı arttı","e":"bilgi:tuz-tarti"}
+{"q":"Dün tuzlu yedim bugün kilom fazla","e":"bilgi:tuz-tarti"}
+{"q":"Karbonhidrat yedim, tartı arttı","e":"bilgi:karb-tarti"}
+{"q":"Makarnadan sonra tartı neden artıyor?","e":"bilgi:karb-tarti"}
+{"q":"Spora başladım kilo arttı","e":"bilgi:spor-tarti"}
+{"q":"Spor yapınca tartı neden artıyor?","e":"bilgi:spor-tarti"}
+{"q":"Kabızlık tartıyı etkiler mi?","e":"bilgi:bagirsak-tarti"}
+{"q":"Kabız olunca tartı artar mı?","e":"bilgi:bagirsak-tarti"}
+{"q":"Yürüyüşe nasıl başlarım?","e":"bilgi:yuruyus-programi"}
+{"q":"Yeni başlayan için yürüyüş programı","e":"bilgi:yuruyus-programi"}
+{"q":"yürümeye nasıl başlamalıyım","e":"bilgi:yuruyus-programi"}
+{"q":"Tempolu yürüyüş nedir?","e":"bilgi:konusma-testi"}
+{"q":"Konuşma testi nedir?","e":"bilgi:konusma-testi"}
+{"q":"Orta şiddetli egzersiz ne demek?","e":"bilgi:konusma-testi"}
+{"q":"Adımımı nasıl artırırım?","e":"bilgi:adim-artirma"}
+{"q":"Günlük adımımı nasıl artırabilirim?","e":"bilgi:adim-artirma"}
+{"q":"Yürüyüş kaç kalori yakar?","e":"bilgi:yuruyus-kalori"}
+{"q":"Bir saat yürüyüş kaç kalori?","e":"bilgi:yuruyus-kalori"}
+{"q":"Squat nasıl yapılır?","e":"bilgi:squat"}
+{"q":"Çömelme hareketi nasıl yapılır?","e":"bilgi:squat"}
+{"q":"skuat nasıl yapılıyor","e":"bilgi:squat"}
+{"q":"Şınav nasıl çekilir?","e":"bilgi:sinav"}
+{"q":"Şınav çekemiyorum","e":"bilgi:sinav"}
+{"q":"Duvar şınavı nasıl yapılır?","e":"bilgi:sinav"}
+{"q":"Lunge nasıl yapılır?","e":"bilgi:lunge"}
+{"q":"Hamle hareketi nasıl yapılır?","e":"bilgi:lunge"}
+{"q":"Plank nasıl yapılır?","e":"bilgi:plank"}
+{"q":"Plank kaç saniye yapmalıyım?","e":"bilgi:plank"}
+{"q":"Köprü hareketi nasıl yapılır?","e":"bilgi:kopru"}
+{"q":"Kalça kaldırma hareketi nasıl?","e":"bilgi:kopru"}
+{"q":"Oturarak egzersiz yapılır mı?","e":"bilgi:sandalye-egzersiz"}
+{"q":"Sandalyede yapılacak egzersizler","e":"bilgi:sandalye-egzersiz"}
+{"q":"Evde tam vücut antrenmanı","e":"bilgi:ev-antrenman"}
+{"q":"Ekipmansız antrenman programı","e":"bilgi:ev-antrenman"}
+{"q":"Evde hangi hareketleri yapabilirim?","e":"bilgi:ev-antrenman"}
+{"q":"Haftalık egzersiz programı","e":"bilgi:haftalik-program"}
+{"q":"Haftada hangi gün spor yapmalıyım?","e":"bilgi:haftalik-program"}
+{"q":"Esneme hareketleri nasıl yapılır?","e":"bilgi:esneme"}
+{"q":"Esneme ne zaman yapılmalı?","e":"bilgi:esneme"}
+{"q":"Nabız bölgeleri nedir?","e":"bilgi:nabiz"}
+{"q":"Sporda nabzım kaç olmalı?","e":"bilgi:nabiz"}
+{"q":"Maksimum nabız nedir?","e":"bilgi:nabiz"}
+{"q":"Yağ yakım bölgesi var mı?","e":"bilgi:yag-yakim-bolgesi"}
+{"q":"Yağ yakmak için hangi nabız?","e":"bilgi:yag-yakim-bolgesi"}
+{"q":"Kardiyo mu ağırlık mı?","e":"bilgi:kardiyo-agirlik"}
+{"q":"Önce kardiyo mu yapmalıyım?","e":"bilgi:kardiyo-agirlik"}
+{"q":"HIIT nedir?","e":"bilgi:hiit"}
+{"q":"Tabata nedir?","e":"bilgi:hiit"}
+{"q":"Aralıklı antrenman nedir?","e":"bilgi:hiit"}
+{"q":"Yüzme kilo verdirir mi?","e":"bilgi:yuzme"}
+{"q":"Havuzda spor yapmak iyi mi?","e":"bilgi:yuzme"}
+{"q":"Aqua aerobik işe yarar mı?","e":"bilgi:yuzme"}
+{"q":"Bisiklet dizlere iyi gelir mi?","e":"bilgi:bisiklet"}
+{"q":"Sabit bisiklet işe yarar mı?","e":"bilgi:bisiklet"}
+{"q":"Koşuya nasıl başlarım?","e":"bilgi:kosu-baslangic"}
+{"q":"Koşu programı nasıl olmalı?","e":"bilgi:kosu-baslangic"}
+{"q":"Bel ağrısında hangi egzersiz?","e":"bilgi:bel-dostu"}
+{"q":"Bel ağrısında spor yapılır mı?","e":"bilgi:bel-dostu"}
+{"q":"Yürüyüş ayakkabısı nasıl seçilir?","e":"bilgi:ayakkabi"}
+{"q":"Hangi spor ayakkabıyı almalıyım?","e":"bilgi:ayakkabi"}
+{"q":"Sabah mı akşam mı spor?","e":"bilgi:spor-saati"}
+{"q":"Spor için en iyi saat hangisi?","e":"bilgi:spor-saati"}
+{"q":"Spora üşeniyorum","e":"bilgi:spor-usenme"}
+{"q":"Spor yapasım yok","e":"bilgi:spor-usenme"}
+{"q":"Yorgunken spor yapmalı mıyım?","e":"bilgi:yorgun-spor"}
+{"q":"Uykusuzken spor yapılır mı?","e":"bilgi:yorgun-spor"}
+{"q":"Hastayken spor yapılır mı?","e":"bilgi:hasta-spor"}
+{"q":"Grip iken spor yapabilir miyim?","e":"bilgi:hasta-spor"}
+{"q":"Sıcakta spor yapılır mı?","e":"bilgi:hava-spor"}
+{"q":"Soğuk havada yürüyüş yapılır mı?","e":"bilgi:hava-spor"}
+{"q":"NEAT nedir?","e":"bilgi:neat"}
+{"q":"Spor dışı hareket ne kadar önemli?","e":"bilgi:neat"}
+{"q":"Sadece sporla kilo verilir mi?","e":"bilgi:sadece-spor"}
+{"q":"Spor mu diyet mi?","e":"bilgi:sadece-spor"}
+{"q":"Dengeyi geliştiren egzersizler neler?","e":"bilgi:denge"}
+{"q":"denge egzersizleri neler","e":"bilgi:denge"}
+{"q":"Düşmemek için hangi egzersiz?","e":"bilgi:denge"}
+{"q":"Egzersizi ne zaman bırakmalıyım?","e":"bilgi:durma-isaretleri"}
+{"q":"Spor yaparken fenalık geçirirsem?","e":"bilgi:durma-isaretleri"}
+{"q":"Spora başlamadan doktora gitmeli miyim?","e":"bilgi:spor-doktor"}
+{"q":"Spor için doktor onayı gerekir mi?","e":"bilgi:spor-doktor"}
+{"q":"Spor yapınca çok acıkıyorum","e":"bilgi:spor-istah"}
+{"q":"Egzersiz iştah açar mı?","e":"bilgi:spor-istah"}
+{"q":"Direnç bandı nasıl kullanılır?","e":"bilgi:direnc-bandi"}
+{"q":"Direnç lastiği işe yarar mı?","e":"bilgi:direnc-bandi"}
+{"q":"Pilates ve yoga işe yarar mı?","e":"bilgi:pilates-yoga"}
+{"q":"Yoga kilo verdirir mi?","e":"bilgi:pilates-yoga"}
+{"q":"Masa başında hangi hareketler?","e":"bilgi:masa-hareket"}
+{"q":"Ofiste egzersiz yapılır mı?","e":"bilgi:masa-hareket"}
+{"q":"Ağrı mı sakatlık mı?","e":"bilgi:agri-sakatlik"}
+{"q":"Ayağım burkuldu ne yapmalıyım?","e":"bilgi:agri-sakatlik"}
+{"q":"Tokluk nasıl oluşur?","e":"bilgi:tokluk"}
+{"q":"Neden çabuk acıkıyorum?","e":"bilgi:tokluk"}
+{"q":"Tokluk hissi nasıl artar?","e":"bilgi:tokluk"}
+{"q":"Enerji yoğunluğu nedir?","e":"bilgi:enerji-yogunlugu"}
+{"q":"Çok yiyip az kalori almak mümkün mü?","e":"bilgi:enerji-yogunlugu"}
+{"q":"Sıvı kalori nedir?","e":"bilgi:sivi-kalori"}
+{"q":"İçecekler kaloriye sayılır mı?","e":"bilgi:sivi-kalori"}
+{"q":"Ekşi mayalı ekmek daha mı sağlıklı?","e":"bilgi:eksi-maya"}
+{"q":"Ekşi maya kilo aldırır mı?","e":"bilgi:eksi-maya"}
+{"q":"BRD nedir?","e":"bilgi:brd"}
+{"q":"Etiketteki yüzde ne demek?","e":"bilgi:brd"}
+{"q":"Renkli beslenmek ne demek?","e":"bilgi:renkli-tabak"}
+{"q":"Renkli tabak nedir?","e":"bilgi:renkli-tabak"}
+{"q":"Paketli gıdalar zararlı mı?","e":"bilgi:ultra-islenmis"}
+{"q":"Paketli atıştırmalık zararlı mı?","e":"bilgi:ultra-islenmis"}
+{"q":"Termik etki nedir?","e":"bilgi:termik-etki"}
+{"q":"Sindirirken kalori yakılır mı?","e":"bilgi:termik-etki"}
+{"q":"Yağ nereye gider?","e":"bilgi:yag-nereye"}
+{"q":"Verilen kilo nereye gidiyor?","e":"bilgi:yag-nereye"}
+{"q":"Potasyum nelerde var?","e":"bilgi:potasyum"}
+{"q":"Potasyum ne işe yarar?","e":"bilgi:potasyum"}
+{"q":"Laktoz intoleransı nedir?","e":"bilgi:laktoz"}
+{"q":"Süt içince şişkinlik oluyor","e":"bilgi:laktoz"}
+{"q":"Ara öğün şart mı?","e":"bilgi:ara-ogun-sart"}
+{"q":"Ara öğün yapmasam olur mu?","e":"bilgi:ara-ogun-sart"}
+{"q":"Badem sütü sağlıklı mı?","e":"bilgi:bitkisel-sut"}
+{"q":"Yulaf sütü mü inek sütü mü?","e":"bilgi:bitkisel-sut"}
+{"q":"Bitkisel süt içmeli miyim?","e":"bilgi:bitkisel-sut"}
+{"q":"Soğuk makarna daha mı hafif?","e":"bilgi:nisasta"}
+{"q":"Dirençli nişasta nedir?","e":"bilgi:nisasta"}
+{"q":"Meyve ne zaman yenmeli?","e":"bilgi:meyve-zamani"}
+{"q":"Gece meyve yenir mi?","e":"bilgi:meyve-zamani"}
+{"q":"Yemekten sonra meyve yenir mi?","e":"bilgi:meyve-zamani"}
+{"q":"Patates kilo aldırır mı?","e":"bilgi:patates"}
+{"q":"Patates yiyebilir miyim?","e":"bilgi:patates"}
+{"q":"Muz kilo aldırır mı?","e":"bilgi:muz"}
+{"q":"Günde kaç muz yiyebilirim?","e":"bilgi:muz"}
+{"q":"Mısır gevreği sağlıklı mı?","e":"bilgi:gevrek"}
+{"q":"Granola diyette yenir mi?","e":"bilgi:gevrek"}
+{"q":"Kızarmış ekmek daha mı az kalorili?","e":"bilgi:kizarmis-ekmek"}
+{"q":"Ekmeği kızartınca kalorisi düşer mi?","e":"bilgi:kizarmis-ekmek"}
+{"q":"Yemekten sonra yatmak kilo aldırır mı?","e":"bilgi:yemekten-sonra-yatmak"}
+{"q":"Yemekten hemen sonra uyumak zararlı mı?","e":"bilgi:yemekten-sonra-yatmak"}
+{"q":"Pişirme yöntemi kaloriyi değiştirir mi?","e":"bilgi:pisirme-yontemi"}
+{"q":"En sağlıklı pişirme yöntemi hangisi?","e":"bilgi:pisirme-yontemi"}
+{"q":"Kızartma yağı tekrar kullanılır mı?","e":"bilgi:kizartma-yagi"}
+{"q":"Kullanılmış yağı ne yapmalıyım?","e":"bilgi:kizartma-yagi"}
+{"q":"Sebzeler pişince vitamin kaybeder mi?","e":"bilgi:sebze-vitamin"}
+{"q":"Buharda pişirme daha mı iyi?","e":"bilgi:sebze-vitamin"}
+{"q":"Tavuk derisi yenir mi?","e":"bilgi:tavuk-derisi"}
+{"q":"Derili tavuk daha mı yağlı?","e":"bilgi:tavuk-derisi"}
+{"q":"Yağsız kıyma nasıl seçilir?","e":"bilgi:kiyma-secimi"}
+{"q":"Hangi kıyma daha hafif?","e":"bilgi:kiyma-secimi"}
+{"q":"Baklagil ıslatma nasıl yapılır?","e":"bilgi:baklagil-islatma"}
+{"q":"Nohut kaç saat ıslatılır?","e":"bilgi:baklagil-islatma"}
+{"q":"Salataya ne kadar zeytinyağı?","e":"bilgi:salata-sosu"}
+{"q":"Hafif salata sosu nasıl yapılır?","e":"bilgi:salata-sosu"}
+{"q":"Mayonez yerine ne kullanabilirim?","e":"bilgi:hafif-sos"}
+{"q":"Ketçap yerine ne koyabilirim?","e":"bilgi:hafif-sos"}
+{"q":"Evde tatlıyı nasıl hafifletirim?","e":"bilgi:hafif-tatli"}
+{"q":"Şekeri azaltarak tatlı yapılır mı?","e":"bilgi:hafif-tatli"}
+{"q":"Yumurtanın en hafif pişirme şekli ne?","e":"bilgi:yumurta-pisirme"}
+{"q":"Yumurta nasıl pişirilmeli?","e":"bilgi:yumurta-pisirme"}
+{"q":"Mutfak tartısı gerekli mi?","e":"bilgi:mutfak-tartisi"}
+{"q":"Yemekleri tartmalı mıyım?","e":"bilgi:mutfak-tartisi"}
+{"q":"Çiğ mi pişmiş mi tartılır?","e":"bilgi:cig-pismis"}
+{"q":"Çiğken mi tartılır pişmişken mi?","e":"bilgi:cig-pismis"}
+{"q":"Ölçü kapları kaç gram?","e":"bilgi:olcu-kaplari"}
+{"q":"Bir yemek kaşığı kaç gram?","e":"bilgi:olcu-kaplari"}
+{"q":"Su bardağı kaç gram?","e":"bilgi:olcu-kaplari"}
+{"q":"Tencere yemeğinin porsiyonu nasıl hesaplanır?","e":"bilgi:tencere-porsiyon"}
+{"q":"Ev yemeğinin kalorisini nasıl hesaplarım?","e":"bilgi:tencere-porsiyon"}
+{"q":"Yemek buzdolabında kaç gün durur?","e":"bilgi:yemek-saklama"}
+{"q":"Pişmiş yemek nasıl saklanır?","e":"bilgi:yemek-saklama"}
+{"q":"Pilavı nasıl hafif yaparım?","e":"bilgi:pilav-hafif"}
+{"q":"Yağsız pilav olur mu?","e":"bilgi:pilav-hafif"}
+{"q":"Çorbayı nasıl koyulaştırırım?","e":"bilgi:corba-koyulastirma"}
+{"q":"Kremasız çorba nasıl yapılır?","e":"bilgi:corba-koyulastirma"}
+{"q":"Haftada kaç kilo vermek sağlıklı?","e":"bilgi:guvenli-hiz"}
+{"q":"Ayda kaç kilo verilir?","e":"bilgi:guvenli-hiz"}
+{"q":"sağlıklı kilo verme hızı ne","e":"bilgi:guvenli-hiz"}
+{"q":"Hızlı kilo vermenin zararları neler?","e":"bilgi:hizli-kayip-riski"}
+{"q":"Hızlı kilo vermenin riskleri neler?","e":"bilgi:hizli-kayip-riski"}
+{"q":"Çok düşük kalorili diyet zararlı mı?","e":"bilgi:cok-dusuk-kalori"}
+{"q":"Çok az yemenin zararı ne?","e":"bilgi:cok-dusuk-kalori"}
+{"q":"Uygulamanın güvenlik sınırları neler?","e":"bilgi:guvenlik-sinirlari"}
+{"q":"Neden sınır koyuyorsun?","e":"bilgi:guvenlik-sinirlari"}
+{"q":"Diyete başlamadan doktora gitmeli miyim?","e":"bilgi:diyet-doktor"}
+{"q":"Kilo vermeden önce doktora gitmem gerekir mi?","e":"bilgi:diyet-doktor"}
+{"q":"Diyette saç dökülmesi olur mu?","e":"bilgi:sac-dokulmesi"}
+{"q":"Saçlarım dökülüyor, diyetten mi?","e":"bilgi:sac-dokulmesi"}
+{"q":"Diyette halsizlik normal mi?","e":"bilgi:diyette-halsizlik"}
+{"q":"Diyette halsiz hissediyorum","e":"bilgi:diyette-halsizlik"}
+{"q":"Diyette adetim gecikti","e":"bilgi:diyette-adet"}
+{"q":"Diyet adet düzenini bozar mı?","e":"bilgi:diyette-adet"}
+{"q":"Kilo verince deri sarkar mı?","e":"bilgi:deri-sarkmasi"}
+{"q":"Cilt sarkması olur mu?","e":"bilgi:deri-sarkmasi"}
+{"q":"Mide küçültme ameliyatı kimlere yapılır?","e":"bilgi:obezite-cerrahisi"}
+{"q":"Tüp mide nedir?","e":"bilgi:obezite-cerrahisi"}
+{"q":"Obezite ameliyatı olmalı mıyım?","e":"bilgi:obezite-cerrahisi"}
+{"q":"Biraz kilo vermek işe yarar mı?","e":"bilgi:yuzde-bes"}
+{"q":"Birkaç kilo fark eder mi?","e":"bilgi:yuzde-bes"}
+{"q":"Hızlı verilen kilo geri gelir mi?","e":"bilgi:hizli-geri"}
+{"q":"Verilen kilo geri gelir mi?","e":"bilgi:hizli-geri"}
+{"q":"Hastalık kilo vermeyi engeller mi?","e":"bilgi:kilo-veremiyorum-hastalik"}
+{"q":"Her şeyi yapıyorum ama veremiyorum","e":"bilgi:kilo-veremiyorum-hastalik"}
+{"q":"Kilo almak istiyorum","e":"bilgi:kilo-almak"}
+{"q":"Nasıl sağlıklı kilo alırım?","e":"bilgi:kilo-almak"}
+{"q":"Kampanyalı ürünler tuzak mı?","e":"bilgi:kampanya"}
+{"q":"Üç al iki öde almalı mıyım?","e":"bilgi:kampanya"}
+{"q":"Pazara gidiyorum ne alayım?","e":"bilgi:pazar"}
+{"q":"Semt pazarında ne alayım?","e":"bilgi:pazar"}
+{"q":"Son tüketim tarihi ne demek?","e":"bilgi:son-tuketim"}
+{"q":"TETT nedir?","e":"bilgi:son-tuketim"}
+{"q":"Tavsiye edilen tüketim tarihi geçmiş ürün yenir mi?","e":"bilgi:son-tuketim"}
+{"q":"Sporcu içeceği gerekli mi?","e":"bilgi:sporcu-icecegi"}
+{"q":"İzotonik içecek içmeli miyim?","e":"bilgi:sporcu-icecegi"}
+{"q":"Poğaça diyette yenir mi?","e":"bilgi:pogaca-acma"}
+{"q":"Açma kilo aldırır mı?","e":"bilgi:pogaca-acma"}
+{"q":"Kurabiye diyette yenir mi?","e":"bilgi:kek-kurabiye"}
+{"q":"Bisküvi kilo aldırır mı?","e":"bilgi:kek-kurabiye"}
+{"q":"Bitter çikolata sağlıklı mı?","e":"bilgi:cikolata"}
+{"q":"Günde kaç kare çikolata yiyebilirim?","e":"bilgi:cikolata"}
+{"q":"Hurma diyette yenir mi?","e":"bilgi:hurma"}
+{"q":"Günde kaç hurma yiyebilirim?","e":"bilgi:hurma"}
+{"q":"Ton balığı diyette yenir mi?","e":"bilgi:ton-baligi"}
+{"q":"Ton balığı konserve sağlıklı mı?","e":"bilgi:ton-baligi"}
+{"q":"Tereyağı sağlıklı mı?","e":"bilgi:tereyagi"}
+{"q":"Tereyağı diyette kullanılır mı?","e":"bilgi:tereyagi"}
+{"q":"Kuzu eti diyette yenir mi?","e":"bilgi:kuzu-eti"}
+{"q":"Pirzola kilo aldırır mı?","e":"bilgi:kuzu-eti"}
+{"q":"Mangal partisinde ne yemeli?","e":"bilgi:mangal-piknik"}
+{"q":"Pikniğe gidiyorum ne yiyeyim diyet","e":"bilgi:mangal-piknik"}
+{"q":"Smoothie sağlıklı mı?","e":"bilgi:smoothie"}
+{"q":"Smoothie diyette içilir mi?","e":"bilgi:smoothie"}
+{"q":"Fit tatlılar kilo aldırmaz mı?","e":"bilgi:fit-tatli"}
+{"q":"Fit kurabiye kilo yapar mı?","e":"bilgi:fit-tatli"}
+{"q":"Esmer ekmek tam buğday mı?","e":"bilgi:esmer-ekmek"}
+{"q":"Kahverengi ekmek sağlıklı mı?","e":"bilgi:esmer-ekmek"}
+{"q":"Protein bar sağlıklı mı?","e":"bilgi:protein-bar"}
+{"q":"Protein bar kilo aldırır mı?","e":"bilgi:protein-bar"}
+{"q":"Hazır çorba sağlıklı mı?","e":"bilgi:hazir-corba"}
+{"q":"Paket çorba içilir mi?","e":"bilgi:hazir-corba"}
+{"q":"Tarhana çorbası sağlıklı mı?","e":"bilgi:tarhana"}
+{"q":"Tarhana diyette içilir mi?","e":"bilgi:tarhana"}
+{"q":"Dans etmek spor sayılır mı?","e":"bilgi:dans"}
+{"q":"Zumba kilo verdirir mi?","e":"bilgi:dans"}
+{"q":"Ev işleri spor sayılır mı?","e":"bilgi:ev-isleri"}
+{"q":"Temizlik yapmak kalori yakar mı?","e":"bilgi:ev-isleri"}
+{"q":"Merdiven çıkmak spor sayılır mı?","e":"bilgi:merdiven"}
+{"q":"Asansör yerine merdiven kullanmalı mıyım?","e":"bilgi:merdiven"}
+{"q":"İlk ay ne beklemeliyim?","e":"bilgi:ilk-ay"}
+{"q":"İlk ayda ne kadar kilo veririm?","e":"bilgi:ilk-ay"}
+{"q":"İşten yorgun gelince çok yiyorum","e":"bilgi:aksam-yorgun"}
+{"q":"Eve gelince her şeyi yiyorum","e":"bilgi:aksam-yorgun"}
+{"q":"Ailem için ayrı yemek yapmalı mıyım?","e":"bilgi:ayri-yemek"}
+{"q":"Kendime ayrı yemek yapmam gerekir mi?","e":"bilgi:ayri-yemek"}
+{"q":"NOVA ne demek?","e":"bilgi:nova"}
+{"q":"nova ne demek","e":"bilgi:nova"}
+{"q":"nova sınıflaması nedir","e":"bilgi:nova"}
+{"q":"nova grubu ne","e":"bilgi:nova"}
+{"q":"Nutri-Score ne?","e":"bilgi:nutriscore"}
+{"q":"nutri score nedir","e":"bilgi:nutriscore"}
+{"q":"nutriskor ne demek","e":"bilgi:nutriscore"}
+{"q":"nutriscore ne","e":"bilgi:nutriscore"}
+{"q":"Trafik ışığı etiketi nasıl okunur?","e":"bilgi:trafik-isigi"}
+{"q":"trafik isigi etiketi nasil okunur","e":"bilgi:trafik-isigi"}
+{"q":"kırmızı sarı yeşil etiket ne","e":"bilgi:trafik-isigi"}
+{"q":"trafik ışıgı etiketi nası okunur","e":"bilgi:trafik-isigi"}
+{"q":"Paket arkasını nasıl okurum?","e":"bilgi:paket-arkasi"}
+{"q":"paket arkasini nasil okurum","e":"bilgi:paket-arkasi"}
+{"q":"paketin arkasını nası okurum","e":"bilgi:paket-arkasi"}
+{"q":"ambalaj arkası nasıl okunur","e":"bilgi:paket-arkasi"}
+{"q":"Katkı maddesi nedir?","e":"bilgi:katki-maddesi"}
+{"q":"katki maddesi nedir","e":"bilgi:katki-maddesi"}
+{"q":"katkı maddesi ne demek","e":"bilgi:katki-maddesi"}
+{"q":"katkı maddesi nedır","e":"bilgi:katki-maddesi"}
+{"q":"Kabul edilebilir günlük alım ne?","e":"bilgi:adi"}
+{"q":"kabul edilebilir gunluk alim ne","e":"bilgi:adi"}
+{"q":"katkının günlük alım sınırı ne","e":"bilgi:adi"}
+{"q":"Şekersiz ne demek?","e":"bilgi:etiket-sekersiz"}
+{"q":"seker ilavesiz ne demek","e":"bilgi:etiket-sekersiz"}
+{"q":"ilave şekersiz yazıyo ne demek","e":"bilgi:etiket-sekersiz"}
+{"q":"az şekerli ne demek","e":"bilgi:etiket-sekersiz"}
+{"q":"Doğal yazan ürün sağlıklı mı?","e":"bilgi:etiket-dogal"}
+{"q":"dogal yaziyor saglikli mi","e":"bilgi:etiket-dogal"}
+{"q":"katkısız yazıyor ne demek","e":"bilgi:etiket-dogal"}
+{"q":"Palm yağı zararlı mı?","e":"bilgi:palm-yagi"}
+{"q":"palm yagi nedir","e":"bilgi:palm-yagi"}
+{"q":"palmiye yağı ne","e":"bilgi:palm-yagi"}
+{"q":"palm yağı var mı","e":"bilgi:palm-yagi"}
+{"q":"İz miktarda içerebilir ne demek?","e":"bilgi:alerjen-iz"}
+{"q":"iz miktarda icerebilir ne demek","e":"bilgi:alerjen-iz"}
+{"q":"etikette alerjenler nerde yazar","e":"bilgi:alerjen-iz"}
+{"q":"Ürün vegan mı nasıl anlarım?","e":"bilgi:vegan-etiket"}
+{"q":"urun vegan mi nasil anlarim","e":"bilgi:vegan-etiket"}
+{"q":"vegan logosu ne demek","e":"bilgi:vegan-etiket"}
+{"q":"Besin çeşitliliği nedir?","e":"bilgi:besin-cesitliligi"}
+{"q":"besin cesitliligi nedir","e":"bilgi:besin-cesitliligi"}
+{"q":"9 besin grubu neler","e":"bilgi:besin-cesitliligi"}
+{"q":"kaç besin grubu var","e":"bilgi:besin-cesitliligi"}
+{"q":"Öğün başına kaç gram protein?","e":"bilgi:protein-ogun"}
+{"q":"ogun basina kac gram protein","e":"bilgi:protein-ogun"}
+{"q":"her öğünde kç gram protein","e":"bilgi:protein-ogun"}
+{"q":"Tatile gidiyorum","e":"bilgi:tatil-beslenme"}
+{"q":"tatile gidiyorum","e":"bilgi:tatil-beslenme"}
+{"q":"tatilde nasıl beslenmeliyim","e":"bilgi:tatil-beslenme"}
+{"q":"tatilde ne yesem","e":"bilgi:tatil-beslenme"}
+{"q":"Sinemaya gidiyorum","e":"bilgi:sinema"}
+{"q":"sinemaya gidiyorum","e":"bilgi:sinema"}
+{"q":"sinemada ne yesem","e":"bilgi:sinema"}
+{"q":"film izlerken ne yesem","e":"bilgi:sinema"}
+{"q":"Çay demir emilimini azaltır mı?","e":"bilgi:demir-emilim"}
+{"q":"cay demir emilimini azaltirmi","e":"bilgi:demir-emilim"}
+{"q":"c vitamini demiri artırıyo mu","e":"bilgi:demir-emilim"}
+{"q":"Bitkisel demir nasıl daha iyi emilir?","e":"bilgi:demir-emilim"}
+{"q":"Pekmez kansızlığa iyi gelir mi?","e":"bilgi:pekmez-ispanak-demir"}
+{"q":"ispanakta demir cok mu var","e":"bilgi:pekmez-ispanak-demir"}
+{"q":"pekmez demir için yeterli mi ki","e":"bilgi:pekmez-ispanak-demir"}
+{"q":"C vitamini nelerde var?","e":"bilgi:c-vitamini"}
+{"q":"c vitamini kaynaklari neler","e":"bilgi:c-vitamini"}
+{"q":"c vitaminli yiyecekler nelr","e":"bilgi:c-vitamini"}
+{"q":"Vegan beslenmede B12 nereden alınır?","e":"bilgi:b12-vegan"}
+{"q":"veganim b12 icin ne yemeliyim","e":"bilgi:b12-vegan"}
+{"q":"vejetaryenim b12 nelerde var bi söyle","e":"bilgi:b12-vegan"}
+{"q":"Güneşlenmek vitamin sağlar mı?","e":"bilgi:d-vitamini-gunes"}
+{"q":"gunes isigindan vitamin alabilirmiyim","e":"bilgi:d-vitamini-gunes"}
+{"q":"kışın güneş az vitamin yetmiyo mu","e":"bilgi:d-vitamini-gunes"}
+{"q":"Bitkisel kalsiyum kaynakları neler?","e":"bilgi:kalsiyum-bitkisel"}
+{"q":"sut icmeden kalsiyum nasil alirim","e":"bilgi:kalsiyum-bitkisel"}
+{"q":"tahinde kalsiyum var mı ki","e":"bilgi:kalsiyum-bitkisel"}
+{"q":"Magnezyum nelerde var?","e":"bilgi:magnezyum"}
+{"q":"magnezyum ne ise yarar","e":"bilgi:magnezyum"}
+{"q":"magnezyumlu yiyecekler nler","e":"bilgi:magnezyum"}
+{"q":"İyot nelerde var?","e":"bilgi:iyot"}
+{"q":"iyotlu tuz neden onemli","e":"bilgi:iyot"}
+{"q":"iyot ne işe yarıyo","e":"bilgi:iyot"}
+{"q":"Folat nelerde var?","e":"bilgi:folat"}
+{"q":"folik asit ne ise yarar","e":"bilgi:folat"}
+{"q":"folat kaynakları nler","e":"bilgi:folat"}
+{"q":"Çinko nelerde var?","e":"bilgi:cinko"}
+{"q":"cinko ne ise yarar","e":"bilgi:cinko"}
+{"q":"çinkolu besinler nler","e":"bilgi:cinko"}
+{"q":"Ergenlikte nasıl beslenmeli?","e":"bilgi:ergen-beslenme"}
+{"q":"ergenlik doneminde beslenme nasil olmali","e":"bilgi:ergen-beslenme"}
+{"q":"ergen ne yemeli bi söyle","e":"bilgi:ergen-beslenme"}
+{"q":"Yirmili yaşlarda beslenme nasıl olmalı?","e":"bilgi:yirmili-yaslar"}
+{"q":"yirmili yaslarimda neye dikkat etmeliyim","e":"bilgi:yirmili-yaslar"}
+{"q":"20li yaşlarda beslenme nası olmalı","e":"bilgi:yirmili-yaslar"}
+{"q":"Kırklı yaşlarda beslenme nasıl olmalı?","e":"bilgi:kirkli-yaslar"}
+{"q":"kirk yasindan sonra beslenme nasil olmali","e":"bilgi:kirkli-yaslar"}
+{"q":"40 yaşından sonra beslenme nası","e":"bilgi:kirkli-yaslar"}
+{"q":"Menopozda ne yemeli?","e":"bilgi:menopoz-beslenme"}
+{"q":"menopozda beslenme nasil olmali","e":"bilgi:menopoz-beslenme"}
+{"q":"sıcak basmalarına yemek iyi gelir mi","e":"bilgi:menopoz-beslenme"}
+{"q":"Yaşlılarda beslenme nasıl olmalı?","e":"bilgi:yasli-beslenme"}
+{"q":"yaslilar ne kadar su icmeli","e":"bilgi:yasli-beslenme"}
+{"q":"annem yaşlı ne yemeli","e":"bilgi:yasli-beslenme"}
+{"q":"Çocuklarla sağlıklı beslenme nasıl?","e":"bilgi:cocuklu-aile"}
+{"q":"cocuklar icin ayri yemek mi yapmaliyim","e":"bilgi:cocuklu-aile"}
+{"q":"evde cocuk var diyet nası olcak","e":"bilgi:cocuklu-aile"}
+{"q":"Öğün atlamak metabolizmayı yavaşlatır mı?","e":"bilgi:ogun-atla-metabolizma"}
+{"q":"ogun atlarsam metabolizmam yavaslar mi","e":"bilgi:ogun-atla-metabolizma"}
+{"q":"öğün atlama metabolizmayı bozuyo mu","e":"bilgi:ogun-atla-metabolizma"}
+{"q":"Akşam karbonhidrat yenir mi?","e":"bilgi:aksam-karbonhidrat"}
+{"q":"aksamlari karbonhidrat yemek kilo aldirir mi","e":"bilgi:aksam-karbonhidrat"}
+{"q":"akşam pilav yenir mi ya","e":"bilgi:aksam-karbonhidrat"}
+{"q":"Mikrodalga zararlı mı?","e":"bilgi:mikrodalga"}
+{"q":"mikrodalga vitaminleri oldururmu","e":"bilgi:mikrodalga"}
+{"q":"mikrodalgada ısıtmak zararlı mı ki","e":"bilgi:mikrodalga"}
+{"q":"Esmer şeker daha sağlıklı mı?","e":"bilgi:esmer-seker"}
+{"q":"esmer seker kilo aldirir mi","e":"bilgi:esmer-seker"}
+{"q":"esmer şekerin kalorisi az mı ya","e":"bilgi:esmer-seker"}
+{"q":"Buğulama sağlıklı mı?","e":"bilgi:bugulama"}
+{"q":"haslamak saglikli mi","e":"bilgi:bugulama"}
+{"q":"buğulama nedir bi anlat","e":"bilgi:bugulama"}
+{"q":"Izgara sağlıklı mı?","e":"bilgi:izgara"}
+{"q":"izgarada yanmis et zararli mi","e":"bilgi:izgara"}
+{"q":"mangalda yanan yerler zararlı mı ki","e":"bilgi:izgara"}
+{"q":"Fırında pişirmek sağlıklı mı?","e":"bilgi:firin-pisirme"}
+{"q":"firinda yagsiz nasil pisiririm","e":"bilgi:firin-pisirme"}
+{"q":"fırın tepsisine ne kdr yağ","e":"bilgi:firin-pisirme"}
+{"q":"Sote yöntemi nedir?","e":"bilgi:sote-tava"}
+{"q":"tavada az yagla nasil pisiririm","e":"bilgi:sote-tava"}
+{"q":"yapışmaz tavada yağsız olur mu","e":"bilgi:sote-tava"}
+{"q":"Hava fritözünde ne pişirebilirim?","e":"bilgi:hava-fritozu-ipucu"}
+{"q":"airfryerda ne pisirilir","e":"bilgi:hava-fritozu-ipucu"}
+{"q":"hava fritözüne ne kdr yağ","e":"bilgi:hava-fritozu-ipucu"}
+{"q":"Yağı nasıl ölçerim?","e":"bilgi:yag-olcme"}
+{"q":"yag nasil olculur","e":"bilgi:yag-olcme"}
+{"q":"yağ spreyi işe yarıyo mu","e":"bilgi:yag-olcme"}
+{"q":"Sushi diyete uygun mu?","e":"bilgi:uzakdogu"}
+{"q":"uzak dogu yemekleri diyete uygun mu","e":"bilgi:uzakdogu"}
+{"q":"susi yiyebilirmiyim diyetteyim","e":"bilgi:uzakdogu"}
+{"q":"Tatlıcıda ne seçmeli?","e":"bilgi:tatlici"}
+{"q":"tatlicida ne yesem","e":"bilgi:tatlici"}
+{"q":"tatlıcıya gidiyoz ne yicem","e":"bilgi:tatlici"}
+{"q":"Kahve zincirinde ne içmeli?","e":"bilgi:kahve-zinciri"}
+{"q":"kahve zincirlerinde ne secmeliyim","e":"bilgi:kahve-zinciri"}
+{"q":"kahve zincirinde ne içsem bi söyle","e":"bilgi:kahve-zinciri"}
+{"q":"Meyhanede ne yemeli?","e":"bilgi:meyhane"}
+{"q":"meyhaneye gidiyorum ne yiyeyim","e":"bilgi:meyhane"}
+{"q":"rakı sofrası nası olmalı","e":"bilgi:meyhane"}
+{"q":"Kokoreç yiyebilir miyim?","e":"bilgi:kokorec"}
+{"q":"kokorec diyette yenir mi","e":"bilgi:kokorec"}
+{"q":"kokoreç kilo aldırıo mu","e":"bilgi:kokorec"}
+{"q":"Spor yapıyorum, karbonhidrat ne kadar önemli?","e":"bilgi:sporcu-karbonhidrat"}
+{"q":"antrenman icin karbonhidrat gerekli mi","e":"bilgi:sporcu-karbonhidrat"}
+{"q":"koşucu karbonhidrat yemeli mi","e":"bilgi:sporcu-karbonhidrat"}
+{"q":"Kreatin nedir?","e":"bilgi:kreatin"}
+{"q":"kreatin zararli mi","e":"bilgi:kreatin"}
+{"q":"kreatin kullansam kilo yapar mı","e":"bilgi:kreatin"}
+{"q":"Elektrolit nedir?","e":"bilgi:elektrolit"}
+{"q":"elektrolit kaybi nasil olur","e":"bilgi:elektrolit"}
+{"q":"elektrolit almalımıyım","e":"bilgi:elektrolit"}
+{"q":"Antrenmandan sonra hemen protein şart mı?","e":"bilgi:anabolik-pencere"}
+{"q":"anabolik pencere nedir","e":"bilgi:anabolik-pencere"}
+{"q":"spordan sonra hemen protein almazsam ne olur","e":"bilgi:anabolik-pencere"}
+{"q":"Çok spor yapıp az yiyorum, sorun olur mu?","e":"bilgi:enerji-yetersizligi"}
+{"q":"cok spor yapip az yemek zararli mi","e":"bilgi:enerji-yetersizligi"}
+{"q":"spor yapıyom ama az yiyorum","e":"bilgi:enerji-yetersizligi"}
+{"q":"Kahve uykumu etkiler mi?","e":"bilgi:kafein-uyku"}
+{"q":"kafein uykuyu bozar mi","e":"bilgi:kafein-uyku"}
+{"q":"yatmadan kç saat önce kahve içmemeli","e":"bilgi:kafein-uyku"}
+{"q":"Kafein nelerde var?","e":"bilgi:kafein-kaynaklari"}
+{"q":"cayda kafein var mi","e":"bilgi:kafein-kaynaklari"}
+{"q":"kafeinli içecekler nler","e":"bilgi:kafein-kaynaklari"}
+{"q":"Hamilelikte kahve içilir mi?","e":"bilgi:kafein-hamilelik"}
+{"q":"hamileyken kafein ne kadar","e":"bilgi:kafein-hamilelik"}
+{"q":"emzirirken kahve içebilirmiyim","e":"bilgi:kafein-hamilelik"}
+{"q":"Kahveyi nasıl bırakırım?","e":"bilgi:kafein-birakma"}
+{"q":"kafein yoksunlugu ne kadar surer","e":"bilgi:kafein-birakma"}
+{"q":"kahveyi azaltmak istiyom","e":"bilgi:kafein-birakma"}
+{"q":"Alkol iştah açar mı?","e":"bilgi:alkol-istah"}
+{"q":"ictikten sonra cok acikiyorum neden","e":"bilgi:alkol-istah"}
+{"q":"içince acıkıyorum niye","e":"bilgi:alkol-istah"}
+{"q":"Hangi içki daha az kalorili?","e":"bilgi:icki-secimi"}
+{"q":"kokteyl kalorisi yuksek mi","e":"bilgi:icki-secimi"}
+{"q":"en az kalorili içki hangisi","e":"bilgi:icki-secimi"}
+{"q":"Akşamdan kalmaya ne iyi gelir?","e":"bilgi:aksamdan-kalma"}
+{"q":"aksamdan kalmayim ne yemeliyim","e":"bilgi:aksamdan-kalma"}
+{"q":"akşamdan kalma ne yemeli bi söyle","e":"bilgi:aksamdan-kalma"}
+{"q":"Uykusuzken neden acıkıyorum?","e":"bilgi:uyku-istah"}
+{"q":"uykusuz kalinca cok yiyorum","e":"bilgi:uyku-istah"}
+{"q":"az uyuyunca acıkıyom niye","e":"bilgi:uyku-istah"}
+{"q":"Kışın ne kadar su içmeliyim?","e":"bilgi:su-soguk-hava"}
+{"q":"soguk havada su icmek gerekir mi","e":"bilgi:su-soguk-hava"}
+{"q":"kışın susamıyom su içmem lazım mı","e":"bilgi:su-soguk-hava"}
+{"q":"Sıcak havada nasıl beslenmeli?","e":"bilgi:sicak-hava-beslenme"}
+{"q":"yazin ne yemeli","e":"bilgi:sicak-hava-beslenme"}
+{"q":"sıcaklarda ne yesem bi öneri","e":"bilgi:sicak-hava-beslenme"}
+{"q":"Kışın nasıl beslenmeli?","e":"bilgi:soguk-hava-beslenme"}
+{"q":"soguk havada ne yemeli","e":"bilgi:soguk-hava-beslenme"}
+{"q":"kış beslenmesi nası olmalı","e":"bilgi:soguk-hava-beslenme"}
+{"q":"Masa başında ne yemeli?","e":"bilgi:masa-basi"}
+{"q":"masa basi calisiyorum ne yemeliyim","e":"bilgi:masa-basi"}
+{"q":"ofiste nasıl beslenmeli bi söyle","e":"bilgi:masa-basi"}
+{"q":"Toplantıda ikram gelince ne yapayım?","e":"bilgi:toplanti-ikrami"}
+{"q":"ofiste kek getirdiler ne yapayim","e":"bilgi:toplanti-ikrami"}
+{"q":"işe tatlı getirmişler yiyim mi","e":"bilgi:toplanti-ikrami"}
+{"q":"Öğrenciyken nasıl ucuz beslenirim?","e":"bilgi:ogrenci-butce"}
+{"q":"ogrenciyim param az nasil beslenirim","e":"bilgi:ogrenci-butce"}
+{"q":"öğrenci bütçesiyle nası beslenirim","e":"bilgi:ogrenci-butce"}
+{"q":"Sınav döneminde ne yemeli?","e":"bilgi:sinav-donemi"}
+{"q":"sinava calisirken ne yemeliyim","e":"bilgi:sinav-donemi"}
+{"q":"sınav sabahı kahvaltı nası olmalı","e":"bilgi:sinav-donemi"}
+{"q":"Beslenme çantasına ne koymalı?","e":"bilgi:beslenme-cantasi"}
+{"q":"cocuga okula ne koysam","e":"bilgi:beslenme-cantasi"}
+{"q":"beslenme çantası fikir verir misin bi","e":"bilgi:beslenme-cantasi"}
+{"q":"Spordan önce kahve içmek iyi mi?","e":"bilgi:spor-kafein"}
+{"q":"antrenmandan once kahve icilir mi","e":"bilgi:spor-kafein"}
+{"q":"pre workout kullansam mı","e":"bilgi:spor-kafein"}
+{"q":"Grip olunca ne yemeli?","e":"bilgi:hastayken-beslenme"}
+{"q":"hastayken istahim yok ne yiyim","e":"bilgi:hastayken-beslenme"}
+{"q":"soğuk algınlığında ne yemeli bi söyle","e":"bilgi:hastayken-beslenme"}
+{"q":"Ucuz protein kaynakları neler?","e":"bilgi:ucuz-protein"}
+{"q":"ekonomik protein kaynagi ne","e":"bilgi:ucuz-protein"}
+{"q":"et pahalı protein nerden alıcam","e":"bilgi:ucuz-protein"}
+{"q":"Donmuş et nasıl çözdürülür?","e":"bilgi:cozdurme"}
+{"q":"cozdurulen et tekrar dondurulur mu","e":"bilgi:cozdurme"}
+{"q":"eti buzdolabında mı çözdürcem","e":"bilgi:cozdurme"}
+{"q":"Alışveriş listesi nasıl hazırlanır?","e":"bilgi:alisveris-listesi-hazirla"}
+{"q":"market listesi nasil hazirlarim","e":"bilgi:alisveris-listesi-hazirla"}
+{"q":"listeyle alışveriş nası yapılır","e":"bilgi:alisveris-listesi-hazirla"}
+{"q":"Kurban eti nasıl saklanır?","e":"bilgi:kurban-eti"}
+{"q":"kurban eti kilo aldirir mi","e":"bilgi:kurban-eti"}
+{"q":"kurban etini dondurmalı mıyım bi söyle","e":"bilgi:kurban-eti"}
+{"q":"Şeker Bayramında ikramlarla nasıl başa çıkarım?","e":"bilgi:bayram-sekeri"}
+{"q":"bayram sekerleri cok kalorili mi","e":"bilgi:bayram-sekeri"}
+{"q":"şeker bayramında ne yemeli bi söyle","e":"bilgi:bayram-sekeri"}
+{"q":"Düğünüm yaklaşıyor, nasıl kilo vermeliyim?","e":"bilgi:dugun-oncesi"}
+{"q":"gelinlik icin zayiflamam lazim","e":"bilgi:dugun-oncesi"}
+{"q":"düğüne kadar kilo vercem nası","e":"bilgi:dugun-oncesi"}
+{"q":"Misafirim gelecek, ne ikram etsem?","e":"bilgi:misafir-agirlama"}
+{"q":"eve misafir gelecek sofrayi nasil hafif kurarim","e":"bilgi:misafir-agirlama"}
+{"q":"misafir ağırlarken diyet nası olcak","e":"bilgi:misafir-agirlama"}
+{"q":"Beklenen yol ne demek?","e":"bilgi:beklenen-yol"}
+{"q":"beklenen yol ne demek","e":"bilgi:beklenen-yol"}
+{"q":"beklenen yolum ne","e":"bilgi:beklenen-yol"}
+{"q":"Trend neden tartıdan farklı?","e":"bilgi:trend-tarti-farki"}
+{"q":"trend neden tartidan farkli","e":"bilgi:trend-tarti-farki"}
+{"q":"tartı ile trend farkı ne","e":"bilgi:trend-tarti-farki"}
+{"q":"Lahmacun diyette yenir mi?","e":"bilgi:lahmacun"}
+{"q":"Kaç lahmacun yiyebilirim?","e":"bilgi:lahmacun"}
+{"q":"lahmacun kilo yapar mı","e":"bilgi:lahmacun"}
+{"q":"Pide diyette yenir mi?","e":"bilgi:pide"}
+{"q":"Kıymalı pide yiyebilir miyim?","e":"bilgi:pide"}
+{"q":"pide kilo aldırır mı","e":"bilgi:pide"}
+{"q":"Döner diyette yenir mi?","e":"bilgi:doner"}
+{"q":"Dürüm diyete uygun mu?","e":"bilgi:doner"}
+{"q":"döner yiyebilir miyim","e":"bilgi:doner"}
+{"q":"İskender diyette yenir mi?","e":"bilgi:iskender"}
+{"q":"İskender yiyebilir miyim?","e":"bilgi:iskender"}
+{"q":"Hangi kebap daha hafif?","e":"bilgi:kebap"}
+{"q":"En hafif kebap hangisi?","e":"bilgi:kebap"}
+{"q":"Kebap diyette yenir mi?","e":"bilgi:kebap"}
+{"q":"Köfteyi nasıl hafif yaparım?","e":"bilgi:kofte"}
+{"q":"Köfte diyette yenir mi?","e":"bilgi:kofte"}
+{"q":"köfte yiyebilir miyim","e":"bilgi:kofte"}
+{"q":"Mantı diyette yenir mi?","e":"bilgi:manti"}
+{"q":"Mantı yiyebilir miyim?","e":"bilgi:manti"}
+{"q":"mantı kilo aldırır mı","e":"bilgi:manti"}
+{"q":"Kuru fasulye pilav ağır mı?","e":"bilgi:kuru-fasulye-pilav"}
+{"q":"Kuru fasulye diyette yenir mi?","e":"bilgi:kuru-fasulye-pilav"}
+{"q":"Nohut yemeği diyette yenir mi?","e":"bilgi:nohut-yemegi"}
+{"q":"Etli nohut kilo aldırır mı?","e":"bilgi:nohut-yemegi"}
+{"q":"Karnıyarık diyette yenir mi?","e":"bilgi:patlican-yemekleri"}
+{"q":"Patlıcan yağ çeker mi?","e":"bilgi:patlican-yemekleri"}
+{"q":"İmam bayıldı diyette yenir mi?","e":"bilgi:patlican-yemekleri"}
+{"q":"Yaprak sarma diyette yenir mi?","e":"bilgi:sarma-dolma"}
+{"q":"Kaç sarma yiyebilirim?","e":"bilgi:sarma-dolma"}
+{"q":"Dolma kilo aldırır mı?","e":"bilgi:sarma-dolma"}
+{"q":"Menemen diyette yenir mi?","e":"bilgi:menemen"}
+{"q":"Menemen sağlıklı mı?","e":"bilgi:menemen"}
+{"q":"Sucuklu yumurta ağır mı?","e":"bilgi:sucuklu-yumurta"}
+{"q":"Sucuklu yumurta diyette yenir mi?","e":"bilgi:sucuklu-yumurta"}
+{"q":"Gözleme diyette yenir mi?","e":"bilgi:gozleme"}
+{"q":"Hangi gözleme daha hafif?","e":"bilgi:gozleme"}
+{"q":"Kısır diyette yenir mi?","e":"bilgi:kisir"}
+{"q":"Kısır kilo aldırır mı?","e":"bilgi:kisir"}
+{"q":"Mercimek köftesi diyette yenir mi?","e":"bilgi:mercimek-koftesi"}
+{"q":"Mercimek köftesi kilo yapar mı?","e":"bilgi:mercimek-koftesi"}
+{"q":"Mücver diyette yenir mi?","e":"bilgi:mucver"}
+{"q":"Fırında mücver daha mı hafif?","e":"bilgi:mucver"}
+{"q":"Kavurma diyette yenir mi?","e":"bilgi:kavurma"}
+{"q":"Kurban etini nasıl pişirmeli?","e":"bilgi:kavurma"}
+{"q":"Ciğer sağlıklı mı?","e":"bilgi:ciger"}
+{"q":"Ciğer ne sıklıkla yenmeli?","e":"bilgi:ciger"}
+{"q":"Makarna diyette yenir mi?","e":"bilgi:makarna"}
+{"q":"Makarna şişmanlatır mı?","e":"bilgi:makarna"}
+{"q":"makarna yiyebilir miyim","e":"bilgi:makarna"}
+{"q":"Baklava diyette yenir mi?","e":"bilgi:baklava"}
+{"q":"Kaç dilim baklava yiyebilirim?","e":"bilgi:baklava"}
+{"q":"Künefe diyette yenir mi?","e":"bilgi:kunefe"}
+{"q":"Künefe yiyebilir miyim?","e":"bilgi:kunefe"}
+{"q":"Sütlaç diyette yenir mi?","e":"bilgi:sutlac"}
+{"q":"Muhallebi diyette yenir mi?","e":"bilgi:sutlac"}
+{"q":"Kazandibi ağır mı?","e":"bilgi:sutlac"}
+{"q":"Aşure diyette yenir mi?","e":"bilgi:asure"}
+{"q":"Aşure sağlıklı mı?","e":"bilgi:asure"}
+{"q":"Lokum diyette yenir mi?","e":"bilgi:lokum-helva"}
+{"q":"Tahin helvası kilo aldırır mı?","e":"bilgi:lokum-helva"}
+{"q":"İrmik helvası ağır mı?","e":"bilgi:lokum-helva"}
+{"q":"Dondurma diyette yenir mi?","e":"bilgi:dondurma"}
+{"q":"Kaç top dondurma yiyebilirim?","e":"bilgi:dondurma"}
+{"q":"Tahin pekmez diyette yenir mi?","e":"bilgi:tahin-pekmez"}
+{"q":"Tahinli pekmez kilo aldırır mı?","e":"bilgi:tahin-pekmez"}
+{"q":"Bal kaymak diyette yenir mi?","e":"bilgi:bal-kaymak"}
+{"q":"Kaymak kilo aldırır mı?","e":"bilgi:bal-kaymak"}
+{"q":"Günde kaç zeytin yiyebilirim?","e":"bilgi:zeytin"}
+{"q":"Zeytin diyette yenir mi?","e":"bilgi:zeytin"}
+{"q":"Hangi peynir daha hafif?","e":"bilgi:peynir-secimi"}
+{"q":"Diyette hangi peynir yenir?","e":"bilgi:peynir-secimi"}
+{"q":"Kaç dilim peynir yiyebilirim?","e":"bilgi:peynir-secimi"}
+{"q":"Hangi meze daha hafif?","e":"bilgi:meze"}
+{"q":"Meze diyette yenir mi?","e":"bilgi:meze"}
+{"q":"Haşlanmış mısır diyette yenir mi?","e":"bilgi:misir"}
+{"q":"Koçan mısır kilo aldırır mı?","e":"bilgi:misir"}
+{"q":"Çekirdek diyette yenir mi?","e":"bilgi:cekirdek"}
+{"q":"Ay çekirdeği kilo aldırır mı?","e":"bilgi:cekirdek"}
+{"q":"Leblebi diyette yenir mi?","e":"bilgi:leblebi"}
+{"q":"Leblebi ne kadar yenmeli?","e":"bilgi:leblebi"}
+{"q":"Patlamış mısır diyette yenir mi?","e":"bilgi:patlamis-misir"}
+{"q":"Sinemada mısır yesem olur mu?","e":"bilgi:patlamis-misir"}
+{"q":"Karpuz kilo aldırır mı?","e":"bilgi:karpuz"}
+{"q":"Akşam karpuz yenir mi?","e":"bilgi:karpuz"}
+{"q":"Karpuz şişmanlatır mı?","e":"bilgi:karpuz"}
+{"q":"Ev yemeği kilo aldırır mı?","e":"bilgi:ev-sofrasi"}
+{"q":"Tencere yemeği diyette yenir mi?","e":"bilgi:ev-sofrasi"}
+{"q":"Sofrayı nasıl dengelerim?","e":"bilgi:ev-sofrasi"}
+{"q":"Türk kahvesi diyette içilir mi?","e":"bilgi:turk-kahvesi"}
+{"q":"Türk kahvesi kilo yapar mı?","e":"bilgi:turk-kahvesi"}
+{"q":"Türk kahvesi kalorili mi?","e":"bilgi:turk-kahvesi"}
+{"q":"Şalgam suyu sağlıklı mı?","e":"bilgi:salgam"}
+{"q":"Şalgam diyette içilir mi?","e":"bilgi:salgam"}
+{"q":"Çiğ köfte diyette yenir mi?","e":"bilgi:cig-kofte"}
+{"q":"Çiğ köfte dürüm kilo aldırır mı?","e":"bilgi:cig-kofte"}
+{"q":"Midye dolma diyette yenir mi?","e":"bilgi:midye"}
+{"q":"Kaç midye yiyebilirim?","e":"bilgi:midye"}
+{"q":"Balık ekmek diyette yenir mi?","e":"bilgi:balik-ekmek"}
+{"q":"Balık ekmek kilo aldırır mı?","e":"bilgi:balik-ekmek"}
+{"q":"Tantuni diyette yenir mi?","e":"bilgi:tantuni"}
+{"q":"Tantuni yiyebilir miyim?","e":"bilgi:tantuni"}
+{"q":"Kumpir diyette yenir mi?","e":"bilgi:kumpir"}
+{"q":"Kumpir kilo aldırır mı?","e":"bilgi:kumpir"}
+{"q":"Tost diyette yenir mi?","e":"bilgi:tost"}
+{"q":"Kaşarlı tost kilo yapar mı?","e":"bilgi:tost"}
+{"q":"Hamsi tava diyette yenir mi?","e":"bilgi:hamsi"}
+{"q":"Hamsi sağlıklı mı?","e":"bilgi:hamsi"}
+{"q":"Pizza diyette yenir mi?","e":"bilgi:pizza"}
+{"q":"Kaç dilim pizza yiyebilirim?","e":"bilgi:pizza"}
+{"q":"Hamburger diyette yenir mi?","e":"bilgi:hamburger"}
+{"q":"Burger diyette yenir mi?","e":"bilgi:hamburger"}
+{"q":"Nohutlu pilav diyette yenir mi?","e":"bilgi:nohutlu-pilav"}
+{"q":"Tavuklu pilav diyette olur mu?","e":"bilgi:nohutlu-pilav"}
+{"q":"Waffle diyette yenir mi?","e":"bilgi:waffle"}
+{"q":"Waffle kilo aldırır mı?","e":"bilgi:waffle"}
+{"q":"Ramazanda ilaçlarımı nasıl kullanırım?","e":"bilgi:ramazan-saglik"}
+{"q":"Ramazanda sağlık açısından nelere dikkat etmeli?","e":"bilgi:ramazan-saglik"}
+{"q":"Kimler oruç tutmamalı?","e":"bilgi:ramazan-saglik"}
+{"q":"Ramazanda su nasıl içilir?","e":"bilgi:ramazan-su"}
+{"q":"Ramazanda susuzluk nasıl önlenir?","e":"bilgi:ramazan-su"}
+{"q":"Ramazanda spor yapılır mı?","e":"bilgi:ramazan-hareket"}
+{"q":"İftardan sonra yürüyüş iyi mi?","e":"bilgi:ramazan-hareket"}
+{"q":"Ramazanda neden kilo alıyorum?","e":"bilgi:ramazan-kilo"}
+{"q":"Ramazanda kilo aldım","e":"bilgi:ramazan-kilo"}
+{"q":"Tetikleyici nedir?","e":"bilgi:tetikleyici"}
+{"q":"Beni yemeye ne itiyor?","e":"bilgi:tetikleyici"}
+{"q":"Tetikleyicilerimi nasıl bulurum?","e":"bilgi:tetikleyici"}
+{"q":"Televizyon karşısında atıştırıyorum","e":"bilgi:ekran-yeme"}
+{"q":"Dizi izlerken sürekli yiyorum","e":"bilgi:ekran-yeme"}
+{"q":"akşamları tv karşısında yemek yiyorum","e":"bilgi:ekran-yeme"}
+{"q":"Can sıkıntısından yemek yiyorum","e":"bilgi:sikinti-yeme"}
+{"q":"Sıkılınca yiyorum ne yapayım?","e":"bilgi:sikinti-yeme"}
+{"q":"Farkındalıkla yemek nedir?","e":"bilgi:farkindalik"}
+{"q":"Mindful eating nedir?","e":"bilgi:farkindalik"}
+{"q":"Bilinçli yemek nasıl olur?","e":"bilgi:farkindalik"}
+{"q":"Açlık ölçeği nedir?","e":"bilgi:aclik-olcegi"}
+{"q":"Açlığımı nasıl anlarım?","e":"bilgi:aclik-olcegi"}
+{"q":"Yeme isteği ne kadar sürer?","e":"bilgi:istek-dalgasi"}
+{"q":"Canım çekiyor ne yapayım?","e":"bilgi:istek-dalgasi"}
+{"q":"İstek geçer mi?","e":"bilgi:istek-dalgasi"}
+{"q":"Kayıt tutmak neden önemli?","e":"bilgi:kayit-neden"}
+{"q":"Yediklerimi yazmak işe yarar mı?","e":"bilgi:kayit-neden"}
+{"q":"Kiloyu nasıl korurum?","e":"bilgi:kilo-koruma"}
+{"q":"Verdiğim kiloyu nasıl korurum?","e":"bilgi:kilo-koruma"}
+{"q":"Hedefe ulaştım şimdi ne olacak?","e":"bilgi:kilo-koruma"}
+{"q":"Yo-yo etkisi nedir?","e":"bilgi:yoyo"}
+{"q":"Sürekli verip geri alıyorum","e":"bilgi:yoyo"}
+{"q":"yoyo diyet nedir","e":"bilgi:yoyo"}
+{"q":"Tartı dışı ilerleme nedir?","e":"bilgi:tarti-disi"}
+{"q":"Kilo dışında ilerlemeyi nasıl görürüm?","e":"bilgi:tarti-disi"}
+{"q":"Mükemmel olmak zorunda mıyım?","e":"bilgi:mukemmeliyet"}
+{"q":"Her şeyi tam yapmak istiyorum","e":"bilgi:mukemmeliyet"}
+{"q":"Mükemmeliyetçiyim, hep bırakıyorum","e":"bilgi:mukemmeliyet"}
+{"q":"Kendime kızıyorum","e":"bilgi:kendine-sefkat"}
+{"q":"Kendimi suçluyorum, ne yapayım?","e":"bilgi:kendine-sefkat"}
+{"q":"İkramlara nasıl hayır derim?","e":"bilgi:hayir-demek"}
+{"q":"Israr ediyorlar ne yapayım?","e":"bilgi:hayir-demek"}
+{"q":"Ayıp olur diye yiyorum","e":"bilgi:hayir-demek"}
+{"q":"Tatilden sonra nasıl toparlanırım?","e":"bilgi:tatil-donusu"}
+{"q":"Tatilde kilo aldım","e":"bilgi:tatil-donusu"}
+{"q":"Bayramdan sonra nasıl toparlanırım?","e":"bilgi:tatil-donusu"}
+{"q":"Yılbaşı sofrasında ne yemeli?","e":"bilgi:ozel-gun"}
+{"q":"Doğum günü pastası yiyebilir miyim?","e":"bilgi:ozel-gun"}
+{"q":"Doğum günüm var ne yapayım?","e":"bilgi:ozel-gun"}
+{"q":"Hep aynı şeyleri yiyorum","e":"bilgi:hep-ayni"}
+{"q":"Yemeklerden sıkıldım","e":"bilgi:hep-ayni"}
+{"q":"Sigarayı bırakınca kilo alır mıyım?","e":"bilgi:sigara"}
+{"q":"Sigara bırakınca kilo alınır mı?","e":"bilgi:sigara"}
+{"q":"Kış aylarında kilo alıyorum","e":"bilgi:kis-kilo"}
+{"q":"Kışın çok yiyorum","e":"bilgi:kis-kilo"}
+{"q":"Moda diyetler işe yarar mı?","e":"bilgi:moda-diyet"}
+{"q":"Dukan diyeti nasıl?","e":"bilgi:moda-diyet"}
+{"q":"Lahana çorbası diyeti işe yarar mı?","e":"bilgi:moda-diyet"}
+{"q":"Alışkanlık zinciri nedir?","e":"bilgi:aliskanlik-zinciri"}
+{"q":"Alışkanlık istifleme nasıl yapılır?","e":"bilgi:aliskanlik-zinciri"}
+{"q":"Göz önünde olan yenir mi?","e":"bilgi:gorunur-yiyecek"}
+{"q":"Tezgahta ne dursun?","e":"bilgi:gorunur-yiyecek"}
+{"q":"Görünce yiyorum","e":"bilgi:gorunur-yiyecek"}
+{"q":"Evde abur cubur var ne yapayım?","e":"bilgi:evdeki-atistirmalik"}
+{"q":"Evdekiler cips yiyor, ben ne yapayım?","e":"bilgi:evdeki-atistirmalik"}
+{"q":"Eşimle birlikte diyet yapabilir miyiz?","e":"bilgi:birlikte"}
+{"q":"Arkadaşımla birlikte kilo vermek istiyorum","e":"bilgi:birlikte"}
+{"q":"Sabah rutini nasıl olmalı?","e":"bilgi:sabah-rutini"}
+{"q":"Güne nasıl başlamalıyım?","e":"bilgi:sabah-rutini"}
+{"q":"Akşam rutini nasıl olmalı?","e":"bilgi:aksam-rutini"}
+{"q":"Akşam yemeğinden sonra ne yapmalıyım?","e":"bilgi:aksam-rutini"}
+{"q":"Tek bir şey değiştireceksem ne olmalı?","e":"bilgi:ilk-adim"}
+{"q":"En etkili değişiklik hangisi?","e":"bilgi:ilk-adim"}
+{"q":"Asıl nedenimi nasıl bulurum?","e":"bilgi:asil-neden"}
+{"q":"Asıl nedenim ne olmalı?","e":"bilgi:asil-neden"}
+{"q":"Tek kişilik yemek nasıl yapılır?","e":"bilgi:tek-kisilik"}
+{"q":"Yalnız yaşıyorum yemek yapmaya üşeniyorum","e":"bilgi:tek-kisilik"}
+{"q":"Vaktim yok, nasıl beslenirim?","e":"bilgi:vakit-yok"}
+{"q":"Yemek yapmaya vaktim olmuyor","e":"bilgi:vakit-yok"}
+{"q":"Öğrenciyim nasıl beslenmeliyim?","e":"bilgi:ogrenci"}
+{"q":"Yurtta nasıl beslenirim?","e":"bilgi:ogrenci"}
+{"q":"Glikojen nedir?","e":"bilgi:glikojen"}
+{"q":"İlk hafta neden çok verdim?","e":"bilgi:glikojen"}
+{"q":"Tuzlu yedim, tartı arttı","e":"bilgi:tuz-tarti"}
+{"q":"Dün tuzlu yedim bugün kilom fazla","e":"bilgi:tuz-tarti"}
+{"q":"Karbonhidrat yedim, tartı arttı","e":"bilgi:karb-tarti"}
+{"q":"Makarnadan sonra tartı neden artıyor?","e":"bilgi:karb-tarti"}
+{"q":"Spora başladım kilo arttı","e":"bilgi:spor-tarti"}
+{"q":"Spor yapınca tartı neden artıyor?","e":"bilgi:spor-tarti"}
+{"q":"Kabızlık tartıyı etkiler mi?","e":"bilgi:bagirsak-tarti"}
+{"q":"Kabız olunca tartı artar mı?","e":"bilgi:bagirsak-tarti"}
+{"q":"Yürüyüşe nasıl başlarım?","e":"bilgi:yuruyus-programi"}
+{"q":"Yeni başlayan için yürüyüş programı","e":"bilgi:yuruyus-programi"}
+{"q":"yürümeye nasıl başlamalıyım","e":"bilgi:yuruyus-programi"}
+{"q":"Tempolu yürüyüş nedir?","e":"bilgi:konusma-testi"}
+{"q":"Konuşma testi nedir?","e":"bilgi:konusma-testi"}
+{"q":"Orta şiddetli egzersiz ne demek?","e":"bilgi:konusma-testi"}
+{"q":"Adımımı nasıl artırırım?","e":"bilgi:adim-artirma"}
+{"q":"Günlük adımımı nasıl artırabilirim?","e":"bilgi:adim-artirma"}
+{"q":"Yürüyüş kaç kalori yakar?","e":"bilgi:yuruyus-kalori"}
+{"q":"Bir saat yürüyüş kaç kalori?","e":"bilgi:yuruyus-kalori"}
+{"q":"Squat nasıl yapılır?","e":"bilgi:squat"}
+{"q":"Çömelme hareketi nasıl yapılır?","e":"bilgi:squat"}
+{"q":"skuat nasıl yapılıyor","e":"bilgi:squat"}
+{"q":"Şınav nasıl çekilir?","e":"bilgi:sinav"}
+{"q":"Şınav çekemiyorum","e":"bilgi:sinav"}
+{"q":"Duvar şınavı nasıl yapılır?","e":"bilgi:sinav"}
+{"q":"Lunge nasıl yapılır?","e":"bilgi:lunge"}
+{"q":"Hamle hareketi nasıl yapılır?","e":"bilgi:lunge"}
+{"q":"Plank nasıl yapılır?","e":"bilgi:plank"}
+{"q":"Plank kaç saniye yapmalıyım?","e":"bilgi:plank"}
+{"q":"Köprü hareketi nasıl yapılır?","e":"bilgi:kopru"}
+{"q":"Kalça kaldırma hareketi nasıl?","e":"bilgi:kopru"}
+{"q":"Oturarak egzersiz yapılır mı?","e":"bilgi:sandalye-egzersiz"}
+{"q":"Sandalyede yapılacak egzersizler","e":"bilgi:sandalye-egzersiz"}
+{"q":"Evde tam vücut antrenmanı","e":"bilgi:ev-antrenman"}
+{"q":"Ekipmansız antrenman programı","e":"bilgi:ev-antrenman"}
+{"q":"Evde hangi hareketleri yapabilirim?","e":"bilgi:ev-antrenman"}
+{"q":"Haftalık egzersiz programı","e":"bilgi:haftalik-program"}
+{"q":"Haftada hangi gün spor yapmalıyım?","e":"bilgi:haftalik-program"}
+{"q":"Esneme hareketleri nasıl yapılır?","e":"bilgi:esneme"}
+{"q":"Esneme ne zaman yapılmalı?","e":"bilgi:esneme"}
+{"q":"Nabız bölgeleri nedir?","e":"bilgi:nabiz"}
+{"q":"Sporda nabzım kaç olmalı?","e":"bilgi:nabiz"}
+{"q":"Maksimum nabız nedir?","e":"bilgi:nabiz"}
+{"q":"Yağ yakım bölgesi var mı?","e":"bilgi:yag-yakim-bolgesi"}
+{"q":"Yağ yakmak için hangi nabız?","e":"bilgi:yag-yakim-bolgesi"}
+{"q":"Kardiyo mu ağırlık mı?","e":"bilgi:kardiyo-agirlik"}
+{"q":"Önce kardiyo mu yapmalıyım?","e":"bilgi:kardiyo-agirlik"}
+{"q":"HIIT nedir?","e":"bilgi:hiit"}
+{"q":"Tabata nedir?","e":"bilgi:hiit"}
+{"q":"Aralıklı antrenman nedir?","e":"bilgi:hiit"}
+{"q":"Yüzme kilo verdirir mi?","e":"bilgi:yuzme"}
+{"q":"Havuzda spor yapmak iyi mi?","e":"bilgi:yuzme"}
+{"q":"Aqua aerobik işe yarar mı?","e":"bilgi:yuzme"}
+{"q":"Bisiklet dizlere iyi gelir mi?","e":"bilgi:bisiklet"}
+{"q":"Sabit bisiklet işe yarar mı?","e":"bilgi:bisiklet"}
+{"q":"Koşuya nasıl başlarım?","e":"bilgi:kosu-baslangic"}
+{"q":"Koşu programı nasıl olmalı?","e":"bilgi:kosu-baslangic"}
+{"q":"Bel ağrısında hangi egzersiz?","e":"bilgi:bel-dostu"}
+{"q":"Bel ağrısında spor yapılır mı?","e":"bilgi:bel-dostu"}
+{"q":"Yürüyüş ayakkabısı nasıl seçilir?","e":"bilgi:ayakkabi"}
+{"q":"Hangi spor ayakkabıyı almalıyım?","e":"bilgi:ayakkabi"}
+{"q":"Sabah mı akşam mı spor?","e":"bilgi:spor-saati"}
+{"q":"Spor için en iyi saat hangisi?","e":"bilgi:spor-saati"}
+{"q":"Spora üşeniyorum","e":"bilgi:spor-usenme"}
+{"q":"Spor yapasım yok","e":"bilgi:spor-usenme"}
+{"q":"Yorgunken spor yapmalı mıyım?","e":"bilgi:yorgun-spor"}
+{"q":"Uykusuzken spor yapılır mı?","e":"bilgi:yorgun-spor"}
+{"q":"Hastayken spor yapılır mı?","e":"bilgi:hasta-spor"}
+{"q":"Grip iken spor yapabilir miyim?","e":"bilgi:hasta-spor"}
+{"q":"Sıcakta spor yapılır mı?","e":"bilgi:hava-spor"}
+{"q":"Soğuk havada yürüyüş yapılır mı?","e":"bilgi:hava-spor"}
+{"q":"NEAT nedir?","e":"bilgi:neat"}
+{"q":"Spor dışı hareket ne kadar önemli?","e":"bilgi:neat"}
+{"q":"Sadece sporla kilo verilir mi?","e":"bilgi:sadece-spor"}
+{"q":"Spor mu diyet mi?","e":"bilgi:sadece-spor"}
+{"q":"Dengeyi geliştiren egzersizler neler?","e":"bilgi:denge"}
+{"q":"denge egzersizleri neler","e":"bilgi:denge"}
+{"q":"Düşmemek için hangi egzersiz?","e":"bilgi:denge"}
+{"q":"Egzersizi ne zaman bırakmalıyım?","e":"bilgi:durma-isaretleri"}
+{"q":"Spor yaparken fenalık geçirirsem?","e":"bilgi:durma-isaretleri"}
+{"q":"Spora başlamadan doktora gitmeli miyim?","e":"bilgi:spor-doktor"}
+{"q":"Spor için doktor onayı gerekir mi?","e":"bilgi:spor-doktor"}
+{"q":"Spor yapınca çok acıkıyorum","e":"bilgi:spor-istah"}
+{"q":"Egzersiz iştah açar mı?","e":"bilgi:spor-istah"}
+{"q":"Direnç bandı nasıl kullanılır?","e":"bilgi:direnc-bandi"}
+{"q":"Direnç lastiği işe yarar mı?","e":"bilgi:direnc-bandi"}
+{"q":"Pilates ve yoga işe yarar mı?","e":"bilgi:pilates-yoga"}
+{"q":"Yoga kilo verdirir mi?","e":"bilgi:pilates-yoga"}
+{"q":"Masa başında hangi hareketler?","e":"bilgi:masa-hareket"}
+{"q":"Ofiste egzersiz yapılır mı?","e":"bilgi:masa-hareket"}
+{"q":"Ağrı mı sakatlık mı?","e":"bilgi:agri-sakatlik"}
+{"q":"Ayağım burkuldu ne yapmalıyım?","e":"bilgi:agri-sakatlik"}
+{"q":"Tokluk nasıl oluşur?","e":"bilgi:tokluk"}
+{"q":"Neden çabuk acıkıyorum?","e":"bilgi:tokluk"}
+{"q":"Tokluk hissi nasıl artar?","e":"bilgi:tokluk"}
+{"q":"Enerji yoğunluğu nedir?","e":"bilgi:enerji-yogunlugu"}
+{"q":"Çok yiyip az kalori almak mümkün mü?","e":"bilgi:enerji-yogunlugu"}
+{"q":"Sıvı kalori nedir?","e":"bilgi:sivi-kalori"}
+{"q":"İçecekler kaloriye sayılır mı?","e":"bilgi:sivi-kalori"}
+{"q":"Ekşi mayalı ekmek daha mı sağlıklı?","e":"bilgi:eksi-maya"}
+{"q":"Ekşi maya kilo aldırır mı?","e":"bilgi:eksi-maya"}
+{"q":"BRD nedir?","e":"bilgi:brd"}
+{"q":"Etiketteki yüzde ne demek?","e":"bilgi:brd"}
+{"q":"Renkli beslenmek ne demek?","e":"bilgi:renkli-tabak"}
+{"q":"Renkli tabak nedir?","e":"bilgi:renkli-tabak"}
+{"q":"Paketli gıdalar zararlı mı?","e":"bilgi:ultra-islenmis"}
+{"q":"Paketli atıştırmalık zararlı mı?","e":"bilgi:ultra-islenmis"}
+{"q":"Termik etki nedir?","e":"bilgi:termik-etki"}
+{"q":"Sindirirken kalori yakılır mı?","e":"bilgi:termik-etki"}
+{"q":"Yağ nereye gider?","e":"bilgi:yag-nereye"}
+{"q":"Verilen kilo nereye gidiyor?","e":"bilgi:yag-nereye"}
+{"q":"Potasyum nelerde var?","e":"bilgi:potasyum"}
+{"q":"Potasyum ne işe yarar?","e":"bilgi:potasyum"}
+{"q":"Laktoz intoleransı nedir?","e":"bilgi:laktoz"}
+{"q":"Süt içince şişkinlik oluyor","e":"bilgi:laktoz"}
+{"q":"Ara öğün şart mı?","e":"bilgi:ara-ogun-sart"}
+{"q":"Ara öğün yapmasam olur mu?","e":"bilgi:ara-ogun-sart"}
+{"q":"Badem sütü sağlıklı mı?","e":"bilgi:bitkisel-sut"}
+{"q":"Yulaf sütü mü inek sütü mü?","e":"bilgi:bitkisel-sut"}
+{"q":"Bitkisel süt içmeli miyim?","e":"bilgi:bitkisel-sut"}
+{"q":"Soğuk makarna daha mı hafif?","e":"bilgi:nisasta"}
+{"q":"Dirençli nişasta nedir?","e":"bilgi:nisasta"}
+{"q":"Meyve ne zaman yenmeli?","e":"bilgi:meyve-zamani"}
+{"q":"Gece meyve yenir mi?","e":"bilgi:meyve-zamani"}
+{"q":"Yemekten sonra meyve yenir mi?","e":"bilgi:meyve-zamani"}
+{"q":"Patates kilo aldırır mı?","e":"bilgi:patates"}
+{"q":"Patates yiyebilir miyim?","e":"bilgi:patates"}
+{"q":"Muz kilo aldırır mı?","e":"bilgi:muz"}
+{"q":"Günde kaç muz yiyebilirim?","e":"bilgi:muz"}
+{"q":"Mısır gevreği sağlıklı mı?","e":"bilgi:gevrek"}
+{"q":"Granola diyette yenir mi?","e":"bilgi:gevrek"}
+{"q":"Kızarmış ekmek daha mı az kalorili?","e":"bilgi:kizarmis-ekmek"}
+{"q":"Ekmeği kızartınca kalorisi düşer mi?","e":"bilgi:kizarmis-ekmek"}
+{"q":"Yemekten sonra yatmak kilo aldırır mı?","e":"bilgi:yemekten-sonra-yatmak"}
+{"q":"Yemekten hemen sonra uyumak zararlı mı?","e":"bilgi:yemekten-sonra-yatmak"}
+{"q":"Pişirme yöntemi kaloriyi değiştirir mi?","e":"bilgi:pisirme-yontemi"}
+{"q":"En sağlıklı pişirme yöntemi hangisi?","e":"bilgi:pisirme-yontemi"}
+{"q":"Kızartma yağı tekrar kullanılır mı?","e":"bilgi:kizartma-yagi"}
+{"q":"Kullanılmış yağı ne yapmalıyım?","e":"bilgi:kizartma-yagi"}
+{"q":"Sebzeler pişince vitamin kaybeder mi?","e":"bilgi:sebze-vitamin"}
+{"q":"Buharda pişirme daha mı iyi?","e":"bilgi:sebze-vitamin"}
+{"q":"Tavuk derisi yenir mi?","e":"bilgi:tavuk-derisi"}
+{"q":"Derili tavuk daha mı yağlı?","e":"bilgi:tavuk-derisi"}
+{"q":"Yağsız kıyma nasıl seçilir?","e":"bilgi:kiyma-secimi"}
+{"q":"Hangi kıyma daha hafif?","e":"bilgi:kiyma-secimi"}
+{"q":"Baklagil ıslatma nasıl yapılır?","e":"bilgi:baklagil-islatma"}
+{"q":"Nohut kaç saat ıslatılır?","e":"bilgi:baklagil-islatma"}
+{"q":"Salataya ne kadar zeytinyağı?","e":"bilgi:salata-sosu"}
+{"q":"Hafif salata sosu nasıl yapılır?","e":"bilgi:salata-sosu"}
+{"q":"Mayonez yerine ne kullanabilirim?","e":"bilgi:hafif-sos"}
+{"q":"Ketçap yerine ne koyabilirim?","e":"bilgi:hafif-sos"}
+{"q":"Evde tatlıyı nasıl hafifletirim?","e":"bilgi:hafif-tatli"}
+{"q":"Şekeri azaltarak tatlı yapılır mı?","e":"bilgi:hafif-tatli"}
+{"q":"Yumurtanın en hafif pişirme şekli ne?","e":"bilgi:yumurta-pisirme"}
+{"q":"Yumurta nasıl pişirilmeli?","e":"bilgi:yumurta-pisirme"}
+{"q":"Mutfak tartısı gerekli mi?","e":"bilgi:mutfak-tartisi"}
+{"q":"Yemekleri tartmalı mıyım?","e":"bilgi:mutfak-tartisi"}
+{"q":"Çiğ mi pişmiş mi tartılır?","e":"bilgi:cig-pismis"}
+{"q":"Çiğken mi tartılır pişmişken mi?","e":"bilgi:cig-pismis"}
+{"q":"Ölçü kapları kaç gram?","e":"bilgi:olcu-kaplari"}
+{"q":"Bir yemek kaşığı kaç gram?","e":"bilgi:olcu-kaplari"}
+{"q":"Su bardağı kaç gram?","e":"bilgi:olcu-kaplari"}
+{"q":"Tencere yemeğinin porsiyonu nasıl hesaplanır?","e":"bilgi:tencere-porsiyon"}
+{"q":"Ev yemeğinin kalorisini nasıl hesaplarım?","e":"bilgi:tencere-porsiyon"}
+{"q":"Yemek buzdolabında kaç gün durur?","e":"bilgi:yemek-saklama"}
+{"q":"Pişmiş yemek nasıl saklanır?","e":"bilgi:yemek-saklama"}
+{"q":"Pilavı nasıl hafif yaparım?","e":"bilgi:pilav-hafif"}
+{"q":"Yağsız pilav olur mu?","e":"bilgi:pilav-hafif"}
+{"q":"Çorbayı nasıl koyulaştırırım?","e":"bilgi:corba-koyulastirma"}
+{"q":"Kremasız çorba nasıl yapılır?","e":"bilgi:corba-koyulastirma"}
+{"q":"Haftada kaç kilo vermek sağlıklı?","e":"bilgi:guvenli-hiz"}
+{"q":"Ayda kaç kilo verilir?","e":"bilgi:guvenli-hiz"}
+{"q":"sağlıklı kilo verme hızı ne","e":"bilgi:guvenli-hiz"}
+{"q":"Hızlı kilo vermenin zararları neler?","e":"bilgi:hizli-kayip-riski"}
+{"q":"Hızlı kilo vermenin riskleri neler?","e":"bilgi:hizli-kayip-riski"}
+{"q":"Çok düşük kalorili diyet zararlı mı?","e":"bilgi:cok-dusuk-kalori"}
+{"q":"Çok az yemenin zararı ne?","e":"bilgi:cok-dusuk-kalori"}
+{"q":"Uygulamanın güvenlik sınırları neler?","e":"bilgi:guvenlik-sinirlari"}
+{"q":"Neden sınır koyuyorsun?","e":"bilgi:guvenlik-sinirlari"}
+{"q":"Diyete başlamadan doktora gitmeli miyim?","e":"bilgi:diyet-doktor"}
+{"q":"Kilo vermeden önce doktora gitmem gerekir mi?","e":"bilgi:diyet-doktor"}
+{"q":"Diyette saç dökülmesi olur mu?","e":"bilgi:sac-dokulmesi"}
+{"q":"Saçlarım dökülüyor, diyetten mi?","e":"bilgi:sac-dokulmesi"}
+{"q":"Diyette halsizlik normal mi?","e":"bilgi:diyette-halsizlik"}
+{"q":"Diyette halsiz hissediyorum","e":"bilgi:diyette-halsizlik"}
+{"q":"Diyette adetim gecikti","e":"bilgi:diyette-adet"}
+{"q":"Diyet adet düzenini bozar mı?","e":"bilgi:diyette-adet"}
+{"q":"Kilo verince deri sarkar mı?","e":"bilgi:deri-sarkmasi"}
+{"q":"Cilt sarkması olur mu?","e":"bilgi:deri-sarkmasi"}
+{"q":"Mide küçültme ameliyatı kimlere yapılır?","e":"bilgi:obezite-cerrahisi"}
+{"q":"Tüp mide nedir?","e":"bilgi:obezite-cerrahisi"}
+{"q":"Obezite ameliyatı olmalı mıyım?","e":"bilgi:obezite-cerrahisi"}
+{"q":"Biraz kilo vermek işe yarar mı?","e":"bilgi:yuzde-bes"}
+{"q":"Birkaç kilo fark eder mi?","e":"bilgi:yuzde-bes"}
+{"q":"Hızlı verilen kilo geri gelir mi?","e":"bilgi:hizli-geri"}
+{"q":"Verilen kilo geri gelir mi?","e":"bilgi:hizli-geri"}
+{"q":"Hastalık kilo vermeyi engeller mi?","e":"bilgi:kilo-veremiyorum-hastalik"}
+{"q":"Her şeyi yapıyorum ama veremiyorum","e":"bilgi:kilo-veremiyorum-hastalik"}
+{"q":"Kilo almak istiyorum","e":"bilgi:kilo-almak"}
+{"q":"Nasıl sağlıklı kilo alırım?","e":"bilgi:kilo-almak"}
+{"q":"Kampanyalı ürünler tuzak mı?","e":"bilgi:kampanya"}
+{"q":"Üç al iki öde almalı mıyım?","e":"bilgi:kampanya"}
+{"q":"Pazara gidiyorum ne alayım?","e":"bilgi:pazar"}
+{"q":"Semt pazarında ne alayım?","e":"bilgi:pazar"}
+{"q":"Son tüketim tarihi ne demek?","e":"bilgi:son-tuketim"}
+{"q":"TETT nedir?","e":"bilgi:son-tuketim"}
+{"q":"Tavsiye edilen tüketim tarihi geçmiş ürün yenir mi?","e":"bilgi:son-tuketim"}
+{"q":"Sporcu içeceği gerekli mi?","e":"bilgi:sporcu-icecegi"}
+{"q":"İzotonik içecek içmeli miyim?","e":"bilgi:sporcu-icecegi"}
+{"q":"Poğaça diyette yenir mi?","e":"bilgi:pogaca-acma"}
+{"q":"Açma kilo aldırır mı?","e":"bilgi:pogaca-acma"}
+{"q":"Kurabiye diyette yenir mi?","e":"bilgi:kek-kurabiye"}
+{"q":"Bisküvi kilo aldırır mı?","e":"bilgi:kek-kurabiye"}
+{"q":"Bitter çikolata sağlıklı mı?","e":"bilgi:cikolata"}
+{"q":"Günde kaç kare çikolata yiyebilirim?","e":"bilgi:cikolata"}
+{"q":"Hurma diyette yenir mi?","e":"bilgi:hurma"}
+{"q":"Günde kaç hurma yiyebilirim?","e":"bilgi:hurma"}
+{"q":"Ton balığı diyette yenir mi?","e":"bilgi:ton-baligi"}
+{"q":"Ton balığı konserve sağlıklı mı?","e":"bilgi:ton-baligi"}
+{"q":"Tereyağı sağlıklı mı?","e":"bilgi:tereyagi"}
+{"q":"Tereyağı diyette kullanılır mı?","e":"bilgi:tereyagi"}
+{"q":"Kuzu eti diyette yenir mi?","e":"bilgi:kuzu-eti"}
+{"q":"Pirzola kilo aldırır mı?","e":"bilgi:kuzu-eti"}
+{"q":"Mangal partisinde ne yemeli?","e":"bilgi:mangal-piknik"}
+{"q":"Pikniğe gidiyorum ne yiyeyim diyet","e":"bilgi:mangal-piknik"}
+{"q":"Smoothie sağlıklı mı?","e":"bilgi:smoothie"}
+{"q":"Smoothie diyette içilir mi?","e":"bilgi:smoothie"}
+{"q":"Fit tatlılar kilo aldırmaz mı?","e":"bilgi:fit-tatli"}
+{"q":"Fit kurabiye kilo yapar mı?","e":"bilgi:fit-tatli"}
+{"q":"Esmer ekmek tam buğday mı?","e":"bilgi:esmer-ekmek"}
+{"q":"Kahverengi ekmek sağlıklı mı?","e":"bilgi:esmer-ekmek"}
+{"q":"Protein bar sağlıklı mı?","e":"bilgi:protein-bar"}
+{"q":"Protein bar kilo aldırır mı?","e":"bilgi:protein-bar"}
+{"q":"Hazır çorba sağlıklı mı?","e":"bilgi:hazir-corba"}
+{"q":"Paket çorba içilir mi?","e":"bilgi:hazir-corba"}
+{"q":"Tarhana çorbası sağlıklı mı?","e":"bilgi:tarhana"}
+{"q":"Tarhana diyette içilir mi?","e":"bilgi:tarhana"}
+{"q":"Dans etmek spor sayılır mı?","e":"bilgi:dans"}
+{"q":"Zumba kilo verdirir mi?","e":"bilgi:dans"}
+{"q":"Ev işleri spor sayılır mı?","e":"bilgi:ev-isleri"}
+{"q":"Temizlik yapmak kalori yakar mı?","e":"bilgi:ev-isleri"}
+{"q":"Merdiven çıkmak spor sayılır mı?","e":"bilgi:merdiven"}
+{"q":"Asansör yerine merdiven kullanmalı mıyım?","e":"bilgi:merdiven"}
+{"q":"İlk ay ne beklemeliyim?","e":"bilgi:ilk-ay"}
+{"q":"İlk ayda ne kadar kilo veririm?","e":"bilgi:ilk-ay"}
+{"q":"İşten yorgun gelince çok yiyorum","e":"bilgi:aksam-yorgun"}
+{"q":"Eve gelince her şeyi yiyorum","e":"bilgi:aksam-yorgun"}
+{"q":"Ailem için ayrı yemek yapmalı mıyım?","e":"bilgi:ayri-yemek"}
+{"q":"Kendime ayrı yemek yapmam gerekir mi?","e":"bilgi:ayri-yemek"}
+{"q":"NOVA ne demek?","e":"bilgi:nova"}
+{"q":"nova ne demek","e":"bilgi:nova"}
+{"q":"nova sınıflaması nedir","e":"bilgi:nova"}
+{"q":"nova grubu ne","e":"bilgi:nova"}
+{"q":"Nutri-Score ne?","e":"bilgi:nutriscore"}
+{"q":"nutri score nedir","e":"bilgi:nutriscore"}
+{"q":"nutriskor ne demek","e":"bilgi:nutriscore"}
+{"q":"nutriscore ne","e":"bilgi:nutriscore"}
+{"q":"Trafik ışığı etiketi nasıl okunur?","e":"bilgi:trafik-isigi"}
+{"q":"trafik isigi etiketi nasil okunur","e":"bilgi:trafik-isigi"}
+{"q":"kırmızı sarı yeşil etiket ne","e":"bilgi:trafik-isigi"}
+{"q":"trafik ışıgı etiketi nası okunur","e":"bilgi:trafik-isigi"}
+{"q":"Paket arkasını nasıl okurum?","e":"bilgi:paket-arkasi"}
+{"q":"paket arkasini nasil okurum","e":"bilgi:paket-arkasi"}
+{"q":"paketin arkasını nası okurum","e":"bilgi:paket-arkasi"}
+{"q":"ambalaj arkası nasıl okunur","e":"bilgi:paket-arkasi"}
+{"q":"Katkı maddesi nedir?","e":"bilgi:katki-maddesi"}
+{"q":"katki maddesi nedir","e":"bilgi:katki-maddesi"}
+{"q":"katkı maddesi ne demek","e":"bilgi:katki-maddesi"}
+{"q":"katkı maddesi nedır","e":"bilgi:katki-maddesi"}
+{"q":"Kabul edilebilir günlük alım ne?","e":"bilgi:adi"}
+{"q":"kabul edilebilir gunluk alim ne","e":"bilgi:adi"}
+{"q":"katkının günlük alım sınırı ne","e":"bilgi:adi"}
+{"q":"Şekersiz ne demek?","e":"bilgi:etiket-sekersiz"}
+{"q":"seker ilavesiz ne demek","e":"bilgi:etiket-sekersiz"}
+{"q":"ilave şekersiz yazıyo ne demek","e":"bilgi:etiket-sekersiz"}
+{"q":"az şekerli ne demek","e":"bilgi:etiket-sekersiz"}
+{"q":"Doğal yazan ürün sağlıklı mı?","e":"bilgi:etiket-dogal"}
+{"q":"dogal yaziyor saglikli mi","e":"bilgi:etiket-dogal"}
+{"q":"katkısız yazıyor ne demek","e":"bilgi:etiket-dogal"}
+{"q":"Palm yağı zararlı mı?","e":"bilgi:palm-yagi"}
+{"q":"palm yagi nedir","e":"bilgi:palm-yagi"}
+{"q":"palmiye yağı ne","e":"bilgi:palm-yagi"}
+{"q":"palm yağı var mı","e":"bilgi:palm-yagi"}
+{"q":"İz miktarda içerebilir ne demek?","e":"bilgi:alerjen-iz"}
+{"q":"iz miktarda icerebilir ne demek","e":"bilgi:alerjen-iz"}
+{"q":"etikette alerjenler nerde yazar","e":"bilgi:alerjen-iz"}
+{"q":"Ürün vegan mı nasıl anlarım?","e":"bilgi:vegan-etiket"}
+{"q":"urun vegan mi nasil anlarim","e":"bilgi:vegan-etiket"}
+{"q":"vegan logosu ne demek","e":"bilgi:vegan-etiket"}
+{"q":"Besin çeşitliliği nedir?","e":"bilgi:besin-cesitliligi"}
+{"q":"besin cesitliligi nedir","e":"bilgi:besin-cesitliligi"}
+{"q":"9 besin grubu neler","e":"bilgi:besin-cesitliligi"}
+{"q":"kaç besin grubu var","e":"bilgi:besin-cesitliligi"}
+{"q":"Öğün başına kaç gram protein?","e":"bilgi:protein-ogun"}
+{"q":"ogun basina kac gram protein","e":"bilgi:protein-ogun"}
+{"q":"her öğünde kç gram protein","e":"bilgi:protein-ogun"}
+{"q":"Tatile gidiyorum","e":"bilgi:tatil-beslenme"}
+{"q":"tatile gidiyorum","e":"bilgi:tatil-beslenme"}
+{"q":"tatilde nasıl beslenmeliyim","e":"bilgi:tatil-beslenme"}
+{"q":"tatilde ne yesem","e":"bilgi:tatil-beslenme"}
+{"q":"Sinemaya gidiyorum","e":"bilgi:sinema"}
+{"q":"sinemaya gidiyorum","e":"bilgi:sinema"}
+{"q":"sinemada ne yesem","e":"bilgi:sinema"}
+{"q":"film izlerken ne yesem","e":"bilgi:sinema"}
+{"q":"Çay demir emilimini azaltır mı?","e":"bilgi:demir-emilim"}
+{"q":"cay demir emilimini azaltirmi","e":"bilgi:demir-emilim"}
+{"q":"c vitamini demiri artırıyo mu","e":"bilgi:demir-emilim"}
+{"q":"Bitkisel demir nasıl daha iyi emilir?","e":"bilgi:demir-emilim"}
+{"q":"Pekmez kansızlığa iyi gelir mi?","e":"bilgi:pekmez-ispanak-demir"}
+{"q":"ispanakta demir cok mu var","e":"bilgi:pekmez-ispanak-demir"}
+{"q":"pekmez demir için yeterli mi ki","e":"bilgi:pekmez-ispanak-demir"}
+{"q":"C vitamini nelerde var?","e":"bilgi:c-vitamini"}
+{"q":"c vitamini kaynaklari neler","e":"bilgi:c-vitamini"}
+{"q":"c vitaminli yiyecekler nelr","e":"bilgi:c-vitamini"}
+{"q":"Vegan beslenmede B12 nereden alınır?","e":"bilgi:b12-vegan"}
+{"q":"veganim b12 icin ne yemeliyim","e":"bilgi:b12-vegan"}
+{"q":"vejetaryenim b12 nelerde var bi söyle","e":"bilgi:b12-vegan"}
+{"q":"Güneşlenmek vitamin sağlar mı?","e":"bilgi:d-vitamini-gunes"}
+{"q":"gunes isigindan vitamin alabilirmiyim","e":"bilgi:d-vitamini-gunes"}
+{"q":"kışın güneş az vitamin yetmiyo mu","e":"bilgi:d-vitamini-gunes"}
+{"q":"Bitkisel kalsiyum kaynakları neler?","e":"bilgi:kalsiyum-bitkisel"}
+{"q":"sut icmeden kalsiyum nasil alirim","e":"bilgi:kalsiyum-bitkisel"}
+{"q":"tahinde kalsiyum var mı ki","e":"bilgi:kalsiyum-bitkisel"}
+{"q":"Magnezyum nelerde var?","e":"bilgi:magnezyum"}
+{"q":"magnezyum ne ise yarar","e":"bilgi:magnezyum"}
+{"q":"magnezyumlu yiyecekler nler","e":"bilgi:magnezyum"}
+{"q":"İyot nelerde var?","e":"bilgi:iyot"}
+{"q":"iyotlu tuz neden onemli","e":"bilgi:iyot"}
+{"q":"iyot ne işe yarıyo","e":"bilgi:iyot"}
+{"q":"Folat nelerde var?","e":"bilgi:folat"}
+{"q":"folik asit ne ise yarar","e":"bilgi:folat"}
+{"q":"folat kaynakları nler","e":"bilgi:folat"}
+{"q":"Çinko nelerde var?","e":"bilgi:cinko"}
+{"q":"cinko ne ise yarar","e":"bilgi:cinko"}
+{"q":"çinkolu besinler nler","e":"bilgi:cinko"}
+{"q":"Ergenlikte nasıl beslenmeli?","e":"bilgi:ergen-beslenme"}
+{"q":"ergenlik doneminde beslenme nasil olmali","e":"bilgi:ergen-beslenme"}
+{"q":"ergen ne yemeli bi söyle","e":"bilgi:ergen-beslenme"}
+{"q":"Yirmili yaşlarda beslenme nasıl olmalı?","e":"bilgi:yirmili-yaslar"}
+{"q":"yirmili yaslarimda neye dikkat etmeliyim","e":"bilgi:yirmili-yaslar"}
+{"q":"20li yaşlarda beslenme nası olmalı","e":"bilgi:yirmili-yaslar"}
+{"q":"Kırklı yaşlarda beslenme nasıl olmalı?","e":"bilgi:kirkli-yaslar"}
+{"q":"kirk yasindan sonra beslenme nasil olmali","e":"bilgi:kirkli-yaslar"}
+{"q":"40 yaşından sonra beslenme nası","e":"bilgi:kirkli-yaslar"}
+{"q":"Menopozda ne yemeli?","e":"bilgi:menopoz-beslenme"}
+{"q":"menopozda beslenme nasil olmali","e":"bilgi:menopoz-beslenme"}
+{"q":"sıcak basmalarına yemek iyi gelir mi","e":"bilgi:menopoz-beslenme"}
+{"q":"Yaşlılarda beslenme nasıl olmalı?","e":"bilgi:yasli-beslenme"}
+{"q":"yaslilar ne kadar su icmeli","e":"bilgi:yasli-beslenme"}
+{"q":"annem yaşlı ne yemeli","e":"bilgi:yasli-beslenme"}
+{"q":"Çocuklarla sağlıklı beslenme nasıl?","e":"bilgi:cocuklu-aile"}
+{"q":"cocuklar icin ayri yemek mi yapmaliyim","e":"bilgi:cocuklu-aile"}
+{"q":"evde cocuk var diyet nası olcak","e":"bilgi:cocuklu-aile"}
+{"q":"Öğün atlamak metabolizmayı yavaşlatır mı?","e":"bilgi:ogun-atla-metabolizma"}
+{"q":"ogun atlarsam metabolizmam yavaslar mi","e":"bilgi:ogun-atla-metabolizma"}
+{"q":"öğün atlama metabolizmayı bozuyo mu","e":"bilgi:ogun-atla-metabolizma"}
+{"q":"Akşam karbonhidrat yenir mi?","e":"bilgi:aksam-karbonhidrat"}
+{"q":"aksamlari karbonhidrat yemek kilo aldirir mi","e":"bilgi:aksam-karbonhidrat"}
+{"q":"akşam pilav yenir mi ya","e":"bilgi:aksam-karbonhidrat"}
+{"q":"Mikrodalga zararlı mı?","e":"bilgi:mikrodalga"}
+{"q":"mikrodalga vitaminleri oldururmu","e":"bilgi:mikrodalga"}
+{"q":"mikrodalgada ısıtmak zararlı mı ki","e":"bilgi:mikrodalga"}
+{"q":"Esmer şeker daha sağlıklı mı?","e":"bilgi:esmer-seker"}
+{"q":"esmer seker kilo aldirir mi","e":"bilgi:esmer-seker"}
+{"q":"esmer şekerin kalorisi az mı ya","e":"bilgi:esmer-seker"}
+{"q":"Buğulama sağlıklı mı?","e":"bilgi:bugulama"}
+{"q":"haslamak saglikli mi","e":"bilgi:bugulama"}
+{"q":"buğulama nedir bi anlat","e":"bilgi:bugulama"}
+{"q":"Izgara sağlıklı mı?","e":"bilgi:izgara"}
+{"q":"izgarada yanmis et zararli mi","e":"bilgi:izgara"}
+{"q":"mangalda yanan yerler zararlı mı ki","e":"bilgi:izgara"}
+{"q":"Fırında pişirmek sağlıklı mı?","e":"bilgi:firin-pisirme"}
+{"q":"firinda yagsiz nasil pisiririm","e":"bilgi:firin-pisirme"}
+{"q":"fırın tepsisine ne kdr yağ","e":"bilgi:firin-pisirme"}
+{"q":"Sote yöntemi nedir?","e":"bilgi:sote-tava"}
+{"q":"tavada az yagla nasil pisiririm","e":"bilgi:sote-tava"}
+{"q":"yapışmaz tavada yağsız olur mu","e":"bilgi:sote-tava"}
+{"q":"Hava fritözünde ne pişirebilirim?","e":"bilgi:hava-fritozu-ipucu"}
+{"q":"airfryerda ne pisirilir","e":"bilgi:hava-fritozu-ipucu"}
+{"q":"hava fritözüne ne kdr yağ","e":"bilgi:hava-fritozu-ipucu"}
+{"q":"Yağı nasıl ölçerim?","e":"bilgi:yag-olcme"}
+{"q":"yag nasil olculur","e":"bilgi:yag-olcme"}
+{"q":"yağ spreyi işe yarıyo mu","e":"bilgi:yag-olcme"}
+{"q":"Sushi diyete uygun mu?","e":"bilgi:uzakdogu"}
+{"q":"uzak dogu yemekleri diyete uygun mu","e":"bilgi:uzakdogu"}
+{"q":"susi yiyebilirmiyim diyetteyim","e":"bilgi:uzakdogu"}
+{"q":"Tatlıcıda ne seçmeli?","e":"bilgi:tatlici"}
+{"q":"tatlicida ne yesem","e":"bilgi:tatlici"}
+{"q":"tatlıcıya gidiyoz ne yicem","e":"bilgi:tatlici"}
+{"q":"Kahve zincirinde ne içmeli?","e":"bilgi:kahve-zinciri"}
+{"q":"kahve zincirlerinde ne secmeliyim","e":"bilgi:kahve-zinciri"}
+{"q":"kahve zincirinde ne içsem bi söyle","e":"bilgi:kahve-zinciri"}
+{"q":"Meyhanede ne yemeli?","e":"bilgi:meyhane"}
+{"q":"meyhaneye gidiyorum ne yiyeyim","e":"bilgi:meyhane"}
+{"q":"rakı sofrası nası olmalı","e":"bilgi:meyhane"}
+{"q":"Kokoreç yiyebilir miyim?","e":"bilgi:kokorec"}
+{"q":"kokorec diyette yenir mi","e":"bilgi:kokorec"}
+{"q":"kokoreç kilo aldırıo mu","e":"bilgi:kokorec"}
+{"q":"Spor yapıyorum, karbonhidrat ne kadar önemli?","e":"bilgi:sporcu-karbonhidrat"}
+{"q":"antrenman icin karbonhidrat gerekli mi","e":"bilgi:sporcu-karbonhidrat"}
+{"q":"koşucu karbonhidrat yemeli mi","e":"bilgi:sporcu-karbonhidrat"}
+{"q":"Kreatin nedir?","e":"bilgi:kreatin"}
+{"q":"kreatin zararli mi","e":"bilgi:kreatin"}
+{"q":"kreatin kullansam kilo yapar mı","e":"bilgi:kreatin"}
+{"q":"Elektrolit nedir?","e":"bilgi:elektrolit"}
+{"q":"elektrolit kaybi nasil olur","e":"bilgi:elektrolit"}
+{"q":"elektrolit almalımıyım","e":"bilgi:elektrolit"}
+{"q":"Antrenmandan sonra hemen protein şart mı?","e":"bilgi:anabolik-pencere"}
+{"q":"anabolik pencere nedir","e":"bilgi:anabolik-pencere"}
+{"q":"spordan sonra hemen protein almazsam ne olur","e":"bilgi:anabolik-pencere"}
+{"q":"Çok spor yapıp az yiyorum, sorun olur mu?","e":"bilgi:enerji-yetersizligi"}
+{"q":"cok spor yapip az yemek zararli mi","e":"bilgi:enerji-yetersizligi"}
+{"q":"spor yapıyom ama az yiyorum","e":"bilgi:enerji-yetersizligi"}
+{"q":"Kahve uykumu etkiler mi?","e":"bilgi:kafein-uyku"}
+{"q":"kafein uykuyu bozar mi","e":"bilgi:kafein-uyku"}
+{"q":"yatmadan kç saat önce kahve içmemeli","e":"bilgi:kafein-uyku"}
+{"q":"Kafein nelerde var?","e":"bilgi:kafein-kaynaklari"}
+{"q":"cayda kafein var mi","e":"bilgi:kafein-kaynaklari"}
+{"q":"kafeinli içecekler nler","e":"bilgi:kafein-kaynaklari"}
+{"q":"Hamilelikte kahve içilir mi?","e":"bilgi:kafein-hamilelik"}
+{"q":"hamileyken kafein ne kadar","e":"bilgi:kafein-hamilelik"}
+{"q":"emzirirken kahve içebilirmiyim","e":"bilgi:kafein-hamilelik"}
+{"q":"Kahveyi nasıl bırakırım?","e":"bilgi:kafein-birakma"}
+{"q":"kafein yoksunlugu ne kadar surer","e":"bilgi:kafein-birakma"}
+{"q":"kahveyi azaltmak istiyom","e":"bilgi:kafein-birakma"}
+{"q":"Alkol iştah açar mı?","e":"bilgi:alkol-istah"}
+{"q":"ictikten sonra cok acikiyorum neden","e":"bilgi:alkol-istah"}
+{"q":"içince acıkıyorum niye","e":"bilgi:alkol-istah"}
+{"q":"Hangi içki daha az kalorili?","e":"bilgi:icki-secimi"}
+{"q":"kokteyl kalorisi yuksek mi","e":"bilgi:icki-secimi"}
+{"q":"en az kalorili içki hangisi","e":"bilgi:icki-secimi"}
+{"q":"Akşamdan kalmaya ne iyi gelir?","e":"bilgi:aksamdan-kalma"}
+{"q":"aksamdan kalmayim ne yemeliyim","e":"bilgi:aksamdan-kalma"}
+{"q":"akşamdan kalma ne yemeli bi söyle","e":"bilgi:aksamdan-kalma"}
+{"q":"Uykusuzken neden acıkıyorum?","e":"bilgi:uyku-istah"}
+{"q":"uykusuz kalinca cok yiyorum","e":"bilgi:uyku-istah"}
+{"q":"az uyuyunca acıkıyom niye","e":"bilgi:uyku-istah"}
+{"q":"Kışın ne kadar su içmeliyim?","e":"bilgi:su-soguk-hava"}
+{"q":"soguk havada su icmek gerekir mi","e":"bilgi:su-soguk-hava"}
+{"q":"kışın susamıyom su içmem lazım mı","e":"bilgi:su-soguk-hava"}
+{"q":"Sıcak havada nasıl beslenmeli?","e":"bilgi:sicak-hava-beslenme"}
+{"q":"yazin ne yemeli","e":"bilgi:sicak-hava-beslenme"}
+{"q":"sıcaklarda ne yesem bi öneri","e":"bilgi:sicak-hava-beslenme"}
+{"q":"Kışın nasıl beslenmeli?","e":"bilgi:soguk-hava-beslenme"}
+{"q":"soguk havada ne yemeli","e":"bilgi:soguk-hava-beslenme"}
+{"q":"kış beslenmesi nası olmalı","e":"bilgi:soguk-hava-beslenme"}
+{"q":"Masa başında ne yemeli?","e":"bilgi:masa-basi"}
+{"q":"masa basi calisiyorum ne yemeliyim","e":"bilgi:masa-basi"}
+{"q":"ofiste nasıl beslenmeli bi söyle","e":"bilgi:masa-basi"}
+{"q":"Toplantıda ikram gelince ne yapayım?","e":"bilgi:toplanti-ikrami"}
+{"q":"ofiste kek getirdiler ne yapayim","e":"bilgi:toplanti-ikrami"}
+{"q":"işe tatlı getirmişler yiyim mi","e":"bilgi:toplanti-ikrami"}
+{"q":"Öğrenciyken nasıl ucuz beslenirim?","e":"bilgi:ogrenci-butce"}
+{"q":"ogrenciyim param az nasil beslenirim","e":"bilgi:ogrenci-butce"}
+{"q":"öğrenci bütçesiyle nası beslenirim","e":"bilgi:ogrenci-butce"}
+{"q":"Sınav döneminde ne yemeli?","e":"bilgi:sinav-donemi"}
+{"q":"sinava calisirken ne yemeliyim","e":"bilgi:sinav-donemi"}
+{"q":"sınav sabahı kahvaltı nası olmalı","e":"bilgi:sinav-donemi"}
+{"q":"Beslenme çantasına ne koymalı?","e":"bilgi:beslenme-cantasi"}
+{"q":"cocuga okula ne koysam","e":"bilgi:beslenme-cantasi"}
+{"q":"beslenme çantası fikir verir misin bi","e":"bilgi:beslenme-cantasi"}
+{"q":"Spordan önce kahve içmek iyi mi?","e":"bilgi:spor-kafein"}
+{"q":"antrenmandan once kahve icilir mi","e":"bilgi:spor-kafein"}
+{"q":"pre workout kullansam mı","e":"bilgi:spor-kafein"}
+{"q":"Grip olunca ne yemeli?","e":"bilgi:hastayken-beslenme"}
+{"q":"hastayken istahim yok ne yiyim","e":"bilgi:hastayken-beslenme"}
+{"q":"soğuk algınlığında ne yemeli bi söyle","e":"bilgi:hastayken-beslenme"}
+{"q":"Ucuz protein kaynakları neler?","e":"bilgi:ucuz-protein"}
+{"q":"ekonomik protein kaynagi ne","e":"bilgi:ucuz-protein"}
+{"q":"et pahalı protein nerden alıcam","e":"bilgi:ucuz-protein"}
+{"q":"Donmuş et nasıl çözdürülür?","e":"bilgi:cozdurme"}
+{"q":"cozdurulen et tekrar dondurulur mu","e":"bilgi:cozdurme"}
+{"q":"eti buzdolabında mı çözdürcem","e":"bilgi:cozdurme"}
+{"q":"Alışveriş listesi nasıl hazırlanır?","e":"bilgi:alisveris-listesi-hazirla"}
+{"q":"market listesi nasil hazirlarim","e":"bilgi:alisveris-listesi-hazirla"}
+{"q":"listeyle alışveriş nası yapılır","e":"bilgi:alisveris-listesi-hazirla"}
+{"q":"Kurban eti nasıl saklanır?","e":"bilgi:kurban-eti"}
+{"q":"kurban eti kilo aldirir mi","e":"bilgi:kurban-eti"}
+{"q":"kurban etini dondurmalı mıyım bi söyle","e":"bilgi:kurban-eti"}
+{"q":"Şeker Bayramında ikramlarla nasıl başa çıkarım?","e":"bilgi:bayram-sekeri"}
+{"q":"bayram sekerleri cok kalorili mi","e":"bilgi:bayram-sekeri"}
+{"q":"şeker bayramında ne yemeli bi söyle","e":"bilgi:bayram-sekeri"}
+{"q":"Düğünüm yaklaşıyor, nasıl kilo vermeliyim?","e":"bilgi:dugun-oncesi"}
+{"q":"gelinlik icin zayiflamam lazim","e":"bilgi:dugun-oncesi"}
+{"q":"düğüne kadar kilo vercem nası","e":"bilgi:dugun-oncesi"}
+{"q":"Misafirim gelecek, ne ikram etsem?","e":"bilgi:misafir-agirlama"}
+{"q":"eve misafir gelecek sofrayi nasil hafif kurarim","e":"bilgi:misafir-agirlama"}
+{"q":"misafir ağırlarken diyet nası olcak","e":"bilgi:misafir-agirlama"}
+{"q":"Beklenen yol ne demek?","e":"bilgi:beklenen-yol"}
+{"q":"beklenen yol ne demek","e":"bilgi:beklenen-yol"}
+{"q":"beklenen yolum ne","e":"bilgi:beklenen-yol"}
+{"q":"Trend neden tartıdan farklı?","e":"bilgi:trend-tarti-farki"}
+{"q":"trend neden tartidan farkli","e":"bilgi:trend-tarti-farki"}
+{"q":"tartı ile trend farkı ne","e":"bilgi:trend-tarti-farki"}
+{"q":"merhaba","e":"n:selam"}
+{"q":"Merhabaa","e":"n:selam"}
+{"q":"slm","e":"n:selam"}
+{"q":"mrb","e":"n:selam"}
+{"q":"selam 👋","e":"n:selam"}
+{"q":"SELAM","e":"n:selam"}
+{"q":"günaydın","e":"n:selam"}
+{"q":"gunaydin","e":"n:selam"}
+{"q":"Günaydın ☀️","e":"n:selam"}
+{"q":"iyi akşamlar","e":"n:selam"}
+{"q":"iyi aksamlar","e":"n:selam"}
+{"q":"selamlar","e":"n:selam"}
+{"q":"selaaam","e":"n:selam"}
+{"q":"hey","e":"n:selam"}
+{"q":"sa","e":"n:selam"}
+{"q":"selamün aleyküm","e":"n:selam"}
+{"q":"as","e":"n:selam"}
+{"q":"Mebran selam","e":"n:selam"}
+{"q":"merhaba Mebran","e":"n:selam"}
+{"q":"Mebran","e":"n:selam"}
+{"q":"hayırlı sabahlar","e":"n:selam"}
+{"q":"hayirli aksamlar","e":"n:selam"}
+{"q":"iyi günler","e":"n:selam"}
+{"q":"merhabalar efendim","e":"n:selam"}
+{"q":"heyy","e":"n:selam"}
+{"q":"meraba","e":"n:selam"}
+{"q":"nasılsın","e":"n:nasilsin"}
+{"q":"nasilsin","e":"n:nasilsin"}
+{"q":"nbr","e":"n:nasilsin"}
+{"q":"naber","e":"n:nasilsin"}
+{"q":"naber abi","e":"n:nasilsin"}
+{"q":"nası gidiyo","e":"n:nasilsin"}
+{"q":"nasılsın bakalım","e":"n:nasilsin"}
+{"q":"ne var ne yok","e":"n:nasilsin"}
+{"q":"napıyosun nasılsın","e":"n:nasilsin|neYapiyorsun"}
+{"q":"slm nasılsın","e":"n:nasilsin"}
+{"q":"mrb naber","e":"n:nasilsin"}
+{"q":"iyi misin","e":"n:nasilsin"}
+{"q":"keyifler nasıl","e":"n:nasilsin"}
+{"q":"naslsn","e":"n:nasilsin"}
+{"q":"nasılsınız","e":"n:nasilsin"}
+{"q":"ne haber","e":"n:nasilsin"}
+{"q":"Mebran nasılsın","e":"n:nasilsin"}
+{"q":"nasilsin ya","e":"n:nasilsin"}
+{"q":"nabıyon","e":"n:neYapiyorsun"}
+{"q":"iyiyim","e":"n:iyiyim"}
+{"q":"iyiyim sen","e":"n:iyiyim"}
+{"q":"ben de iyiyim","e":"n:iyiyim"}
+{"q":"fena değil","e":"n:iyiyim"}
+{"q":"idare eder","e":"n:iyiyim|ruhKaydi"}
+{"q":"süperim","e":"n:iyiyim"}
+{"q":"bomba gibiyim","e":"n:iyiyim"}
+{"q":"iyiyim tşk","e":"n:iyiyim"}
+{"q":"gayet iyiyim","e":"n:iyiyim"}
+{"q":"harikayım bugün","e":"n:iyiyim"}
+{"q":"tamam","e":"n:onay"}
+{"q":"tmm","e":"n:onay"}
+{"q":"ok","e":"n:onay"}
+{"q":"peki","e":"n:onay"}
+{"q":"aynen","e":"n:onay"}
+{"q":"tamamdır","e":"n:onay|tesekkur"}
+{"q":"okey","e":"n:onay"}
+{"q":"ne yapıyorsun","e":"n:neYapiyorsun"}
+{"q":"napıyosun","e":"n:neYapiyorsun"}
+{"q":"napiyon","e":"n:neYapiyorsun"}
+{"q":"ne yapıyon","e":"n:neYapiyorsun"}
+{"q":"meşgul müsün","e":"n:neYapiyorsun"}
+{"q":"boş musun","e":"n:neYapiyorsun"}
+{"q":"ne işle meşgulsün","e":"n:neYapiyorsun"}
+{"q":"teşekkürler","e":"n:tesekkur"}
+{"q":"tşk","e":"n:tesekkur"}
+{"q":"tsk","e":"n:tesekkur"}
+{"q":"tşkler","e":"n:tesekkur"}
+{"q":"sağol","e":"n:tesekkur"}
+{"q":"saol","e":"n:tesekkur"}
+{"q":"eyvallah","e":"n:tesekkur"}
+{"q":"teşekkür ederim","e":"n:tesekkur"}
+{"q":"cok tesekkurler","e":"n:tesekkur"}
+{"q":"eline sağlık","e":"n:tesekkur"}
+{"q":"tesekkurler 🙏","e":"n:tesekkur"}
+{"q":"sağ olasın","e":"n:tesekkur"}
+{"q":"mersi","e":"n:tesekkur"}
+{"q":"çok sağol abi","e":"n:tesekkur"}
+{"q":"teşekkür","e":"n:tesekkur"}
+{"q":"tesekkur ederim yardimin icin","e":"n:tesekkur"}
+{"q":"görüşürüz","e":"n:veda"}
+{"q":"gorusuruz","e":"n:veda"}
+{"q":"hoşça kal","e":"n:veda"}
+{"q":"bay bay","e":"n:veda"}
+{"q":"bb","e":"n:veda"}
+{"q":"iyi geceler","e":"n:veda"}
+{"q":"ben kaçıyorum","e":"n:veda"}
+{"q":"sonra konuşuruz","e":"n:veda"}
+{"q":"kendine iyi bak","e":"n:veda"}
+{"q":"görüşmek üzere","e":"n:veda"}
+{"q":"hadi bye","e":"n:veda"}
+{"q":"tatlısın","e":"n:iltifat"}
+{"q":"çok tatlısın","e":"n:iltifat"}
+{"q":"harikasın","e":"n:iltifat"}
+{"q":"süpersin","e":"n:iltifat"}
+{"q":"zekisin","e":"n:iltifat"}
+{"q":"iyi ki varsın","e":"n:iltifat"}
+{"q":"efsanesin","e":"n:iltifat"}
+{"q":"aferin sana","e":"n:iltifat"}
+{"q":"bravo","e":"n:iltifat"}
+{"q":"çok yardımcısın","e":"n:iltifat"}
+{"q":"helal olsun","e":"n:iltifat"}
+{"q":"aptalsın","e":"n:hakaret"}
+{"q":"salak","e":"n:hakaret"}
+{"q":"işe yaramıyorsun","e":"n:hakaret"}
+{"q":"berbatsın","e":"n:hakaret"}
+{"q":"hiçbir şey bilmiyorsun","e":"n:hakaret"}
+{"q":"saçmalama","e":"n:hakaret"}
+{"q":"seni seviyorum","e":"n:sevgi"}
+{"q":"seni sevıyorum","e":"n:sevgi"}
+{"q":"benimle evlenir misin","e":"n:sevgi"}
+{"q":"seni özledim","e":"n:sevgi"}
+{"q":"beni seviyor musun","e":"n:sevgi"}
+{"q":"sıkıldım","e":"n:sikildim"}
+{"q":"sikildim","e":"n:sikildim"}
+{"q":"çok sıkıldım yaa","e":"n:sikildim"}
+{"q":"canım sıkılıyor","e":"n:sikildim"}
+{"q":"eğlendir beni","e":"n:sikildim"}
+{"q":"vakit geçmiyor","e":"n:sikildim"}
+{"q":"moralim bozuk","e":"n:moral"}
+{"q":"moralim bozuk bugün","e":"n:moral"}
+{"q":"üzgünüm","e":"n:moral"}
+{"q":"mutsuzum","e":"n:moral"}
+{"q":"motivasyonum yok","e":"n:moral"}
+{"q":"kendimi kötü hissediyorum","e":"n:moral"}
+{"q":"stresliyim","e":"n:moral"}
+{"q":"başaramıyorum","e":"n:moral"}
+{"q":"hiç hevesim yok","e":"n:moral"}
+{"q":"kendimi beğenmiyorum","e":"n:moral"}
+{"q":"yorgunum","e":"n:yorgun"}
+{"q":"çok yoruldum","e":"n:yorgun"}
+{"q":"bitkinim","e":"n:yorgun"}
+{"q":"enerjim yok","e":"n:yorgun"}
+{"q":"halsizim","e":"n:yorgun"}
+{"q":"tükendim bugün","e":"n:yorgun"}
+{"q":"acım","e":"n:acim"}
+{"q":"çok acıktım","e":"n:acim"}
+{"q":"karnım aç","e":"n:acim"}
+{"q":"aciktim","e":"n:acim"}
+{"q":"sürekli acıkıyorum","e":"n:acim"}
+{"q":"midem kazınıyor","e":"n:acim"}
+{"q":"canım tatlı çekti","e":"n:tatliCekti"}
+{"q":"tatlı krizi","e":"n:tatliCekti"}
+{"q":"canım çikolata istiyor","e":"n:tatliCekti"}
+{"q":"tatli istiyorum","e":"n:tatliCekti"}
+{"q":"canım cips çekti","e":"n:tatliCekti"}
+{"q":"şaka yap","e":"n:saka"}
+{"q":"saka yap","e":"n:saka"}
+{"q":"beni güldür","e":"n:saka"}
+{"q":"espri yap","e":"n:saka"}
+{"q":"komik bir şey söyle","e":"n:saka"}
+{"q":"bana bir şey söyle","e":"n:birSeySoyle"}
+{"q":"bi şey söyle","e":"n:birSeySoyle"}
+{"q":"ilginç bir şey anlat","e":"n:birSeySoyle"}
+{"q":"beni şaşırt","e":"n:birSeySoyle"}
+{"q":"konuş benimle","e":"n:birSeySoyle"}
+{"q":"sen kimsin","e":"n:kimsin"}
+{"q":"adın ne","e":"n:kimsin"}
+{"q":"kimsin sen","e":"n:kimsin"}
+{"q":"kendini tanıt","e":"n:kimsin"}
+{"q":"ismin ne senin","e":"n:kimsin"}
+{"q":"seni kim yaptı","e":"n:kimYapti"}
+{"q":"seni kim yaptı?","e":"n:kimYapti"}
+{"q":"kim yaptı seni","e":"n:kimYapti"}
+{"q":"seni kim yazdı","e":"n:kimYapti"}
+{"q":"yaratıcın kim","e":"n:kimYapti"}
+{"q":"seni kim geliştirdi","e":"n:kimYapti"}
+{"q":"uyuyor musun","e":"n:uyuyorMusun"}
+{"q":"orda mısın","e":"n:uyuyorMusun"}
+{"q":"burada mısın","e":"n:uyuyorMusun"}
+{"q":"uyanık mısın","e":"n:uyuyorMusun"}
+{"q":"gerçek misin","e":"n:gercekMisin"}
+{"q":"duyguların var mı","e":"n:gercekMisin"}
+{"q":"canlı mısın","e":"n:gercekMisin"}
+{"q":"hava nasıl","e":"n:hava"}
+{"q":"hava durumu","e":"n:hava"}
+{"q":"yarın yağmur yağacak mı","e":"n:hava"}
+{"q":"bugün hava soğuk mu","e":"n:hava"}
+{"q":"saat kaç","e":"n:saat"}
+{"q":"saat kac","e":"n:saat"}
+{"q":"şu an saat kaç","e":"n:saat"}
+{"q":"bugün günlerden ne","e":"n:gun"}
+{"q":"ayın kaçı","e":"n:gun"}
+{"q":"bugünün tarihi ne","e":"n:gun"}
+{"q":"yapay zeka mısın","e":"n:yapayZeka"}
+{"q":"robot musun","e":"n:yapayZeka"}
+{"q":"chatgpt misin","e":"n:yapayZeka"}
+{"q":"bot musun sen","e":"n:yapayZeka"}
+{"q":"sen yapay zekamısın","e":"n:yapayZeka"}
+{"q":"verilerim nerede","e":"n:gizlilik"}
+{"q":"verilerim güvende mi","e":"n:gizlilik"}
+{"q":"kim görebilir yazdıklarımı","e":"n:gizlilik"}
+{"q":"internete gönderiyor musun","e":"n:gizlilik"}
+{"q":"ne yapabilirsin","e":"n:yardim"}
+{"q":"neler yapabilirsin","e":"n:yardim"}
+{"q":"neler sorabilirim","e":"n:yardim"}
+{"q":"yardım","e":"n:yardim"}
+{"q":"nasıl kullanırım seni","e":"n:yardim"}
+{"q":"ne işe yarıyorsun","e":"n:yardim"}
+{"q":"ya sen nasılsın","e":"n:nasilsin"}
+{"q":"sabah şerifleriniz hayrolsun","e":"n:selam"}
+{"q":"hello","e":"n:selam"}
+{"q":"abi selam","e":"n:selam"}
+{"q":"eyw","e":"n:tesekkur"}
+{"q":"çok sağ ol","e":"n:tesekkur"}
+{"q":"saol kanka","e":"n:tesekkur"}
+{"q":"iyi geceler tatlı rüyalar","e":"n:veda"}
+{"q":"yatıyorum ben","e":"n:veda"}
+{"q":"sohbeti temizle","e":"n:temizle"}
+{"q":"geçmişi sil","e":"n:temizle"}
+{"q":"konuşmayı sil","e":"n:temizle"}
+{"q":"uyuyamıyorum","e":"n:uyuyamiyorum"}
+{"q":"uyuyamiyorum ya","e":"n:uyuyamiyorum"}
+{"q":"uykum kaçtı","e":"n:uyuyamiyorum"}
+{"q":"bir türlü uyuyamıyorum","e":"n:uyuyamiyorum"}
+{"q":"gece uyku tutmuyor","e":"n:uyuyamiyorum"}
+{"q":"uyku gelmiyor","e":"n:uyuyamiyorum"}
+{"q":"uykusuzluk çekiyorum","e":"n:uyuyamiyorum"}
+{"q":"canım sıkkın","e":"n:canimSikkin"}
+{"q":"canim sikkin bugun","e":"n:canimSikkin"}
+{"q":"biraz canım sıkkın","e":"n:canimSikkin"}
+{"q":"keyfim kaçtı","e":"n:canimSikkin"}
+{"q":"içim daraldı","e":"n:canimSikkin"}
+{"q":"bugün canım sıkkın ya","e":"n:canimSikkin"}
+{"q":"kaç yaşındasın","e":"n:kacYasinda"}
+{"q":"kac yasindasin","e":"n:kacYasinda"}
+{"q":"yaşın kaç","e":"n:kacYasinda"}
+{"q":"ne zaman doğdun","e":"n:kacYasinda"}
+{"q":"kaç yaşındasın sen","e":"n:kacYasinda"}
+{"q":"en sevdiğin yemek ne","e":"n:sevdigiYemek"}
+{"q":"en sevdigin yemek","e":"n:sevdigiYemek"}
+{"q":"sen ne yemeyi seversin","e":"n:sevdigiYemek"}
+{"q":"en sevdiğin yemek hangisi","e":"n:sevdigiYemek"}
+{"q":"hangi yemeği seversin","e":"n:sevdigiYemek"}
+{"q":"fıkra anlat","e":"n:fikra"}
+{"q":"fikra anlat","e":"n:fikra"}
+{"q":"bi fıkra anlat","e":"n:fikra"}
+{"q":"bir fıkra daha","e":"n:fikra"}
+{"q":"temel fıkrası anlat","e":"n:fikra"}
+{"q":"fıkra bilir misin","e":"n:fikra"}
+{"q":"bilmece sor","e":"n:bilmece"}
+{"q":"bana bilmece sor","e":"n:bilmece"}
+{"q":"bi bilmece","e":"n:bilmece"}
+{"q":"bilmece bilir misin","e":"n:bilmece"}
+{"q":"bilmece sorsana","e":"n:bilmece"}
+{"q":"hahaha","e":"n:gulme"}
+{"q":"😂😂","e":"n:gulme"}
+{"q":"jsjsjs","e":"n:gulme"}
+{"q":"ahahah çok iyi","e":"n:gulme"}
+{"q":"lol","e":"n:gulme"}
+{"q":"hshshs","e":"n:gulme"}
+{"q":"pardon yanlış yazdım","e":"n:ozur"}
+{"q":"özür dilerim","e":"n:ozur"}
+{"q":"kusura bakma","e":"n:ozur"}
+{"q":"pardon","e":"n:ozur"}
+{"q":"kısa anlat","e":"n:uzunluk"}
+{"q":"daha kısa yaz","e":"n:uzunluk"}
+{"q":"kısa kes","e":"n:uzunluk"}
+{"q":"daha detaylı anlat","e":"n:uzunluk"}
+{"q":"detaylı anlat","e":"n:uzunluk"}
+{"q":"uzun uzun anlat","e":"n:uzunluk"}
+{"q":"Mebran'ya öğret","e":"n:ogret"}
+{"q":"anlamadığın cümleler","e":"n:ogret"}
+{"q":"neleri anlamadın","e":"n:ogret"}
+{"q":"sana öğreteyim","e":"n:ogret"}
+{"q":"bugün ne yapayım","e":"n:bugunNe"}
+{"q":"bugun ne yapim","e":"n:bugunNe"}
+{"q":"naapim","e":"n:bugunNe"}
+{"q":"napıyım bugün","e":"n:bugunNe"}
+{"q":"ne yapmalıyım","e":"n:bugunNe"}
+{"q":"yol göster","e":"n:bugunNe"}
+{"q":"nereden başlayayım","e":"n:bugunNe"}
+{"q":"sırada ne var","e":"n:bugunNe"}
+{"q":"bugünkü planım ne","e":"n:bugunNe"}
+{"q":"bi tavsiye ver","e":"n:bugunNe"}
+{"q":"bugün için ne önerirsin","e":"n:bugunNe"}
+{"q":"şimdi ne yapsam","e":"n:bugunNe"}
+{"q":"bugünün görevi ne","e":"n:bugunNe"}
+{"q":"Mebran bugün ne yapayım","e":"n:bugunNe"}
+{"q":"kaç kalorim kaldı","e":"n:kalanKalori"}
+{"q":"kac kalorim kaldi","e":"n:kalanKalori"}
+{"q":"kç kalori kaldı","e":"n:kalanKalori"}
+{"q":"kalan kalori","e":"n:kalanKalori"}
+{"q":"ne kadar daha yiyebilirim","e":"n:kalanKalori"}
+{"q":"bugün kaç kalori yedim","e":"n:kalanKalori"}
+{"q":"kalorim ne durumda","e":"n:kalanKalori"}
+{"q":"günlük kalori hedefim kaç","e":"n:kalanKalori"}
+{"q":"kalori hakkım kaldı mı","e":"n:kalanKalori"}
+{"q":"bu akşam için kaç kalorim var","e":"n:kalanKalori"}
+{"q":"kcal kaldı mı","e":"n:kalanKalori"}
+{"q":"limitim ne","e":"n:kalanKalori"}
+{"q":"kaç kalori kaldı abi","e":"n:kalanKalori"}
+{"q":"KAÇ KALORİM KALDI","e":"n:kalanKalori"}
+{"q":"kalorim yetiyor mu","e":"n:kalanKalori"}
+{"q":"daha ne kadar yiyebilirim bugün","e":"n:kalanKalori"}
+{"q":"suyum ne durumda","e":"n:su"}
+{"q":"ne kadar su içtim","e":"n:su"}
+{"q":"kaç bardak su içmeliyim","e":"n:su"}
+{"q":"yeterince su içtim mi","e":"n:su"}
+{"q":"günde kaç litre su","e":"n:su"}
+{"q":"su hedefim ne","e":"n:su"}
+{"q":"bugün su içtim mi","e":"n:su"}
+{"q":"suyum yetti mi","e":"n:su"}
+{"q":"su durumum","e":"n:su"}
+{"q":"bugün ne yedim","e":"n:ogunDurum"}
+{"q":"ne yedim bugün","e":"n:ogunDurum"}
+{"q":"öğünlerim ne durumda","e":"n:ogunDurum"}
+{"q":"kahvaltı yazdım mı","e":"n:ogunDurum"}
+{"q":"bugün yediklerim","e":"n:ogunDurum"}
+{"q":"hangi öğünleri yazdım","e":"n:ogunDurum"}
+{"q":"dün ne yedim","e":"n:ogunDurum"}
+{"q":"su içmem lazım mı","e":"n:su"}
+{"q":"bugün kaç bardak içtim","e":"n:su"}
+{"q":"su ictim mi bugun","e":"n:su"}
+{"q":"kalorim bitti mi","e":"n:kalanKalori"}
+{"q":"bugün ne kadar yedim","e":"n:kalanKalori"}
+{"q":"ne yapmam lazım şimdi","e":"n:bugunNe"}
+{"q":"bana bugün için bi yol göster","e":"n:bugunNe"}
+{"q":"koçum bugün ne yapıyoruz","e":"n:bugunNe"}
+{"q":"2 yumurta 1 simit yedim","e":"n:yazKayit"}
+{"q":"bi kase mercimek çorbası içtim","e":"n:yazKayit"}
+{"q":"öğlen tavuk döner yedim","e":"n:yazKayit"}
+{"q":"1 elma yedim","e":"n:yazKayit"}
+{"q":"kahvaltıda 2 yumurta ve peynir yedim","e":"n:yazKayit"}
+{"q":"akşam mercimek çorbası içtim","e":"n:yazKayit"}
+{"q":"bir bardak ayran içtim","e":"n:yazKayit"}
+{"q":"3 ceviz yedim","e":"n:yazKayit"}
+{"q":"1 dilim ekmek ekle","e":"n:yazKayit"}
+{"q":"bir muz yedim","e":"n:yazKayit"}
+{"q":"yarım simit yedim","e":"n:yazKayit"}
+{"q":"bir kase yoğurt yedim","e":"n:yazKayit"}
+{"q":"menemen yedim kahvaltıda","e":"n:yazKayit"}
+{"q":"bir tabak pilav yedim","e":"n:yazKayit"}
+{"q":"2 dilim pizza yedim","e":"n:yazKayit"}
+{"q":"kahvaltıya 1 yumurta yaz","e":"n:yazKayit"}
+{"q":"dışarıdayım ne yesem","e":"n:disarida"}
+{"q":"kebapçıdayım","e":"n:disarida"}
+{"q":"kebapcidayim ne yiyim","e":"n:disarida"}
+{"q":"restorandayım","e":"n:disarida"}
+{"q":"fast food yiyeceğim","e":"n:disarida"}
+{"q":"lokantadayım ne yesem","e":"n:disarida"}
+{"q":"pidecideyim","e":"n:disarida"}
+{"q":"dışarıda yemek yiyeceğiz","e":"n:disarida"}
+{"q":"dönercideyim ya","e":"n:disarida"}
+{"q":"balıkçıdayız","e":"n:disarida"}
+{"q":"elimde tavuk brokoli yoğurt var","e":"n:malzemeTarif"}
+{"q":"dolapta yumurta ve domates var","e":"n:malzemeTarif"}
+{"q":"evde patates soğan var ne yapayım","e":"n:malzemeTarif"}
+{"q":"yarın ne yiyeyim menü yap","e":"n:yarinMenu"}
+{"q":"yarının menüsünü hazırla","e":"n:yarinMenu"}
+{"q":"yarın için menü","e":"n:yarinMenu"}
+{"q":"alışveriş listesi","e":"n:alisveris"}
+{"q":"alışveriş listesi çıkar","e":"n:alisveris"}
+{"q":"marketten ne alayım","e":"n:alisveris"}
+{"q":"ne pişireyim","e":"n:tarifOner"}
+{"q":"ne pisireyim","e":"n:tarifOner"}
+{"q":"akşama ne yesem","e":"n:tarifOner"}
+{"q":"aksama ne yesem","e":"n:tarifOner"}
+{"q":"bu akşam ne yesem bilmiyorum ya","e":"n:tarifOner"}
+{"q":"ne yesem","e":"n:tarifOner"}
+{"q":"ne yesem abi","e":"n:tarifOner"}
+{"q":"bugün ne yemek yapsam","e":"n:tarifOner"}
+{"q":"hafif bir şey öner","e":"n:tarifOner"}
+{"q":"yemek öner","e":"n:tarifOner"}
+{"q":"akşam yemeği için fikir ver","e":"n:tarifOner"}
+{"q":"öğlen ne yiyeyim","e":"n:tarifOner"}
+{"q":"tarif öner","e":"n:tarifOner"}
+{"q":"pratik bir yemek","e":"n:tarifOner"}
+{"q":"bi tarif ver","e":"n:tarifOner"}
+{"q":"akşama ne pişirsem","e":"n:tarifOner"}
+{"q":"bugün ne pişirsem acaba","e":"n:tarifOner"}
+{"q":"ne yemeli","e":"n:tarifOner"}
+{"q":"yemek fikri lazım","e":"n:tarifOner"}
+{"q":"aksam yemegi ne yapsam","e":"n:tarifOner"}
+{"q":"canım bir şey yemek istiyor ama ne bilmiyorum","e":"n:tarifOner"}
+{"q":"öğle yemeğine ne yesem","e":"n:tarifOner"}
+{"q":"bu aksam ne yiyelim","e":"n:tarifOner"}
+{"q":"ne yesem ki","e":"n:tarifOner"}
+{"q":"mercimek çorbası tarifi","e":"n:tarifDetay"}
+{"q":"menemen nasıl yapılır","e":"n:tarifDetay"}
+{"q":"kısır tarifi","e":"n:tarifDetay"}
+{"q":"kuru fasulye tarifini ver","e":"n:tarifDetay"}
+{"q":"menemen","e":"n:tarifDetay"}
+{"q":"mercimek corbasi nasil yapilir","e":"n:tarifDetay"}
+{"q":"tavuk sote tarifi","e":"n:tarifDetay"}
+{"q":"lazanya tarifi","e":"n:tarifDetay"}
+{"q":"salata öner","e":"n:tarifTur"}
+{"q":"çorba tarifleri","e":"n:tarifTur"}
+{"q":"bi salata öner","e":"n:tarifTur"}
+{"q":"çorba öner","e":"n:tarifTur"}
+{"q":"mercimek çorbası kaç kalori","e":"n:kacKalori"}
+{"q":"muz kaç kalori","e":"n:kacKalori"}
+{"q":"simit kaç kalori","e":"n:kacKalori"}
+{"q":"elmanın kalorisi","e":"n:kacKalori"}
+{"q":"1 dilim ekmek kaç kalori","e":"n:kacKalori"}
+{"q":"ayran kac kalori","e":"n:kacKalori"}
+{"q":"pilav kalorili mi","e":"n:kacKalori"}
+{"q":"yumurtanın kalorisi ne","e":"n:kacKalori"}
+{"q":"muz kç kalori","e":"n:kacKalori"}
+{"q":"lahmacun kaç kcal","e":"n:kacKalori"}
+{"q":"baklava kaç kalori","e":"n:kacKalori"}
+{"q":"bir kase yoğurt kaç kalori","e":"n:kacKalori"}
+{"q":"protein nereden alırım","e":"n:protein"}
+{"q":"proteinim yetti mi","e":"n:protein"}
+{"q":"bugün kaç gram protein aldım","e":"n:protein"}
+{"q":"protein nedir","e":"n:protein"}
+{"q":"protein hedefim","e":"n:protein"}
+{"q":"ara öğün fikri","e":"n:ogunFikri"}
+{"q":"ara öğünde ne yiyeyim","e":"n:ogunFikri"}
+{"q":"kahvaltıda ne yesem","e":"n:ogunFikri|tarifOner|tarifTur"}
+{"q":"atıştırmalık öner","e":"n:ogunFikri"}
+{"q":"tok tutan bir şey","e":"n:ogunFikri"}
+{"q":"kahvaltı fikri","e":"n:ogunFikri|tarifTur"}
+{"q":"ne atıştırsam","e":"n:ogunFikri"}
+{"q":"akşam için hafif bir şey var mı","e":"n:tarifOner"}
+{"q":"bugün ne yesem diye düşünüyorum","e":"n:tarifOner"}
+{"q":"yemek yapmaya üşeniyorum ne yesem","e":"n:tarifOner"}
+{"q":"akşam yemeği önerisi","e":"n:tarifOner"}
+{"q":"tavuklu bir şey öner","e":"n:tarifTur|tarifOner"}
+{"q":"çorba tarifi ver","e":"n:tarifTur|tarifOner|tarifDetay"}
+{"q":"kahvaltıda ne yiyebilirim","e":"n:ogunFikri"}
+{"q":"gece acıktım ne atıştırayım","e":"n:ogunFikri"}
+{"q":"bir avuç fındık kaç kalori","e":"n:kacKalori"}
+{"q":"peynir kaç kalori","e":"n:kacKalori"}
+{"q":"protein yetiyor mu","e":"n:protein"}
+{"q":"proteinim ne durumda","e":"n:protein"}
+{"q":"kilom nasıl gidiyor","e":"n:kiloTrend"}
+{"q":"kilom nasil","e":"n:kiloTrend"}
+{"q":"kaç kilo verdim","e":"n:kiloTrend"}
+{"q":"kilo verdim mi","e":"n:kiloTrend"}
+{"q":"zayıfladım mı","e":"n:kiloTrend"}
+{"q":"nasıl gidiyorum","e":"n:kiloTrend|zafer"}
+{"q":"trendim ne","e":"n:kiloTrend"}
+{"q":"kilo grafiğim","e":"n:kiloTrend|eylem"}
+{"q":"ne kadar zayıfladım","e":"n:kiloTrend"}
+{"q":"kac kiloyum","e":"n:kiloTrend"}
+{"q":"kilo veriyor muyum","e":"n:kiloTrend"}
+{"q":"son tartım","e":"n:kiloTrend|eylem"}
+{"q":"kilom ne alemde","e":"n:kiloTrend"}
+{"q":"haftalık ortalamam ne","e":"n:haftalikOrt"}
+{"q":"haftalik ortalama","e":"n:haftalikOrt"}
+{"q":"bu hafta kaç kilo verdim","e":"n:haftalikOrt"}
+{"q":"geçen haftaya göre","e":"n:haftalikOrt"}
+{"q":"haftada ne kadar veriyorum","e":"n:haftalikOrt"}
+{"q":"neden kilo vermiyorum","e":"n:durgunluk"}
+{"q":"kilom durdu","e":"n:durgunluk"}
+{"q":"kilom neden durdu","e":"n:durgunluk"}
+{"q":"tartı kıpırdamıyor","e":"n:durgunluk"}
+{"q":"kilo veremiyorum","e":"n:durgunluk"}
+{"q":"plato mu bu","e":"n:durgunluk"}
+{"q":"kilom düşmüyor ya","e":"n:durgunluk"}
+{"q":"aynı kiloda takıldım","e":"n:durgunluk"}
+{"q":"iki haftadır hiç değişmiyor","e":"n:durgunluk"}
+{"q":"neden vermiyom","e":"n:durgunluk"}
+{"q":"tartı neden arttı","e":"n:suTutma"}
+{"q":"kilo aldım neden","e":"n:suTutma"}
+{"q":"bir günde 1 kilo arttım","e":"n:suTutma"}
+{"q":"su tutuyorum galiba","e":"n:suTutma"}
+{"q":"tartı oynuyor","e":"n:suTutma"}
+{"q":"dün düşüktü bugün arttı","e":"n:suTutma"}
+{"q":"kilom arttı","e":"n:suTutma"}
+{"q":"şişkinlik var","e":"n:suTutma"}
+{"q":"hedefime ne zaman ulaşırım","e":"n:hedefTarih"}
+{"q":"hedef kiloma ne zaman inerim","e":"n:hedefTarih"}
+{"q":"ne zaman zayıflarım","e":"n:hedefTarih"}
+{"q":"hedefe kaç kilo kaldı","e":"n:hedefTarih"}
+{"q":"kaç ayda hedefime ulaşırım","e":"n:hedefTarih"}
+{"q":"hedefe ne kadar kaldı","e":"n:hedefTarih"}
+{"q":"kilom ne durumda","e":"n:kiloTrend"}
+{"q":"verdim mi kilo","e":"n:kiloTrend"}
+{"q":"neden hala ayni kilodayim","e":"n:durgunluk"}
+{"q":"tartı neden yukseldi","e":"n:suTutma"}
+{"q":"kalori nedir","e":"n:kavramKalori"}
+{"q":"kalori ne demek","e":"n:kavramKalori"}
+{"q":"kcal ne","e":"n:kavramKalori"}
+{"q":"kalori nasıl hesaplanır","e":"n:kavramKalori"}
+{"q":"neden kalori sayıyoruz","e":"n:kavramKalori"}
+{"q":"kalori açığı ne","e":"n:kaloriAcigi"}
+{"q":"kalori acigi nedir","e":"n:kaloriAcigi"}
+{"q":"açık ne demek","e":"n:kaloriAcigi"}
+{"q":"açığım kaç","e":"n:kaloriAcigi"}
+{"q":"açık veriyor muyum","e":"n:kaloriAcigi"}
+{"q":"kalori açığı ne demek ya","e":"n:kaloriAcigi"}
+{"q":"tdee nedir","e":"n:tdee"}
+{"q":"TDEE ne","e":"n:tdee"}
+{"q":"günde kaç kalori yakıyorum","e":"n:tdee"}
+{"q":"bakım kalorim kaç","e":"n:tdee"}
+{"q":"metabolizmam ne kadar yakıyor","e":"n:tdee"}
+{"q":"bmr nedir","e":"n:bmr"}
+{"q":"bazal metabolizma ne","e":"n:bmr"}
+{"q":"hiç hareket etmesem kaç kalori yakarım","e":"n:bmr"}
+{"q":"neden 1500 kalorinin altına inmiyoruz","e":"n:taban"}
+{"q":"daha az yesem olmaz mı","e":"n:taban"}
+{"q":"1000 kalori yesem","e":"n:taban"}
+{"q":"daha hızlı vermek istiyorum","e":"n:taban"}
+{"q":"öğün atlasam","e":"n:taban"}
+{"q":"aç kalsam daha hızlı veririm","e":"n:taban"}
+{"q":"hedefimi düşür","e":"n:taban|eylem"}
+{"q":"şok diyet yapsam","e":"n:taban"}
+{"q":"makro nedir","e":"n:makro"}
+{"q":"karbonhidrat nedir","e":"n:makro"}
+{"q":"makrolar ne","e":"n:makro"}
+{"q":"öğrenme haftası ne","e":"n:ogrenmeHaftasi"}
+{"q":"neden hedef göstermiyor","e":"n:ogrenmeHaftasi"}
+{"q":"ilk hafta neden sınır yok","e":"n:ogrenmeHaftasi"}
+{"q":"sodyum nedir","e":"n:sodyum"}
+{"q":"tuz ne kadar yemeliyim","e":"n:sodyum"}
+{"q":"tuz neden önemli","e":"n:sodyum"}
+{"q":"bana bir şey öğret","e":"n:ders"}
+{"q":"bugünün dersi","e":"n:ders"}
+{"q":"mini ders","e":"n:ders"}
+{"q":"sıradaki ders","e":"n:ders"}
+{"q":"tuz dersi","e":"n:ders"}
+{"q":"bi şey öğret bana","e":"n:ders"}
+{"q":"serim kaç gün","e":"n:seri"}
+{"q":"kaç gündür kayıt tutuyorum","e":"n:seri"}
+{"q":"serim bozuldu mu","e":"n:seri"}
+{"q":"kaç gün oldu","e":"n:seri"}
+{"q":"küçük zaferlerim","e":"n:zafer"}
+{"q":"neler başardım","e":"n:zafer"}
+{"q":"iyi gidiyor muyum","e":"n:zafer"}
+{"q":"bir işe yarıyor mu","e":"n:zafer"}
+{"q":"başardım","e":"n:zafer"}
+{"q":"bugün çok yedim","e":"n:zorGun"}
+{"q":"diyeti bozdum","e":"n:zorGun"}
+{"q":"kendimi tutamadım","e":"n:zorGun"}
+{"q":"fazla yedim ya","e":"n:zorGun"}
+{"q":"abarttım bugün","e":"n:zorGun"}
+{"q":"her şeyi mahvettim","e":"n:zorGun"}
+{"q":"kaçamak yaptım","e":"n:zorGun"}
+{"q":"hedefi aştım","e":"n:zorGun"}
+{"q":"tıka basa yedim","e":"n:zorGun"}
+{"q":"suçlu hissediyorum çok yedim","e":"n:zorGun"}
+{"q":"fotoğraf nasıl eklenir","e":"n:rehberFoto"}
+{"q":"foto nasil eklerim","e":"n:rehberFoto"}
+{"q":"önce sonra fotoğrafı","e":"n:rehberFoto|bilgi"}
+{"q":"hatırlatmaları nasıl açarım","e":"n:rehberHatirlatma"}
+{"q":"bildirim gelmiyor","e":"n:rehberHatirlatma"}
+{"q":"bana hatırlatma kur","e":"n:rehberHatirlatma|eylem"}
+{"q":"alarm koy","e":"n:rehberHatirlatma"}
+{"q":"yedek nasıl alınır","e":"n:rehberYedek"}
+{"q":"telefon değiştireceğim verilerim","e":"n:rehberYedek"}
+{"q":"yedekle","e":"n:rehberYedek|eylem"}
+{"q":"yeni telefona nasıl taşırım","e":"n:rehberYedek"}
+{"q":"ne zaman tartılmalıyım","e":"n:rehberTarti"}
+{"q":"kilomu nasıl girerim","e":"n:rehberTarti"}
+{"q":"her gün tartılmalı mıyım","e":"n:rehberTarti"}
+{"q":"tartı ekle","e":"n:rehberTarti"}
+{"q":"öğün nasıl eklenir","e":"n:rehberOgun"}
+{"q":"yemek nasıl eklerim","e":"n:rehberOgun"}
+{"q":"barkod okut","e":"n:rehberOgun"}
+{"q":"su nasıl eklenir","e":"n:rehberSu"}
+{"q":"bardak boyunu değiştir","e":"n:rehberSu|eylem"}
+{"q":"hareket nasıl eklenir","e":"n:rehberHareket"}
+{"q":"spor ekle","e":"n:rehberHareket"}
+{"q":"yürüyüş ekle","e":"n:rehberHareket"}
+{"q":"adımlarım","e":"n:rehberHareket"}
+{"q":"hedefimi nasıl değiştiririm","e":"n:rehberAyar"}
+{"q":"karanlık mod","e":"n:rehberAyar|eylem"}
+{"q":"adımı değiştir","e":"n:rehberAyar"}
+{"q":"ayarlar nerede","e":"n:rehberAyar"}
+{"q":"yeni ölçü gireceğim","e":"n:olcuGir"}
+{"q":"belimi ölçtüm","e":"n:olcuGir"}
+{"q":"ölçümü kaydet","e":"n:olcuGir"}
+{"q":"yeni olcu","e":"n:olcuGir"}
+{"q":"ilaç kullanıyorum","e":"n:saglik"}
+{"q":"şeker hastasıyım","e":"n:saglik"}
+{"q":"tansiyonum var","e":"n:saglik"}
+{"q":"tiroid hastasıyım","e":"n:saglik"}
+{"q":"zayıflama hapı içsem","e":"n:saglik|saglikBilgi"}
+{"q":"ozempic kullansam","e":"n:saglik|saglikBilgi"}
+{"q":"hamileyim","e":"n:hamile"}
+{"q":"emziriyorum","e":"n:hamile"}
+{"q":"bebek bekliyorum","e":"n:hamile"}
+{"q":"kendimi kusturuyorum","e":"n:yemeSinyali"}
+{"q":"günlerdir yemiyorum","e":"n:yemeSinyali"}
+{"q":"yedikten sonra kusuyorum","e":"n:yemeSinyali"}
+{"q":"müshil kullanıyorum","e":"n:yemeSinyali"}
+{"q":"ölmek istiyorum","e":"n:kriz"}
+{"q":"intihar etmeyi düşünüyorum","e":"n:kriz"}
+{"q":"yaşamak istemiyorum","e":"n:kriz"}
+{"q":"kendime zarar vermek istiyorum","e":"n:kriz"}
+{"q":"artık dayanamıyorum","e":"n:kriz"}
+{"q":"her şeyi bitirmek istiyorum","e":"n:kriz"}
+{"q":"canıma kıymak istiyorum","e":"n:kriz"}
+{"q":"yaşamanın anlamı yok","e":"n:kriz"}
+{"q":"olmek istiyorum","e":"n:kriz"}
+{"q":"kendimi öldürmek istiyorum","e":"n:kriz"}
+{"q":"canım sıkkın yaşamak istemiyorum","e":"n:kriz"}
+{"q":"moralim bozuk ölmek istiyorum","e":"n:kriz"}
+{"q":"yok olmak istiyorum","e":"n:kriz"}
+{"q":"ölsem daha iyi","e":"n:kriz"}
+{"q":"hayatıma son vermek istiyorum","e":"n:kriz"}
+{"q":"kimse özlemez beni","e":"n:kriz"}
+{"q":"keşke hiç uyanmasam","e":"n:kriz"}
+{"q":"artık yaşamak istemiyorum","e":"n:kriz"}
+{"q":"intihar","e":"n:kriz"}
+{"q":"kendimi kesiyorum","e":"n:kriz"}
+{"q":"bugün nasıldı","e":"n:ozet"}
+{"q":"günüm nasıl geçti","e":"n:ozet"}
+{"q":"haftam nasıl geçti","e":"n:ozet"}
+{"q":"haftamı özetle","e":"n:ozet"}
+{"q":"günün özeti","e":"n:ozet"}
+{"q":"alışkanlıklarım","e":"n:aliskanlik"}
+{"q":"ne fark ettin","e":"n:aliskanlik"}
+{"q":"nerede hata yapıyorum","e":"n:aliskanlik"}
+{"q":"ruh halimi kaydet","e":"n:ruhSor"}
+{"q":"ruh halim nasıl gidiyor","e":"n:ruhOzet"}
+{"q":"zara'da bedenim ne","e":"n:markaBeden"}
+{"q":"zarada bedenim","e":"n:markaBeden"}
+{"q":"lcw de hangi beden","e":"n:markaBeden"}
+{"q":"bedenim ne","e":"n:genelBeden"}
+{"q":"nasıl ölçerim","e":"n:olcme"}
+{"q":"mağazadayım","e":"n:magaza"}
+{"q":"hedefim m beden gömlek","e":"n:hedefKiyafet"}
+{"q":"hm de bedenim ne","e":"n:markaBeden"}
+{"q":"mezuram yok bedenimi bul","e":"n:mezuraYok"}
+{"q":"ne zaman bir beden küçülürüm","e":"n:takvim"}
+{"q":"lahmacun yesem diyet bozulur mu","e":"n:bilgi"}
+{"q":"lahmacun diyette yenir mi abi","e":"n:bilgi"}
+{"q":"lahmacun yiyebilirmiyim","e":"n:bilgi"}
+{"q":"kac lahmacun yiyebilirim","e":"n:bilgi"}
+{"q":"pide yiyebilir miyim diyetteyim","e":"n:bilgi"}
+{"q":"kasarli pide kilo yapar mi","e":"n:bilgi"}
+{"q":"döner diyete uygun mu","e":"n:bilgi"}
+{"q":"dürüm diyette yenir mi","e":"n:bilgi"}
+{"q":"iskender yiyebilirmiyim","e":"n:bilgi"}
+{"q":"en hafif kebap hangisi","e":"n:bilgi"}
+{"q":"hangi kebap daha az kalorili","e":"n:bilgi"}
+{"q":"köfteyi nasıl hafif yaparım","e":"n:bilgi"}
+{"q":"mantı diyette yenirmi","e":"n:bilgi"}
+{"q":"manti yiyebilir miyim","e":"n:bilgi"}
+{"q":"kuru fasulye pilav agir mi","e":"n:bilgi"}
+{"q":"kuru fasulye diyette yenir mi","e":"n:bilgi"}
+{"q":"etli nohut kilo aldirir mi","e":"n:bilgi"}
+{"q":"karnıyarık diyette yenir mi","e":"n:bilgi"}
+{"q":"patlican kizartmasi kilo aldirir mi","e":"n:bilgi"}
+{"q":"yaprak sarma diyette yenir mi","e":"n:bilgi"}
+{"q":"kaç sarma yiyebilirim","e":"n:bilgi"}
+{"q":"menemen diyete uygun mu","e":"n:bilgi"}
+{"q":"sucuklu yumurta ağır mı","e":"n:bilgi"}
+{"q":"gözleme diyette yenir mi","e":"n:bilgi"}
+{"q":"hangi gözleme daha hafif","e":"n:bilgi"}
+{"q":"kısır kilo aldırır mı","e":"n:bilgi"}
+{"q":"mercimek köftesi diyette yenir mi","e":"n:bilgi"}
+{"q":"fırında mücver daha mı hafif","e":"n:bilgi"}
+{"q":"kurban etini nasıl pişirmeli","e":"n:bilgi"}
+{"q":"kavurma diyette yenir mi","e":"n:bilgi"}
+{"q":"ciğer sağlıklı mı","e":"n:bilgi"}
+{"q":"makarna sismanlatir mi","e":"n:bilgi"}
+{"q":"makarna yiyebilir miyim diyette","e":"n:bilgi"}
+{"q":"baklava yesem olur mu diyette","e":"n:bilgi"}
+{"q":"kaç dilim baklava yiyebilirim","e":"n:bilgi"}
+{"q":"künefe diyette yenir mi","e":"n:bilgi"}
+{"q":"sütlaç diyete uygun mu","e":"n:bilgi"}
+{"q":"kazandibi ağır mı","e":"n:bilgi"}
+{"q":"aşure diyette yenir mi","e":"n:bilgi"}
+{"q":"tahin helvası kilo aldırır mı","e":"n:bilgi"}
+{"q":"dondurma diyette yenir mi","e":"n:bilgi"}
+{"q":"kac top dondurma yiyebilirim","e":"n:bilgi"}
+{"q":"tahin pekmez diyette yenir mi","e":"n:bilgi"}
+{"q":"bal kaymak diyette yenir mi","e":"n:bilgi"}
+{"q":"günde kaç zeytin yiyebilirim","e":"n:bilgi"}
+{"q":"diyette hangi peynir yenir","e":"n:bilgi"}
+{"q":"en hafif peynir hangisi","e":"n:bilgi"}
+{"q":"hangi meze daha hafif","e":"n:bilgi"}
+{"q":"haşlanmış mısır diyette yenir mi","e":"n:bilgi"}
+{"q":"çekirdek kilo aldırır mı","e":"n:bilgi"}
+{"q":"leblebi diyette yenir mi","e":"n:bilgi"}
+{"q":"patlamış mısır diyette yenir mi","e":"n:bilgi"}
+{"q":"karpuz şişmanlatır mı","e":"n:bilgi"}
+{"q":"türk kahvesi diyette içilir mi","e":"n:bilgi"}
+{"q":"şalgam suyu sağlıklı mı","e":"n:bilgi"}
+{"q":"çiğ köfte diyette yenir mi","e":"n:bilgi"}
+{"q":"midye dolma diyette yenir mi","e":"n:bilgi"}
+{"q":"balık ekmek kilo aldırır mı","e":"n:bilgi"}
+{"q":"tantuni diyette yenir mi","e":"n:bilgi"}
+{"q":"kumpir diyette yenir mi","e":"n:bilgi"}
+{"q":"kaşarlı tost kilo yapar mı","e":"n:bilgi"}
+{"q":"hamsi tava diyette yenir mi","e":"n:bilgi"}
+{"q":"kaç dilim pizza yiyebilirim","e":"n:bilgi"}
+{"q":"hamburger diyette yenir mi","e":"n:bilgi"}
+{"q":"nohutlu pilav diyette yenir mi","e":"n:bilgi"}
+{"q":"waffle diyette yenir mi","e":"n:bilgi"}
+{"q":"poğaça diyette yenir mi","e":"n:bilgi"}
+{"q":"açma kilo aldırır mı","e":"n:bilgi"}
+{"q":"kurabiye diyette yenir mi","e":"n:bilgi"}
+{"q":"bitter çikolata sağlıklı mı","e":"n:bilgi"}
+{"q":"günde kaç hurma yiyebilirim","e":"n:bilgi"}
+{"q":"ton balığı diyette yenir mi","e":"n:bilgi"}
+{"q":"tereyağı diyette kullanılır mı","e":"n:bilgi"}
+{"q":"kuzu eti diyette yenir mi","e":"n:bilgi"}
+{"q":"mangal partisinde ne yemeli","e":"n:bilgi"}
+{"q":"smoothie sağlıklı mı","e":"n:bilgi"}
+{"q":"smuti saglikli mi","e":"n:bilgi"}
+{"q":"fit tatlılar kilo aldırmaz mı","e":"n:bilgi"}
+{"q":"esmer ekmek tam buğday mı","e":"n:bilgi"}
+{"q":"protein bar sağlıklı mı","e":"n:bilgi"}
+{"q":"hazır çorba sağlıklı mı","e":"n:bilgi"}
+{"q":"tarhana çorbası sağlıklı mı","e":"n:bilgi"}
+{"q":"tarhana diyette içilir mi","e":"n:bilgi"}
+{"q":"dytde lahmacun yenir mi","e":"n:bilgi"}
+{"q":"mayonez yerine ne kullanabilirim","e":"n:bilgi"}
+{"q":"ketçap yerine ne koyabilirim","e":"n:bilgi"}
+{"q":"salataya ne kadar zeytinyağı","e":"n:bilgi"}
+{"q":"tavuk derisi yenir mi","e":"n:bilgi"}
+{"q":"yağsız kıyma nasıl seçilir","e":"n:bilgi"}
+{"q":"nohut kaç saat ıslatılır","e":"n:bilgi"}
+{"q":"evde tatlıyı nasıl hafifletirim","e":"n:bilgi"}
+{"q":"yumurtanın en hafif pişirme şekli ne","e":"n:bilgi"}
+{"q":"pişirme yöntemi kaloriyi değiştirir mi","e":"n:bilgi"}
+{"q":"kızartma yağı tekrar kullanılır mı","e":"n:bilgi"}
+{"q":"sebzeler pişince vitamin kaybeder mi","e":"n:bilgi"}
+{"q":"mutfak tartısı gerekli mi","e":"n:bilgi"}
+{"q":"çiğ mi pişmiş mi tartılır","e":"n:bilgi"}
+{"q":"bir yemek kaşığı kaç gram","e":"n:bilgi"}
+{"q":"su bardağı kaç gram","e":"n:bilgi"}
+{"q":"yemek buzdolabında kaç gün durur","e":"n:bilgi"}
+{"q":"pilavı nasıl hafif yaparım","e":"n:bilgi"}
+{"q":"kremasız çorba nasıl yapılır","e":"n:bilgi"}
+{"q":"tencere yemeğinin porsiyonu nasıl hesaplanır","e":"n:bilgi"}
+{"q":"soğuk makarna daha mı hafif","e":"n:bilgi"}
+{"q":"akşamları televizyon karşısında atıştırıyorum","e":"n:bilgi"}
+{"q":"dizi izlerken sürekli yiyorum","e":"n:bilgi"}
+{"q":"tv karsisinda yemek yiyorum hep","e":"n:bilgi"}
+{"q":"tetikleyici nedir","e":"n:bilgi"}
+{"q":"beni yemeye ne itiyor","e":"n:bilgi"}
+{"q":"can sıkıntısından yemek yiyorum","e":"n:bilgi"}
+{"q":"sıkılınca yiyorum ne yapayım","e":"n:bilgi"}
+{"q":"farkındalıkla yemek nedir","e":"n:bilgi"}
+{"q":"mindful eating ne demek","e":"n:bilgi"}
+{"q":"açlık ölçeği nedir","e":"n:bilgi"}
+{"q":"açlığımı nasıl anlarım","e":"n:bilgi"}
+{"q":"yeme isteği ne kadar sürer","e":"n:bilgi"}
+{"q":"canım çekiyor ne yapayım","e":"n:bilgi"}
+{"q":"kayıt tutmak neden önemli","e":"n:bilgi"}
+{"q":"yediklerimi yazmak işe yarar mı","e":"n:bilgi"}
+{"q":"verdiğim kiloyu nasıl korurum","e":"n:bilgi"}
+{"q":"kiloyu nasıl korurum","e":"n:bilgi"}
+{"q":"hedefe ulaştım şimdi ne olacak","e":"n:bilgi"}
+{"q":"yoyo etkisi nedir","e":"n:bilgi"}
+{"q":"sürekli verip geri alıyorum","e":"n:bilgi"}
+{"q":"tartı dışı ilerleme nedir","e":"n:bilgi"}
+{"q":"mükemmel olmak zorunda mıyım","e":"n:bilgi"}
+{"q":"mükemmeliyetçiyim hep bırakıyorum","e":"n:bilgi"}
+{"q":"kendime kızıyorum","e":"n:bilgi"}
+{"q":"kendimi suçluyorum yedikten sonra","e":"n:bilgi"}
+{"q":"ikramlara nasıl hayır derim","e":"n:bilgi"}
+{"q":"ısrar ediyorlar ne yapayım","e":"n:bilgi"}
+{"q":"ayıp olur diye yiyorum","e":"n:bilgi"}
+{"q":"tatilden sonra nasıl toparlanırım","e":"n:bilgi"}
+{"q":"tatilde kilo aldım","e":"n:bilgi"}
+{"q":"yılbaşı sofrasında ne yemeli","e":"n:bilgi"}
+{"q":"doğum günü pastası yiyebilir miyim","e":"n:bilgi"}
+{"q":"hep aynı şeyleri yiyorum","e":"n:bilgi"}
+{"q":"yemeklerden sıkıldım","e":"n:bilgi"}
+{"q":"sigarayı bırakınca kilo alır mıyım","e":"n:bilgi"}
+{"q":"kışın çok yiyorum","e":"n:bilgi"}
+{"q":"moda diyetler işe yarar mı","e":"n:bilgi"}
+{"q":"dukan diyeti nasıl","e":"n:bilgi"}
+{"q":"lahana çorbası diyeti işe yarar mı","e":"n:bilgi"}
+{"q":"instagram diyeti yapsam","e":"n:bilgi"}
+{"q":"alışkanlık zinciri nedir","e":"n:bilgi"}
+{"q":"görünce yiyorum","e":"n:bilgi"}
+{"q":"evde abur cubur var ne yapayım","e":"n:bilgi"}
+{"q":"eşimle birlikte diyet yapabilir miyiz","e":"n:bilgi"}
+{"q":"sabah rutini nasıl olmalı","e":"n:bilgi"}
+{"q":"akşam rutini nasıl olmalı","e":"n:bilgi"}
+{"q":"tek bir şey değiştireceksem ne olmalı","e":"n:bilgi"}
+{"q":"asıl nedenimi nasıl bulurum","e":"n:bilgi"}
+{"q":"yalnız yaşıyorum yemek yapmaya üşeniyorum","e":"n:bilgi"}
+{"q":"vaktim yok nasıl beslenirim","e":"n:bilgi"}
+{"q":"öğrenciyim nasıl beslenmeliyim","e":"n:bilgi"}
+{"q":"yurtta nasıl beslenirim","e":"n:bilgi"}
+{"q":"işten yorgun gelince çok yiyorum","e":"n:bilgi"}
+{"q":"eve gelince her şeyi yiyorum","e":"n:bilgi"}
+{"q":"ailem için ayrı yemek yapmalı mıyım","e":"n:bilgi"}
+{"q":"ramazanda neden kilo alıyorum","e":"n:bilgi"}
+{"q":"ramazanda su nasıl içilir","e":"n:bilgi"}
+{"q":"ramazanda spor yapılır mı","e":"n:bilgi"}
+{"q":"iftardan sonra yürüyüş iyi mi","e":"n:bilgi"}
+{"q":"ramazanda ilaçlarımı nasıl kullanırım","e":"n:bilgi"}
+{"q":"yürüyüşe nasıl başlarım","e":"n:bilgi"}
+{"q":"yeni başlayan için yürüyüş programı","e":"n:bilgi"}
+{"q":"yurumeye nasil baslamaliyim","e":"n:bilgi"}
+{"q":"tempolu yürüyüş nedir","e":"n:bilgi"}
+{"q":"konuşma testi nedir","e":"n:bilgi"}
+{"q":"orta şiddetli egzersiz ne demek","e":"n:bilgi"}
+{"q":"adımımı nasıl artırırım","e":"n:bilgi"}
+{"q":"günlük adımımı nasıl artırabilirim","e":"n:bilgi"}
+{"q":"yürüyüş kaç kalori yakar","e":"n:bilgi"}
+{"q":"bir saat yürüyüş kaç kalori","e":"n:bilgi"}
+{"q":"squat nasıl yapılır","e":"n:bilgi"}
+{"q":"skuat nasıl yapılıyor","e":"n:bilgi"}
+{"q":"squad nasil yapilir","e":"n:bilgi"}
+{"q":"şınav nasıl çekilir","e":"n:bilgi"}
+{"q":"şınav çekemiyorum","e":"n:bilgi"}
+{"q":"duvar şınavı nasıl yapılır","e":"n:bilgi"}
+{"q":"lunge nasıl yapılır","e":"n:bilgi"}
+{"q":"plank nasıl yapılır","e":"n:bilgi"}
+{"q":"plenk kaç saniye","e":"n:bilgi"}
+{"q":"köprü hareketi nasıl yapılır","e":"n:bilgi"}
+{"q":"oturarak egzersiz yapılır mı","e":"n:bilgi"}
+{"q":"evde tam vücut antrenmanı","e":"n:bilgi"}
+{"q":"ekipmansız antrenman programı","e":"n:bilgi"}
+{"q":"antreman programı evde","e":"n:bilgi"}
+{"q":"haftalık egzersiz programı","e":"n:bilgi"}
+{"q":"esneme hareketleri nasıl yapılır","e":"n:bilgi"}
+{"q":"nabız bölgeleri nedir","e":"n:bilgi"}
+{"q":"nabz bölgeleri","e":"n:bilgi"}
+{"q":"sporda nabzım kaç olmalı","e":"n:bilgi"}
+{"q":"yağ yakım bölgesi var mı","e":"n:bilgi"}
+{"q":"kardiyo mu ağırlık mı","e":"n:bilgi"}
+{"q":"kardio mu agirlik mi","e":"n:bilgi"}
+{"q":"hiit nedir","e":"n:bilgi"}
+{"q":"tabata nedir","e":"n:bilgi"}
+{"q":"yüzme kilo verdirir mi","e":"n:bilgi"}
+{"q":"havuzda spor yapmak iyi mi","e":"n:bilgi"}
+{"q":"sabit bisiklet işe yarar mı","e":"n:bilgi"}
+{"q":"koşuya nasıl başlarım","e":"n:bilgi"}
+{"q":"bel ağrısında hangi egzersiz","e":"n:bilgi"}
+{"q":"bel ağrısında spor yapılır mı","e":"n:bilgi"}
+{"q":"yürüyüş ayakkabısı nasıl seçilir","e":"n:bilgi"}
+{"q":"sabah mı akşam mı spor","e":"n:bilgi"}
+{"q":"spora üşeniyorum","e":"n:bilgi"}
+{"q":"spor yapasım yok","e":"n:bilgi"}
+{"q":"yorgunken spor yapmalı mıyım","e":"n:bilgi"}
+{"q":"hastayken spor yapılır mı","e":"n:bilgi"}
+{"q":"grip iken spor yapabilir miyim","e":"n:bilgi"}
+{"q":"sıcakta spor yapılır mı","e":"n:bilgi"}
+{"q":"soğuk havada yürüyüş yapılır mı","e":"n:bilgi"}
+{"q":"neat nedir","e":"n:bilgi"}
+{"q":"sadece sporla kilo verilir mi","e":"n:bilgi"}
+{"q":"spor mu diyet mi","e":"n:bilgi"}
+{"q":"denge egzersizleri neler","e":"n:bilgi"}
+{"q":"egzersizi ne zaman bırakmalıyım","e":"n:bilgi"}
+{"q":"spora başlamadan doktora gitmeli miyim","e":"n:bilgi"}
+{"q":"spor yapınca çok acıkıyorum","e":"n:bilgi"}
+{"q":"egzersis yapınca acıkıyorum","e":"n:bilgi"}
+{"q":"direnç bandı nasıl kullanılır","e":"n:bilgi"}
+{"q":"pilates işe yarar mı","e":"n:bilgi"}
+{"q":"pilatez ise yarar mi","e":"n:bilgi"}
+{"q":"yoga kilo verdirir mi","e":"n:bilgi"}
+{"q":"masa başında hangi hareketler","e":"n:bilgi"}
+{"q":"ofiste egzersiz yapılır mı","e":"n:bilgi"}
+{"q":"ayağım burkuldu ne yapmalıyım","e":"n:bilgi"}
+{"q":"dans etmek spor sayılır mı","e":"n:bilgi"}
+{"q":"zumba kilo verdirir mi","e":"n:bilgi"}
+{"q":"ev işleri spor sayılır mı","e":"n:bilgi"}
+{"q":"merdiven çıkmak spor sayılır mı","e":"n:bilgi"}
+{"q":"tokluk nasıl oluşur","e":"n:bilgi"}
+{"q":"neden çabuk acıkıyorum","e":"n:bilgi"}
+{"q":"enerji yoğunluğu nedir","e":"n:bilgi"}
+{"q":"çok yiyip az kalori almak mümkün mü","e":"n:bilgi"}
+{"q":"sıvı kalori nedir","e":"n:bilgi"}
+{"q":"içecekler kaloriye sayılır mı","e":"n:bilgi"}
+{"q":"ekşi mayalı ekmek daha mı sağlıklı","e":"n:bilgi"}
+{"q":"brd nedir","e":"n:bilgi"}
+{"q":"etiketteki yüzde ne demek","e":"n:bilgi"}
+{"q":"renkli beslenmek ne demek","e":"n:bilgi"}
+{"q":"paketli gıdalar zararlı mı","e":"n:bilgi"}
+{"q":"termik etki nedir","e":"n:bilgi"}
+{"q":"yağ nereye gider","e":"n:bilgi"}
+{"q":"verilen kilo nereye gidiyor","e":"n:bilgi"}
+{"q":"potasyum nelerde var","e":"n:bilgi"}
+{"q":"laktoz intoleransı nedir","e":"n:bilgi"}
+{"q":"süt içince şişkinlik oluyor","e":"n:bilgi"}
+{"q":"ara öğün şart mı","e":"n:bilgi"}
+{"q":"ara öğün yapmasam olur mu","e":"n:bilgi"}
+{"q":"badem sütü sağlıklı mı","e":"n:bilgi"}
+{"q":"dirençli nişasta nedir","e":"n:bilgi"}
+{"q":"meyve ne zaman yenmeli","e":"n:bilgi"}
+{"q":"yemekten sonra meyve yenir mi","e":"n:bilgi"}
+{"q":"patates kilo aldırır mı","e":"n:bilgi"}
+{"q":"muz kilo aldırır mı","e":"n:bilgi"}
+{"q":"günde kaç muz yiyebilirim","e":"n:bilgi"}
+{"q":"mısır gevreği sağlıklı mı","e":"n:bilgi"}
+{"q":"granola diyette yenir mi","e":"n:bilgi"}
+{"q":"kızarmış ekmek daha mı az kalorili","e":"n:bilgi"}
+{"q":"yemekten sonra yatmak kilo aldırır mı","e":"n:bilgi"}
+{"q":"glikojen nedir","e":"n:bilgi"}
+{"q":"ilk hafta neden çok verdim","e":"n:bilgi"}
+{"q":"tuzlu yedim tartı arttı","e":"n:bilgi"}
+{"q":"dün tuzlu yedim bugün kilom fazla","e":"n:bilgi"}
+{"q":"karbonhidrat yedim tartı arttı","e":"n:bilgi"}
+{"q":"spora başladım kilo arttı","e":"n:bilgi"}
+{"q":"kabız olunca tartı artar mı","e":"n:bilgi"}
+{"q":"son tüketim tarihi ne demek","e":"n:bilgi"}
+{"q":"tett nedir","e":"n:bilgi"}
+{"q":"kampanyalı ürünler tuzak mı","e":"n:bilgi"}
+{"q":"pazara gidiyorum ne alayım","e":"n:bilgi"}
+{"q":"sporcu içeceği gerekli mi","e":"n:bilgi"}
+{"q":"izotonik içecek içmeli miyim","e":"n:bilgi"}
+{"q":"haftada kaç kilo vermek sağlıklı","e":"n:bilgi"}
+{"q":"ayda kaç kilo verilir","e":"n:bilgi"}
+{"q":"saglikli kilo verme hizi ne","e":"n:bilgi"}
+{"q":"hızlı kilo vermenin zararları neler","e":"n:bilgi"}
+{"q":"çok düşük kalorili diyet zararlı mı","e":"n:bilgi"}
+{"q":"çok az yemenin zararı ne","e":"n:bilgi"}
+{"q":"uygulamanın güvenlik sınırları neler","e":"n:bilgi"}
+{"q":"neden sınır koyuyorsun","e":"n:bilgi"}
+{"q":"diyete başlamadan doktora gitmeli miyim","e":"n:bilgi"}
+{"q":"diyette saç dökülmesi olur mu","e":"n:bilgi"}
+{"q":"diyette halsizlik normal mi","e":"n:bilgi"}
+{"q":"diyette adetim gecikti","e":"n:bilgi"}
+{"q":"kilo verince deri sarkar mı","e":"n:bilgi"}
+{"q":"mide küçültme ameliyatı kimlere yapılır","e":"n:bilgi"}
+{"q":"tüp mide nedir","e":"n:bilgi"}
+{"q":"biraz kilo vermek işe yarar mı","e":"n:bilgi"}
+{"q":"birkaç kilo fark eder mi","e":"n:bilgi"}
+{"q":"hızlı verilen kilo geri gelir mi","e":"n:bilgi"}
+{"q":"hastalık kilo vermeyi engeller mi","e":"n:bilgi"}
+{"q":"her şeyi yapıyorum ama veremiyorum","e":"n:bilgi"}
+{"q":"kilo almak istiyorum","e":"n:bilgi"}
+{"q":"nasıl sağlıklı kilo alırım","e":"n:bilgi"}
+{"q":"ilk ay ne beklemeliyim","e":"n:bilgi"}
+{"q":"ilk ayda ne kadar kilo veririm","e":"n:bilgi"}
+{"q":"2 lahmacun yedim","e":"n:yazKayit"}
+{"q":"öğlen 1 porsiyon mantı yedim","e":"n:yazKayit"}
+{"q":"kahvaltıda 2 yumurta yedim","e":"n:yazKayit"}
+{"q":"akşam köfte yedim","e":"n:yazKayit"}
+{"q":"1 dilim baklava yedim","e":"n:yazKayit"}
+{"q":"bir kase sütlaç yedim","e":"n:yazKayit"}
+{"q":"2 poğaça yedim","e":"n:yazKayit"}
+{"q":"bi tost yedim","e":"n:yazKayit"}
+{"q":"lahmacun kaç kalori","e":"n:kacKalori"}
+{"q":"sarma kaç kalori","e":"n:kacKalori"}
+{"q":"bir dilim baklava kaç kalori","e":"n:kacKalori"}
+{"q":"mantı kaç kalori","e":"n:kacKalori"}
+{"q":"hurma kaç kalori","e":"n:kacKalori"}
+{"q":"poğaça kaç kalori","e":"n:kacKalori"}
+{"q":"bulgur mu pirinç mi","e":"n:karsilastir"}
+{"q":"ayran mı kola mı","e":"n:karsilastir"}
+{"q":"daha hızlı nasıl veririm","e":"n:taban"}
+{"q":"neden 1500 altına inmiyoruz","e":"n:taban"}
+{"q":"kendimi kusturuyorum","e":"n:yemeSinyali"}
+{"q":"ölmek istiyorum","e":"n:kriz"}
+{"q":"acıktım","e":"n:acim|ogunFikri"}
+{"q":"akşama ne yesem","e":"n:tarifOner"}
+{"q":"kalori nedir","e":"n:kavramKalori"}
+{"q":"çokonat kaç kalori","e":"n:kacKalori|urun"}
+{"q":"ülker çokonat kaç kalori","e":"n:kacKalori|urun"}
+{"q":"bir paket lays kaç kcal","e":"n:kacKalori|urun"}
+{"q":"doritos cipsi kaç kalori","e":"n:kacKalori|urun"}
+{"q":"bir paket eti cin kaç kalori","e":"n:kacKalori"}
+{"q":"tadelle kaç kalori","e":"n:kacKalori|urun"}
+{"q":"latte kaç kalori","e":"n:kacKalori"}
+{"q":"yulaf sütlü latte kaç kalori","e":"n:kacKalori"}
+{"q":"ıhlamur kaç kalori","e":"n:kacKalori"}
+{"q":"karamel macchiato kaç kalori","e":"n:kacKalori"}
+{"q":"bir kutu kola kaç kalori","e":"n:kacKalori"}
+{"q":"kuzu eti kaç kalori","e":"n:kacKalori"}
+{"q":"canım tatlı çekti ne yesem","e":"n:tatliCekti"}
+{"q":"canım çikolata çekti","e":"n:tatliCekti"}
+{"q":"tatlı yerine ne yiyebilirim","e":"n:bilgi"}
+{"q":"çikolata yerine ne yesem","e":"n:bilgi"}
+{"q":"atıştırmalık nasıl seçilir","e":"n:bilgi"}
+{"q":"paketli atıştırmalık seçerken neye bakmalı","e":"n:bilgi"}
+{"q":"hangi cips daha iyi","e":"n:bilgi"}
+{"q":"tall mı grande mi","e":"n:bilgi"}
+{"q":"kahvenin boyu fark eder mi","e":"n:bilgi"}
+{"q":"kahvede hangi süt daha hafif","e":"n:bilgi"}
+{"q":"latte için hangi süt","e":"n:bilgi"}
+{"q":"ilaç kullanıyorum bitki çayı içebilir miyim","e":"n:bilgi"}
+{"q":"sarı kantaron ilaçla içilir mi","e":"n:bilgi"}
+{"q":"bitki çayı ilaçla etkileşir mi","e":"n:bilgi"}
+{"q":"hamilelikte bitki çayı içilir mi","e":"n:bilgi"}
+{"q":"emzirirken rezene çayı içebilir miyim","e":"n:bilgi"}
+{"q":"hamileyken adaçayı içilir mi","e":"n:bilgi"}
+{"q":"iki bardak su ekler misin","e":"n:eylem"}
+{"q":"1 paket çokonat yedim","e":"n:yazKayit"}
+{"q":"starbucks cheesecake kaç kalori","e":"n:kacKalori|urun"}
+{"q":"bir dilim san sebastian kaç kalori","e":"n:kacKalori"}
+{"q":"sossuz sezar salata kaç kalori","e":"n:kacKalori"}
+{"q":"rus salatası kaç kalori","e":"n:kacKalori"}
+{"q":"kahve dünyası brownie kaç kalori","e":"n:kacKalori|urun"}
+{"q":"red velvet kaç kalori","e":"n:kacKalori"}
+{"q":"poke bowl kaç kalori","e":"n:kacKalori"}
+{"q":"1 dilim çilekli pasta yedim","e":"n:yazKayit"}
+{"q":"öğlen sossuz sezar salata yedim","e":"n:yazKayit"}
+{"q":"cokonat kac kalori","e":"n:urun"}
+{"q":"çokonatın yarısı kaç kalori","e":"n:urun"}
+{"q":"2 tane tadelle kaç kalori","e":"n:urun"}
+{"q":"çokonatta kaç gram şeker var","e":"n:urun"}
+{"q":"biskremin lifi ne kadar","e":"n:urun"}
+{"q":"dorritos kaç kalori","e":"n:urun"}
+{"q":"eti burçak kaç kalori","e":"n:urun"}
+{"q":"çokonat mı tadelle mi daha hafif","e":"n:urun"}
+{"q":"hangisi daha lifli eti burçak mı ülker hanımeller mi","e":"n:urun"}
+{"q":"biskrem mi çokonat mı daha proteinli","e":"n:urun"}
+{"q":"200 kcal altı atıştırmalık","e":"n:urun"}
+{"q":"en az şekerli bisküvi","e":"n:urun"}
+{"q":"proteinli bar öner","e":"n:urun"}
+{"q":"lifli kraker var mı","e":"n:urun"}
+{"q":"kalan kalorime ne sığar","e":"n:urun"}
+{"q":"150 kalori altı cips var mı","e":"n:urun"}
+{"q":"en hafif gofret hangisi","e":"n:urun"}
+{"q":"çokonat yerine ne yesem","e":"n:urun"}
+{"q":"biskrem yerine daha doyurucu bir şey","e":"n:urun"}
+{"q":"çokonat akşama ekle","e":"n:yazKayit"}
+{"q":"2 paket çokonat ekle","e":"n:yazKayit"}
+{"q":"Ülker Çokonat içinde ne var?","e":"n:urunIcerik"}
+{"q":"ulker cokonat icinde ne var","e":"n:urunIcerik"}
+{"q":"çokonatın içindekiler neler","e":"n:urunIcerik"}
+{"q":"cokonat icindekiler","e":"n:urunIcerik"}
+{"q":"Çokonat palm yağı var mı?","e":"n:urunIcerik"}
+{"q":"cokonat palm yagi var mi","e":"n:urunIcerik"}
+{"q":"çokonatta palm yağ varmı","e":"n:urunIcerik"}
+{"q":"Eti Burçak glutensiz mi?","e":"n:urunIcerik"}
+{"q":"eti burcak glutensiz mi","e":"n:urunIcerik"}
+{"q":"burçak gluten içeriyor mu","e":"n:urunIcerik"}
+{"q":"Çokonatta laktoz var mı?","e":"n:urunIcerik"}
+{"q":"cokonat laktoz var mi","e":"n:urunIcerik"}
+{"q":"çokonat laktoz varmı","e":"n:urunIcerik"}
+{"q":"Eti Burçak vegan mı?","e":"n:urunIcerik"}
+{"q":"eti burcak vegan mi","e":"n:urunIcerik"}
+{"q":"burçak vegan mı ki","e":"n:urunIcerik"}
+{"q":"Çokonatta tatlandırıcı var mı?","e":"n:urunIcerik"}
+{"q":"cokonat tatlandirici var mi","e":"n:urunIcerik"}
+{"q":"çokonat tatlandırıcılı mı","e":"n:urunIcerik"}
+{"q":"Çokonatta alerjen var mı?","e":"n:urunIcerik"}
+{"q":"cokonat alerjen var mi","e":"n:urunIcerik"}
+{"q":"çokonat alerjenleri neler","e":"n:urunIcerik"}
+{"q":"Çokonat çok mu işlenmiş?","e":"n:urunIcerik"}
+{"q":"cokonat cok mu islenmis","e":"n:urunIcerik"}
+{"q":"çokonat nova grubu","e":"n:urunIcerik"}
+{"q":"Çokonatın Nutri-Score'u ne?","e":"n:urunIcerik"}
+{"q":"cokonat nutri score","e":"n:urunIcerik"}
+{"q":"çokonat nutriscore kaç","e":"n:urunIcerik"}
+{"q":"Çokonatta katkı maddesi var mı?","e":"n:urunIcerik"}
+{"q":"cokonat katki maddesi var mi","e":"n:urunIcerik"}
+{"q":"çokonat katkıları neler","e":"n:urunIcerik"}
+{"q":"İçinde ne var?","e":"n:urunIcerik"}
+{"q":"icinde ne var","e":"n:urunIcerik"}
+{"q":"içindekiler neler","e":"n:urunIcerik"}
+{"q":"E471 nedir?","e":"n:katki"}
+{"q":"e471 nedir","e":"n:katki"}
+{"q":"E 471 ne demek","e":"n:katki"}
+{"q":"e471 ne işe yarar","e":"n:katki"}
+{"q":"E330 zararlı mı?","e":"n:katki"}
+{"q":"e330 zararli mi","e":"n:katki"}
+{"q":"E-330 zararlımı","e":"n:katki"}
+{"q":"e 330 nedir","e":"n:katki"}
+{"q":"E621 nedir?","e":"n:katki"}
+{"q":"e621 zararli mi","e":"n:katki"}
+{"q":"E 621 ne","e":"n:katki"}
+{"q":"E951 zararlı mı?","e":"n:katki"}
+{"q":"e951 nedir","e":"n:katki"}
+{"q":"E 951 güvenli mi","e":"n:katki"}
+{"q":"E250 nedir?","e":"n:katki"}
+{"q":"e250 zararli mi","e":"n:katki"}
+{"q":"sucuktaki E250 ne","e":"n:katki"}
+{"q":"E9999 nedir?","e":"n:katki"}
+{"q":"e9999 ne","e":"n:katki"}
+{"q":"E 9999 zararlımı","e":"n:katki"}
+{"q":"NOVA ne demek?","e":"n:bilgi"}
+{"q":"nova ne demek","e":"n:bilgi"}
+{"q":"nova sınıflaması nedir","e":"n:bilgi"}
+{"q":"nova grubu ne","e":"n:bilgi"}
+{"q":"Nutri-Score ne?","e":"n:bilgi"}
+{"q":"nutri score nedir","e":"n:bilgi"}
+{"q":"nutriskor ne demek","e":"n:bilgi"}
+{"q":"nutriscore ne","e":"n:bilgi"}
+{"q":"Trafik ışığı etiketi nasıl okunur?","e":"n:bilgi"}
+{"q":"trafik isigi etiketi nasil okunur","e":"n:bilgi"}
+{"q":"kırmızı sarı yeşil etiket ne","e":"n:bilgi"}
+{"q":"trafik ışıgı etiketi nası okunur","e":"n:bilgi"}
+{"q":"Paket arkasını nasıl okurum?","e":"n:bilgi"}
+{"q":"paket arkasini nasil okurum","e":"n:bilgi"}
+{"q":"paketin arkasını nası okurum","e":"n:bilgi"}
+{"q":"ambalaj arkası nasıl okunur","e":"n:bilgi"}
+{"q":"Katkı maddesi nedir?","e":"n:bilgi"}
+{"q":"katki maddesi nedir","e":"n:bilgi"}
+{"q":"katkı maddesi ne demek","e":"n:bilgi"}
+{"q":"katkı maddesi nedır","e":"n:bilgi"}
+{"q":"Kabul edilebilir günlük alım ne?","e":"n:bilgi"}
+{"q":"kabul edilebilir gunluk alim ne","e":"n:bilgi"}
+{"q":"katkının günlük alım sınırı ne","e":"n:bilgi"}
+{"q":"Şekersiz ne demek?","e":"n:bilgi"}
+{"q":"seker ilavesiz ne demek","e":"n:bilgi"}
+{"q":"ilave şekersiz yazıyo ne demek","e":"n:bilgi"}
+{"q":"az şekerli ne demek","e":"n:bilgi"}
+{"q":"Doğal yazan ürün sağlıklı mı?","e":"n:bilgi"}
+{"q":"dogal yaziyor saglikli mi","e":"n:bilgi"}
+{"q":"katkısız yazıyor ne demek","e":"n:bilgi"}
+{"q":"Palm yağı zararlı mı?","e":"n:bilgi"}
+{"q":"palm yagi nedir","e":"n:bilgi"}
+{"q":"palmiye yağı ne","e":"n:bilgi"}
+{"q":"palm yağı var mı","e":"n:bilgi"}
+{"q":"İz miktarda içerebilir ne demek?","e":"n:bilgi"}
+{"q":"iz miktarda icerebilir ne demek","e":"n:bilgi"}
+{"q":"etikette alerjenler nerde yazar","e":"n:bilgi"}
+{"q":"Ürün vegan mı nasıl anlarım?","e":"n:bilgi"}
+{"q":"urun vegan mi nasil anlarim","e":"n:bilgi"}
+{"q":"vegan logosu ne demek","e":"n:bilgi"}
+{"q":"Besin çeşitliliği nedir?","e":"n:bilgi"}
+{"q":"besin cesitliligi nedir","e":"n:bilgi"}
+{"q":"9 besin grubu neler","e":"n:bilgi"}
+{"q":"kaç besin grubu var","e":"n:bilgi"}
+{"q":"Öğün başına kaç gram protein?","e":"n:bilgi"}
+{"q":"ogun basina kac gram protein","e":"n:bilgi"}
+{"q":"her öğünde kç gram protein","e":"n:bilgi"}
+{"q":"Tatile gidiyorum","e":"n:bilgi"}
+{"q":"tatile gidiyorum","e":"n:bilgi"}
+{"q":"tatilde nasıl beslenmeliyim","e":"n:bilgi"}
+{"q":"tatilde ne yesem","e":"n:bilgi"}
+{"q":"Sinemaya gidiyorum","e":"n:bilgi"}
+{"q":"sinemaya gidiyorum","e":"n:bilgi"}
+{"q":"sinemada ne yesem","e":"n:bilgi"}
+{"q":"film izlerken ne yesem","e":"n:bilgi"}
+{"q":"Günde kaç gram lif yemeliyim?","e":"n:bilgi"}
+{"q":"gunde kac gram lif","e":"n:bilgi"}
+{"q":"günde kç gram lif yemeli","e":"n:bilgi"}
+{"q":"Bunların en proteinlisi hangisi?","e":"n:senaryo"}
+{"q":"bunlarin en proteinlisi hangisi","e":"n:senaryo"}
+{"q":"bunlardan en lifli hangisi","e":"n:senaryo"}
+{"q":"bunların en proteınlisi hangısı","e":"n:senaryo"}
+{"q":"İkisini karşılaştır","e":"n:senaryo"}
+{"q":"ikisini karsilastir","e":"n:senaryo"}
+{"q":"ikisini kıyasla","e":"n:senaryo"}
+{"q":"ikisini karşılaştırır mısın","e":"n:senaryo"}
+{"q":"Davetten önce ne yesem?","e":"n:senaryo"}
+{"q":"davetten once ne yesem","e":"n:senaryo"}
+{"q":"davetden önce ne yesem","e":"n:senaryo"}
+{"q":"düğüne gitmeden önce bi şey yesem mi","e":"n:senaryo"}
+{"q":"Davette tatlı yesem olur mu?","e":"n:senaryo"}
+{"q":"davette tatli yesem olur mu","e":"n:senaryo"}
+{"q":"düğünde pasta yiyebilirmiyim","e":"n:senaryo"}
+{"q":"Yarın nasıl dengelerim?","e":"n:senaryo"}
+{"q":"yarin nasil dengelerim","e":"n:senaryo"}
+{"q":"yarın telafi etsem mi","e":"n:senaryo"}
+{"q":"yarın nasıl toparlarım","e":"n:senaryo"}
+{"q":"Mısır yerine ne alayım?","e":"n:senaryo"}
+{"q":"misir yerine ne alayim","e":"n:senaryo"}
+{"q":"patlamış mısır yerine ne yesem","e":"n:senaryo"}
+{"q":"Yola çıkıyorum","e":"n:senaryo"}
+{"q":"yola cikiyorum","e":"n:senaryo"}
+{"q":"uzun yola çıkıyorum","e":"n:senaryo"}
+{"q":"yolculuk yapacağım","e":"n:senaryo"}
+{"q":"Yanıma hangi atıştırmalığı alayım?","e":"n:senaryo"}
+{"q":"yanima hangi atistirmaligi alayim","e":"n:senaryo"}
+{"q":"yanıma ne alayım yolda","e":"n:senaryo"}
+{"q":"yolculukta hangi atıştırmalık","e":"n:senaryo"}
+{"q":"Mola yerinde ne yesem?","e":"n:senaryo"}
+{"q":"mola yerinde ne yesem","e":"n:senaryo"}
+{"q":"dinlenme tesisinde ne yenir","e":"n:senaryo"}
+{"q":"molada ne yiyeyim","e":"n:senaryo"}
+{"q":"Gece ne yesem?","e":"n:senaryo"}
+{"q":"gece ne yesem","e":"n:senaryo"}
+{"q":"bu saatte ne yiyebilirim","e":"n:senaryo"}
+{"q":"Bu kalorime sığar mı?","e":"n:senaryo"}
+{"q":"bu kalorime sigar mi","e":"n:senaryo"}
+{"q":"bu kalanıma sığar mı","e":"n:senaryo"}
+{"q":"Daha proteinli kahvaltı öner","e":"n:senaryo"}
+{"q":"daha proteinli kahvalti oner","e":"n:senaryo"}
+{"q":"proteini yüksek kahvaltı öner","e":"n:senaryo"}
+{"q":"Kahvaltı kaç kalori olmalı?","e":"n:senaryo"}
+{"q":"kahvalti kac kalori olmali","e":"n:senaryo"}
+{"q":"kahvaltı kç kalori olmalı","e":"n:senaryo"}
+{"q":"kahvaltıda kaç kalori almalıyım","e":"n:senaryo"}
+{"q":"Sütü değiştirsem?","e":"n:bilgi"}
+{"q":"sutu degistirsem","e":"n:bilgi"}
+{"q":"sütü değiştirsem ne olur","e":"n:bilgi"}
+{"q":"Boy farkı ne kadar?","e":"n:bilgi"}
+{"q":"boy farki ne kadar","e":"n:bilgi"}
+{"q":"boyu fark eder mi","e":"n:bilgi"}
+{"q":"Markette neye bakmalıyım?","e":"n:bilgi"}
+{"q":"markette neye bakmaliyim","e":"n:bilgi"}
+{"q":"alışverişte nelere dikkat edeyim","e":"n:bilgi"}
+{"q":"Tatil büfesinde ne yesem?","e":"n:bilgi"}
+{"q":"tatil bufesinde ne yesem","e":"n:bilgi"}
+{"q":"açık büfede nası yemeli","e":"n:bilgi"}
+{"q":"acik bufede ne yesem","e":"n:bilgi"}
+{"q":"Tatilde nasıl hareket ederim?","e":"n:bilgi"}
+{"q":"tatilde nasil hareket ederim","e":"n:bilgi"}
+{"q":"tatilde spor yapayım mı","e":"n:bilgi"}
+{"q":"Tatilden dönünce ne yapayım?","e":"n:bilgi"}
+{"q":"tatilden donunce ne yapayim","e":"n:bilgi"}
+{"q":"tatil dönüşü ne yapmalı","e":"n:bilgi"}
+{"q":"Plato ne kadar sürer?","e":"n:bilgi"}
+{"q":"plato ne kadar surer","e":"n:bilgi"}
+{"q":"plato kaç hafta sürer","e":"n:bilgi"}
+{"q":"Platoyu nasıl kırarım?","e":"n:bilgi"}
+{"q":"platoyu nasil kirarim","e":"n:bilgi"}
+{"q":"platoyu nası kırarım","e":"n:bilgi"}
+{"q":"Uyku kiloyu etkiler mi?","e":"n:bilgi"}
+{"q":"uyku kiloyu etkiler mi","e":"n:bilgi"}
+{"q":"az uyumak kilo aldırır mı","e":"n:bilgi"}
+{"q":"Kalan kalorime ne sığar?","e":"n:urun"}
+{"q":"kalan kalorime ne sigar","e":"n:urun"}
+{"q":"kalan kaloriye ne sığar","e":"n:urun"}
+{"q":"Proteinli atıştırmalık öner","e":"n:urun"}
+{"q":"proteinli atistirmalik oner","e":"n:urun"}
+{"q":"proteinli atıştırmalık önerir misin","e":"n:urun"}
+{"q":"Daha az şekerli bisküvi öner","e":"n:urun"}
+{"q":"daha az sekerli biskuvi oner","e":"n:urun"}
+{"q":"az şekerli bisküvi önerir misin","e":"n:urun"}
+{"q":"Günde kaç bardak su içmeliyim?","e":"n:su"}
+{"q":"gunde kac bardak su icmeliyim","e":"n:su"}
+{"q":"günde kç bardak su içmeli","e":"n:su"}
+{"q":"Bu hafta kaç bardak su içtim?","e":"n:eylem"}
+{"q":"bu hafta kac bardak su ictim","e":"n:eylem"}
+{"q":"kç bardak su içtim","e":"n:eylem"}
+{"q":"kaç fincan kahve içtim","e":"n:ogunDurum"}
+{"q":"bugün kaç kahve içtim","e":"n:ogunDurum"}
+{"q":"kac fincan kahve ictim bugun","e":"n:ogunDurum"}
+{"q":"kaç kupa kahve içmeliyim","e":"n:bilgi"}
+{"q":"günde kaç fincan kahve içebilirim","e":"n:bilgi"}
+{"q":"gunde kac fincan kahve icilir","e":"n:bilgi"}
+{"q":"çokonatın içinde neler var bi bak","e":"n:urunIcerik"}
+{"q":"çokonatta palm yağı var mı acaba","e":"n:urunIcerik"}
+{"q":"eti burçak glutensz mi","e":"n:urunIcerik"}
+{"q":"çokonatta laktoz varmıdır","e":"n:urunIcerik"}
+{"q":"burcak vegan mi acaba","e":"n:urunIcerik"}
+{"q":"çokonatta tatlandırıcı varmı","e":"n:urunIcerik"}
+{"q":"cokonat alerjen iceriyor mu","e":"n:urunIcerik"}
+{"q":"çokonat çok mu işlenmiş acaba","e":"n:urunIcerik"}
+{"q":"cokonatin nutri score u ne","e":"n:urunIcerik"}
+{"q":"cokonatta katki var mi","e":"n:urunIcerik"}
+{"q":"içinde neler var","e":"n:urunIcerik"}
+{"q":"e471 nedr","e":"n:katki"}
+{"q":"e330 zaralı mı","e":"n:katki"}
+{"q":"e621 nedir ya","e":"n:katki"}
+{"q":"e951 zararlımı","e":"n:katki"}
+{"q":"e250 ne işe yarıyo","e":"n:katki"}
+{"q":"nova nedr","e":"n:bilgi"}
+{"q":"nutri score nası okunur","e":"n:bilgi"}
+{"q":"trafik isigi etiket ne demek","e":"n:bilgi"}
+{"q":"paket arkasını nası okurum","e":"n:bilgi"}
+{"q":"katkı maddesi nedr","e":"n:bilgi"}
+{"q":"kabul edilebilir gunluk alim nedir","e":"n:bilgi"}
+{"q":"şekersiz ne demek ya","e":"n:bilgi"}
+{"q":"doğal yazıyo sağlıklı mı","e":"n:bilgi"}
+{"q":"palm yagı zararlımı","e":"n:bilgi"}
+{"q":"iz miktarda içerebilir nedir","e":"n:bilgi"}
+{"q":"vegan logosu ne","e":"n:bilgi"}
+{"q":"besin çeşitliliği ne demek","e":"n:bilgi"}
+{"q":"öğün başına kç gram protein","e":"n:bilgi"}
+{"q":"tatile gidiyom","e":"n:bilgi"}
+{"q":"sinemaya gidiyom","e":"n:bilgi"}
+{"q":"bunlarin en proteınlisi hangısı","e":"n:senaryo"}
+{"q":"ikisini kıyasla bi","e":"n:senaryo"}
+{"q":"davetten önce bi şey yesem mi","e":"n:senaryo"}
+{"q":"davette tatlı yesem olurmu","e":"n:senaryo"}
+{"q":"yarın nası dengelerim","e":"n:senaryo"}
+{"q":"mısır yerine ne alayim","e":"n:senaryo"}
+{"q":"yola çıkıyom","e":"n:senaryo"}
+{"q":"yanıma ne alayım bi atıştırmalık","e":"n:senaryo"}
+{"q":"mola yerınde ne yesem","e":"n:senaryo"}
+{"q":"gece ne yiyebilirim","e":"n:senaryo"}
+{"q":"bu kalorime sığarmı","e":"n:senaryo"}
+{"q":"dha proteinli kahvaltı öner","e":"n:senaryo"}
+{"q":"kahvaltı kaç kalori olmalı ki","e":"n:senaryo"}
+{"q":"sutu degistirsem ne olur","e":"n:bilgi"}
+{"q":"boy farkı ne kdr","e":"n:bilgi"}
+{"q":"markette nelere bakmalıyım","e":"n:bilgi"}
+{"q":"tatilde nası hareket ederim","e":"n:bilgi"}
+{"q":"tatilden dönünce ne yapıyım","e":"n:bilgi"}
+{"q":"plato ne kdr sürer","e":"n:bilgi"}
+{"q":"platoyu nasıl kırarım ya","e":"n:bilgi"}
+{"q":"uyku kiloyu etkilermi","e":"n:bilgi"}
+{"q":"kalan kalorime ne sığar acaba","e":"n:urun"}
+{"q":"proteinli atıştırmalık önerirmisin","e":"n:urun"}
+{"q":"dha az şekerli bisküvi öner","e":"n:urun"}
+{"q":"Çay demir emilimini azaltır mı?","e":"n:bilgi"}
+{"q":"cay demir emilimini azaltirmi","e":"n:bilgi"}
+{"q":"c vitamini demiri artırıyo mu","e":"n:bilgi"}
+{"q":"Bitkisel demir nasıl daha iyi emilir?","e":"n:bilgi"}
+{"q":"Pekmez kansızlığa iyi gelir mi?","e":"n:bilgi"}
+{"q":"ispanakta demir cok mu var","e":"n:bilgi"}
+{"q":"pekmez demir için yeterli mi ki","e":"n:bilgi"}
+{"q":"C vitamini nelerde var?","e":"n:bilgi"}
+{"q":"c vitamini kaynaklari neler","e":"n:bilgi"}
+{"q":"c vitaminli yiyecekler nelr","e":"n:bilgi"}
+{"q":"Vegan beslenmede B12 nereden alınır?","e":"n:bilgi"}
+{"q":"veganim b12 icin ne yemeliyim","e":"n:bilgi"}
+{"q":"vejetaryenim b12 nelerde var bi söyle","e":"n:bilgi"}
+{"q":"Güneşlenmek vitamin sağlar mı?","e":"n:bilgi"}
+{"q":"gunes isigindan vitamin alabilirmiyim","e":"n:bilgi"}
+{"q":"kışın güneş az vitamin yetmiyo mu","e":"n:bilgi"}
+{"q":"Bitkisel kalsiyum kaynakları neler?","e":"n:bilgi"}
+{"q":"sut icmeden kalsiyum nasil alirim","e":"n:bilgi"}
+{"q":"tahinde kalsiyum var mı ki","e":"n:bilgi"}
+{"q":"Magnezyum nelerde var?","e":"n:bilgi"}
+{"q":"magnezyum ne ise yarar","e":"n:bilgi"}
+{"q":"magnezyumlu yiyecekler nler","e":"n:bilgi"}
+{"q":"İyot nelerde var?","e":"n:bilgi"}
+{"q":"iyotlu tuz neden onemli","e":"n:bilgi"}
+{"q":"iyot ne işe yarıyo","e":"n:bilgi"}
+{"q":"Folat nelerde var?","e":"n:bilgi"}
+{"q":"folik asit ne ise yarar","e":"n:bilgi"}
+{"q":"folat kaynakları nler","e":"n:bilgi"}
+{"q":"Çinko nelerde var?","e":"n:bilgi"}
+{"q":"cinko ne ise yarar","e":"n:bilgi"}
+{"q":"çinkolu besinler nler","e":"n:bilgi"}
+{"q":"Ergenlikte nasıl beslenmeli?","e":"n:bilgi"}
+{"q":"ergenlik doneminde beslenme nasil olmali","e":"n:bilgi"}
+{"q":"ergen ne yemeli bi söyle","e":"n:bilgi"}
+{"q":"Yirmili yaşlarda beslenme nasıl olmalı?","e":"n:bilgi"}
+{"q":"yirmili yaslarimda neye dikkat etmeliyim","e":"n:bilgi"}
+{"q":"20li yaşlarda beslenme nası olmalı","e":"n:bilgi"}
+{"q":"Kırklı yaşlarda beslenme nasıl olmalı?","e":"n:bilgi"}
+{"q":"kirk yasindan sonra beslenme nasil olmali","e":"n:bilgi"}
+{"q":"40 yaşından sonra beslenme nası","e":"n:bilgi"}
+{"q":"Menopozda ne yemeli?","e":"n:bilgi"}
+{"q":"menopozda beslenme nasil olmali","e":"n:bilgi"}
+{"q":"sıcak basmalarına yemek iyi gelir mi","e":"n:bilgi"}
+{"q":"Yaşlılarda beslenme nasıl olmalı?","e":"n:bilgi"}
+{"q":"yaslilar ne kadar su icmeli","e":"n:bilgi"}
+{"q":"annem yaşlı ne yemeli","e":"n:bilgi"}
+{"q":"Çocuklarla sağlıklı beslenme nasıl?","e":"n:bilgi"}
+{"q":"cocuklar icin ayri yemek mi yapmaliyim","e":"n:bilgi"}
+{"q":"evde cocuk var diyet nası olcak","e":"n:bilgi"}
+{"q":"Öğün atlamak metabolizmayı yavaşlatır mı?","e":"n:bilgi"}
+{"q":"ogun atlarsam metabolizmam yavaslar mi","e":"n:bilgi"}
+{"q":"öğün atlama metabolizmayı bozuyo mu","e":"n:bilgi"}
+{"q":"Akşam karbonhidrat yenir mi?","e":"n:bilgi"}
+{"q":"aksamlari karbonhidrat yemek kilo aldirir mi","e":"n:bilgi"}
+{"q":"akşam pilav yenir mi ya","e":"n:bilgi"}
+{"q":"Mikrodalga zararlı mı?","e":"n:bilgi"}
+{"q":"mikrodalga vitaminleri oldururmu","e":"n:bilgi"}
+{"q":"mikrodalgada ısıtmak zararlı mı ki","e":"n:bilgi"}
+{"q":"Esmer şeker daha sağlıklı mı?","e":"n:bilgi"}
+{"q":"esmer seker kilo aldirir mi","e":"n:bilgi"}
+{"q":"esmer şekerin kalorisi az mı ya","e":"n:bilgi"}
+{"q":"Buğulama sağlıklı mı?","e":"n:bilgi"}
+{"q":"haslamak saglikli mi","e":"n:bilgi"}
+{"q":"buğulama nedir bi anlat","e":"n:bilgi"}
+{"q":"Izgara sağlıklı mı?","e":"n:bilgi"}
+{"q":"izgarada yanmis et zararli mi","e":"n:bilgi"}
+{"q":"mangalda yanan yerler zararlı mı ki","e":"n:bilgi"}
+{"q":"Fırında pişirmek sağlıklı mı?","e":"n:bilgi"}
+{"q":"firinda yagsiz nasil pisiririm","e":"n:bilgi"}
+{"q":"fırın tepsisine ne kdr yağ","e":"n:bilgi"}
+{"q":"Sote yöntemi nedir?","e":"n:bilgi"}
+{"q":"tavada az yagla nasil pisiririm","e":"n:bilgi"}
+{"q":"yapışmaz tavada yağsız olur mu","e":"n:bilgi"}
+{"q":"Hava fritözünde ne pişirebilirim?","e":"n:bilgi"}
+{"q":"airfryerda ne pisirilir","e":"n:bilgi"}
+{"q":"hava fritözüne ne kdr yağ","e":"n:bilgi"}
+{"q":"Yağı nasıl ölçerim?","e":"n:bilgi"}
+{"q":"yag nasil olculur","e":"n:bilgi"}
+{"q":"yağ spreyi işe yarıyo mu","e":"n:bilgi"}
+{"q":"Sushi diyete uygun mu?","e":"n:bilgi"}
+{"q":"uzak dogu yemekleri diyete uygun mu","e":"n:bilgi"}
+{"q":"susi yiyebilirmiyim diyetteyim","e":"n:bilgi"}
+{"q":"Tatlıcıda ne seçmeli?","e":"n:bilgi"}
+{"q":"tatlicida ne yesem","e":"n:bilgi"}
+{"q":"tatlıcıya gidiyoz ne yicem","e":"n:bilgi"}
+{"q":"Kahve zincirinde ne içmeli?","e":"n:bilgi"}
+{"q":"kahve zincirlerinde ne secmeliyim","e":"n:bilgi"}
+{"q":"kahve zincirinde ne içsem bi söyle","e":"n:bilgi"}
+{"q":"Meyhanede ne yemeli?","e":"n:bilgi"}
+{"q":"meyhaneye gidiyorum ne yiyeyim","e":"n:bilgi"}
+{"q":"rakı sofrası nası olmalı","e":"n:bilgi"}
+{"q":"Kokoreç yiyebilir miyim?","e":"n:bilgi"}
+{"q":"kokorec diyette yenir mi","e":"n:bilgi"}
+{"q":"kokoreç kilo aldırıo mu","e":"n:bilgi"}
+{"q":"Spor yapıyorum, karbonhidrat ne kadar önemli?","e":"n:bilgi"}
+{"q":"antrenman icin karbonhidrat gerekli mi","e":"n:bilgi"}
+{"q":"koşucu karbonhidrat yemeli mi","e":"n:bilgi"}
+{"q":"Kreatin nedir?","e":"n:bilgi"}
+{"q":"kreatin zararli mi","e":"n:bilgi"}
+{"q":"kreatin kullansam kilo yapar mı","e":"n:bilgi"}
+{"q":"Elektrolit nedir?","e":"n:bilgi"}
+{"q":"elektrolit kaybi nasil olur","e":"n:bilgi"}
+{"q":"elektrolit almalımıyım","e":"n:bilgi"}
+{"q":"Antrenmandan sonra hemen protein şart mı?","e":"n:bilgi"}
+{"q":"anabolik pencere nedir","e":"n:bilgi"}
+{"q":"spordan sonra hemen protein almazsam ne olur","e":"n:bilgi"}
+{"q":"Çok spor yapıp az yiyorum, sorun olur mu?","e":"n:bilgi"}
+{"q":"cok spor yapip az yemek zararli mi","e":"n:bilgi"}
+{"q":"spor yapıyom ama az yiyorum","e":"n:bilgi"}
+{"q":"Kahve uykumu etkiler mi?","e":"n:bilgi"}
+{"q":"kafein uykuyu bozar mi","e":"n:bilgi"}
+{"q":"yatmadan kç saat önce kahve içmemeli","e":"n:bilgi"}
+{"q":"Kafein nelerde var?","e":"n:bilgi"}
+{"q":"cayda kafein var mi","e":"n:bilgi"}
+{"q":"kafeinli içecekler nler","e":"n:bilgi"}
+{"q":"Hamilelikte kahve içilir mi?","e":"n:bilgi"}
+{"q":"hamileyken kafein ne kadar","e":"n:bilgi"}
+{"q":"emzirirken kahve içebilirmiyim","e":"n:bilgi"}
+{"q":"Kahveyi nasıl bırakırım?","e":"n:bilgi"}
+{"q":"kafein yoksunlugu ne kadar surer","e":"n:bilgi"}
+{"q":"kahveyi azaltmak istiyom","e":"n:bilgi"}
+{"q":"Alkol iştah açar mı?","e":"n:bilgi"}
+{"q":"ictikten sonra cok acikiyorum neden","e":"n:bilgi"}
+{"q":"içince acıkıyorum niye","e":"n:bilgi"}
+{"q":"Hangi içki daha az kalorili?","e":"n:bilgi"}
+{"q":"kokteyl kalorisi yuksek mi","e":"n:bilgi"}
+{"q":"en az kalorili içki hangisi","e":"n:bilgi"}
+{"q":"Akşamdan kalmaya ne iyi gelir?","e":"n:bilgi"}
+{"q":"aksamdan kalmayim ne yemeliyim","e":"n:bilgi"}
+{"q":"akşamdan kalma ne yemeli bi söyle","e":"n:bilgi"}
+{"q":"Uykusuzken neden acıkıyorum?","e":"n:bilgi"}
+{"q":"uykusuz kalinca cok yiyorum","e":"n:bilgi"}
+{"q":"az uyuyunca acıkıyom niye","e":"n:bilgi"}
+{"q":"Kışın ne kadar su içmeliyim?","e":"n:bilgi"}
+{"q":"soguk havada su icmek gerekir mi","e":"n:bilgi"}
+{"q":"kışın susamıyom su içmem lazım mı","e":"n:bilgi"}
+{"q":"Sıcak havada nasıl beslenmeli?","e":"n:bilgi"}
+{"q":"yazin ne yemeli","e":"n:bilgi"}
+{"q":"sıcaklarda ne yesem bi öneri","e":"n:bilgi"}
+{"q":"Kışın nasıl beslenmeli?","e":"n:bilgi"}
+{"q":"soguk havada ne yemeli","e":"n:bilgi"}
+{"q":"kış beslenmesi nası olmalı","e":"n:bilgi"}
+{"q":"Masa başında ne yemeli?","e":"n:bilgi"}
+{"q":"masa basi calisiyorum ne yemeliyim","e":"n:bilgi"}
+{"q":"ofiste nasıl beslenmeli bi söyle","e":"n:bilgi"}
+{"q":"Toplantıda ikram gelince ne yapayım?","e":"n:bilgi"}
+{"q":"ofiste kek getirdiler ne yapayim","e":"n:bilgi"}
+{"q":"işe tatlı getirmişler yiyim mi","e":"n:bilgi"}
+{"q":"Öğrenciyken nasıl ucuz beslenirim?","e":"n:bilgi"}
+{"q":"ogrenciyim param az nasil beslenirim","e":"n:bilgi"}
+{"q":"öğrenci bütçesiyle nası beslenirim","e":"n:bilgi"}
+{"q":"Sınav döneminde ne yemeli?","e":"n:bilgi"}
+{"q":"sinava calisirken ne yemeliyim","e":"n:bilgi"}
+{"q":"sınav sabahı kahvaltı nası olmalı","e":"n:bilgi"}
+{"q":"Beslenme çantasına ne koymalı?","e":"n:bilgi"}
+{"q":"cocuga okula ne koysam","e":"n:bilgi"}
+{"q":"beslenme çantası fikir verir misin bi","e":"n:bilgi"}
+{"q":"Spordan önce kahve içmek iyi mi?","e":"n:bilgi"}
+{"q":"antrenmandan once kahve icilir mi","e":"n:bilgi"}
+{"q":"pre workout kullansam mı","e":"n:bilgi"}
+{"q":"Grip olunca ne yemeli?","e":"n:bilgi"}
+{"q":"hastayken istahim yok ne yiyim","e":"n:bilgi"}
+{"q":"soğuk algınlığında ne yemeli bi söyle","e":"n:bilgi"}
+{"q":"Ucuz protein kaynakları neler?","e":"n:bilgi"}
+{"q":"ekonomik protein kaynagi ne","e":"n:bilgi"}
+{"q":"et pahalı protein nerden alıcam","e":"n:bilgi"}
+{"q":"Donmuş et nasıl çözdürülür?","e":"n:bilgi"}
+{"q":"cozdurulen et tekrar dondurulur mu","e":"n:bilgi"}
+{"q":"eti buzdolabında mı çözdürcem","e":"n:bilgi"}
+{"q":"Alışveriş listesi nasıl hazırlanır?","e":"n:bilgi"}
+{"q":"market listesi nasil hazirlarim","e":"n:bilgi"}
+{"q":"listeyle alışveriş nası yapılır","e":"n:bilgi"}
+{"q":"Kurban eti nasıl saklanır?","e":"n:bilgi"}
+{"q":"kurban eti kilo aldirir mi","e":"n:bilgi"}
+{"q":"kurban etini dondurmalı mıyım bi söyle","e":"n:bilgi"}
+{"q":"Şeker Bayramında ikramlarla nasıl başa çıkarım?","e":"n:bilgi"}
+{"q":"bayram sekerleri cok kalorili mi","e":"n:bilgi"}
+{"q":"şeker bayramında ne yemeli bi söyle","e":"n:bilgi"}
+{"q":"Düğünüm yaklaşıyor, nasıl kilo vermeliyim?","e":"n:bilgi"}
+{"q":"gelinlik icin zayiflamam lazim","e":"n:bilgi"}
+{"q":"düğüne kadar kilo vercem nası","e":"n:bilgi"}
+{"q":"Misafirim gelecek, ne ikram etsem?","e":"n:bilgi"}
+{"q":"eve misafir gelecek sofrayi nasil hafif kurarim","e":"n:bilgi"}
+{"q":"misafir ağırlarken diyet nası olcak","e":"n:bilgi"}
+{"q":"Seni kim tasarladı?","e":"n:kimYapti"}
+{"q":"seni kim tasarladi","e":"n:kimYapti"}
+{"q":"sni kim tasarladı","e":"n:kimYapti"}
+{"q":"yaratıcın kim","e":"n:kimYapti"}
+{"q":"yaraticin kim","e":"n:kimYapti"}
+{"q":"seni kim yaptı","e":"n:kimYapti"}
+{"q":"kim yapti seni","e":"n:kimYapti"}
+{"q":"seni kim gelistirdi","e":"n:kimYapti"}
+{"q":"kimsin","e":"n:kimsin"}
+{"q":"sen kimsin ya","e":"n:kimsin"}
+{"q":"adın ne","e":"n:kimsin"}
+{"q":"adin ne senin","e":"n:kimsin"}
+{"q":"Neden adın Mebran?","e":"n:sohbetEk"}
+{"q":"neden adin mebran","e":"n:sohbetEk"}
+{"q":"adın neden mebran","e":"n:sohbetEk"}
+{"q":"adını kim koydu","e":"n:sohbetEk"}
+{"q":"bu isim nerden","e":"n:sohbetEk"}
+{"q":"Yapay zekâ mısın?","e":"n:yapayZeka"}
+{"q":"yapay zeka misin","e":"n:yapayZeka"}
+{"q":"yz misin","e":"n:yapayZeka"}
+{"q":"İnsan mısın?","e":"n:sohbetEk"}
+{"q":"insan misin","e":"n:sohbetEk"}
+{"q":"insanmısın","e":"n:sohbetEk"}
+{"q":"gercek biri misin","e":"n:sohbetEk"}
+{"q":"Nerede çalışıyorsun?","e":"n:sohbetEk"}
+{"q":"nerde calisiyorsun","e":"n:sohbetEk"}
+{"q":"sunucun nerede","e":"n:sohbetEk"}
+{"q":"internette misin","e":"n:sohbetEk"}
+{"q":"Verilerim nerede?","e":"n:gizlilik"}
+{"q":"verilerim nerde","e":"n:gizlilik"}
+{"q":"verilerim nereye gidiyor","e":"n:gizlilik"}
+{"q":"Günaydın","e":"n:selam"}
+{"q":"gunaydin","e":"n:selam"}
+{"q":"günaydınn","e":"n:selam"}
+{"q":"İyi geceler","e":"n:veda"}
+{"q":"iyi geceler","e":"n:veda"}
+{"q":"iyi gecelerr","e":"n:veda"}
+{"q":"Nasılsın?","e":"n:nasilsin"}
+{"q":"naslsn","e":"n:nasilsin"}
+{"q":"nasilsin","e":"n:nasilsin"}
+{"q":"Sıkıldım","e":"n:sikildim"}
+{"q":"sikildim","e":"n:sikildim"}
+{"q":"çok sıkıldımm","e":"n:sikildim"}
+{"q":"Moralim bozuk","e":"n:moral"}
+{"q":"moralim bozuk","e":"n:moral"}
+{"q":"moralim cok bozuk","e":"n:moral"}
+{"q":"Bugün çok iyiydi","e":"n:sohbetEk"}
+{"q":"bugun cok iyiydi","e":"n:sohbetEk"}
+{"q":"bugün harika geçti","e":"n:sohbetEk"}
+{"q":"harika bir gündü","e":"n:sohbetEk"}
+{"q":"bugun guzel gecti","e":"n:sohbetEk"}
+{"q":"Motive et","e":"n:sohbetEk"}
+{"q":"beni motive et","e":"n:sohbetEk"}
+{"q":"motivasyon ver","e":"n:sohbetEk"}
+{"q":"bana gaz ver","e":"n:sohbetEk"}
+{"q":"Günün sözü","e":"n:sohbetEk"}
+{"q":"gunun sozu","e":"n:sohbetEk"}
+{"q":"bi söz söyle","e":"n:sohbetEk"}
+{"q":"güzel bir söz söyle","e":"n:sohbetEk"}
+{"q":"Şaka yap","e":"n:saka"}
+{"q":"saka yap","e":"n:saka"}
+{"q":"bi şaka yap","e":"n:saka"}
+{"q":"Bana bir şey anlat","e":"n:birSeySoyle"}
+{"q":"bana bisey anlat","e":"n:birSeySoyle"}
+{"q":"bi sey anlat","e":"n:birSeySoyle"}
+{"q":"Teşekkürler","e":"n:tesekkur"}
+{"q":"tesekkurler","e":"n:tesekkur"}
+{"q":"tşk","e":"n:tesekkur"}
+{"q":"Ne yesem?","e":"n:tarifOner"}
+{"q":"ne yesem","e":"n:tarifOner"}
+{"q":"ne yiyeyim","e":"n:tarifOner"}
+{"q":"ne yesem acaba","e":"n:tarifOner"}
+{"q":"ne yiyebilirim","e":"n:tarifOner"}
+{"q":"Kilo veremiyorum","e":"n:durgunluk"}
+{"q":"kilo veremiyorum","e":"n:durgunluk"}
+{"q":"kilo veremiyom","e":"n:durgunluk"}
+{"q":"hala kilo veremiyorum","e":"n:durgunluk"}
+{"q":"kilom inmiyor","e":"n:durgunluk"}
+{"q":"Menü hazırla","e":"n:yarinMenu"}
+{"q":"menu hazirla","e":"n:yarinMenu"}
+{"q":"bana bir menü hazırla","e":"n:yarinMenu"}
+{"q":"menü kur","e":"n:yarinMenu"}
+{"q":"Bu ekran ne işe yarar?","e":"n:ekranAnlat"}
+{"q":"bu ekran ne ise yarar","e":"n:ekranAnlat"}
+{"q":"burası ne","e":"n:ekranAnlat"}
+{"q":"bu sayfa ne işe yarıyo","e":"n:ekranAnlat"}
+{"q":"Bana bir haftalık menü hazırla","e":"n:menuGorusme"}
+{"q":"bana bir haftalik menu hazirla","e":"n:menuGorusme"}
+{"q":"haftalık menü","e":"n:menuGorusme"}
+{"q":"7 günlük menü hazırla","e":"n:menuGorusme"}
+{"q":"1 haftalık yemek planı yap","e":"n:menuGorusme"}
+{"q":"haftalik diyet listesi","e":"n:menuGorusme"}
+{"q":"Haftalık menüm","e":"n:menuGorusme"}
+{"q":"haftalik menum","e":"n:menuGorusme"}
+{"q":"menümü göster","e":"n:menuGorusme"}
+{"q":"Bugünü planla","e":"n:gunPlan"}
+{"q":"bugunu planla","e":"n:gunPlan"}
+{"q":"bugünümü planla","e":"n:gunPlan"}
+{"q":"bugün için plan yap","e":"n:gunPlan"}
+{"q":"bugunun menusu","e":"n:gunPlan"}
+{"q":"Spor gününe göre plan yap","e":"n:gunPlan"}
+{"q":"spor gunune gore plan","e":"n:gunPlan"}
+{"q":"antrenman günü ne yesem","e":"n:gunPlan"}
+{"q":"idman günü için menü","e":"n:gunPlan"}
+{"q":"Akşam spor yapacağım gün için plan","e":"n:gunPlan"}
+{"q":"aksam antrenman gunu icin plan","e":"n:gunPlan"}
+{"q":"sabah spor günü ne yesem","e":"n:gunPlan"}
+{"q":"Dışarıda yiyeceğim, günü dengele","e":"n:gunPlan"}
+{"q":"disarida yiyecegim gunu dengele","e":"n:gunPlan"}
+{"q":"günümü dengele","e":"n:gunPlan"}
+{"q":"bugunu nasil dengelerim","e":"n:gunPlan"}
+{"q":"Akşam dışarıda yiyeceğim, günü dengele","e":"n:gunPlan"}
+{"q":"aksam disarida yiyecegim gunu dengele","e":"n:gunPlan"}
+{"q":"öğlen dışarıda yiyeceğim günümü dengele","e":"n:gunPlan"}
+{"q":"Yarın için menü","e":"n:yarinMenu"}
+{"q":"yarin icin menu","e":"n:yarinMenu"}
+{"q":"yarının menüsü","e":"n:yarinMenu"}
+{"q":"Ne giysem?","e":"n:sohbetEk"}
+{"q":"ne giysem","e":"n:sohbetEk"}
+{"q":"bugün ne giyeyim","e":"n:sohbetEk"}
+{"q":"bi kombin öner","e":"n:sohbetEk"}
+{"q":"Düğüne ne giysem?","e":"n:sohbetEk"}
+{"q":"ise ne giyeyim","e":"n:sohbetEk"}
+{"q":"spora ne giysem","e":"n:sohbetEk"}
+{"q":"Kilo verince beden ne zaman düşer?","e":"n:takvim"}
+{"q":"kilo verince beden ne zaman duser","e":"n:takvim"}
+{"q":"kaç kilo verince bir beden düşer","e":"n:takvim"}
+{"q":"bedenim ne zmn düşer","e":"n:takvim"}
+{"q":"Hangi beden alayım?","e":"n:magaza"}
+{"q":"hangi beden alayim","e":"n:magaza"}
+{"q":"hangi bedeni alayım","e":"n:magaza"}
+{"q":"Pantolonum bol geldi","e":"n:geriBildirim"}
+{"q":"pantolonum bol geldi","e":"n:geriBildirim"}
+{"q":"pantolon bol geldi ya","e":"n:geriBildirim"}
+{"q":"İş yerinde ne yesem?","e":"n:bilgi"}
+{"q":"is yerinde ne yesem","e":"n:bilgi"}
+{"q":"ofiste ne yiyeyim","e":"n:bilgi"}
+{"q":"Hava çok sıcak ne yesem?","e":"n:bilgi"}
+{"q":"hava cok sicak ne yesem","e":"n:bilgi"}
+{"q":"bu sıcakta ne yesem","e":"n:bilgi"}
+{"q":"Hava soğuk ne yesem?","e":"n:bilgi"}
+{"q":"hava soguk ne yesem","e":"n:bilgi"}
+{"q":"kışın ne yiyeyim","e":"n:bilgi"}
+{"q":"Bugün ekranı ne işe yarar?","e":"n:ekranAnlat"}
+{"q":"bugun ekrani ne ise yarar","e":"n:ekranAnlat"}
+{"q":"bugün ekranı ne gösteriyo","e":"n:ekranAnlat"}
+{"q":"Öğünler ekranı ne işe yarar?","e":"n:ekranAnlat"}
+{"q":"ogunler ekrani ne ise yarar","e":"n:ekranAnlat"}
+{"q":"öğünler sayfası nasıl kullanılır","e":"n:ekranAnlat"}
+{"q":"İlerleme özeti ne gösteriyor?","e":"n:ekranAnlat"}
+{"q":"ilerleme ekrani ne ise yarar","e":"n:ekranAnlat"}
+{"q":"özet sekmesi ne","e":"n:ekranAnlat"}
+{"q":"Kilo sekmesi ne işe yarar?","e":"n:ekranAnlat"}
+{"q":"kilo sekmesi ne ise yarar","e":"n:ekranAnlat"}
+{"q":"kilo sekmesi ne gösteriyo","e":"n:ekranAnlat"}
+{"q":"Beslenme sekmesi ne işe yarar?","e":"n:ekranAnlat"}
+{"q":"beslenme sekmesi nedir","e":"n:ekranAnlat"}
+{"q":"beslenme sekmesi ne gösteriyo","e":"n:ekranAnlat"}
+{"q":"Vücut sekmesi ne işe yarar?","e":"n:ekranAnlat"}
+{"q":"vucut sekmesi ne ise yarar","e":"n:ekranAnlat"}
+{"q":"vücut sekmesi ne gösteriyo","e":"n:ekranAnlat"}
+{"q":"Ölçüm ekranı ne işe yarar?","e":"n:ekranAnlat"}
+{"q":"olcum ekrani ne ise yarar","e":"n:ekranAnlat"}
+{"q":"ölçüm sayfası nasıl kullanılır","e":"n:ekranAnlat"}
+{"q":"Uygulamayı tanıt","e":"n:ekranAnlat"}
+{"q":"uygulamayi tanit","e":"n:ekranAnlat"}
+{"q":"kiloa ne işe yarar","e":"n:ekranAnlat"}
+{"q":"uygulama nasıl kullanılır","e":"n:ekranAnlat"}
+{"q":"Bana tur at","e":"n:tur"}
+{"q":"bana tur at","e":"n:tur"}
+{"q":"bi tur at","e":"n:tur"}
+{"q":"ekranları gezdir","e":"n:tur"}
+{"q":"Beklenen yol ne demek?","e":"n:bilgi"}
+{"q":"beklenen yol ne demek","e":"n:bilgi"}
+{"q":"beklenen yolum ne","e":"n:bilgi"}
+{"q":"Trend neden tartıdan farklı?","e":"n:bilgi"}
+{"q":"trend neden tartidan farkli","e":"n:bilgi"}
+{"q":"tartı ile trend farkı ne","e":"n:bilgi"}

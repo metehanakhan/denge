@@ -186,11 +186,11 @@ test('C10: görev kartının üst satırı her profilde "Bugünün görevi · 1/
     await profil(ad);
     const h = pr.gorevSatiri(anahtar());
     if (!h || /bitti/.test(h)) continue;
-    assert.match(h, /class="esnek gs-metin"[^>]*><span>Bugünün görevi · \d\/\d tamam<\/span>/, ad);
+    assert.match(h, /class="esnek gs-metin"[^>]*><span>Bugünün görevi <i>\d\/\d tamam<\/i><\/span>/, ad);
     n++;
   }
   assert.equal(n, 2, 'iki profilde de açık görev var (program haftası ve rutin)');
-  assert.equal(pr.gorevUstSatiri(1, 3), 'Bugünün görevi · 1/3 tamam');
+  assert.equal(pr.gorevUstSatiri(1, 3), 'Bugünün görevi <i>1/3 tamam</i>');
 });
 
 test('C11: "Tebrikler" yanında neden: o gün kazanılan rozet ("İlk tam gün rozeti")', async () => {

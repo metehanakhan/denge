@@ -8,18 +8,23 @@
 // adimlar: "düşünme izi"; motorun o cevap için gerçekten yaptığı işler (okunan veri, yapılan karşılaştırma).
 // Güvenlik: kalori tabanı (E 1500 / K 1200) ve açık sınırları plan()'dan gelir, gevşetilmez; hastalık, ilaç ve
 // hamilelikte doktora yönlendirir, teşhis koymaz; kendine zarar sinyalinde espri yapmaz, yardım almayı önerir.
+import { kutuTak } from './mebraKutuSec.js';
 import { store, anahtar, gunOku, gunEkle, gunFarki, OGUNLER } from './store.js';
 import { plan, gunHedefi, gunToplam, suHedefi, seriDurumu, kiloOzeti, tahmin, haftalikHiz, kayitModu, ogrenmeHaftasi, kayitGunu, kiloVermeEngeli } from './calc.js';
 import { tarifler, hafifSatiri } from './tarifler.js';
 import { FOODS, paketliYukle, paketliDinle } from './foods.js';
 import { HAFIF_BAG, yemekGorseli } from './yemekTarifleri.js';
 import { sayi, ondalikSabit, GUN_KISA } from './ui.js';
+import { soyleyis } from './mebraYonet.js';
 import { tumTablolar, bulGirisiGerekli, favoriler, olculerTahminli, oner } from './bedenEkran.js';
 import { sonrakiHedef } from './bedenTakvimEkran.js';
 import { bulunmaEki, yonelmeEki, OLCU_AD } from './beden.js';
 import { ASISTAN_ADI } from './asistanAd.js';
-import { tarifAra, tarifEsle, tarifAdaylari, tarifDetayi, sureYaz, TARIF_ISTEK, KALORI_SORU, hafifAnahtar, tarifGorsel, tarifBilgi, KATEGORI, kategoriBul, kategoriTarifleri, sadeceTur, ONERI_ISTEK, oneriSec, istekAdi, benzerler, RED, EVET, tercihOku, tercihYaz, tercihUnut } from './mebraTarif.js';
+import { istekBul, tarifAra, tarifEsle, tarifAdaylari, tarifDetayi, sureYaz, TARIF_ISTEK, KALORI_SORU, hafifAnahtar, tarifGorsel, tarifBilgi, KATEGORI, kategoriBul, kategoriTarifleri, sadeceTur, ONERI_ISTEK, oneriSec, istekAdi, benzerler, RED, EVET, tercihOku, tercihYaz, tercihUnut } from './mebraTarif.js';
 import * as B from './bedenSohbet.js';
+import { acikYaz } from './mebraAcik.js';
+import * as DY from './mebraDiyalog.js'; // eğitilmiş anlama modeli, kaynaklı bilgi ve geniş komutlar (docs/tasarim/ASISTAN_EGITIM.md)
+import { hastaBul } from './mebraGunluk.js';
 import { ayristir } from './ayristir.js';
 import { MENU_ISTEK, MENU_TABAN, malzemeyleTarif, yarininMenusu, alisverisListesi, menuMetni, menuTavanlari } from './mebraMenu.js';
 import { besinDeger } from './calc.js';
@@ -46,9 +51,6 @@ export { ASISTAN_ADI };
 export const adEki = B.adEki;
 export const SOHBET_SINIR = 40;
 export const ESIK = 3;
-export const IPUCU_GUN = 3; // ana sayfa ipucu baloncuğu: günde en çok bu kadar görünür (her görünüşte liste bir kez döner)
-export const IPUCU_ARA_DK = 60; // iki görünüş arası en az (dakika)
-export const IPUCU_DONUS_MS = 6500; // baloncuk cümlesi bu aralıkla döner
 
 const AYLAR = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
 const GUNLER = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
@@ -197,9 +199,9 @@ const IPUCU = [
   [/(oyun|playstation|bilgisayar oyunu)/, 'oyunlar', null],
   [/(uyku|uyumak|uykusuzluk|kabus|ruya)/, 'uyku', 'Az uyuyunca iştah artar; düzenli uyku kilo vermeyi kolaylaştırır.'],
   [/(kitap|roman|okumak)/, 'kitaplar', null],
-  [/(is|patron|toplanti|mesai|calisma)/, 'iş hayatı', 'Yoğun iş günlerinde öğünü önceden yazmak işi kolaylaştırır.'],
-  [/(kod|yazilim|program|javascript|python)/, 'yazılım', null],
-  [/(sac|cilt|makyaj|parfum)/, 'bakım', 'Su içmek cilde de iyi gelir.'],
+  [/(^| )(is|isim|isimde|iste|isyeri[a-z]*|patron[a-z]*|toplanti[a-z]*|mesai[a-z]*|kariyer|maas[a-z]*)( |$)/, 'iş hayatı', 'Yoğun iş günlerinde öğünü önceden yazmak işi kolaylaştırır.'],
+  [/(^| )(kod|yazilim|program|javascript|python)/, 'yazılım', null],
+  [/(^| )(sac|cilt|makyaj|parfum)/, 'bakım', 'Su içmek cilde de iyi gelir.'],
   [/(alkol|bira|sarap|raki)/, 'alkol', 'Alkollü içeceklerin de kalorisi var; içtiysen öğün gibi yazabilirsin.'],
   [/(sigara|nikotin)/, 'sigara', null],
 ];
@@ -957,8 +959,10 @@ const CEVAP = {
   // Alışveriş listesi: son menü ya da tarifin malzemeleri, market düzeninde; paylaşılabilir
   alisveris(s, a, X) {
     const kler = X.b.menuK || (X.b.tarif ? [X.b.tarif] : []);
+    const notlar = s.mebra?.alinacak || []; // sohbetten yazılan "alışveriş listesine … ekle"
+    if (!kler.length && notlar.length) return C(`Listende ${notlar.length} not var: ${notlar.join(', ')}. Aldıkça dokun.`, { w: { tip: 'alisveris', gruplar: [{ grup: 'Senin notların', kalemler: notlar.map((ad) => ({ ad, miktar: '' })) }] }, adimlar: ['Alışveriş notlarına baktım'], ciplar: ['Alışveriş listemi temizle', 'Yarının menüsü'] });
     if (!kler.length) return C('Önce bir menü ya da tarif seçelim; malzemelerini market düzeninde listelerim.', { ciplar: ['Yarının menüsü', 'Akşama ne yesem?'] });
-    const gruplar = alisverisListesi(kler);
+    const gruplar = [...(notlar.length ? [{ grup: 'Senin notların', kalemler: notlar.map((ad) => ({ ad, miktar: '' })) }] : []), ...alisverisListesi(kler)];
     const n = gruplar.reduce((t, g) => t + g.kalemler.length, 0);
     return C(`${n} malzeme, market düzenine göre. Aldıkça dokun; “Paylaş” ile listeyi gönderebilirsin.`, { w: { tip: 'alisveris', gruplar }, adimlar: [`${kler.length} tarifin malzemelerini topladım`, 'Aynı malzemeleri birleştirdim', 'Market reyonlarına ayırdım'], ciplar: ['Yarının menüsü', 'Kaç kalorim kaldı?'] });
   },
@@ -1176,7 +1180,7 @@ const CEVAP = {
     const d = X.gun(0);
     const ogun = ogunSec(a.v.n, yarin ? 12 : d.saat);
     const kalan = yarin || d.kayit || d.ogrenme ? null : Math.max(0, d.kalan);
-    const o = oneriSec({ kalan: kalan != null && kalan < 2000 ? kalan : null, ogun, gosterilen: X.b.gosterilen || [] });
+    const o = oneriSec({ kalan: kalan != null && kalan < 2000 ? kalan : null, ogun, gosterilen: X.b.gosterilen || [], istek: istekBul(a.v.n) });
     const liste = o.kler.map(tarifBilgi).filter(Boolean);
     const sigmadi = o.sigmadi;
     const adim = [kalan != null ? `Kalan kalorine baktım: ${kcal(kalan)}` : 'Günün kayıtlarına baktım', `${buyukBas(OGUN_AD[ogun])} için ${sayi(o.havuz || 0) ? '' : ''}tariflerden uygun olanları seçtim`, 'Proteini yüksek olanları öne aldım', o.yenilendi ? 'Hepsini göstermiştim; listeyi baştan karıştırdım' : 'Daha önce göstermediklerimi seçtim'];
@@ -2154,16 +2158,28 @@ export function selamOzeti(s, d, simdi = new Date()) {
 // Sayı ile birim ve aralıklar satır sonunda bölünmesin: bölünmez boşluk (U+00A0) ve tire çevresinde kelime birleştirici
 export const birimBag = (m) => B.birimBag(String(m ?? '')).replace(/(\d) (kcal|g|mg|ml|L|dk|bardak|gün|adım)(?![\p{L}])/gu, '$1\u00A0$2'); // bölünmez boşluk: "622 mg" satır sonunda ayrılmaz
 
+const EVET_SORU = /(?:^|\s)\S*(?:m[ıiuü]|m[ıiuü]s[ıiuü]n|m[ıiuü]y[ıiuü]m|m[ıiuü]y[ıiuü]z)\s*\?\s*$/;
+const guvenliAcil = (c) => ['kriz', 'yemeSinyali'].includes(c.niyet) || !!c.w?.acil || !!c.acil;
 // Bir kullanıcı mesajına cevap (saf: s ve baglam değişmez). simdi: saat (kalıp seçimi, selam, zaman soruları)
-export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
-  const a = anla(metin, baglam, s);
+export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false } = {}) {
+  if (DY.zekaHazir()) metin = soyleyis(acikYaz(DY.siraCoz(metin, baglam), baglam));
   const saat = simdi.getHours();
   const bugun = anahtar(simdi);
+  // Eğitilmiş model yüklüyse önce konuşma yöneticisi karar verir (js/mebraDiyalog.js); null ise kural motoru aynen çalışır
+  let a = null; let hazir = null;
+  if (DY.zekaHazir()) {
+    let e0 = null; const eskiAnla = () => (e0 ||= anla(metin, baglam, s));
+    const sx = secici(baglam, saat);
+    const k = DY.karar(metin, s, baglam, { simdi, eskiAnla, X: { ...sx, saat, simdi, ic }, kayitCumlesi });
+    if (k?.devret && !ic) { const r = cevapla(k.devret, s, baglam, { simdi, ic: true }); if (k.on && !r.w?.acil && r.niyet !== 'kriz') r.metin = birimBag(k.on) + r.metin; return k.yoksa && !r.w ? { ...r, ...k.yoksa, w: undefined, eylemler: [] } : r; } // js/mebraYonet.js: aynı iş, bilinen söyleyişle
+    if (k?.sonuc) { hazir = { ...k.sonuc, son: sx.son, kul: sx.kul }; a = { niyet: hazir.niyet, motor: 'zeka', puan: 0, v: eskiAnla().v }; } else a = k?.anla || eskiAnla();
+  } else a = anla(metin, baglam, s);
   // Uzun aradan sonra: "Seni görmeyeli N gün oldu" (gündelik ve güvenlik niyetlerinde değil)
   const ara = baglam.sonGun ? gunFarki(baglam.sonGun, bugun) : 0;
   let sonuc;
   let bYeni = baglam.b || {};
-  if (a.motor === 'beden') {
+  if (hazir) sonuc = hazir;
+  else if (a.motor === 'beden') {
     const c = B.cevapla(a.yonMetin || metin, s, bYeni, { simdi }); // 120/mebran gece: yönlendirilen soru ("Kilo verince beden ne zaman düşer?")
     bYeni = c.baglam;
     sonuc = { metin: c.metin, kartlar: c.kartlar.map((k) => ({ tip: 'beden', ...k })), ciplar: c.ciplar, eylemler: c.eylemler, kayit: c.kayit, adimlar: bedenAdimlari(c), tepki: c.kartlar.length ? 'mutlu' : null, niyet: c.niyet };
@@ -2174,7 +2190,8 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
   }
   sonuc = diyetisyenKanca(sonuc, a, s, baglam, simdi); // ==== 118/diyetisyen ==== kişisel dokunuş ve görüşme bağlamı
   sonuc = planKanca(sonuc, s, baglam, metin); // ==== 119/mebran-plan ==== rutin görüşmesi ve plan konusu bağlamı
-  let m = K.kisalt(sonuc.metin, sonuc.niyet, s); // 118/anlama: s.mebra.uzunluk 'kisa' ise ilk cümle (kartlar aynı)
+  sonuc = kutuTak(sonuc, metin, s); // etkileşimli kutu (js/mebraKutuSec.js)
+  let m = hazir && (hazir.niyet !== 'bilgi' || hazir.acil) ? sonuc.metin : K.kisalt(sonuc.metin, sonuc.niyet, s); // 118/anlama: s.mebra.uzunluk 'kisa' ise ilk cümle (kartlar aynı)
   if (m !== sonuc.metin) sonuc.teklif = null; // teklif sorusu kesildiyse "evet" ona bağlanmaz
   if (ara >= 2 && !['kriz', 'yemeSinyali', 'moral', 'hakaret', 'saglik', ...SG.SAGLIK_NIYETLERI].includes(sonuc.niyet)) m = `Seni görmeyeli ${ara} gün oldu. ${m}`;
   const yeni = {
@@ -2202,11 +2219,15 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
     gorusme: sonuc.gorusme ?? null, dokunus: sonuc.dokunus || baglam.dokunus || [], // ==== 118/diyetisyen ====
     // ==== 119/mebran-plan ==== rutin görüşmesi, son plan konusu (bir tur) ve son güvenlik anı (yoğun mod 30 gün sunulmaz)
     akis: sonuc.akis ?? null, turEkran: sonuc.turEkran || null, // 120/mebran gece: bekleyen netleştirme ya da görüşme adımı; "Bana göster" ekranı
+    ...(DY.zekaHazir() ? DY.baglamEki(sonuc, baglam, metin) : {}), // son konu ve takibi, bekleyen onay kartı, yarım komut
+    ...(DY.zekaHazir() ? { gkEkle: sonuc.gkEkle || null, gkSpor: sonuc.gkSpor || null, gkHasta: hastaBul(DY.sadeN(metin)) || (sonuc.niyet === 'bilgi' ? baglam.gkHasta : null) || null, sonCevap: String(m || '').slice(0, 400), krizSon: sonuc.niyet === 'kriz' ? { yakin: /^Anlattıkların ciddi/.test(m), model: !!sonuc.model, tur: 0 } : !sonuc.krizBitti && baglam.krizSon && (baglam.krizSon.tur || 0) < 2 ? { ...baglam.krizSon, tur: (baglam.krizSon.tur || 0) + 1 } : null } : {}),
+    // Son hazırlanan menü/liste/program ya da danışma konusu: devam cümlesi için iki tur daha durur; eski tarif önerisi de aynı listeye girer
+    dn: sonuc.dn || (sonuc.w?.tip === 'tarif' && sonuc.gosterilen?.length ? { tip: 'tarifler', kler: sonuc.gosterilen.slice(0, 6), ks: {}, ogun: sonuc.w.ogun || 'ana' } : baglam.dn && (baglam.dn.yas || 0) < 2 && !sonuc.w?.acil ? { ...baglam.dn, yas: (baglam.dn.yas || 0) + 1 } : null), dnSon: sonuc.dnSon || null,
     rutin: sonuc.rutin ?? null, plan: sonuc.planBag || null, guvenlikGun: ['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? bugun : baglam.guvenlikGun || null,
   };
   // 118/anlama: her cevabın ardından en az üç takip sorusu (niyetin kendi çipleri, eksikse EK_CIP, sonra kişisel öneriler);
   // kriz ve yeme sinyalinde çip yok
-  const guvenli = ['kriz', 'yemeSinyali'].includes(sonuc.niyet) || !!sonuc.w?.acil; // 118/saglik: acil kartında koçluk çipi yok
+  const guvenli = ['kriz', 'yemeSinyali'].includes(sonuc.niyet) || !!sonuc.w?.acil || a.motor === 'zeka'; // 118/saglik: acil kartında koçluk çipi yok
   // ==== 120/mebran ==== senaryo: sıradaki adımın çipi önde (js/mebraSenaryo.js); kayıt modunda kalori çipi yok
   if (!guvenli && a.motor !== 'beden' && !a.akis) { // 120/mebran gece: akış adımı kendi seçenek çiplerini verir
     const sc = SN.sonrakiCipler(sonuc, a, { saat, kayit: kayitModu(s.profil) });
@@ -2218,11 +2239,13 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date() } = {}) {
   const cipAday = guvenli ? (sonuc.ciplar || []) : (sonuc.ciplar?.length >= 3 ? sonuc.ciplar : [...(sonuc.ciplar || []), ...(K.EK_CIP[sonuc.niyet] || []), ...kisiselOneriler(s, gunDurumu(s, bugun, simdi))]);
   // 120/mebran: gerekçe kaydı yoksa "Neden?" çipi çıkmaz (çıkmaz cevap olmasın; kayıt modunda kalan kalori gibi)
   const ciplar = [...new Set(cipAday)].filter((x) => B.sadelestir(x) !== B.sadelestir(metin) && !(!sonuc.neden && typeof x === 'string' && /^neden\?$/i.test(x.trim()))).slice(0, guvenli || sonuc.ciplar?.length >= 3 ? sonuc.cipSinir || 5 : Math.max(3, sonuc.ciplar?.length || 0));
+  // Evet/hayır sorusuyla biten cevap: bir sonraki kısa "evet" neyi başlatır (js/mebraGunluk.js)
+  if (DY.zekaHazir() && !guvenliAcil(sonuc)) { const evet = sonuc.evetDevret || (EVET_SORU.test(m) && !['nasilsin', 'yanlisAnlama', 'belirsiz2', 'sohbetAc'].includes(sonuc.niyet) ? (ciplar.map((x) => x?.metin ?? x).find((x) => typeof x === 'string' && !/^(vazgeç|hayır|onayla)/i.test(x)) || null) : null); yeni.soru = evet ? { evet, hayir: sonuc.hayirMetin || null } : null; }
   return {
     niyet: sonuc.niyet, alan: yeni.alan, motor: a.motor, puan: a.puan,
     metin: birimBag(m), kartlar: (sonuc.kartlar || []).map((k) => ({ ...k, ...(k.neden ? { neden: birimBag(k.neden) } : {}), ...(k.alt ? { alt: birimBag(k.alt) } : {}) })),
     ciplar, eylemler: (sonuc.eylemler || []).slice(0, 2), adimlar: (sonuc.adimlar || []).slice(0, 5).map(birimBag), tepki: sonuc.tepki || null, kayit: sonuc.kayit || null,
-    w: sonuc.w || null, neden: sonuc.neden || null, baglam: yeni, tur: sonuc.tur || null, // 120/mebran gece: tur (kiloa:mebranTur)
+    w: sonuc.w || null, neden: sonuc.neden || null, baglam: yeni, tur: sonuc.tur || null, islem: sonuc.islem || null, // 120/mebran gece: tur (kiloa:mebranTur)
     // ==== 119/mebran-plan ==== güvenlik anı (Planım yoğun mod koşulu son 30 günü s.mebra.sinyaller'den okur; sinyalUygula)
     ...(['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? { sinyal: { tur: sonuc.niyet, t: simdi.getTime() } } : {}),
   };
@@ -2262,24 +2285,6 @@ export function ornekBul(yazi, l = ORNEKLER) {
   return l.filter((o) => { const n = kucuk(o); return n.includes(q) || n.split(' ').some((w) => w.startsWith(son)); }).slice(0, 3);
 }
 
-// ---------- 7c. Ana sayfa ipucu baloncuğu: gerçek veriden dönen kısa cümleler (6,5 sn'de bir) ----------
-export function ipuclari(s, { simdi = new Date() } = {}) {
-  const a = anahtar(simdi);
-  const d = gunDurumu(s, a, simdi);
-  const st = seri(s, a);
-  const l = [];
-  const an = A.kutlamaBekleyen(s, a, 't'); // 1.17: kutlama anı önce; top kutlama hareketi yapar (mebraTop.ipucuGoster)
-  if (an) l.push({ konu: 'kutlama', metin: an.kisa, soru: 'Küçük zaferlerim', kayit: A.kutlamaKaydi(an, 't', a) });
-  if (d.su < d.suH && d.suKalanBardak >= 1) l.push({ konu: 'su', metin: `${d.suKalanBardak} bardak suyun kaldı`, soru: 'Suyum ne durumda?' });
-  if (d.saat >= 6 && d.saat < 11 && !d.ogunler.find((o) => o.id === 'kahvalti').n) l.push({ konu: 'kahvalti', metin: 'Kahvaltını yazmayı unutma', soru: 'Bugün ne yapayım?' });
-  if (!d.kayit && !d.ogrenme && d.saat >= 15 && d.saat < 22 && d.kalan > 300) l.push({ konu: 'aksam', metin: `Akşama ${kcal(d.kalan)}'in var`, soru: 'Akşama ne yesem?' });
-  if (st.gun >= 3) l.push({ konu: 'seri', metin: `${st.gun} gündür kayıttasın`, soru: 'Küçük zaferlerim' });
-  const son = sonTarti(s);
-  if (!d.kayit && son && gunFarki(son.t, a) >= 7) l.push({ konu: 'tarti', metin: 'Bir haftadır tartılmadın', soru: 'Ne zaman tartılmalıyım?' });
-  if (!d.kayit) l.push({ konu: 'beden', metin: 'Bedenini sor', soru: favoriler(s)[0] ? `${bulunmaEki(favoriler(s)[0])} bedenim ne?` : 'Bedenim ne?' });
-  l.push({ konu: 'bugun', metin: 'Bugün ne yapacağını söyleyeyim mi?', soru: 'Bugün ne yapayım?' });
-  return l;
-}
 // Beden cevabının düşünme izi: motorun yaptığı işler (ölçüler, tablolar, karşılaştırma)
 function bedenAdimlari(c) {
   const l = [];

@@ -1,7 +1,7 @@
 // K8 metin diyeti (İnceleme 3 madde 4c): tek seferlik ipuçları ve (?) kartlarına taşınan açıklamalar.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const depo = {};
@@ -13,7 +13,7 @@ globalThis.CustomEvent ??= class {};
 globalThis.document ??= { querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, body: { classList: { add() {}, remove() {} }, appendChild() {} }, createElement: () => ({}) };
 
 const { store, anahtar, gunEkle } = await import('../js/store.js');
-const { ipucuSec, ipucuKapat, ipucuAcik, ipucuHtml, IPUCU_GUN } = await import('../js/tur.js');
+const { ipucuSec, ipucuKapat, ipucuAcik, IPUCU_GUN } = await import('../js/tur.js');
 const { SOZLUK } = await import('../js/content.js');
 const KOK = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const oku = (p) => readFileSync(join(KOK, p), 'utf8');
@@ -38,19 +38,26 @@ test(`ipucu: kapatılmasa da ${IPUCU_GUN} gün sonra kendiliğinden emekli olur;
   assert.ok(JSON.parse(store.disaAktar()).veri.ipucu.tamamla, 'ipucu durumu yedeğe girer');
 });
 
-test('ipucu satırı: data-ipucu, kapat düğmesi aria-label ve ≤ 60 karakter metin', () => {
-  const h = ipucuHtml('x', 'Deneme');
-  assert.match(h, /data-ipucu="x"/);
-  assert.match(h, /data-ipucu-kapat="x" aria-label="İpucunu kapat"/);
-  const metinler = [...['js/views/bugun.js', 'js/views/ogunler.js'].flatMap((f) => [...oku(f).matchAll(/ipucuHtml\('[a-z]+', '([^']+)'/g)].map((m) => m[1]))];
-  // Sıra 10: öğrenme haftası notu sabit (tur.js OGRENME_NOTU, "Neden?" bağlantılı); görünen metni sayılır
-  const og = /export const OGRENME_NOTU = '(.+)';/.exec(oku('js/tur.js'))?.[1];
-  assert.ok(og, 'OGRENME_NOTU yok');
-  metinler.push(og.replace(/<[^>]+>/g, ''));
-  // Bugün ve Öğünler'deki iki "ogrenme" satırı artık tek sabit; 119/bugun: Bugün'de ipucu satırı kalmadı (sayaç ipucu da)
-  assert.ok(metinler.length >= 1, 'ipucu metni bulunamadı');
-  assert.ok(!/ipucuHtml\(/.test(oku('js/views/bugun.js')), '119/bugun: Bugün ipucu satırı çizmez');
-  for (const m of metinler) assert.ok(m.length <= 60, `ipucu ${m.length} karakter: ${m}`);
+test('22 Aralık "hint istemiyorum": kendiliğinden çıkan balon, ipucu satırı ve ayarı yok; Mebran anlatır', () => {
+  const kaynak = (d) => readdirSync(join(KOK, d)).filter((f) => f.endsWith('.js')).map((f) => `${d}/${f}`);
+  for (const f of [...kaynak('js'), ...kaynak('js/views')]) assert.ok(!/ipucuHtml|tur-balon|mb-ipucu|turKontrol/.test(oku(f)), f);
+  assert.ok(!/\.tur-balon|\.mb-ipucu|\.ipucu-satir/.test(oku('css/app.css')));
+  assert.ok(!/İpucu balonu/.test(oku('js/views/daha.js')));
+  assert.match(oku('js/views/daha.js'), /kiloa:mebranTur/, 'isteyene ekranı Mebran gezdirir');
+});
+
+test('"Anlat" düğmesi: her konu kimliği listede, sorusu var; sayaçta düğme yok', async () => {
+  const { KONULAR } = await import('../js/mebranGiris.js');
+  const { anlatDugmesi, ANLATIM } = await import('../js/ui.js');
+  assert.match(anlatDugmesi('trend', 'Trend'), /data-anlat="kilo" aria-expanded="false" aria-label="Trend: Mebran anlatsın"/, 'karta gelen anlatım');
+  assert.match(anlatDugmesi('kompozisyon', 'Vücut'), /data-mebran-anlat="kompozisyon" aria-label="Vücut: Mebran anlatsın"/, 'karta özel anlatımı yok: sohbet');
+  const { anlatVar } = await import('../js/mebraAnlat.js');
+  for (const id of Object.values(ANLATIM)) assert.ok(anlatVar(id), 'anlatım konusu yok: ' + id);
+  const kaynak = ['js', 'js/views'].flatMap((d) => readdirSync(join(KOK, d)).filter((f) => f.endsWith('.js')).map((f) => oku(`${d}/${f}`))).join('\n');
+  const kullanilan = new Set([...kaynak.matchAll(/anlatDugmesi\('([a-z-]+)'/g)].map((m) => m[1]));
+  assert.ok(kullanilan.size >= 9);
+  for (const k of kullanilan) assert.ok(KONULAR[k]?.soru, 'konu yok: ' + k);
+  assert.ok(!/anlatDugmesi/.test(oku('js/views/bugun.js')), 'kalori sayacına dokunulmaz');
 });
 
 test('K8: kaldırılan açıklamalar ekranda yok, bilgi (?) kartında yaşıyor', () => {

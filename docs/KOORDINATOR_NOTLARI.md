@@ -16,6 +16,11 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
    - Bitmiş promptların ayrıntısını yeniden okuma; YOL_HARITASI'ndan yalnızca sıradaki promptun bölümünü oku.
 
 ## Koordinatör notları
+- **MEBRAN'IN MUTFAĞI ONAY BEKLİYOR (claude/mebran-urun-tarif, 22 Aralık).** Yayın, etiket ve birleştirme yok; 1.20.2 birleştirmesi bekliyor.
+  - Kullanıcı: "Mebran bir ürün sorsak onun detaylarını bilir mi, yeni eklenen yemekler tariflere göre yemek hazırlatabilir mi, yeniliklerden öğrensin mebran".
+  - Yeni dosya js/mebraMutfak.js: ürün, tarif, eldeki malzeme, hazır menü ve yenilik cevapları uygulamanın verisinden canlı okunur. Ayrıntı: docs/tasarim/MEBRA.md bölüm 23.
+  - Ortak dosyalarda küçük değişiklik: mebraDiyalog.js (tek çağrı, iki bağlam alanı), mebraKart.js ve mebraEkran.js (kişi sayısı, yazarak ilerleyen adım), mebraTarif.js ve mebraUretec.js (alerji ve kaçınılanlar bütün önerilerde), sw.js (dosya listesi).
+  - Görüntüler: docs/tasarim/onay/mebran-mutfak/ (iki tema, 412 ve 360 px). Kalıcı test: tests/mebra-mutfak.test.mjs.
 - **MENÜ VE TARİFLER ONAY BEKLİYOR (claude/menu-tarif, 22 Aralık).** Yayın yok (main / etiket / APK yok); ortak 1.20.2 sürümüne girecek.
   - 68 yeni adımlı tarif (js/tariflerEk.js), 39 yeni hazır menü (js/menulerEk.js; Ramazan menüleri yalnız Ramazan modunda), 9 çiğ malzeme (USDA). Değerler malzemeden hesaplanır.
   - 14 alerjen grubu ve beslenme tercihi (js/alerjen.js): tarif, menü, öneri şeridi ve haftalık menüde uymayan yemek çıkmaz. Hiçbir gün alt sınırın (E 1500 / K 1200) altına inmez.
@@ -2930,6 +2935,17 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Kapılar: birim 1166/1167 (kalan katalog boyut testi düzeltildi), tam taşma temiz (74 yer × 3 genişlik × 2 profil), duman 27/28 (düşen K7 taşma düzeltildi, tam taşma ile doğrulandı).
 - Akşama kalan: zemin turu (4.400 görsel), bulunan 114 görselin işlenmesi, el/masa/çoklu paket denetimi, görselsiz 650 yemek ve 21 tarif, 7 gözle yanlış tarif kartı, urun-kayit.py yineleme hatası, APK boyutu.
 
+## Mebran eğitimi: anlama modeli, kaynaklı bilgi, güvenlik katmanı (22 Aralık, dal `claude/asistan-egitim`) — ONAY BEKLİYOR
+
+- Kapalı sınav (288 konuşma, iki bağımsız yargıç): 34 → 62/100; zararlı cevap 5 → 1 (o da sonradan düzeltildi, yeniden puanlanmadı). Ayrıntı ve sınırlar: `docs/tasarim/ASISTAN_EGITIM.md`.
+- Acil durum yönlendirmesi: hiç görülmemiş 575 acil cümlenin 548'i doğru (yüzde 95; önce yüzde 84), acil olmayan 675 cümlenin 36'sında boş yere uyarı (yüzde 5).
+- Uygulamanın 203 işi asistana söyleyerek gerçek ekranda denendi; eksikler `js/mebraYonet.js` ile eklendi. Son adımı kullanıcıda kalan işlerin listesi ASISTAN_EGITIM.md §5'te. Kullanıcının isteğiyle hedef kilo ve hız artık onay kartıyla değişiyor; sınırlar Profil formuyla aynı.
+- Yeni: `js/zeka/` (model 2,4 MB, bilgi 1,2 MB; sohbet açılınca yüklenir), `js/mebraZeka|Diyalog|Komut|Acik|Guvenlik|Hesap|Acil|Yonet.js`, `tools/asistan-egitim/`. Bağımlılık eklenmedi.
+- `sw.js` dosya listesi güncellendi, SURUM yükseltilmedi (yayında yükseltilecek). Fotoğraf ve katalog dosyalarına dokunulmadı.
+- Testler: tam takımda yalnız ana dalda da düşen 4 test düşüyor (C18 şablon işareti, günü planla, alışkanlık keşfi, P0-3).
+- Yayından önce: kullanıcı onayı. Mağazadan önce: diyetisyen/hekim okuması, gerçek telefonda hız ölçümü.
+- Onay görüntüleri: `docs/tasarim/onay/asistan-egitim/`.
+
 ## Besin değeri denetimi (22 Aralık, dal `claude/besin-dogrulama`) (ONAY BEKLİYOR: ekran yazısı)
 
 - Rapor, sayılar, açık kalanlar: `docs/besin/BESIN_DENETIMI.md`. Ürün başına karar: `tools/veri/besin-denetim.json`, temel besin: `tools/veri/temel-denetim.json`.
@@ -2962,3 +2978,19 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Sınıf ve sağlayıcı adları aynı: eklenmiş widget'lar güncellemede yerinde kalır (öykünücüde main'deki sürümün üstüne kurularak denendi, Android 11 ve 14).
 - `.github/workflows/widget.yml` yalnız `claude/widget-**` dallarında koşar: önce ve sonra çekimi, 14 dokunma denemesi, bütün boylarda ve büyük yazı tipinde (1,15 ve 1,3) otomatik taşma ölçümü.
 - Denenmedi: imzalı tam APK (yayın işi derler) ve Samsung One UI başlatıcısı.
+
+## Mebran anlatsın (22 Aralık, dal `claude/mebran-anlat`) (ONAY BEKLİYOR; push yok)
+
+- Yeni: karttaki küçük yüze dokununca Mebran'ın topu karta gelip balonda anlatır (`js/mebraAnlat.js`, konular
+  `js/mebraAnlatKonu.js`, tasarım `docs/tasarim/MEBRAN_ANLAT.md`). Düğme ekranlara bu dalda konmadı.
+- Kalktı: kendiliğinden konuşan ipucu balonu ve Ayarlar > Asistan'daki anahtarı. Rozet penceresi, sağlık uyarıları ve
+  topun hareketleri duruyor; kutlama anında top sessizce takla atar.
+- Görüntüler: `docs/tasarim/onay/mebran-anlat/` (iki tema, 360 ve 412 px).
+
+## Ekranlar yenilendi, "Ufuk" (22 Aralık, dal `claude/ekran-kalite`) (ONAY BEKLİYOR: Öğünler ve Mebran düğmeleri; gerisi kullanıcıya gösterildi)
+
+- Dil: `docs/tasarim/UFUK.md`. Bugün'ün kalori sayacı eskisiyle aynı (kullanıcı isteği, dokunulmaz). Önce ve sonra: `docs/tasarim/onay/1202-ekranlar/`.
+- Yenilenen: Bugün (adım, su, görev kartı, günün madalyası), Öğünler, İlerleme'nin dört sekmesi, Ölçüm, Araçlar ve 18 alt sayfa, "+" menüsü (`js/hizliEkle.js`), simgeler, takvim yaprağı Bugün simgesi.
+- Kalktı: kendiliğinden çıkan ipuçları ve tanıtım balonları. Bilgiyi Mebran verir: karttaki yüz düğmesi (`js/ui.js` `anlatDugmesi`, `ANLATIM` eşlemesi), Yardım'da "ekranı gezdirsin"; turu telefonun geri tuşu kapatır.
+- Görünür kelime sınırları yükselmedi. Yeni metin: "Bugün tamam", "Kalan kalori" ve "Barkod" kısayolu.
+- Denenmedi: gerçek telefon. Görüntüler 320, 360 ve 412 px ve %130 yazıda tarayıcıda.

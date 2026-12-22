@@ -11,7 +11,7 @@
 import { store, anahtar, gunEkle, gunOku } from './store.js';
 import { plan, ogunDagilimi, kalemSebzePorsiyon, gunToplam, sebzeMeyve, SAYAC } from './calc.js';
 import { FOODS } from './foods.js';
-import { esc, sayi, ondalik } from './ui.js';
+import { anlatDugmesi, esc, sayi, ondalik } from './ui.js';
 
 const besinBy = new Map(FOODS.map((f) => [f.id, f]));
 const kucuk = (x) => String(x || '').toLocaleLowerCase('tr');
@@ -221,7 +221,7 @@ const bolumEtiketi = (b, t) => {
   const fazla = b.id === 'tahil' && t.tahilPay > KALITE.tahilFazla;
   return `<div class="tbk-etiket tbk-${b.id}${d < b.esik ? ' eksik' : ''}"><span class="tbk-ad">${b.ad}</span><b>%${yuzde(d)}</b><small${fazla ? ' class="tbk-fazla"' : ''}>${fazla ? 'fazla' : gr}</small></div>`;
 };
-const tabakBasligi = (sag = '') => `<div class="kart-bas"><h2><button type="button" class="kart-bas-dugme tbk-sor" data-mebran-sor="Tabak dengesi ne?" aria-label="Tabağın dengesi. Asistana sor: Tabak dengesi ne?">Tabağın dengesi<span class="tbk-soru" aria-hidden="true">?</span></button></h2>${sag}</div>`;
+const tabakBasligi = () => `<div class="kart-bas"><h2>Tabağın dengesi</h2>${anlatDugmesi('tabak', 'Tabağın dengesi')}</div>`;
 // İlerleme > Beslenme: "Tabağın dengesi" (ana öğünlerin ortalama tabağı, dengeli öğün sayısı, tek öneri; sebze-meyve ve lif
 // önerinin içinde söylenir: metin standardı, 18 Aralık)
 export function tabakKarti(q) {
@@ -232,35 +232,36 @@ export function tabakKarti(q) {
     </section>`;
   const t = q.tabak || { sebze: 0, protein: 0, tahil: 0 };
   return `<section class="kart genis tabak-kart" data-tur="tabak">
-      ${tabakBasligi(`<span class="sag ikincil kucuk">${q.dengeli}/${q.tabakSay} dengeli öğün</span>`)}
+      ${tabakBasligi()}
+      <p class="tbk-soz">${esc(tabakOnerisi(q))}</p>
+      <p class="tbk-say"><b>${q.dengeli}</b>/${q.tabakSay} dengeli öğün</p>
       <div class="tbk-sahne" role="img" aria-label="${esc(`Ana öğünlerin ortalaması: sebze yarım tabağın %${yuzde(t.sebze)}'i, protein öğün payının %${yuzde(t.protein)}'i, tahıl çeyrek tabağın %${yuzde(t.tahil)}'i`)}">
         ${fotoKatmani(t, '')}
         <div class="tbk-etiketler">${TABAK_BOLUM.map((b) => bolumEtiketi(b, t)).join('')}</div>
       </div>
-      <p class="tk-oneri">${esc(tabakOnerisi(q))}</p>
     </section>`;
 }
 
-// Protein kartına eklenen öğün dağılımı (dört çubuk; çizgi öğün payı)
+// Protein kartına eklenen öğün dağılımı: dört sütun; arkadaki açık sütun öğünün payı, dolu olan yediğin
 export function proteinDagilimi(q) {
   if (!q.yeterli) return '';
   const AD = { kahvalti: 'Kahvaltı', ogle: 'Öğle', aksam: 'Akşam', ara: 'Ara' };
   const enCok = Math.max(...Object.values(q.ogunP).map((x) => Math.max(x.ort || 0, x.pay)), 1);
-  return `<div class="pd" role="img" aria-label="Öğün başına ortalama protein: ${Object.entries(q.ogunP).map(([o, x]) => `${AD[o]} ${x.ort != null ? sayi(x.ort) : 0} g`).join(', ')}">
+  return `<p class="tk-oneri">${esc(proteinDagilimOnerisi(q))}</p>
+    <div class="pd" role="img" aria-label="Öğün başına ortalama protein: ${Object.entries(q.ogunP).map(([o, x]) => `${AD[o]} ${x.ort != null ? sayi(x.ort) : 0} g`).join(', ')}">
       ${Object.entries(q.ogunP).map(([o, x]) => { const dusuk = x.ort != null && x.ort / x.pay < KALITE.proteinEsik; return `<div class="pd-sutun${dusuk ? ' dusuk' : ''}">
-        <span class="pd-deger">${x.ort != null ? sayi(x.ort) : '–'}<small>g</small></span>
-        <span class="pd-kutu"><i class="pd-dolu" style="height:${yuzde((x.ort || 0) / enCok)}%"></i><i class="pd-pay" style="bottom:${yuzde(x.pay / enCok)}%"></i></span>
+        <span class="pd-kutu" style="--d:${yuzde((x.ort || 0) / enCok)}%;--p:${yuzde(x.pay / enCok)}%"><i class="pd-pay"></i><i class="pd-dolu"></i><b class="pd-deger">${x.ort != null ? sayi(x.ort) : '–'}<small>g</small></b></span>
         <span class="pd-ad">${AD[o]}</span></div>`; }).join('')}
-    </div>
-    <p class="tk-oneri">${esc(proteinDagilimOnerisi(q))}</p>`;
+    </div>`;
 }
 
-// İlerleme > Beslenme: "Besin çeşitliliği" (dokuz grup, gün sayısı; tek öneri)
+// İlerleme > Beslenme: "Besin çeşitliliği" (dokuz grup, her biri yendiği gün kadar dolan bir şerit; çoktan aza; tek öneri)
 export function cesitlilikKarti(q) {
   if (!q.yeterli) return '';
+  const sirali = GRUPLAR.map((g) => ({ ...g, n: q.grupGun[g.id] || 0 })).sort((a, b) => b.n - a.n);
   return `<section class="kart genis cesit-kart" data-tur="cesitlilik">
-      <div class="kart-bas"><h2>Besin çeşitliliği</h2><span class="sag ces-sayi"><b>${q.grupSay}</b>/${GRUPLAR.length} grup</span></div>
-      <div class="ces-izgara">${GRUPLAR.map((g) => { const n = q.grupGun[g.id] || 0; return `<span class="ces-grup${n ? ' var' : ''}" data-grup="${g.id}" role="img" aria-label="${esc(`${g.ad}: ${n ? `${n} gün` : 'yok'}`)}"><b aria-hidden="true">${g.ad}</b><i class="ces-gun" aria-hidden="true">${Array.from({ length: 7 }, (_, i) => `<i${i < n ? ' class="d"' : ''}></i>`).join('')}</i></span>`; }).join('')}</div>
-      <p class="tk-oneri">${esc(cesitlilikOnerisi(q))}</p>
+      <div class="kart-bas"><h2>Besin çeşitliliği</h2>${anlatDugmesi('cesitlilik', 'Besin çeşitliliği')}<span class="sag ces-sayi"><b>${q.grupSay}</b>/${GRUPLAR.length} grup</span></div>
+      <p class="ces-soz">${esc(cesitlilikOnerisi(q))}</p>
+      <div class="ces-liste">${sirali.map((g, i) => `<span class="ces-grup${g.n ? ' var' : ''}" data-grup="${g.id}" role="img" aria-label="${esc(`${g.ad}: ${g.n ? `${g.n} gün` : 'yok'}`)}" style="--g:${(Math.min(7, g.n) / 7).toFixed(2)};--i:${i}"><i aria-hidden="true"></i><b aria-hidden="true">${g.ad}</b><small aria-hidden="true">${g.n ? `${g.n} gün` : 'yok'}</small></span>`).join('')}</div>
     </section>`;
 }

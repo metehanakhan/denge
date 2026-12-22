@@ -263,6 +263,8 @@ export function kategoriAc({ ust = null, koleksiyon = null, alt = null, ogunAl, 
     const yeni = liste.slice(cizilen, cizilen + PARCA);
     kartlar.insertAdjacentHTML('beforeend', yeni.map((b) => kartHtml(b, ogunAl())).join(''));
     cizilen += yeni.length;
+    // Gözcü yalnız durum değişince haber verir: listenin sonu ekleme sonrasında da payın içindeyse yeniden sorulur
+    if (gozcu) { gozcu.unobserve(daha); if (cizilen < liste.length) gozcu.observe(daha); }
     daha.innerHTML = cizilen < liste.length && !gozcu ? `<button class="dugme hayalet kucuk-d" data-daha-goster>Daha fazla göster</button>` : '';
   }
   function listeCiz({ gecis = false } = {}) {
@@ -290,9 +292,9 @@ export function kategoriAc({ ust = null, koleksiyon = null, alt = null, ogunAl, 
       g.scrollTo?.({ top: Math.max(0, kartlar.offsetTop - ustB.offsetHeight - 8), behavior: yavas ? 'smooth' : 'auto' });
     }
   }
-  // Aşağı kaydırdıkça 24 kart daha (IntersectionObserver yoksa düğme)
-  const gozcu = typeof IntersectionObserver === 'function' ? new IntersectionObserver((g) => { if (g.some((x) => x.isIntersecting) && cizilen < liste.length) parcaEkle(); }, { root: null, rootMargin: '600px' }) : null;
-  gozcu?.observe(daha);
+  // Aşağı kaydırdıkça 24 kart daha (IntersectionObserver yoksa düğme). Kök, kayan alanın kendisi: kök pencere olunca iç içe
+  // kaydırmada 600 px'lik pay işlemiyor, yeni kartlar ancak listenin en dibinde geliyordu.
+  const gozcu = typeof IntersectionObserver === 'function' ? new IntersectionObserver((g) => { if (g.at(-1).isIntersecting && cizilen < liste.length) parcaEkle(); }, { root: sayfa.querySelector('.sayfa-govde'), rootMargin: '0px 0px 600px 0px' }) : null;
 
   sayfa.addEventListener('click', (e) => {
     const a = e.target.closest('[data-alt]');

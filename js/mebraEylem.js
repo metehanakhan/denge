@@ -227,7 +227,7 @@ export function eylemAyristir(metin, ek = {}) {
     return { tur: 'sablonEkle', fark, ogun: ogunler[0] || null, ad: n };
   }
   // ---- Favori: "favorilerimden menemen ekle" ----
-  if (/(favori[a-z]*)/.test(n) && /(ekle|yaz|koy|gir|kaydet|ekler|isle)/.test(n)) {
+  if (/(favori[a-z]*)/.test(n) && !/favori(ler)?(im)?e( |$)/.test(n) && /(ekle|yaz|koy|gir|kaydet|ekler|isle)/.test(n)) {
     const ad = n.replace(/(^| )(favori[a-z]*|ekle[a-z]*|yaz[a-z]*|koy|gir|kaydet|isle|bir|tane|porsiyon|bugun|dun|lutfen|bana|benim|misin|kahvalti[a-z]*|ogle[a-z]*|aksam[a-z]*|ara ogun[a-z]*|yemeg[a-z]*|yemek)(?= |$)/g, ' ').replace(/\s+/g, ' ').trim();
     return { tur: 'favoriEkle', fark, ogun: ogunler[0] || null, ad };
   }
@@ -347,6 +347,7 @@ export function eylemCevabi(s, e, X = {}) {
       });
     }
     case 'suHedef': {
+      if (e.ml == null && !p.suHedef) return ret(`Su hedefin zaten otomatik: ${ml(suHedefi(p, null))}. Kilona ve hareketine göre hesaplanır.`);
       if (e.ml != null && (e.ml < SINIR.suHedef[0] || e.ml > SINIR.suHedef[1])) return ret(`Su hedefi ${ml(SINIR.suHedef[0])} ile ${ml(SINIR.suHedef[1])} arasında olabilir. Böbrek ya da kalp hastalığında hedefi doktorunla belirle.`, { eylemler: [altSayfaEylemi('suAyar')] });
       const once = suHedefi(p, null);
       const sonra = suHedefi({ ...p, suHedef: e.ml }, null);
@@ -422,7 +423,7 @@ export function eylemCevabi(s, e, X = {}) {
       const sozler = e.ad.split(' ').filter((x) => x.length >= 3);
       const puan = (b) => { const a = sadelestir(b.ad); return sozler.filter((x) => a.includes(x) || a.split(' ').some((y) => y.startsWith(x.slice(0, Math.max(4, x.length - 3))))).length; };
       const b = sozler.length ? fav.map((x) => [x, puan(x)]).filter(([, p_]) => p_ > 0).sort((a, c) => c[1] - a[1])[0]?.[0] : null;
-      if (!b) return ret(`Favorilerinde ${sozler.length ? `“${e.ad}” yok` : 'hangisini ekleyeyim'}. Favorilerin: ${fav.slice(0, 4).map((x) => x.ad.replace(/\s*\(.*?\)/g, '')).join(', ')}.`, { ciplar: fav.slice(0, 3).map((x) => `Favorilerimden ${x.ad.replace(/\s*\(.*?\)/g, '').toLocaleLowerCase('tr')} ekle`) });
+      if (!b) return ret(`Favorilerinde ${sozler.length ? 'bu yok' : 'hangisini ekleyeyim'}. Favorilerin: ${fav.slice(0, 4).map((x) => x.ad.replace(/\s*\(.*?\)/g, '')).join(', ')}.`, { ciplar: fav.slice(0, 3).map((x) => `Favorilerimden ${x.ad.replace(/\s*\(.*?\)/g, '').toLocaleLowerCase('tr')} ekle`) });
       const kalem = favoriKalemi(b);
       const ogun = e.ogun || saatOgunu(simdi.getHours());
       const hedefL = ogunKalemleri(s, tarih, ogun);
@@ -485,11 +486,11 @@ export function eylemCevabi(s, e, X = {}) {
       return C(kalan > 0 ? `${saatYaz(gecen)} oldu; ${plan} saatlik hedefe ${saatYaz(kalan)} kaldı.` : `${saatYaz(gecen)} oldu; ${plan} saatlik hedef tamam. İstersen orucu bitirebilirsin.`, { ciplar: ['Orucu bitir'], adimlar: ['Oruç başlangıcını okudum', `Plan: ${plan} saat`] });
     }
     case 'hedefDegistir':
-      return C('Hedef kilo, kalori hedefi ve hızı ben değiştirmem: güvenlik sınırları (kalori tabanı ve en çok açık) profil formunda denetlenir. Seni oraya götüreyim; değeri sen seç.', { eylemler: [altSayfaEylemi('profil')], adimlar: ['İsteğini okudum', 'Hedefler yalnız profil formunda değişir'] });
+      return C('Bu hedef elle yazılmaz: hedef kilon, hızın ve hareket düzeyinden hesaplanır; kalori tabanı ve en çok açık sınırı hep korunur. “Hedef kilomu 80 yap” ya da “hızımı yavaşa al” dersen onay kartı açarım; hepsi Profil sayfasında da var.', { eylemler: [altSayfaEylemi('profil')], adimlar: ['İsteğini okudum', 'Hedefler yalnız profil formunda değişir'] });
     case 'git': {
       const h = HEDEFLER.find((x) => x.id === e.hedef);
       const ey = altSayfaEylemi(e.hedef);
-      return C(h.tip ? `Hazır: “${ey.ad}” düğmesine dokun.` : sec(X, 'eylem-git', [`${h.ad} burada; düğmeye dokununca açılır.`, `${h.ad} için düğme aşağıda; dokununca oraya giderim.`]), { eylemler: [ey], adimlar: [`${h.ad} yerini buldum`] });
+      return C(sec(X, 'eylem-git', [`${h.ad} açılıyor.`, `${h.ad} ekranını açıyorum.`]), { eylemler: [ey], adimlar: [`${h.ad} yerini buldum`] });
     }
     case 'sorguSu': {
       const bas = gunEkle(haftaBaslangici(bugun), e.hafta * 7);
@@ -574,9 +575,12 @@ function yollar(s, e) {
     case 'planYedim': return [...gunYolu(e.tarih, ['ogun', e.hedef]), ['son'], ...(e.akisId ? [['plan', 'gunluk', e.tarih]] : [])];
     case 'planYumusat': return e.alan === 'pencere' ? [['plan', 'hedefler', 'pencere']] : [['plan', 'akis']];
     case 'yogunKapat': return [['plan', 'yogunMod']];
-    default: return [];
+    default: return EK_TUR[e.tur]?.yollar(s, e) || [];
   }
 }
+// Başka modülün eylem türü (js/mebraKomut.js 'toplu'): { yollar(s, e), denetle(s, e), uygula(e) }; onay ve geri alma ortaktır
+const EK_TUR = {};
+export function eylemTuruEkle(tur, x) { EK_TUR[tur] = x; }
 // Son eylemin önceki hâli (yalnız bir tane; sohbet kapanınca boşalır: geriBellegiBosalt)
 let sonGeri = null;
 export const geriVar = (id) => !!sonGeri && sonGeri.id === id;
@@ -625,7 +629,7 @@ export function eylemUygula(e, { id = eid(), simdi = new Date() } = {}) {
       if (e.yeni.bitis) x.bitis = e.yeni.bitis;
     }); break;
     case 'yogunKapat': store.guncelle((d) => { d.plan.yogunMod = { ...d.plan.yogunMod, acik: false, bitis: anahtar(simdi) }; }); break;
-    default: return { tamam: false, neden: 'bilinmeyen' };
+    default: if (!EK_TUR[e.tur]) return { tamam: false, neden: 'bilinmeyen' }; EK_TUR[e.tur].uygula(e, simdi);
   }
   sonGeri = { id, once };
   return { tamam: true, id };
@@ -660,7 +664,7 @@ function denetle(s, e) {
     case 'planYedim': return !s.plan ? 'yok' : e.kalem && e.kalem.k >= 0 && e.kalem.k <= SINIR.planOgun ? null : 'sinir';
     case 'planYumusat': return !s.plan ? 'yok' : e.alan === 'pencere' ? (/^\d{2}:\d{2}$/.test(e.yeni?.bas) && /^\d{2}:\d{2}$/.test(e.yeni?.bit) ? null : 'sinir') : (s.plan.akis || []).some((x) => x.id === e.akisId) && /^\d{2}:\d{2}$/.test(e.yeni?.saat) ? null : 'yok';
     case 'yogunKapat': return s.plan?.yogunMod && s.plan.yogunMod.acik !== false ? null : 'yok';
-    default: return null;
+    default: return EK_TUR[e.tur]?.denetle(s, e) ?? null;
   }
 }
 // 119/mebran-plan: s.plan.gunluk[tarih][akisId] = true

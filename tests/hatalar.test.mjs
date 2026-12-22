@@ -74,7 +74,9 @@ test('4: kilo için "Şimdi" etiketi yok; trend gösteren yerde "Trend"', () => 
   assert.match(oku('js/views/daha.js'), /<span>Trend<b>\$\{ondalikSabit\(tk\)\}/);
   // İlerleme kilo kartı son tartıyı gösterir (İnceleme 3, madde 3: büyük sayı son tartı, altında "trend … kg" ya da
   // ilk haftada "ilk tartıdan … kg"; ortak kural kiloOzeti / kiloMetinleri, ayrıntısı tests/kilo-karti.test.mjs)
-  assert.match(oku('js/views/ilerleme.js'), /deger: sonT \? ondalikSabit\(sonT\.y\)/);
+  // Ufuk (22 Aralık): Kilo sahnesinin büyük sözü dönemde verilen kilo; altında ilk ve son tartı, yanında "trend … kg"
+  assert.match(oku('js/views/ilerleme.js'), /\$\{ondalikSabit\(ilkT\.y\)\} kg'dan \$\{ondalikSabit\(sonT\.y\)\} kg'a/);
+  assert.match(oku('js/views/ilerleme.js'), /`trend \$\{ondalikSabit\(sonTrendK\)\} kg`/);
   assert.match(oku('js/views/ilerleme.js'), /kiloMetinleri\(kOz\)/);
   assert.match(oku('js/views/daha.js'), /\(bas - tk\) \/ \(bas - p\.hedefKilo\)/, 'yüzde trendden');
 });

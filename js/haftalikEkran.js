@@ -31,6 +31,8 @@ export function tercihDugmesi() {
   return `<button type="button" class="metin-dugme yt-tercih" data-tercih aria-label="Beslenme tercihi${tercihBos(t) ? '' : `: ${esc(tercihOzeti(t))}`}">${ikon('yaprak', 'k')}<span>${tercihBos(t) ? 'Tercih' : esc(tercihOzeti(t))}</span></button>`;
 }
 // Sayı solda, tercih sağda: "94 tarif   Vegan, gluten yok"
+// Öğünün yüzü: ilk tarifin fotoğrafı, yoksa tabak çizimi
+const slotYuzu = (slot) => { const g = tarifGorseli(slot?.[0]?.t)?.kucuk; return `<span class="mn-yuz" aria-hidden="true">${g ? `<img src="${g}" alt="" loading="lazy">` : TABAK_CIZIMI}</span>`; };
 export const sayiSatiri = (yazi) => `<div class="satir arasi yt-satir"><span class="ikincil" role="status">${yazi}</span>${tercihDugmesi()}</div>`;
 export const tercihAc = (sonra) => menuEkrani().then((m) => m.tercihSayfasiAc(sonra));
 
@@ -122,7 +124,7 @@ export function kutuphaneAc({ tarih = anahtar(), ogun = null, sec = null, tur = 
   const turler = [{ id: 'hepsi', ad: 'Tümü' }, ...TURLER, ...(sec ? [] : [{ id: 'klasik', ad: 'Klasikler' }])];
   const { sayfa, kapat } = sayfaAc({
     baslik: sec ? 'Tarif seç' : 'Tarifler',
-    sinif: 'tam-boy',
+    sinif: 'tam-boy as as-tarif',
     icerik: `<input class="girdi" type="search" placeholder="Tarif ya da malzeme ara" data-ara aria-label="Tarif ara">
       <div class="cip-sira" data-turler>${turler.map((t) => `<button class="cip" data-tarif-tur="${t.id}" aria-pressed="${t.id === filtreTur}">${t.ad}</button>`).join('')}</div>
       <div class="cip-sira" data-etiketler>${ETIKETLER.map((e) => `<button class="cip" data-etiket="${e.id}" aria-pressed="false">${e.ad}</button>`).join('')}</div>
@@ -268,7 +270,7 @@ export function tarifDetayAc(id, { tarih = anahtar(), ogun = null, sec = null } 
 // ---------- Haftalık menü ----------
 export function haftalikMenuAc() {
   const bugun = anahtar();
-  const { sayfa } = sayfaAc({ baslik: 'Haftalık menü', sinif: 'tam-boy', icerik: '<div class="yigin" data-h></div>' });
+  const { sayfa } = sayfaAc({ baslik: 'Haftalık menü', sinif: 'tam-boy as as-menu', icerik: '<div class="yigin" data-h></div>' });
   const kok = sayfa.querySelector('[data-h]');
   const ciz = () => {
     const p = aktifPlan(bugun);
@@ -285,7 +287,7 @@ export function haftalikMenuAc() {
       const ornek = onizleme[ornekA] || {};
       kok.innerHTML = `
         <section class="kart duz menu-bos" data-menu-bos>
-          ${simgeKutusu('haftalik', 56)}
+          <div class="mn-tabaklar" aria-hidden="true">${gunler.map((a) => tarifGorseli(onizleme[a]?.ogle?.[0]?.t)?.kucuk).filter(Boolean).slice(0, 5).map((g) => `<img src="${g}" alt="">`).join('')}</div>
           <h3>Henüz menü yok</h3>
           <p class="ikincil">7 gün, her gün ${kayitModu() ? `${sayi(hedef)} kcal harcamana` : ilkHafta ? `≈${sayi(hedef)} kcal, 2. haftadaki hedefine` : `${sayi(hedef)} kcal hedefine`} yakın.</p>
           <button class="dugme tam buyuk-dugme" data-doldur>${ikon('yildiz', 'k')} Otomatik doldur</button>
@@ -293,7 +295,7 @@ export function haftalikMenuAc() {
         ${sayiSatiri('')}
         ${alisEk().length ? `<button class="dugme ikincil-d tam" data-alisveris>${ikon('liste', 'k')} Alışveriş listesi</button>` : ''}
         <section class="plan-gun ornek"><div class="satir arasi"><b>Örnek gün, ${gunAdi(ornekA)}</b><span class="rozet notr">${sayi(gunKcal(ornek))} kcal</span></div>
-          ${PLAN_OGUNLER.map((o) => `<div class="plan-slot"><div class="plan-slot-ac"><span class="plan-ogun">${OGUN_AD[o]}</span><span class="esnek">${(ornek[o] || []).length ? esc(slotOzet(ornek[o])) : '<i class="ikincil">Boş</i>'}</span><small>${sayi(slotKcal(ornek[o] || []))}</small></div></div>`).join('')}</section>`;
+          ${PLAN_OGUNLER.map((o) => `<div class="plan-slot"><div class="plan-slot-ac">${slotYuzu(ornek[o])}<span class="plan-ogun">${OGUN_AD[o]}</span><span class="esnek">${(ornek[o] || []).length ? esc(slotOzet(ornek[o])) : '<i class="ikincil">Boş</i>'}</span><small>${sayi(slotKcal(ornek[o] || []))}</small></div></div>`).join('')}</section>`;
       return;
     }
     const gunler = planGunleri(p.bas);
@@ -321,7 +323,7 @@ export function haftalikMenuAc() {
             const s = g[o] || [];
             const kayitli = p.kayit?.[`${a}|${o}`];
             return `<div class="plan-slot">
-              <button class="plan-slot-ac" data-slot="${a}|${o}"><span class="plan-ogun">${OGUN_AD[o]}</span><span class="esnek">${s.length ? esc(slotOzet(s)) : '<i class="ikincil">Boş</i>'}</span><small>${sayi(slotKcal(s))}</small></button>
+              <button class="plan-slot-ac" data-slot="${a}|${o}">${slotYuzu(s)}<span class="plan-ogun">${OGUN_AD[o]}</span><span class="esnek">${s.length ? esc(slotOzet(s)) : '<i class="ikincil">Boş</i>'}</span><small>${sayi(slotKcal(s))}</small></button>
               ${a === bugun && s.length ? (kayitli ? `<span class="rozet">${ikon('tamam', 'k')}</span>` : `<button class="dugme kucuk-d" data-kaydet="${o}">Kaydet</button>`) : ''}
             </div>`;
           }).join('')}

@@ -1,4 +1,5 @@
 // Öğünler: günün kayıtları, öğün bütçeleri, haftalık bütçe, hazır menüler ve kalan kaloriye göre öneriler.
+import { simgeKutusu } from '../simgeler.js';
 import { store, anahtar, OGUNLER, gunOku, gunEkle, gun, uid, ramazanMi, kalemleriCikar, ogunBelirtme } from '../store.js';
 import { sodyumHedefi, plan, gunToplam, ogunToplam, gunHedefi, ogunButceleri, haftalikButce } from '../calc.js';
 import { disaridaGunu } from '../calc.js'; // Y6: dışarıda yemek günü (akşam payı, protein ağırlıklı öneri, ertesi gün dili)
@@ -72,6 +73,17 @@ function canlandirOgunler(kok, tarih) {
   onceki.sayac = new Map(sayaclar.map((el) => [el.dataset.sayac, Number(el.dataset.deger)]));
   onceki.cubuk = new Map(cubuklar.map((c, i) => [i, c.style.width]));
 }
+// Öğünün yüzü: en yüksek kalorili fotoğraflı kalem
+const ogunFotosu = (liste) => [...liste].sort((a, b) => b.k - a.k).map((x) => (x.fid ? fotoK(x.fid) : x.tarifK ? tarifGorseli(x.tarifK)?.kucuk : null)).find(Boolean) || null;
+// Öğünün günün saatini söyleyen simgesi: doğan güneş, tepedeki güneş, ay, elma (renk karttan)
+const ISIN = (n, r1, r2, bas, y) => Array.from({ length: n }, (_, i) => { const a = bas + i * (y / Math.max(1, n - (y === 360 ? 0 : 1))), k = (Math.PI * a) / 180; return `M${(12 + r1 * Math.cos(k)).toFixed(1)} ${(12 + r1 * Math.sin(k)).toFixed(1)}L${(12 + r2 * Math.cos(k)).toFixed(1)} ${(12 + r2 * Math.sin(k)).toFixed(1)}`; }).join('');
+const svgSimge = (ic) => `<svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg>`;
+const OGUN_SIMGE = {
+  kahvalti: svgSimge(`<g transform="translate(0 4)"><path d="M6.6 12a5.4 5.4 0 0 1 10.8 0z"/><path fill="none" d="${ISIN(5, 8.4, 10.4, 180, 180)}M2.5 16h19"/></g>`),
+  ogle: svgSimge(`<circle cx="12" cy="12" r="4.6"/><path fill="none" d="${ISIN(8, 8.2, 10.4, 0, 360)}"/>`),
+  aksam: svgSimge('<path d="M20 14.2A8.4 8.4 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2z"/>'),
+  ara: svgSimge('<path d="M12 8c-1.6-1.2-3.2-1.5-4.8-.8C4.600 8.300 3.900 11.500 4.900 14.900 5.900 18.200 8 20.800 10 20.700c.8 0 1.200-.4 2-.4s1.200.4 2 .4c2 .1 4.100-2.500 5.100-5.800 1-3.400.3-6.600-2.300-7.700-1.600-.7-3.200-.4-4.800.8z"/><path fill="none" d="M12 7.500c0-2.200.8-3.800 2.600-4.700"/>'),
+};
 // Canlanan sayı: data-sayac anahtarı ve gerçek değer (ekran okuyucu ve sayaç son değeri bilir)
 const sayac = (id, v) => `<span data-sayac="${id}" data-deger="${Math.round(v || 0)}">${sayi(v)}</span>`;
 // Öğünün ana tabağı: tabakta servis edilen (ürün olmayan) en yüksek kalorili kalem; yoksa listedeki ilk fotoğraflı kalem
@@ -193,8 +205,19 @@ export function render(kok) {
   // R5: sade özet. Büyük sayı kalan (öğrenme haftasında yenen), altında çubuk, üç makro yan yana.
   // 119/ogunler: (?) düğmeleri ve öğrenme haftası ipucu satırı yok; makrolar üç küçük karo (ad, değer, çubuk).
   const makro = [['Protein', 'protein', t.p, pl.protein, 'protein'], ['Karbonhidrat', 'karbonhidrat', t.c, pl.karb, 'karb'], ['Yağ', 'yag', t.f, pl.yag, 'yag']];
+  const ramazan = ramazanMi(tarih);
+  const gunOgunleri = OGUNLER.filter((o) => !(ramazan && o.id === 'ogle' && !g?.ogun?.ogle?.length));
+  // Sofra (22 Aralık, Ufuk): günün öğünleri sahnede birer tabak; yenen öğün kendi yemeğiyle dolu, halkası bütçesi kadar,
+  // boş öğün boş porselen. Dolu tabak kartına iner, boş tabak o öğüne ekler.
+  const sofra = `<div class="os-sofra" role="group" aria-label="Günün öğünleri">${gunOgunleri.map((o) => {
+    const liste = g?.ogun?.[o.id] || [], top = ogunToplam(liste), b = butceler[o.id], foto = ogunFotosu(liste);
+    const oran = liste.length ? (b > 0 ? Math.min(1, top.k / b) : 1) : 0;
+    return `<button class="os-tabak${liste.length ? ' dolu' : ''}" data-os-tabak="${o.id}" aria-label="${o.ad}${liste.length ? `, ${sayi(top.k)} kcal, kayda git` : ', boş, yemek ekle'}">
+      <span class="os-daire" aria-hidden="true"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="37"/>${oran ? `<circle class="os-oran" cx="40" cy="40" r="37" pathLength="100" stroke-dasharray="${(oran * 100).toFixed(1)} 100"/>` : ''}</svg>${foto ? fotoImg(foto) : ikon(liste.length ? 'ogun' : 'arti', 'k')}</span>
+      <span class="os-ad" aria-hidden="true">${o.ad.split(' ')[0]}</span></button>`;
+  }).join('')}</div>`;
   const ozet = `
-    <section class="kart ogun-ozet" data-tur="ozet">
+    <section class="kart ogun-ozet" data-tur="ozet"><div class="os-sahne gok" data-gok="sofra">
       <div class="oo-ust">
         <div><span class="oo-etiket">${ogrenme ? 'Bugün yedin' : kalan >= 0 ? 'Yiyebileceğin' : 'Hedefin üstünde'}</span>
           <b class="oo-sayi">${sayac('ozet', ogrenme ? t.k : Math.abs(kalan))}<span class="birim">kcal</span></b></div>
@@ -203,6 +226,7 @@ export function render(kok) {
       </div>
       ${/* Sıra 0b (H6): hamilelik / emzirmede çubuğun sonu harcamaya denk geldiği için "sınır" gibi okunuyordu; çubuk yok,
         yalnız soluk "Harcaman ≈N kcal" yazısı */ kayit ? '' : mezura({ deger: t.k, hedef: olcek, yazi: false, asim: !ogrenme })}
+      ${sofra}</div>
       <div class="oo-makro">
         ${makro.map(([ad, id, v, h, konu]) => `
           <div class="oo-m">${makroEtiket(ad, null, `var(--${konu})`)}
@@ -223,8 +247,7 @@ export function render(kok) {
         : `<button class="dugme hayalet tam oo-tamam" data-tamam>${ikon('tamam', 'k')} Günü tamamla</button>`) : ''}
     </section>`;
 
-  const ramazan = ramazanMi(tarih);
-  const kartlar = OGUNLER.filter((o) => !(ramazan && o.id === 'ogle' && !g?.ogun?.ogle?.length)).map((o) => {
+  const kartlar = gunOgunleri.map((o) => {
     const liste = g?.ogun?.[o.id] || [];
     const top = ogunToplam(liste);
     const b = butceler[o.id];
@@ -235,7 +258,7 @@ export function render(kok) {
     const isaret = sablonIsaret && aday?.ogun === o.id;
     return ['ogun-' + o.id, `
       <section class="kart ogun-kart${liste.length ? '' : ' bos'}" data-ogun-kart="${o.id}">
-        <div class="ok-bas"><h2>${o.ad}</h2>
+        <div class="ok-bas"><span class="ok-simge" aria-hidden="true">${OGUN_SIMGE[o.id] || ''}</span><h2>${o.ad}</h2>
           <span class="ok-top${asim ? ' asim' : ''}"${b > 0 && liste.length ? ` aria-label="${o.ad}: ${sayi(top.k)} / ${sayi(b)} kcal${asim ? ', bütçenin üstünde' : ''}"` : ''}>${liste.length || !b ? `<b>${sayac('ogun-' + o.id, top.k)}</b>` : ''}${b > 0 ? `${liste.length ? ' / ' : ''}${sayi(b)}` : ''}<span class="birim">kcal</span>${!liste.length && b > 0 ? '<small>bütçe</small>' : ''}</span>
           <button class="ikon-dugme ok-menu" data-menu="${o.id}"${isaret ? ' data-sablon-isaret' : ''} aria-label="${o.ad} seçenekleri${isaret ? ', şablon önerisi var' : ''}">${ikon('daha', 'k')}</button></div>
         ${(() => { const ps = planSlotu(tarih, o.id); return ps && !ps.kayitli ? `<div class="plan-satir">${ikon('kitap', 'k')}<span class="esnek"><span class="ikincil kucuk">Menünde</span> ${esc(slotOzet(ps.slot))}, ${sayi(slotKcal(ps.slot))} kcal</span><button class="dugme kucuk-d" data-plan-kaydet="${o.id}">Kaydet</button></div>` : ''; })()}
@@ -277,7 +300,7 @@ export function render(kok) {
   // K8: öneriler kapalı ayrıntı kartı (Bugün'den ?oneri= ile gelinirse açık); açıklama paragrafı yok
   const oneriKart = `
     <details class="kart genis ayrinti-kart" data-oneri-kart${oneriAcik ? ' open' : ''}>
-      <summary class="kart-bas">${ikon('ampul')}<h2>${ogrenme ? 'Dengeli seçenekler' : kalan > 80 ? `${sayi(kalan)} kcal için öneriler` : 'Bugünkü hedefe ulaştın'}</h2>${ikon('sag', 'k ayrinti-ok')}</summary>
+      <summary class="kart-bas">${simgeKutusu('ampul', 32)}<h2>${ogrenme ? 'Dengeli seçenekler' : kalan > 80 ? `${sayi(kalan)} kcal için öneriler` : 'Bugünkü hedefe ulaştın'}</h2>${ikon('sag', 'k ayrinti-ok')}</summary>
       <div data-oneri-ic>${oneriAcik ? oneriIci() : ''}</div>
     </details>`;
 
@@ -297,6 +320,13 @@ export function render(kok) {
       store.guncelle(() => { gun(tarih).tamam = yeni; });
       // Sıra 9 / P1-11: tamamlayınca gün özeti ve yarın için tek öneri
       if (yeni) { bildir('Gün tamamlandı'); import('../program.js').then((m) => m.gunuTamamlaAc(tarih)); }
+      return;
+    }
+    const os = e.target.closest('[data-os-tabak]');
+    if (os) {
+      const id = os.dataset.osTabak;
+      if (g?.ogun?.[id]?.length) kok.querySelector(`[data-ogun-kart="${id}"]`)?.scrollIntoView({ behavior: azHareket() ? 'auto' : 'smooth', block: 'center' });
+      else yemekEkleAc({ tarih, ogun: id });
       return;
     }
     if (e.target.closest('[data-menuler]')) { menuListesiAc(tarih); return; }
@@ -346,7 +376,7 @@ export function render(kok) {
   // Denetim 8 / A7: şerit en sağa kayar; son gün (bugün ya da seçili günün 3 gün sonrası) en sağda, seçili gün görünür
   const ser = yazilan.has('serit') && kok.querySelector('.gun-seridi');
   if (ser) ser.scrollLeft = ser.scrollWidth;
-  // 119/ogunler: tanıtım balonları (turKontrol) bu ekranda yok; ekran kendini anlatır, soru Mebran'a
+  // 119/ogunler: tanıtım balonu yok; ekran kendini anlatır, soru Mebran'a
   canlandirOgunler(kok, tarih);
 }
 

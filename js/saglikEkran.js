@@ -86,7 +86,7 @@ export function saglikKarti() {
   const satir = (e, ik, ad, alt, sag = '') => `<button class="liste-ogesi" data-saglik-ac="${e}">${ikon(ik)}<span class="esnek"><b>${ad}</b><span>${alt}</span></span>${sag}${ikon('sag', 'k')}</button>`;
   return `
     <section class="kart" data-tur="saglik">
-      <div class="kart-bas">${ikon('kalp')}<h2>Sağlık</h2></div>
+      <div class="kart-bas">${simgeKutusu('kalp', 32)}<h2>Sağlık</h2></div>
       ${(() => {
         const ad = apneDurumu(s);
         // K8: kapatılınca (×, profil.apne = 'gec') bir daha sorulmaz
