@@ -1,0 +1,105 @@
+Attributes: Application, 0x11a52df40, pid: 11576, label: 'Safari'
+Element subtree:
+ →Application, 0x11a52df40, pid: 11576, label: 'Safari'
+    Window (Main), 0x11a52e080, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x11a52e1c0, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x11a52d680, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x11a52de00, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x11a52d7c0, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x11a52d400, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x11a52cc80, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x11a52d040, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x11a52db80, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x11a52d540, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'SafariWindow?View=Narrow&BarsKeptMinimized=false&UUID=B6B075F7-9C29-4AF3-A752-23311E63A8B4&UsingLoweredBar=true&IsSecure=false&IsTabBarAvailable=false'
+                        Other, 0x11a52cdc0, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x11a52cf00, {{0.0, 0.0}, {402.0, 874.0}}
+                            Other, 0x11a52d900, {{0.0, 0.0}, {402.0, 49.0}}
+                              Other, 0x11a52da40, {{0.0, 0.0}, {402.0, 49.0}}
+                              Other, 0x11a52d180, {{0.0, 0.0}, {402.0, 49.0}}
+                            Other, 0x11a52dcc0, {{0.0, 0.0}, {402.0, 62.0}}
+                            ScrollView, 0x11a52d2c0, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x11a52c140, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'TabDocument?IsLoadedUsingDesktopUserAgent=false&InReaderMode=false&UUID=B422328A-C30D-49AD-B5EA-2A5AF6F32686&IsPrivate=false&IsPageLoaded=true&WebViewProcessID=11620'
+                                WebView, 0x11a52c500, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'WebView'
+                                  WebView, 0x11a52c8c0, {{0.0, 0.0}, {402.0, 874.0}}
+                                    Other, 0x11a52ca00, {{0.0, 0.0}, {402.0, 874.0}}
+                                    WebView, 0x11a52cb40, {{0.0, 0.0}, {402.0, 874.0}}
+                                      Other, 0x11a52c640, {{0.0, 0.0}, {402.0, 874.0}}
+                                        Other, 0x11a52c780, {{0.0, 0.0}, {402.0, 874.0}}
+                                          Other, 0x11a52c280, {{0.0, 62.0}, {402.0, 874.0}}
+                                            Other, 0x11a52c3c0, {{0.0, 62.0}, {402.0, 714.0}}, label: 'Deneme', Focused
+                                              Other, 0x11a52c000, {{0.0, 62.0}, {402.0, 310.0}}, Focused
+                                                StaticText, 0x11b16e300, {{16.0, 132.0}, {208.0, 240.0}}, label: '{
+ "uygulama": false,
+ "Notification": "undefined",
+ "rozet": false,
+ "itme": false,
+ "uyanik": true,
+ "kalici": false,
+ "calisan": true,
+ "pencere": 714,
+ "ekran": 874,
+ "dvh": 714,
+ "vh": 754,
+ "svh": 714,
+ "ust": 0,
+ "alt": 0
+}', value: {
+ "uygulama": fal..., Focused
+                                              Link, 0x11b16ee40, {{169.0, 469.0}, {64.0, 22.0}}, label: 'Durağan', Focused
+                                                StaticText, 0x11b16ea80, {{169.0, 469.0}, {64.0, 22.0}}, label: 'Durağan', value: Durağan, Focused
+                                              Link, 0x11b16c280, {{172.0, 537.0}, {58.0, 22.0}}, label: 'Üretilen', Focused
+                                                StaticText, 0x11b16ef80, {{172.0, 537.0}, {58.0, 22.0}}, label: 'Üretilen', value: Üretilen, Focused
+                                              Link, 0x11b16c000, {{179.0, 605.0}, {44.0, 22.0}}, label: 'Bellek', Focused
+                                                StaticText, 0x11b16ebc0, {{179.0, 605.0}, {44.0, 22.0}}, label: 'Bellek', value: Bellek, Focused
+                                    Other, 0x11b16fd40, {{0.0, 0.0}, {402.0, 874.0}}
+                                    Other, 0x11b16fc00, {{0.0, 776.0}, {402.0, 98.0}}
+                                    Other, 0x11b16c780, {{369.0, 62.0}, {30.0, 750.0}}, label: 'Düşey sarma çubuğu, 1 sayfa', value: %0
+                                      Other, 0x11b16c8c0, {{396.0, 65.0}, {3.0, 317.0}}
+                                    Other, 0x11b16ed00, {{62.0, 841.0}, {278.0, 30.0}}, label: 'Yatay sarma çubuğu, 1 sayfa', value: %0
+                                      Other, 0x11b16e440, {{65.0, 868.0}, {111.7, 3.0}}
+                                    Other, 0x11b16e1c0, {{369.0, 62.0}, {30.0, 750.0}}, label: 'Düşey sarma çubuğu, 1 sayfa', value: %0
+                                      Other, 0x118632800, {{396.0, 65.0}, {3.0, 317.0}}
+                                    Other, 0x1186330c0, {{62.0, 841.0}, {278.0, 30.0}}, label: 'Yatay sarma çubuğu, 1 sayfa', value: %0
+                                      Other, 0x118633980, {{65.0, 868.0}, {111.7, 3.0}}
+                              Other, 0x118631e00, {{62.0, 841.0}, {278.0, 30.0}}, label: 'Yatay sarma çubuğu, 1 sayfa', value: %0
+                                Other, 0x118632d00, {{65.0, 868.0}, {272.0, 3.0}}
+                              Other, 0x118632f80, {{62.0, 841.0}, {278.0, 30.0}}, label: 'Yatay sarma çubuğu, 1 sayfa', value: %0
+                                Other, 0x118633c00, {{65.0, 868.0}, {272.0, 3.0}}
+                        Other, 0x118632bc0, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'CapsuleViewController'
+                          Other, 0x1186326c0, {{0.0, 776.0}, {402.0, 98.0}}
+                            Other, 0x118631cc0, {{0.0, 776.0}, {402.0, 98.0}}
+                              Other, 0x118632a80, {{0.0, 776.0}, {402.0, 98.0}}
+                                Other, 0x118632300, {{0.0, 776.0}, {402.0, 98.0}}
+                                  Other, 0x118633200, {{0.0, 776.0}, {402.0, 98.0}}
+                                    Other, 0x118633480, {{0.0, 776.0}, {402.0, 98.0}}
+                                      Other, 0x1186335c0, {{0.0, 776.0}, {402.0, 98.0}}
+                                  Other, 0x118633340, {{0.0, 776.0}, {402.0, 98.0}}
+                                    Other, 0x118631f40, {{0.0, 776.0}, {402.0, 98.0}}
+                            Other, 0x118631900, {{34.0, 792.0}, {48.0, 48.0}}
+                              Other, 0x118632e40, {{34.0, 792.0}, {48.0, 48.0}}
+                                Button, 0x118632080, {{34.0, 792.0}, {48.0, 48.0}}, identifier: 'BackButton', label: 'Geri', Disabled
+                            Other, 0x118633700, {{90.0, 792.0}, {222.0, 48.0}}
+                              Other, 0x118632440, {{90.0, 792.0}, {222.0, 48.0}}
+                                Other, 0x118632940, {{90.0, 792.0}, {222.0, 48.0}}
+                                  Other, 0x118633840, {{90.0, 792.0}, {222.0, 48.0}}, identifier: 'CapsuleNavigationBar?isSelected=true&isDistractionControlOverlayUp=false', Selected
+                                    Button, 0x118633ac0, {{94.0, 796.0}, {40.0, 40.0}}, identifier: 'PageFormatMenuButton', label: 'Sayfa Menüsü'
+                                      StaticText, 0x118631b80, {{94.0, 796.0}, {0.0, 0.0}}
+                                    TextField, 0x118631a40, {{165.7, 806.0}, {71.0, 20.3}}, identifier: 'TabBarItemTitle', label: 'Adres', value: ‎localhost
+                                    Button, 0x118632580, {{281.3, 805.7}, {17.7, 21.0}}, identifier: 'ReloadButton', label: 'yenile'
+                            Other, 0x1186321c0, {{320.0, 792.0}, {48.0, 48.0}}
+                              Other, 0x118633d40, {{320.0, 792.0}, {48.0, 48.0}}
+                                Button, 0x118633e80, {{320.0, 792.0}, {48.0, 48.0}}, identifier: 'MoreMenuButton', label: 'Daha Fazla'
+                  Other, 0x11b15b5c0, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x11b15a1c0, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x11b159a40, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x11b15a440, {{0.0, 0.0}, {402.0, 874.0}}
+    Window, 0x11b15af80, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x11b15b480, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x11b159e00, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x11a52df40, pid: 11576, label: 'Safari'
+Query chain:
+ →Find: Application 'com.apple.mobilesafari'
+  Output: {
+    Application, 0x11b15ad00, pid: 11576, label: 'Safari'
+  }
