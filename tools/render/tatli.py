@@ -5,6 +5,7 @@ import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import urun
 from urun import *
+from mathutils import kdtree
 TUR.clear()
 
 # ---------------------------------------------------------------- süs parçaları
@@ -20,7 +21,8 @@ def cilek(r=.21, yarim=False):
     P = [(0, 1.30), (.10, 1.29), (.24, 1.20), (.42, 1.02), (.60, .78), (.76, .50), (.82, .26), (.76, .08), (.58, -.02), (.25, -.03), (0, -.01)]
     u = np.linspace(0, len(P) - 1, 48); g = donel('c', [(max(0, float(np.interp(k, range(len(P)), [p[0] for p in P]))) * r, float(np.interp(k, range(len(P)), [p[1] for p in P])) * r) for k in u], m, 64); L = [kes(g, -1, 1, -1, 0) if yarim else g]
     for i in range(70):
-        z = .08 + 1.08 * (i + .5) / 70; a = i * 2.4; q = float(np.interp(-z, [-p[1] for p in P[:7]], [p[0] for p in P[:7]])); if yarim and sin(a) > -.05: continue
+        z = .08 + 1.08 * (i + .5) / 70; a = i * 2.4; q = float(np.interp(-z, [-p[1] for p in P[:7]], [p[0] for p in P[:7]]))
+        if yarim and sin(a) > -.05: continue
         s = kure(.011 * r / .21, (0, 0, 0), (.7, .35, 1), t, 5); s.matrix_world = Matrix.Translation((q * r * .995 * cos(a), q * r * .995 * sin(a), z * r)) @ Matrix.Rotation(a + pi / 2, 4, 'Z'); uygula(s); L.append(s)
     for i in range(0 if yarim else 6):
         a = 2 * pi * i / 6; L.append(tup('y', [(r * s * .85 * cos(a), r * s * .85 * sin(a), -.03 * r - .10 * r * sin(s * 3)) for s in np.linspace(0, 1, 9)], lambda q: .15 * r * sin(pi * min(.97, .25 + .75 * q)) , y, 8, 2, bicim=lambda f, q: .35 + .65 * abs(cos(f))))
@@ -168,7 +170,8 @@ def baton(renk, ek=(), kav='#96531E', ust=None, serpme=None):
         return D
     def dilim(k):
         o = levha('d', prof(), k, .02, m=ic, nr=110, yan=max(4, int(k * 40)), kenar_k=0); v = np.array([tuple(x.co) for x in o.data.vertices]); D = np.array(prof(120))
-        d = np.sqrt(((v[:, None, :2] - D[None]) ** 2).sum(-1)).min(1); o.data.attributes['k'].data.foreach_set('value', np.clip(1.15 - d / .045, 0, 1)); esk = [v.co.copy() for v in o.data.vertices]; gozenek(o, .034, 9)
+        kd = kdtree.KDTree(2880); [kd.insert((x, y, 0), i) for i, (x, y) in enumerate(prof(2880))]; kd.balance()
+        d = np.array([kd.find((x, y, 0))[2] for x, y, _ in v]); o.data.attributes['k'].data.foreach_set('value', np.clip(1.15 - d / .045, 0, 1)); esk = [v.co.copy() for v in o.data.vertices]; gozenek(o, .034, 9)
         for w_, e, dd in zip(o.data.vertices, esk, d):
             if dd < .03: w_.co = e  # kabuk düzgün kalır
         T = [q for q in o.data.polygons if abs(q.normal.z) > .7 and np.sqrt(((np.array(q.center[:2]) - D) ** 2).sum(-1)).min() > .07]; L = [o]
