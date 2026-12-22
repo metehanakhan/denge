@@ -196,6 +196,7 @@ test('Y-3: "Tahmini gir" Hafif kalori tabanının altına inmez; düğme ve kay�
 test('Y-3 ekran: kadın, hedef tabana yakın: Hafif 1.200, Normal hedef', async () => {
   await kur('demo', 9);
   store.guncelle((s) => { delete s.gunler[gunEkle(anahtar(), -1)]; Object.assign(s.profil, { cinsiyet: 'k', kilo: 70, boy: 160, yas: 40, hedefKilo: 62, aktivite: 1.2, uyarlanabilir: false }); });
+  (await import('../js/rozet.js')).rozetKontrol(); // yeni kilo ve hedefle kazanılan rozet işaretlensin; Node'da kutlama penceresi açılmaz
   const pl = calc.plan();
   const h = parca(ciz(bugunV), 'class="kart genis unutulan-kart"');
   assert.ok(h, 'dünü hatırlıyor musun kartı');

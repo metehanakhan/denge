@@ -272,7 +272,10 @@ export function profilKodu(ad, tema = null) {
     store.iceAktar(JSON.stringify(v));
     store.guncelle((s) => { s.tur = turlar; });
     // Kazanılmış rozetler önceden işaretlenir (çekimde kutlama penceresi açılmasın)
+    // Rozet sayımı günün hedefini de hesaplar; yüklenen profil haftalık hedef kaydı yazılmamış hâliyle kalır (ilk ekran yazar)
+    const kontroller = store.get().kontroller;
     (await import('/js/rozet.js')).rozetKontrol();
+    store.sessiz((s) => { if (kontroller) s.kontroller = kontroller; else delete s.kontroller; });
     return { ad, tarti: store.get().tarti.length, gun: Object.keys(store.get().gunler).length };
   `;
 }
