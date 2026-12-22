@@ -470,6 +470,15 @@ export function menuOlcekle(menu, hedef, p, naSinir = gunlukSodyumSiniri(p)) {
 }
 
 // ---------- Menüyü öğünlere ve haftalık menüye bağlama ----------
+// Ekranda gösterim: çeyrek adımlar kesirle ("1¼ porsiyon"), adında birimi yazan yan ürün birimiyle ("Tam buğday ekmeği", "1½ dilim")
+const KESIR = { 0.25: '¼', 0.5: '½', 0.75: '¾' };
+export const kesirYaz = (n) => { const tam = Math.floor(n + 1e-9), k = KESIR[Math.round((n - tam) * 100) / 100]; return k ? `${tam || ''}${k}` : String(Math.round(n * 100) / 100).replace('.', ','); };
+export function satirGosterim({ ad, mik, porAd }) {
+  const y = /^(.*) \(1 ([^()]+)\)$/.exec(ad);
+  if (y && /^1 porsiyon$/.test(porAd)) return { ad: y[1], miktar: `${kesirYaz(mik)} ${y[2]}` };
+  const p = /^1\s+(.+)$/.exec(porAd || '');
+  return { ad, miktar: p ? `${kesirYaz(mik)} ${p[1]}` : mik === 1 ? porAd : `${kesirYaz(mik)} × ${porAd}` };
+}
 // Menü satırı → öğün kaydı. Tarif satırında fid yok, tarifK var (tarif sayfası ve fotoğrafı onunla bulunur).
 export const satirKaydi = (x) => ({ ...(x.tarif ? { fid: null, tarifK: x.tarif } : { fid: x.besin.id }), ad: x.ad, g: Math.round(x.gram), por: x.porAd, mik: x.mik, k: x.k, p: x.p, c: x.c, f: x.f, l: x.l, s: x.s });
 export function menuyuEkle(menu, tarih, hedef, profil) {

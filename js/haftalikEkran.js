@@ -5,10 +5,11 @@ import { simgeKutusu } from './simgeler.js';
 import { plan, gunlukSodyumSiniri, kayitModu, ogrenmeHaftasi } from './calc.js';
 import {
   tarifler, tarifBul, anaTarifler, tarifKalemi, ETIKETLER, TURLER, PLAN_OGUNLER, TOLERANS,
-  haftaBasi, planGunleri, besinAdi, otomatikDoldur, slotKcal, gunKcal, alisverisListesi, alisverisMetni, hafifSatiri,
+  haftaBasi, planGunleri, besinAdi, malzemeAdi, otomatikDoldur, slotKcal, gunKcal, alisverisListesi, alisverisMetni, hafifSatiri,
 } from './tarifler.js';
 import { tarifDersKutusu } from './dersler.js';
 import { tarifGorseli, yemekGorseli, TABAK_CIZIMI, fotoAltyazi } from './yemekGorsel.js';
+import { kesirYaz } from './menuler.js';
 import { alerjenYazi, icerikBul, tercihOku, tercihBos, tercihOzeti, tercihUyar } from './alerjen.js';
 import { FOODS } from './foods.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, sade, bildir, titret, tarihYaz, onayla, ayrinti, icGrup, GUN_KISA } from './ui.js';
@@ -27,7 +28,7 @@ const gorselRozeti = (g) => (g?.vitrin ? '<span class="ba-temsili">malzemeleri</
 // ---------- Beslenme tercihi satırı (tarifler, menüler, haftalık menü) ----------
 export function tercihDugmesi() {
   const t = tercihOku();
-  return `<button type="button" class="metin-dugme yt-tercih" data-tercih>${ikon('yaprak', 'k')}<span>${tercihBos(t) ? 'Beslenme tercihi' : esc(tercihOzeti(t))}</span></button>`;
+  return `<button type="button" class="metin-dugme yt-tercih" data-tercih aria-label="Beslenme tercihi${tercihBos(t) ? '' : `: ${esc(tercihOzeti(t))}`}">${ikon('yaprak', 'k')}<span>${tercihBos(t) ? 'Tercih' : esc(tercihOzeti(t))}</span></button>`;
 }
 // Sayı solda, tercih sağda: "94 tarif   Vegan, gluten yok"
 export const sayiSatiri = (yazi) => `<div class="satir arasi yt-satir"><span class="ikincil" role="status">${yazi}</span>${tercihDugmesi()}</div>`;
@@ -44,7 +45,7 @@ export function planSlotu(a, o) {
   const slot = p?.gunler?.[a]?.[o];
   return slot?.length ? { slot, kayitli: !!p.kayit?.[`${a}|${o}`] } : null;
 }
-const slotOzet = (slot) => slot.map((x) => `${tarifBul(x.t)?.ad.replace(/ \(.*\)$/, '')}${x.m !== 1 ? ` ×${ondalik(x.m)}` : ''}`).join(' + ');
+const slotOzet = (slot) => slot.map((x) => `${tarifBul(x.t)?.ad.replace(/ \(.*\)$/, '')}${x.m !== 1 ? ` ×${kesirYaz(x.m)}` : ''}`).join(' + ');
 export { slotOzet, slotKcal };
 
 export function planiKaydet(a, o) {
@@ -207,25 +208,20 @@ export function tarifDetayAc(id, { tarih = anahtar(), ogun = null, sec = null } 
     onKapat: () => yaptimBirak?.(),
     icerik: `
       ${gorsel ? '' : `<figure class="ba-kapak bos" role="img" aria-label="Fotoğraf bekliyor">${TABAK_CIZIMI}<figcaption>Fotoğraf bekliyor</figcaption></figure>`}
-      ${gorsel ? `<figure class="ba-kapak">
+      ${gorsel ? `<figure class="ba-kapak${gorsel.vitrin ? ' vitrin' : ''}">
         <img src="${gorsel.kapak}" alt="${esc(gorsel.alt)}" width="1200" height="1200" decoding="async" fetchpriority="high">
         ${gorselRozeti(gorsel)}
         ${gorsel.foto ? `<figcaption>${esc(fotoAltyazi(gorsel))}</figcaption>` : ''}
       </figure>` : ''}
       <div class="tarif-ust">
         <p class="yt-ozet"><b class="buyuk-sayi">${sayi(t.deger.k)}</b><span class="birim">kcal</span><span class="ikincil">${sure(t)}, ${t.porsiyon} porsiyon</span></p>
-        <div class="istatistik">
-          <div><div class="etiket">Protein</div><div class="deger">${ondalik(t.deger.p)} g</div></div>
-          <div><div class="etiket">Karb.</div><div class="deger">${ondalik(t.deger.c)} g</div></div>
-          <div><div class="etiket">Yağ</div><div class="deger">${ondalik(t.deger.f)} g</div></div>
-          <div><div class="etiket">Lif</div><div class="deger">${ondalik(t.deger.l)} g</div></div>
-        </div>
+        <dl class="yt-makro">${[['Protein', t.deger.p], ['Karb.', t.deger.c], ['Yağ', t.deger.f], ['Lif', t.deger.l]].map(([ad, v]) => `<div><dt>${ad}</dt><dd>${ondalik(v)} g</dd></div>`).join('')}</dl>
         ${t.etiket.length ? `<p class="ikincil kucuk">${t.etiket.map(etiketAd).join(', ')}</p>` : ''}
       </div>
       ${alerjenSatiri(t.icerik)}
-      ${icGrup('Malzemeler', t.malzemeler.map((x) => `<div class="liste-ogesi yt-malzeme"><span class="esnek"><b>${esc(besinAdi(x.fid))}</b>${x.o ? `<span>${esc(x.o)}</span>` : ''}</span><span class="ds-deger">${sayi(x.g)} g</span></div>`).join(''))}
-      ${t.adimlar.length ? `<div><p class="bolum-baslik">Yapılışı</p>${t.adimlar.map((a, i) => `<div class="rehber-adim"><span class="no">${i + 1}</span><p>${esc(a)}</p></div>`).join('')}</div>` : ''}
-      <div class="ikili-eylem">
+      ${icGrup('Malzemeler', t.malzemeler.map((x) => `<div class="liste-ogesi yt-malzeme"><span class="esnek"><b>${esc(malzemeAdi(x.fid))}</b>${x.o && x.o !== `${x.g} g` ? `<span>${esc(x.o)}</span>` : ''}</span><span class="ds-deger">${sayi(x.g)} g</span></div>`).join(''))}
+      ${t.adimlar.length ? `<div><p class="bolum-baslik">Yapılışı</p><div class="yt-adimlar">${t.adimlar.map((a, i) => `<div class="rehber-adim"><span class="no">${i + 1}</span><p>${esc(a)}</p></div>`).join('')}</div></div>` : ''}
+      <div class="yt-ikili">
         ${t.adimlar.length ? `<button class="dugme ikincil-d" data-adim-adim>${ikon('kitap', 'k')} Adım adım</button>` : ''}
         <button class="dugme ikincil-d" data-alisa>${ikon('liste', 'k')} Listeye ekle</button>
       </div>
@@ -305,9 +301,8 @@ export function haftalikMenuAc() {
     const uymayan = tercihBos(tercih) ? 0 : gunler.filter((a) => a >= bugun).reduce((n, a) => n + PLAN_OGUNLER.filter((o) => (p.gunler[a]?.[o] || []).some((x) => !tercihUyar(tarifBul(x.t)?.icerik || { alerjen: [], bilinmeyen: ['?'] }, tercih))).length, 0);
     const bosVar = gunler.some((a) => a >= bugun && gunBos(p.gunler[a]));
     kok.innerHTML = `
-      <div class="satir arasi"><span class="ikincil">${tarihYaz(p.bas, true)} – ${tarihYaz(gunler[6], true)}, ${kayitModu() ? `harcama ${sayi(p.hedef)}` : ilkHafta ? `2. haftadan hedef ≈${sayi(p.hedef)}` : `hedef ${sayi(p.hedef)}`} kcal/gün</span></div>
+      ${sayiSatiri(`${tarihYaz(p.bas, true)} – ${tarihYaz(gunler[6], true)}, ${kayitModu() ? `harcama ${sayi(p.hedef)}` : ilkHafta ? `2. haftadan hedef ≈${sayi(p.hedef)}` : `hedef ${sayi(p.hedef)}`} kcal`)}
       ${Math.abs(p.hedef - hedef) > hedef * TOLERANS ? kocKarti({ seviye: 'bilgi', simge: 'takvimOnay', ust: 'Menü', baslik: kayitModu() ? `Harcaman ${sayi(hedef)} kcal oldu` : `Hedefin ${sayi(hedef)} kcal oldu`, kompakt: true, metin: kayitModu() ? 'Menüyü yeni harcamana göre yeniden doldurabilirsin.' : 'Menüyü yeni hedefe göre yeniden doldurabilirsin.' }) : ''}
-      ${sayiSatiri('')}
       ${uymayan ? kocKarti({ seviye: 'bilgi', simge: 'takvimOnay', ust: 'Menü', baslik: `${uymayan} öğün tercihine uymuyor`, kompakt: true, metin: 'Yenile ile hafta yeniden dolar.' }) : ''}
       ${bosVar ? `<button class="dugme tam" data-bos-doldur>${ikon('yildiz', 'k')} Boş günleri doldur</button>` : ''}
       <div class="satir" style="gap:var(--b-2)">

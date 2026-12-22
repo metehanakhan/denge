@@ -619,6 +619,7 @@ const REYON_OZEL = {
 const REYON_KAT = { 'Sebze': 'manav', 'Meyve': 'manav', 'Et, Tavuk & Balık': 'kasap', 'Kahvaltılık': 'sarkuteri', 'Süt Ürünleri': 'sut', 'Baklagil': 'kuru', 'Ekmek & Tahıl': 'kuru', 'Kuruyemiş & Atıştırmalık': 'kuru', 'Paketli Atıştırmalık': 'kuru', 'Yağ, Sos & Ek': 'diger' };
 const besinBy = new Map(FOODS.map((f) => [f.id, f]));
 export const besinAdi = (fid) => besinBy.get(fid)?.ad || fid;
+export const malzemeAdi = (fid) => ALIS_AD[fid] || besinAdi(fid);
 export const reyon = (fid) => REYON_OZEL[fid] || REYON_KAT[besinBy.get(fid)?.kat] || 'diger';
 // Alışverişte adetle alınanlar (gram → adet)
 const ADETLI = ['haslanmis-yumurta', 'domates', 'salatalik', 'sogan', 'yesil-biber', 'kirmizi-biber', 'patlican-cig', 'kabak', 'havuc', 'patates-cig', 'pirasa-cig', 'elma', 'mandalina', 'muz', 'portakal', 'armut', 'enginar-cig', 'avokado'];

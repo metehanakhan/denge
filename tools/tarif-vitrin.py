@@ -38,6 +38,12 @@ def vitrinler():
     return json.loads(subprocess.check_output(['node', '--input-type=module', '-e', js, os.path.join(KOK, 'js', 'yemekGorsel.js')]))
 
 
+def golgesiz(im):
+    # Kaynağın içindeki basamaklı gölge açık temada hale gibi duruyordu: yarı saydam pikseller silinir, gölgeyi tuval verir
+    im.putalpha(im.getchannel('A').point(lambda a: 0 if a < 120 else 255 if a > 225 else round((a - 120) * 255 / 105)))
+    return im
+
+
 def kirp(im):
     k = im.getchannel('A').point(lambda v: 255 if v > 24 else 0).getbbox()
     return im.crop(k) if k else im
@@ -49,7 +55,7 @@ def vitrin(nesneler, yer=None):
     d = ImageDraw.Draw(golge)
     parca = []
     for ad, (cx, ty, boy) in zip(nesneler, yer or YERLESIM[len(nesneler)]):
-        im = kirp(Image.open(os.path.join(KAYNAK, ad + '.webp')).convert('RGBA'))
+        im = kirp(golgesiz(Image.open(os.path.join(KAYNAK, ad + '.webp')).convert('RGBA')))
         o = boy * KAT.get(ad, 1) * W / max(im.size)
         im = im.resize((max(1, round(im.width * o)), max(1, round(im.height * o))), Image.LANCZOS)
         x = min(max(round(cx * W - im.width / 2), 4), W - im.width - 4)
@@ -66,7 +72,7 @@ def vitrin(nesneler, yer=None):
 
 def yaz(im, yol, azami):
     for q in (82, 74, 66, 56, 46, 36, 28, 22):
-        im.save(yol, 'WEBP', quality=q, alpha_quality=80 if q > 40 else 50, method=4)
+        im.save(yol, 'WEBP', quality=q, alpha_quality=95 if q > 50 else 75, method=4)
         if os.path.getsize(yol) <= azami:
             return
     raise RuntimeError(f'{yol} büyük: {os.path.getsize(yol)}')

@@ -216,6 +216,53 @@ export const EK_MENULER = [
       ara: [t('cilekli-chia'), t('yan-portakal', 0.5, S)],
     } },
   // ---------- Ramazan ----------
+  // Glutensiz, bitkisel ve ikisi birden: tercih seçen kullanıcıya da birkaç seçenek kalsın
+  { id: 'glutensiz-menemen', tur: 'ev', ad: 'Menemenli glutensiz gün', aciklama: 'Menemen, yumurtalı piyaz ve pilavlı falafel; un ve ekmek yok.',
+    ogunler: {
+      kahvalti: [t('menemen'), t('yan-patates'), t('yan-sogus', 1, S)],
+      ogle: [t('yumurtali-piyaz'), t('mercimek-corbasi', 0.75), t('yan-mandalina', 1, S)],
+      aksam: [t('firin-falafel'), t('pirinc-pilavi-hafif', 0.75), t('cacik', 1, S)],
+      ara: [t('firin-elma'), t('yan-findik', 0.5)],
+    } },
+  { id: 'glutensiz-bitkisel', tur: 'ev', ad: 'Glutensiz bitkisel gün', aciklama: 'Nohut unlu omlet, kinoa salatası ve pilavlı kuru fasulye.',
+    not: VEGAN_NOT,
+    ogunler: {
+      kahvalti: [t('nohut-omleti'), t('yan-patates'), t('yan-sogus', 1, S)],
+      ogle: [t('kinoa-nohut-salata'), t('yan-portakal')],
+      aksam: [t('kuru-fasulye'), t('pirinc-pilavi-hafif', 0.75), t('lahana-salatasi-limonlu', 1, S)],
+      ara: [t('elma-fistik'), t('yan-leblebi', 0.5)],
+    } },
+  { id: 'glutensiz-is-etsiz', tur: 'is', ad: 'Etsiz ve ekmeksiz iş günü', aciklama: 'Kavanozda mercimek salatası, akşam fırında karnabahar ve nohut.',
+    ogunler: {
+      kahvalti: [t('ispanakli-yumurta'), t('yan-patates'), t('yan-portakal', 0.5, S)],
+      ogle: [t('mercimek-salatasi-ev'), t('yan-ayran', 1, S), t('yan-ceviz'), t('yan-muz')],
+      aksam: [t('karnabahar-nohut'), t('pirinc-pilavi-hafif'), t('yesil-salata', 1, S)],
+      ara: [t('cilekli-chia'), t('yan-mandalina', 1, S)],
+    } },
+  { id: 'bitkisel-hafta-sonu', tur: 'hafta-sonu', ad: 'Bitkisel hafta sonu', aciklama: 'Zeytinli kahvaltı, ev çiğ köftesi ve sebzeli makarna.',
+    not: VEGAN_NOT,
+    ogunler: {
+      kahvalti: [t('zeytinli-vegan-tabak'), t('yan-portakal', 1, S)],
+      ogle: [t('cig-kofte-ev'), t('coban-salata', 1, S), t('yan-leblebi')],
+      aksam: [t('sebzeli-makarna-tb'), t('firin-mevsim-sebze')],
+      ara: [t('muzlu-yulaf-kurabiyesi'), t('yan-badem', 0.5)],
+    } },
+  { id: 'zeytinyagli-sofra', tur: 'misafir', ad: 'Zeytinyağlı sofrası', aciklama: 'Akşama yaprak sarma, barbunya ve tabule; bütün gün bitkisel.',
+    not: VEGAN_NOT,
+    ogunler: {
+      kahvalti: [t('humuslu-tost'), t('yan-sogus', 1, S), t('yan-ceviz', 0.5)],
+      ogle: [t('yesil-mercimek'), t('bulgur-pilavi', 0.75), t('yan-elma', 0.5, S)],
+      aksam: [t('zeytinyagli-sarma-hafif'), t('barbunya-pilaki'), t('tabule-ev', 0.5)],
+      ara: [t('kabak-tatlisi-az-sekerli'), t('yan-findik')],
+    } },
+  { id: 'bitkisel-dunya', tur: 'mutfak', ad: 'Bitkisel dünya mutfağı', aciklama: 'Nohutlu kuskus, fırında imam bayıldı ve humus.',
+    not: VEGAN_NOT,
+    ogunler: {
+      kahvalti: [t('fistikli-muzlu-yulaf'), t('yan-mandalina', 1, S)],
+      ogle: [t('nohutlu-kuskus'), t('yesil-salata', 1, S)],
+      aksam: [t('imam-bayildi-firin'), t('ezogelin-hafif'), t('bulgur-pilavi', 0.5)],
+      ara: [t('humus-havuc'), t('yan-kayisi', 0.5)],
+    } },
   { id: 'ramazan-klasik', tur: 'ramazan', ad: 'Klasik iftar sofrası', aciklama: 'İftarda hurma, mercimek çorbası ve etli taze fasulye; sahurda yumurta ve yoğurt.',
     ogunler: {
       kahvalti: [t('sahur-tabagi'), t('yan-portakal', 0.5, S)],
