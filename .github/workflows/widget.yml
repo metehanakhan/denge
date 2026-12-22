@@ -1,6 +1,6 @@
 # Ana ekran widget'larını öykünücüde gerçek hâliyle dener ve görüntüsünü alır (yalnız widget dalları). Yayın yapmaz.
 # Uygulamanın tamamı derlenmez: tools/widget-cihaz widget kaynaklarını küçük bir deneme uygulamasına koyar.
-# Görüntüler cekim/<dal> dalına yazılır (her koşuda baştan); kod dallarına ve main'e dokunmaz.
+# Görüntüler cekim/<dal> dalına yazılır (sonunda "-cihaz"; her koşuda baştan); kod dallarına ve main'e dokunmaz.
 name: Widget (öykünücü)
 
 on:
@@ -94,4 +94,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -q -m "Widget çekimi: $GITHUB_REF_NAME $GITHUB_SHA"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/cekim/${GITHUB_REF_NAME#claude/}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/cekim/${GITHUB_REF_NAME#claude/}-cihaz"
