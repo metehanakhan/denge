@@ -79,8 +79,8 @@ test('kurulum bitince ikinci karşılama yok: ilk gün ekranı; "İlk öğünüm
   const acik = () => js("return !!document.querySelector('.sayfa-arka:not(.kapaniyor) .ilkgun-sayfa')");
   assert.equal(await olana(acik, true), true);
   assert.equal(await js("return !!document.querySelector('.hikaye')"), false);
-  const tabani = await js("const b = document.querySelector('.ig-eylem').getBoundingClientRect(); return b.bottom <= innerHeight + 1");
-  assert.ok(tabani, 'düğmeler 360×640 ekranda görünür');
+  const tabani = () => js("const b = document.querySelector('.ig-eylem').getBoundingClientRect(); return b.bottom <= innerHeight + 1"); // sayfa alttan kayarak gelir; yerine oturması beklenir
+  assert.equal(await olana(tabani, true), true, 'düğmeler 360×640 ekranda görünür');
   await tikla('[data-ilkgun-yaz]');
   assert.equal(await olana(() => js("return location.hash.startsWith('#/ogunler') && !!document.querySelector('.sayfa-arka:not(.kapaniyor) [data-ara]')"), true), true);
   assert.equal(await acik(), false);
