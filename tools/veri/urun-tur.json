@@ -889,13 +889,11 @@
   },
   "yogurt-icecek": {
    "ad": "İçilebilir yoğurt",
-   "gorsel": null,
-   "arama": "drinking yogurt bottle glass"
+   "gorsel": "icecek-kefir-meyveli"
   },
   "kefir-meyveli": {
    "ad": "Meyveli kefir",
-   "gorsel": null,
-   "arama": "fruit kefir glass"
+   "gorsel": "icecek-kefir-meyveli"
   },
   "peynir-eritme": {
    "ad": "Üçgen ve eritme peynir",
@@ -1136,18 +1134,15 @@
   },
   "icecek-malt": {
    "ad": "Malt içeceği",
-   "gorsel": null,
-   "arama": "bardakta malt içeceği (render)"
+   "gorsel": "icecek-malt"
   },
   "icecek-sporcu": {
    "ad": "Sporcu içeceği",
-   "gorsel": null,
-   "arama": "bardakta sporcu içeceği (render)"
+   "gorsel": "icecek-sporcu"
   },
   "icecek-kokteyl": {
    "ad": "Alkolsüz kokteyl",
-   "gorsel": null,
-   "arama": "bardakta alkolsüz kokteyl (render)"
+   "gorsel": "icecek-kokteyl"
   },
   "icecek-milkshake": {
    "ad": "Milkshake",
@@ -1167,7 +1162,55 @@
    "fotografci": "alleksana",
    "lisans": "Pexels License",
    "aciklama": "Sütlü çikolata parçaları",
-   "islem": [{"is": "yumusat", "bolge": [[[545, 560], [640, 545], [655, 600], [555, 615]]], "r": 7}, {"is": "cikar", "bolge": [[[948, 380], [1010, 625], [1100, 640], [1100, 380]]]}]
+   "islem": [
+    {
+     "is": "yumusat",
+     "bolge": [
+      [
+       [
+        545,
+        560
+       ],
+       [
+        640,
+        545
+       ],
+       [
+        655,
+        600
+       ],
+       [
+        555,
+        615
+       ]
+      ]
+     ],
+     "r": 7
+    },
+    {
+     "is": "cikar",
+     "bolge": [
+      [
+       [
+        948,
+        380
+       ],
+       [
+        1010,
+        625
+       ],
+       [
+        1100,
+        640
+       ],
+       [
+        1100,
+        380
+       ]
+      ]
+     ]
+    }
+   ]
   },
   "cikolata-bitter": {
    "kaynakDosya": "img/yemek/cikolata-bitter.webp",
@@ -1175,7 +1218,21 @@
    "fotografci": "Vie Studio",
    "lisans": "Pexels License",
    "aciklama": "Bitter çikolata parçaları",
-   "islem": [{"is": "kaydir", "kutu": [790, 440, 1045, 800], "kay": [-105, 40]}]
+   "islem": [
+    {
+     "is": "kaydir",
+     "kutu": [
+      790,
+      440,
+      1045,
+      800
+     ],
+     "kay": [
+      -105,
+      40
+     ]
+    }
+   ]
   },
   "cikolata-findikli": {
    "kaynakDosya": "img/yemek/findikli-cikolata.webp",
@@ -1225,7 +1282,22 @@
    "fotografci": "Elizabeth Ntalalai",
    "lisans": "Pexels License",
    "aciklama": "Kavrulmuş yer fıstığı",
-   "islem": [{"is": "doygun", "esik": 0.42, "kapat": 8}, {"is": "renk", "doygunluk": 0.68, "rgb": [1.06, 1.05, 0.86]}]
+   "islem": [
+    {
+     "is": "doygun",
+     "esik": 0.42,
+     "kapat": 8
+    },
+    {
+     "is": "renk",
+     "doygunluk": 0.68,
+     "rgb": [
+      1.06,
+      1.05,
+      0.86
+     ]
+    }
+   ]
   },
   "ay-cekirdegi": {
    "kaynakDosya": "img/yemek/ay-cekirdegi.webp",
@@ -1240,7 +1312,79 @@
    "fotografci": "Vie Studio",
    "lisans": "Pexels License",
    "aciklama": "Kabak çekirdeği",
-   "islem": [{"is": "tut", "bolge": [[[340, 150], [720, 150], [722, 260], [640, 290], [662, 330], [676, 380], [690, 400], [700, 470], [690, 505], [640, 520], [560, 560], [560, 600], [500, 680], [420, 660], [340, 420]]]}, {"is": "bilesen", "n": 1}]
+   "islem": [
+    {
+     "is": "tut",
+     "bolge": [
+      [
+       [
+        340,
+        150
+       ],
+       [
+        720,
+        150
+       ],
+       [
+        722,
+        260
+       ],
+       [
+        640,
+        290
+       ],
+       [
+        662,
+        330
+       ],
+       [
+        676,
+        380
+       ],
+       [
+        690,
+        400
+       ],
+       [
+        700,
+        470
+       ],
+       [
+        690,
+        505
+       ],
+       [
+        640,
+        520
+       ],
+       [
+        560,
+        560
+       ],
+       [
+        560,
+        600
+       ],
+       [
+        500,
+        680
+       ],
+       [
+        420,
+        660
+       ],
+       [
+        340,
+        420
+       ]
+      ]
+     ]
+    },
+    {
+     "is": "bilesen",
+     "n": 1
+    }
+   ]
   },
   "leblebi": {
    "kaynakDosya": "img/yemek/leblebi.webp",
@@ -1262,7 +1406,123 @@
    "fotografci": "Golboo Maghooli",
    "lisans": "Pexels License",
    "aciklama": "Kuru kayısı",
-   "islem": [{"is": "tut", "bolge": [[[452, 400], [480, 352], [535, 328], [600, 328], [662, 350], [700, 410], [706, 480], [690, 520], [760, 492], [800, 492], [840, 530], [862, 590], [850, 660], [820, 720], [770, 770], [730, 782], [680, 760], [640, 735], [600, 770], [540, 775], [460, 730], [400, 690], [372, 640], [372, 570], [400, 530], [455, 518], [442, 460]]]}]
+   "islem": [
+    {
+     "is": "tut",
+     "bolge": [
+      [
+       [
+        452,
+        400
+       ],
+       [
+        480,
+        352
+       ],
+       [
+        535,
+        328
+       ],
+       [
+        600,
+        328
+       ],
+       [
+        662,
+        350
+       ],
+       [
+        700,
+        410
+       ],
+       [
+        706,
+        480
+       ],
+       [
+        690,
+        520
+       ],
+       [
+        760,
+        492
+       ],
+       [
+        800,
+        492
+       ],
+       [
+        840,
+        530
+       ],
+       [
+        862,
+        590
+       ],
+       [
+        850,
+        660
+       ],
+       [
+        820,
+        720
+       ],
+       [
+        770,
+        770
+       ],
+       [
+        730,
+        782
+       ],
+       [
+        680,
+        760
+       ],
+       [
+        640,
+        735
+       ],
+       [
+        600,
+        770
+       ],
+       [
+        540,
+        775
+       ],
+       [
+        460,
+        730
+       ],
+       [
+        400,
+        690
+       ],
+       [
+        372,
+        640
+       ],
+       [
+        372,
+        570
+       ],
+       [
+        400,
+        530
+       ],
+       [
+        455,
+        518
+       ],
+       [
+        442,
+        460
+       ]
+      ]
+     ]
+    }
+   ]
   },
   "kuru-incir": {
    "kaynakDosya": "img/yemek/kuru-incir.webp",
@@ -1270,7 +1530,16 @@
    "fotografci": "Vural Yavas",
    "lisans": "Pexels License",
    "aciklama": "Kuru incir",
-   "islem": [{"is": "kazanc", "rgb": [1.13, 1.02, 0.85]}]
+   "islem": [
+    {
+     "is": "kazanc",
+     "rgb": [
+      1.13,
+      1.02,
+      0.85
+     ]
+    }
+   ]
   },
   "hurma": {
    "kaynakDosya": "img/yemek/hurma.webp",
@@ -1278,7 +1547,97 @@
    "fotografci": "Ebru DOĞAN",
    "lisans": "Pexels License",
    "aciklama": "Bir kase hurma",
-   "islem": [{"is": "cikar", "bolge": [[[240, 130], [430, 200], [512, 345], [500, 362], [430, 342], [392, 352], [362, 400], [352, 430], [320, 430], [250, 200]], [[650, 365], [640, 300], [720, 240], [900, 240], [900, 330], [850, 390], [815, 362], [770, 344], [720, 350], [690, 365]]]}]
+   "islem": [
+    {
+     "is": "cikar",
+     "bolge": [
+      [
+       [
+        240,
+        130
+       ],
+       [
+        430,
+        200
+       ],
+       [
+        512,
+        345
+       ],
+       [
+        500,
+        362
+       ],
+       [
+        430,
+        342
+       ],
+       [
+        392,
+        352
+       ],
+       [
+        362,
+        400
+       ],
+       [
+        352,
+        430
+       ],
+       [
+        320,
+        430
+       ],
+       [
+        250,
+        200
+       ]
+      ],
+      [
+       [
+        650,
+        365
+       ],
+       [
+        640,
+        300
+       ],
+       [
+        720,
+        240
+       ],
+       [
+        900,
+        240
+       ],
+       [
+        900,
+        330
+       ],
+       [
+        850,
+        390
+       ],
+       [
+        815,
+        362
+       ],
+       [
+        770,
+        344
+       ],
+       [
+        720,
+        350
+       ],
+       [
+        690,
+        365
+       ]
+      ]
+     ]
+    }
+   ]
   },
   "cips": {
    "kaynakDosya": "img/yemek/cips.webp",
@@ -1307,7 +1666,21 @@
    "fotografci": "Towfiqu barbhuiya",
    "lisans": "Pexels License",
    "aciklama": "Tabanı çikolatalı tahıl barı",
-   "islem": [{"is": "kaydir", "kutu": [620, 400, 1045, 800], "kay": [-95, 120]}]
+   "islem": [
+    {
+     "is": "kaydir",
+     "kutu": [
+      620,
+      400,
+      1045,
+      800
+     ],
+     "kay": [
+      -95,
+      120
+     ]
+    }
+   ]
   },
   "kurabiye": {
    "kaynakDosya": "img/yemek/biskuvi.webp",
@@ -1315,7 +1688,12 @@
    "fotografci": "Леся Терехова",
    "lisans": "Pexels License",
    "aciklama": "Tereyağlı kurabiye",
-   "islem": [{"is": "bilesen", "n": 1}]
+   "islem": [
+    {
+     "is": "bilesen",
+     "n": 1
+    }
+   ]
   },
   "kurabiye-damla": {
    "kaynakDosya": "img/yemek/kurabiye.webp",
@@ -1323,7 +1701,13 @@
    "fotografci": "Judy Lai",
    "lisans": "Pexels License",
    "aciklama": "Damla çikolatalı kurabiye",
-   "islem": [{"is": "doygun", "esik": 0.27, "kapat": 6}]
+   "islem": [
+    {
+     "is": "doygun",
+     "esik": 0.27,
+     "kapat": 6
+    }
+   ]
   },
   "kurabiye-kakaolu": {
    "kaynakDosya": "img/yemek/kurabiye-kakaolu.webp",
@@ -1387,7 +1771,31 @@
    "fotografci": "Ashwin Kumar",
    "lisans": "Pexels License",
    "aciklama": "Kuruyemişli brownie",
-   "islem": [{"is": "cikar", "bolge": [[[380, 800], [560, 790], [560, 1000], [380, 1000]]]}]
+   "islem": [
+    {
+     "is": "cikar",
+     "bolge": [
+      [
+       [
+        380,
+        800
+       ],
+       [
+        560,
+        790
+       ],
+       [
+        560,
+        1000
+       ],
+       [
+        380,
+        1000
+       ]
+      ]
+     ]
+    }
+   ]
   },
   "kek-mozaik": {
    "kaynakDosya": "img/yemek/mermer-kek.webp",
@@ -1430,7 +1838,38 @@
    "fotografci": "Maria Orlova",
    "lisans": "Pexels License",
    "aciklama": "Bir kase çikolatalı puding",
-   "islem": [{"is": "ton", "renkler": [[0.1, 0.05, 0.03], [0.34, 0.19, 0.12], [0.58, 0.38, 0.27], [0.8, 0.64, 0.53], [0.97, 0.93, 0.89]]}]
+   "islem": [
+    {
+     "is": "ton",
+     "renkler": [
+      [
+       0.1,
+       0.05,
+       0.03
+      ],
+      [
+       0.34,
+       0.19,
+       0.12
+      ],
+      [
+       0.58,
+       0.38,
+       0.27
+      ],
+      [
+       0.8,
+       0.64,
+       0.53
+      ],
+      [
+       0.97,
+       0.93,
+       0.89
+      ]
+     ]
+    }
+   ]
   },
   "dondurma-cikolatali": {
    "kaynakDosya": "img/yemek/dondurma-cikolatali.webp",
@@ -1438,7 +1877,70 @@
    "fotografci": "DS stories",
    "lisans": "Pexels License",
    "aciklama": "Bir kase çikolatalı dondurma",
-   "islem": [{"is": "dolgu", "bolge": [[[172, 565], [196, 466], [250, 520], [256, 615], [248, 695], [186, 690]]]}, {"is": "opak", "bolge": [[[172, 565], [196, 466], [250, 520], [256, 615], [248, 695], [186, 690]]]}]
+   "islem": [
+    {
+     "is": "dolgu",
+     "bolge": [
+      [
+       [
+        172,
+        565
+       ],
+       [
+        196,
+        466
+       ],
+       [
+        250,
+        520
+       ],
+       [
+        256,
+        615
+       ],
+       [
+        248,
+        695
+       ],
+       [
+        186,
+        690
+       ]
+      ]
+     ]
+    },
+    {
+     "is": "opak",
+     "bolge": [
+      [
+       [
+        172,
+        565
+       ],
+       [
+        196,
+        466
+       ],
+       [
+        250,
+        520
+       ],
+       [
+        256,
+        615
+       ],
+       [
+        248,
+        695
+       ],
+       [
+        186,
+        690
+       ]
+      ]
+     ]
+    }
+   ]
   },
   "dondurma-fistikli": {
    "kaynakDosya": "img/yemek/dondurma-fistikli.webp",
@@ -1467,7 +1969,91 @@
    "fotografci": "Fatih Doğrul",
    "lisans": "Pexels License",
    "aciklama": "Bir kavanoz kakaolu fındık kreması",
-   "islem": [{"is": "tut", "bolge": [[[385, 270], [435, 270], [440, 430], [530, 436], [553, 455], [560, 500], [570, 560], [568, 700], [545, 738], [480, 762], [400, 766], [330, 755], [288, 730], [274, 690], [274, 560], [285, 500], [290, 455], [320, 436], [390, 430]]]}]
+   "islem": [
+    {
+     "is": "tut",
+     "bolge": [
+      [
+       [
+        385,
+        270
+       ],
+       [
+        435,
+        270
+       ],
+       [
+        440,
+        430
+       ],
+       [
+        530,
+        436
+       ],
+       [
+        553,
+        455
+       ],
+       [
+        560,
+        500
+       ],
+       [
+        570,
+        560
+       ],
+       [
+        568,
+        700
+       ],
+       [
+        545,
+        738
+       ],
+       [
+        480,
+        762
+       ],
+       [
+        400,
+        766
+       ],
+       [
+        330,
+        755
+       ],
+       [
+        288,
+        730
+       ],
+       [
+        274,
+        690
+       ],
+       [
+        274,
+        560
+       ],
+       [
+        285,
+        500
+       ],
+       [
+        290,
+        455
+       ],
+       [
+        320,
+        436
+       ],
+       [
+        390,
+        430
+       ]
+      ]
+     ]
+    }
+   ]
   },
   "fistik-ezmesi": {
    "kaynakDosya": "img/yemek/fistik-ezmesi.webp",
@@ -1489,7 +2075,22 @@
    "fotografci": "Renee B",
    "lisans": "Pexels License",
    "aciklama": "Bir kase yeşil zeytin",
-   "islem": [{"is": "tut", "bolge": [{"e": [588, 600, 402, 415, 0]}]}]
+   "islem": [
+    {
+     "is": "tut",
+     "bolge": [
+      {
+       "e": [
+        588,
+        600,
+        402,
+        415,
+        0
+       ]
+      }
+     ]
+    }
+   ]
   },
   "tereyagi": {
    "kaynakDosya": "img/yemek/tereyagi.webp",
@@ -1504,7 +2105,29 @@
    "fotografci": "Salah Özil",
    "lisans": "Pexels License",
    "aciklama": "Mısır gevreği",
-   "islem": [{"is": "tut", "bolge": [{"e": [600, 405, 315, 212, 8]}]}, {"is": "doygun", "esik": 0.42, "kapat": 4, "ac": 5, "enAz": 9000}]
+   "islem": [
+    {
+     "is": "tut",
+     "bolge": [
+      {
+       "e": [
+        600,
+        405,
+        315,
+        212,
+        8
+       ]
+      }
+     ]
+    },
+    {
+     "is": "doygun",
+     "esik": 0.42,
+     "kapat": 4,
+     "ac": 5,
+     "enAz": 9000
+    }
+   ]
   },
   "granola": {
    "kaynakDosya": "img/yemek/granola.webp",
@@ -1512,7 +2135,31 @@
    "fotografci": "Gilmer Diaz Estela",
    "lisans": "Pexels License",
    "aciklama": "Bir kase granola",
-   "islem": [{"is": "tut", "bolge": [[[0, 0], [1200, 0], [1200, 650], [0, 650]]]}]
+   "islem": [
+    {
+     "is": "tut",
+     "bolge": [
+      [
+       [
+        0,
+        0
+       ],
+       [
+        1200,
+        0
+       ],
+       [
+        1200,
+        650
+       ],
+       [
+        0,
+        650
+       ]
+      ]
+     ]
+    }
+   ]
   },
   "yulaf-ezmesi": {
    "kaynakDosya": "img/yemek/yulaf-ezmesi.webp",
@@ -1562,7 +2209,79 @@
    "fotografci": "mustafa türkeri",
    "lisans": "Pexels License",
    "aciklama": "Bir kase yoğurt",
-   "islem": [{"is": "dolgu", "bolge": [[[465, 470], [560, 365], [620, 370], [670, 450], [755, 425], [770, 490], [700, 560], [665, 600], [655, 700], [540, 750], [465, 730], [470, 640], [560, 570], [465, 510]]], "sinir": {"e": [590, 555, 340, 215]}}]
+   "islem": [
+    {
+     "is": "dolgu",
+     "bolge": [
+      [
+       [
+        465,
+        470
+       ],
+       [
+        560,
+        365
+       ],
+       [
+        620,
+        370
+       ],
+       [
+        670,
+        450
+       ],
+       [
+        755,
+        425
+       ],
+       [
+        770,
+        490
+       ],
+       [
+        700,
+        560
+       ],
+       [
+        665,
+        600
+       ],
+       [
+        655,
+        700
+       ],
+       [
+        540,
+        750
+       ],
+       [
+        465,
+        730
+       ],
+       [
+        470,
+        640
+       ],
+       [
+        560,
+        570
+       ],
+       [
+        465,
+        510
+       ]
+      ]
+     ],
+     "sinir": {
+      "e": [
+       590,
+       555,
+       340,
+       215
+      ]
+     }
+    }
+   ]
   },
   "peynir-beyaz": {
    "kaynakDosya": "img/yemek/beyaz-peynir.webp",
@@ -1570,7 +2289,21 @@
    "fotografci": "Patrick",
    "lisans": "Pexels License",
    "aciklama": "Bir kase beyaz peynir",
-   "islem": [{"is": "beyaz", "bolge": [{"e": [420, 590, 45, 45]}]}]
+   "islem": [
+    {
+     "is": "beyaz",
+     "bolge": [
+      {
+       "e": [
+        420,
+        590,
+        45,
+        45
+       ]
+      }
+     ]
+    }
+   ]
   },
   "peynir-kasar": {
    "kaynakDosya": "img/yemek/kasar-peyniri.webp",
@@ -1585,7 +2318,64 @@
    "fotografci": "kaboompics",
    "lisans": "Pexels License",
    "aciklama": "Krem peynir",
-   "islem": [{"is": "klon", "bolge": [[[455, 385], [600, 330], [680, 300], [760, 400], [850, 480], [840, 570], [700, 560], [640, 590], [590, 580], [560, 520], [460, 460]]], "kay": [-20, 270], "yumusak": 9}]
+   "islem": [
+    {
+     "is": "klon",
+     "bolge": [
+      [
+       [
+        455,
+        385
+       ],
+       [
+        600,
+        330
+       ],
+       [
+        680,
+        300
+       ],
+       [
+        760,
+        400
+       ],
+       [
+        850,
+        480
+       ],
+       [
+        840,
+        570
+       ],
+       [
+        700,
+        560
+       ],
+       [
+        640,
+        590
+       ],
+       [
+        590,
+        580
+       ],
+       [
+        560,
+        520
+       ],
+       [
+        460,
+        460
+       ]
+      ]
+     ],
+     "kay": [
+      -20,
+      270
+     ],
+     "yumusak": 9
+    }
+   ]
   },
   "sucuk": {
    "kaynakDosya": "img/yemek/sucuk.webp",
@@ -1593,7 +2383,89 @@
    "fotografci": "Ahmed Bhutta",
    "lisans": "Pexels License",
    "aciklama": "Sucuk",
-   "islem": [{"is": "tut", "bolge": [[[340, 180], [620, 180], [730, 250], [740, 330], [860, 460], [930, 560], [960, 660], [1010, 680], [960, 800], [830, 960], [770, 950], [745, 850], [680, 770], [600, 690], [490, 590], [480, 490], [340, 420]]]}, {"is": "doygun", "esik": 0.38, "kapat": 3, "enAz": 6000}]
+   "islem": [
+    {
+     "is": "tut",
+     "bolge": [
+      [
+       [
+        340,
+        180
+       ],
+       [
+        620,
+        180
+       ],
+       [
+        730,
+        250
+       ],
+       [
+        740,
+        330
+       ],
+       [
+        860,
+        460
+       ],
+       [
+        930,
+        560
+       ],
+       [
+        960,
+        660
+       ],
+       [
+        1010,
+        680
+       ],
+       [
+        960,
+        800
+       ],
+       [
+        830,
+        960
+       ],
+       [
+        770,
+        950
+       ],
+       [
+        745,
+        850
+       ],
+       [
+        680,
+        770
+       ],
+       [
+        600,
+        690
+       ],
+       [
+        490,
+        590
+       ],
+       [
+        480,
+        490
+       ],
+       [
+        340,
+        420
+       ]
+      ]
+     ]
+    },
+    {
+     "is": "doygun",
+     "esik": 0.38,
+     "kapat": 3,
+     "enAz": 6000
+    }
+   ]
   },
   "salam": {
    "kaynakDosya": "img/yemek/salam.webp",
@@ -1601,7 +2473,22 @@
    "fotografci": "Valentin Ivantsov",
    "lisans": "Pexels License",
    "aciklama": "Dilimlenmiş salam",
-   "islem": [{"is": "tut", "bolge": [{"e": [584, 612, 372, 383, 0]}]}]
+   "islem": [
+    {
+     "is": "tut",
+     "bolge": [
+      {
+       "e": [
+        584,
+        612,
+        372,
+        383,
+        0
+       ]
+      }
+     ]
+    }
+   ]
   },
   "jambon": {
    "kaynakDosya": "img/yemek/hindi-fume.webp",
@@ -1616,7 +2503,40 @@
    "fotografci": "Osman Arabacı",
    "lisans": "Pexels License",
    "aciklama": "Pastırma",
-   "islem": [{"is": "tut", "bolge": [{"e": [560, 600, 420, 300, 0]}, [[160, 300], [760, 300], [760, 900], [160, 900]]]}]
+   "islem": [
+    {
+     "is": "tut",
+     "bolge": [
+      {
+       "e": [
+        560,
+        600,
+        420,
+        300,
+        0
+       ]
+      },
+      [
+       [
+        160,
+        300
+       ],
+       [
+        760,
+        300
+       ],
+       [
+        760,
+        900
+       ],
+       [
+        160,
+        900
+       ]
+      ]
+     ]
+    }
+   ]
   },
   "ton-baligi": {
    "kaynakDosya": "img/yemek/ton-baligi-suda.webp",
@@ -1638,7 +2558,51 @@
    "fotografci": "Teja J",
    "lisans": "Pexels License",
    "aciklama": "Bir kase domates sosu",
-   "islem": [{"is": "cikar", "bolge": [[[200, 100], [760, 100], [760, 470], [640, 522], [540, 525], [470, 545], [400, 570], [330, 560], [200, 480]]]}]
+   "islem": [
+    {
+     "is": "cikar",
+     "bolge": [
+      [
+       [
+        200,
+        100
+       ],
+       [
+        760,
+        100
+       ],
+       [
+        760,
+        470
+       ],
+       [
+        640,
+        522
+       ],
+       [
+        540,
+        525
+       ],
+       [
+        470,
+        545
+       ],
+       [
+        400,
+        570
+       ],
+       [
+        330,
+        560
+       ],
+       [
+        200,
+        480
+       ]
+      ]
+     ]
+    }
+   ]
   },
   "salca-biber": {
    "kaynakDosya": "img/yemek/biber-salcasi.webp",
@@ -1646,7 +2610,22 @@
    "fotografci": "Wahyu Prabowo",
    "lisans": "Pexels License",
    "aciklama": "Biber salçası",
-   "islem": [{"is": "tut", "bolge": [{"e": [478, 625, 236, 236, 0]}]}]
+   "islem": [
+    {
+     "is": "tut",
+     "bolge": [
+      {
+       "e": [
+        478,
+        625,
+        236,
+        236,
+        0
+       ]
+      }
+     ]
+    }
+   ]
   },
   "mantar": {
    "kaynakDosya": "img/yemek/mantar.webp",
@@ -1689,7 +2668,22 @@
    "fotografci": "MART PRODUCTION",
    "lisans": "Pexels License",
    "aciklama": "Kırmızı mercimek",
-   "islem": [{"is": "tut", "bolge": [{"e": [690, 560, 300, 215, 3]}]}]
+   "islem": [
+    {
+     "is": "tut",
+     "bolge": [
+      {
+       "e": [
+        690,
+        560,
+        300,
+        215,
+        3
+       ]
+      }
+     ]
+    }
+   ]
   },
   "mas-fasulyesi": {
    "kaynakDosya": "img/yemek/yesil-mercimek-cig.webp",
@@ -1872,7 +2866,63 @@
    "fotografci": "Nadin Sh",
    "lisans": "Pexels License",
    "aciklama": "Nugget",
-   "islem": [{"is": "tut", "bolge": [[[560, 700], [640, 630], [740, 590], [850, 540], [960, 640], [960, 740], [830, 960], [650, 1020], [430, 1000], [430, 700]]]}, {"is": "doygun", "esik": 0.45, "parlak": 0.45, "kirmizi": 0.15, "kapat": 12, "ac": 5}]
+   "islem": [
+    {
+     "is": "tut",
+     "bolge": [
+      [
+       [
+        560,
+        700
+       ],
+       [
+        640,
+        630
+       ],
+       [
+        740,
+        590
+       ],
+       [
+        850,
+        540
+       ],
+       [
+        960,
+        640
+       ],
+       [
+        960,
+        740
+       ],
+       [
+        830,
+        960
+       ],
+       [
+        650,
+        1020
+       ],
+       [
+        430,
+        1000
+       ],
+       [
+        430,
+        700
+       ]
+      ]
+     ]
+    },
+    {
+     "is": "doygun",
+     "esik": 0.45,
+     "parlak": 0.45,
+     "kirmizi": 0.15,
+     "kapat": 12,
+     "ac": 5
+    }
+   ]
   },
   "sushi": {
    "kaynakDosya": "img/yemek/california-roll.webp",
@@ -1950,7 +3000,21 @@
    "fotografci": "April Miyako",
    "lisans": "Pexels License",
    "aciklama": "Bir kase sade dondurma",
-   "islem": [{"is": "tut", "bolge": [{"e": [798, 467, 206, 206]}]}]
+   "islem": [
+    {
+     "is": "tut",
+     "bolge": [
+      {
+       "e": [
+        798,
+        467,
+        206,
+        206
+       ]
+      }
+     ]
+    }
+   ]
   },
   "dondurma-orman": {
    "kaynakDosya": "img/yemek/dondurma.webp",
@@ -2493,6 +3557,26 @@
    "uretim": "Kiloa 3B render (tools/render/urun.py)",
    "lisans": "Kendi üretimimiz",
    "aciklama": "Tulum peyniri parçaları"
+  },
+  "icecek-malt": {
+   "uretim": "Kiloa render (aynı bardak ya da cam kupa)",
+   "lisans": "Kendi üretimimiz",
+   "aciklama": "Bir bardak malt içeceği"
+  },
+  "icecek-sporcu": {
+   "uretim": "Kiloa render (aynı bardak ya da cam kupa)",
+   "lisans": "Kendi üretimimiz",
+   "aciklama": "Bir bardak buzlu sporcu içeceği"
+  },
+  "icecek-kokteyl": {
+   "uretim": "Kiloa render (aynı bardak ya da cam kupa)",
+   "lisans": "Kendi üretimimiz",
+   "aciklama": "Bir bardak buzlu alkolsüz kokteyl"
+  },
+  "icecek-kefir-meyveli": {
+   "uretim": "Kiloa render (aynı bardak ya da cam kupa)",
+   "lisans": "Kendi üretimimiz",
+   "aciklama": "Bir bardak meyveli kefir"
   }
  }
 }

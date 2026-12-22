@@ -2,7 +2,7 @@
 
 Üretildi: `node tools/paketli-uret.mjs --eksik-yaz` (elle düzenleme). Kural (kullanıcı kararı, 22 Aralık 2026): market ve marka fotoğrafı yok; her tür ambalajsız, tek tip, türünü doğru gösteren lisanslı bir görsel alır. Aşağıdaki türlerde `img/yemek/` içinde uygun lisanslı (Pexels, Unsplash, CC0, kamu malı) fotoğraf yok; ürünler çizilmiş ambalaj kartında.
 
-- 45 tür, 325 ürün. Türü adından anlaşılmayan 420 ürün daha ambalaj kartında (tür: belirsiz); onlara fotoğraf aranmaz.
+- 40 tür, 284 ürün. Türü adından anlaşılmayan 420 ürün daha ambalaj kartında (tür: belirsiz); onlara fotoğraf aranmaz.
 - Fotoğraf ölçütü: tek konu, düz ve açık zemin, konu tam görünür (kesik değil), en az 1200 px, marka ve yazı yok, yanında garnitür yok.
 - Ekleme: fotoğraf `img/yemek/` setine kaynağıyla girer (`docs/gorsel/KAYNAKLAR.md`); `tools/veri/urun-tur.json` içinde `gorseller` kaydı açılır ve türün `gorsel` alanı doldurulur; `python3 tools/urun-tur-gorsel.py <ad>`, sonra `tools/paketli-uret.mjs`.
 - Fotoğraf yoksa: türün markasız 3B çekimi `tools/render/urun.py` (Blender paketi; yalnız derleme aracı), kaydı `gorseller` içinde `uretim` alanıyla.
@@ -18,13 +18,9 @@
 | Biber, lahana ve diğer turşular (`tursu-diger`) | 17 | pickled peppers jar, pickled cabbage | Anadolu Lezzetleri Samandağ Acı Biber Turşusu, Berrak Biberiye Turşusu, Berrak Jalapeno Acı Biber Turşusu |
 | Konserve et ve balık (`konserve-et-balik`) | 16 | sardines can, canned meat | Ant Bahar Fit Hindi Fileto Konservesi, Ant Bahar Hindi Fileto Konserve, Ant Bahar Ketojenik Hindi Konserve |
 | Yöresel peynir (çerkez, mihaliç, kolot) (`peynir-yoresel`) | 14 | smoked cheese wheel, artisan cheese | Anadolumdan Manyas Kelle Peyniri, Ariste 1 Dilim Tam Yağlı Çörekotlu Sepet Peyniri, Ariste Hanımeli Çörekotlu Sepet Peyniri |
-| İçilebilir yoğurt (`yogurt-icecek`) | 12 | drinking yogurt bottle glass | Activia Shot Çilek Muz, Activia Shot Elma & Yulaf, Activia Shot+ Kara Mürver Ve Yaban Mersinli |
-| Meyveli kefir (`kefir-meyveli`) | 11 | fruit kefir glass | Altınkılıç Kefirix Yaban Mersini, Eker Ananaslı kefir, Eker Havuç Zerdecal Mandalina Kefir |
 | Kavurma (`kavurma`) | 10 | kavurma, confit beef cubes | Altın Dana Dana Kavurma, Başyazıcı İnan Dana Kavurma, Cumhuriyet Sucukları Cumhuriyet Dana Kavurma |
 | Pestil, cezerye (`pestil`) | 8 | fruit leather rolls, churchkhela | Anadolu Lezzetleri Anadolu Lezzettleri Yusufeli Üzüm Pestili, Anadolu Lezzetleri Gümüşhane Cevizli Pestil, Anadolu Lezzetleri Gümüşhane Fındıklı Pestil |
 | Zeytin ezmesi (`zeytin-ezmesi`) | 7 | olive tapenade bowl | Epsilon Olive Kanape Ançüezli Siyah Zeytin Salatası, Epsilon Olive Kanape Sarımsaklı Zeytin Ezmesi, Epsilon Olive Kanape Sürülebilir Yeşil Zeytin Salatası |
-| Malt içeceği (`icecek-malt`) | 7 | bardakta malt içeceği (render) | Doğanay Pancar Kvass Cam, Haliç Altın Açık Renkli Malt İçeceği, Jupiler 0.0 % Alkolsüz Malt İçecek |
-| Alkolsüz kokteyl (`icecek-kokteyl`) | 7 | bardakta alkolsüz kokteyl (render) | Zipp Cocktail Mix Island Kiss, Zipp Signature 2 Kuzukulağı Mocktail, Zipp Signature Cocktail Mix Crimson Bloom |
 | Kaymak (`kaymak`) | 6 | clotted cream, kaymak roll | Duranlar Kaymak (Rulo), Duranlar Rulo Kaymak, Eker Kaymak |
 | Matcha (`matcha`) | 6 | matcha powder bowl, matcha tea | Herby Premium Matcha Çilek Vanilya Kapsül, Herby Premium Matcha Çilek ve Vanilya Aromalı, Herby Premium Matcha Mango Aromalı Kapsül |
 | Sade kurabiye (`kurabiye-sade`) | 5 | butter shortbread cookies plain | Glutensiz Ada Kahveli Kurabiye, Seyhan Un Kurabiyesi, Tada Glutensiz Biscotti |
@@ -36,7 +32,6 @@
 | Taze ve dolgulu makarna (`makarna-taze`) | 4 | ravioli raw, tortellini raw | Granoro Dedicato Gnocchi, Un Do Tre Dana Etli Tortellini, Un Do Tre Peynirli Ravioli |
 | Erişte (`eriste`) | 4 | egg noodles raw homemade | Filiz Uzun Erişte Yumurtalı, Migros Erişte, Mutlu Erişte |
 | Aşurelik buğday, amarant (`tohum`) | 4 | wheat berries bowl | Hasata Manisa Aşurelik Buğday, Reis Aşurelik Buğday, Reis Royal Amarant |
-| Sporcu içeceği (`icecek-sporcu`) | 4 | bardakta sporcu içeceği (render) | Powerade Ice Blast Sporcu İçeceği Pet, Suppy Focus Mango & Şeftali Aromalı Vitaminli Mineralli, Suppy Hydrate Yaban Mersinli & Ahududu Aromalı Vitaminli |
 | Pişmaniye (`pismaniye`) | 3 | pismaniye, turkish cotton candy | Koska Pismaniye, Kristal Şekerleme Antep Fıstıklı Pişmaniye, Uğurlu Cikolata Kaplamalı Pismaniye |
 | Tiramisu (`tiramisu`) | 3 | tiramisu slice | Komagene Tiramisu (), Ma Sante Tiramisu, O'Lala Ülker Olala Tiramisu Dolgulu Kek |
 | Kazandibi (`kazandibi`) | 3 | kazandibi | Eker Kazandibi, Kısmet Kazandibi, Migros Kazandibi |
