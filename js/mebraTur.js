@@ -133,7 +133,7 @@ export async function turBaslat({ ekran = '', adim = 0 } = {}) {
   const isik = kok.querySelector('.mbt-isik'), balon = kok.querySelector('.mbt-balon'), metin = kok.querySelector('.mbt-metin');
   const odakOnce = document.activeElement;
   const top = O.top;
-  T.ipucuGizle(); T.suzmeDur(); T.dugmeGuncelle();
+  T.suzmeDur(); T.dugmeGuncelle();
   top.classList.add('rehberde');
   // Işık önce topun olduğu yerde, küçük: tur topun içinden açılır
   const k0 = T.konumu();

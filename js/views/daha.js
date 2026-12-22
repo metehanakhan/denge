@@ -103,7 +103,6 @@ export function render(kok) {
           <div class="ds-asistan-ust">${kure('b')}<span class="esnek"><b>${ASISTAN_ADI}</b></span>
             <button class="dugme ikincil-d ds-konus" data-mebran-sor="">Konuş</button></div>
           <div class="liste">
-            ${anahtarSatir('ipucu', 'kartlar', 'İpucu balonu', '', !s.mebra?.ipucuKapali)}
             ${anahtarSatir('ozet', 'takvimOnay', 'Günün özeti', '', !s.mebra?.ozetKapali)}
             ${satir('tercih', 'ogun', 'Yemek tercihlerim', '', tercihSay ? sayi(tercihSay) : 'Yok')}
             <div class="liste-ogesi ds-satir ds-bilgi">${simgeKutusu('hiz', 36)}<span class="esnek"><b>Hareketler</b></span><span class="ds-deger">${azHareket() ? 'Azaltılmış' : 'Açık'}</span></div>
@@ -230,12 +229,14 @@ export function render(kok) {
     bos.querySelector('[data-mebran-sor]').dataset.mebranSor = e.target.value.trim().slice(0, 80);
   };
   kok.onchange = async (e) => {
-    // 118/tema: asistan anahtarları (mebraTop ipucu balonu: s.mebra.ipucuKapali; karşılama özeti: s.mebra.ozetKapali)
+    // 118/tema: asistan anahtarı (karşılama özeti: s.mebra.ozetKapali). İpucu balonu kalktı; eski s.mebra.ipucuKapali ve
+    // s.mebra.ipucu veride durabilir, okunmaz
     const mb = e.target.closest('[data-mb-ayar]');
     if (mb) {
-      const alan = { ipucu: 'ipucuKapali', ozet: 'ozetKapali' }[mb.dataset.mbAyar];
+      const alan = { ozet: 'ozetKapali' }[mb.dataset.mbAyar];
+      if (!alan) return;
       store.sessiz((d) => { d.mebra = { ...(d.mebra || {}), [alan]: !mb.checked }; });
-      bildir(mb.dataset.mbAyar === 'ipucu' ? (mb.checked ? 'İpucu balonu açık' : 'İpucu balonu kapalı') : (mb.checked ? 'Günün özeti açık' : 'Günün özeti kapalı'));
+      bildir(mb.checked ? 'Günün özeti açık' : 'Günün özeti kapalı');
       return;
     }
     if (!e.target.matches('[data-dosya]')) return;
