@@ -616,6 +616,8 @@ function kur() {
     isaretBitir(mini);
     // 120/mebran gece: "Bana göster" turu; dinleyen yoksa (tur motoru js/mebraTur.js) olay zararsızdır
     if (c.tur) window.dispatchEvent(new CustomEvent('kiloa:mebranTur', { detail: { ekran: c.tur } }));
+    // Komutla istenen ekran kendiliğinden açılır; cevap okunacak kadar beklenir (düğme sohbette kalır)
+    { const o = c.eylemler?.[0]; if (o && (o.oto || (c.niyet === 'eylem' && ['git', 'altSayfa', 'hatirlatma', 'tarti', 'foto', 'yedek'].includes(o.tip) && c.adimlar?.some((x) => / yerini buldum$/.test(x))))) setTimeout(() => { if (ekran && kok.isConnected && !kapaniyor) eylemYap(o, el('button')); }, azalt() ? 500 : 1100); }
     if (c.kayit && !['ders', 'anlasilmayan', 'uzunluk'].includes(c.kayit.tip)) titret(12); // görülen ders, anlaşılmayan not ve uzunluk tercihi veri değil; titreşmez
     T.tepkiGoster(c.tepki, { ciddi, niyet: c.niyet, hareket: RUH[c.tepki] }); // 118/hareket: ifade + hareket
     await bekle(650);
@@ -686,7 +688,12 @@ function kur() {
       case 'tur': window.dispatchEvent(new CustomEvent('kiloa:mebranTur', { detail: { ekran: e.ekran || 'bugun' } })); break; // 120/mebran gece
       case 'planAc': await kapat(); window.dispatchEvent(new CustomEvent('kiloa:planAc', { detail: { bolum: e.bolum || 'bugun' } })); break;
       case 'altSayfa': await kapat(); import('./mebraEylem.js').then((m) => m.altSayfaAc(e.alt)); break; // 118/eylem: Araçlar ve ayarlar altındaki sayfa
-      case 'saglik': case 'tarifler': await kapat(); import('./ortak.js').then((m) => m.ortak.git(e.tip === 'saglik' ? 'daha' : 'ogunler')); break;
+      case 'saglik': case 'tarifler': await kapat(); import('./ortak.js').then((m) => m.ortak.git(e.tip === 'saglik' ? 'vucut?bolum=saglik' : 'ogunler')); break;
+      case 'yonetAc': { // js/mebraYonet.js: komutla istenen ekran
+        const Y = await import('./mebraYonet.js');
+        if (Y.sohbetIci(e.is)) { if (e.is === 'sohbetAra') aramaAc(); else if (e.is === 'temizle') await temizle(); else if (sesliAcik(store.get()) !== (e.is === 'sesli')) { if (okur?.ses) sesliDegistir(); else bildir('Bu telefonda Türkçe ses yok'); } break; }
+        await kapat(); await Y.yonetAc(e); break;
+      }
       case 'bedenKartlari': B().then((m) => m.bedenAsistaniAc({ tur })); break;
       case 'temizle': temizle(); break;
       case 'olcuAl': import('./views/vucut.js').then((m) => m.bolgeAc(e.bolge)); break;

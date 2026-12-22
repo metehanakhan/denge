@@ -489,7 +489,7 @@ export function eylemCevabi(s, e, X = {}) {
     case 'git': {
       const h = HEDEFLER.find((x) => x.id === e.hedef);
       const ey = altSayfaEylemi(e.hedef);
-      return C(h.tip ? `Hazır: “${ey.ad}” düğmesine dokun.` : sec(X, 'eylem-git', [`${h.ad} burada; düğmeye dokununca açılır.`, `${h.ad} için düğme aşağıda; dokununca oraya giderim.`]), { eylemler: [ey], adimlar: [`${h.ad} yerini buldum`] });
+      return C(sec(X, 'eylem-git', [`${h.ad} açılıyor.`, `${h.ad} ekranını açıyorum.`]), { eylemler: [ey], adimlar: [`${h.ad} yerini buldum`] });
     }
     case 'sorguSu': {
       const bas = gunEkle(haftaBaslangici(bugun), e.hafta * 7);

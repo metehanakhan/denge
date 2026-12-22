@@ -5,6 +5,7 @@
 // Güvenlik: teşhis, doz, ilaç değişikliği, çok düşük kalori ve uzun açlık yok; asistan kendini diyetisyen diye tanıtmaz.
 import { tahmin, modelKur, modelVar, sadelestirZ } from './mebraZeka.js';
 import { sinyaller, ACIL, YUMUSAK } from './mebraGuvenlik.js';
+import { yonetCevabi } from './mebraYonet.js';
 import { acilDurum, sekerDurumu, ACIL_NOT, ACIL_SORU, acilSade, ACIK_KRIZ, krizDegil, DEYIM, YARDIM, GECMIS, BILGI_SORUSU } from './mebraAcil.js';
 import { komutCevabi, kartIslet, yemekAnlatimi, sorguEk, besinKalemleri, kartDurumu, KOMUT_IPUCU, sayilariCevir, ekAyir } from './mebraKomut.js';
 import { besinSorusu, besinYorum, kalemKalori, hesapSorusu } from './mebraHesap.js';
@@ -468,6 +469,8 @@ function kararIc(metin, s, b, { simdi = new Date(), eskiAnla, X, kayitCumlesi })
   const akista = b.gorusme && !b.gorusme.ara || b.rutin && !b.rutin.ara && !b.rutin.durdu || b.akis || b.bilmece || b.disaridaSec || b.nedenZorla || b.bekleyen === 'ruh' || b.planAdim || b.oyunSecim;
   if (akista && !['bilinmeyen', 'belirsiz'].includes(e0.niyet)) return null;
   if (!akista && !b.kart && /(^| )(var|hastasi|hastasiyim|kullaniyorum|iciyorum|icerim|aliyorum|yetmezligi?m|hamileyim|gebeyim|emziriyorum|teshisi)( |$)/.test(n) && !/\d/.test(n) && b.dk?.id) { const t = durumla(n, metin, s, b, XX, tah); if (t) return son(t); }
+  // Uygulamayı yönetme: ekranda elle yapılan işlerin komutu (js/mebraYonet.js); belirli kalıplar, öbür yollardan önce
+  if (!akista && !b.komutBek && !(ust.e.startsWith('bilgi:') && ust.p > 0.9 && /(^| )(nedir|neden|nasil|zararli|faydali)( |$)/.test(n))) { const y = yonetCevabi(metin, s, { bugun: anahtar(simdi), saat: simdi.getHours(), sira: b.sayac || 0 }); if (y) return son(y); }
   // Yediğini anlatan cümle ve kayıt sorguları: eski motorun yakın niyetlerinden önce
   if (!b.kart && !b.bekleyen && !b.tarifBekleyen && !b.teklif && !b.komutBek) { const t = erkenSor(n, s); if (t) return son(t); }
   if (/adim hedef[a-z]*/.test(n) && /(yap|cek|cikar|degistir|ayarla|indir|olsun|dusur|yukselt)[a-z]*( |$)/.test(n)) return son(C('Adım hedefini elle değiştiremiyorum: Kiloa onu yaşına ve son iki haftadaki ortalamana göre kademeli artırır. Gerekçesini Adım ekranında görürsün; istersen bugünkü adımını yazayım.', { niyet: 'komut', ciplar: ['Bugünkü adımımı yaz', 'Günde kaç adım?'] }));
