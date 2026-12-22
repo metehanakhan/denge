@@ -77,10 +77,14 @@ export function render(kok) {
   // Araç kutusu: simge ve ad; sayı yalnız sıfırdan büyükse köşede
   // Kutu konunun renginde; ek: kutunun içindeki veri ya da görsel (haftanın günleri, tabaklar)
   const kutu = (eylem, simge, baslik, say = 0, ek = '') => `<button class="ds-satir ds-kutu" data-e="${eylem}" style="--k1:${CIZIMLER[simge].r1};--k2:${CIZIMLER[simge].r2}">${ek}<span class="dk-simge">${simgeGlif(simge, 30)}</span><b>${baslik}</b>${say ? `<span class="ds-say">${say}</span>` : ''}</button>`;
-  // Haftalık menü kutusu: haftanın yedi günü; menüsü olan gün dolu, bugün çerçeveli
+  // Haftalık menü kutusu: bugünün yemeği önde büyük, yarın ve öbür gün arkasında küçülerek; menüsü olmayan gün boş porselen
+  // tabak; hiç menü yoksa çatal bıçaklı boş tabak ve "+" (22 Aralık, kullanıcı: çubuklar ve çerçeve gitti)
   const menuGunleri = s.haftalikPlan?.gunler || {};
-  const haftaninGunleri = Array.from({ length: 7 }, (_, i) => gunEkle(anahtar(), i - ((new Date(anahtar() + 'T12:00').getDay() + 6) % 7)));
-  const haftaIci = `<span class="dk-hafta" aria-hidden="true">${haftaninGunleri.map((g) => `<i class="${Object.values(menuGunleri[g] || {}).some((x) => x?.length) ? 'dolu' : ''}${g === anahtar() ? ' simdi' : ''}"></i>`).join('')}</span>`;
+  const gunYemegi = (a) => { const g = menuGunleri[a] || {}; return (g.aksam?.[0] || g.ogle?.[0] || Object.values(g).find((x) => x?.length)?.[0])?.t; };
+  const uc = [0, 1, 2].map((i) => gunYemegi(gunEkle(anahtar(), i)));
+  const haftaIci = uc.some(Boolean)
+    ? `<span class="dk-sofra" aria-hidden="true">${uc.map((t) => `<i>${t ? `<img src="img/tarif/k/${esc(t)}.webp" alt="" width="104" height="104">` : ''}</i>`).join('')}</span>`
+    : `<span class="dk-sofra bos" aria-hidden="true"><svg viewBox="0 0 26 64"><path d="M6 8v11a7 7 0 0 0 14 0V8M13 8v48"/></svg><i>${ikon('arti', 'k')}</i><svg viewBox="0 0 26 64"><path d="M10 56V8c7 3 9 12 8 26h-8"/></svg></span>`;
   const tabaklar = `<span class="dk-tabak" aria-hidden="true">${['ton-salata', 'klasik-hafif', 'firin-sebzeli-yumurta'].map((t) => `<img src="img/tarif/k/${t}.webp" alt="" width="104" height="104" loading="lazy">`).join('')}</span>`;
   const grup = (ad, ic, ek = '') => `<section class="ds-grup"${ek}><p class="ds-baslik">${ad}</p><div class="kart ds-kart"><div class="liste">${ic}</div></div></section>`;
   const yuklu = window.matchMedia('(display-mode: standalone)').matches;

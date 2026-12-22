@@ -478,10 +478,9 @@ export function gunSonuOnerisi(a, saat, gg, i) {
   if (g?.tamam || !gunToplam(a).kayit) return false;
   return !gg || i < 0 || gorevGrubu(gg.gorevler[i]) === 'gunSonu';
 }
-const gunSonuSatiri = (a, etiket) => `<section class="kart gorev-kart gorev-satir gun-sonu" data-gun-sonu-satir>
-    <span class="gs-simge">${simgeKutusu('takvimOnay', 40)}</span>
-    <button class="esnek gs-metin" data-gunu-tamamla><span>Akşam</span><b>Günü tamamla: bugünün özeti</b></button>
-    ${etiket ? `<button class="rozet" data-program style="border:0">${etiket}</button>` : ''}
+const gunSonuSatiri = (a, kutular = '') => `<section class="kart gorev-kart gorev-satir gun-sonu" data-gun-sonu-satir>${kutular}
+    <div class="gk simdi" style="--gk:${SIMGELER.takvimOnay.r2}"><span class="gs-simge">${simgeKutusu('takvimOnay', 40)}</span>
+    <button class="esnek gs-metin" data-gunu-tamamla><span>Akşam</span><b>Günü tamamla: bugünün özeti</b></button><i class="gk-ok" aria-hidden="true">${ikon('sag', 'k')}</i></div>
   </section>`;
 
 // ---------- Uzun yokluktan dönüş (Sıra 9 / P1-8) ----------
@@ -765,13 +764,12 @@ function gorevKutusu(gg, a, i, tamam, yeni) {
 }
 export function gorevSatiri(a, saat = new Date().getHours(), { simdi = Date.now(), azHareket = azaltilmisHareket() } = {}) {
   const gg = gununGorevleri(a);
-  if (!gg) return gunSonuOnerisi(a, saat, null, -1) ? gunSonuSatiri(a, '') : '';
+  if (!gg) return gunSonuOnerisi(a, saat, null, -1) ? gunSonuSatiri(a) : '';
   const durumlar = gg.gorevler.map((g) => gorevTamam(g, a));
   const biten = durumlar.filter(Boolean).length, n = gg.gorevler.length;
   const i = siradakiGorev(gg, a, durumlar, saat);
-  const etiket = gg.rutin ? 'Günün görevi' : `${gg.hafta.no}. hafta, ${gg.gunNo}. gün`;
   // Sıra 9 / P1-11: akşam, gün tamamlanmadıysa öne çıkan satır "Günü tamamla" önerisi (açık görev varsa önce o)
-  if (gunSonuOnerisi(a, saat, gg, i)) return gunSonuSatiri(a, etiket);
+  if (gunSonuOnerisi(a, saat, gg, i)) return gunSonuSatiri(a, gg.gorevler.map((_, x) => (durumlar[x] ? gorevKutusu(gg, a, x, true, false) : '')).join(''));
   if (i < 0) {
     const yarin = gununGorevleri(gunEkle(a, 1));
     // İlk bitti çiziminin anı gün başına tutulur: yeniden çizimde (su ekleme vb.) süre baştan başlamaz
@@ -786,10 +784,9 @@ export function gorevSatiri(a, saat = new Date().getHours(), { simdi = Date.now(
   // suçlamayan tek satır
   if (gorevKacti(g, a, durumlar[i])) {
     const yarin = gununGorevleri(gunEkle(a, 1));
-    return `<section class="kart gorev-kart gorev-satir kacti" data-gorev-kacti>
-      <span class="gs-simge">${simgeKutusu('program', 40)}</span>
-      <div class="esnek"><b>Bugün olmadı, yarın yine</b><span class="gs-alt"><span>${yarin ? `Yarın: ${esc(yarin.baslik)}` : `${biten}/${n} tamam`}</span></span></div>
-      <button class="rozet" data-program style="border:0">${etiket}</button></section>`;
+    return `<section class="kart gorev-kart gorev-satir kacti" data-gorev-kacti>${gg.gorevler.map((_, x) => (durumlar[x] ? gorevKutusu(gg, a, x, true, false) : '')).join('')}
+      <div class="gk simdi" style="--gk:${SIMGELER.gizlilik.r2}"><span class="gs-simge">${simgeKutusu('program', 40)}</span>
+      <button class="esnek gs-metin" data-program><span>${yarin ? `Yarın: ${esc(yarin.baslik)}` : `${biten}/${n} tamam`}</span><b>Bugün olmadı, yarın yine</b></button><i class="gk-ok" aria-hidden="true">${ikon('sag', 'k')}</i></div></section>`;
   }
   // 119/bugun: ayrı "Nasıl?" düğmesi yok. Anlatımı (ya da günün notu) henüz görülmemiş görevde metne ilk dokunuş
   // anlatımı açar; anlatımın son düğmesi ("Hadi başla") görevi başlatır. Görüldükten sonra metin doğrudan işi açar.
