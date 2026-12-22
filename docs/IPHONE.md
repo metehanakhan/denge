@@ -26,17 +26,17 @@ Web'de saatli yerel bildirim yok; uygulama kapalıyken bildirim ancak bir sunucu
 Önerilen: Cloudflare Workers ücretsiz katmanı (günde 100 bin istek, 5 zamanlayıcı; aşılırsa ayda 5 dolardan başlar, https://developers.cloudflare.com/workers/platform/pricing/).
 Sunucuda yalnız telefonun bildirim adresi, iki anahtarı ve seçilen saatler durur; bildirim boş gider, yazıyı telefon kendi kaydından kurar. Kilo, öğün, ad gitmez.
 Gereken: hesap sahibi Cloudflare hesabı açar; gizlilik metni ("sunucu yok") değişir; CLAUDE.md'deki "bulut yok" kuralına istisna kullanıcı kararıdır.
-Sunucusuz yol kuruldu: takvim uyarısı (js/takvimHatirlat.js). Kaydı girince susmaz, dokununca Kiloa açılmaz.
+Sunucusuz yol kuruldu: takvim uyarısı (js/takvimHatirlat.js). Kaydı girince susmaz, dokununca Kiloa açılmaz. iOS 26.5 sanal iPhone'da Takvim'e eklendi (22 Aralık 2026).
 
 ## Apple Sağlık ve Apple Watch
-Web sayfası Sağlık verisini okuyamaz (HealthKit yalnız uygulamalara açık). Yol: "Kiloa" kestirmesi son 30 günün adım ve kilosunu, 14 gecenin uykusunu panoya koyar; Kiloa'da Yapıştır.
+Web sayfası Sağlık verisini okuyamaz (HealthKit yalnız uygulamalara açık). Bu yüzden Apple Sağlık ekranı elle giriş kutularını açar (js/elleGir.js). İsteğe bağlı ikinci yol, bağlantısı yazılınca kendiliğinden görünür: "Kiloa" kestirmesi son 30 günün adım ve kilosunu, 14 gecenin uykusunu panoya koyar; Kiloa'da Yapıştır.
 İmzasız kestirme iPhone'a eklenemiyor; imza Mac ya da iPhone'da iCloud oturumu istiyor (GitHub'ın Mac'inde denendi: "you must be signed into iCloud"). Bir kişinin bir kez yapacağı:
 1. iPhone'da Kestirmeler > +, adı **Kiloa**.
 2. **Sağlık Örneklerini Bul**: Tür Adım, Başlangıç Tarihi son 30 gün, **Grupla** Gün.
 3. **Her Biri ile Yinele** (Sağlık Örnekleri) içine **Metin**: `A|Başlangıç Tarihi|Bitiş Tarihi|Değer|Kaynak` (adlar Yineleme Öğesi'nin ayrıntıları; tarih biçimi ISO 8601, saat dahil).
 4. Aynısı Tür Uyku, son 14 gün, gruplama yok, harf `U`; Tür Ağırlık, son 30 gün, harf `K`.
 5. **Metin**: üç yinelemenin sonucu alt alta; sonra **Panoya Kopyala**.
-6. Paylaş > iCloud Bağlantısını Kopyala. Bağlantı `js/iphoneSaglik.js` KESTIRME.url alanına yazılır; ayarlardaki satır o zaman görünür.
+6. Paylaş > iCloud Bağlantısını Kopyala. Bağlantı `js/iphoneSaglik.js` KESTIRME.url alanına yazılır; kestirme bölümü o zaman görünür.
 Türkçe adlar iOS 26.5'in kendi çevirilerinden alındı. Makine biçimi: tools/iphone/kestirme-uret.py (Mac'te iCloud oturumu açıkken `shortcuts sign --mode anyone` ile imzalanır).
 
 ## Kendi iPhone uygulamamız
