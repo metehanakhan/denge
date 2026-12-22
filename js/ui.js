@@ -307,6 +307,8 @@ export function sayfaAc({ baslik, icerik, sinif = '', onAc, onKapat }) {
   onAc?.(sayfa, kapatDis);
   return { sayfa, kapat: kapatDis };
 }
+// Kapanan sayfanın geçmiş adımı (history.back) eşzamansızdır: hemen ardından yazılan rota onunla birlikte geri alınır. Rota yazmadan önce beklenir.
+export async function gecmisOtursun() { for (let i = 0; i < 40 && yoksay > 0; i++) await new Promise((r) => setTimeout(r, 15)); }
 let sonKapanis = -1e9;
 const katmanlar = []; // tanıtım turu gibi alt sayfa dışı katmanlar: kapat(tarayicidan) işlevleri
 window.addEventListener('popstate', () => {

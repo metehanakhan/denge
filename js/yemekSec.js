@@ -1,5 +1,5 @@
 // Yemek seçici: arama, kategoriler, son/favori, porsiyon, hızlı ekleme, kendi yemeğin, barkod.
-import { FOODS, EK, PAKETLI, paketliYukle, paketliHazir, paketliDinle } from './foods.js';
+import { FOODS, kayitBul, EK, PAKETLI, paketliYukle, paketliHazir, paketliDinle } from './foods.js';
 const TEMEL_ID = new Set(FOODS.filter((b) => !EK.includes(b) && !PAKETLI.includes(b)).map((b) => b.id));
 import { kocKarti } from './kocKarti.js';
 import { store, gun, uid, OGUNLER, ramazanMi, sablonlar, kalemleriEkle, toplam as kalemToplam, saatEk, kisaOzet, ogunYonelme, kalemleriCikar } from './store.js';
@@ -17,7 +17,7 @@ export function tumBesinler() {
   return [...store.get().ozel, ...FOODS];
 }
 export function besinBul(id) {
-  return store.get().ozel.find((b) => b.id === id) || FOODS.find((b) => b.id === id) || null;
+  return store.get().ozel.find((b) => b.id === id) || kayitBul(id);
 }
 let dizin = null;
 // Markalı ürünler tembel gelir: gelince arama dizini yeniden kurulur

@@ -210,7 +210,8 @@ export function demoVeri({ bugun = new Date(), gun = 45, tohum = 20261130, ad = 
   // Kazanılmış rozetler önceden işaretlenir (demo yüklenince kutlama penceresi açılmasın).
   const rozetTarih = (n) => anahtarYap(gunKaydir(bas, n));
   const rozetler = { 'ilk-tam-gun': rozetTarih(0), 'seri-7': rozetTarih(6), 'ilk-kg': rozetTarih(4), 'yuzde-5': rozetTarih(gun - 2), 'kg-5': rozetTarih(gun - 12),
-    'bel-5': rozetTarih(42), 'antrenman-1': gecmis[0]?.t || rozetTarih(10), 'gun-30': rozetTarih(29) };
+    'bel-5': rozetTarih(42), 'antrenman-1': gecmis[0]?.t || rozetTarih(10), 'gun-30': rozetTarih(29),
+    'denge-hafta': rozetTarih(13), 'protein-7': rozetTarih(20), 'adim-yuzbin': rozetTarih(24), 'seri-30': rozetTarih(29) };
 
   const kahvaltiSablon = KALIPLAR.kahvalti[0].map(([id, pn, mik]) => kalem(id, pn, mik, r)).filter(Boolean).map(({ id, ...x }) => x);
 

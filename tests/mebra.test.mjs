@@ -222,7 +222,7 @@ test('alışkanlık keşfi: 14 günden az veride sessiz; yapay örüntüler (haf
   const id = r.bulgular.map((b) => b.id).sort();
   assert.deepEqual(id, ['gec', 'haftaSonu', 'kahvalti', 'su']);
   assert.ok(Math.abs(r.bulgular.find((b) => b.id === 'haftaSonu').deger - 500) <= 40);
-  const [c] = konus(['alışkanlıklarım neler']);
+  const c = M.cevapla('alışkanlıklarım neler', s, {}, { simdi: new Date() }); // yapay günler bugünden geriye kurulur; sabit SAAT ile geçen günler kapsam dışına düşüyordu
   assert.equal(c.niyet, 'aliskanlik');
   assert.equal(c.w?.tip, 'ozet');
   store.sifirla(); store.guncelle((x) => { Object.assign(x, D.demoVeri()); });

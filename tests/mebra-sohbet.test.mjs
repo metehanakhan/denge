@@ -32,7 +32,7 @@ const { readFileSync } = await import('node:fs');
 await paketliYukle();
 
 store.sifirla();
-store.guncelle((s) => { Object.assign(s, D.demoVeri()); });
+store.guncelle((s) => { Object.assign(s, D.demoVeri({ bugun: new Date('2026-12-19T12:00:00') })); }); // sabit gün: gerçek tarih BOS_GUN'e gelince test kırılıyordu
 const s = () => store.get();
 const BOS_GUN = { simdi: new Date('2026-12-20T08:00:00') }; // demo verisinde kayıt olmayan gün
 const DOLU_GUN = { simdi: new Date('2026-12-07T14:00:00') };

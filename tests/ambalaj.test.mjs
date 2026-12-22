@@ -7,11 +7,10 @@ const oku = (y) => readFileSync(new URL(`../${y}`, import.meta.url), 'utf8');
 const { PAKETLI } = await import('../js/paketli.js');
 const M = await import('../js/ambalaj.js');
 
-test('ambalaj: ortak görseli olmayan her markalı ürüne kart; şekil türden, ton markadan (kararlı, kırmızı yok)', () => {
-  const yok = PAKETLI.filter((b) => !b.gt);
-  assert.ok(yok.length > 100);
+test('ambalaj: her markalı ürüne kart (görselsizde kendisi, görsellide resim inmezse yedeği); şekil türden, ton markadan (kararlı, kırmızı yok)', () => {
+  assert.ok(PAKETLI.length > 5000);
   const sekil = new Set();
-  for (const b of yok) {
+  for (const b of PAKETLI) {
     const s = M.ambalajSvg(b);
     assert.match(s, /^<svg class="amb" viewBox="0 0 64 64"/, b.id);
     assert.match(s, /class="amb-m"[^>]*>[^<]+</, `${b.id}: marka yazısı`);

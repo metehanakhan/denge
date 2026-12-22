@@ -235,8 +235,8 @@ async function senaryolar(azalt) {
   const bolum = azalt ? 'senaryo (azaltılmış)' : 'senaryo';
   const S = [
     ['gezinti ortasında arka plan ve dönüş', async () => { await baslat('saklan'); await bekle(500); await gizleGoster(1500); }],
-    ['hareket ortasında animasyonlar donar (uzun arka plan, 4 sn)', async () => { await baslat('kartSek'); await bekle(300); await cdp('Animation.setPlaybackRate', { playbackRate: 0 }); await bekle(4000); await cdp('Animation.setPlaybackRate', { playbackRate: 1 }); }],
-    ['ışınlanma ortasında sekme değişimi', async () => { await baslat('isinlan'); await bekle(450); await js(`location.hash = '#/ogunler'; return true;`); await bekle(400); await js(`location.hash = '#/bugun'; return true;`); }],
+    ['hareket ortasında animasyonlar donar (uzun arka plan, 4 sn)', async () => { await baslat('gezin'); await bekle(300); await cdp('Animation.setPlaybackRate', { playbackRate: 0 }); await bekle(4000); await cdp('Animation.setPlaybackRate', { playbackRate: 1 }); }],
+    ['yuvarlanma ortasında sekme değişimi', async () => { await baslat('yuvarlan'); await bekle(450); await js(`location.hash = '#/ogunler'; return true;`); await bekle(400); await js(`location.hash = '#/bugun'; return true;`); }],
     ['saklanırken ekran döner (yatay) ve geri', async () => { await baslat('saklan'); await bekle(600); await boyut(H, W, 2, true); await bekle(1500); await boyut(W, H, 2, true); }],
     ['bırakınca yay dönüşü sürerken ekran döner (yatay)', async () => {
       const m = await js(`const M = await import('/js/mebraTop.js'); const k = M.kose(); return { x: k.x + 28, y: k.y + 28 };`);
@@ -246,16 +246,16 @@ async function senaryolar(azalt) {
     ['gezinirken klavye açılır (görünür alan küçülür) ve kapanır', async () => { await baslat('gezin'); await bekle(500); await boyut(W, 520, 2, true); await bekle(900); await boyut(W, H, 2, true); }],
     ['köşedeyken şeritteki küreden sohbet açılır (karşılaştırma)', async () => { await js(`document.querySelector('.mbr-serit-kure')?.click(); return true;`); await bekle(400); await sohbetIcinde(); await sohbetKapat(); }],
     ['gezinirken şeritteki küreden sohbet açılır, sonra kapanır', async () => { await baslat('saklan'); await bekle(500); await js(`document.querySelector('.mbr-serit-kure')?.click(); return true;`); await bekle(2200); await sohbetIcinde(); await sohbetKapat(); }],
-    ['kartlara sekerken şeritten sohbet açılır (top karşılamada yerinde)', async () => { await baslat('kartSek'); await bekle(700); await js(`document.querySelector('.mbr-serit-kure')?.click(); return true;`); await bekle(400); await sohbetIcinde(); await sohbetKapat(); }],
+    ['gezinirken şeritten sohbet açılır (top karşılamada yerinde)', async () => { await baslat('gezin'); await bekle(700); await js(`document.querySelector('.mbr-serit-kure')?.click(); return true;`); await bekle(400); await sohbetIcinde(); await sohbetKapat(); }],
     ['sürükleyip bırakınca, yay dönüşü sürerken şeritten sohbet açılır', async () => {
       const m = await js(`const M = await import('/js/mebraTop.js'); const k = M.kose(); return { x: k.x + 28, y: k.y + 28 };`);
       await dokun('touchStart', m.x, m.y); for (let i = 1; i <= 8; i++) { await dokun('touchMove', m.x - i * 30, m.y - i * 60); await bekle(8); }
       await dokun('touchEnd'); await bekle(60);
       await js(`document.querySelector('.mbr-serit-kure')?.click(); return true;`); await bekle(400); await sohbetIcinde(); await sohbetKapat(); }],
-    ['kartlara sekerken alt sayfa açılır ve kapanır', async () => { await baslat('kartSek'); await bekle(400); await js(`const u = await import('/js/ui.js'); window.__tdS = u.sayfaAc({ baslik: 'Deneme', icerik: '<p>Deneme</p>' }); return true;`); await bekle(1500); await js(`window.__tdS.kapat(); return true;`); }],
+    ['gezinirken alt sayfa açılır ve kapanır', async () => { await baslat('gezin'); await bekle(400); await js(`const u = await import('/js/ui.js'); window.__tdS = u.sayfaAc({ baslik: 'Deneme', icerik: '<p>Deneme</p>' }); return true;`); await bekle(1500); await js(`window.__tdS.kapat(); return true;`); }],
     ['uyuklarken su eklenir (olay tepkisi uzun hareketi keser)', async () => { await baslat('uyukla'); await bekle(600); await js(`const { store, anahtar } = await import('/js/store.js'); store.guncelle((s) => { const g = (s.gunler[anahtar()] ??= {}); g.su = (g.su || 0) + 250; }); return true;`); }],
     ['sohbet açıkken uygulama arka plana gider, dönüşte geri tuşu', async () => { await js(`(await import('/js/mebraTop.js')).sohbetiAc(); return true;`); await bekle(1500); await gizleGoster(1000); await js(`history.back(); return true;`); await bekle(1500); }],
-    ['kaydırma sırasında hareket (kayıyor sınıfı)', async () => { await baslat('dans'); for (let i = 0; i < 6; i++) { await js(`scrollBy(0, ${i % 2 ? -120 : 120}); return true;`); await bekle(80); } }],
+    ['kaydırma sırasında hareket (kayıyor sınıfı)', async () => { await baslat('sarkac'); for (let i = 0; i < 6; i++) { await js(`scrollBy(0, ${i % 2 ? -120 : 120}); return true;`); await bekle(80); } }],
   ];
   await hazirla({ azalt });
   for (const [ad, fn, o = {}] of S) {
@@ -439,15 +439,15 @@ async function kareler(azalt) {
     await kareSahne(bolum, 'geri tuşuyla kapanış', async () => { await js(`history.back(); return true;`); if (!await kapali()) throw new Error('kapanış bitmedi'); });
     await sustur(true); await yerlesince(6000);
     if (!azalt) {
-      await kareSahne(bolum, 'kartlara sekerken şeritten sohbet (perde topun içinden)', async () => {
-        await baslat('kartSek'); await bekle(650);
+      await kareSahne(bolum, 'gezinirken şeritten sohbet (perde topun içinden)', async () => {
+        await baslat('gezin'); await bekle(650);
         await js(`document.querySelector('.mbr-serit-kure')?.click(); return true;`);
         if (!await acikBekle()) throw new Error('açılış bitmedi');
       });
       await sohbetKapat(); await sustur(true); await yerlesince(6000);
-      for (const h of ['gezin', 'kartSek', 'saklan', 'isinlan', 'yuvarlan']) {
+      for (const h of ['gezin', 'saklan', 'yaprak', 'sekiz', 'yuvarlan', 'sarkac']) {
         await kareSahne(bolum, 'boşta: ' + h, async () => { await js(`await (await import('/js/mebraTop.js')).antik(${JSON.stringify(h)}); return true;`); await yerlesince(4000); },
-          { disari: h === 'saklan', saydam: h === 'isinlan', kucuk: h === 'isinlan' });
+          { disari: h === 'saklan' });
       }
     }
     await kareSahne(bolum, 'sürükle ve bırak (yaylı dönüş)', async () => {
@@ -535,9 +535,9 @@ async function goruntuler() {
     await js(`document.getAnimations().forEach((a) => { if (!Number.isFinite(a.effect?.getComputedTiming?.().endTime)) a.pause(); }); return true;`);
     await writeFile(join(CIKTI, `${etiket || 'sonra'}-donus-sonrasi-${tema === 'koyu' ? 'gece' : 'gun'}.png`), await t.goruntu());
     await js(`document.getAnimations().forEach((a) => a.play()); return true;`);
-    // Kök neden 1: top kartlara sekerken Bugün şeridinden sohbet açılır; top karşılamada mı?
+    // Kök neden 1: top gezinirken Bugün şeridinden sohbet açılır; top karşılamada mı?
     await sustur(true); await yerlesince(6000);
-    await baslat('kartSek'); await bekle(700);
+    await baslat('gezin'); await bekle(700);
     await js(`document.querySelector('.mbr-serit-kure')?.click(); const M = await import('/js/mebraTop.js'); const b = (ms) => new Promise((r) => setTimeout(r, ms));
       for (let i = 0; i < 60 && !(M.T.sohbet && document.querySelector('.mb-sohbet')); i++) await b(100);
       for (let i = 0; i < 40 && M.T.mesgul; i++) await b(100); await b(1600); M.ogeler().top.dataset.durum = 'td'; await b(1200); return true;`);

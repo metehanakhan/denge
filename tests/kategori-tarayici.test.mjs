@@ -88,6 +88,28 @@ test('kategori sayfası: alt kategori süzer, kaydırınca kart gelir, "+" seçi
   assert.match(await js(`return ${sonSayfa}.textContent`), /Kahvaltıya ekle/);
 });
 
+// 22 Aralık: yavaş makinede kaydırma, kartlar ilk kez çizilmeden gelirse liste iki katına uzuyor, kaydıran ortada kalıyordu;
+// yeni kartlar da ancak en dipte geliyordu (tools/kategori-kaydirma.mjs ile eski hâlde 30 denemenin 29'unda çıktı).
+test('kategori sayfası: ilk kareden önce dibe inince de, dibe varmadan da devamı gelir', { skip: atla }, async () => {
+  await ac('aksam');
+  const say = () => js(`return ${sonSayfa}.querySelectorAll('.kt-kart').length`);
+  const yeniAc = (sonra = '') => js(`const K = await import('/js/katalogEkran.js'); await K.agacYukle();
+    window.__k = K.kategoriAc({ ust: 'atistirmalik', tur: 'urun', ogunAl: () => 'ara', besinAc() {}, hizliEkle() {} });
+    const g = window.__k.sayfa.querySelector('.sayfa-govde'); ${sonra} return g.scrollHeight;`);
+  const once = await yeniAc('g.scrollTop = g.scrollHeight;'); // aynı adımda: tarayıcı henüz kare çizmedi
+  for (let i = 0; i < 100 && (await say()) <= 24; i++) await bekle(100);
+  assert.ok((await say()) >= 48, `ilk kareden önce: ${await say()} kart, ilk boy ${once}`);
+  await js('window.__k.kapat(); return 1;');
+  await bekle(500);
+  await yeniAc();
+  await bekle(600);
+  assert.equal(await say(), 24, 'açılışta 24 kart');
+  await js(`const g = window.__k.sayfa.querySelector('.sayfa-govde'); g.scrollTop = g.scrollHeight - g.clientHeight - 400; return 1;`);
+  for (let i = 0; i < 100 && (await say()) <= 24; i++) await bekle(100);
+  assert.ok((await say()) >= 48, 'dibe 400 px kala yeni kartlar gelir');
+  await js('window.__k.kapat(); return 1;');
+});
+
 test('hazır menü ve süzgeçler (1.20.1): menü ayrıntısından hepsi eklenir; iki süzgeç birlikte, sayı canlı, × ile kaldırılır', { skip: atla }, async () => {
   await ac('aksam');
   await js(`${sonSayfa}.querySelector('[data-tur="yemek"]').click(); return 1;`);

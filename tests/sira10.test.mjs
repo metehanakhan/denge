@@ -146,15 +146,15 @@ test('P2-2: Öğünler\'de makrolar için tek (?), Bugün\'de (?) yok (başlık 
   assert.equal(k.ad, 'Protein, karbonhidrat ve yağ');
 });
 
-test('P2-3: kurulumun numarasız ekranlarında (hesaplama, Planın hazır) sayaç "10 / 10"', () => {
+test('P2-3: kurulumun numarasız ekranlarında (hesaplama, Planın hazır) sayaç "9 / 9"', () => {
   for (const e of ['hesap', 'plan']) {
     const { no, toplam } = kurulum.ilerleme(kurulum.EKRANLAR.indexOf(e));
     assert.equal(no, null);
-    assert.equal(kurulum.sayacYazisi(no, toplam), '10 / 10', e);
+    assert.equal(kurulum.sayacYazisi(no, toplam), '9 / 9', e);
   }
   assert.equal(kurulum.sayacYazisi(3, 10), '3 / 10');
   const { toplam } = kurulum.ilerleme(kurulum.EKRANLAR.indexOf('plan'), { saglik: { hamile: true } });
-  assert.equal(kurulum.sayacYazisi(null, toplam), '8 / 8', 'kayıt modunda 8 ekran');
+  assert.equal(kurulum.sayacYazisi(null, toplam), '7 / 7', 'kayıt modunda 7 soru');
 });
 
 test('P2-4: saat seçilince markanın adı ekranda ("Huawei saatinden")', () => {
@@ -196,6 +196,7 @@ test('Y-3: "Tahmini gir" Hafif kalori tabanının altına inmez; düğme ve kay�
 test('Y-3 ekran: kadın, hedef tabana yakın: Hafif 1.200, Normal hedef', async () => {
   await kur('demo', 9);
   store.guncelle((s) => { delete s.gunler[gunEkle(anahtar(), -1)]; Object.assign(s.profil, { cinsiyet: 'k', kilo: 70, boy: 160, yas: 40, hedefKilo: 62, aktivite: 1.2, uyarlanabilir: false }); });
+  (await import('../js/rozet.js')).rozetKontrol(); // yeni kilo ve hedefle kazanılan rozet işaretlensin; Node'da kutlama penceresi açılmaz
   const pl = calc.plan();
   const h = parca(ciz(bugunV), 'class="kart genis unutulan-kart"');
   assert.ok(h, 'dünü hatırlıyor musun kartı');

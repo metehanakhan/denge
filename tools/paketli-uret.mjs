@@ -54,7 +54,7 @@ export function manifestKaydi(u, { markalar = new Set() } = {}) {
   if (!sayiMi(u.kcal) || u.kcal < 0 || u.kcal > 900) return { ret: 'kalori yok' };
   if (!u.ad) return { ret: 'ad yok' };
   // Besin denetimi (tools/besin-duzelt.py): değeri hiç güvenilmeyen kayıt uygulamada gösterilmez
-  if (u.gizle) return { ret: 'değeri güvenilmez' };
+  if (u.gizle) return { ret: 'değeri güvenilmez ya da yiyecek değil' };
   let kat = KATEGORI[u.kategori] || 'Paketli Atıştırmalık';
   if (u.kategori === 'temel-gida' && BAKLIYAT.test(String(u.ad))) kat = 'Baklagil';
   else if (u.kategori === 'temel-gida' && KURUYEMIS.test(String(u.ad)) && !/ezme|un\b/i.test(String(u.ad))) kat = 'Kuruyemiş & Atıştırmalık';

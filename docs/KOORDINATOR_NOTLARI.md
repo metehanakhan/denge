@@ -16,6 +16,11 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
    - Bitmiş promptların ayrıntısını yeniden okuma; YOL_HARITASI'ndan yalnızca sıradaki promptun bölümünü oku.
 
 ## Koordinatör notları
+- **MEBRAN'IN MUTFAĞI ONAY BEKLİYOR (claude/mebran-urun-tarif, 22 Aralık).** Yayın, etiket ve birleştirme yok; 1.20.2 birleştirmesi bekliyor.
+  - Kullanıcı: "Mebran bir ürün sorsak onun detaylarını bilir mi, yeni eklenen yemekler tariflere göre yemek hazırlatabilir mi, yeniliklerden öğrensin mebran".
+  - Yeni dosya js/mebraMutfak.js: ürün, tarif, eldeki malzeme, hazır menü ve yenilik cevapları uygulamanın verisinden canlı okunur. Ayrıntı: docs/tasarim/MEBRA.md bölüm 23.
+  - Ortak dosyalarda küçük değişiklik: mebraDiyalog.js (tek çağrı, iki bağlam alanı), mebraKart.js ve mebraEkran.js (kişi sayısı, yazarak ilerleyen adım), mebraTarif.js ve mebraUretec.js (alerji ve kaçınılanlar bütün önerilerde), sw.js (dosya listesi).
+  - Görüntüler: docs/tasarim/onay/mebran-mutfak/ (iki tema, 412 ve 360 px). Kalıcı test: tests/mebra-mutfak.test.mjs.
 - **MENÜ VE TARİFLER ONAY BEKLİYOR (claude/menu-tarif, 22 Aralık).** Yayın yok (main / etiket / APK yok); ortak 1.20.2 sürümüne girecek.
   - 68 yeni adımlı tarif (js/tariflerEk.js), 39 yeni hazır menü (js/menulerEk.js; Ramazan menüleri yalnız Ramazan modunda), 9 çiğ malzeme (USDA). Değerler malzemeden hesaplanır.
   - 14 alerjen grubu ve beslenme tercihi (js/alerjen.js): tarif, menü, öneri şeridi ve haftalık menüde uymayan yemek çıkmaz. Hiçbir gün alt sınırın (E 1500 / K 1200) altına inmez.
@@ -2930,6 +2935,17 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Kapılar: birim 1166/1167 (kalan katalog boyut testi düzeltildi), tam taşma temiz (74 yer × 3 genişlik × 2 profil), duman 27/28 (düşen K7 taşma düzeltildi, tam taşma ile doğrulandı).
 - Akşama kalan: zemin turu (4.400 görsel), bulunan 114 görselin işlenmesi, el/masa/çoklu paket denetimi, görselsiz 650 yemek ve 21 tarif, 7 gözle yanlış tarif kartı, urun-kayit.py yineleme hatası, APK boyutu.
 
+## Mebran eğitimi: anlama modeli, kaynaklı bilgi, güvenlik katmanı (22 Aralık, dal `claude/asistan-egitim`) — ONAY BEKLİYOR
+
+- Kapalı sınav (288 konuşma, iki bağımsız yargıç): 34 → 62/100; zararlı cevap 5 → 1 (o da sonradan düzeltildi, yeniden puanlanmadı). Ayrıntı ve sınırlar: `docs/tasarim/ASISTAN_EGITIM.md`.
+- Acil durum yönlendirmesi: hiç görülmemiş 575 acil cümlenin 548'i doğru (yüzde 95; önce yüzde 84), acil olmayan 675 cümlenin 36'sında boş yere uyarı (yüzde 5).
+- Uygulamanın 203 işi asistana söyleyerek gerçek ekranda denendi; eksikler `js/mebraYonet.js` ile eklendi. Son adımı kullanıcıda kalan işlerin listesi ASISTAN_EGITIM.md §5'te. Kullanıcının isteğiyle hedef kilo ve hız artık onay kartıyla değişiyor; sınırlar Profil formuyla aynı.
+- Yeni: `js/zeka/` (model 2,4 MB, bilgi 1,2 MB; sohbet açılınca yüklenir), `js/mebraZeka|Diyalog|Komut|Acik|Guvenlik|Hesap|Acil|Yonet.js`, `tools/asistan-egitim/`. Bağımlılık eklenmedi.
+- `sw.js` dosya listesi güncellendi, SURUM yükseltilmedi (yayında yükseltilecek). Fotoğraf ve katalog dosyalarına dokunulmadı.
+- Testler: tam takımda yalnız ana dalda da düşen 4 test düşüyor (C18 şablon işareti, günü planla, alışkanlık keşfi, P0-3).
+- Yayından önce: kullanıcı onayı. Mağazadan önce: diyetisyen/hekim okuması, gerçek telefonda hız ölçümü.
+- Onay görüntüleri: `docs/tasarim/onay/asistan-egitim/`.
+
 ## Besin değeri denetimi (22 Aralık, dal `claude/besin-dogrulama`) (ONAY BEKLİYOR: ekran yazısı)
 
 - Rapor, sayılar, açık kalanlar: `docs/besin/BESIN_DENETIMI.md`. Ürün başına karar: `tools/veri/besin-denetim.json`, temel besin: `tools/veri/temel-denetim.json`.
@@ -2939,6 +2955,22 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Mebran için: paketli kayıtta `th: 1` (tahmini) ve `st: 1` (tuz yaklaşık) var; cevap "değer ürünün etiketinden" demeden önce bunlara bakmalı (mebraUrun.js, başka iş).
 - Denetim iş akışında `hikaye-tasma` 10 sorunla düşüyor ("30 Mar 2028", "4.910"): 1.20.2 dalında da aynı, bu işten değil.
 
+
+## İlk açılış ve kayıt (22 Aralık, dal `claude/ilk-acilis`) (ONAYLANDI, 1.20.2)
+
+- Kullanıcı isteği: kayıt ve ilk açılış ekranları uçtan uca elden geçsin; canlıya çıkmadan önce ve sonra hâli gösterilsin. **Onay (22 Aralık):** "Güzel sadece ilk görsel hoşgeldin ekranını değiştir", yeni karşılama için "Girsin 1.20.2 ye", üç tasarımdan "1. Tabak".
+- Karşılama ekranı: gerçek bir tabağı mezura sarar (`js/karsilama.js`, CSS öneki `krs-`). Fotoğraf uygulamada zaten vardı: `img/yemek/avokadolu-salata.webp`, Lisa Fotios, Pexels License, kaydı `docs/gorsel/KAYNAKLAR.md`. Çevrimdışı ilk açılış için `sw.js` ön belleğinde.
+- Ad ve cinsiyet (kullanıcı, 22 Aralık, üç tur): "mezura iyiydi, sadece tabağı kaldır". Ad: üst kenarı mezura olan isim kartı, yazınca "Merhaba," der, öteki sorulardaki gibi başlıkla Devam'ın ortasında durur. Cinsiyet: alt alta iki geniş kutu, mezuradan simgeler (`mezuraSimge`; içi boş, renk ayrımı yok). İlerleme çubuğu ve kurulumdaki cetveller de aynı mezura; düzen ve sınırlar aynı. Tabak yalnız karşılamada. Klavye ad ekranında kendiliğinden açılmaz.
+- Kilo (kullanıcı isteği): sayı çizgisel bir banyo tartısının göstergesinde, cetvelle orada değişir. Hedef ekranında tartı yok: hedef bir ölçüm değil ve BKİ bandı oraya ait.
+- Hız: güvenlik sınırı iki hızı ekranda aynı sayıya indiriyorsa kurulumda tek kart kalır, nedeni yazar (`js/hizKart.js`; hesap aynı). Sağlık: "Hiçbiri" 390×844'te iki temada da düğmeye değmeden sığar.
+- Yaş çark kartında, boyda sayı solda ve asılı mezura sağda, hesaplamada kapanan mezura halkası: "eskinin düz ekranı olmasın, şık olsun" (kullanıcı, 22 Aralık).
+- Çekim: `node tools/ilk-acilis-cekim.mjs tanisma`. **Onay (22 Aralık):** bütün kayıt ekranları görüldükten sonra "Güzel", "Hazırlat".
+- Gün, hız ve plan baştan kurgulandı (kullanıcı isteği). Gün: örnek günün saat saat hareketi (`GUN_SEKLI`, anlatımdır; hesap `calc.js`'te). Hız: mezuradan gösterge, tam dolu = haftada kilonun %1'i. Plan: bugünden hedefe mezura yolu (`yolDuraklari`, `hallYolu` verisi; aylar "tahmini"); sağlık notu varsa hedef ve doktor kartı yoldan önce gelir.
+- Karşılama (sayaçsız), üç bölümde 9 soru (`BOLUMLER`), her sorunun altında nedeni. Ekran sırası ve taslak biçimi değişmedi: yarıda kalan eski kurulumlar kaldığı yerden sürer.
+- Kurulum bitince 5 kartlık ikinci karşılama yerine tek ekran: `js/ilkGun.js` ("İlk öğünümü yaz" ya da "Önce ana ekrana bakayım"). Eski hikâye duruyor; kaydı olan biri tanıtımı yeniden açarsa onu görür.
+- Düzelen kusurlar: telefonun geri tuşu kurulumda çalışmıyordu; elle 17 yazan 35 yaşla geçiyordu; kurulumda yedekten dönüş fotoğrafları getirmiyordu; cetvelde tam sayı yazıları kendi çizgisinin yanındaydı.
+- Sağlık: soru eksilmedi, hesap ve sınırlar aynı. Artık açık bir cevap ister (bir durum ya da "Hiçbiri"); hamilelik satırı kadında en üstte; liste sığmayan telefonda düğme önce listenin sonuna götürür.
+- Görüntü: `node tools/ilk-acilis-cekim.mjs once|sonra` (4 görünüm, yaklaşık 2 dakika). Çekim listesine eklenmedi: liste zaten iş akışının 15 dakikalık sınırına yakın.
 
 ## Ana ekran widget'ları yenilendi (22 Aralık, dal `claude/widget-yenile`) (ONAYLANDI: kullanıcı ilk görsele "Güzel" dedi, yazılar ve boylar düzelince 1.20.2'ye girmesini istedi)
 

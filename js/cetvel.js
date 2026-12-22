@@ -30,7 +30,9 @@ export function cetvel({ id, birim, min, max, adim = 1, deger, yon = 'yatay', et
     // Uzun çizgi ve rakam: tam birimde (0,1 adımda her 10 adım; 1 adımda her 10 adım), orta çizgi yarıda
     const buyukAdim = adim < 1 ? 10 : 10;
     for (let i = 0; i <= n; i++) {
-      const uzun = i % buyukAdim === 0, orta = !uzun && i % (buyukAdim / 2) === 0;
+      // 0,1 adımda uzun çizgi gerçek tam sayıda (alt sınır 60,6 iken "61" yazısı 60,6'nın üstünde duruyordu)
+      const sira = adim < 1 ? Math.round((min + i * adim) * 10) : i;
+      const uzun = sira % buyukAdim === 0, orta = !uzun && sira % (buyukAdim / 2) === 0;
       const konum = yon === 'yatay' ? `left:${i * px}px` : `top:${i * px}px`;
       isaretler += `<i class="ct-cizgi${uzun ? ' uzun' : orta ? ' orta' : ''}" style="${konum}"></i>`;
       if (uzun) isaretler += `<span class="ct-rakam" style="${konum}">${Math.round(min + i * adim)}</span>`; // tam birim: 119, 120

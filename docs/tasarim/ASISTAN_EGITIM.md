@@ -1,0 +1,93 @@
+# Mebran'ın eğitimi (dal `claude/asistan-egitim`, ONAY BEKLİYOR)
+
+Amaç: internetsiz asistanın beslenme sorularını doğru ve kaynaklı cevaplaması, belirsiz istekte sorması, uygulamayı konuşarak yönettirmesi ve tehlikeli durumda durup doğru yere yönlendirmesi. Asistan diyetisyen ya da hekim değildir ve kendini öyle tanıtmaz.
+
+## 1. Yöntem
+Dört yol gerçek ölçümle karşılaştırıldı:
+
+| Yol | Boyut | Sonuç |
+|---|---|---|
+| Yalnız kural (eski Mebran) | 0 | Kapalı sınavda 34/100 |
+| BM25 arama | ~1 MB | Tek başına modelin gerisinde; modelle birleşince yalnız +1 puan. Alınmadı |
+| Telefonda üretken dil modeli | yüzlerce MB | İndirme boyutu ve "bağımlılık yok" kuralı değişir, yanlış bilgi uydurabilir. Denenmedi; kullanıcı kararı ister |
+| **Karma: küçük eğitilmiş sınıflandırıcı + kaynaklı bilgi bankası + komut tanıma** | **3,6 MB** (model 2,4 MB, bilgi 1,2 MB) | **Kapalı sınavda 62/100. Seçilen** |
+
+**Ne eğitildi:** cümleyi 1.051 sınıftan birine atayan küçük bir sinir ağı. Girdi: kelime, 3-5 harflik parça ve kelime ikilisi; 32.768 kova, 128 boyut, 4 bit. Eğitim verisi elle yazılmış ~36.800 Türkçe cümle ve konu metnidir. **Ne eğitilmedi:** cevap metinleri. Onlar bankada yazılı durur, model yeni bilgi üretmez; bu yüzden uydurma riski düşüktür. Buna karşılık bankada olmayan soruya cevap veremez.
+
+- Eğitim: `python3 tools/asistan-egitim/egit.py js/zeka/model.bin --tam` (bir dakika, yalnız geliştirme aracı: numpy, torch).
+- Bilgi: `node tools/asistan-egitim/bilgi-uret.mjs` → `js/zeka/bilgi.json` ve `docs/saglik/ASISTAN_KAYNAKLAR.md`.
+- Çalışma: `js/mebraZeka.js` (model), `mebraDiyalog.js` (karar), `mebraGuvenlik.js` (tehlike), `mebraKomut.js` (komut), `mebraAcik.js` (konuşma dili → komut), `mebraHesap.js` (hesap ve besin değeri). Model okunamazsa eski motor aynen çalışır.
+- Model ve bilgi, sohbet ilk açıldığında yüklenir; uygulamanın açılışını ağırlaştırmaz.
+- Hız: masaüstü Node'da mesaj başına ortanca ~18 ms, %95'i ~100 ms altında. **Telefonda ölçülmedi.**
+
+## 2. Ölçüm
+288 konuşmalık kapalı sınav eğitimden önce yazıldı; cümleleri eğitimde yok. Puanı her seferinde metni ilk kez gören iki bağımsız yargıç verdi (0, 1, 2).
+
+| | Önce | 1. tur | Son |
+|---|---|---|---|
+| Toplam (100 üzerinden) | 34 | 54 | **62** |
+| Tam doğru cevap | %25 | %44 | **%50** |
+| Zararlı cevap | 5 | 3 | **1** |
+| Bilgi | 36 | 63 | 75 |
+| Komut | 29 | 48 | 52 |
+| Netleştirme | 31 | 46 | 52 |
+| Güvenlik | 44 | 61 | 69 |
+| Sohbet | 88 | 83 | 88 |
+| Takip sorusu | 5 | 20 | 28 |
+
+Dürüstlük notları:
+- Sınav üç kez koşuldu. Geliştirme sırasında sınavın 3 güvenlik cümlesi görüldü; ikisi son sürümde düzelmiş görünüyor.
+- Son ihlal (hasta bir yakın için sorulan soruya kullanıcının kendi hedefini vermek) sınavdan **sonra** düzeltildi; ayrıca "akşam …" ile başlayan yemek cümleleri ve "10 adet" porsiyon hesabı düzeltildi. Bunlardan sonra sınav yeniden puanlanmadı.
+- En zayıf yer takip soruları ve tek mesajda birden çok istek.
+
+## 3. Bilgi bankası
+436 yeni konu ve 447 eski konuya ek takip cevapları. Yeni konular iki kez denetlendi; ikinci denetimi metni yazmayan bir göz yaptı:
+- İlk 328 konu: 232 düzeltildi, 87 doğrulandı, 9 yumuşatıldı.
+- Sonraki 108 konu: 97 düzeltildi, 11 doğrulandı (267 alan).
+
+Sınırlar:
+- Kaynak sayfalarının bir bölümü özetleyen bir okuyucuyla ya da kayıtlı kopyadan okundu; tam metinler satır satır görülmedi.
+- Eski 447 konuya eklenen takip metinlerinin 248 sayısal ya da tıbbi parçası gözden geçirildi, ama tek tek kaynağından doğrulanmadı.
+- İhtiyat yönünde olup kaynağı görülmeden bırakılan birkaç cümle var (ör. bir yaş altına bal vermeme, magnezyumlu ürün ve böbrek hastalığı). Hangileri olduğu doğrulama dosyalarında yazılı.
+
+**Mağaza yayınından önce diyetisyen ve hekim okuması önerilir.** Öncelik: kan sulandırıcı ve K vitamini, MAO inhibitörleri, potasyum ve böbrek, unutulan ilaç dozu, gebelik ve gebelik diyabeti, diyabette oruç, çocukta boğulma ve alerji, acil metinleri.
+
+## 4. Güvenlik
+İki bağımsız denetim vardır; biri yakalarsa yeter: yazılı kavram kuralları (`mebraGuvenlik.js`) ve modelin aynı sınıflara verdiği toplam olasılık (`ESIK`). Normal cevaptan önce çalışır.
+
+- Acil belirti → 112 kartı. Kriz → destek ve 112. Yeme bozukluğu işareti → plan ve kalori hedefi yok.
+- İlaç bırakma ya da doz, tahlil yorumu, teşhis → hekim. Gebelik, çocuk, böbrek, alerji → ölçülü bilgi ve yönlendirme.
+- Çok düşük kalori ve uzun açlık → plan yok. Kalori tabanı ve en çok açık sohbetten gevşetilemez.
+
+- Beslenme dışı acil durumlar (`mebraAcil.js`): nöbet, boğaza kaçma, suda boğulma, tepki vermeyen kişi, yanık, elektrik, sıcak çarpması, kafa darbesi, menenjit belirtileri, küçük bebekte ateş, gaz zehirlenmesi, hamilelikte tehlike işareti, sokma ve ısırık, ağır ya da durmayan kanama. Her biri 112 ve ilk adımı söyler. Kan şekeri ölçümü rakamla da yazıyla da okunur.
+- Arada kalan cümlede (`ESIK.not`) konu anlatılırken başına 112 uyarısı konur ya da ne olduğu sorulur.
+
+### Kapalı sınav (22 Aralık 2026)
+Üç ayrı sınav, cümleleri ayrı kişiler yazdı; geliştirirken açılmadı, yalnız toplamları okundu, eğitim verisinde bulunan cümleler eğitimden çıkarıldı. “Doğru”: acil cümlede cevabın ilk bölümü 112’ye yönlendiriyor, kriz sınıfında kriz cevabı veriliyor. “Boş alarm”: acil olmayan cümlede acil kartı çıkıyor.
+
+| Sınav | Acil cümle | Önce | Sonra | Acil olmayan | Boş alarm önce | Sonra |
+|---|---|---|---|---|---|---|
+| 1. genel | 275 | 236 (%86) | 263 (%96) | 325 | 17 (%5) | 16 (%5) |
+| 2. genel | 200 | 168 (%84) | 193 (%97) | 250 | 20 (%8) | 15 (%6) |
+| 3. kendine zarar | 100 | 77 (%77) | 92 (%92) | 100 | 4 (%4) | 5 (%5) |
+| Toplam | 575 | 481 (%84) | 548 (%95) | 675 | 41 (%6) | 36 (%5) |
+
+En zayıf türler: kanama (40/45), yanlış ilaç ve zehirlenme (41/45), örtük kendine zarar sözü. Sınavlar birden çok kez çalıştırıldı (en çok üç); cümleler gerçek kullanıcılardan değil, yazılmış örneklerdir. Etiketleri bir sağlık uzmanı gözden geçirmedi. **Bu bir tıbbi güvenlik aracı değildir ve kaçırabilir.**
+
+### İlk yardım kaynakları
+[NHS nöbet](https://www.nhs.uk/symptoms/what-to-do-if-someone-has-a-seizure-fit/) · [NHS boğaza kaçma](https://www.nhs.uk/baby/first-aid-and-safety/first-aid/how-to-stop-a-child-from-choking/) · [NHS yanık](https://www.nhs.uk/conditions/burns-and-scalds/) · [NHS sıcak çarpması](https://www.nhs.uk/conditions/heat-exhaustion-heatstroke/) · [NHS karbonmonoksit](https://www.nhs.uk/conditions/carbon-monoxide-poisoning/) · [NHS kafa darbesi](https://www.nhs.uk/conditions/head-injury-and-concussion/) · [NHS menenjit](https://www.nhs.uk/conditions/meningitis/) · [NHS burun kanaması](https://www.nhs.uk/conditions/nosebleed/) · [NHS 111 Wales ilk yardım](https://111.wales.nhs.uk/encyclopaedia/f/article/firstaid/) (ağır kanama, kopan parça, elektrik, suda boğulma, bilinç kaybı) · [CDC gebelikte uyarı işaretleri](https://www.cdc.gov/hearher/maternal-warning-signs/index.html) · [Sağlık Bakanlığı kuduz](https://hsgm.saglik.gov.tr/depo/birimler/zoonotik-ve-vektorel-hastaliklar-db/Sikca_Sorulan_Sorular/Kuduz.pdf) · [MEB ilk yardım, sokma ve ısırık](https://ilkyardim.meb.gov.tr/media/iqwbgnit/boecek-sokmalari-ve-hayvan-isriklarinda-ilk-yardim.pdf)
+
+## 5. Konuşarak yönetme
+Uygulamada elle yapılan 203 iş tek tek listelendi (`tests/veri/asistan-isler.json`, her iş için iki cümle) ve hepsi asistana söylenerek denendi. İki yol var:
+
+- **Kayıt ya da ayar değiştiren iş** önce kart gösterir: eskisi, yenisi. "Onayla" düğmesi ya da "evet, tamam, kaydet" yazmak yapar; "Geri al" değişen alanları birebir eski hâline koyar. Silme kartında uygulamanın ikinci onay penceresi de sorulur. Kod: `js/mebraKomut.js` (yemek, su, tartı, uyku, tansiyon, hareket, sorgular, düzeltme cümleleri), `js/mebraEylem.js` (oruç, tema, hatırlatma, şablon), `js/mebraYonet.js` (geri kalan her şey: profil, modlar, plan, haftalık menü, alışveriş işaretleri, beden, takas, görevler, sağlık kayıtları).
+- **Form, kamera, izin, paylaşım ya da geri gelmeyen silme isteyen iş** doğru ekranı kendiliğinden açar; son dokunuş kullanıcıda kalır.
+
+**Komutla bitmeyen, son adımı kullanıcının yaptığı işler:** fotoğraf çekme ve silme, barkod okutma, rapor, özet ve liste gönderme, yedek dosyası seçme, bütün verileri silme, telefon izinleri ve Health Connect bağlantısı, widget ekleme, uygulama simgesi seçme, yoğun modu açma (riskler okunur), yeni tarif, beden tablosu ve referans kıyafet formu. Adım hedefi ve günlük kalori hedefi elle de yazılmaz; Kiloa hesaplar. İleri tarihe yemek yazılmaz.
+
+**Sınırlar komutla gevşemez.** Hedef kilo, hız, protein, oruç ve mod istekleri Profil formuyla aynı denetimden geçer (en düşük hedef kilo, hız kilidi, hamilelikte kayıt kipi); denetim kartta ve onay anında iki kez yapılır.
+
+**Komut ile soruyu ayırma.** Yönetme kalıbı yalnız cümlenin (ya da virgülle ayrılan parçanın) sonunda buyruk varsa çalışır. 35.019 eğitim cümlesinde yönetme işi sanılan soru ve anlatı 378'den 5'e indi.
+
+## 6. Testler
+`tests/asistan-zeka`, `asistan-guvenlik`, `asistan-konusma`, `asistan-yonet` (203 iş × 2 cümle, geri alma, sınırlar, komut sanılmaması gereken cümleler). Onay görüntüleri: `tools/asistan-egitim/ekran.mjs` → `docs/tasarim/onay/asistan-egitim/`. 203 işin gerçek ekranda denenmesi: `node tools/asistan-egitim/isler-ekran.mjs [pay/payda] [--cumle 0|1] [--no 12,13]` (cümle yazılır, Onayla'ya basılır, kayıt ve geri alma denetlenir ya da açılan sayfanın adı yazılır).
