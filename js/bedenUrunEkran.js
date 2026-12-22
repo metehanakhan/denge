@@ -173,7 +173,7 @@ export function urunBakHtml(s, d) {
 
 export function urunBakAc({ tur = 'ust', baglam }) {
   const d = { sekme: 'iki', grup: ubGrup(tur), a: '', b: '', paca: '', enMi: null, metin: '', yarim: {}, ref: null };
-  const { sayfa } = sayfaAc({ baslik: 'Bu ürüne bak', sinif: 'tam-boy beden-sayfa ub-sayfa', icerik: '<div class="yigin" data-ub></div>' });
+  const { sayfa } = sayfaAc({ baslik: 'Bu ürüne bak', sinif: 'tam-boy beden-sayfa ub-sayfa as as-urun', icerik: '<div class="yigin" data-ub></div>' });
   const kok = sayfa.querySelector('[data-ub]');
   // Yalnız sonuç, hata yazıları ve en/çevre çipleri güncellenir (girdiler yeniden çizilmez)
   // Sonuç kartı ilk kez belirince (bekliyor → tamam) bir kez yumuşakça gelir; yazarken her tuşta yeniden oynamaz
@@ -259,7 +259,7 @@ export function kalipKartiHtml(id, vucut = {}) {
 export function kalipKartiAc(id, vucut) {
   const k = kalipBul(id);
   if (!k) return;
-  sayfaAc({ baslik: `${k.ad} kalıbı`, sinif: 'ub-kalip-sayfa', icerik: kalipKartiHtml(id, vucut) });
+  sayfaAc({ baslik: `${k.ad} kalıbı`, sinif: 'ub-kalip-sayfa as as-beden', icerik: kalipKartiHtml(id, vucut) });
 }
 
 // ---------- Referans kıyafet ekle (4 sayı + ad) ----------
@@ -289,7 +289,7 @@ export function referansEkleHtml(grup) {
 }
 export function referansEkleAc({ grup = 'ust' } = {}) {
   let g = ubGrup(grup);
-  const { sayfa, kapat } = sayfaAc({ baslik: 'Kıyafet ekle', sinif: 'ub-ref-sayfa', icerik: `<div class="yigin" data-ref-govde>${referansEkleHtml(g)}</div>` });
+  const { sayfa, kapat } = sayfaAc({ baslik: 'Kıyafet ekle', sinif: 'ub-ref-sayfa as as-beden', icerik: `<div class="yigin" data-ref-govde>${referansEkleHtml(g)}</div>` });
   const govde = sayfa.querySelector('[data-ref-govde]');
   govde.addEventListener('click', (e) => {
     const t = e.target.closest('[data-ref-tur]');

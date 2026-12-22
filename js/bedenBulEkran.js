@@ -151,7 +151,7 @@ export function bulAdimHtml(s, d) {
 // ---------- Alt sayfa ----------
 export function bedenBulAc({ sonra } = {}) {
   const d = bulBaslangic();
-  const { sayfa, kapat } = sayfaAc({ baslik: 'Bedenimi bul', sinif: 'bb-sayfa', icerik: '<div class="yigin" data-bb></div>' });
+  const { sayfa, kapat } = sayfaAc({ baslik: 'Bedenimi bul', sinif: 'bb-sayfa as as-beden', icerik: '<div class="yigin" data-bb></div>' });
   const kok = sayfa.querySelector('[data-bb]');
   const ciz = (basaDon = false) => {
     kok.innerHTML = bulAdimHtml(store.get(), d);
