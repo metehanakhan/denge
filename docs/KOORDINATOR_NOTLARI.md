@@ -2940,11 +2940,14 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Denetim iş akışında `hikaye-tasma` 10 sorunla düşüyor ("30 Mar 2028", "4.910"): 1.20.2 dalında da aynı, bu işten değil.
 
 
-## İlk açılış ve kayıt (22 Aralık, dal `claude/ilk-acilis`) (karşılama ONAYLANDI; ad, cinsiyet ve cetveller ONAY BEKLİYOR)
+## İlk açılış ve kayıt (22 Aralık, dal `claude/ilk-acilis`) (karşılama ONAYLANDI; ad, cinsiyet ve kilo ONAY BEKLİYOR)
 
 - Kullanıcı isteği: kayıt ve ilk açılış ekranları uçtan uca elden geçsin; canlıya çıkmadan önce ve sonra hâli gösterilsin. **Onay (22 Aralık):** "Güzel sadece ilk görsel hoşgeldin ekranını değiştir", yeni karşılama için "Girsin 1.20.2 ye", üç tasarımdan "1. Tabak".
 - Karşılama ekranı: gerçek bir tabağı mezura sarar (`js/karsilama.js`, CSS öneki `krs-`). Fotoğraf uygulamada zaten vardı: `img/yemek/avokadolu-salata.webp`, Lisa Fotios, Pexels License, kaydı `docs/gorsel/KAYNAKLAR.md`. Çevrimdışı ilk açılış için `sw.js` ön belleğinde.
-- Kullanıcı (22 Aralık): ad ve cinsiyet ekranları "kaliteli ilk açılışın peşine ucuz kalıyor". Tabak ad ekranına kayar (`SAHNE`), önünde yazınca "Merhaba," diyen isim kartı; cinsiyette mezuradan simgeler (`mezuraSimge`: beden kalıbı ve renk ayrımı yok). İlerleme çubuğu ve kurulumdaki cetveller de aynı mezura; ekran düzeni, sınırlar ve sağlık soruları aynı. Ad ekranında klavye kendiliğinden açılmaz; açıkken soru, kart ve Devam birlikte görünür. Çekim: `node tools/ilk-acilis-cekim.mjs tanisma`. **Onay gelmeden sürüme girmez.**
+- Kullanıcı (22 Aralık): ad ve cinsiyet ekranları "kaliteli ilk açılışın peşine ucuz kalıyor". İlk deneme (tabak ve mezura bu ekranlara taşındı) geri çevrildi: "abartma, tabak kaldır, sadece kalite olarak benzesin". Şimdi sade: adın altında ana ekrandaki selamın önizlemesi, cinsiyette büyük temiz simgeli iki kart; seçim bütün sorularda mercan. Klavye ad ekranında kendiliğinden açılmaz.
+- Kilo (kullanıcı isteği): sayı çizgisel bir banyo tartısının göstergesinde, cetvelle orada değişir. Hedef ekranında tartı yok: hedef bir ölçüm değil ve BKİ bandı oraya ait.
+- Hız: güvenlik sınırı iki hızı ekranda aynı sayıya indiriyorsa kurulumda tek kart kalır, nedeni yazar (`js/hizKart.js`; hesap aynı). Sağlık: "Hiçbiri" 390×844'te iki temada da düğmeye değmeden sığar.
+- Çekim: `node tools/ilk-acilis-cekim.mjs tanisma`. **Bu ekranlar kullanıcı onayı gelmeden sürüme girmez.**
 - Karşılama (sayaçsız), üç bölümde 9 soru (`BOLUMLER`), her sorunun altında nedeni. Ekran sırası ve taslak biçimi değişmedi: yarıda kalan eski kurulumlar kaldığı yerden sürer.
 - Kurulum bitince 5 kartlık ikinci karşılama yerine tek ekran: `js/ilkGun.js` ("İlk öğünümü yaz" ya da "Önce ana ekrana bakayım"). Eski hikâye duruyor; kaydı olan biri tanıtımı yeniden açarsa onu görür.
 - Düzelen kusurlar: telefonun geri tuşu kurulumda çalışmıyordu; elle 17 yazan 35 yaşla geçiyordu; kurulumda yedekten dönüş fotoğrafları getirmiyordu; cetvelde tam sayı yazıları kendi çizgisinin yanındaydı.

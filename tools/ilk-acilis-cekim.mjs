@@ -52,14 +52,21 @@ async function gorunum(tema, G, Y) {
         const yaz = (v) => js(`const g = document.querySelector('#k-ad'); g.focus(); g.value = ${JSON.stringify(v)}; g.dispatchEvent(new Event('input', { bubbles: true }));`);
         await yaz('Deniz'); await js('document.activeElement.blur()'); await bekle(500); await cek('01-ad-yazili');
         await t.boyut(G, Y > 700 ? 510 : 340, 2, true); await yaz('Deniz'); await bekle(500); await cek('01-ad-klavye');
-        rapor.ozel.klavye = await js(`const q = (s) => document.querySelector(s).getBoundingClientRect(), k = q('.k-adkart'), d = q('[data-ileri]'), h = q('.k-soru'); return { soru: Math.round(h.top), kart: Math.round(k.bottom), devam: Math.round(d.top), dip: Math.round(d.bottom), boy: innerHeight };`);
+        rapor.ozel.klavye = await js(`const q = (s) => document.querySelector(s).getBoundingClientRect(), k = q('#k-ad'), d = q('[data-ileri]'), h = q('.k-soru'); return { soru: Math.round(h.top), kart: Math.round(k.bottom), devam: Math.round(d.top), dip: Math.round(d.bottom), boy: innerHeight };`);
         await yaz(UZUN_AD); await bekle(400); await cek('01-ad-uzun'); await t.boyut(G, Y, 2, true); await bekle(300);
       },
       cinsiyet: async () => { await bekle(1500); await cek('02-cinsiyet'); await dokun('[data-cins="k"]', 1300); await cek('02-cinsiyet-secili'); },
+      // Örnek kişinin sayıları görüntüden önce yazılır: ekranlar birbirini tutar
+      ...Object.fromEntries([['yas', 34], ['boy', 168], ['kilo', 78], ['hedef', 66]].map(([e, v]) => [e, async () => {
+        await bekle(600); await js(`const g = document.querySelector('#k-${e}'); g.value = '${v}'; g.dispatchEvent(new Event('input', { bubbles: true }));`); await bekle(500); await cek({ yas: '03', boy: '04', kilo: '05', hedef: '07' }[e] + '-' + e);
+        if (e === 'hedef') rapor.ozel.hedef = await js("return document.querySelector('[data-hedef-fark]').textContent + ' | en çok ' + document.querySelector('[data-cetvel]').dataset.max");
+      }])),
+      saglik: async () => { await bekle(700); await cek('06-saglik'); rapor.ozel.saglik = await js("const h = document.querySelector('[data-saglik-yok]').getBoundingClientRect(), d = document.querySelector('.k-alt-dugmeler [data-ileri]'); return { bosluk: Math.round(d.getBoundingClientRect().top - h.bottom), dugme: d.textContent }"); },
+      hesap: async () => { await bekle(900); await cek('10-hesap'); }, plan: async () => { await bekle(1900); await cek('11-plan'); },
       gun: async () => { await bekle(700); await dokun('[data-akt="1.375"]', 400); await cek('08-gun'); },
       hiz: async () => { await bekle(700); await dokun('[data-hiz="0.5"]', 400); await cek('09-hiz'); },
     });
-    await gec({ once, cins: 'k', ad: 'Deniz', kilo: 78, boy: 168, yas: 34, hedef: 66 }).catch((e) => rapor.uyari.push({ ad: 'akis', u: [e.message] }));
+    await gec({ once, cins: 'k', ad: 'Deniz', kilo: 78, boy: 168, yas: 34, hedef: 66, hiz: '0.5' }).catch((e) => rapor.uyari.push({ ad: 'akis', u: [e.message] }));
     rapor.hatalar = [...new Set(t.hatalar)].slice(0, 12);
     await birak(); await t.kapat(); console.log(JSON.stringify(rapor)); return;
   }
