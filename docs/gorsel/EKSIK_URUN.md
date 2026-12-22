@@ -2,32 +2,21 @@
 
 Üretildi: `node tools/paketli-uret.mjs --eksik-yaz` (elle düzenleme). Kural (kullanıcı kararı, 22 Aralık 2026): market ve marka fotoğrafı yok; her tür ambalajsız, tek tip, türünü doğru gösteren lisanslı bir görsel alır. Aşağıdaki türlerde `img/yemek/` içinde uygun lisanslı (Pexels, Unsplash, CC0, kamu malı) fotoğraf yok; ürünler çizilmiş ambalaj kartında.
 
-- 112 tür, 1994 ürün. Türü adından anlaşılmayan 420 ürün daha ambalaj kartında (tür: belirsiz); onlara fotoğraf aranmaz.
+- 98 tür, 1198 ürün. Türü adından anlaşılmayan 420 ürün daha ambalaj kartında (tür: belirsiz); onlara fotoğraf aranmaz.
 - Fotoğraf ölçütü: tek konu, düz ve açık zemin, konu tam görünür (kesik değil), en az 1200 px, marka ve yazı yok, yanında garnitür yok.
 - Ekleme: fotoğraf `img/yemek/` setine kaynağıyla girer (`docs/gorsel/KAYNAKLAR.md`); `tools/veri/urun-tur.json` içinde `gorseller` kaydı açılır ve türün `gorsel` alanı doldurulur; `python3 tools/urun-tur-gorsel.py <ad>`, sonra `tools/paketli-uret.mjs`.
+- Fotoğraf yoksa: türün markasız 3B çekimi `tools/render/urun.py` (Blender paketi; yalnız derleme aracı), kaydı `gorseller` içinde `uretim` alanıyla.
 
 | Tür | Ürün | Arama sözleri | Örnek ürünler |
 |---|---|---|---|
-| Gofret, çikolatalı gofret (`gofret`) | 165 | chocolate wafer bar, hazelnut wafer, wafer biscuit isolated | Ahinur Gaufrette à la Crème Vanille, Aktürk Kakaolu Gofret, Alpella 3Gen Gofret Beyaz |
-| Kısa kesme makarna (`makarna-kesme`) | 89 | penne raw pasta pile, fusilli raw, farfalle raw | Arbella Junior Sebzeli Uzay Serisi, Arbella Junior Sevimli Rakamlar, Arbella Kalem Kesme |
-| Çikolata kaplı çubuk dondurma (`dondurma-cubuk`) | 83 | chocolate covered ice cream bar on stick, popsicle isolated | Alaska Frigo Eti Mozaik Çikolata Bar, Algida 6'lı Mini Nogger, Algida Buz Parmak |
-| Kremalı bisküvi (`biskuvi-kremali`) | 78 | cream sandwich cookies stack, sandwich biscuit | Biscolata Mood Çikolata Krema Dolgulu Bisküvi, Biskrem Büyük Boy Rulo, Biskrem Kakaolu |
-| Kraker (`kraker`) | 73 | salted crackers pile, cheese cracker isolated | Albert Heijn Scrocchi olijf, Altınbaşak Ülker Çörek Otlu & Kinoalı Kraker, Altınbaşak Ülker Çörekotlu ve Kinoalı Kraker |
-| Sade bisküvi (petibör, tam buğday) (`biskuvi`) | 71 | petit beurre biscuit, tea biscuits, digestive biscuit stack | Eti Burçak Fındık Ezmeli Proteinli Bisküvi, Altınbaşak Ülker Light Yulaflı, Annas Bademli Bisküvi |
 | Yumuşak şeker (`jelibon`) | 64 | gummy bears pile, gummy candy, jelly worms | Amos Peelerz Gummy Banana Yumuşak Şekerleme, Amos Peelerz Gummy Mango, Bebeto Fizzy Sour Cream Yumuşak Şekerleme |
 | Çikolata kaplı bisküvi (`biskuvi-cikolatali`) | 47 | chocolate coated biscuit, milk chocolate digestive | Albeni Ülker Atıştırmalık Çikolatalı, Amada Biscolata Mood, Biscolata |
-| Mısır cipsi (`cips-misir`) | 43 | tortilla chips, nachos triangle pile | Aly Peynir Aromalı Glutensiz Nachos Cips, Aly Tortilla, Cheetos Değiş Tokuş Baharatlı Mısır Cipsi |
 | Meyve bar (`bar-meyve`) | 43 | date fruit bar, raw fruit bar, energy bar dates | Cezy Havuçlu Cevizli Küp Bar, Delly Çikolata Kaplı Antep Fıstıklı Kadayıflı Meyve Bar, Delly Çikolata Kaplı Bademli & Muzlu Meyveli Bar |
-| Meyveli yoğurt (`yogurt-meyveli`) | 41 | fruit yogurt bowl, blueberry yogurt, peach yogurt | Activia Doğal Probiyotik Ananas, Activia Doğal Probiyotik İncir&Ceviz&Tahıl Yoğurt, Activia Doğal Probiyotik Kayısılı Yoğurt |
-| Tahin helvası (`helva`) | 36 | halva block slices, tahini halva | Kartad Antep Fıstıklı Tahin Helvası, Kartad Damla Sakızlı Tahin Helvası, Kartad Fındıklı Tahin Helvası |
 | Noodle (`noodle`) | 36 | instant noodles bowl, ramen noodles | Dolco Egg Noodle ( Çin Eriştesi ), Dudomi Kore Usulü Körili Noodle Bardak, Dudomi Körili Noodle Paket |
 | Sert şeker (`sert-seker`) | 34 | hard candy pile, fruit drops | Bonbon Rulo Şeker Baneli, Datçam Badem Şekeri, Eti Karamela |
-| Kuru fasulye, barbunya (çiğ ya da haşlanmış) (`fasulye-kuru`) | 31 | white beans raw bowl, borlotti beans raw | Anadolu Lezzetleri Erzincan Fasulye, Burcu Organik Haşlanmış Fasulye, City Farm Kuru Fasulye |
 | Nohut, mercimek ve baklagil cipsi (`cips-baklagil`) | 29 | chickpea chips, lentil chips | Star Krak Yoğurt ve Nane Aromalı Nohut Cipsi, Fellas Fırınlanmış Nohut Cipsi Mevsim Yeşillikleri, Fropie Fırınlanmış Nohut Cipsi Mevsim Yeşillikli |
 | Meyveli kek (`kek-meyveli`) | 29 | lemon pound cake slice, fruit cake slice | Biscolata Pia Kek Frambuazlı, Biscolata Pia Kek Portakallı, Dankek Ülker Lokmalık Havuçlu Tarçınlı |
 | Diğer çorbalar (`corba-diger`) | 28 | tarhana soup, creamy chicken soup bowl | Bizim Mutfak Kıtırlı Hızlı Çorba Kremalı Tavuk, Bizim Mutfak Kremalı Tavuk Çorbası, Dardanel Kolajenli Somon Çorba |
-| Mısır çerezi (`misir-cerezi`) | 27 | corn puffs snack, cheese puffs pile | Cheetos 3'lü Mısır Çerezi, Cheetos Biftek ve Soğan Aromalı Mısır Çerezi, Cheetos Çıtırcık Baharat Aromalı Mısır Çerezi |
-| Draje (`draje`) | 27 | candy coated chocolate, chocolate dragees colorful | Patiswiss Sütlü Çikolatalı Çilek Draje, Damak Nestle Sütlü Çikolata Kaplı Antep Fıstıklı Draje, Dippo Fındık Krema Dolgulu Drajeli Oyuncaklı Gofret |
 | Karışık ve diğer dondurma (`dondurma-diger`) | 27 | mixed ice cream scoops, caramel ice cream bowl | Algida Conboo Kakao Vanilya, Algida Keyif Fıstık Kakao Vanilya, Algida Keyif Kakao - Vanilya |
 | Sosis (`sosis`) | 25 | frankfurter sausages, cocktail sausages | Aytaç Çiftlik Piliç Kokteyl Sosis, Banvit Jumbo Sosis, Banvit Piliç Kokteyl Sosis |
 | Kremalı, dolgulu kek (`kek-kremali`) | 24 | cream filled snack cake | Albeni Çikolata Kaplamalı Kek, Dankek Danke mousse, Dankek Ülker Magma Karamelli |
@@ -47,9 +36,7 @@
 | Füme et, kuru et (`fume-et`) | 17 | smoked beef slices, roast beef slices | Apikoğlu Dilimli Dana Füme Dil, Apikoğlu İsli Kuru Et, Erşan Dana füme et |
 | Soslu, kaplı kuruyemiş (`kuruyemis-soslu`) | 17 | coated peanuts, spicy peanuts | Adalılar Tanem Soslu Mısır, Adalılar Tanem Soslu Yer Fıstığı, Adalılar Tanem Tombily Cips Fıstık |
 | Biber, lahana ve diğer turşular (`tursu-diger`) | 17 | pickled peppers jar, pickled cabbage | Anadolu Lezzetleri Samandağ Acı Biber Turşusu, Berrak Biberiye Turşusu, Berrak Jalapeno Acı Biber Turşusu |
-| Çubuk kraker (`cubuk-kraker`) | 16 | pretzel sticks, salted sticks | Atıştır Peynirli çubuk kraker, Crax Patlayan Lezzet Acı Baharatlı Çubuk, Çizi Ülker Bigbang Mısır Parçacıklı Peynirli Taco Çubuk |
 | Beyaz çikolata (`cikolata-beyaz`) | 16 | white chocolate pieces, white chocolate bar broken | Damak Nestle Baklava Antep Fıstıklı Baklavalı Beyaz Çikolata, Galler Antep Fıstığı Dolgulu Beyaz Çikolata, Harras Antep Fıstıklı Beyaz Çikolata |
-| Dolgulu çikolata, pralin (`cikolata-dolgulu`) | 16 | praline chocolate, chocolate truffles, hazelnut chocolate ball | Elit Pralines Golden Twins Spesiyal Kutu, Elit Truffle, Ferrero Rocher Çikolata |
 | Tohum ve karabuğday (`tohum`) | 16 | chia seeds, flax seeds, buckwheat bowl | Bağdat Keten Tohumu, Duru Bulgur Duru Karabuğday (Greçka), Duru Bulgur Duru Keten Tohumu |
 | Konserve et ve balık (`konserve-et-balik`) | 16 | sardines can, canned meat | Ant Bahar Fit Hindi Fileto Konservesi, Ant Bahar Hindi Fileto Konserve, Ant Bahar Ketojenik Hindi Konserve |
 | Sürpriz yumurta (`cikolata-yumurta`) | 14 | chocolate egg broken | Jimmy Toys Oyuncaklı Yumurta Mavi, Jimmy Toys Oyuncaklı Yumurta Pembe, Kiddy Sürpriz Yumurta Sütlü Çikolata |

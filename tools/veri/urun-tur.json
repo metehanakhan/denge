@@ -657,28 +657,23 @@
   },
   "gofret": {
    "ad": "Gofret, çikolatalı gofret",
-   "gorsel": null,
-   "arama": "chocolate wafer bar, hazelnut wafer, wafer biscuit isolated"
+   "gorsel": "gofret"
   },
   "dondurma-cubuk": {
    "ad": "Çikolata kaplı çubuk dondurma",
-   "gorsel": null,
-   "arama": "chocolate covered ice cream bar on stick, popsicle isolated"
+   "gorsel": "dondurma-cubuk"
   },
   "biskuvi-kremali": {
    "ad": "Kremalı bisküvi",
-   "gorsel": null,
-   "arama": "cream sandwich cookies stack, sandwich biscuit"
+   "gorsel": "biskuvi-kremali"
   },
   "biskuvi": {
    "ad": "Sade bisküvi (petibör, tam buğday)",
-   "gorsel": null,
-   "arama": "petit beurre biscuit, tea biscuits, digestive biscuit stack"
+   "gorsel": "biskuvi"
   },
   "kraker": {
    "ad": "Kraker",
-   "gorsel": null,
-   "arama": "salted crackers pile, cheese cracker isolated"
+   "gorsel": "kraker"
   },
   "biskuvi-cikolatali": {
    "ad": "Çikolata kaplı bisküvi",
@@ -702,18 +697,15 @@
   },
   "cubuk-kraker": {
    "ad": "Çubuk kraker",
-   "gorsel": null,
-   "arama": "pretzel sticks, salted sticks"
+   "gorsel": "cubuk-kraker"
   },
   "cips-misir": {
    "ad": "Mısır cipsi",
-   "gorsel": null,
-   "arama": "tortilla chips, nachos triangle pile"
+   "gorsel": "cips-misir"
   },
   "misir-cerezi": {
    "ad": "Mısır çerezi",
-   "gorsel": null,
-   "arama": "corn puffs snack, cheese puffs pile"
+   "gorsel": "misir-cerezi"
   },
   "cips-baklagil": {
    "ad": "Nohut, mercimek ve baklagil cipsi",
@@ -762,8 +754,7 @@
   },
   "draje": {
    "ad": "Draje",
-   "gorsel": null,
-   "arama": "candy coated chocolate, chocolate dragees colorful"
+   "gorsel": "draje"
   },
   "cikolata-beyaz": {
    "ad": "Beyaz çikolata",
@@ -772,8 +763,7 @@
   },
   "cikolata-dolgulu": {
    "ad": "Dolgulu çikolata, pralin",
-   "gorsel": null,
-   "arama": "praline chocolate, chocolate truffles, hazelnut chocolate ball"
+   "gorsel": "cikolata-dolgulu"
   },
   "cikolata-kadayifli": {
    "ad": "Kadayıflı fıstıklı çikolata",
@@ -802,8 +792,7 @@
   },
   "helva": {
    "ad": "Tahin helvası",
-   "gorsel": null,
-   "arama": "halva block slices, tahini halva"
+   "gorsel": "helva"
   },
   "helva-cekme": {
    "ad": "Çekme helva",
@@ -927,8 +916,7 @@
   },
   "yogurt-meyveli": {
    "ad": "Meyveli yoğurt",
-   "gorsel": null,
-   "arama": "fruit yogurt bowl, blueberry yogurt, peach yogurt"
+   "gorsel": "yogurt-meyveli"
   },
   "yogurt-icecek": {
    "ad": "İçilebilir yoğurt",
@@ -1082,8 +1070,7 @@
   },
   "makarna-kesme": {
    "ad": "Kısa kesme makarna",
-   "gorsel": null,
-   "arama": "penne raw pasta pile, fusilli raw, farfalle raw"
+   "gorsel": "makarna-kesme"
   },
   "makarna-yassi": {
    "ad": "Yassı makarna",
@@ -1122,8 +1109,7 @@
   },
   "fasulye-kuru": {
    "ad": "Kuru fasulye, barbunya (çiğ ya da haşlanmış)",
-   "gorsel": null,
-   "arama": "white beans raw bowl, borlotti beans raw"
+   "gorsel": "fasulye-kuru"
   },
   "mercimek-yesil": {
    "ad": "Yeşil mercimek",
@@ -2189,6 +2175,76 @@
    "uretim": "Kiloa render (aynı bardak ya da cam kupa)",
    "lisans": "Kendi üretimimiz",
    "aciklama": "Bir kupa sıcak çikolata"
+  },
+  "gofret": {
+   "uretim": "Kiloa 3B render (tools/render/urun.py)",
+   "lisans": "Kendi üretimimiz",
+   "aciklama": "Kakao kremalı gofret dilimleri, biri çikolata kaplı"
+  },
+  "makarna-kesme": {
+   "uretim": "Kiloa 3B render (tools/render/urun.py)",
+   "lisans": "Kendi üretimimiz",
+   "aciklama": "Kalem makarna"
+  },
+  "dondurma-cubuk": {
+   "uretim": "Kiloa 3B render (tools/render/urun.py)",
+   "lisans": "Kendi üretimimiz",
+   "aciklama": "Çikolata kaplı çubuk dondurma"
+  },
+  "biskuvi-kremali": {
+   "uretim": "Kiloa 3B render (tools/render/urun.py)",
+   "lisans": "Kendi üretimimiz",
+   "aciklama": "Kakao kremalı sandviç bisküviler"
+  },
+  "kraker": {
+   "uretim": "Kiloa 3B render (tools/render/urun.py)",
+   "lisans": "Kendi üretimimiz",
+   "aciklama": "Tuzlu kare krakerler"
+  },
+  "biskuvi": {
+   "uretim": "Kiloa 3B render (tools/render/urun.py)",
+   "lisans": "Kendi üretimimiz",
+   "aciklama": "Sade bisküviler"
+  },
+  "cips-misir": {
+   "uretim": "Kiloa 3B render (tools/render/urun.py)",
+   "lisans": "Kendi üretimimiz",
+   "aciklama": "Üçgen mısır cipsi"
+  },
+  "yogurt-meyveli": {
+   "uretim": "Kiloa 3B render (tools/render/urun.py)",
+   "lisans": "Kendi üretimimiz",
+   "aciklama": "Kâsede orman meyveli yoğurt"
+  },
+  "helva": {
+   "uretim": "Kiloa 3B render (tools/render/urun.py)",
+   "lisans": "Kendi üretimimiz",
+   "aciklama": "Tahin helvası dilimleri"
+  },
+  "fasulye-kuru": {
+   "uretim": "Kiloa 3B render (tools/render/urun.py)",
+   "lisans": "Kendi üretimimiz",
+   "aciklama": "Kuru fasulye taneleri"
+  },
+  "draje": {
+   "uretim": "Kiloa 3B render (tools/render/urun.py)",
+   "lisans": "Kendi üretimimiz",
+   "aciklama": "Renkli draje şekerler"
+  },
+  "misir-cerezi": {
+   "uretim": "Kiloa 3B render (tools/render/urun.py)",
+   "lisans": "Kendi üretimimiz",
+   "aciklama": "Peynirli mısır çerezi"
+  },
+  "cubuk-kraker": {
+   "uretim": "Kiloa 3B render (tools/render/urun.py)",
+   "lisans": "Kendi üretimimiz",
+   "aciklama": "Tuzlu çubuk kraker"
+  },
+  "cikolata-dolgulu": {
+   "uretim": "Kiloa 3B render (tools/render/urun.py)",
+   "lisans": "Kendi üretimimiz",
+   "aciklama": "Dolgulu çikolatalar"
   }
  }
 }

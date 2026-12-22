@@ -68,6 +68,7 @@ Paketli ürünler ambalaj fotoğrafı göstermez. Her ürün, türünü anlatan 
 - **İzinli lisanslar:** Pexels License (https://www.pexels.com/license/), Unsplash License (https://unsplash.com/license), CC0 1.0 ve kamu malı. Atıf zorunlu değil, düzenlemeye izin verirler. CC BY, CC BY-SA, market, marka sitesi ve kaynağı bilinmeyen görsel bu klasöre girmez.
 - **Üretim:** `tools/urun-tur-gorsel.py`, `img/yemek/` altındaki aynı lisanslı fotoğraflardan (dekupe, kırpma, garnitür çıkarma, renk düzeltme, ortak ölçek ve gölge).
 - **`icecek-*`:** bardakta içecek görselleri bu projede üretilen render'lardır; üçüncü taraf fotoğrafı içermez.
+- **Kiloa 3B render:** sözlükte `uretim` alanı "Kiloa 3B render" olan görseller (gofret, bisküvi, makarna, kuru bakliyat gibi) bu projede `tools/render/urun.py` ile modellendi ve Blender (yalnız derleme aracı, uygulamaya girmez) ile çekildi. Hazır model, doku, fotoğraf, marka kalıbı, logo ya da kabartma yazı kullanılmadı; lisans: kendi üretimimiz.
 - **Denetim:** `tests/lisans.test.mjs`, `img/urun/` altında kaydı ya da izinli lisansı olmayan dosya bulursa düşer.
 - **Görseli olmayan türler:** `docs/gorsel/EKSIK_URUN.md`. Bu ürünler adın yazdığı renkli kartı gösterir.
 
