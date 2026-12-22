@@ -1,2 +1,2 @@
 # GEÇİCİ: eski kalan ekranlar
-node tools/eski-kalan-cekim.mjs once
+node tools/eski-kalan-cekim.mjs sonra --sadece planim-*

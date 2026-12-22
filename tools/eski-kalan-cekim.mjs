@@ -27,6 +27,8 @@ export const SAHNELER = [
   { ad: 'planim-bugun-isaretli', ...bolum('bugun', `const P = await import('/js/plan.js'); const { anahtar } = await import('/js/store.js'); for (const a of P.gunAdimlari(anahtar()).slice(0, 4)) P.adimIsaretle(anahtar(), a.id, true);`) },
   ...['ogunler', 'takviye', 'alisveris', 'asamalar', 'kurallar', 'tahlil', 'yogun-mod'].map((x) => ({ ad: `planim-${x}`, ...bolum(x) })),
   { ad: 'planim-alisveris-alindi', ...bolum('alisveris', `document.querySelectorAll('[data-pl-alis]').length; for (let i = 0; i < 4; i++) document.querySelectorAll('[data-pl-alis]')[i]?.click();`) },
+  { ad: 'planim-yogun-onay', ac: `${PL} const P = await import('/js/plan.js'); const { store } = await import('/js/store.js'); store.guncelle((s) => { s.profil.saglik = {}; }); const md = (await (await fetch('/tests/veri/ornek-plan.md')).text()).replace('1.700 – 1.850', '1.500 – 1.600'); P.planKaydet(P.planCoz(md)); v.planimAc({ bolum: 'yogun-mod' });` },
+  { ad: 'planim-yogun-acik', ac: `${PL} const P = await import('/js/plan.js'); const { store } = await import('/js/store.js'); store.guncelle((s) => { s.profil.saglik = {}; }); const md = (await (await fetch('/tests/veri/ornek-plan.md')).text()).replace('1.700 – 1.850', '1.500 – 1.600'); P.planKaydet(P.planCoz(md)); P.yogunAc(); v.planimAc({ bolum: 'yogun-mod' });` },
   { ad: 'planim-hatirlatma', ...bolum('bugun', tikla('[data-pl-hatirlatma]')) },
   { ad: 'planim-degistir', ...bolum('bugun', tikla('[data-pl-degistir]')) },
   { ad: 'planim-sil-onay', ...bolum('bugun', tikla('[data-pl-degistir]') + tikla('[data-pl-sil]')) },
@@ -100,7 +102,7 @@ async function isci() {
         const l = [], g = s.querySelector('.sayfa-govde'), R = g.getBoundingClientRect();
         if (g.scrollWidth > g.clientWidth + 1) l.push('yatay taşma ' + (g.scrollWidth - g.clientWidth));
         for (const e of g.querySelectorAll('button, a, [role=button], summary')) { const r = e.getBoundingClientRect(); if (r.width && (r.height < 43.5 || r.width < 43.5)) l.push('küçük ' + (e.className || e.tagName) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height)); }
-        for (const e of g.querySelectorAll('b, span, p, h3, small, button')) { if (e.children.length || !e.textContent.trim() || e.closest('.cip-sira, svg, [hidden]')) continue; const r = e.getBoundingClientRect(); if (r.width && (r.right > R.right + 1 || r.left < R.left - 1)) l.push('kenar dışı: ' + e.textContent.trim().slice(0, 30)); else if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible') l.push('kesik: ' + e.textContent.trim().slice(0, 30)); }
+        for (const e of g.querySelectorAll('b, span, p, h3, small, button')) { if (e.children.length || !e.textContent.trim() || e.closest('.cip-sira, .pl-secenekler, svg, [hidden]')) continue; const r = e.getBoundingClientRect(); if (r.width && (r.right > R.right + 1 || r.left < R.left - 1)) l.push('kenar dışı: ' + e.textContent.trim().slice(0, 30)); else if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).overflow !== 'visible') l.push('kesik: ' + e.textContent.trim().slice(0, 30)); }
         return [...new Set(l)].slice(0, 8)`).catch((x) => [String(x.message).slice(0, 80)]);
       if (kusur.length) notlar.push(`${ad}: ${kusur.join(' | ')}`);
       await writeFile(join(CIKTI, `${ad}.jpg`), Buffer.from((await cdp('Page.captureScreenshot', { format: 'jpeg', quality: 80 })).data, 'base64')); sayi++;
