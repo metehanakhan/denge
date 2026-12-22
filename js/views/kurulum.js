@@ -7,7 +7,7 @@ import { store, anahtar, tartiKaydet } from '../store.js';
 import { AKTIVITE, bki, bkiKilo, plan, hallYolu, proteinSonrakiKademeler, kayitModu, hedefKiloAlt, kiloVermeEngeli, YETISKIN_YAS } from '../calc.js';
 import { KAYIT } from '../content.js';
 import { insulinKarti, doktorKarti } from '../kocKarti.js';
-import { esc, ondalik, sayi, ikon, bildir, onayla, ondalikSabit, alanHatasi } from '../ui.js';
+import { esc, ondalik, sayi, ikon, bildir, onayla, gecmisOtursun, ondalikSabit, alanHatasi } from '../ui.js';
 import { cetvel, cetvelBagla } from '../cetvel.js';
 import { hizKartVerisi, hizNotlari } from '../hizKart.js';
 import { SURUM } from '../surum.js';
@@ -476,6 +476,7 @@ export function render(kok) {
       if (metin == null) return;
       if (!(await onayla('Yedekteki veriler bu telefona yüklenecek.', { baslik: 'Yedek geri yüklensin mi?', evet: 'Geri yükle' }))) return;
       const { yedektenGeriYukle } = await import('../sayfalar.js');
+      await gecmisOtursun(); // onay sayfası kapanırken aşağıdaki rota kaybolmasın
       await yedektenGeriYukle(metin); // veriler ve yedekteki fotoğraflar (Daha > Yedek ile aynı yol)
       try { localStorage.removeItem(TASLAK); } catch { /* yok */ }
       taslak = null; adim = 0;

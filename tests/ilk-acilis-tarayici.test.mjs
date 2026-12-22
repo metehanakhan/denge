@@ -177,7 +177,8 @@ test('karşılamada yedekten dönüş: bozuk dosya ve vazgeçme bir şey değiş
   await tikla('.sayfa-arka:not(.kapaniyor) .onay-sayfa [data-onay="1"]');
   await geldi('düz yedek');
 
-  await basla(); await sec(parolali); assert.equal(await olana(parolaSor, true), true);
+  // Veriler Daha sekmesinden silinmişse adres #/daha kalır; dönüşte yine Bugün açılır
+  await basla(); await git(`/?d=${++n}#/daha`); await olana(ekran, 'hosgeldin'); await sec(parolali); assert.equal(await olana(parolaSor, true), true);
   await parolaYaz('baska parola 9'); await bekle(1800);
   assert.match(await js("return document.querySelector('.sayfa #ps-hata').textContent"), /^Parola uymadı/);
   assert.equal(await ekran(), 'hosgeldin');
