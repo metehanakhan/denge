@@ -2222,6 +2222,8 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
     akis: sonuc.akis ?? null, turEkran: sonuc.turEkran || null, // 120/mebran gece: bekleyen netleştirme ya da görüşme adımı; "Bana göster" ekranı
     ...(DY.zekaHazir() ? DY.baglamEki(sonuc, baglam, metin) : {}), // son konu ve takibi, bekleyen onay kartı, yarım komut
     ...(DY.zekaHazir() ? { gkEkle: sonuc.gkEkle || null, gkSpor: sonuc.gkSpor || null, gkHasta: hastaBul(DY.sadeN(metin)) || (sonuc.niyet === 'bilgi' ? baglam.gkHasta : null) || null, sonCevap: String(m || '').slice(0, 400), krizSon: sonuc.niyet === 'kriz' ? { yakin: /^Anlattıkların ciddi/.test(m), model: !!sonuc.model, tur: 0 } : !sonuc.krizBitti && baglam.krizSon && (baglam.krizSon.tur || 0) < 2 ? { ...baglam.krizSon, tur: (baglam.krizSon.tur || 0) + 1 } : null } : {}),
+    // Son hazırlanan menü/liste/program ya da danışma konusu: devam cümlesi için iki tur daha durur; eski tarif önerisi de aynı listeye girer
+    dn: sonuc.dn || (sonuc.w?.tip === 'tarif' && sonuc.gosterilen?.length ? { tip: 'tarifler', kler: sonuc.gosterilen.slice(0, 6), ks: {}, ogun: sonuc.w.ogun || 'ana' } : baglam.dn && (baglam.dn.yas || 0) < 2 && !sonuc.w?.acil ? { ...baglam.dn, yas: (baglam.dn.yas || 0) + 1 } : null), dnSon: sonuc.dnSon || null,
     rutin: sonuc.rutin ?? null, plan: sonuc.planBag || null, guvenlikGun: ['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? bugun : baglam.guvenlikGun || null,
   };
   // 118/anlama: her cevabın ardından en az üç takip sorusu (niyetin kendi çipleri, eksikse EK_CIP, sonra kişisel öneriler);

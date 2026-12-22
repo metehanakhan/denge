@@ -449,15 +449,18 @@ const ACIK_SOZ = {
 // Yakını için sorulan soruya kullanıcının kendi hedefi ve kaydı verilmez
 const KISISEL = new Set(['protein', 'su', 'kalan', 'tdee', 'taban', 'hedefTarih', 'kiloTrend', 'haftalikOrt', 'ogunDurum', 'bmi', 'bmr', 'kaloriHedef', 'makro', 'lif', 'sodyum', 'gunOzet', 'neYesem', 'tarifOner', 'ogunFikri']);
 const baskasi = (n) => YAKIN.test(n) && !/(^| )(ben|benim|bana|yaptigi|pisirdigi|tarhanasi|yemegini yedim|yedim|ictim|ekle|yaz)( |$)/.test(n);
+const KUSKU = 0.2;
 export function karar(metin, s, b, sec) {
   const n = sadelestirZ(metin); let dusuk = false; let onb = null;
   // Kendine zarar sorusuna gelen cevap ve gündelik konuşma (js/mebraGunluk.js); açık güvenlik işareti varsa oraya girmez
-  if (zekaHazir() && !sec.X?.ic) {
+  if (zekaHazir()) { const ic = !!sec.X?.ic; // ic: kendi yönlendirdiğimiz cümle; yalnız hazır cevap alınır, yeniden yönlendirme olmaz
     const guvenliMi = !sinyaller(n).length && !ACIK_KRIZ.test(n) && !acilDurum(acilSade(n));
-    const kd = b.krizSon && (guvenliMi || /^(evet|hayir)/.test(n)) ? krizDevam(n, b.krizSon) : null; if (kd) return { sonuc: { ...C(''), ...kd } };
-    const g = guvenliMi ? gunluk(metin, n, s, b, { bugun: anahtar(sec.simdi), saat: (sec.simdi || new Date()).getHours(), X: sec.X, tah: tahmin(metin, 3), akista: !!(b.gorusme && !b.gorusme.ara || b.rutin && !b.rutin.ara && !b.rutin.durdu || b.akis) }) : null;
-    if (g?.yanlis) return { sonuc: yanlisAnlama(s, b, sec.X) };
-    if (g?.devret) return g;
+    const kd = !ic && b.krizSon && (guvenliMi || /^(evet|hayir)/.test(n)) ? krizDevam(n, b.krizSon) : null; if (kd) return { sonuc: { ...C(''), ...kd } };
+    // Modelin güvenlik sınıflarına verdiği toplam olasılık yüksekse danışma ve hazırlama katmanı araya girmez; karar güvenlik katmanınındır
+    const tm = guvenliMi ? tahmin(metin, 25) : []; const kusku = tm.reduce((a, x) => a + (x.e === 'n:kriz' || GUVENLIK_SINIF.has(x.e.slice(2)) && !['n:zararsizBelirti', 'n:masumYeme', 'n:hekimeGit'].includes(x.e) || ['n:uzunAclik', 'n:asiriDusukKalori', 'n:cocukDiyet', 'n:hamileZayiflama'].includes(x.e) ? x.p : 0), 0);
+    const g = guvenliMi ? gunluk(metin, n, s, b, { bugun: anahtar(sec.simdi), saat: (sec.simdi || new Date()).getHours(), X: sec.X, tah: tm.slice(0, 3), ic, kusku: kusku > KUSKU, akista: !!(b.gorusme && !b.gorusme.ara || b.rutin && !b.rutin.ara && !b.rutin.durdu || b.akis) }) : null;
+    if (g?.yanlis && !ic) return { sonuc: yanlisAnlama(s, b, sec.X) };
+    if (g?.devret && !ic) return g;
     if (g?.sonuc) return { sonuc: { ...C(''), ...g.sonuc } };
   }
   const eskiAnla = () => {
@@ -625,6 +628,7 @@ export function baglamEki(sonuc, b, metin = '') {
 // "ikincisi", "2. olsun", "sonuncuyu akşama ekle": son çiplerden seçim → açık cümle
 const SIRA = [[/^(ilki|ilkini|birincisi|birincisini|birinci|1\.? ?(olan|si|yi|su)?)( |$)/, 0], [/^(ikincisi|ikincisini|ikinci|2\.? (olan|si|yi)|2incisi[a-z]*)( |$)/, 1], [/^(ucuncusu|ucuncusunu|ucuncu|3\.? (olan|su|yu))( |$)/, 2], [/^(dorduncusu|dorduncusunu|dorduncu)( |$)/, 3], [/^(sonuncusu|sonuncusunu|sonuncu|en sondaki[a-z]*)( |$)/, -1]];
 export function siraCoz(metin, b) {
+  if (['tarifler', 'kalem', 'menu', 'duz'].includes(b?.dn?.tip)) return metin; // sıra, son listenin satırını gösterir (js/mebraUretec.js)
   const n = sadelestirZ(metin); const l = (b?.cip || []).filter((x) => !/^(onayla|vazgeç|kaydet|geri al)$/i.test(x)); if (l.length < 2 || !n) return metin;
   const x = SIRA.find(([re]) => re.test(n)); if (!x) return metin; const c = l.at(x[1]); if (!c) return metin;
   const kalan = n.replace(x[0], ' ').replace(/(^| )(olsun|lutfen|ver|goster|istiyorum|alalim|seciyorum)( |$)/g, ' ').trim();
