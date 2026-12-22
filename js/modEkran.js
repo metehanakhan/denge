@@ -5,6 +5,7 @@ import { KAYIT } from './content.js';
 import { MOD, MODLAR, modDurumu, bakimaGec, kayibaDon, molaBaslat, bakimOnerisi, geriKazanim, molaOnerisi, ertele, ramazanAyar } from './mod.js';
 import { TOPARLANMA, toparlanmaBaslat, toparlanmaReddet } from './mod.js';
 import { kocKarti } from './kocKarti.js';
+import { simgeKutusu } from './simgeler.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret, tarihYaz, onayla, tarihAlani, ondalikSabit, saatGirdi, saatDuzelt } from './ui.js';
 
 export function modKarti(a = anahtar()) {
@@ -82,8 +83,11 @@ export function modTiklama(e) {
 // ---------- Daha > Modlar ----------
 // Sıra 0b (H1, güvenlik): hamilelikte ve emzirmede (kayıt modu) Ramazan modu kapalı ve açılamaz (store.js ramazanMi,
 // kayitDuzelt); yerine gerekçe (content.js KAYIT.ramazan).
+// Her modun kilosu nasıl gider: iner, inip düzleşir, arada düz durup yeniden iner
+const MOD_CIZGI = { kayip: 'M0 14C70 16 110 34 180 44S290 74 360 78', bakim: 'M0 16C60 18 90 46 150 52S260 54 360 53', mola: 'M0 14C50 16 70 38 112 40H232C280 42 300 66 360 76' };
+const modCizimi = (id) => `<svg class="md-cizim" viewBox="0 0 360 96" preserveAspectRatio="none" aria-hidden="true"><path class="md-alan" d="${MOD_CIZGI[id]}V97H0z"/><path class="md-cizgi" d="${MOD_CIZGI[id]}"/></svg>`;
 export function modlarAc() {
-  const { sayfa } = sayfaAc({ baslik: 'Modlar', sinif: 'tam-boy', icerik: '<div class="yigin" data-m></div>' });
+  const { sayfa } = sayfaAc({ baslik: 'Modlar', sinif: 'tam-boy as as-mod', icerik: '<div class="yigin" data-m></div>' });
   const kok = sayfa.querySelector('[data-m]');
   const ciz = () => {
     const p = store.get().profil;
@@ -94,14 +98,14 @@ export function modlarAc() {
     kok.innerHTML = `
       <p class="bolum-baslik">Hedef modu</p>
       ${pl.kayit ? `<div class="oneri">${ikon('kalp')}<div><b>${KAYIT.baslik}</b><p>${KAYIT.cumle} Günlük harcaman ≈${sayi(pl.hedef)} kcal. ${KAYIT.not}</p></div></div>` : `
-      <div class="liste">${MODLAR.map((m) => `<button class="liste-ogesi" data-mod-sec="${m.id}" aria-pressed="${md.mod === m.id}">
-        <span class="radyo ${md.mod === m.id ? 'secili' : ''}"></span><span class="esnek"><b>${m.ad}</b><span>${m.metin}</span></span></button>`).join('')}</div>
+      <div class="md-liste">${MODLAR.map((m) => `<button class="md-kart md-${m.id}" data-mod-sec="${m.id}" aria-pressed="${md.mod === m.id}">
+        ${modCizimi(m.id)}<span class="md-metin"><b>${m.ad}</b><span>${m.metin}</span></span><span class="md-tik">${ikon('tamam', 'k')}</span></button>`).join('')}</div>
       <p class="ic-not">Günlük hedefin ${sayi(pl.hedef)} kcal. Geçmiş kayıtların değişmez.</p>`}
       ${pl.kayit ? `<div class="kart duz yigin" style="gap:var(--b-3)" data-rz-kayit>
         <div class="satir arasi"><p class="bolum-baslik" style="margin:0">Ramazan modu</p>
           <label class="anahtar-dugme"><input type="checkbox" disabled aria-label="Ramazan modu kapalı"><span></span></label></div>
         <p class="ikincil kucuk">${KAYIT.ramazan}</p>
-      </div>` : `<div class="liste"><label class="liste-ogesi"><span class="esnek"><b>Ramazan modu</b><span>${tarihYaz(r.bas, true)} – ${tarihYaz(r.bit, true)}</span></span>
+      </div>` : `<div class="liste md-ramazan"><label class="liste-ogesi">${simgeKutusu('oruc', 44)}<span class="esnek"><b>Ramazan modu</b><span>${tarihYaz(r.bas, true)} – ${tarihYaz(r.bit, true)}</span></span>
           <span class="anahtar-dugme"><input type="checkbox" data-rz-acik ${r.acik ? 'checked' : ''} aria-label="Ramazan modu"><span></span></span></label></div>
       <div class="yigin ic-form"${r.acik ? '' : ' hidden'}>
         <p class="ikincil kucuk rz-satir">Tarihleri Diyanet’ten doğrula. <button type="button" class="hikaye-bag" data-hikaye="ramazan-modu">Neler değişir?</button></p>

@@ -4,6 +4,11 @@ import { hcKiloYaz, hcSuYaz } from './saglikbag.js';
 import { HAREKETLER, hareketKcal, adimKcal, adimKm, suHedefi, trend } from './calc.js';
 import { anlatDugmesi, sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, titret, tarihYaz, tarihAlani, ondalikSabit, alanHatasi } from './ui.js';
 
+// Boş hâl: kendi fotoğraflarımızdan kurulan sofra, altında tek cümle ve eylem (Tariflerim, Yemeklerim). foto: [yol, sınıf]
+export const sofraBos = ({ foto, metin, eylem, dugme }) => `<div class="sofra-bos">
+  <div class="sb-gorsel" aria-hidden="true">${foto.map((f, i) => `<img class="sb-${i}" src="img/${f}.webp" alt="" loading="lazy">`).join('')}</div>
+  <p>${esc(metin)}</p><button class="dugme tam" ${eylem}>${ikon('arti', 'k')} ${esc(dugme)}</button></div>`;
+
 // Kolaylık turu: verilen günlerin tartısını olduğu gibi geri koyan işlev ("Geri al"). Yalnız o günlere dokunur.
 function tartiYedegi(gunler) {
   const once = store.get().tarti.filter((x) => gunler.includes(x.t)).map((x) => ({ ...x }));
@@ -207,22 +212,36 @@ export function suEkle(tarih, ml) {
 // Sıra 10 (Denetim 8 Paket 2 teftişi, P2): bardak boyu 4 eşit parça (360 px'te kayan şerit "300 m" diye kesiliyordu).
 // Su bardağı, büyük bardak, küçük şişe, pet şişe. Listede olmayan eski seçim (150, 300) dokunulmadıkça korunur.
 export const BARDAKLAR = [200, 250, 330, 500];
+// Bardak, boyuyla orantılı; içi suyla dolu
+const bardakCizimi = (ml) => {
+  const y = 40 + ((ml - 200) / 300) * 44, u = 92 - y, e = 17 + ((ml - 200) / 300) * 7;
+  return `<svg viewBox="0 0 64 94" aria-hidden="true"><path class="sb-cam" d="M${32 - e} ${u}h${2 * e}l-4 ${y - 5}a5 5 0 0 1-5 5h${-2 * e + 18}a5 5 0 0 1-5-5z"/><path class="sb-su" d="M${32 - e + 1.2} ${u + 11}q${e / 2 - 0.5}-5 ${e - 1.2} 0t${e - 1.2} 0l-3.2 ${y - 16.5}a5 5 0 0 1-5 5h${-2 * e + 18.4}a5 5 0 0 1-5-5z"/></svg>`;
+};
 export function suAyarAc() {
   const p = store.get().profil;
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Su ayarları',
+    sinif: 'as as-su',
     icerik: `
+      <p class="as-soz" aria-live="polite"><b data-su-litre></b><span data-su-kac></span></p>
       <div class="alan"><label>Bardak boyu</label>
-        <div class="bardak-segment" role="group" aria-label="Bardak boyu">${BARDAKLAR.map((m) => `<button class="cip" data-bardak="${m}" aria-pressed="${(p.bardak || 250) === m}">${m} ml</button>`).join('')}</div></div>
+        <div class="bardak-segment" role="group" aria-label="Bardak boyu">${BARDAKLAR.map((m) => `<button class="cip su-bardak" data-bardak="${m}" aria-pressed="${(p.bardak || 250) === m}">${bardakCizimi(m)}<span>${m} ml</span></button>`).join('')}</div></div>
       <div class="alan"><label>Günlük hedef</label>
         <div class="girdi-birim"><input class="girdi" inputmode="numeric" data-hedef value="${p.suHedef || ''}" placeholder="Otomatik: ${sayi(suHedefi({ ...p, suHedef: null }))}"><span>ml</span></div>
         <span class="ikincil kucuk">Böbrek ya da kalp hastalığında hedefi doktorunla belirle. ${anlatDugmesi('su-hedefi', 'Su hedefi')}</span></div>
       <button class="dugme tam" data-kaydet>Kaydet</button>`,
   });
   let bardak = p.bardak || 250;
+  const sozYaz = () => {
+    const h = parseInt(sayfa.querySelector('[data-hedef]').value, 10), ml = h >= 500 && h <= 8000 ? h : suHedefi({ ...p, suHedef: null });
+    sayfa.querySelector('[data-su-litre]').textContent = `${ondalik(ml / 1000)} L`;
+    sayfa.querySelector('[data-su-kac]').textContent = `Günde ${sayi(Math.ceil(ml / bardak))} bardak`;
+  };
+  sozYaz();
+  sayfa.addEventListener('input', sozYaz);
   sayfa.addEventListener('click', (e) => {
     const b = e.target.closest('[data-bardak]');
-    if (b) { bardak = +b.dataset.bardak; sayfa.querySelectorAll('[data-bardak]').forEach((x) => x.setAttribute('aria-pressed', x === b)); return; }
+    if (b) { bardak = +b.dataset.bardak; sayfa.querySelectorAll('[data-bardak]').forEach((x) => x.setAttribute('aria-pressed', x === b)); sozYaz(); return; }
     if (e.target.closest('[data-kaydet]')) {
       const h = parseInt(sayfa.querySelector('[data-hedef]').value, 10);
       store.guncelle((s) => { s.profil.bardak = bardak; s.profil.suHedef = h >= 500 && h <= 8000 ? h : null; });

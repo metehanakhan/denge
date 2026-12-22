@@ -659,10 +659,10 @@ export function magazaIcerik(s = store.get()) {
       if (r.durum === 'olcuYok') return '';
       return `<div class="magaza-hucre ${r.durum === 'yok' ? 'yok' : ''}"><span>${turBul(tur).kisa}</span><b>${esc(bedenYaz(r))}</b>${r.durum === 'arada' && !r.arada.yok ? `<small>ya da ${esc(r.arada.kucuk === r.beden ? r.arada.buyuk : r.arada.kucuk)}</small>` : ''}</div>`;
     }).join('');
-    return parca ? `<section class="magaza-marka"><h3>${esc(m)}</h3><div class="magaza-izgara">${parca}</div></section>` : '';
+    return parca ? `<section class="magaza-marka mg-etiket"><h3>${esc(m)}</h3><div class="magaza-izgara">${parca}</div></section>` : '';
   };
   return olcu.gogus == null && olcu.bel == null
-      ? '<div class="bos-durum">Önce Ölçüm sekmesinden göğüs ve bel ölçülerini gir.</div>'
+      ? `<div class="mg-bos">${simgeKutusu('olcu', 64)}<p>Önce Ölçüm sekmesinden göğüs ve bel ölçülerini gir.</p></div>`
       : `${favs.map(satir).join('') || '<div class="bos-durum">Favori markalarında tablo yok.</div>'}
         ${olcu.pantolonBel == null ? '<p class="kucuk" data-pantolon-cagri>Pantolon ve jean için önce pantolon belini ölç.</p>' : ''}
         <div class="liste">${ayrinti(`<div class="yigin"><p data-oturma-ipucu>Pantolon: ${NOT.oturma.replace(/^./, (c) => c.toLocaleLowerCase('tr'))}</p>
@@ -670,7 +670,7 @@ export function magazaIcerik(s = store.get()) {
         <p>${UYARI}</p></div>`, 'Ölçülerin ve kalıp')}</div>`;
 }
 export function magazaAc() {
-  sayfaAc({ baslik: 'Mağazadayım', sinif: 'tam-boy magaza-sayfa', icerik: magazaIcerik() });
+  sayfaAc({ baslik: 'Mağazadayım', sinif: 'tam-boy magaza-sayfa as as-magaza', icerik: magazaIcerik() });
 }
 
 // ---------- Z6-F5: Beden takvimi alt sayfası ----------
