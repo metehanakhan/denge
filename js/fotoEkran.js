@@ -22,18 +22,20 @@ function birak(filtre) {
 }
 const buyukleriBirak = () => birak((k) => k.endsWith('|buyuk'));
 
-// 119/olcum: boş çerçevedeki silüet (ön, yan, arka); süs, bilgi taşımaz
-const SILUET = {
-  on: '<svg viewBox="0 0 40 64" aria-hidden="true"><circle cx="20" cy="9" r="6"/><path d="M11 19h18l4 18h-5l-1 25h-5l-2-18-2 18h-5l-1-25H7z"/></svg>',
-  yan: '<svg viewBox="0 0 40 64" aria-hidden="true"><circle cx="21" cy="9" r="6"/><path d="M16 19h10c3 0 5 3 5 7l-2 11h-3l-1 25h-6l-1-25h-2l-2-11c0-4 0-7 2-7z"/></svg>',
-  arka: '<svg viewBox="0 0 40 64" aria-hidden="true"><circle cx="20" cy="9" r="6.4"/><path d="M11 19h18l4 18h-5l-1 25h-5l-2-18-2 18h-5l-1-25H7z"/></svg>',
-};
+// Boş çerçevedeki duruş (ön, yan, arka): tek çizgi; süs, bilgi taşımaz. Ön ve arka, gövdenin sol yarısının aynadaki eşiyle çizilir.
+const YARIM = 'M27.5 17.4C27.7 19.7 27.4 21 26 21.9 23.6 23.2 20.8 23 18.8 24.8 17 26.5 16.9 29.6 16.4 33 15.7 38 14.5 42 13.9 47 13.5 50.4 12.5 54 12 57.4 11.7 59.7 12.3 61.7 13.2 61.4 14.4 61 14.7 58.7 15.1 56.6 15.9 52.5 17.5 48.6 18.3 44 18.9 40.4 19.5 37.2 20.2 33.8M20.2 33.8C20.7 37.6 22 41 22 45 22 49.2 20.5 52 19.9 56 19.2 60.6 19.6 66 20.4 71 21.2 75.8 22.3 79 22.1 83.4 21.9 88 22.2 92.4 23.1 97 23.8 100.6 24.1 104 23.6 106.4 23.2 108.4 21.6 109.6 22 110.7 22.5 111.7 26.2 111.6 26.6 110.4 27 108.9 26.6 106 26.8 103 27.2 98 28.2 93 28 88 27.8 84.4 28.2 82 28.6 78 29.2 72.4 29.7 67 30 63M20 55.4C23 56.8 26.5 57.4 30 57.4M20.3 70.6C23.2 71.8 26.4 71.8 29.1 70.8';
+const cift = (ek, orta) => `<ellipse cx="30" cy="10.9" rx="5.3" ry="6.9"/>${['', ' transform="matrix(-1 0 0 1 60 0)"'].map((a) => `<path${a} d="${YARIM}${ek}"/>`).join('')}<path d="${orta}"/>`;
+const SILUET = Object.fromEntries(Object.entries({
+  on: cift('M28.2 23.9C26.4 24.7 24.4 24.4 22.6 25M22.8 34.4C24.6 36.2 27.2 36.2 28.6 35', 'M30 49.4v1.2'),
+  yan: '<path d="M29.4 4C25 3.8 22.7 7.6 23.3 11.8 23.7 14.4 25 16 25.1 18 25.2 20.2 24.3 21.6 23.1 23.6 20.6 27.8 20.3 32 21.1 37 21.9 41.8 23.5 44.6 23.1 49 22.7 52.6 20.3 55 20.1 59.4 19.9 63.8 22.3 66.4 22.9 70.6 23.6 75.4 22.4 79 22 84 21.7 89 23.4 93 23.9 98 24.3 102 23.9 105 23.7 108 23.6 110 24 111.3 25 111.3H34.6C36.2 111.3 36 109.6 34.4 108.9 31.6 107.7 28.7 106.6 28.3 104 27.8 100 29.3 95 29.7 90 30 86.6 29.5 84 30.1 80.6 31.1 75 33.1 70 33.3 63 33.5 57 32.5 53 32.8 48 33.1 43.6 34.8 40 34.4 35.6 34 31 31.5 28.2 30.7 24.8 30.3 22.8 30.2 21 30.7 19.6 32.2 19.9 33.7 19.6 34 18.3 34.2 17.4 33.9 16.6 34.3 15.8 34.6 15.1 34.3 14.6 34.5 14 35.6 13.7 35.9 13 35.3 12.1 34.5 10.9 34.6 9.6 34.1 8 33.3 5.6 31.6 4.1 29.4 4Z"/><path d="M27.4 27C24.9 29.6 25 34 25.3 38 25.6 42.2 25.9 45.6 27 49.4 27.9 52.6 28.8 55 29.4 57.6 30 60.4 31.6 61.6 32 60 32.4 57.6 31.5 52 30.6 48 29.9 44.6 30.4 40 29.9 35.6"/>',
+  arka: cift('M25 28.6C26.8 30.4 27.3 33 26.5 35.8M23.6 84.4C24.6 85.2 25.8 85.2 26.7 84.5', 'M30 25.4C29.6 33 30.4 42 30 50'),
+}).map(([k, v]) => [k, `<svg class="durus" viewBox="0 0 60 116" aria-hidden="true">${v}</svg>`]));
 // Ölçüm ekranı kartı: önce yer tutucu, önizlemeler sonradan (açılışı yavaşlatmaz).
 export function fotoKarti() {
-  return `<section class="kart" data-tur="foto">
+  return `<section class="kart foto-kart" data-tur="foto">
     <div class="kart-bas">${simgeKutusu('kamera', 32)}<h2>İlerleme fotoğrafları</h2><span class="sag foto-gizli" role="img" aria-label="Yalnız bu telefonda" title="Yalnız bu telefonda">${ikon('kilit', 'k')}</span></div>
     <div data-foto-ozet><div class="iskelet-satir"></div></div>
-    <div class="ikili-eylem" style="margin-top:var(--b-3)">
+    <div class="ikili-eylem foto-eylem">
       <button class="dugme hayalet" data-foto="karsilastir">Karşılaştır</button>
       <button class="dugme ikincil-d" data-foto="cek">${ikon('kamera', 'k')} Çek</button>
     </div>
@@ -53,7 +55,7 @@ export async function fotoKartiDoldur(kok) {
   }
   const son = s[s.length - 1];
   const ilk = s[0];
-  el.innerHTML = `<div class="foto-seridi">${ACILAR.map((a) => `<figure>${son.acilar[a.id] ? `<img data-src="${son.acilar[a.id].id}" alt="${a.ad}">` : '<span class="foto-bos"></span>'}<figcaption>${a.ad}</figcaption></figure>`).join('')}</div>
+  el.innerHTML = `<div class="foto-seridi foto-dolu">${ACILAR.map((a) => `<figure>${son.acilar[a.id] ? `<img data-src="${son.acilar[a.id].id}" alt="${a.ad}">` : `<span class="foto-bos">${SILUET[a.id] || ''}</span>`}<figcaption>${a.ad}</figcaption></figure>`).join('')}</div>
     <p class="ikincil kucuk">Son: ${tarihYaz(son.t)}, ${s.length} set${s.length > 1 ? `, ilk ${tarihYaz(ilk.t, true)}` : ''}${fotoZamani(meta) ? ', yeni set zamanı' : ''}</p>`;
   for (const img of el.querySelectorAll('img[data-src]')) url(img.dataset.src).then((u) => { if (u) img.src = u; });
 }

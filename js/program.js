@@ -602,16 +602,16 @@ export function programAc() {
     const a = bas ? gunEkle(bas, gunNo - 1) : null;
     return `<div class="liste-ogesi"${h === 'simdi' ? ' aria-current="date"' : ''}>
       <span class="gun-no ${h}">${h === 'bitti' ? ikon('tamam', 'k') : gunNo}</span>
-      <span class="esnek"><b>${esc(g.baslik)}</b><span>${a ? tarihYaz(a, true) + ', ' : ''}${g.gorevler.map((x) => esc(x.kontrol === 'adimHedef' ? 'Adım hedefi' : x.metin)).join(', ')}</span></span></div>`;
+      <span class="esnek"><b>${esc(g.baslik)}</b>${a ? ` <small>${tarihYaz(a, true)}</small>` : ''}<span>${g.gorevler.map((x) => esc(x.kontrol === 'adimHedef' ? 'Adım hedefi' : x.metin)).join(', ')}</span></span></div>`;
   }).join('');
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Başlangıç programı',
-    sinif: 'tam-boy',
+    sinif: 'tam-boy as as-program',
     icerik: `
-      <p class="ikincil">${durum}${kayitModu(s.profil) ? ' Kilo vermeye yönelik görev yok.' : ''}</p>
+      <p class="py-durum">${durum}${kayitModu(s.profil) ? ' Kilo vermeye yönelik görev yok.' : ''}</p>
       <div class="py-serit" role="group" aria-label="Haftalar">${HAFTA_L.map((h) => {
         const l = hal.slice((h.no - 1) * 7, h.no * 7), biten = l.filter((x) => x === 'bitti').length;
-        return `<button class="py-hafta" data-yol-hafta="${h.no}" aria-pressed="${h.no === secili}" aria-label="${h.no}. hafta, ${esc(h.ad)}. ${esc(h.kisa)}${biten ? ` ${biten} gün tamam.` : ''}">
+        return `<button class="py-hafta" data-yol-hafta="${h.no}" aria-pressed="${h.no === secili}" style="--h1:${SIMGELER[h.simge]?.r1};--h2:${SIMGELER[h.simge]?.r2}" aria-label="${h.no}. hafta, ${esc(h.ad)}. ${esc(h.kisa)}${biten ? ` ${biten} gün tamam.` : ''}">
           <span class="py-ust">${simgeKutusu(h.simge, 36)}<span class="py-no">${h.no}. hafta</span></span>
           <b>${esc(yolAdi(h.ad))}</b><span class="py-cumle">${esc(h.kisa)}</span>
           <span class="py-noktalar" aria-hidden="true">${l.map((x) => `<i class="${x}"></i>`).join('')}</span></button>`;

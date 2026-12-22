@@ -1,16 +1,16 @@
 // Z2 (ANA_PLAN §3.1): İlerleme sekmeleri. Sekme çubuğu (Özet, Kilo, Beslenme, Vücut), seçimin hatırlanması, hangi kartın
 // hangi sekmede durduğu ve yalnız sekmelerle gelen yeni kartlar: Özet'in kilo kartı (Bugün kartı kuralı), hedefe yolculuk
-// şeridi (Y-01), "Bu hafta" üç kutu, Beslenme'nin protein ortalaması, Vücut'un ölçü değişim rozeti (Ö-07) ve paylaşılabilir
+// şeridi (Y-01), "Bu hafta" üç kutu, Beslenme'nin protein ortalaması, Vücut'un ölçü değişim sahnesi (Ö-07) ve paylaşılabilir
 // hafta kartı (Ö-05). Var olan kartların içeriği js/views/ilerleme.js'te kalır; bu dosya yalnız yerleşim ve yeni kartlar.
 import { store, anahtar, gunEkle } from './store.js';
 import { kiloOzeti, gunToplam, trend } from './calc.js';
-import { kiloMetinleri, kiloCipi, miniBolge, tartiNoktalari, grafikYerlestir } from './charts.js';
+import { kiloMetinleri, kiloCipi, tartiNoktalari, grafikYerlestir } from './charts.js';
 import { simgeKutusu } from './simgeler.js';
 import { BOLGELER } from './content.js';
 // 119/ilerleme: (?) düğmeleri kaldırıldı (açıklama sekme başındaki tek "sor" girişiyle asistanda); "Bu hafta" kutularında
 // yedi günlük küçük çubuklar
 import { inisCizgisi } from './ilerlemeGrafik.js';
-import { ikon, esc, sayi, ondalikSabit, mezura, isaretli, sayfaAc, gunKisa, anlatDugmesi } from './ui.js';
+import { ikon, esc, sayi, ondalik, ondalikSabit, mezura, isaretli, sayfaAc, gunKisa, anlatDugmesi } from './ui.js';
 
 export const SEKMELER = [
   { id: 'ozet', ad: 'Özet' },
@@ -42,7 +42,7 @@ export const SEKME_KARTLARI = {
   ozet: ['kiloOzet', 'yolculuk', 'kocNotu', 'buHafta', 'tutarlilik', 'rozet'], // 1202: tutarlılık oranı ve kayıt takvimi (js/kayitTakvim.js)
   kilo: ['kilo', 'harcama', 'uykuTarti', 'tarti'], // Diyetisyen denetimi: uyku ve tartı
   beslenme: ['kalori', 'denge', 'tabak', 'protein', 'cesitlilik', 'icgoruBeslenme', 'cay'], // Diyetisyen denetimi: tabak ve çeşitlilik
-  vucut: ['olcuRozet', 'olcu', 'nsv', 'kas', 'beden', 'hareket'],
+  vucut: ['sahne', 'olcuRozet', 'olcu', 'nsv', 'kas', 'beden', 'hareket'],
 };
 export function sekmeIcerigi(sekme, k) {
   return (SEKME_KARTLARI[sekme] || SEKME_KARTLARI.ozet).map((ad) => k[ad] || '').join('');
@@ -168,36 +168,52 @@ export function proteinOrtalamasi(s = store.get(), bugun = anahtar()) {
 }
 export function proteinKarti({ ort, gun }, hedef, dagilim = '') {
   return `
-    <section class="kart protein-kart" data-tur="protein-ort">
-      <div class="pk-bas"><h2>${simgeKutusu('protein', 32)}Protein ortalaması</h2>${ort != null ? `<span class="mini"><b>${sayi(ort)}</b> / ${sayi(hedef)} g</span>` : ''}</div>
-      ${ort != null ? `${mezura({ deger: ort, hedef, yazi: false, birim: 'g protein', konu: 'protein', etiketAd: `Günlük protein ortalaması ${sayi(ort)} g, hedef ${sayi(hedef)} g` })}
-      <p class="ikincil kucuk pk-not">${gun} gün ort.</p>${dagilim}` :'<p class="ikincil">Öğün yazdıkça günlük ortalaman burada.</p>'}
+    <section class="kart protein-kart prt-kart" data-tur="protein-ort">
+      <div class="kart-bas">${simgeKutusu('protein', 32)}<h2>Protein ortalaması</h2></div>
+      ${ort != null ? `<p class="prt-soz mini"><b>${sayi(ort)}</b> / ${sayi(hedef)} g<small class="pk-not">${gun} gün ort.</small></p>
+      ${mezura({ deger: ort, hedef, yazi: false, birim: 'g protein', konu: 'protein', etiketAd: `Günlük protein ortalaması ${sayi(ort)} g, hedef ${sayi(hedef)} g` })}${dagilim}` : '<p class="ikincil">Öğün yazdıkça günlük ortalaman burada.</p>'}
     </section>`;
 }
 
-// ---------- Vücut: ölçü değişim rozeti (Ö-07) ----------
-// İkinci ölçüsü olan her bölge: ad, son 4 ölçünün küçük çizgisi ve "ilk ölçümden" farkı (çip). Satıra dokununca alttaki
-// ölçü değişimi grafiği o bölgeye geçer. Kayıt modunda (hamilelik / emzirme) gösterilmez: bel ve karın büyümesi beklenir.
+// ---------- Vücut'un sahnesi: ölçü değişimi (Ö-07) ----------
+// İkinci ölçüsü olan her bölge kenardan çekilmiş bir mezura şerididir: boyu "ilk ölçümden" farkı kadar, her çentik 1 cm;
+// bütün şeritler aynı ölçekte, uzundan kısaya. En çok değişen bölge sahnenin büyük sözü. Şeride dokununca alttaki ölçü
+// değişimi grafiği o bölgeye geçer. Kayıt modunda (hamilelik / emzirme) gösterilmez: bel ve karın büyümesi beklenir.
 export function olcuDegisimleri(s = store.get()) {
   return BOLGELER.map((r) => {
     const l = (s.olcum || []).filter((o) => o[r.id] != null).map((o) => o[r.id]);
     return l.length >= 2 ? { id: r.id, ad: r.ad, fark: Math.round((l.at(-1) - l[0]) * 10) / 10, son4: l.slice(-4) } : null;
   }).filter(Boolean);
 }
-// K8: önce en çok değişen 4 bölge, tamamı "Tümü" ile (sıra yine bölge sırası)
+// K8: önce en çok değişen 4 bölge, tamamı "Tümü" ile
 export const OLCU_ROZET_KISA = 4;
+const kisaBolge = (ad) => ad.replace(/ \(.*\)$/, '');
 export function olcuRozetKarti(tumListe, { tum = false } = {}) {
   if (!tumListe.length) return '';
-  const secili = new Set([...tumListe].sort((a, b) => Math.abs(b.fark) - Math.abs(a.fark)).slice(0, OLCU_ROZET_KISA).map((x) => x.id));
-  const liste = tum ? tumListe : tumListe.filter((x) => secili.has(x.id));
+  const sirali = [...tumListe].sort((a, b) => Math.abs(b.fark) - Math.abs(a.fark));
+  const liste = tum ? sirali : sirali.slice(0, OLCU_ROZET_KISA);
+  const en = sirali.find((x) => x.fark < 0) || sirali[0], buyuk = Math.max(1, Math.abs(sirali[0].fark));
   return `
-    <section class="kart olcu-rozet-kart" data-tur="olcu-rozet">
-      <div class="kart-bas">${simgeKutusu('olcu', 32)}<h2>İlk ölçümden bu yana</h2></div>
-      <div class="liste">${liste.map((x) => `<button type="button" class="liste-ogesi olcu-satir" data-olcu-sec="${x.id}" aria-label="${esc(x.ad)}: ilk ölçümden ${isaretli(x.fark)} cm">
-        <span class="esnek"><b>${esc(x.ad)}</b></span>
-        ${miniBolge(x.son4, { renk: 'var(--g-bant)', genislik: 56, yukseklik: 22 })}
-        <span class="rozet ${x.fark < 0 ? '' : 'notr'}">${x.fark ? `${isaretli(x.fark)} cm` : 'değişmedi'}</span></button>`).join('')}</div>
-      ${tumListe.length > OLCU_ROZET_KISA ? `<button type="button" class="metin-dugme" style="margin-top:var(--b-1)" data-olcu-rozet-tum>${tum ? 'Daha az' : `Tümü (${tumListe.length})`}</button>` : ''}
+    <section class="genis olcu-rozet-kart" data-tur="olcu-rozet">
+      <div class="gok" data-gok="vucut">
+        <div class="sh-bas"><p class="sh-soz"><b>${ondalik(Math.abs(en.fark))}</b><small>${en.fark < 0 ? 'cm inceldi' : en.fark > 0 ? 'cm arttı' : 'cm fark'}</small></p>
+          <div class="sh-alt"><b>${esc(kisaBolge(en.ad))}</b><h2>İlk ölçümden bu yana</h2></div></div>
+        <div class="mz-liste">${liste.map((x, i) => `<button type="button" class="mz-satir${x.fark > 0 ? ' artan' : x.fark ? '' : ' ayni'}" data-olcu-sec="${x.id}" aria-label="${esc(x.ad)}: ilk ölçümden ${isaretli(x.fark)} cm" style="--u:${(Math.abs(x.fark) / buyuk).toFixed(3)};--n:${Math.max(0.5, Math.abs(x.fark))};--i:${i}">
+          <span class="mz-ad">${esc(kisaBolge(x.ad))}</span><span class="mz-yol"><i class="mz-serit"></i><b>${x.fark ? `${isaretli(x.fark)} cm` : 'değişmedi'}</b></span></button>`).join('')}</div>
+        ${tumListe.length > OLCU_ROZET_KISA ? `<button type="button" class="sahne-dugme mz-tum" data-olcu-rozet-tum>${tum ? 'Daha az' : `Tümü (${tumListe.length})`}</button>` : ''}
+      </div>
+    </section>`;
+}
+// Karşılaştıracak ikinci ölçü yokken sahne: sarılı duran mezura ve tek eylem. adet: 0 (hiç ölçü yok) ya da 1+
+export function olcuBasKarti(adet = 0) {
+  return `
+    <section class="genis olcu-bas-kart" data-tur="olcu-bas">
+      <div class="gok" data-gok="vucut">
+        <div class="sh-bas"><p class="sh-soz yazi"><b>${adet ? 'İlk ölçün hazır' : 'İlk ölçünü al'}</b></p>
+          <p class="sh-alt">${adet ? 'İkinci' : 'Sonraki'} ölçünde değişim burada.</p></div>
+        <div class="mz-liste" aria-hidden="true"><div class="mz-satir bos" style="--u:.94;--n:8"><span class="mz-yol"><i class="mz-serit"></i></span></div></div>
+        <a class="sahne-dugme" href="#/vucut">${ikon('mezura', 'k')} Ölç</a>
+      </div>
     </section>`;
 }
 
