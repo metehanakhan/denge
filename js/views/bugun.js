@@ -517,7 +517,10 @@ export function render(kok) {
       // Bardağa dokununca o bardağa kadar doldur / boşalt.
       const i = +br.dataset.bardak;
       const hedefMl = (i + 1) * bardak;
-      suEkle(tarih, (t.su >= hedefMl ? i * bardak : hedefMl) - t.su);
+      const fark = (t.su >= hedefMl ? i * bardak : hedefMl) - t.su;
+      suEkle(tarih, fark);
+      // Kolaylık turu: bardaklar dar (16 px); yanlış bardağa dokunmak birkaç bardağı birden değiştirir → geri alınabilsin
+      if (Math.abs(fark) > bardak) bildir(`Su ${ondalik((t.su + fark) / 1000)} L oldu`, { geriAl: () => suEkle(tarih, -fark) });
       return;
     }
     if (e.target.closest('[data-su-ayar]')) { suAyarAc(); return; }

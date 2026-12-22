@@ -449,6 +449,38 @@ if (typeof document !== 'undefined') {
   }, { passive: true });
 }
 
+// ---------- Kolaylık turu: − / + düğmesi basılı tutulunca tekrarlar (data-tekrarla) ----------
+// 1 kg değiştirmek 10 dokunuş istiyordu. Tekrar, düğmenin kendi tıklamasıdır: ekranların kodu değişmez.
+if (typeof document !== 'undefined') {
+  let bekle = 0, tekrar = 0, basilan = null, tekrarladi = false;
+  const birak = () => { clearTimeout(bekle); clearInterval(tekrar); basilan = null; };
+  document.addEventListener('pointerdown', (e) => {
+    const d = e.target.closest?.('[data-tekrarla]');
+    birak(); tekrarladi = false;
+    if (!d || d.disabled || (e.button || 0) !== 0) return;
+    basilan = d;
+    bekle = setTimeout(() => { tekrar = setInterval(() => { if (!basilan?.isConnected) { birak(); return; } tekrarladi = true; basilan.dispatchEvent(new CustomEvent('click', { bubbles: true, cancelable: true })); }, 80); }, 420);
+  }, { passive: true });
+  for (const o of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(o, birak, true);
+  // Bırakınca tarayıcının gönderdiği son tıklama fazladan bir adım atmasın
+  window.addEventListener('click', (e) => { if (tekrarladi && e.isTrusted && e.target.closest?.('[data-tekrarla]')) { tekrarladi = false; e.stopPropagation(); e.preventDefault(); } }, true);
+}
+
+// Kolaylık turu: form hatası alanın hemen altında yazılır (kaybolan bildirim klavyenin altında kalabiliyordu); yazınca kalkar.
+let hataNo = 0;
+export function alanHatasi(girdi, metin) {
+  const yer = girdi.closest('.adimlayici, .girdi-birim, .alan') || girdi;
+  let p = yer.parentElement.querySelector(':scope > .alan-hata');
+  if (!p) { p = document.createElement('p'); p.className = 'alan-hata'; p.id = `alan-hata-${++hataNo}`; p.setAttribute('role', 'alert'); yer.after(p); }
+  p.textContent = metin;
+  girdi.setAttribute('aria-invalid', 'true');
+  girdi.setAttribute('aria-describedby', p.id);
+  const kaldir = () => { p.remove(); girdi.removeAttribute('aria-invalid'); girdi.removeAttribute('aria-describedby'); };
+  girdi.addEventListener('input', kaldir, { once: true });
+  girdi.focus();
+  return kaldir;
+}
+
 // "1.562" / "114,8" / "%34,4" → sayı ve biçim
 function sayiCoz(metin) {
   const m = /^([^\d−-]*)([−-]?)([\d.]+(?:,\d+)?)(.*)$/s.exec(metin);

@@ -36,12 +36,14 @@ export function render(kok) {
   if (ortak.parametre('kartlar')) setTimeout(kartlarAc, 50);
 
   // 118/tema: Ayarlar yedi konuya ayrıldı (Profil ve hedef, Asistan, Hatırlatmalar, Sağlık bağlantısı ve adım, Görünüm,
-  // Veri ve yedek, Hakkında) ve Araçlar. Her satır: simge + kısa başlık + tek satır açıklama + sağda değer ya da anahtar.
+  // Veri ve yedek, Hakkında); Araçlar en üstte kutular. Her satır: simge + kısa başlık + tek satır açıklama + sağda değer ya da anahtar.
   // Üstte arama: yazdıkça satırlar süzülür; sonuç yoksa soruyu asistana sormak önerilir. Bütün grup çağrılarında en az
   // iki satır (Denetim 8 / C37 kuralı sürer). R9b: her satırda "Dolu kutu" simgesi (js/simgeler.js).
   const satir = (eylem, simge, baslik, alt, deger = '') => `<button class="liste-ogesi ds-satir" data-e="${eylem}">${simgeKutusu(simge, 36)}<span class="esnek"><b>${baslik}</b>${alt ? `<span>${alt}</span>` : ''}</span>${deger ? `<span class="ds-deger">${deger}</span>` : ''}${ikon('sag', 'k')}</button>`;
   // Anahtarlı satır (ayar yerinde değişir, alt sayfa açılmaz)
   const anahtarSatir = (ayar, simge, baslik, alt, acik) => `<label class="liste-ogesi ds-satir ds-anahtar">${simgeKutusu(simge, 36)}<span class="esnek"><b>${baslik}</b>${alt ? `<span>${alt}</span>` : ''}</span><span class="anahtar-dugme"><input type="checkbox" data-mb-ayar="${ayar}" ${acik ? 'checked' : ''} aria-label="${baslik}"><span></span></span></label>`;
+  // Araç kutusu: simge ve ad; sayı yalnız sıfırdan büyükse köşede
+  const kutu = (eylem, simge, baslik, say = 0) => `<button class="ds-satir ds-kutu" data-e="${eylem}">${simgeKutusu(simge, 40)}<b>${baslik}</b>${say ? `<span class="ds-say">${say}</span>` : ''}</button>`;
   const grup = (ad, ic, ek = '') => `<section class="ds-grup"${ek}><p class="ds-baslik">${ad}</p><div class="kart ds-kart"><div class="liste">${ic}</div></div></section>`;
   const yuklu = window.matchMedia('(display-mode: standalone)').matches;
   const harf = ((p.ad || 'D').trim().charAt(0) || 'D').toLocaleUpperCase('tr');
@@ -80,6 +82,19 @@ export function render(kok) {
       </section>
       <div class="ds-ara" role="search">${ikon('ara', 'k')}<input type="search" class="girdi" data-ds-ara placeholder="Ayar ara" aria-label="Ayarlarda ara" autocomplete="off" enterkeyhint="search"></div>
       <p class="ds-ara-bos" data-ds-ara-bos hidden><span>Bu adla bir ayar yok.</span>${sorDugmesi('', { metin: `${adEki('yonelme')} sor` })}</p>
+      ${/* Kolaylık turu: Araçlar dokuz satırla ayarların arasında, 1.800 px aşağıdaydı. Artık aramanın hemen altında üç sütun
+        kutu; arama ve tıklama aynı (ds-satir, data-e) */ ''}
+      <section class="ds-grup" data-ds-grup="araclar"><p class="ds-baslik">Araçlar</p><div class="ds-kutular">
+        ${kutu('planim', 'takvimOnay', 'Planım', planVar(s) ? `${gunlukIlerleme(anahtar(), s).biten}/${gunlukIlerleme(anahtar(), s).toplam}` : '')}
+        ${kutu('haftalik', 'haftalik', 'Haftalık menü')}
+        ${kutu('kutuphane', 'tencere', 'Hafif tarifler')}
+        ${kutu('tarifler', 'tarif', 'Tariflerim', (s.tarifler || []).length)}
+        ${kutu('yemeklerim', 'ogun', 'Yemeklerim', s.ozel.length)}
+        ${kutu('kartlar', 'kartlar', 'Bilgi kartları')}
+        ${kutu('beden', 'aski', 'Beden asistanı')}
+        ${kutu('magaza', 'canta', 'Mağazadayım')}
+        ${kutu('eger', 'eger', 'Eğer–o zaman planlarım', (s.egerPlanlari || []).length)}
+      </div>${yogunDurumu(anahtar(), s).acik ? `<div class="kart ds-kart"><div class="liste">${satir('yogun-kapat', 'hiz', 'Yoğun modu kapat', 'Normal sınırlara dön')}</div></div>` : ''}</section>
       <section class="ds-grup ds-asistan" data-ds-grup="asistan">
         <p class="ds-baslik">Asistan</p>
         <div class="kart ds-kart">
@@ -111,20 +126,9 @@ export function render(kok) {
         ${satir('gorunum', 'simge', 'Uygulama simgesi', '', SIMGELER.find((x) => x.id === simgeId(p.simge)).ad)}
         ${yerel() ? satir('widget', 'telefon', 'Ana ekran widget’ları', 'Kalori, su, öğün, asistan') : ''}
       </div></div></section>
-      ${kayitModu(p) ? ORUC_KAYIT : ramazanMi() ? '' : orucKart(s)}
     </div>
     <div class="yigin ds-yigin">
-      ${grup('Araçlar', `
-        ${satir('planim', 'takvimOnay', 'Planım', planVar(s) ? `${gunlukIlerleme(anahtar(), s).biten}/${gunlukIlerleme(anahtar(), s).toplam} adım` : '')}
-        ${yogunDurumu(anahtar(), s).acik ? satir('yogun-kapat', 'hiz', 'Yoğun modu kapat', 'Normal sınırlara dön') : ''}
-        ${satir('haftalik', 'haftalik', 'Haftalık menü', '')}
-        ${satir('kutuphane', 'tencere', 'Hafif tarifler', '')}
-        ${satir('tarifler', 'tarif', 'Tariflerim', '', sayi((s.tarifler || []).length))}
-        ${satir('yemeklerim', 'ogun', 'Yemeklerim', '', sayi(s.ozel.length))}
-        ${satir('beden', 'aski', 'Beden asistanı', '')}
-        ${satir('magaza', 'canta', 'Mağazadayım', '')}
-        ${satir('eger', 'eger', 'Eğer–o zaman planlarım', '', sayi((s.egerPlanlari || []).length))}
-        ${satir('kartlar', 'kartlar', 'Bilgi kartları', '', sayi(bilgiKartlari().length))}`)}
+      ${kayitModu(p) ? ORUC_KAYIT : ramazanMi() ? '' : orucKart(s)}
       ${grup('Veri ve yedek', `
         ${(() => {
           // Y1 yedek satırı: en yeni yedek ve durum; 14 günden eskiyse amber "Yedek eski", dokununca yedekler

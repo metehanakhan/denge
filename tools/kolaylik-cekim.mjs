@@ -86,6 +86,9 @@ for (const tema of ['koyu', 'acik'].filter((x) => !sTema || x === sTema)) {
       await dokun('.menu-arti'); await cek('yemek-1-arti');
       await dokun('[data-hizli="ogun"]', 1500); await cek('yemek-2-secici'); await cek('yemek-2-secici-tam', { tam: true });
       await yaz('[data-ara]', 'mercimek'); await cek('yemek-3-arama');
+      await yaz('[data-ara]', '2 yumurta, 1 simit, 2 çay'); await cek('yemek-3b-miktarli-arama');
+      if (await js("return !!document.querySelector('[data-anla-ekle]')")) { await dokun('[data-anla-ekle]', 600); await cek('yemek-3c-miktarli-eklendi'); }
+      await yaz('[data-ara]', 'mercimek');
       await dokun('.sayfa [data-besin]', 1200); await cek('yemek-4-ayrinti');
       await kapat(); await ac('ogunler'); await dokun('[data-ekle="aksam"]', 1200);
       await yaz('[data-ara]', 'zzqx'); await cek('yemek-5-bulunamadi');
@@ -103,6 +106,7 @@ for (const tema of ['koyu', 'acik'].filter((x) => !sTema || x === sTema)) {
       await say('tartiAc(a)'); await cek('kayit-tarti');
       await yaz('.sayfa [data-kg]', '9'); await dokun('.sayfa [data-kaydet]', 400); await cek('kayit-tarti-hatali');
       await yaz('.sayfa [data-kg]', '105,2'); await dokun('.sayfa [data-kaydet]', 500); await cek('kayit-tarti-sonra');
+      await say('tartiAc(a)'); await yaz('.sayfa [data-kg]', '65'); await dokun('.sayfa [data-kaydet]', 400); await cek('kayit-tarti-uzak'); await kapat();
       await say('hareketAc(a)'); await cek('kayit-hareket'); await kapat();
       await say('adimAc(a)'); await cek('kayit-adim'); await kapat();
       await say('suAyarAc()'); await cek('kayit-su-ayar'); await kapat();

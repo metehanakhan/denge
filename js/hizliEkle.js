@@ -6,17 +6,17 @@
 // docs/KOORDINATOR_NOTLARI.md, Sıra 14).
 import { store, anahtar, gun } from './store.js';
 import { ortak } from './ortak.js';
-import { sayfaAc, bildir, sayi, ikon } from './ui.js';
-import { disaridaSecili, aksamAyrilan, kayitModu, ogrenmeHaftasi } from './calc.js';
+import { sayfaAc, bildir, sayi, ondalik, ikon } from './ui.js';
+import { disaridaSecili, aksamAyrilan, kayitModu, ogrenmeHaftasi, suHedefi } from './calc.js';
 import { simgeKutusu } from './simgeler.js';
 import { hizliCipleri, DISARIDA, hizliEkleAc as hizliKaloriAc, yemekEkleAc } from './yemekSec.js';
 
 const SECENEK = [
-  { id: 'ogun', ad: 'Öğün', alt: 'Ara ya da tek satırda yaz', simge: 'ogun' },
+  { id: 'ogun', ad: 'Yemek', alt: 'Ara, yaz ya da barkod okut', simge: 'ogun' },
   { id: 'su', ad: 'Bir bardak su', alt: 'Hemen eklenir', simge: 'su' },
-  { id: 'tarti', ad: 'Tartı', alt: 'Sabah, aç karnına', simge: 'kilo' },
-  { id: 'olcu', ad: 'Ölçü', alt: 'Boyun, bel, karın, kalça', simge: 'olcu' },
-  { id: 'egzersiz', ad: 'Egzersiz', alt: 'Yürüyüş, antrenman', simge: 'alev' },
+  { id: 'tarti', ad: 'Kilo', alt: 'Tartını yaz', simge: 'kilo' },
+  { id: 'olcu', ad: 'Ölçü', alt: 'Bel, karın, kalça', simge: 'olcu' },
+  { id: 'egzersiz', ad: 'Hareket', alt: 'Yürüyüş, spor', simge: 'alev' },
   // Beden cilası: kayıt değil araç; tek dokunuşla "Bu ürüne bak" (ürüne göre beden). Hamilelik ve emzirmede de açık
   // (asistanda kilo ve hedef dili yok; hamile-tarama denetler).
   { id: 'beden', ad: 'Bu ürüne bak', alt: 'Ürünün ölçüsüyle bedenini bul', simge: 'aski', ton: { r1: '#FF9A6B', r2: '#FF5E62' } },
@@ -24,12 +24,16 @@ const SECENEK = [
 
 export function hizliEkleAc() {
   const tarih = ortak.gun || anahtar();
+  // Kolaylık turu: bütün seçenekler tek ekrana sığar (küçük telefonda hazır kaloriler alta kaçıyordu); su kutusu bugünkü
+  // durumu, tartı kutusu bugünkü kiloyu söyler
+  const s = store.get(), g = s.gunler[tarih], bugunKg = s.tarti.find((x) => x.t === tarih)?.kg;
+  const durum = { su: `${ondalik((g?.su || 0) / 1000)} / ${ondalik(suHedefi(s.profil, g) / 1000)} L`, tarti: bugunKg ? `${ondalik(bugunKg)} kg yazıldı` : '' };
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Ne eklemek istersin?',
     sinif: 'hizli-sayfa',
     icerik: `${tarih === anahtar() ? `<div class="cip-sira hizli-plan"><button class="cip" data-disarida aria-pressed="${disaridaSecili(tarih) && !yalnizRehber(tarih)}">${ikon('ogun', 'k')}${DISARIDA_CIP}</button></div>` : ''}
-      <div class="hizli-izgara">${SECENEK.map((x) => `<button class="hizli-secenek${x.id === 'beden' ? ' hizli-arac' : ''}" data-hizli="${x.id}">${simgeKutusu(x.simge, 48, x.ton)}<b>${x.ad}</b><span>${x.alt}</span></button>`).join('')}</div>
-      <p class="hizli-baslik">Hızlı ekle</p>
+      <div class="hizli-izgara">${SECENEK.map((x) => `<button class="hizli-secenek${x.id === 'beden' ? ' hizli-arac' : ''}" data-hizli="${x.id}">${simgeKutusu(x.simge, 40, x.ton)}<b>${x.ad}</b><span>${durum[x.id] || x.alt}</span></button>`).join('')}</div>
+      <p class="hizli-baslik">Yalnız kalorisini yaz</p>
       <div class="cip-sira hizli-kcal" role="group" aria-label="Hızlı kalori">${hizliCipleri()}</div>`,
   });
   sayfa.addEventListener('click', async (e) => {
@@ -45,7 +49,7 @@ export function hizliEkleAc() {
     kapat();
     const ne = b.dataset.hizli;
     if (ne === 'ogun') yemekEkleAc({ tarih });
-    else if (ne === 'su') { const m = await import('./sayfalar.js'); const bardak = store.get().profil.bardak || 250; m.suEkle(tarih, bardak); bildir(`${bardak} ml su eklendi`); }
+    else if (ne === 'su') { const m = await import('./sayfalar.js'); const bardak = store.get().profil.bardak || 250; m.suEkle(tarih, bardak); bildir(`${bardak} ml su eklendi`, { geriAl: () => m.suEkle(tarih, -bardak) }); }
     else if (ne === 'tarti') (await import('./sayfalar.js')).tartiAc(tarih);
     else if (ne === 'olcu') { const m = await import('./views/vucut.js'); m.bolgeAc(m.TEMEL_BOLGELER[0], { sirali: true, liste: m.TEMEL_BOLGELER }); }
     else if (ne === 'egzersiz') (await import('./sayfalar.js')).hareketAc(tarih);

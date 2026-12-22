@@ -78,13 +78,13 @@ test('kategori sayfası: alt kategori süzer, kaydırınca kart gelir, "+" seçi
   const g = await ogunSay();
   assert.deepEqual(g.kahvalti, [id]);
   assert.deepEqual(g.aksam, []);
-  assert.match(await js(`return document.body.textContent`), /Kahvaltı'ya eklendi/);
+  assert.match(await js(`return document.body.textContent`), /Kahvaltıya eklendi/);
   // Karta dokununca ayrıntı ya da porsiyon sayfası açılır (öğün yine kahvaltı)
   const once = await js(`return document.querySelectorAll('.sayfa').length`);
   await js(`${sonSayfa}.querySelector('.kt-kart .kt-kart-ana').click(); return 1;`);
   for (let i = 0; i < 30 && (await js(`return document.querySelectorAll('.sayfa').length`)) === once; i++) await bekle(100);
   assert.equal(await js(`return document.querySelectorAll('.sayfa').length`), once + 1);
-  assert.match(await js(`return ${sonSayfa}.textContent`), /Kahvaltı'ya ekle/);
+  assert.match(await js(`return ${sonSayfa}.textContent`), /Kahvaltıya ekle/);
 });
 
 test('hazır menü ve süzgeçler (1.20.1): menü ayrıntısından hepsi eklenir; iki süzgeç birlikte, sayı canlı, × ile kaldırılır', { skip: atla }, async () => {
