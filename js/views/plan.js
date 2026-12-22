@@ -4,7 +4,7 @@
 // kurallar, tahlil, yogun-mod, ice-aktar. Hamilelik ve emzirmede (kayıt modu) kalori hedefi, aşama, oruç, yeme penceresi
 // ve yoğun mod gösterilmez (tools/hamile-tarama.mjs).
 import { store, anahtar } from '../store.js';
-import { sayfaAc, onayla, bildir, esc, sayi, ondalik, ikon, titret, sepetCizimi } from '../ui.js';
+import { sayfaAc, onayla, bildir, esc, sayi, ondalik, ikon, titret, sepetCizimi, azHareket } from '../ui.js';
 import { simgeKutusu, simgeGlif, SIMGELER } from '../simgeler.js';
 import { kocKarti } from '../kocKarti.js';
 import { kayitModu, planGunleri } from '../calc.js';
@@ -133,20 +133,32 @@ function anaHtml(bolum) {
       ${sa && sa.durum !== 'bitti' ? `<b class="pl-ust-saat">${esc(sa.adim.saat)}</b>` : ''}
       <b class="pl-ust-ad">${esc(kisa(adim, 60))}</b>
       <span class="pl-ust-plan">${esc(kisa(P.sadeBaslik(s.plan.ad) || 'Planım', 56))}</span>
-      ${gunSeridi(P.gunAdimlari(t, s), t, sa, s)}
-    </section>` : ''}
+    </section>${gunDilimleri(P.gunAdimlari(t, s), t, sa, s)}` : ''}
     <div class="pl-bolum yigin" data-pl-bolum-ic="${bolum}">${(BOLUM_HTML[bolum] || BOLUM_HTML.bugun)(s, t)}</div>`;
 }
 
-// Günün göğü: şafaktan geceye şerit; her adım kendi saatinde bir kapsül, yapılan dolu, sıradaki uzun
-function gunSeridi(l, t, sa, s) {
+// Günün dört dilimi: her kutu kendi göğünde; içinde o saatlerin adımları, yapılan beyaz, kutu yapıldıkça dolar
+const GOK_ISIN = '<path d="M20 4v5M8.7 8.7l3.5 3.5M31.3 8.7l-3.5 3.5M4 20h5M31 20h5"/>';
+const DILIMLER = [
+  { id: 'sabah', ad: 'Sabah', bas: 240, r: '#FFC56B,#F08A24', gok: `<circle cx="20" cy="20" r="7.5"/>${GOK_ISIN}<path class="yer" d="M2 21h36v19H2z"/><path d="M5 26h30"/>` },
+  { id: 'ogle', ad: 'Öğle', bas: 660, r: '#8CD0FF,#2F86EA', gok: `<circle cx="20" cy="20" r="7.5"/>${GOK_ISIN}<path d="M8.7 31.3l3.5-3.5M31.3 31.3l-3.5-3.5M20 31v5"/>` },
+  { id: 'aksam', ad: 'Akşam', bas: 1020, r: '#FF9FA8,#DC4569', gok: '<circle cx="20" cy="22" r="10"/><path class="yer" d="M2 22h36v18H2z"/><path d="M5 26h30M10 32h20"/>' },
+  { id: 'gece', ad: 'Gece', bas: 1260, r: '#B9A6FF,#6A4BE0', gok: '<path class="ay" d="M30 25.5A12.5 12.5 0 1 1 17 7a10 10 0 0 0 13 18.5z"/>' },
+];
+const dilimBul = (saat) => { const dk = P.saatDk(saat) ?? 0; return (DILIMLER.filter((d) => d.bas <= dk).at(-1) || DILIMLER[3]).id; };
+function gunDilimleri(l, t, sa, s, onizleme = false) {
   if (l.length < 2) return '';
-  const bas = P.saatDk(l[0].saat), rel = (x) => (P.saatDk(x) - bas + 1440) % 1440;
-  const son = Math.max(60, ...l.map((a) => rel(a.saat)));
-  const yer = (x) => `${(3 + (rel(x) / son) * 94).toFixed(1)}%`;
-  const saatler = [l[0].saat, ...['12:00', '18:00'].filter((x) => rel(x) > son * .16 && rel(x) < son * .84), l.at(-1).saat];
-  return `<div class="pl-gok" aria-hidden="true"><div class="pl-gok-yol">${l.map((a) => `<i class="${P.isaretli(t, a.id, s) ? 'bitti' : sa?.durum !== 'bitti' && sa?.adim?.id === a.id ? 'simdi' : ''}" style="left:${yer(a.saat)}"></i>`).join('')}</div>
-    <div class="pl-gok-saat">${saatler.map((x, i) => `<span class="${i === 0 ? 'ilk' : i === saatler.length - 1 ? 'son' : ''}" style="left:${yer(x)}">${esc(x)}</span>`).join('')}</div></div>`;
+  const simdi = !onizleme && sa && sa.durum !== 'bitti' ? dilimBul(sa.adim.saat) : '';
+  const dolu = DILIMLER.map((d) => ({ d, a: l.filter((x) => dilimBul(x.saat) === d.id) })).filter((x) => x.a.length);
+  return `<div class="pl-dilimler">${dolu.map(({ d, a }) => {
+    const b = onizleme ? 0 : a.filter((x) => P.isaretli(t, x.id, s)).length;
+    const [r1, r2] = d.r.split(',');
+    const et = onizleme ? 'div' : 'button';
+    return `<${et} class="pl-dilim rk${d.id === simdi ? ' simdi' : ''}" style="--r1:${r1};--r2:${r2}" ${onizleme ? '' : `type="button" data-pl-dilim="${d.id}" aria-label="${d.ad}: ${a.length} adımın ${b} tanesi yapıldı"${d.id === simdi ? ' aria-current="true"' : ''}`}>${b ? `<i class="pg-dolu" style="--o:${Math.round((b / a.length) * 100)}%" aria-hidden="true"></i>` : ''}
+      <span class="pl-dl-ad">${d.ad}</span><svg class="pl-dl-gok" viewBox="0 0 40 40" aria-hidden="true">${d.gok}</svg>
+      <span class="pl-dl-say">${onizleme ? `<b>${a.length}</b> adım` : `<b>${b}</b>/${a.length}`}</span>
+      <span class="pl-dl-is" aria-hidden="true">${a.map((x) => `<i class="${!onizleme && P.isaretli(t, x.id, s) ? 'bitti' : ''}">${glif(TUR_SIMGE[x.tur] || 'takvimOnay', 18)}</i>`).join('')}</span></${et}>`;
+  }).join('')}</div>`;
 }
 
 const notKarti = (u) => kocKarti({ seviye: 'bilgi', simge: u.tur === 'kalori' ? 'alev' : u.tur === 'kayit' ? 'bebek' : 'kalp', ust: 'Güvenli sınır', baslik: u.tur === 'kalori' ? 'Hedefin güvenli sınıra çekildi' : 'Bu bölümler gizli', metin: esc(u.metin), kompakt: true });
@@ -197,7 +209,7 @@ const BOLUM_HTML = {
           const bitti = P.isaretli(t, a.id, s);
           const durum = bitti ? 'bitti' : sa?.adim?.id === a.id ? 'simdi' : '';
           const ac = kayitTemiz(a.aciklama, kayit);
-          return `<li class="pl-adim ${durum}" style="${renk(TUR_SIMGE[a.tur])}">
+          return `<li class="pl-adim ${durum}" data-dilim="${dilimBul(a.saat)}" style="${renk(TUR_SIMGE[a.tur])}">
             <span class="pl-saat">${esc(a.saat)}${a.bitis ? `<small>${esc(a.bitis)}</small>` : ''}</span>
             <div class="pl-blok rk">
               <span class="pl-nokta" aria-hidden="true">${glif(TUR_SIMGE[a.tur] || 'takvimOnay', 24)}</span>
@@ -363,6 +375,13 @@ async function tiklama(e, { bolumSec: sec, kapat }) {
     sec(x.dataset.plBolum);
     const gr = x.dataset.plGrup;
     if (gr) setTimeout(() => acikSayfa?.sayfa?.querySelector(`[data-pl-grup-ic="${gr}"]`)?.scrollIntoView?.({ block: 'start', behavior: 'smooth' }), 60);
+    return;
+  }
+  if ((x = el('[data-pl-dilim]'))) {
+    const l = [...(acikSayfa?.sayfa?.querySelectorAll(`.pl-adim[data-dilim="${x.dataset.plDilim}"]`) || [])];
+    const hedef = l.find((y) => !y.classList.contains('bitti')) || l[0];
+    hedef?.scrollIntoView?.({ block: 'center', behavior: azHareket() ? 'auto' : 'smooth' });
+    hedef?.querySelector('.pl-tik')?.focus?.({ preventScroll: true });
     return;
   }
   if ((x = el('[data-pl-tik]'))) {
@@ -540,8 +559,8 @@ export function olusturOnizle(cevaplar = {}) {
         <small>${esc(kaynak)}</small>
         <h3>${esc(pl.ad)}</h3>
         ${!kayit && pl.hedefler.kcal ? `<p>Günde <b>${aralik(pl.hedefler.kcal)} kcal</b>, protein <b>${aralik(pl.hedefler.protein)} g</b>.</p>` : ''}
-        ${gunSeridi(pl.akis, anahtar(), null, s)}
       </section>
+      ${gunDilimleri(pl.akis, anahtar(), null, s, true)}
       ${sayiKutulari([[n.rutin, 'rutin adımı', 'saat'], [n.ogun, 'öğün seçeneği', 'ogun'], [n.alisveris, 'alışveriş', 'canta']])}
       <section class="pl-akis-kutu"><h3 class="pl-baslik">Günün akışı</h3>
         <ol class="pl-akis pl-akis-kisa">${pl.akis.slice(0, 14).map((a) => `<li class="pl-adim" style="${renk(TUR_SIMGE[a.tur])}"><span class="pl-saat">${esc(a.saat)}</span><div class="pl-blok rk"><span class="pl-nokta" aria-hidden="true">${glif(TUR_SIMGE[a.tur] || 'takvimOnay', 24)}</span><div class="pl-adim-metin"><b>${esc(a.baslik)}</b></div></div></li>`).join('')}</ol>
