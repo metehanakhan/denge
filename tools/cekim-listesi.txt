@@ -1,2 +1,3 @@
 # GEÇİCİ: eski kalan ekranlar
-node tools/eski-kalan-cekim.mjs sonra --sadece planim-*
+node tools/eski-kalan-cekim.mjs sonra --sadece planim-bugun,planim-alisveris,planim-takviye,planim-tahlil,plan30*
+node tools/eski-kalan-cekim.mjs sonra --en 360 --tema gece --sadece planim-*,plan30*

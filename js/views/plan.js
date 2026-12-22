@@ -17,12 +17,14 @@ const BOLUMLER = [
   ['bugun', 'Bugün'], ['ogunler', 'Öğünler'], ['takviye', 'Takviye'], ['alisveris', 'Alışveriş'],
   ['asamalar', 'Aşamalar'], ['kurallar', 'Kurallar'], ['tahlil', 'Tahlil'], ['yogun-mod', 'Yoğun mod'],
 ];
-const TUR_SIMGE = { su: 'su', takviye: 'ilac', hareket: 'adim', ogun: 'ogun', icecek: 'su', oruc: 'oruc', uyku: 'saat', diger: 'takvimOnay' };
-const ANTRENMAN_SIMGE = { kuvvet: 'spor', yuruyus: 'adim', kardiyo: 'alev', dinlenme: 'saat' };
+const TUR_SIMGE = { su: 'su', takviye: 'ilac', hareket: 'adim', ogun: 'ogun', icecek: 'su', oruc: 'oruc', uyku: 'gorunum', diger: 'takvimOnay' };
+const ANTRENMAN_SIMGE = { kuvvet: 'spor', yuruyus: 'adim', kardiyo: 'alev', dinlenme: 'gorunum' };
 // Kayıt modunda gösterilmeyen satırlar (oruç, pencere, kalori açığı)
 // Bölümün rengi ve çipindeki simge; sayfa her bölümde o renge döner
 const BOLUM_SIMGE = { bugun: 'takvimOnay', ogunler: 'ogun', takviye: 'ilac', alisveris: 'canta', asamalar: 'kilo', kurallar: 'aski', tahlil: 'kalp', 'yogun-mod': 'hiz' };
 const CIP_SIMGE = { ...BOLUM_SIMGE, kurallar: 'tarif' };
+// Uyku: mor gece rengi, ay çizimi
+const glif = (ad, boy) => simgeGlif(ad === 'gorunum' ? 'oruc' : ad, boy);
 const renk = (ad) => `--r1:${(SIMGELER[ad] || SIMGELER.takvimOnay).r1};--r2:${(SIMGELER[ad] || SIMGELER.takvimOnay).r2}`;
 const TIK = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 // Malzeme metninden fotoğraf (uygulamanın kendi görselleri): yalnız adı açıkça geçen yiyecek; bulunmazsa görsel konmaz
@@ -160,6 +162,12 @@ function yogunKarti(s, t) {
   return '';
 }
 
+// Alışveriş kutuları: uzun metin ya da çok görsel bütün satırı alır; satırda tek kalan kısa kutu da genişler (boşluk kalmaz)
+function alisDizi(ogeler) {
+  const l = ogeler.map((x) => { const f = gidaGorselleri(x.metin, 4); return { x, f, uzun: x.metin.length > 30 || f.length > 2 }; });
+  for (let i = 0; i < l.length; i++) { if (l[i].uzun) continue; if (l[i + 1] && !l[i + 1].uzun) i++; else l[i].uzun = true; }
+  return l;
+}
 const BOLUM_HTML = {
   bugun(s, t) {
     const kayit = kayitModu(s.profil);
@@ -171,8 +179,8 @@ const BOLUM_HTML = {
     const hat = s.plan.hatirlatma || {};
     const anSimge = ANTRENMAN_SIMGE[an?.tur] || 'spor';
     const anHtml = an ? `<section class="pl-antrenman rk" style="${renk(anSimge)}">
-        <span class="pl-an-simge" aria-hidden="true">${simgeGlif(anSimge, 132)}</span>
-        <small>${esc(gunAd)} hareketi</small><b>${esc(an.baslik)}</b>
+        <span class="pl-an-simge" aria-hidden="true">${glif(anSimge, 132)}</span>
+        <small>${esc(gunAd)} hareketi</small><b>${esc(an.baslik.replace(/\s+\.$/, ''))}</b>
         ${an.dakika ? `<p class="pl-an-dk"><b>${sayi(an.dakika)}</b> dakika</p>` : ''}
         ${an.saat || an.adim ? `<p class="pl-an-ek">${[an.saat || '', an.adim ? `${sayi(an.adim)} adım` : ''].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join('')}</p>` : ''}
         ${an.aciklama ? `<p class="pl-an-not">${esc(an.aciklama)}</p>` : ''}${an.doktor && !/doktor/i.test(an.baslik) ? '<p class="pl-an-not">Süresini ve türünü doktorunla belirle.</p>' : ''}
@@ -192,7 +200,7 @@ const BOLUM_HTML = {
           return `<li class="pl-adim ${durum}" style="${renk(TUR_SIMGE[a.tur])}">
             <span class="pl-saat">${esc(a.saat)}${a.bitis ? `<small>${esc(a.bitis)}</small>` : ''}</span>
             <div class="pl-blok rk">
-              <span class="pl-nokta" aria-hidden="true">${simgeGlif(TUR_SIMGE[a.tur] || 'takvimOnay', 24)}</span>
+              <span class="pl-nokta" aria-hidden="true">${glif(TUR_SIMGE[a.tur] || 'takvimOnay', 24)}</span>
               <div class="pl-adim-metin">
                 ${durum === 'simdi' ? `<small class="pl-simdi">${sa.durum === 'simdi' ? 'Şimdi' : 'Sırada'}</small>` : ''}
                 <b>${esc(a.baslik)}</b>${ac ? `<span>${esc(ac)}</span>` : ''}
@@ -233,7 +241,7 @@ const BOLUM_HTML = {
 
   takviye(s) {
     return `${kocKarti({ seviye: 'saglik', simge: 'ilac', ust: 'Hatırlatma', baslik: 'Yalnız hatırlatırız', metin: esc(P.TAKVIYE_NOTU), kompakt: true })}
-      <div class="pl-takviyeler">${s.plan.takviyeler.map((x) => `<article class="pl-takviye rk" style="${renk('ilac')}"><i class="pl-kapsul" aria-hidden="true"></i>
+      <div class="pl-takviyeler">${s.plan.takviyeler.map((x, i) => `<article class="pl-takviye rk" style="${renk(['kilo', 'su', 'gorunum', 'ilac'][i % 4])}"><i class="pl-kapsul" aria-hidden="true"></i>
         ${x.saatler?.length ? `<p class="pl-tk-saat">${esc(x.saatler.join(', '))}</p>` : ''}<b>${esc(x.ad)}</b>${x.doz ? `<span class="pl-tk-doz">${esc(x.doz)}</span>` : ''}${x.not ? `<span>${esc(x.not)}</span>` : ''}${x.oneri ? '<span class="pl-tk-oneri">Planındaki ek öneri; başlamadan önce doktoruna sor.</span>' : ''}</article>`).join('')}</div>`;
   },
 
@@ -247,7 +255,7 @@ const BOLUM_HTML = {
         <span>Liste her pazartesi kendiliğinden sıfırlanır.</span>
         <button class="pl-hap" data-pl-alis-sifirla ${al ? '' : 'disabled'}>Sıfırla</button></div>${sepet}</section>
       ${l.map((g) => `<section class="pl-grup"><h3 class="pl-baslik">${esc(g.grup)}</h3><div class="pl-alis-izgara">
-        ${g.ogeler.map((x) => { const f = gidaGorselleri(x.metin, 4); return `<button class="pl-alis${x.metin.length > 30 || f.length > 2 ? ' uzun' : ''}${f.length ? '' : ' yazi'}" data-pl-alis="${esc(x.id)}" aria-pressed="${!!x.alindi}">${gorseller(f, 'pl-alis-foto')}<span>${esc(x.metin)}</span><i class="pl-kutu" aria-hidden="true">${TIK}</i></button>`; }).join('')}
+        ${alisDizi(g.ogeler).map(({ x, f, uzun }) => `<button class="pl-alis${uzun ? ' uzun' : ''}${f.length ? '' : ' yazi'}" data-pl-alis="${esc(x.id)}" aria-pressed="${!!x.alindi}">${gorseller(f, 'pl-alis-foto')}<span>${esc(x.metin)}</span><i class="pl-kutu" aria-hidden="true">${TIK}</i></button>`).join('')}
       </div></section>`).join('')}`;
   },
 
@@ -291,7 +299,7 @@ const BOLUM_HTML = {
     const es = P.tahlilEsle(k);
     const n = Object.keys(es).length;
     return `${kocKarti({ seviye: 'bilgi', simge: 'kalp', ust: 'Kontrollerim', baslik: 'Değerlerin yorumunu doktorun yapar', metin: n ? `Bu değerlerden ${sayi(n)} tanesini Kontrollerim’deki kan tahliline aktarabilirsin; zaman içindeki değişimi orada görürsün.` : 'Bu değerleri Kontrollerim’deki kan tahliline elle girebilirsin.', eylemler: [n ? { ad: 'Kontrollerim’e aktar', birincil: true, attr: 'data-pl-tahlil-aktar' } : null, { ad: 'Kontrollerim’i aç', attr: 'data-pl-tahlil-ac' }], kompakt: true })}
-      <div class="pl-tahliller">${k.map((x) => `<div class="pl-tahlil${x.deger == null ? ' yazi' : ''}"><b>${esc(x.ad)}</b><p class="pl-deger">${x.deger != null ? `${esc(String(x.deger).replace('.', ','))} <small>${esc(x.birim || '')}</small>` : esc(kisa(x.metin || '', 24))}</p>${x.tarih ? `<span>${esc(x.tarih.split('-').reverse().join('.'))}</span>` : ''}</div>`).join('')}</div>`;
+      <div class="pl-tahliller">${k.map((x) => `<div class="pl-tahlil${x.deger == null ? ' yazi' : ''}"><b>${esc(x.ad)}</b><p class="pl-deger">${x.deger != null ? `${esc(String(x.deger).replace('.', ','))} <small>${esc(x.birim || '')}</small>` : esc(kisa(x.metin || x.not || '', 24))}</p>${x.tarih ? `<span>${esc(x.tarih.split('-').reverse().join('.'))}</span>` : ''}</div>`).join('')}</div>`;
   },
 
   'yogun-mod'(s, t) {
@@ -327,21 +335,21 @@ function yogunOnayHtml(s, t, kosullar, yeniden) {
     <p>4. ve 8. haftada kısa bir kontrol, 12. haftada normal moda dönüş ya da yeniden onay. Haftada vücut ağırlığının %1,5’inden hızlı kayıp iki hafta sürerse normal moda dönmeni öneririm.</p>
   </section>
   <section class="pl-risk"><h4>Olası riskler</h4><ul class="pl-madde">${P.YOGUN_RISKLER.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></section>
-  <section class="pl-risk iyi"><h4>Koşullar</h4>${kosullar}</section>
+  <section class="pl-risk"><h4>Koşullar</h4>${kosullar}</section>
   <p class="pl-doktor">${simgeKutusu('kalpAcil', 36)}<b>Başlamadan önce doktorunla bir kontrol önerilir.</b></p>
   <div class="pl-dugmeler"><button class="dugme tam" data-pl-yogun-ac>Anladım, yoğun modu aç</button><button class="dugme ikincil-d tam" data-pl-bolum="bugun">Vazgeç</button></div>`;
 }
 
 function secenekHtml(x, gr, yendi) {
   const m = x.makro || {};
-  const tah = m.tahmini ? 'yaklaşık ' : '';
+  const tah = m.tahmini ? '<span>yaklaşık</span> ' : '';
   const mz = (x.malzemeler || []).map((z) => z.metin || [z.miktar, z.ad].filter(Boolean).join(' '));
   const f = gidaGorselleri(mz.length ? mz.join(' , ') : x.ad);
   const kal = { p: (m.p || 0) * 4, k: (m.k || 0) * 4, y: (m.y || 0) * 9 };
   return `<article class="pl-secenek${yendi ? ' yendi' : ''}">
     <div class="pl-sofra">${f.length ? gorseller(f, 'pl-sofra-ic') : `<span aria-hidden="true">${simgeGlif('ogun', 56)}</span>`}${x.disarida ? '<small>Dışarıda</small>' : x.dk ? `<small>${sayi(x.dk)} dk</small>` : ''}</div>
     <b class="pl-sec-ad">${esc(x.ad)}</b>
-    ${m.kcal ? `<p class="pl-kcal"><b>${tah}${sayi(m.kcal)}</b> kcal</p>${kal.p + kal.k + kal.y ? `<div class="pl-oran" aria-hidden="true">${['p', 'k', 'y'].filter((a) => kal[a]).map((a) => `<i class="${a}" style="flex-grow:${Math.round(kal[a])}"></i>`).join('')}</div>
+    ${m.kcal ? `<p class="pl-kcal">${tah}<b>${sayi(m.kcal)}</b> kcal</p>${kal.p + kal.k + kal.y ? `<div class="pl-oran" aria-hidden="true">${['p', 'k', 'y'].filter((a) => kal[a]).map((a) => `<i class="${a}" style="flex-grow:${Math.round(kal[a])}"></i>`).join('')}</div>
     <p class="pl-makro">${m.p ? `<span class="p">P ${sayi(m.p)} g</span>` : ''}${m.k ? `<span class="k">K ${sayi(m.k)} g</span>` : ''}${m.y ? `<span class="y">Y ${sayi(m.y)} g</span>` : ''}</p>` : ''}` : ''}
     ${mz.length ? `<ul class="pl-malzeme">${mz.map((z) => `<li>${esc(z)}</li>`).join('')}</ul>` : ''}
     <button class="dugme ${yendi ? 'ikincil-d' : ''} tam" data-pl-yedim="${gr}|${esc(x.id)}">${yendi ? 'Bugün yazıldı, bir daha ekle' : 'Bunu yedim'}</button>
@@ -428,7 +436,7 @@ async function hatirlatmaAc() {
     const l = s.plan.akis.filter((a) => !(gizli && a.tur === 'oruc'));
     return `<p class="pl-aciklama">${destek ? 'Seçtiğin adımlar için o saatte bildirim gelir. Gün başına en çok 10.' : 'Bildirimler yalnız telefona kurulan uygulamada (APK) çalışır. Seçimlerin saklanır.'}</p>
       <div class="pl-hatlar">${l.map((a) => `<button class="pl-hat rk" style="${renk(TUR_SIMGE[a.tur])}" data-pl-hat="${esc(a.id)}" role="switch" aria-checked="${!!hat[a.id]}">
-        ${simgeGlif(TUR_SIMGE[a.tur] || 'takvimOnay', 24)}<span class="pl-saat-k">${esc(a.saat)}</span><b>${esc(a.baslik)}</b><span class="pl-anahtar" aria-hidden="true"><i></i></span></button>`).join('')}</div>`;
+        ${glif(TUR_SIMGE[a.tur] || 'takvimOnay', 24)}<span class="pl-saat-k">${esc(a.saat)}</span><b>${esc(a.baslik)}</b><span class="pl-anahtar" aria-hidden="true"><i></i></span></button>`).join('')}</div>`;
   };
   const { sayfa } = sayfaAc({ baslik: 'Hatırlatmalar', sinif: 'tam-boy pl-alt-sayfa as as-hatirlatma', icerik: `<div data-pl-hat-ic>${ciz()}</div>` });
   const ic = sayfa.querySelector('[data-pl-hat-ic]');
@@ -538,7 +546,7 @@ export function olusturOnizle(cevaplar = {}) {
       </section>
       ${sayiKutulari([[n.rutin, 'rutin adımı', 'saat'], [n.ogun, 'öğün seçeneği', 'ogun'], [n.alisveris, 'alışveriş', 'canta']])}
       <section class="pl-akis-kutu"><h3 class="pl-baslik">Günün akışı</h3>
-        <ol class="pl-akis pl-akis-kisa">${pl.akis.slice(0, 14).map((a) => `<li class="pl-adim" style="${renk(TUR_SIMGE[a.tur])}"><span class="pl-saat">${esc(a.saat)}</span><div class="pl-blok rk"><span class="pl-nokta" aria-hidden="true">${simgeGlif(TUR_SIMGE[a.tur] || 'takvimOnay', 24)}</span><div class="pl-adim-metin"><b>${esc(a.baslik)}</b></div></div></li>`).join('')}</ol>
+        <ol class="pl-akis pl-akis-kisa">${pl.akis.slice(0, 14).map((a) => `<li class="pl-adim" style="${renk(TUR_SIMGE[a.tur])}"><span class="pl-saat">${esc(a.saat)}</span><div class="pl-blok rk"><span class="pl-nokta" aria-hidden="true">${glif(TUR_SIMGE[a.tur] || 'takvimOnay', 24)}</span><div class="pl-adim-metin"><b>${esc(a.baslik)}</b></div></div></li>`).join('')}</ol>
       </section>
       <p class="pl-soluk">${sayi(ogunler.length)} öğün; her biri için birkaç seçenek. Planı sonra değiştirebilirsin.</p>
       <button class="dugme tam" data-pl-kaydet>Planı kaydet</button>
