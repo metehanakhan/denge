@@ -85,7 +85,13 @@ export function haftaninAntrenmani(a = anahtar(), s = store.get()) {
   return (s.antrenman?.gecmis || []).filter((x) => x.t >= blokBas && x.t <= a).length;
 }
 
-export const antrenmanYapildi = (a, s = store.get()) => (s.antrenman?.gecmis || []).some((x) => x.t === a);
+// Hazır antrenmanlar (antrenmanKutuphane.js) ayrı listede: antrenman.ek [{ t, id, sure, kuvvet?, hareketler }]. Programın
+// geçmişi ve haftalık sayısı değişmez; kuvvet türünde ve en az 15 dk ise o günün kuvvet görevi tamam sayılır.
+export const EK_KUVVET_DK = 15;
+export const antrenmanYapildi = (a, s = store.get()) => (s.antrenman?.gecmis || []).some((x) => x.t === a) || (s.antrenman?.ek || []).some((x) => x.t === a && x.kuvvet && x.sure >= EK_KUVVET_DK);
+export function ekAntrenmanKaydet(kayit) {
+  store.guncelle((s) => { s.antrenman ??= { baslangic: null, gecmis: [] }; s.antrenman.ek = [...(s.antrenman.ek || []), kayit]; });
+}
 
 export function antrenmanKaydet(kayit) {
   store.guncelle((s) => {

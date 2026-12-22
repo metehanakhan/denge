@@ -16,18 +16,22 @@ await js(`const { store } = await import('/js/store.js'); store.guncelle((s) => 
 const AC = {
   oturum: `(await import('/js/antrenmanEkran.js')).antrenmanAc();`,
   detay: `const a = await import('/js/antrenman.js'); (await import('/js/antrenmanEkran.js')).hareketDetayAc(a.haftaPlani(3).hareketler[0]);`,
+  spor: `const { store } = await import('/js/store.js'); store.guncelle((s) => { s.antrenman ??= { baslangic: null, gecmis: [] }; s.antrenman.ekipman = ['lastik', 'step']; }); (await import('/js/sporEkran.js')).sporAc();`,
+  hazir: `(await import('/js/sporEkran.js')).hazirAntrenmanAc('step-lastik-30');`,
   liste: `(await import('/js/antrenmanEkran.js')).hareketKartlariAc(3);`,
 };
-AC.dinlen = AC.oturum; AC.detayalt = AC.detay;
+AC.dinlen = AC.sayac = AC.uc = AC.oturum; AC.detayalt = AC.detay; AC.sporalt = AC.spor;
 let n = 1;
 for (const e of ekranlar.split(',')) {
   await git(`/?c=${++n}#/plan`); await bekle(900);
   await js(AC[e]); await bekle(1100);
-  if (e === 'dinlen') { await js(`document.querySelector('[data-bitti]').click();`); await bekle(9000); }
+  if (e === 'sayac') { await js(`document.querySelector('[data-basla]').click();`); await bekle(3400); await js(`document.querySelector('.an-sahne video')?.pause(); const s = document.querySelector('[data-sayac]'); s.textContent = '7'; document.querySelector('[data-halka]').style.setProperty('--o', 7 / 12);`); }
+  if (e === 'uc') { await js(`document.querySelector('[data-basla]').click();`); await bekle(700); }
+  if (e === 'dinlen') { await js(`document.querySelector('[data-basla]').click();`); await bekle(3300); await js(`document.querySelector('[data-bitir]').click();`); await bekle(8000); }
   // zaman "2:1.25" gibi: 2. tekrar (0'dan), 1,25. saniye
   const [tur, sn] = zaman.includes(':') ? zaman.split(':') : ['0', zaman];
   await js(`const s = document.querySelector('.an-sahne[data-oynat]'), v = s?.querySelector('video'); if (v) { v.pause(); await new Promise((r) => { v.onseeked = r; v.currentTime = ${sn}; setTimeout(r, 1500); }); s.kareCiz(${tur}, ${sn}); }`);
-  if (e === 'detayalt') await js(`document.querySelector('.sayfa-govde').scrollTo(0, 9999);`);
+  if (e.endsWith('alt')) await js(`document.querySelector('.sayfa-govde').scrollTo(0, 9999);`);
   await bekle(500);
   await writeFile(join(cikti, `${etiket}${e}-${cins}-${tema}.png`), await t.goruntu());
 }
