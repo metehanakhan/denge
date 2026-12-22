@@ -82,7 +82,7 @@ test('son 7 gün: bugün sonda, yazılmamış gün 0; Ramazan saatleri yalnız R
   assert.equal(o.hafta.length, 7);
   assert.equal(o.hafta.at(-1).k, 400);
   assert.equal(o.hafta[0].k, 0);
-  assert.ok(o.hafta.every((g) => g.h >= 1500 && g.g.length === 2));
+  assert.ok(o.hafta.every((g) => g.h >= 1500 && g.g.length === 3));
   assert.equal(o.ramazan, undefined);
 });
 

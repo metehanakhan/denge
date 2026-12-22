@@ -32,7 +32,7 @@ export const KILO_GIZLILIK = [
   { id: 'acik', ad: 'Kilom da' },
 ];
 export const kiloGizliligi = (s) => (s.widget?.kiloGoster ? 'acik' : s.widget?.kiloSade ? 'sade' : 'kalan');
-const GUN_KISA = ['Pz', 'Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct'];
+const GUN_KISA = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
 const OGUN_IDLERI = OGUNLER.map((o) => o.id);
 const saatSayi = (hhmm) => { const [h, m] = String(hhmm).split(':').map(Number); return h + (m || 0) / 60; };
 const yuvarla = (x, n = 0) => Math.round(x * 10 ** n) / 10 ** n;

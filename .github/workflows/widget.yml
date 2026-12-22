@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: widget-${{ github.ref }}
+  group: widget-cihaz-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -58,6 +58,8 @@ jobs:
           timeout 90 "$A" wait-for-device || { cat "$RUNNER_TEMP/emu.txt"; exit 1; }
           timeout 240 bash -c 'until [ "$('"$ANDROID_HOME"'/platform-tools/adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done' || { cat "$RUNNER_TEMP/emu.txt"; exit 1; }
       - name: Önce ve sonra
+        id: cek
+        timeout-minutes: 9
         run: |
           adb root; sleep 3; adb wait-for-device
           adb shell wm density 420; adb shell settings put global auto_time 0; adb shell settings put system screen_off_timeout 1800000; adb shell input keyevent 82
@@ -68,17 +70,18 @@ jobs:
           cat "$RUNNER_TEMP/cikti/sonra-gunluk.txt" | cut -c1-300 | head -80
           ! grep -E "KAYIP|HATA|FATAL" "$RUNNER_TEMP/cikti/sonra-gunluk.txt"
       - name: Dokunma
-        if: always()
+        timeout-minutes: 5
+        if: ${{ success() || steps.cek.outcome == 'failure' }}
         run: tools/widget-cihaz/dokun.sh "$RUNNER_TEMP/veri" "$RUNNER_TEMP/cikti" | tee "$RUNNER_TEMP/cikti/dokunma.txt"; exit ${PIPESTATUS[0]}
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: ${{ !cancelled() }}
         with:
           name: widget-${{ matrix.api }}
           path: ${{ runner.temp }}/cikti
 
   yaz:
     needs: cihaz
-    if: always()
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
