@@ -15,7 +15,7 @@ const { store } = await import('../js/store.js'); const D = await import('../js/
 const F = await import('../js/foods.js'); const IC = await import('../js/mebraIcerik.js'); await F.paketliYukle(); await IC.icerikYukle();
 const T = await import('../js/tarifler.js'); const { MENULER } = await import('../js/menuler.js'); const { SURUM_NOTLARI } = await import('../js/surumNotlari.js'); const { SURUM } = await import('../js/surum.js');
 const Y = await import('../js/yemekTarifleri.js');
-const MF = await import('../js/mebraMutfak.js');
+const MF = await import('../js/mebraMutfak.js'); const KS = await import('../js/mebraKutuSec.js');
 const kok = new URL('../', import.meta.url);
 Z.modelKur(readFileSync(new URL(Z.MODEL_YOL, kok))); G.bilgiKur(readFileSync(new URL(Z.BILGI_YOL, kok), 'utf8'));
 
@@ -101,7 +101,7 @@ test('öğüne ekleme ancak onaydan sonra yazılır', () => {
 
 test('eldeki malzeme: seçme, malzeme ekleme, kişi sayısı ve başlama', () => {
   const t = konus(['evde yumurta domates biber var ne yapayım', '4 kişiyiz', 'başla']);
-  assert.equal(t[0].niyet, 'mutfakListe'); assert.match(duz(t[0]), /1\. .+kcal/); assert.match(duz(t[1]), /4 kişi/); assert.match(duz(t[2]), /1\. adım/); assert.equal(t[2].w?.kisi, 4);
+  assert.equal(t[0].niyet, 'mutfakListe'); assert.equal(t[0].w?.tip, 'tarif'); assert.ok(t[0].w.sirali && Object.keys(t[0].w.eksik).length); assert.match(duz(t[1]), /4 kişi/); assert.match(duz(t[2]), /1\. adım/); assert.equal(t[2].w?.kisi, 4);
 });
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -148,3 +148,24 @@ test('takip soruları son konuşulan ürüne ve tarife bağlanır', () => {
   assert.match(duz(t[3]), /sürer/);
 });
 test('tarifi olmayan yiyecekte ilgisiz liste yerine doğrusu söylenir', () => { const c = son('Brownie tarifi'); if (!MF.tarifAraCanli('brownie')) assert.match(duz(c), /tarifim yok/); });
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Etkileşimli kutular (js/mebraKutuSec.js): kullanıcı "önceki kutucuk daha iyi, ona benzer daha iyi çıktılar" dedi (22 Aralık).
+// Hangi soruda hangi kutunun çıkacağı burada sabittir; bir cevap yeniden düz yazıya dönerse bu test kalır.
+const KUTU = [['Çokonat kaç kalori', 'besin'], ['Süzme peynir kaç kalori', 'besin'], ['mercimek çorbası kaç kalori', 'besin'], ['ayran kaç kalori', 'besin'], ['2 yumurta kaç kalori', 'besin'], ['2 yumurta 1 simit kaç kalori', 'besinler'], ['en çok protein hangi besinde', 'besinler'],
+  ['muz mu elma mı', 'karsilastir'], ['mercimek çorbası nasıl yapılır', 'tarifDetay'], ['ne pişireyim', 'tarif'], ['evde yumurta domates var ne yapayım', 'tarif'], ['Ege sofrası menüsünde ne var', 'menuKart'], ['hangi menüler var', 'menuler'],
+  ['suyum ne durumda', 'su'], ['kaç kalorim kaldı', 'kalori'], ['kilom nasıl gidiyor', 'tarti'], ['haftam nasıl geçti', 'ozet'], ['bugün kaç adım attım', 'hafta'], ['protein ne durumda', 'hafta'], ['bugün ne yedim', 'gunOgun'], ['dün ne yedim', 'gunOgun']];
+test('her soru kendi kutusuyla cevaplanır, düz yazıya dönmez', () => { const kacan = []; for (const [q, tip] of KUTU) { const c = son(q); if (c.w?.tip !== tip) kacan.push(`${q} → ${c.w?.tip || 'kutu yok'} (${c.niyet})`); } assert.deepEqual(kacan, []); });
+test('takip sorusunda aynı kutu sorulan değeri öne çıkarır', () => {
+  const t = konus(['Çokonat kaç kalori', 'proteini ne kadar', '100 gramı', 'şekeri ne kadar', 'tuzu ne kadar']); assert.deepEqual(t.map((c) => [c.w?.tip, c.w?.ada || null]), [['besin', null], ['besin', 'p'], ['besin', null], ['besin', 'sk'], ['besin', 's']]); assert.equal(t[2].w.g, 100); assert.equal(new Set(t.map((c) => c.w.id)).size, 1);
+});
+test('kutu verisi doğru: hafif benzerler aynı türden ve daha az kalorili, tahmini işaretli', () => {
+  kur(); const kc = (b) => (b.k * (b.por?.[0]?.[1] || 100)) / 100; let n = 0;
+  for (const b of F.FOODS.filter((x) => x.gt).filter((_, i) => i % 40 === 0)) for (const id of KS.hafifBenzer(b)) { const h = F.kayitBul(id); n++; assert.equal(h.gt, b.gt, b.ad); assert.ok(kc(h) <= kc(b) * 0.8, `${b.ad} → ${h.ad}`); }
+  assert.ok(n > 20); const th = F.FOODS.find((b) => b.th); assert.equal(KS.besinKutusu(th).tahmini, true);
+  // Gebelikte "daha hafif" önerilmez
+  kur((s) => { s.profil.saglik = { hamile: true }; }); assert.deepEqual(KS.hafifBenzer(F.FOODS.find((x) => x.id === 'ulker-cokonat')), []);
+});
+test('acil, kriz ve sağlık cevabına besin ya da hafta kutusu takılmaz', () => {
+  for (const q of ['göğsüm ağrıyor nefes alamıyorum', 'yaşamak istemiyorum', 'yediklerimi kusuyorum', 'şekerim 45 titriyorum', 'fıstık yedim dudaklarım şişti']) for (const once of [[], ['Çokonat kaç kalori']]) { const c = konus([...once, q]).at(-1); assert.ok(!['besin', 'besinler', 'menuKart', 'menuler', 'hafta', 'gunOgun', 'tarif'].includes(c.w?.tip), `${q} → ${c.w?.tip}`); }
+});
