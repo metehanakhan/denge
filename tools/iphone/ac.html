@@ -1,0 +1,10 @@
+<!doctype html><html lang="tr" data-tema="koyu"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Deneme</title>
+<!-- Yalnız deneme: tek bir pencereyi açar (?x=takvim | saglik | ics). Yerel adres dışında çalışmaz. -->
+<link rel="stylesheet" href="/css/app.css"><body><script type="module">
+if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+  const x = new URLSearchParams(location.search).get('x');
+  if (x === 'takvim') (await import('/js/takvimHatirlat.js')).takvimHatirlatAc();
+  if (x === 'saglik') { const m = await import('/js/iphoneSaglik.js'); m.appleSaglikAc({ metin: m.ornekMetin() }); }
+  if (x === 'bildirim') document.body.innerHTML = '<pre style="padding:80px 20px;white-space:pre-wrap">' + JSON.stringify({ Notification: typeof Notification, izin: globalThis.Notification?.permission, rozet: 'setAppBadge' in navigator, itme: 'PushManager' in window, barkod: 'BarcodeDetector' in window, titresim: 'vibrate' in navigator, kalici: await navigator.storage?.persisted?.(), ua: navigator.userAgent, yukseklik: [innerHeight, screen.height], gruplama: !!Object.groupBy }, null, 1) + '</pre>';
+}
+</script></body></html>

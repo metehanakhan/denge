@@ -34,7 +34,7 @@ export const GLIF = {
 export const adimlar = (l) => `<ol class="ip-adimlar">${l.map(([g, m]) => `<li><span class="ip-glif">${GLIF[g] || g}</span><p>${m}</p></li>`).join('')}</ol>`;
 
 const ADIMLAR = {
-  yeni: [['menu', 'Altta <b>•••</b> düğmesine dokun, <b>Paylaş</b>’ı seç'], ['ekle', '<b>Ana Ekrana Ekle</b>’yi seç'], ['onay', '<b>Ekle</b>’ye dokun']],
+  yeni: [['menu', 'Sağ alttaki <b>•••</b> düğmesine dokun, <b>Paylaş</b>’ı seç'], ['ekle', '<b>Ana Ekrana Ekle</b>’yi seç'], ['onay', '<b>Ekle</b>’ye dokun']],
   safari: [['paylas', 'Altta <b>Paylaş</b> simgesine dokun'], ['ekle', '<b>Ana Ekrana Ekle</b>’yi seç'], ['onay', '<b>Ekle</b>’ye dokun']],
   diger: [['paylas', 'Adres çubuğundaki <b>Paylaş</b> simgesine dokun'], ['ekle', '<b>Ana Ekrana Ekle</b>’yi seç'], ['onay', '<b>Ekle</b>’ye dokun']],
   ic: [['kopya', 'Bağlantıyı kopyala'], ['pusula', '<b>Safari</b>’yi aç, adres çubuğuna yapıştır'], ['ekle', 'Oradan ana ekrana ekle']],

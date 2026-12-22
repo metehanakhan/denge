@@ -19,9 +19,9 @@ jobs:
       matrix:
         include:
           - { telefon: 'iPhone 17', tema: dark }
-          - { telefon: 'iPhone 17', tema: light }
     steps:
       - uses: actions/checkout@v4
+        with: { sparse-checkout: "/*\n!/medya\n!/docs\n!/native\n!/tests", sparse-checkout-cone-mode: false }
       - name: Hazırla
         run: |
           mkdir -p /tmp/cekim
@@ -40,9 +40,10 @@ jobs:
           # Dil açılmadan önce yazılır: tek açılış yeter
           T=~/Library/Developer/CoreSimulator/Devices/$ID/data/Library/Preferences; mkdir -p "$T"
           defaults write "$T/.GlobalPreferences.plist" AppleLanguages -array tr-TR; defaults write "$T/.GlobalPreferences.plist" AppleLocale -string tr_TR
-          date; xcrun simctl boot $ID; date
+          xcrun simctl boot $ID
+          xcrun simctl spawn $ID defaults write -g AppleLanguages -array tr-TR; xcrun simctl spawn $ID defaults write -g AppleLocale -string tr_TR
           xcrun simctl ui $ID appearance ${{ matrix.tema }} || true
-          xcrun simctl status_bar $ID override --time 9:41 --batteryLevel 100 --cellularBars 4 || true; date
+          xcrun simctl status_bar $ID override --time 9:41 --batteryLevel 100 --cellularBars 4 || true
       - name: Dene
         timeout-minutes: 14
         run: |
