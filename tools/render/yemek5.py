@@ -95,7 +95,7 @@ def cruffin():
         L = []
         for i in range(7): z = .10 + .105 * i; r = .40 + .035 * i + .05 * sin(i); L.append(tup('c', [((r - .05 * a / 6.3) * cos(a + i), (r - .05 * a / 6.3) * sin(a + i), z + .03 * sin(3 * a + i)) for a in np.linspace(0, 6.6, 90)], .085, m, 18, 3, bicim=lambda f, t: 1 if abs(cos(f)) > .5 else 1.25))
         for i in range(3): r = .36 - .12 * i; L.append(tup('u', [(r * cos(a + i), r * sin(a + i), .86 + .05 * i) for a in np.linspace(0, 6.4, 70)], .085, m, 18, 3))
-        s = donel('s', [(0, .02), (.24, .02), (.30, -.02), (.34, -.12), (.30, -.10), (0, -.08)], cikolata(BITTER, cila=.6), 60); yer(boz(s, .03, 4), (0, 0, 1.06)); return birles(L + [s])
+        s = donel('s', [(0, .02), (.24, .02), (.30, -.02), (.34, -.12), (.30, -.10), (0, -.08)], cikolata(BITTER), 60); yer(boz(s, .03, 4), (0, 0, 1.06)); return birles(L + [s])
     yer(b(), (-.48, .30, 0)); yer(b(), (.50, -.30, 0), (0, 0, 70))
 tur('cruffin', 24, aciklama='Çikolatalı cruffin')(cruffin)
 if __name__ == '__main__': urun.main()

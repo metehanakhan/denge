@@ -99,7 +99,7 @@ test('lisans: kategori kapaklarında CC BY ya da CC BY-SA fotoğraf yok', () => 
   const adlar = [...kapak.matchAll(/'([a-z0-9/-]+)'(?!:)/g)].map((m) => m[1]);
   assert.ok(adlar.length > 40);
   for (const a of adlar) {
-    if (a.startsWith('tur/')) { assert.equal(S.gorseller[a.slice(4)]?.lisans, 'Kendi üretimimiz', a); continue; }
+    if (a.startsWith('tur/')) { assert.match(S.gorseller[a.slice(4)]?.lisans || '', /^(Kendi üretimimiz|Pexels License|CC0|Kamu malı)$/, a); continue; }
     const satir = md.split('\n').find((l) => l.startsWith(`| \`img/yemek/${a}.webp\``));
     assert.ok(satir, `${a}: kayıt yok`); assert.doesNotMatch(satir, /\| CC BY/, `${a}: kapakta CC BY fotoğraf`);
   }

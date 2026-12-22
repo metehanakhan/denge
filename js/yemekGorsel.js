@@ -936,7 +936,7 @@ export const YEMEK_GORSELLERI = {
 
 // 1.20.1 ad ve görsel uyumu: adla uyan görseli olmayan için uyumsuz görsel kaldırıldı (docs/gorsel/EKSIK.md,
 // docs/ara-notlar/120-1-gorsel-uyum.md). "Her meyve fotoğraflı" ve "her hafif tarifin kapağı var" kuralları bunları bekler.
-export const GORSEL_BEKLEYEN = new Set(['arabica-cruffin']);
+export const GORSEL_BEKLEYEN = new Set([]);
 // Hazır menü kalemi (js/menuler.js) ya da besin kaydı: küçük görsel yolu. Tarif kaleminde tarifin görseli
 // Kalemin görselinde ne var: tarifin vitrin nesneleri ya da tek fotoğraf (bir günün üç öğünü birbirine benzemesin)
 const AYNI_KARE = { turlu: 'et-sote', 'bulgur-pilavi': 'kisir', 'tavuk-kofte': 'izgara-kofte' }; // aynı fotoğraftan kesilmiş iki dosya
@@ -1324,6 +1324,7 @@ export const URETIM = {
   'tava-keki': ['Tavada pişen sade kek dilimleri', 'tava-keki'],
   'pasta-dondurma': ['Bir dilim dondurmalı pasta', 'pasta-dondurma'],
   'icecek-mocha-frappe': ['Krem şantili, kakao soslu buzlu kahve', 'frappe-mocha'],
+  cruffin: ['Çikolatalı cruffin', 'arabica-cruffin'],
 };
 const URETIM_ID = new Map(Object.entries(URETIM).flatMap(([g, [, l]]) => l.split(' ').map((id) => [id, g])));
 const uretimGorseli = (g) => ({ alt: URETIM[g][0], render: true, urun: true, temsili: true, kapak: `img/uretim/${g}.webp`, kucuk: `img/urun/tur/${g}.webp` });

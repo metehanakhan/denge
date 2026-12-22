@@ -986,6 +986,19 @@
   "yer-fistigi-kabuklu": {"uretim": "Kiloa render (tools/render/yemek4.py)", "lisans": "Kendi üretimimiz", "aciklama": "Kabuklu yer fıstığı"},
   "yuvalama": {"uretim": "Kiloa render (tools/render/yemek3.py)", "lisans": "Kendi üretimimiz", "aciklama": "Kâsede yoğurtlu, nohutlu yuvalama"},
   "zeytin-ezmesi-yesil": {"uretim": "Kiloa render (tools/render/yemek3.py)", "lisans": "Kendi üretimimiz", "aciklama": "Kâsede yeşil zeytin ezmesi"},
+  "amarant": {"uretim": "Kiloa render (tools/render/yemek4.py)", "lisans": "Kendi üretimimiz", "aciklama": "Kâsede amarant"},
+  "cikolata-ince": {"uretim": "Kiloa render (tools/render/yemek4.py)", "lisans": "Kendi üretimimiz", "aciklama": "İnce dolgulu çikolata kareleri"},
+  "corba-iskembe": {"uretim": "Kiloa render (tools/render/yemek3.py)", "lisans": "Kendi üretimimiz", "aciklama": "Kâsede terbiyeli işkembe çorbası"},
+  "cruffin": {"uretim": "Kiloa render (tools/render/yemek5.py)", "lisans": "Kendi üretimimiz", "aciklama": "Çikolatalı cruffin"},
+  "kabak-tatlisi": {"uretim": "Kiloa render (tools/render/yemek.py)", "lisans": "Kendi üretimimiz", "aciklama": "Cevizli kabak tatlısı dilimleri"},
+  "katmer-kayseri": {"uretim": "Kiloa render (tools/render/yemek5.py)", "lisans": "Kendi üretimimiz", "aciklama": "Katmer dilimleri"},
+  "krema-fistik": {"uretim": "Kiloa render (tools/render/yemek3.py)", "lisans": "Kendi üretimimiz", "aciklama": "Kâsede Antep fıstığı kreması"},
+  "kuru-mango": {"uretim": "Kiloa render (tools/render/yemek4.py)", "lisans": "Kendi üretimimiz", "aciklama": "Kuru mango dilimleri"},
+  "peynir-dil": {"uretim": "Kiloa render (tools/render/yemek5.py)", "lisans": "Kendi üretimimiz", "aciklama": "Dil peyniri"},
+  "pismaniye": {"uretim": "Kiloa render (tools/render/yemek4.py)", "lisans": "Kendi üretimimiz", "aciklama": "Pişmaniye"},
+  "semizotu-yemegi": {"uretim": "Kiloa render (tools/render/yemek3.py)", "lisans": "Kendi üretimimiz", "aciklama": "Kâsede domatesli, pirinçli semizotu"},
+  "taco": {"uretim": "Kiloa render (tools/render/yemek5.py)", "lisans": "Kendi üretimimiz", "aciklama": "Taco kabukları"},
+  "zeytin-ezmesi-siyah": {"uretim": "Kiloa render (tools/render/yemek3.py)", "lisans": "Kendi üretimimiz", "aciklama": "Kâsede siyah zeytin ezmesi"},
   "icecek-kefir-meyveli": {"uretim": "Kiloa render (aynı bardak ya da cam kupa)", "lisans": "Kendi üretimimiz", "aciklama": "Bir bardak meyveli kefir"}
  }
 }
