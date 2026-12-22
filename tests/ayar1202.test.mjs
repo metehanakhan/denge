@@ -122,3 +122,18 @@ test('Y-12: hiçbir bilgi silinmedi; gerekçeler, öncelik, Google Health ve gec
   assert.match(k, /İzin ekranında aşağıdaki türler istenir; istemediğini kapatabilirsin/);
   for (const konu of ['oncelik', 'oku', 'yaz']) assert.ok(k.includes(`soruBag('${konu}'`), konu);
 });
+
+// ---------- Y-13 ----------
+test('Y-13: Ramazan tek satır ve 3 kart (öğün adları, su, oruç ile birleşim); kayıt modunda yok', async () => {
+  const { konular } = await import('../js/hikayeler.js');
+  store.sifirla();
+  store.guncelle((s) => { Object.assign(s.profil, KISI, { kurulum: true, ramazan: { acik: true, iftar: '19:10', sahur: '05:20' } }); });
+  const k = konular()['ramazan-modu'].kartlar, metin = JSON.stringify(k);
+  assert.equal(k.length, 3);
+  for (const x of [/Sahur/, /İftar/, /iftar ile sahur arasına/, /19:10/, /05:20/, /Aralıklı oruç/, /Bildirimler/, /tartı iftardan önce/]) assert.match(metin, x);
+  const m = oku('js/modEkran.js');
+  assert.match(m, /rz-satir">Tarihleri Diyanet takviminden kontrol et\. <button[^>]*data-hikaye="ramazan-modu">Neler değişir\?/);
+  store.guncelle((s) => { s.profil.cinsiyet = 'k'; s.profil.saglik = { hamile: true }; });
+  assert.ok(!('ramazan-modu' in konular()));
+  store.sifirla();
+});

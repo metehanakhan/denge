@@ -17,6 +17,7 @@ import { klipHtml, KLIPLI, bedenKlipHtml, bedenKlipVar, bedenMedya, klipYolu } f
 import { jeanWOzeti } from './bedenEkran.js';
 import { FORM, veri as saglikVeri, tansiyonSinif } from './saglik.js';
 import { disaridaVerisi } from './disarida.js';
+import { ramazanAyar, RAMAZAN_DAGILIM } from './mod.js';
 
 // ---------- Kişisel sayılar
 export function baglam(ozel = {}) {
@@ -763,6 +764,7 @@ export function konular(ozel = {}) {
   for (const id of NEDEN_ID) ekle(id, id === 'zaman-kisitli' ? 'Aralıklı oruç' : 'Neden?', 'koc', () => N()[id]);
   for (const id of Object.keys(SAGLIK_NASIL_AD)) ekle('saglik-' + id, SAGLIK_NASIL_AD[id], 'gorev', () => Sg()[id]);
   ekle('disarida-aksam', 'Dışarıda yemek', 'rehber', () => disaridaRehberi(b()));
+  if (!kayitModu(ozel.p || store.get().profil)) ekle('ramazan-modu', 'Ramazan modu', 'bilgi', () => ramazanKartlari(b().p)); // kayıt modunda Ramazan kapalı (Sıra 0b)
   return l;
 }
 export function konuBul(id, ozel = {}) {
@@ -771,6 +773,16 @@ export function konuBul(id, ozel = {}) {
     return r ? { ad: `${r.ad} nasıl ölçülür`, kartlar: bolgeHikayesi(r, baglam(ozel), { eylem: false }), tur: 'vucut' } : null;
   }
   return konular(ozel)[id] || null;
+}
+
+// ---------- 1202/ayar (Y-13): Modlar > Ramazan modu "Neler değişir?" (öğün adları, su dağılımı, oruç ile birleşim)
+function ramazanKartlari(p) {
+  const r = ramazanAyar(p), d = RAMAZAN_DAGILIM;
+  return [
+    { gorsel: C.liste([['Sahur', `%${d.kahvalti}`], ['İftar', `%${d.aksam}`], ['Ara öğün', `%${d.ara}`]]), baslik: 'Öğünlerin adı değişir', metin: 'Kahvaltı yerine Sahur, akşam yerine İftar. Günün kalorisi de üç öğüne bu paylarla bölünür.' },
+    { gorsel: C.geceYayi(r.iftar, r.sahur, { alt: 'su zamanı' }), baslik: 'Su iftardan sahura yayılır', metin: 'Su hedefin aynı kalır, iftar ile sahur arasına bölünür. Oruç saatlerinde su hatırlatması gelmez.' },
+    { gorsel: C.anahtarDugme('Aralıklı oruç', false, 'Ramazan boyunca gizli'), baslik: 'Aralıklı oruç sayacı gizlenir', metin: 'Ramazan orucun yeter; ikisi üst üste binmez. Bildirimler iftar ve sahura kayar, tartı iftardan önce önerilir.' },
+  ];
 }
 
 // ---------- Y6: dışarıda ya da misafirlikte yemek rehberi (ANA_PLAN §3.2; "+" menüsündeki "Bugün dışarıda yiyeceğim")

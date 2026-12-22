@@ -104,7 +104,7 @@ export function modlarAc() {
       </div>` : `<div class="kart duz yigin" style="gap:var(--b-3)">
         <div class="satir arasi"><p class="bolum-baslik" style="margin:0">Ramazan modu</p>
           <label class="anahtar-dugme"><input type="checkbox" data-rz-acik ${r.acik ? 'checked' : ''}><span></span></label></div>
-        <p class="ikincil kucuk">Öğünler Sahur / İftar / Ara olur, su iftar–sahur arasına bölünür, bildirimler kayar, aralıklı oruç zamanlayıcısı gizlenir, tartı iftardan önce önerilir. Tarihleri Diyanet takvimine göre kontrol et.</p>
+        <p class="ikincil kucuk rz-satir">Tarihleri Diyanet takviminden kontrol et. <button type="button" class="hikaye-bag" data-hikaye="ramazan-modu">Neler değişir?</button></p>
         <div class="form-izgara">
           <div class="alan"><label>Başlangıç</label>${tarihAlani({ deger: r.bas, veri: 'data-rz="bas"', etiket: 'Başlangıç' })}</div>
           <div class="alan"><label>Bitiş</label>${tarihAlani({ deger: r.bit, veri: 'data-rz="bit"', etiket: 'Bitiş' })}</div>
