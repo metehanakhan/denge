@@ -128,7 +128,7 @@ test('hız: kurulumda ekranda aynı sayıyı gösteren iki kart yok; Dengeli kal
   const l = H.hizKartVerisi(kisi);
   assert.deepEqual(l.map((x) => x.v), [0.5, 0.75]);
   assert.equal(l[1].kcal, calc.plan({ ...kisi, uyarlanabilir: false }).hedef);
-  assert.match(H.hizKartlari(l, 0.75), /Güvenlik sınırı nedeniyle hız sınırlı/);
+  assert.match(H.hizKartlari(l, 0.75), /Hızlı, güvenlik sınırı nedeniyle Dengeli ile aynı sonucu verir/);
   assert.equal(H.hizKartVerisi(kisi, { hepsi: true }).length, 3, 'Profil aynı');
   for (const cinsiyet of ['e', 'k']) for (const boy of [155, 170, 185]) for (let kilo = 65; kilo <= 140; kilo += 5) for (const aktivite of [1.2, 1.375, 1.55]) {
     const hedefKilo = Math.max(22 * (boy / 100) ** 2, kilo * 0.8);
