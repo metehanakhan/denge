@@ -49,12 +49,14 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           S="$ANDROID_HOME/cmdline-tools/latest/bin"; I="system-images;android-${{ matrix.api }};default;x86_64"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
           "$S/sdkmanager" --install emulator platform-tools "$I" </dev/null >/dev/null
           echo no | "$S/avdmanager" create avd -n wg -k "$I" --force >/dev/null
           nohup "$ANDROID_HOME/emulator/emulator" -avd wg -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -skin 1080x2400 -timezone Europe/Istanbul -memory 3072 > "$RUNNER_TEMP/emu.txt" 2>&1 &
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          "$ANDROID_HOME/platform-tools/adb" wait-for-device
-          timeout 300 bash -c 'until [ "$('"$ANDROID_HOME"'/platform-tools/adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
+          A="$ANDROID_HOME/platform-tools/adb"
+          timeout 90 "$A" wait-for-device || { cat "$RUNNER_TEMP/emu.txt"; exit 1; }
+          timeout 240 bash -c 'until [ "$('"$ANDROID_HOME"'/platform-tools/adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done' || { cat "$RUNNER_TEMP/emu.txt"; exit 1; }
       - name: Önce ve sonra
         run: |
           adb root; sleep 3; adb wait-for-device

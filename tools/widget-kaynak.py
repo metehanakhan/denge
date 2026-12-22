@@ -121,8 +121,8 @@ def simge(ad, kaynak, renk_ad, kalin=1.9):
     yaz(f'drawable/wg_ik_{ad}.xml', f'<vector {A} android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">{yol}\n</vector>')
 for o in ['kahvalti', 'ogle', 'aksam', 'ara']:
     simge(o, o, 'wg_kalori'); simge(o + '_koyu', o, 'wg_murekkep')
-for ad, kaynak, r in [('bul', 'bul', 'wg_yazi_2'), ('barkod', 'barkod', 'wg_yazi'), ('damla', 'damla', 'wg_su_renk'), ('damla_koyu', 'damla', 'wg_murekkep'), ('adim', 'adim', 'wg_adim'),
-                      ('protein', 'protein', 'wg_protein'), ('kilo', 'kilo', 'wg_kilo'), ('kilo_koyu', 'kilo', 'wg_murekkep'), ('sohbet_koyu', 'sohbet', 'wg_murekkep')]:
+for ad, kaynak, r in [('bul', 'bul', 'wg_yazi_2'), ('damla', 'damla', 'wg_su_renk'), ('damla_koyu', 'damla', 'wg_murekkep'), ('adim', 'adim', 'wg_adim'),
+                      ('protein', 'protein', 'wg_protein'), ('kilo_koyu', 'kilo', 'wg_murekkep'), ('sohbet_koyu', 'sohbet', 'wg_murekkep')]:
     simge(ad, kaynak, r)
 simge('arti_koyu', 'arti', 'wg_murekkep', 2.4); simge('arti', 'arti', 'wg_yazi', 2.2); simge('arti_su', 'arti', 'wg_su_renk', 2.4); simge('eksi', 'eksi', 'wg_yazi', 2.2); simge('onay', 'onay', 'wg_iyi', 2.6)
 
