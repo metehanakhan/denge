@@ -4,7 +4,7 @@
 // Karenin anlamı yalnız renkte değil biçimde: tam gün dolu kare, tek kayıt yarısı dolu, boş gün çerçeve; bugün halkalı.
 import { tutarlilik, kayitTakvimi, seriDurumu } from './calc.js';
 import { store, anahtar } from './store.js';
-import { sayfaAc, ikon, sayi } from './ui.js';
+import { sayfaAc, sayi } from './ui.js';
 
 // "24'ünde", "6'sında", "20'sinde": iyelik ve bulunma eki sayının okunuşuna göre
 const BIRLER = ['ında', 'inde', 'sinde', 'ünde', 'ünde', 'inde', 'sında', 'sinde', 'inde', 'unda'];
@@ -20,7 +20,7 @@ export function tutarlilikCumlesi({ yazilan, gun }) {
 
 const GUN_ADI = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 const tarih = (a, s) => new Date(a + 'T12:00:00').toLocaleDateString('tr-TR', s);
-const izgara = (v, bugun) => v.gunler.map((g) => `<i class="tk-${g.durum}${g.t === bugun ? ' tk-simdi' : ''}"></i>`).join('');
+const izgara = (v, bugun) => v.gunler.map((g) => `<i class="kyt-${g.durum}${g.t === bugun ? ' kyt-simdi' : ''}"></i>`).join('');
 
 // Ekran okuyucu özeti: renk ve biçim görünmeden de aynı bilgi
 export function takvimOzeti(v) {
@@ -32,8 +32,8 @@ export function tutarlilikKarti(s = store.get(), bugun = anahtar()) {
   const v = kayitTakvimi(bugun, s);
   return `
     <section class="kart genis tutarlilik-kart" data-tur="tutarlilik">
-      <div class="kart-bas">${ikon('takvim')}<h2>${tutarlilikCumlesi(tutarlilik(bugun, s))}</h2></div>
-      <button type="button" class="tk-dugme" data-takvim-ac aria-label="${takvimOzeti(v)}. Ayrıntıyı aç"><span class="tk-izgara" style="--hafta:${v.hafta}" aria-hidden="true">${izgara(v, bugun)}</span></button>
+      <div class="kart-bas"><h2>${tutarlilikCumlesi(tutarlilik(bugun, s))}</h2></div>
+      <button type="button" class="kyt-dugme" data-takvim-ac aria-label="${takvimOzeti(v)}. Ayrıntıyı aç"><span class="kyt-izgara" style="--hafta:${v.hafta}" aria-hidden="true">${izgara(v, bugun)}</span></button>
     </section>`;
 }
 
@@ -50,14 +50,14 @@ export function takvimSayfasi(s = store.get(), bugun = anahtar()) {
   });
   const seri = seriDurumu(bugun, s).gun;
   return `
-    <p class="tk-cumle"><b>${tutarlilikCumlesi(tutarlilik(bugun, s))}.</b></p>
-    <div class="tk-buyuk" role="img" aria-label="${takvimOzeti(v)}">
-      <div class="tk-aylar" style="--hafta:${v.hafta}" aria-hidden="true">${aylar.map((a) => `<span>${a}</span>`).join('')}</div>
-      <div class="tk-gunler" aria-hidden="true">${GUN_ADI.map((g) => `<span>${g}</span>`).join('')}</div>
-      <div class="tk-izgara" style="--hafta:${v.hafta}" aria-hidden="true">${izgara(v, bugun)}</div>
+    <p class="kyt-cumle"><b>${tutarlilikCumlesi(tutarlilik(bugun, s))}.</b></p>
+    <div class="kyt-buyuk" role="img" aria-label="${takvimOzeti(v)}">
+      <div class="kyt-aylar" style="--hafta:${v.hafta}" aria-hidden="true">${aylar.map((a) => `<span>${a}</span>`).join('')}</div>
+      <div class="kyt-gunler" aria-hidden="true">${GUN_ADI.map((g) => `<span>${g}</span>`).join('')}</div>
+      <div class="kyt-izgara" style="--hafta:${v.hafta}" aria-hidden="true">${izgara(v, bugun)}</div>
     </div>
     <ul class="sr-only">${haftalar.filter((h) => h.some((g) => !['once', 'ileri'].includes(g.durum))).map((h) => `<li>${tarih(h[0].t, { day: 'numeric', month: 'long' })} haftası: ${h.filter((g) => g.durum === 'tam' || g.durum === 'kayit').length} gün</li>`).join('')}</ul>
-    <div class="tk-lejant"><span><i class="tk-tam"></i>Gün tam yazıldı</span><span><i class="tk-kayit"></i>Kayıt var</span><span><i class="tk-bos"></i>Kayıt yok</span></div>
+    <div class="kyt-lejant"><span><i class="kyt-tam"></i>Gün tam yazıldı</span><span><i class="kyt-kayit"></i>Kayıt var</span><span><i class="kyt-bos"></i>Kayıt yok</span></div>
     <p class="ikincil">Öğün, su ya da tartı: biri o günü doldurur. Tek boş gün bu oranı yalnız biraz oynatır.</p>
     ${seri >= 2 ? `<p class="ikincil">Serin ${sayi(seri)} gün. Haftada bir boş gün onu bozmaz.</p>` : ''}
     <button class="dugme tam" style="margin-top:var(--b-4)" data-kapat>Kapat</button>`;
