@@ -1,0 +1,2 @@
+# .github/workflows/cizim.yml bunu okur: betik ve türler
+yemek6 kahve-tozu hurma-ezmesi limon-pure humus-citir krema-grissini zeytin-salatasi fasulye-zeytinyagli seker-sutlu patlayan-seker cikolata-top-beyaz cikolata-matcha cikolata-kasik cikolata-karisik kulah-cikolatali kavun-cekirdegi kuru-lime dondurma-buzlu sirdan peynir-et-tabagi
