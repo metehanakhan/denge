@@ -687,7 +687,8 @@ export function gorevKarti(a) {
         ${gg.gorevler.map((g, i) => {
           const tamam = durumlar[i];
           const eylem = g.eylem?.startsWith('kart:') ? 'Kartı aç' : g.eylem?.startsWith('tanis:') ? 'Cevapla' : eylemAd[g.eylem];
-          return `<li class="gorev ${tamam ? 'tamam' : ''}">
+          const sm = tamam ? 'spor' : { tarti: 'kilo', yemek: 'ogun', olcu: 'olcu', su: 'su', adim: 'adim', hareket: 'adim', antrenman: 'spor', tahlil: 'kalp', tansiyon: 'kalp', haftalikMenu: 'ogun', oneri: 'ogun' }[g.eylem] || 'yildiz';
+          return `<li class="gorev rk ${tamam ? 'tamam' : ''}" style="${renkStili(sm)}">
             <button class="gorev-isaret" data-gorev="${i}" aria-pressed="${tamam}" aria-label="${esc(gorevMetni(g, a))}${g.kontrol && g.kontrol !== 'ozet' ? ' (kendiliğinden işaretlenir)' : ''}">${ikon('tamam', 'k')}</button>
             <div class="esnek">
               <b>${esc(gorevMetni(g, a))}</b>

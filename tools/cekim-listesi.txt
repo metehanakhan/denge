@@ -1,2 +1,3 @@
 # GEÇİCİ: eski kalan ekranlar
-node tools/eski-kalan-cekim.mjs sonra --sadece planim-bugun*
+node tools/eski-kalan-cekim.mjs sonra --sadece bu-hafta,rozet,rapor,beden-urun,beden-kiyafet,beden-kalip,beden-bul,beden-tablo-ekle,saglik*,alisveris,tarif*,foto*,plato
+node tools/eski-kalan-cekim.mjs sonra --en 360 --tema gece --sadece bu-hafta,beden-urun,beden-kiyafet,rapor
