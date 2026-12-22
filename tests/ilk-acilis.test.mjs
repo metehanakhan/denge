@@ -112,19 +112,28 @@ test('ilk gün ekranı yalnız hiç öğünü olmayana; kaydı olan tanıtımı 
   assert.match(oku('docs/gorsel/KAYNAKLAR.md'), /`img\/yemek\/avokadolu-salata\.webp`[^\n]*pexels\.com[^\n]*\| Pexels License \|/);
 });
 
-test('ad ve cinsiyet ekranları karşılamanın devamı: tabak taşınır, isim kartı, mezuradan simgeler; klavye kendiliğinden açılmaz', async () => {
-  const { mezuraSimge } = await import('../js/karsilama.js');
-  for (const x of ['e', 'k']) {
-    const h = mezuraSimge(x);
-    assert.match(h, /^<svg class="ms ms-[ek]"[^>]*aria-hidden="true"/); // süs; düğmenin adı yazıdan gelir
-    assert.match(h, /avokadolu-salata\.webp/);
-    assert.doesNotMatch(h, /NaN|undefined/);
-  }
-  // Renk ayrımı yok: iki simgenin şeridi aynı renkte
-  const renk = (h) => h.match(/stop-color="[^"]+"/g).join();
-  assert.equal(renk(mezuraSimge('e')), renk(mezuraSimge('k')));
+test('ad ve cinsiyet: tabak yalnız karşılamada; ad yazıldıkça ana ekrandaki selam görünür; klavye kendiliğinden açılmaz', () => {
   const k = oku('js/views/kurulum.js');
-  assert.match(k, /const SAHNE = \{ hosgeldin: karsilamaGorseli, ad: karsilamaGorseli \};/);
-  assert.match(k, /<label class="k-alan k-adkart">[\s\S]*?id="k-ad"[^`]*aria-label="Adın"/);
+  assert.match(k, /EKRANLAR\[adim\] === 'hosgeldin' \? karsilamaGorseli\(\) : ''/);
+  assert.match(k, /id="k-ad"[^`]*aria-label="Adın"/);
+  assert.match(k, /class="k-onizleme" aria-hidden="true"/);
   assert.doesNotMatch(k, /#k-ad'\)\?\.focus/);
+  // Önizlemedeki selam ana ekrandakiyle aynı saat aralıkları
+  for (const src of [k, oku('js/app.js')]) for (const [a, b, ad] of [[5, 11, 'Günaydın'], [11, 17, 'İyi günler'], [17, 22, 'İyi akşamlar']]) assert.match(src, new RegExp(`>= ${a} && \\w+ < ${b} \\? '${ad}'`));
+});
+
+test('hız: kurulumda ekranda aynı sayıyı gösteren iki kart yok; Dengeli kalır ve nedeni yazar, hesap değişmez', async () => {
+  const H = await import('../js/hizKart.js');
+  const kisi = { cinsiyet: 'k', yas: 34, boy: 168, kilo: 78, hedefKilo: 66, aktivite: 1.375, hiz: 0.75, saglik: {} };
+  const l = H.hizKartVerisi(kisi);
+  assert.deepEqual(l.map((x) => x.v), [0.5, 0.75]);
+  assert.equal(l[1].kcal, calc.plan({ ...kisi, uyarlanabilir: false }).hedef);
+  assert.match(H.hizKartlari(l, 0.75), /Güvenlik sınırı nedeniyle hız sınırlı/);
+  assert.equal(H.hizKartVerisi(kisi, { hepsi: true }).length, 3, 'Profil aynı');
+  for (const cinsiyet of ['e', 'k']) for (const boy of [155, 170, 185]) for (let kilo = 65; kilo <= 140; kilo += 5) for (const aktivite of [1.2, 1.375, 1.55]) {
+    const hedefKilo = Math.max(22 * (boy / 100) ** 2, kilo * 0.8);
+    if (hedefKilo >= kilo) continue;
+    const g = H.hizKartVerisi({ ...kisi, cinsiyet, boy, kilo, hedefKilo, aktivite }).filter((x) => !x.kilit && x.haftada).map((x) => `${Math.round(x.haftada * 10)} ${x.varis}`);
+    assert.equal(new Set(g).size, g.length, `${cinsiyet} ${boy} ${kilo} ${aktivite}: ${g}`);
+  }
 });

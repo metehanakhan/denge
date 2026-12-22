@@ -94,23 +94,45 @@ test('"Önce ana ekrana bakayım": Bugün açılır, iki balonluk tanıtım geli
   assert.equal(await js("return !!document.querySelector('.ilkgun-sayfa')"), false);
 });
 
-test('ad: klavye açıkken soru, kart ve Devam birlikte görünür; kart selam verir; uzun ad taşmaz; "ileri" tuşu geçirir', ayar, async () => {
+test('ad: klavye açıkken soru, ad ve Devam birlikte görünür; selam ada göre değişir; "ileri" tuşu geçirir', ayar, async () => {
   await basla(); await tikla('[data-ileri]'); await olana(ekran, 'ad'); await bekle(500);
   assert.equal(await js("return document.activeElement?.id === 'k-ad'"), false, 'klavye kendiliğinden açılmaz');
   const yaz = (v) => js(`const g = document.querySelector('#k-ad'); g.focus(); g.value = ${JSON.stringify(v)}; g.dispatchEvent(new Event('input', { bubbles: true }));`);
+  const selam = () => js("return document.querySelector('[data-selam]').textContent");
+  assert.doesNotMatch(await selam(), /,/);
   try {
-    await yaz('Deniz');
+    await yaz('Abdurrahmancan Alp');
+    assert.match(await selam(), /, Abdurrahmancan$/, 'ana ekrandaki gibi ilk ad');
     for (const [g, y] of [[360, 340], [390, 510]]) {
       await t.boyut(g, y, 1, true); await bekle(500);
-      const r = await js(`const q = (s) => document.querySelector(s).getBoundingClientRect(), s = q('.k-soru'), k = q('.k-adkart'), d = q('.kurulum [data-ileri]');
-        return { ust: s.top, kart: k.bottom, devam: d.top, dip: d.bottom, boy: innerHeight, yatay: document.documentElement.scrollWidth - innerWidth, selam: getComputedStyle(document.querySelector('.k-adkart-selam')).opacity };`);
-      assert.ok(r.ust >= 0 && r.kart <= r.devam && r.dip <= r.boy && r.yatay <= 0, `${g}×${y}: ${JSON.stringify(r)}`);
-      assert.equal(r.selam, '1');
+      const r = await js(`const q = (s) => document.querySelector(s).getBoundingClientRect(), s = q('.k-soru'), k = q('#k-ad'), d = q('.kurulum [data-ileri]');
+        return { ust: s.top, ad: k.bottom, devam: d.top, dip: d.bottom, boy: innerHeight, yatay: document.documentElement.scrollWidth - innerWidth };`);
+      assert.ok(r.ust >= 0 && r.ad <= r.devam && r.dip <= r.boy && r.yatay <= 0, `${g}×${y}: ${JSON.stringify(r)}`);
     }
-    await yaz('Abdurrahmancan Alp'); await bekle(200);
-    assert.equal(await js("const g = document.querySelector('#k-ad'); return g.scrollWidth <= g.clientWidth + 1"), true, '18 harf tek satıra sığar');
   } finally { await t.boyut(360, 640, 1, true); }
   await js("document.querySelector('#k-ad').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))");
   assert.equal(await olana(ekran, 'cinsiyet'), 'cinsiyet');
   assert.equal((await taslak()).ad, 'Abdurrahmancan Alp');
+});
+
+test('kilo: sayı tartının göstergesine sığar, cetvelle değişir ve hedef ekranına geçer; sağlıkta "Hiçbiri" iki temada düğmeye değmez', ayar, async () => {
+  await basla(); await gec({ dur: 'boy', cins: 'k', boy: 168 }); await olana(ekran, 'kilo'); await bekle(400);
+  const oku = () => js("return document.querySelector('.k-kilo [data-ct-deger]').textContent");
+  for (const v of ['249,9', '78']) {
+    await elleYaz('k-kilo', v.replace(',', '.')); await bekle(300);
+    assert.ok((await oku()).startsWith(v === '78' ? '78,0' : v), await oku());
+    const r = await js("const d = document.querySelector('.k-kilo .ct-deger'), q = d.getBoundingClientRect(), a = document.createRange(); a.selectNodeContents(d); const m = a.getBoundingClientRect(); return { sol: m.left - q.left, sag: q.right - m.right, tek: m.height < q.height }");
+    assert.ok(r.sol >= 14 && r.sag >= 14 && r.tek, JSON.stringify(r));
+  }
+  await tikla('[data-ileri]'); await olana(ekran, 'saglik');
+  try {
+    for (const tema of ['koyu', 'acik']) {
+      await t.boyut(390, 844, 1, true); await js(`document.documentElement.dataset.tema = '${tema}'`); await bekle(400);
+      const r = await js("const h = document.querySelector('[data-saglik-yok]').getBoundingClientRect(), d = document.querySelector('.kurulum [data-ileri]'); return { bosluk: d.getBoundingClientRect().top - h.bottom, yazi: d.textContent }");
+      assert.ok(r.bosluk >= 12, `${tema}: ${JSON.stringify(r)}`); assert.equal(r.yazi, 'Devam', tema);
+    }
+  } finally { await t.boyut(360, 640, 1, true); }
+  await tikla('[data-saglik-yok]'); await tikla('[data-ileri]'); await olana(ekran, 'hedef');
+  assert.equal(await js("return document.querySelector('[data-cetvel]').dataset.max"), '78', 'hedef, girilen kilodan hesaplanır');
+  assert.equal((await taslak()).kilo, 78);
 });

@@ -11,7 +11,7 @@ import { esc, ondalik, sayi, ikon, bildir, onayla, ondalikSabit, alanHatasi } fr
 import { cetvel, cetvelBagla } from '../cetvel.js';
 import { hizKartVerisi, hizKartlari, hizSecildi } from '../hizKart.js';
 import { SURUM } from '../surum.js';
-import { karsilamaGorseli, mezuraSimge } from '../karsilama.js';
+import { karsilamaGorseli } from '../karsilama.js';
 import { kurulumOgrenmeYazisi } from '../program.js';
 
 const SAGLIK_SIMGE = { diyabet: 'seker', insulin: 'seker', glp1: 'ilac', tansiyon: 'tansiyon', bobrek: 'bobrek', kalp: 'kalp', ilac: 'ilac', hamile: 'bebek' };
@@ -171,6 +171,8 @@ const kurulumPlani = (t) => plan({ ...t, uyarlanabilir: false, proteinKademe: tr
 
 const svg = (ic, b = 28) => `<svg class="k-sekil" width="${b}" height="${b}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>`;
 const SEKIL = {
+  erkek: svg('<circle cx="9.75" cy="14.25" r="5.5"/><path d="M13.75 10.25L20 4M14.75 4H20v5.25"/>', 72),
+  kadin: svg('<circle cx="12" cy="8.5" r="5.5"/><path d="M12 14v7.5M8.75 18h6.5"/>', 72),
   tik: svg('<path d="M5 12l5 5 9-10"/>', 18),
 };
 
@@ -222,10 +224,9 @@ const gunlukUclu = (pl) => `<div class="k-uclu" role="group" aria-label="Günlü
   .map(([ic, ad, v, birim]) => `<div>${simgeKutusu(ic, 28)}<b>${v}${birim ? `<span class="birim">${birim}</span>` : ''}</b><span>${ad}</span></div>`).join('')}</div>`;
 const HESAP_BAG = '<button class="metin-dugme" data-kurulum-hesap>Nasıl hesapladık?</button>';
 
-// Tabak karşılamadan ad ekranına taşınır; gövdenin dışında durur (gövdenin giriş hareketi sabit konumu bozmasın)
-const SAHNE = { hosgeldin: karsilamaGorseli, ad: karsilamaGorseli };
-// İsim kartı: uzun ad küçülerek tek satıra sığar
-const adBoyu = (ad) => `${Math.max(1, Math.min(1.875, 20 / Math.max(1, (ad || '').length))).toFixed(3)}rem`;
+// Ad yazıldıkça ana ekrandaki selamı gösterir (saat aralıkları js/app.js selamlama ile aynı)
+const selam = (sa = new Date().getHours()) => (sa >= 5 && sa < 11 ? 'Günaydın' : sa >= 11 && sa < 17 ? 'İyi günler' : sa >= 17 && sa < 22 ? 'İyi akşamlar' : 'İyi geceler');
+const selamYazisi = (t) => `${selam()}${ilkAd(t) ? `, <i>${esc(ilkAd(t))}</i>` : ''}`;
 
 function govde(t) {
   const e = EKRANLAR[adim];
@@ -236,10 +237,11 @@ function govde(t) {
     </div>
     ${altDugmeler('<button class="dugme tam" data-ileri>Başlayalım</button>', '<button class="metin-dugme k-yedek" data-yedek>Yedekten geri yükle</button><input type="file" accept="application/json,.json" data-yedek-dosya hidden>')}`;
   if (e === 'ad') return `${baslik('Sana nasıl seslenelim?', 'İsteğe bağlı; ana ekranda seni adınla selamlarız.')}
-    <label class="k-alan k-adkart"><span class="k-adkart-selam" aria-hidden="true">Merhaba,</span><input id="k-ad" class="girdi karsilama" style="--ad-boy:${adBoyu(t.ad)}" value="${esc(t.ad || '')}" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" maxlength="30" placeholder="Adın" aria-label="Adın"></label>
+    <div class="k-alan"><input id="k-ad" class="girdi" value="${esc(t.ad || '')}" autocomplete="given-name" autocapitalize="words" enterkeyhint="next" maxlength="30" placeholder="Adın" aria-label="Adın"></div>
+    <div class="k-onizleme" aria-hidden="true"><span>Ana ekranında</span><p class="karsilama" data-selam>${selamYazisi(t)}</p></div>
     ${altDugmeler(devam(), '<button class="metin-dugme" data-atla>Atla</button>')}`;
   if (e === 'cinsiyet') return `${baslik('Cinsiyetin?', 'Vücudun dinlenirken harcadığı enerji buna göre değişir.', ilkAd(t) ? `Memnun olduk, ${esc(ilkAd(t))}` : undefined)}
-    <div class="k-iki">${kart('data-cins="e"', secildi(t, 'cinsiyet') && t.cinsiyet === 'e', `<b>Erkek</b>${mezuraSimge('e')}`)}${kart('data-cins="k"', secildi(t, 'cinsiyet') && t.cinsiyet === 'k', `<b>Kadın</b>${mezuraSimge('k')}`)}</div>
+    <div class="k-iki">${kart('data-cins="e"', secildi(t, 'cinsiyet') && t.cinsiyet === 'e', `${SEKIL.erkek}<b>Erkek</b>`)}${kart('data-cins="k"', secildi(t, 'cinsiyet') && t.cinsiyet === 'k', `${SEKIL.kadin}<b>Kadın</b>`)}</div>
     ${altDugmeler(devam(secildi(t, 'cinsiyet')))}`;
   if (e === 'yas') return `${baslik('Kaç yaşındasın?', 'Yaş ilerledikçe harcadığın enerji değişir.')}
     ${orta(cetvel({ id: 'k-yas', birim: 'yaş', min: YETISKIN_YAS, max: 100, adim: 1, deger: Math.max(YETISKIN_YAS, t.yas || 35), yon: 'cark', etiket: 'Yaş' }))}
@@ -354,7 +356,7 @@ export function render(kok) {
   const g = donus + govde(t);
   const i = g.indexOf('<div class="k-alt-dugmeler">');
   const [ic, alt] = i >= 0 ? [g.slice(0, i), g.slice(i)] : [g, ''];
-  kok.innerHTML = `<div class="kurulum k-${EKRANLAR[adim]} ${azHareket() ? '' : yon > 0 ? 'k-gir-sag' : 'k-gir-sol'}">${SAHNE[EKRANLAR[adim]]?.() || ''}${ust(adim, t)}<div class="k-govde">${ic}</div>${alt}</div>`;
+  kok.innerHTML = `<div class="kurulum k-${EKRANLAR[adim]} ${azHareket() ? '' : yon > 0 ? 'k-gir-sag' : 'k-gir-sol'}">${EKRANLAR[adim] === 'hosgeldin' ? karsilamaGorseli() : ''}${ust(adim, t)}<div class="k-govde">${ic}</div>${alt}</div>`;
   cetvelBagla(kok, (id, v) => {
     if (id === 'k-yas') t.yas = v;
     if (id === 'k-boy') t.boy = v;
@@ -434,7 +436,7 @@ export function render(kok) {
     }
   };
   kok.oninput = (e) => {
-    if (e.target.id === 'k-ad') { t.ad = e.target.value.trim().slice(0, 30); e.target.style.setProperty('--ad-boy', adBoyu(e.target.value)); }
+    if (e.target.id === 'k-ad') { t.ad = e.target.value.trim().slice(0, 30); kok.querySelector('[data-selam]').innerHTML = selamYazisi(t); }
     taslakKaydet();
   };
   kok.onchange = async (e) => {
