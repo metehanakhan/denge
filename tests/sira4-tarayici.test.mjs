@@ -85,7 +85,7 @@ test('P0-3: görevler bitince kart 2 sn içinde kendiliğinden küçülür (kü�
   const t0 = Date.now();
   assert.equal(await js(TAMAMLA), 0, 'görevlerin hepsi tamamlandı');
   for (let i = 0; i < 20 && !(await js(`return !!document.querySelector('.gorev-satir.bitti')`)); i++) await bekle(25);
-  const ilk = await js(`const k = document.querySelector('.gorev-satir'); return { sinif: k.className, h: k.getBoundingClientRect().height, gecis: getComputedStyle(k).transitionDuration };`);
+  const ilk = await js(`const k = document.querySelector('.gorev-satir'); return { sinif: k.className, h: k.getBoundingClientRect().height, gecis: getComputedStyle(k.querySelector('.gb-dugme')).transitionDuration };`);
   assert.match(ilk.sinif, /\bbitti\b/);
   assert.doesNotMatch(ilk.sinif, /\bkucuk\b/, 'tamamlanır tamamlanmaz tam hâl ("tamam" okunur)');
   assert.notEqual(ilk.gecis.split(',')[0].trim(), '0s', 'geçiş var');
@@ -108,7 +108,7 @@ test('P0-3: azaltılmış harekette animasyon yok, küçük hâl doğrudan göst
     assert.equal(await js(TAMAMLA), 0);
     for (let i = 0; i < 20 && !(await js(`return !!document.querySelector('.gorev-satir.bitti')`)); i++) await bekle(25);
     const d = await js(`const k = document.querySelector('.gorev-satir'); const st = (el) => getComputedStyle(el);
-      return { sinif: k.className, kucul: k.hasAttribute('data-kucul'), gecis: [k, k.querySelector('.gs-simge'), k.querySelector('.gs-alt'), k.querySelector('.rozet')].map((x) => st(x).transitionDuration) };`);
+      return { sinif: k.className, kucul: k.hasAttribute('data-kucul'), gecis: [k, k.querySelector('.gs-simge'), k.querySelector('.gb-dugme'), k.querySelector('.gun-madalya')].map((x) => st(x).transitionDuration) };`);
     assert.match(d.sinif, /\bbitti kucuk\b/, 'ilk çizimde küçük');
     assert.equal(d.kucul, false, 'zamanlayıcı yok');
     for (const x of d.gecis) assert.ok(x.split(',').every((v) => parseFloat(v) === 0), `geçiş süresi 0 (${x})`);
