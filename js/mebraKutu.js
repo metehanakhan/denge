@@ -23,30 +23,30 @@ const durum = () => M.gunOzeti(store.get());
 
 // Besinin görseli: Öğünler ekranındakiyle aynı (türünün ortak görseli, yemek fotoğrafı ya da simge)
 function foto(b, sinif = '') {
-  const k = el('span', `bk-foto ${sinif}`); k.setAttribute('aria-hidden', 'true'); if (!b) return k;
+  const k = el('span', `mbk-foto ${sinif}`); k.setAttribute('aria-hidden', 'true'); if (!b) return k;
   import('./yemekSec.js').then(async (Y) => { await Y.gorselYukle(); k.innerHTML = Y.besinKucuk(b, { nokta: false }); }).catch(() => {});
   return k;
 }
 function tarifFoto(k, b, sinif = '') {
   const u = k && tarifGorsel(k)?.kucuk; if (!u) return foto(b, sinif);
-  const s = el('span', `bk-foto ${sinif}`); s.setAttribute('aria-hidden', 'true'); const kf = el('span', 'kf'); const im = el('img'); im.alt = ''; im.decoding = 'async'; im.onerror = () => { const y = foto(b, sinif); s.replaceWith(y); }; im.src = u; kf.append(im); s.append(kf); return s;
+  const s = el('span', `mbk-foto ${sinif}`); s.setAttribute('aria-hidden', 'true'); const kf = el('span', 'kf'); const im = el('img'); im.alt = ''; im.decoding = 'async'; im.onerror = () => { const y = foto(b, sinif); s.replaceWith(y); }; im.src = u; kf.append(im); s.append(kf); return s;
 }
 
 // ---------- Öğüne ekleme: iki dokunuş, sonra geri al. kalemler(): o an yazılacak satırlar ----------
 function ekleAlani(kok, w, x, kalemler) {
-  const alan = el('div', 'bk-ekle'); let ogun = w.ogun || saatOgunu(); let yazilan = [];
+  const alan = el('div', 'mbk-ekle'); let ogun = w.ogun || saatOgunu(); let yazilan = [];
   const kcal = () => kalemler().reduce((t, a) => t + a.k, 0);
   const kapali = () => {
-    alan.replaceChildren(dugme('mb-w-ana bk-ana', 'Öğüne ekle', acik)); kok.classList.remove('secim', 'yazildi');
+    alan.replaceChildren(dugme('mb-w-ana mbk-ana', 'Öğüne ekle', acik)); kok.classList.remove('secim', 'yazildi');
   };
   const acik = () => {
-    const sec = el('div', 'bk-ogunler'); sec.setAttribute('role', 'group'); sec.setAttribute('aria-label', 'Öğün');
-    const kaydet = dugme('mb-w-ana bk-ana', '', yaz); const yazi = () => { kaydet.textContent = `${YONELME[ogun]} kaydet (${sayi(kcal())} kcal)`; };
+    const sec = el('div', 'mbk-ogunler'); sec.setAttribute('role', 'group'); sec.setAttribute('aria-label', 'Öğün');
+    const kaydet = dugme('mb-w-ana mbk-ana', '', yaz); const yazi = () => { kaydet.textContent = `${YONELME[ogun]} kaydet (${sayi(kcal())} kcal)`; };
     for (const [id, ad] of Object.entries(OGUN_AD)) { const b = dugme('', ad, () => { ogun = id; sec.querySelectorAll('button').forEach((d) => d.setAttribute('aria-pressed', String(d === b))); yazi(); }); b.setAttribute('aria-pressed', String(id === ogun)); sec.append(b); }
     yazi(); kok._ekleYenile = yazi; alan.replaceChildren(sec, kaydet); kok.classList.add('secim'); belirt([sec, kaydet], 40);
   };
   const bitti = () => {
-    const d = el('p', 'bk-tamam', `✓ ${OGUN_AD[ogun]} yazıldı`); alan.replaceChildren(d); kok.classList.remove('secim'); kok.classList.add('yazildi');
+    const d = el('p', 'mbk-tamam', `✓ ${OGUN_AD[ogun]} yazıldı`); alan.replaceChildren(d); kok.classList.remove('secim'); kok.classList.add('yazildi');
     if (yazilan.length) alan.append(dugme('mb-w-ikinci', 'Geri al', geri)); return d;
   };
   function yaz() {
@@ -66,7 +66,7 @@ function ekleAlani(kok, w, x, kalemler) {
 // ---------- Günün kabı: yenen dolu, bu besin çizgili ışıkla eklenmiş, kalanı boş ----------
 function gunKabi(kcal, yazildi) {
   const d0 = durum(); if (d0.kayit || d0.ogrenme || !(d0.hedef > 0)) return null;
-  const k = el('div', 'bk-gun'); const ic = el('div', 'bk-kap'); ic.setAttribute('aria-hidden', 'true'); const y = el('i', 'bk-yenen'), b = el('i', 'bk-bu'); ic.append(y, b); const yazi = el('p'); k.append(ic, yazi);
+  const k = el('div', 'mbk-gun'); const ic = el('div', 'mbk-kap'); ic.setAttribute('aria-hidden', 'true'); const y = el('i', 'mbk-yenen'), b = el('i', 'mbk-bu'); ic.append(y, b); const yazi = el('p'); k.append(ic, yazi);
   k._yenile = (kc = kcal(), eklendi = yazildi()) => {
     const d = durum(); const once = Math.max(0, eklendi ? d.t.k - kc : d.t.k); const top = Math.max(d.hedef, once + kc); const kalan = Math.round(d.hedef - once - kc);
     y.style.width = `${(once / top) * 100}%`; b.style.width = `${(kc / top) * 100}%`;
@@ -81,31 +81,31 @@ const OGE = [['p', 'Protein', 'var(--protein)', 4], ['c', 'Karbonhidrat', 'var(-
 export function wBesin(w, x) {
   const b = bul(w.id); if (!b) return null; const sivi = /ml/.test(b.por?.[0]?.[0] || '') || ['İçecekler', 'Kahve & Çay'].includes(b.kat); const br = sivi ? 'ml' : 'g';
   let g = Math.max(1, w.g || b.por?.[0]?.[1] || 100), ada = w.ada && w.ada !== 'k' ? w.ada : null;
-  const k = el('div', 'mb-w bk'); if (w.yazildi) k.classList.add('yazildi');
+  const k = el('div', 'mb-w mbk'); if (w.yazildi) k.classList.add('yazildi');
   const deger = () => ({ ...besinDeger(b, g), sk: b.sk == null ? null : (b.sk * g) / 100 });
   const kalem = () => { const p = (b.por || []).find(([, pg]) => pg === g); const d = besinDeger(b, g); return { fid: b.id, ad: b.ad, g: Math.round(g), por: p ? p[0] : 'gram', mik: p ? 1 : Math.round(g), ...d }; };
-  const degerYaz = (id, d) => (id === 's' ? `${ondalik(d.s >= 40 ? Math.round((d.s * 2.5) / 100) / 10 : Math.round((d.s * 2.5) / 10) / 100)} g` : `${g1(d[id])} g`);
+  const tuz = (na) => { const x = na * 0.0025; return x > 0 && x < 0.095 ? x.toFixed(2).replace('.', ',') : g1(x); }; const degerYaz = (id, d) => `${id === 's' ? tuz(d.s) : g1(d[id])} g`;
   // Üst: görsel, ad, kaynak
-  const ust = el('div', 'bk-ust'); const yaz = el('div', 'bk-ad'); yaz.append(el('b', '', yalin(b.ad)));
-  const alt = el('span', w.tahmini ? 'bk-hap' : 'bk-kaynak', w.tahmini ? 'Tahmini' : w.kaynak || ''); ust.append(foto(b, 'buyuk'), yaz);
+  const ust = el('div', 'mbk-ust'); const yaz = el('div', 'mbk-ad'); yaz.append(el('b', '', yalin(b.ad)));
+  const alt = el('span', w.tahmini ? 'mbk-hap' : 'mbk-kaynak', w.tahmini ? 'Tahmini' : w.kaynak || ''); ust.append(foto(b, 'buyuk'), yaz);
   // Tek büyük söz: kalori ya da sorulan besin öğesi
-  const soz = el('p', 'bk-soz'); const buyuk = el('b'), birimE = el('span'), porE = el('small'); soz.append(buyuk, birimE, porE);
-  const serit = el('div', 'bk-serit'); serit.setAttribute('aria-hidden', 'true'); const par = OGE.slice(0, 3).map(([id, , renk]) => { const i = el('i'); i.style.background = renk; i.dataset.o = id; serit.append(i); return i; });
-  const ogeler = el('div', 'bk-ogeler'); ogeler.setAttribute('role', 'group'); ogeler.setAttribute('aria-label', 'Besin değerleri');
-  const od = OGE.filter(([id]) => id !== 'sk' || b.sk != null).map(([id, ad, renk]) => { const d = dugme('bk-oge', '', () => { ada = ada === id ? null : id; x.kaydet?.({ ada }); ciz(true); }); if (renk) { const n = el('i'); n.style.background = renk; d.append(n); } else d.classList.add('ikincil'); d.append(el('span', '', ad), el('b')); d.dataset.o = id; ogeler.append(d); return d; });
+  const soz = el('p', 'mbk-soz'); const buyuk = el('b'), birimE = el('span'), porE = el('small'); soz.append(buyuk, birimE, porE);
+  const serit = el('div', 'mbk-serit'); serit.setAttribute('aria-hidden', 'true'); const par = OGE.slice(0, 3).map(([id, , renk]) => { const i = el('i'); i.style.background = renk; i.dataset.o = id; serit.append(i); return i; });
+  const ogeler = el('div', 'mbk-ogeler'); ogeler.setAttribute('role', 'group'); ogeler.setAttribute('aria-label', 'Besin değerleri');
+  const od = OGE.filter(([id]) => id !== 'sk' || b.sk != null).map(([id, ad, renk]) => { const d = dugme('mbk-oge', '', () => { ada = ada === id ? null : id; x.kaydet?.({ ada }); ciz(true); }); if (renk) { const n = el('i'); n.style.background = renk; d.append(n); } else d.classList.add('ikincil'); d.append(el('span', '', ad), el('b')); d.dataset.o = id; ogeler.append(d); return d; });
   // Porsiyon: kaydın kendi ölçüleri, 100 g ve elle
-  const por = el('div', 'bk-por'); const secim = el('div', 'bk-porlar'); secim.setAttribute('role', 'group'); secim.setAttribute('aria-label', 'Porsiyon');
+  const por = el('div', 'mbk-por'); const secim = el('div', 'mbk-porlar'); secim.setAttribute('role', 'group'); secim.setAttribute('aria-label', 'Porsiyon');
   const olculer = [...(b.por || []).slice(0, 2), ...((b.por || []).slice(0, 2).some(([, pg]) => pg === 100) ? [] : [[`100 ${br}`, 100]])];
   const pd = olculer.map(([ad, pg]) => { const d = dugme('', ad.replace(/\s*\(\d[^)]*\)$/, ''), () => ayarla(pg)); d.dataset.g = pg; secim.append(d); return d; });
-  const el_ = el('div', 'bk-elle'); const gir = el('input'); gir.type = 'text'; gir.inputMode = 'numeric'; gir.maxLength = 4; gir.setAttribute('aria-label', `Miktar, ${sivi ? 'mililitre' : 'gram'}`);
+  const el_ = el('div', 'mbk-elle'); const gir = el('input'); gir.type = 'text'; gir.inputMode = 'numeric'; gir.maxLength = 4; gir.setAttribute('aria-label', `Miktar, ${sivi ? 'mililitre' : 'gram'}`);
   const adim = () => (g < 50 ? 5 : g < 200 ? 10 : 25); const eksi = dugme('', '−', () => ayarla(Math.max(1, g - adim()))); eksi.setAttribute('aria-label', 'Azalt'); const arti = dugme('', '+', () => ayarla(g + adim())); arti.setAttribute('aria-label', 'Artır');
   gir.addEventListener('input', () => { const v = parseInt(gir.value.replace(/\D/g, ''), 10); if (v >= 1) ayarla(v, true); }); gir.addEventListener('blur', () => { gir.value = Math.round(g); }); gir.addEventListener('focus', () => gir.select()); gir.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); gir.blur(); } });
-  const gk = el('label', 'bk-gram'); gk.append(gir, el('span', '', br)); el_.append(eksi, gk, arti); por.append(secim, el_);
+  const gk = el('label', 'mbk-gram'); gk.append(gir, el('span', '', br)); el_.append(eksi, gk, arti); por.append(secim, el_);
   const kap = gunKabi(() => besinDeger(b, g).k, () => k.classList.contains('yazildi'));
   let once = 0;
   function ayarla(v, yazarken) { if (k.classList.contains('yazildi')) return; g = Math.min(2000, Math.max(1, Math.round(v))); x.kaydet?.({ g }); ciz(false, yazarken); }
   function ciz(degisti, yazarken) {
-    const d = deger(); const o = OGE.find(([id]) => id === ada); const v = !o ? d.k : ada === 's' ? d.s * 0.0025 : d[ada]; const bicim = (n) => (!o ? sayi(Math.round(n)) : g1(n));
+    const d = deger(); const o = OGE.find(([id]) => id === ada); const v = !o ? d.k : ada === 's' ? d.s * 0.0025 : d[ada]; const bicim = (n) => (!o ? sayi(Math.round(n)) : ada === 's' ? tuz(n / 0.0025) : g1(n));
     if (degisti) buyuk.textContent = bicim(v); else say(buyuk, once, v, 320, bicim); once = v;
     birimE.textContent = o ? `g ${o[1].toLocaleLowerCase('tr')}` : 'kcal'; const p = olculer.find(([, pg]) => pg === g); porE.textContent = `${p ? p[0].replace(/\s*\(\d[^)]*\)$/, '') : `${sayi(g)} ${br}`}${o ? `, ${sayi(d.k)} kcal` : ''}`;
     soz.style.setProperty('--oge', o?.[2] || (o ? 'var(--metin-2)' : 'var(--mercan)')); k.dataset.ada = ada || '';
@@ -118,18 +118,18 @@ export function wBesin(w, x) {
   k._gunYenile = () => kap?._yenile(); k.append(ekleAlani(k, w, x, () => [kalem()])); ciz(true);
   // Daha hafif benzerleri: aynı tür, porsiyonu belirgin daha az kalorili
   const hf = (w.hafif || []).map(bul).filter(Boolean);
-  if (hf.length) { const s = el('div', 'bk-hafif'); s.append(el('span', 'bk-alt', 'Daha hafif benzerleri')); const sr = el('div', 'bk-kaydir'); kaydirilabilir(sr); for (const h of hf) { const p = h.por?.[0] || ['100 g', 100]; const d = dugme('bk-mini', '', () => x.sor?.(`${h.ad} kaç kalori?`)); d.append(foto(h), el('span', '', h.ad), el('b', '', `${sayi((h.k * p[1]) / 100)} kcal`)); sr.append(d); } s.append(sr); k.append(s); }
+  if (hf.length) { const s = el('div', 'mbk-hafif'); s.append(el('span', 'mbk-alt', 'Daha hafif benzerleri')); const sr = el('div', 'mbk-kaydir'); kaydirilabilir(sr); for (const h of hf) { const p = h.por?.[0] || ['100 g', 100]; const d = dugme('mbk-mini', '', () => x.sor?.(`${h.ad} kaç kalori?`)); d.append(foto(h), el('span', '', h.ad), el('b', '', `${sayi((h.k * p[1]) / 100)} kcal`)); sr.append(d); } s.append(sr); k.append(s); }
   belirt([ust, serit, ogeler, por, ...(kap ? [kap] : [])], 35);
   return k;
 }
 
 // ---------- 2. Besin listesi: toplam, sıralama ya da "hangisini soruyorsun" ----------
 export function wBesinler(w, x) {
-  const l = (w.satirlar || []).map((s) => ({ ...s, b: bul(s.id) })).filter((s) => s.b); if (!l.length) return null; const k = el('div', 'mb-w bk bk-liste');
-  if (w.toplam) { const soz = el('p', 'bk-soz'); const b = el('b'); say(b, 0, w.toplam, 600, (n) => sayi(Math.round(n))); soz.append(b, el('span', '', w.birim || 'kcal'), el('small', '', 'toplam')); soz.style.setProperty('--oge', 'var(--mercan)'); k.append(soz); }
-  else if (w.baslik) k.append(el('b', 'bk-baslik', w.baslik));
-  const en = Math.max(...l.map((s) => s.v || 0), 0.001); const ul = el('div', 'bk-satirlar');
-  for (const s of l) { const d = dugme('bk-satir', '', () => x.sor?.(`${s.b.ad} kaç kalori?`)); const o = el('i', 'bk-dolu'); o.style.width = `${Math.round(((s.v || 0) / en) * 100)}%`; if (w.renk) o.style.background = w.renk; const t = el('span', 'bk-metin'); t.append(el('b', '', yalin(s.b.ad)), el('small', '', s.alt || '')); d.append(o, foto(s.b), t, el('span', 'bk-deger', s.yazi)); ul.append(d); }
+  const l = (w.satirlar || []).map((s) => ({ ...s, b: bul(s.id) })).filter((s) => s.b); if (!l.length) return null; const k = el('div', 'mb-w mbk mbk-liste');
+  if (w.toplam) { const soz = el('p', 'mbk-soz'); const b = el('b'); say(b, 0, w.toplam, 600, (n) => sayi(Math.round(n))); soz.append(b, el('span', '', w.birim || 'kcal'), el('small', '', 'toplam')); soz.style.setProperty('--oge', 'var(--mercan)'); k.append(soz); }
+  else if (w.baslik) k.append(el('b', 'mbk-baslik', w.baslik));
+  const en = Math.max(...l.map((s) => s.v || 0), 0.001); const ul = el('div', 'mbk-satirlar');
+  for (const s of l) { const d = dugme('mbk-satir', '', () => x.sor?.(`${s.b.ad} kaç kalori?`)); const o = el('i', 'mbk-dolu'); o.style.width = `${Math.round(((s.v || 0) / en) * 100)}%`; if (w.renk) o.style.background = w.renk; const t = el('span', 'mbk-metin'); t.append(el('b', '', yalin(s.b.ad)), el('small', '', s.alt || '')); d.append(o, foto(s.b), t, el('span', 'mbk-deger', s.yazi)); ul.append(d); }
   k.append(ul);
   if (w.kalemler?.length) { const kc = () => w.kalemler.reduce((t, a) => t + a.k, 0); const kap = gunKabi(kc, () => k.classList.contains('yazildi')); if (w.yazildi) k.classList.add('yazildi'); if (kap) { kap._yenile(); k.append(kap); k._gunYenile = () => kap._yenile(); } k.append(ekleAlani(k, w, x, () => w.kalemler)); }
   belirt(ul.children, 45); return k;
@@ -140,21 +140,21 @@ const menuGun = (m) => { const s = store.get(); return menuOlcekle(m, gunHedefi(
 export function wMenu(w, x) {
   const m = MENULER.find((z) => z.id === w.id); if (!m) return null; const kayit = durum().kayit;
   const og = Object.entries(menuGun(m).ogunler).filter(([, v]) => v.liste.length).map(([id, v]) => ({ id, l: v.liste, k: v.liste.reduce((t, a) => t + a.k, 0) })).sort((a, b) => ['kahvalti', 'ogle', 'ara', 'aksam'].indexOf(a.id) - ['kahvalti', 'ogle', 'ara', 'aksam'].indexOf(b.id));
-  const k = el('div', 'mb-w bk bk-menu'); k.append(el('b', 'bk-baslik', m.ad)); const top = og.reduce((t, o) => t + o.k, 0);
-  if (!kayit) { const soz = el('p', 'bk-soz'); const b = el('b'); say(b, 0, top, 600, (n) => sayi(Math.round(n))); soz.append(b, el('span', '', 'kcal'), el('small', '', 'bütün gün')); soz.style.setProperty('--oge', 'var(--mercan)'); k.append(soz); }
-  const ul = el('div', 'bk-ogunler-liste');
+  const k = el('div', 'mb-w mbk mbk-menu'); k.append(el('b', 'mbk-baslik', m.ad)); const top = og.reduce((t, o) => t + o.k, 0);
+  if (!kayit) { const soz = el('p', 'mbk-soz'); const b = el('b'); say(b, 0, top, 600, (n) => sayi(Math.round(n))); soz.append(b, el('span', '', 'kcal'), el('small', '', 'bütün gün')); soz.style.setProperty('--oge', 'var(--mercan)'); k.append(soz); }
+  const ul = el('div', 'mbk-ogunler-liste');
   og.forEach((o, i) => {
-    const d = el('details', 'bk-ogun'); if (i === (w.acik ?? 0)) d.open = true; const s = el('summary'); s.style.setProperty('--pay', `${Math.round((o.k / Math.max(...og.map((z) => z.k))) * 100)}%`);
-    const fs = el('span', 'bk-fotolar'); o.l.slice(0, 3).forEach((a) => fs.append(tarifFoto(a.tarif || a.besin?.tarif ? `h:${a.tarif || a.besin.tarif}` : null, a.besin || bul(a.fid)))); s.append(fs, el('b', '', OGUN_AD[o.id]), el('span', 'bk-deger', kayit ? '' : `${sayi(o.k)} kcal`)); d.append(s);
+    const d = el('details', 'mbk-ogun'); if (i === (w.acik ?? 0)) d.open = true; const s = el('summary'); s.style.setProperty('--pay', `${Math.round((o.k / Math.max(...og.map((z) => z.k))) * 100)}%`);
+    const fs = el('span', 'mbk-fotolar'); o.l.slice(0, 3).forEach((a) => fs.append(tarifFoto(a.tarif || a.besin?.tarif ? `h:${a.tarif || a.besin.tarif}` : null, a.besin || bul(a.fid)))); s.append(fs, el('b', '', OGUN_AD[o.id]), el('span', 'mbk-deger', kayit ? '' : `${sayi(o.k)} kcal`)); d.append(s);
     const ic = el('ul'); for (const a of o.l) { const li = el('li'); const p = String(a.porAd || '').replace(/^1 /, '').replace(/\s*\(.*\)/, ''); li.append(el('span', '', yalin(a.ad)), el('small', '', `${a.mik === 0.5 ? 'yarım' : ondalik(Math.round(a.mik * 100) / 100)} ${p}`)); ic.append(li); } d.append(ic); ul.append(d);
     d.addEventListener('toggle', () => { if (d.open) ul.querySelectorAll('details').forEach((z) => { if (z !== d) z.open = false; }); });
   });
-  k.append(ul, dugme('mb-w-ana bk-ana', 'Bugüne ekle', () => x.sor?.('Bu menüyü bugüne ekle'))); belirt(ul.children, 45); return k;
+  k.append(ul, dugme('mb-w-ana mbk-ana', 'Bugüne ekle', () => x.sor?.('Bu menüyü bugüne ekle'))); belirt(ul.children, 45); return k;
 }
 export function wMenuler(w, x) {
   const l = (w.idler || []).map((id) => MENULER.find((m) => m.id === id)).filter(Boolean); if (!l.length) return null; const k = el('div', 'mb-w-tarif'); const sr = el('div', 'mb-tarifler'); kaydirilabilir(sr);
   for (const m of l) { const o = menuGun(m).ogunler; const hepsi = Object.values(o).flatMap((v) => v.liste); const top = hepsi.reduce((t, a) => t + a.k, 0); const ana = [...(o.aksam?.liste || []), ...(o.ogle?.liste || []), ...hepsi].slice(0, 3);
-    const d = dugme('mb-tarif bk-menu-k', '', () => x.sor?.(`${m.ad} menüsünde ne var?`)); const f = el('span', 'bk-uclu'); ana.forEach((a) => f.append(tarifFoto(a.tarif || a.besin?.tarif ? `h:${a.tarif || a.besin.tarif}` : null, a.besin || bul(a.fid)))); const t = el('span', 'mb-tarif-g'); t.append(el('b', '', m.ad), el('span', 'mb-w-alt', yalin(m.aciklama || ''))); if (!durum().kayit) t.append(el('span', 'bk-deger', `${sayi(top)} kcal`)); d.append(f, t); sr.append(d); }
+    const d = dugme('mb-tarif mbk-menu-k', '', () => x.sor?.(`${m.ad} menüsünde ne var?`)); const f = el('span', 'mbk-uclu'); ana.forEach((a) => f.append(tarifFoto(a.tarif || a.besin?.tarif ? `h:${a.tarif || a.besin.tarif}` : null, a.besin || bul(a.fid)))); const t = el('span', 'mb-tarif-g'); t.append(el('b', '', m.ad), el('span', 'mb-w-alt', yalin(m.aciklama || ''))); if (!durum().kayit) t.append(el('span', 'mbk-deger', `${sayi(top)} kcal`)); d.append(f, t); sr.append(d); }
   k.append(sr); return k;
 }
 
@@ -168,9 +168,9 @@ const HAFTA = {
 const GUN_K = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
 export function wHafta(w, x) {
   const bugun = anahtar(); const gunler = Array.from({ length: 7 }, (_, i) => gunEkle(bugun, i - 6)); const kayit = durum().kayit; let ne = w.ne || 'k', sec = w.gun ?? null; if (kayit && ne === 'k') ne = 'adim';
-  const k = el('div', 'mb-w bk bk-hafta'); const soz = el('p', 'bk-soz'); const b = el('b'), br = el('span'), alt = el('small'); soz.append(b, br, alt);
-  const kol = el('div', 'bk-kollar'); const kd = gunler.map((t, i) => { const d = dugme('bk-kol', '', () => { sec = sec === i ? null : i; x.kaydet?.({ gun: sec }); ciz(); }); const kp = el('span', 'bk-kol-kap'); kp.append(el('i')); d.append(kp, el('small', '', i === 6 ? 'Bugün' : GUN_K[new Date(`${t}T12:00:00`).getDay()])); kol.append(d); return d; });
-  const tur = el('div', 'bk-porlar'); tur.setAttribute('role', 'group'); tur.setAttribute('aria-label', 'Ne gösterilsin'); const td = Object.entries(HAFTA).filter(([id]) => !(kayit && id === 'k')).map(([id, h]) => { const d = dugme('', h.ad, () => { ne = id; x.kaydet?.({ ne }); ciz(); }); d.dataset.n = id; tur.append(d); return d; });
+  const k = el('div', 'mb-w mbk mbk-hafta'); const soz = el('p', 'mbk-soz'); const b = el('b'), br = el('span'), alt = el('small'); soz.append(b, br, alt);
+  const kol = el('div', 'mbk-kollar'); const kd = gunler.map((t, i) => { const d = dugme('mbk-kol', '', () => { sec = sec === i ? null : i; x.kaydet?.({ gun: sec }); ciz(); }); const kp = el('span', 'mbk-kol-kap'); kp.append(el('i')); d.append(kp, el('small', '', i === 6 ? 'Bugün' : GUN_K[new Date(`${t}T12:00:00`).getDay()])); kol.append(d); return d; });
+  const tur = el('div', 'mbk-porlar'); tur.setAttribute('role', 'group'); tur.setAttribute('aria-label', 'Ne gösterilsin'); const td = Object.entries(HAFTA).filter(([id]) => !(kayit && id === 'k')).map(([id, h]) => { const d = dugme('', h.ad, () => { ne = id; x.kaydet?.({ ne }); ciz(); }); d.dataset.n = id; tur.append(d); return d; });
   let once = 0;
   function ciz() {
     const H = HAFTA[ne]; const v = gunler.map((t) => H.v(t)), h = gunler.map((t) => H.h(t)); const ust = Math.max(...v, ...h, 0.001); const dolu = v.filter((z) => z > 0); /* yazıdaki ortalamayla aynı: bugün de sayılır */ const ort = dolu.length ? dolu.reduce((a, c) => a + c, 0) / dolu.length : 0; const son = sec == null ? ort : v[sec]; const bicim = (n) => (ne === 'su' ? g1(n) : sayi(Math.round(n)));
@@ -178,16 +178,18 @@ export function wHafta(w, x) {
     k.style.setProperty('--oge', H.renk); const uy = () => kd.forEach((d, i) => { d.querySelector('i').style.height = `${Math.max(v[i] > 0 ? 6 : 0, (v[i] / ust) * 100)}%`; }); if (azHareket()) uy(); else requestAnimationFrame(() => requestAnimationFrame(uy));
     kd.forEach((d, i) => { d.classList.toggle('tamam', v[i] > 0 && H.tamam(v[i], h[i])); d.classList.toggle('secili', sec === i); d.setAttribute('aria-pressed', String(sec === i)); d.setAttribute('aria-label', `${GUN_K[new Date(`${gunler[i]}T12:00:00`).getDay()]}: ${bicim(v[i])} ${H.birim}`); }); td.forEach((d) => d.setAttribute('aria-pressed', String(d.dataset.n === ne)));
   }
-  k.append(soz, kol, tur); ciz(); return k;
+  k.append(soz, kol, tur); ciz();
+  const ek = (w.satirlar || []).filter(([ad]) => /^(Hedefin içinde|Su tamam|Tartı|Kayıtlı gün)$/.test(ad)); if (ek.length) { const dl = el('dl', 'mb-ozet-liste'); for (const [ad, v] of ek) { const r = el('div', 'mb-ozet-satir'); r.append(el('dt', '', ad), el('dd', '', v)); dl.append(r); } k.append(dl); }
+  return k;
 }
 
 // ---------- 5. Günün öğünleri: ne yedim ----------
 export function wGunOgun(w, x) {
   const t = w.t || anahtar(); const g = gunOku(t); if (!g) return null; const kayit = durum().kayit; const og = OGUNLER.map((o) => ({ id: o.id, l: g.ogun?.[o.id] || [] })).map((o) => ({ ...o, k: o.l.reduce((a, e) => a + (e.k || 0), 0) })); const top = gunToplam(t).k; if (!(top > 0)) return null;
-  const k = el('div', 'mb-w bk bk-menu'); if (!kayit) { const soz = el('p', 'bk-soz'); const b = el('b'); say(b, 0, top, 600, (n) => sayi(Math.round(n))); soz.append(b, el('span', '', 'kcal'), el('small', '', `${t === anahtar() ? 'bugün, ' : ''}${g1(gunToplam(t).p)} g protein`)); soz.style.setProperty('--oge', 'var(--mercan)'); k.append(soz); }
-  const en = Math.max(...og.map((o) => o.k)); const ul = el('div', 'bk-ogunler-liste');
-  og.filter((o) => o.l.length).forEach((o, i) => { const d = el('details', 'bk-ogun'); if (!i) d.open = true; const s = el('summary'); s.style.setProperty('--pay', `${Math.round((o.k / en) * 100)}%`); const fs = el('span', 'bk-fotolar'); o.l.slice(0, 3).forEach((a) => fs.append(tarifFoto(a.tarif || a.besin?.tarif ? `h:${a.tarif || a.besin.tarif}` : null, a.besin || bul(a.fid)))); s.append(fs, el('b', '', OGUN_AD[o.id]), el('span', 'bk-deger', kayit ? '' : `${sayi(o.k)} kcal`)); const ic = el('ul'); for (const a of o.l) { const li = el('li'); li.append(el('span', '', yalin(a.ad)), el('small', '', kayit ? '' : `${sayi(a.k)} kcal`)); ic.append(li); } d.append(s, ic); ul.append(d); });
-  k.append(ul); const bos = og.filter((o) => !o.l.length && o.id !== 'ara'); if (t === anahtar() && bos.length) { const s = el('div', 'bk-porlar'); bos.forEach((o) => s.append(dugme('', `${YONELME[o.id]} ekle`, () => x.sor?.(`${{ kahvalti: 'Kahvaltıya', ogle: 'Öğleye', aksam: 'Akşama' }[o.id]} ne yesem?`)))); s.querySelectorAll('button').forEach((d, i) => { d.textContent = `${{ kahvalti: 'Kahvaltıya', ogle: 'Öğleye', aksam: 'Akşama' }[bos[i].id]} ne yesem?`; }); k.append(s); }
+  const k = el('div', 'mb-w mbk mbk-menu'); if (!kayit) { const soz = el('p', 'mbk-soz'); const b = el('b'); say(b, 0, top, 600, (n) => sayi(Math.round(n))); soz.append(b, el('span', '', 'kcal'), el('small', '', `${t === anahtar() ? 'bugün, ' : ''}${g1(gunToplam(t).p)} g protein`)); soz.style.setProperty('--oge', 'var(--mercan)'); k.append(soz); }
+  const en = Math.max(...og.map((o) => o.k)); const ul = el('div', 'mbk-ogunler-liste');
+  og.filter((o) => o.l.length).forEach((o, i) => { const d = el('details', 'mbk-ogun'); if (!i) d.open = true; const s = el('summary'); s.style.setProperty('--pay', `${Math.round((o.k / en) * 100)}%`); const fs = el('span', 'mbk-fotolar'); o.l.slice(0, 3).forEach((a) => fs.append(tarifFoto(a.tarif || a.besin?.tarif ? `h:${a.tarif || a.besin.tarif}` : null, a.besin || bul(a.fid)))); s.append(fs, el('b', '', OGUN_AD[o.id]), el('span', 'mbk-deger', kayit ? '' : `${sayi(o.k)} kcal`)); const ic = el('ul'); for (const a of o.l) { const li = el('li'); li.append(el('span', '', yalin(a.ad)), el('small', '', kayit ? '' : `${sayi(a.k)} kcal`)); ic.append(li); } d.append(s, ic); ul.append(d); });
+  k.append(ul); const bos = og.filter((o) => !o.l.length && o.id !== 'ara'); if (t === anahtar() && bos.length) { const s = el('div', 'mbk-porlar'); bos.forEach((o) => s.append(dugme('', `${YONELME[o.id]} ekle`, () => x.sor?.(`${{ kahvalti: 'Kahvaltıya', ogle: 'Öğleye', aksam: 'Akşama' }[o.id]} ne yesem?`)))); s.querySelectorAll('button').forEach((d, i) => { d.textContent = `${{ kahvalti: 'Kahvaltıya', ogle: 'Öğleye', aksam: 'Akşama' }[bos[i].id]} ne yesem?`; }); k.append(s); }
   belirt(ul.children, 45); return k;
 }
 /** Karşılaştırma kartının başlığı için: besinin görseli (js/mebraKart.js wKarsilastir). */

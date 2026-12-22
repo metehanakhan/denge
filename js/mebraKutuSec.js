@@ -23,7 +23,7 @@ const ADIM = /(^| )adim/, SU = /(^| )(su|suyu|suyum)( |$)/, PROTEIN = /protein/;
 /** Hazır cevaba uygun kutuyu takar; yoksa cevabı olduğu gibi döner. */
 export function kutuTak(sonuc, metin, s) {
   if (!sonuc || YASAK.has(sonuc.niyet) || sonuc.acil || sonuc.w?.acil || sonuc.gorusme || sonuc.rutin || sonuc.akis) return sonuc; const n = sadelestirZ(metin); const w = sonuc.w;
-  if (w?.tip === 'ozet' && w.baslik === 'Haftanın özeti') return { ...sonuc, w: { tip: 'hafta', ne: 'k' } };
+  if (w?.tip === 'ozet' && w.baslik === 'Haftanın özeti') return { ...sonuc, w: { ...w, hafta: true, ne: 'k' } }; // satırlar durur, üstüne yedi sütun gelir
   if (w?.tip === 'karsilastir') { const bul = (z) => z.id || FOODS.find((f) => f.ad === z.ad)?.id || FOODS.find((f) => f.ad.replace(/\s*\(.*?\)/g, '') === z.ad)?.id || null; return { ...sonuc, w: { ...w, a: { ...w.a, id: bul(w.a) }, b: { ...w.b, id: bul(w.b) } } }; }
   if (w) return sonuc;
   // Eski yolun küçük bilgi kartı ("Öğün ekle" düğmeli) yeni kutuya döner

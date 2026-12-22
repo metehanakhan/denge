@@ -1171,7 +1171,7 @@ Object.assign(KARTLAR, { bilgiKonu: wBilgiKonu, karsilastir: wKarsilastir });
 // ==== /118/bilgi ====
 // x: { antik(ad), cipler(liste), akit(p, metin), kaydet(ek), sor(metin, baglamEk), pisir(k, i), tarifSec(k) } — sohbet ekranından
 export function kartCiz(w, x) {
-  const f = w && (KARTLAR[w.tip] || KUTULAR[w.tip]);
+  const f = w && (w.hafta ? KUTULAR.hafta : KARTLAR[w.tip] || KUTULAR[w.tip]);
   if (!f) return null;
   try { const k = f(w, x); if (k) k.classList.add('mb-kart'); return k; } catch { return null; }
 }
