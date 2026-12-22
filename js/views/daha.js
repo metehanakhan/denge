@@ -564,9 +564,9 @@ async function yukle() {
   });
 }
 
-// Y-18: Hakkında › "Hesap kaynakları (N)" katlanır listesi: [ne, kaynak]
+// Y-18: Hakkında › "Hesap kaynakları (N)" katlanır listesi: [ne, kaynak (html)]
 const HESAP_KAYNAKLARI = [
-  ['BMR', 'Mifflin-St Jeor (1990)'],
+  ['BMR', tire('Mifflin-St Jeor') + ' (1990)'],
   ['Vücut yağı', 'ABD Donanması formülü (Hodgdon & Beckett, 1984)'],
   ['Bel/boy', 'Ashwell (2012)'],
   ['Bel/kalça', 'DSÖ (2008)'],
@@ -588,7 +588,7 @@ function hakkindaAc() {
       <a class="dugme hayalet tam" href="privacypolicy.html" target="_blank" rel="noopener">Gizlilik politikası</a>
       <button class="dugme hayalet tam" data-foto-kaynak>Fotoğraf kaynakları</button>
       <details class="hk-kaynak"><summary><span class="esnek">Hesap kaynakları (${HESAP_KAYNAKLARI.length})</span>${ikon('sag', 'k ps-ok')}</summary>
-        <ul>${HESAP_KAYNAKLARI.map(([ne, kaynak]) => `<li><b>${ne}</b><span>${tire(kaynak)}</span></li>`).join('')}</ul></details>
+        <ul>${HESAP_KAYNAKLARI.map(([ne, kaynak]) => `<li><b>${ne}</b><span>${kaynak}</span></li>`).join('')}</ul></details>
       <p class="ikincil kucuk">Kiloa tıbbi bir cihaz değildir; tanı ve tedavi için sağlık profesyoneline başvur.</p>
       ${demoAcik() ? `<div class="kart duz"><p class="bolum-baslik">Tasarım incelemesi (gizli)</p>
         <p class="ikincil kucuk">Tüm kayıtların yerine 45 günlük örnek veri ya da ilk gün durumu yüklenir. Önce yedek al.</p>
