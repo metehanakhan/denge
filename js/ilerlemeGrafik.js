@@ -125,7 +125,7 @@ export function kaloriCubuklari({ gunler = [], bas, bit, bant = null, tekRenk = 
   const W = Math.max(220, Math.round(genislik)), H = yukseklik;
   const SAG = 42, x0 = 0, x1 = W - SAG, ust = 14, alt = H - 24;
   const g0 = gunNo(bas), n = Math.max(1, gunNo(bit) - g0 + 1);
-  const yuva = (x1 - x0) / n, cw = Math.max(4, Math.min(14, yuva * 0.5));
+  const yuva = (x1 - x0) / n, cw = Math.max(4, Math.min(10, yuva * 0.42));
   const xm = (t) => x0 + (gunNo(t) - g0 + 0.5) * yuva;
   const tavan = Math.max(...N.map((p) => p.y), bant?.ust || 0) * 1.08 || 1;
   const y = (v) => alt - (Math.max(0, v) / tavan) * (alt - ust);
@@ -144,8 +144,8 @@ export function kaloriCubuklari({ gunler = [], bas, bit, bant = null, tekRenk = 
     const t = new Date((g0 + k) * 864e5).toISOString().slice(0, 10), cx = x0 + (k + 0.5) * yuva;
     const v = varMi.get(t)?.y;
     if (v == null) { s += `<line class="ilg-kc-bos" x1="${f1(cx - cw / 2)}" x2="${f1(cx + cw / 2)}" y1="${alt}" y2="${alt}"/>`; continue; }
-    const yy = y(v), r = Math.min(cw / 2, 5), b = bolgeOf(v - (varMi.get(t).fark || 0)); // fark: günün hedefi bandınkinden ne kadar ayrı (Y8b)
-    s += `<path class="ilg-kc ilg-kc-${b}" d="M${f1(cx - cw / 2)} ${alt}V${f1(yy + r)}Q${f1(cx - cw / 2)} ${f1(yy)} ${f1(cx - cw / 2 + r)} ${f1(yy)}H${f1(cx + cw / 2 - r)}Q${f1(cx + cw / 2)} ${f1(yy)} ${f1(cx + cw / 2)} ${f1(yy + r)}V${alt}Z" style="${tekRenk ? `fill:${tekRenk};` : ''}--i:${i++}"/>`;
+    const yy = y(v), b = bolgeOf(v - (varMi.get(t).fark || 0)); // fark: günün hedefi bandınkinden ne kadar ayrı (Y8b)
+    s += `<rect class="ilg-kc ilg-kc-${b}" x="${f1(cx - cw / 2)}" y="${f1(Math.min(yy, alt - cw))}" width="${f1(cw)}" height="${f1(Math.max(cw, alt - yy))}" rx="${f1(cw / 2)}" style="${tekRenk ? `fill:${tekRenk};` : ''}--i:${i++}"/>`;
   }
   const orta = new Date((g0 + Math.floor(n / 2)) * 864e5).toISOString().slice(0, 10);
   s += xEtiketleri([tarihYaz(bas, true), tarihYaz(orta, true), sonEtiket || tarihYaz(bit, true)], x0, x1, H - 6);

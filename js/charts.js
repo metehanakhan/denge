@@ -387,13 +387,11 @@ export function inceCubuklar({ degerler, hedef = null, ustSinir = null, tamSayi 
   });
   if (simdi != null && simdi < n - 1) s += `<rect class="g-gelecek" x="${f1(x0 + slot * (simdi + 1))}" y="${ust}" width="${f1(slot * (n - simdi - 1))}" height="${alt - ust}" rx="6"/>`;
   s += '<g class="g-veri">';
-  const r = Math.min(4, bw / 2);
   degerler.forEach((v, i) => {
     if (!Number.isFinite(v) || v <= 0) return;
     const bx = x0 + slot * i + (slot - bw) / 2, yt = y(v), h = alt - yt;
-    const rr = Math.min(r, h);
     const asti = ustSinir != null && v > ustSinir;
-    s += `<path class="g-cubuk${hedef == null || v >= hedef ? ' tam' : ''}" style="--i:${i}${asti ? `;fill:${RENK.ust}` : renkler?.(v, i) ? `;fill:${renkler(v, i)};fill-opacity:1` : renk ? `;fill:${renk}` : ''}" d="M${f1(bx)} ${f1(alt)}V${f1(yt + rr)}Q${f1(bx)} ${f1(yt)} ${f1(bx + rr)} ${f1(yt)}H${f1(bx + bw - rr)}Q${f1(bx + bw)} ${f1(yt)} ${f1(bx + bw)} ${f1(yt + rr)}V${f1(alt)}Z"/>`;
+    s += `<rect class="g-cubuk${hedef == null || v >= hedef ? ' tam' : ''}" style="--i:${i}${asti ? `;fill:${RENK.ust}` : renkler?.(v, i) ? `;fill:${renkler(v, i)};fill-opacity:1` : renk ? `;fill:${renk}` : ''}" x="${f1(bx)}" y="${f1(alt - Math.max(h, Math.min(bw, alt - ust)))}" width="${f1(bw)}" height="${f1(Math.max(h, bw))}" rx="${f1(bw / 2)}"/>`;
   });
   if (ortalama7) {
     const ort = degerler.map((_, i) => { const l = degerler.slice(Math.max(0, i - 6), i + 1).filter(Number.isFinite); return i >= 6 && l.length ? l.reduce((a, b) => a + b, 0) / l.length : null; });

@@ -125,16 +125,16 @@ export function buHaftaVerisi(s = store.get(), bugun = anahtar()) {
   return { kayitGun, kalori: ort(kal), kaloriGun: kal.length, adim: ort(adim), adimGun: adim.length, gunluk };
 }
 export function buHaftaKarti(v, { paylas = true } = {}) {
-  const kutu = (etiket, deger, birim, cizim = '') => `<div><div class="etiket">${etiket}</div><div class="deger">${deger}${deger !== '—' ? `<small>${birim}</small>` : ''}</div>${cizim}</div>`;
+  const kutu = (etiket, deger, birim, cizim = '') => `<div><div class="etiket">${etiket}</div><div class="deger">${deger}${deger !== '—' && birim ? `<small>${birim}</small>` : ''}</div>${cizim}</div>`;
   const g = v.gunluk;
   const kayitNoktalari = g ? `<span class="bh-gunler" aria-hidden="true">${g.kayit.map((k) => `<i${k ? ' class="dolu"' : ''}></i>`).join('')}</span>` : '';
   return `
     <section class="kart genis bu-hafta" data-tur="bu-hafta">
       <div class="kart-bas"><h2>Bu hafta</h2></div>
       <div class="istatistik uclu-ist">
-        ${kutu('Kalori ort.', v.kalori != null ? sayi(v.kalori) : '—', 'kcal', g ? haftaCubuklari(g.kalori) : '')}
-        ${kutu('Adım ort.', v.adim != null ? sayi(v.adim) : '—', 'adım', g ? haftaCubuklari(g.adim) : '')}
-        ${kutu('Kayıt günü', `${v.kayitGun}/7`, 'gün', kayitNoktalari)}
+        ${kutu('Kalori ort.', v.kalori != null ? sayi(v.kalori) : '—', '', g ? haftaCubuklari(g.kalori) : '')}
+        ${kutu('Adım ort.', v.adim != null ? sayi(v.adim) : '—', '', g ? haftaCubuklari(g.adim) : '')}
+        ${kutu('Kayıt günü', `${v.kayitGun}/7`, '', kayitNoktalari)}
       </div>
       ${paylas ? `<button type="button" class="metin-dugme bh-paylas" data-hafta-paylas aria-label="Haftayı paylaş">${ikon('paylas', 'k')} Paylaş</button>` : ''}
     </section>`;

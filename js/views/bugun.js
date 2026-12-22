@@ -106,12 +106,12 @@ function adimKutusu(tarih = anahtar()) {
     <div class="kutu-alt">${alt}</div>
   </section>`;
 }
-// Son 7 günün adımı (bugün en sağda, dolu renk): küçük çubuklar, hedef çizgisi kesikli. Çubuk boyu hedefin en çok
-// 1,25 katına kırpılır (tek uzun gün ölçeği ezmesin). Kayıt yoksa ince taban izi kalır.
+// Son 7 günün adımı (bugün en sağda, dolu renk): küçük çubuklar, hedef çizgisi kesikli. Ölçek en yüksek günle hedefin büyüğüne kadardır, en çok
+// hedefin 1,25 katı (tek uzun gün ölçeği ezmesin). Kayıt yoksa ince taban izi kalır.
 function adimSeridi(tarih, hedef) {
   const s = store.get();
   const gunler = Array.from({ length: 7 }, (_, i) => gunEkle(tarih, i - 6));
-  const tavan = hedef * 1.25, yuzde = (x) => Math.round((x / tavan) * 100);
+  const tavan = Math.max(hedef, Math.min(hedef * 1.25, Math.max(...gunler.map((t) => s.gunler?.[t]?.adim || 0)))), yuzde = (x) => Math.round((x / tavan) * 100);
   const cubuk = gunler.map((t, i) => {
     const a = s.gunler?.[t]?.adim || 0;
     return `<i class="${i === 6 ? 'bugun' : ''}${a >= hedef ? ' tamam' : ''}" style="--h:${a ? Math.max(12, yuzde(Math.min(a, tavan))) : 0}%"></i>`;

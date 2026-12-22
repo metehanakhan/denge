@@ -245,7 +245,7 @@ a { color: var(--metin); text-decoration: underline; text-decoration-thickness: 
 .ikon-dugme { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-1); border: 0; background: none; color: var(--metin); flex: none; }
 .ikon-dugme:active { background: rgb(var(--k-orta) / .5); }
 .ikon-dugme.dolu { background: rgb(var(--k-orta) / .55); }
-.metin-dugme { background: none; border: 0; color: var(--metin); font-weight: 600; padding: var(--b-2) var(--b-1); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--soluk); font-size: var(--y-14); }
+.metin-dugme { background: none; border: 0; color: var(--vurgu-yazi); font-weight: 650; padding: var(--b-2) var(--b-1); text-decoration: none; font-size: var(--y-14); }
 .cip-sira { display: flex; gap: var(--b-2); overflow-x: auto; padding: var(--b-2) 2px var(--b-2); scrollbar-width: none; margin: calc(-1 * var(--b-1)) -2px -2px; }
 .cip-sira::-webkit-scrollbar { display: none; }
 /* Denetim 8 / A7 (kalıp tamiri): yatay kaydıran bütün çip satırları kenarda kesik görünmez. Satır kenar boşluğuna
@@ -940,8 +940,8 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .radyo.secili::after { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: var(--metin); }
 .anahtar-dugme { position: relative; width: 52px; height: 30px; flex: none; cursor: pointer; }
 .anahtar-dugme input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.anahtar-dugme span { position: absolute; inset: 0; border-radius: var(--r-tam); background: var(--orta); transition: background var(--gecis); pointer-events: none; }
-.anahtar-dugme span::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--metin-guclu); transition: transform var(--gecis); }
+.anahtar-dugme span { position: absolute; inset: 0; border-radius: var(--r-tam); background: rgb(var(--k-metin) / .18); transition: background var(--gecis); pointer-events: none; }
+.anahtar-dugme span::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgb(0 0 0 / .28); transition: transform var(--gecis); }
 .anahtar-dugme input:checked + span { background: var(--nane); }
 .anahtar-dugme input:checked + span::after { transform: translateX(22px); }
 .anahtar-dugme input:focus-visible + span { outline: 2px solid var(--metin); outline-offset: 2px; }
@@ -2567,7 +2567,7 @@ html.olcum-acik body { height: 100vh; height: 100dvh; min-height: 0; overflow: h
 .g-haplar { display: flex; gap: 4px; }
 .g-hap { border: 0; background: none; color: var(--soluk); font: inherit; font-size: 13px; padding: 5px 12px; min-height: 32px; border-radius: 14px; }
 .g-hap[aria-pressed="true"] { background: var(--birincil-zemin); color: var(--birincil-yazi); font-weight: 600; }
-.g-degerler { display: inline-block; margin-top: 8px; border: 0; background: none; padding: 8px 0; min-height: 36px; color: var(--soluk); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.g-degerler { display: inline-block; margin-top: 8px; border: 0; background: none; padding: 8px 0; min-height: 36px; color: var(--soluk); font: inherit; font-size: 13px; }
 .g-az { position: relative; display: grid; place-items: center; text-align: center; padding: 16px; }
 .g-az-bant { position: absolute; left: 0; right: 0; top: 30%; height: 34%; border-radius: 8px; background: var(--g-aralik); opacity: .08; }
 .g-az p { position: relative; font-size: 13px; color: var(--soluk); max-width: 30ch; }
@@ -4407,9 +4407,9 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 :root[data-tema="acik"] .kutu-su .kh-dolu { stroke: var(--kutu-su); }
 .kutu-ikili .kutu-deger { margin-top: 8px; white-space: nowrap; }
 .kutu-ikili .kutu-deger .birim { margin-left: 3px; }
-.adim-serit, .kutu-ikili .kutu-su .bardaklar { height: 28px; margin: 12px 0 0; }
-.adim-serit { position: relative; display: flex; align-items: flex-end; justify-content: space-between; }
-.adim-serit i { flex: none; width: 9px; height: var(--h); min-height: 9px; border-radius: 5px; background: rgb(var(--k-metin) / .12); }
+.adim-serit, .kutu-ikili .kutu-su .bardaklar { height: 30px; margin: 12px 0 0; }
+.adim-serit { position: relative; display: flex; align-items: flex-end; gap: 9px; height: 46px; }
+.adim-serit i { flex: 1; min-width: 0; height: var(--h); min-height: 3px; border-radius: 4px; background: rgb(var(--k-metin) / .12); }
 .adim-serit i:not([style*="--h:0%"]) { background: color-mix(in srgb, var(--nane) 42%, transparent); }
 .adim-serit i.bugun { background: var(--nane); }
 :root[data-tema="acik"] .adim-serit i:not([style*="--h:0%"]) { background: color-mix(in srgb, var(--kutu-adim) 30%, transparent); }
@@ -5207,21 +5207,20 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .pd-sutun { display: grid; justify-items: center; gap: 6px; }
 .pd-deger { font-size: .9375rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 .pd-deger small { font-size: .6875rem; font-weight: 500; color: var(--metin-2); margin-left: 1px; }
-.pd-kutu { position: relative; width: 100%; max-width: 54px; height: 64px; border-radius: 10px; background: rgb(var(--k-metin) / .06); overflow: hidden; }
-.pd-dolu { position: absolute; inset: auto 0 0; border-radius: 10px 10px 0 0; background: var(--protein-dolgu, var(--protein)); }
+.pd-kutu { position: relative; width: 14px; height: 84px; border-radius: 7px; background: rgb(var(--k-metin) / .08); }
+.pd-dolu { position: absolute; inset: auto 0 0; min-height: 7px; border-radius: 7px; background: linear-gradient(to top, #8B5CF6, #B48CFF); }
 .pd-sutun.dusuk .pd-dolu { background: color-mix(in srgb, var(--protein) 45%, transparent); }
-.pd-pay { position: absolute; left: 6px; right: 6px; height: 0; border-top: 2px dashed rgb(var(--k-metin) / .55); }
+.pd-pay { position: absolute; left: -7px; right: -7px; height: 2px; margin-bottom: -1px; border-radius: 1px; background: rgb(var(--k-metin) / .75); }
 .pd-ad { font-size: var(--y-12); color: var(--metin-2); }
 
 .cesit-kart .ces-sayi { font-size: var(--y-14); color: var(--metin-2); }
 .cesit-kart .ces-sayi b { font-size: 1.0625rem; font-weight: 650; color: var(--metin); }
-.ces-izgara { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 6px; }
-.ces-grup { display: grid; gap: 2px; padding: 9px 10px; border-radius: 14px; background: rgb(var(--k-metin) / .04); border: 1px dashed rgb(var(--k-metin) / .16); min-width: 0; }
-.ces-grup b { font-size: .8125rem; font-weight: 600; color: var(--metin-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ces-gun { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-top: 3px; }
-.ces-gun i { height: 4px; border-radius: 2px; background: rgb(var(--k-metin) / .12); }
+.ces-izgara { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 16px; margin-top: 12px; }
+.ces-grup { display: grid; gap: 8px; min-width: 0; }
+.ces-grup b { font-size: .8125rem; line-height: 1.2; font-weight: 600; color: var(--metin-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ces-gun { display: flex; justify-content: space-between; max-width: 92px; }
+.ces-gun i { width: 8px; height: 8px; border-radius: 50%; background: rgb(var(--k-metin) / .13); }
 .ces-gun i.d { background: var(--iyi); }
-.ces-grup.var { background: color-mix(in srgb, var(--iyi) 12%, transparent); border: 1px solid color-mix(in srgb, var(--iyi) 30%, transparent); }
 .ces-grup.var b { color: var(--metin); }
 .uyku-tarti-kart { --ut-yeterli: color-mix(in srgb, var(--su) 62%, var(--protein)); --ut-kisa: var(--uyari); }
 .ut-ort { font-size: var(--y-14); color: var(--metin-2); }
@@ -5419,7 +5418,7 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .cip-tumu { color: var(--metin-2); border-style: dashed; }
 /* Araçlar kutuları (Daha) */
 .ds-kutular { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--b-2); }
-.ds-kutu { position: relative; display: grid; justify-items: center; align-content: start; gap: var(--b-2); min-height: 104px; padding: 14px 6px 12px; border: var(--kart-cerceve); border-radius: var(--r-2); background: var(--kart-zemin); box-shadow: var(--kart-golge); color: var(--metin); font: inherit; text-align: center; }
+.ds-kutu { position: relative; display: grid; justify-items: center; align-content: center; gap: 10px; min-height: 112px; padding: 14px 6px; border: var(--kart-cerceve); border-radius: var(--r-2); background: var(--kart-zemin); box-shadow: var(--kart-golge); color: var(--metin); font: inherit; text-align: center; }
 .ds-kutu b { font-size: .8125rem; font-weight: 620; line-height: 1.25; overflow-wrap: anywhere; }
 .ds-kutu:active { background: rgb(var(--k-metin) / .08); }
 .ds-say { position: absolute; top: 8px; right: 8px; min-width: 22px; padding: 1px 6px; border-radius: var(--r-tam); background: rgb(var(--k-metin) / .1); font-size: .75rem; font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; }
@@ -5698,3 +5697,13 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 /* 1.20.2 bardak içecekler: saydam zeminli kendi görselimiz; kapakta kırpılmaz, liste karesinde ürünlerle aynı durur */
 .kf.urun { background: var(--foto-zemin); }
 .ba-kapak.render img { height: 92%; object-fit: contain; }
+
+/* ---------- Ekran kalitesi turu (22 Aralık) ---------- */
+/* Kart içindeki ikincil geçişler ("Grafik", "Tümü", "Paylaş", "Değerler"): altı çizili web bağlantısı değil, sakin hap */
+:is(.pk-bas, .kart-bas, .kart) > .metin-dugme:not(.soluk-d), .kart > .hikaye-bag, .bh-paylas, .g-alt-satir .metin-dugme, .g-degerler {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 34px; padding: 0 14px; border-radius: var(--r-tam);
+  background: rgb(var(--k-metin) / .07); color: var(--metin); font-size: .8125rem; font-weight: 620; line-height: 1;
+}
+:is(.pk-bas, .kart-bas) > .metin-dugme:not(.soluk-d) { margin-block: -6px; margin-right: -4px; }
+:is(.pk-bas, .kart-bas, .kart) > .metin-dugme:active, .bh-paylas:active, .g-degerler:active { background: rgb(var(--k-metin) / .14); }
+.kart > .hikaye-bag { margin-top: var(--b-2); text-decoration: none; }
