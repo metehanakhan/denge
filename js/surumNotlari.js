@@ -1,6 +1,6 @@
 // "Neler yeni" (1.15.0 §2.8; 1.20.2'de yenilendi, kullanıcı: "yenilikler ekranı güzel karşılasın"): uygulama yeni sürümle ilk
 // açıldığında tek karşılama ekranı, bir kez; tek düğmeyle kapanır. Sonradan Araçlar > Hakkında > Neler yeni.
-// Sürüm notları tek yerde: SURUM_NOTLARI (sürüm → maddeler). Madde: { simge (js/simgeler.js adı ya da 'mebran'), baslik, metin }.
+// Sürüm notları tek yerde: SURUM_NOTLARI (sürüm → maddeler). Madde: { simge (js/simgeler.js adı; asistan için onun yerine kure: true), baslik, metin }.
 //  - bekliyor: 'dal ya da iş' yazılı madde EKRANDA GÖRÜNMEZ: işi henüz bu sürümde değil. İş birleşince yalnız bu alan silinir;
 //    girmezse madde satırıyla çıkarılır. Ekrana giren her cümle sürümdeki gerçek işe dayanır.
 //  - Sıra önemdir: görünür maddelerin ilk NOT_EN_COK tanesi çizilir.
@@ -28,7 +28,7 @@ export const SURUM_NOTLARI = {
   ],
   '1.20.0': [
     { simge: 'paket', baslik: 'Raflarda 5 bin ürün', metin: 'İçindekileri, katkıları ve alerjenleri gör.' },
-    { simge: 'mebran', baslik: 'Mebran daha bilgili', metin: 'Sohbetle haftalık menü kurar, ekranı gezdirir.' },
+    { kure: true, baslik: 'Mebran daha bilgili', metin: 'Sohbetle haftalık menü kurar, ekranı gezdirir.' },
     { simge: 'yaprak', baslik: 'Tabağın dengesi', metin: 'Öğünün yarısı sebze mi, tek bakışta gör.' },
   ],
   '1.20.1': [
@@ -39,10 +39,10 @@ export const SURUM_NOTLARI = {
   '1.20.2': [
     { simge: 'gorunum', baslik: 'Yepyeni görünüm', metin: 'Sade sayfalar, yeni ikonlar.' },
     { simge: 'tencere', baslik: 'Tarifli menüler', metin: 'Malzemesi ve yapılışı içinde.', bekliyor: 'claude/menu-tarif' },
-    { simge: 'mebran', baslik: 'İnternetsiz asistan', metin: 'Bağlantın yokken de yanıtlar.', bekliyor: 'asistan görevi' },
-    { simge: 'tablo', baslik: 'Daha net grafikler', metin: 'Dokun, o günü gör.' },
-    { simge: 'yaprak', baslik: 'Denetlenen besin değerleri', metin: 'Tahmini olanlar işaretli.', bekliyor: 'claude/besin-dogrulama' },
+    { kure: true, baslik: 'İnternetsiz asistan', metin: 'Bağlantın yokken de yanıtlar.', bekliyor: 'asistan görevi' },
     { simge: 'paket', baslik: 'Yeni ürün görselleri', metin: 'Markasız ve sade.', bekliyor: 'claude/1.20.2-render' },
+    { simge: 'yaprak', baslik: 'Denetlenen besin değerleri', metin: 'Tahmini olanlar işaretli.', bekliyor: 'claude/besin-dogrulama' },
+    { simge: 'grafik', baslik: 'Daha net grafikler', metin: 'Dokun, o günü gör.' },
     { simge: 'ogun', baslik: 'Tek satırda öğün', metin: '“2 yumurta, 1 simit” yaz, ekle.' },
     { simge: 'takvimOnay', baslik: 'Kayıt takvimi', metin: 'Son 12 haftan tek bakışta.' },
   ],
@@ -84,7 +84,7 @@ export function nelerYeniHtml(not, { ad = '', simgeKutusu, kure, dalga, esc }) {
   return `<div class="ny-ust">${dalga()}
       <h1 class="karsilama">Kiloa yenilendi</h1>
       <p class="ny-alt">${ad ? `Hoş geldin ${esc(ad)}` : `Sürüm ${esc(not.surum)}`}</p></div>
-    <ul class="ny-liste">${not.maddeler.map((m, i) => `<li style="--i:${i}">${m.simge === 'mebran' ? kure('b') : simgeKutusu(m.simge, 44)}<span><b>${esc(m.baslik)}</b><small>${esc(m.metin)}</small></span></li>`).join('')}</ul>
+    <ul class="ny-liste">${not.maddeler.map((m, i) => `<li style="--i:${i}">${m.kure ? kure('b') : simgeKutusu(m.simge, 44)}<span><b>${esc(m.baslik)}</b><small>${esc(m.metin)}</small></span></li>`).join('')}</ul>
     <div class="ny-eylem"><button type="button" class="dugme tam" data-kapat>Başla</button></div>`;
 }
 // Elle de açılır (Hakkında): kurulu sürüme kadarki en yeni not. notlar: testler ve onay görüntüsü için.

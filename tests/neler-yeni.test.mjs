@@ -40,7 +40,7 @@ test('neler yeni: her sürümde 3–5 madde, toplam ≤ 40 kelime (ekran adı da
   }
   for (const m of Object.values(N.SURUM_NOTLARI).flat()) {
     const yazi = `${m.baslik} ${m.metin}`;
-    assert.ok(m.simge === 'mebran' || SIMGELER[m.simge], `simge: ${m.simge}`);
+    assert.ok(m.kure || SIMGELER[m.simge], `simge: ${m.simge}`);
     assert.ok(!/·|[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(yazi), yazi);
     assert.ok(N.kelimeSay(m.baslik) <= 7 && m.metin.length <= 60, `başlık ≤ 7 kelime, metin ≤ 60 karakter: ${yazi}`);
     for (const x of yazi.matchAll(/\d+(?:[.,]\d+)?/g)) assert.match(yazi.slice(x.index + x[0].length), /^ \p{L}/u, `birimsiz sayı: ${yazi}`);

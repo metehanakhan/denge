@@ -5418,6 +5418,8 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .sayfa-arka.acik .ny-liste li { animation: ny-gel 420ms var(--egri) both; animation-delay: calc(var(--i) * 70ms + 420ms); }
 @keyframes ny-ser { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes ny-gel { from { opacity: 0; transform: translateY(10px); } }
+/* Uzun telefon: boşluk altta yığılmaz, maddeler nefes alır */
+@media (min-height: 760px) { .ny-sayfa .sayfa-govde { padding-top: calc(var(--ust-guvenli) + 9vh); } .ny-liste { margin-top: 5vh; gap: 3.4vh; } }
 @media (min-width: 900px) { .sayfa.ny-sayfa { height: 86dvh; max-width: 480px; border-radius: var(--r-4); } }
 @media (prefers-reduced-motion: reduce) { .sayfa-arka.acik .ny-sayfa .k-dalga svg, .sayfa-arka.acik .ny-liste li { animation: none; } }
 .liste > .ic-ayrinti + .ic-ayrinti, .liste > .ic-ayrinti:not(:last-child) { border-bottom: 1px solid rgb(var(--k-metin) / .07); }
