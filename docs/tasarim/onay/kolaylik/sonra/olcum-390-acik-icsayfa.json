@@ -1,0 +1,669 @@
+{
+ "ic-saglik-sec": {
+  "kelime": 7,
+  "boy": 84,
+  "gorunen": 84,
+  "tasma": false,
+  "dugme": 2,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ic-tansiyon": {
+  "kelime": 134,
+  "boy": 971,
+  "gorunen": 704,
+  "tasma": false,
+  "dugme": 14,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "Normal",
+    "px": 11
+   },
+   {
+    "t": "Yüksek normal",
+    "px": 11
+   },
+   {
+    "t": "1. evre",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ic-uyku": {
+  "kelime": 239,
+  "boy": 788,
+  "gorunen": 703,
+  "tasma": false,
+  "dugme": 23,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ic-nabiz": {
+  "kelime": 95,
+  "boy": 812,
+  "gorunen": 703,
+  "tasma": false,
+  "dugme": 11,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "Normal",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ic-tahlil": {
+  "kelime": 42,
+  "boy": 481,
+  "gorunen": 481,
+  "tasma": false,
+  "dugme": 3,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "mg/dL",
+    "px": 11.7
+   },
+   {
+    "t": "%",
+    "px": 11.7
+   },
+   {
+    "t": "U/L",
+    "px": 11.7
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ic-form": {
+  "kelime": 94,
+  "boy": 872,
+  "gorunen": 703,
+  "tasma": false,
+  "dugme": 5,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "geçen 12 kez",
+    "px": 11
+   },
+   {
+    "t": "geçen 12 dk",
+    "px": 11
+   },
+   {
+    "t": "geçen 3 kat",
+    "px": 11
+   },
+   {
+    "t": "geçen 46 beden",
+    "px": 11
+   },
+   {
+    "t": "geçen 2 delik",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ic-yagtarti": {
+  "kelime": 37,
+  "boy": 184,
+  "gorunen": 184,
+  "tasma": false,
+  "dugme": 1,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ic-yagayrinti": {
+  "kelime": 28,
+  "boy": 335,
+  "gorunen": 335,
+  "tasma": false,
+  "dugme": 3,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ic-hafta": {
+  "kelime": 123,
+  "boy": 1400,
+  "gorunen": 705,
+  "tasma": false,
+  "dugme": 5,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "Per",
+    "px": 11
+   },
+   {
+    "t": "Cum",
+    "px": 11
+   },
+   {
+    "t": "Cmt",
+    "px": 11
+   },
+   {
+    "t": "Paz",
+    "px": 11
+   },
+   {
+    "t": "Pzt",
+    "px": 11
+   },
+   {
+    "t": "Sal",
+    "px": 11
+   },
+   {
+    "t": "Bugün",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ic-gunsonu": {
+  "kelime": 43,
+  "boy": 557,
+  "gorunen": 557,
+  "tasma": false,
+  "dugme": 2,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ic-rozetler": {
+  "kelime": 149,
+  "boy": 1902,
+  "gorunen": 705,
+  "tasma": false,
+  "dugme": 28,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ic-plan30": {
+  "kelime": 57,
+  "boy": 683,
+  "gorunen": 683,
+  "tasma": false,
+  "dugme": 32,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "9 Kas",
+    "px": 11
+   },
+   {
+    "t": "10",
+    "px": 11
+   },
+   {
+    "t": "11",
+    "px": 11
+   },
+   {
+    "t": "12",
+    "px": 11
+   },
+   {
+    "t": "13",
+    "px": 11
+   },
+   {
+    "t": "14",
+    "px": 11
+   },
+   {
+    "t": "15",
+    "px": 11
+   },
+   {
+    "t": "16",
+    "px": 11
+   },
+   {
+    "t": "17",
+    "px": 11
+   },
+   {
+    "t": "18",
+    "px": 11
+   },
+   {
+    "t": "19",
+    "px": 11
+   },
+   {
+    "t": "20",
+    "px": 11
+   },
+   {
+    "t": "21",
+    "px": 11
+   },
+   {
+    "t": "22",
+    "px": 11
+   },
+   {
+    "t": "23",
+    "px": 11
+   },
+   {
+    "t": "24",
+    "px": 11
+   },
+   {
+    "t": "25",
+    "px": 11
+   },
+   {
+    "t": "26",
+    "px": 11
+   },
+   {
+    "t": "27",
+    "px": 11
+   },
+   {
+    "t": "28",
+    "px": 11
+   },
+   {
+    "t": "29",
+    "px": 11
+   },
+   {
+    "t": "30",
+    "px": 11
+   },
+   {
+    "t": "1 Ara",
+    "px": 11
+   },
+   {
+    "t": "2",
+    "px": 11
+   },
+   {
+    "t": "3",
+    "px": 11
+   },
+   {
+    "t": "4",
+    "px": 11
+   },
+   {
+    "t": "5",
+    "px": 11
+   },
+   {
+    "t": "6",
+    "px": 11
+   },
+   {
+    "t": "7",
+    "px": 11
+   },
+   {
+    "t": "8",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ic-gunsayfasi": {
+  "kelime": 34,
+  "boy": 531,
+  "gorunen": 531,
+  "tasma": false,
+  "dugme": 3,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ic-iceaktar": {
+  "kelime": 21,
+  "boy": 448,
+  "gorunen": 448,
+  "tasma": false,
+  "dugme": 2,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ic-karsilastir": {
+  "kelime": 108,
+  "boy": 2152,
+  "gorunen": 844,
+  "tasma": false,
+  "dugme": 65,
+  "kucuk": [
+   {
+    "ad": "1. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "2. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "3. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "4. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "5. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "6. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "7. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "8. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "9. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "10. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "11. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "12. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "13. bardak <button.bardak>",
+    "w": 16,
+    "h": 44
+   },
+   {
+    "ad": "Kahvaltı <a.esnek.ogun-bag>",
+    "w": 197,
+    "h": 24
+   },
+   {
+    "ad": "Öğle <a.esnek.ogun-bag>",
+    "w": 197,
+    "h": 24
+   },
+   {
+    "ad": "1. porsiyon <button.sm-kutu.dolu.>",
+    "w": 31,
+    "h": 44
+   },
+   {
+    "ad": "2. porsiyon <button.sm-kutu.dolu.>",
+    "w": 31,
+    "h": 44
+   },
+   {
+    "ad": "3. porsiyon <button.sm-kutu.dolu.>",
+    "w": 31,
+    "h": 44
+   },
+   {
+    "ad": "4. porsiyon <button.sm-kutu.>",
+    "w": 31,
+    "h": 44
+   },
+   {
+    "ad": "5. porsiyon <button.sm-kutu.>",
+    "w": 31,
+    "h": 44
+   }
+  ],
+  "yazi": [
+   {
+    "t": "/ 216 g",
+    "px": 10.8
+   },
+   {
+    "t": "/ 62 g",
+    "px": 10.8
+   },
+   {
+    "t": "bardak",
+    "px": 11
+   },
+   {
+    "t": "küp",
+    "px": 11
+   },
+   {
+    "t": "dilim",
+    "px": 11
+   },
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ic-soru": {
+  "kelime": 16,
+  "boy": 844,
+  "gorunen": 844,
+  "tasma": false,
+  "dugme": 3,
+  "kucuk": [
+   {
+    "ad": "Önceki kart <button.sr-only>",
+    "w": 1,
+    "h": 1
+   },
+   {
+    "ad": "Sonraki kart <button.sr-only>",
+    "w": 1,
+    "h": 1
+   }
+  ],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ic-urunbak": {
+  "kelime": 43,
+  "boy": 545,
+  "gorunen": 545,
+  "tasma": false,
+  "dugme": 9,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ic-takvimbeden": {
+  "kelime": 38,
+  "boy": 452,
+  "gorunen": 452,
+  "tasma": false,
+  "dugme": 1,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ic-tarifyeni": {
+  "kelime": 27,
+  "boy": 499,
+  "gorunen": 499,
+  "tasma": false,
+  "dugme": 4,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ic-alisveris": {
+  "kelime": 6,
+  "boy": 81,
+  "gorunen": 81,
+  "tasma": false,
+  "dugme": 1,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ic-yedek": {
+  "kelime": 19,
+  "boy": 140,
+  "gorunen": 140,
+  "tasma": false,
+  "dugme": 2,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ic-hcbilgi": {
+  "kelime": 90,
+  "boy": 272,
+  "gorunen": 272,
+  "tasma": false,
+  "dugme": 1,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ic-planonizle": {
+  "kelime": 88,
+  "boy": 974,
+  "gorunen": 704,
+  "tasma": false,
+  "dugme": 2,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ic-planim": {
+  "kelime": 180,
+  "boy": 1736,
+  "gorunen": 705,
+  "tasma": false,
+  "dugme": 23,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "ic-ilerleme": {
+  "kelime": 80,
+  "boy": 2044,
+  "gorunen": 844,
+  "tasma": false,
+  "dugme": 32,
+  "kucuk": [],
+  "yazi": [
+   {
+    "t": "Per",
+    "px": 11
+   },
+   {
+    "t": "Cum",
+    "px": 11
+   },
+   {
+    "t": "Cmt",
+    "px": 11
+   },
+   {
+    "t": "Paz",
+    "px": 11
+   },
+   {
+    "t": "Pzt",
+    "px": 11
+   },
+   {
+    "t": "Sal",
+    "px": 11
+   },
+   {
+    "t": "Bugün",
+    "px": 11
+   },
+   {
+    "t": "Öğünler",
+    "px": 11
+   },
+   {
+    "t": "İlerleme",
+    "px": 11
+   },
+   {
+    "t": "Ölçüm",
+    "px": 11
+   }
+  ],
+  "kontrast": [],
+  "kesik": []
+ }
+}
