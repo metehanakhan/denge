@@ -5102,7 +5102,8 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .kt-kartlar.kt-gir > :nth-child(4) { animation-delay: 60ms; } .kt-kartlar.kt-gir > :nth-child(n+5) { animation-delay: 80ms; }
 @keyframes kt-gir { from { opacity: 0; transform: translateY(6px); } }
 @media (prefers-reduced-motion: reduce) { .kt-kartlar.kt-gir > * { animation: none; } .kt-kutu:active, .kt-kart-ana:active, .kt-ust .cip:active { transform: none; } }
-.kt-kartlar > .kt-kart { content-visibility: auto; contain-intrinsic-size: auto 96px; }
+/* Tahmini boy gerçeğe yakın (360 px'te 220): 96 iken ekran dışındaki kartlar çizilince liste iki katına uzuyor, dibe inen kullanıcı ortada kalıyordu */
+.kt-kartlar > .kt-kart { content-visibility: auto; contain-intrinsic-size: auto 220px; }
 .kt-ust [data-altlar] { scroll-behavior: smooth; scroll-padding-inline: 24px; }
 /* Ürün görseli yüklenene kadar altında ambalaj kartı, zemin temaya uygun; yüklenince beyaz zemin ve görsel (18 Aralık) */
 .kf.urun.amb-kutu, .kt-foto.urun.amb-kutu, .kt-kutu-gorsel.urun.amb-kutu { position: relative; background: var(--foto-zemin); }
