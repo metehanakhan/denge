@@ -1,6 +1,6 @@
 <!doctype html><html lang="tr" data-tema="koyu"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Deneme</title>
 <!-- Yalnız deneme: tek bir pencereyi açar (?x=takvim | saglik | ics). Yerel adres dışında çalışmaz. -->
-<link rel="stylesheet" href="/css/app.css"><body><script type="module">
+<base href="/"><link rel="stylesheet" href="css/app.css"><body><script type="module">
 if (['localhost', '127.0.0.1'].includes(location.hostname)) {
   const x = new URLSearchParams(location.search).get('x');
   if (x === 'takvim') (await import('/js/takvimHatirlat.js')).takvimHatirlatAc();

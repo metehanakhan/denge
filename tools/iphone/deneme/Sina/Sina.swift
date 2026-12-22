@@ -28,31 +28,31 @@ final class Sina: XCTestCase {
 
   func testAkis() throws {
     continueAfterFailure = true
-    ac("tools/iphone/tohum.html"); bekle(7); cek("safari-anlatim")
-    dokun(safari, ["Önce kayıtlarını kopyala"], 5); bekle(1); cek("safari-kopyalandi")
-    dokun(safari, ["MoreMenuButton"], 4); bekle(1.5); cek("menu", safari)
-    dokun(safari, ["Share", "Paylaş", "ShareButton"], 4); bekle(2.5); cek("paylas", safari)
+    ac("tools/iphone/tohum.html"); dokun(safari, ["Önce kayıtlarını kopyala"], 60); bekle(2); cek("safari-kopyalandi")
+    dokun(safari, ["MoreMenuButton"], 10); bekle(3); cek("menu")
+    dokun(safari, ["ShareButton"], 25); bekle(6); cek("paylas", safari)
     let ekle = ["Ana Ekrana Ekle", "Add to Home Screen"]
-    if !dokun(safari, ekle, 1) { dokun(safari, ["Daha Fazla", "View More", "More", "Daha Fazlasını Gör"], 1); bekle(1); safari.swipeUp(); bekle(1); cek("paylas-alt", safari); dokun(safari, ekle, 3) }
-    bekle(2.5); cek("ekle-onay", safari)
-    dokun(safari, ["Ekle", "Add"], 3); bekle(3); cek("ana-ekran", ev)
+    if !dokun(safari, ekle, 3) { dokun(safari, ["Daha Fazlasını Gör", "Daha Fazla", "Daha Fazlasını Görüntüle"], 3); bekle(2); cek("paylas-alt", safari); if !dokun(safari, ekle, 3) { safari.swipeUp(); bekle(2); cek("paylas-alt2", safari); dokun(safari, ekle, 5) } }
+    bekle(5); cek("ekle-onay", safari)
+    dokun(safari, ["Ekle", "Add"], 10); bekle(4); cek("ana-ekran", ev)
     let simge = ev.icons["Kiloa"].firstMatch
-    guard simge.waitForExistence(timeout: 6) else { XCTFail("simge yok"); return }
-    simge.tap(); for i in 0..<4 { cek("acilis-\(i)"); usleep(150_000) }
-    bekle(4); cek("uygulama-karsilama", ev)
-    dokun(ev, ["Yedekten geri yükle"], 2); bekle(2); cek("uygulama-kayit-getir", ev)
-    dokun(ev, ["Yapıştır"], 2); bekle(1.5); cek("uygulama-yapistir-izin", ev)
-    dokun(ev, ["Paste", "Yapıştır"], 2); bekle(6); cek("uygulama-bugun", ev)
-    for (i, x) in [0.3, 0.7, 0.88].enumerated() { nokta(x, 0.925); bekle(2.5); cek("uygulama-sekme-\(i)") }
-    nokta(0.12, 0.925); bekle(1.5); nokta(0.5, 0.92); bekle(1.5); cek("uygulama-hizli-ekle")
+    guard simge.waitForExistence(timeout: 10) else { XCTFail("simge yok"); return }
+    simge.tap(); for i in 0..<5 { cek("acilis-\(i)"); usleep(250_000) }
+    bekle(14); cek("uygulama-karsilama", ev)
+    dokun(ev, ["Yedekten geri yükle"], 10); bekle(4); cek("uygulama-kayit-getir", ev)
+    dokun(ev, ["Yapıştır"], 6); bekle(3); cek("uygulama-yapistir-izin", ev)
+    dokun(ev, ["Yapıştır"], 6); bekle(14); cek("uygulama-bugun", ev)
+    for (i, x) in [0.3, 0.7, 0.88].enumerated() { nokta(x, 0.925); bekle(4); cek("uygulama-sekme-\(i)") }
+    nokta(0.12, 0.925); bekle(3); nokta(0.5, 0.92); bekle(3); cek("uygulama-hizli-ekle")
   }
   func testTakvim() throws {
     continueAfterFailure = true; on = "b"
-    ac("tools/iphone/ac.html?x=bildirim"); cek("olanaklar")
-    ac("tools/iphone/ac.html?x=saglik"); bekle(1); cek("saglik")
-    ac("tools/iphone/ac.html?x=takvim"); bekle(1); cek("takvim")
-    dokun(safari, ["Takvime ekle"], 4); bekle(3); cek("takvim-paylas", safari)
-    if dokun(safari, ["Calendar", "Takvim", "Add to Calendar", "Takvime Ekle", "Takvim’e Ekle"], 3) { bekle(3); cek("takvim-ekle", safari); dokun(safari, ["Add All", "Tümünü Ekle"], 3); bekle(2); cek("takvim-sonra", safari) }
-    ac("tools/iphone/ornek.ics"); bekle(2); cek("ics-baglanti", safari)
+    ac("tools/iphone/ac.html?x=bildirim"); bekle(8); cek("olanaklar")
+    ac("tools/iphone/ac.html?x=saglik"); bekle(6); cek("saglik")
+    ac("tools/iphone/ac.html?x=takvim"); dokun(safari, ["Takvime ekle"], 25); bekle(8); cek("takvim-paylas", safari)
+    if dokun(safari, ["Takvim", "Calendar", "Takvime Ekle", "Takvim’e Ekle"], 6) { bekle(6); cek("takvim-ekle", safari); dokun(safari, ["Tümünü Ekle", "Add All"], 5); bekle(4); cek("takvim-sonra", safari) }
+    else { dokun(safari, ["Kapat", "Close", "header.closeButton"], 3) }
+    safari.terminate(); ac("tools/iphone/ornek.ics"); bekle(6); cek("ics-baglanti", safari)
+    if dokun(safari, ["Tümünü Ekle", "Add All"], 5) { bekle(4); cek("ics-eklendi", safari) }
   }
 }

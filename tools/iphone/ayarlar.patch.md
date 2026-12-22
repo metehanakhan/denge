@@ -4,3 +4,4 @@ Koşul: `const ip = /iPhone|iPad|iPod/.test(navigator.userAgent) && !yerel();` v
 2. `satir('hatirlatma', …)`: ip ise alt metin 'Takvim’e eklenir'; tıklamada `import('../takvimHatirlat.js').then((m) => m.takvimHatirlatAc())`.
 3. `satir('hc', …)`: ip ise başlık 'Apple Sağlık', alt 'Adım, uyku, kilo', tıklamada `import('../iphoneSaglik.js').then((m) => m.appleSaglikAc())`; KESTIRME.url null iken satır hiç çizilmez.
 4. `yuklu`: `navigator.standalone === true ||` eklenir.
+5. "Health Connect’ten geliyor" (js/sayfalar.js) ve `title="Health Connect"` rozetleri: ip iken "Apple Sağlık’tan geliyor" / "Apple Sağlık".
