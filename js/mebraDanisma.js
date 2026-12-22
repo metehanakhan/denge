@@ -203,12 +203,38 @@ export function konuCevabi(id, n, s, { bugun, saat = 12, metin = n } = {}) {
   const d = BY.get(id); if (!d) return null; const K = kisi(s, bugun); const yk = id === 'kacamak' ? besinKalemleri(metin)[0] : null; const m = d.c(K, n, { saat, kalem: yk?.k && yk.k < 900 ? `${yalin(yk.ad)} yaklaşık ${kc(yk.k)}` : '' }); const soru = d.soru?.(K, n) || ''; 
   return cevapKur(d, `${m}${d.son ? ` ${d.son}` : ''}${soru ? ` ${soru}` : ''}`, { sordu: !!soru, n, evetDevret: soru ? d.evetDevret : null });
 }
+// ---------- Modelin tahminini danışma konusuna çevir ----------
+// Aynı derdi anlatan bilgi konuları tek danışma konusunda toplanır; olasılıkları birlikte sayılır (model konuyu bilir, ama payı kardeşler arasında bölünür).
+const AILE = {
+  veremiyorum: 'kiyas metabolizma-hizlandir z-genetik n:yemeKisit', durma: 'd-plato plato-kir plato-neden plato-sure metabolik-adaptasyon n:durgunluk', gece: 'd-aksam-atistirma gece-acikma d-gece-uyanip-yeme ekran-yeme uyku-once',
+  tatli: 'd-seker-istegi istek-dalgasi tatli-takas hafif-tatli n:tatliCekti', aclik: 'd-aclik-tokluk tokluk aclik-olcegi z-mide-kuculmesi n:hepAc', kacamak: 'd-bir-kere-bozdum sapma-yonetimi spor-telafi hepsi-hic kendine-sefkat', davet: 'dugun-davet misafir-ikram d-ikram-baski misafir-agirlama hayir-demek ozel-gun bayram bayram-sekeri meyhane',
+  motivasyon: 'd-motivasyon motivasyon n:birakiyorum n:moral yeniden-basla mukemmeliyet', hizli: 'd-kilo-verme-hizi guvenli-hiz dugun-oncesi z-son-uc-gun hizli-kayip-riski agresif-acik n:hedefTarih', ekmek: 'ekmek-azalt ekmek-kilo b-ekmek-degisimi z-ekmek-yerine esmer-ekmek', karb: 'karb-kilo karb-kes b-karbonhidrat-kesmek d-dusuk-karb aksam-karbonhidrat makarna pilav',
+  kahvalti: 'kahvalti-atla ogun-atla-metabolizma', gecsaat: 'gece-yemek yemekten-sonra-yatmak', sporsuz: 'sadece-spor spor-usenme', hangispor: 'kardiyo-agirlik hareket-ne-kadar hareket-baslangic yuruyus-programi ev-egzersiz adim-kac spor-saati eklem-spor', gobek: 'd-gobek-mekik bolgesel yag-yakim-bolgesi',
+  kackalori: 'b-enerji-ihtiyaci formul-acik formul-tdee n:hedefNeden', saymadan: 'kalori-sayma-sart kayit-neden', baslangic: 'ilk-adim ilk-ay z-diyet-listesi alisveris-ipucu n:alisveris', tartiartis: 'y-adet-oncesi z-bir-gunde-kilo su-kilo adet-kilo tuz-tarti spor-tarti karb-tarti tarti-moral', nezamantarti: 'haftalik-tarti-trend n:rehberTarti', stres: 'd-duygusal-yeme stres-yeme duygusal-aclik sikinti-yeme d-stres-kortizol asil-neden',
+  vakit: 'vakit-yok yemek-hazirlik aksam-yorgun', ofis: 'is-yemegi masa-basi toplanti-ikrami z-dolapsiz-ogun', aile: 'd-ev-destek ayri-yemek cocuklu-aile evdeki-atistirmalik cevre-destek', ucuz: 'ucuz-protein ucuz-saglikli ogrenci ogrenci-butce', haftasonu: 'hafta-sonu pazar kahvalti-turk', tatil: 'tatil-beslenme tatil-donusu acik-bufe', gerialma: 'd-geri-alma kilo-koruma yoyo hizli-geri',
+  odul: 'odul z-diyet-molasi', porsiyon: 'el-olcusu tabak-modeli b-dengeli-tabak b-porsiyon-servis kucuk-tabak', proteinne: 'b-protein-ihtiyaci b-protein-miktarlari protein-ogun protein-bitkisel b-protein-kilo-verirken', yas: 'yas-metabolizma kirkli-yaslar', kacanogun: 'ogun-sayisi ara-ogun-sart d-tek-ogun', icerdeyagmur: 'hava-spor', su: 'su-unutma b-su-ihtiyaci su-sayilir', ayniyemek: 'hep-ayni sebze-sevmiyorum', kararsizdiyet: 'moda-diyet d-detoks detoks d-keto d-aralikli-oruc aralikli-oruc', gecelikyemek: '',
+};
+const KARDES = new Map(Object.entries(AILE).flatMap(([id, l]) => [[`n:dn-${id}`, id], ...l.split(' ').filter(Boolean).map((x) => [x.includes(':') ? x : `bilgi:${x}`, id])]));
+export function modeldenKonu(tah) {
+  const top = new Map(); let disi = 0;
+  for (const { e, p } of tah) { const id = KARDES.get(e); if (id) top.set(id, (top.get(id) || 0) + p); else disi = Math.max(disi, p); }
+  const [en] = [...top].sort((a, b) => b[1] - a[1]);
+  return en && en[1] > disi * 1.3 ? { id: en[0], p: en[1] } : null;
+}
 // ---------- Konu bul ----------
 export function danisma(metin, n0, s, b, { bugun = anahtar(), saat = 12, tah = [] } = {}) {
   if (engel(s, b)) return null; const n = n0.replace(/^(peki |ya |abi |hocam |hoca |merhaba |selam |bir sey soracagim |sey |ama |yaa )+/, ''); if (n.split(' ').length > 24) return null;
-  let d = D.filter((x) => x.re.test(n) && !(x.ex && x.ex.test(n)))[0];
-  if (!d) { const u = tah[0]; if (u?.p > 0.5 && u.e.startsWith('n:dn-')) d = BY.get(u.e.slice(5)); if (d?.ex && d.ex.test(n)) d = null; }
-  return d ? konuCevabi(d.id, n, s, { bugun, saat, metin }) : null;
+  const m = modeldenKonu(tah); if (m?.id === 'vakit' && /(saat|gec(e|iyo|iyor)?( |$)|kacta|( |^)(9|10|11|dokuz|on|onbir|on bir) ?(da|de|du|u|bucuk)?( |$)).*(yesem|yenir|yiyeyim|yemek|olur)/.test(n) && !/dk|dakika/.test(n)) m.id = 'gecsaat'; const r = D.filter((x) => x.re.test(n) && !(x.ex && x.ex.test(n)))[0];
+  const u = m && BY.get(m.id); const uygun = u && !(u.ex && u.ex.test(n));
+  // Model güçlüyse model, değilse kalıp; ikisi de yoksa modelin orta güçlü tahmini
+  const d = uygun && m.p > 0.6 ? u : r || (uygun && m.p > 0.25 ? u : null);
+  if (!d) return null;
+  // Aynı konu yeniden sorulduysa aynı metin tekrarlanmaz: sorunun türüne uyan ya da henüz söylenmemiş kısım verilir
+  if (b.dn?.tip === 'konu' && b.dn.id === d.id) {
+    const gor = b.dn.gor || []; const k = [...TAKIP.filter(([, re]) => re.test(n)).map(([x]) => x), 'nasil', 'ornek', 'yesem', 'neden', 'sonra', 'olmadi'].find((x) => d.t[x] && !gor.includes(x));
+    return k ? cevapKur(d, d.t[k](kisi(s, bugun), n, { saat }), { gor: [...gor, k], n: b.dn.n, adimlar: ['Az önceki konuya döndüm', 'Cevabını hesaba kattım'] }) : null;
+  }
+  return konuCevabi(d.id, n, s, { bugun, saat, metin });
 }
 // ---------- Konunun devamı ----------
 const TAKIP = [
@@ -222,7 +248,7 @@ export function danismaTakip(metin, n0, s, b, { bugun = anahtar(), saat = 12, ta
   // Başka bir danışma konusu açıkça sorulduysa ona geçilir
   const yeni = D.find((x) => x.id !== d.id && x.re.test(n) && !(x.ex && x.ex.test(n)));
   const oz = OZEL.find(([k, re]) => d.t[k] && re.test(n) && !gor.includes(k)); if (oz && kel <= 7) return ver(oz[0], d.t[oz[0]]);
-  if (yeni && kel >= 3) return null;
+  const mk = kel >= 4 && modeldenKonu(tah); if ((yeni && kel >= 3) || (mk && mk.id !== d.id && mk.p > 0.6)) return null;
   if (dn.sordu && !gor.length) {
     if (/^(evet|olur|tamam|hadi|deneyelim|olsun|tabii|tabi|isterim|aynen)( .{0,10})?$/.test(n) && d.evetYanit) return ver('y', () => d.evetYanit);
     if (d.evetDevret && /^(evet|olur|tamam|hadi|olsun|tabii|tabi|isterim|aynen|cikar|yap)( .{0,10})?$/.test(n)) return { devret: d.evetDevret };

@@ -259,7 +259,7 @@ const TARIF_ISTEK = /(ne (yesem|yiyeyim|yiyim|yiyem|yesek|yiyelim|yapsam|yapayim
 // Modelin yalnız burada karşılığı olan sınıfları (js/mebraDiyalog.js bunları eski motora niyet diye vermez)
 export const GUNLUK_SINIF = new Set(['rutinIste', 'planSor', 'sporIste', 'yanlisAnlama', 'elestiri', 'akilliMi', 'nasilGidiyorum', 'eksikler', 'sorSor', 'kararsiz']);
 const KARARSIZ = /^(fark ?etmez|farketmez|sen sec|sen bilirsin|hangisi olursa|bilmem( ki)?|bilmiyorum|bilmiyom|kararsizim|karar veremedim|karar veremiyorum|sana birakiyorum|sen karar ver|sence|hepsi olur|ne olursa( olsun)?|herhangi biri|emin degilim|sen soyle|sana kalmis|birini sec|sen sec birini)$/;
-export function gunluk(metin, n, s, b, { bugun, saat = 12, X, akista = false, tah = [], ic = false, kusku = false, komut = false } = {}) {
+export function gunluk(metin, n, s, b, { bugun, saat = 12, X, akista = false, tah = [], genis = tah, ic = false, kusku = false, komut = false } = {}) {
   // Modelin gündelik sınıfları: yalnız çok eminken; cümle kısa olmalı (uzun cümlede başka bir istek saklı olabilir)
   const mod = tah[0]?.p > (n.split(' ').length <= 9 ? 0.6 : 0.8) ? tah[0].e : '';
   const kel = n.split(' ').length; bugun ||= anahtar();
@@ -268,7 +268,7 @@ export function gunluk(metin, n, s, b, { bugun, saat = 12, X, akista = false, ta
   const serbest = !b.kart && !b.akis && !b.gorusme && !b.rutin && !b.bilmece && !akista;
   // Son hazırlanan menü, liste ya da program ve açık danışma konusu (js/mebraUretec.js, js/mebraDanisma.js) önce gelir
   if (!b.akis && !b.gorusme && !b.rutin && !b.bilmece && !akista && !kayitModu(s.profil) && !(b.yemeSay > 0) && !kusku && !komut) { const t = baglamdan(metin, n, s, b, { X, bugun, saat, ic }); if (t) return t; }
-  if (serbest && !ic && !kusku) { const t = (!komut || b.dn?.tip === 'menu') && uretecTakip(metin, n, s, b, { bugun }) || !komut && danismaTakip(metin, n, s, b, { bugun, saat, tah }) ; if (t) return t; }
+  if (serbest && !ic && !kusku) { const t = (!komut || b.dn?.tip === 'menu') && uretecTakip(metin, n, s, b, { bugun }) || !komut && danismaTakip(metin, n, s, b, { bugun, saat, tah: genis }) ; if (t) return t; }
   if (serbest && !ic) { const t = takipCoz(metin, n, s, b, { X }); if (t) return t; }
   // Kısa cevaplar: son mesajdaki sorunun ya da çiplerin karşılığı
   const ayir = b.kart || b.akis || b.gorusme || b.rutin || b.bilmece || akista;
@@ -303,7 +303,7 @@ export function gunluk(metin, n, s, b, { bugun, saat = 12, X, akista = false, ta
   if (mod === 'n:akilliMi' || kel <= 6 && /(akilli|zeki|akillan|gelistin|ogreniyor)[a-z]* ?(misin|musun|mi|dim mi|din mi|oldun mu)?/.test(n) && /(sen|misin|musun|gercekten|oldun|din mi|akillandin|ogreniyor musun)/.test(n) && !/(tarti|saat|telefon|bileklik|ben )/.test(n)) return c(C('Kendi alanımda epey bilgiliyim, her konuda değil. Beslenme, spor, uyku ve kilo sorularını kaynaklı cevaplarım, kayıtlarını okurum ve “öğlen mercimek yedim” dediğinde yazarım. Tamamen telefonunda çalıştığım için her cümleyi anlamam; kaçırırsam başka türlü yaz, birlikte buluruz.', { niyet: 'akilliMi', ciplar: ['Neler yapabilirsin?', 'Bana bir şey öğret', 'Son 7 günüm nasıl?'], adimlar: ['Kendimi olduğum gibi anlattım'] }));
   if (akista) return null;
   if (serbest && !kusku && !komut) { const h = sohbet(n, s, b, X, saat, bugun); if (h?.yolHaritasi) { if (!kayitModu(s.profil)) return c(yolHaritasi(s, bugun)); } else if (h) return h; const q = durum(n, s, bugun, X); if (q) return q; }
-  if (serbest && !kusku && !komut) { const t = uretec(metin, n, s, b, { bugun, saat }) || danisma(metin, n, s, b, { bugun, saat, tah }); if (t) return t; }
+  if (serbest && !kusku && !komut) { const t = uretec(metin, n, s, b, { bugun, saat }) || danisma(metin, n, s, b, { bugun, saat, tah: genis }); if (t) return t; }
   if (mod === 'n:sorSor' || /^((sana |sna )?(bir|bi) ?(sey|sy|soru|sorum) ?(sorabilir miyim|sorcam|sorucam|soracagim|soracam|sorayim mi|sormak istiyorum|var|soracaktim)|soru sorabilir miyim|sorum var|bir sorum var|bi sorum var|bir sey soracagim)$/.test(n)) return c(C('Tabii, dinliyorum. Yemek, spor, uyku, kilo ya da uygulama; aklındakini olduğu gibi yaz.', { niyet: 'sorSor', ciplar: ['Neden kilo veremiyorum?', 'Akşama ne yesem?', 'Bugün nasıl gidiyorum?'] }));
   if (/^(baska (bir|bi) ?(sey|soru) (soracagim|sorayim|sorcam|sorucam|soyleyecegim)|konuyu degistirelim|baska konu)$/.test(n)) return c(C('Tabii, sor bakalım.', { niyet: 'sorSor', ciplar: ['Akşama ne yesem?', 'Bana bir şey öğret', 'Bugün nasıl gidiyorum?'] }));
   if (/^(hayirli (isler|gunler|aksamlar|cumalar|sabahlar)|kolay gelsin|iyi calismalar|iyi gunler|bol sans)$/.test(n)) return c(C('Sana da! Bugün sana nasıl yardımcı olayım?', { niyet: 'selam2', ciplar: ['Bugün ne yapayım?', 'Akşama ne yesem?', 'Kaç kalorim kaldı?'] }));
