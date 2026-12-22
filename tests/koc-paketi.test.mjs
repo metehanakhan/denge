@@ -19,35 +19,36 @@ const { tarifHesapla, TUZ_CK } = await import('../js/tarif.js');
 // Belgedeki tablo: porsiyon başına kcal, protein, karbonhidrat, yağ, lif, sodyum (eklenen tuz hariç), klasik kcal.
 // Sarma: belgede asma yaprağının lifi ve sodyumu "?" idi. FDC 169393 lif 9,9 g / 100 g → 150 g yaprak, 6 porsiyon:
 // porsiyona +2,5 g lif (1,1 → 3,6). Sodyum belgede "eksik"; burada ayrıca denetlenir.
+// 22 Aralık: besin denetiminde malzeme değerleri Türkiye etiketlerine çekildi (salça, peynir, yoğurt, ekmek, bakliyat);
+// tablo aynı tariflerden yeni malzeme değerleriyle yeniden hesaplandı (tools/veri/temel-denetim.json).
 const TABLO = {
-  'firin-borek-ispanak': [165, 9, 18.3, 5.7, 1.7, 258, 264],
-  'lavas-gozleme': [279, 14.8, 34.3, 9, 2.4, 780, 636],
-  'cilbir-hafif': [329, 21.5, 22.2, 16.6, 2, 335, 553],
-  'lavas-lahmacun': [302, 16, 38.8, 9, 3, 432, 282],
-  'ev-mantisi-hafif': [414, 22.1, 55.3, 13.1, 7.4, 148, 475],
-  'zeytinyagli-sarma-hafif': [166, 3.4, 26.8, 5.3, 3.6, null, 273],
-  'biber-dolma-etli': [214, 11.9, 18.6, 9.9, 2.8, 76, 312],
-  'lahana-sarma-etli': [217, 12.2, 20.4, 9.8, 3.6, 92, 325],
-  'imam-bayildi-firin': [157, 3.6, 20.4, 8.2, 8, 13, 325],
-  'ezogelin-hafif': [157, 7.4, 25.7, 3.2, 4.4, 64, 188],
-  'ev-tavuk-durum': [383, 37, 38.7, 8, 2.8, 386, 588],
-  'hunkar-hafif': [296, 24.7, 22.7, 13, 7.6, 179, 495],
-  'izmir-kofte-firin': [291, 18, 21.4, 14.5, 3.3, 126, 379],
-  'tas-kebabi-hafif': [269, 23.7, 19.5, 11, 3.3, 117, 375],
-  'musakka-firin': [216, 13.6, 13.2, 12.5, 5.7, 83, 350],
-  'cig-kofte-ev': [240, 7.2, 45, 4.9, 10.4, 279, 240],
-  'firin-sutlac-az-sekerli': [158, 6.3, 27.3, 2.6, 0.2, 74, 241],
+  'firin-borek-ispanak': [158, 9.3, 19.9, 5, 2, 301, 270],
+  'lavas-gozleme': [262, 14.3, 35.5, 7.2, 2.4, 660, 645],
+  'cilbir-hafif': [360, 21.8, 28, 17.5, 2, 293, 591],
+  'lavas-lahmacun': [303, 16, 39.2, 9, 3.1, 365, 282],
+  'ev-mantisi-hafif': [432, 22.4, 57.4, 14.2, 7.4, 101, 475],
+  'zeytinyagli-sarma-hafif': [161, 3.4, 26.1, 5.2, 3.6, null, 269],
+  'biber-dolma-etli': [212, 11.9, 18.4, 9.9, 2.8, 48, 281],
+  'lahana-sarma-etli': [215, 12.2, 20.3, 9.7, 3.7, 64, 323],
+  'imam-bayildi-firin': [157, 3.6, 20.4, 8.2, 8, 14, 320],
+  'ezogelin-hafif': [148, 7.8, 25.2, 3, 5.8, 16, 188],
+  'ev-tavuk-durum': [387, 37, 39.2, 8.2, 2.8, 383, 568],
+  'hunkar-hafif': [296, 24.5, 22.9, 13, 7.6, 149, 477],
+  'izmir-kofte-firin': [291, 18.1, 21.7, 14.5, 3.4, 80, 379],
+  'tas-kebabi-hafif': [270, 23.8, 19.8, 11, 3.3, 83, 378],
+  'musakka-firin': [216, 13.7, 13.4, 12.5, 5.7, 56, 333],
+  'cig-kofte-ev': [245, 6.7, 45.4, 5, 5.3, 81, 243],
+  'firin-sutlac-az-sekerli': [152, 5.6, 26.9, 2.6, 0.2, 67, 234],
   'kabak-tatlisi-az-sekerli': [87, 1.5, 17, 2.3, 0.7, 1, 188],
-  'firin-elma': [154, 3.2, 30, 3.9, 4.7, 27, null],
+  'firin-elma': [162, 3.3, 30.7, 4.4, 4.7, 22, null],
 };
 const TATLILAR = ['firin-sutlac-az-sekerli', 'kabak-tatlisi-az-sekerli', 'firin-elma'];
 const tuzNa = 387.58; // 1 g tuzun sodyumu (mg), foods.js "tuz" 38.758 mg / 100 g
 
-test('dört yeni malzeme USDA FDC değerleriyle ve kaynak yorumuyla foods.js içinde', () => {
+test('yeni malzemeler USDA FDC değerleriyle ve kaynak yorumuyla foods.js içinde', () => {
   const by = new Map(FOODS.map((f) => [f.id, f]));
   const bekle = {
     'asma-yapragi-salamura': [69, 4.27, 11.7, 1.97, 9.9, 2850, 169393],
-    yufka: [299, 7.1, 52.6, 6, 1.9, 483, 172791],
     'lahana-cig': [25, 1.28, 5.8, 0.1, 2.5, 18, 169975],
     'balkabagi-cig': [26, 1, 6.5, 0.1, 0.5, 1, 168448],
   };
@@ -101,7 +102,7 @@ test('tuz: belgedeki sodyum eklenen tuzsuz; varsayılan çay kaşığının yar�
 test('kart satırı: fark klasik sürümden hesaplanır; lahmacun ve çiğ köfte için dürüst', () => {
   // Sayı ile "kcal" arası bölünmez boşluk; karşılaştırmada düz boşluğa çevrilir.
   const satir = (t) => { const s = T.hafifSatiri(t); return s && { ...s, baslik: s.baslik.replace(/ /g, ' '), kiyas: s.kiyas?.replace(/ /g, ' ') }; };
-  assert.match(T.hafifSatiri(T.tarifBul('lavas-lahmacun')).baslik, /20 kcal/, 'dar ekranda sayı ve birim ayrılmaz');
+  assert.match(T.hafifSatiri(T.tarifBul('lavas-lahmacun')).baslik, /21 kcal/, 'dar ekranda sayı ve birim ayrılmaz');
   for (const t of T.tarifler().filter((x) => x.hafif)) {
     const s = satir(t);
     const klasikK = TABLO[t.id][6];
@@ -112,10 +113,10 @@ test('kart satırı: fark klasik sürümden hesaplanır; lahmacun ve çiğ köft
     if (s.hafif) assert.match(s.baslik, new RegExp(`^${t.hafif.kiyas} ${s.fark} kcal az: `), t.id);
   }
   const durum = satir(T.tarifBul('ev-tavuk-durum'));
-  assert.equal(durum.baslik, 'Dükkândakinden 205 kcal az: tavuk yağsız marine edildi');
+  assert.equal(durum.baslik, 'Dükkândakinden 181 kcal az: tavuk yağsız marine edildi');
   const lah = satir(T.tarifBul('lavas-lahmacun'));
   assert.equal(lah.hafif, false);
-  assert.equal(lah.baslik, 'Dükkândakinden hafif değil: 20 kcal fazla');
+  assert.equal(lah.baslik, 'Dükkândakinden hafif değil: 21 kcal fazla');
   assert.match(lah.metin, /adette/);
   // Kart uygulamanın kendi sayısıyla çelişmez: tuzlu ev lahmacunu için "daha az tuz" denmez
   assert.ok(!/az tuz/.test(lah.metin) || T.tarifBul('lavas-lahmacun').deger.s < T.tarifBul('lavas-lahmacun').hafif.klasikDeger.s);

@@ -118,6 +118,7 @@ test('ürün manifesti: her barkod katalogda, adıyla ve markasıyla bulunur; kc
   const markalar = new Set([...PAKETLI.map((x) => sadeAs(x.marka || '')), ...m.urunler.map((u) => sadeAs(String(u.marka || '')))].filter((x) => x.length >= 3));
   const hata = [];
   for (const u of m.urunler) {
+    if (u.gizle) continue; // değeri güvenilmez, bilerek katalog dışı (tests/besin-denetim.test.mjs listeyi denetler)
     // Barkodsuz market kaydı: bağlayıcının verdiği adla (aynı adlı başka market kaydında boy eki) ya da aynı adlı barkodlu ürün
     const ad = !u.barkod && manifestKaydi(u, { markalar }).kayit?.ad;
     const f = u.barkod ? barkodla.get(u.barkod) : PAKETLI.find((x) => x.ad === ad) || PAKETLI.find((x) => x.ad.startsWith(`${ad} `)) || PAKETLI.find((x) => sadeAs(x.ad) === sadeAs(ad))

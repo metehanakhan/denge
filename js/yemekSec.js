@@ -103,6 +103,9 @@ export const degerKaynagi = (b) => (b.barkod ? 'Besin değeri: Open Food Facts k
 // Kafe zinciri ürünleri (yk): zincirin yayımlanmış tablosu yok, değerler benzer tariflerin ortalaması
 export const YAKLASIK_NOT = 'Yaklaşık değer: zincirin kendi tablosu değil, benzer tariflerin ortalaması';
 
+// Temel besinin kaynağı (22 Aralık besin denetimi): Türkiye etiketi, Türk çalışması, yabancı tablo ya da tahmin. Kullanıcının kendi besininde yok.
+const kaynakSatiri = (b) => (FOODS.includes(b) ? '<p class="por-atif" data-besin-kaynak>&nbsp;</p>' : '');
+
 // Sık yediklerin (17 Aralık, kategori gezinmesi): son 30 günde en az iki kez yazılan yemekler, çoktan aza
 export function sikYenenler(gunler, bugun, n = 12) {
   const d = new Date(`${bugun}T12:00:00`); d.setDate(d.getDate() - 30);
@@ -679,7 +682,7 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
       </div>
       <div class="por-makro" data-por-makro></div>
       <p class="por-meta">${tuzlu(besin) ? '<span class="rozet tuzlu">tuzlu</span>' : ''}<span class="por-yog"><i class="yogunluk ${yogunluk(besin)}"></i>${YOGUNLUK_AD[yogunluk(besin)]}</span><span>100 g, ${sayi(besin.k)} kcal${besin.marka ? ', ' + esc(besin.marka) : ''}</span></p>
-      ${besin.yk ? `<p class="por-atif">${YAKLASIK_NOT}</p>` : 'barkod' in besin ? `<p class="por-atif">${degerKaynagi(besin)}</p>` : ''}
+      ${besin.yk ? `<p class="por-atif">${YAKLASIK_NOT}</p>` : 'barkod' in besin ? `<p class="por-atif" data-por-atif>${degerKaynagi(besin)}</p>` : kaynakSatiri(besin)}
       <div class="alan"><span class="etiket">Porsiyon</span><div class="cip-sira" data-porlar></div></div>
       ${eller.length ? `<div class="alan"><div class="satir arasi"><span class="etiket">Tartın yoksa elinle ölç</span><button class="metin-dugme kucuk" data-el-rehber>Nasıl?</button></div><div class="el-kartlar" data-eller></div></div>` : ''}
       <div class="alan por-miktar"><span class="etiket" data-miktar-etiket>Miktar</span>
@@ -700,6 +703,8 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
   });
   // 17 Aralık: markalı ürünün içerik bölümü (js/urunIcerik.js ve verisi tembel; en altta olduğu için geç gelmesi kaydırmaz)
   const icerikYer = sayfa.querySelector('[data-urun-icerik]');
+  const kaynakYer = sayfa.querySelector('[data-besin-kaynak]'); // tembel: ilk açılış ağırlaşmasın
+  if (kaynakYer) import('./besinKaynak.js').then((m) => { kaynakYer.textContent = m.kaynakNotu(besin.id); }).catch(() => kaynakYer.remove());
   if (icerikYer) import('./urunIcerik.js').then((m) => m.icerikKur(icerikYer, besin)).catch(() => icerikYer.remove());
   // Koç paketi 3: ilgili mutfak dersi (çay, içecek, döner…) düğmelerin altında kısa bilgi kutusu. Ders modülü tembel yüklenir
   // (ilk yükleme sınırı); kutu en altta olduğu için geç gelmesi hiçbir şeyi kaydırmaz.
@@ -759,7 +764,7 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
     sonK = k;
     makroKutu.innerHTML = [['Protein', d.p, 'protein'], ['Karbonhidrat', d.c, 'karb'], ['Yağ', d.f, 'yag']]
       .map(([ad, v, r]) => `<span class="pm" style="--pm-renk:var(--${r})"><i aria-hidden="true"></i><span>${ad}</span><b>${ondalik(v)}<span class="birim">g</span></b></span>`).join('')
-      + `<span class="pm-alt">Lif ${besin.lt ? 'yaklaşık ' : ''}${ondalik(d.l)} g, ${besin.sk != null ? `şeker ${ondalik((besin.sk * gram()) / 100)} g, ` : ''}sodyum ${sayi(d.s)} mg</span>`;
+      + `<span class="pm-alt">Lif ${besin.lt ? 'yaklaşık ' : ''}${ondalik(d.l)} g, ${besin.sk != null ? `şeker ${ondalik((besin.sk * gram()) / 100)} g, ` : ''}sodyum ${besin.st ? 'yaklaşık ' : ''}${sayi(d.s)} mg${besin.th ? '. Değerler tahmini' : ''}</span>`;
     dugmeK.textContent = `, ${sayi(k)} kcal`;
   }
   if (!gorsel) gorselYukle().then((m) => { const y = sayfa.querySelector('[data-por-foto]'); if (m && y) y.innerHTML = besinKucuk(besin, { nokta: false }); });

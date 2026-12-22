@@ -2,7 +2,7 @@
 
 Üretildi: `node tools/paketli-uret.mjs --eksik-yaz` (elle düzenleme). Kural (kullanıcı kararı, 22 Aralık 2026): market ve marka fotoğrafı yok; her tür ambalajsız, tek tip, türünü doğru gösteren lisanslı bir görsel alır. Aşağıdaki türlerde `img/yemek/` içinde uygun lisanslı (Pexels, Unsplash, CC0, kamu malı) fotoğraf yok; ürünler çizilmiş ambalaj kartında.
 
-- 40 tür, 284 ürün. Türü adından anlaşılmayan 420 ürün daha ambalaj kartında (tür: belirsiz); onlara fotoğraf aranmaz.
+- 39 tür, 282 ürün. Türü adından anlaşılmayan 418 ürün daha ambalaj kartında (tür: belirsiz); onlara fotoğraf aranmaz.
 - Fotoğraf ölçütü: tek konu, düz ve açık zemin, konu tam görünür (kesik değil), en az 1200 px, marka ve yazı yok, yanında garnitür yok.
 - Ekleme: fotoğraf `img/yemek/` setine kaynağıyla girer (`docs/gorsel/KAYNAKLAR.md`); `tools/veri/urun-tur.json` içinde `gorseller` kaydı açılır ve türün `gorsel` alanı doldurulur; `python3 tools/urun-tur-gorsel.py <ad>`, sonra `tools/paketli-uret.mjs`.
 - Fotoğraf yoksa: türün markasız 3B çekimi `tools/render/urun.py` (Blender paketi; yalnız derleme aracı), kaydı `gorseller` içinde `uretim` alanıyla.
@@ -10,7 +10,7 @@
 | Tür | Ürün | Arama sözleri | Örnek ürünler |
 |---|---|---|---|
 | Diğer çorbalar (`corba-diger`) | 28 | tarhana soup, creamy chicken soup bowl | Bizim Mutfak Kıtırlı Hızlı Çorba Kremalı Tavuk, Bizim Mutfak Kremalı Tavuk Çorbası, Dardanel Kolajenli Somon Çorba |
-| Diğer kuru meyve (`kuru-meyve`) | 22 | dried cranberries, dried mango, freeze dried strawberry, banana chips | AgroGora Dondurularak Kurutulmuş Çilek, Al-samir Melon Små Frö, Dokuru Muz atıştırmalık meyve cipsi |
+| Diğer kuru meyve (`kuru-meyve`) | 21 | dried cranberries, dried mango, freeze dried strawberry, banana chips | AgroGora Dondurularak Kurutulmuş Çilek, Al-samir Melon Små Frö, Dokuru Muz atıştırmalık meyve cipsi |
 | Hazır sandviç ve dürüm (`sandvic-hazir`) | 21 | sandwich isolated, wrap sandwich | Beşler Tavuk Döner Dürüm, Bim Dürüm Çiğ Köfte, Çokça Etsiz Çiğköfte Dürüm |
 | Dil, çeçil, örgü peyniri (`peynir-lif`) | 18 | string cheese, braided cheese | Akpınar Tam Yağlı Taze Tel Peynir, Bahçıvan Çeçil Peyniri, Bahçıvan Dil Peyniri |
 | Közlenmiş ve konserve sebze (`konserve-sebze`) | 18 | canned vegetables, artichoke hearts, roasted peppers | De&Co Fasulye Filizi, Sera Deniz Börülcesi, De&Co Beyaz Kuşkonmaz Konservesi |
@@ -45,7 +45,6 @@
 | Kinoa (`kinoa`) | 2 | quinoa raw bowl | Hasata Kadim Kinoa Tohumu, M Life Beyaz Kinoa |
 | Konserve domates (`domates-konserve`) | 2 | peeled tomatoes can, chopped tomatoes bowl | Demko Soyulmuş Domates, Tat Doğranmış Domates |
 | Limonlu cheesecake (`cheesecake-limonlu`) | 1 | lemon cheesecake slice white background | Özsüt Limonlu Cheesecake |
-| Donut (`donut`) | 1 | chocolate donut isolated | Carrefour Donuts chocolat |
 | İç Antep fıstığı (`antep-ici`) | 1 | shelled pistachio kernels | Komşu Kuruyemiş İç Antep Fıstık Kavrulmuş |
 | Milkshake (`icecek-milkshake`) | 1 | bardakta milkshake (render) | Dimes Antep Fıstıklı & Beyaz Çikolatalı Milkshake |
 | Hindistan cevizi suyu (`icecek-hindistan-cevizi`) | 1 | bardakta hindistan cevizi suyu (render) | Kara Hindistan Cevizi Suyu |

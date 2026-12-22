@@ -183,8 +183,8 @@ test('rehber: 3 kart, sayılar disarida.js (foods.js) verisinden; ders 8 ile ayn
   assert.match(tabak.baslik, /yarısı salata/);
   assert.match(tatli.baslik, /tadım/);
   assert.match(tarti.baslik, /tartı/);
-  // Belgedeki ders 8 değeri (KOC_PAKETI §3): pilav üstü döner ≈ 665 kcal
-  assert.equal(Math.round(v.doner), 665);
+  // Belgedeki ders 8 değeri (KOC_PAKETI §3): pilav üstü döner 665 kcal'di; besin denetiminden (22 Aralık) beri döner Türk çalışmasından, 770
+  assert.equal(Math.round(v.doner), 770);
   assert.equal(Math.round(v.etSalata), Math.round(v.et + v.salata));
   assert.ok(tabak.metin.includes(sayi(v.doner)) && tabak.metin.includes(sayi(v.etSalata)));
   assert.ok(tatli.metin.includes(sayi(v.baklavaPorsiyon)) && tatli.metin.includes(sayi(v.baklavaDilim)) && tatli.metin.includes(`${v.baklavaAdet} dilim`));

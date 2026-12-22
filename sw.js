@@ -158,6 +158,7 @@ const DOSYALAR = [
   './js/katalogAgac.js',
   './js/urunIcerik.js',
   './js/urunDetay.js',
+  './js/besinKaynak.js',
   './js/katkiSozlugu.js',
   './js/yemekGorsel.js',
   './js/yemekTarifleri.js',

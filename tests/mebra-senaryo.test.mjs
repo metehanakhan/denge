@@ -316,7 +316,8 @@ test('ürün içeriği gerçek manifest alanlarıyla: beş üründe etiketten ce
   if (goAhead) {
     assert.match(IC.icerikCevabi(goAhead.x, 'tatlandirici').metin, /tatlandırıcı içeriyor: Maltitol ve Sorbitol/);
     assert.match(IC.icerikCevabi(goAhead.x, 'katkilar').metin, /E322i \(lesitin/);
-    assert.match(IC.icerikCevabi(goAhead.x, 'vegan').metin, /vegan; üretici bunu pakette beyan etmiş/);
+    // İçindekilerde süt proteini ve sadeyağ var: gönüllü girişteki vegan beyanı besin denetiminde kaldırıldı (22 Aralık)
+    assert.match(IC.icerikCevabi(goAhead.x, 'vegan').metin, /vegan değil/);
     assert.match(IC.icerikCevabi(goAhead.x, 'nutriscore').metin, /Nutri-Score D/);
   }
   if (pinar) {

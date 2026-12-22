@@ -41,7 +41,7 @@ export const SURUM_NOTLARI = {
     { simge: 'tencere', baslik: 'Tarifli menüler', metin: 'Malzemesi ve yapılışı içinde.' },
     { kure: true, baslik: 'İnternetsiz asistan', metin: 'Bağlantın yokken de yanıtlar.', bekliyor: 'asistan görevi' },
     { simge: 'paket', baslik: 'Yeni ürün görselleri', metin: 'Markasız ve sade.' },
-    { simge: 'yaprak', baslik: 'Denetlenen besin değerleri', metin: 'Tahmini olanlar işaretli.', bekliyor: 'claude/besin-dogrulama' },
+    { simge: 'yaprak', baslik: 'Denetlenen besin değerleri', metin: 'Tahmini olanlar işaretli.' },
     { simge: 'grafik', baslik: 'Daha net grafikler', metin: 'Dokun, o günü gör.' },
     { simge: 'ogun', baslik: 'Tek satırda öğün', metin: '“2 yumurta, 1 simit” yaz, ekle.' },
     { simge: 'takvimOnay', baslik: 'Kayıt takvimi', metin: 'Son 12 haftan tek bakışta.' },

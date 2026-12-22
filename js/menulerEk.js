@@ -115,7 +115,7 @@ export const EK_MENULER = [
   { id: 'ofise-lavas', tur: 'is', ad: 'Ofise lavaş', aciklama: 'Ton balıklı sandviç, tavuklu lavaş; akşam evde etli taze fasulye.',
     ogunler: {
       kahvalti: [t('ton-sandvic'), t('yan-elma', 0.5, S)],
-      ogle: [t('tavuklu-kasarli-lavas'), t('lahana-salatasi-limonlu', 1, S)],
+      ogle: [t('tavuklu-kasarli-lavas'), t('lahana-salatasi-limonlu', 1.5, S)],
       aksam: [t('etli-taze-fasulye-hafif'), t('bulgur-pilavi'), t('yogurt-kase', 1, S)],
       ara: [t('muzlu-yulaf-kurabiyesi'), t('yan-mandalina', 1, S)],
     } },
