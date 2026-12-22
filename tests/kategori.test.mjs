@@ -65,9 +65,9 @@ test('raf listesi: alt kategori, marka süzgeci, sıralamalar ve hazır listeler
   assert.ok(art(A.rafListesi(ag, FOODS, { ust: 'tatli', sira: 'kcal' }), A.porsiyonKcal));
   assert.ok(art(A.rafListesi(ag, FOODS, { ust: 'atistirmalik', sira: 'protein' }), (b) => -b.p));
   assert.ok(art(A.rafListesi(ag, FOODS, { ust: 'atistirmalik', sira: 'lif' }), (b) => -b.l));
-  // Önerilen: fotoğraflı ürün önce; 100 g'ı neredeyse kalorisiz içecek listeyi kapmaz
+  // Önerilen: görselli ürün önce; 100 g'ı neredeyse kalorisiz içecek listeyi kapmaz
   const on = A.rafListesi(ag, FOODS, { ust: 'atistirmalik' });
-  assert.ok(on.slice(0, 24).every((b) => b.foto && b.k >= 80), on.slice(0, 24).map((b) => `${b.ad} ${b.k}`).join(', '));
+  assert.ok(on.slice(0, 24).every((b) => b.gt && b.k >= 80), on.slice(0, 24).map((b) => `${b.ad} ${b.k}`).join(', '));
   for (const k of A.KOLEKSIYON) {
     const l = A.rafListesi(ag, FOODS, { koleksiyon: k.id });
     assert.ok(l.length >= 3, `${k.id}: ${l.length}`);

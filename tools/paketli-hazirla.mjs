@@ -132,7 +132,6 @@ for (const p of sirali) {
   kayit.barkod = p.code;
   // foto: img/urun/<barkod>.webp depoda varsa (görsel üretimi ayrı adım); indirilecekler listesi gorsel.json
   if (p.image_front_url) gorsel.push({ id, kod: p.code, url: p.image_front_url });
-  if (existsSync(`img/urun/${p.code}.webp`)) kayit.foto = 1;
   sonuc.push(kayit);
 }
 // Etikette lif yoksa aynı kategorideki etiketli ürünlerin ortancası, "yaklaşık" bayrağıyla (lt)

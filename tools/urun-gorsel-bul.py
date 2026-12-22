@@ -1,3 +1,5 @@
+# --uygula DURDURULDU (kullanıcı kararı, 22 Aralık 2026): market görselleri lisanssız olduğu için uygulamadan çıkarıldı.
+# Ürün görselleri artık türe göre ortak: tools/veri/urun-tur.json, tools/urun-tur-gorsel.py.
 # Görseli olmayan ürünlere market ürün sayfasından görsel bulur (18 Aralık 2026, kullanıcı kararı: "49 ürüne de
 # resmini bulun"; görselsiz kalan bütün ürünler için).
 #
@@ -19,6 +21,14 @@
 #   python tools/urun-gorsel-bul.py --off      # OFF fotoğraflı ürünlere de market stüdyo görseli ara
 #   python tools/urun-gorsel-bul.py --uygula   # bulunanları manifeste işle (sonra tools/zemin-sil.py --urun)
 import importlib.util, json, os, re, sys, time
+
+KARAR = ('Durduruldu (kullanıcı kararı, 22 Aralık 2026): market ve marka görselleri lisanssız olduğu için uygulamadan çıkarıldı. '
+         'Ürünler türlerinin ortak görselini alır: tools/veri/urun-tur.json, tools/urun-tur-gorsel.py. '
+         'Bu araç market görselini geri getireceği için çalışmaz.')
+
+if __name__ == '__main__' and '--uygula' in sys.argv:
+    sys.exit(KARAR)
+
 
 _d = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location('urun_indir', os.path.join(_d, 'urun-indir.py'))
@@ -201,6 +211,7 @@ def bul():
 
 
 def uygula():
+    sys.exit(KARAR)
     bulunan = json.load(open(CIKTI, encoding='utf-8'))
     m = json.load(open(ui.MANIFEST, encoding='utf-8'))
     n = 0

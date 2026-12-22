@@ -5481,3 +5481,8 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .py-hafta, .konu-kutu, .on-kutu { transition: transform var(--s-hizli) var(--egri), border-color var(--s-hizli) var(--egri); }
 .py-hafta:active, .konu-kutu:active, .on-kutu:active { transform: scale(.98); }
 @media (prefers-reduced-motion: reduce) { .py-hafta, .konu-kutu, .on-kutu { transition: none; } .py-hafta:active, .konu-kutu:active, .on-kutu:active { transform: none; } }
+/* ==== 1202/gorsel ==== */
+/* Paketli ürünün ortak tür görseli: konu dosyada hep aynı oranda (%84) ve ortada; kutuda ek boşluk ve büyütme yok, beyaz zemin yok */
+.kf.urun img, .kt-foto.urun img, .kt-kutu-gorsel.urun img { padding: 0; transform: none; }
+.por-temsili { flex: none; margin: 0; display: grid; justify-items: center; gap: 4px; }
+.por-temsili figcaption { font-size: .6875rem; line-height: 1.2; color: var(--metin-2); white-space: nowrap; }

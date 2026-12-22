@@ -1,8 +1,8 @@
-// Çizilmiş ambalaj kartı (18 Aralık; kullanıcı kuralı "Resimsiz de kalmasın"): gerçek görseli olmayan markalı ürün boş ya da
-// genel simgeyle kalmaz. Ambalajın şekli ürün türünden (cips paketi, çikolata bar, bisküvi paketi, şişe, teneke, karton,
+// Çizilmiş ambalaj kartı (18 Aralık; kullanıcı kuralı "Resimsiz de kalmasın"): türünün ortak görseli (gt) olmayan markalı ürün
+// boş ya da genel simgeyle kalmaz. Ambalajın şekli ürün türünden (cips paketi, çikolata bar, bisküvi paketi, şişe, teneke, karton,
 // kutu, kavanoz, kase, peynir, yoğurt kabı, poşet); renk marka adından kararlı bir palet tonu (markanın bilinen rengini
-// taklit etmez). Üstünde kısa marka adı ve ürün adının ilk 2-3 kelimesi. Saf SVG metni, önbellekli; görsel yolu varsa
-// gerçek görsel kullanılır (js/yemekSec.js besinKucuk, js/katalogEkran.js gorselHtml).
+// taklit etmez). Üstünde kısa marka adı ve ürün adının ilk 2-3 kelimesi. Saf SVG metni, önbellekli; tür görseli
+// varsa o kullanılır (js/yemekSec.js besinKucuk, js/katalogEkran.js gorselHtml).
 
 // Uygulama paletinden tonlar [ton, doygunluk]; kırmızı aralığı yok (kırmızı yalnız güvenlik uyarısı için)
 const TONLAR = [[24, 78], [36, 82], [46, 76], [88, 38], [142, 36], [166, 42], [188, 50], [204, 52], [222, 46], [246, 40], [268, 36], [296, 28], [326, 34]];

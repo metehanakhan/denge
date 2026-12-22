@@ -681,6 +681,10 @@ Bakılıp değiştirilmeyenler: `dondurma` ve `muhallebi` (kâse zaten dolu).
 
 ## Paketli ürünler (Open Food Facts), indirme tarihi 17 Aralık 2026
 
+> **22 Aralık 2026:** `img/urun/` altındaki bütün ambalaj fotoğrafları (Open Food Facts, market ve marka siteleri) uygulamadan çıkarıldı.
+> Paketli ürünler artık ambalajsız ortak tür görseli gösterir (`img/urun/tur/`); kaynak ve lisans kaydı `tools/veri/urun-tur.json`, özet
+> `docs/LISANSLAR.md`. Aşağıda yalnız **veri** maddeleri geçerlidir; fotoğraf maddeleri geçmiş kaydı olarak durur.
+
 Markalı paketli ürünlerin (cips, çikolata, gofret, bisküvi, kek, dondurma, gazlı içecek, gevrek, bar…) besin değerleri ve ambalaj fotoğrafları **Open Food Facts**'ten (https://world.openfoodfacts.org) alındı.
 
 - **Veri:** Open Database License (ODbL 1.0), https://opendatacommons.org/licenses/odbl/1-0/. Tek tek değerler Database Contents License (DbCL 1.0). Uygulamadaki `js/paketli.js` bu veritabanından türetilmiş bir alt kümedir ve aynı lisansla paylaşılır; kaynak atfı dosya başında ve uygulamada (Ayarlar > Hakkında > Fotoğraf kaynakları, porsiyon sayfasındaki fotoğraf altı).

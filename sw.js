@@ -176,6 +176,8 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
       .then((anahtarlar) => Promise.all(anahtarlar.filter((k) => k.startsWith('denge-') && k !== SURUM).map((k) => caches.delete(k))))
+      // 1202/gorsel: çıkarılan ürün fotoğrafları (img/urun/<barkod>.webp, secim/) telefondaki kalıcı önbellekte de kalmasın
+      .then(() => caches.open(YEMEK)).then((c) => c.keys().then((l) => Promise.all(l.filter((r) => /\/img\/urun\/(?!tur\/)/.test(r.url)).map((r) => c.delete(r))))).catch(() => {})
       .then(() => self.clients.claim()),
   );
 });
@@ -199,7 +201,7 @@ self.addEventListener('fetch', (e) => {
       : c.match(e.request.url).then((v) => v || fetch(e.request).then((r) => { if (r.ok) c.put(e.request.url, r.clone()); return r; })))).catch(() => fetch(e.request)));
     return;
   }
-  // 17 Aralık: markalı ürün fotoğrafları (img/urun/, 160 px, ~6 KB) da aynı kalıcı önbellekte; önceden indirilmez, ilk görüldüğünde girer
+  // Paketli ürünlerin ortak tür görselleri (img/urun/tur/) da aynı kalıcı önbellekte; önceden indirilmez, ilk görüldüğünde girer
   if (url.pathname.includes('/img/yemek/') || url.pathname.includes('/img/urun/') || url.pathname.includes('/img/kategori/')) {
     e.respondWith(caches.open(YEMEK).then(async (c) => {
       const v = await c.match(e.request, { ignoreSearch: true });

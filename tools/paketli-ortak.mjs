@@ -64,7 +64,7 @@ export function porSirala(por, sivi) {
 }
 
 export const SIRA = ['İçecekler', 'Kahve & Çay', 'Süt Ürünleri', 'Kahvaltılık', 'Ekmek & Tahıl', 'Tatlılar', 'Kek & Kurabiye', 'Kuruyemiş & Atıştırmalık', 'Paketli Atıştırmalık', 'Baklagil', 'Ev Yemekleri', 'Yağ, Sos & Ek', 'Et, Tavuk & Balık'];
-// sonuc: foods.js nesneleri (id, ad, marka, kat, k, p, c, f, l, s, sk?, por, barkod, foto?, lt?) → CIKTI (js/paketli.js)
+// sonuc: foods.js nesneleri (id, ad, marka, kat, k, p, c, f, l, s, sk?, por, barkod, gt?, lt?) → CIKTI (js/paketli.js)
 export function paketliYaz(CIKTI, sonuc) {
 // Aynı markanın farklı yazımları ("Zuber" / "Züber") en sık görülene birleşir; ad başı da güncellenir
   const yazim = new Map();
@@ -74,23 +74,25 @@ export function paketliYaz(CIKTI, sonuc) {
     if (enCok !== x.marka) { if (x.ad.startsWith(x.marka)) x.ad = enCok + x.ad.slice(x.marka.length); x.marka = enCok; }
   }
   sonuc.sort((a, b) => SIRA.indexOf(a.kat) - SIRA.indexOf(b.kat) || a.ad.localeCompare(b.ad, 'tr'));
-// Sıkışık satır: [id, ad, marka, kategori sırası, k, p, c, f, l, s, sk|null, por, barkod, foto, lt, grup?]; yüklenirken nesneye açılır.
-// foto: 0 yok, 1 img/urun/<barkod>.webp, metin img/urun/<metin>.webp (başka ürünün görseli ya da barkodsuz kayıt)
-  const satir = (x) => '  ' + JSON.stringify([x.id, x.ad, x.marka, SIRA.indexOf(x.kat), x.k, x.p, x.c, x.f, x.l, x.s, x.sk ?? null, x.por, x.barkod, x.foto ? (x.foto === 1 ? 1 : x.foto) : 0, x.lt ? 1 : 0, ...(x.gr ? [x.gr] : [])]);
+// Sıkışık satır: [id, ad, marka, kategori sırası, k, p, c, f, l, s, sk|null, por, barkod, tür görseli sırası, lt, grup?]; yüklenirken
+// nesneye açılır. Tür görseli (gt): PTUR içindeki 1'den başlayan sıra, 0 ortak görsel yok (ambalaj kartı)
+  const PTUR = [...new Set(sonuc.map((x) => x.gt).filter(Boolean))].sort();
+  const satir = (x) => '  ' + JSON.stringify([x.id, x.ad, x.marka, SIRA.indexOf(x.kat), x.k, x.p, x.c, x.f, x.l, x.s, x.sk ?? null, x.por, x.barkod, x.gt ? PTUR.indexOf(x.gt) + 1 : 0, x.lt ? 1 : 0, ...(x.gr ? [x.gr] : [])]);
   const bas = `// Markalı paketli ürünler (17 Aralık): Open Food Facts (https://world.openfoodfacts.org), Türkiye'de satılan ürünler.
-// Veri lisansı: Open Database License (ODbL 1.0); ürün fotoğrafları Creative Commons Attribution-ShareAlike (CC BY-SA 3.0).
+// Veri lisansı: Open Database License (ODbL 1.0). Görseller ürünün fotoğrafı değil, türünün ortak ve temsilî görseli (22 Aralık).
 // Kayıt ve atıf: docs/gorsel/KAYNAKLAR.md "Paketli ürünler". Değerler ürünün etiketinden, 100 g (içecekte 100 ml) için;
-// alanlar foods.js ile aynı, ek olarak marka, sk (şeker g), barkod, foto (1: img/urun/<barkod>.webp, metin: img/urun/<metin>.webp), gr (üst grup) ve lt (lif etikette yok, tahmini). Üretici: tools/paketli-hazirla.mjs ve tools/paketli-uret.mjs.
+// alanlar foods.js ile aynı, ek olarak marka, sk (şeker g), barkod, gt (türün ortak görseli: img/urun/tur/<gt>.webp; yoksa çizilmiş ambalaj kartı), gr (üst grup) ve lt (lif etikette yok, tahmini). Üretici: tools/paketli-hazirla.mjs ve tools/paketli-uret.mjs.
 // Boyut için kayıtlar sıkışık satır (dizi) olarak yazılır, dosya sonunda foods.js biçimindeki nesnelere açılır. Tembel yüklenir.
 // Seçim: OFF'ta Türkiye etiketli, adı, markası ve 100 g besin değerleri tam olan; 4p+4c+9f ile enerji ±%20 tutarlı ürünler.
 // Etiket değerleri zamanla değişebilir; indirme tarihi 17 Aralık 2026.
 const PKAT = ${JSON.stringify(SIRA)};
+const PTUR = ${JSON.stringify(PTUR)};
 const PSATIR = [
 `;
   const son = `];
-export const PAKETLI = PSATIR.map(([id, ad, marka, kat, k, p, c, f, l, s, sk, por, barkod, foto, lt, gr]) => ({
+export const PAKETLI = PSATIR.map(([id, ad, marka, kat, k, p, c, f, l, s, sk, por, barkod, gt, lt, gr]) => ({
   id, ad, marka, kat: PKAT[kat], k, p, c, f, l, s, ...(sk == null ? {} : { sk }),
-  por: por.length ? por : [[PKAT[kat] === 'İçecekler' || PKAT[kat] === 'Kahve & Çay' ? '100 ml' : '100 g', 100]], barkod, ...(foto ? { foto } : {}), ...(lt ? { lt: 1 } : {}), ...(gr ? { gr } : {}),
+  por: por.length ? por : [[PKAT[kat] === 'İçecekler' || PKAT[kat] === 'Kahve & Çay' ? '100 ml' : '100 g', 100]], barkod, ...(gt ? { gt: PTUR[gt - 1] } : {}), ...(lt ? { lt: 1 } : {}), ...(gr ? { gr } : {}),
 }));
 `;
 // js/paketli.js bütünüyle üretilir (js/foods.js paketliYukle ile tembel yükler)

@@ -57,19 +57,12 @@ test('ek ve markalı kayıtlar: alanlar tam, değerler gerçekçi, 4p + 4c + 9f 
   }
 });
 
-// Fotoğraflar ayrı işte üretilir (ürün görselleri, img/urun/<barkod>.webp); birleşimde tools/paketli-uret.mjs foto bayrağını
-// dosyaya göre koyar. Bayrak ile dosya uyuşmalı: bayrak var dosya yok → kırık görsel; dosya var bayrak yok → boşa duran görsel.
-test('markalı ürünler: marka ve barkod; foto bayrağı ile img/urun dosyası uyuşur (≤ 40 KB)', () => {
+test('markalı ürünler: marka ve barkod; ürün fotoğrafı alanı yok (görsel: tests/urun-tur.test.mjs, tests/lisans.test.mjs)', () => {
   for (const f of PAKETLI) {
     assert.ok(f.marka, `${f.id} marka`);
     assert.ok(f.barkod === null || /^\d{6,14}$/.test(f.barkod), `${f.id} barkod (market etiketinde null)`);
     assert.ok(f.ad.toLocaleLowerCase('tr').includes(f.marka.toLocaleLowerCase('tr').split(' ')[0]), `${f.id}: ad markayı taşır`);
-    // Görsel yolu manifestin gorsel alanından: foto 1 kendi barkodu, metin başka dosya (off-benzer, barkodsuz kayıt)
-    if (typeof f.foto === 'string') { assert.ok(existsSync(new URL(f.foto.includes('/') ? f.foto : `img/urun/${f.foto}.webp`, kok)), `${f.id}: ${f.foto} yok`); continue; }
-    if (!f.barkod) { assert.ok(!f.foto, `${f.id}: barkodsuz kayıtta foto 1 olamaz`); continue; }
-    const yol = new URL(`img/urun/${f.barkod}.webp`, kok);
-    if (f.foto) assert.ok(existsSync(yol), `${f.id}: foto bayrağı var, dosya yok (node tools/paketli-uret.mjs)`);
-    if (f.foto) assert.ok(statSync(yol).size <= 40 * 1024, `${f.id} fotoğrafı büyük (320 px zeminsiz, kalite öncelikli: ≤ 40 KB)`);
+    assert.equal(f.foto, undefined, `${f.id}: ürün fotoğrafı kullanılmaz`);
   }
 });
 
@@ -126,7 +119,7 @@ test('ürün manifesti: her barkod katalogda, adıyla ve markasıyla bulunur; kc
   const hata = [];
   for (const u of m.urunler) {
     // Barkodsuz market kaydı: bağlayıcının verdiği adla (aynı adlı başka market kaydında boy eki) ya da aynı adlı barkodlu ürün
-    const ad = !u.barkod && manifestKaydi(u, { gorselVar: () => false, markalar }).kayit?.ad;
+    const ad = !u.barkod && manifestKaydi(u, { markalar }).kayit?.ad;
     const f = u.barkod ? barkodla.get(u.barkod) : PAKETLI.find((x) => x.ad === ad) || PAKETLI.find((x) => x.ad.startsWith(`${ad} `)) || PAKETLI.find((x) => sadeAs(x.ad) === sadeAs(ad))
       || PAKETLI.find((x) => { const t = new Set(sadeAs(x.ad).split('-')); return sadeAs(u.ad).split('-').filter((w) => w.length > 2).every((w) => t.has(w) || [...t].some((y) => y.length > 4 && (y.startsWith(w) || w.startsWith(y)))); })
       || PAKETLI.find((x) => sadeAs(x.ad).replace(/-/g, '').includes(sadeAs(u.ad).replace(/-/g, '')));

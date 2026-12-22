@@ -9,13 +9,16 @@
 //   - Aynı barkod: değerler manifestten (daha sıkı ayıklama: Türk Gıda Kodeksi'nin yedi değeri, ±%15), kayıt kimliği korunur.
 //   - Yeni barkod: eklenir. Barkodsuz market etiketi kaydı (barkod null, kaynak "market-etiketi"): marka + ad anahtarıyla eklenir.
 //   - --yalniz: yalnız manifestteki ürünler kalır.
-// Fotoğraf: foto bayrağı yalnız img/urun/<barkod>.webp depoda varsa ve manifestte gorsel null değilse konur; yoksa uygulama
-// kategori simgesini gösterir. Görselleri bu araç indirmez.
-// Lisans: veriler ODbL 1.0, görseller CC BY-SA 3.0 (Open Food Facts katkıcıları); atıf docs/gorsel/KAYNAKLAR.md ve docs/LISANSLAR.md.
+//   --eksik-yaz: ortak görseli olmayan türlerin listesi (docs/gorsel/EKSIK_URUN.md) de yazılır
+// Görsel (kullanıcı kararı, 22 Aralık): ambalaj, market ve marka fotoğrafı yok. Her ürün türünün ortak, lisanslı, temsilî
+// görselini alır: tür tools/urun-tur.mjs ile burada, derleme anında bulunur; kayda yalnız görselin adı yazılır (gt →
+// img/urun/tur/<gt>.webp, sözlük tools/veri/urun-tur.json). Görseli olmayan tür çizilmiş ambalaj kartında kalır (gt yok).
+// Lisans: veriler ODbL 1.0 (Open Food Facts katkıcıları); atıf docs/gorsel/KAYNAKLAR.md ve docs/LISANSLAR.md.
 import { readFileSync, existsSync, writeFileSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { sadeAs, yuvarla, markaVeAd, paketliYaz, porSirala } from './paketli-ortak.mjs';
+import { turBul, turGorseli } from './urun-tur.mjs';
 
 // Manifest kategorisi → uygulama kategorisi (js/foods.js KATEGORILER). Bilinmeyen anahtar dışarıda kalmaz: Paketli Atıştırmalık.
 export const KATEGORI = {
@@ -47,7 +50,7 @@ const sayi0 = (x) => (sayiMi(x) ? x : 0);
 
 // Manifest ürünü → foods.js nesnesi (id sonra verilir). Kullanıcı kuralı (17 Aralık): indirilen her ürün uygulamadan
 // erişilebilir olmalı, kalorisi ve lifiyle. Bu yüzden yalnız kalorisi olmayan kayıt dışarıda kalır ({ ret: neden }).
-export function manifestKaydi(u, { gorselVar = (yol) => existsSync(yol), markalar = new Set() } = {}) {
+export function manifestKaydi(u, { markalar = new Set() } = {}) {
   if (!sayiMi(u.kcal) || u.kcal < 0 || u.kcal > 900) return { ret: 'kalori yok' };
   if (!u.ad) return { ret: 'ad yok' };
   let kat = KATEGORI[u.kategori] || 'Paketli Atıştırmalık';
@@ -85,21 +88,15 @@ export function manifestKaydi(u, { gorselVar = (yol) => existsSync(yol), markala
   if (sayiMi(u.seker) && u.seker <= sayi0(u.karbonhidrat) + 0.5) kayit.sk = yuvarla(u.seker);
   kayit.por = porSirala(por, sivi);
   kayit.barkod = u.barkod || null;
-  // Görsel yolu manifestin gorsel alanından (barkoddan türetilmez: "off-benzer" görselde ve barkodsuz kayıtta dosya adı
-  // görselin alındığı OFF ürününün barkodu). Kendi barkoduyla aynıysa 1, değilse img/urun/ altındaki dosya adı (uzantısız).
-  if (typeof u.gorsel === 'string' && gorselVar(u.gorsel)) {
-    const kok = u.gorsel.match(/^img\/urun\/([^/]+)\.webp$/)?.[1];
-    kayit.foto = kok && kok === u.barkod ? 1 : kok || u.gorsel;
-  }
   // Üst grup (Atıştırmalık, İçecek, Temel gıda ve konserve…): kategori gezinmesi bununla uyumlu (js/katalogAgac.js)
   if (typeof u.grup === 'string' && u.grup.trim()) kayit.gr = u.grup.trim();
   return { kayit };
 }
 
 // mevcut: js/paketli.js PAKETLI dizisi; döner { sonuc, ret, guncel, yeni }
-export function birlestir(mevcut, urunler, { yalniz = false, gorselVar } = {}) {
+export function birlestir(mevcut, urunler, { yalniz = false } = {}) {
   const ret = {};
-  const sonuc = yalniz ? [] : mevcut.map((x) => ({ ...x, por: x.por.map((p) => [...p]) }));
+  const sonuc = yalniz ? [] : mevcut.map(({ foto, gt, ...x }) => ({ ...x, por: x.por.map((p) => [...p]) }));
   const barkodla = new Map(sonuc.filter((x) => x.barkod).map((x) => [x.barkod, x]));
   // Ad anahtarı boşluk ve noktalamadan bağımsız (1.20: "İda Gurme" / "İdagurme", "Altındana" / "Altın Dana" aynı ürün iki kez giriyordu)
   const adA = (ad) => sadeAs(ad).replace(/-/g, '');
@@ -110,7 +107,7 @@ export function birlestir(mevcut, urunler, { yalniz = false, gorselVar } = {}) {
   const eslesme = []; // [kayıt, manifest ürünü]: içerik verisi (js/urunDetay.js) için
   const buTur = new Map(); // bu koşuda dokunulan kayıt → market kodu (aynı adlı iki market kaydı ayrı kalsın)
   for (const u of urunler) {
-    const { kayit, ret: neden } = manifestKaydi(u, { gorselVar, markalar });
+    const { kayit, ret: neden } = manifestKaydi(u, { markalar });
     if (!kayit) { ret[neden] = (ret[neden] || 0) + 1; continue; }
     // Aynı ürün: barkodla; barkodsuz market kaydında aynı ad. Barkodu farklı aynı adlı ürün ayrı kalır, adına paket boyu eklenir.
     const ayniAd = anahtar.get(adA(kayit.ad));
@@ -123,9 +120,9 @@ export function birlestir(mevcut, urunler, { yalniz = false, gorselVar } = {}) {
       kayit.ad = `${kayit.ad} ${boy}`;
     }
     if (eski) {
-      // Kimlik ve ad korunur (son kayıtlar ve favoriler bozulmasın); değerler, porsiyon ve fotoğraf manifestten
+      // Kimlik ve ad korunur (son kayıtlar ve favoriler bozulmasın); değerler ve porsiyon manifestten
       const { ad, marka, ...deger } = kayit;
-      delete eski.sk; delete eski.foto; delete eski.lt;
+      delete eski.sk; delete eski.lt;
       Object.assign(eski, deger, { barkod: kayit.barkod || eski.barkod, por: kayit.por.length ? kayit.por : eski.por });
       buTur.set(eski, u.marketKodu || u.barkod || u.ad);
       eslesme.push([eski, u]);
@@ -153,7 +150,6 @@ export function birlestir(mevcut, urunler, { yalniz = false, gorselVar } = {}) {
 //   me menşei, kn kaynak ('off' | 'market'), lt lif tahmini (true)
 const liste = (x) => (Array.isArray(x) ? x.map(String).map((y) => y.trim()).filter(Boolean) : typeof x === 'string' && x.trim() ? x.split(/\s*,\s*/).filter(Boolean) : null);
 const evetHayir = (x) => (x === true || x === false ? x : x === 'evet' || x === 'yes' ? true : x === 'hayir' || x === 'hayır' || x === 'no' ? false : undefined);
-const KAYNAK_ONEK = { migros: 'https://www.migros.com.tr/' };
 export function detayKaydi(u) {
   const d = {};
   if (sayiMi(u.doymusYag)) d.dy = yuvarla(u.doymusYag);
@@ -170,53 +166,45 @@ export function detayKaydi(u) {
   d.kn = u.kaynak === 'market-etiketi' ? 'market' : 'off';
   if (typeof u.kaynakTarihi === 'string' && /^\d{4}-\d{2}/.test(u.kaynakTarihi)) d.tr = u.kaynakTarihi.slice(0, 10);
   if (u.lifTahmin != null && u.lif == null) d.lt = true;
-  // Görsel kaynağı (fotoğrafın sağ altındaki atıf): kaynak kodu Open Food Facts dışındaysa, yükleyici, ürün sayfası
-  // varsayılandan farklıysa, görsel lisansı CC BY-SA 3.0 dışındaysa (boşlar yazılmaz)
-  if (typeof u.gorsel === 'string') {
-    const gk = String(u.gorselKaynak || 'off');
-    if (gk !== 'off') d.gk = gk;
-    if (typeof u.yukleyici === 'string' && u.yukleyici.trim()) d.gy = u.yukleyici.trim().slice(0, 40);
-    const gs = typeof u.gorselSayfa === 'string' ? u.gorselSayfa : '';
-    // Market sayfası kısaltılır (önek js/urunIcerik.js KAYNAK_ONEK); OFF sayfası barkoddan türetilebiliyorsa yazılmaz
-    const onek = KAYNAK_ONEK[gk];
-    if (/^https:\/\//.test(gs) && gs !== `https://world.openfoodfacts.org/product/${u.barkod}`) d.gs = onek && gs.startsWith(onek) ? gs.slice(onek.length - 1) : gs;
-    // Lisans yalnız açık lisanslı (OFF) görselde ve CC BY-SA 3.0 dışındaysa; market görselinin notu her kayıtta tekrarlanmaz
-    const gli = u.lisans && typeof u.lisans === 'object' ? u.lisans.gorsel : null;
-    if (/^off/.test(gk) && typeof gli === 'string' && gli && gli !== 'CC BY-SA 3.0') d.gli = gli;
-  }
   return d;
 }
-// Elle görsel seçimi (tools/veri/gorsel-secim.json, 18 Aralık kullanıcı: "el gözükmesin, tek ürün, masa gözükmesin"):
-// kayıt kimliği → img/urun/secim/<kimlik>.webp (tools/urun-secim.py) ya da gorsel null (kullanıcı fotoğrafı kaldırılır,
-// çizilmiş ambalaj kartı). Manifestin üstüne uygulanır; görsel penceresinin img/urun yeniden üretimi seçimi ezmez.
-export function secimOku(yol = 'tools/veri/gorsel-secim.json') { // yol: dosya yolu ya da URL
-  return existsSync(yol) ? JSON.parse(readFileSync(yol, 'utf8')).secim || {} : {};
-}
-export function secimUygula(sonuc, secim, gorselVar = (yol) => existsSync(yol)) {
-  let n = 0;
+// Tür görseli: her kayda gt (img/urun/tur/<gt>.webp uzantısız adı) ya da hiçbir şey (ambalaj kartı). Dönen: kayıt kimliği → tür
+export const sozlukOku = (yol = new URL('./veri/urun-tur.json', import.meta.url)) => JSON.parse(readFileSync(yol, 'utf8'));
+export function turle(sonuc, eslesme = [], sozluk = sozlukOku()) {
+  const m = new Map(eslesme.map(([x, u]) => [x.id, u]));
+  const tur = new Map();
   for (const x of sonuc) {
-    const s = secim[x.id];
-    if (!s) continue;
-    const yol = `img/urun/secim/${x.id}.webp`;
-    if (s.gorsel === null) { delete x.foto; n++; } else if (gorselVar(yol)) { x.foto = yol; n++; }
+    const u = m.get(x.id) || {};
+    const t = turBul({ ad: x.ad, marka: x.marka, kat: x.kat, kategori: u.kategori, icindekiler: u.icindekiler, birim: u.birim, paketG: u.paketG });
+    const g = turGorseli(sozluk, t);
+    delete x.gt;
+    if (g) x.gt = g;
+    tur.set(x.id, t);
   }
-  return n;
+  return tur;
 }
-export function detayYaz(yol, eslesme, tarih, secim = {}) {
+// Ortak görseli olmayan türler: ürün sayısına göre, indirilecek fotoğrafın arama sözleriyle (docs/gorsel/EKSIK_URUN.md)
+export function eksikListesi(sonuc, tur, sozluk = sozlukOku()) {
+  const say = {}, ornek = {};
+  for (const x of sonuc) { const t = tur.get(x.id); say[t] = (say[t] || 0) + 1; (ornek[t] ??= []).push(x.ad); }
+  const l = Object.entries(sozluk.turler).filter(([t, v]) => !v.gorsel && t !== 'belirsiz' && say[t]).sort((a, b) => say[b[0]] - say[a[0]]);
+  const n = l.reduce((a, [t]) => a + say[t], 0);
+  return `# Ortak görseli olmayan paketli ürün türleri
+
+Üretildi: \`node tools/paketli-uret.mjs --eksik-yaz\` (elle düzenleme). Kural (kullanıcı kararı, 22 Aralık 2026): market ve marka fotoğrafı yok; her tür ambalajsız, tek tip, türünü doğru gösteren lisanslı bir görsel alır. Aşağıdaki türlerde \`img/yemek/\` içinde uygun lisanslı (Pexels, Unsplash, CC0, kamu malı) fotoğraf yok; ürünler çizilmiş ambalaj kartında.
+
+- ${l.length} tür, ${n} ürün. Türü adından anlaşılmayan ${say.belirsiz || 0} ürün daha ambalaj kartında (tür: belirsiz); onlara fotoğraf aranmaz.
+- Fotoğraf ölçütü: tek konu, düz ve açık zemin, konu tam görünür (kesik değil), en az 1200 px, marka ve yazı yok, yanında garnitür yok.
+- Ekleme: fotoğraf \`img/yemek/\` setine kaynağıyla girer (\`docs/gorsel/KAYNAKLAR.md\`); \`tools/veri/urun-tur.json\` içinde \`gorseller\` kaydı açılır ve türün \`gorsel\` alanı doldurulur; \`python3 tools/urun-tur-gorsel.py <ad>\`, sonra \`tools/paketli-uret.mjs\`.
+
+| Tür | Ürün | Arama sözleri | Örnek ürünler |
+|---|---|---|---|
+${l.map(([t, v]) => `| ${v.ad} (\`${t}\`) | ${say[t]} | ${v.arama} | ${ornek[t].slice(0, 3).join(', ').replace(/\|/g, '/')} |`).join('\n')}
+`;
+}
+export function detayYaz(yol, eslesme, tarih) {
   const d = {};
   for (const [x, u] of eslesme) d[x.id] = detayKaydi(u);
-  // Seçilen görselin kaynağı (fotoğrafın sağ altındaki atıf): marka sitesi ya da market sayfası; OFF yükleyicisi ve lisansı düşer
-  for (const [id, s] of Object.entries(secim)) {
-    // Manifestte karşılığı olmayan eski kayıt (OFF aramasından, tools/paketli-hazirla.mjs): yalnız kaynak bilgisi
-    const e = { ...(d[id] || { kn: 'off' }) };
-    delete e.gk; delete e.gy; delete e.gs; delete e.gli;
-    if (s.gorsel !== null && s.kaynak) {
-      e.gk = s.kaynak;
-      const onek = KAYNAK_ONEK[s.kaynak];
-      if (/^https:\/\//.test(s.sayfa || '')) e.gs = onek && s.sayfa.startsWith(onek) ? s.sayfa.slice(onek.length - 1) : s.sayfa;
-    }
-    if (d[id] || e.gk) d[id] = e;
-  }
   const govde = Object.keys(d).sort().map((id) => `  ${JSON.stringify(id)}: ${JSON.stringify(d[id])},`).join('\n');
   writeFileSync(yol, `// Üretildi: tools/paketli-uret.mjs (elle düzenleme). Markalı ürünlerin içerik verisi, kayıt kimliğine göre; porsiyon sayfası
 // tembel yükler (js/urunIcerik.js). Kaynak: Open Food Facts katkıcıları (ODbL 1.0) ya da market etiketi. Alanlar paketli-uret.mjs'te.
@@ -258,11 +246,12 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   const { sonuc, ret, guncel, yeni, eslesme } = birlestir(PAKETLI, m.urunler, { yalniz });
   // Manifestte karşılığı olmayan eski kayıtlarda üst grup kategoriden (takas ve gezinti aynı grupta kalsın)
   for (const x of sonuc) if (!x.gr && GRUP_KAT[x.kat]) x.gr = GRUP_KAT[x.kat];
-  const secim = secimOku();
-  const secilen = secimUygula(sonuc, secim);
+  const sozluk = sozlukOku();
+  const tur = turle(sonuc, eslesme, sozluk);
   paketliYaz(CIKTI, sonuc);
   // İçerik verisi ve katkı sözlüğü paketli.js'in yanına
   const kl = dirname(resolve(CIKTI));
-  console.log(`içerik verisi ${detayYaz(join(kl, 'urunDetay.js'), eslesme, m.uretim, secim)} ürün, elle görsel seçimi ${secilen} ürün; katkı sözlüğü ${katkiYaz(join(kl, 'katkiSozlugu.js'), 'tools/veri/katki-sozlugu.json')} kayıt`);
-  console.log(`manifest ${m.urunler.length} ürün: ${guncel} güncellendi, ${yeni} eklendi; toplam ${sonuc.length}, fotoğraflı ${sonuc.filter((x) => x.foto).length}`, ret);
+  console.log(`içerik verisi ${detayYaz(join(kl, 'urunDetay.js'), eslesme, m.uretim)} ürün; katkı sözlüğü ${katkiYaz(join(kl, 'katkiSozlugu.js'), 'tools/veri/katki-sozlugu.json')} kayıt`);
+  console.log(`manifest ${m.urunler.length} ürün: ${guncel} güncellendi, ${yeni} eklendi; toplam ${sonuc.length}, ortak görselli ${sonuc.filter((x) => x.gt).length}, ambalaj kartında ${sonuc.filter((x) => !x.gt).length}`, ret);
+  if (arg.includes('--eksik-yaz')) writeFileSync('docs/gorsel/EKSIK_URUN.md', eksikListesi(sonuc, tur, sozluk));
 }

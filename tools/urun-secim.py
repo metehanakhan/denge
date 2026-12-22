@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Elle seçilmiş ürün görselleri (18 Aralık 2026; kullanıcı: "el gözükmesin, tek ürün gözüken, masa gözükmesin").
+"""DURDURULDU (kullanıcı kararı, 22 Aralık 2026): marka ve market görselleri uygulamadan çıkarıldı; bu araç çalışmaz.
+
+Elle seçilmiş ürün görselleri (18 Aralık 2026; kullanıcı: "el gözükmesin, tek ürün gözüken, masa gözükmesin").
 
 tools/veri/gorsel-secim.json: kayıt kimliği → kaynak görsel (marka sitesi ya da market ürün görseli). Bu araç kaynağı
 urun-kaynak/secim/ önbelleğinden alır (yoksa adresinden indirir), zemini siler ve img/urun/secim/<kimlik>.webp yazar:
@@ -10,6 +12,14 @@ düz zemin silinir (ürünün içindeki beyaz ve cam parlaması korunur), kenar 
 Kullanım (depo kökünden): python tools/urun-secim.py [kimlik ...]
 """
 import json, os, sys, time, urllib.request
+
+KARAR = ('Durduruldu (kullanıcı kararı, 22 Aralık 2026): market ve marka görselleri lisanssız olduğu için uygulamadan çıkarıldı. '
+         'Ürünler türlerinin ortak görselini alır: tools/veri/urun-tur.json, tools/urun-tur-gorsel.py. '
+         'Bu araç market görselini geri getireceği için çalışmaz.')
+
+if __name__ == '__main__':
+    sys.exit(KARAR)
+
 import numpy as np
 from PIL import Image, ImageFilter
 

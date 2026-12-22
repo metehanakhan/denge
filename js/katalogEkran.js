@@ -8,14 +8,14 @@ import { store, ogunYonelme } from './store.js';
 import { plan, gunHedefi, gunToplam, kayitModu, ogrenmeHaftasi } from './calc.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, bosDurum, azHareket, bildir } from './ui.js';
 import { MENULER, menuOlcekle } from './menuler.js';
-import { urunFoto, katIkonu, gorselYukle } from './yemekSec.js';
+import { urunGorseli, katIkonu, gorselYukle } from './yemekSec.js';
 import { ambalajSvg } from './ambalaj.js';
 import { aracSimgesi } from './simgeler.js';
 import * as A from './katalogAgac.js';
 
 export { A };
-// Önerilen sıralamada fotoğraflı kayıt önce: ambalaj fotoğrafı ya da yemek fotoğrafı
-const gorselVar = (b) => !!b.foto || !!gorsel?.yemekGorseli(b.id)?.kucuk;
+// Önerilen sıralamada görselli kayıt önce: türün ortak görseli ya da yemek fotoğrafı
+const gorselVar = (b) => !!b.gt || !!gorsel?.yemekGorseli(b.id)?.kucuk;
 const PARCA = 24;
 
 // Ağaç bir kez kurulur (~4.500 kayıt, ~100 ms); markalı ürünler gelince yeniden
@@ -35,11 +35,11 @@ export function kalanKcal(tarih, s = store.get()) {
   return Math.round(gunHedefi(tarih, plan(p)) - gunToplam(tarih).k);
 }
 
-// Kartın görseli: ambalaj fotoğrafı (beyaz zemin), yemek fotoğrafı ya da kategori simgesi. Yer önceden ayrılır (kayma yok).
+// Kartın görseli: paketli ürünün tür görseli (yoksa ambalaj kartı), yemek fotoğrafı ya da kategori simgesi. Yer önceden ayrılır (kayma yok).
 let gorsel = null;
 export const gorselHazir = () => gorselYukle().then((m) => (gorsel = m));
 function gorselHtml(b, sinif) {
-  if (b.foto) return `<span class="${sinif} urun amb-kutu">${ambalajSvg(b)}<img src="${urunFoto(b)}" alt="" loading="lazy" decoding="async" data-yedek-ikon="${katIkonu(b.kat)}" data-yedek-id="${esc(b.id)}"></span>`;
+  if (b.gt) return `<span class="${sinif} urun amb-kutu">${ambalajSvg(b)}<img src="${urunGorseli(b)}" alt="" loading="lazy" decoding="async" data-yedek-ikon="${katIkonu(b.kat)}" data-yedek-id="${esc(b.id)}"></span>`;
   if (b.barkod !== undefined) return `<span class="${sinif} amb-kutu">${ambalajSvg(b)}</span>`;
   const u = gorsel?.yemekGorseli(b.id)?.kucuk;
   return u ? `<span class="${sinif}"><img src="${u}" alt="" loading="lazy" decoding="async"></span>` : `<span class="${sinif} ikonlu">${ikon(katIkonu(b.kat))}</span>`;

@@ -7,8 +7,8 @@ const oku = (y) => readFileSync(new URL(`../${y}`, import.meta.url), 'utf8');
 const { PAKETLI } = await import('../js/paketli.js');
 const M = await import('../js/ambalaj.js');
 
-test('ambalaj: görseli olmayan her markalı ürüne kart; şekil türden, ton markadan (kararlı, kırmızı yok)', () => {
-  const yok = PAKETLI.filter((b) => !b.foto);
+test('ambalaj: ortak görseli olmayan her markalı ürüne kart; şekil türden, ton markadan (kararlı, kırmızı yok)', () => {
+  const yok = PAKETLI.filter((b) => !b.gt);
   assert.ok(yok.length > 100);
   const sekil = new Set();
   for (const b of yok) {

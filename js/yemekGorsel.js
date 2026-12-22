@@ -1047,7 +1047,7 @@ export async function fotoKaynaklariAc() {
     icerik: `<p class="ikincil">Yemek fotoğrafları Pexels'ten (Pexels Lisansı) ve Wikimedia Commons'tan (yanında yazan Creative Commons lisansıyla) alındı ve uygulamanın içine kondu; internet gerekmez. Tabaklar ortak zemine alındı, ışık ve renk hafifçe eşitlendi; yemeğin kendisi değiştirilmedi. Fotoğrafçılara teşekkürler.</p>
       <div class="liste">${satirlar}</div>
       <p class="ikincil kucuk">Fotoğrafı henüz bulunmayan yemeklerde tabak çizimi görürsün.</p>
-      <p class="ikincil kucuk">Markalı paketli ürünlerin ambalaj fotoğrafları ve etiket değerleri Open Food Facts katkıcılarından (openfoodfacts.org): fotoğraflar CC BY-SA 3.0, veriler Open Database License (ODbL). Fotoğraflar küçültüldü; ilk görüldüğünde iner, sonra internetsiz açılır.</p>`,
+      <p class="ikincil kucuk">Markalı paketli ürünlerin görselleri temsilîdir: ürünün paketini değil, türünü gösterir ve yukarıdaki fotoğraflardan hazırlandı. Etiket değerleri Open Food Facts katkıcılarından (openfoodfacts.org), Open Database License (ODbL).</p>`,
   });
 }
 

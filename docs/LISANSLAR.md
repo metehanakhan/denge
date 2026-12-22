@@ -59,14 +59,28 @@ Tarif ve besin ayrıntı ekranlarındaki yemek fotoğrafları (`img/yemek/`) Pex
 - **Tam kayıt:** `docs/gorsel/KAYNAKLAR.md` (dosya, kaynak sayfa, fotoğrafçı, lisans, indirme tarihi).
 - **Zeminler** (`img/yemek/zemin-*.webp`) bu projede üretildi.
 
-## Marka ürün görselleri ve besin değerleri — Open Food Facts (ODbL 1.0, CC BY-SA 3.0)
+## Paketli ürünlerin ortak tür görselleri (1.20.2)
 
-Paketli marka ürünlerinin (cips, çikolata, gofret, bisküvi, kraker, kek, dondurma, içecekler, bar, kuruyemiş, yoğurt, kefir, protein ürünleri, hazır kahve, bitki çayı) görselleri ve 100 g/ml başına besin değerleri Open Food Facts'ten alındı. İndirme tarihi 17 Aralık 2026.
+Paketli ürünler ambalaj fotoğrafı göstermez. Her ürün, türünü anlatan ambalajsız ortak bir görsel alır (çikolata parçaları, bir avuç fındık, bir kâse yoğurt); ürün ayrıntısında altında "Temsilî görsel" yazar. Marka ve ürün adı yalnız yazıda geçer.
 
-- **Kaynak:** Open Food Facts, https://world.openfoodfacts.org — © Open Food Facts katkıcıları.
-- **Veri lisansı:** Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/. Tek tek ürün kayıtları Database Contents License 1.0 kapsamında. Türetilmiş liste (`tools/veri/urun-manifest.json`) aynı lisansla, kaynağı belirtilerek yayımlanır.
-- **Görsel lisansı:** Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0), https://creativecommons.org/licenses/by-sa/3.0/. Uygulamaya giden değerler `js/paketli.js`'tedir (`tools/paketli-uret.mjs` üretir). Görseller OFF'un seçili ön yüz kırpmasıyla kesildi, kısa kenarı 256 px olacak biçimde küçültüldü ve WebP'ye sıkıştırıldı; içerik değiştirilmedi. Değiştirilmiş görseller (`img/urun/`) de CC BY-SA 3.0'dır.
-- **Ürün başına atıf:** manifestte her ürünün `kaynak` (OFF ürün sayfası) ve `yukleyici` (görseli yükleyen OFF kullanıcısı) alanları var. Uygulamada ürün ayrıntısında "Görsel ve veri: Open Food Facts (CC BY-SA / ODbL)" satırı gösterilmeli.
-- **Markalar:** ürün adları ve ambalaj görselleri marka sahiplerinindir; yalnız ürünü tanıtmak için gösterilir, Kiloa'nın marka sahipleriyle bağı yoktur.
+- **Dosyalar:** `img/urun/tur/<görsel>.webp` (320×320, saydam zemin, en çok 24 KB).
+- **Tam kayıt:** `tools/veri/urun-tur.json`, `gorseller`: her görselin kaynak dosyası, kaynak sayfası, fotoğrafçısı ve lisansı.
+- **İzinli lisanslar:** Pexels License (https://www.pexels.com/license/), Unsplash License (https://unsplash.com/license), CC0 1.0 ve kamu malı. Atıf zorunlu değil, düzenlemeye izin verirler. CC BY, CC BY-SA, market, marka sitesi ve kaynağı bilinmeyen görsel bu klasöre girmez.
+- **Üretim:** `tools/urun-tur-gorsel.py`, `img/yemek/` altındaki aynı lisanslı fotoğraflardan (dekupe, kırpma, garnitür çıkarma, renk düzeltme, ortak ölçek ve gölge).
+- **`icecek-*`:** bardakta içecek görselleri bu projede üretilen render'lardır; üçüncü taraf fotoğrafı içermez.
+- **Denetim:** `tests/lisans.test.mjs`, `img/urun/` altında kaydı ya da izinli lisansı olmayan dosya bulursa düşer.
+- **Görseli olmayan türler:** `docs/gorsel/EKSIK_URUN.md`. Bu ürünler adın yazdığı renkli kartı gösterir.
+
+## Marka ürünlerinin besin değerleri: Open Food Facts (ODbL 1.0)
+
+Paketli marka ürünlerinin 100 g/ml başına besin değerleri, içindekiler ve alerjen bilgisi Open Food Facts'ten alındı. İndirme tarihi 17 Aralık 2026. Yalnız veri kullanılır; **fotoğraf kullanılmaz**.
+
+- **Kaynak:** Open Food Facts, https://world.openfoodfacts.org, © Open Food Facts katkıcıları.
+- **Veri lisansı:** Open Database License (ODbL) 1.0, https://opendatacommons.org/licenses/odbl/1-0/. Tek tek ürün kayıtları Database Contents License 1.0 kapsamında. Türetilmiş listeler (`tools/veri/urun-manifest.json`, `js/paketli.js`, `js/urunDetay.js`) aynı lisansla, kaynağı belirtilerek yayımlanır.
+- **Ürün başına atıf:** ürün ayrıntısında "Kaynak: Open Food Facts katkıcıları (ODbL)" satırı ve indirme tarihi durur; `kaynak` alanı ürün sayfasını gösterir.
+- **Markalar:** ürün adları marka sahiplerinindir; yalnız ürünü tanıtmak için yazıyla geçer, Kiloa'nın marka sahipleriyle bağı yoktur.
 - **Doğruluk:** OFF gönüllü katkıyla tutulur; değerler etiketle tutarlılık süzgecinden geçirildi (kcal ≈ 4·P + 4·K + 9·Y, ±%15) ama etiketin kendisi her zaman önceliklidir.
-- **Üretim:** `tools/urun-indir.py` (Python + Pillow, yalnız derleme aracı). Keşif search.openfoodfacts.org, ayrıntı `world.openfoodfacts.org/api/v2/product/<barkod>`, ham görseller OFF'un AWS açık veri kovasından. Ham indirmeler `urun-kaynak/` altındadır ve depoya girmez.
+
+## Çıkarılan görseller (22 Aralık 2026)
+
+Market ve marka sitelerinden alınmış ürün fotoğrafları yeniden yayın izni olmadığı için, Open Food Facts ambalaj fotoğrafları (CC BY-SA 3.0) ise tek tip görünüm kararıyla uygulamadan çıkarıldı. Bu fotoğrafları indiren ya da seçen araçlar (`tools/urun-gorsel-market.py`, `tools/urun-secim.py`, `tools/urun-gorsel-bul.py --uygula`) artık kararı yazıp durur.
