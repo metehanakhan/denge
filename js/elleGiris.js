@@ -8,8 +8,7 @@ import { hcKiloYaz, hcSuYaz } from './saglikbag.js';
 import { HAREKETLER, hareketKcal, adimKcal, adimKm, adimHedefi, suHedefi, trend } from './calc.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, ondalikSabit, okuSayi, bildir, titret, tarihEtiket, tarihYaz, gunKisa, takvimAc, alanHatasi, saatGirdi, saatOku, saatGecersiz, azHareket } from './ui.js';
 import { uykuSaati, kisaUyku, veri } from './saglik.js';
-import { simgeGlif } from './simgeler.js';
-import { hareketCizimi } from './elleCizim.js';
+import { hareketCizimi, hareketRenk, bardakCizimi } from './elleCizim.js';
 
 const kis = (v, a, b) => Math.max(a, Math.min(b, v));
 const yuvarla = (v, adim) => Math.round(Math.round(v / adim) * adim * 100) / 100;
@@ -363,4 +362,141 @@ export function uykuAc(tarih = anahtar(), { sonra } = {}) {
 export function listeYedegi(tur) {
   const l = structuredClone(veri()[tur] || null);
   return () => store.guncelle((s) => { s.saglikVeri ??= {}; if (l) s.saglikVeri[tur] = l; else delete s.saglikVeri[tur]; });
+}
+
+// ---------- Su: sürahi parmakla dolar, yanında bardaklar ----------
+export function suAc(tarih = anahtar(), { sonra } = {}) {
+  let ml = 0, tavan = 3000, hedef = 0, yaz, aria;
+  const sor = birKez(), bardak = store.get().profil.bardak || 250;
+  const boylar = [...new Set([bardak, 200, 330, 500])].slice(0, 4).sort((a, b) => a - b);
+  const guncelle = (sayfa, yazma = false) => {
+    const el = sayfa.querySelector('[data-eg-su]');
+    el.style.setProperty('--v', kis(ml / tavan, 0, 1).toFixed(4));
+    if (!yazma) yaz(ml ? sayi(ml) : '');
+    const k = hedef - ml;
+    sayfa.querySelector('[data-eg-ozet]').textContent = !(hedef > 0) ? '' : k > 0 ? `Hedefe ${sayi(k)} ml` : 'Hedef tamam';
+    aria();
+  };
+  return egSayfa({
+    tur: 'su', baslik: 'Ne kadar su içtin?', tarih, sonra,
+    govde: `<div class="eg-ust">${buyukGirdi({ attr: 'data-su-ml placeholder="0"', birim: 'ml', ad: 'İçtiğin su (ml)' })}<p class="eg-fark" data-eg-ozet aria-live="polite"></p></div>
+      <div class="eg-su-alan"><div class="eg-surahi" data-eg-su><div class="eg-surahi-ic"><i class="dolu"><svg viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14V7q25-10 50 0t50 0 50 0 50 0v7z"/></svg><em aria-hidden="true"></em></i></div><u hidden><span>hedef</span></u></div>
+        <div class="eg-bardaklar" role="group" aria-label="Bardak ekle">${boylar.map((x) => `<button type="button" data-eg-ml="${x}">${bardakCizimi(x)}<span>+${x}</span></button>`).join('')}<button type="button" class="eg-eksi" data-eg-ml="-${bardak}" aria-label="${bardak} ml azalt">${ikon('eksi')}</button></div></div>`,
+    ciz: (t, sayfa) => {
+      const el = sayfa.querySelector('[data-eg-su]');
+      if (!yaz) {
+        yaz = girdiBagla(sayfa.querySelector('[data-su-ml]'), (v) => { ml = v > 0 ? Math.round(v) : 0; guncelle(sayfa, true); });
+        aria = kaydirici(el, { ad: 'İçtiğin su', min: 0, max: 10000, adim: 50, oku: () => ml, metin: () => `${sayi(ml)} mililitre`, yaz: (v) => { ml = kis(v, 0, 10000); guncelle(sayfa); } });
+        surukle(el, (e, ne) => {
+          if (ne === 'bitti') { el.classList.remove('tutuk'); return; }
+          if (ne === 'bas') { document.activeElement?.blur?.(); el.classList.add('tutuk'); }
+          const r = el.querySelector('.eg-surahi-ic').getBoundingClientRect(), y = Math.round((kis((r.bottom - e.clientY) / r.height, 0, 1) * tavan) / 50) * 50;
+          if (y !== ml) { if (y % 250 === 0) titret(4); ml = y; guncelle(sayfa); }
+        });
+        sayfa.addEventListener('click', (e) => { const b = e.target.closest('[data-eg-ml]'); if (b) { ml = kis(ml + +b.dataset.egMl, 0, 10000); titret(12); if (ml > tavan) olc(); guncelle(sayfa); } });
+      }
+      const olc = () => {
+        tavan = Math.max(2000, Math.ceil(Math.max(hedef * 1.2, ml) / 500) * 500);
+        const u = el.querySelector('u'); u.hidden = !(hedef > 0); u.style.setProperty('--h', (hedef / tavan).toFixed(4));
+      };
+      hedef = suHedefi(store.get().profil, gunOku(t)); ml = gunOku(t)?.su || 0;
+      olc(); guncelle(sayfa);
+    },
+    kaydet: (t, sayfa) => {
+      const g = sayfa.querySelector('[data-su-ml]'), once = gunOku(t)?.su || 0;
+      if (!(ml >= 0 && ml <= 10000)) { alanHatasi(g, '0 ile 10.000 ml arasında yaz.'); return false; }
+      if (ml > 6000 && ml !== once && !sor(ml, g, `${ondalik(ml / 1000)} litre çok yüksek.`)) return false;
+      const geriAl = gunYedegi(t, ['su']);
+      store.guncelle(() => { gun(t).su = ml; });
+      // Saatine bağlı kişide bugünkü artış Health Connect'e de yazılır; geçmiş gün bugünün saatiyle yazılmasın diye atlanır
+      if (t === anahtar() && ml > once) hcSonra(() => hcSuYaz(ml - once));
+      bildir(once < hedef && ml >= hedef ? 'Su hedefi tamamlandı' : `${sayi(ml)} ml su kaydedildi`, { geriAl: () => { hcVazgec(); geriAl(); } });
+      return true;
+    },
+  });
+}
+
+// ---------- Hareket: tür kutuları ve dakika çarkı ----------
+const SIK_HAREKET = ['yuruyus', 'kosu', 'bisiklet', 'agirlik', 'yuzme', 'ev'];
+// Son 30 günde elle ya da saatten yazılan farklı hareketler, en yeni önce (en çok 3): [{ tip, dk }]
+export function sonHareketler(tarih = anahtar(), n = 3) {
+  const g = store.get().gunler, sonuc = [];
+  for (let i = 0; i < 30 && sonuc.length < n; i++) {
+    for (const h of [...(g[gunEkle(tarih, -i)]?.hareket || [])].reverse()) {
+      if (sonuc.length < n && HAREKETLER.some((x) => x.id === h.tip) && !sonuc.some((x) => x.tip === h.tip)) sonuc.push({ tip: h.tip, dk: h.dk });
+    }
+  }
+  return sonuc;
+}
+const kisaTur = (h) => h.ad.replace(/ \(tempolu\)$/, '').replace(/ \(orta\)$/, '').replace(/ antrenmanı$/, '').replace('Yokuş / eğimli bant', 'Yokuş').replace('Tenis / padel', 'Tenis').replace('Yoga / esneme', 'Yoga').replace('Ev işi / temizlik', 'Ev işi').replace('Yürüyüş (yavaş)', 'Yavaş yürüyüş').replace('Merdiven çıkma', 'Merdiven').replace('Kondisyon bisikleti', 'Kondisyon');
+export function hareketAc(tarih = anahtar(), kayit = null, { sonra } = {}) {
+  const p = store.get().profil, sonlar = kayit ? [] : sonHareketler(tarih);
+  let secili = HAREKETLER.find((h) => h.id === (kayit?.tip ?? sonlar[0]?.tip)) || HAREKETLER[1], dk = kayit?.dk || sonlar[0]?.dk || 30, yaz, aria;
+  const ilkler = [...new Set([secili.id, ...sonlar.map((x) => x.tip), ...SIK_HAREKET])].slice(0, 6), sor = birKez();
+  const sirali = [...ilkler.map((id) => HAREKETLER.find((h) => h.id === id)), ...HAREKETLER.filter((h) => !ilkler.includes(h.id))];
+  const guncelle = (sayfa, yazma = false, kay = 0) => {
+    if (!yazma) yaz(String(dk));
+    const c = sayfa.querySelector('.eg-cark-ic');
+    c.style.setProperty('--kay', `${kay}px`);
+    c.innerHTML = [-3, -2, -1, 0, 1, 2, 3].map((i) => { const v = (Math.round(dk / 5) + i) * 5; return `<span style="--i:${i}">${i && v > 0 && v <= 600 ? v : ''}</span>`; }).join('');
+    sayfa.querySelector('[data-kcal]').innerHTML = `${sayi(dk > 0 ? hareketKcal(secili.met, dk, p.kilo) : 0)}<small>kcal</small>`;
+    sayfa.querySelectorAll('[data-dk-sec]').forEach((x) => x.setAttribute('aria-pressed', String(+x.dataset.dkSec === dk)));
+    sayfa.querySelectorAll('[data-tip]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.tip === secili.id)));
+    aria();
+  };
+  return egSayfa({
+    tur: 'hareket', baslik: kayit ? 'Hareketi düzenle' : 'Ne yaptın?', tarih, sonra, gunSabit: !!kayit,
+    govde: `<div class="eg-turler" data-turler>${sirali.map((h, i) => `<button type="button" class="eg-tur r${hareketRenk(h.id)}" data-tip="${h.id}" aria-label="${esc(h.ad)}"${i < 6 ? '' : ' hidden'}>${hareketCizimi(h.id)}<span>${esc(kisaTur(h))}</span></button>`).join('')}</div>
+      <button type="button" class="eg-tumu" data-tum-tur>Tümü (${HAREKETLER.length})</button>
+      <div class="eg-sure-alan"><div class="eg-cark" data-eg-cark><div class="eg-cark-ic" aria-hidden="true"></div>${buyukGirdi({ attr: 'data-sure', birim: 'dk', ad: 'Süre (dakika)' })}</div><div class="eg-yakilan"><b data-kcal aria-live="polite"></b><span>yaklaşık yakılan</span></div></div>
+      <div class="eg-hizli" role="group" aria-label="Hazır süreler">${[15, 30, 45, 60].map((x) => `<button type="button" class="eg-hap" data-dk-sec="${x}">${x} dk</button>`).join('')}</div>`,
+    varMi: () => !!kayit,
+    ciz: (t, sayfa) => {
+      if (!yaz) {
+        const cark = sayfa.querySelector('[data-eg-cark]');
+        yaz = girdiBagla(sayfa.querySelector('[data-sure]'), (v) => { dk = v > 0 ? Math.round(v) : 0; guncelle(sayfa, true); });
+        aria = kaydirici(cark, { ad: 'Süre', min: 5, max: 600, adim: 5, oku: () => dk, metin: () => `${dk} dakika`, yaz: (v) => { dk = kis(v, 5, 600); guncelle(sayfa); } });
+        // Çark: 44 px = 5 dakika; bırakınca hızına göre biraz daha döner. Yerinden oynamayan dokunuş sayıyı yazmaya açar.
+        let b = null, dur = 0;
+        const kur = (dk0, yol) => { const n = dk0 - (yol / 44) * 5, v = kis(Math.round(n / 5) * 5, 5, 600); if (v !== dk) { dk = v; titret(4); } guncelle(sayfa, false, kis((v - n) * 8.8, -22, 22)); };
+        surukle(cark, (e, ne) => {
+          if (ne === 'bas') { cancelAnimationFrame(dur); b = { y: e.clientY, dk, z: performance.now(), son: e.clientY, hiz: 0, oynadi: false }; return true; }
+          if (!b) return true;
+          if (ne === 'suruk') { const z = performance.now(); b.hiz = 0.6 * b.hiz + 0.4 * ((e.clientY - b.son) / Math.max(1, z - b.z)); b.son = e.clientY; b.z = z; if (Math.abs(e.clientY - b.y) > 5) { b.oynadi = true; document.activeElement?.blur?.(); kur(b.dk, e.clientY - b.y); } return true; }
+          const o = b; b = null;
+          if (!o.oynadi) { sayfa.querySelector('[data-sure]').focus(); return true; }
+          let yol = o.son - o.y, h = performance.now() - o.z > 80 || azHareket() ? 0 : o.hiz * 16;
+          const akis = () => { h *= 0.92; yol += h; if (Math.abs(h) < 0.6 || !cark.isConnected) { guncelle(sayfa); return; } kur(o.dk, yol); dur = requestAnimationFrame(akis); };
+          akis();
+          return true;
+        });
+        sayfa.addEventListener('click', (e) => {
+          const x = e.target.closest('[data-tip]'), hz = e.target.closest('[data-dk-sec]');
+          if (x) { secili = HAREKETLER.find((h) => h.id === x.dataset.tip); titret(); guncelle(sayfa); } else if (hz) { dk = +hz.dataset.dkSec; titret(); guncelle(sayfa); }
+          const tum = e.target.closest('[data-tum-tur]');
+          if (tum) { sayfa.querySelectorAll('[data-tip][hidden]').forEach((y) => { y.hidden = false; }); tum.remove(); }
+        });
+      }
+      guncelle(sayfa);
+    },
+    sil: (t) => {
+      store.guncelle((s) => {
+        const g = gun(t);
+        g.hareket = g.hareket.filter((x) => x.id !== kayit.id);
+        if (kayit.kaynak === 'hc') { s.hc ??= {}; (s.hc.silinen ??= {})[kayit.id] = true; } // saat kaydı bir sonraki eşitlemede geri gelmesin
+      });
+      bildir(`${kayit.ad || 'Hareket'} silindi`, { geriAl: () => store.guncelle((s) => { gun(t).hareket.push(kayit); if (s.hc?.silinen) delete s.hc.silinen[kayit.id]; }) });
+    },
+    kaydet: (t, sayfa) => {
+      const g = sayfa.querySelector('[data-sure]');
+      if (!(dk > 0 && dk <= 600)) { alanHatasi(g, 'Süreyi 1 ile 600 dakika arasında yaz.'); return false; }
+      if (dk > 300 && dk !== kayit?.dk && !sor(dk, g, `${ondalik(dk / 60)} saat çıkıyor.`)) return false;
+      // Saatten gelen kayıt düzenlenirse elle girilmiş sayılır (eşitleme artık üzerine yazmaz)
+      const yeni = { id: kayit?.id || uid(), tip: secili.id, ad: secili.ad, dk, kcal: hareketKcal(secili.met, dk, p.kilo), ...(kayit?.saat ? { saat: kayit.saat } : {}) };
+      const geriAl = kayit ? () => store.guncelle(() => { const y = gun(t); y.hareket = [...y.hareket.filter((x) => x.id !== yeni.id), kayit]; }) : gunYedegi(t, ['hareket']);
+      store.guncelle(() => { const y = gun(t); y.hareket = [...y.hareket.filter((x) => x.id !== yeni.id), yeni]; });
+      bildir(`${secili.ad} ${kayit ? 'güncellendi' : 'eklendi'}, ${sayi(yeni.kcal)} kcal`, { geriAl });
+      return true;
+    },
+  });
 }
