@@ -63,7 +63,7 @@ test('hareket: son yapılanlar yeniden eskiye, tekrarsız, süresiyle', () => {
 test('ana eylem yapışkan: porsiyon, hareket, hızlı kalori ve kendi yemeğin', () => {
   assert.equal((oku('js/yemekSec.js').match(/eylem-alt/g) || []).length, 3);
   assert.match(oku('js/sayfalar.js'), /class="satir eylem-alt"[\s\S]{0,200}data-kaydet/);
-  assert.match(oku('css/app.css'), /\.sayfa-govde > \.eylem-alt \{ position: sticky; bottom: 0;/);
+  assert.match(oku('css/app.css'), /\.sayfa-govde > \.eylem-alt \{ position: sticky; bottom: calc\(-1 \* var\(--b-5\)/);
 });
 
 test('her ekleme ve silme bildiriminde Geri al var', () => {
