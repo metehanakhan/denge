@@ -3071,7 +3071,7 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - **Ölçü:** hazırlayanın görmediği 447 günlük soruda doğru 62'den 289'a çıktı (yüzde 14'ten 65'e; sınav 1.20.3 ekranlarına göre yazıldı, yeni ekran cevapları bazı soruda ona uymaz). Acil durum sınavı aynı: 575'te 555 doğru, 675'te 32 yanlış alarm.
 - **Konuşma** `js/mebraBen.js`: devam soruları ("peki neden", "az mı", "nasıl silerim"), kimlik, "neymiş haftam", motivasyon, gündelik sözler. Sayılar yalnız kayıttan gelir; üzgün ya da hasta olana şaka yok; şaka ayarı kapalıysa sade konuşur.
 - **Başkası için beden** `js/mebraHediye.js`: hesap `js/bedenHesap.js` (kopya yok), bilgi yalnız sohbette durur. Şaka yalnız sevgili ve arkadaşa; aileye sıcak söz.
-- `claude/beden-ekrani` 35c4850a ve `claude/saglik-ekrani` cfa1937 bu dala alındı; yeni ekranları Mebran biliyor. `css/beden.css`te üç yazı boyu `/ var(--yb)` istiyor (tests/kucuk-ekran). O dalın kendi eskiyen sınamaları (beden, beden-cila, beden-ekran, beden-sohbet, beden-tahmin, giysi-olcu, mebra-117, sira18) burada da kırık.
+- `claude/beden-ekrani` 35c4850a ve `claude/saglik-ekrani` cfa1937 bu dala alındı; yeni ekranları Mebran biliyor. O dalın eskiyen sınamaları ve `css/beden.css`teki yazı boyları 35c4850a ile düzeldi.
 - Görüntüler: `docs/tasarim/onay/mebran-uygulama/`. **Denenmedi:** gerçek telefon.
 
 ## Beden baştan: "Bedenim" (24 Aralık, dal `claude/beden-ekrani`) (ONAY BEKLİYOR; sonraki sürüm)
