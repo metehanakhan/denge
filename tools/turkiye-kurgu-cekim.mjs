@@ -14,7 +14,7 @@ const ORTAK = `const { store, anahtar, gunEkle } = await import('/js/store.js'),
   const bos = (s) => { delete s.turkiye; for (const g of Object.values(s.gunler)) g.adim = 0; }; const gun = (s, i) => (s.gunler[gunEkle(b, i)] ??= { ogun: { kahvalti: [], ogle: [], aksam: [], ara: [] }, su: 0, hareket: [], adim: 0 });
   const yuru = (s, il, l, sec) => { bos(s); const n = l.length - 1; Z.basla(s, il, gunEkle(b, -n)); l.forEach((a, i) => { const g = gunEkle(b, i - n); gun(s, i - n).adim = a; Z.isle(s, g); sec?.(s, i, g); }); };
   const gor = (s) => { Z.goruldu(s); s.turkiye.varis = null; s.turkiye.yeni = []; }; const bitir = (s) => { yuru(s, 34, [9000]); const T = s.turkiye, { IL } = await0; for (const p of Object.keys(IL)) { T.damga[p] ??= gunEkle(b, -((p * 7) % 300) - 1); } T.iz = [[34, Number(35)]]; T.yol = { il: 35, hedef: 0, uz: 0, km: 0, yer: [], t: b }; T.bitti = b; T.top = [9450, 13400000]; T.varis = { k: 35, t: b, son: 1 }; };
-  const await0 = await import('/js/turkiyeIller.js'); const d = (x) => document.querySelector(x), bekle = (ms) => new Promise((r) => setTimeout(r, ms));`;
+  const await0 = await import('/js/turkiyeIller.js'), await0b = await import('/js/turkiyeGeziYer.js'); const d = (x) => document.querySelector(x), bekle = (ms) => new Promise((r) => setTimeout(r, ms));`;
 const SAHNE = {
   'tanitim-k0': `store.guncelle((s) => { bos(s); s.profil.cinsiyet = 'k'; }); const st = await import('/js/katman.js'); await st.stilEkle('turkiye'); await st.stilEkle('turkiyeGezinti'); (await import('/js/turkiyeTanitim.js')).tanitimAc({ sayfa: 0, bagla: () => {} }); await bekle(1500);`,
   'tanitim-k1': `store.guncelle((s) => { bos(s); s.profil.cinsiyet = 'k'; }); const st = await import('/js/katman.js'); await st.stilEkle('turkiye'); await st.stilEkle('turkiyeGezinti'); (await import('/js/turkiyeTanitim.js')).tanitimAc({ sayfa: 1 }); await bekle(1500);`,
@@ -52,7 +52,12 @@ const SAHNE = {
 };
 const ac = async (boy, tema, yazi) => { const [g, y] = boy.split('x').map(Number); await boyut(g, y, 2, true); await git('/?hazirla#/daha'); await profilYukle(js, 'demo', tema); await git(`/?h=${Math.random()}#/daha`); await bekle(1500); await js(`document.documentElement.style.fontSize = '${16 * yazi}px'; for (const b of document.querySelectorAll('.sayfa [data-kapat]')) b.click(); return 1;`); await bekle(300); };
 const video = arg('video', '');
-if (video) {
+if (arg('kutlama', '')) { // --kutlama=k|e [--saniye=1,5,…]: kutlama; saniye verilmezse 30 kare/sn bütün film
+  const boy = arg('boy', '412x915'), [gn, yk] = boy.split('x').map(Number); await ac(boy, arg('tema', 'acik'), 1); await boyut(gn, yk, 2, true);
+  console.log(await js(`${ORTAK} try { store.guncelle((s) => { s.profil.cinsiyet = '${arg('kutlama', '')}'; bitir(s); s.turkiye.bas = gunEkle(b, -912); for (const p of Object.values((await0b.GEZI_IL))) for (const y of p.yerler) s.turkiye.gezi[y] = b; s.turkiye.varis = null; }); await E.stilYukle(); const q = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; window.__k = await (await import('/js/turkiyeKutlama.js')).kutlamaAc({ paylas: () => {} }); window.requestAnimationFrame = q; window.__k.el.classList.add('acik'); return 'ok'; } catch (e) { return String(e?.stack || e); }`));
+  await bekle(900); const sn = arg('saniye', ''), l = sn ? sn.split(',').map(Number) : Array.from({ length: Math.round(23.5 * 30) }, (_, i) => i / 30).slice(+arg('bas', 0), +arg('bit', 9999)), b0 = sn ? 0 : +arg('bas', 0);
+  for (const [i, t0] of l.entries()) { await js(`window.__k.ciz(${t0}); return 1;`); await cek(sn ? `kt-${arg('kutlama', '')}-${gn}-${String(t0).padStart(4, '0')}` : `f-${String(b0 + i).padStart(4, '0')}`); }
+} else if (video) {
   await ac('412x915', arg('tema', 'acik'), 1);
   // Kadın Kayseri'den Nevşehir'e, erkek Muş'tan Bitlis'e yürür ve varınca kazık çakar
   const [a, hedef] = video === 'k' ? [38, 50] : [49, 13];
