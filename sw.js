@@ -20,6 +20,7 @@ const DOSYALAR = [
   './js/bahce.js',
   './js/bahceBitki.js',
   './js/bahceCizim.js',
+  './js/bahceSahne.js',
   './js/bahceEkran.js',
   './js/turkiyeIller.js',
   './js/turkiyeRota.js',

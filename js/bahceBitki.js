@@ -1,31 +1,31 @@
 // Bahçenin bitkileri, yakın işçilik (kendi çizimimiz, SVG): her bitki tek bir büyüme değeriyle (0–8 bakım, ara değerler de olur) çizilir.
 // Böylece her kayıt bitkiyi gözle görülür biçimde ilerletir ve büyüme kesintisiz canlandırılabilir. Işık hep sağ üstten gelir.
 // Taban (0,0), yukarı eksi; bir bitki yaklaşık 110, bir ağaç yaklaşık 140 birimdir. Çizimler rastgele değildir: aynı değer aynı resmi verir.
-const y1 = (x) => Math.round(x * 10) / 10 || 0;
+export const y1 = (x) => Math.round(x * 10) / 10 || 0;
 const kis = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 /** a ile b arasında yumuşak 0→1 */
 const ara = (x, a, b) => { const t = kis((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const kar = (a, b, t) => a + (b - a) * t;
-const rast = (k) => () => { k |= 0; k = (k + 0x6d2b79f5) | 0; let t = Math.imul(k ^ (k >>> 15), 1 | k); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+export const rast = (k) => () => { k |= 0; k = (k + 0x6d2b79f5) | 0; let t = Math.imul(k ^ (k >>> 15), 1 | k); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const say = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 export const karis = (a, b, t) => { const A = say(a), B = say(b); return `#${A.map((x, i) => Math.round(kar(x, B[i], t)).toString(16).padStart(2, '0')).join('')}`; };
 // Günün ışığı bitkinin rengine de vurur: gece mavi ve koyu, akşam mor, sabah sıcak
 const ISIK_RENK = { gunduz: (c) => c, sabah: (c) => karis(c, '#FFDDB8', 0.1), aksam: (c) => karis(c, '#5A2C6E', 0.26), gece: (c) => { const [r, g, b] = say(c), l = (r * 0.3 + g * 0.59 + b * 0.11) / 255; return karis(c, '#131D54', 0.52 - l * 0.32); } };
 let no = 0;
 /** Bir bitkinin boyaları: ışığa göre renk, tekrar etmeyen geçişler */
-function boya(isik) {
+export function boya(isik) {
   const f = ISIK_RENK[isik] || ISIK_RENK.gunduz, k = `bb${++no}_`, var0 = new Map(); let tanim = '';
   const r = (c) => f(c);
-  const g = (renkler, x1 = 0, yy1 = 0, x2 = 0, yy2 = 1, ek = '') => {
-    const a = renkler.join() + [x1, yy1, x2, yy2, ek].join();
-    if (!var0.has(a)) { const id = `${k}${var0.size}`; var0.set(a, id); tanim += `<linearGradient id="${id}" x1="${x1}" y1="${yy1}" x2="${x2}" y2="${yy2}"${ek}>${renkler.map((c, i) => { const [q, o] = Array.isArray(c) ? c : [c, i / (renkler.length - 1)]; return `<stop offset="${y1(o * 100)}%" stop-color="${r(q)}"/>`; }).join('')}</linearGradient>`; }
+  const g = (renkler, x1 = 0, yy1 = 0, x2 = 0, yy2 = 1, r = f) => {
+    const a = renkler.join() + [x1, yy1, x2, yy2, r === f].join();
+    if (!var0.has(a)) { const id = `${k}${var0.size}`; var0.set(a, id); tanim += `<linearGradient id="${id}" x1="${x1}" y1="${yy1}" x2="${x2}" y2="${yy2}">${renkler.map((c, i) => { const [q, o] = Array.isArray(c) ? c : [c, i / (renkler.length - 1)]; return `<stop offset="${y1(o * 100)}%" stop-color="${r(q)}"/>`; }).join('')}</linearGradient>`; }
     return `url(#${var0.get(a)})`;
   };
-  return { r, g, gece: isik === 'gece', sar: (ic) => `${tanim ? `<defs>${tanim}</defs>` : ''}${ic}` };
+  return { r, g, k, ham: (l) => g(l, 0, 0, 0, 1, (c) => c), gece: isik === 'gece', aksam: isik === 'aksam', sar: (ic) => `${tanim ? `<defs>${tanim}</defs>` : ''}${ic}` };
 }
-const D = (d, f, e = '') => (d ? `<path d="${d}" fill="${f}"${e ? ` ${e}` : ''}/>` : '');
-const K = (d, c, w, e = '') => (d ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${y1(w * 10) / 10}" stroke-linecap="round"${e ? ` ${e}` : ''}/>` : '');
-const yuv = (x, y, rx, ry = rx) => `M${y1(x - rx)} ${y1(y)}a${y1(rx)} ${y1(ry)} 0 1 0 ${y1(rx * 2)} 0a${y1(rx)} ${y1(ry)} 0 1 0 ${y1(-rx * 2)} 0Z`;
+export const D = (d, f, e = '') => (d ? `<path d="${d}" fill="${f}"${e ? ` ${e}` : ''}/>` : '');
+export const K = (d, c, w, e = '') => (d ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${y1(w * 10) / 10}" stroke-linecap="round"${e ? ` ${e}` : ''}/>` : '');
+export const yuv = (x, y, rx, ry = rx) => `M${y1(x - rx)} ${y1(y)}a${y1(rx)} ${y1(ry)} 0 1 0 ${y1(rx * 2)} 0a${y1(rx)} ${y1(ry)} 0 1 0 ${y1(-rx * 2)} 0Z`;
 // Eğri: dört noktalı bez; örnekler yön ve dikme ile
 const bez = (p, t) => { const u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t; return [a * p[0][0] + b * p[1][0] + c * p[2][0] + d * p[3][0], a * p[0][1] + b * p[1][1] + c * p[2][1] + d * p[3][1]]; };
 const omurga = (p, n) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, [x, y] = bez(p, t), [ax, ay] = bez(p, Math.max(0, t - 0.02)), [bx, by] = bez(p, Math.min(1, t + 0.02)), l = Math.hypot(bx - ax, by - ay) || 1; return { t, x, y, nx: -(by - ay) / l, ny: (bx - ax) / l }; });
@@ -87,7 +87,7 @@ function laleCicek(B, x, y, aci, s, c, o, R = LALE_RENK.al) {
   return `<g transform="translate(${y1(x)} ${y1(y)}) rotate(${y1(aci)}) scale(${y1(s * 100) / 100})">${i}</g>`;
 }
 function laleTek(B, b, { boy = 74, eg = 4, yap = 3, s = 1, ters = 1 }) {
-  const u = ara(b, 3.4, 7), h = kar(24, boy, u) * ara(b, 2.4, 4), acik = ara(b, 6.8, 8), sapP = [[0, 0], [eg * 0.9, -h * 0.34], [-eg * 0.5, -h * 0.7], [eg * 0.55 * u, -h]], so = omurga(sapP, 8), w = kar(1.4, 2.3, ara(b, 3, 7));
+  const u = ara(b, 3.4, 7), h = kar(24, boy, u) * ara(b, 2.4, 4), acik = ara(b, 5.9, 8), sapP = [[0, 0], [eg * 0.9, -h * 0.34], [-eg * 0.5, -h * 0.7], [eg * 0.55 * u, -h]], so = omurga(sapP, 8), w = kar(1.4, 2.3, ara(b, 3, 7));
   const L = [[[[1, 0], [5, -20], [9, -40], [21, -55]], 5.6, 2.1, 1], [[[1, 0], [8, -17], [18, -34], [33, -40]], 7.6, 1.2, 0], [[[-1, 0], [-8, -21], [-15, -44], [-31, -54]], 8.4, 0.5, 0], [[[0, 1], [-3, -12], [-10, -24], [-23, -24]], 6, 2.5, 0]].slice(yap > 3 ? 0 : 1, yap > 3 ? 4 : 3);
   const cic = b > 3.2 ? laleCicek(B, sapP[3][0], sapP[3][1] + 1, eg * 0.9 * u, kar(0.5, 1, ara(b, 3.6, 7.2)) * ara(b, 2.9, 3.9), ara(b, 5.1, 6.9), acik) : '';
   const sap = b > 3.2 ? D(serit(so, () => -w, () => w * 0.15), B.r('#4B9A5C')) + D(serit(so, () => 0, () => w), B.r('#86C77E')) + K(yan(so, () => w * 0.55), B.r('#C6E8A8'), 0.6, 'opacity=".6"') : '';
@@ -131,27 +131,25 @@ function dallar(kok, b, boyOran) {
   };
   ek(kok, 0, 0, 0); return l;
 }
-const yaprakD = (x, y, r, a, en = 0.42) => { const c = Math.cos(a) * r, s = Math.sin(a) * r, nx = -s * en, ny = c * en; return `M${y1(x)} ${y1(y)}Q${y1(x + c * 0.45 + nx)} ${y1(y + s * 0.45 + ny)} ${y1(x + c)} ${y1(y + s)}Q${y1(x + c * 0.45 - nx)} ${y1(y + s * 0.45 - ny)} ${y1(x)} ${y1(y)}Z`; };
+export const yaprakD = (x, y, r, a, en = 0.42) => { const c = Math.cos(a) * r, s = Math.sin(a) * r, nx = -s * en, ny = c * en; return `M${y1(x)} ${y1(y)}Q${y1(x + c * 0.45 + nx)} ${y1(y + s * 0.45 + ny)} ${y1(x + c)} ${y1(y + s)}Q${y1(x + c * 0.45 - nx)} ${y1(y + s * 0.45 - ny)} ${y1(x)} ${y1(y)}Z`; };
 // Beş taç yapraklı kiraz çiçeği: yuvarlak uçlu beş nokta (çok kısa yol, telefonda hafif); bakış açısıyla yassılır
 const nk = (x, y) => `M${y1(x)} ${y1(y)}h0`;
 const cicekD = (x, y, r, a, yas) => [0, 1, 2, 3, 4].map((i) => nk(x + Math.cos(a + i * 1.2566) * r * 0.55, y + Math.sin(a + i * 1.2566) * r * 0.55 * yas)).join('');
 // Öbeğin gövdesi: düz daire değil, yedi boğumlu
-const lob = (x, y, r, a) => { let d = ''; for (let i = 0; i <= 7; i++) { const t = a + i * 0.8976, R = r * (i % 2 ? 0.94 : 0.82), X = y1(x + Math.cos(t) * R), Y = y1(y + Math.sin(t) * R * 0.94); d += i ? `A${y1(r * 0.42)} ${y1(r * 0.42)} 0 0 1 ${X} ${Y}` : `M${X} ${Y}`; } return `${d}Z`; };
+export const lob = (x, y, r, a) => { let d = ''; for (let i = 0; i <= 7; i++) { const t = a + i * 0.8976, R = r * (i % 2 ? 0.94 : 0.82), X = y1(x + Math.cos(t) * R), Y = y1(y + Math.sin(t) * R * 0.94); d += i ? `A${y1(r * 0.42)} ${y1(r * 0.42)} 0 0 1 ${X} ${Y}` : `M${X} ${Y}`; } return `${d}Z`; };
 const kume = (l) => l.map(([x, y, r]) => lob(x, y, r, x)).join('');
 const YESIL = ['#A5DB7E', '#68BA62', '#3F9656', '#28704A'], PEMBE = ['#FFF6F9', '#FFDFEA', '#FFC3D8', '#F4A3C2'];
 const KIRAZ = iskelet(23, { govde: 46, kalin: 7.4, ana: [[0.88, -156, 33, 3], [0.92, -26, 33, 3.3], [0.99, -93, 33, 1.5], [0.95, -50, 37, 3.1], [0.97, -133, 37, 2.8]] });
 // Öbek yerleri tam büyümüş ağaçta bir kez seçilir: taç eşit aralıkla dolar, her öbek en yakın dala bağlanır ve onunla birlikte büyür
-function tacKur(kok, cx, cy, rx, ry, aralik, tohum) {
-  const q = rast(tohum), sec = [], uc = dallar(kok, 8, 1).flatMap(({ d, p }) => (d.der ? [0.35, 0.6, 0.8, 1].map((k) => ({ d, k, xy: bez(p, k) })) : []));
-  for (let i = 0; i < 900 && sec.length < 60; i++) {
-    const a = q() * 6.283, u = Math.sqrt(q()), x = cx + Math.cos(a) * u * rx, y = cy + Math.sin(a) * u * ry * (Math.sin(a) > 0 ? 0.86 : 1);
-    if (sec.some((e) => Math.hypot(e[0] - x, e[1] - y) < aralik)) continue;
+function tacKur(kok, cx, cy, rx, ry, n, tohum) {
+  const q = rast(tohum), uc = dallar(kok, 8, 1).flatMap(({ d, p }) => (d.der ? [0.35, 0.6, 0.8, 1].map((k) => ({ d, k, xy: bez(p, k) })) : []));
+  for (let i = 0; i < n; i++) { // ayçiçeği sarmalı: boşluksuz, ama düzenli görünmesin diye hafif kaydırılır
+    const a = i * 2.39996 + 0.7, u = Math.sqrt((i + 0.5) / n), al = Math.sin(a) > 0 ? 0.78 : 1, x = cx + Math.cos(a) * u * rx * (0.9 + q() * 0.2) + (q() - 0.5) * 3, y = cy + Math.sin(a) * u * ry * al * (0.88 + q() * 0.24) + (q() - 0.5) * 3;
     let en = null, ue = 99; for (const e of uc) { const l = Math.hypot(e.xy[0] - x, e.xy[1] - y) + (e.d.der === 1 ? 3 : 0); if (l < ue) { ue = l; en = e; } }
-    if (ue > 17) continue;
-    sec.push([x, y]); (en.d.yer ??= []).push({ k: en.k, ox: x - en.xy[0], oy: y - en.xy[1], z: q(), z2: q() });
+    (en.d.yer ??= []).push({ k: en.k, ox: x - en.xy[0], oy: y - en.xy[1], z: q(), z2: q() });
   }
 }
-tacKur(KIRAZ, 1, -88, 54, 45, 11.6, 5);
+tacKur(KIRAZ, 1, -85, 50, 42, 40, 5);
 function kirazFide(B, b) { // iki çenek yaprak ve ilk gerçek yapraklar
   const g = ara(b, 0.2, 1.8), sol = 1 - ara(b, 3, 4), h = kar(3, 19, g); if (g <= 0 || sol <= 0) return '';
   const c = kar(3, 11, ara(b, 0.3, 1.5)), ac = kar(-1.35, -0.32, ara(b, 0.4, 1.5)), yp = kar(0, 15, ara(b, 1.1, 2.2)) * sol;
@@ -160,7 +158,7 @@ function kirazFide(B, b) { // iki çenek yaprak ve ilk gerçek yapraklar
   return K(`M0 0Q1.400 ${y1(-h * 0.5)} 0 ${y1(-h)}`, B.r(karis('#C46A62', '#7FB765', ara(b, 0.8, 2))), 1.9, `opacity="${y1(sol)}"`) + D(c1, B.g(['#B9E08A', '#79BF63'])) + D(c2, B.g(['#8CCB6E', '#4E9F58'])) + D(l1, B.g(YESIL.slice(0, 2))) + D(l2, B.g(YESIL.slice(1, 3))) + (yp > 3 ? K(`M0.300 ${y1(-h)}l${y1(Math.cos(-0.85) * yp * 0.85)} ${y1(Math.sin(-0.85) * yp * 0.85)}M-0.300 ${y1(-h)}l${y1(-Math.cos(-0.85) * yp * 0.85)} ${y1(Math.sin(-0.85) * yp * 0.85)}`, B.r('#D8F2B4'), 0.5, 'opacity=".8"') : '');
 }
 function kiraz(B, b) {
-  const t = toprak(B, b, ara(b, 0.2, 0.7) * (1 - ara(b, 1.4, 2.4))), boyO = kar(0.1, 1, kis((b - 0.9) / 5.2) ** 0.74);
+  const t = toprak(B, b, ara(b, 0.2, 0.7) * (1 - ara(b, 1.4, 2.4))), boyO = kar(0.1, 1, kis((b - 0.9) / 7.1) ** 0.66);
   const cek = ara(b, 0, 1), cekirdek = cek < 1 ? `<g transform="translate(0 ${y1(kar(-4.6, 3, cek))}) scale(${y1(kar(1, 0.5, cek) * 10) / 10}) rotate(-18)">${D(yuv(0, 0, 7.6, 6), B.g(['#F0D2A4', '#CFA06B', '#95693F'], 0.8, 0, 0.2, 1))}${K('M-7 1.200Q0 -3.600 7.200 -0.600M-6.300 2.500Q0 -1.600 6.600 1.200', B.r('#8B5E37'), 0.6, 'opacity=".7"')}${K('M1 -4.400Q4 -4 5.600 -2.200', B.r('#FFF0D2'), 1.2, 'opacity=".85"')}</g>` : '';
   if (b < 1.05) return t.arka + cekirdek + kirazFide(B, b) + t.on;
   const L = dallar(KIRAZ, b, boyO), govde = L[0], yap = ara(b, 1.4, 3.4), cicek = ara(b, 6.1, 8), tom = ara(b, 5.2, 6.4);
@@ -173,8 +171,8 @@ function kiraz(B, b) {
   const olgun = ara(b, 2.8, 5), genc = 1 - ara(b, 2.4, 6), cx = 2, cy = -90 * boyO, top = 46 * boyO + 4;
   // Işık: sağ üst aydınlık, sol alt gölge
   const ton = (x, y, z) => { const v = ((x - cx) * 0.62 - (y - cy) * 0.78) / top + (z - 0.5) * 0.62 + genc * 0.22; return v > 0.42 ? 0 : v > 0.02 ? 1 : v > -0.42 ? 2 : 3; };
-  const bos = () => ['', '', '', ''], yD = bos(), yA = bos(), cD = bos(), cG = bos(), cA = bos(), yK = bos(), pK = bos(), yKA = [], pKA = [], tomD = bos(); let goz = '', polen = '', genc0 = '';
-  const pr = [2.55, 2.55, 2.55, 2.55];
+  const bos = () => ['', '', '', ''], yD = bos(), yA = bos(), cD = bos(), cA = bos(), yK = bos(), pK = bos(), yKA = [], pKA = [], tomD = bos(); let goz = '', polen = '', genc0 = '';
+  
   if (b < 5) { const kk = 1 - ara(b, 4.1, 5), n = 6, boy = kar(7, 13, ara(b, 1.4, 3.4)) * kk; // genç gövdede karşılıklı düzgün yapraklar
     for (let i = 0; i < n; i++) { const kt = kar(0.36, 0.99, i / (n - 1)), [x, y] = bez(govde.p, kt), sg = i % 2 ? 1 : -1, bb = boy * kar(1.06, 0.72, Math.abs(kt - 0.62) * 2) * ara(b, 1.2 + i * 0.12, 2.2 + i * 0.16); if (bb < 1) continue; const e = 0.12 + ((i * 37) % 10) * 0.055, yo = sg > 0 ? -e : Math.PI + e; yD[sg > 0 ? (i % 4 === 1 ? 0 : 1) : 2] += yaprakD(x, y, bb, yo, 0.56); genc0 += `M${y1(x)} ${y1(y)}l${y1(Math.cos(yo) * bb * 0.8)} ${y1(Math.sin(yo) * bb * 0.8)}`; } }
   if (b < 5) { const u = L.filter((x) => x.d.der === 1).sort((m, n) => m.p[3][1] - n.p[3][1])[0], bb = 11 * ara(b, 1.9, 3) * (1 - ara(b, 4, 5)); if (u && bb > 1) for (const [a, n] of [[-1.5, 0], [-0.7, 1], [-2.45, 2], [-0.1, 1], [-3.05, 2]]) yD[n] += yaprakD(u.p[3][0], u.p[3][1] + (n ? 1.5 : 0), bb * (n ? 0.9 : 0.8), a, 0.5); }
@@ -187,7 +185,7 @@ function kiraz(B, b) {
       const px = x + Math.cos(a) * u, py = y + Math.sin(a) * u, sz = kar(4.4, 6.2, yap) * kar(0.82, 1.14, zz) * kar(0.3, 1, kis(nY - i)); (arka ? yA : yD)[ton(px, py, zz)] += yaprakD(px, py, sz, yon, 0.46); }
     for (let i = 0; i < 8; i++) { const a = i * 0.8976 + z * 6 + (q() - 0.5) * 0.6, u = (i < 7 ? (i % 2 ? 0.88 : 0.5) + q() * 0.26 : 0.1) * r, zz = q(), don = q() * 6.283, yas = kar(0.74, 1, q()), px = x + Math.cos(a) * u, py = y + Math.sin(a) * u, n = ton(px, py, zz), ac = kis(acti * 1.6 - zz * 0.6);
       if (tom > zz * 0.7 && ac < 0.4 && i % 2) for (const [ex, ey] of i % 4 === 1 ? [[0, 0], [2.3, 1]] : [[0, 0]]) tomD[n] += `M${y1(px + ex)} ${y1(py + ey)}v${y1(0.9 * tom)}`;
-      if (ac >= 0.4) { const R = 4.5 * ac * kar(0.9, 1.06, zz); (arka ? cA : cD)[n] += cicekD(px, py, R, don, yas); if (!arka) { cG[n] += cicekD(px - 0.5, py + 0.8, R, don, yas); goz += nk(px, py); polen += [0.4, 2.5, 4.6].map((k) => nk(px + Math.cos(k + i) * 1.15, py + Math.sin(k + i) * 1.15)).join(''); } } }
+      if (ac >= 0.4) { const R = 4.5 * ac * kar(0.9, 1.06, zz); (arka ? cA : cD)[n] += cicekD(px, py, R, don, yas); if (!arka) { goz += nk(px, py); polen += [0.4, 2.5, 4.6].map((k) => nk(px + Math.cos(k + i) * 1.15, py + Math.sin(k + i) * 1.15)).join(''); } } }
   }
   const DY = (d, c, w) => K(d, B.r(c), w), koyu = (c, k = 0.2) => karis(c, '#B24A78', k);
   const kat4 = (l, renk) => [3, 2, 1, 0].map((n) => D(l[n], B.r(renk[n]))).join('');
@@ -201,12 +199,13 @@ function kiraz(B, b) {
   return t.arka + cekirdek + D(kume(yKA), B.r('#22624A')) + kat4(yA, ['#3F9656', '#358A52', '#2B774C', '#22624A']) + D(kume(pKA), B.r('#DE80A7')) + [3, 2, 1, 0].map((n) => DY(cA[n], ['#FFC6DA', '#FBB2CD', '#F3A0C0', '#EC92B5'][n], 2.5)).join('')
     + kirazFide(B, b) + dalCiz + kabuk + kat4(yK, ['#57AE5E', '#46A05A', '#378C54', '#2B774C']) + kat4(yD, YESIL) + (genc0 ? K(genc0, B.r('#DDF3BC'), 0.5, `opacity="${y1((1 - ara(b, 4.2, 5.2)) * 0.8)}"`) : '')
     + kat4(pK, ['#FFCFE0', '#FBBDD3', '#F3A7C5', '#E791B4']) + [3, 2, 1, 0].map((n) => DY(tomD[n], ['#FFB3CB', '#F991B3', '#EC759E', '#D55F8B'][n], 2.5 * kar(0.6, 1, tom))).join('')
-    + [3, 2, 1, 0].map((n) => DY(cG[n], koyu(PEMBE[n], 0.3), pr[n]) + DY(cD[n], PEMBE[n], pr[n])).join('') + DY(goz, '#EC6F9A', 1.25) + DY(polen, '#F9D061', 0.55) + t.on + dokulen;
+    + [3, 2, 1, 0].map((n) => (cD[n] ? `<defs><path id="${B.k}c${n}" d="${cD[n]}" fill="none" stroke-linecap="round" stroke-width="2.55"/></defs><use href="#${B.k}c${n}" x="-0.5" y="0.8" stroke="${B.r(koyu(PEMBE[n], 0.3))}"/><use href="#${B.k}c${n}" stroke="${B.r(PEMBE[n])}"/>` : '')).join('') + DY(goz, '#EC6F9A', 1.25) + DY(polen, '#F9D061', 0.55) + t.on + dokulen;
 }
 
+// Evre adı resimde görüneni söyler (kullanıcı kuralı, 23 Aralık); ağaçların son evresi "Erişkin ağaç"
 export const EVRE_ADI = {
-  lale: ['Soğan', 'Uç verdi', 'Filiz', 'Yapraklandı', 'Tomurcuk', 'Boy attı', 'Renk aldı', 'Açılıyor', 'Çiçekte'],
-  kiraz: ['Çekirdek', 'Uç verdi', 'Fide', 'Fidan', 'Boy attı', 'Dallandı', 'Tomurcuk', 'Açılıyor', 'Çiçekte'],
+  lale: ['Soğan', 'Toprağı yardı', 'İlk yaprak', 'Yapraklandı', 'Küçük tomurcuk', 'Sapı uzadı', 'Tomurcuk kızardı', 'Açılıyor', 'Çiçek açtı'],
+  kiraz: ['Çekirdek', 'Çimlendi', 'Fide', 'Küçük fidan', 'Fidan', 'Genç ağaç', 'Tomurcuklandı', 'Çiçekleniyor', 'Erişkin ağaç'],
 };
 const CIZ = { lale, kiraz };
 /** @param {string} tur @param {number} b bakım, 0–8 (ara değer olur) */

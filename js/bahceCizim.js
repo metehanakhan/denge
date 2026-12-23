@@ -1,5 +1,6 @@
 // Bahçenin çizimleri (kendi çizimimiz, SVG): 14 bitkinin dört evresi, konuklar ve günün ışığına göre sahne.
-import { bitkiCiz, cizilen } from './bahceBitki.js';
+import { bitkiCiz, cizilen, boya, D } from './bahceBitki.js';
+import { bulut, arkaCam, ev, cit, cimen, yol, tepeler, HAYVAN, CIT_UST } from './bahceSahne.js';
 const n1 = (x) => Math.round(x * 10) / 10;
 const P = (d, f, e = '') => `<path d="${d}" fill="${f}" ${e}/>`;
 const C = (x, y, r, f, e = '') => `<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(r)}" fill="${f}" ${e}/>`;
@@ -44,13 +45,6 @@ export function bitki(tur, evre) {
   if (evre === 2) return b.f ? b.f() : cicekFidan();
   return evre === 3 ? b.t() : b.a();
 }
-const KONUKLAR = {
-  kelebek: `<g class="bh-kelebek"><g class="kanat">${E(-6, -3, 7, 5.4, '#FF9A3D', 28) + E(-5, 4, 4.8, 4, '#FFC24A', -20)}</g><g class="kanat sag">${E(6, -3, 7, 5.4, '#FF9A3D', -28) + E(5, 4, 4.8, 4, '#FFC24A', 20)}</g>${E(0, 0, 1.5, 6, '#4A2A2C')}</g>`,
-  ari: `<g class="bh-ari">${E(-2, -6, 4, 6, '#E8F4FF', -24, 'opacity=".9"') + E(4, -6, 4, 6, '#E8F4FF', 24, 'opacity=".9"') + E(0, 0, 8, 5.4, '#FFC62E') + '<path d="M-2.500 -5V5M2 -5.200V5.200" stroke="#3A2430" stroke-width="2.200"/>' + C(6.500, -1, 1.1, '#3A2430')}</g>`,
-  kus: `<g class="bh-kus">${E(0, 0, 12, 9, '#B97A4E') + E(2, 3, 9, 6, '#F3E2CC') + C(9, -7, 6.4, '#9A5F3A') + P('M14 -8l6 2l-6 2Z', '#F2A33A') + C(11, -8.500, 1.2, '#2A1A1C') + P('M-10 -2l-11 -5l2 8Z', '#7A4A30') + E(-2, -1, 7, 4.6, '#7A4A30', 14) + '<path d="M-1 8v6M4 8v6" stroke="#7A4A30" stroke-width="1.600"/>'}</g>`,
-  kirpi: `<g>${P('M-24 0Q-26 -22 -2 -24Q18 -23 19 -6L24 -3Q24 1 18 0Z', '#7A5644')}${Array.from({ length: 9 }, (_, i) => { const a = -170 + i * 17, x = -4 + Math.cos((a * Math.PI) / 180) * 21, y = -2 + Math.sin((a * Math.PI) / 180) * 22; return P(`M${n1(x - 3)} ${n1(y + 3)}L${n1(x * 1.22)} ${n1(y * 1.24)}L${n1(x + 4)} ${n1(y + 3)}Z`, '#5A3C30'); }).join('')}${P('M8 0Q6 -13 17 -11L25 -3Q24 1 18 0Z', '#E9C6A2')}${C(17, -6, 1.5, '#2A1A1C') + C(25, -3, 1.9, '#2A1A1C') + E(-10, 1, 4, 2, '#5A3C30') + E(9, 1, 4, 2, '#5A3C30')}</g>`,
-  kedi: `<g>${P('M-16 0Q-20 -26 0 -28Q18 -26 16 0Z', '#F2A65A') + C(0, -36, 14, '#F2A65A') + P('M-13 -42L-11 -56L-3 -48ZM13 -42L11 -56L3 -48Z', '#F2A65A') + P('M-10 -44L-9.500 -51L-5 -47ZM10 -44L9.500 -51L5 -47Z', '#FFD3B8') + E(0, -31, 7, 5, '#FFF1E0') + '<path d="M-8 -37q2.500 2.600 5 0M3 -37q2.500 2.600 5 0M0 -33v2q-2 2 -4 .500M0 -31q2 2 4 .500" stroke="#4A2A2C" stroke-width="1.700" fill="none" stroke-linecap="round"/>' + P('M-1.800 -34.500h3.600L0 -32.600Z', '#E26A6A') + '<path d="M15 -4q14 -2 12 -16" stroke="#E08F42" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-9 -24h5M-10 -18h6M10 -21h-5" stroke="#D98236" stroke-width="2.400" stroke-linecap="round"/>' + E(-6, 0, 5, 3, '#FFF1E0') + E(6, 0, 5, 3, '#FFF1E0')}</g>`,
-};
 // Günün ışığı (saat): sabah, gündüz, akşam, gece
 const ISIK = {
   sabah: { gok: ['#7FA8E8', '#F6C3C0', '#FFE6C9'], tepe: ['#A9CBB5', '#7DB58C'], cim: ['#8ACB7C', '#4FA05F'], gunes: '#FFF3D0', yer: '#7A5138' },
@@ -59,9 +53,9 @@ const ISIK = {
   gece: { gok: ['#0E1540', '#273675', '#5B5FA0'], tepe: ['#35477F', '#26376A'], cim: ['#2F6B66', '#1B4650'], gunes: '#FFF3D0', yer: '#3C2C3C', gece: 1 },
 };
 export const isikSaati = (h) => (h < 5 || h >= 21 ? 'gece' : h < 9 ? 'sabah' : h < 17 ? 'gunduz' : 'aksam');
-// 12 yer: 0–3 ön, 4–7 orta, 8–11 arka
-export const YERLER = [[62, 486, 1.02], [150, 498, 1.06], [236, 490, 1.03], [322, 500, 1.05], [44, 400, 0.84], [138, 406, 0.86], [236, 402, 0.85], [334, 408, 0.86], [62, 318, 0.74], [152, 312, 0.72], [240, 318, 0.74], [328, 312, 0.73]];
-const KONUK_YERI = { kelebek: [206, 366, 1.1], ari: [104, 344, 1], kus: [292, 262, 0.95], kirpi: [196, 540, 1.05], kedi: [338, 556, 0.98] };
+// 12 yer: 0–3 ön, 4–7 orta, 8–11 arka. Ortadaki yol boş kalır; bir sıranın boyu arkasındaki yatağa ulaşmaz
+export const YERLER = [[46, 514, 0.93], [129, 524, 0.95], [270, 518, 0.94], [344, 528, 0.92], [42, 404, 0.8], [124, 412, 0.82], [270, 406, 0.81], [344, 414, 0.8], [46, 314, 0.68], [130, 308, 0.67], [262, 312, 0.68], [340, 307, 0.67]];
+const KONUK_YERI = { kelebek: [170, 366, 0.92], ari: [84, 348, 0.9], kus: [169, CIT_UST - 7.6, 0.68], kirpi: [202, 566, 0.95], kedi: [300, 574, 0.9] };
 let no = 0;
 /** @param {{ bitkiler: {tur:string,evre:number,i:number}[], konuklar?: string[], isik?: string, buyuyen?: number }} o */
 export function bahceSvg({ bitkiler, konuklar = [], isik = 'gunduz', buyuyen = -1, sinif = '', kesit = '0 0 380 600', oran = 'slice', buyuyenler = new Set() }) {
@@ -69,27 +63,25 @@ export function bahceSvg({ bitkiler, konuklar = [], isik = 'gunduz', buyuyen = -
   let o = `<defs>${g('g', Q.gok)}${g('c', Q.cim)}${g('t', Q.tepe)}<radialGradient id="${k}s"><stop offset="0" stop-color="${Q.gunes}" stop-opacity=".9"/><stop offset="1" stop-color="${Q.gunes}" stop-opacity="0"/></radialGradient></defs><rect x="-10" y="-10" width="400" height="330" fill="url(#${k}g)"/>`;
   if (Q.gece) for (let i = 0; i < 38; i++) o += C((i * 83) % 380, (i * 47) % 190, 0.6 + (i % 3) * 0.4, '#fff', `opacity="${0.3 + (i % 5) * 0.13}"`);
   o += C(288, 116, 96, `url(#${k}s)`) + (Q.gece ? P('M294 92a25 25 0 1 0 17 39a20 20 0 1 1 -17 -39Z', Q.gunes) : C(288, 116, 25, Q.gunes));
-  const bulut = (x, y, s) => `<g fill="#fff" opacity="${Q.gece ? 0.16 : 0.82}" class="bh-bulut">${E(x, y, 36 * s, 9 * s, '#fff') + E(x - 13 * s, y - 8 * s, 16 * s, 12 * s, '#fff') + E(x + 9 * s, y - 10 * s, 20 * s, 15 * s, '#fff')}</g>`;
-  o += bulut(86, 96, 1) + bulut(196, 58, 0.62) + bulut(338, 188, 0.6);
-  o += P('M-10 236Q40 186 104 214T214 196T306 210T390 190V330H-10Z', `url(#${k}t)`, 'opacity=".72"') + P('M-10 262Q70 226 150 246T300 236T390 250V340H-10Z', `url(#${k}t)`);
-  // Ev, çit ve arka ağaçlar
-  o += [[20, 254, 0.42], [44, 258, 0.36], [352, 250, 0.46], [372, 256, 0.4], [330, 256, 0.32]].map(([x, y, s]) => `<g transform="translate(${x} ${y}) scale(${s})" opacity=".9">${T.cam.a()}</g>`).join('');
-  o += `<g transform="translate(108 252)">${P('M-26 0V-24H26V0Z', '#FFF3DE') + P('M4 0V-24H26V0Z', '#D9B79C', 'opacity=".45"') + P('M-32 -22L0 -46L32 -22Z', '#D9603F') + P('M0 -46L32 -22H4Z', '#A84432', 'opacity=".6"') + P('M-6 0V-14A6 6 0 0 1 6 -14V0Z', '#7A4A3A')}<rect x="-20" y="-18" width="9" height="9" rx="1.500" fill="${Q.gece || isik === 'aksam' ? '#FFD977' : '#8CC6E8'}"/><rect x="12" y="-18" width="9" height="9" rx="1.500" fill="${Q.gece || isik === 'aksam' ? '#FFD977' : '#8CC6E8'}"/><rect x="12" y="-46" width="7" height="14" fill="#C98A6E"/></g>`;
-  o += P('M-10 262Q180 244 390 262V620H-10Z', `url(#${k}c)`);
-  o += `<g fill="#FFF8EC" opacity="${Q.gece ? 0.5 : 0.95}">${Array.from({ length: 20 }, (_, i) => `<path d="M${-6 + i * 20.500} 278v-17l3.500 -4l3.500 4v17Z"/>`).join('')}<path d="M-10 264h400v3h-400ZM-10 272h400v3h-400Z"/></g>`;
-  o += P('M168 620Q176 520 188 430T196 262H206Q206 350 214 430T246 620Z', '#EBCB9C', `opacity="${Q.gece ? 0.3 : 0.62}"`);
-  for (const [x, y, w] of [[30, 350, 18], [300, 356, 16], [96, 446, 20], [280, 448, 22], [24, 548, 24], [118, 560, 22], [300, 566, 26]]) o += `<path d="M${x} ${y}q2 -9 -2 -13M${x + 5} ${y}q0 -10 3 -15M${x + 10} ${y}q-1 -8 5 -11" stroke="${Q.cim[1]}" stroke-width="2.200" fill="none" stroke-linecap="round" opacity=".7"/>`;
+  const B = boya(isik); let s0 = bulut(B, 86, 96, 1.05) + bulut(B, 204, 56, 0.62) + bulut(B, 344, 186, 0.6);
+  s0 += tepeler(B, [Q.tepe[0], Q.tepe[0], Q.tepe[1]]);
+  s0 += [[372, 262, 0.62], [14, 262, 0.6], [350, 263, 0.5], [40, 263, 0.46], [328, 263, 0.4]].map((c) => arkaCam(B, ...c)).join('') + ev(B, 205, 266, 0.94);
+  s0 += P('M-10 266Q180 252 390 266V620H-10Z', `url(#${k}c)`) + D('M-10 300C80 288 150 296 180 312C120 322 40 330 -10 322ZM390 350C320 338 250 348 226 366C280 384 350 384 390 372ZM-10 450C50 438 130 444 164 462C120 480 40 486 -10 474ZM390 560C330 546 270 552 250 568C290 586 350 590 390 584Z', '#fff', `opacity="${Q.gece ? 0.03 : 0.08}"`);
+  s0 += yol(B) + cit(B);
+  s0 += [[8, 290, 0.5], [88, 288, 0.5, '#FFFFFF'], [174, 292, 0.5], [230, 290, 0.5, '#FFD3E4'], [302, 288, 0.55], [372, 292, 0.5], [172, 350, 0.62, '#FFFFFF'], [306, 366, 0.62], [84, 370, 0.66], [160, 444, 0.8], [238, 452, 0.8, '#FFD3E4'], [308, 462, 0.8], [90, 458, 0.78, '#FFFFFF'], [18, 566, 1, '#FFD3E4'], [104, 574, 1.05], [366, 578, 1.05, '#FFFFFF'], [262, 582, 0.95]].map((c) => cimen(B, ...c)).join('');
+  o += B.sar(s0);
   const sirali = [...bitkiler].sort((a, b) => YERLER[a.i][1] - YERLER[b.i][1]);
   for (const b of sirali) {
     const [x, y, s] = YERLER[b.i], ag = AGACLAR.has(b.tur);
     if (cizilen(b.tur)) { o += `<g data-bitki="${b.i}" class="bh-yer"><g transform="translate(${x} ${y}) scale(${s})"><g class="bh-bitki${b.i === buyuyen || buyuyenler.has(b.i) ? ' buyudu' : ''}" style="--g:${(b.i % 5) * -0.9}s;--b:${b.i * 0.09}s">${bitkiCiz(b.tur, b.bakim ?? EVRE_BAKIM[b.evre], isik)}</g></g></g>`; continue; }
     o += `<g data-bitki="${b.i}" class="bh-yer"><g transform="translate(${x} ${y}) scale(${s})">${E(0, 1, 34, 10, '#1C2A20', 0, 'opacity=".16"') + E(0, 0, 30, 8.6, Q.yer) + E(-4, -2, 22, 4.6, '#fff', 0, 'opacity=".12"')}${b.evre ? `<g class="bh-bitki${b.i === buyuyen || buyuyenler.has(b.i) ? ' buyudu' : ''}" style="--g:${(b.i % 5) * -0.9}s;--b:${b.i * 0.09}s"><g transform="translate(0 -2) scale(${ag ? 0.94 : 1})">${bitki(b.tur, b.evre)}</g></g>` : C(-6, -3, 2, '#E9D3B0', 'opacity=".8"') + C(5, -2, 2, '#E9D3B0', 'opacity=".8"')}</g></g>`;
   }
-  o += konuklar.map((q) => { const [x, y, s] = KONUK_YERI[q]; return `<g transform="translate(${x} ${y}) scale(${s})">${KONUKLAR[q]}</g>`; }).join('');
-  if (Q.gece) o += [[70, 380], [180, 350], [300, 430], [120, 520], [260, 540], [344, 340]].map(([x, y], i) => `<circle class="bh-ates" cx="${x}" cy="${y}" r="2.400" fill="#FFF2A0" style="--g:${-i * 0.7}s"/>`).join('');
+  // Gece arı ve kelebek uyur; bahçede ateş böcekleri dolaşır
+  const kB = boya(isik); o += kB.sar(konuklar.filter((q) => !Q.gece || (q !== 'ari' && q !== 'kelebek')).map((q) => { const [x, y, s] = KONUK_YERI[q]; return `<g transform="translate(${x} ${y}) scale(${s})">${HAYVAN[q](kB)}</g>`; }).join(''));
+  if (Q.gece) o += [[88, 372], [180, 346], [306, 440], [88, 470], [214, 470], [306, 352], [170, 560], [236, 330], [20, 440]].map(([x, y], i) => `<g class="bh-ates" style="--g:${-i * 0.7}s"><circle cx="${x}" cy="${y}" r="7" fill="#FFF2A0" opacity=".16"/><circle cx="${x}" cy="${y}" r="3.600" fill="#FFF2A0" opacity=".3"/><circle cx="${x}" cy="${y}" r="1.700" fill="#FFF9CF"/></g>`).join('');
   return `<svg class="bh-sahne ${sinif}" viewBox="${kesit}" preserveAspectRatio="xMidYMax ${oran}" aria-hidden="true" focusable="false">${o}</svg>`;
 }
-const KONUK_KESIT = { kelebek: '-17 -13 34 24', ari: '-15 -15 30 24', kus: '-26 -20 52 34', kirpi: '-32 -34 64 40', kedi: '-30 -60 60 64' };
-export const konukSvg = (id) => `<svg viewBox="${KONUK_KESIT[id]}" aria-hidden="true">${KONUKLAR[id]}</svg>`;
+const KONUK_KESIT = { kelebek: '-17 -14 34 26', ari: '-15 -17 31 26', kus: '-27 -20 50 36', kirpi: '-32 -36 64 42', kedi: '-30 -60 64 66' };
+export const konukSvg = (id) => { const B = boya('gunduz'); return `<svg viewBox="${KONUK_KESIT[id]}" aria-hidden="true">${B.sar(HAYVAN[id](B))}</svg>`; };
 export const bitkiSvg = (tur, evre = 4) => `<svg viewBox="-52 -136 104 142" aria-hidden="true">${bitki(tur, evre)}</svg>`;
 export const gokRengi = (isik) => (ISIK[isik] || ISIK.gunduz).gok[0];
