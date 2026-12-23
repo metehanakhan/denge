@@ -126,17 +126,45 @@ export async function madalyaAc() {
   return k;
 }
 
-// ---------- Paylaşım kartı: 1080 × 1350, uygulamanın ortak paylaşma yolundan gider; yalnız kullanıcı dokununca
-export async function kartGorseli(o) {
-  await Promise.all(['600 80px Unbounded', '700 60px Onest', '600 34px Onest'].map((f) => document.fonts?.load(f, 'ığşİĞŞ81'))).catch(() => {});
-  const md = await resim('img/kutlama/madalya.webp'), t = document.createElement('canvas'), W = t.width = 1080, H = t.height = 1350, g = t.getContext('2d'), rs = rastgele(7);
-  let z = g.createLinearGradient(0, 0, 0, H); z.addColorStop(0, '#050823'); z.addColorStop(0.6, '#14164C'); z.addColorStop(1, '#33307E'); g.fillStyle = z; g.fillRect(0, 0, W, H);
-  for (let i = 0; i < 130; i++) { g.globalAlpha = 0.25 + rs() * 0.6; g.fillStyle = '#fff'; g.beginPath(); g.arc(rs() * W, rs() * 980, 0.8 + rs() * 1.8, 0, 6.3); g.fill(); } g.globalAlpha = 1;
-  for (const [x, y, q, r] of [[190, 250, 150, 0], [900, 190, 170, 2], [150, 640, 110, 4], [945, 600, 130, 1]]) for (let j = 0; j < 72; j++) { const a = (j / 24) * 6.283, m = [1, 0.68, 0.38][j % 3] * q; g.strokeStyle = RENK[r][1]; g.globalAlpha = 0.85; g.lineWidth = 3.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + Math.cos(a) * m * 0.76, y + Math.sin(a) * m * 0.76); g.lineTo(x + Math.cos(a) * m, y + Math.sin(a) * m); g.stroke(); g.fillStyle = RENK[r][0]; g.globalAlpha = 1; g.beginPath(); g.arc(x + Math.cos(a) * m, y + Math.sin(a) * m, 3.4, 0, 6.3); g.fill(); }
-  z = g.createRadialGradient(W / 2, 520, 60, W / 2, 520, 470); z.addColorStop(0, 'rgba(255,206,110,.55)'); z.addColorStop(1, 'rgba(255,190,80,0)'); g.fillStyle = z; g.fillRect(0, 0, W, 1000); if (md) g.drawImage(md, W / 2 - 280, -32, 560, 840);
-  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '600 62px Unbounded, Onest, sans-serif'; SOZ.kart.forEach((y, i) => g.fillText(y, W / 2, 905 + i * 78));
-  const r = rakamlar(o), en = [330, 230, 190, 190], ara = 16; let x = (W - en.reduce((a, b) => a + b, 0) - ara * 3) / 2;
-  r.forEach(([n, a], i) => { g.fillStyle = 'rgba(8,10,44,.6)'; g.strokeStyle = 'rgba(255,214,130,.45)'; g.lineWidth = 2; g.beginPath(); g.roundRect ? g.roundRect(x, 1042, en[i], 150, 34) : g.rect(x, 1042, en[i], 150); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.font = '700 54px Onest, sans-serif'; g.fillText(sayi(n), x + en[i] / 2, 1116, en[i] - 28); g.fillStyle = '#FFE1A6'; g.font = '600 32px Onest, sans-serif'; g.fillText(a, x + en[i] / 2, 1164); x += en[i] + ara; });
-  g.fillStyle = '#fff'; g.font = '600 40px Unbounded, Onest, sans-serif'; g.fillText('Kiloa', W / 2, 1285); return new Promise((ok) => { t.toBlob(ok, 'image/png'); });
+// ---------- Paylaşım kartı: Instagram hikâyesi (1080 × 1920; üstte ve altta 250 pikselde yazı ve yüz yok, orayı Instagram kapatır) ve gönderisi (1080 × 1350)
+export const BOYLAR = { hikaye: ['Hikâye', 1080, 1920], gonderi: ['Gönderi', 1080, 1350] };
+const BOLGE = { mar: '#FF7A5C', kar: '#2FC586', ic: '#F7B23A', ege: '#4BA6F0', akd: '#EC68B0', dog: '#9A86F8', gun: '#2BBDC1' };
+export async function kartGorseli(o, boy = 'gonderi', c = gezginCinsi(store.get())) {
+  await Promise.all(['600 80px Unbounded', '800 90px Onest', '600 40px Onest'].map((f) => document.fonts?.load(f, 'ığşİĞŞ81'))).catch(() => {});
+  const [md, kisi, tb] = await Promise.all(['img/kutlama/madalya.webp', `img/kutlama/${c}-kart.webp`, 'img/gezgin/tabela0.webp'].map(resim)), t = document.createElement('canvas'), W = t.width = BOYLAR[boy][1], H = t.height = BOYLAR[boy][2], g = t.getContext('2d'), rs = rastgele(7), uzun = boy === 'hikaye';
+  let z = g.createLinearGradient(0, 0, 0, H); z.addColorStop(0, '#050823'); z.addColorStop(0.5, '#15164E'); z.addColorStop(0.78, '#4A2F7C'); z.addColorStop(1, '#2A2462'); g.fillStyle = z; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 170; i++) { g.globalAlpha = 0.25 + rs() * 0.6; g.fillStyle = '#fff'; g.beginPath(); g.arc(rs() * W, rs() * H * 0.66, 0.8 + rs() * 1.9, 0, 6.3); g.fill(); }
+  const isik = (x, y, r, renk) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, renk); q.addColorStop(1, 'rgba(255,190,80,0)'); g.globalAlpha = 1; g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); };
+  const fisek = (x, y, q, r) => { isik(x, y, q * 1.2, 'rgba(255,214,140,.22)'); g.lineCap = 'round'; for (let j = 0; j < 84; j++) { const a = (j / 84) * 6.283 * 3, m = [1, 0.7, 0.42][j % 3] * q; g.strokeStyle = RENK[r][1]; g.globalAlpha = 0.9; g.lineWidth = 3.6; g.beginPath(); g.moveTo(x + Math.cos(a) * m * 0.72, y + Math.sin(a) * m * 0.72); g.lineTo(x + Math.cos(a) * m, y + Math.sin(a) * m); g.stroke(); g.fillStyle = RENK[r][0]; g.globalAlpha = 1; g.beginPath(); g.arc(x + Math.cos(a) * m, y + Math.sin(a) * m, 3.8, 0, 6.3); g.fill(); } };
+  // Yerleşim: [harita üstü, madalya x, madalya eni, gezgin x, gezgin boyu, ayak y, başlık y]
+  const [hy, mx, me, kx, kb, ay, by] = uzun ? [852, 540, 580, 540, 560, 1282, 1398] : [470, 372, 500, 800, 540, 872, 982];
+  for (const f of uzun ? [[170, 430, 150, 0], [912, 350, 165, 2], [140, 760, 110, 4], [948, 720, 120, 3]] : [[108, 176, 96, 4], [708, 150, 118, 2], [970, 250, 100, 0]]) fisek(...f);
+  // Harita: 81 il dolu, altı kalın; her ilde tabela
+  const k = 1016 / 3576, yol = Object.values(IL).map((i) => [new Path2D(i.d), i]); g.save(); g.translate(32, hy); g.scale(k, k); g.lineJoin = 'round';
+  g.globalAlpha = 0.5; g.strokeStyle = '#8FB4FF'; g.lineWidth = 70; g.save(); g.globalAlpha = 0.12; for (const [p] of yol) g.stroke(p); g.restore(); g.globalAlpha = 1; g.save(); g.translate(0, 46); g.fillStyle = '#0A0D33'; for (const [p] of yol) g.fill(p); g.restore();
+  for (const [p, i] of yol) { g.fillStyle = BOLGE[i.b]; g.fill(p); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 6; g.stroke(p); }
+  g.restore(); if (tb) for (const [, i] of yol) { const x = 32 + i.x * k, y = hy + i.y * k; g.drawImage(tb, x - 11.3, y - 44, 26.7, 46.7); }
+  isik(mx, me * 1.02, me * 0.95, 'rgba(255,206,110,.6)'); if (md) g.drawImage(md, mx - me / 2, 0, me, me * 1.5);
+  if (kisi) { g.globalAlpha = 0.45; g.fillStyle = '#070A2A'; g.beginPath(); g.ellipse(kx, ay - 6, kb * 0.2, kb * 0.034, 0, 0, 6.3); g.fill(); g.globalAlpha = 1; const e = kb * (kisi.width / kisi.height); g.drawImage(kisi, kx - e / 2, ay - kb, e, kb); }
+  // Yazılar: çok büyük sayılar kutusuna sığana kadar küçülür
+  const yaz = (s, y, px, renk, yz, en = 960) => { g.fillStyle = renk; let q = px; do { g.font = yz.replace('#', q); q -= 2; } while (g.measureText(s).width > en && q > 24); g.fillText(s, W / 2, y); }; g.textAlign = 'center'; g.globalAlpha = 1;
+  SOZ.kart.forEach((y, i) => yaz(y, by + i * 72, 58, '#fff', '600 #px Unbounded, Onest, sans-serif')); yaz(`${sayi(o[0])} adım`, by + (uzun ? 182 : 178), 88, '#FFD98A', '800 #px Onest, sans-serif');
+  yaz(`${sayi(o[1])} km  •  ${sayi(o[2])} gün  •  ${sayi(o[3])} yer`, by + (uzun ? 240 : 236), 42, '#fff', '600 #px Onest, sans-serif'); yaz('Kiloa', uzun ? 1662 : H - 40, 34, '#D9D4FF', '600 #px Unbounded, Onest, sans-serif');
+  return new Promise((ok) => { t.toBlob(ok, 'image/png'); });
 }
-const kartPaylas = async (o) => { const [m, b] = await Promise.all([import('./paylas.js'), kartGorseli(o)]); return m.gorselPaylas(b, 'kiloa-81-il.png', '81 il'); };
+/** Paylaşmadan önceki bakış: boy seçilir, sonra telefonun paylaşma penceresi ya da kaydetme. Hiçbir şey kendiliğinden gitmez */
+export async function kartPaylas(o) {
+  const cins = gezginCinsi(store.get()), hazir = {}; let boy = 'hikaye', kapandi = false;
+  const k = kat({ ad: 'Paylaşım kartı', baslik: '', sinif: 'kt pk', onKapat: () => { kapandi = true; for (const h of Object.values(hazir)) h.then((x) => x && URL.revokeObjectURL(x.u)).catch(() => {}); }, ic: `<div class="kt-gok" style="opacity:1"></div><div class="pk-on"><img alt="81 il paylaşım kartı" hidden></div>
+    <div class="pk-boy" role="group" aria-label="Kartın boyu">${Object.entries(BOYLAR).map(([a, [y]]) => `<button type="button" data-boy="${a}" aria-pressed="${a === boy}">${y}</button>`).join('')}</div>
+    <div class="pk-alt"><button type="button" class="tt-dugme" data-gonder>${SOZ.paylas}</button><button type="button" class="kt-paylas" data-kaydet>Kaydet</button></div>` });
+  const al = (b) => (hazir[b] ??= kartGorseli(o, b, cins).then((x) => (x ? { b: x, u: URL.createObjectURL(x) } : null))), im = k.el.querySelector('.pk-on img');
+  const goster = async () => { const b = boy, x = await al(b).catch(() => null); if (kapandi || b !== boy || !x) return; im.src = x.u; im.hidden = false; im.style.aspectRatio = `${BOYLAR[b][1]} / ${BOYLAR[b][2]}`; };
+  let mesgul = false;
+  k.el.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-boy]'); if (b) { boy = b.dataset.boy; k.el.querySelectorAll('[data-boy]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); goster(); return; }
+    const gonder = !!e.target.closest('[data-gonder]'); if ((!gonder && !e.target.closest('[data-kaydet]')) || mesgul) return; mesgul = true;
+    try { const [m, x] = await Promise.all([import('./paylas.js'), al(boy).catch(() => null)]), ad = `kiloa-81-il-${boy}.png`; await (gonder ? m.gorselPaylas(x?.b, ad, '81 il') : m.gorselKaydet(x?.b, ad)); } finally { mesgul = false; }
+  });
+  goster(); return k;
+}

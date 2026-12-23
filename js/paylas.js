@@ -1,6 +1,7 @@
 // Paylaşılabilir görsel (Prompt D, BILIM_PLANI §3.5; R9): haftanın özeti 1080×1350 PNG, seçili temada.
 // Paylaşım: Web Share (dosya destekleniyorsa Android paylaşım sayfası), yoksa indirme. Veri cihazdan çıkmaz; kullanıcı seçer.
 import { sayi, ondalik, bildir } from './ui.js';
+import { eklenti } from './surum.js';
 
 const W = 1080, H = 1350;
 // R9: görsel seçili temada (Gece: koyu zemin, ışıltı, cam kutular, ince rakam; Gün: açık zemin, renkli kutular, kalın rakam)
@@ -89,15 +90,29 @@ export async function ozetPaylas(ozet) {
   return gorselPaylas(await ozetGorseli(ozet), 'kiloa-haftanin-ozeti.png', 'Haftanın özeti');
 }
 
-// Görseli paylaş (Android paylaşım sayfası) ya da indir
+// APK'da WebView paylaşamaz ve indiremez: telefonun paylaşma penceresi ve galeri native/android/paylas eklentisindendir
+const taban64 = (blob) => new Promise((ok, hata) => { const o = new FileReader(); o.onload = () => ok(String(o.result).split(',')[1]); o.onerror = hata; o.readAsDataURL(blob); });
+/** Görseli telefona kaydet: APK'da galeri (Resimler/Kiloa), tarayıcıda indirme */
+export async function gorselKaydet(blob, ad) {
+  if (!blob) { bildir('Görsel hazırlanamadı'); return 'yok'; }
+  const p = eklenti('Paylas');
+  if (p) try { await p.kaydet({ veri: await taban64(blob), ad }); bildir('Galeriye kaydedildi'); return 'kaydedildi'; } catch { bildir('Kaydedilemedi, Paylaş ile galeriye gönderebilirsin'); return 'yok'; }
+  return indir(blob, ad);
+}
+// Görseli paylaş (telefonun paylaşma penceresi) ya da indir
 export async function gorselPaylas(blob, ad, baslik) {
   if (!blob) { bildir('Görsel hazırlanamadı'); return 'yok'; }
+  const p = eklenti('Paylas');
+  if (p) try { await p.paylas({ veri: await taban64(blob), ad, baslik }); return 'paylasildi'; } catch { return gorselKaydet(blob, ad); }
   const dosya = new File([blob], ad, { type: 'image/png' });
   try {
     if (navigator.canShare?.({ files: [dosya] })) { await navigator.share({ files: [dosya], title: baslik }); return 'paylasildi'; }
   } catch (e) { if (e?.name === 'AbortError') return 'vazgecildi'; }
+  return indir(blob, ad);
+}
+function indir(blob, ad) {
   const url = URL.createObjectURL(blob);
-  const a = Object.assign(document.createElement('a'), { href: url, download: dosya.name });
+  const a = Object.assign(document.createElement('a'), { href: url, download: ad });
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
   bildir('Görsel indirildi');

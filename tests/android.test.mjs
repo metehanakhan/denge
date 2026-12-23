@@ -148,6 +148,10 @@ test('android_hazirla.py: seçilebilir simge (3 alias, varsayılan F6), mipmap s
     assert.equal((ta.match(/\{/g) || []).length, (ta.match(/\}/g) || []).length);
     assert.equal((await readFile(join(app, 'build.gradle'), 'utf-8')).match(/play-services-fitness:21\.2\.0/g).length, 1);
     assert.match(m, /android\.permission\.ACTIVITY_RECOGNITION/);
+    // Görsel paylaşma: eklenti kayıtlı, adı web tarafıyla aynı
+    const pp = await readFile(join(java, 'PaylasPlugin.java'), 'utf-8');
+    assert.match(ma, /registerPlugin\(PaylasPlugin\.class\);[^}]*super\.onCreate/); assert.match(pp, /@CapacitorPlugin\(name = "Paylas"\)/); assert.match(pp, /\+ "\.fileprovider"/);
+    assert.equal((pp.match(/\{/g) || []).length, (pp.match(/\}/g) || []).length); for (const y of ['public void paylas(', 'public void kaydet(']) assert.ok(pp.includes(y), y);
     for (const p of ['com.google.android.apps.healthdata', 'nl.appyhapps.healthsync', 'com.huawei.health', 'com.sec.android.app.shealth', 'com.garmin.android.apps.connectmobile']) assert.ok(q.includes(`"${p}"`), 'queries ' + p);
     // Z1a sesle yazma: mikrofon izni ve tanıma hizmeti görünürlüğü (deneme/ses)
     assert.match(m, /<uses-permission android:name="android\.permission\.RECORD_AUDIO" \/>/);

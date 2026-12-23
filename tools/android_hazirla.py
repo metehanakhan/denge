@@ -694,6 +694,7 @@ def main():
     simge_eklentisi()
     widgetlar()
     telefon_adimi()
+    gorsel_paylasma()
     print(f'Android projesi hazır: {g.surum} ({g.kod}), minSdk 26, {len(KULLANILAN_IZINLER)} izin, '
           f'{len(simge_ayar()["simgeler"])} seçilebilir simge (varsayılan {simge_ayar()["varsayilan"]}), '
           f'{len(KISAYOL_SIMGELERI)} kısayol simgesi, {len(WIDGETLAR)} widget')
