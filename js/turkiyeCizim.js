@@ -130,8 +130,11 @@ export function sahneIci(d) {
   return `${o}${R(-10, 500, 400, 340, lg(D, [[0, T.alt, 0], [0.3, T.alt, 0.88], [0.55, T.alt, 1], [1, T.alt, 1]]))}<defs>${D.join('')}</defs>`;
 }
 // kesit: 'tam' (varış), 'kart' (yatay kutu), 'yuvarlak' (haritadaki resim), 'dikey' (yol kartı)
-const KESIT = { tam: '0 0 380 824', kart: '0 268 380 232', yuvarlak: '82 296 216 216', dikey: '40 210 300 380' };
-export const sahne = (d, kesit = 'tam', sinif = '') => `<svg class="tt-sahne ${sinif}" viewBox="${KESIT[kesit]}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${sahneIci(d)}</svg>`;
+const KESIT = { tam: '0 0 380 824', yuvarlak: '82 296 216 216', dikey: '40 210 300 380' };
+// Yatay kart: üst 50 birim sakin gökyüzü kalır (yazı orada); boylu yapılarda kesit yukarıdan başlar
+const KART_UST = { 50: 172, 34: 210, 22: 204, 81: 196 };
+const kartKesit = (d) => `0 ${KART_UST[d.plaka] ?? 236} 380 188`;
+export const sahne = (d, kesit = 'tam', sinif = '') => `<svg class="tt-sahne ${sinif}" viewBox="${kesit === 'kart' ? kartKesit(d) : KESIT[kesit]}" preserveAspectRatio="xMidY${kesit === 'kart' ? 'Min' : 'Mid'} slice" aria-hidden="true" focusable="false">${sahneIci(d)}</svg>`;
 export const sahneKesit = (d, x, y, w, h, kesit = 'yuvarlak') => `<svg x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(h)}" viewBox="${KESIT[kesit]}" preserveAspectRatio="xMidYMid slice">${sahneIci(d)}</svg>`;
 export const altRenk = (d) => (d.tur === 'magara' ? '#170F2E' : (ISIK[d.isik] || ISIK.aksam).alt);
 

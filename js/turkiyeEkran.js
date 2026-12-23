@@ -9,7 +9,7 @@ import { haritaSvg, yolPenceresi, bolgePenceresi, butunTurkiye } from './turkiye
 
 const PASAPORT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M13.600 7.300a3.700 3.700 0 1 0 0 6a3 3 0 1 1 0-6zM9 17.500h6"/></svg>';
 export const stilYukle = () => stilEkle('turkiye');
-const rotaKarti = (y, { secili = null, biten = new Set() } = {}) => `<button type="button" class="tt-rota" data-rota="${y.id}"${secili != null ? ` aria-pressed="${secili === y.id}"` : ''}>${sahne(durak(y.kapak ?? y.d.at(-1)), 'dikey')}${biten.has(y.id) ? `<i class="bitti" role="img" aria-label="Bitti">${ikon('tamam')}</i>` : ''}<span>${esc(y.ad)}<small>${sayi(y.km)} km</small></span></button>`;
+const rotaKarti = (y, { secili = null, biten = new Set() } = {}) => `<button type="button" class="tt-rota" data-rota="${y.id}"${secili != null ? ` aria-pressed="${secili === y.id}"` : ''}>${sahne(durak(y.kapak ?? y.d.at(-1)), 'dikey')}${biten.has(y.id) ? `<i class="bitti" role="img" aria-label="Bitti">${ikon('tamam')}</i>` : ''}<span>${esc(y.ad)}<small>~${sayi(y.km)} km</small></span></button>`; // ~: iller arası kuş uçuşu, yaklaşık
 const kmYaz = (x) => (x >= 10 ? sayi(Math.floor(x)) : ondalik(Math.floor(x * 10) / 10));
 
 // ---------- Giriş noktası
@@ -52,7 +52,7 @@ function yolIc() {
   const etiket = `${d.yol.ad} haritası. ${kmYaz(d.km)} kilometre yürüdün.${d.sonraki ? ` Sırada ${durakAdi(d.sonraki.k, d.yol)}.` : ''}`;
   return `<div class="tt-harita">${haritaSvg({ pencere: yolPenceresi(d.yol, en, boy), en, gecilen: iller, yol: d.yol, km: d.km, sonraki: d.sonraki?.k, etiket })}</div>
     <div class="tt-alt"><p class="tt-buyuk"><b>${kmYaz(d.km)}</b>km yürüdün</p>
-    ${d.sonraki ? `<button type="button" class="tt-etap" data-etap style="--o:${Math.max(0, Math.min(1, d.oran)).toFixed(3)}" aria-label="${esc(`${yonelme(durakAdi(d.sonraki.k, d.yol))} ${sayi(d.kalan)} kilometre kaldı`)}">${sahne(hedef, 'kart')}<span class="tt-etap-ust"><b>${esc(yonelme(durakAdi(d.sonraki.k, d.yol)))} ${sayi(d.kalan)} km</b>${d.gun ? `<span>${sayi(d.gun)} gün</span>` : ''}</span><span class="tt-serit"><i></i><u style="left:0"></u><u style="left:100%"></u><em></em></span></button>`
+    ${d.sonraki ? `<button type="button" class="tt-etap" data-etap style="--o:${Math.max(0, Math.min(1, d.oran)).toFixed(3)}" aria-label="${esc(`${yonelme(durakAdi(d.sonraki.k, d.yol))} yaklaşık ${sayi(d.kalan)} kilometre kaldı`)}">${sahne(hedef, 'kart')}<span class="tt-etap-ust"><b>${esc(yonelme(durakAdi(d.sonraki.k, d.yol)))} ~${sayi(d.kalan)} km</b>${d.gun ? `<span>${sayi(d.gun)} gün</span>` : ''}</span><span class="tt-serit"><i></i><u style="left:0"></u><u style="left:100%"></u><em></em></span></button>`
     : `<div class="tt-etap" style="--o:1">${sahne(hedef, 'kart')}<span class="tt-etap-ust"><b>${esc(varisSozu(son))}</b><span>Yol bitti</span></span></div><button type="button" class="tt-dugme" data-yeni-yol>Yeni yol seç</button>`}
     <div class="tt-bugun">${d.bugunAdim ? `<span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><span class="esnek">Bugün ${ondalik(d.bugunKm)} km ilerledin</span><small>${sayi(d.bugunAdim)} adım</small>` : '<span class="esnek">Bugün henüz adımın yok</span><button type="button" class="dugme ikincil-d kucuk-d" data-adim-ekle>Adım yaz</button>'}</div>
     <button type="button" class="tt-kart" data-bolgeler><span><b>Bölgeler</b><span class="s">${iller.size}<small>/81 il</small></span></span>${haritaSvg({ pencere: butunTurkiye, en: 200, gecilen: iller, adlar: '', sus: false, kal: 3 })}</button></div>`;
@@ -75,7 +75,7 @@ function yolAc() {
 // Sıradaki durağın manzarası (henüz varılmadı)
 function durakAc(k, d) {
   const x = durak(k), ad = durakAdi(k, d.yol);
-  const kt = kat({ ad, baslik: '', sinif: 'tt-varis', ic: `${sahne(x)}<div class="tt-varis-yazi"><h1 class="karsilama">${esc(ad)}</h1><p class="bir">${esc(`${sayi(d.kalan)} km kaldı`)}</p><p class="iki">${esc(x.cumle || `Seni bekleyen: ${x.yer}`)}</p></div>` });
+  const kt = kat({ ad, baslik: '', sinif: 'tt-varis', ic: `${sahne(x)}<div class="tt-varis-yazi"><h1 class="karsilama">${esc(ad)}</h1><p class="bir">${esc(`Yaklaşık ${sayi(d.kalan)} km kaldı`)}</p><p class="iki">${esc(x.cumle || `Seni bekleyen: ${x.yer}`)}</p></div>` });
   kt.el.style.setProperty('--tt-alt-renk', altRenk(x));
 }
 
@@ -107,7 +107,7 @@ async function pasaportAc({ bekleyen = [], onKapat, onYol, rotalara = false } = 
     const r = e.target.closest('[data-rota]');
     if (!r || defter.mesgul()) return;
     const t = turDurumu(store.get(), anahtar()), y = yolBul(r.dataset.rota);
-    const tamam = await onayla(t.bitti ? `${y.ad}: ${sayi(y.km)} km, ${y.d.length} durak.` : `${t.yol.ad} yarım kalır. Damgaların durur.`, { baslik: t.bitti ? 'Yola çıkalım mı?' : `${y.ad} yoluna geç`, evet: 'Yola çık' });
+    const tamam = await onayla(t.bitti ? `${y.ad}: yaklaşık ${sayi(y.km)} km, ${y.d.length} durak.` : `${t.yol.ad} yarım kalır. Damgaların durur.`, { baslik: t.bitti ? 'Yola çıkalım mı?' : `${y.ad} yoluna geç`, evet: 'Yola çık' });
     if (!tamam) return;
     store.sessiz((q) => { yolaCik(q, y.id, anahtar()); });
     const yeni = store.get().turkiye.bekleyen?.length;
@@ -138,5 +138,5 @@ export async function davetHtml() {
   const s = store.get(), d = turDurumu(s, anahtar());
   if (!d) return `<button type="button" class="tt-davet" data-turkiye>${sahne(durak(50), 'kart')}<span><b>Adımlarınla Türkiye turu</b><small>Yürüdükçe 81 ili gez</small></span></button>`;
   const h = d.sonraki;
-  return `<button type="button" class="tt-davet" data-turkiye>${sahne(durak(h ? h.k : d.yol.d.at(-1)), 'kart')}<span><b>${h ? esc(`${yonelme(durakAdi(h.k, d.yol))} ${sayi(d.kalan)} km`) : esc(varisSozu(durakAdi(d.yol.d.at(-1), d.yol)))}</b><small>Türkiye turu, ${d.gecilen.filter((x) => IL[x]).length}/81 il</small></span></button>`;
+  return `<button type="button" class="tt-davet" data-turkiye>${sahne(durak(h ? h.k : d.yol.d.at(-1)), 'kart')}<span><b>${h ? esc(`${yonelme(durakAdi(h.k, d.yol))} ~${sayi(d.kalan)} km`) : esc(varisSozu(durakAdi(d.yol.d.at(-1), d.yol)))}</b><small>Türkiye turu, ${d.gecilen.filter((x) => IL[x]).length}/81 il</small></span></button>`;
 }
