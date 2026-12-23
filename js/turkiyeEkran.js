@@ -119,14 +119,19 @@ export const adimSozu = (a) => (a >= 1e6 ? `${ondalik(Math.round(a / 1e5) / 10)}
 
 // ---------- Pasaport
 async function pasaportAc({ bekleyen = [], onKapat, onYol, rotalara = false } = {}) {
-  const { defterKur } = await import('./turkiyePasaport.js');
+  const [{ defterKur, dokuHazirla, ilSayfasi, SAYFALAR }, { seritKur, sehirlerAc }] = await Promise.all([import('./turkiyePasaport.js'), import('./turkiyeSehirler.js')]);
+  const doku = await Promise.race([dokuHazirla(), new Promise((ok) => { setTimeout(ok, 900); })]);
   const s = store.get(), d = turDurumu(s, anahtar());
-  let defter = null;
+  let defter = null, serit = null, bekleyenSec = 0; const damgalar = { ...s.turkiye.gezi, ...s.turkiye.damga };
   const rotalar = () => { const st = store.get(), t = turDurumu(st, anahtar()), biten = bitenYollar(st); return `<p class="tt-ara">${t.bitti ? 'Sıradaki yolun' : 'Yollar'}</p><div class="tt-rotalar">${[...YOLLAR].filter((y) => y.id !== t.yol.id || t.bitti).sort((a, b) => biten.has(a.id) - biten.has(b.id)).map((y) => rotaKarti(y, { biten })).join('')}</div>`; };
-  const k = kat({ ad: 'Pasaportum', sinif: 'tt-pasaport', ic: `<div class="tt-kaydir"><div class="tt-defter-yer" data-defter></div><div class="tt-alt" style="margin-top:14px" data-rotalar>${rotalar()}</div></div>`, onKapat: () => { defter?.kapat(); onKapat?.(); } });
-  defter = defterKur(k.el.querySelector('[data-defter]'), { damgalar: { ...s.turkiye.gezi, ...s.turkiye.damga }, bekleyen, ad: s.profil?.ad || '', toplamKm: d.toplamKm, vuruldu: (x) => store.sessiz((q) => { q.turkiye.bekleyen = (q.turkiye.bekleyen || []).filter((y) => y !== x); if (q.turkiye.bekleyenGezi) q.turkiye.bekleyenGezi = q.turkiye.bekleyenGezi.filter((y) => y !== x); }), icindekiler: (liste, n) => icindekilerAc(liste, n, (i) => defter.git(i)) });
+  const k = kat({ ad: 'Pasaportum', sinif: 'tt-pasaport', ic: `<div class="tt-kaydir"><div class="tt-defter-yer" data-defter></div><div class="tt-alt" style="margin-top:8px"><div class="tt-bolum-bas"><p class="tt-ara">Şehirler</p><button type="button" data-tumu>Tümü</button></div><div class="tt-serit-yer" data-serit></div></div><div class="tt-alt" style="margin-top:22px" data-rotalar>${rotalar()}</div></div>`, sakin: 480, onKapat: () => { clearTimeout(bekleyenSec); defter?.kapat(); serit?.kapat(); onKapat?.(); } });
+  // Şehir seçilince: önce sayfa çizilir, defter görünür yere gelir, sonra sayfalar o şehre döner
+  const sec = async (il, gec = 0) => { const h = ilSayfasi(il); k.el.querySelector('.tt-kaydir').scrollTo({ top: 0, behavior: azHareket() || gec ? 'auto' : 'smooth' }); await defter.hazirla(h); clearTimeout(bekleyenSec); bekleyenSec = setTimeout(() => defter.git(h), azHareket() ? 0 : gec); };
+  serit = seritKur(k.el.querySelector('[data-serit]'), { damgalar, sec, mesgul: () => !!defter?.mesgul() });
+  defter = defterKur(k.el.querySelector('[data-defter]'), { damgalar, bekleyen, doku: doku || undefined, ad: s.profil?.ad || '', toplamKm: d.toplamKm, degisti: (n) => serit.goster(SAYFALAR[n].il || null), vuruldu: (x) => store.sessiz((q) => { q.turkiye.bekleyen = (q.turkiye.bekleyen || []).filter((y) => y !== x); if (q.turkiye.bekleyenGezi) q.turkiye.bekleyenGezi = q.turkiye.bekleyenGezi.filter((y) => y !== x); }) });
   if (rotalara) setTimeout(() => k.el.querySelector('[data-rotalar]').scrollIntoView({ block: 'end', behavior: azHareket() ? 'auto' : 'smooth' }), 350);
   k.el.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-tumu]') && !defter.mesgul()) { sehirlerAc({ damgalar, simdi: SAYFALAR[defter.sayfa()].il, sec: (il) => sec(il, 260) }); return; }
     const r = e.target.closest('[data-rota]');
     if (!r || defter.mesgul()) return;
     const t = turDurumu(store.get(), anahtar()), y = yolBul(r.dataset.rota);
@@ -139,13 +144,6 @@ async function pasaportAc({ bekleyen = [], onKapat, onYol, rotalara = false } = 
     if (yeni) setTimeout(() => varisAkisi({ sonra: ac }), 320); else ac();
   });
   return k;
-}
-
-// Pasaportun içindekileri: uzun defterde istenen sayfaya tek dokunuşla
-function icindekilerAc(liste, n, git) {
-  const son = liste[n], satir = liste.map((s, i) => ({ s, i })).filter(({ s }) => !s.no || s.no === 1);
-  const k = kat({ ad: `Sayfalar (${liste.length - 1})`, ic: `<div class="tt-kaydir"><div class="tt-alt tt-icindekiler">${satir.map(({ s, i }) => `<button type="button" class="${s.tur}" data-sayfa="${i}"${s.ad === son.ad && s.tur === son.tur ? ' aria-current="page"' : ''}><span>${esc(s.ad)}</span>${i ? `<small>${s.n > 1 ? `${i}-${i + s.n - 1}` : i}</small>` : ''}</button>`).join('')}</div></div>` });
-  k.el.addEventListener('click', (e) => { const b = e.target.closest('[data-sayfa]'); if (b) { k.kapat(); setTimeout(() => git(+b.dataset.sayfa), azHareket() ? 0 : 260); } });
 }
 
 // ---------- Bölgeler

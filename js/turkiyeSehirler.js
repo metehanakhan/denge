@@ -1,0 +1,74 @@
+// Pasaportun şehirleri: defterin altındaki şerit ve arama, bölge süzgeciyle seçim ekranı. Kutular hep eşit; resimler görünür olunca,
+// defter dururken birer birer iner (sayfa çevirirken çizim yapılmaz).
+import { esc, ikon, azHareket } from './ui.js';
+import { kat } from './katman.js';
+import { IL, BOLGELER } from './turkiyeIller.js';
+import { durak } from './turkiyeRota.js';
+import { sahneAdresi } from './turkiyeCizim.js';
+import { SAYFALAR } from './turkiyePasaport.js';
+
+const YERLER = {}, SAYFA = {};
+for (const s of SAYFALAR) if (s.il) { (YERLER[s.il] ??= []).push(...s.d); SAYFA[s.il] = s.n; }
+export const SIRA = [...new Set(SAYFALAR.filter((s) => s.il).map((s) => s.il))]; // defterdeki sırayla 81 il
+/** Bir ilin damga durumu: { damga, yer, sayfa } */
+export const ilDurumu = (il, damgalar) => ({ damga: YERLER[il].filter((k) => damgalar[k]).length, yer: YERLER[il].length, sayfa: SAYFA[il] });
+export const sade = (x) => x.toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, (c) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' })[c]).trim();
+
+const kart = (il, damgalar, sayfaDa) => {
+  const d = ilDurumu(il, damgalar), y = d.damga ? `${d.damga}/${d.yer} damga` : `${d.yer} yer`;
+  return `<button type="button" class="tt-il${d.damga ? '' : ' kapali'}" data-il="${il}" aria-label="${esc(`${IL[il].ad}, ${y}, ${d.sayfa} sayfa`)}"><img alt="" decoding="async"><span><b>${esc(IL[il].ad)}</b><small>${y}${sayfaDa ? `<em style="font-style:normal">${d.sayfa} sayfa</em>` : ''}</small></span></button>`;
+};
+// Görünen kutuların resmi sırayla, boş anlarda konur. bekle(): defter hareket ediyorsa sıra durur
+function resimci(kok, kesit, bekle = () => false) {
+  const sira = []; let no = 0;
+  const bir = () => {
+    no = 0; if (!sira.length) return;
+    if (!bekle()) { const b = sira.shift(), i = b.querySelector('img'); i.onload = () => i.classList.add('geldi'); i.src = sahneAdresi(durak(b.dataset.il), kesit); }
+    no = setTimeout(bir, bekle() ? 150 : 24);
+  };
+  const goz = new IntersectionObserver((l) => { for (const e of l) if (e.isIntersecting) { goz.unobserve(e.target); sira.push(e.target); } if (sira.length) no ||= setTimeout(bir, 24); }, { root: kok, rootMargin: '160px' });
+  return { izle: (l) => { for (const b of l) goz.observe(b); }, kapat: () => { goz.disconnect(); clearTimeout(no); sira.length = 0; } };
+}
+/** Defterin altındaki şerit. yer: boş kutu; sec(il): kutuya dokununca. Döner: { goster(il), kapat() } */
+export function seritKur(yer, { damgalar, sec, mesgul }) {
+  yer.innerHTML = SIRA.map((il) => kart(il, damgalar, false)).join('');
+  const r = resimci(yer, 'dikey', mesgul); let son = null, ilk = true;
+  r.izle(yer.children);
+  yer.addEventListener('click', (e) => { const b = e.target.closest('[data-il]'); if (b) sec(b.dataset.il); });
+  return {
+    goster(il) {
+      if (il === son) return;
+      yer.querySelector('[aria-current]')?.removeAttribute('aria-current'); son = il;
+      const b = il && yer.querySelector(`[data-il="${il}"]`); b?.setAttribute('aria-current', 'page');
+      const x = b ? b.offsetLeft - 16 : 0; yer.scrollTo({ left: x, behavior: ilk || azHareket() || Math.abs(x - yer.scrollLeft) > 900 ? 'auto' : 'smooth' }); ilk = false;
+    },
+    kapat: r.kapat,
+  };
+}
+/** Bütün şehirler: arama, "Gezdiklerim" ve bölgeler. sec(il): seçilince (pencere kapanır) */
+export function sehirlerAc({ damgalar, simdi = null, sec }) {
+  let suz = 'hepsi';
+  const k = kat({ ad: 'Şehirler', sinif: 'tt-sehirler', ic: `<div class="tt-kaydir" data-kay><div class="tt-alt" style="margin-top:0"><label class="tt-sehir-ara">${ikon('ara')}<input type="search" tabindex="0" autocomplete="off" enterkeyhint="search" maxlength="30" placeholder="Şehir ara" aria-label="Şehir ara" data-ara></label>
+    <div class="tt-secenekler">${[['hepsi', 'Tümü'], ['gezdim', 'Gezdiklerim'], ...BOLGELER.map((b) => [b.id, b.ad])].map(([id, ad]) => `<button type="button" data-suz="${id}" aria-pressed="${id === suz}">${esc(ad)}</button>`).join('')}</div>
+    ${BOLGELER.map((b) => `<section class="tt-il-bolum" data-b="${b.id}" aria-label="${esc(b.ad)}"><div class="tt-bolum-bas"><h3 class="tt-ara">${esc(b.ad)}</h3><small></small></div><div class="tt-il-izgara">${SIRA.filter((p) => b.iller.includes(+p)).map((p) => kart(p, damgalar, true)).join('')}</div></section>`).join('')}
+    <p class="tt-bulunamadi" role="status" data-yok hidden></p></div></div>`, onKapat: () => r.kapat() });
+  const $ = (s) => k.el.querySelector(s), kay = $('[data-kay]'), ara = $('[data-ara]'), r = resimci(kay, 'kart');
+  r.izle(k.el.querySelectorAll('.tt-il')); if (simdi) $(`[data-il="${simdi}"]`)?.setAttribute('aria-current', 'page');
+  const yenile = () => {
+    const q = sade(ara.value); let toplam = 0;
+    for (const b of k.el.querySelectorAll('.tt-il-bolum')) {
+      let c = 0;
+      for (const x of b.querySelectorAll('.tt-il')) { const ad = sade(IL[x.dataset.il].ad), var_ = q ? ad.startsWith(q) || (q.length > 1 && ad.includes(q)) : suz === 'gezdim' ? !x.classList.contains('kapali') : suz === 'hepsi' || suz === b.dataset.b; x.hidden = !var_; c += var_; }
+      b.hidden = !c; b.querySelector('small').textContent = `${c} il`; toplam += c;
+    }
+    const y = $('[data-yok]'); y.hidden = !!toplam; y.textContent = toplam ? '' : q ? 'Böyle bir şehir bulamadım.' : 'Henüz gezdiğin şehir yok.';
+  };
+  yenile();
+  ara.addEventListener('input', () => { kay.scrollTop = 0; yenile(); });
+  k.el.addEventListener('click', (e) => {
+    const s = e.target.closest('[data-suz]'), b = e.target.closest('[data-il]');
+    if (s) { suz = s.dataset.suz; ara.value = ''; for (const x of k.el.querySelectorAll('[data-suz]')) x.setAttribute('aria-pressed', String(x === s)); s.scrollIntoView({ inline: 'center', block: 'nearest', behavior: azHareket() ? 'auto' : 'smooth' }); kay.scrollTop = 0; yenile(); }
+    if (b) { const il = b.dataset.il; k.kapat(); sec(il); }
+  });
+  return k;
+}

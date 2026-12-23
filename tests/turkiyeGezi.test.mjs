@@ -66,13 +66,18 @@ test('gezi yerleri: yarım bırakılan yolda varılmayan il açılmaz', () => {
 test('gezi yerleri: ekler doğru', () => {
   for (const [a, b] of [['Ayasofya', "Ayasofya'dasın"], ['Topkapı Sarayı', "Topkapı Sarayı'ndasın"], ['Galata Köprüsü', "Galata Köprüsü'ndesin"], ['Kapalıçarşı', "Kapalıçarşı'dasın"], ['Balat', "Balat'tasın"], ['Ulu Cami', "Ulu Cami'desin"]]) assert.equal(H.yerdesin(a), b);
 });
-test('pasaport: varılan ilin sayfaları bölgesinden sonra gelir; varılmayanınki yoktur; damga doğru sayfaya vurulur', () => {
-  assert.deepEqual(P.sayfalar({}), P.SAYFALAR);
-  const damgalar = { 34: '2026-12-10', ayasofya: '2026-12-11' }, l = P.sayfalar(damgalar), i = l.findIndex((s) => s.tur === 'sehir');
-  assert.equal(l.length, P.SAYFALAR.length + GEZI_IL[34].sayfa.length); assert.equal(l[i - 1].b, 'mar'); assert.equal(l[i - 1].tur, 'bolge');
-  assert.equal(l[P.damgaSayfasi('34', l)].tur, 'bolge', 'il damgası bölge sayfasına vurulur'); assert.equal(P.damgaSayfasi('ayasofya', l), i);
-  const svg = P.sayfaSvg(i, { damgalar, liste: l }); assert.match(svg, /11\.12\.2026/); assert.match(svg, /AYASOFYA/); assert.doesNotMatch(svg, /NaN|undefined/);
-  assert.doesNotMatch(P.sayfaSvg(i, { damgalar, liste: l, gizli: new Set(['ayasofya']) }), /11\.12\.2026/);
-  assert.match(P.sayfaSvg(1, { damgalar, liste: l }), /1 \/ 81 il, 1 yer/);
-  l.forEach((_, n) => assert.doesNotMatch(P.sayfaSvg(n, { damgalar, liste: l }), /NaN|undefined/, l[n].ad));
+test('pasaport: ilin bütün sayfaları art arda; il damgası ve gezi yerleri aynı ilin sayfasına vurulur; sayfa numarası doğru', () => {
+  const L = P.SAYFALAR, damgalar = { 34: '2026-12-10', ayasofya: '2026-12-11' };
+  for (const [p, g] of Object.entries(GEZI_IL)) { const i = P.ilSayfasi(p); g.sayfa.forEach((s, k) => { assert.equal(L[i + k].il, p); assert.equal(L[i + k].no, k + 1); assert.equal(L[i + k].n, g.sayfa.length); }); assert.equal(L[P.damgaSayfasi(p)].il, p); for (const k of g.yerler) assert.equal(L[P.damgaSayfasi(k)].il, p, k); }
+  assert.equal(L.length, 2 + Object.values(GEZI_IL).reduce((a, g) => a + g.sayfa.length, 0));
+  const i = P.damgaSayfasi('ayasofya'), svg = P.sayfaSvg(i, { damgalar }); assert.match(svg, /11\.12\.2026/); assert.match(svg, /AYASOFYA/); assert.match(svg, new RegExp(`text-anchor="end"[^>]*>${i}</text>`));
+  assert.doesNotMatch(P.sayfaSvg(i, { damgalar, gizli: new Set(['ayasofya']) }), /11\.12\.2026/);
+  assert.match(P.sayfaSvg(1, { damgalar }), /1 \/ 81 il, 1 yer/);
+  L.forEach((s, n) => { const t = P.sayfaSvg(n, { damgalar }); assert.doesNotMatch(t, /NaN|undefined/, s.ad); assert.doesNotMatch(t, /<filter/, `${s.ad}: sayfada süzgeç çevirmeyi takıltır`); });
 });
+test('pasaport şehirleri: 81 kutu defterin sırasında; damga sayısı doğru; arama Türkçe harfe takılmaz', async () => {
+  const S = await import('../js/turkiyeSehirler.js');
+  assert.equal(S.SIRA.length, 81); assert.deepEqual(S.ilDurumu('34', { 34: 'x', ayasofya: 'x' }), { damga: 2, yer: GEZI_IL[34].yerler.length + 1, sayfa: GEZI_IL[34].sayfa.length });
+  assert.equal(S.sade(' İSTANBUL'), 'istanbul'); assert.equal(S.sade('Iğdır'), 'igdir'); assert.equal(S.sade('Şanlıurfa'), 'sanliurfa');
+});
+

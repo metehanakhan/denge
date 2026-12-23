@@ -89,12 +89,12 @@ test('Türkiye turu: yerine göre çizilen duraklar ortak yapı çizimini kullan
   for (const d of hepsi) assert.notEqual(govde(d), govde({ ...d, plaka: undefined, tur: 'kale' }), d.ad);
   assert.equal(new Set(hepsi.map(govde)).size, 82);
 });
-test('pasaport: 81 il ve Tuz Gölü birer sayfada, birer kez; sayfada en çok altı yer', async () => {
-  const { SAYFALAR, damgaSayfasi, sayfaSvg } = await import('../js/turkiyePasaport.js');
-  const l = SAYFALAR.flatMap((s) => s.d || []); assert.equal(l.length, 82); assert.equal(new Set(l).size, 82);
-  assert.ok(SAYFALAR.every((s) => !s.d || (s.d.length >= 3 && s.d.length <= 6)));
-  assert.equal(SAYFALAR[damgaSayfasi('34')].b, 'mar');
-  const n = damgaSayfasi('34'); assert.match(sayfaSvg(n, { damgalar: { 34: '2026-12-23' } }), /23\.12\.2026/); assert.doesNotMatch(sayfaSvg(n, { damgalar: { 34: '2026-12-23' }, gizli: new Set(['34']) }), /23\.12\.2026/);
+test('pasaport: 81 ilin her birinin kendi sayfaları var; il ve Tuz Gölü damgaları birer kez, sayfada en çok beş yer', async () => {
+  const { SAYFALAR, damgaSayfasi, ilSayfasi, sayfaSvg } = await import('../js/turkiyePasaport.js');
+  const l = SAYFALAR.flatMap((s) => s.d || []); assert.equal(new Set(l).size, l.length); for (const k of [...Object.keys(IL), 'tuz']) assert.ok(l.includes(k), k);
+  assert.ok(SAYFALAR.every((s) => !s.d || (s.d.length >= 2 && s.d.length <= 5)));
+  assert.equal(new Set(SAYFALAR.map((s) => s.il).filter(Boolean)).size, 81); assert.equal(SAYFALAR[ilSayfasi(34)].no, 1); assert.equal(SAYFALAR[damgaSayfasi('tuz')].il, '68');
+  const n = damgaSayfasi('34'); assert.equal(SAYFALAR[n].b, 'mar'); assert.match(sayfaSvg(n, { damgalar: { 34: '2026-12-23' } }), /23\.12\.2026/); assert.doesNotMatch(sayfaSvg(n, { damgalar: { 34: '2026-12-23' }, gizli: new Set(['34']) }), /23\.12\.2026/);
   assert.doesNotMatch(sayfaSvg(0), /<text/, 'kapakta yazı yok: yalnız ay yıldız');
 });
 
