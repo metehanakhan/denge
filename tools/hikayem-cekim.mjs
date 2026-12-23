@@ -8,16 +8,18 @@ const CIKTI = join(KOK, 'docs', 'tasarim', 'onay', '1202-c');
 await mkdir(CIKTI, { recursive: true });
 const t = await tarayiciAc({ genislik: 412, yukseklik: 915, olcek: 2 });
 const { js, git, boyut, cdp } = t;
-const jpg = async (ad) => { const { data } = await cdp('Page.captureScreenshot', { format: 'jpeg', quality: 86 }); await writeFile(join(CIKTI, ad), Buffer.from(data, 'base64')); };
+const BUYUK = process.argv.includes('--buyuk'); // yazı %130
+const jpg = async (ad0) => { const ad = BUYUK ? `buyuk-${ad0}` : ad0;  const { data } = await cdp('Page.captureScreenshot', { format: 'jpeg', quality: 86 }); await writeFile(join(CIKTI, ad), Buffer.from(data, 'base64')); };
 const DOLU = `const { store, anahtar, gunEkle } = await import('/js/store.js'); const b = anahtar(); store.guncelle((s) => { const l = [54, 14, 6, 50, 34, 41, 81]; s.turkiye = { bas: gunEkle(b, -40), yollar: [{ id: 'kapadokya', km: 0, t: gunEkle(b, -40) }], damga: Object.fromEntries(l.map((k, i) => [k, gunEkle(b.slice(0, 8) + '01', Math.min(+b.slice(8) - 1, i * 2))])), bekleyen: [] }; for (const [i, g] of Object.values(s.gunler).entries()) { if (!g.hareket?.length && i % 3 === 0) g.hareket = [{ id: 'x' + i, tip: 'yuruyus', ad: 'Yürüyüş', dk: 20 + (i % 5) * 9, kcal: 1 }]; } }); return true;`;
 const AZ = `const { store, anahtar } = await import('/js/store.js'); const b = anahtar(); store.guncelle((s) => { s.gunler = { [b]: { ogun: { kahvalti: [], ogle: [], aksam: [], ara: [] }, su: 400, adim: 0, hareket: [] } }; s.saglikVeri = {}; s.tarti = s.tarti.slice(-1); delete s.turkiye; delete s.bahce; }); return true;`;
 const E = [{ id: 'dolu', veri: DOLU, cek: [[412, 'koyu'], [360, 'acik']] }, { id: 'yil', veri: DOLU, yil: 1, cek: [[412, 'acik']], yalniz: ['kapak', 'kayit', 'adim', 'yemek', 'kapanis'] }, { id: 'az', veri: AZ, cek: [[360, 'koyu']] }, { id: 'kilolu', veri: DOLU, kilo: 1, cek: [[412, 'koyu']], yalniz: ['kapanis'] }];
 const YUK = { 360: 640, 412: 915 };
 let n = 0;
-for (const e of E) for (const [g, tema] of e.cek) {
+for (const e of BUYUK ? E.slice(0, 1) : E) for (const [g, tema] of BUYUK ? [[360, 'koyu']] : e.cek) {
   await boyut(g, YUK[g], 2, true);
   await git('/?hazirla#/daha'); await profilYukle(js, 'demo', tema); await js(e.veri); await bekle(250);
   await git(`/?c=${++n}#/daha`); await bekle(700);
+  if (BUYUK) await js(`document.documentElement.style.fontSize = '130%'; return true;`);
   await js(`for (const b of document.querySelectorAll('.sayfa [data-kapat]')) b.click(); const { anahtar } = await import('/js/store.js'); const m = await import('/js/hikayemEkran.js'); window.__h = await m.hikayemAc(${e.yil ? 'anahtar().slice(0, 4)' : 'null'}); return true;`);
   const l = await js('return __h.sayfalar();');
   for (const [i, ad] of l.entries()) {

@@ -9,7 +9,8 @@ const CIKTI = join(KOK, 'docs', 'tasarim', 'onay', '1202-b');
 await mkdir(CIKTI, { recursive: true });
 const t = await tarayiciAc({ genislik: 412, yukseklik: 915, olcek: 2 });
 const { js, git, boyut, cdp } = t;
-const jpg = async (ad) => { const { data } = await cdp('Page.captureScreenshot', { format: 'jpeg', quality: 86 }); await writeFile(join(CIKTI, ad), Buffer.from(data, 'base64')); };
+const BUYUK = process.argv.includes('--buyuk'); // yazı %130
+const jpg = async (ad0) => { const ad = BUYUK ? `buyuk-${ad0}` : ad0;  const { data } = await cdp('Page.captureScreenshot', { format: 'jpeg', quality: 86 }); await writeFile(join(CIKTI, ad), Buffer.from(data, 'base64')); };
 // gun: kayıt tutulan gün sayısı; en: önceki en yüksek bakım
 const VERI = (gun, ek = 0) => `const { store, anahtar, gunEkle } = await import('/js/store.js'); const b = anahtar();
   store.guncelle((s) => { delete s.bahce; s.gunler = {}; s.saglikVeri ??= {}; s.saglikVeri.uyku = [];
@@ -29,12 +30,13 @@ const E = [
 ];
 const YUK = { 360: 740, 412: 915 };
 let n = 0;
-for (const e of E) for (const [g, tema] of e.cek) {
+for (const e of E.filter((x) => !BUYUK || ['dolu', 'bos', 'bitkiler', 'bugun-sonu'].includes(x.id))) for (const [g, tema] of BUYUK ? [[360, 'acik']] : e.cek) {
   await boyut(g, YUK[g], 2, true);
   const birak = await saatSabitle(t, e.saat);
   await git('/?hazirla#/daha'); await profilYukle(js, 'demo', tema);
   if (e.veri) await js(e.veri); await bekle(250);
   await git(`/?c=${++n}#/${e.yol || 'daha'}`); await bekle(900);
+  if (BUYUK) await js(`document.documentElement.style.fontSize = '130%'; return true;`);
   await js(`for (const b of document.querySelectorAll('.sayfa [data-kapat]')) b.click(); return true;`);
   for (const a of e.adim) { await js(a); await bekle(3300); }
   await jpg(`${e.id}-${g}-${tema}.jpg`);

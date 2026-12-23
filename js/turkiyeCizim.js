@@ -103,10 +103,10 @@ function atliKizak(x, y, T) { return `<g transform="translate(${x} ${y})"><path 
 const SULU = { kule: 1, saat: 1, kilise: 0, ev: 0, sur: 1, minare: 0 };
 
 /** Bir durağın manzarası: 380 × 824 birim; ufuk 400. Döner: svg içeriği (defs dahil). */
-export function sahneIci(d) {
+export function sahneIci(d, { sagda = false } = {}) { // sagda: güneş sağda (kartta sol üstte yazı var)
   const T = ISIK[d.isik] || ISIK.aksam, D = [], r = rastgele((d.plaka || 99) * 7 + 3), tur = d.plaka === 28 || d.plaka === 32 ? 'adacik' : d.tur;
   if (tur === 'magara') return `<g>${YAPI.magara(T)}</g>${R(-10, 500, 400, 330, `url(#m${++sira})`)}<defs>${D.join('')}<linearGradient id="m${sira}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7E4450" stop-opacity="0"/><stop offset=".35" stop-color="#241334"/><stop offset="1" stop-color="#170F2E"/></linearGradient></defs>`;
-  const sol = r() < 0.5, gx = sol ? 96 + r() * 30 : 262 + r() * 30, gy = T.ay ? 190 : 330 + r() * 26;
+  const yari = r() < 0.5, sol = yari && !sagda, gx = sol ? 96 + r() * 30 : 262 + r() * 30, gy = T.ay ? 190 : 330 + r() * 26;
   let o = R(-10, -10, 400, 850, lg(D, T.gok.map((c, i) => [[0, 0.16, 0.3, 0.42, 0.54][i], c])));
   if (T.yildiz) for (let i = 0; i < 26 * T.yildiz; i++) o += C(r() * 380, r() * (T.yildiz > 1 ? 330 : 190), 0.4 + r() * 0.9, '#fff', `opacity="${n1(0.2 + r() * 0.6)}"`);
   o += C(gx, gy, 170, rg(D, [[0, T.isik, 0.9], [0.2, T.isik, 0.55], [1, T.isik, 0]])) + (T.ay ? P(`M${gx + 8} ${gy - 26}a26 26 0 1 0 18 40a21 21 0 1 1 -18 -40Z`, T.gun) : C(gx, gy, T.duman ? 24 : 27, T.gun, T.duman ? 'opacity=".75"' : ''));
@@ -130,8 +130,11 @@ export function sahneIci(d) {
   return `${o}${R(-10, 500, 400, 340, lg(D, [[0, T.alt, 0], [0.3, T.alt, 0.88], [0.55, T.alt, 1], [1, T.alt, 1]]))}<defs>${D.join('')}</defs>`;
 }
 // kesit: 'tam' (varış), 'kart' (yatay kutu), 'yuvarlak' (haritadaki resim), 'dikey' (yol kartı)
-const KESIT = { tam: '0 0 380 824', kart: '0 268 380 232', yuvarlak: '82 296 216 216', dikey: '40 210 300 380' };
-export const sahne = (d, kesit = 'tam', sinif = '') => `<svg class="tt-sahne ${sinif}" viewBox="${KESIT[kesit]}" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">${sahneIci(d)}</svg>`;
+const KESIT = { tam: '0 0 380 824', yuvarlak: '82 296 216 216', dikey: '40 210 300 380' };
+// Yatay kart: üst 50 birim sakin gökyüzü kalır (yazı orada); boylu yapılarda kesit yukarıdan başlar
+const KART_UST = { kopru: 318, tuz: 318, sur: 300, gol: 300, ev: 300, amfi: 300, ada: 300, ttas: 298, denizkale: 296, anit: 294, peri: 290, tas: 288, bas: 282, sutun: 282, kapi: 278, kubbe: 270, vapur: 270, kaya: 265, medrese: 263, maden: 262, traverten: 262, kilise: 260, kale: 259, minare: 258, turbe: 245, saat: 240, manastir: 240, kanyon: 240, kule: 226, zirve: 212, selale: 205, cami: 204 };
+const kartKesit = (d) => `0 ${d.plaka === 50 ? 172 : KART_UST[d.tur] ?? 276} 380 188`;
+export const sahne = (d, kesit = 'tam', sinif = '') => `<svg class="tt-sahne ${sinif}" viewBox="${kesit === 'kart' ? kartKesit(d) : KESIT[kesit]}" preserveAspectRatio="xMidY${kesit === 'kart' ? 'Min' : 'Mid'} slice" aria-hidden="true" focusable="false">${sahneIci(d, { sagda: kesit === 'kart' })}</svg>`;
 export const sahneKesit = (d, x, y, w, h, kesit = 'yuvarlak') => `<svg x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(h)}" viewBox="${KESIT[kesit]}" preserveAspectRatio="xMidYMid slice">${sahneIci(d)}</svg>`;
 export const altRenk = (d) => (d.tur === 'magara' ? '#170F2E' : (ISIK[d.isik] || ISIK.aksam).alt);
 

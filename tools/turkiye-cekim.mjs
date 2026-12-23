@@ -11,7 +11,8 @@ const CIKTI = join(KOK, 'docs', 'tasarim', 'onay', '1202-turkiye');
 await mkdir(join(CIKTI, 'kare'), { recursive: true });
 const t = await tarayiciAc({ genislik: 412, yukseklik: 915, olcek: 2 });
 const { js, git, boyut, cdp } = t;
-const jpg = async (ad) => { const { data } = await cdp('Page.captureScreenshot', { format: 'jpeg', quality: 86 }); await writeFile(join(CIKTI, ad), Buffer.from(data, 'base64')); };
+const BUYUK = process.argv.includes('--buyuk'); // yazı %130
+const jpg = async (ad0) => { const ad = BUYUK ? `buyuk-${ad0}` : ad0;  const { data } = await cdp('Page.captureScreenshot', { format: 'jpeg', quality: 86 }); await writeFile(join(CIKTI, ad), Buffer.from(data, 'base64')); };
 // Tur: `km` kadar yürünmüş; damgalar tarihleriyle
 const TUR = (km, { bekleyen = false, id = 'kapadokya', bos = false, ek = {} } = {}) => `const { store, anahtar, gunEkle } = await import('/js/store.js'); const r = await import('/js/turkiyeRota.js'); const b = anahtar();
   store.guncelle((s) => { delete s.turkiye; const bas = gunEkle(b, -44); for (let i = 0; i <= 44; i++) { const g = (s.gunler[gunEkle(bas, i)] ??= { ogun: { kahvalti: [], ogle: [], aksam: [], ara: [] }, su: 0, hareket: [], adim: 0 }); g.adim = 100; }
@@ -41,11 +42,12 @@ const EKRANLAR = [
 ];
 const YUK = { 360: 740, 412: 915 };
 let n = 0;
-for (const e of EKRANLAR.filter((x) => !secili.length || secili.includes(x.id))) for (const [g, tema] of e.cek || [[412, 'koyu'], [412, 'acik']]) {
+for (const e of EKRANLAR.filter((x) => !secili.length || secili.includes(x.id))) for (const [g, tema] of BUYUK ? [[360, 'acik']] : e.cek || [[412, 'koyu'], [412, 'acik']]) {
   await boyut(g, YUK[g], 2, true);
   await git('/?hazirla#/daha'); await profilYukle(js, 'demo', tema);
   await js(e.veri); await bekle(250);
   await git(`/?c=${++n}#/daha`); await bekle(500);
+  if (BUYUK) await js(`document.documentElement.style.fontSize = '130%'; return true;`);
   await js(`for (const b of document.querySelectorAll('.sayfa [data-kapat]')) b.click(); return true;`);
   for (const a of e.adim) { await js(a); await bekle(1100); }
   await jpg(`${e.id}-${g}-${tema}.jpg`);
