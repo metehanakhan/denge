@@ -34,7 +34,7 @@ let sira = 0;
 function cizgiHtml(parca, { duz = false, sinif = 'sgr-yol' } = {}) {
   const l = parca.filter((x) => x.length > 1); if (!l.length) return '';
   const no = ++sira, yollar = l.map((x) => (duz ? `M${x.map(([a, b]) => `${a.toFixed(2)} ${b.toFixed(2)}`).join('L')}` : yumusak(x)));
-  return `<svg class="${sinif}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sg${no}" x1="0" y1="0" x2="0" y2="1" gradientUnits="userSpaceOnUse" gradientTransform="scale(100)"><stop offset="0" class="sgr-d1"/><stop offset="1" class="sgr-d2"/></linearGradient></defs>
+  return `<svg class="${sinif}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sg${no}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sgr-d1"/><stop offset="1" class="sgr-d2"/></linearGradient></defs>
     ${l.map((x, i) => `<path class="sgr-dolgu" fill="url(#sg${no})" d="${yollar[i]}L${x.at(-1)[0].toFixed(2)} 100L${x[0][0].toFixed(2)} 100Z"/>`).join('')}<path class="sgr-hat" d="${yollar.join('')}"/></svg>`;
 }
 /**
