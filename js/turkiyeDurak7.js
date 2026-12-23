@@ -46,7 +46,7 @@ export function duraklar7({ lg, rg, n1, R, C, P, rastgele, sirt, orman, kemer, p
       o += [84, 128, 176, 222, 264, 306].map((x) => cizgi(`M${x} ${n1(426 - 8 * Math.exp(-(((x - 198) / 90) ** 2)))}v-16`, '#4A2244', 1.3) + C(x, n1(409 - 8 * Math.exp(-(((x - 198) / 90) ** 2))), 2, '#FFE9B0') + C(x, n1(409 - 8 * Math.exp(-(((x - 198) / 90) ** 2))), 6, '#FFE9B0', 'opacity=".25"')).join('') + [[142, '#C8402B'], [150, '#2F6FB0'], [206, '#FFF1DA'], [250, '#F3C13A'], [104, '#3FA39A']].map(([x, c2]) => kisi(x, n1(425 - 8 * Math.exp(-(((x - 198) / 90) ** 2))), 13, c2)).join('');
       return o + tekne(90, 502, 0.8, '#C8553D') + saz(-4, 518, 40, 9, '#5B2A52', 4) + saz(344, 518, 44, 10, '#5B2A52', 7) + marti(120, 352, 6) + marti(140, 340, 4.5);
     } },
-    // Murat Köprüsü: 12 gözlü uzun taş köprü; ortadaki üç göz sivri ve yüksek, uçtakiler küçük ve yuvarlak, döşeme en büyük gözün üstünde doruk yapar; üçgen selyaranlar, Murat Nehri, Muş'un karlı dağları
+    // Muratpaşa Köprüsü (Murat Köprüsü): 12 gözlü uzun taş köprü; ortadaki üç göz sivri ve yüksek, uçtakiler küçük ve yuvarlak, döşeme en büyük gözün üstünde doruk yapar; üçgen selyaranlar, Murat Nehri, Muş'un karlı dağları
     49: { ust: 292, yakin: 518, ortasiz: 1, ciz: (T, D, g) => {
       const r = rastgele(49);
       // sıradağ: tepe, boyun, tepe…; dişli kar sınırı, sırtların sağı gölgede

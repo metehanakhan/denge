@@ -129,11 +129,11 @@ async function pasaportAc({ bekleyen = [], onKapat, onYol, rotalara = false } = 
   const seritAc = () => { if (!k.el.isConnected || !defter) return; if (defter.mesgul() && !bekleyen.length) { seritNo = setTimeout(seritAc, 200); return; } const y = k.el.querySelector('[data-serit]'); serit = seritKur(y, { damgalar, sec, mesgul: () => !!defter.mesgul() }); y.classList.add('geldi'); serit.goster(SAYFALAR[defter.sayfa()].il || null); };
   let seritNo = setTimeout(seritAc, azHareket() ? 0 : 340); // 81 kutu, defter açıldıktan sonra kurulur
   // Şehir seçilince: önce sayfa çizilir, defter görünür yere gelir, sonra sayfalar o şehre döner
-  const sec = async (il, gec = 0) => { const h = ilSayfasi(il); k.el.querySelector('.tt-kaydir').scrollTo({ top: 0, behavior: azHareket() || gec ? 'auto' : 'smooth' }); await defter.hazirla(h); clearTimeout(bekleyenSec); bekleyenSec = setTimeout(() => defter.git(h), azHareket() ? 0 : gec); };
+  const sec = async (il, h = ilSayfasi(il), gec = 0) => { k.el.querySelector('.tt-kaydir').scrollTo({ top: 0, behavior: azHareket() || gec ? 'auto' : 'smooth' }); await defter.hazirla(h); clearTimeout(bekleyenSec); bekleyenSec = setTimeout(() => defter.git(h), azHareket() ? 0 : gec); };
   defter = defterKur(k.el.querySelector('[data-defter]'), { damgalar, bekleyen, doku: doku || undefined, ad: s.profil?.ad || '', toplamKm: d.toplamKm, degisti: (n) => serit?.goster(SAYFALAR[n].il || null), vuruldu: (x) => store.sessiz((q) => { q.turkiye.bekleyen = (q.turkiye.bekleyen || []).filter((y) => y !== x); if (q.turkiye.bekleyenGezi) q.turkiye.bekleyenGezi = q.turkiye.bekleyenGezi.filter((y) => y !== x); }) });
   if (rotalara) setTimeout(() => k.el.querySelector('[data-rotalar]').scrollIntoView({ block: 'end', behavior: azHareket() ? 'auto' : 'smooth' }), 350);
   k.el.addEventListener('click', async (e) => {
-    if (e.target.closest('[data-tumu]') && !defter.mesgul()) { sehirlerAc({ damgalar, simdi: SAYFALAR[defter.sayfa()].il, sec: (il) => sec(il, 260) }); return; }
+    if (e.target.closest('[data-tumu]') && !defter.mesgul()) { sehirlerAc({ damgalar, simdi: SAYFALAR[defter.sayfa()].il, sec: (il, sayfa) => sec(il, sayfa, 260) }); return; }
     const r = e.target.closest('[data-rota]');
     if (!r || defter.mesgul()) return;
     const t = turDurumu(store.get(), anahtar()), y = yolBul(r.dataset.rota);

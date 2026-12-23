@@ -97,8 +97,8 @@ export function defterKur(yer, { damgalar = {}, bekleyen = [], ad = '', toplamKm
   yer.style.setProperty('--tt-doku', `url("${doku}")`);
   yer.innerHTML = `<div class="tt-defter" tabindex="0" role="group" aria-roledescription="defter" aria-label="Türkiye Gezi Pasaportu"><div class="tt-defter-arka"></div><div class="tt-defter-yapraklar"></div><div class="tt-sahanlik"><div class="tt-yapraklar"></div></div></div>
     <div class="tt-pager"><button type="button" class="tt-dg" data-ilk aria-label="İlk sayfa">${UC(-1)}</button><button type="button" class="tt-dg" data-geri aria-label="Önceki sayfa">${ikon('sol')}</button><button type="button" class="tt-sayfa-adi" data-tumu><b data-ad>&nbsp;</b><i data-toplam></i></button><button type="button" class="tt-dg" data-ileri aria-label="Sonraki sayfa">${ikon('sag')}</button><button type="button" class="tt-dg" data-son aria-label="Son sayfa">${UC(1)}</button></div>
-    <input class="tt-surgu" type="range" tabindex="0" min="0" max="${son}" step="1" aria-label="Sayfa" data-surgu><span class="gizli-metin" aria-live="polite" data-oku></span>`;
-  const $ = (s) => yer.querySelector(s), kutu = $('.tt-defter'), alan = $('.tt-yapraklar').attachShadow({ mode: 'open' }), surgu = $('[data-surgu]'), adi = $('[data-ad]').firstChild, toplam = $('[data-toplam]'), sayiKutu = $('.tt-sayfa-adi'), oku = $('[data-oku]');
+    <input class="tt-surgu" type="range" tabindex="0" min="0" max="${son}" step="1" aria-label="Sayfa" data-surgu><span class="gizli-metin" aria-live="polite" data-oku>&nbsp;</span>`;
+  const $ = (s) => yer.querySelector(s), kutu = $('.tt-defter'), alan = $('.tt-yapraklar').attachShadow({ mode: 'open' }), surgu = $('[data-surgu]'), adi = $('[data-ad]').firstChild, toplam = $('[data-toplam]'), sayiKutu = $('.tt-sayfa-adi'), oku = $('[data-oku]').firstChild;
   alan.innerHTML = `<style>${BICIM}</style>`; toplam.textContent = `/ ${son}`;
   const svg = (i) => sayfaSvg(i, { damgalar, gizli, ad, toplamKm });
 
@@ -128,7 +128,7 @@ export function defterKur(yer, { damgalar = {}, bekleyen = [], ad = '', toplamKm
   const adGoster = (i) => { sayiKutu.classList.add('sehir'); adi.data = SAYFALAR[i].ad; };
   const surguYaz = (i) => { surgu.value = i; surgu.style.setProperty('--o', i / son); surgu.setAttribute('aria-valuetext', ne(i)); };
   function adYaz() {
-    sayiYaz(n); surguYaz(n); sayiKutu.setAttribute('aria-label', `${ne(n)}. Şehir seç`); oku.textContent = ne(n);
+    sayiYaz(n); surguYaz(n); sayiKutu.setAttribute('aria-label', `${ne(n)}. Şehir seç`); oku.data = ne(n);
     $('[data-geri]').disabled = $('[data-ilk]').disabled = n === 0; $('[data-ileri]').disabled = $('[data-son]').disabled = n === son; degisti(n);
   }
   // Sayfa yerine oturdu: öndeki n, kıvrım yok. Komşular sonra, boş anlarda birer birer çizilir

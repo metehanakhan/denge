@@ -79,5 +79,7 @@ test('pasaport şehirleri: 81 kutu defterin sırasında; damga sayısı doğru; 
   const S = await import('../js/turkiyeSehirler.js');
   assert.equal(S.SIRA.length, 81); assert.deepEqual(S.ilDurumu('34', { 34: 'x', ayasofya: 'x' }), { damga: 2, yer: GEZI_IL[34].yerler.length + 1, sayfa: GEZI_IL[34].sayfa.length });
   assert.equal(S.sade(' İSTANBUL'), 'istanbul'); assert.equal(S.sade('Iğdır'), 'igdir'); assert.equal(S.sade('Şanlıurfa'), 'sanliurfa');
+  assert.deepEqual(S.bul('34', 'istan'), { sayfa: P.ilSayfasi(34), yer: '' }); assert.deepEqual(S.bul('34', 'ayasof'), { sayfa: P.damgaSayfasi('ayasofya'), yer: 'Ayasofya' }); assert.equal(S.bul('6', 'ayasof'), null);
+  for (const q of ['muratpasa', 'murat koprusu']) assert.deepEqual(S.bul('49', q), { sayfa: P.damgaSayfasi('49'), yer: 'Muratpaşa Köprüsü' }); assert.equal(S.bul('68', 'tuz gol').yer, 'Tuz Gölü');
 });
 

@@ -152,12 +152,16 @@ const ILLER = {
   ], sayfa: [
     ['Hitit ülkesi', 'alacahoyuk', ['19', 'alacahoyuk', 'yazilikaya']],
   ] },
-  20: { dosya: ['20'], ana: 'Pamukkale', kisa: 'Pamukkale', yer: [
-    ['hierapolistiyatro', 'Hierapolis', 'aksam', 'Tiyatrosu yaklaşık 15.000 kişilikti, sahnesi üç katlıydı.', ['kemer', 4, -5]],
-    ['laodikeia', 'Laodikeia', 'gunduz', 'Sütunlu Suriye Caddesi 900 metre uzunluktaydı.', ['r', 2, 4]],
+  20: { dosya: ['20', '20b'], ana: 'Pamukkale', kisa: 'Pamukkale', yer: [
+    ['hierapolistiyatro', 'Hierapolis Tiyatrosu', 'aksam', 'Yaklaşık 15.000 kişilikti, sahnesi üç katlıydı.', ['kemer', 4, -5], 'Antik Tiyatro'],
+    ['antikhavuz', 'Antik Havuz', 'gunduz', 'Mermer sütunları 7. yüzyıldaki depremde suya devrildi.', ['o', 5, 4]],
+    ['frontinuskapisi', 'Frontinus Kapısı', 'safak', 'Üç kemerli kapıyı 1. yüzyılda vali Frontinus yaptırdı.', ['r', 6, -4]],
+    ['karahayit', 'Karahayıt Kırmızı Su', 'gunduz', 'Kırmızı renkli termal suyun sıcaklığı 58 derecedir.', ['c', 0, 5], 'Karahayıt'],
     ['kaklikmagarasi', 'Kaklık Mağarası', 'sis', 'Basamak travertenleri için Mağara Pamukkale denir.', ['o', 5, -3]],
+    ['laodikeia', 'Laodikeia', 'gunduz', 'Sütunlu Suriye Caddesi 900 metre uzunluktaydı.', ['r', 2, 4]],
   ], sayfa: [
-    ['Denizli', 'hierapolistiyatro', ['20', 'hierapolistiyatro', 'laodikeia', 'kaklikmagarasi']],
+    ['Pamukkale ve Hierapolis', 'antikhavuz', ['20', 'hierapolistiyatro', 'antikhavuz', 'frontinuskapisi']],
+    ['Denizli çevresi', 'laodikeia', ['karahayit', 'kaklikmagarasi', 'laodikeia']],
   ] },
   21: { dosya: ['21'], ana: 'Diyarbakır Surları', kisa: 'Surlar', yer: [
     ['ongozlu', 'Ongözlü Köprü', 'aksam', "1065'te tamamlandı, 178 metre uzunluğunda.", ['o', 5, -4]],
@@ -410,7 +414,7 @@ const ILLER = {
     ['Marmaris ve Dalyan', 'kaunos', ['marmariskalesi', 'akyaka', 'kaunos', 'iztuzu']],
     ['Fethiye ve çevresi', 'oludeniz', ['amyntas', 'kayakoy', 'oludeniz', 'letoon', 'saklikent']],
   ] },
-  49: { dosya: ['49'], ana: 'Murat Köprüsü', kisa: 'Murat Köprüsü', yer: [
+  49: { dosya: ['49'], ana: 'Muratpaşa Köprüsü', kisa: 'Muratpaşa Köprüsü', yer: [
     ['muslaleovasi', 'Muş Lale Ovası', 'gunduz', 'Muş lalesi nisan sonunda açar, yaklaşık 15 gün kalır.', ['o', 0, -4], 'Lale Ovası'],
     ['alaaddinbeycamii', 'Alaaddin Bey Camii', 'kis', '18. yüzyıldan, minaresi iki renkli kesme taştan.', ['kemer', 2, 4], 'Alaaddin Bey'],
     ['hasbetkalesi', 'Hasbet Kalesi', 'aksam', 'Alt duvarları harçsız bazalt taşlardan örülmüş.', ['h', 4, -5]],
@@ -426,7 +430,7 @@ const ILLER = {
     ['uchisarkalesi', 'Uçhisar Kalesi', 'gece', 'Yaklaşık 60 metrelik kayanın içi oda ve tünel dolu.', ['c', 2, 6], 'Uçhisar'],
     ['guvercinlikvadisi', 'Güvercinlik Vadisi', 'gunduz', "Uçhisar'dan Göreme'ye 4 kilometre uzanır.", ['o', 5, -4], 'Güvercinlik'],
     ['ortahisarkalesi', 'Ortahisar Kalesi', 'kis', 'Yöre halkı bu kaya kaleye Sivrikaya der.', ['h', 6, 5], 'Ortahisar'],
-    ['pasabaglari', 'Paşabağları', 'aksam', 'Üç başlı bacanın içinde Aziz Simeon şapeli var.', ['yonca', 4, -6]],
+    ['pasabaglari', 'Peri Bacaları', 'aksam', "Paşabağı'nda üç başlı bacanın içinde bir şapel var.", ['yonca', 4, -6]],
     ['avanoskopru', 'Avanos', 'gunduz', "1973'te yapılan asma köprüsü 180 metre uzunlukta.", ['r', 0, 4]],
     ['derinkuyuyeralti', 'Derinkuyu Yeraltı Şehri', 'aksam', 'Derinliği yaklaşık 85 metre, onda biri geziliyor.', ['pul', 1, -3], 'Derinkuyu'],
     ['hacibektasveli', 'Hacı Bektaş Veli Külliyesi', 'safak', "Üç avlulu dergâh, 1964'te müze olarak açıldı.", ['yildiz', 3, 5], 'Hacıbektaş'],
@@ -544,11 +548,17 @@ const ILLER = {
   ], sayfa: [
     ['Yozgat', 'sarikayahamami', ['66', 'sarikayahamami', 'capanoglucamii']],
   ] },
-  67: { dosya: ['67'], ana: 'Maden Müzesi', kisa: 'Maden Müzesi', yer: [
+  67: { dosya: ['67', '67b'], ana: 'Maden Müzesi', kisa: 'Maden Müzesi', yer: [
     ['gokgolmagarasi', 'Gökgöl Mağarası', 'gece', '3.350 metrelik mağaranın 875 metresi geziliyor.', ['h', 6, -5], 'Gökgöl'],
+    ['harmankayaselaleleri', 'Harmankaya Şelaleleri', 'sis', 'Art arda üç şelale, diplerinde küçük göletler.', ['kemer', 1, 4], 'Harmankaya'],
+    ['zonguldakfeneri', 'Zonguldak Feneri', 'aksam', "1908'de yapıldı, ışığı denizden 53 metre yüksekte.", ['c', 0, -4], 'Fener'],
+    ['kapuzplaji', 'Kapuz Plajı', 'gunduz', 'Kent merkezindeki koyda 180 metrelik kumsal.', ['yildiz', 4, 5]],
     ['filyoskalesi', 'Filyos Kalesi', 'safak', 'Tieion antik kentinde duran bir Orta Çağ kalesi.', ['o', 5, 4]],
+    ['cehennemagzi', 'Cehennemağzı Mağaraları', 'aksam', 'Üç mağaranın ilkinde sütunlar ve mozaik döşeme var.', ['h', 0, -3], 'Cehennemağzı'],
+    ['gazialemdargemisi', 'Gazi Alemdar Gemisi', 'kis', "1898 yapımı geminin kopyası, 2008'den beri müze.", ['r', 2, 3], 'Gazi Alemdar'],
   ], sayfa: [
-    ['Zonguldak', 'filyoskalesi', ['67', 'gokgolmagarasi', 'filyoskalesi']],
+    ['Merkez ve çevresi', 'harmankayaselaleleri', ['67', 'gokgolmagarasi', 'harmankayaselaleleri', 'zonguldakfeneri', 'kapuzplaji']],
+    ['Filyos ve Ereğli', 'filyoskalesi', ['filyoskalesi', 'cehennemagzi', 'gazialemdargemisi']],
   ] },
   68: { dosya: ['68'], ana: 'Ihlara Vadisi', kisa: 'Ihlara Vadisi', yer: [
     ['selime', 'Selime Katedrali', 'gunduz', 'Kayaya oyulan bazilika üç nefli ve iki katlı.', ['pul', 4, 5], 'Selime'],
