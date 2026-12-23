@@ -576,6 +576,10 @@ public class MainActivity extends BridgeActivity {{
         registerPlugin(KiloaWidgetPlugin.class);
         registerPlugin(TelefonAdimPlugin.class);
         super.onCreate(savedInstanceState);
+        // Sayfa iki parmakla yakınlaşmaz (23 Aralık 2026, kullanıcı); yazı boyutu ayarı (textZoom) etkilenmez
+        android.webkit.WebSettings ayar = getBridge().getWebView().getSettings();
+        ayar.setSupportZoom(false);
+        ayar.setBuiltInZoomControls(false);
     }}
 }}
 '''

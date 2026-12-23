@@ -140,6 +140,8 @@ test('android_hazirla.py: seçilebilir simge (3 alias, varsayılan F6), mipmap s
     const q = m.match(/<queries>[\s\S]*?<\/queries>/)?.[0] || '';
     // Telefonun kendi adım sayacı: eklenti, bağımlılık bir kez, tek izin
     assert.match(ma, /registerPlugin\(TelefonAdimPlugin\.class\);[^}]*super\.onCreate/);
+    // Sayfa yakınlaştırması kapalı; köprü kurulduktan sonra (super.onCreate) ayarlanır
+    assert.match(ma, /super\.onCreate\(savedInstanceState\);[\s\S]*setSupportZoom\(false\);\s*ayar\.setBuiltInZoomControls\(false\);/);
     const ta = await readFile(join(java, 'TelefonAdimPlugin.java'), 'utf-8');
     assert.match(ta, /^package io\.github\.denge\.saglik;/);
     assert.match(ta, /@CapacitorPlugin\(name = "TelefonAdim"/);

@@ -300,7 +300,11 @@ function wZafer(w) {
   const bas = el('div', 'mb-w-bas');
   // 1.17 kutlama anı: başlık anın adı ("−5 kg", "30 günlük seri"), altında yıldız parıltısı
   if (w.kutlama) { const y = el('span', 'mb-kutlama-isik'); y.setAttribute('aria-hidden', 'true'); k.append(y); }
-  bas.append(el('b', '', w.baslik || (w.seri >= 2 ? `${w.seri} gündür kayıttasın` : 'Bu hafta')), el('span', 'mb-w-deger', w.etiket || 'son 7 gün'));
+  // Yedi günün hepsi boşsa (ör. saatten gelen adım rozeti) boş daireler çizilmez; anın madalyası varsa o görünür
+  const hafta = w.gunler.some((g) => g.dolu);
+  bas.append(el('b', '', w.baslik || (w.seri >= 2 ? `${w.seri} gündür kayıttasın` : 'Bu hafta')));
+  if (hafta) bas.append(el('span', 'mb-w-deger', w.etiket || 'son 7 gün'));
+  if (w.rozet) { const im = el('img', 'mb-w-madalya'); im.alt = ''; im.decoding = 'async'; im.onerror = () => im.remove(); im.src = `./img/rozet/${w.rozet}.webp`; bas.prepend(im); }
   const h = el('div', 'mb-hafta');
   for (const g of w.gunler) {
     const d = el('span', `mb-gun${g.dolu ? ' dolu' : ''}${g.bugun ? ' bugun' : ''}`);
@@ -308,7 +312,7 @@ function wZafer(w) {
     d.append(el('i'), el('small', '', g.ad));
     h.append(d);
   }
-  k.append(bas, h);
+  k.append(bas); if (hafta) k.append(h);
   if (w.alt) k.append(el('span', 'mb-w-alt', w.alt));
   if (!azalt()) h.querySelectorAll('.mb-gun.dolu i').forEach((z, i) => z.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.2)', offset: 0.7 }, { transform: 'scale(1)' }], { duration: 380, delay: 120 + i * 70, fill: 'backwards', easing: 'ease-out' }));
   return k;

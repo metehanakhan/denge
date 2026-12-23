@@ -9,6 +9,7 @@
 //   4. Büzüşen grafik: görünür grafik ya da halka SVG'si 20 px'ten küçük
 //   5. Kesik çip (Denetim 8 / A7): taşan yatay çip satırında kenar soluklaştırma maskesi yok
 //   6. Karttan taşan yazı (Denetim 8 K3 / C20): yaprak yazı kartın iç kenarını aşıyor (ekran içinde kalsa da)
+import { fileURLToPath } from 'node:url';
 import { tarayiciAc, bekle } from './tarayici.mjs';
 import { profilYukle } from './profiller.mjs';
 
@@ -152,6 +153,8 @@ const OLC = `return (() => {
   return sorun;
 })()`;
 
+// Yalnız doğrudan çalıştırılınca koşar; YERLER başka araçlarca da kullanılır (tools/ust-uste.mjs)
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
 const t = await tarayiciAc({ genislik: 360, yukseklik: 780, olcek: 1 });
 const { js, git, boyut, kapat } = t;
 const sonuc = [];
@@ -177,3 +180,4 @@ if (grup.size) {
 if (t.hatalar.length) console.log('Konsol hatası:', [...new Set(t.hatalar)].slice(0, 5).join(' | '));
 await kapat();
 process.exit(grup.size ? 1 : 0);
+}

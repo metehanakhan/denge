@@ -18,6 +18,9 @@ function olc(ad) {
 
 export function guvenliAlanKur() {
   if (!yerel() || !android()) return;
+  // Sayfa yakınlaştırması kapalı (css/app.css html touch-action ve MainActivity ile birlikte); telefonun yazı boyutu çalışır
+  const gorus = document.querySelector('meta[name="viewport"]');
+  if (gorus && !/user-scalable/.test(gorus.content)) gorus.content += ', maximum-scale=1, user-scalable=no';
   // SystemBars değişkenleri sayfa yüklendikten kısa süre sonra gelebilir: biraz bekleyip ölç
   setTimeout(() => {
     const kok = document.documentElement.style;

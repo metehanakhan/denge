@@ -1,14 +1,14 @@
 // Mebra hazır soru rehberi — arayüz (118/sorular, docs/tasarim/MEBRA.md §11). Veri js/mebraSorular.js'te.
 // Yazma alanının solunda "Sorular" düğmesi → alttan açılan sayfa: son sorduklarım, kategori kartları (simge, ad, soru
 // sayısı; "En çok sorduklarım" da bir kart) → kategori içi soru listesi → dokununca sayfa kapanır, soru sohbete gider.
-// Cevabın ardından o sorunun takip soruları çip olur (cevabın kendi çipleriyle birleşik, tekrarsız). Karşılamada
-// "Ne sorabilirim?" girişi. Geri tuşu ve Esc sayfayı kapatır (sohbet açık kalır). Metinler textContent; satır içi stil yok;
+// Cevabın ardından o sorunun takip soruları çip olur (cevabın kendi çipleriyle birleşik, tekrarsız). Açılış ekranında
+// "Ne sorabilirim?" konu şeridi. Geri tuşu ve Esc sayfayı kapatır (sohbet açık kalır). Metinler textContent; satır içi stil yok;
 // hareket azaltılmışsa animasyon yok. mebraEkran.js yalnız rehberKur() ile bağlar.
 import { store } from './store.js';
 import { katmanEkle, azHareket } from './ui.js';
 import { kayitModu } from './calc.js';
 import { olculer } from './bedenEkran.js';
-import { el, belirt } from './mebraKart.js';
+import { el, belirt, kaydirilabilir } from './mebraKart.js';
 import * as S from './mebraSorular.js';
 
 const svg = (ic) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg>`;
@@ -191,19 +191,27 @@ export function rehberKur({ kok, form, sor, mesgulMu = () => false }) {
     if (canlandir) belirt(govde.children, 40);
   }
 
-  // Karşılamadaki "Ne sorabilirim?" girişi
+  // Açılış ekranındaki "Ne sorabilirim?": başlık, "Tümü" ve yana kayan konu şeridi (dokununca o konu açılır)
   function giris() {
-    const b = el('button', 'mb-rh-giris');
-    b.type = 'button';
-    b.dataset.rhGiris = '';
-    simgeKoy(b, 'soru');
-    const t = el('span', 'mb-rh-kat-yazi');
     const d = durumOku();
-    t.append(el('b', '', 'Ne sorabilirim?'), el('span', '', `${S.soruSayisi(d)} hazır soru, ${S.gorunurKategoriler(d).length} konu`));
-    b.append(t);
-    b.insertAdjacentHTML('beforeend', SIMGE.ileri);
-    b.addEventListener('click', () => ac());
-    return b;
+    const k = el('section', 'mb-rh-giris');
+    const bas = el('div', 'mb-rh-giris-bas');
+    const hepsi = el('button', 'mb-rh-tumu', 'Tümü');
+    hepsi.type = 'button'; hepsi.dataset.rhGiris = '';
+    hepsi.setAttribute('aria-label', `${S.soruSayisi(d)} hazır sorunun tümü`);
+    hepsi.addEventListener('click', () => ac());
+    bas.append(el('h3', '', 'Ne sorabilirim?'), hepsi);
+    const serit = el('div', 'mb-rh-serit');
+    for (const x of S.gorunurKategoriler(d)) {
+      const b = el('button', 'mb-rh-konu'); b.type = 'button'; b.dataset.rhKonu = x.id;
+      b.innerHTML = SIMGE[x.simge] || SIMGE.soru;
+      b.append(el('span', '', x.ad));
+      b.addEventListener('click', () => ac(x.id));
+      serit.append(b);
+    }
+    kaydirilabilir(serit);
+    k.append(bas, serit);
+    return k;
   }
 
   // Cevaptan sonra: hazır soruysa kullanım kaydı (s.mebra.sorular) ve takip soruları cevabın çipleriyle birleşir

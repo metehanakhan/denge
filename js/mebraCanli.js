@@ -1,5 +1,5 @@
 // Sohbet ekranının canlılığı için SAF işlevler (118/ekran; docs/tasarim/MEBRA.md §3): düşünme işaretinin seçimi, akıllı
-// çip sıralaması ve kullanılmayan çiplerin sayacı (s.mebra.cip), karşılamanın büyük öneri kartları, yazarken öneriler,
+// çip sıralaması ve kullanılmayan çiplerin sayacı (s.mebra.cip), açılış ekranının sözü ve kutuları, yazarken öneriler,
 // sohbette arama, beğeni tepkileri, "Daha kısa" ve ses yetenekleri. DOM'a dokunmaz; js/mebraEkran.js çizer.
 // Sayı uydurulmaz: kartlardaki her sayı gunOzeti()'nden (js/mebra.js) gelir.
 
@@ -169,34 +169,55 @@ export function kisalt(metin) {
   return k.length < t.length - 8 ? k : null;
 }
 
-// ---------- Karşılama: günün durumuna göre 3–4 büyük öneri kartı (her açılışta karışık) ----------
-// d: gunOzeti; oneriler: karsilamaVerisi().oneriler (seri, kilo, beden gibi). Döner [{ id, tur, baslik, alt, soru, ... }]
-export function karsilamaKartlari(d, { oneriler = [], rnd = Math.random, bicim = String } = {}) {
-  const l = [];
-  const ekle = (k, p) => { if (!l.some((x) => x.soru === k.soru)) l.push({ ...k, p }); };
+// ---------- Açılış ekranı (23 Aralık 2026, baştan): tek büyük söz, bir geniş kutu, su kutusu, iki küçük kutu ----------
+// Saf: d gunOzeti'nden (sayı uydurulmaz), oneriler karsilamaVerisi().oneriler. Çizim js/mebraEkran.js.
+export const vakit = (saat) => (saat >= 5 && saat < 11 ? 'sabah' : saat < 17 && saat >= 11 ? 'gunduz' : saat >= 17 && saat < 22 ? 'aksam' : 'gece');
+/** Sahnenin sözü: { ust, soz, alt, rozet, kalanSoylendi }. Sıra: ilk tanışma, kutlama, akşam sorusu, günün durumu. */
+export function acilisSozu(k, d, { ilk = false, bicim = String } = {}) {
+  const ust = k.selam;
+  if (k.kutlama) return { ust, soz: k.kutlama.w.baslik, alt: k.ruhSoru ? k.ruhSoru.metin : k.kutlama.metin, rozet: k.kutlama.w.rozet || null };
+  if (ilk) return { ust: null, soz: k.selam, alt: k.alt, rozet: null };
+  if (k.ruhSoru) return { ust, soz: k.ruhSoru.metin.replace(/^Akşam sorusu: (.)/, (_, h) => h.toLocaleUpperCase('tr')), alt: k.ozet || null, rozet: null };
+  const v = vakit(d?.saat ?? 12);
+  const kalori = d && !d.kayit && !d.ogrenme;
+  if (kalori && d.yazilan && d.kalan > 0 && v !== 'gece') return { ust, soz: `Bugün ${bicim(Math.round(d.kalan))} kcal yerin var`, alt: null, rozet: null, kalanSoylendi: true };
+  if (v === 'gece') return { ust, soz: 'Günü birlikte kapatalım mı?', alt: null, rozet: null };
+  if (d && !d.yazilan) return { ust, soz: { sabah: 'Güne nasıl başlayalım?', gunduz: 'Bugün neler yedin?', aksam: 'Bugün neler yedin?' }[v], alt: k.ozet || null, rozet: null };
+  return { ust, soz: 'Sana nasıl yardım edeyim?', alt: k.ozet || null, rozet: null };
+}
+const OGUN_KUTU = {
+  kahvalti: { baslik: 'Kahvaltıya ne yesem?', alt: 'Hafif ve doyurucu fikirler', soru: 'Kahvaltıya ne yesem?', foto: 'kahvalti' },
+  ogle: { baslik: 'Öğlene ne yesem?', alt: 'Evde ya da dışarıda', soru: 'Öğlene ne yesem?', foto: 'salata' },
+  aksam: { baslik: 'Akşama ne yesem?', alt: 'Tarifiyle birlikte', soru: 'Akşama ne yesem?', foto: 'ev' },
+};
+/** Kutuların yerleşimi: { genis, su, kucuk: [2] }; aynı soru iki kez gelmez. simge: js/simgeler.js adı, foto: img/kategori adı */
+export function acilisKutulari(d, { oneriler = [], gununSorusu = null, kalanSoylendi = false, rnd = Math.random, bicim = String } = {}) {
   const saat = d?.saat ?? 12;
   const kalori = d && !d.kayit && !d.ogrenme;
-  if (kalori && d.yazilan && d.kalan > 0) ekle({ id: 'kalan', tur: 'halka', baslik: 'Bugün kalan', deger: Math.round(d.kalan), birim: 'kcal', oran: Math.min(1, Math.max(0, d.t.k / d.hedef)), alt: 'Ne yesem diye sor', soru: 'Kaç kalorim kaldı?' }, 6);
-  if (d && d.suH > 0 && d.su < d.suH) {
-    const toplam = Math.min(12, Math.max(1, Math.ceil(d.suH / d.bardak)));
-    ekle({ id: 'su', tur: 'bardak', baslik: 'Su', deger: d.suKalanBardak, birim: 'bardak kaldı', dolu: Math.min(toplam, Math.floor(d.su / d.bardak + 1e-6)), toplam, soru: 'Suyum ne durumda?' }, saat >= 9 ? 5 : 2);
-  }
-  const kahvaltiYok = d && !d.ogunler?.find((o) => o.id === 'kahvalti')?.n;
-  if (saat >= 5 && saat < 11 && kahvaltiYok) ekle({ id: 'kahvalti', tur: 'ikon', ikon: 'kahve', baslik: 'Kahvaltıya ne yesem?', alt: 'Hafif ve doyurucu fikirler', soru: 'Kahvaltıya ne yesem?' }, 7);
-  if (!d?.yazilan && saat >= 11) ekle({ id: 'bugun', tur: 'ikon', ikon: 'adim', baslik: 'Bugün ne yapayım?', alt: 'Tek bir sonraki adım', soru: 'Bugün ne yapayım?' }, 7);
-  if (kalori && saat >= 15 && saat < 22 && d.kalan > 250) ekle({ id: 'aksam', tur: 'ikon', ikon: 'tencere', baslik: 'Akşama ne pişirsem?', alt: `${bicim(Math.round(d.kalan))} kcal içinde tarif`, soru: 'Akşama ne yesem?' }, 6);
-  if (saat >= 19 && d?.yazilan) ekle({ id: 'ozet', tur: 'ikon', ikon: 'ozet', baslik: 'Bugün nasıldı?', alt: 'Günün kısa özeti', soru: 'Bugün nasıldı?' }, 5);
-  for (const o of oneriler) ekle({ id: `o:${o.soru}`, tur: 'ikon', ikon: /zafer/i.test(o.baslik) ? 'yildiz' : /kilo/i.test(o.baslik) ? 'tarti' : /beden/i.test(o.baslik) ? 'aski' : 'soru', baslik: o.baslik, alt: o.alt, soru: o.soru }, 3);
-  ekle({ id: 'ders', tur: 'ikon', ikon: 'kitap', baslik: 'Bugünün mini dersi', alt: 'Bir dakikada bir bilgi', soru: 'Bugünün dersi' }, 2.5);
-  if (saat >= 11 && saat < 23) ekle({ id: 'dis', tur: 'ikon', ikon: 'catal', baslik: 'Dışarıda mısın?', alt: 'Mekâna göre hafif seçim', soru: 'Dışarıda ne yesem?' }, 2);
-  // Öne çıkan: en önemli ikisinden biri; kalanlar önem sırasıyla seçilir, sonra karışır
-  const sirali = l.sort((a, b) => b.p - a.p);
-  const ust = sirali.slice(0, Math.min(2, sirali.length));
-  const bas = ust[Math.floor(rnd() * ust.length)];
-  const adet = sirali.length >= 6 ? 4 : 3;
-  const kalan = sirali.filter((x) => x !== bas).slice(0, adet - 1);
-  for (let i = kalan.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [kalan[i], kalan[j]] = [kalan[j], kalan[i]]; }
-  return [bas, ...kalan].filter(Boolean).map(({ p, ...k }) => k);
+  const bos = (id) => d && !d.ogunler?.find((o) => o.id === id)?.n;
+  const l = [];
+  const ekle = (k, p) => { if (!l.some((x) => x.soru === k.soru)) l.push({ ...k, p }); };
+  // Geniş kutu: sıradaki yazılmamış öğün; gece ya da öğünler bitince günün özeti, o da yoksa kısa ders
+  const sira = saat >= 5 && saat < 11 ? 'kahvalti' : saat >= 11 && saat < 16 ? 'ogle' : saat >= 16 && saat < 22 ? 'aksam' : null;
+  const ogun = [sira, { kahvalti: 'ogle', ogle: 'aksam' }[sira]].find((o) => o && bos(o));
+  const ozet = { id: 'ozet', simge: 'grafik', baslik: 'Bugün nasıldı?', alt: 'Günün kısa özeti', soru: 'Bugün nasıldı?' };
+  const ders = { id: 'ders', simge: 'ampul', baslik: 'Bugünün mini dersi', alt: 'Bir dakikada bir bilgi', soru: 'Bugünün dersi' };
+  let genis = ders;
+  if (ogun) genis = { id: ogun, ...OGUN_KUTU[ogun], ...(ogun === 'aksam' && kalori && d.kalan > 250 ? { alt: `${bicim(Math.round(d.kalan))} kcal içinde` } : {}) };
+  else if (d?.yazilan) genis = ozet;
+  // Su kutusu: hedef varsa her zaman; bitince "Tamam" der
+  const su = d && d.suH > 0 ? { id: 'su', kalan: d.suKalanBardak, oran: Math.min(1, Math.max(0, d.su / d.suH)), bardak: d.bardak, soru: 'Suyum ne durumda?' } : null;
+  // Küçük kutular: biri hep günün sorusu (çözülmediyse), öbürü en önemli üç öneriden biri; her açılışta değişir
+  if (kalori && d.yazilan && d.kalan > 0 && !kalanSoylendi) ekle({ id: 'kalan', simge: 'alev', baslik: `${bicim(Math.round(d.kalan))} kcal kaldı`, soru: 'Kaç kalorim kaldı?' }, 6);
+  if (!d?.yazilan) ekle({ id: 'bugun', simge: 'takvimOnay', baslik: 'Bugün ne yapayım?', soru: 'Bugün ne yapayım?' }, 5);
+  if (saat >= 19 && d?.yazilan) ekle(ozet, 4.5);
+  for (const o of oneriler) ekle({ id: `o:${o.soru}`, simge: /zafer/i.test(o.baslik) ? 'yildiz' : /kilo/i.test(o.baslik) ? 'kilo' : /beden/i.test(o.baslik) ? 'aski' : /pişir/i.test(o.baslik) ? 'tencere' : /tanı/i.test(o.baslik) ? 'profil' : /kontrol/i.test(o.baslik) ? 'takvimOnay' : 'yardim', baslik: o.baslik, soru: o.soru }, /pişir/i.test(o.baslik) ? 2.6 : 3);
+  if (saat >= 11 && saat < 23) ekle({ id: 'dis', simge: 'ogun', baslik: 'Dışarıda mısın?', soru: 'Dışarıda ne yesem?' }, 2.8);
+  ekle({ ...ders }, 2.5);
+  const aday = l.filter((x) => x.soru !== genis.soru && x.soru !== su?.soru && x.soru !== gununSorusu && !(ogun && x.simge === 'tencere')).sort((a, b) => b.p - a.p);
+  const ilk = aday.splice(Math.floor(rnd() * Math.min(3, aday.length)), 1);
+  const iki = gununSorusu ? { id: 'gunun', simge: 'yardim', baslik: gununSorusu, soru: gununSorusu } : aday[Math.floor(rnd() * Math.min(3, aday.length))];
+  return { genis, su, kucuk: [...ilk, iki].filter(Boolean).map(({ p, ...x }) => x) };
 }
 
 // ---------- Ses: mikrofon (ses.js) ve sesli okuma (speechSynthesis, yalnız cihazdaki Türkçe ses) ----------

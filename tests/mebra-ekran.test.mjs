@@ -3,7 +3,7 @@
 // "Daha kısa", ses düğmelerinin gizlenmesi ve tercih saklama. Profil yalnız yapay "demo" (js/demo.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const depo = {};
 globalThis.localStorage = { getItem: (k) => (k in depo ? depo[k] : null), setItem: (k, v) => { depo[k] = String(v); }, removeItem: (k) => { delete depo[k]; } };
@@ -17,6 +17,7 @@ const { store } = await import('../js/store.js');
 const D = await import('../js/demo.js');
 const M = await import('../js/mebra.js');
 const C = await import('../js/mebraCanli.js');
+const { SIMGELER } = await import('../js/simgeler.js');
 const oku = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
 function kur(ek = null) {
@@ -130,32 +131,51 @@ test('"Daha kısa anlat": ilk cümle (çok kısaysa iki); tek cümlede seçenek 
   assert.deepEqual(C.IYILESTIR.map((x) => x.id), ['kisa', 'baska', 'yanlis']);
 });
 
-test('karşılama kartları: 3–4 kart, sayılar günün durumundan, kayıt modunda kalori yok, her açılışta karışık', () => {
+test('açılış ekranı: tek söz ve kutular günün durumundan; kayıt modunda kalori yok, aynı soru iki kez yok', () => {
   const s = kur();
   const simdi = new Date('2026-12-11T19:30:00');
   const d = M.gunOzeti(s, simdi);
-  const oneriler = M.karsilamaVerisi(s, { simdi }).oneriler;
-  const k = C.karsilamaKartlari(d, { oneriler, rnd: tohum(3) });
-  assert.ok(k.length >= 3 && k.length <= 4, `${k.length} kart`);
-  assert.equal(new Set(k.map((x) => x.soru)).size, k.length, 'aynı soru iki kez yok');
-  const kalan = k.find((x) => x.id === 'kalan');
-  if (kalan) assert.equal(kalan.deger, Math.round(d.kalan));
-  const su = C.karsilamaKartlari(d, { oneriler, rnd: () => 0 }).concat(C.karsilamaKartlari(d, { oneriler, rnd: () => 0.99 })).find((x) => x.id === 'su');
-  if (su) { assert.equal(su.deger, d.suKalanBardak); assert.ok(su.dolu <= su.toplam); }
-  // Farklı rastgele → farklı sıra (en az bir kez)
-  const sira = new Set(Array.from({ length: 12 }, (_, i) => C.karsilamaKartlari(d, { oneriler, rnd: tohum(i + 1) }).map((x) => x.id).join()));
-  assert.ok(sira.size > 1);
-  // Kayıt modu (ör. hamilelik): kalori sayısı yok
-  const dk = { ...d, kayit: true };
-  for (let i = 0; i < 10; i++) assert.ok(!C.karsilamaKartlari(dk, { oneriler, rnd: tohum(i + 2) }).some((x) => x.id === 'kalan' || x.id === 'aksam'));
-  // Sabah, kahvaltı yazılmadıysa kahvaltı kartı öne çıkanlardan
-  const sabah = { ...M.gunOzeti(s, new Date('2026-12-11T08:00:00')), ogunler: [{ id: 'kahvalti', n: 0 }], yazilan: 0, saat: 8 };
-  assert.ok(C.karsilamaKartlari(sabah, { oneriler: [], rnd: () => 0 }).slice(0, 1).some((x) => x.id === 'kahvalti' || x.id === 'su'));
-  // Motor her kartın sorusunu anlar
-  for (const x of C.karsilamaKartlari(d, { oneriler, rnd: () => 0.5 })) {
-    const c = M.cevapla(x.soru, s, {}, { simdi });
-    assert.ok(!['bilinmeyen', 'belirsiz'].includes(c.niyet), `${x.soru} → ${c.niyet}`);
+  const k = M.karsilamaVerisi(s, { simdi });
+  const kutular = (o, ek = {}) => C.acilisKutulari(o, { oneriler: k.oneriler, gununSorusu: 'Günün sorusu', ...ek });
+  const sorular = (y) => [y.genis, y.su, ...y.kucuk].filter(Boolean).map((x) => x.soru);
+  for (let i = 0; i < 20; i++) {
+    const y = kutular(d, { rnd: tohum(i + 1), gununSorusu: i % 2 ? 'Günün sorusu' : null });
+    assert.equal(y.kucuk.length, 2);
+    assert.equal(new Set(sorular(y)).size, sorular(y).length, sorular(y).join(' | '));
+    for (const x of [y.genis, ...y.kucuk]) assert.ok(x.foto ? existsSync(new URL(`../img/kategori/${x.foto}.webp`, import.meta.url)) : SIMGELER[x.simge], `${x.id} görseli var`);
   }
+  assert.ok(new Set(Array.from({ length: 12 }, (_, i) => kutular(d, { gununSorusu: null, rnd: tohum(i + 1) }).kucuk.map((x) => x.id).join())).size > 1, 'her açılışta değişir');
+  // Su: 3,3 L ve 250 ml bardakta 14 bardak (eski kutu 12'de kesiyordu); oran içilenden
+  const su = kutular({ ...d, su: 0, suH: 3300, bardak: 250, suKalanBardak: 14 }).su;
+  assert.deepEqual([su.kalan, su.oran], [14, 0]);
+  assert.equal(kutular({ ...d, su: 4000, suH: 3300, bardak: 250, suKalanBardak: 0 }).su.oran, 1);
+  // Kayıt modu ve öğrenme haftası: kalori sayısı ne sözde ne kutuda
+  for (const ek of [{ kayit: true }, { ogrenme: true }]) {
+    const dk = { ...d, ...ek };
+    assert.doesNotMatch(C.acilisSozu({ selam: 'İyi günler' }, { ...dk, saat: 14 }).soz, /kcal/);
+    for (let i = 0; i < 10; i++) { const y = kutular(dk, { rnd: tohum(i + 2) }); assert.ok(![y.genis, ...y.kucuk].some((x) => x.id === 'kalan' || /kcal/.test(x.baslik + (x.alt || '')))); }
+  }
+  // Geniş kutu sıradaki yazılmamış öğün; söz: kutlama > ilk tanışma > akşam sorusu > günün durumu
+  const bos = (saat) => ({ ...d, saat, yazilan: 0, ogunler: [] });
+  assert.deepEqual([8, 13, 18].map((h) => kutular(bos(h)).genis.id), ['kahvalti', 'ogle', 'aksam']);
+  assert.equal(kutular({ ...bos(8), yazilan: 1, ogunler: [{ id: 'kahvalti', n: 2 }] }).genis.id, 'ogle');
+  assert.equal(kutular({ ...d, saat: 23 }).genis.id, 'ozet');
+  const kut = { metin: 'Toplam 100.000 adım attın.', w: { baslik: 'Yeni rozet: 100 bin adım', rozet: 'adim-yuzbin' } };
+  assert.equal(C.acilisSozu({ selam: 'Günaydın', kutlama: kut }, d, { ilk: true }).rozet, 'adim-yuzbin');
+  assert.equal(C.acilisSozu({ selam: 'Hoş geldin', alt: 'Ben' }, d, { ilk: true }).soz, 'Hoş geldin');
+  assert.equal(C.acilisSozu({ selam: 'İyi akşamlar', ruhSoru: { metin: 'Akşam sorusu: bugün nasıl hissediyorsun?' } }, d).soz, 'Bugün nasıl hissediyorsun?');
+  assert.equal(C.acilisSozu({ selam: 'İyi günler' }, { ...d, saat: 14, yazilan: 2, kalan: 820 }).soz, 'Bugün 820 kcal yerin var');
+  // Motor her kutunun sorusunu anlar
+  for (const o of [bos(8), bos(13), bos(18), d, { ...d, saat: 23 }]) for (let i = 0; i < 6; i++) for (const soru of sorular(kutular(o, { rnd: tohum(i + 1), gununSorusu: i % 2 ? 'Günün sorusu' : null }))) {
+    const c = M.cevapla(soru, s, {}, { simdi });
+    assert.ok(!['bilinmeyen', 'belirsiz'].includes(c.niyet), `${soru} → ${c.niyet}`);
+  }
+});
+
+test('açılış ekranı: su kutusunda eski üst üste binme kuralı yok, "Cihazda çalışır" bir kez yazılır', () => {
+  const css = oku('css/app.css'), js = oku('js/mebraEkran.js');
+  assert.doesNotMatch(css, /\.mb-kk\b|\.mb-oneri\b/);
+  assert.equal(js.split('${DURUM_HTML}').length - 1, 1, 'yalnız başlıkta');
 });
 
 test('ses: tanıma yoksa mikrofon, Türkçe yerel ses yoksa sesli oku görünmez; tercih s.mebra.sesli', () => {
@@ -195,7 +215,7 @@ test('kurallar: yeni modüller sw.js önbelleğinde; satır içi stil yok; CSS 1
   const css = oku('css/app.css');
   const i = css.indexOf('/* ==== 118/ekran ==== */');
   assert.ok(i > 0);
-  for (const sec of ['.mb-mik', '.mb-menu', '.mb-asagi', '.mb-ara', '.mb-kk', '.mb-hayalet', '.mb-iyilestir']) assert.ok(css.indexOf(sec, i) > i, sec);
+  for (const sec of ['.mb-mik', '.mb-menu', '.mb-asagi', '.mb-ara', '.mb-ac-su', '.mb-hayalet', '.mb-iyilestir']) assert.ok(css.indexOf(sec, i) > i, sec);
   // Asistanın adı düz yazılmaz (ASISTAN_ADI)
   for (const f of ['js/mebraCanli.js', 'js/mebraEtkilesim.js']) assert.doesNotMatch(oku(f).replace(/^\/\/.*$/gm, ''), /Mebran?\b/, f);
 });

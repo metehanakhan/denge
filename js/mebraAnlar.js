@@ -214,6 +214,8 @@ function kutlamaIsaretle(s, { ids = [], yer = 'm', gun = anahtar() }) {
   if (anahtarlar.length > KUTLAMA.sinir) for (const x of anahtarlar.sort((a, b) => String(k[a].m || k[a].t).localeCompare(String(k[b].m || k[b].t))).slice(0, anahtarlar.length - KUTLAMA.sinir)) delete k[x];
   s.mebra = { ...(s.mebra || {}), kutlanan: k };
 }
+// Anın madalyası varsa kimliği (img/rozet/<id>.webp)
+export const anMadalyasi = (id) => (ROZETLER.some((r) => r.id === id) ? id : null);
 // Kutlamanın kayıt nesnesi (arayüz: karşılama ya da top kutlayınca uygular)
 export const kutlamaKaydi = (an, yer, gun = anahtar()) => ({ tip: 'kutlama', ids: [an.id, ...(an.kapsar || [])], yer, gun });
 
