@@ -122,3 +122,17 @@ test('Y-18: Hakkında kaynakları katlanır liste; hiçbir kaynak eksilmedi, say
   assert.equal(l.split('\n').length, 8);
   for (const k of ['Mifflin-St Jeor', 'Hodgdon & Beckett, 1984', 'Ashwell (2012)', 'DSÖ (2008)', 'Ainsworth Compendium (2011)', 'Morton ve ark. (2018)', 'TürKomp', 'USDA FoodData Central', 'Open Food Facts (ODbL)']) assert.ok(l.includes(k), k);
 });
+
+test('Kesin alarm izni yokken planlama kişiyi Android izin sayfasına atmaz; izin varsa kesin planlanır', async () => {
+  let izin = 'denied'; const giden = [];
+  const LN = { checkPermissions: async () => ({ display: 'granted' }), checkExactNotificationSetting: async () => ({ exact_alarm: izin }), getPending: async () => ({ notifications: [] }),
+    schedule: async ({ notifications }) => { giden.push(notifications); } };
+  const { store } = await import('../js/store.js'), { demoVeri } = await import('../js/demo.js');
+  store.iceAktar(JSON.stringify(demoVeri()));
+  globalThis.Capacitor = { isNativePlatform: () => true, Plugins: { LocalNotifications: LN } };
+  try {
+    await B.planla(); izin = 'granted'; await B.planla(); izin = 'denied'; await B.zamanlayiciBildirimi(60, 'Çay');
+    assert.equal(giden.length, 3); assert.ok(giden[0].length);
+    assert.ok(giden[0].every((n) => n.isExactNotification === false)); assert.ok(giden[1].every((n) => n.isExactNotification === true)); assert.equal(giden[2][0].isExactNotification, false);
+  } finally { delete globalThis.Capacitor; }
+});
