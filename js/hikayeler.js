@@ -10,10 +10,11 @@ import { haftaPlani, antrenmanHaftasi, kuvvetSeyri, KUVVET_ACILIS } from './antr
 import { sayi, ondalik, tarihYaz, esc } from './ui.js';
 import { BILGI_KARTLARI, SOZLUK, OLCUM_GENEL, TUM_BOLGELER, KAYIT } from './content.js';
 import * as C from './hikayeCizim.js';
-// Ö TUR 1: hikâye kartlarında da gerçekçi hareket görselleri (img/hareket, tools/manken/hareket.py); imza hikayeCizim'in
+// Ö TUR 1: hikâye kartlarında da gerçekçi hareket görselleri (medya/hareket, tools/hareket/); imza hikayeCizim'in
 // beklediği pozSvg(id, poz, sınıf) ile aynı: <image> taşıyan bir <svg>, kart içinde x/y/genişlik verilerek yerleşir
-const hareketFoto = (id, poz = 'a', cls = '') => `<svg class="${cls}" viewBox="0 0 120 80" aria-hidden="true"><image href="img/hareket/${store.get().profil?.cinsiyet === 'k' ? 'k' : 'e'}-${id}-${poz}.webp" width="120" height="80" preserveAspectRatio="xMidYMid meet"/></svg>`;
+const hareketFoto = (id, poz = 'a', cls = '') => `<svg class="${cls}" viewBox="0 0 120 80" aria-hidden="true"><image href="${hareketYolu(`${id}${poz === 'b' ? '-b' : ''}`, 'webp')}" width="120" height="80" preserveAspectRatio="xMidYMid slice"/></svg>`;
 import { klipHtml, KLIPLI, bedenKlipHtml, bedenKlipVar, bedenMedya, klipYolu } from './manken.js';
+import { klipYolu as hareketYolu } from './hareketOynat.js';
 import { jeanWOzeti } from './bedenEkran.js';
 import { FORM, veri as saglikVeri, tansiyonSinif } from './saglik.js';
 import { disaridaVerisi } from './disarida.js';
@@ -631,12 +632,6 @@ async function simdiEsitle() {
 function rehberler() {
   const y = (ad, yonlendir) => ({ ad, yonlendir });
   return {
-    'rehber-saat': { ad: 'Saat verilerini bağla', kartlar: [
-      { gorsel: C.zincir(), baslik: 'Saatin verisi 3 adımda gelir', metin: 'Huawei Health doğrudan bağlanmıyor. Araya küçük bir köprü uygulaması giriyor.' },
-      { gorsel: C.telefonEkran('magaza', { metin: 'Health Sync' }), baslik: 'Health Sync’i yükle', metin: 'Play Store’dan kur, Huawei hesabınla giriş yap.', kucuk: 'Deneme süresi var; sonra tek seferlik küçük bir ücret.', eylem: y('Play Store’da aç', 'healthSync') },
-      { gorsel: C.kaynakHedef(), baslik: 'Kaynak Huawei, hedef Health Connect', metin: 'Health Sync’te kaynağa Huawei Health, hedefe Health Connect’i seç.', eylem: y('Health Sync’i aç', 'healthSync') },
-      { gorsel: C.ayarlar(['Adım', 'Uyku', 'Nabız', 'Kilo']), baslik: 'Kiloa’ya izin ver', metin: 'Adım, uyku, nabız, kilo: hepsini aç. Kiloa sadece okur, kimseyle paylaşmaz.', eylem: y('Health Connect izinlerini aç', 'hcIzin') },
-    ] },
     // 1202/ayar (Y8a): Bugün'deki adım kutusunun "!" işareti. Kurulum değil sorun giderme: yeniden dene, köprü, pil.
     'rehber-esitleme': { ad: 'Adımlar gelmiyorsa', kartlar: [
       { gorsel: C.zincir(), baslik: 'Adımların bir gündür gelmedi', metin: 'Health Connect ile son eşitleme 24 saatten eski. Çoğu zaman bir kez yeniden denemek yeter.',

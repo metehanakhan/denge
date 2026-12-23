@@ -79,7 +79,7 @@ function bosAc() {
         <p>Ne yapacağın, ne yiyeceğin tek yerde.</p>
       </section>
       <div class="pl-secim">
-        <button class="kart pl-secim-kart" data-pl-olustur>${simgeKutusu('program', 44)}<b>Planı oluştur</b><span>Profiline göre</span></button>
+        <button class="kart pl-secim-kart" data-pl-olustur>${simgeKutusu('baslangic', 44)}<b>Planı oluştur</b><span>Profiline göre</span></button>
         <button class="kart pl-secim-kart" data-pl-ice>${simgeKutusu('depo', 44)}<b>Planını içe aktar</b><span>Dosya ya da metin</span></button>
       </div>
       <button class="liste-ogesi pl-eski" data-pl-30>${simgeKutusu('takvimOnay', 36)}<span class="esnek"><b>30 günlük başlangıç</b><span>İlk ayın küçük adımları</span></span>${ikon('sag', 'k')}</button>
@@ -353,7 +353,7 @@ function degistirAc(anaKapat) {
     baslik: 'Planı değiştir', sinif: 'pl-alt-sayfa',
     icerik: `<div class="kart ds-kart"><div class="liste">
       <button class="liste-ogesi ds-satir" data-pl-ice>${simgeKutusu('depo', 36)}<span class="esnek"><b>Yeni plan içe aktar</b><span>Dosya ya da metin</span></span>${ikon('sag', 'k')}</button>
-      <button class="liste-ogesi ds-satir" data-pl-olustur>${simgeKutusu('program', 36)}<span class="esnek"><b>Planı yeniden oluştur</b><span>Profilinden</span></span>${ikon('sag', 'k')}</button>
+      <button class="liste-ogesi ds-satir" data-pl-olustur>${simgeKutusu('baslangic', 36)}<span class="esnek"><b>Planı yeniden oluştur</b><span>Profilinden</span></span>${ikon('sag', 'k')}</button>
     </div></div>
     <button class="dugme tehlike tam" data-pl-sil>Planı sil</button>`,
   });
@@ -376,7 +376,7 @@ async function hatirlatmaAc() {
     const hat = s.plan.hatirlatma || {};
     const gizli = P.guvenlikDurumu(s.plan, s).pencereGizli;
     const l = s.plan.akis.filter((a) => !(gizli && a.tur === 'oruc'));
-    return `<p class="pl-aciklama">${destek ? 'Seçtiğin adımlar için o saatte bildirim gelir. Gün başına en çok 10.' : 'Bildirimler yalnız telefona kurulan uygulamada (APK) çalışır. Seçimlerin saklanır.'}</p>
+    return `<p class="pl-aciklama">${destek ? 'Seçtiğin adımlar için o saatte bildirim gelir. Gün başına en çok 10.' : 'Bildirimler yalnız Android uygulamasında çalışır. Seçimlerin saklanır.'}</p>
       <div class="kart ds-kart"><div class="liste">${l.map((a) => `<button class="liste-ogesi ds-satir pl-hat" data-pl-hat="${esc(a.id)}" role="switch" aria-checked="${!!hat[a.id]}">
         <span class="pl-saat-k">${esc(a.saat)}</span><span class="esnek"><b>${esc(a.baslik)}</b></span><span class="pl-anahtar" aria-hidden="true"><i></i></span></button>`).join('')}</div></div>`;
   };

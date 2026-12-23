@@ -12,7 +12,7 @@ import { ortak } from '../ortak.js';
 import { ikon, esc, sayi, ondalik, iki, isaretli, mezura, mezuraTitresim, bildir, halkaSvg, sayfaAc, gunKisa, ondalikSabit } from '../ui.js';
 import { miniBolge, tartiNoktalari, kiloMetinleri, kiloCipi, grafikYerlestir } from '../charts.js';
 import { kiloOzeti } from '../calc.js';
-import { tartiAc, hareketAc, adimAc, suEkle, suAyarAc, yedekAl, yedekGecikmesi, YEDEK_ERTELE } from '../sayfalar.js';
+import { tartiAc, hareketAc, adimAc, suAc, suEkle, suAyarAc, yedekAl, yedekGecikmesi, YEDEK_ERTELE } from '../sayfalar.js';
 import { hcDestek, adimBosNotu, hcAdimKullan } from '../saglikbag.js';
 import { yemekEkleAc } from '../yemekSec.js';
 import { gorevSatiri, gorevKuculBaslat, gorevTiklama, kutlamaKontrol, ogrenmeHaftasi, haftaOzetiAc, yazilanOgunSayisi, gostergeHedefi, sadeceKayit, soluHedefYazisi, programBitisSecenek, haftaBaslangicKarti, haftaGoruldu, haftaPlaniAc, donusTeklifi, programiKaydir } from '../program.js';
@@ -559,6 +559,7 @@ export function render(kok) {
       return;
     }
     if (e.target.closest('[data-su-ayar]')) { suAyarAc(); return; }
+    if (e.target.closest('.kutu-su .kutu-deger')) { suAc(tarih); return; } // sayıya dokununca içtiğini yazar (js/elleGiris.js)
     if (e.target.closest('[data-yedek-kapat]')) { store.guncelle((d) => { d.yedekErtele = anahtar(); }); return; }
     if (e.target.closest('[data-yedek]')) { yedekAl(); return; }
     if (e.target.closest('[data-tarti]')) { tartiAc(tarih, bugunTarti?.kg ?? null); return; }

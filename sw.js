@@ -2,7 +2,7 @@
 // Yeni sürüm yayınlarken SURUM'u artır.
 // Manken şeritleri (img/manken/*.webp, ~250 KB) önceden indirilmez: yalnızca gereken 2 varyant, ilk görüntülemede
 // aşağıdaki fetch işleyicisiyle önbelleğe girer (çevrimdışıyken de açılır). Yemek fotoğrafları (img/yemek/) da öyle:
-// zeminler önceden, her yemeğin fotoğrafı ilk açılışta. Ev kuvvet programının hareket görselleri (img/hareket/) de öyle.
+// zeminler önceden, her yemeğin fotoğrafı ilk açılışta. Spor klipleri (medya/hareket/) de öyle: ilk izlemede iner, sonra internetsiz.
 const SURUM = 'denge-v1.20.2';
 const DOSYALAR = [
   './',
@@ -48,6 +48,11 @@ const DOSYALAR = [
   './icons/maskable-512.png',
   './icons/favicon-32.png',
   './icons/apple-touch-icon.png',
+  './css/iphone.css',
+  './js/iphone.js',
+  './js/barkodOku.js',
+  './js/iphoneSaglik.js',
+  './js/takvimHatirlat.js',
   './icons/f6/icon.svg',
   './icons/f6/favicon-32.png',
   './icons/f6/android-yuvarlak.png',
@@ -82,6 +87,15 @@ const DOSYALAR = [
   './js/hcVeri.js',
   './js/hcEkran.js',
   './js/adimTani.js',
+  './js/saatEkran.js',
+  './css/elle.css',
+  './js/elleCizim.js',
+  './js/elleGir.js',
+  './js/elleGiris.js',
+  './js/elleSaglik.js',
+  './js/saatMarka.js',
+  './js/saatCizim.js',
+  './js/telefonAdim.js',
   './js/hikaye.js',
   './js/hikayeler.js',
   './js/hizKart.js',
@@ -94,6 +108,11 @@ const DOSYALAR = [
   './js/tarifEkran.js',
   './js/antrenman.js',
   './js/antrenmanEkran.js',
+  './js/antrenmanOturum.js',
+  './js/hareketOynat.js', './js/hareketYer.js',
+  './js/hareketAnlatim.js',
+  './js/antrenmanKutuphane.js',
+  './js/sporEkran.js',
   './js/saglik.js',
   './js/saglikEkran.js',
   './js/foto.js',
@@ -189,7 +208,7 @@ const DOSYALAR = [
   './js/mebraUrun.js', // 17 Aralık: ürün kataloğu (tanıma, değer, karşılaştırma, filtre, takas, ekleme)
   './js/mebraIcerik.js', './js/mebraKatkiSozluk.js', './js/mebraBilgiGunluk.js', './js/mebraSohbet.js', // 120/mebran: ürün içeriği, katkı (E-kodu) ve etiket bilgisi
   './js/mebraSenaryo.js', // 120/mebran: senaryo zincirleri ve birbirine bağlı çipler
-  './js/mebraZeka.js', './js/mebraDiyalog.js', './js/mebraGuvenlik.js', './js/mebraAcik.js', './js/mebraAcil.js', './js/mebraYonet.js', './js/mebraGunluk.js', './js/mebraMutfak.js', './js/mebraKutu.js', './js/mebraKutuSec.js', './js/mebraDanisma.js', './js/mebraUretec.js', './js/mebraKomut.js', './js/mebraHesap.js', './js/zeka/model.bin', './js/zeka/bilgi.json', // eğitilmiş anlama modeli, bilgi bankası ve sohbetten yönetim
+  './js/mebraZeka.js', './js/mebraDiyalog.js', './js/mebraBanka.js', './js/mebraSpor.js', './js/mebraEspri.js', './js/mebraGuvenlik.js', './js/mebraAcik.js', './js/mebraAcil.js', './js/mebraYonet.js', './js/mebraGunluk.js', './js/mebraMutfak.js', './js/mebraKutu.js', './js/mebraKutuSec.js', './js/mebraKutuGorsel.js', './js/mebraIcecek.js', './js/mebraOgut.js', './js/mebraSaat.js', './js/mebraDanisma.js', './js/mebraUretec.js', './js/mebraKomut.js', './js/mebraHesap.js', './js/zeka/model.bin', './js/zeka/bilgi.json', // eğitilmiş anlama modeli, bilgi bankası ve sohbetten yönetim
   './js/yemekOnbellek.js',
   './js/bedenSohbet.js',
   './js/rapor.js',
@@ -234,6 +253,7 @@ self.addEventListener('activate', (e) => {
       .then((anahtarlar) => Promise.all(anahtarlar.filter((k) => k.startsWith('denge-') && k !== SURUM).map((k) => caches.delete(k))))
       // 1202/gorsel: çıkarılan ürün fotoğrafları (img/urun/<barkod>.webp, secim/) telefondaki kalıcı önbellekte de kalmasın
       .then(() => caches.open(YEMEK)).then((c) => c.keys().then((l) => Promise.all(l.filter((r) => /\/img\/urun\/(?!tur\/)/.test(r.url)).map((r) => c.delete(r))))).catch(() => {})
+      .then(() => caches.open(MEDYA)).then((c) => c.keys().then((l) => Promise.all(l.filter((r) => r.url.includes('/medya/hareket/') && new URL(r.url).search !== HAREKET).map((r) => c.delete(r))))).catch(() => {})
       .then(() => self.clients.claim()),
   );
 });
@@ -242,6 +262,8 @@ self.addEventListener('activate', (e) => {
 // Sıra 17: gövde ölçülerinin klipleri de (medya/beden/<ölçü>-<tema>…, toplam ~6 MB) DOSYALAR'da değil; ilk yükü
 // şişirmez, her bölgenin klibi o bölge ilk açıldığında iner ve sonra internetsiz oynar.
 const MEDYA = 'kiloa-medya-1';
+// Spor klipleri değişince artar (js/hareketOynat.js MEDYA_SURUM ile aynı): telefondaki eskiler silinir, yenisi ilk izlemede iner
+const HAREKET = '?v=1';
 // 1.16.3: yemek fotoğrafları da kalıcı önbellekte (js/yemekOnbellek.js); önce önbellek, arka planda yenilenir (aynı adla
 // değişen fotoğraf bir sonraki açılışta gelir). Sürüm güncellemesinde silinmez.
 const YEMEK = 'kiloa-yemek-1';
@@ -249,6 +271,12 @@ const YEMEK = 'kiloa-yemek-1';
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // Open Food Facts vb. doğrudan ağa
+  // iPhone takvim hatırlatması (js/takvimHatirlat.js): Takvim yalnız gerçek adresten gelen .ics dosyasını açar. Dosyayı sunucu
+  // değil burası üretir; içerik adresin sorgusunda, ağa hiç çıkmaz.
+  if (url.pathname.endsWith('/kiloa-hatirlatma.ics')) {
+    e.respondWith(new Response(url.searchParams.get('v') || '', { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="kiloa-hatirlatma.ics"' } }));
+    return;
+  }
   // 3B klipler (R6): ilk açılışta indirilmez; açılınca bir kez tamamı alınıp önbelleğe yazılır, parça (Range) istekleri
   // önbellekten 206 ile karşılanır (206 yanıtı önbelleğe yazılamaz).
   if (url.pathname.includes('/medya/')) {

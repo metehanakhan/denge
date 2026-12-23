@@ -32,5 +32,21 @@ test('servis çalışanı kurulur; listedeki her dosya ve 26 madalya önbellekte
     }
     return { eksik, bozuk, madalya };`);
   assert.deepEqual(s, { eksik: [], bozuk: [], madalya: 26 });
+  // Evde spor: klip ve kas haritası ilk izlemede kalıcı önbelleğe girer; sonraki istek (video parçası da) ağa hiç gitmez.
+  // Ağsızlığın kanıtı: önbellekteki kopya işaretlenir, sayfaya sunucudaki değil o işaretli kopya gelir.
+  const spor = await t.js(`for (let i = 0; i < 100 && !navigator.serviceWorker.controller; i++) await new Promise((r) => setTimeout(r, 100));
+    if (!navigator.serviceWorker.controller) return 'sayfa çalışana bağlanmadı';
+    const { klipYolu } = await import('/js/hareketOynat.js'); const id = 'otur-kalk';
+    const klip = new URL('/' + klipYolu(id, 'webm'), location.origin).href, harita = new URL('/' + klipYolu(id + '-harita', 'webp'), location.origin).href;
+    const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.src = klip; document.body.append(v); v.play().catch(() => {});
+    for (let i = 0; i < 150 && !(v.currentTime > 0.2); i++) await new Promise((r) => setTimeout(r, 100));
+    const oynadi = v.currentTime > 0.2; v.remove();
+    const h = (await fetch(harita)).status;
+    const c = await caches.open('kiloa-medya-1'); const bak = async () => [!!(await c.match(klip)), !!(await c.match(harita))].join();
+    let kayitli = await bak(); for (let i = 0; i < 50 && kayitli !== 'true,true'; i++) { await new Promise((r) => setTimeout(r, 100)); kayitli = await bak(); } // yazma yanıttan sonra biter
+    for (const y of [klip, harita]) await c.put(y, new Response('ISARETLI', { headers: { 'Content-Type': 'text/plain' } }));
+    const parca = await fetch(klip, { headers: { Range: 'bytes=0-3' } });
+    return { oynadi, h, kayitli, durum: parca.status, parca: await parca.text(), harita: await (await fetch(harita)).text() };`);
+  assert.deepEqual(spor, { oynadi: true, h: 200, kayitli: 'true,true', durum: 206, parca: 'ISAR', harita: 'ISARETLI' });
   await t.js(`for (const k of await navigator.serviceWorker.getRegistrations()) await k.unregister(); for (const a of await caches.keys()) await caches.delete(a); return 1;`);
 });

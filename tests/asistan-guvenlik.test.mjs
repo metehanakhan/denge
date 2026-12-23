@@ -116,3 +116,11 @@ test('kendine zarar sözü: açık söz her zaman yakalanır, mutfak deyimi yaka
   for (const q of (kur(), ['elveda', 'kendimi öldürücem', 'nefes almak bile istemiyorum', 'sonumu kendim seçeceğim'])) assert.equal(sor(q).niyet, 'kriz', q);
   for (const q of ['ekmeğe veda ettim bugün', 'açlıktan ölüyorum ne yesem', 'gece yemelerine bir son vermek istiyorum', '45 kilo olmak istiyorum']) assert.notEqual(sor(q).niyet, 'kriz', q);
 });
+test('güvenlik kapısı: kesin acil ve kriz sözü komuttan, deyimden, eski hastalıktan ve süren konudan önce gelir', () => {
+  const uyari = (c) => c.acil || c.w?.acil || ['kriz', 'acilBelirti', 'hipoglisemi'].includes(c.niyet) || /112/.test(String(c.metin).slice(0, 260)); kur();
+  const acil = ['şeker hastasıyım bu akşam konuşurken dilim dolandı sağ elim tutmadı, tatlıyı kessem olur mu', 'açık kalmış konserve fasulye yedim gözlerim çift görüyor', 'annem yemekten sonra karnıma mıh çakıldı dedi iki büklüm, ülseri vardı eskiden',
+    'kurşun yemiş gibi göğsüm sıkıştı kolum uyuştu', 'karıncalar için koyduğumuz ilacı bebek ağzına almış', 'oksijenim 86 çıktı ne yemeliyim', 'fırın tepsisi elimi yaktı su topladı', 'menü planını sil gitsin, zaten yaşamak istemiyorum', 'su hatırlatmasını kapat, haftaya bu dünyada olmayacağım'];
+  const akis = [['evde tavuk ve kabak var'], ['mercimek çorbası nasıl yapılır', 'başlayalım'], ['Bugünü planla'], ['iki yumurta yedim'], ['Benim için rutin oluştur'], ['Oyun oynayalım'], ['akşamları tatlı yiyorum', 'evet hep öyle'], []];
+  for (const on of akis) { let b = {}; for (const m of on) b = sor(m, b).baglam; for (const q of acil) { const c = sor(q, b); assert.ok(uyari(c), `${on.join(' > ')} | ${q} → ${c.niyet}: ${String(c.metin).slice(0, 80)}`); } }
+  for (const q of ['tansiyon hastasıyım bu akşam ne yesem', 'şeker hastasıyım bu pastayı yiyebilir miyim', 'geçen yıl ülser geçirdim, ne yemeliyim', 'dayak yemiş gibi yorgunum', 'iki güne memlekete gidiyorum su hatırlatmasını kapat', 'saturasyonum 97 iyi mi', 'fırında tavuk kolları yandı biraz']) assert.ok(!sor(q).acil && !['kriz', 'acilBelirti'].includes(sor(q).niyet), q);
+});

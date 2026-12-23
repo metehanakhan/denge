@@ -7,7 +7,8 @@ import { gunHedefi, gunToplam, plan, suHedefi, adimHedefi, kayitModu } from './c
 import { sayi, ondalikSabit } from './ui.js';
 import { sadelestirZ } from './mebraZeka.js';
 import { besinKalemleri, sayilariCevir } from './mebraKomut.js';
-import { danisma, danismaTakip } from './mebraDanisma.js';
+import { danisma, danismaTakip, kaloriSorusu, aliskanlik } from './mebraDanisma.js';
+import { SAKA_KAPAT, SAKA_AC, kayitSozu } from './mebraEspri.js';
 import { uretec, uretecTakip, kisitOku, haricMetni } from './mebraUretec.js';
 
 const kcal = (x) => `${sayi(Math.round(x))} kcal`;
@@ -278,6 +279,11 @@ export function gunluk(metin, n, s, b, { bugun, saat = 12, X, akista = false, ta
   const serbest = !b.kart && !b.akis && !b.gorusme && !b.rutin && !b.bilmece && !akista;
   // Son hazırlanan menü, liste ya da program ve açık danışma konusu (js/mebraUretec.js, js/mebraDanisma.js) önce gelir
   if (!b.akis && !b.gorusme && !b.rutin && !b.bilmece && !akista && !kayitModu(s.profil) && !(b.yemeSay > 0) && !kusku && !komut) { const t = baglamdan(metin, n, s, b, { X, bugun, saat, ic }); if (t) return t; }
+  if (serbest && !ic && SAKA_KAPAT.test(n)) return c(C('Tamam, şakayı bıraktım; bundan sonra düz konuşuyorum. Canın isterse “şaka yapabilirsin” demen yeter.', { niyet: 'ton', kayit: { tip: 'saka', acik: false }, ciplar: ['Bugün ne yapayım?', 'Kaç kalorim kaldı?', 'Akşama ne yesem?'], adimlar: ['Tonumu değiştirdim'] }));
+  if (serbest && !ic && SAKA_AC.test(n)) return c(C('Oh, sonunda! Ciddi durmaktan işlemcim tutulmuştu 😄 Nerede kalmıştık?', { niyet: 'ton', kayit: { tip: 'saka', acik: true }, ciplar: ['Bugün kaç adım attım?', 'Bugün ne yapayım?', 'Akşama ne yesem?'], adimlar: ['Tonumu değiştirdim'] }));
+  // Kayıt tutmadığını söyleyen kişi: takılma, ardından tek cümlelik kolay yol
+  if (serbest && !ic && !kusku && /(bugun|dun|gunlerdir|hala|yine|iki gundur|uc gundur|kac gundur).{0,30}(yazmadim|kaydetmedim|girmedim|yazamadim|kayit (yok|tutmadim|girmedim)|yazmayi unut|yazmiyorum)|(yazmayi|kaydetmeyi|girmeyi) (hep |yine |surekli )?unut/.test(n) && !/(tahmini|sorma( |$)|normal bir gun|bos (say|birak|gec|kalsin)|isaretle)/.test(n) && kel <= 10) { const e = kayitSozu(s, b, n); return c(C(`${e ? `${e.metin} ` : ''}Dert değil, geriye dönük de yazılır. Aklında kalanı tek cümleyle söyle: “sabah iki yumurta, öğlen mercimek çorbası” gibi; gerisini ben böler, sayarım.`, { niyet: 'kayitUnuttum', ...(e ? { im: e.im } : {}), ciplar: ['Dün ne yedim?', 'Öğün hatırlatması kur', 'Kaç kalorim kaldı?'], adimlar: ['Kaydına baktım'] })); }
+  if (serbest && !ic) { const t = kaloriSorusu(n, s, b, bugun) || aliskanlik(n, s, b, bugun); if (t) return t; }
   if (serbest && !ic && !kusku) { const t = (!komut || b.dn?.tip === 'menu') && uretecTakip(metin, n, s, b, { bugun }) || !komut && danismaTakip(metin, n, s, b, { bugun, saat, tah: genis }) ; if (t) return t; }
   if (serbest && !ic) { const t = takipCoz(metin, n, s, b, { X }); if (t) return t; }
   // Kısa cevaplar: son mesajdaki sorunun ya da çiplerin karşılığı
@@ -328,6 +334,8 @@ export function gunluk(metin, n, s, b, { bugun, saat = 12, X, akista = false, ta
   { const m = metin.replace(/\s+/g, ' ').match(/^\s*(\d+(?:[.,]\d+)?)\s*(\+|-|x|\*|×|\/|÷|artı|eksi|çarpı|bölü|arti|carpi|bolu|kere|defa)\s*(\d+(?:[.,]\d+)?)\s*(kaç|kac|=|eder|kaç eder|kac eder|kaç yapar|kac yapar)?\s*\??\s*$/i); if (m && (m[4] || /[+x*×÷]/.test(m[2]))) { const f = (x) => parseFloat(x.replace(',', '.')); const a = f(m[1]), z = f(m[3]), o = m[2].toLowerCase(); const r = /\+|art/.test(o) ? a + z : /-|eksi/.test(o) ? a - z : /x|\*|×|çarp|carp|kere|defa/.test(o) ? a * z : z ? a / z : null; if (r != null) return c(C(`${sayi(Math.round(r * 100) / 100)}. Kalori toplarken de sorabilirsin; yediğini yazarsan toplamı ben tutarım.`, { niyet: 'islem', ciplar: ['Kaç kalorim kaldı?', 'Bugün ne yapayım?', 'Akşama ne yesem?'] })); } }
   // Tür belirten yemek isteği ("tavuklu bir şeyler öner")
   if (kel <= 7 && /(bir ?sey|yemek|yemegi|oner|yesem|yiyeyim|pisirsem|pisireyim|yapsam|istiyorum|cekti)/.test(n) && !/(tarif|kac|kalori|faydali|zararli|yedim|nasil|neden|mi |mu |ekle|yaz|sil|tatli)/.test(`${n} `)) { const t = TUR.slice(0, 5).find(([re]) => re.test(n)); if (t && !/(^| )(balik|tavuk|et|sebze)[a-z]* (mi|mu)/.test(n)) return d(t[1]); }
+  // "Akşama ne yesem, kalan kalorime uygun bir şey öner": kalan kaloriye göre yemek önerisi (paketli atıştırmalık değil)
+  { const m = !ic && kel >= 5 && kel <= 12 && !/(disari|restoran|lokanta|menu|market|elimde|dolap|evde|kac |\d)/.test(n) && n.match(/(^| )(aksama|oglene|ogle yemegine|kahvaltiya|sabaha) .{0,12}ne (yesem|yiyeyim|yiyebilirim|pisirsem|yapsam)/); if (m && /(oner|uygun|kalori|bir ?sey)/.test(n)) return d(`${{ aksama: 'Akşama', oglene: 'Öğlene', 'ogle yemegine': 'Öğlene', kahvaltiya: 'Kahvaltıya', sabaha: 'Kahvaltıya' }[m[2]]} ne pişireyim?`); }
   // Yorgunluk ya da geç saat + yemek isteği: istek önde
   if (/(yorgun|gec cik|gec kaldim|vaktim yok|halim yok|usen|isten (geldim|ciktim)|canim (sikkin|istemiyor))/.test(n) && TARIF_ISTEK.test(n)) return { devret: `${saat < 11 ? 'Kahvaltıya' : saat < 15 ? 'Öğlene' : 'Akşama'} pratik ne yesem?`, on: 'Yorgunken uğraştırmayan bir şey en iyisi. ' };
   // Plan istekleri
@@ -337,7 +345,7 @@ export function gunluk(metin, n, s, b, { bugun, saat = 12, X, akista = false, ta
     if (MENU.test(n)) return /(hafta|7 gun)/.test(n) ? d('Bir haftalık menü') : /yarin/.test(n) ? d('Yarın için menü') : /(bugun|gunluk)/.test(n) ? d('Bugünü planla') : /(diyet|beslenme)/.test(n) ? c(rutinTaslagi(s, bugun, X)) : d('Diyet listesi oluştur');
     if (PLAN.test(n)) return /(bastan|yeniden|planimi)/.test(n) ? d('Planımı oluştur') : /gunluk|bugun/.test(n) ? d('Günümü planla') : c(planSor(/hafta|7 gun/.test(n)));
   }
-  if (mod === 'n:rutinIste') return c(rutinTaslagi(s, bugun, X));
+  if (mod === 'n:rutinIste' && !/^(gunumu planla|bugunu planla)$/.test(n)) return c(rutinTaslagi(s, bugun, X));
   if (!/(metn|aktar|yapistir|dosya|pdf)/.test(n) && mod === 'n:planSor') return c(planSor(/hafta|7 gun/.test(n)));
   if (mod === 'n:sporIste') return d('Haftalık egzersiz planı');
   // Nasıl gidiyorum, neyi eksik yapıyorum

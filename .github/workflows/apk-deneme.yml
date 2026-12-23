@@ -58,6 +58,7 @@ jobs:
         run: |
           mkdir www
           cp -r index.html privacypolicy.html manifest.webmanifest sw.js css js icons img www/
+          mkdir -p www/medya && cp -r medya/hareket www/medya/  # evde spor klipleri ve görselleri
           rm -rf www/icons/*/android  # mipmap'ler android_hazirla.py ile res/ altına kurulur
           # Güncelleme denetimi bu deponun Releases sayfasını okur.
           sed -i "s#KULLANICI_ADI/denge#${{ github.repository }}#" www/js/surum.js
@@ -84,3 +85,6 @@ jobs:
           cp "$apk" "../${{ steps.surum.outputs.dosya }}.apk"
           "$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)" dump badging "../${{ steps.surum.outputs.dosya }}.apk" | grep -E "^package|targetSdk|launchable"
           unzip -l "../${{ steps.surum.outputs.dosya }}.apk" | tail -1
+          # Evde spor klipleri pakette mi: 56 klip, 168 görsel
+          n=$(unzip -l "../${{ steps.surum.outputs.dosya }}.apk" | grep -c "medya/hareket/.*\.web"); b=$(stat -c %s "../${{ steps.surum.outputs.dosya }}.apk"); echo "::notice::Paket $((b / 1048576)) MB ($b bayt), medya/hareket $n dosya"
+          [ "$n" = 224 ] || { echo "::error::medya/hareket eksik: $n/224"; exit 1; }

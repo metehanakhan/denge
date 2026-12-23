@@ -43,6 +43,8 @@ import * as SG from './mebraSaglik.js'; // sağlık bilgisi, kontroller, uyarı 
 import * as U from './mebraUrun.js'; // 17 Aralık: ürün kataloğu (tanıma, değer, karşılaştırma, filtre, takas, ekleme)
 import * as IC from './mebraIcerik.js'; // 120/mebran: ürün içeriği, katkı (E-kodu) ve etiket bilgisi
 import * as SN from './mebraSenaryo.js'; // 120/mebran: senaryo zincirleri ve birbirine bağlı çipler
+import { uykuSelam } from './mebraSaat.js'; // 1.20.2: gecenin uykusu selamın yanında bir kez
+import * as ESP from './mebraEspri.js'; // 1.20.2: adım, su ve kayıtta takılma, danışmada seyrek espri
 import * as SH from './mebraSohbet.js'; // 120/mebran gece: kimlik ve sohbet, soruyla dönüş (akış), sohbetle plan, ekran anlatımı ve tur
 import './mebraBilgiGunluk.js'; // 120/mebran gece: mikro besin, mit, pişirme, restoran, spor, kafein, alkol ve gündelik yaşam konuları
 // ==== /118/saglik ====
@@ -1548,7 +1550,7 @@ const CEVAP = {
 
   // ---------- Uygulama rehberi ----------
   rehberFoto() { return C('Ölçüm sekmesindeki Fotoğraf kartında "Çek" düğmesine dokun; önden ve yandan çekersin. Fotoğraflar yalnız bu telefonda kalır. İki tarih seçip "Karşılaştır" ile farkı görürsün; ayda bir çekmek yeterli.', { eylemler: [E.foto, E.olcum], adimlar: ['Fotoğraf rehberini açtım'] }); },
-  rehberHatirlatma() { return C('Hatırlatmalar Ayarlar\'da: öğün, su, tartı ve ölçü için saat seçebilirsin. Bildirimler uygulamanın APK sürümünde güvenilir çalışır; tarayıcı sürümünde ayarların saklanır.', { eylemler: [E.hatirlatma], adimlar: ['Hatırlatma rehberini açtım'] }); },
+  rehberHatirlatma() { return C('Hatırlatmalar Ayarlar\'da: öğün, su, tartı ve ölçü için saat seçebilirsin. Bildirimler Android uygulamasında güvenilir çalışır; tarayıcı sürümünde ayarların saklanır.', { eylemler: [E.hatirlatma], adimlar: ['Hatırlatma rehberini açtım'] }); },
   rehberYedek() { return C('Verilerin yalnız bu telefonda. Yedek almak için Ayarlar\'da "Yedek al"a dokun; bir dosya oluşur. Yeni telefonda aynı yerden "Yedekten geri yükle" ile her şey geri gelir. Arada bir yedek almak iyi olur.', { eylemler: [E.yedek, E.daha], adimlar: ['Yedek rehberini açtım'] }); },
   rehberTarti(s) {
     if (kayitModu(s.profil)) return C('Tartını ortadaki + düğmesinden "Tartı" ile yazabilirsin. Hamilelikte tartı sıklığını doktorun önerir.', { eylemler: [E.tarti], adimlar: ['Tartı rehberini açtım'] });
@@ -2146,6 +2148,7 @@ export function kutlamaCevabi(s, { simdi = new Date() } = {}) {
 }
 // Sabah (dünün) ve akşam (bugünün) kısa özeti; "özetleri kapat" ile susar
 export function selamOzeti(s, d, simdi = new Date()) {
+  { const u = uykuSelam(s, {}, '', d.a, d.saat); if (u) return u.metin; } // belirgin çok ya da az uykuda önce o söylenir
   if (d.saat >= 5 && d.saat < 11) {
     const dun = gunDurumu(s, gunEkle(d.a, -1), simdi);
     if (!dun.t.k) return null;
@@ -2162,6 +2165,7 @@ const EVET_SORU = /(?:^|\s)\S*(?:m[ıiuü]|m[ıiuü]s[ıiuü]n|m[ıiuü]y[ıiuü
 const guvenliAcil = (c) => ['kriz', 'yemeSinyali'].includes(c.niyet) || !!c.w?.acil || !!c.acil;
 // Bir kullanıcı mesajına cevap (saf: s ve baglam değişmez). simdi: saat (kalıp seçimi, selam, zaman soruları)
 export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false } = {}) {
+  const ham = metin; // güvenlik kapısı yazılanı olduğu gibi okur; söyleyiş düzeltmesi acil sözü yutmasın
   if (DY.zekaHazir()) metin = soyleyis(acikYaz(DY.siraCoz(metin, baglam), baglam));
   const saat = simdi.getHours();
   const bugun = anahtar(simdi);
@@ -2170,7 +2174,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
   if (DY.zekaHazir()) {
     let e0 = null; const eskiAnla = () => (e0 ||= anla(metin, baglam, s));
     const sx = secici(baglam, saat);
-    const k = DY.karar(metin, s, baglam, { simdi, eskiAnla, X: { ...sx, saat, simdi, ic }, kayitCumlesi });
+    const k = DY.karar(metin, s, baglam, { simdi, ham, eskiAnla, X: { ...sx, saat, simdi, ic }, kayitCumlesi });
     if (k?.devret && !ic) { const r = cevapla(k.devret, s, baglam, { simdi, ic: true }); if (k.on && !r.w?.acil && r.niyet !== 'kriz') r.metin = birimBag(k.on) + r.metin; return k.yoksa && !r.w ? { ...r, ...k.yoksa, w: undefined, eylemler: [] } : r; } // js/mebraYonet.js: aynı iş, bilinen söyleyişle
     if (k?.sonuc) { hazir = { ...k.sonuc, son: sx.son, kul: sx.kul }; a = { niyet: hazir.niyet, motor: 'zeka', puan: 0, v: eskiAnla().v }; } else a = k?.anla || eskiAnla();
   } else a = anla(metin, baglam, s);
@@ -2192,6 +2196,9 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
   sonuc = planKanca(sonuc, s, baglam, metin); // ==== 119/mebran-plan ==== rutin görüşmesi ve plan konusu bağlamı
   sonuc = kutuTak(sonuc, metin, s); // etkileşimli kutu (js/mebraKutuSec.js)
   let m = hazir && (hazir.niyet !== 'bilgi' || hazir.acil) ? sonuc.metin : K.kisalt(sonuc.metin, sonuc.niyet, s); // 118/anlama: s.mebra.uzunluk 'kisa' ise ilk cümle (kartlar aynı)
+  // Mizah (js/mebraEspri.js): bugünün adımı ve suyu kişinin hedefine göre; danışma cevabının sonunda en çok üç cevapta bir
+  const nE = DY.zekaHazir() ? DY.sadeN(metin) : ''; const es = nE && !ic ? ESP.gunSozu(sonuc, nE, s, baglam, { bugun, saat }) || ESP.espriEkle(sonuc.w?.gorsel ? { ...sonuc, w: null } : sonuc, m, nE, s, baglam) : null; if (es) { m = `${m} ${es.metin}`; sonuc = { ...sonuc, metin: m, im: es.im, ...(sonuc.w?.yazi ? { w: { ...sonuc.w, yazi: `${sonuc.w.yazi} ${es.metin}` } } : {}) }; }
+  const us = nE && !ic && ['selam', 'nasilsin'].includes(sonuc.niyet) ? uykuSelam(s, baglam, nE, bugun, saat) : null; if (us) { m = `${m} ${us.metin}`; sonuc = { ...sonuc, metin: m, uykuSoz: bugun, ...(us.im ? { im: us.im } : {}) }; }
   if (m !== sonuc.metin) sonuc.teklif = null; // teklif sorusu kesildiyse "evet" ona bağlanmaz
   if (ara >= 2 && !['kriz', 'yemeSinyali', 'moral', 'hakaret', 'saglik', ...SG.SAGLIK_NIYETLERI].includes(sonuc.niyet)) m = `Seni görmeyeli ${ara} gün oldu. ${m}`;
   const yeni = {
@@ -2218,11 +2225,13 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
     sayac: (baglam.sayac || 0) + 1, sonGun: bugun,
     gorusme: sonuc.gorusme ?? null, dokunus: sonuc.dokunus || baglam.dokunus || [], // ==== 118/diyetisyen ====
     // ==== 119/mebran-plan ==== rutin görüşmesi, son plan konusu (bir tur) ve son güvenlik anı (yoğun mod 30 gün sunulmaz)
-    akis: sonuc.akis ?? null, turEkran: sonuc.turEkran || null, // 120/mebran gece: bekleyen netleştirme ya da görüşme adımı; "Bana göster" ekranı
+    gunPlan: sonuc.gunPlan ?? null, akis: sonuc.akis ?? null, turEkran: sonuc.turEkran || null, // 120/mebran gece: bekleyen netleştirme ya da görüşme adımı; "Bana göster" ekranı
     ...(DY.zekaHazir() ? DY.baglamEki(sonuc, baglam, metin) : {}), // son konu ve takibi, bekleyen onay kartı, yarım komut
     ...(DY.zekaHazir() ? { gkEkle: sonuc.gkEkle || null, gkSpor: sonuc.gkSpor || null, gkHasta: hastaBul(DY.sadeN(metin)) || (sonuc.niyet === 'bilgi' ? baglam.gkHasta : null) || null, sonCevap: String(m || '').slice(0, 400), krizSon: sonuc.niyet === 'kriz' ? { yakin: /^Anlattıkların ciddi/.test(m), model: !!sonuc.model, tur: 0 } : !sonuc.krizBitti && baglam.krizSon && (baglam.krizSon.tur || 0) < 2 ? { ...baglam.krizSon, tur: (baglam.krizSon.tur || 0) + 1 } : null } : {}),
     // Son hazırlanan menü/liste/program ya da danışma konusu: devam cümlesi için iki tur daha durur; eski tarif önerisi de aynı listeye girer
     dn: sonuc.dn || (sonuc.w?.tip === 'tarif' && sonuc.gosterilen?.length ? { tip: 'tarifler', kler: sonuc.gosterilen.slice(0, 6), ks: {}, ogun: sonuc.w.ogun || 'ana' } : baglam.dn && (baglam.dn.yas || 0) < 2 && !sonuc.w?.acil ? { ...baglam.dn, yas: (baglam.dn.yas || 0) + 1 } : null), dnSon: sonuc.dnSon || null,
+    uykuSoz: sonuc.uykuSoz || baglam.uykuSoz || null, // gecenin yorumu selamda günde bir kez
+    esp: sonuc.im ? [...(baglam.esp || []), sonuc.im].slice(-24) : baglam.esp || [], espAra: sonuc.im ? 0 : (baglam.espAra ?? 2) + 1, hassas: ['kriz', 'yemeSinyali', 'moral'].includes(sonuc.niyet) || (nE && ESP.hassasMi(nE)) ? 3 : Math.max(0, (baglam.hassas || 0) - 1), // mizah (js/mebraEspri.js)
     rutin: sonuc.rutin ?? null, plan: sonuc.planBag || null, guvenlikGun: ['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? bugun : baglam.guvenlikGun || null,
   };
   // 118/anlama: her cevabın ardından en az üç takip sorusu (niyetin kendi çipleri, eksikse EK_CIP, sonra kişisel öneriler);
@@ -2245,6 +2254,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
     niyet: sonuc.niyet, alan: yeni.alan, motor: a.motor, puan: a.puan,
     metin: birimBag(m), kartlar: (sonuc.kartlar || []).map((k) => ({ ...k, ...(k.neden ? { neden: birimBag(k.neden) } : {}), ...(k.alt ? { alt: birimBag(k.alt) } : {}) })),
     ciplar, eylemler: (sonuc.eylemler || []).slice(0, 2), adimlar: (sonuc.adimlar || []).slice(0, 5).map(birimBag), tepki: sonuc.tepki || null, kayit: sonuc.kayit || null,
+    ...(sonuc.danismaKonu ? { danismaKonu: sonuc.danismaKonu } : {}), // { konu, alt }: danışmada bulunan konu; görselli kutu buna göre seçilir
     w: sonuc.w || null, neden: sonuc.neden || null, baglam: yeni, tur: sonuc.tur || null, islem: sonuc.islem || null, // 120/mebran gece: tur (kiloa:mebranTur)
     // ==== 119/mebran-plan ==== güvenlik anı (Planım yoğun mod koşulu son 30 günü s.mebra.sinyaller'den okur; sinyalUygula)
     ...(['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? { sinyal: { tur: sonuc.niyet, t: simdi.getTime() } } : {}),
@@ -2311,6 +2321,7 @@ export const kullaniciMesaji = (metin) => ({ k: 's', m: String(metin).slice(0, 4
 // Mebra ayarı (özetler) ya da beden kaydı
 export function kayitUygula(s, k) {
   if (k?.tip === 'ayar') { s.mebra = { ...(s.mebra || {}), ozetKapali: !!k.ozetKapali }; return; }
+  if (k?.tip === 'saka') { s.mebra = { ...(s.mebra || {}), saka: !!k.acik }; return; } // "ciddi ol" / "şaka yapabilirsin"
   if (A.anlarKayit(s, k)) return; // 1.17: hedef kıyafet, ruh hâli
   if (K.anlasilmayanUygula(s, k) || K.uzunlukUygula?.(s, k)) return; // 118/anlama: anlaşılmayanlar listesi, cevap uzunluğu
   if (SG.kayitUygula(s, k)) return; // ==== 118/saglik ==== görülen sağlık dersleri

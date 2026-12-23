@@ -517,7 +517,7 @@ export function haftaBaslangicKarti(a = anahtar()) {
   if (!h) return '';
   // K8 (Bugün ≤ 120 kelime, yolculuk-15 = 3. haftanın ilk günü): haftanın amacı Bugün'de yazılmaz, "Haftanın planı" alt
   // sayfasında (gorevKarti) tam yazar. Kartın tamamı dokunulabilir; X en yakın öğe olduğu için kapatma ayrı kalır.
-  return kocKarti({ seviye: 'bilgi', simge: 'program', ust: `${h.no}. hafta`, baslik: `${esc(h.ad)} başlıyor`, sinif: 'kk-dokun',
+  return kocKarti({ seviye: 'bilgi', simge: 'baslangic', ust: `${h.no}. hafta`, baslik: `${esc(h.ad)} başlıyor`, sinif: 'kk-dokun',
     kapatilabilir: `data-hafta-kapat="${h.no}"`, veri: `data-hafta-baslangic data-hafta-plan="${h.no}" role="button" tabindex="0" aria-label="${esc(h.ad)}: haftanın planı"` });
 }
 export function haftaGoruldu(no) {
@@ -569,7 +569,7 @@ export function programBitisSecenek(a = anahtar()) {
   const kutular = b.kayitModu ? [rakam(b.kayit, '/ 28 gün', 'kayıt'), rakam(b.tamam, 'gün', 'tamamlandı')]
     : [b.kilo != null ? rakam(isaretli(b.kilo), 'kg', 'trend') : rakam(b.kayit, '/ 28 gün', 'kayıt'),
       b.bel != null ? rakam(isaretli(b.bel), 'cm', 'bel') : rakam(b.tamam, 'gün', 'tamamlandı')];
-  return { seviye: 'bilgi', simge: 'program', ust: 'Bir ayda ne değişti', baslik: 'Programı bitirdin', sinif: 'program-bitis',
+  return { seviye: 'bilgi', simge: 'baslangic', ust: 'Bir ayda ne değişti', baslik: 'Programı bitirdin', sinif: 'program-bitis',
     metin: b.kayitModu ? `28 günün ${b.kayit} gününde yazdın. Kayıtların doktorunla konuşurken işine yarar.`
       : `28 günün ${b.kayit} gününde yazdın. Bundan sonra haftalık rutin: her gün tartı ve kayıt, iki haftada bir ölçü.`,
     gorsel: `<div class="ikili-rakam kucuk">${kutular.join('')}</div>`, kapatilabilir: 'data-program-bitti-kapat',
@@ -785,7 +785,7 @@ export function gorevSatiri(a, saat = new Date().getHours(), { simdi = Date.now(
   if (gorevKacti(g, a, durumlar[i])) {
     const yarin = gununGorevleri(gunEkle(a, 1));
     return `<section class="kart gorev-kart gorev-satir kacti" data-gorev-kacti>${gg.gorevler.map((_, x) => (durumlar[x] ? gorevKutusu(gg, a, x, true, false) : '')).join('')}
-      <div class="gk simdi" style="--gk:${SIMGELER.gizlilik.r2}"><span class="gs-simge">${simgeKutusu('program', 40)}</span>
+      <div class="gk simdi" style="--gk:${SIMGELER.gizlilik.r2}"><span class="gs-simge">${simgeKutusu('baslangic', 40)}</span>
       <button class="esnek gs-metin" data-program><span>${yarin ? `Yarın: ${esc(yarin.baslik)}` : `${biten}/${n} tamam`}</span><b>Bugün olmadı, yarın yine</b></button><i class="gk-ok" aria-hidden="true">${ikon('sag', 'k')}</i></div></section>`;
   }
   // 119/bugun: ayrı "Nasıl?" düğmesi yok. Anlatımı (ya da günün notu) henüz görülmemiş görevde metne ilk dokunuş
@@ -812,7 +812,7 @@ const GOREV_SIMGE = {
 };
 export function gorevSimgesi(g) {
   const tur = (x) => (x?.startsWith('kart:') ? 'kartlar' : x?.startsWith('tanis:') ? 'yardim' : GOREV_SIMGE[x]);
-  return tur(g?.eylem) || tur(g?.kontrol) || 'program';
+  return tur(g?.eylem) || tur(g?.kontrol) || 'baslangic';
 }
 
 // Günün madalyası (22 Aralık, kullanıcı: "hepsi bitince"yi baştan): altın tırtıklı kenar, lacivert mine, ortada ayın günü;

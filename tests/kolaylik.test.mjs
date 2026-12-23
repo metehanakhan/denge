@@ -16,7 +16,7 @@ globalThis.document = { querySelector: () => null, querySelectorAll: () => [], a
 
 const S = await import('../js/store.js');
 const Y = await import('../js/yemekSec.js');
-const { sonHareketler } = await import('../js/sayfalar.js');
+const { sonHareketler } = await import('../js/elleGiris.js');
 const oku = (y) => readFileSync(new URL('../' + y, import.meta.url), 'utf8');
 const bugun = S.anahtar();
 
@@ -62,13 +62,14 @@ test('hareket: son yapılanlar yeniden eskiye, tekrarsız, süresiyle', () => {
 
 test('ana eylem yapışkan: porsiyon, hareket, hızlı kalori ve kendi yemeğin', () => {
   assert.equal((oku('js/yemekSec.js').match(/eylem-alt/g) || []).length, 3);
-  assert.match(oku('js/sayfalar.js'), /class="satir eylem-alt"[\s\S]{0,200}data-kaydet/);
+  assert.match(oku('js/elleGiris.js'), /class="eylem-alt eg-alt"[\s\S]{0,300}data-kaydet/);
   assert.match(oku('css/app.css'), /\.sayfa-govde > \.eylem-alt \{ position: sticky; bottom: calc\(-1 \* var\(--b-5\)/);
 });
 
 test('her ekleme ve silme bildiriminde Geri al var', () => {
   for (const [dosya, kaliplar] of [
-    ['js/sayfalar.js', [/bildir\('Tartı silindi', \{ geriAl/, /kg kaydedildi`, \{ geriAl/, /silindi`, \{ geriAl/, /kopyalandı`, \{ geriAl/]],
+    ['js/sayfalar.js', [/kopyalandı`, \{ geriAl/]],
+    ['js/elleGiris.js', [/bildir\('Tartı silindi', \{ geriAl/, /kg kaydedildi`, \{ geriAl/, /silindi`, \{ geriAl/, /adım kaydedildi`, \{ geriAl/]],
     ['js/hizliEkle.js', [/ml su eklendi`, \{ geriAl/]],
     ['js/views/ogunler.js', [/kalem eklendi, [^`]*`, \{ geriAl/, /Şablon silindi', \{ geriAl/]],
   ]) for (const k of kaliplar) assert.match(oku(dosya), k, dosya);
@@ -82,7 +83,7 @@ test('Araçlar: ayarların üstünde, dokuz kutu, arama satır sınıfıyla bulu
 });
 
 test('ilk tartı geri alınınca profildeki kilo eski hâline döner', () => {
-  assert.match(oku('js/sayfalar.js'), /s\.profil\.kilo = s\.tarti\.at\(-1\)\?\.kg \?\? kilo;/);
+  assert.match(oku('js/elleGiris.js'), /s\.profil\.kilo = s\.tarti\.at\(-1\)\?\.kg \?\? kilo;/);
 });
 
 test('küçük ikon ailesi: kullanılan her ad çizili, dolgulu gövde ve dolu ayrıntı css ile gelir', async () => {

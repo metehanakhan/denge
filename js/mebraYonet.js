@@ -177,6 +177,10 @@ const EKRAN = {
   adimYaz: { ad: 'Adım yaz', ac: async () => (await import('./sayfalar.js')).adimAc() },
   antrenman: { ad: 'Antrenmanı başlat', ac: async () => (await import('./antrenmanEkran.js')).antrenmanAc() },
   hareketKartlari: { ad: 'Hareket kartları', ac: async () => (await import('./antrenmanEkran.js')).hareketKartlariAc((await import('./antrenman.js')).antrenmanHaftasi() || 1) },
+  // Evde spor (js/sporEkran.js): düğmeler yalnız js/mebraSpor.js listeyi okuyabildiyse çıkar
+  evdeSpor: { ad: 'Evde sporu aç', ac: async () => (await import('./sporEkran.js')).sporAc() },
+  hazirAntrenman: { ad: 'Antrenmanı aç', ac: async (e) => (await import('./sporEkran.js')).hazirAntrenmanAc(e.id) },
+  hareketDetay: { ad: 'Hareketi izle', ac: async (e) => { const h = (await import('./antrenmanKutuphane.js')).hareketBul(e.id); (await import('./antrenmanEkran.js')).hareketDetayAc({ hedef: h.tur === 'sure' ? 30 : 10, ...h }); } },
   saglik: { ad: 'Sağlık bölümü', ac: () => git('vucut?bolum=saglik') },
   beden: { ad: 'Beden bölümü', ac: () => git('vucut?bolum=beden') },
   saglikForm: { ad: 'Sağlık kaydı', ac: async (e) => (await import('./saglikEkran.js')).saglikAc(e.ne) },
@@ -555,6 +559,7 @@ const SOYLEYIS = [
   [/^(kalca|gogus|boyun|bacak) (olcu[a-z]* )?(nereden|nasil) (al(acagim|ayim|irim|inir)|olc[a-z]*)$/, (m) => `${{ kalca: 'Kalça', gogus: 'Göğüs', bacak: 'İç bacak', boyun: 'Boyun' }[m[1]]} ölçüsü nereden alınır`],
   [/^uygulamayi (bana )?(bastan |yeniden )?(tanit|gezdir)[a-z]*( bana)?( gezdir)?$/, 'Tanıtım turunu yeniden başlat'],
   [/^oru(ctan|cumdan) vazgec(tim|iyorum)$/, 'Orucu iptal et, kaydetme'],
+  [/^(jean|kot|pantolon)[a-z]* esnemi[a-z]* (kumas[a-z]* )?(ayar[a-z]* )?(degistir|duzelt|ayarla)$/, 'Pantolon kumaşım esnemez olsun'],
   [/^kumas(i|im|imi) esnek (olarak )?(ayarla|yap|olsun)$/, 'Pantolon kumaşım esnek olsun'],
   [/^(cay|kahve) (\d+|bir|iki|uc) (bardak |fincan )?sayaca ekle$|^(\d+|bir|iki|uc|dort) (bardak |fincan )?(cay|kahve) (ictim )?sayaca ekle$/, (m) => `${(m[1] || m[6]) === 'cay' ? 'Çay' : 'Kahve'} sayacına ${m[2] || m[4]} ekle`],
   [/^(.+?)(y?i|y?u) favori(m|ler(im)?e)? (yap|al)$/, (m, h) => `${h.trim().split(/\s+/).slice(0, -2).join(' ')} favorilerime ekle`],

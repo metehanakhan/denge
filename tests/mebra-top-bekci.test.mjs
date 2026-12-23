@@ -219,3 +219,11 @@ test('hareket azaltma açılınca kurtarma topu durağan ve köşede bırakır',
   assert.deepEqual(M.konumu(), { ...KOSE, s: 1 });
   azalt = false;
 });
+
+test('büyük yazıda köşe: altta düğme varsa yukarıda boş yere kayar, boşsa yerinde kalır, yer yoksa kaymaz', () => {
+  const taban = { x: 338, y: 767, s: 1 }, kutu = (left, top, w, h) => ({ left, top, right: left + w, bottom: top + h });
+  assert.equal(M.kaymaBul(taban, []), 0);
+  const arti = kutu(346, 748, 34, 34), k = M.kaymaBul(taban, [arti]); assert.ok(k > 40 && k <= 90, String(k));
+  assert.equal(M.kaymaBul(taban, [arti], k + 12), k + 12, 'şimdiki yer boşsa korunur');
+  assert.equal(M.kaymaBul(taban, [kutu(330, 300, 70, 520)]), 0, 'yer yoksa köşede kalır');
+});

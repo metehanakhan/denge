@@ -5,7 +5,7 @@ import { ortak } from './ortak.js';
 import { ikon, esc, tarihYaz, gunAdi, tarihSatiri, bildir, tumSayfalariKapat, temaUygula, canlandir, acikKatmanVar, devamiDuzenle, simgeYolu, simgeUygula, takvimAc } from './ui.js';
 import * as bugun from './views/bugun.js';
 import { programHazirla, kotuGunMu } from './program.js';
-import { platform, yerel, hataDinle } from './surum.js';
+import { platform, yerel, iphoneWeb, hataDinle } from './surum.js';
 import { seriDurumu } from './calc.js';
 import { sekmeSimgesi, harfKutusu } from './simgeler.js';
 import { bildirimleriBaslat } from './bildirim.js';
@@ -311,6 +311,9 @@ const bostaIken = window.requestIdleCallback || ((f) => setTimeout(f, 1500));
 bostaIken(() => Object.values(ROTALAR).forEach((r) => gorunumYukle(r).catch(() => {})), { timeout: 5000 });
 // Markalı paketli ürünler (js/paketli.js) ilk çizimden sonra, boşta: Öğünler'deki ürünler ve arama hazır olsun
 bostaIken(() => paketliYukle().catch(() => {}), { timeout: 8000 });
+
+// iPhone'da web sürümü: ana ekrana ekleme anlatımı (yalnız orada iner)
+if (iphoneWeb()) import('./iphone.js').then((m) => m.iphoneBaslat()).catch(() => {});
 
 // Çevrimdışı çalışma ve kalıcı depolama.
 const yerelTest = ['localhost', '127.0.0.1'].includes(location.hostname);

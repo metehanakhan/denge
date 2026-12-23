@@ -35,6 +35,8 @@ const yol = {
   indir: '<path d="M12 3.8v10.8M7.6 10.3l4.4 4.4 4.4-4.4M4 16.3v.9a3.3 3.3 0 0 0 3.3 3.3h9.4a3.3 3.3 0 0 0 3.3-3.3v-.9"/>',
   yukle: '<path d="M12 14.7V3.9M7.6 8.3 12 3.9l4.4 4.4M4 16.3v.9a3.3 3.3 0 0 0 3.3 3.3h9.4a3.3 3.3 0 0 0 3.3-3.3v-.9"/>',
   kopya: '<rect class="ik-y" x="8.5" y="8.5" width="12" height="12" rx="3.6"/><path d="M5.6 15.4a2.6 2.6 0 0 1-2.1-2.6V7A3.5 3.5 0 0 1 7 3.5h5.8a2.6 2.6 0 0 1 2.6 2.1"/>',
+  oynat: '<path class="ik-y" d="M8 5.6v12.8a1 1 0 0 0 1.5.9l10.2-6.4a1 1 0 0 0 0-1.8L9.5 4.7A1 1 0 0 0 8 5.6z"/>',
+  duraklat: '<rect class="ik-y" x="6" y="5" width="4.4" height="14" rx="1.6"/><rect class="ik-y" x="13.6" y="5" width="4.4" height="14" rx="1.6"/>',
   tamam: '<path d="m5.5 12.7 4.3 4.3 8.7-9.3"/>',
   ampul: '<path class="ik-y" d="M12 3.2a6.3 6.3 0 0 0-3.8 11.3c.7.6 1.1 1.3 1.1 2.1v.2h5.4v-.2c0-.8.4-1.5 1.1-2.1A6.3 6.3 0 0 0 12 3.2z"/><path d="M10.2 20.5h3.6"/>',
   ayar: '<path d="M4 8h6M16 8h4M4 16h3M13 16h7"/><circle class="ik-y" cx="13" cy="8" r="2.8"/><circle class="ik-y" cx="10" cy="16" r="2.8"/>',

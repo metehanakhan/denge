@@ -1,6 +1,7 @@
 """Ö TUR 1: hareket.py çekimlerini uygulamaya paketler.
 
 tools/manken/cikti/hareket/<cins>-<hareket>-<k>.png (k = 0 … 6) →
+UYARI (1.20.2): bu şeritler uygulamadan çıktı, yerine medya/hareket/ klipleri var (tools/hareket/). Betik yalnız kayıt için duruyor.
   img/hareket/<cins>-<hareket>.webp      film şeridi: 7 kare yan yana (uygulama CSS steps ile oynatır)
   img/hareket/<cins>-<hareket>-a.webp    ilk kare (başlangıç; boyut ve azaltılmış hareket)
   img/hareket/<cins>-<hareket>-b.webp    son kare (bitiş; özet küçük görseli, hikâye kartları)
