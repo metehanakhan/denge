@@ -1580,7 +1580,9 @@ export async function fotoKaynaklariAc() {
       <div class="liste">${sirala([...kisi.entries()]).map(([k, l]) => { const [f, kay] = k.split('|'); return satir(f, l.join(', '), esc(kay)); }).join('')}</div>
       <p class="ikincil kucuk">"Temsilî" yazan görselleri biz çizdik: yemeğin genel hâlini gösterir.</p>
       <p class="ikincil kucuk">Fotoğrafı henüz bulunmayan yemeklerde tabak çizimi görürsün.</p>
-      <p class="ikincil kucuk">Paketli ürünlerin görselleri temsilîdir: ürünün paketini değil, türünü gösterir. Çoğunu biz çizdik, kalanı yukarıdaki fotoğraflardan hazırlandı. Etiket değerleri Open Food Facts katkıcılarından (openfoodfacts.org), Open Database License (ODbL).</p>`,
+      <p class="ikincil kucuk">Paketli ürünlerin görselleri temsilîdir: ürünün paketini değil, türünü gösterir. Çoğunu biz çizdik, kalanı yukarıdaki fotoğraflardan hazırlandı. Etiket değerleri Open Food Facts katkıcılarından (openfoodfacts.org), Open Database License (ODbL).</p>
+      <h3>Spor görüntüleri</h3>
+      <div class="liste" data-spor-kaynak>${satir('BodyParts3D', 'Kas haritaları', `© The Database Center for Life Science, ${dis('https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html', 'CC BY 4.0')}, değiştirildi`)}${satir('Microsoft Rocketbox', 'Antrenörler', `Copyright (c) 2020 Microsoft, ${dis('https://github.com/microsoft/Microsoft-Rocketbox', 'MIT')}`)}</div>`,
   });
 }
 

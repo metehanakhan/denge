@@ -99,3 +99,9 @@ test('kadın ve erkek klipleri, durağan kareleri ve kas haritaları eksiksiz; t
   assert.ok(top < 16e6, `${top}`);
   assert.match(oku('js/hareketOynat.js'), /cinsiyet === 'k' \? 'k' : 'e'/);
 });
+
+test('atıf uygulamanın içinde: kaynaklar sayfası kas haritasının (CC BY 4.0) ve antrenörlerin (MIT) sahibini, lisansını ve değişikliği yazar', async () => {
+  const { readFileSync } = await import('node:fs');
+  const k = readFileSync(new URL('../js/yemekGorsel.js', import.meta.url), 'utf8').split('export async function fotoKaynaklariAc')[1].split('\n}\n')[0];
+  for (const x of ['BodyParts3D', '© The Database Center for Life Science', "'CC BY 4.0')}, değiştirildi", 'https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html', 'Microsoft Rocketbox', 'Copyright (c) 2020 Microsoft']) assert.ok(k.includes(x), x);
+});
