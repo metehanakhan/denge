@@ -70,7 +70,7 @@ test('hikâyede sayfa parmakla gelir, bırakınca geçer; aşağı çekince kü�
 });
 
 test('gezgin yeni gelen adımda yürür, yolu şerit şerit çizilir ve durunca silinir; ile varınca kazık çakılır, bir daha çakılmaz', { skip: atla, timeout: 90000 }, async () => {
-  await ac(); await bekle(1200); const kazik = () => js("return [document.querySelectorAll('.tt-g-zemin.on .tt-kazik').length, document.querySelectorAll('.tt-g-kazik').length, document.querySelectorAll('.tt-g-iz').length]"), kisi = () => js("return !!document.querySelector('.tt-g-sen .tt-gezgin canvas')");
+  await ac('s.turkiye.yol.km = s.turkiye.yol.uz - 20; r.goruldu(s);'); await bekle(1200); const kazik = () => js("return [document.querySelectorAll('.tt-g-zemin.on .tt-kazik').length, document.querySelectorAll('.tt-g-kazik').length, document.querySelectorAll('.tt-g-iz').length]"), kisi = () => js("return !!document.querySelector('.tt-g-sen .tt-gezgin canvas')");
   assert.equal(await kisi(), true); assert.deepEqual(await kazik(), [0, 1, 0]); const a = await nokta();
   await js("const { store, anahtar } = await import('/js/store.js'), r = await import('/js/turkiyeTur.js'); store.guncelle((s) => { s.gunler[anahtar()].adim = 1369 + Math.ceil((s.turkiye.yol.uz - s.turkiye.yol.km + 0.4) / r.adimBoyu(s.profil)); r.isle(s, anahtar()); s.turkiye.varis = null; }); return 1;");
   let iz = 0, cakilan = 0; for (let i = 0; i < 60 && !(iz && cakilan); i++) { await bekle(150); const k = await kazik(); iz ||= k[2]; cakilan ||= k[1] > 1 || (k[0] === 1 && k[1] === 1); } assert.ok(iz, 'yürürken iz'); assert.ok(cakilan, 'kazık çakılıyor');

@@ -60,7 +60,7 @@ export function gezintiKur(kutu, { durum, onResim, onBasla, basKm = null, yeniKa
   hareketli = () => !bitti && (!!anim || !!yuruyen || parmak.size > 0);
   const pin = new Map(), sen = { el: Object.assign(document.createElement('i'), { className: 'tt-g-sen', innerHTML: `<svg class="tt-h" viewBox="-24 -24 48 48" aria-hidden="true"><g class="tt-sen">${SEN}</g></svg>` }) }; pinler.append(sen.el);
   // Gezgin (js/turkiyeGezgin.js): dururken sakince bekler, yeni gidilen yolu yürüyerek alır. Yürürken yol onun arkasından küçük bir tuvale boyanır
-  let gezgin = null, gezginCins = '', yuruyen = null, bekleyis = 0, yolIzi = null, izKutu = null, tutulan = basKm, gizliKazik = new Set(yeniKazik); const kaziklar = []; let ucKazik = null; // ucKazik: gezginin ayak ucundaki kazık (onun önünde durur).  tutulan: yürüyüş başlayana kadar haritada gösterilen eski km. izKutu: yürünen yolun üstüne resim konmaz (varınca resimler yer değiştirmesin)
+  let gezgin = null, gezginCins = '', yuruyen = null, bekleyis = 0, yolIzi = null, izKutu = null, tutulan = basKm, gizliKazik = new Set(yeniKazik); const kaziklar = []; let ucKazik = null, elde = false; // elde: kullanıcı haritayı başka yere götürdü, yürüyüş haritayı elinden almaz. ucKazik: gezginin ayak ucundaki kazık (onun önünde durur).  tutulan: yürüyüş başlayana kadar haritada gösterilen eski km. izKutu: yürünen yolun üstüne resim konmaz (varınca resimler yer değiştirmesin)
   const gosterilenKm = () => (yuruyen?.km0 ?? tutulan ?? d.km);
   function gezginAyarla() {
     if (!d.gezgin || d.gezgin === gezginCins) return; gezginCins = d.gezgin; const g = gezginKur(d.gezgin, { sakin: azHareket() });
@@ -192,7 +192,7 @@ export function gezintiKur(kutu, { durum, onResim, onBasla, basKm = null, yeniKa
   const ayni = () => on && !kirli && on.v.x === v.x && on.v.y === v.y && on.v.u === v.u;
   // Hareket durunca (parmak basılı beklerken de) ayrıntı gelir
   const durunca = () => { if (bitti || anim || yuruyen?.takip) return; if (ayni()) adlariGoster(true); else ciz(); };
-  function git(q) { v = q; if (!kare) kare = requestAnimationFrame(uygula); clearTimeout(bekci); bekci = setTimeout(durunca, 170); }
+  function git(q) { elde = true; v = q; if (!kare) kare = requestAnimationFrame(uygula); clearTimeout(bekci); bekci = setTimeout(durunca, 170); }
   const dur = () => { cancelAnimationFrame(anim); anim = 0; };
   // Tek canlandırma: her karede v'yi yazar, bitince ayrıntı gelir
   let varis = null; // süren geçişin sonu: artıya art arda basınca oradan devam eder
@@ -237,7 +237,7 @@ export function gezintiKur(kutu, { durum, onResim, onBasla, basKm = null, yeniKa
   async function yolaKoyul(kmBas, yeni) {
     if (!d?.gezgin || azHareket() || yuruyen) return false;
     const dugum = d.yol.duraklar.filter((x) => yeni.has(x.k) && x.km <= d.km + 1e-6), yol = d.km - kmBas >= 0.5;
-    if (!yol && !dugum.length) return false;
+    if ((!yol && !dugum.length) || elde) return false;
     try { await gezginHazirla(d.gezgin); if (!gezgin) { gezginAyarla(); await new Promise((r) => setTimeout(r, 60)); } await gezgin.yurumeyeHazir(); } catch { return false; }
     if (bitti || parmak.size || yuruyen) return false;
     izleriSil();
@@ -356,7 +356,7 @@ export function gezintiKur(kutu, { durum, onResim, onBasla, basKm = null, yeniKa
   // Klavyeyle ekran dışındaki resme gelince harita oraya kayar
   pinler.addEventListener('focusin', (e) => { const p = pin.get(e.target.closest('[data-durak]')?.dataset.durak); if (!p || parmak.size || !e.target.matches(':focus-visible')) return; const x = (p.q.x - v.x) / v.u + W / 2 + p.q.dx, y = (p.q.y - v.y) / v.u + H / 2 + p.q.dy; if (x < 24 || y < 24 || x > W - 24 || y > H - 60) uc({ u: v.u, x: p.q.x, y: p.q.y }, 260); });
   kutu.addEventListener('click', (e) => {
-    if (e.target.closest('[data-yerim]')) { titret(6); uc(ev()); alan.focus({ preventScroll: true }); }
+    if (e.target.closest('[data-yerim]')) { titret(6); elde = false; uc(ev()); alan.focus({ preventScroll: true }); }
     else if (e.target.closest('[data-yakin]')) uc(yakinlas(simdi(), simdi().u / 1.7), 320); else if (e.target.closest('[data-uzak]')) uc(yakinlas(simdi(), simdi().u * 1.7), 320);
   });
 
