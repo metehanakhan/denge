@@ -313,7 +313,7 @@ test('C19: "Haftalık menü" ve "Hafif tarifler" tek satır (nowrap)', async () 
   assert.match(CSS, /\.menu-ikili \.dugme \{ white-space: nowrap;/);
 });
 
-test('C20 (K3): sağ blok "992 yenen · 1.960 hedef"; dar ekranda alta iner (taşmaz)', async () => {
+test('C20 (K3): sağ blok "992 yenen" ve "1.960 hedef", arada nokta yok; dar ekranda alta iner (taşmaz)', async () => {
   assert.match(CSS, /\.ogun-ozet \.oo-ust \{ display: flex; flex-wrap: wrap;/);
   assert.match(CSS, /\.oo-sag\.oo-ikili \{[^}]*margin-left: auto/);
   assert.match(readFileSync(join(KOK, 'tools', 'tasma-denetimi.mjs'), 'utf8'), /4-haneli-kalan/, 'taşma denetiminde 4 haneli kalan senaryosu');
@@ -321,7 +321,7 @@ test('C20 (K3): sağ blok "992 yenen · 1.960 hedef"; dar ekranda alta iner (ta�
   const h = ciz(ogunler);
   const pl = calc.plan();
   const t = calc.gunToplam(anahtar());
-  assert.match(h, new RegExp(`class="oo-sag oo-ikili"><span><b>${ui.sayi(t.k).replace('.', '\\.')}</b> yenen</span><span class="oo-ayrac" aria-hidden="true">·</span><span><b>${ui.sayi(calc.gunHedefi(anahtar(), pl)).replace('.', '\\.')}</b> hedef</span>`));
-  assert.ok(!/yenen, hedef/.test(h));
+  assert.match(h, new RegExp(`class="oo-sag oo-ikili"><span><b>${ui.sayi(t.k).replace('.', '\\.')}</b> yenen</span> <span><b>${ui.sayi(calc.gunHedefi(anahtar(), pl)).replace('.', '\\.')}</b> hedef</span>`));
+  assert.ok(!/yenen, hedef/.test(h) && !h.includes('oo-ayrac'));
   assert.match(CSS, /\.oo-sag\.oo-ikili \{[^}]*white-space: nowrap/);
 });

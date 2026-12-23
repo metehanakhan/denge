@@ -1978,7 +1978,7 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .oo-sag { text-align: right; }
 .oo-sag b { display: block; font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .oo-sag > span { font-size: .8125rem; color: var(--metin-2); }
-.oo-sag.ogrenme > .oo-soluk { color: var(--soluk); } /* Sıra 2 / T5: öğrenme haftasında da oo-ikili: "3 öğün · Hedef 2. haftada (≈N)" tek satır, sağda */
+.oo-sag.ogrenme > .oo-soluk { color: var(--soluk); } /* Sıra 2 / T5: öğrenme haftasında da oo-ikili: "3 öğün" ve "Hedef 2. haftada (≈N)" tek satır, sağda */
 /* C20: "992 yenen · 1.960 hedef" tek satır */
 .oo-sag.oo-ikili { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; margin-left: auto; font-size: .8125rem; color: var(--metin-2); }
 .oo-sag.oo-ikili b { display: inline; font-size: 1.0625rem; color: var(--metin); }
@@ -7238,3 +7238,8 @@ button.mb-kars-ad { border: 0; background: none; padding: 0; text-align: left; f
 .gk.simdi .gs-metin span { white-space: normal; } .gk.simdi .gs-metin i { white-space: nowrap; }
 @media (max-width: 350px) { .kutu-ikili .kutu-bas { gap: 6px; } .kutu-ikili .kutu-bas > .simge-kutu { width: 24px; height: 24px; } .kutu-ikili .kutu-adim .kutu-deger { font-size: min(1.375rem, 6.4vw); } .kutu-ikili .kutu-adim .kutu-deger .birim { font-size: min(.6875rem, 3.1vw); margin-left: 1px; } }
 @media (max-width: 330px) { .kutu-ikili .kutu-bas { gap: 5px; font-size: min(.75rem, 3.5vw); } .kutu-ikili .kutu-bas > .simge-kutu { width: 20px; height: 20px; } }
+/* Kilo sahnesi: büyük yazıda haftalık değişim rozeti kenar boşluğunu aşmaz; sığmazsa alta iner */
+.gok .sh-soz { flex-wrap: wrap; } .gok .sh-soz :is(b > small, b + small) { font-size: min(1.125rem, 4.5vw); } .gok .sh-soz .rozet { font-size: min(var(--y-12), 3.4vw); }
+@media (max-width: 379px) { .gok .sh-soz b { font-size: min(2.625rem, 12vw); } }
+/* Öğünler özeti: yenen ve hedef arasında işaret yok, boşluk ayırır */
+.ogun-ozet .oo-sag.oo-ikili { gap: 14px; }
