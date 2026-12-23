@@ -182,7 +182,7 @@ export async function planla() {
   await ln.schedule({
     notifications: plan.map((b) => ({
       id: b.id, title: b.baslik, body: b.metin, schedule: { at: b.zaman, allowWhileIdle: true },
-      smallIcon: 'ic_stat_denge', iconColor: '#F2C230', extra: { rota: b.rota },
+      smallIcon: 'ic_stat_denge', iconColor: '#FF7A59', extra: { rota: b.rota },
     })),
   }).catch((e) => console.warn('Bildirim planlanamadı', e));
 }
@@ -214,7 +214,7 @@ export async function zamanlayiciBildirimi(saniye, metin) {
     try {
       const izin = await ln.checkPermissions().catch(() => ({ display: 'denied' }));
       if (izin.display !== 'granted' && !(await izinIste())) return () => {};
-      await ln.schedule({ notifications: [{ id, title: baslik, body: metin, schedule: { at: new Date(Date.now() + saniye * 1000), allowWhileIdle: true }, smallIcon: 'ic_stat_denge', iconColor: '#F2C230' }] });
+      await ln.schedule({ notifications: [{ id, title: baslik, body: metin, schedule: { at: new Date(Date.now() + saniye * 1000), allowWhileIdle: true }, smallIcon: 'ic_stat_denge', iconColor: '#FF7A59' }] });
     } catch { return () => {}; }
     return () => { ln.cancel({ notifications: [{ id }] }).catch(() => {}); };
   }

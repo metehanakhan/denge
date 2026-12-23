@@ -154,7 +154,7 @@ export function kutuphaneAc({ tarih = anahtar(), ogun = null, sec = null, tur = 
     }
     sayfa.querySelector('[data-sayi]').innerHTML = sayiSatiri(`${kartlar.length} tarif`);
     liste.className = kartlar.length ? 'tarif-izgara' : 'liste';
-    liste.innerHTML = kartlar.join('') || '<div class="bos-durum">Bu seçimde tarif yok.</div>';
+    liste.innerHTML = kartlar.join('') || `<div class="bos-durum"><p>${ara ? `“${esc(ara)}” için tarif yok.` : 'Bu seçimde tarif yok.'}</p><button type="button" class="dugme ikincil-d kucuk-d" data-tarif-temizle>Tüm tarifleri göster</button></div>`;
     // "Yaptım" fotoğrafı olan tarifte kartta kullanıcının fotoğrafı
     if (kartlar.length && !klasik) import('./yaptim.js').then((Y) => Y.yaptimKartlari(liste)).catch(() => {});
   };
@@ -165,6 +165,12 @@ export function kutuphaneAc({ tarih = anahtar(), ogun = null, sec = null, tur = 
     if (tu) { filtreTur = tu.dataset.tarifTur; sayfa.querySelectorAll('[data-tarif-tur]').forEach((b) => b.setAttribute('aria-pressed', b === tu)); ciz(); return; }
     const et = e.target.closest('[data-etiket]');
     if (et) { const id = et.dataset.etiket; if (!filtre.delete(id)) filtre.add(id); et.setAttribute('aria-pressed', filtre.has(id)); ciz(); return; }
+    if (e.target.closest('[data-tarif-temizle]')) {
+      ara = ''; sayfa.querySelector('[data-ara]').value = ''; filtre.clear(); filtreTur = 'hepsi';
+      sayfa.querySelectorAll('[data-etiket]').forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      sayfa.querySelectorAll('[data-tarif-tur]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tarifTur === 'hepsi'));
+      ciz(); return;
+    }
     const kl = e.target.closest('[data-klasik]');
     if (kl) { besinSayfasi(kl.dataset.klasik, { tarih, ogun }); return; }
     const t = e.target.closest('[data-tarif]');
@@ -324,7 +330,7 @@ export function haftalikMenuAc() {
             const kayitli = p.kayit?.[`${a}|${o}`];
             return `<div class="plan-slot">
               <button class="plan-slot-ac" data-slot="${a}|${o}">${slotYuzu(s)}<span class="plan-ogun">${OGUN_AD[o]}</span><span class="esnek">${s.length ? esc(slotOzet(s)) : '<i class="ikincil">Boş</i>'}</span><small>${sayi(slotKcal(s))}</small></button>
-              ${a === bugun && s.length ? (kayitli ? `<span class="rozet">${ikon('tamam', 'k')}</span>` : `<button class="dugme kucuk-d" data-kaydet="${o}">Kaydet</button>`) : ''}
+              ${a === bugun && s.length ? (kayitli ? `<span class="rozet" role="img" aria-label="Kaydedildi">${ikon('tamam', 'k')}</span>` : `<button class="ikon-dugme ps-ekle" data-kaydet="${o}" aria-label="${OGUN_AD[o]}: bugüne kaydet">${ikon('arti', 'k')}</button>`) : ''}
             </div>`;
           }).join('')}
           ${p.not?.[a] ? `<p class="ikincil kucuk">${esc(p.not[a])}</p>` : ''}

@@ -40,6 +40,20 @@ const MANIFEST = `<?xml version="1.0" encoding="utf-8"?>
 </manifest>
 `;
 
+const STYLES = `<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
+        <item name="colorPrimary">@color/colorPrimary</item>
+    </style>
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:background">@null</item>
+    </style>
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="android:background">@drawable/splash</item>
+    </style>
+</resources>
+`;
+
 test('android_hazirla.py: seçilebilir simge (3 alias, varsayılan F6), mipmap seti, AppIcon eklentisi', { skip: !python && 'python yok' }, async () => {
   const d = await mkdtemp(join(tmpdir(), 'denge-android-'));
   try {
@@ -53,6 +67,10 @@ test('android_hazirla.py: seçilebilir simge (3 alias, varsayılan F6), mipmap s
     await mkdir(java, { recursive: true });
     await mkdir(join(app, 'src', 'main', 'res', 'values'), { recursive: true });
     await writeFile(join(app, 'src', 'main', 'AndroidManifest.xml'), MANIFEST);
+    // Açılış görseli: Capacitor şablonunun teması ve kendi logosu
+    await writeFile(join(app, 'src', 'main', 'res', 'values', 'styles.xml'), STYLES);
+    await mkdir(join(app, 'src', 'main', 'res', 'drawable-port-xhdpi'), { recursive: true });
+    await writeFile(join(app, 'src', 'main', 'res', 'drawable-port-xhdpi', 'splash.png'), 'capacitor logosu');
     await writeFile(join(app, 'build.gradle'), 'android {\n    defaultConfig {\n        versionCode 1\n        versionName "1.0"\n    }\n}\n\ndependencies {\n    implementation fileTree(include: [\'*.jar\'], dir: \'libs\')\n}\n');
     await writeFile(join(d, 'android', 'variables.gradle'), 'ext {\n    minSdkVersion = 24\n    compileSdkVersion = 36\n    targetSdkVersion = 36\n}\n');
     await writeFile(join(java, 'MainActivity.java'), 'package io.github.denge.saglik;\n\nimport com.getcapacitor.BridgeActivity;\n\npublic class MainActivity extends BridgeActivity {}\n');
@@ -63,6 +81,16 @@ test('android_hazirla.py: seçilebilir simge (3 alias, varsayılan F6), mipmap s
     const vg = await readFile(join(d, 'android', 'variables.gradle'), 'utf-8');
     assert.match(vg, /minSdkVersion = 26/, 'Health Connect için minSdk 26');
     assert.match(vg, /targetSdkVersion = 36/, 'Capacitor 8 hedef SDK korunur');
+
+    // Açılış: Kiloa'nın laciverti ve simgesi; Capacitor'ın logosu kalmaz, öteki temalar değişmez
+    const st = await readFile(join(app, 'src', 'main', 'res', 'values', 'styles.xml'), 'utf-8');
+    assert.ok(!st.includes('drawable/splash'), 'Capacitor açılış görseli kalktı');
+    assert.match(st, /NoActionBarLaunch" parent="Theme\.SplashScreen">[\s\S]*windowSplashScreenBackground">@color\/acilis_zemin[\s\S]*windowSplashScreenAnimatedIcon">@mipmap\/ic_launcher_foreground[\s\S]*postSplashScreenTheme">@style\/AppTheme\.NoActionBar</);
+    assert.match(st, /<style name="AppTheme\.NoActionBar" parent="Theme\.AppCompat\.DayNight\.NoActionBar">/);
+    assert.equal(st.match(/<style /g).length, 3);
+    await assert.rejects(access(join(app, 'src', 'main', 'res', 'drawable-port-xhdpi', 'splash.png')));
+    const zemin = /acilis_zemin">(#[0-9A-F]{6})</.exec(await readFile(join(app, 'src', 'main', 'res', 'values', 'acilis.xml'), 'utf-8'))[1];
+    assert.equal(zemin, JSON.parse(await readFile(join(KOK, 'capacitor.config.json'), 'utf-8')).android.backgroundColor, 'açılış zemini uygulamanınkiyle aynı');
 
     const m = await readFile(join(app, 'src', 'main', 'AndroidManifest.xml'), 'utf-8');
     // Y1 otomatik dosya yedeği: Android 10 ve altında depolama izni (yalnız ≤ 29), Android 10'da eski depolama kipi

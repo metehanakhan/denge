@@ -180,6 +180,36 @@ def manifest():
 def kaynaklar():
     yaz(os.path.join(RES, 'drawable', 'ic_stat_denge.xml'), BILDIRIM_SIMGESI)
     kisayol_simgeleri()
+    acilis_gorseli()
+
+
+# ---------- Açılış görseli ----------
+# Capacitor şablonu açılışta kendi logosunu (drawable*/splash.png) arka plan yapıyordu. Yerine Kiloa'nın laciverti ve
+# uygulama simgesi: Android 12+ sistemin açılış ekranı, öncesi core-splashscreen aynı değerleri okur.
+ACILIS_ZEMIN = '#0E1322'  # capacitor.config.json backgroundColor ile aynı (tests/android.test.mjs)
+ACILIS_TEMA = '''<style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/acilis_zemin</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>'''
+
+
+def acilis_temasi(s):
+    """styles.xml metni → açılış teması Kiloa'nın; ikinci çağrıda değişmez."""
+    s, n = re.subn(r'<style name="AppTheme\.NoActionBarLaunch".*?</style>', lambda _: ACILIS_TEMA, s, count=1, flags=re.S)
+    sart(n == 1, 'styles.xml içinde AppTheme.NoActionBarLaunch yok (Capacitor şablonu değişmiş olabilir)')
+    return s
+
+
+def acilis_gorseli():
+    yol = os.path.join(RES, 'values', 'styles.xml')
+    yaz(yol, acilis_temasi(oku(yol)))
+    yaz(os.path.join(RES, 'values', 'acilis.xml'),
+        f'<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="acilis_zemin">{ACILIS_ZEMIN}</color>\n</resources>\n')
+    for k in sorted(os.listdir(RES)):
+        g = os.path.join(RES, k, 'splash.png')
+        if k.startswith('drawable') and os.path.exists(g):
+            os.remove(g)
 
 
 # ---------- Z1b simge kısayolları: uyarlanabilir kısayol simgeleri ----------
