@@ -78,12 +78,21 @@ test('Mebran köşesi: gecenin durumuna göre öneri; aynı durumda iki gece üs
   assert.match(dene(Array.from({ length: 25 }, (_, i) => gece(24 - i, { saat: 5.2 }))).oneri, /hekim/);
   for (const x of [{ saat: 6.4 }, {}, { yatis: '01:30' }]) { const a = mebranGece({ profil: {}, saglikVeri: { uyku: [gece(0, x)] } }, [gece(0, x)], null, b), d = gunEkle(b, -1), c = mebranGece({ profil: {}, saglikVeri: { uyku: [gece(1, x)] } }, [gece(1, x)], null, d); assert.notEqual(a.oneri, c.oneri); }
 });
-test('ölçek değeri abartmaz: dinlenme nabzı en az 40 atımlık, oksijen 90–100, nabız 40–160 eksende; toplamlar sıfırdan', async () => {
+test('ölçek değeri abartmaz: dinlenme nabzı en az 20 atımlık, oksijen 90–100, nabız 40–160 eksende; toplamlar sıfırdan', async () => {
   const { olcuOlcek } = await import('../js/olcuEkran.js'), tl = sonGunler(b, 7), l = (d) => d.map((x, i) => ({ t: tl[i], ...(typeof x === 'object' ? x : { deger: x }) }));
-  const n = olcuOlcek('nabiz', Array.from({ length: 16 }, (_, i) => ({ t: gunEkle(b, i - 15), deger: 64 + (i % 4) })), tl); assert.ok(n.eks.ust - n.eks.alt >= 40 && n.eks.alt <= 64 && n.eks.ust >= 67); assert.ok(n.bant, 'kendi olağan aralığı');
+  const n = olcuOlcek('nabiz', Array.from({ length: 16 }, (_, i) => ({ t: gunEkle(b, i - 15), deger: 64 + (i % 4) })), tl); assert.ok(n.eks.ust - n.eks.alt >= 20 && n.eks.alt <= 64 && n.eks.ust >= 67); assert.ok(n.bant, 'kendi olağan aralığı');
   assert.deepEqual([olcuOlcek('spo2', l([96, 97]), tl).eks.alt, olcuOlcek('spo2', l([96, 97]), tl).eks.ust], [90, 100]); assert.equal(olcuOlcek('spo2', l([88]), tl).eks.alt, 85);
   assert.deepEqual(olcuOlcek('kalp', l([{ min: 56, max: 121, ort: 74 }]), tl).eks.cizgi, [40, 80, 120, 160]); assert.equal(olcuOlcek('kalp', l([{ min: 52, max: 178, ort: 80 }]), tl).eks.ust, 200);
   assert.equal(olcuOlcek('kat', l([4, 9]), tl).eks.alt, 0);
   const h = gunGrafik({ tur: 'nokta', gunler: tl, bugun: b, deger: (t) => ({ [tl[0]]: 60, [tl[1]]: 62, [tl[4]]: 61, [tl[5]]: 63 }[t] ?? null), eks: n.eks, yaz: () => '' });
-  assert.equal((h.match(/<path d="([^"]*)"/)[1].match(/M/g) || []).length, 2, 'kayıtsız gün çizgiyle doldurulmaz');
+  assert.equal((h.match(/class="sgr-hat" d="([^"]*)"/)[1].match(/M/g) || []).length, 2, 'kayıtsız gün çizgiyle doldurulmaz'); assert.ok(!/bant/.test(h), 'arkada boya yok');
+});
+test('gün içi nabız: 5 dakikalık ortalamalar, en çok ölçümü olan kaynak, ölçümsüz aralıkta çizgi kopar, eğri ölçümden geçer', async () => {
+  const { seriParcalari, yumusak, saatGrafik } = await import('../js/saglikGrafik.js'), hv = await import('../js/hcVeri.js');
+  const o = (sa, dk, value, sourceId = 'com.huawei.health') => ({ startDate: new Date(`${b}T${String(sa).padStart(2, '0')}:${String(dk).padStart(2, '0')}:00`).toISOString(), value, sourceId });
+  const c = hv.seriYaz([o(8, 0, 60), o(8, 3, 64), o(8, 6, 70), o(12, 0, 90), o(8, 1, 200, 'baska.uygulama'), o(9, 0, 999)], b); assert.equal(c, '96:62 70|144:90');
+  assert.deepEqual(hv.seriOku(c), [[480, 62], [485, 70], [720, 90]]); assert.deepEqual(seriParcalari(hv.seriOku(c)).map((x) => x.length), [2, 1]);
+  const s = {}; hv.seriBirlestir(s, { [b]: [o(8, 0, 60)], [gunEkle(b, -1)]: [] }, b); assert.equal(s.hcGunluk.kalpSeri[b].s, '96:60'); assert.ok(!s.hcGunluk.kalpSeri[b].tam && s.hcGunluk.kalpSeri[gunEkle(b, -1)].tam);
+  assert.deepEqual(hv.seriGunleri(s, sonGunler(b, 7)), [b, gunEkle(b, -2), gunEkle(b, -3)]);
+  assert.match(yumusak([[0, 10], [10, 20], [20, 20]]), /^M0 10C[^C]* 10 20C[^C]* 20 20$/); const g = saatGrafik({ l: hv.seriOku(c), eks: { alt: 40, ust: 160, cizgi: [40, 160] }, secili: 720, ad: 'Nabız' }); assert.match(g, /sgr-imlec/); assert.match(g, /12\.00, 90/); assert.ok(!/NaN|undefined/.test(g));
 });

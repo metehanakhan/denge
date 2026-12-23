@@ -381,3 +381,26 @@ export function yazilacakGunler(s, bugun = gunAnahtari(new Date())) {
   return Object.keys(s.gunler).filter((t) => t < bugun && !yazilan[t] && t >= gunAnahtari(new Date(new Date(bugun + 'T12:00:00').getTime() - 7 * 86400000))
     && Object.values(s.gunler[t].ogun || {}).some((l) => l.length)).sort();
 }
+
+// ---------- Gün içi nabız ----------
+// Ölçümler 5 dakikalık ortalamayla saklanır: 'başlangıç:değer değer…|başlangıç:…' (dilim numarası 0–287; son 7 gün)
+const DILIM = 5, SERI_GUN = 7;
+/** Saf: saklanan yazı → [[dakika, atım]] */
+export const seriOku = (c) => String(c || '').split('|').filter(Boolean).flatMap((p) => { const [b, l] = p.split(':'); return l.split(' ').map((v, i) => [(+b + i) * DILIM, +v]); });
+/** Saf: bir günün ham ölçümleri → saklanan yazı. İki uygulama yazdıysa en çok ölçümü olan alınır */
+export function seriYaz(ornekler, t) {
+  const kay = {};
+  for (const x of ornekler || []) { const d = new Date(x.startDate); if (kendiKaydimiz(x) || !(x.value >= 25 && x.value <= 240) || gunAnahtari(d) !== t) continue; const k = (kay[x.sourceId || x.sourceName || '?'] ??= { n: 0, m: new Map() }), i = Math.floor((d.getHours() * 60 + d.getMinutes()) / DILIM), o = k.m.get(i) || [0, 0]; o[0] += x.value; o[1]++; k.n++; k.m.set(i, o); }
+  const en = Object.values(kay).sort((a, b) => b.n - a.n)[0]; if (!en) return '';
+  let c = '', once = -2; for (const [i, [top, n]] of [...en.m].sort((a, b) => a[0] - b[0])) { c += i === once + 1 ? ` ${Math.round(top / n)}` : `${c ? '|' : ''}${i}:${Math.round(top / n)}`; once = i; }
+  return c;
+}
+/** gunler: { t: ham ölçümler }. tam: gün bitmişken okundu, yeniden okunmaz */
+export function seriBirlestir(s, gunler, bugun) {
+  let n = 0; const k = ((s.hcGunluk ??= {}).kalpSeri ??= {});
+  for (const [t, l] of Object.entries(gunler)) { const c = seriYaz(l, t), eski = k[t]; if (!c && t !== bugun) { k[t] = { s: eski?.s || '', tam: true }; continue; } if (!c) continue; if (eski?.s !== c) n++; k[t] = { s: c, ...(t < bugun ? { tam: true } : {}) }; }
+  for (const t of Object.keys(k).sort().slice(0, -SERI_GUN)) delete k[t];
+  return n;
+}
+/** Okunacak günler: bugün, ardından bitmemiş en yeni iki gün (Health Connect okuma sınırı için azar azar) */
+export const seriGunleri = (s, son7) => { const k = s.hcGunluk?.kalpSeri || {}; return [son7.at(-1), ...son7.slice(0, -1).reverse().filter((t) => !k[t]?.tam).slice(0, 2)]; };

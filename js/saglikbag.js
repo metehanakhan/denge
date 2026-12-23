@@ -360,7 +360,10 @@ async function senkron() {
       const bas = gunBasi(bitis, pencere(id)), r = await sureli(h.queryAggregated({ dataType: dt, startDate: ISO(bas), endDate: ISO(bitis), bucket: 'day', aggregation: id === 'kalp' ? ['average', 'min', 'max'] : 'sum' }), HC_SURE.asim, dt);
       const l = hv.dilimGunleri(r.samples), son = l.length ? await oku(h, dt, gunOnce(bitis, 7), bitis, 20).catch(() => []) : [];
       if (son.length) kaynak[id] = hv.kayitKaynagi(son[0]);
-      if (id === 'kalp' && l.length) veri.kalpSaat = ((await sureli(h.queryAggregated({ dataType: dt, startDate: ISO(gunBasi(bitis)), endDate: ISO(bitis), bucket: 'hour', aggregation: ['average', 'min', 'max'] }), HC_SURE.asim, 'nabız saatlik').catch(() => null))?.samples || []).map((x) => [new Date(x.startDate).getHours(), Math.round(x.values?.min), Math.round(x.values?.max)]).filter((x) => x[1] > 0 && x[2] > 0);
+      if (id === 'kalp' && l.length) for (const t of hv.seriGunleri(store.get(), Array.from({ length: 7 }, (_, i) => anahtar(gunOnce(bitis, 6 - i))))) { // gün içi ölçümler: günün kendi kayıtları
+        const b1 = new Date(`${t}T00:00:00`), son1 = new Date(b1); son1.setDate(son1.getDate() + 1);
+        const o = await oku(h, dt, b1, son1 > bitis ? bitis : son1, 3000).catch(() => null); if (o) (veri.kalpSeri ??= {})[t] = o; else break;
+      }
       return l.map((x) => ({ ...x, startDate: `${x.t}T12:00:00`, ...(kaynak[id] ? { kaynakAd: kaynak[id] } : {}) }));
     });
   }
@@ -388,7 +391,7 @@ async function senkron() {
     if (veri.tansiyon) degisen += hv.tansiyonBirlestir(s, veri.tansiyon);
     for (const id of ['kalp', 'mesafe', 'aktifKalori']) if (veri[id]?.length) degisen += hv.gunlukBirlestir(s, id, veri[id], kaynak[id]);
     for (const id of ['kat', 'solunum', 'vo2']) if (veri[id]?.length) degisen += hv.gunlukBirlestir(s, id, hv.ornekGunleri(veri[id], id === 'kat'), kaynak[id]);
-    if (veri.kalpSaat?.length) s.hcGunluk.kalpSaat = { t: anahtar(bitis), l: veri.kalpSaat };
+    if (veri.kalpSeri) { degisen += hv.seriBirlestir(s, veri.kalpSeri, anahtar(bitis)); delete s.hcGunluk.kalpSaat; }
     for (const x of okunan) if (veri[x.id]?.length) (s.hc.gelen ??= {})[x.id] ??= bitis.toISOString();
     s.hc.sonSenk = bitis.toISOString();
     s.hc.tani = tani;
