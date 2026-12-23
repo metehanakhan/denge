@@ -17,6 +17,24 @@ if (['localhost', '127.0.0.1'].includes(location.hostname)) {
   const x = new URLSearchParams(location.search).get('x');
   if (x === 'takvim') (await import('/js/takvimHatirlat.js')).takvimHatirlatAc();
   if (x === 'saglik') { const m = await import('/js/iphoneSaglik.js'); m.appleSaglikAc({ metin: m.ornekMetin() }); }
+  if (x === 'boy') { // alttaki boş şerit: aynı kurulumda sırayla dört çözüm ölçülür
+    const olc = (v) => { const d = document.createElement('div'); d.style.cssText = `position:fixed;top:0;visibility:hidden;height:${v}`; document.body.append(d); const h = d.getBoundingClientRect().height; d.remove(); return h; };
+    document.body.innerHTML = `<pre style="padding:70px 14px 0;margin:0;font-size:12px;line-height:1.5"></pre>
+      <i style="position:fixed;left:0;width:50%;bottom:0;height:8px;background:#0f0"></i>
+      <i style="position:fixed;right:0;width:50%;top:0;height:100vh;box-sizing:border-box;border-bottom:8px solid #f33;pointer-events:none"></i>
+      <i style="position:fixed;left:25%;width:50%;bottom:calc(100dvh - 100vh + 12px);height:8px;background:#ff0"></i>`;
+    const t0 = performance.now(), v = document.querySelector('[name=viewport]'), h = document.documentElement, ilk = v.content, bek = (n) => new Promise((r) => setTimeout(r, n));
+    const yaz = (ad) => { document.querySelector('pre').textContent += `${((performance.now() - t0) / 1000).toFixed(1)} ${ad}: ${innerHeight} dvh${olc('100dvh')} vh${olc('100vh')} %${h.clientHeight} y${scrollY} gv${Math.round(visualViewport.height)}\n`; };
+    addEventListener('resize', () => yaz('boy değişti')); document.addEventListener('visibilitychange', () => yaz(document.visibilityState));
+    yaz('açılış'); await bek(2000); yaz('2 sn'); await bek(10000);
+    const st = document.head.appendChild(document.createElement('style'));
+    const dene = async (ad, kur, boz) => { kur(); await bek(1500); yaz(ad); await bek(8500); boz(); await bek(1000); yaz('geri'); };
+    await dene('A html+ust', () => { st.textContent = 'html{min-height:calc(100% + env(safe-area-inset-top))}'; }, () => { st.textContent = ''; });
+    await dene('B kaydır', () => { st.textContent = 'body{height:140vh}'; scrollTo(0, 1); }, () => { st.textContent = ''; scrollTo(0, 0); });
+    await dene('C fit', () => { v.content = ilk.replace('cover', 'auto'); setTimeout(() => { v.content = ilk; }, 400); }, () => {});
+    await dene('D html100vh', () => { st.textContent = 'html,body{height:100vh}'; }, () => { st.textContent = ''; });
+    yaz('bitti');
+  }
   if (x === 'bildirim' || x === 'ics' || x === 'olcu') {
     const T = await import('/js/takvimHatirlat.js'), ics = T.icsUret({ tarti: '08:00', aksam: '20:30', haftalik: '09:00' });
     await navigator.serviceWorker?.register('/sw.js').catch(() => {});
