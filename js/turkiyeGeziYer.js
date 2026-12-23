@@ -2,11 +2,38 @@
 // Yer: [kimlik, ad, ışık, cümle, damga (çerçeve, mürekkep, eğim), damgadaki kısa ad]. Cümle yalnız kaynağı görülmüş bilgidir ('' = yok).
 // Kaynaklar docs/LISANSLAR.md "Türkiye turu, gezi yerleri" bölümünde. Sayfa: pasaportta o ilin bir sayfası; '34' gibi yalın plaka ilin ana damgasıdır.
 const ILLER = {
+  1: { dosya: ['1'], ana: 'Taş Köprü', kisa: 'Taş Köprü', yer: [
+    ['varda', 'Varda Köprüsü', 'sis', '172 metre uzun, 98 metre yüksek, 11 kemerli.', ['pul', 1, -5]],
+    ['yilankale', 'Yılankale', 'safak', "Ceyhan Nehri'ne bakan kayalıkta, üç avlulu.", ['h', 6, 5]],
+    ['kapikaya', 'Kapıkaya Kanyonu', 'gunduz', 'Çakıt Çayı vadisinde, yaklaşık 5,5 kilometre.', ['o', 4, -6], 'Kapıkaya'],
+  ], sayfa: [
+    ['Adana', 'varda', ['1', 'varda', 'yilankale', 'kapikaya']],
+  ] },
   2: { dosya: ['2'], ana: 'Nemrut Dağı', kisa: 'Nemrut Dağı', yer: [
     ['karakus', 'Karakuş Tümülüsü', 'safak', 'Adını sütunun tepesindeki kartaldan alır.', ['kemer', 3, -5], 'Karakuş'],
     ['cendere', 'Cendere Köprüsü', 'gunduz', '92 iri kesme taştan bir büyük, bir küçük kemer.', ['o', 5, 5]],
   ], sayfa: [
     ['Adıyaman', 'cendere', ['2', 'karakus', 'cendere']],
+  ] },
+  3: { dosya: ['3'], ana: 'Karahisar Kalesi', kisa: 'Karahisar Kalesi', yer: [
+    ['frigvadisi', 'Frig Vadisi', 'aksam', 'Aslantaş mezar kayası 11 metre yüksekliğinde.', ['h', 4, 5]],
+    ['ayazini', 'Ayazini', 'gunduz', 'Kilisenin üç apsisi kayanın dışından da görülür.', ['yildiz', 1, -6]],
+    ['afyonulucami', 'Afyon Ulu Cami', 'safak', "40 ahşap direkli cami 1272'de yapıldı.", ['kemer', 6, 4]],
+  ], sayfa: [
+    ['Afyonkarahisar', 'frigvadisi', ['3', 'frigvadisi', 'ayazini', 'afyonulucami']],
+  ] },
+  4: { dosya: ['4'], ana: 'İshak Paşa Sarayı', kisa: 'İshak Paşa', yer: [
+    ['balikgolu', 'Balık Gölü', 'gunduz', 'Lavların önünü kapattığı göl 2.250 metre yükseklikte.', ['o', 5, -5]],
+    ['meya', 'Meya Mağaraları', 'aksam', 'Kayaya oyulmuş odalar, ibadethaneler ve geçitler var.', ['kemer', 4, 4]],
+    ['diyadinkanyonu', 'Diyadin Kanyonu', 'safak', '30 kilometre uzunluğunda, 50 metre yüksekliğinde.', ['pul', 3, -4]],
+  ], sayfa: [
+    ['Ağrı', 'balikgolu', ['4', 'balikgolu', 'meya', 'diyadinkanyonu']],
+  ] },
+  5: { dosya: ['5'], ana: 'Kral Kaya Mezarları', kisa: 'Kaya Mezarları', yer: [
+    ['yaliboyu', 'Yalıboyu Evleri', 'gece', '19. yüzyıl evleri, kentin eski sur duvarı üstünde.', ['yonca', 6, -5], 'Yalıboyu'],
+    ['ferhatsukanali', 'Ferhat Su Kanalı', 'gunduz', 'Antik su yolunun iki kilometresi yol kenarında görülür.', ['r', 4, 4], 'Ferhat Kanalı'],
+  ], sayfa: [
+    ['Amasya ve çevresi', 'yaliboyu', ['5', 'yaliboyu', 'ferhatsukanali']],
   ] },
   6: { dosya: ['6', '6b'], ana: 'Anıtkabir', kisa: 'Anıtkabir', yer: [
     ['ankarakalesi', 'Ankara Kalesi', 'aksam', 'İç surlar yaklaşık 350 metreye 150 metrelik alanı çevirir.', ['kemer', 0, -5]],
@@ -61,12 +88,37 @@ const ILLER = {
   ], sayfa: [
     ['Balıkesir', 'kazdaglari', ['10', 'cunda', 'kazdaglari', 'seytansofrasi']],
   ] },
+  11: { dosya: ['11'], ana: 'Şeyh Edebali Türbesi', kisa: 'Şeyh Edebali', yer: [
+    ['ertugrulgazi', 'Ertuğrul Gazi Türbesi', 'sis', "Söğüt'te, altıgen planlı ve basık kurşun kubbeli.", ['h', 1, -5], 'Ertuğrul Gazi'],
+    ['osmaneli', 'Osmaneli', 'aksam', '150 cumbalı konağı tescilli, evler iki üç katlı.', ['r', 4, 5]],
+  ], sayfa: [
+    ['Bilecik', 'osmaneli', ['11', 'ertugrulgazi', 'osmaneli']],
+  ] },
+  12: { dosya: ['12'], ana: 'Buban Peri Bacaları', kisa: 'Buban', yer: [
+    ['yuzenadalar', 'Yüzen Adalar', 'sis', "Aksakal Gölü'nde yer değiştiren üç ada, 2003'ten beri anıt.", ['o', 1, -5]],
+    ['cirselalesi', 'Çır Şelalesi', 'safak', '50 metreden dökülür, yazın kurur, kışın donar.', ['yonca', 3, 5]],
+  ], sayfa: [
+    ['Bingöl', 'yuzenadalar', ['12', 'yuzenadalar', 'cirselalesi']],
+  ] },
+  13: { dosya: ['13'], ana: 'Ahlat Selçuklu Mezarlığı', kisa: 'Ahlat', yer: [
+    ['nemrutkrater', 'Nemrut Krater Gölü', 'gunduz', 'Hilal biçimli göl 2.247 metrede, en derin yeri 176 metre.', ['o', 5, -5], 'Nemrut Gölü'],
+    ['emirbayindir', 'Emir Bayındır Kümbeti', 'aksam', '1481 tarihli, gövdesini sekiz kısa sütun çevreler.', ['kemer', 4, 4], 'Emir Bayındır'],
+    ['bitliskalesi', 'Bitlis Kalesi', 'kis', 'Bitlis Çayı ile Kömüs Deresi arasındaki sarp sırtta.', ['pul', 2, -4]],
+  ], sayfa: [
+    ['Bitlis', 'nemrutkrater', ['13', 'nemrutkrater', 'emirbayindir', 'bitliskalesi']],
+  ] },
   14: { dosya: ['14'], ana: 'Abant Gölü', kisa: 'Abant Gölü', yer: [
     ['bolugolcuk', 'Gölcük', 'kis', 'Göknar, kayın ve gürgen ormanı içinde, 1.217 metrede.', ['yildiz', 2, 5]],
     ['yedigoller', 'Yedigöller', 'sis', "Heyelanla oluşan yedi göl, 1965'ten beri milli park.", ['yonca', 4, -4]],
     ['goynuk', 'Göynük', 'gece', 'Tepedeki Zafer Kulesi, Sakarya Zaferi anısına yapıldı.', ['h', 0, 4]],
   ], sayfa: [
     ['Bolu', 'yedigoller', ['14', 'bolugolcuk', 'yedigoller', 'goynuk']],
+  ] },
+  15: { dosya: ['15'], ana: 'Sagalassos', kisa: 'Sagalassos', yer: [
+    ['saldagolu', 'Salda Gölü', 'gunduz', 'En derin yeri 196 metre, yedi beyaz adacığı var.', ['o', 5, -5]],
+    ['kibyra', 'Kibyra', 'aksam', 'Medusa döşemesi renkli mermer levhalardan yapıldı.', ['yildiz', 0, 6]],
+  ], sayfa: [
+    ['Burdur', 'saldagolu', ['15', 'saldagolu', 'kibyra']],
   ] },
   16: { dosya: ['16'], ana: 'Ulu Cami', kisa: 'Ulu Cami', yer: [
     ['kozahan', 'Koza Han', 'gunduz', "1491'de açıldı, avlusunda sekizgen bir mescit var.", ['h', 4, -5]],
@@ -87,6 +139,18 @@ const ILLER = {
   ], sayfa: [
     ['Çanakkale Boğazı', 'kilitbahir', ['sehitlerabidesi', 'kilitbahir', 'kopru1915']],
     ['Troya ve Ege', 'assos', ['17', 'assos', 'bozcaada']],
+  ] },
+  18: { dosya: ['18'], ana: 'Tuz Mağarası', kisa: 'Tuz Mağarası', yer: [
+    ['tasmescit', 'Taş Mescit', 'safak', "Atabey Cemaleddin Ferruh'un yaptırdığı Selçuklu yapısı.", ['yildiz', 2, 4]],
+    ['ilgaz', 'Ilgaz Dağı', 'sis', "1976'dan beri millî park, en yüksek doruğu 2.587 metre.", ['c', 1, -5]],
+  ], sayfa: [
+    ['Çankırı', 'ilgaz', ['18', 'tasmescit', 'ilgaz']],
+  ] },
+  19: { dosya: ['19'], ana: 'Hattuşa', kisa: 'Hattuşa', yer: [
+    ['alacahoyuk', 'Alacahöyük', 'safak', 'Sfenksli Kapı, Hitit kentinin dinî girişiydi.', ['kemer', 3, 5]],
+    ['yazilikaya', 'Yazılıkaya', 'gunduz', 'Dar galeride on iki tanrı sağa doğru yürür.', ['h', 0, -6]],
+  ], sayfa: [
+    ['Hitit ülkesi', 'alacahoyuk', ['19', 'alacahoyuk', 'yazilikaya']],
   ] },
   20: { dosya: ['20'], ana: 'Pamukkale', kisa: 'Pamukkale', yer: [
     ['hierapolistiyatro', 'Hierapolis', 'aksam', 'Tiyatrosu yaklaşık 15.000 kişilikti, sahnesi üç katlıydı.', ['kemer', 4, -5]],
@@ -111,12 +175,33 @@ const ILLER = {
   ], sayfa: [
     ['Edirne', 'ucserefeli', ['22', 'ucserefeli', 'meric', 'rustempasa', 'kirkpinar']],
   ] },
+  23: { dosya: ['23'], ana: 'Harput Kalesi', kisa: 'Harput Kalesi', yer: [
+    ['hazargolu', 'Hazar Gölü', 'gunduz', "Dicle'nin kaynağı göl 22 kilometre, dibinde batık kent var.", ['o', 5, -5]],
+    ['harputulucami', 'Harput Ulu Cami', 'safak', "1156'da yapıldı, minaresi 7 derece doğuya yatık.", ['kemer', 3, 4]],
+    ['keban', 'Keban Barajı', 'sis', '210 metre yüksek, 1965-1974 arasında yapıldı.', ['r', 2, -4]],
+  ], sayfa: [
+    ['Elazığ', 'harputulucami', ['23', 'hazargolu', 'harputulucami', 'keban']],
+  ] },
+  24: { dosya: ['24'], ana: 'Kemaliye Evleri', kisa: 'Kemaliye', yer: [
+    ['girlevik', 'Girlevik Şelalesi', 'kis', 'Dokuz kaynağın suyu üç basamakta dökülür, kışın donar.', ['yonca', 2, -5], 'Girlevik'],
+    ['karanlikkanyon', 'Karanlık Kanyon', 'gunduz', "Boyunca uzanan Taş Yol 132 yılda, 2002'de tamamlandı.", ['r', 5, 4]],
+    ['mamahatun', 'Mama Hatun Külliyesi', 'aksam', 'Gövdesi sekiz dilimli, çevre duvarında 13 niş var.', ['kemer', 0, -3], 'Mama Hatun'],
+  ], sayfa: [
+    ['Erzincan', 'mamahatun', ['24', 'girlevik', 'karanlikkanyon', 'mamahatun']],
+  ] },
   25: { dosya: ['25'], ana: 'Çifte Minareli Medrese', kisa: 'Çifte Minare', yer: [
     ['tortumselalesi', 'Tortum Şelalesi', 'sis', 'Su 22 metre genişlikte, 48 metre yüksekten dökülür.', ['h', 5, -5]],
     ['palandoken', 'Palandöken', 'gece', 'Zirvesi 3.185 metre, pistlerin toplamı yaklaşık 28 km.', ['c', 2, 6]],
     ['narman', 'Narman Peri Bacaları', 'gunduz', 'Kırmızı rengini kayadaki demirin oksitlenmesinden alır.', ['pul', 0, -4], 'Narman'],
   ], sayfa: [
     ['Erzurum ve çevresi', 'palandoken', ['25', 'tortumselalesi', 'palandoken', 'narman']],
+  ] },
+  26: { dosya: ['26'], ana: 'Odunpazarı', kisa: 'Odunpazarı', yer: [
+    ['porsuk', 'Porsuk Çayı', 'aksam', "Gondol ve bot turları 2009'dan beri sürüyor.", ['o', 5, -5]],
+    ['masalsatosu', 'Masal Şatosu', 'gunduz', "26 kulesinin en yükseği Galata Kulesi'ne benzer.", ['kemer', 2, 5]],
+    ['midasaniti', 'Yazılıkaya Midas Anıtı', 'safak', 'Kayaya oyulu cephesi 17 metre yüksek, 16,5 metre geniş.', ['h', 4, -4], 'Midas Anıtı'],
+  ], sayfa: [
+    ['Eskişehir', 'midasaniti', ['26', 'porsuk', 'masalsatosu', 'midasaniti']],
   ] },
   27: { dosya: ['27'], ana: 'Zeugma', kisa: 'Zeugma', yer: [
     ['gaziantepkalesi', 'Gaziantep Kalesi', 'aksam', 'Yuvarlak planlı kalenin 12 burcu var.', ['h', 4, -5]],
@@ -125,6 +210,38 @@ const ILLER = {
     ['yesemek', 'Yesemek', 'sis', "Ocakta 300'den fazla heykel ve kabartmalı taş var.", ['r', 1, 6]],
   ], sayfa: [
     ['Gaziantep', 'gaziantepkalesi', ['27', 'gaziantepkalesi', 'rumkale', 'bakircilar', 'yesemek']],
+  ] },
+  28: { dosya: ['28'], ana: 'Giresun Adası', kisa: 'Giresun Adası', yer: [
+    ['mavigol', 'Mavi Göl', 'gunduz', 'Üç göletin turkuazı kireç taşı ve sodalı sudan gelir.', ['c', 5, -6]],
+    ['tirebolukalesi', 'Tirebolu Kalesi', 'aksam', 'Güneydeki alçak kapısına 120 basamakla çıkılır.', ['r', 0, 5]],
+  ], sayfa: [
+    ['Giresun', 'mavigol', ['28', 'mavigol', 'tirebolukalesi']],
+  ] },
+  29: { dosya: ['29'], ana: 'Karaca Mağarası', kisa: 'Karaca Mağarası', yer: [
+    ['santaharabeleri', 'Santa Harabeleri', 'safak', 'Yedi mahallesinde tek ve iki katlı taş evler var.', ['pul', 3, -5], 'Santa'],
+    ['torulterasi', 'Torul Cam Teras', 'aksam', 'Cam platform 90 metrekare, yerden 240 metre yüksekte.', ['h', 6, 5], 'Torul Terası'],
+  ], sayfa: [
+    ['Gümüşhane', 'santaharabeleri', ['29', 'santaharabeleri', 'torulterasi']],
+  ] },
+  30: { dosya: ['30'], ana: 'Cilo Sat Dağları', kisa: 'Cilo Sat Dağları', yer: [
+    ['bercelan', 'Berçelan Yaylası', 'gunduz', 'Toprak yolundan ilkbahar ve yaz aylarında çıkılır.', ['o', 1, -5], 'Berçelan'],
+    ['meydanmedresesi', 'Meydan Medresesi', 'safak', 'Medrese mahallesi adını bu yapıdan alır.', ['kemer', 0, 4]],
+    ['terslale', 'Ters Lale Çayırları', 'sis', "Üzümcü köyünün Şivişk Yaylası'nda açar.", ['yonca', 4, -6], 'Ters Lale'],
+  ], sayfa: [
+    ['Hakkâri dağları', 'terslale', ['30', 'bercelan', 'meydanmedresesi', 'terslale']],
+  ] },
+  31: { dosya: ['31'], ana: 'Titus Tüneli', kisa: 'Titus Tüneli', yer: [
+    ['saintpierre', 'Saint Pierre Kilisesi', 'aksam', '13 metre derinliğinde, kayaya oyulu bir mağara kilise.', ['kemer', 0, -5], 'Saint Pierre'],
+    ['harbiye', 'Harbiye Şelaleleri', 'gunduz', 'Antik adı Daphne, defne anlamına gelir.', ['yonca', 1, 5], 'Harbiye'],
+    ['hatayarkeoloji', 'Hatay Arkeoloji Müzesi', 'gece', 'Koleksiyonunda 37 bin eser var.', ['r', 2, -4], 'Arkeoloji Müzesi'],
+  ], sayfa: [
+    ['Hatay', 'saintpierre', ['31', 'saintpierre', 'harbiye', 'hatayarkeoloji']],
+  ] },
+  32: { dosya: ['32'], ana: 'Eğirdir', kisa: 'Eğirdir', yer: [
+    ['guneykentgul', 'Güneykent Gül Bahçeleri', 'safak', "Hasat 15 Mayıs'ta başlar, yaklaşık bir ay sürer.", ['yonca', 3, -5], 'Güneykent'],
+    ['kuyucaklavanta', 'Kuyucak Lavanta Köyü', 'gunduz', "Fideler 1975'te geldi, hasat temmuzda başlar.", ['pul', 6, 6], 'Kuyucak'],
+  ], sayfa: [
+    ['Isparta', 'guneykentgul', ['32', 'guneykentgul', 'kuyucaklavanta']],
   ] },
   33: { dosya: ['33'], ana: 'Kızkalesi', kisa: 'Kızkalesi', yer: [
     ['mamurekalesi', 'Mamure Kalesi', 'aksam', 'Hendekle çevrili kalenin 39 kulesi var.', ['r', 5, -5]],
@@ -211,6 +328,25 @@ const ILLER = {
   ], sayfa: [
     ['Kayseri', 'donerkumbet', ['38', 'kayserikalesi', 'donerkumbet', 'karatayhani', 'kapuzbasi']],
   ] },
+  39: { dosya: ['39'], ana: 'Vize Küçük Ayasofya', kisa: 'Küçük Ayasofya', yer: [
+    ['igneada', 'İğneada Longoz Ormanları', 'safak', "2007'de millî park oldu, içinde beş göl var.", ['pul', 1, 5], 'İğneada'],
+    ['ayanikola', 'Aya Nikola Manastırı', 'gunduz', "Kıyıköy'de kayaya oyulmuş manastırın kilisesi üç nefli.", ['kemer', 4, -4], 'Aya Nikola'],
+  ], sayfa: [
+    ['Kırklareli', 'igneada', ['39', 'igneada', 'ayanikola']],
+  ] },
+  40: { dosya: ['40'], ana: 'Cacabey Medresesi', kisa: 'Cacabey', yer: [
+    ['ahievran', 'Ahi Evran Külliyesi', 'kis', "Zaviye, Ahiliğin kurucusu adına 1482'de yapıldı.", ['kemer', 1, -5], 'Ahi Evran'],
+    ['seyfegolu', 'Seyfe Gölü', 'safak', "1994'ten beri Ramsar alanı, flamingolar uğrar.", ['o', 3, 6]],
+  ], sayfa: [
+    ['Kırşehir', 'seyfegolu', ['40', 'ahievran', 'seyfegolu']],
+  ] },
+  41: { dosya: ['41'], ana: 'İzmit Saat Kulesi', kisa: 'Saat Kulesi', yer: [
+    ['kartepe', 'Kartepe', 'kis', "Sapanca Gölü'nü gören teleferik hattı 4.832 metre.", ['yildiz', 2, 5]],
+    ['osmanhamdi', 'Osman Hamdi Bey Evi', 'safak', "1884'te yapıldı, planını ressam kendisi çizdi.", ['kemer', 0, -5], 'Osman Hamdi'],
+    ['kasrihumayun', 'Kasr-ı Hümayun', 'gunduz', 'Sultan Abdülaziz döneminden, giriş cephesi mermer.', ['o', 1, 4]],
+  ], sayfa: [
+    ['Kocaeli', 'osmanhamdi', ['41', 'kartepe', 'osmanhamdi', 'kasrihumayun']],
+  ] },
   42: { dosya: ['42', '42b'], ana: 'Mevlâna Müzesi', kisa: 'Mevlâna Müzesi', yer: [
     ['inceminare', 'İnce Minareli Medrese', 'gunduz', "Minarenin üstü 1901'de düşen yıldırımla yıkıldı.", ['kemer', 5, -5], 'İnce Minare'],
     ['karataymedresesi', 'Karatay Medresesi', 'gece', "1251'de yapıldı, kubbesinde 24 kollu yıldızlar var.", ['yildiz', 2, 6], 'Karatay'],
@@ -221,6 +357,31 @@ const ILLER = {
   ], sayfa: [
     ['Konya merkezi', 'inceminare', ['42', 'inceminare', 'karataymedresesi', 'alaeddintepesi']],
     ['Konya çevresi', 'kizoren', ['sille', 'catalhoyuk', 'kizoren']],
+  ] },
+  43: { dosya: ['43'], ana: 'Aizanoi', kisa: 'Aizanoi', yer: [
+    ['cinilicami', 'Kütahya Çinili Cami', 'aksam', 'Sekizgen caminin dışı ve minaresi çiniyle kaplı.', ['yildiz', 5, -5], 'Çinili Cami'],
+    ['kutahyakalesi', 'Kütahya Kalesi', 'safak', 'Kente bakan tepedeki kalenin 72 burcu var.', ['pul', 0, 5]],
+  ], sayfa: [
+    ['Kütahya', 'cinilicami', ['43', 'cinilicami', 'kutahyakalesi']],
+  ] },
+  44: { dosya: ['44'], ana: 'Arslantepe', kisa: 'Arslantepe', yer: [
+    ['leventvadisi', 'Levent Vadisi', 'aksam', '28 kilometrelik vadide cam zeminli seyir terası var.', ['yildiz', 0, -5]],
+    ['kayisibahceleri', 'Kayısı Bahçeleri', 'gunduz', "Türkiye'nin kuru kayısısının yüzde 90'ı Malatya'dan.", ['c', 4, 6], 'Kayısı'],
+  ], sayfa: [
+    ['Malatya', 'kayisibahceleri', ['44', 'leventvadisi', 'kayisibahceleri']],
+  ] },
+  45: { dosya: ['45'], ana: 'Sardes', kisa: 'Sardes', yer: [
+    ['spildagi', 'Spil Dağı', 'safak', "Ağlayan Kaya, söylencede taşa dönen Niobe'dir.", ['pul', 3, -5]],
+    ['kula', 'Kula Jeoparkı', 'aksam', '80 cüruf konisi var, en genç evresi 15 bin yıllık.', ['h', 4, 6], 'Kula'],
+    ['muradiyemanisa', 'Muradiye Camii', 'gunduz', "Mimar Sinan'ın planı, yapımı 1586'da tamamlandı.", ['kemer', 2, -4]],
+  ], sayfa: [
+    ['Manisa', 'kula', ['45', 'spildagi', 'kula', 'muradiyemanisa']],
+  ] },
+  46: { dosya: ['46'], ana: 'Kahramanmaraş Kalesi', kisa: 'Maraş Kalesi', yer: [
+    ['eshabikehf', 'Eshab-ı Kehf Külliyesi', 'safak', 'Ribat 13. yüzyıldan, medrese 1480-1492 arasından.', ['kemer', 2, -5], 'Eshab-ı Kehf'],
+    ['yesilgoz', 'Yeşilgöz', 'gunduz', 'Suyu 20 metre derinliğindeki bir obruktan çıkar.', ['o', 1, 5]],
+  ], sayfa: [
+    ['Kahramanmaraş', 'eshabikehf', ['46', 'eshabikehf', 'yesilgoz']],
   ] },
   47: { dosya: ['47'], ana: 'Kasımiye Medresesi', kisa: 'Kasımiye', yer: [
     ['mardinulucami', 'Mardin Evleri ve Ulu Cami', 'aksam', 'Caminin minare kaidesindeki yazıt 1176 tarihli.', ['kemer', 4, -5], 'Mardin Ulu Cami'],
@@ -249,6 +410,17 @@ const ILLER = {
     ['Marmaris ve Dalyan', 'kaunos', ['marmariskalesi', 'akyaka', 'kaunos', 'iztuzu']],
     ['Fethiye ve çevresi', 'oludeniz', ['amyntas', 'kayakoy', 'oludeniz', 'letoon', 'saklikent']],
   ] },
+  49: { dosya: ['49'], ana: 'Murat Köprüsü', kisa: 'Murat Köprüsü', yer: [
+    ['muslaleovasi', 'Muş Lale Ovası', 'gunduz', 'Muş lalesi nisan sonunda açar, yaklaşık 15 gün kalır.', ['o', 0, -4], 'Lale Ovası'],
+    ['alaaddinbeycamii', 'Alaaddin Bey Camii', 'kis', '18. yüzyıldan, minaresi iki renkli kesme taştan.', ['kemer', 2, 4], 'Alaaddin Bey'],
+    ['hasbetkalesi', 'Hasbet Kalesi', 'aksam', 'Alt duvarları harçsız bazalt taşlardan örülmüş.', ['h', 4, -5]],
+    ['arakmanastiri', 'Arak Manastırı', 'sis', 'Ana kilisesi 11. yüzyıldan kalma bir tuğla yapıdır.', ['r', 1, 5]],
+    ['malazgirt', 'Malazgirt', 'safak', "Zafer Anıtı'nın iki sütunu 42 metre yüksekliğinde.", ['pul', 0, -3]],
+    ['hamurpetgolleri', 'Hamurpet Gölleri', 'gunduz', '2.100 metreden yüksekte, yan yana iki krater gölü.', ['c', 5, 6], 'Hamurpet'],
+  ], sayfa: [
+    ['Ova ve göller', 'muslaleovasi', ['49', 'muslaleovasi', 'malazgirt', 'hamurpetgolleri']],
+    ['Muş merkezi', 'alaaddinbeycamii', ['alaaddinbeycamii', 'hasbetkalesi', 'arakmanastiri']],
+  ] },
   50: { dosya: ['50', '50b'], ana: 'Kapadokya', kisa: 'Kapadokya', yer: [
     ['goremeacikhava', 'Göreme Açık Hava Müzesi', 'gunduz', "Kayaya oyulmuş kiliseler 1967'de ziyarete açıldı.", ['kemer', 0, -5], 'Göreme'],
     ['uchisarkalesi', 'Uçhisar Kalesi', 'gece', 'Yaklaşık 60 metrelik kayanın içi oda ve tünel dolu.', ['c', 2, 6], 'Uçhisar'],
@@ -268,6 +440,12 @@ const ILLER = {
   ], sayfa: [
     ['Niğde', 'nigdekalesi', ['51', 'nigdekalesi', 'aladaglar']],
   ] },
+  52: { dosya: ['52'], ana: 'Yason Burnu', kisa: 'Yason Burnu', yer: [
+    ['boztepeordu', 'Ordu Boztepe', 'gunduz', 'Teleferik 2.350 metre, üst istasyon 498 metre yüksekte.', ['h', 4, -5], 'Boztepe'],
+    ['persembeyaylasi', 'Perşembe Yaylası', 'safak', 'Yaklaşık 1.500 metrede, deresi menderesler çizer.', ['o', 1, 5]],
+  ], sayfa: [
+    ['Ordu', 'persembeyaylasi', ['52', 'boztepeordu', 'persembeyaylasi']],
+  ] },
   53: { dosya: ['53'], ana: 'Zil Kalesi', kisa: 'Zil Kalesi', yer: [
     ['ayder', 'Ayder Yaylası', 'safak', '1.350 metrede, kaplıca suyu yaklaşık 50 derece.', ['pul', 4, 4], 'Ayder'],
     ['firtinaderesi', 'Fırtına Deresi', 'gunduz', "Dere ve kollarında 20'den fazla Osmanlı köprüsü var.", ['yildiz', 2, -5]],
@@ -275,6 +453,53 @@ const ILLER = {
     ['rizecay', 'Rize Çay Bahçeleri', 'gunduz', "Rize'nin ilk çay fabrikası 1947'de kuruldu.", ['c', 1, -6], 'Çay Bahçeleri'],
   ], sayfa: [
     ['Rize', 'rizecay', ['53', 'ayder', 'firtinaderesi', 'palovit', 'rizecay']],
+  ] },
+  54: { dosya: ['54'], ana: 'Justinianus Köprüsü', kisa: 'Justinianus', yer: [
+    ['sapanca', 'Sapanca Gölü', 'aksam', '16 kilometre uzunluğunda, 5 kilometre genişliğinde.', ['c', 5, -5], 'Sapanca'],
+    ['acarlar', 'Acarlar Longozu', 'sis', 'Su basar ormanda 750 metrelik ahşap yürüyüş yolu var.', ['h', 1, 5], 'Acarlar'],
+    ['tarakli', 'Taraklı', 'gunduz', "100'den fazla tescilli evi var, 2011'den beri sakin şehir.", ['kemer', 0, -4]],
+  ], sayfa: [
+    ['Sakarya', 'acarlar', ['54', 'sapanca', 'acarlar', 'tarakli']],
+  ] },
+  55: { dosya: ['55'], ana: 'Bandırma Vapuru', kisa: 'Bandırma', yer: [
+    ['onuraniti', 'Onur Anıtı', 'aksam', "Atlı bronz heykel 4,75 metre, 1932'de açıldı.", ['yildiz', 0, -4]],
+    ['sahinkaya', 'Şahinkaya Kanyonu', 'gunduz', 'Kireç taşı duvarları ortalama 350 metre yükselir.', ['pul', 5, 6], 'Şahinkaya'],
+    ['kizilirmakdeltasi', 'Kızılırmak Deltası', 'sis', "352 kuş türü var, Anadolu'nun en çok mandası burada.", ['c', 1, -5], 'Kuş Cenneti'],
+  ], sayfa: [
+    ['Samsun ve çevresi', 'onuraniti', ['55', 'onuraniti', 'sahinkaya', 'kizilirmakdeltasi']],
+  ] },
+  56: { dosya: ['56'], ana: 'Ulu Cami', kisa: 'Ulu Cami', yer: [
+    ['botanvadisi', 'Botan Vadisi', 'gunduz', "2019'da milli park oldu, Tillo ve Eruh'a da uzanır.", ['h', 5, -5]],
+    ['tillo', 'Tillo', 'safak', "21 Mart ve 23 Eylül'de ilk ışık sandukaya düşer.", ['kemer', 4, 4]],
+    ['veyselkarani', 'Veysel Karani Türbesi', 'gece', "Her yıl 16 ve 17 Mayıs'ta anma günleri var.", ['pul', 2, -6], 'Veysel Karani'],
+  ], sayfa: [
+    ['Botan ve çevresi', 'botanvadisi', ['56', 'botanvadisi', 'tillo', 'veyselkarani']],
+  ] },
+  57: { dosya: ['57'], ana: 'Sinop Kalesi', kisa: 'Sinop Kalesi', yer: [
+    ['sinopcezaevi', 'Sinop Cezaevi', 'sis', "İç kalede 1887'de açıldı, 1997'de kapandı.", ['h', 6, -5]],
+    ['hamsilos', 'Hamsilos Koyu', 'gunduz', 'Ormanın denizle buluştuğu koy, eni yaklaşık 250 metre.', ['o', 1, 4]],
+    ['inceburun', 'İnceburun Feneri', 'aksam', "1863'te yapıldı, 12 metrelik kule Anadolu'nun en kuzeyinde.", ['yonca', 0, -3], 'İnceburun'],
+  ], sayfa: [
+    ['Sinop', 'inceburun', ['57', 'sinopcezaevi', 'hamsilos', 'inceburun']],
+  ] },
+  58: { dosya: ['58'], ana: 'Divriği Ulu Camii', kisa: 'Divriği', yer: [
+    ['gokmedrese', 'Gök Medrese', 'gunduz', "1271'de Sâhib Ata yaptırdı, minareleri firuze çinili.", ['kemer', 5, -4]],
+    ['sivaskongre', 'Sivas Kongre Binası', 'aksam', "Sivas Kongresi 4-12 Eylül 1919'da burada toplandı.", ['r', 0, 5], 'Kongre Binası'],
+    ['gokpinar', 'Gökpınar Gölü', 'kis', 'Tabandan kaynayan suyla beslenir, kışın donmaz.', ['c', 2, -6], 'Gökpınar'],
+  ], sayfa: [
+    ['Sivas ve çevresi', 'gokmedrese', ['58', 'gokmedrese', 'sivaskongre', 'gokpinar']],
+  ] },
+  59: { dosya: ['59'], ana: 'Rakoczi Müzesi', kisa: 'Rakoczi', yer: [
+    ['ucmakdere', 'Uçmakdere', 'gunduz', '250 ve 600 metrelik pistlerden yamaç paraşütü yapılıyor.', ['pul', 5, -4]],
+    ['namikkemalevi', 'Namık Kemal Evi', 'aksam', "1992'de yeniden yapıldı, 1993'te müze olarak açıldı.", ['r', 4, 5]],
+  ], sayfa: [
+    ['Tekirdağ', 'ucmakdere', ['59', 'ucmakdere', 'namikkemalevi']],
+  ] },
+  60: { dosya: ['60'], ana: 'Ballıca Mağarası', kisa: 'Ballıca', yer: [
+    ['tokattashan', 'Tokat Taşhan', 'aksam', '1626-1632 arasında iki katlı han olarak yapıldı.', ['h', 4, -5], 'Taşhan'],
+    ['hidirlik', 'Hıdırlık Köprüsü', 'safak', '1250 tarihli Selçuklu köprüsü, 151 metre uzunluğunda.', ['o', 2, 5], 'Hıdırlık'],
+  ], sayfa: [
+    ['Tokat ve çevresi', 'hidirlik', ['60', 'tokattashan', 'hidirlik']],
   ] },
   61: { dosya: ['61'], ana: 'Sümela Manastırı', kisa: 'Sümela', yer: [
     ['uzungol', 'Uzungöl', 'gunduz', "Heyelan, Haldizen Deresi'nin önünü kapatınca oluştu.", ['yonca', 1, -5]],
@@ -284,6 +509,13 @@ const ILLER = {
   ], sayfa: [
     ['Trabzon', 'ayasofyatrabzon', ['61', 'uzungol', 'ataturkkoskutrabzon', 'ayasofyatrabzon', 'boztepetrabzon']],
   ] },
+  62: { dosya: ['62'], ana: 'Pertek Kalesi', kisa: 'Pertek Kalesi', yer: [
+    ['munzurgozeleri', 'Munzur Gözeleri', 'gunduz', 'Su, dağın eteğinden 40 göz halinde çıkar.', ['o', 5, -5]],
+    ['pulumurvadisi', 'Pülümür Vadisi', 'sis', 'Ağlayan Kayalar ve Zağge Şelalesi bu vadide.', ['h', 4, 5]],
+    ['dervishucreleri', 'Derviş Hücreleri', 'aksam', 'Tahar Çayı kıyısındaki kayalara 20 kadar oda oyulmuş.', ['kemer', 6, -4]],
+  ], sayfa: [
+    ['Munzur ve çevresi', 'munzurgozeleri', ['62', 'munzurgozeleri', 'pulumurvadisi', 'dervishucreleri']],
+  ] },
   63: { dosya: ['63'], ana: 'Göbeklitepe', kisa: 'Göbeklitepe', yer: [
     ['balikligol', 'Balıklıgöl', 'gunduz', "Kenarındaki Rızvaniye Camii 1736'da yapıldı.", ['c', 5, -6]],
     ['harran', 'Harran', 'aksam', 'Konik kubbeler 30-40 sıra tuğlayla örülür.', ['kemer', 4, 5]],
@@ -291,6 +523,12 @@ const ILLER = {
     ['urfakalesi', 'Urfa Kalesi', 'gece', 'İki sütun 240-242 yıllarında dikildi.', ['r', 6, 6]],
   ], sayfa: [
     ['Şanlıurfa', 'harran', ['63', 'balikligol', 'harran', 'halfeti', 'urfakalesi']],
+  ] },
+  64: { dosya: ['64'], ana: 'Ulubey Kanyonu', kisa: 'Ulubey Kanyonu', yer: [
+    ['clandiras', 'Clandıras Köprüsü', 'sis', 'Tek kemerli köprü derenin 17 metre üstünden geçer.', ['c', 1, 5], 'Clandıras'],
+    ['blaundus', 'Blaundus Antik Kenti', 'aksam', 'Üç yanı derin vadi, tek girişi kuzeydeki kapı.', ['kemer', 0, -5], 'Blaundus'],
+  ], sayfa: [
+    ['Uşak', 'blaundus', ['64', 'clandiras', 'blaundus']],
   ] },
   65: { dosya: ['65'], ana: 'Akdamar Adası', kisa: 'Akdamar', yer: [
     ['vankalesi', 'Van Kalesi', 'aksam', 'Üstünde durduğu kaya 1.345 metre uzunluğunda.', ['pul', 4, -5]],
@@ -300,17 +538,54 @@ const ILLER = {
   ], sayfa: [
     ['Van Gölü çevresi', 'vankalesi', ['65', 'vankalesi', 'hosapkalesi', 'muradiyeselalesi', 'balikbendi']],
   ] },
+  66: { dosya: ['66'], ana: 'Saat Kulesi', kisa: 'Saat Kulesi', yer: [
+    ['sarikayahamami', 'Sarıkaya Roma Hamamı', 'gece', '2. yüzyıldan kalma, suyu yaklaşık 45 derece.', ['r', 5, -4], 'Sarıkaya Hamamı'],
+    ['capanoglucamii', 'Çapanoğlu Büyük Camii', 'gunduz', "1779'da yapıldı, kubbesinin çapı yaklaşık 15 metre.", ['kemer', 3, 3], 'Çapanoğlu Camii'],
+  ], sayfa: [
+    ['Yozgat', 'sarikayahamami', ['66', 'sarikayahamami', 'capanoglucamii']],
+  ] },
+  67: { dosya: ['67'], ana: 'Maden Müzesi', kisa: 'Maden Müzesi', yer: [
+    ['gokgolmagarasi', 'Gökgöl Mağarası', 'gece', '3.350 metrelik mağaranın 875 metresi geziliyor.', ['h', 6, -5], 'Gökgöl'],
+    ['filyoskalesi', 'Filyos Kalesi', 'safak', 'Tieion antik kentinde duran bir Orta Çağ kalesi.', ['o', 5, 4]],
+  ], sayfa: [
+    ['Zonguldak', 'filyoskalesi', ['67', 'gokgolmagarasi', 'filyoskalesi']],
+  ] },
   68: { dosya: ['68'], ana: 'Ihlara Vadisi', kisa: 'Ihlara Vadisi', yer: [
     ['selime', 'Selime Katedrali', 'gunduz', 'Kayaya oyulan bazilika üç nefli ve iki katlı.', ['pul', 4, 5], 'Selime'],
     ['sultanhani', 'Sultanhanı', 'aksam', "1229'da yapıldı, taç kapısı yaklaşık 13 metre.", ['kemer', 6, -4]],
   ], sayfa: [
     ['Aksaray', 'sultanhani', ['68', 'selime', 'sultanhani']],
   ] },
+  69: { dosya: ['69'], ana: 'Bayburt Kalesi', kisa: 'Bayburt Kalesi', yer: [
+    ['aydintepe', 'Aydıntepe Yeraltı Şehri', 'gece', 'Galerileri yüzeyin 2-2,5 metre altında kayaya oyulmuş.', ['kemer', 4, -4], 'Aydıntepe'],
+    ['baksimuzesi', 'Baksı Müzesi', 'gunduz', "2010'da açıldı, 2014'te Avrupa Konseyi Müze Ödülü aldı.", ['o', 2, 5]],
+  ], sayfa: [
+    ['Bayburt', 'baksimuzesi', ['69', 'aydintepe', 'baksimuzesi']],
+  ] },
+  70: { dosya: ['70'], ana: 'Karaman Kalesi', kisa: 'Karaman Kalesi', yer: [
+    ['taskale', 'Taşkale Tahıl Ambarları', 'gunduz', "Kayaya oyulu 350'den çok ambar, ardıç kapılı.", ['r', 4, -5], 'Taşkale'],
+    ['binbirkilise', 'Binbir Kilise', 'aksam', "Karadağ'ın kuzey eteğinde 50 kadar kilise kalıntısı.", ['c', 6, 6]],
+  ], sayfa: [
+    ['Karaman', 'taskale', ['70', 'taskale', 'binbirkilise']],
+  ] },
+  71: { dosya: ['71'], ana: 'Çeşnigir Köprüsü', kisa: 'Çeşnigir Köprüsü', yer: [
+    ['hasandede', 'Hasandede Külliyesi', 'aksam', "1605'te yapıldı, iki türbesi sekizgen ve kubbeli.", ['yildiz', 6, -5], 'Hasandede'],
+    ['buklukale', 'Büklükale', 'gunduz', 'Kızılırmak kıyısındaki dev taş duvar 7 metreyi aşar.', ['h', 4, 6]],
+  ], sayfa: [
+    ['Kırıkkale', 'buklukale', ['71', 'hasandede', 'buklukale']],
+  ] },
   72: { dosya: ['72'], ana: 'Hasankeyf', kisa: 'Hasankeyf', yer: [
     ['zeynelbey', 'Zeynel Bey Türbesi', 'safak', "1.100 tonluk yapı 2017'de yeni yerine taşındı.", ['kemer', 5, -4], 'Zeynel Bey'],
     ['morkiryakus', 'Mor Kiryakus Manastırı', 'gunduz', "5. yüzyıldan kalma yapı 2025'te ziyarete açıldı.", ['h', 4, 5], 'Mor Kiryakus'],
   ], sayfa: [
     ['Batman', 'zeynelbey', ['72', 'zeynelbey', 'morkiryakus']],
+  ] },
+  73: { dosya: ['73'], ana: 'Kırmızı Medrese', kisa: 'Kırmızı Medrese', yer: [
+    ['memuzin', 'Mem u Zin Türbesi', 'gece', 'Dokuz basamakla inilen odada üç mezar var.', ['kemer', 0, -5], 'Mem u Zin'],
+    ['cizreulucami', 'Cizre Ulu Cami', 'gunduz', "Ejder tokmaklı kapısı bugün İstanbul'da, müzede.", ['yildiz', 2, 5]],
+    ['cizrekalesi', 'Cizre Kalesi', 'aksam', 'Dicle kıyısında, dış kale ve iç kaleden oluşur.', ['r', 4, -4]],
+  ], sayfa: [
+    ['Cizre', 'cizreulucami', ['73', 'memuzin', 'cizreulucami', 'cizrekalesi']],
   ] },
   74: { dosya: ['74'], ana: 'Amasra', kisa: 'Amasra', yer: [
     ['bartinevleri', 'Bartın Evleri', 'safak', 'Irmak denizden 14 kilometre içeri kadar teknelere açık.', ['o', 0, -4]],
@@ -324,6 +599,18 @@ const ILLER = {
   ], sayfa: [
     ['Ardahan ve Çıldır', 'seytankalesi', ['75', 'seytankalesi', 'ardahankalesi']],
   ] },
+  76: { dosya: ['76'], ana: 'Ağrı Dağı', kisa: 'Ağrı Dağı', yer: [
+    ['gokkusagitepeleri', 'Gökkuşağı Tepeleri', 'gunduz', 'Kahverengi, yeşil, kızıl, gri ve sarı toprak katmanları.', ['h', 4, -5], 'Gökkuşağı'],
+    ['harmandoven', 'Harmandöven Kervansarayı', 'gece', '13. yüzyıl hanı, taç kapısında yıldız bezemeler var.', ['kemer', 6, 5], 'Harmandöven'],
+  ], sayfa: [
+    ['Iğdır', 'gokkusagitepeleri', ['76', 'gokkusagitepeleri', 'harmandoven']],
+  ] },
+  77: { dosya: ['77'], ana: 'Termal', kisa: 'Termal', yer: [
+    ['yuruyenkosk', 'Yürüyen Köşk', 'safak', "Çınarın dalı kesilmesin diye 1930'da 5 metre kaydırıldı.", ['r', 2, 5]],
+    ['karacaarboretumu', 'Karaca Arboretumu', 'gunduz', "1980'de kuruldu, 13,5 hektarda 7.000'den fazla bitki var.", ['yonca', 1, -5], 'Karaca'],
+  ], sayfa: [
+    ['Yalova', 'yuruyenkosk', ['77', 'yuruyenkosk', 'karacaarboretumu']],
+  ] },
   78: { dosya: ['78'], ana: 'Safranbolu', kisa: 'Safranbolu', yer: [
     ['yemenicilerarastasi', 'Yemeniciler Arastası', 'gunduz', 'Yemeni ayakkabısı yapılan 48 ahşap dükkândan oluşurdu.', ['kemer', 0, 5], 'Arasta'],
     ['incekayasukemeri', 'İncekaya Su Kemeri', 'safak', '116 metre uzunluğunda, altı kemerli.', ['o', 2, -5], 'İncekaya'],
@@ -336,6 +623,18 @@ const ILLER = {
     ['kilisevleri', 'Kilis Evleri', 'gunduz', 'Pencerelerin çoğu havuş denen avluya açılır.', ['r', 1, 5]],
   ], sayfa: [
     ['Kilis', 'tekkecamii', ['79', 'tekkecamii', 'kilisevleri']],
+  ] },
+  80: { dosya: ['80'], ana: 'Karatepe-Aslantaş', kisa: 'Karatepe', yer: [
+    ['kastabala', 'Kastabala', 'aksam', 'Sütunlu cadde, iki kilise, tiyatro ve hamam kalıntısı var.', ['yildiz', 0, -5]],
+    ['toprakkale', 'Toprakkale', 'gunduz', 'Siyah taştan yapılan kalenin 12 burcu var.', ['r', 5, 5]],
+  ], sayfa: [
+    ['Osmaniye', 'kastabala', ['80', 'kastabala', 'toprakkale']],
+  ] },
+  81: { dosya: ['81'], ana: 'Samandere Şelalesi', kisa: 'Samandere', yer: [
+    ['konuralp', 'Konuralp Tiyatrosu', 'aksam', 'Yerel adı Kırk Basamaklar, 100 metreye 74 metre.', ['kemer', 4, 5], 'Konuralp'],
+    ['akcakocakalesi', 'Akçakoca Kalesi', 'gunduz', 'İki koyun arasındaki falezde, avlusunda sarnıç var.', ['pul', 2, -5]],
+  ], sayfa: [
+    ['Düzce', 'konuralp', ['81', 'konuralp', 'akcakocakalesi']],
   ] },
 };
 export const GEZI_YER = {}; // kimlik → yer
