@@ -1,0 +1,47 @@
+✓ [6 sn] ağ kapalıyken ilk açılış {"apk":true,"surum":"1.20.3","gorus":"width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content, maximum-scale=1, user-scalable=no","ag":false,"W":393,"H":849,"dolu":182}
+profil yükleniyor
+  profil: 7059 ms
+profil yüklendi
+  bos1: 3862 ms
+  rota: 1981 ms
+  bos2: 2404 ms
+  tur: Runtime.evaluate zaman aşımı
+TANI tur
+List of devices attached
+emulator-5554	device
+
+Tasks: 320 total,   1 running, 319 sleeping,   0 stopped,   0 zombie
+  Mem:  4016524K total,  3607920K used,   408604K free,    45676K buffers
+ Swap:  3012388K total,   286464K used,  2725924K free,  2016828K cached
+200%cpu   4%user   0%nice  89%sys  61%idle   0%iow   0%irq   0%sirq  46%host
+  PID USER         PR  NI VIRT  RES  SHR S[%CPU] %MEM     TIME+ ARGS
+ 4279 u0_a192      10 -10  29G 237M 133M S 42.8   6.0   0:46.66 io.github.denge.saglik
+  388 system       -3 -10  11G  29M  15M S 32.1   0.7   0:19.21 android.hardware.graphics.composer3-service.ranchu
+  844 u0_a162      20   0  14G 267M 161M S  7.1   6.8   0:18.46 com.android.systemui
+ 4980 shell        20   0  10G 5.2M 4.4M R  3.5   0.1   0:00.02 top -b -n 1 -m 8
+ 4411 u0_i9000     10 -10 231G 256M 114M S  3.5   6.5   0:04.69 com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+  243 root         20   0    0    0    0 I  3.5   0.0   0:00.28 [kworker/u4:3-events_unbound]
+ 4981 shell        20   0  10G 3.6M 2.9M S  0.0   0.0   0:00.00 head -16
+ 4978 shell        20   0  10G 3.3M 2.7M S  0.0   0.0   0:00.00 sh -c top -b -n 1 -m 8 | head -16
+
+12-23 15:23:33.521   522   552 D OomAdjuster: Not killing cached processes
+12-23 15:23:38.010   522   924 W ContentProviderHelper: Slow operation: 161ms so far, now at getContentProviderImpl: after updateOomAdj
+12-23 15:23:38.590   522   924 D OomAdjuster: Not killing cached processes
+12-23 15:23:43.777   522   924 D OomAdjuster: Not killing cached processes
+12-23 15:23:48.785   522  1677 D OomAdjuster: Not killing cached processes
+12-23 15:23:55.701   522   543 D OomAdjuster: Not killing cached processes
+12-23 15:24:04.471   522   619 D OomAdjuster: Not killing cached processes
+12-23 15:24:04.759  1397  4786 W HeterodyneSyncer: 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+12-23 15:24:04.782  1397  4786 E bwfc    : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
+
+yığın alınamadı Debugger.enable zaman aşımı
+file:///home/runner/work/denge/denge/tools/_android-dene.mjs:10
+const cdp = (method, params = {}, sure = 90000) => new Promise((r, x) => { const id = ++n; bekleyen.set(id, (m) => (m.error ? x(new Error(method + ' ' + JSON.stringify(m.error))) : r(m.result))); ws.send(JSON.stringify({ id, method, params })); setTimeout(() => x(new Error(method + ' zaman aşımı')), sure); });
+                                                                                                                                                                                                                                                                        ^
+
+Error: Runtime.evaluate zaman aşımı
+    at Timeout._onTimeout (file:///home/runner/work/denge/denge/tools/_android-dene.mjs:10:265)
+    at listOnTimeout (node:internal/timers:585:17)
+    at process.processTimers (node:internal/timers:521:7)
+
+Node.js v22.24.0
