@@ -18,6 +18,10 @@ const mebraTop = () => (mebraYukle ||= import('./mebraTop.js'));
 
 // 1.15.0 §2.8 yerel hata günlüğü: yakalanmayan hatalar ve reddedilen sözler, kırpılmış, yalnız bu cihazda (js/surum.js)
 hataDinle();
+// Resim gelmezse (internet yok ve daha önce açılmamış) kırık kutu ve üst üste binen açıklama yerine boş tabak ya da
+// hiçbir şey görünür (css .resim-yok); ekran okuyucu adı kalır. Bağlantı gelince yeniden istenir.
+document.addEventListener('error', (e) => { if (e.target?.tagName === 'IMG') e.target.classList.add('resim-yok'); }, true);
+window.addEventListener('online', () => document.querySelectorAll('img.resim-yok').forEach((i) => { i.classList.remove('resim-yok'); i.src = i.src; }));
 
 // İlk açılışta yalnızca Bugün yüklenir; diğer ekranlar (ve menü, tarif, foto, sağlık, rapor modülleri)
 // ilk açıldıklarında ya da ilk çizimden sonra boşta kalınca arka planda gelir.
