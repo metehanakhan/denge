@@ -80,10 +80,10 @@ function buyukYazi() {
   }
   yaziOlc = { t: simdi(), b }; return b;
 }
-// genis: satır boyu düğmeler ("Öğle yemeğine ekle") de sayılır; liste ekranında yer kalmazsa yalnız küçük düğmelere bakılır
+// genis: satır boyu düğmeler ("Öğle yemeğine ekle") de sayılır; yarısı alt barın arkasındaysa sayılmaz, liste ekranında yer kalmazsa yalnız küçük düğmelere bakılır
 function engelKutulari(genis, sayilar) {
   const alt = document.querySelector('.alt-menu')?.getBoundingClientRect?.().top || innerHeight;
-  const l = [...document.querySelectorAll('#icerik :is(button, a[href], input, select, [role="button"])')].map((e) => e.getBoundingClientRect()).filter((r) => r.width >= 20 && r.width <= (genis ? Infinity : 220) && r.height >= 20 && r.height <= 76); // kart boyu düğmeler ve su çubuğunun ince bölmeleri sayılmaz
+  const l = [...document.querySelectorAll('#icerik :is(button, a[href], input, select, [role="button"])')].map((e) => e.getBoundingClientRect()).filter((r) => r.width >= 20 && (r.width <= 220 || (genis && r.top + r.height / 2 < alt)) && r.height >= 20 && r.height <= 76); // kart boyu düğmeler ve su çubuğunun ince bölmeleri sayılmaz
   return [...l, ...(sayilar ? yaziKutulari((t) => /\d/.test(t)) : [])].filter((r) => r.top < alt - 16 && r.bottom > 0); // çoğu alt barın arkasında olan sayılmaz
 }
 function kaymaHedefi(eski) {
