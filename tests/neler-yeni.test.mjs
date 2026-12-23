@@ -31,7 +31,7 @@ const eskiKullanici = (ek = {}) => ({ profil: { kurulum: true }, tur: { ...TUR }
 const DOLU = Object.fromEntries(Object.entries(N.SURUM_NOTLARI).map(([v, l]) => [v, l.map(({ bekliyor, ...m }) => m)]));
 test('neler yeni: her sürümde 3–5 madde, toplam ≤ 40 kelime (ekran adı dahil), orta nokta ve emoji yok, sayının yanında birim', async () => {
   const { SIMGELER } = await import('../js/simgeler.js');
-  assert.ok(N.SURUM_NOTLARI['1.20.3'], '1.20.3 notu var');
+  assert.ok(N.SURUM_NOTLARI['1.20.4'], '1.20.4 notu var');
   for (const notlar of [N.SURUM_NOTLARI, DOLU]) for (const v of Object.keys(notlar)) {
     assert.match(v, /^\d+\.\d+\.\d+$/);
     const maddeler = N.gorunenMaddeler(notlar[v]);
@@ -52,19 +52,19 @@ test('neler yeni: işi henüz sürümde olmayan madde (bekliyor) ekranda görün
   const notlar = { '2.0.0': [m('var'), m('yok', 'claude/bir-dal')], '2.1.0': [m('yok', 'claude/bir-dal')] };
   assert.deepEqual(N.nelerYeniNotu('1.0.0', '2.0.0', notlar).maddeler.map((x) => x.baslik), ['var']);
   assert.equal(N.nelerYeniNotu('2.0.0', '2.1.0', notlar), null);
-  for (const x of N.nelerYeniNotu(null, '1.20.3').maddeler) assert.ok(!x.bekliyor);
+  for (const x of N.nelerYeniNotu(null, '1.20.4').maddeler) assert.ok(!x.bekliyor);
 });
 
 test('neler yeni: tek ekran, mezura şeridi, adla karşılama, tek düğme; ad kaçışlı', async () => {
   const [{ simgeKutusu }, { kure }, { dalga }, { esc }] = await Promise.all([import('../js/simgeler.js'), import('../js/mebranGiris.js'), import('../js/views/kurulum.js'), import('../js/ui.js')]);
   const ek = { simgeKutusu, kure, dalga, esc };
-  const not = { surum: '1.20.3', maddeler: N.gorunenMaddeler(DOLU['1.20.3']) };
+  const not = { surum: '1.20.4', maddeler: N.gorunenMaddeler(DOLU['1.20.4']) };
   const h = N.nelerYeniHtml(not, { ad: '<b>Deniz', ...ek });
   assert.match(h, /class="k-dalga"/); assert.match(h, /Kiloa yenilendi/); assert.match(h, /Hoş geldin &lt;b&gt;Deniz/);
   assert.equal((h.match(/<li /g) || []).length, not.maddeler.length);
   assert.equal((h.match(/<button/g) || []).length, 1, 'tek düğme');
   assert.match(h, /mbr-kure/, 'asistan maddesi Mebran küresiyle');
-  assert.match(N.nelerYeniHtml(not, ek), /Sürüm 1\.20\.3/, 'ad yoksa sürüm');
+  assert.match(N.nelerYeniHtml(not, ek), /Sürüm 1\.20\.4/, 'ad yoksa sürüm');
   assert.ok(!/undefined|NaN/.test(h));
   // Sonradan yeniden açılır
   assert.match(oku('js/views/daha.js'), /data-neler-yeni[\s\S]*nelerYeniAc\(\)/);

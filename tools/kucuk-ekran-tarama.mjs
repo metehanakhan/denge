@@ -42,7 +42,7 @@ export const EK_YERLER = [
   ['ozel-yemek', 'ogunler', m('/js/yemekSec.js', 'm.ozelYemekAc({}); await W(400);')], ['el-rehberi', 'ogunler', m('/js/yemekSec.js', 'm.elRehberiAc(); await W(400);')],
   ['yemek-ekle-yemek', 'ogunler', m('/js/yemekSec.js', "m.yemekEkleAc({ tarih: a, ogun: 'aksam' }); await W(700); document.querySelector('.sayfa [data-tur=\"yemek\"]')?.click(); await W(900);")],
   ['gunu-tamamla', 'bugun', m('/js/program.js', 'm.gunuTamamlaAc(a); await W(500);')],
-  ['neler-yeni', 'bugun', m('/js/surumNotlari.js', "await m.nelerYeniAc({ surum: '1.20.3' }); await W(1200);")],
+  ['neler-yeni', 'bugun', m('/js/surumNotlari.js', "await m.nelerYeniAc({ surum: '1.20.4' }); await W(1200);")],
   ['eger-planlari', 'bugun', m('/js/kocEkran.js', 'm.egerPlanlariAc(); await W(400);')],
   ['takvim', 'bugun', m('/js/ui.js', 'm.takvimAc({ deger: a }); await W(400);')], ['csv', 'daha', m('/js/raporEkran.js', 'm.csvAc(); await W(400);')],
   ['su-ayar', 'daha', m('/js/sayfalar.js', 'm.suAyarAc(); await W(400);')], ['yag-ayrinti', 'vucut', m('/js/views/vucut.js', 'm.yagAyrintisiAc(); await W(500);')],
