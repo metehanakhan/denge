@@ -17,6 +17,8 @@ const ORTAK = `const { store, anahtar, gunEkle } = await import('/js/store.js'),
   const await0 = await import('/js/turkiyeIller.js'), await0b = await import('/js/turkiyeGeziYer.js'); const d = (x) => document.querySelector(x), bekle = (ms) => new Promise((r) => setTimeout(r, ms));`;
 const BIT = (c) => `store.guncelle((s) => { s.profil.cinsiyet = '${c}'; bitir(s); s.turkiye.t0 = gunEkle(b, -912); for (const p of Object.values(await0b.GEZI_IL)) for (const y of p.yerler) s.turkiye.gezi[y] = b; s.turkiye.varis = null; s.rozetler = { ...s.rozetler, 'tur-81': b }; });`;
 const SAHNE = {
+  'poster-ekran': `${BIT('e')} await E.turkiyeAc(); await bekle(2600); d('[data-bolgeler]').click(); await bekle(1500);`,
+  'poster-ekran2': `${BIT('e')} await E.turkiyeAc(); await bekle(2600);`,
   madalya: `${BIT('e')} await (await import('/js/turkiyeKutlama.js')).madalyaAc(); await bekle(900);`,
   'kart-buyuk': `${BIT('k')} store.guncelle((s) => { s.turkiye.top = [128450, 187654321]; s.turkiye.ozet && (s.turkiye.ozet[0] = 187654321, s.turkiye.ozet[1] = 128450); }); await (await import('/js/turkiyeKutlama.js')).madalyaAc(); await bekle(700); d('.mdl [data-paylas]').click(); await bekle(600); d('[data-boy=gonderi]').click(); await bekle(2200);`,
   'madalya-arka': `${BIT('e')} await (await import('/js/turkiyeKutlama.js')).madalyaAc(); await bekle(900); d('.mdl-cevir').click(); await bekle(1200);`,
