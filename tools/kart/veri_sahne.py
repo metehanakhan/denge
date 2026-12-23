@@ -133,7 +133,7 @@ def _doga(yuk, yol, agaclar, gok='#F3C79A', gun=(.55, .62), ek=lambda h: None, k
     orgu('patika', KO, F, mal('pt', hx('#F4E3BE'), hx('#E3CB9C'), 12, puruz=.9, kab=[('gurultu', 90, .8)]))
     for k, (x, y, b) in enumerate(agaclar): agac((x, y, h(x, y) - .01), b, ('#5E9A54', '#6FAE5C', '#4F8A5C')[k % 3], tohum=k + 1)
     kutu((0, 3.4, .9), (12, .05, 5), parlayan(gok, .95), 0); g = kure(.20, (gun[0], 3.2, gun[1]), m=parlayan('#FFF1C4', 2.4), ayrinti=48); [tepe((x, 2.6, -.05), 1.6, q, c, None, 50, .04, t) for x, q, c, t in ((-1.5, .50, '#A9BF9A', 1), (1.5, .42, '#BCCBA2', 2))]; ek(h); ISIK['pencere'] = False; ISIK['poz'] = .12; ht, uz, az, yk = kam
-    for k in (0, .25, .5, .75, 1): p = S[min(m - 1, int(k * (m - 1)))]; isaret(**{f'y{int(k * 100)}': (p.x, p.y, h(p.x, p.y))})
+    for k in (0, .25, .5, .6, .75, 1): p = S[min(m - 1, int(k * (m - 1)))]; isaret(**{f'y{int(k * 100)}': (p.x, p.y, h(p.x, p.y))})
     kamera(ht, uz, az, yk, 58, 5, isik_r=1.5); gn = lamba((-3, -2, 3.2), (0, 0, .2), 3.6, 0, (1, .86, .66), 'SUN'); gn.data.angle = .03
 
 @sahne('yol-dag')

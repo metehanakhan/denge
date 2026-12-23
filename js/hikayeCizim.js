@@ -82,14 +82,18 @@ const altPanel = (h, ic, { g = 0, x = SOL, w = IC } = {}) => { const y = ALT - h
 /** Duvar paneli: duvarı boş sahnelerde (grafik-*) grafik yukarıda asılı durur */
 const duvar = (ic, { h = 132, y = 76 } = {}) => `<g ${B(0)}>${plaka(SOL, y, IC, h, 18)}</g>${ic(y, h)}`;
 /** Küçük etiket: tek ya da iki satır; ust büyük, alt soluk. cx: orta nokta, y: üst kenar */
-function cip(cx, y, ust, alt = '', { renk = null, g = 0.2, boy = 17, en = 0, enCok = 330, isaret = '' } = {}) {
-  const b = sayiSigdir(ust, boy, enCok - 24), ek = isaret ? 26 : 0;
-  const w = kistir(Math.max(en, sayiGen(ust, b) + 24 + ek, alt ? gen(alt, 13) + 22 + ek : 0), 44, enCok), h = alt ? 46 : 32, x = kistir(cx - w / 2, 8, EN - 8 - w), m = x + w / 2 + ek / 2;
+function cipOlcu(cx, ust, alt, { boy = 17, en = 0, enCok = 330, isaret = '' } = {}) {
+  const b = sayiSigdir(ust, boy, enCok - 24), ek = isaret ? 26 : 0, w = kistir(Math.max(en, sayiGen(ust, b) + 24 + ek, alt ? gen(alt, 13) + 22 + ek : 0), 44, enCok);
+  return { b, ek, w, h: alt ? 46 : 32, x: kistir(cx - w / 2, 8, EN - 8 - w) };
+}
+function cip(cx, y, ust, alt = '', { renk = null, g = 0.2, isaret = '', ...o } = {}) {
+  const { b, ek, w, h, x } = cipOlcu(cx, ust, alt, { ...o, isaret }), m = x + w / 2 + ek / 2;
   return `<g ${B(g)}>${plaka(x, y, w, h, 14)}${isaret === 'tik' ? isaretTik(x + 20, y + h / 2, 10) : isaret === 'carpi' ? isaretCarpi(x + 20, y + h / 2, 10) : ''}${sayiYazi(m, y + (alt ? 21 : 16 + b * 0.35), ust, { sinif: tRenk(renk), boy: b })}${alt ? soluk(m, y + 38, alt, { boy: sigdir(alt, 13, w - 16 - ek) }) : ''}</g>`;
 }
 /** Sahnedeki bir noktayı gösteren etiket: nokta, ince çizgi, etiket */
 function cagri([ax, ay], cx, y, ust, alt = '', o = {}) {
-  const h = alt ? 46 : 32, alttan = y > ay, yb = alttan ? y : y + h, bx = kistir(ax, cx - 20, cx + 20);
+  // Çizgi etiketin ortasına bakar, kenarında biter (yarı saydam plakanın altından görünmez)
+  const { w, h, x } = cipOlcu(cx, ust, alt, o), mx = x + w / 2, my = y + h / 2, k = Math.max(0, 1 - Math.min(w / 2 / Math.max(1e-6, Math.abs(ax - mx)), h / 2 / Math.max(1e-6, Math.abs(ay - my)))), bx = ax + (mx - ax) * k, yb = ay + (my - ay) * k;
   return `<g ${B(o.g ?? 0.2)}><path class="hk-cn" d="M${f1(ax)} ${f1(ay)} L${f1(bx)} ${f1(yb)}" fill="none" stroke-width="2"/>${oval(ax, ay, 5, 'hk-n')}${oval(ax, ay, 9, 'hk-cn', ' fill="none" stroke-width="1.5" opacity=".7"')}</g>${cip(cx, y, ust, alt, o)}`;
 }
 /** Nesnelerin altına dizilen etiketler: [{ x, ust, alt, renk, isaret }] eşit genişlikte */
@@ -324,7 +328,7 @@ export function grafik(tip = 'dusus') {
   const p = [[34, 54], [70, 60], [108, 66], [142, 70], [168, 24], [200, 74], [240, 82], [280, 90], [318, 96]];
   return T('grafik-defter', duvar((y) => `${cizgi(p.map(([a, b], i) => `${i ? 'L' : 'M'}${a} ${y + 26 + b * 0.86}`).join(' '), 'v')}<g ${B(0.8)}>${oval(168, y + 26 + 24 * 0.86, 7, 'hk-s')}${kutu(184, y + 14, 126, 30, 15, 'hk-s')}${yazi(247, y + 34, 'su ve tuz', { sinif: 'hk-on', boy: 15, agirlik: 800 })}</g>`));
 }
-const yolBasSon = (bas, son, ek = '') => { const a = nokta('yol-dag', 'y50'), b = nokta('yol-dag', 'y100'); return T('yol-dag', `${ek}${cagri(a, 74, a[1] + (ek ? -78 : 34), bas, ek ? '' : 'buradasın', { boy: 16 })}${cagri(b, 280, 104, son, '', { renk: 'i', boy: 16, g: 0.6 })}`); };
+const yolBasSon = (bas, son, ek = '') => { const a = nokta('yol-dag', ek ? 'y60' : 'y50'), b = nokta('yol-dag', 'y100'); return T('yol-dag', `${ek}${cagri(a, 74, a[1] + (ek ? -78 : 34), bas, ek ? '' : 'buradasın', { boy: 16 })}${cagri(b, 280, 104, son, '', { renk: 'i', boy: 16, g: 0.6 })}`); };
 /** Kişisel yol (Hall modelinin haftalık noktaları): dağ yolu ve altında gerçek eğri */
 export function projeksiyon(yol, hedefKg, alt = '') {
   if (!yol?.length) return grafik('dusus');
