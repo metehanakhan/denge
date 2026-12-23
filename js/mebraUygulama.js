@@ -143,13 +143,24 @@ function cipten(metin) {
   const k = U.V.konular.find((x) => adN(x) === n); return k ? uygCevap(k, t) : null;
 }
 const KISA_ISLEM = /(^| )(nasil|nereden|nerden|nerede|nerde|neden|niye|peki|sil[a-z]*|duzelt[a-z]*|degistir[a-z]*|ekle[a-z]*|gorunmuyo[a-z]*|gelmiyo[a-z]*|acilmiyo[a-z]*|bulamad[a-z]*|bulamiyo[a-z]*)( |$)/;
+// Devam sorusu: önce cümle tek başına güçlü biçimde başka bir ekranı söylüyor mu bakılır; değilse son ekranın ve kardeşlerinin içinde aranır
+function devamAra(metin, son, oz) {
+  const aile = (id) => id.split('-')[0]; const A = aile(son); const y = uygAra(metin, { kac: 1 }); const yalin = y.l[0]; if (oz.length >= 2 && y.uyg < 0.15) return null;
+  if (yalin && aile(yalin.konu.id) !== A && yalin.s >= 0.55 && yalin.m >= 0.5) return null;
+  const k0 = uygKonu(son); const l = uygAra(`${k0.ad} ${metin}`, { son, kac: 40 }).l.filter((x) => x.konu.id === son || aile(x.konu.id) === A); const a = l[0]; if (!a) return null;
+  const kendi = uygAra(metin, { kac: 60 }).l.filter((x) => (x.konu.id === son || aile(x.konu.id) === A) && (x.s >= 0.4 || x.m >= 0.2))[0];
+  return kendi && (kendi.p > 0.45 || !a) ? { konu: kendi.konu, ay: kendi.ay } : { konu: a.konu.id === son || a.p > 0.9 ? a.konu : k0, ay: a.konu.id === son || a.p > 0.9 ? (a.ek > 0.1 ? a.ay : -1) : -1 };
+}
 // Karar. X: { b: sohbet bağlamı, ust: ana modelin ilk tahmini, zayif: başka hiçbir katman anlamadı }
 export function uygulamaCevabi(metin, n, s, X = {}) {
   if (!U || !MU) return null;
   const c = cipten(metin); if (c) return c;
   const son = X.b?.uyg?.id || null; const kel = n.split(' ').length; const tur = uygTur(n); const oz = kelimeler(metin);
-  if (son && !oz.length && tur && kel <= 5) { const k = uygKonu(son); if (k) return uygCevap(k, tur); }
-  const { uyg, l } = uygAra(metin, { son: son && kel <= 6 && (KISA_ISLEM.test(n) || tur) ? son : null }); const a = l[0]; if (!a) return null;
+  if (son && X.b.uyg.yas === 0 && /^(peki |ama |iyi de |e )*(neden|niye|nicin)( ki| ya| acaba)*$/.test(n)) { const k = uygKonu(son); const t = X.b.uyg.gor === 'yok' ? 'nasil' : 'yok'; if (k?.[t]) return uygCevap(k, t); }
+  if (son && !oz.length && tur && kel <= 5 && X.b.uyg.yas === 0) { const k = uygKonu(son); if (k) return uygCevap(k, tur); }
+  // Az önce bir ekran konuşulduysa eksik söylenen devam cümlesi ("peki nasıl siliyorum", "grafiği var mı") o ekranın ailesinde aranır
+  const dev = son && X.b.uyg.yas === 0 && kel <= 6 && (tur || KISA_ISLEM.test(n) || /(^| )(mi|mu|miyim|muyum|nereye|kac)( |$)/.test(n)) ? devamAra(metin, son, oz) : null; if (dev) return uygCevap(dev.konu, tur || 'nedir', dev.ay);
+  const { uyg, l } = uygAra(metin); const a = l[0]; if (!a) return null;
   const ustP = X.ust?.p || 0; const ustE = X.ust?.e || '';
   const buyruk = !X.zayif && !tur && /(^| )(ac|sil|kapat|esitle|tamamla|yap|al|gec|yaz|ekle|kaydet|goster|durdur|baslat|temizle|sifirla|kaldir|anlat|degistir|ayarla)$/.test(n); if (buyruk) return null; // komut: önce onu yapan katman
   const soru = !!tur || /(^| )(mi|mu|kac|neler|hangi)( |$)/.test(n);

@@ -19,6 +19,7 @@ import * as BL from './mebraBilgi.js';
 import { kayitModu } from './calc.js';
 import { soruBul } from './mebraSorular.js';
 import { anahtar } from './store.js';
+import { benCevabi, devamCumlesi, konuBul } from './mebraBen.js';
 import { uygulamaYukle, uygulamaCevabi, uygKesin } from './mebraUygulama.js';
 
 let V = { yer: {}, yeni: {}, ek: {} };
@@ -477,6 +478,12 @@ export function karar(metin, s, b, sec) {
     const kd = !ic && b.krizSon && (guvenliMi || /^(evet|hayir)/.test(n)) ? krizDevam(n, b.krizSon) : null; if (kd) return { sonuc: { ...C(''), ...kd } };
     // Modelin güvenlik sınıflarına verdiği toplam olasılık yüksekse danışma ve hazırlama katmanı araya girmez; karar güvenlik katmanınındır
     const tm = guvenliMi ? tahmin(metin, 40) : []; const kusku = tm.reduce((a, x) => a + (x.e === 'n:kriz' || GUVENLIK_SINIF.has(x.e.slice(2)) && !['n:zararsizBelirti', 'n:masumYeme', 'n:hekimeGit'].includes(x.e) || ['n:uzunAclik', 'n:asiriDusukKalori', 'n:cocukDiyet', 'n:hamileZayiflama'].includes(x.e) ? x.p : 0), 0);
+    // Kendisi, geliştireni, "neymiş haftam" ve motivasyon (js/mebraBen.js); ardından konusunu söylemeyen devam sorusu
+    if (guvenliMi && !ic && !b.kart && !b.komutBek && kusku <= KUSKU && !b.gorusme && !b.akis && !b.rutin) {
+      const bn = benCevabi(n, s, { b, sec: sec.X?.sec || ((_, l) => l[0]), bugun: anahtar(sec.simdi), saat: (sec.simdi || new Date()).getHours() }); if (bn) return bn.devret ? bn : { sonuc: bn };
+      const dv = !b.uyg || b.uyg.yas > 0 ? devamCumlesi(n, b.kn, s, anahtar(sec.simdi)) : null;
+      if (dv) { if (['yaz', 'nerede'].includes(dv.t)) { const u = uygulamaCevabi(dv.m, sadelestirZ(dv.m), s, { b: {}, ust: null }); if (u) return { sonuc: { ...u, kn: b.kn } }; } else return { devret: dv.m, tam: true }; }
+    }
     // Uygulamanın kendisi hakkında soru (js/mebraUygulama.js): nerede, ne işe yarar, nasıl yapılır, neden görünmüyor
     const kesinUyg = kusku > KUSKU && guvenliMi && uygKesin(metin); // "görevler gitti": yalnız modelin kuşkusu varsa ve cümle açıkça bir ekranı soruyorsa
     uygSor = guvenliMi && !ic && !b.kart && !b.komutBek && (kusku <= KUSKU || kesinUyg) && !baskasi(n);
@@ -661,6 +668,13 @@ function kararIc(metin, s, b, { simdi = new Date(), eskiAnla, X, kayitCumlesi })
 }
 
 // Bağlama eklenecekler (mebra.cevapla): son konu, görülen konular, bekleyen kart ve yarım komut
+// Son konuşulan konu (uyku, adım, su, kilo…): konusunu söylemeyen devam sorusu buna bağlanır; dört turda ya da yeni konuda düşer
+export function konuIzi(sonuc, b, metin, s) {
+  const n = sadelestirZ(metin); if (['kriz', 'yemeSinyali', 'selam', 'veda'].includes(sonuc.niyet) || sonuc.w?.acil) return null; const a = konuBul(n);
+  if (a) return { a, bilgi: ['bilgi', 'danisma', 'saglikBilgi'].includes(sonuc.niyet), yas: 0 };
+  if (!b.kn || b.kn.yas >= 3) return null; const devam = devamCumlesi(n, b.kn, s, anahtar());
+  return devam ? { ...b.kn, yas: b.kn.yas + 1 } : n.split(' ').length <= 3 && !['uygulama', 'kalanKalori', 'sorgu', 'eylem', 'yazKayit', 'danismaMenu', 'motivasyon'].includes(sonuc.niyet) ? { ...b.kn, yas: b.kn.yas + 1 } : null;
+}
 export function baglamEki(sonuc, b, metin = '') {
   const w = sonuc.w; let kart = sonuc.kart === undefined ? null : sonuc.kart;
   if (w?.tip === 'eylemOnay') kart = { eid: w.eid, eylem: w.eylem, satirlar: w.satirlar, baslik: w.baslik, durum: 'bekliyor', ...(sonuc.hatYeni ? { hatYeni: sonuc.hatYeni } : {}) };
