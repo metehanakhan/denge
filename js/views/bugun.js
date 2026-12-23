@@ -467,7 +467,8 @@ export function render(kok) {
         ${k(1, planBugunKarti(tarih))}
         ${k(1, planSatiri(tarih))}${k(1, doktorKartiYeri(p, tarih))}${k(1, koc.haftaBaslangic)}${k(1, koc.programBitis)}<div class="bk kutu-ikili" style="--sira:1">${adimKutusu(tarih)}${suKart}</div>${bugunMu ? k(1, mebranSeridi(mebranOnerisi({ saat: new Date().getHours(), ogunSay, kalan, ogrenme, suEksikBardak: Math.max(0, Math.ceil((suHedef - t.su) / bardak)) }))) : ''}${k(1, proteinKart)}${k(1, kiloKart)}</div>
       <div class="bugun-sag">${k(4, ogunKart)}${k(4, koc.kontrol)}${k(4, kural?.guvenlik ? kural.html : '')}${k(4, koc.erken)}${k(4, koc.uyku)}${k(5, egerKarti(tarih))}${k(9, sayacKart)}</div>
-    </div>`;
+    </div>${bugunMu ? '<nav class="kesif" data-kesif-yer aria-label="Keşfet"></nav>' : ''}`;
+  if (bugunMu) import('../kesif.js').then((m) => m.doldur(kok.querySelector('[data-kesif-yer]'))).catch(() => {});
   gorevKuculBaslat(kok);
   doktorKartiDoldur(kok, p);
   bugunAnimasyon(kok, { t: tarih, kcal: buyuk, oran: +oran.toFixed(4), adim: Math.min(1, (g?.adim || 0) / (adimHedefi(tarih).hedef || 1)), su: suHedef > 0 ? Math.min(1, t.su / suHedef) : 0 });
@@ -516,6 +517,8 @@ export function render(kok) {
     if (e.target.closest('[data-adim-hc]')) { store.guncelle((d) => { hcAdimKullan(d, tarih); }); return; }
     if (e.target.closest('[data-adim-gir]')) { import('../sayfalar.js').then((m) => m.adimAc(tarih)); return; }
     if (e.target.closest('[data-adim-detay]') && !e.target.closest('button')) { import('../adimEkran.js').then((m) => m.adimDetayAc(tarih)); return; }
+    const ks = e.target.closest('[data-kesif]');
+    if (ks) { import('../kesif.js').then((m) => m.ac(ks.dataset.kesif)); return; }
     if (kocTiklama(e, tarih) || modTiklama(e)) return;
     if (e.target.closest('[data-magaza]')) { import('../bedenEkran.js').then((m) => m.magazaAc()); return; }
     const pe = e.target.closest('[data-plan]');

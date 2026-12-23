@@ -53,4 +53,6 @@ export function adimDetayAc(tarih = anahtar()) {
   const kok = sayfa.querySelector('[data-adim-ic]');
   ciz(kok);
   kok.addEventListener('click', (e) => { const d = e.target.closest('[data-adim-donem]'); if (d) { donem = +d.dataset.adimDonem; ciz(kok); } });
+  // Türkiye turu: adımların gittiği yol, sayfanın başında (js/turkiyeEkran.js, tembel)
+  import('./turkiyeEkran.js').then(async (m) => { const ic = await m.davetHtml(); if (!kok.isConnected) return; kok.insertAdjacentHTML('beforebegin', ic); kok.previousElementSibling.addEventListener('click', () => m.turkiyeAc()); }).catch(() => {});
 }

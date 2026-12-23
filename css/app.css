@@ -1327,6 +1327,12 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .bugun-ust, .bugun-sol, .bugun-sag { display: contents; }
 .bk { order: var(--sira); min-width: 0; }
 .bk > .kart { margin: 0; }
+/* Bugün'ün sonu: resimli geçişler (js/kesif.js) */
+.kesif { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; min-height: 124px; margin-top: 12px; }
+.kesif button { position: relative; height: 124px; padding: 0; border: 0; border-radius: var(--r-3); overflow: hidden; background: var(--yuzey-2, #1A2136); }
+.kesif button > :is(.tt-sahne, .hy-sahne) { position: absolute; inset: 0; width: 100%; height: 100%; } .kesif button:active { transform: scale(.98); }
+.ks-bahce { background: linear-gradient(180deg, var(--gok), color-mix(in srgb, var(--gok) 40%, #FFF3D6) 62%, #57A35C 62.500%, #3C8448) !important; }
+.ks-bahce svg { position: absolute; bottom: 8px; left: 50%; height: 78%; width: auto; transform: translateX(-50%); } .ks-bahce svg:first-child { height: 56%; margin-left: -34%; } .ks-bahce svg:last-child { height: 56%; margin-left: 34%; }
 @media (min-width: 900px) {
   .bugun-izgara { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: var(--b-4); align-items: start; }
   .bugun-ust { display: flex; flex-direction: column; gap: var(--b-4); grid-column: 1 / -1; }
