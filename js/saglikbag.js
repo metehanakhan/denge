@@ -358,7 +358,10 @@ async function senkron() {
   for (const [id, dt] of [['kalp', 'heartRate'], ['mesafe', 'distance'], ['aktifKalori', 'calories']]) {
     if (tur(id)) await dene(id, async () => {
       const bas = gunBasi(bitis, pencere(id)), r = await sureli(h.queryAggregated({ dataType: dt, startDate: ISO(bas), endDate: ISO(bitis), bucket: 'day', aggregation: id === 'kalp' ? ['average', 'min', 'max'] : 'sum' }), HC_SURE.asim, dt);
-      const l = hv.dilimGunleri(r.samples), son = l.length ? await oku(h, dt, gunOnce(bitis, 7), bitis, 20).catch(() => []) : [];
+      let l = hv.dilimGunleri(r.samples);
+      // Health Connect toplamı yalnız öncelik listesindeki uygulamalardan yapar; saatin uygulaması listede değilse ham kayıtlar kaynak kaynak toplanır
+      if (!l.length && id !== 'kalp') l = hv.ornekGunleri(await oku(h, dt, bas, bitis), true);
+      const son = l.length ? await oku(h, dt, gunOnce(bitis, 7), bitis, 20).catch(() => []) : [];
       if (son.length) kaynak[id] = hv.kayitKaynagi(son[0]);
       if (id === 'kalp' && l.length) for (const t of hv.seriGunleri(store.get(), Array.from({ length: 7 }, (_, i) => anahtar(gunOnce(bitis, 6 - i))))) { // gün içi ölçümler: günün kendi kayıtları
         const b1 = new Date(`${t}T00:00:00`), son1 = new Date(b1); son1.setDate(son1.getDate() + 1);

@@ -67,10 +67,10 @@ export function gidis(l, bugun) {
   const h = [...m].sort((a, b) => b[0] - a[0]).map(([w, v]) => [w, ort(v)]); if (h.length < 3 || h.at(-1)[0] > 0) return null;
   return { ilk: h[0][1], son: h.at(-1)[1], fark: h.at(-1)[1] - h[0][1], bas: d[0].t, hafta: h };
 }
-/** Saf: yedi saat ve üstü uyunan geceler ile kısa gecelerin sabahındaki değer; her ikisinden en az dört gün gerekir */
+/** Saf: yedi saat ve üstü uyunan geceler ile kısa gecelerin sabahındaki değer; her ikisinden en az sekiz gün gerekir */
 export function uykuKiyas(l, uyku, bugun) {
   const m = new Map((uyku || []).map((x) => [x.t, x.saat])), d = l.filter((x) => m.get(x.t) > 0 && gunFarki(x.t, bugun) < 60 && Number.isFinite(deger(x))), a = d.filter((x) => m.get(x.t) >= 7).map(deger), b = d.filter((x) => m.get(x.t) < 7).map(deger);
-  return a.length >= 4 && b.length >= 4 ? { uzun: ort(a), kisa: ort(b) } : null;
+  return a.length >= 8 && b.length >= 8 ? { uzun: ort(a), kisa: ort(b) } : null;
 }
 const ONERI = { nabiz: ['Yorgun ya da uykusuz günlerde birkaç atım oynaması olağan', 'uyku'], hrv: ['Günden güne oynar, haftalık ortalamaya bak', 'nabizAralik'], vo2: ['Tempolu yürüyüş bu değeri haftalar içinde artırır', 'spor'] };
 export function olcuKartlari(s, id, o, l, bugun) {
@@ -85,6 +85,6 @@ export function olcuKartlari(s, id, o, l, bugun) {
   if (g) { g.ilk = yuv(g.ilk); g.son = yuv(g.son); g.fark = yuv(g.son - g.ilk); }
   if (g) c.push(kart('Başlangıçtan bu yana', `<div class="ek-gidis"><p><b>${Math.abs(g.fark) < KIYAS[id].esik ? 'Değişmedi' : `${g.fark > 0 ? '+' : '−'}${o.on ? `${ondalik(Math.abs(g.fark))} puan` : yaz(Math.abs(g.fark))}`}</b><span>${yaz(g.ilk)}, şimdi ${yaz(g.son)}</span></p>${gidisCizgi(g.hafta.map((x) => x[1]), g.hafta.map((x) => x[0]))}<div class="ek-tarih" aria-hidden="true"><span>${tarihYaz(g.bas, true)}</span><span>Bugün</span></div></div>`));
   const u = ['nabiz', 'hrv'].includes(id) ? uykuKiyas(l, s.saglikVeri?.uyku, bugun) : null;
-  if (u) { const ust = Math.max(u.uzun, u.kisa) * 1.12; c.push(kart('Uykunla birlikte', `<div class="um-ol sade ek">${[['7 saat ve üstü uyku', u.uzun], ['Daha kısa uyku', u.kisa]].map(([ad, v], i) => `<div${i ? ' class="o"' : ''}><span>${ad}</span><b>${yaz(v)}</b><i><u style="width:${((v / ust) * 100).toFixed(1)}%"></u></i></div>`).join('')}</div>`)); }
+  if (u && Math.abs(yuv(u.uzun) - yuv(u.kisa)) >= { nabiz: 3, hrv: 5 }[id]) { /* küçük fark anlamlıymış gibi gösterilmez */ const ust = Math.max(u.uzun, u.kisa) * 1.12; c.push(kart('Uykunla birlikte', `<div class="um-ol sade ek">${[['7 saat ve üstü uyku', u.uzun], ['Daha kısa uyku', u.kisa]].map(([ad, v], i) => `<div${i ? ' class="o"' : ''}><span>${ad}</span><b>${yaz(v)}</b><i><u style="width:${((v / ust) * 100).toFixed(1)}%"></u></i></div>`).join('')}</div>`)); }
   return c.join('');
 }
