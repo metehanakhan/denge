@@ -1,3 +1,2 @@
 # GEÇİCİ (claude/turkiye-turu): bitince claude/ekran-kalite hâline döner
 node tools/hikayem-cekim.mjs
-node tools/turkiye-cekim.mjs adim-sayfasi yol-karadeniz
