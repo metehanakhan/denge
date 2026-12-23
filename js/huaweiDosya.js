@@ -20,7 +20,7 @@ export class ParolaHatasi extends Error {
 
 // Uzun işte ekran donmasın: yaklaşık 40 ms'de bir olay döngüsüne dönülür
 let sonNefes = 0;
-async function nefes(zorla) {
+export async function nefes(zorla) {
   if (!zorla && Date.now() - sonNefes < 40) return;
   await new Promise((r) => setTimeout(r));
   sonNefes = Date.now();
@@ -158,7 +158,7 @@ export function* sisir(g) {
   }
   if (p > verilen) yield o.slice(verilen, p);
 }
-async function* sisirAkis(kaynak) {
+export async function* sisirAkis(kaynak) {
   let ds = null, hata = null;
   try { ds = new DecompressionStream('deflate-raw'); } catch { /* Chrome 103 öncesi: kendi açıcımız */ }
   if (!ds) {
@@ -172,12 +172,12 @@ async function* sisirAkis(kaynak) {
   try { for (;;) { const { value, done } = await ok.read(); if (done) return; yield value; } } catch (e) { throw hata || e; } finally { ok.cancel().catch(() => {}); }
 }
 
-// ---------- ZIP dizini
-async function zipDizini(oku, boy) {
+// ---------- ZIP dizini (js/appleDosya.js de kullanır; o kendi hata cümlesini verir)
+export async function zipDizini(oku, boy, zipDegil = 'Bu bir ZIP dosyası değil. Huawei’den gelen dosyayı açmadan, olduğu gibi seç.') {
   const k = await oku(Math.max(0, boy - 65577), boy), v = new DataView(k.buffer);
   let e = k.length - 22;
   while (e >= 0 && !(v.getUint32(e, true) === 0x06054b50 && e + 22 + v.getUint16(e + 20, true) <= k.length)) e--;
-  if (e < 0) throw new Error('Bu bir ZIP dosyası değil. Huawei’den gelen dosyayı açmadan, olduğu gibi seç.');
+  if (e < 0) throw new Error(zipDegil);
   const buyuk = (w, o) => Number(w.getBigUint64(o, true));
   let sayi = v.getUint16(e + 10, true), uz = v.getUint32(e + 12, true), bas = v.getUint32(e + 16, true);
   if (e >= 20 && v.getUint32(e - 20, true) === 0x07064b50) { // ZIP64
