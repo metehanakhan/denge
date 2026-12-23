@@ -57,3 +57,4 @@ console.log('Konsol hatası:', JSON.stringify([...new Set(hatalar)])); const cok
 const olmaz = [!sonuc.r?.ok && 'bağlanmadı', !Object.keys(sonuc.adim).length && 'adım gelmedi', hatalar.length && 'konsol hatası', cokme.length && 'çökme', tasan && 'yatay taşma'].filter(Boolean);
 if (olmaz.length) { console.log('HATA:', olmaz.join(', ')); process.exit(1); }
 process.exit(0);
+// deneme: izin sayfası düzeltmesi sonrası
