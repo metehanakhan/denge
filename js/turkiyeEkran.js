@@ -1,6 +1,6 @@
 // Adımlarınla Türkiye turu: ekranlar. Yol (harita), varış, pasaport, Bölgeler, bölge. Hesap: turkiyeTur.js; il seçimi ve yol ayrımı: turkiyeSecim.js.
 import { store, anahtar } from './store.js';
-import { esc, sayi, ondalik, azHareket, onayla } from './ui.js';
+import { esc, sayi, ondalik, azHareket, onayla, bildir } from './ui.js';
 import { kat, stilEkle, ustteMi } from './katman.js';
 import { IL, BOLGELER } from './turkiyeIller.js';
 import { durak, varisSozu, yonelme, ayrilma } from './turkiyeRota.js';
@@ -13,6 +13,9 @@ import { gezintiKur } from './turkiyeGezinti.js';
 import { gezginCinsi } from './turkiyeGezgin.js';
 import { hikayeAc, hikayeIsit } from './turkiyeHikaye.js';
 import { ilSecAc, ayrimAc } from './turkiyeSecim.js';
+import { turSozu } from './turkiyeSoz.js';
+import { hcBagli, hcDestek, hcSenkron } from './saglikbag.js';
+import { telDestek, telSenkron } from './telefonAdim.js';
 
 const PASAPORT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M13.600 7.300a3.700 3.700 0 1 0 0 6a3 3 0 1 1 0-6zM9 17.500h6"/></svg>';
 export const stilYukle = () => stilEkle('turkiye').then(() => stilEkle('turkiyeGezinti'));
@@ -47,16 +50,28 @@ function haberKutusu(h) {
   const il = yerIli(h.k), y = sehirDurumu(store.get(), il), alt = IL[h.k] ? y && `${y.acik}/${y.toplam} yer` : `${IL[il].ad}${y ? `, ${y.acik}/${y.toplam} yer` : ''}`;
   return `<button type="button" class="yk-damga" data-pasaport><svg viewBox="-75 -62 150 124" data-damga-ciz="${h.k}" aria-hidden="true"></svg><span><b>${esc(yerAdi(h.k))} damgalandı</b><small>${h.n > 1 ? `Bugün ${h.n} yeni damgan var` : esc(alt || '')}</small></span></button>`;
 }
+// Günün sözü ve adımın yolu: bağlıysa getirir, bağlanabiliyorsa var olan bağlama ekranına götürür, elle yazmak hep açık
+const adimKaynagi = () => (hcBagli() || store.get().telAdim?.acik ? 'bagli' : hcDestek() || telDestek() ? 'baglanir' : '');
+function sozKutusu(d) {
+  const z = turSozu(d, { gunNo: Math.floor(Date.parse(`${anahtar()}T12:00:00Z`) / 864e5), kaynak: adimKaynagi() }); if (!z) return '';
+  return `<div class="yk-soz ${z.tur}"><p><b>${esc(z.bas)}</b><small>${esc(z.alt)}</small></p>${z.dugmeler.length ? `<div>${z.dugmeler.map(([e, y], i) => `<button type="button" class="${i ? 'ikinci' : ''}" data-adim-yol="${e}">${esc(y)}</button>`).join('')}</div>` : ''}</div>`;
+}
+async function adimYolu(e) {
+  if (e === 'bagla') return (await import('./saatEkran.js')).saatBaglaAc();
+  if (e === 'getir') { const n = await Promise.allSettled([hcSenkron(), telSenkron()]); if (!durum()?.bugunAdim) bildir(n.some((x) => x.status === 'rejected') ? 'Adımlar şu an okunamadı, elle yazabilirsin' : 'Bugün için yeni adım gelmedi'); return undefined; }
+  return (await import('./sayfalar.js')).adimAc();
+}
 function yolIc() {
   const s = store.get(), d = durum(), iller = gecilenIller(s), hedef = d.hedef ? IL[d.hedef] : null, eski = d.geri ? IL[d.geri] : null;
   return `<p class="tt-buyuk"><b>${kmYaz(d.toplamKm)}</b>km${d.tur > 1 ? `, ${d.tur}. turun` : ' bu turda'}</p>
     ${d.haber ? haberKutusu(d.haber) : ''}
     ${eski ? `<div class="yk-geri"><span><b>${esc(`${yonelme(IL[d.il].ad)} geçtin`)}</b><small>${esc(`${eski.ad} yolun yarım duruyor`)}</small></span><button type="button" data-geri-al>Geri dön</button></div>` : ''}
+    ${sozKutusu(d)}
     ${d.bitti ? `<div class="tt-etap" style="--o:1">${kartResmi(IL[d.il])}<span class="tt-etap-ust"><b>81 ili de gezdin</b><span>${esc(`${adimYaz(d.toplamAdim)} adım`)}</span></span></div><button type="button" class="tt-dugme" data-yeniden>Yeni tura başla</button>`
     : hedef ? `<button type="button" class="tt-etap" data-etap style="--o:${Math.max(0, Math.min(1, d.oran)).toFixed(3)}" aria-label="${esc(`${yonelme(hedef.ad)} yaklaşık ${adimYaz(d.kalanAdim)} adım kaldı`)}">${kartResmi(hedef)}<span class="tt-etap-ust"><b>${esc(yonelme(hedef.ad))} ~${adimYaz(d.kalanAdim)} adım</b>${d.gun ? `<span>${sayi(d.gun)} gün</span>` : ''}</span><span class="tt-serit"><i></i><u style="left:0"></u><u style="left:100%"></u><em></em></span></button>` : ''}
     ${d.ayrim.length && !d.secildi ? `<button type="button" class="yk-yon" data-ayrim><span class="yk-resimler" aria-hidden="true">${d.ayrim.map((p) => `<img alt="" src="${sahneAdresi(IL[p], 'yuvarlak')}">`).join('')}</span><span><b>Yolun nereye düşsün?</b><small>${esc(d.ayrim.map((p) => IL[p].ad).join(', '))}</small></span></button>` : ''}
     ${GEZI_IL[d.il] ? geziKutusu(d.il) : ''}
-    <div class="tt-bugun">${d.bugunAdim ? `<span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><span class="esnek">Bugün ${sayi(d.bugunAdim)} adım</span><small>${kmYaz(d.bugunKm)} km</small>` : '<span class="esnek">Bugün henüz adımın yok</span><button type="button" class="dugme ikincil-d kucuk-d" data-adim-ekle>Adım yaz</button>'}</div>
+    ${d.bugunAdim ? `<div class="tt-bugun"><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><span class="esnek">Bugün ${sayi(d.bugunAdim)} adım</span><small>${kmYaz(d.bugunKm)} km</small></div>` : ''}
     <button type="button" class="tt-kart" data-bolgeler><span><b>Bölgeler</b><span class="s">${iller.size}<small>/81 il</small></span></span>${haritaSvg({ pencere: butunTurkiye, en: 200, gecilen: iller, adlar: '', sus: false, kal: 3 })}</button>
     ${d.bitti ? '' : '<button type="button" class="yk-gecis" data-gec>Başka ilden devam et</button>'}`;
 }
@@ -94,7 +109,7 @@ function yolAc() {
     else if (b('bolgeler')) bolgelerAc();
     else if (b('sehir')) sehirAc(+b('sehir').dataset.sehir);
     else if (b('etap')) durakAc(durum(), yolAyrimi);
-    else if (b('adim-ekle')) (await import('./sayfalar.js')).adimAc();
+    else if (b('adim-yol')) adimYolu(b('adim-yol').dataset.adimYol);
   });
   return Object.assign(k, { yenile });
 }

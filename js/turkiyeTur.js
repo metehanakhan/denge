@@ -234,7 +234,7 @@ export function turDurumu(s, bugun) {
   const baska = ayrim(T), basKm = top; if (y.hedef) duraklar.push({ k: y.hedef, km: top + Math.max(1, y.uz) });
   const yol = { id: `${T.iz.length}-${duraklar.map((d) => d.k).join('-')}-${y.uz}`, d: duraklar.map((d) => d.k), duraklar, km: duraklar.at(-1).km, odak: [y.il, ...(y.hedef ? [y.hedef] : []), ...(y.sec ? [] : baska)], eski: [...T.iz.slice(0, -1), parca.slice(0, Math.max(0, parca.length - 5))].filter((l) => l.length > 1) };
   return { il: y.il, hedef: y.hedef, yol, km: basKm + km, yolKm: km, uz: y.uz, oran: y.uz ? km / y.uz : 1, kalan, kalanAdim: Math.ceil(kalan / b), gun: y.hedef && hiz ? Math.max(1, Math.ceil(kalan / hiz)) : null,
-    bitti: !!T.bitti, tur: (T.eski?.tur || 0) + 1, onceki: { k: y.il }, sonraki: y.hedef ? { k: y.hedef } : null, ayrim: baska, secildi: !!y.sec, bekle: !!y.bekle, geri: T.geri?.il || 0,
+    gunlukAdim: Math.round((hiz || 0) / b), bitti: !!T.bitti, tur: (T.eski?.tur || 0) + 1, onceki: { k: y.il }, sonraki: y.hedef ? { k: y.hedef } : null, ayrim: baska, secildi: !!y.sec, bekle: !!y.bekle, geri: T.geri?.il || 0,
     toplamKm: T.top[0], toplamAdim: T.top[1], bugunAdim, bugunKm: bugunAdim * b, gecilen: Object.keys(T.damga), haber: T.haber && T.haber.g >= dun(bugun) ? T.haber : null, varis: T.varis, adimBoyu: b };
 }
 /** Kullanıcının haritada en son gördüğü yer, bugünkü yolun km'siyle; aynı parçada değilse ya da geride kaldıysa null */
@@ -242,7 +242,7 @@ export function gorulenKm(T, d) {
   const g = T?.gorulen, q = g && g.n === T.iz.length && d.yol.duraklar.find((x) => x.k === g.il);
   return q && q.km + g.km < d.km ? q.km + g.km : null;
 }
-/** Kazığı haritada henüz çakılmamış iller */
+/** Tabelası haritada henüz dikilmemiş iller */
 export const yeniTabela = (T) => Object.keys(T?.damga || {}).map(Number).filter((p) => IL[p] && !T.cakilan?.includes(p));
 export const goruldu = (s) => { const T = tur(s); if (T) T.gorulen = { n: T.iz.length, il: T.yol.il, km: Math.min(T.yol.uz, T.yol.km) }, T.cakilan = Object.keys(T.damga).map(Number); };
 const dun = (t) => { const d = new Date(`${t}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); };
