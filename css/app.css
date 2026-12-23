@@ -5595,7 +5595,7 @@ body.mb-top-var #icerik { padding-bottom: calc(var(--alt-menu-y) + var(--alt-guv
 .an-halka.dur .on { stroke: var(--soluk); }
 .an-sayi { display: grid; justify-items: center; line-height: 1; }
 .an-sayi b { font-size: calc(var(--an-halka) * .405); font-weight: 780; letter-spacing: -.03em; color: var(--metin-guclu); font-variant-numeric: tabular-nums; }
-.an-halka.buyuk .an-sayi b { font-size: min(5rem, 9.6dvh); }
+.an-halka.buyuk .an-sayi b { font-size: min(5rem, 9.6dvh / var(--yb)); }
 .an-sayi span { margin-top: 4px; font-size: var(--y-14); font-weight: 600; color: var(--metin-2); }
 .an-yan { text-align: center; font-weight: 650; color: var(--metin-guclu); }
 .an-uc { position: absolute; inset: 0; display: grid; place-items: center; background: rgb(10 14 27 / .42); }
@@ -7684,7 +7684,7 @@ button.rk { font: inherit; text-align: left; cursor: pointer; transition: transf
 :root .p30-cip small { font-size: min(.9375rem, 4.4vw / var(--yb)); } :root .p30-cip small.p30-ay { font-size: min(.75rem, 2.9vw / var(--yb)); letter-spacing: -.05em; }
 .kas-cubuk { flex-wrap: wrap; } .kas-cubuk p { flex-basis: min-content; min-width: max-content; }
 .om-fark { flex-wrap: wrap; } .om-fark.md-fark :is(b, small) { font-size: min(var(--y-12), 3.9vw / var(--yb)); } .om-fark.md-fark b { font-size: min(.875rem, 4.4vw / var(--yb)); }
-.el-sayfa .el-oge { min-width: 0; overflow-wrap: anywhere; hyphens: auto; } .el-sayfa .el-oge b { font-size: min(1.25rem, 5vw / var(--yb)); }
+.el-sayfa .el-oge { min-width: 0; overflow-wrap: anywhere; hyphens: auto; } .el-sayfa .el-oge b { font-size: min(1.1875rem, 5.3vw / var(--yb)); }
 .sp-kart-yazi { overflow-wrap: break-word; }
 .vk-ad { min-width: 0; overflow-wrap: anywhere; hyphens: auto; } .vk-ad .simge-glif { flex: none; }
 .ay-deger small { white-space: nowrap; } .ay-deger { overflow-wrap: anywhere; }
