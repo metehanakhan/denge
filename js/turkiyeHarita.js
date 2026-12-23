@@ -159,6 +159,8 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
   }
   if (!bolum) o += adYazi;
   if (yol) {
+    // Daha önce gezilen yollar ve başka ile geçmeden önceki parçalar: ince, düz çizgi
+    for (const l of yol.eski || []) { const e = egri({ id: `e${l.join('-')}`, duraklar: l.map((k, i) => ({ k, km: i })) }); o += `<path class="tt-yol-eski" d="${cizgi(e)}" stroke-width="${(3 * u).toFixed(1)}"/>`; }
     const sim = kmYeri(yol, km), e = egri(yol), gec = [...e.filter((q) => q[2] < km), sim], kal2 = [sim, ...e.filter((q) => q[2] > km)];
     o += `<path class="tt-yol-kalan" d="${cizgi(kal2)}" stroke-width="${(3 * u).toFixed(1)}" stroke-dasharray="${(0.1 * u).toFixed(1)} ${(8 * u).toFixed(1)}"/>`;
     if (km > 0) o += `<path class="tt-yol-isilti" d="${cizgi(gec)}" stroke-width="${(15 * u).toFixed(1)}"/><path class="tt-yol-kenar" d="${cizgi(gec)}" stroke-width="${(9 * u).toFixed(1)}"/><path class="tt-yol-ic" d="${cizgi(gec)}" stroke-width="${(5 * u).toFixed(1)}"/>`;
@@ -176,7 +178,7 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
 }
 // Yolu sığdıran pencere: ekran oranında (en × boy px)
 export function yolPenceresi(yol, en, boy) {
-  const p = yol.duraklar.map((d) => yer(d.k)), xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
+  const p = (yol.odak || yol.d).map(yer), xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
   let w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
   const u = Math.max((w * 1.02) / (en - 96), h / (boy - 150), 2.5);
   w = en * u; h = boy * u;

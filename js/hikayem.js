@@ -59,7 +59,7 @@ export function ozetle(s, id, bugun) {
   }
   const yemek = Object.values(say).filter((x) => x.ad && !yan(x.fid)).sort((a, b) => b.n - a.n || a.ad.localeCompare(b.ad, 'tr'));
   const uy = gunler.filter((t) => u.has(t)).map((t) => u.get(t)), km = p.boy ? adimKm(adim, p) : 0;
-  const iller = Object.entries(s.turkiye?.damga || {}).filter(([k, t]) => t >= d.bas && t <= d.son && IL[k]).sort((a, b) => a[1].localeCompare(b[1])).map(([k, t]) => ({ k, t }));
+  const iller = Object.entries({ ...s.turkiye?.eski?.damga, ...s.turkiye?.damga }).filter(([k, t]) => t >= d.bas && t <= d.son && IL[k]).sort((a, b) => a[1].localeCompare(b[1])).map(([k, t]) => ({ k, t }));
   // Bahçe: dönem içinde açan bitkiler (bakım eşiği dönemde geçilen)
   const b = bakimGunleri(s), once = b.filter((g) => g.t < d.bas).reduce((x, g) => x + g.n, 0), sonra = b.filter((g) => g.t <= d.son).reduce((x, g) => x + g.n, 0);
   const acan = []; for (let i = Math.floor(once / BOY); i < Math.floor(sonra / BOY); i++) acan.push(BAHCELER[Math.floor(i / YATAK) % BAHCELER.length].d[i % YATAK]);
