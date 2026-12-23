@@ -1,9 +1,8 @@
 // İlerleme fotoğrafı ekranları: çekim (hayalet kalıp, zamanlayıcı, ön/arka kamera), karşılaştırma (yan yana + sürgü), yönetim.
 import { simgeKutusu } from './simgeler.js';
 import { anahtar } from './store.js';
-import { kocKarti } from './kocKarti.js';
 import { ACILAR, FOTO, metaListe, fotoKaydet, fotoOku, fotoSil, isle, setler, fotoZamani, boyutYaz } from './foto.js';
-import { sayfaAc, ikon, esc, bildir, titret, tarihYaz, onayla } from './ui.js';
+import { sayfaAc, ikon, esc, bildir, titret, tarihYaz, onayla, renkStili } from './ui.js';
 import { sorDugmesi } from './mebranGiris.js'; // 119/olcum: ipucu satırı yerine asistana soru
 
 // Nesne URL'leri: küçük önizlemeler oturum boyunca tutulur, büyükler ekran kapanınca bırakılır.
@@ -99,7 +98,7 @@ export async function kameraAc({ aci = 'on', sirali = false, onBitti } = {}) {
       await v.play();
     } catch {
       akis = null;
-      kok.querySelector('.vizor')?.replaceWith(Object.assign(document.createElement('div'), { innerHTML: kocKarti({ seviye: 'bilgi', simge: 'telefon', ust: 'Kamera', baslik: 'Kamera açılamadı', kompakt: true, metin: 'İzin verilmediyse ayarlardan aç ya da aşağıdan galeriden seç.' }) }).firstElementChild);
+      kok.querySelector('.vizor')?.replaceWith(Object.assign(document.createElement('div'), { innerHTML: `<section class="fc-yedek rk" style="${renkStili('kamera')}">${SILUET[sira[i]] || SILUET.on}<b>Kamera açılamadı</b><p>İzin verilmediyse ayarlardan aç ya da aşağıdan galeriden seç.</p></section>` }).firstElementChild);
     }
   }
   async function ciz() {
