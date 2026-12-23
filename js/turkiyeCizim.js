@@ -127,7 +127,7 @@ export function sahneIci(d, { sagda = false } = {}) { // sagda: güneş sağda (
   const deniz = SULU[tur] || [10, 52, 59, 72, 74, 57].includes(d.plaka);
   if (deniz && !['ada', 'adacik'].includes(tur)) o += P('M-10 424H390V500H-10Z', lg(D, [[0, T.su[0]], [1, T.su[1]]])) + R(-10, 424, 400, 1.6, '#fff', 0, 'opacity=".5"') + [[gx - 30, 434, 60], [gx - 20, 443, 40], [30, 440, 44], [300, 448, 50]].map(([x, y, w]) => R(x, y, w, 2, T.gun, 1, 'opacity=".55"')).join('');
   if (['denizkale', 'vapur'].includes(tur)) o += P('M-10 436H390V560H-10Z', lg(D, [[0, T.su[0]], [1, T.su[1]]])) + [[gx - 34, 446, 68], [gx - 22, 456, 44], [40, 470, 60], [280, 484, 70], [120, 492, 90]].map(([x, y, w]) => R(x, y, w, 2, T.gun, 1, 'opacity=".5"')).join('');
-  if (d.plaka === 50) o += balon(D, 92, 268, 58, ['#FFF3DC', '#FF6B4A', '#FFC145']) + balon(D, 268, 172, 78, ['#FFE6B8', '#3F8F8B', '#FF8A5C']) + balon(D, 196, 318, 27, ['#FFD98C', '#8B4FA8', '#FF8F6B'], 0.95) + balon(D, 350, 268, 30, ['#FFF3DC', '#E2557A', '#5B5BD6'], 0.97) + balon(D, 46, 168, 24, ['#FFEBC4', '#5B8FE0', '#FFC145'], 0.9) + balon(D, 150, 176, 16, ['#FFE2B0', '#FF6B4A', '#7C4DA8'], 0.8);
+  if (d.plaka === 50) o += balon(D, 92, 244, 58, ['#FFF3DC', '#FF6B4A', '#FFC145']) + balon(D, 262, 150, 78, ['#FFE6B8', '#3F8F8B', '#FF8A5C']) + balon(D, 196, 326, 27, ['#FFD98C', '#8B4FA8', '#FF8F6B'], 0.95) + balon(D, 351, 323, 28, ['#FFF3DC', '#E2557A', '#5B5BD6'], 0.97) + balon(D, 46, 168, 24, ['#FFEBC4', '#5B8FE0', '#FFC145'], 0.9) + balon(D, 150, 176, 16, ['#FFE2B0', '#FF6B4A', '#7C4DA8'], 0.8);
   if (!['gol', 'tuz', 'ada', 'adacik', 'denizkale', 'vapur', 'manastir', 'selale', 'kanyon', 'traverten'].includes(tur) && !oz?.ortasiz) o += P(sirt(deniz ? 456 : 436, 6, (d.plaka || d.tohum || 9) + 21, 58), lg(D, [[0, T.orta[0]], [0.2, T.orta[1]]]));
   if (['kale', 'kopru', 'sutun', 'kubbe', 'medrese', 'turbe', 'minare', 'anit', 'amfi', 'kapi'].includes(tur)) o += orman(452, 15, 36, T.agac, (d.plaka || d.tohum || 9) + 2, [-10, 390], [60, 320]);
   if (tur === 'kopru') o += P('M-10 452H390V500H-10Z', lg(D, [[0, T.su[0]], [1, T.su[1]]])) + [[60, 470, 60], [170, 476, 60], [280, 472, 50]].map(([x, y, w]) => R(x, y, w, 2, '#fff', 1, 'opacity=".5"')).join('');
@@ -140,7 +140,7 @@ export function sahneIci(d, { sagda = false } = {}) { // sagda: güneş sağda (
 const KESIT = { tam: '0 0 380 824', hikaye: '24 12 332 720', yuvarlak: '82 296 216 216', dikey: '40 210 300 380' };
 // Yatay kart: üst 50 birim sakin gökyüzü kalır (yazı orada); boylu yapılarda kesit yukarıdan başlar
 const KART_UST = { kopru: 318, tuz: 318, sur: 300, gol: 300, ev: 300, amfi: 300, ada: 300, ttas: 298, denizkale: 296, anit: 294, peri: 290, tas: 288, bas: 282, sutun: 282, kapi: 278, kubbe: 270, vapur: 270, kaya: 265, medrese: 263, maden: 262, traverten: 262, kilise: 260, kale: 259, minare: 258, turbe: 245, saat: 240, manastir: 240, kanyon: 240, kule: 226, zirve: 212, selale: 205, cami: 204 };
-const kartKesit = (d) => `0 ${d.plaka === 50 ? 172 : ozel(d)?.ust ?? KART_UST[d.tur] ?? 276} 380 188`;
+const kartKesit = (d) => `0 ${ozel(d)?.ust ?? KART_UST[d.tur] ?? 276} 380 188`;
 // Haritadaki küçük yuvarlak: yapının kendisi kadraja sığsın diye çizim kendi karesini verebilir (daire: [x, y, en])
 const kesitKutusu = (d, kesit) => { const q = kesit === 'yuvarlak' && ozel(d)?.daire; return q ? `${q[0]} ${q[1]} ${q[2]} ${q[2]}` : KESIT[kesit]; };
 export const sahne = (d, kesit = 'tam', sinif = '') => `<svg class="tt-sahne ${sinif}" viewBox="${kesit === 'kart' ? kartKesit(d) : kesitKutusu(d, kesit)}" preserveAspectRatio="xMidY${kesit === 'kart' ? 'Min' : 'Mid'} slice" aria-hidden="true" focusable="false">${sahneIci(d, { sagda: kesit === 'kart' })}</svg>`;
@@ -185,7 +185,7 @@ const SIMGE = {
   kapi: G('M-34 6V-20H-20Q-18-38 0-38T20-20H34V6H13V-16Q11-28 0-28T-13-16V6ZM-7 6H7V3H-7Z'),
   at: G('M-24 2L-20-14Q-24-28-8-28H4Q12-32 16-42L20-38Q30-34 32-28L27-25L20-28Q20-18 14-12L18 2H12L8-10H-10L-15 2ZM-28 4H24V7H-28Z'),
   vapur: G('M-36-10H36L28 4H-28ZM-22-19H20V-12H-22ZM-12-27H8V-21H-12ZM-3-40H4V-29H-3ZM-26-34H-24V-12H-26ZM24-34H26V-12H24Z'),
-  maden: G('M-5-36A7 7 0 1 1-5-35.900ZM-14-26L-10-26L-2 6H-6L-8-2H-20L-22 6H-26L-18-26ZM-17-14H-11L-10-8H-18ZM6-10L20-20L34-10V6H6Z'),
+  maden: G('M-36 6V-9A10 10 0 0 1-16-9V6H-20V-9A6 6 0 0 0-32-9V6ZM-12 6V-15L18-34H23L35 6ZM-4-4V6H6V-4ZM19-27L22-27L30 0H24Z'),
 };
 const BICIM = {
   c: ['<circle r="50" stroke-width="3"/><circle r="45" stroke-width="1.1"/>', 25, 74],

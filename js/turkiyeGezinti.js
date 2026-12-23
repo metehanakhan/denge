@@ -189,6 +189,7 @@ export function gezintiKur(kutu, { durum, onResim, onBasla }) {
   const yer = (e) => { const r = parmak.size && alanYeri ? alanYeri : (alanYeri = alan.getBoundingClientRect()); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   const orta = () => { const l = [...parmak.values()]; return l.length > 1 ? { x: (l[0].x + l[1].x) / 2, y: (l[0].y + l[1].y) / 2, m: Math.max(24, Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y)) } : { ...l[0], m: 0 }; };
   const yenidenBas = () => { bas = { ...orta(), v: { ...(ham || v) } }; iz = []; };
+  alan.addEventListener('contextmenu', (e) => e.preventDefault());
   alan.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button) return;
     if (parmak.size >= 2) return;

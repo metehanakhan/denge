@@ -1,3 +1,3 @@
-node tools/pasaport-akicilik.mjs
 node tools/turkiye-cekim.mjs pasaport-kapak pasaport-sehir pasaport-surgu sehirler sehirler-ara sehirler-gezdim gezi-pasaport cizim-denetim
+node tools/pasaport-akicilik.mjs
 node tools/turkiye-cekim.mjs --gezinme yok

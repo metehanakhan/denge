@@ -106,6 +106,7 @@ export async function hikayeAc(k, { kutu = null, nereye, onKapat } = {}) {
 
   // ---------- Parmak: yana çekince sayfa parmakla gelir, aşağı çekince hikâye küçülür
   let bas = null;
+  el.addEventListener('contextmenu', (e) => e.preventDefault()); // basılı tutmak hikâyeyi bekletir, tarayıcı menüsü açmaz
   alan.addEventListener('pointerdown', (e) => { if (bas || (e.pointerType === 'mouse' && e.button)) return; bas = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, iz: [], w: alan.clientWidth }; tutuyor = true; cubukDurumu(); try { alan.setPointerCapture(e.pointerId); } catch { /* parmak kalkmış */ } });
   alan.addEventListener('pointermove', (e) => {
     if (bas?.id !== e.pointerId) return; const dx = e.clientX - bas.x, dy = e.clientY - bas.y;

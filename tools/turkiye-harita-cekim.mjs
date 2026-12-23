@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Türkiye turunun gezilen haritası ve ilin hikâyesi: görüntüler ve hareket kareleri (yapay veri, gerçek dokunma olayları).
-//   node tools/turkiye-harita-cekim.mjs [--kare]  → docs/tasarim/onay/turkiye-harita/<ekran>-<en>-<tema>.jpg ve kare/*.jpg (60 kare/sn)
+//   node tools/turkiye-harita-cekim.mjs [--kare[=koyu|acik]] [--yalniz-kare] (parçalar ayrı ayrı koşabilir)
+//   → docs/tasarim/onay/turkiye-harita/<ekran>-<en>-<tema>.jpg ve kare/*.jpg (60 kare/sn)
 import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tarayiciAc, bekle, KOK } from './tarayici.mjs';
@@ -22,6 +23,8 @@ const kistir = async (cx, cy, m0, m1, n = 12, ara = async () => bekle(16)) => { 
 const pinYeri = (k) => js(`const r = document.querySelector('[data-durak="${k}"] span')?.getBoundingClientRect(); return r ? [r.left + r.width / 2, r.top + r.height / 2] : null;`);
 const dokun = async (p) => { await dok('touchStart', [p]); await bekle(40); await dok('touchEnd'); };
 
+const yalnizKare = process.argv.includes('--yalniz-kare'), kareTema = process.argv.find((a) => a.startsWith('--kare='))?.slice(7);
+if (!yalnizKare) {
 for (const [en, tema] of [[412, 'koyu'], [412, 'acik'], [360, 'acik'], [360, 'koyu']]) {
   await ac(en, tema, 'agri', 0); await cek(`1-basta-${en}-${tema}`);
   await surukle([120, 330], [330, 380]); await bekle(1400); await cek(`2-kaydirildi-${en}-${tema}`);
@@ -40,13 +43,18 @@ for (let i = 0; i < 3; i++) { await surukle([100, 330], [330, 360], 14); await b
 console.log('4x yavaş işlemci, kare araları (ms):', await js("const l = [...__k].sort((a, b) => a - b); return JSON.stringify({ kare: l.length, orta: Math.round(l[l.length >> 1]), yuzde95: Math.round(l[Math.floor(l.length * .95)]), enUzun: Math.round(l.at(-1)) });"));
 await cdp('Emulation.setCPUThrottlingRate', { rate: 1 });
 
-if (process.argv.includes('--kare')) {
+}
+if (kareTema || process.argv.includes('--kare')) {
+  // Kare çekiminde dokunma sayfanın içinden verilir: Page.captureScreenshot'tan sonra gelen CDP dokunuşlarının yeri ölçekle kayıyor, harita videoda titriyordu
+  const dok = (type, l = []) => js(`const l = ${JSON.stringify(l)}, E = (t, i, p) => { const e = new PointerEvent(t, { pointerId: 90 + i, pointerType: 'touch', isPrimary: !i, bubbles: true, cancelable: true, clientX: p[0], clientY: p[1], button: t === 'pointermove' ? -1 : 0 }); window.__hedef[i].dispatchEvent(e); }; window.__hedef ??= []; window.__son ??= [];
+    if (${JSON.stringify(type)} === 'touchStart') l.forEach((p, i) => { __hedef[i] = document.elementFromPoint(p[0], p[1]); __son[i] = p; E('pointerdown', i, p); }); else if (${JSON.stringify(type)} === 'touchMove') l.forEach((p, i) => { __son[i] = p; E('pointermove', i, p); }); else { __son.forEach((p, i) => E('pointerup', i, p)); __son = []; } return 1;`);
   const SAAT = `const P = performance, Z = { t: P.now(), raf: [], zam: [], no: 0 }; window.__z = Z; P.now = () => Z.t;
     window.requestAnimationFrame = (f) => { Z.raf.push({ f, no: ++Z.no }); return Z.no; }; window.cancelAnimationFrame = (i) => { Z.raf = Z.raf.filter((x) => x.no !== i); if (Z.bu) Z.bu = Z.bu.filter((x) => x.no !== i); };
     const st = window.setTimeout; window.__st = st; window.requestIdleCallback = (f) => window.setTimeout(() => f({ didTimeout: false, timeRemaining: () => 20 }), 1); Object.defineProperty(Event.prototype, 'timeStamp', { get: () => Z.t }); window.setTimeout = (f, ms = 0, ...a) => { Z.zam.push({ s: Z.t + ms, f: () => f(...a), id: ++Z.no }); return Z.no; }; window.clearTimeout = (i) => { Z.zam = Z.zam.filter((x) => x.id !== i); };
     window.__adim = async (d) => { Z.t += d; for (const x of Z.zam.filter((q) => q.s <= Z.t)) { Z.zam.splice(Z.zam.indexOf(x), 1); x.f(); } Z.bu = Z.raf.splice(0); while (Z.bu.length) Z.bu.shift().f(Z.t); for (const a of document.getAnimations()) { a.__c ??= 0; a.pause(); a.__c += d; const son = a.effect.getComputedTiming().endTime; if (a.__c >= son) a.finish(); else a.currentTime = a.__c; } await new Promise((r) => st(r, 4)); }; return true;`;
   let k = 0;
-  for (const tema of ['koyu', 'acik']) {
+  if (kareTema === 'acik') k = 5000; // iki parça yan yana konunca sıra bozulmasın
+  for (const tema of kareTema ? [kareTema] : ['koyu', 'acik']) {
     await ac(412, tema, 'agri', 0); await boyut(412, 915, 1.5, true); await bekle(500);
     await js("for (let i = 0; i < 2; i++) { const d = document.createElement('i'); d.className = '__p'; d.style.cssText = 'position:fixed;z-index:9999;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgb(255 255 255/.5);border:2px solid #fff;box-shadow:0 2px 10px rgb(0 0 0/.5);pointer-events:none;opacity:0'; document.body.append(d); } return true;");
     await js(SAAT);
