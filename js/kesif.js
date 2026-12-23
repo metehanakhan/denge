@@ -11,7 +11,7 @@ import { aySahnesi } from './hikayemCizim.js';
 import { varsayilanDonem, ozetle } from './hikayem.js';
 
 const AC = '<span class="ks-ac" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>';
-const yazi = (ad, canli) => `<span class="ks-yazi"><b>${esc(ad)}</b><span>${esc(canli)}</span></span>`;
+const yazi = (ad, canli) => `<span class="ks-yazi"><b>${esc(ad)}</b>${canli ? `<span>${esc(canli)}</span>` : ''}</span>`;
 
 /** Turun canlı özeti (artı menüsü de kullanır): { k: sahnenin durağı, yazi, oran: sıradaki durağa yol 0–1, il: gezilen il } */
 export function turOzeti(s = store.get(), b = anahtar()) {
@@ -22,7 +22,7 @@ export function turOzeti(s = store.get(), b = anahtar()) {
     : { k: t.yol.d.at(-1), yazi: varisSozu(durakAdi(t.yol.d.at(-1), t.yol)), oran: 1, il: gecilenIller(s).size };
 }
 export function bahceOzeti(d) {
-  if (d.acan) return `${d.acan} bitki açtı`;
+  if (d.acan) return `${d.acan} bitki`;
   return d.simdiki ? `${d.simdiki.ad} ${d.simdiki.evre ? 'büyüyor' : 'ekili'}` : 'Bahçen tamam';
 }
 let son = { an: '', html: '' };
@@ -31,10 +31,10 @@ function ic() {
   const h = varsayilanDonem(s, b), gun = h ? ozetle(s, h, b).kayit : 0, an = [t.k, t.yazi, t.il, (t.oran ?? -1).toFixed?.(2), d.toplam, isik, h, gun].join();
   if (an === son.an) return son.html;
   const ay = h ? AYLAR[+h.slice(5) - 1] : '';
-  son = { an, html: `<button type="button" class="ks ks-tur" data-kesif="turkiye">${sahne(durak(t.k), 'kart')}${yazi('Türkiye turu', t.yazi)}${AC}
-      <span class="ks-dip">${t.oran == null ? '<span class="ks-hap">Yola çık</span>' : `<span class="ks-yol" aria-hidden="true"><i style="width:${Math.round(Math.max(0.03, Math.min(1, t.oran)) * 100)}%"></i></span><span class="ks-il">${t.il}/81 il</span>`}</span></button>
+  son = { an, html: `<button type="button" class="ks ks-tur" data-kesif="turkiye">${sahne(durak(t.k), 'kart')}${yazi('Türkiye turu', t.oran == null ? '' : t.yazi)}${AC}
+      <span class="ks-dip">${t.oran == null ? '<span class="ks-hap">Yola çık</span>' : `<span class="ks-yol" aria-hidden="true"><i style="width:${Math.round(Math.max(0.03, Math.min(1, t.oran)) * 100)}%"></i></span>`}</span></button>
     <button type="button" class="ks" data-kesif="bahce">${bahceSvg({ bitkiler: d.bitkiler, konuklar: d.konuklar, isik, kesit: '0 148 380 436' })}${yazi('Bahçem', bahceOzeti(d))}${AC}</button>
-    ${h ? `<button type="button" class="ks" data-kesif="hikaye">${aySahnesi(+h.slice(5) - 1, { kesit: '30 250 320 368' })}${yazi(`${ay} hikâyen`, `${gun} gün kayıt`)}${AC}</button>` : ''}` };
+    ${h ? `<button type="button" class="ks" data-kesif="hikaye">${aySahnesi(+h.slice(5) - 1, { kesit: '30 250 320 368' })}${yazi(`${ay} hikâyen`, `${gun} gün`)}${AC}</button>` : ''}` };
   return son.html;
 }
 export function doldur(yer) { yer.innerHTML = ic(); }

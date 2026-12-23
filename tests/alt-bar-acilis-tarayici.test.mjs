@@ -68,7 +68,7 @@ test('Bugün: Türkiye turu, Bahçem ve ayın hikâyesi adı ve canlı bilgisiyl
   for (const yazi of [100, 130]) {
     await ac('bugun', { yazi });
     const r = await js(`for (let i = 0; i < 40 && document.querySelectorAll('.kesif .ks').length < 2; i++) await new Promise((c) => setTimeout(c, 100));
-      return [...document.querySelectorAll('.kesif .ks')].map((e) => { const k = e.getBoundingClientRect(), y = e.querySelector('.ks-yazi').getBoundingClientRect(), d = e.querySelector('.ks-dip')?.getBoundingClientRect(); return { x: e.dataset.kesif, ad: e.querySelector('b').textContent, canli: e.querySelector('.ks-yazi span').textContent, sigar: y.bottom <= (d ? d.top : k.bottom) && y.right <= k.right, isaret: !!e.querySelector('.ks-ac') }; });`);
+      return [...document.querySelectorAll('.kesif .ks')].map((e) => { const k = e.getBoundingClientRect(), y = e.querySelector('.ks-yazi').getBoundingClientRect(), d = e.querySelector('.ks-dip')?.getBoundingClientRect(); return { x: e.dataset.kesif, ad: e.querySelector('b').textContent, canli: e.querySelector('.ks-yazi span, .ks-hap')?.textContent, sigar: y.bottom <= (d ? d.top : k.bottom) && y.right <= k.right, isaret: !!e.querySelector('.ks-ac') }; });`);
     assert.deepEqual(r.map((x) => x.x), ['turkiye', 'bahce', 'hikaye']); assert.equal(r[0].ad, 'Türkiye turu'); assert.equal(r[1].ad, 'Bahçem'); assert.match(r[2].ad, /hikâyen$/);
     for (const x of r) assert.ok(x.canli && x.sigar && x.isaret, `%${yazi} ${JSON.stringify(x)}`);
     assert.equal(await js("return document.querySelectorAll('#icerik [data-kesif=turkiye]').length;"), 1);
