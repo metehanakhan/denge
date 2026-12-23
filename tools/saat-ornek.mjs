@@ -9,7 +9,7 @@ export const SAAT_VERI = `const { store, anahtar, gunEkle } = await import('/js/
   s.saglikVeri.nabiz = d([68, 67, 69, 66, 66, 65, 67, 64, 66, 65, 64, 63, 65, 64]).map(([t, deger]) => ({ t, deger, ...k }));
   s.hcGunluk = { kalp: d([[58, 131, 78], [56, 118, 74], [60, 142, 81], [55, 124, 75], [57, 109, 73], [54, 138, 77], [56, 121, 74]]).map(([t, [min, max, ort]]) => ({ t, min, max, ort })), mesafe: d([4200, 5100, 3600, 6400, 4800, 7200, 3900]).map(([t, deger]) => ({ t, deger })), aktifKalori: d([260, 310, 220, 390, 290, 440, 210]).map(([t, deger]) => ({ t, deger })), kat: d([4, 6, 3, 9, 5, 11, 4]).map(([t, deger]) => ({ t, deger })), kaynak: { kalp: 'Huawei Health', mesafe: 'Huawei Health', aktifKalori: 'Huawei Health', kat: 'Huawei Health' } };
   s.hcGunluk.kalpSaat = { t: b, l: [[0, 58, 66], [1, 56, 63], [2, 56, 61], [3, 57, 70], [4, 56, 62], [5, 57, 68], [6, 61, 82], [7, 68, 97], [8, 72, 104], [9, 70, 91], [10, 69, 88], [11, 71, 95], [12, 74, 108], [13, 70, 90], [15, 72, 99], [16, 76, 121], [17, 74, 112], [18, 71, 96]] };
-  s.hcGosterge = { spo2: d([96.4, 97, 95.8, 96.6, 97.2, 96.1, 96.8]).map(([t, deger]) => ({ t, deger })), hrv: d([38, 42, 35, 44, 40, 47, 43]).map(([t, deger]) => ({ t, deger })) };
+  s.hcGosterge = { spo2: d([96.4, 97, 95.8, 96.6, 97.2, 96.1, 96.8]).map(([t, deger]) => ({ t, deger })), hrv: d([39, 41, 36, 43, 45, 38, 40, 42, 46, 38, 42, 35, 44, 40, 47, 43]).map(([t, deger]) => ({ t, deger })) };
   const h = gunEkle(b, -1); if (s.gunler[h]) s.gunler[h].hareket = [{ id: 'hc-a', tip: 'yuruyus', ad: 'Yürüyüş (tempolu)', dk: 42, kcal: 190, ...k }];
   s.saatKur = { marka: 'huawei', dosya: { tur: 'huawei', t: b }, nasil: { huawei: true } };
 }); await new Promise((r) => setTimeout(r, 60));`;
