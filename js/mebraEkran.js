@@ -338,6 +338,7 @@ function kur() {
   }
   // Ekran okuyucu tam metni bir kez okur; akan kelimeler gizli
   const metinYeri = (govde, metin) => { const sr = el('p', 'gizli-metin', metin); const p = el('div', 'mb-metin'); p.setAttribute('aria-hidden', 'true'); govde.append(sr, p); return { sr, p }; };
+  const gorunen = (m, metin) => m.w?.yazi || metin; // liste kutudaysa ekranda kısa yazı durur; tam metin gizli-metin'de (ekran okuyucu, kopyala)
   async function akit(p, metin) {
     if (azalt()) { p.textContent = metin; return; }
     const imlec = el('span', 'mb-imlec'); imlec.setAttribute('aria-hidden', 'true');
@@ -514,7 +515,7 @@ function kur() {
       govde.append(dus); dusunKatla(dus, m.sure || 1.2);
     }
     if (m.etiket) govde.append(parcaYaz(el('span', 'mb-td-no'), m.etiket));
-    const { sr, p } = metinYeri(govde, m.m); p.textContent = m.m; p._metin = m.m;
+    const { sr, p } = metinYeri(govde, m.m); p.textContent = p._metin = gorunen(m, m.m);
     ekler(govde, m);
     govde.append(simgeler(m, p, sr));
     akisIc.append(satir);
@@ -617,8 +618,7 @@ function kur() {
     dusunKatla(dus, saniye);
     T.yuz('yaziyor'); durumYaz('Yazıyor…'); T.bak(-4, 5);
     const { sr, p } = metinYeri(govde, c.metin);
-    await akit(p, c.metin);
-    p._metin = c.metin;
+    p._metin = gorunen(c, c.metin); await akit(p, p._metin);
     if (sesliAcik(store.get()) && okur?.ses && !ciddi) okur.oku(c.metin);
     const once = govde.children.length;
     ekler(govde, cevap);

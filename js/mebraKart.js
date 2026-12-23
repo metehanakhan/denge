@@ -10,6 +10,7 @@ import * as M from './mebra.js';
 import { tarifDetayi, sureYaz, hafifAnahtar, porsiyonKalemi, tarifBilgi, tarifGorsel } from './mebraTarif.js';
 import { olcekliTarif } from './mebraMutfak.js';
 import { KUTULAR, besinFoto, ortala } from './mebraKutu.js'; // besin, menü, hafta, günün öğünleri
+import './mebraKutuGorsel.js'; // öğüt, seçilen yiyecekler, günün planı, uyku ve nabız, kilo, program
 import * as SG from './mebraSaglik.js'; // ==== 118/saglik ====
 import * as Oy from './mebraOyun.js'; // 118/oyun
 

@@ -12,14 +12,14 @@ import { tarifGorsel } from './mebraTarif.js';
 import { el, say, pop, belirt, kaydirilabilir } from './mebraKart.js';
 import * as M from './mebra.js';
 
-const yalin = (x) => String(x || '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
-const bul = (id) => (store.get().ozel || []).find((b) => b.id === id) || kayitBul(id);
-const g1 = (x) => ondalik(Math.round((x || 0) * 10) / 10);
-const OGUN_AD = { kahvalti: 'Kahvaltı', ogle: 'Öğle', aksam: 'Akşam', ara: 'Ara öğün' };
-const YONELME = { kahvalti: 'Kahvaltıya', ogle: 'Öğleye', aksam: 'Akşama', ara: 'Ara öğüne' };
+export const yalin = (x) => String(x || '').replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+export const bul = (id) => (store.get().ozel || []).find((b) => b.id === id) || kayitBul(id);
+export const g1 = (x) => ondalik(Math.round((x || 0) * 10) / 10);
+export const OGUN_AD = { kahvalti: 'Kahvaltı', ogle: 'Öğle', aksam: 'Akşam', ara: 'Ara öğün' };
+export const YONELME = { kahvalti: 'Kahvaltıya', ogle: 'Öğleye', aksam: 'Akşama', ara: 'Ara öğüne' };
 const saatOgunu = (h = new Date().getHours()) => (h >= 5 && h < 11 ? 'kahvalti' : h >= 11 && h < 16 ? 'ogle' : h >= 16 && h < 22 ? 'aksam' : 'ara');
-const dugme = (sinif, metin, f) => { const b = el('button', sinif, metin); b.type = 'button'; if (f) b.addEventListener('click', f); return b; };
-const durum = () => M.gunOzeti(store.get());
+export const dugme = (sinif, metin, f) => { const b = el('button', sinif, metin); b.type = 'button'; if (f) b.addEventListener('click', f); return b; };
+export const durum = () => M.gunOzeti(store.get());
 
 // ---------- Görseli ortala: dosyaların kenar boşluğu birbirini tutmaz (tabak tuvalin yarısını da kaplayabilir, tepside aşağı da
 // kayabilir). Dolu alan (saydam olmayan) görselin kendisinden ölçülür; merkezi kabın merkezine gelir, yuvarlak kapta en uzak
@@ -45,18 +45,18 @@ export function ortala(im, { yuvarlak = false, pay = yuvarlak ? 0.98 : 0.9 } = {
 }
 const DAIRE = /mini-d/;
 // Besinin görseli: Öğünler ekranındakiyle aynı (türünün ortak görseli, yemek fotoğrafı ya da simge)
-function foto(b, sinif = '') {
+export function foto(b, sinif = '') {
   const k = el('span', `mbk-foto ${sinif}`); k.setAttribute('aria-hidden', 'true'); if (!b) return k;
   import('./yemekSec.js').then(async (Y) => { await Y.gorselYukle(); k.innerHTML = Y.besinKucuk(b, { nokta: false }); const im = k.querySelector('img'); if (im) ortala(im, { yuvarlak: DAIRE.test(sinif) }); }).catch(() => {});
   return k;
 }
-function tarifFoto(k, b, sinif = '') {
+export function tarifFoto(k, b, sinif = '') {
   const u = k && tarifGorsel(k)?.kucuk; if (!u) return foto(b, sinif);
   const s = el('span', `mbk-foto ${sinif}`); s.setAttribute('aria-hidden', 'true'); const kf = el('span', 'kf'); const im = el('img'); im.alt = ''; im.decoding = 'async'; im.onerror = () => { const y = foto(b, sinif); s.replaceWith(y); }; im.src = u; ortala(im, { yuvarlak: DAIRE.test(sinif) }); kf.append(im); s.append(kf); return s;
 }
 
 // ---------- Öğüne ekleme: iki dokunuş, sonra geri al. kalemler(): o an yazılacak satırlar ----------
-function ekleAlani(kok, w, x, kalemler) {
+export function ekleAlani(kok, w, x, kalemler) {
   const alan = el('div', 'mbk-ekle'); let ogun = w.ogun || saatOgunu(); let yazilan = [];
   const kcal = () => kalemler().reduce((t, a) => t + a.k, 0);
   const kapali = () => {
@@ -87,7 +87,7 @@ function ekleAlani(kok, w, x, kalemler) {
 }
 
 // ---------- Günün kabı: yenen dolu, bu besin çizgili ışıkla eklenmiş, kalanı boş ----------
-function gunKabi(kcal, yazildi) {
+export function gunKabi(kcal, yazildi) {
   const d0 = durum(); if (d0.kayit || d0.ogrenme || !(d0.hedef > 0)) return null;
   const k = el('div', 'mbk-gun'); const ic = el('div', 'mbk-kap'); ic.setAttribute('aria-hidden', 'true'); const y = el('i', 'mbk-yenen'), b = el('i', 'mbk-bu'); ic.append(y, b); const yazi = el('p'); k.append(ic, yazi);
   k._yenile = (kc = kcal(), eklendi = yazildi()) => {
@@ -188,7 +188,7 @@ const HAFTA = {
   adim: { ad: 'Adım', renk: 'var(--nane)', birim: 'adım', v: (t) => gunOku(t)?.adim || 0, h: () => adimHedefi().hedef, tamam: (v, h) => v >= h },
   su: { ad: 'Su', renk: 'var(--su)', birim: 'L', v: (t) => (gunOku(t)?.su || 0) / 1000, h: (t) => suHedefi(store.get().profil, gunOku(t) || {}) / 1000, tamam: (v, h) => v >= h * 0.98 },
 };
-const GUN_K = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+export const GUN_K = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
 export function wHafta(w, x) {
   const bugun = anahtar(); const gunler = Array.from({ length: 7 }, (_, i) => gunEkle(bugun, i - 6)); const kayit = durum().kayit; let ne = w.ne || 'k', sec = w.gun ?? null; if (kayit && ne === 'k') ne = 'adim';
   const k = el('div', 'mb-w mbk mbk-hafta'); const soz = el('p', 'mbk-soz'); const b = el('b'), br = el('span'), alt = el('small'); soz.append(b, br, alt);

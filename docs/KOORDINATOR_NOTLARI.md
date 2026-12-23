@@ -3002,3 +3002,10 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - `js/mebraSpor.js`: hareketin nasıl yapıldığı, hangi kası çalıştırdığı, ağrıda ne yapılacağı ve hazır antrenman
   önerisi. Bütün adlar `js/antrenmanKutuphane.js`'ten okunur; dosya yokken bu katman susar, eski cevaplar gelir.
 - Model eğitiminin varsayılanları yayındaki modelle aynı yapıldı (`egit.py`: AGIRLIK 2, BOYUT 160).
+
+## Mebran: resimli cevaplar ve içecek karşılaştırması (23 Aralık, dal `claude/mebran-gorsel`) (ONAY BEKLİYOR)
+
+- Düz yazı cevapların çoğuna resimli ve dokunulur kutu geldi; zero, light ve şekersiz içecekler şekerlisiyle yan yana
+  karşılaştırılıyor. Ayrıntı: `docs/tasarim/MEBRA.md` 23.2.
+- Yeni dosyalar: `js/mebraKutuGorsel.js`, `js/mebraOgut.js`, `js/mebraIcecek.js` (`sw.js` listesine eklendi).
+- Spor kutusu `claude/spor-anlatim` birleşince görünür (`js/antrenmanKutuphane.js`, `js/hareketOynat.js`).
