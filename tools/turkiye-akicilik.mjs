@@ -51,7 +51,7 @@ for (const hiz of hizlar) {
     { const x = (toplam[`${hiz}x ${ad} ${surum}`] ??= { takilan: 0, uzun: 0, en: 0, kayip: 0, is: 0 }); for (const k of Object.keys(x)) x[k] = k === 'en' ? Math.max(x.en, r.en) : x[k] + r[k]; }
     for (const k of Object.keys(T)) T[k] = k === 'en' ? Math.max(T.en, r.en) : T[k] + r[k]; await bekle(500);
   };
-  await olc('sürükle ve süzül', async () => { for (const [a, b] of [[[320, 340], [90, 300]], [[90, 330], [330, 300]], [[200, 400], [230, 230]], [[230, 250], [200, 400]]]) { await hareket(cizik(a, b), 260); await bekle(900); } });
+  await olc('sürükle ve süzül', async () => { for (const [a, b] of [[[320, 340], [90, 300]], [[90, 330], [330, 300]], [[200, 400], [230, 230]], [[230, 250], [200, 400]]]) { await hareket(cizik(a, b), 260); await bekle(2600); } });
   await olc('uzun sürükle (bırakmadan)', async () => { await hareket((o) => [[206 + 130 * Math.sin(o * 12), 320 + 70 * Math.sin(o * 7)]], 2600); await bekle(700); });
   await olc('iki parmakla yakınlaş', async () => { await hareket(iki(206, 320, 38, 130), 700); await bekle(700); });
   await olc('iki parmakla uzaklaş', async () => { await hareket(iki(206, 320, 130, 26), 800); await bekle(700); });
