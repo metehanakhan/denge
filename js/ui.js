@@ -401,7 +401,7 @@ export function mezura({ deger = 0, hedef, yazi = true, birim = 'kcal', once = n
 export function halkaSvg(oran, { r = 26, k = 6, sinif = '', yazi = '' } = {}) {
   const c = 2 * Math.PI * r, o = Math.max(0, Math.min(1, oran || 0)), b = (r + k) * 2;
   return `<svg class="kutu-halka ${sinif}" width="${b}" height="${b}" viewBox="0 0 ${b} ${b}" aria-hidden="true"><circle cx="${b / 2}" cy="${b / 2}" r="${r}" class="kh-iz" stroke-width="${k}" fill="none"/>
-    <circle cx="${b / 2}" cy="${b / 2}" r="${r}" class="kh-dolu" stroke-width="${k}" fill="none" stroke-linecap="round" stroke-dasharray="${(c * o).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${b / 2} ${b / 2})"/>${yazi ? `<text class="kh-yazi" x="${b / 2}" y="${b / 2}" text-anchor="middle" dominant-baseline="central">${esc(yazi)}</text>` : ''}</svg>`;
+    <circle cx="${b / 2}" cy="${b / 2}" r="${r}" class="kh-dolu" stroke-width="${k}" fill="none" stroke-linecap="round" stroke-dasharray="${(c * o).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${b / 2} ${b / 2})"/>${yazi ? `<text class="kh-yazi"${yazi.length > 4 ? ' data-uzun' : ''} x="${b / 2}" y="${b / 2}" text-anchor="middle" dominant-baseline="central">${esc(yazi)}</text>` : ''}</svg>`;
 }
 
 // Bir öğün eklenince: şerit önceki değerden ilerlesin ve her 100 kcal çentiğinde hafif titreşim (en fazla 5).
@@ -416,6 +416,22 @@ export function cubuk(oran, renk = 'var(--vurgu)') {
   const o = Math.max(0, Math.min(1, oran || 0));
   const asim = oran > 1.0001;
   return `<div class="cubuk${asim ? ' asim' : ''}"><span style="width:${o * 100}%;background:${asim ? 'var(--uyari)' : renk}"></span></div>`;
+}
+
+// ---------- Telefonun yazı boyutu ayarı ----------
+// Android'de bu ayar uygulamadaki HER yazıyı çarpar: rem, px ve vw ile yazılmış olması fark etmez (23 Aralık 2026: S22'de
+// "min(2rem, 7.9vw)" sınırı bu yüzden tutmuyor, adım sayısı kutusundan taşıyordu). Kat burada ölçülür, css'te --yb olur; kutusuna
+// sığması gereken yazının üst sınırı --yb'ye bölünür (css/app.css :root). Tuvaldeki yazı ayardan etkilenmez, ölçü ona göredir.
+export function yaziBoyuUygula() {
+  const c = document.body && document.createElement('canvas').getContext?.('2d');
+  if (!c) return 1;
+  const e = document.createElement('span'); e.textContent = '0000000000'; e.setAttribute('aria-hidden', 'true');
+  e.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;white-space:pre;font:400 30px monospace;letter-spacing:0';
+  document.body.append(e); c.font = '400 30px monospace';
+  const o = e.getBoundingClientRect().width / c.measureText(e.textContent).width; e.remove();
+  const yb = o > 1.02 && o < 6 ? Math.round(o * 100) / 100 : 1;
+  if (+(document.documentElement.style.getPropertyValue('--yb') || 1) !== yb) document.documentElement.style.setProperty('--yb', yb);
+  return yb;
 }
 
 // ---------- Tema: Koyu / Açık / Sistem ----------
@@ -561,9 +577,10 @@ export const sepetCizimi = (o) => `<svg class="pl-sepet" viewBox="0 0 120 128" a
   <path class="kulp" d="M40 52V30a20 20 0 0 1 40 0v22"/><g clip-path="url(#pl-sepet-k)"><rect class="ic" x="0" y="36" width="120" height="92"/><path class="dolu" style="transform:translateY(${((1 - o) * 88).toFixed(1)}px)" d="M-10 42c20-8 34 6 56 0s34-8 56 0 20 4 28 0v110H-10z"/></g></svg>`;
 // Veri kutusu (22 Aralık, Ufuk): konunun renginde kutu, hedefe varıldığı kadar alttan dolar. simge renk de verir
 export const renkStili = (ad) => `--r1:${(SIMGE_SETI[ad] || SIMGE_SETI.takvimOnay).r1};--r2:${(SIMGE_SETI[ad] || SIMGE_SETI.takvimOnay).r2}`;
+// --n: değerin harf sayısı; büyük rakam dar kutuda ve büyük yazıda buna göre küçülür (css .veri-kutu > b)
 export function veriKutu({ simge, glif = simge, ad, deger, birim = '', alt = '', oran = null, sinif = '', etiket = 'div', veri = '' }) {
   const o = oran == null ? 0 : Math.round(Math.max(0, Math.min(1, oran || 0)) * 100);
-  return `<${etiket} class="veri-kutu rk${sinif ? ' ' + sinif : ''}" style="${renkStili(simge)}" ${veri}>${o ? `<i class="pg-dolu" style="--o:${o}%" aria-hidden="true"></i>` : ''}<span class="vk-ad">${simgeGlif(glif, 22)}${ad}</span><b>${deger}${birim ? `<small> ${birim}</small>` : ''}</b>${alt ? `<span class="vk-alt">${alt}</span>` : ''}</${etiket}>`;
+  return `<${etiket} class="veri-kutu rk${sinif ? ' ' + sinif : ''}" style="${renkStili(simge)}" ${veri}>${o ? `<i class="pg-dolu" style="--o:${o}%" aria-hidden="true"></i>` : ''}<span class="vk-ad">${simgeGlif(glif, 22)}${ad}</span><b style="--n:${(String(deger).length + (birim ? 0.5 * (birim.length + 1) : 0)).toFixed(1)}">${deger}${birim ? `<small> ${birim}</small>` : ''}</b>${alt ? `<span class="vk-alt">${alt}</span>` : ''}</${etiket}>`;
 }
 
 // ---------- "Devamı": uzun açıklama iki satıra iner, dokununca açılır ----------

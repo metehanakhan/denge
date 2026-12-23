@@ -30,6 +30,10 @@ jobs:
             komut: node tools/tasma-denetimi.mjs --hizli
           - ad: hikaye-tasma
             komut: node tools/hikaye-tasma.mjs --hizli
+          - ad: kucuk-ekran-buyuk-yazi
+            komut: node tools/kucuk-ekran-tarama.mjs --ayar 360x780@130 --binmesiz
+          - ad: kucuk-ekran-dar
+            komut: node tools/kucuk-ekran-tarama.mjs --ayar 320x640@100 --binmesiz
           - ad: kelime-butcesi
             komut: node tools/kelime-butcesi.mjs
     name: ${{ matrix.ad }}
