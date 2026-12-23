@@ -2196,7 +2196,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
   sonuc = kutuTak(sonuc, metin, s); // etkileşimli kutu (js/mebraKutuSec.js)
   let m = hazir && (hazir.niyet !== 'bilgi' || hazir.acil) ? sonuc.metin : K.kisalt(sonuc.metin, sonuc.niyet, s); // 118/anlama: s.mebra.uzunluk 'kisa' ise ilk cümle (kartlar aynı)
   // Mizah (js/mebraEspri.js): bugünün adımı ve suyu kişinin hedefine göre; danışma cevabının sonunda en çok üç cevapta bir
-  const nE = DY.zekaHazir() ? DY.sadeN(metin) : ''; const es = nE && !ic ? ESP.gunSozu(sonuc, nE, s, baglam, { bugun, saat }) || ESP.espriEkle(sonuc, m, nE, s, baglam) : null; if (es) { m = `${m} ${es.metin}`; sonuc = { ...sonuc, metin: m, im: es.im }; }
+  const nE = DY.zekaHazir() ? DY.sadeN(metin) : ''; const es = nE && !ic ? ESP.gunSozu(sonuc, nE, s, baglam, { bugun, saat }) || ESP.espriEkle(sonuc.w?.gorsel ? { ...sonuc, w: null } : sonuc, m, nE, s, baglam) : null; if (es) { m = `${m} ${es.metin}`; sonuc = { ...sonuc, metin: m, im: es.im, ...(sonuc.w?.yazi ? { w: { ...sonuc.w, yazi: `${sonuc.w.yazi} ${es.metin}` } } : {}) }; }
   const us = nE && !ic && ['selam', 'nasilsin'].includes(sonuc.niyet) ? uykuSelam(s, baglam, nE, bugun, saat) : null; if (us) { m = `${m} ${us.metin}`; sonuc = { ...sonuc, metin: m, uykuSoz: bugun, ...(us.im ? { im: us.im } : {}) }; }
   if (m !== sonuc.metin) sonuc.teklif = null; // teklif sorusu kesildiyse "evet" ona bağlanmaz
   if (ara >= 2 && !['kriz', 'yemeSinyali', 'moral', 'hakaret', 'saglik', ...SG.SAGLIK_NIYETLERI].includes(sonuc.niyet)) m = `Seni görmeyeli ${ara} gün oldu. ${m}`;

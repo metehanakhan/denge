@@ -632,7 +632,7 @@ function gunPlanCevabi(s, ak, X) {
   if (!d.kayit && eksik > Math.max(150, hedef * 0.12)) satir.push(`Toplam hedefinin yaklaşık ${kcal(eksik)} altında kalıyor; aradaki farkı bir ara öğün ya da öğünlere ek bir porsiyonla tamamla.`);
   return C(`${bas} ${satir.join(' ')} Planı beğendin mi, yoksa bir öğünü değiştirelim mi?`.replace(/\s+/g, ' '), {
     adimlar: ['Bugün yazdıklarına baktım', d.kayit ? 'Kalori açığı olmadan dağıttım' : `Kalan kaloriyi (${kcal(kalan)}) öğün paylarına böldüm`, 'Her öğüne proteini yüksek bir tarif seçtim'],
-    ciplar: ['Alışveriş listesi', 'Başka öneri', 'Kaç kalorim kaldı?'], menuK: kler, gosterilen: kler, tarif: kler[0] || null,
+    ciplar: ['Alışveriş listesi', 'Başka tarif öner', 'Kaç kalorim kaldı?'], menuK: kler, gosterilen: kler, tarif: kler[0] || null,
   });
 }
 

@@ -172,7 +172,7 @@ const DOSYALAR = [
   './js/mebraUrun.js', // 17 Aralık: ürün kataloğu (tanıma, değer, karşılaştırma, filtre, takas, ekleme)
   './js/mebraIcerik.js', './js/mebraKatkiSozluk.js', './js/mebraBilgiGunluk.js', './js/mebraSohbet.js', // 120/mebran: ürün içeriği, katkı (E-kodu) ve etiket bilgisi
   './js/mebraSenaryo.js', // 120/mebran: senaryo zincirleri ve birbirine bağlı çipler
-  './js/mebraZeka.js', './js/mebraDiyalog.js', './js/mebraBanka.js', './js/mebraSpor.js', './js/mebraEspri.js', './js/mebraGuvenlik.js', './js/mebraAcik.js', './js/mebraAcil.js', './js/mebraYonet.js', './js/mebraGunluk.js', './js/mebraMutfak.js', './js/mebraKutu.js', './js/mebraKutuSec.js', './js/mebraSaat.js', './js/mebraDanisma.js', './js/mebraUretec.js', './js/mebraKomut.js', './js/mebraHesap.js', './js/zeka/model.bin', './js/zeka/bilgi.json', // eğitilmiş anlama modeli, bilgi bankası ve sohbetten yönetim
+  './js/mebraZeka.js', './js/mebraDiyalog.js', './js/mebraBanka.js', './js/mebraSpor.js', './js/mebraEspri.js', './js/mebraGuvenlik.js', './js/mebraAcik.js', './js/mebraAcil.js', './js/mebraYonet.js', './js/mebraGunluk.js', './js/mebraMutfak.js', './js/mebraKutu.js', './js/mebraKutuSec.js', './js/mebraKutuGorsel.js', './js/mebraIcecek.js', './js/mebraOgut.js', './js/mebraSaat.js', './js/mebraDanisma.js', './js/mebraUretec.js', './js/mebraKomut.js', './js/mebraHesap.js', './js/zeka/model.bin', './js/zeka/bilgi.json', // eğitilmiş anlama modeli, bilgi bankası ve sohbetten yönetim
   './js/yemekOnbellek.js',
   './js/bedenSohbet.js',
   './js/rapor.js',
