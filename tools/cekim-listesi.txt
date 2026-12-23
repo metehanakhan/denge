@@ -1,3 +1,22 @@
-node tools/turkiye-cekim.mjs cizim-yeni pasaport-sayfa gezi-sehir gezi-sehir-orta gezi-varis pasaport-kapak
-node tools/turkiye-cekim.mjs --buyuk gezi-sehir pasaport-sayfa
+node tools/turkiye-cekim.mjs sehirler pasaport-sayfa pasaport-kapak pasaport-alt
 node tools/turkiye-cekim.mjs --gezinme yok
+git fetch -q --depth 1 origin aef36b5a96dccb75d3a43445e6c7740b0b654ac1
+git worktree add -q ../surum-a aef36b5a96dccb75d3a43445e6c7740b0b654ac1
+mkdir -p docs/tasarim/onay/pasaport-akicilik
+node ../surum-a/tools/turkiye-cekim.mjs sehirler pasaport-sayfa
+cp ../surum-a/docs/tasarim/onay/1202-turkiye/sehirler-412-koyu.jpg docs/tasarim/onay/1202-turkiye/onceki-sehirler-412-koyu.jpg
+cp ../surum-a/docs/tasarim/onay/1202-turkiye/sehirler-360-koyu.jpg docs/tasarim/onay/1202-turkiye/onceki-sehirler-360-koyu.jpg
+cp ../surum-a/docs/tasarim/onay/1202-turkiye/pasaport-sayfa-412-koyu.jpg docs/tasarim/onay/1202-turkiye/onceki-pasaport-sayfa-412-koyu.jpg
+cp ../surum-a/docs/tasarim/onay/1202-turkiye/pasaport-sayfa-360-acik.jpg docs/tasarim/onay/1202-turkiye/onceki-pasaport-sayfa-360-acik.jpg
+node ../surum-a/tools/pasaport-akicilik.mjs --hiz=4
+cp ../surum-a/docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-a1.txt
+node tools/pasaport-akicilik.mjs --hiz=4
+cp docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-c1.txt
+node ../surum-a/tools/pasaport-akicilik.mjs --hiz=4
+cp ../surum-a/docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-a2.txt
+node tools/pasaport-akicilik.mjs --hiz=4
+cp docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-c2.txt
+node ../surum-a/tools/pasaport-akicilik.mjs --hiz=4
+cp ../surum-a/docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-a3.txt
+node tools/pasaport-akicilik.mjs --hiz=4
+cp docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-c3.txt
