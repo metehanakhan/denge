@@ -69,9 +69,10 @@ export function zeminAyarla(el, u, kal = 5) { // çizgi kalınlıkları css'te e
  * gorunen: gezilen haritada (js/turkiyeGezinti.js) ekranda görünen pencere; çizim ondan geniştir, resimler önce buraya sığdırılır.
  * bolum: { ust, adlar } döner; zemin (iller) olmadan yol ile süs ve ayrıca il adları (gezilen haritada zemin durur, yalnız bunlar yenilenir).
  * yazi: kullanıcının yazı boyu (1 = olağan); adlar buna göre büyür ve yer tutar.
+ * sen: bulunulan yerdeki işaretin kutusu (px; gezgin uzundur), resimler ve adlar onun altına girmez.
  * yerlesim: verilirse durak resimleri çizilmez, yerleri bu listeye yazılır (gezilen haritada resimler düğmedir). engel: ekranda dolu kutular.
  */
-export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new Set(), yol = null, km = 0, iller = null, adlar = 'sigan', sus = true, kal = 5, etiket = '', sinif = '', sonraki = null, gorunen = null, yerlesim = null, engel = [], bolum = false, yazi = 1 }) {
+export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new Set(), yol = null, km = 0, iller = null, adlar = 'sigan', sus = true, kal = 5, etiket = '', sinif = '', sonraki = null, gorunen = null, yerlesim = null, engel = [], sen = [-16, -16, 32, 32], bolum = false, yazi = 1 }) {
   const u = pw / en; // bir ekran pikseli kaç harita birimi
   const hepsi = Object.values(IL).filter((i) => (!iller || iller.includes(i.plaka)) && i.x > px - 420 && i.x < px + pw + 420 && i.y > py - 320 && i.y < py + ph + 320);
   const acik = hepsi.filter((i) => gecilen.has(i.plaka)), kapali = hepsi.filter((i) => !gecilen.has(i.plaka)), k = 3.4 * u, D = [];
@@ -84,7 +85,7 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
   const kutular = [], resim = [];
   if (yol) {
     const simdi = kmYeri(yol, km), r = 19 * u;
-    kutular.push([simdi[0] - 16 * u, simdi[1] - 16 * u, 32 * u, 32 * u], ...engel);
+    kutular.push([simdi[0] + sen[0] * u, simdi[1] + sen[1] * u, sen[2] * u, sen[3] * u], ...engel);
     const sirali = [sonraki, yol.duraklar.at(-1).k, yol.duraklar[0].k, ...yol.duraklar.map((d) => d.k)].filter((x, i, l) => x != null && l.indexOf(x) === i);
     for (const kk of sirali) {
       const [x, y] = yer(kk), ad = durakAdi(kk, yol); let rr = kk === yol.duraklar.at(-1).k ? r * 1.2 : r; const yaz = (h) => Math.max(rr * 2, ad.length * h * u * yazi);

@@ -13,6 +13,11 @@
 .tt-g-zemin > .tt-g-ad { will-change: opacity; transition: opacity .14s linear; pointer-events: none; }
 .tt-g-pinler { position: absolute; inset: 0; z-index: 3; pointer-events: none; will-change: transform; }
 .tt-g-sen { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; } .tt-g-sen svg { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; }
+/* Gezgin: ayağının altında yer işareti ve gölge; kişi küçük bir tuvaldir (js/turkiyeGezgin.js) */
+.tt-g-sen.kisi { z-index: 2; } .tt-gezgin > * { position: absolute; }
+.tt-gezgin .yer { left: -21px; top: -9px; width: 42px; height: 18px; border-radius: 50%; background: rgb(31 168 102 / .34); box-shadow: 0 0 0 2px #fff, inset 0 0 0 3px #1FA866; }
+.tt-gezgin .golge { left: -13px; top: -4.500px; width: 34px; height: 10px; border-radius: 50%; background: radial-gradient(closest-side, rgb(6 12 26 / .5), transparent); }
+.tt-g-iz { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
 /* Yalnız transform ve opacity değişir: hareket sırasında ne yerleşim ne boyama olur */
 .tt-pin { position: absolute; left: 0; top: 0; width: 0; height: 0; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; will-change: transform; transition: opacity .16s linear; }
 .tt-g-pinler.seyrek .tt-pin.diger { opacity: 0; }

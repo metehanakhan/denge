@@ -56,7 +56,7 @@ function girisAc() {
 }
 
 // ---------- Yolun (harita)
-const haritaDurumu = () => { const s = store.get(), d = turDurumu(s, anahtar()); return { yol: d.yol, km: d.km, sonraki: d.sonraki, gecilen: gecilenIller(s), etiket: `${d.yol.ad} haritası. Bu yolda ${kmYaz(d.km)} kilometre yürüdün.${d.sonraki ? ` Sırada ${durakAdi(d.sonraki.k, d.yol)}.` : ''}` }; };
+const haritaDurumu = () => { const s = store.get(), d = turDurumu(s, anahtar()); if (globalThis.__durum) return globalThis.__durum(); return { gezgin: s.profil?.cinsiyet === 'k' ? 'k' : 'e', yol: d.yol, km: d.km, sonraki: d.sonraki, gecilen: gecilenIller(s), etiket: `${d.yol.ad} haritası. Bu yolda ${kmYaz(d.km)} kilometre yürüdün.${d.sonraki ? ` Sırada ${durakAdi(d.sonraki.k, d.yol)}.` : ''}` }; };
 const kartResmi = (d) => `<img class="tt-sahne" alt="" decoding="sync" draggable="false" src="${sahneAdresi(d, 'kart')}">`;
 function yolIc() {
   const s = store.get(), d = turDurumu(s, anahtar()), iller = gecilenIller(s);
@@ -71,6 +71,7 @@ function yolIc() {
 function yolAc() {
   const k = kat({ ad: 'Türkiye turu', sinif: 'tt-yolun', sag: `<button type="button" class="tt-dg" data-pasaport aria-label="Pasaportum">${PASAPORT}</button>`, ic: `<div class="tt-kaydir"><div class="tt-harita" data-harita></div><div class="tt-alt" data-ic>${yolIc()}</div></div>`, onKapat: () => birak() });
   const harita = gezintiKur(k.el.querySelector('[data-harita]'), { durum: haritaDurumu, onResim: (il, kutu) => hikayeAc(il, { kutu, nereye: (x) => harita.resimKutusu(x) }), onBasla: hikayeIsit });
+  globalThis.__harita = harita; // yalnız örnek dalı
   const yenile = () => { const ic = k.el.querySelector('[data-ic]'), eski = ic.querySelector('.tt-etap img'); ic.innerHTML = yolIc(); const yeni = ic.querySelector('.tt-etap img'); if (eski && yeni?.src === eski.src) yeni.replaceWith(eski); harita.guncelle(); };
   let w = innerWidth; const boyut = () => { if (innerWidth !== w) { w = innerWidth; yenile(); } };
   const birakStore = store.dinle(() => { isle(); yenile(); if (bekleyenler().length && ustteMi(k)) setTimeout(() => varisAkisi({ sonra: yenile }), 500); });
