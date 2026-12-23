@@ -1,0 +1,29 @@
+
+İşlemci 4 kat yavaş
+hareket                            kare  takılan     uzun  en uzun kayıp ms  uzun iş
+sürükle ve süzül                    293        8        3       83      280        3
+uzun sürükle (bırakmadan)           202        1        1       67       50        0
+iki parmakla yakınlaş                81        5        1       83      165        2
+iki parmakla uzaklaş                 83        6        3       83      198        2
+bulunduğun yere dön                  58        3        2       67      116        2
+artı, artı, eksi                     90       15        6       67      462        7
+hikâye açılışı                       68        8        5      133      381        2
+ilden ile geçiş                     173        9        4       83      314        4
+aşağı çek, kapat                     60        5        0       50      115        0
+İstanbul: yerden yere               228       15        6       83      428        5
+TOPLAM                             1336       75       31      133     2509       27
+
+İşlemci 6 kat yavaş
+hareket                            kare  takılan     uzun  en uzun kayıp ms  uzun iş
+sürükle ve süzül                    275       20        6      117      676        6
+uzun sürükle (bırakmadan)           200        1        1      100       83        2
+iki parmakla yakınlaş                76        5        2      117      215        2
+iki parmakla uzaklaş                 83        4        3      133      232        2
+bulunduğun yere dön                  51        6        4      100      248        2
+artı, artı, eksi                     64       23        9      133      909        8
+hikâye açılışı                       58       12        5      217      679        6
+ilden ile geçiş                     162       11        8      100      580        9
+aşağı çek, kapat                     52        5        3      133      265        4
+İstanbul: yerden yere               206       18       12      117      911       15
+TOPLAM                             1227      105       53      217     4798       56
+konsol hatası: 0
