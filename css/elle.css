@@ -43,7 +43,7 @@
 .eg-tarti { position: relative; display: grid; justify-items: center; align-content: start; gap: 14px; width: min(100%, 296px); height: 216px; margin: 2px auto 0; padding: 18px; border-radius: 46px; background: linear-gradient(180deg, color-mix(in srgb, var(--k2) 30%, #232A3E), color-mix(in srgb, var(--k2) 12%, #1A2033)); box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .16), inset 0 0 0 1px rgb(255 255 255 / .07), 0 26px 44px -26px rgb(0 0 0 / .8); }
 .eg-tarti::after { content: ''; position: absolute; left: 50%; bottom: 16px; width: 116px; height: 6px; margin-left: -58px; border-radius: 9px; background: rgb(var(--k-metin) / .12); }
 .eg-cam { display: grid; justify-items: center; align-content: center; width: 100%; height: 112px; border-radius: 30px; background: #0B0F1C; box-shadow: inset 0 2px 12px rgb(0 0 0 / .7), 0 1px 0 rgb(255 255 255 / .1); }
-.eg-cam .eg-girdi, .eg-cam .eg-sayi > span { color: #FFE2A6; } .eg-cam .eg-girdi { text-shadow: 0 0 22px rgb(255 190 80 / .45); }
+.eg-cam .eg-girdi, .eg-cam .eg-sayi > span { color: #FFE2A6; } .eg-cam .eg-girdi { font-size: min(4.25rem, 19.5vw); text-shadow: 0 0 22px rgb(255 190 80 / .45); }
 .eg-cam .alan-hata { color: #FFD9A0; font-size: .75rem; line-height: 1.25; padding-inline: 10px; margin: 0; }
 .eg-cam:has(.alan-hata) .eg-girdi { font-size: 2.75rem; }
 :root[data-tema="acik"] .eg-tarti { background: linear-gradient(180deg, #FFFFFF, #FFF3DA); box-shadow: inset 0 0 0 1px rgb(120 80 0 / .08), 0 24px 40px -26px rgb(110 70 0 / .5); }
