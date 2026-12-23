@@ -57,8 +57,8 @@ jobs:
       - name: Web dosyalarını hazırla
         run: |
           mkdir www
-          cp -r index.html privacypolicy.html manifest.webmanifest sw.js css js icons img www/
-          mkdir -p www/medya && cp -r medya/hareket www/medya/  # evde spor klipleri ve görselleri
+          cp -r index.html privacypolicy.html manifest.webmanifest sw.js css js icons img fonts www/
+          mkdir -p www/medya && cp -r medya/hareket medya/beden www/medya/  # evde spor ve gövde ölçüsü klipleri (tests/yayin-toplama-tarayici.test.mjs)
           rm -rf www/icons/*/android  # mipmap'ler android_hazirla.py ile res/ altına kurulur
           # Güncelleme denetimi bu deponun Releases sayfasını okur.
           sed -i "s#KULLANICI_ADI/denge#${{ github.repository }}#" www/js/surum.js
@@ -88,3 +88,6 @@ jobs:
           # Evde spor klipleri pakette mi: 56 klip, 168 görsel
           n=$(unzip -l "../${{ steps.surum.outputs.dosya }}.apk" | grep -c "medya/hareket/.*\.web"); b=$(stat -c %s "../${{ steps.surum.outputs.dosya }}.apk"); echo "::notice::Paket $((b / 1048576)) MB ($b bayt), medya/hareket $n dosya"
           [ "$n" = 224 ] || { echo "::error::medya/hareket eksik: $n/224"; exit 1; }
+          # Yazı tipleri (4) ve gövde ölçüsü klipleri (132 dosya) pakette mi
+          y=$(unzip -l "../${{ steps.surum.outputs.dosya }}.apk" | grep -c "public/fonts/.*\.woff2"); g=$(unzip -l "../${{ steps.surum.outputs.dosya }}.apk" | grep -cE "public/medya/beden/.*\.(jpg|mp4|webm)"); echo "::notice::Yazı tipi $y, medya/beden $g dosya"
+          [ "$y" = 4 ] && [ "$g" = 132 ] || { echo "::error::yazı tipi $y/4, medya/beden $g/132"; exit 1; }
