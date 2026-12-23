@@ -163,4 +163,4 @@ button.sp-kutu:active { transform: scale(.98); }
 .tel-oneri { position: relative; } .tel-oneri .yc-kart { padding-right: 44px; } .tel-oneri > .ikon-dugme { position: absolute; right: 4px; top: 4px; width: 44px; height: 44px; background: none; color: #F2F4F8; } :root[data-tema="acik"] .tel-oneri > .ikon-dugme { color: #14201B; }
 [data-tel-yer]:not(:empty) { margin-bottom: 12px; } .kutu-not svg { flex: none; }
 .kuvvet-kart .ikili-eylem > .dugme { font-size: min(1rem, 4.1vw / var(--yb)); }
-.sp-deger, .ol-deger, .saglik-sayfa .sg-hero .g-deger { column-gap: 5px; } :root .sayfa .sg-hero .g-deger small, .sp-deger small, .ol-deger small { margin-left: 0; } .sp-kutu.genis .sp-deger small { margin: 0 .25em 0 0; } .sp-kutu.genis .sp-deger { column-gap: 0; }
+.sp-deger, .ol-deger, .saglik-sayfa .sg-hero .g-deger { column-gap: 5px; } :root .sayfa .sg-hero .g-deger small, .sp-deger small, .ol-deger small { margin-left: 0; } .sp-kutu.genis .sp-deger small { margin: 0 .25em 0 .14em; } .sp-kutu.genis .sp-deger { column-gap: 0; }
