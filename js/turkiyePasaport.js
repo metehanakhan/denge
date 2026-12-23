@@ -188,6 +188,7 @@ export function defterKur(yer, { damgalar = {}, bekleyen = [], ad = '', toplamKm
     if (sakin) { n = hedef; otur(); mesgul = false; return; }
     olcu.al(); const { W, H } = olcu, uzak = Math.abs(hedef - n) > 2 && hedef && n, SURE = uzak ? 520 : 600, y0 = H * 0.86;
     if (!sayfa.has(hedef)) { sayfaKur(hedef); if (uzak) BOSLAR(); await kare(); if (kapandi) return; } // yeni çizilen sayfa hareketten önce ekrana hazırlanır
+    sayiYaz(hedef); surguYaz(hedef); // sayı dönüş başlarken değişir, geç kalmış durmaz
     const bir = (y, g) => { const o = egri(Math.max(0, Math.min(1, g / SURE))), px = yon > 0 ? W - 1 - (2 * W - 1) * o : -W + 2 * W * o; kivir(y, px, y0 - Math.sin(Math.min(1, (W - px) / (2 * W)) * Math.PI) * H * 0.16, y0, W, H); };
     if (hazirla(yon, hedef)) await akit(SURE, (g) => kapakCevir(yon > 0 ? egri(g / SURE) : 1 - egri(g / SURE)));
     else if (!uzak) await akit(SURE, (g) => bir(yaprak, g));
@@ -230,7 +231,7 @@ export function defterKur(yer, { damgalar = {}, bekleyen = [], ad = '', toplamKm
     if (!s.yon) { if (e.type === 'pointerup' && performance.now() - s.t < 350) { if (s.x > W * 0.66) cevir(1); else if (s.x < W * 0.34) cevir(-1); } return; }
     if (sakin) { n += s.yon; otur(); return; }
     const hizli = performance.now() - s.t < 260 && Math.abs(s.dx) > 34, tamam = e.type === 'pointerup' && (hizli || s.o > 0.36), ileri = (s.yon > 0) === tamam, o = s.o || 0;
-    mesgul = true; atla = false;
+    mesgul = true; atla = false; if (tamam) { sayiYaz(n + s.yon); surguYaz(n + s.yon); }
     if (s.kapak) { const b = s.yon > 0 ? o * 0.9 : 1 - o * 0.9; await akit(380, (g) => kapakCevir(b + ((ileri ? 1 : 0) - b) * egri(g / 380))); }
     else { const y0 = kose(s), px = s.px ?? (s.yon > 0 ? W - 1 : -W), py = s.py ?? y0, sure = tamam ? 420 : 340; await akit(sure, (g) => { const k = egri(g / sure); kivir(yaprak, px + ((ileri ? -W : W) - px) * k, py + (y0 - py) * k, y0, W, H); }); }
     if (kapandi) return;
