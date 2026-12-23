@@ -1,0 +1,15 @@
+(bekliyor) beden [kutudan-tasan] b < button.bm-marka "3XL (40)" 38–224 / 24–155 dikey 3198–3232 / 3149–3425 47px div.bt-kutu
+(bekliyor) beden [kutudan-tasan] span < small. "arada" 124–169 / 24–155 dikey 3252–3264 / 3149–3425 17px div.bt-kutu
+(bekliyor) beden [kutudan-tasan] span.bm-marka-ad "Türkiye genel" 179–305 / 165–296 dikey 4415–4429 / 4397–4603 20px div.bt-kutu
+(bekliyor) beden-ara-zara [kutudan-tasan] b < button.bm-marka "3XL (40)" 38–224 / 24–155 dikey 2034–2068 / 1985–2261 47px div.bt-kutu
+(bekliyor) beden-ara-zara [kutudan-tasan] span < small. "arada" 124–169 / 24–155 dikey 2088–2100 / 1985–2261 17px div.bt-kutu
+(bekliyor) beden-ara-zara [kutudan-tasan] span.bm-marka-ad "Türkiye genel" 179–305 / 165–296 dikey 3251–3265 / 3233–3438 20px div.bt-kutu
+(bekliyor) beden-urune-bak-metin [kutudan-tasan] button.cip "Metin yapıştır" 171–306 / 161–292 dikey 216–231 / 202–248 21px button.cip
+(bekliyor) tansiyon [kutudan-tasan] div.g-deger "128/84" 42–297 / 24–296 dikey 193–244 / 128–433 71px div.g-kart.g-sayfa-bas
+(bekliyor) tansiyon [kirpilan] small < div.g-deger "mmHg" 303–373 / 24–296 dikey 226–243 / 128–433 23px
+(bekliyor) tansiyon [kutudan-tasan] span.rozet.tek "Yüksek normal" 187–286 / 179–282 dikey 1352–1363 / 1344–1372 14px span.rozet.tek
+(bekliyor) uyku [kirpilan] small < div.g-deger "dk" 284–311 / 24–296 dikey 226–243 / 128–461 23px
+(bekliyor) beden-bul-tahmini-ust [kutudan-tasan] b < button.bm-marka "3XL (40)" 38–224 / 24–155 dikey 3198–3232 / 3149–3425 47px div.bt-kutu
+(bekliyor) beden-bul-tahmini-ust [kutudan-tasan] span < small. "arada" 124–169 / 24–155 dikey 3252–3264 / 3149–3425 17px div.bt-kutu
+(bekliyor) beden-bul-tahmini-ust [kutudan-tasan] span.bm-marka-ad "Türkiye genel" 179–305 / 165–296 dikey 4415–4429 / 4397–4603 20px div.bt-kutu
+(bekliyor) magaza [kutudan-tasan] b < div.magaza-hucre "W40" 183–312 / 24–296 dikey 300–341 / 129–399 57px section.magaza-marka.mg-etiket
