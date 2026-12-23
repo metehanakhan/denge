@@ -38,9 +38,9 @@ const ac = async (boy, tema, yazi) => { const [g, y] = boy.split('x').map(Number
 const video = arg('video', '');
 if (video) {
   await ac('412x915', arg('tema', 'acik'), 1);
-  // Erzincan'dan yola çıkmış, yarı yolda görülmüş; bugün Tunceli'ye varıp biraz ilerlemiş (erkek: Muş'tan Bitlis'e)
-  const [a, hedef] = video === 'k' ? [24, 62] : [49, 13];
-  await js(`${ORTAK} store.guncelle((s) => { s.profil.cinsiyet = '${video}'; bos(s); Z.basla(s, ${a}, gunEkle(b, -3)); Z.yonSec(s, ${hedef}, gunEkle(b, -3)); Z.goruldu(s); s.turkiye.yeni = []; }); window.__adim = () => store.guncelle((s) => { const T = s.turkiye, k = Math.ceil((T.yol.uz + 1.2) / Z.adimBoyu(s.profil)); for (let i = -2; i <= 0; i++) gun(s, i).adim = Math.ceil(k / 3); Z.isle(s, b); s.turkiye.varis = null; }); await E.turkiyeAc(); await bekle(3500); return JSON.stringify(store.get().turkiye.yol);`);
+  // Kadın Kayseri'den Nevşehir'e, erkek Muş'tan Bitlis'e yürür ve varınca kazık çakar
+  const [a, hedef] = video === 'k' ? [38, 50] : [49, 13];
+  await js(`${ORTAK} store.guncelle((s) => { s.profil.cinsiyet = '${video}'; bos(s); Z.basla(s, ${a}, gunEkle(b, -3)); Z.yonSec(s, ${hedef}, gunEkle(b, -3)); Z.goruldu(s); s.turkiye.yeni = []; }); window.__adim = () => store.guncelle((s) => { const T = s.turkiye, k = Math.ceil((T.yol.uz + 0.2) / Z.adimBoyu(s.profil)); for (let i = -2; i <= 0; i++) gun(s, i).adim = Math.ceil(k / 3); Z.isle(s, b); s.turkiye.varis = null; }); await E.turkiyeAc(); await bekle(3500); return JSON.stringify(store.get().turkiye.yol);`);
   await js(`let simdi = performance.now(); performance.now = () => simdi; const q = new Map(); let n = 1e6; window.requestAnimationFrame = (f) => { q.set(++n, f); return n; }; window.cancelAnimationFrame = (i) => q.delete(i); window.__ileri = (ms) => { simdi += ms; const l = [...q.values()]; q.clear(); for (const f of l) f(simdi); for (const a of document.getAnimations()) { if (a.playState === 'running') a.pause(); a.currentTime = (a.currentTime || 0) + ms; const s = a.effect?.getComputedTiming(); if (s && a.currentTime >= s.endTime) a.finish(); } }; window.__adim(); return 1;`);
   for (let k = 0; k < 420; k++) { await js(`__ileri(${1000 / 30}); await new Promise((r) => setTimeout(r, ${k < 50 ? 34 : 0})); return 1;`); await cek(`v-${video}-${String(k).padStart(3, '0')}`); }
 } else for (const boy of arg('boy', '412x915').split(',')) for (const tema of arg('tema', 'acik').split(',')) for (const [ad, kod] of Object.entries(SAHNE)) {

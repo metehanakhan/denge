@@ -45,7 +45,7 @@ test('gezi yerleri: her ilde yürüdükçe sırayla açılır, sonraki ile varma
     const s = durum(0); Z.basla(s, +p, '2026-12-10'); const y = s.turkiye.yol, yerler = GEZI_IL[p].yerler.length + (p === '68' ? 1 : 0);
     assert.equal(y.yer.length, yerler, p); assert.ok(y.yer.every((_, i) => !i || Z.yerKm(y, i) > Z.yerKm(y, i - 1)), p); assert.ok(!yerler || Z.yerKm(y, yerler - 1) <= y.uz * 0.86, p);
     for (const g of ['2026-12-11', '2026-12-12']) s.gunler[g] = { adim: kmAdim(Z.yerKm(y, 1) / 2 + 0.1) }; Z.isle(s, '2026-12-12'); // bir günde en çok 100 bin adım sayılır
-    const d = Z.sehirDurumu(s, +p); assert.equal(d.acik, Math.min(p === '68' ? 2 : 3, d.toplam), p); assert.ok(!d.sonraki || d.sonraki.kalan > 0, p);
+    const d = Z.sehirDurumu(s, +p); assert.equal(d.acik, Math.min(3, d.toplam), p); assert.ok(!d.sonraki || d.sonraki.kalan > 0, p);
     s.gunler['2026-12-11'].adim = 0; Z.isle(s, '2026-12-13'); assert.equal(Z.sehirDurumu(s, +p).acik, d.acik, 'gezilen yer kalır');
   }
 });

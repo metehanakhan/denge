@@ -206,14 +206,14 @@ export function gezintiKur(kutu, { durum, onResim, onBasla, basKm = null, yeniKa
     const [n, r] = [0, 1].map(() => { const c = document.createElement('canvas'); c.className = 'tt-g-iz'; c.width = Math.ceil(en * kat); c.height = Math.ceil(boy * kat); c.style.cssText = `width:${en}px;height:${boy}px`; const t = c.getContext('2d'); t.scale(kat, kat); t.translate(-x0, -y0); t.lineCap = t.lineJoin = 'round'; return { c, t }; });
     const ciz = (t, l, renk, kal) => { t.strokeStyle = renk; t.lineWidth = kal; t.beginPath(); l.forEach(([x, y], i) => (i ? t.lineTo(x, y) : t.moveTo(x, y))); t.stroke(); };
     const yaz = () => { for (const { c } of [n, r]) c.style.transform = `translate3d(${((x0 * u - pv.x) / pv.u + W / 2).toFixed(2)}px,${((y0 * u - pv.y) / pv.u + H / 2).toFixed(2)}px,0) scale(${(u / pv.u).toFixed(4)})`; };
-    let son = null, serit = [], s = 0; // s: şeridin başından beri gidilen px; 10 px şerit, 9 px boşluk
+    let son = null, serit = [], s = 0; // s: şeridin başından beri gidilen px; 12 px şerit, 10 px boşluk
     return { yaz, ekle: () => pinler.prepend(n.c, r.c), sil: () => { n.c.remove(); r.c.remove(); },
       yol(l) { n.t.setLineDash([0.1, 8]); ciz(n.t, l, acik ? 'rgb(42 33 24 / .58)' : 'rgb(255 255 255 / .78)', 3); n.t.setLineDash([]); n.t.globalCompositeOperation = 'destination-out'; },
-      basla(q) { son = q; serit = []; s = 12; r.c.getAnimations().forEach((a) => a.cancel()); r.t.clearRect(x0, y0, en, boy); },
+      basla(q) { son = q; serit = []; s = 14; r.c.getAnimations().forEach((a) => a.cancel()); r.t.clearRect(x0, y0, en, boy); },
       ilerle(q) {
         const m = Math.hypot(q[0] - son[0], q[1] - son[1]); if (m < 0.6) return;
-        ciz(n.t, [son, q], '#000', 10); s += m; if (s >= 19) { s -= 19; serit = []; }
-        if (s < 10) { serit.push(q); if (serit.length > 1) { ciz(r.t, serit, 'rgb(16 24 44 / .34)', 6.4); ciz(r.t, serit, '#fff', 4); } }
+        ciz(n.t, [son, q], '#000', 10); s += m; if (s >= 22) { s -= 22; serit = []; }
+        if (s < 12) { serit.push(q); if (serit.length > 1) { ciz(r.t, serit, 'rgb(16 24 44 / .4)', 7.6); ciz(r.t, serit, '#fff', 5); } }
         son = q;
       },
       sondur() { return r.c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 620, easing: 'ease-out', fill: 'forwards' }); } };
@@ -247,7 +247,7 @@ export function gezintiKur(kutu, { durum, onResim, onBasla, basKm = null, yeniKa
     const ilk = !yol || basta ? null : parca(kmBas, cakar ? cakKm : son, 7000), sonra = yol && cakar ? parca(cakar && !basta ? cakKm : kmBas, son, 4500) : null, basOran = ilk ? ilk.bas : 0;
     const km0 = ilk ? ilk.km0 + (ilk.km1 - ilk.km0) * basOran : kmBas, bas = ilk ? ilk.basi.map((x) => x * u) : l[0].slice(0, 2);
     const orta0 = { x: (Math.max(...xs) + Math.min(...xs)) / 2, y: (Math.max(...ys) + Math.min(...ys)) / 2 - 26 * u }, kam = (x, y) => ({ u, x: orta0.x + (x - orta0.x) * 0.55, y: orta0.y + (y - 26 * u - orta0.y) * 0.55 });
-    izKutu = { yol: d.yol.id, u, l: l.filter((q, i) => i % 8 === 0 && q[2] >= km0).map(([x, y]) => [x - 20 * u, y - 88 * u, 40 * u, 96 * u]) };
+    izKutu = { yol: d.yol.id, u, l: [...l.filter((q, i) => i % 8 === 0 && q[2] >= km0).map(([x, y]) => [x - 20 * u, y - 88 * u, 40 * u, 96 * u]), ...[bas, l.at(-1)].map(([x, y]) => [x - 27 * u, y - 92 * u, 54 * u, 104 * u])] };
     gizliKazik = new Set(yeni); yuruyen = { km0, takip: true, t0: 0 }; sen.q = { x: bas[0], y: bas[1] }; cancelAnimationFrame(bekleyis);
     // Önce harita yürüyüşün yerine süzülür ve ayrıntısı çizilir, sonra gezgin yola çıkar
     const a = { ...v }, b = kam(...bas), t1 = performance.now(), gel = Math.hypot(a.x - b.x, a.y - b.y) / u + Math.abs(Math.log(a.u / u)) * 200 > 6 ? 620 : 0;
