@@ -137,8 +137,8 @@ export function menuSetAc({ id, ogun, tarih, ekle }) {
     baslik: set.ad,
     sinif: 'mn-sayfa as as-menu',
     icerik: `<div class="mn-vitrin buyuk" aria-hidden="true">${vitrinHtml(set)}</div>
-      <div class="td-ust"><p class="td-kcal"><b>${sayi(set.k)}</b><span>kcal</span>${rozet(set)}</p>
-        <p class="td-etiketler"><span><b>${sayi(set.p)}</b> g protein</span><span>${set.v.liste.length} kalem</span></p></div>
+      <div class="td-ust"><p class="td-kcal"><b>${sayi(set.k)}</b><span>kcal</span></p>
+        <p class="td-etiketler"><span><b>${sayi(set.p)}</b> g protein</span><span>${set.v.liste.length} kalem</span>${rozet(set)}</p></div>
       <div class="md-izgara mn-liste">${set.v.liste.map((x) => { const u = gorsel?.kalemGorseli(x.besin); return `<button type="button" class="md-tabak" data-mn-bak="${esc(x.tarif || x.besin.id)}"${x.tarif ? ' data-tarifli' : ''}>${u ? `<img src="${u}" alt="" width="400" height="400" loading="lazy" decoding="async">` : ''}<b>${esc(satirGosterim(x).ad)}</b><span>${esc(satirGosterim(x).miktar)}, <strong>${sayi(x.k)} kcal</strong></span></button>`; }).join('')}</div>
       <div class="yapiskan-alt"><button class="dugme tam" data-mn-ekle>${ikon('arti', 'k')} Hepsini ${esc(ogunYonelme(ogun).toLocaleLowerCase('tr'))} ekle</button></div>`,
   });

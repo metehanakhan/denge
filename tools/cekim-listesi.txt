@@ -1,3 +1,3 @@
 # GEÇİCİ: eski kalan ekranlar
-node tools/eski-kalan-cekim.mjs sonra --sadece ek-*,foto,tarif-adim1,menu-ayrinti
-node tools/eski-kalan-cekim.mjs sonra --en 360 --tema gece --sadece ek-*,tarif-adim1
+node tools/eski-kalan-cekim.mjs sonra --sadece ek-yemek-ekle,ek-yedek,ek-hafta-paylas,ek-menu-set,ek-foto-kaynak,program-bitis,tarif-adim4,saglik-*
+node tools/eski-kalan-cekim.mjs sonra --en 360 --tema gece --sadece tarif-adim1,ek-yedek,ek-hafta-paylas,ek-yemek-ekle,gun-ozeti,rozetler,plan30,tanis-saat
