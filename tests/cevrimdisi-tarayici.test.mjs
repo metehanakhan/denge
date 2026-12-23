@@ -42,10 +42,11 @@ test('servis çalışanı kurulur; listedeki her dosya ve 26 madalya önbellekte
     for (let i = 0; i < 150 && !(v.currentTime > 0.2); i++) await new Promise((r) => setTimeout(r, 100));
     const oynadi = v.currentTime > 0.2; v.remove();
     const h = (await fetch(harita)).status;
-    const c = await caches.open('kiloa-medya-1'); const kayitli = !!(await c.match(klip)) && !!(await c.match(harita));
+    const c = await caches.open('kiloa-medya-1'); const bak = async () => [!!(await c.match(klip)), !!(await c.match(harita))].join();
+    let kayitli = await bak(); for (let i = 0; i < 50 && kayitli !== 'true,true'; i++) { await new Promise((r) => setTimeout(r, 100)); kayitli = await bak(); } // yazma yanıttan sonra biter
     for (const y of [klip, harita]) await c.put(y, new Response('ISARETLI', { headers: { 'Content-Type': 'text/plain' } }));
     const parca = await fetch(klip, { headers: { Range: 'bytes=0-3' } });
     return { oynadi, h, kayitli, durum: parca.status, parca: await parca.text(), harita: await (await fetch(harita)).text() };`);
-  assert.deepEqual(spor, { oynadi: true, h: 200, kayitli: true, durum: 206, parca: 'ISAR', harita: 'ISARETLI' });
+  assert.deepEqual(spor, { oynadi: true, h: 200, kayitli: 'true,true', durum: 206, parca: 'ISAR', harita: 'ISARETLI' });
   await t.js(`for (const k of await navigator.serviceWorker.getRegistrations()) await k.unregister(); for (const a of await caches.keys()) await caches.delete(a); return 1;`);
 });
