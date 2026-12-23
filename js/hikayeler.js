@@ -455,11 +455,11 @@ function pantolonBeliKartlari(r, b, { eylem = true } = {}) {
   // W yalnız çipte (motorun söylediği: tek beden, "W36 ile W38 arası" ya da tabloda yok); metin tekrar etmez (koordinatör kararları 8)
   const sonuc = w ? neden : `${neden} Ölçünce W numaran burada görünür.`;
   return [
-    { gorsel: medya(bedenMedya('pantolonBel', tema, '-durus.jpg'), 'Önden ayakta duruş'), baslik: 'Duruş', metin: 'Ayakta, ayaklar kalça genişliğinde, karın serbest. Aynanın karşısında dur.' },
-    { gorsel: bedenKlipHtml('pantolonBel', { etiket: 'Pantolon beli nasıl ölçülür', sinif: 'hk-klip', tema }), baslik: 'Mezura yolu', metin: 'Pantolonunun, kemerinin oturduğu yerden ölç. Önde hafif aşağı iner.' },
-    { gorsel: medya(bedenMedya('pantolonBel', tema, '-oku.jpg'), 'Mezuranın 0 ucu 98 çizgisinin üstünde'), baslik: 'Oku', metin: 'Mezura tene değsin; altına bir parmak sığsın, iki parmak sığmasın.', kucuk: 'İki kez ölç, ortalamayı alırız.' },
+    { gorsel: medya(bedenMedya('pantolonBel', tema, '-durus.jpg'), 'Önden ayakta duruş'), baslik: 'Aynanın karşısında rahat dur', metin: 'Ayakta, ayaklar kalça genişliğinde, karın serbest. Aynanın karşısında dur.' },
+    { gorsel: bedenKlipHtml('pantolonBel', { etiket: 'Pantolon beli nasıl ölçülür', sinif: 'hk-klip', tema }), baslik: 'Kemerinin oturduğu yerden geç', metin: 'Pantolonunun, kemerinin oturduğu yerden ölç. Önde hafif aşağı iner.' },
+    { gorsel: medya(bedenMedya('pantolonBel', tema, '-oku.jpg'), 'Mezuranın 0 ucu 98 çizgisinin üstünde'), baslik: 'Bir parmak sığsın, ikisi sığmasın', metin: 'Mezura tene değsin; altına bir parmak sığsın, iki parmak sığmasın.', kucuk: 'İki kez ölç, ortalamayı alırız.' },
     { gorsel: medya(klipYolu(b.cins, 'bel', tema, 'webp'), 'Doğal bel, başka bir ölçü'), seviye: 'dikkat', ust: 'Sık hata', baslik: 'Doğal belden ölçme', metin: 'Doğal bel (en ince yer) başka bir ölçü. Karnını içeri çekme.' },
-    { gorsel: medya(bedenMedya('pantolonBel', tema, '-sonuc.jpg'), 'Pantolon belinde mezura', cip), baslik: 'Neye yarar?', metin: sonuc,
+    { gorsel: medya(bedenMedya('pantolonBel', tema, '-sonuc.jpg'), 'Pantolon belinde mezura', cip), baslik: 'Kot numaran buradan çıkar', metin: sonuc,
       ...(eylem ? { eylem: E.olcu(`${r.ad} ölç`, r.id) } : {}) },
   ];
 }

@@ -67,7 +67,7 @@ async function kartlarIle(olcum, { cinsiyet = 'e' } = {}) {
 test('pantolon beli kartları (§5): 5 kart, 2. kart video, 4. kart dikkat seviyesi, storyboard metinleri', async () => {
   const kartlar = await kartlarIle([]);
   assert.equal(kartlar.length, 5);
-  assert.deepEqual(kartlar.map((k) => k.baslik), ['Duruş', 'Mezura yolu', 'Oku', 'Doğal belden ölçme', 'Neye yarar?']);
+  assert.deepEqual(kartlar.map((k) => k.baslik), ['Aynanın karşısında rahat dur', 'Kemerinin oturduğu yerden geç', 'Bir parmak sığsın, ikisi sığmasın', 'Doğal belden ölçme', 'Kot numaran buradan çıkar']);
   assert.match(kartlar[1].gorsel, /<video/);
   assert.equal(kartlar[3].seviye, 'dikkat');
   assert.match(kartlar[2].metin, /bir parmak sığsın, iki parmak sığmasın/);

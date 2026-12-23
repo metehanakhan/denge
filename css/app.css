@@ -1247,7 +1247,7 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .hk-tablo { position: absolute; inset: 0; background: var(--hk-sahne, #1b2338); }
 .hk-tablo-ic { position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 11 / 10; }
 .hk-foto, .hk-gorsel .hk-svg, .hk-resim { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hk-foto, .hk-resim { object-fit: cover; }
+.hk-foto, .hk-resim { object-fit: cover; } .hk-resim { background: var(--klip-zemin); }
 .hk-kart:not(.once):not(.sonra) .hk-foto { animation: hk-yaklas 1.4s cubic-bezier(.2, .8, .2, 1); }
 @keyframes hk-yaklas { from { transform: scale(1.045); } }
 .hk-metin { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; z-index: 3; padding: 18px 22px 20px; }
