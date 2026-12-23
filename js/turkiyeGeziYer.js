@@ -9,7 +9,7 @@ const ILLER = {
     ['yerebatan', 'Yerebatan Sarnıcı', 'aksam', "Bizans'tan kalan 80.000 metreküplük su deposu.", ['o', 5, 6], 'Yerebatan'],
     ['suleymaniye', 'Süleymaniye Camii', 'aksam', "Mimar Sinan'ın eseri, 1557'de açıldı.", ['yonca', 6, -6], 'Süleymaniye'],
     ['kapalicarsi', 'Kapalıçarşı', 'aksam', '64 sokakta yaklaşık 4.000 dükkân.', ['pul', 4, 4]],
-    ['misircarsisi', 'Mısır Çarşısı', 'gunduz', "Adı, baharatın Mısır'dan geldiği günlerden.", ['kemer', 0, -5]],
+    ['misircarsisi', 'Mısır Çarşısı', 'gunduz', "Eskiden Yeni Çarşı ve Valide Çarşısı denirdi.", ['kemer', 0, -5]],
     ['galatakoprusu', 'Galata Köprüsü', 'safak', '490 metre boyunca oltacıların yeri.', ['r', 2, 4], 'Galata Köprüsü'],
     ['istiklal', 'İstiklal Caddesi', 'aksam', "Tramvay 1990'dan beri Tünel ile Taksim arasında.", ['r', 0, -5], 'İstiklal'],
     ['taksim', 'Taksim Meydanı', 'aksam', "Cumhuriyet Anıtı 1928'den beri meydanda.", ['c', 2, 6], 'Taksim'],
