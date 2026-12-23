@@ -56,8 +56,8 @@ def cer(z, x):
 class Insan:
     def __init__(s, cins):
         ad, kod = KAR[cins]; s.cins = cins; s.tex = RB + ad + '/Textures/' + kod
-        bpy.ops.import_scene.fbx(filepath=RB + ad + '/Export/' + ad + '.fbx')
-        s.arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE'); s.mesh = next(o for o in bpy.data.objects if o.type == 'MESH')
+        once = set(bpy.data.objects); bpy.ops.import_scene.fbx(filepath=RB + ad + '/Export/' + ad + '.fbx'); yeni = [o for o in bpy.data.objects if o not in once]
+        s.arm = next(o for o in yeni if o.type == 'ARMATURE'); s.mesh = next(o for o in yeni if o.type == 'MESH')
         if s.arm.animation_data: s.arm.animation_data_clear()
         for pb in s.arm.pose.bones: pb.matrix_basis = Matrix()
         bpy.context.view_layer.update()
@@ -168,6 +168,7 @@ class Insan:
                 Rf = Matrix.Rotation(tw * .5, 3, df) @ Rf
             T[B + yan + ' UpperArm'] = (Ru, None); T[B + yan + ' Forearm'] = (Rf, None); T[B + yan + ' Hand'] = (Rh, None)
             F0, P0 = s.el0[yan]; ek = F0.cross(P0).normalized(); kv = k.get('kavra', 12)
+            if 'basp' in k: G[B + yan + ' Finger0'] = Matrix.Rotation(math.radians(sx * k['basp']), 3, P0)  # başparmak avuç düzleminde açılır
             for f in '1234':
                 for b, o in (('', .8), ('1', 1.2), ('2', .9)):
                     G[B + f'{yan} Finger{f}{b}'] = Matrix.Rotation(math.radians(kv * o), 3, ek)

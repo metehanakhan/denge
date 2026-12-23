@@ -1,1506 +1,644 @@
-// Hikâye kartlarının çizimleri (Prompt A, Denetim 8): tek tutarlı stil — düz renk, yuvarlak köşe, tema renkleri (sınıflarla;
-// SVG'nin fill="var(--x)" özniteliği değişken çözmez). Hareket ölçülü: halka dolar (hk-dol), öğeler sırayla belirir
-// (hk-belir, --g gecikme; yalnız saydamlık, konum oynamaz). Animasyonları azalt açıkken hepsi son hâlinde durur (css/app.css).
-// Emoji yok. Her işlev bir SVG (ya da resim) dizesi döndürür; viewBox 300 × 240.
-// Kurallar (Denetim 8, B): metin neyi anlatıyorsa çizim onu gösterir; bir çizim tek anlamda kullanılır; kişisel sayılar
-// çağırandan (hikayeler.js, mevcut hesaplar) gelir, burada sayı uydurulmaz. Renkli şeklin üstündeki yazı ust(renk)
-// sınıfıyla zemine göre koyu ya da beyaz olur (kontrast ≥ 4,5). Denetim: tools/hikaye-tasma.mjs.
+// Bilgi kartlarının tabloları (23 Aralık 2026 yenilemesi). Her kart bir "tablo": üç boyutlu çekilmiş bir sahne
+// (img/kart/*.webp; kaynağı tools/kart, Blender) ve onun üstünde uygulamanın çizdiği canlı bilgi katmanı.
+// Kurallar:
+//  - Sahne kartın fikrini gösterir (yağ şişesi ve kaşık, kapıdan çıkmadan önceki tabak…); resmin içinde yazı yoktur.
+//  - Sayılar ve etiketler bu dosyada, vektör olarak çizilir. Kişisel sayılar çağırandan (hikayeler.js → calc.js, foods.js,
+//    kayıtlar) gelir, burada sayı uydurulmaz; veri yoksa çizim "örnek" der ve nötr renkte kalır.
+//  - Her yazı koyu bir plakanın (hk-p) ya da renkli bir şeklin üstünde durur; bu yüzden iki temada da aynı okunur.
+//  - Hareket ölçülü: öğe belirir (hk-belir, --g gecikme), çizgi ve halka dolar (hk-dol). "Animasyonları azalt" açıkken
+//    hepsi son hâlinde durur (css/app.css). Emoji yok. Denetim: tools/hikaye-tasma.mjs.
+// Tablo ölçüsü 352 × 320; üstteki 72 birim başlığa (konu adı, ilerleme, kapat) ayrılmıştır.
 import { sayi } from './ui.js';
 import { dengeOlcegi } from './charts.js';
+import { store } from './store.js';
+import { NOKTA, ZEMIN, KISILI } from './kartSahne.js';
 
-const S = (ic, { vb = '0 0 300 240', alt = '' } = {}) =>
-  `<svg class="hk-svg" viewBox="${vb}" aria-hidden="true">${ic}${alt ? `<text class="hk-alt" x="${vb.split(' ')[2] / 2}" y="${+vb.split(' ')[3] - 8}" text-anchor="middle">${alt}</text>` : ''}</svg>`;
-const B = (g = 0, sinif = '') => `class="hk-belir${sinif ? ' ' + sinif : ''}" style="--g:${g}s"`;
-const yazi = (x, y, t, { sinif = 'hk-yazi', boy = 16, agirlik = 800, hiza = 'middle' } = {}) =>
-  `<text class="${sinif}" x="${x}" y="${y}" text-anchor="${hiza}" font-size="${boy}" font-weight="${agirlik}">${t}</text>`;
-// Birim yazısı soluk; renkli zeminde (text.hk-on) sayıyla aynı rengi alır (css)
-const birimSinif = () => 'hk-birim';
-// Büyük sayı + birim aynı satırda (birim kuralı): "1.950 kcal" → 1.950 büyük, kcal küçük ve soluk
-const SAYI_BIRIM = /^([~≈+−-]?[\d.,]+)\s+(\S.*)$/;
-const sayiYazi = (x, y, t, { sinif = 'hk-yazi', boy = 34 } = {}) => {
-  const m = SAYI_BIRIM.exec(t);
-  if (!m) return yazi(x, y, t, { sinif, boy });
-  return `<text class="${sinif}" x="${x}" y="${y}" text-anchor="middle" font-size="${boy}" font-weight="800">${m[1]}<tspan class="${birimSinif(sinif)}" font-size="${Math.max(13, Math.round(boy * 0.45))}" font-weight="650" dx="4">${m[2]}</tspan></text>`;
-};
-// Yazı genişliği tahmini (Onest kalın, rakam ve harf ortalaması ~0,58 em); sığdırma için yeterli, denetim araçta
-const gen = (t, boy) => String(t).length * boy * 0.58;
-const sigdir = (t, boy, en) => Math.max(13, Math.min(boy, Math.floor(en / (String(t).length * 0.58))));
-const GUN_AD = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
-const gunAd = (a) => GUN_AD[new Date(`${a}T12:00:00`).getDay()];
-const RENK = {
-  v: 'hk-v', v2: 'hk-v2', i: 'hk-i', k: 'hk-k', y: 'hk-y', s: 'hk-s', p: 'hk-p', z: 'hk-z', u: 'hk-u', m: 'hk-m', uy: 'hk-uy',
-  // Kalori yoğunluğu noktaları (css .yogunluk ile aynı renkler)
-  yy: 'hk-yog-yesil', ys: 'hk-yog-sari', yt: 'hk-yog-turuncu',
-  // Anlatım cilası: protein moru, gece laciverti, krem, kâğıt
-  pr: 'hk-pr', gece: 'hk-gece', krem: 'hk-krem', kagit: 'hk-kagit', sd: 'hk-sd',
-};
-// Renkli şeklin üstündeki yazı (ve simge) sınıfı: zemine göre koyu ya da beyaz (css .hk-on-*)
-export const ust = (renk) => `hk-on hk-on-${renk in RENK ? renk : 'v'}`;
-
-// Halka: oran dolar; ortada büyük sayı, birimi alt satırda (halkanın içine sığar); açıklama halkanın altında
-export function halka(oran, renk = 'v', buyuk = '', kucuk = '') {
-  const c = 2 * Math.PI * 70;
-  const o = Math.max(0, Math.min(1, oran || 0));
-  const m = SAYI_BIRIM.exec(buyuk);
-  const ana = m ? m[1] : buyuk, birim = m ? m[2] : '';
-  const boy = sigdir(ana, 34, 100);
-  // Sayı ve birim bloğu halkanın ortasında (mürekkep: sayının 0,74 em üstü, birimin altı)
-  const orta = birim
-    ? `<text class="hk-yazi" x="150" y="${(104 - (26 - 0.74 * boy) / 2).toFixed(1)}" text-anchor="middle" font-size="${boy}" font-weight="800">${ana}<tspan class="hk-birim" x="150" dy="23" font-size="14" font-weight="650">${birim}</tspan></text>`
-    : yazi(150, (104 + 0.37 * boy).toFixed(1), ana, { boy });
-  return S(`<circle class="hk-iz" cx="150" cy="104" r="70" fill="none" stroke-width="18"/>
-    <circle class="hk-dol hk-c${renk}" style="--uz:${c.toFixed(1)};--son:${(c * (1 - o)).toFixed(1)}" cx="150" cy="104" r="70" fill="none" stroke-width="18" stroke-linecap="round" transform="rotate(-90 150 104)"/>
-    ${orta}`, { alt: kucuk });
-}
-
-// Alev: kalori, yiyeceğin enerjisi
-export const alev = (alt = 'yiyeceğin enerjisi') => S(`<path class="hk-m" d="M150 26 C174 64 212 92 212 142 A62 62 0 0 1 88 142 C88 110 104 90 116 70 C122 90 132 98 140 102 C136 76 140 50 150 26Z"/>
-  <path ${B(0.2, 'hk-v')} d="M150 106 C166 128 184 142 184 166 A34 34 0 0 1 116 166 C116 146 134 128 150 106Z"/>`, { alt });
-
-// Günlük harcamanın üç parçası: dinlenme (BMR), hareket, sindirim (besinlerin termik etkisi ≈ harcamanın %10'u)
-// vurgu: 'dinlenme' ise yalnız o parça renkli (Dinlenme harcaman kartı)
-export function enerjiYigini(bmr, tdee, { vurgu = null } = {}) {
-  const sindirim = Math.round(tdee * 0.1);
-  const hareket = Math.max(0, Math.round(tdee - bmr - sindirim));
-  const parca = [['dinlenme', bmr, 's'], ['hareket', hareket, 'i'], ['sindirim', sindirim, 'v']];
-  const ust0 = 34, alt0 = 206, H = alt0 - ust0;
-  let y = alt0, ic = '';
-  const etiket = [];
-  parca.forEach(([ad, d, r], n) => {
-    const h = Math.max(4, (d / Math.max(1, tdee)) * H);
-    y -= h;
-    const soluk = vurgu && vurgu !== ad;
-    ic += `<rect ${B(n * 0.2, soluk ? 'hk-u' : RENK[r])} x="44" y="${y.toFixed(1)}" width="78" height="${(h - 2).toFixed(1)}" rx="8"/>`;
-    etiket.push({ ad, d, orta: y + h / 2, soluk });
-  });
-  // Etiketler sağda, aradaki boşluk en az 40 px (küçük parçalar itilir)
-  const sirali = [...etiket].sort((a, b) => a.orta - b.orta);
-  let son = -Infinity;
-  for (const e of sirali) { e.y = Math.max(e.orta, son + 40); son = e.y; }
-  const tasma = son - (alt0 - 10);
-  if (tasma > 0) for (const e of sirali) e.y -= tasma;
-  for (const e of sirali) {
-    ic += `<path class="hk-iz-c" d="M126 ${e.orta.toFixed(1)} L146 ${e.y.toFixed(1)}" fill="none" stroke-width="2"/>`;
-    ic += yazi(152, e.y - 2, e.ad, { sinif: e.soluk ? 'hk-soluk' : 'hk-yazi', boy: 15, agirlik: 750, hiza: 'start' });
-    ic += yazi(152, e.y + 16, `${sayi(e.d)} kcal`, { sinif: 'hk-soluk', boy: 13, agirlik: 650, hiza: 'start' });
-  }
-  return S(ic + (vurgu ? '' : yazi(83, 22, `${sayi(tdee)} kcal`, { boy: 15, agirlik: 800 })));
-}
-
-// Sütunlar: [{ ad, h (0–1), h0 (önceki, isteğe bağlı gölge), renk, ust (sütunun üstündeki yazı) }]
-export function sutunlar(liste) {
-  const n = liste.length, aralik = 260 / n, taban = 192, H = 128;
-  return S(liste.map((s, i) => {
-    const cx = 20 + aralik * i + aralik / 2, w = Math.min(70, aralik - 40);
-    const h = Math.max(6, s.h * H), h0 = s.h0 != null ? Math.max(6, s.h0 * H) : null;
-    const golge = h0 != null && h0 > h + 1 ? `<rect class="hk-u" x="${(cx - w / 2).toFixed(1)}" y="${(taban - h0).toFixed(1)}" width="${w}" height="${h0.toFixed(1)}" rx="12" opacity=".45"/>` : '';
-    const tepe = taban - Math.max(h, h0 ?? 0);
-    return `<g ${B(i * 0.25)}>${golge}<rect class="${RENK[s.renk] || 'hk-v'}" x="${(cx - w / 2).toFixed(1)}" y="${(taban - h).toFixed(1)}" width="${w}" height="${h.toFixed(1)}" rx="12"/>
-      ${s.ust ? yazi(cx.toFixed(1), (tepe - 10).toFixed(1), s.ust, { boy: sigdir(s.ust, 20, aralik - 12) }) : ''}${yazi(cx.toFixed(1), taban + 24, s.ad, { sinif: 'hk-soluk', boy: sigdir(s.ad, 14, aralik - 8), agirlik: 700 })}</g>`;
-  }).join(''));
-}
-
-// Enerji dengesi: alınan ve harcanan yan yana iki sütun, aradaki fark köşeli parantez ve sayıyla
-// alinan / harcanan null ise sayısız şema (harcanan büyük: açık)
-export function dengeSutun(alinan = null, harcanan = null) {
-  const veri = alinan != null && harcanan != null;
-  const a = veri ? alinan : 0.62, h = veri ? harcanan : 0.88;
-  const max = Math.max(a, h, 1e-9), taban = 196, H = 136;
-  const ya = taban - (a / max) * H, yh = taban - (h / max) * H;
-  const sutun = (cx, y, renk, ad, deger, g) => `<g ${B(g)}><rect class="${renk}" x="${cx - 30}" y="${y.toFixed(1)}" width="60" height="${(taban - y).toFixed(1)}" rx="12"/>
-    ${deger ? yazi(cx, (y - 10).toFixed(1), deger, { boy: 13, agirlik: 750, sinif: 'hk-soluk' }) : ''}${yazi(cx, taban + 24, ad, { boy: 14, agirlik: 750 })}</g>`;
-  const fark = veri ? Math.round(alinan - harcanan) : null;
-  const y1 = Math.min(ya, yh), y2 = Math.max(ya, yh);
-  const farkYazi = veri ? `${fark > 0 ? '+' : fark < 0 ? '−' : ''}${sayi(Math.abs(fark))}` : (a < h ? 'açık' : 'fazla');
-  const parantez = y2 - y1 > 6 ? `<path ${B(0.6, 'hk-cs')} d="M200 ${y1.toFixed(1)} h10 V${y2.toFixed(1)} h-10" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-    <g ${B(0.7)}>${veri ? `<text class="hk-yazi" x="220" y="${((y1 + y2) / 2 + 2).toFixed(1)}" text-anchor="start" font-size="${sigdir(farkYazi, 22, 70)}" font-weight="800">${farkYazi}<tspan class="hk-birim" x="220" dy="18" font-size="13" font-weight="650">kcal</tspan></text>` : yazi(220, ((y1 + y2) / 2 + 6).toFixed(1), farkYazi, { boy: 16, hiza: 'start' })}</g>` : '';
-  return S(sutun(80, ya, 'hk-v', 'Alınan', veri ? `${sayi(alinan)} kcal` : '', 0) + sutun(160, yh, 'hk-i', 'Harcanan', veri ? `${sayi(harcanan)} kcal` : '', 0.3) + parantez);
-}
-
-// İlerleme'deki "Dünkü enerji dengesi" şeridinin küçük kopyası (aynı renk sınıfları): ▼ plan, ● dün
-export function dengeSeridi(fark = null, plan = null) {
-  // İlerleme'deki gerçek şeritle aynı ölçek (charts.dengeOlcegi); plan açığı ≤ 1000 kcal olduğu için alt uç onu da kapsar
-  const { alt: enAz, ust: enCok } = dengeOlcegi(fark ?? 0);
-  const x0 = 24, x1 = 276;
-  const x = (v) => x0 + ((Math.max(enAz, Math.min(enCok, v)) - enAz) / (enCok - enAz)) * (x1 - x0);
-  const sifir = ((0 - enAz) / (enCok - enAz)).toFixed(3);
-  let s = `<defs><linearGradient id="hk-dg" x1="0" x2="1"><stop offset="0" class="g-denge-sol"/><stop offset="${sifir}" class="g-denge-orta"/><stop offset="1" class="g-denge-sag"/></linearGradient></defs>
-    <rect x="${x0}" y="112" width="${x1 - x0}" height="16" rx="8" fill="url(#hk-dg)"/><line class="g-denge-sifir" x1="${x(0).toFixed(1)}" x2="${x(0).toFixed(1)}" y1="106" y2="134"/>`;
-  if (plan != null) s += `<g ${B(0.3)}><path class="g-denge-plan" d="M${(x(plan) - 8).toFixed(1)} 88h16l-8 12z"/>${yazi(Math.max(40, Math.min(260, x(plan))).toFixed(1), 78, 'plan', { boy: 14, agirlik: 750 })}</g>`;
-  if (fark != null) s += `<g ${B(0.6)}><circle class="g-denge-dugme" cx="${x(fark).toFixed(1)}" cy="120" r="12"/>${yazi(Math.max(40, Math.min(260, x(fark))).toFixed(1), 160, 'dün', { boy: 14, agirlik: 750 })}</g>`;
-  s += yazi(x0, 196, '‹ açık', { sinif: 'hk-soluk', boy: 14, agirlik: 700, hiza: 'start' }) + yazi(x1, 196, 'fazla ›', { sinif: 'hk-soluk', boy: 14, agirlik: 700, hiza: 'end' });
-  return S(s);
-}
-
-// Tabak: dilimler [{ oran, renk, ad }]
-export function tabak(dilimler = [{ oran: 0.5, renk: 'i', ad: 'sebze' }, { oran: 0.25, renk: 'v', ad: 'protein' }, { oran: 0.25, renk: 'k', ad: 'tahıl' }]) {
-  let a0 = -Math.PI / 2, ic = '';
-  dilimler.forEach((d, n) => {
-    const a1 = a0 + d.oran * 2 * Math.PI;
-    const p = (a, r) => `${(150 + Math.cos(a) * r).toFixed(1)} ${(118 + Math.sin(a) * r).toFixed(1)}`;
-    const orta = (a0 + a1) / 2;
-    const r = d.oran < 0.3 ? 50 : 42;
-    ic += `<g ${B(n * 0.3)}><path class="${RENK[d.renk]}" d="M150 118 L${p(a0, 78)} A78 78 0 ${d.oran > 0.5 ? 1 : 0} 1 ${p(a1, 78)} Z"/>
-      ${yazi(+(150 + Math.cos(orta) * r).toFixed(1), +(123 + Math.sin(orta) * r).toFixed(1), d.ad, { sinif: ust(d.renk), boy: d.ad.length > 6 ? 13 : 14 })}</g>`;
-    a0 = a1;
-  });
-  return S(`<circle class="hk-p" cx="150" cy="118" r="98"/><circle class="hk-z" cx="150" cy="118" r="84"/>${ic}`);
-}
-
-// İki tabak: tam tahıl ve beyaz un, altında tokluk çubuğu (uzun / kısa)
-export function ikiTabak() {
-  const dilim = (cx, renk, tohum) => `<path class="${renk}" d="M${cx - 22} 124 V84 a22 20 0 1 1 44 0 V124 Z"/>${tohum ? [[-9, 92], [6, 86], [-2, 104], [10, 108], [-11, 114]].map(([dx, y]) => `<ellipse class="hk-on hk-on-k" cx="${cx + dx}" cy="${y}" rx="2.6" ry="1.8" opacity=".55"/>`).join('') : ''}`;
-  const tabak1 = (cx, renk, tohum, ad, oran, tok, g) => `<g ${B(g)}><circle class="hk-p" cx="${cx}" cy="94" r="58"/><circle class="hk-z" cx="${cx}" cy="94" r="48"/>${dilim(cx, renk, tohum)}
-    ${yazi(cx, 176, ad, { boy: 15, agirlik: 750 })}<rect class="hk-p" x="${cx - 52}" y="188" width="104" height="12" rx="6"/><rect class="${oran > 0.5 ? 'hk-i' : 'hk-v'}" x="${cx - 52}" y="188" width="${(104 * oran).toFixed(0)}" height="12" rx="6"/>
-    ${yazi(cx, 222, tok, { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}</g>`;
-  return S(tabak1(80, 'hk-k', true, 'tam tahıl', 0.85, 'uzun tok tutar', 0) + tabak1(220, 'hk-krem', false, 'beyaz un', 0.35, 'çabuk acıktırır', 0.3));
-}
-
-// El ölçüsü
-export function el(tip = 'avuc-ici') {
-  const sekil = {
-    'avuc-ici': '<g class="hk-p"><rect x="104" y="104" width="94" height="96" rx="30"/><rect x="106" y="44" width="19" height="76" rx="9.5"/><rect x="128" y="34" width="19" height="84" rx="9.5"/><rect x="150" y="38" width="19" height="80" rx="9.5"/><rect x="172" y="52" width="18" height="68" rx="9"/><rect x="66" y="118" width="58" height="22" rx="11" transform="rotate(-38 95 129)"/></g><rect class="hk-v hk-belir" style="--g:.3s" x="116" y="120" width="70" height="62" rx="20"/>',
-    yumruk: '<rect class="hk-p" x="100" y="78" width="100" height="92" rx="34"/><g class="hk-u"><rect x="108" y="74" width="22" height="34" rx="11"/><rect x="132" y="70" width="22" height="34" rx="11"/><rect x="156" y="72" width="22" height="34" rx="11"/></g><circle class="hk-k hk-belir" style="--g:.3s" cx="150" cy="128" r="26"/>',
-    avuc: '<path class="hk-p" d="M86 110 Q150 200 214 110 L200 104 Q150 168 100 104Z"/><g class="hk-belir" style="--g:.3s"><circle class="hk-y" cx="130" cy="114" r="9"/><circle class="hk-y" cx="150" cy="120" r="9"/><circle class="hk-y" cx="170" cy="114" r="9"/><circle class="hk-y" cx="140" cy="104" r="8"/><circle class="hk-y" cx="160" cy="104" r="8"/></g>',
-    basparmak: '<g class="hk-p"><rect x="104" y="112" width="96" height="84" rx="30"/><rect x="118" y="40" width="34" height="96" rx="17"/></g><g class="hk-u"><rect x="160" y="118" width="40" height="16" rx="8"/><rect x="160" y="140" width="40" height="16" rx="8"/><rect x="160" y="162" width="40" height="16" rx="8"/></g><rect class="hk-y hk-belir" style="--g:.3s" x="123" y="46" width="24" height="34" rx="12"/>',
-  }[tip];
-  const alt = { 'avuc-ici': 'avuç içi ≈ 100–120 g et, tavuk, balık', yumruk: 'yumruk ≈ 1 su bardağı pilav, makarna', avuc: 'bir avuç ≈ 30 g kuruyemiş', basparmak: 'başparmak ≈ 1 yemek kaşığı yağ' }[tip];
-  return S(sekil, { alt });
-}
-
-// Tartı: günlük noktalar ve trend çizgisi
-export function trend() {
-  const n = [[20, 70], [50, 55], [80, 95], [110, 70], [140, 100], [170, 80], [200, 120], [230, 105], [260, 140], [290, 130]];
-  return S(`<g class="hk-soluk-d">${n.map(([x, y], i) => `<circle ${B(i * 0.06)} cx="${x}" cy="${y}" r="5"/>`).join('')}</g>
-    <path class="hk-dol hk-cv" style="--uz:340;--son:0" d="M20 66 C80 76 140 92 200 108 S 270 128 290 134" fill="none" stroke-width="5" stroke-linecap="round"/>`, { alt: 'noktalar tartıların, çizgi gerçek yön' });
-}
-export function zigzag(etiketler = null) {
-  // etiketler: tepelerin nedeni (su, tuz…); [x, y] tepe noktaları polyline ile aynı
-  const tepe = [[50, 86], [150, 82], [250, 88]];
-  const et = etiketler ? etiketler.slice(0, 3).map((t, i) => { const w = Math.max(56, gen(t, 14) + 18); return `<g ${B(0.8 + i * 0.2)}>${kutu(tepe[i][0] - w / 2, tepe[i][1] - 50, w, 28, 14, 'hk-p')}${yazi(tepe[i][0], tepe[i][1] - 31, t, { boy: 14, agirlik: 750 })}</g>`; }).join('') : '';
-  return S(`<polyline class="hk-dol hk-cs" style="--uz:420;--son:0" fill="none" stroke-width="3.5" stroke-linejoin="round" points="20,124 50,86 84,140 116,104 150,82 184,134 216,100 250,88 280,132 294,116"/>${et}`, { alt: 'günlük tartı: inişli çıkışlı' });
-}
-// Grafik: düşüş, plato ya da tek günlük sıçrama
-export function grafik(tip = 'dusus') {
-  const yol = { dusus: 'M20 50 C90 70 150 110 290 160', plato: 'M20 50 C80 80 120 110 160 118 L230 120 C260 124 280 140 290 150', sicrama: 'M20 80 L110 100 L140 60 L170 108 L290 130' }[tip];
-  const not = { dusus: 'trend aşağı', plato: 'plato: kısa duraklama', sicrama: 'tek günlük sıçrama = su ve tuz' }[tip];
-  return S(`<line class="hk-iz-c" x1="20" y1="190" x2="290" y2="190" stroke-width="2"/><path class="hk-dol hk-cv" style="--uz:380;--son:0" d="${yol}" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    ${tip === 'sicrama' ? `<circle class="hk-s hk-belir" style="--g:1s" cx="140" cy="60" r="10"/>` : ''}${tip === 'plato' ? '<rect class="hk-y hk-belir" style="--g:1s" x="160" y="104" width="70" height="30" rx="10" opacity=".35"/>' : ''}`, { alt: not });
-}
-
-// Kişisel projeksiyon (Prompt D): Hall modelinin haftalık yolu, hedef kilo kesikli çizgi; etiket çizginin altında, sağda
-export function projeksiyon(yol, hedefKg, alt = '') {
-  if (!yol?.length) return grafik('dusus');
-  const ust0 = yol[0].kg, alti = Math.min(hedefKg, yol.at(-1).kg) - 1;
-  const gMax = Math.max(7, yol.at(-1).g);
-  const x = (g) => (24 + (g / gMax) * 262).toFixed(1);
-  const y = (k) => (40 + ((ust0 - k) / Math.max(1, ust0 - alti)) * 146).toFixed(1);
-  const d = yol.map((n, i) => `${i ? 'L' : 'M'}${x(n.g)} ${y(n.kg)}`).join(' ');
-  const hy = +y(hedefKg);
-  return S(`<line class="hk-iz-c" x1="24" y1="${hy}" x2="286" y2="${hy}" stroke-width="2" stroke-dasharray="6 6"/>
-    ${yazi(286, Math.min(212, hy + 21), `hedef ${ondalikYaz(hedefKg)} kg`, { sinif: 'hk-soluk', boy: 13, agirlik: 650, hiza: 'end' })}
-    ${yazi(24, 24, `${ondalikYaz(ust0)} kg`, { sinif: 'hk-soluk', boy: 13, agirlik: 650, hiza: 'start' })}
-    <path class="hk-dol hk-cv" style="--uz:420;--son:0" d="${d}" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`, { alt });
-}
-const ondalikYaz = (v) => (Math.round(v * 10) / 10).toLocaleString('tr-TR');
-
-// Banyo tartısı (gösterge yazısı ekrana sığdırılır)
-export function tarti(metin = '') {
-  return S(`<rect class="hk-p" x="66" y="52" width="168" height="148" rx="30"/><rect class="hk-z" x="86" y="72" width="128" height="44" rx="10"/>
-    ${metin ? yazi(150, 101, metin, { sinif: 'hk-v-t', boy: sigdir(metin, 20, 112) }) : ''}<rect class="hk-u" x="96" y="152" width="36" height="30" rx="10"/><rect class="hk-u" x="168" y="152" width="36" height="30" rx="10"/>`);
-}
-
-// Bardaklar: dolu / toplam
-export function bardaklar(dolu = 5, toplam = 8) {
-  const g = Array.from({ length: toplam }, (_, i) => {
-    const x = 28 + (i % 4) * 64, y = i < 4 ? 40 : 128;
-    return `<g ${B(i * 0.1)}><path class="hk-p" d="M${x} ${y} h44 l-6 72 h-32 z"/>${i < dolu ? `<path class="hk-s" d="M${x + 5} ${y + 22} h34 l-4 46 h-26 z"/>` : ''}</g>`;
-  }).join('');
-  return S(g);
-}
-export const damla = () => S(`<path class="hk-s" d="M150 40 C190 100 210 130 210 160 A60 60 0 0 1 90 160 C90 130 110 100 150 40Z"/><path class="hk-z" d="M128 150 a24 24 0 0 0 24 26" fill="none" stroke-width="6" opacity=".25"/>`);
-
-// Uyku: ay ve yıldızlar
-export const uyku = () => S(`<circle class="hk-y" cx="150" cy="110" r="62"/><circle class="hk-z" cx="180" cy="92" r="58"/>
-  <g class="hk-soluk-d"><circle ${B(0.3)} cx="66" cy="60" r="4"/><circle ${B(0.5)} cx="236" cy="170" r="5"/><circle ${B(0.7)} cx="238" cy="54" r="3"/><circle ${B(0.9)} cx="80" cy="176" r="3"/></g>`, { alt: '7–8 saat' });
-
-// Spor ayakkabı ve ardında ayak izi yolu (sol, sağ, sol…)
-export function adim(metin = '') {
-  const iz = [[40, 206, -1], [78, 192, 1], [116, 206, -1], [154, 192, 1], [192, 206, -1]].map(([x, y, k], i) =>
-    `<g ${B(i * 0.12)} opacity="${(0.35 + i * 0.12).toFixed(2)}" transform="translate(${x} ${y}) rotate(${k * 4 + 90})"><ellipse class="hk-ten2" cx="0" cy="-5" rx="6" ry="9"/><ellipse class="hk-ten2" cx="0" cy="9" rx="4.5" ry="5"/></g>`).join('');
-  return S(`${iz}<g ${B(0.3)}><path class="hk-v" d="M84 138 L88 98 Q90 82 106 82 L132 82 Q142 82 146 92 L156 110 Q198 112 224 122 Q238 128 238 140 Z"/>
-    <path class="hk-on hk-on-v" d="M96 96 L100 82 L114 82 L108 100Z" opacity=".35"/><path class="hk-cz" d="M140 98 l12 -4 M146 108 l12 -4 M152 118 l12 -4" stroke-width="3" stroke-linecap="round"/>
-    ${kutu(78, 136, 166, 16, 8, 'hk-krem')}<rect class="hk-k" x="78" y="146" width="166" height="6" rx="3" opacity=".5"/></g>${metin ? yazi(150, 46, metin, { boy: 24 }) : ''}`);
-}
-// Adım hedefi: son 7 günün adımı, ortalama çizgisi, hedef çizgisi ve "+500 adım" oku.
-// veri: { gunler: [{ a, adim }], ortalama, hedef } (calc.js adimHedefi); yoksa "örnek hafta": nötr renk, sayısız şema
-export function adimHedef(veri = null, artis = 500) {
-  const ornek = !veri;
-  const ornekH = [0.52, 0.66, 0.44, 0.6, 0.7, 0.48, 0.58];
-  const deger = ornek ? ornekH : veri.gunler.map((x) => x.adim);
-  const ort = ornek ? ornekH.reduce((a, b) => a + b, 0) / 7 : veri.ortalama;
-  const hed = ornek ? ort + 0.2 : veri.hedef;
-  const max = (ornek ? 1 : Math.max(...deger, hed, 1)) * 1.06;
-  const taban = 204, H = 140, y = (v) => taban - (Math.max(0, v) / max) * H;
-  const yo = y(ort), yh = y(hed);
-  const cubuk = deger.map((v, i) => `<rect ${B(i * 0.08, ornek ? 'hk-u' : 'hk-i')} x="${22 + i * 21}" y="${Math.min(taban - 4, y(v)).toFixed(1)}" width="15" height="${Math.max(4, taban - y(v)).toFixed(1)}" rx="5"/>`).join('');
-  // Etiketler arası en az 18 birim
-  const lo = Math.max(yo + 5, yh + 5 + 18), lh = Math.min(yh + 5, lo - 18);
-  // Koordinatör T2: hedef ortalamaya ~eşitse (fark < 200 adım) tek çizgi, "hedefin ≈ ortalaman"
-  if (!ornek && Math.abs(hed - ort) < 200) {
-    return S(`${cubuk}<line class="hk-cv" x1="16" x2="176" y1="${yh.toFixed(1)}" y2="${yh.toFixed(1)}" stroke-width="3" stroke-dasharray="7 5"/>
-    ${yazi(206, (yh + 5).toFixed(1), 'hedef', { sinif: 'hk-v-t', boy: 14, agirlik: 800, hiza: 'start' })}
-    ${yazi(150, 40, 'hedefin ≈ ortalaman', { sinif: 'hk-v-t', boy: 20, agirlik: 800 })}`, { alt: 'son 7 gün' });
-  }
-  const ok = hed > ort && yo - yh > 14 ? `<g ${B(0.7)}><path class="hk-cv" d="M190 ${(yo - 2).toFixed(1)} V${(yh + 6).toFixed(1)} M183 ${(yh + 13).toFixed(1)} L190 ${(yh + 5).toFixed(1)} L197 ${(yh + 13).toFixed(1)}" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>` : '';
-  return S(`${cubuk}<line class="hk-cs" x1="16" x2="176" y1="${yo.toFixed(1)}" y2="${yo.toFixed(1)}" stroke-width="2.5" stroke-dasharray="5 5"/>
-    <line class="hk-cv" x1="16" x2="176" y1="${yh.toFixed(1)}" y2="${yh.toFixed(1)}" stroke-width="3" stroke-dasharray="7 5"/>${ok}
-    ${yazi(206, lo.toFixed(1), 'ortalama', { sinif: 'hk-soluk', boy: 13, agirlik: 650, hiza: 'start' })}${yazi(206, lh.toFixed(1), 'hedef', { sinif: 'hk-v-t', boy: 14, agirlik: 800, hiza: 'start' })}
-    ${sayiYazi(100, 40, `+${sayi(ornek ? artis : Math.max(100, Math.round((hed - ort) / 100) * 100))} adım`, { boy: 24 })}`, { alt: ornek ? 'örnek hafta' : 'son 7 gün' }); // T2: etiket gerçek fark (hedef − ortalama)
-}
-
-// Mezura (şerit)
-export function mezura(metin = '') {
-  const cizgi = Array.from({ length: 16 }, (_, i) => `<rect class="hk-koyu-d" x="${46 + i * 13}" y="112" width="2" height="${i % 5 === 0 ? 18 : 10}"/>`).join('');
-  return S(`<circle class="hk-v" cx="60" cy="124" r="40"/><circle class="hk-z" cx="60" cy="124" r="14"/>
-    <rect class="hk-v2 hk-belir" style="--g:.2s" x="60" y="108" width="210" height="32" rx="4"/><g class="hk-belir" style="--g:.4s">${cizgi}</g>${metin ? yazi(150, 196, metin, { boy: sigdir(metin, 22, 270) }) : ''}`);
-}
-
-// Liste satırları: [[ad, değer, renk?]] (+ eklemek için daire). Renk verilirse satırın başında renk noktası.
-// Ad ile değer tek satıra sığmazsa bütün satırlar iki satırlı olur (ad üstte, değer altta); hiçbir yazı üst üste binmez.
-export function liste(satirlar, arti = false) {
-  const l = satirlar.slice(0, 3);
-  const nokta = l.some((s) => s[2]);
-  const x0 = nokta ? 80 : 58, x1 = 244, en = x1 - x0;
-  const tek = l.every(([ad, d]) => gen(ad, 16) + gen(d, 16) + 16 <= en);
-  const yuk = tek ? 52 : 60, ara = tek ? 10 : 8;
-  const bas = Math.round((240 - (arti ? 44 : 0) - (l.length * yuk + (l.length - 1) * ara)) / 2);
-  const g = l.map(([ad, deger, renk], i) => {
-    const y = bas + i * (yuk + ara);
-    const n = renk ? `<circle class="${RENK[renk] || 'hk-v'}" cx="60" cy="${y + yuk / 2}" r="10"/>` : '';
-    const ds = renk ? 'hk-yazi' : 'hk-v-t'; // Sıra 10: renk noktalı satırda değer nötr (yoğunluk: sarı değer yeşil noktayla çelişiyordu)
-    const yazilar = tek
-      ? yazi(x0, y + 32, ad, { boy: 16, agirlik: 700, hiza: 'start' }) + yazi(x1, y + 32, deger, { sinif: ds, boy: 16, hiza: 'end' })
-      : yazi(x0, y + 25, ad, { boy: sigdir(ad, 15, en), agirlik: 700, hiza: 'start' }) + yazi(x0, y + 46, deger, { sinif: ds, boy: sigdir(deger, 15, en), hiza: 'start' });
-    return `<g ${B(i * 0.3)}><rect class="hk-p" x="36" y="${y}" width="228" height="${yuk}" rx="16"/>${n}${yazilar}</g>`;
-  }).join('');
-  const sonY = bas + l.length * (yuk + ara) - ara;
-  return S(`${g}${arti ? `<g ${B(0.9)}><circle class="hk-v" cx="244" cy="${sonY + 26}" r="18"/><path class="hk-cz" d="M244 ${sonY + 18} v16 M236 ${sonY + 26} h16" stroke-width="3.5" stroke-linecap="round"/></g>` : ''}`);
-}
-
-// Besin kabarcıkları: [[ad, renk]] — birbirine binmez, yazı zemine göre renk alır
-export function kabarcik(liste) {
-  const n = Math.min(4, liste.length);
-  const yer = n <= 2 ? [[92, 120, 50], [208, 120, 50]] : n === 3 ? [[86, 92, 46], [206, 92, 46], [146, 180, 44]] : [[82, 96, 48], [196, 84, 44], [120, 186, 40], [226, 178, 40]];
-  return S(liste.slice(0, 4).map(([ad, renk], i) => {
-    const [x, y, r] = yer[i];
-    return `<g ${B(i * 0.3)}><circle class="${RENK[renk] || 'hk-v'}" cx="${x}" cy="${y}" r="${r}"/>${yazi(x, y + 5, ad, { sinif: ust(renk), boy: sigdir(ad, 15, r * 2 - 10) })}</g>`;
-  }).join(''));
-}
-
-// Karşılaştırma çubukları: [[ad, değer, renk]]; ad ve değer sütunları en uzun yazıya göre ayrılır
-export function cubuklar(liste, birim = '') {
-  const l = liste.slice(0, 4);
-  const max = Math.max(...l.map((x) => x[1]), 1);
-  const degerYazi = (d) => `${String(d).includes('.') ? String(d).replace('.', ',') : sayi(d)}${birim}`;
-  const adEn = Math.min(110, Math.max(...l.map(([ad]) => gen(ad, 15)))), degerEn = Math.max(...l.map(([, d]) => gen(degerYazi(d), 13)));
-  const bx = 14 + adEn + 12, bw = Math.max(60, 286 - degerEn - 10 - bx);
-  const bas = Math.round((240 - l.length * 48) / 2);
-  return S(l.map(([ad, d, renk], i) => {
-    const y = bas + i * 48, w = Math.max(6, (d / max) * bw);
-    return `<g ${B(i * 0.25)}>${yazi(14, y + 30, ad, { boy: sigdir(ad, 15, adEn), agirlik: 700, hiza: 'start' })}<rect class="hk-p" x="${bx.toFixed(0)}" y="${y + 12}" width="${bw.toFixed(0)}" height="24" rx="12"/>
-      <rect class="${RENK[renk] || 'hk-v'}" x="${bx.toFixed(0)}" y="${y + 12}" width="${w.toFixed(0)}" height="24" rx="12"/>${yazi(286, y + 29, degerYazi(d), { sinif: 'hk-soluk', boy: 13, agirlik: 700, hiza: 'end' })}</g>`;
-  }).join(''));
-}
-
-// Kaşık: metal çanak ve sivrilen sap; içinde yağ (ya da tuz); üstünde damla
-const kasikSekli = (icerik = 'hk-y', kum = false) => `<path class="hk-metal" d="M34 -5 C52 -6 62 -4 74 -3 L156 -8 A8 8 0 0 1 156 8 L74 3 C62 4 52 6 34 5Z"/><ellipse class="hk-metal" cx="0" cy="0" rx="38" ry="25"/><ellipse class="hk-metal2" cx="-1" cy="1" rx="31" ry="19"/>
-  ${kum ? `<path class="${icerik}" d="M-27 4 C-22 -16 20 -16 25 4 C14 12 -16 12 -27 4Z"/>` : `<ellipse class="${icerik}" cx="-2" cy="3" rx="26" ry="14"/>`}<ellipse class="hk-parla" cx="-16" cy="-9" rx="9" ry="3.5"/>`;
-export function kasik(adet = 1, metin = '') {
-  if (adet === 1) {
-    return S(`<g transform="translate(98 160) rotate(-6)">${kasikSekli()}</g><path ${B(0.4, 'hk-y')} d="M96 92 C106 106 112 114 112 122 A16 16 0 0 1 80 122 C80 114 86 106 96 92Z"/>${metin ? yazi(150, 50, metin, { boy: 26 }) : ''}`);
-  }
-  const k = Array.from({ length: adet }, (_, i) => `<g ${B(i * 0.2)} transform="translate(${92 + (i % 2) * 14} ${96 + i * 46}) rotate(-6) scale(.8)">${kasikSekli()}</g>`).join('');
-  return S(`${k}${metin ? yazi(150, 46, metin, { boy: 24 }) : ''}`);
-}
-// Ekmek dilimi: kabuk, iç ve gözenekler; tam: tam buğday (koyu iç, tohum)
-const dilim = (tam = false) => `<path class="hk-k" d="M-36 44 V2 C-36 -26 -22 -40 0 -40 C22 -40 36 -26 36 2 V44 Q36 50 30 50 H-30 Q-36 50 -36 44Z"/><path class="${tam ? 'hk-y' : 'hk-krem'}" d="M-29 43 V4 C-29 -18 -18 -32 0 -32 C18 -32 29 -18 29 4 V43Z"/>
-  <g class="hk-k" opacity="${tam ? '.8' : '.28'}">${[[-14, -10], [8, -16], [-4, 6], [14, 10], [-16, 22], [4, 30], [18, 34]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="${tam ? 3 : 3.5}" ry="${tam ? 2 : 2.6}"/>`).join('')}</g>`;
-export function ekmek(adet = 3, metin = '', { tam = false } = {}) {
-  const s = adet > 1 ? 0.92 : 1.15;
-  const d = Array.from({ length: adet }, (_, i) => `<g ${B(i * 0.2)} transform="translate(${f1(150 + (i - (adet - 1) / 2) * 84 * s)} ${132}) scale(${s})">${dilim(tam)}</g>`).join('');
-  return S(`${d}${metin ? yazi(150, 46, metin, { boy: 24 }) : ''}`);
-}
-// Çay bardağı (ağzı açık, ince belli), tabağı ve krem rengi şeker küpleri
-export function cay(seker = 2) {
-  const s = Array.from({ length: seker }, (_, i) => `<rect ${B(0.3 + i * 0.2, 'hk-krem')} x="${200 + (i % 2) * 30}" y="${168 - Math.floor(i / 2) * 30}" width="26" height="26" rx="5"/>`).join('');
-  return S(`<ellipse class="hk-p" cx="134" cy="200" rx="74" ry="14"/>
-    <path class="hk-v" d="M104 96 h60 q-6 22 2 40 q8 24 -4 52 h-56 q-12 -28 -4 -52 q8 -18 2 -40z" opacity=".9"/>
-    <path class="hk-cs" d="M98 50 q10 36 2 66 q-12 36 6 74 h56 q18 -38 6 -74 q-8 -30 2 -66" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${s}`, { alt: '' });
-}
-
-export const kalp = (alt = '') => S(`<path class="hk-v" d="M150 196 C60 140 70 66 120 66 C138 66 150 80 150 92 C150 80 162 66 180 66 C230 66 240 140 150 196Z"/><polyline class="hk-dol hk-cz" style="--uz:220;--son:0" fill="none" stroke-width="6" stroke-linejoin="round" points="96,124 128,124 140,100 156,148 168,124 204,124"/>`, { alt });
-export const tuzluk = () => S(`<rect class="hk-p" x="112" y="78" width="76" height="116" rx="22"/><path class="hk-u" d="M118 82 q32 -50 64 0z"/><g class="hk-z"><circle cx="138" cy="56" r="4"/><circle cx="150" cy="50" r="4"/><circle cx="162" cy="56" r="4"/></g>
-  <g class="hk-soluk-d">${[[96, 28], [120, 20], [150, 14], [180, 22], [204, 30]].map(([x, y], i) => `<rect ${B(i * 0.12)} x="${x}" y="${y}" width="6" height="6" rx="1"/>`).join('')}</g>`, { alt: 'günde en fazla 1 çay kaşığı' });
-
-export function saat(s = 8, dk = 0, alt = '', { dilim = null } = {}) {
-  const a = ((s % 12) + dk / 60) * 30, b = dk * 6;
-  const k = (ac, r) => `${(150 + Math.sin((ac * Math.PI) / 180) * r).toFixed(1)} ${(114 - Math.cos((ac * Math.PI) / 180) * r).toFixed(1)}`;
-  // dilim: [baş, son] saat (12 saatlik kadranda taranır; ör. 21:00 sonrası = 9 → 12)
-  const d = dilim ? `<path class="hk-m" d="M150 114 L${k((dilim[0] % 12) * 30, 66)} A66 66 0 0 1 ${k(((dilim[1] % 12) || 12) * 30 - 0.01, 66)}Z" opacity=".55"/>` : '';
-  return S(`<circle class="hk-p" cx="150" cy="114" r="82"/><circle class="hk-z" cx="150" cy="114" r="68"/>${d}<path class="hk-cv" d="M150 114 L${k(a, 40)}" stroke-width="8" stroke-linecap="round"/><path class="hk-cs" d="M150 114 L${k(b, 56)}" stroke-width="5" stroke-linecap="round"/><circle class="hk-v" cx="150" cy="114" r="7"/>`, { alt });
-}
-
-// Hafta: 7 gün, durumlar 'i' (tamam), 'v' (bugün), '' (boş)
-export function hafta(durum = ['i', 'i', 'i', 'v', '', '', ''], ust0 = '') {
-  const ad = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
-  return S(`${ust0 ? yazi(150, 54, ust0, { boy: 22 }) : ''}${ad.map((g, i) => `<g ${B(i * 0.1)}><rect class="${durum[i] ? RENK[durum[i]] : 'hk-p'}" x="${18 + i * 39}" y="92" width="33" height="52" rx="10"/>${yazi(34.5 + i * 39, 168, g, { sinif: 'hk-soluk', boy: 13, agirlik: 700 })}</g>`).join('')}`);
-}
-
-// Eklenen şeker: son 7 günün çubukları ve günlük sınırın kesikli çizgisi.
-// veri: [{ a, g }] (calc.js eklenenSeker); yoksa "örnek hafta": nötr renk, sınırı aşan renk yok
-export function sekerHafta(veri = null, sinir = 25) {
-  const ornek = !veri;
-  const l = ornek ? [18, 30, 12, 22, 36, 15, 20].map((g, i) => ({ g, ad: ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'][i] })) : veri.map((x) => ({ g: x.g, ad: gunAd(x.a) }));
-  const max = Math.max(40, ...l.map((x) => x.g * 1.08)), taban = 190, H = 140;
-  const y = (v) => taban - (v / max) * H, ys = y(sinir);
-  const renk = (g) => (ornek ? 'hk-u' : g > sinir ? 'hk-m' : 'hk-i');
-  return S(`${l.map((x, i) => `<g ${B(i * 0.08)}><rect class="${renk(x.g)}" x="${24 + i * 34}" y="${Math.min(taban - 4, y(x.g)).toFixed(1)}" width="24" height="${Math.max(4, taban - y(x.g)).toFixed(1)}" rx="6"/>${yazi(36 + i * 34, 212, x.ad, { sinif: 'hk-soluk', boy: 13, agirlik: 700 })}</g>`).join('')}
-    <line class="hk-cs" x1="16" x2="256" y1="${ys.toFixed(1)}" y2="${ys.toFixed(1)}" stroke-width="2.5" stroke-dasharray="7 5"/>
-    ${yazi(262, ys + 5, `${sinir} g`, { boy: 14, agirlik: 800, hiza: 'start' })}`, { alt: ornek ? 'örnek hafta' : 'son 7 gün, eklenen şeker' });
-}
-
-// BKİ skalası: zayıf | 18,5 | normal | 25 | fazla kilo | 30 | obezite; kişinin BKİ'si ▼ ile
-export function bkiSkala(deger) {
-  const a = 14, b = 40, x0 = 20, x1 = 280;
-  const x = (v) => x0 + ((Math.max(a, Math.min(b, v)) - a) / (b - a)) * (x1 - x0);
-  const dilim = [[a, 18.5, 's', 'zayıf'], [18.5, 25, 'i', 'normal'], [25, 30, 'uy', 'fazla'], [30, b, 'm', 'obezite']];
-  const yazi1 = (v) => String(v).replace('.', ',');
-  const xd = deger != null ? x(deger) : null;
-  return S(`<defs><clipPath id="hk-bki"><rect x="${x0}" y="112" width="${x1 - x0}" height="20" rx="10"/></clipPath></defs>
-    <g clip-path="url(#hk-bki)">${dilim.map(([p, q, r]) => `<rect class="${RENK[r]}" x="${x(p).toFixed(1)}" y="112" width="${(x(q) - x(p)).toFixed(1)}" height="20"/>`).join('')}</g>
-    ${[18.5, 25, 30].map((v) => yazi(x(v).toFixed(1), 154, yazi1(v), { sinif: 'hk-yazi', boy: 13, agirlik: 750 })).join('')}
-    ${dilim.map(([p, q, , ad]) => yazi(((x(p) + x(q)) / 2).toFixed(1), 186, ad, { sinif: 'hk-soluk', boy: sigdir(ad, 12, x(q) - x(p) - 4), agirlik: 650 })).join('')}
-    ${xd != null ? `<g ${B(0.4)}><path class="hk-yazi" d="M${(xd - 9).toFixed(1)} 90 h18 l-9 13z"/>${yazi(Math.max(52, Math.min(248, xd)).toFixed(1), 78, `sen ${(Math.round(deger * 10) / 10).toFixed(1).replace(".", ",")}`, { boy: 18 })}</g>` : ''}`);
-}
-
-// İnsan silueti (ön, yan, arka); cx: merkez, ust: başın üstü, s: ölçek
-function siluet(cx, ust0, { yan = false, sinif = 'hk-ten', s = 1 } = {}) {
-  const k = (v) => (v * s).toFixed(1);
-  if (yan) {
-    return `<g class="${sinif}" transform="translate(${cx} ${ust0})"><circle cx="${k(2)}" cy="${k(16)}" r="${k(16)}"/><rect x="${k(-15)}" y="${k(36)}" width="${k(32)}" height="${k(74)}" rx="${k(15)}"/>
-      <rect x="${k(-6)}" y="${k(42)}" width="${k(14)}" height="${k(60)}" rx="${k(7)}" opacity=".75"/><rect x="${k(-12)}" y="${k(100)}" width="${k(24)}" height="${k(70)}" rx="${k(11)}"/></g>`;
-  }
-  return `<g class="${sinif}" transform="translate(${cx} ${ust0})"><circle cx="0" cy="${k(16)}" r="${k(16)}"/><rect x="${k(-25)}" y="${k(36)}" width="${k(50)}" height="${k(74)}" rx="${k(18)}"/>
-    <rect x="${k(-37)}" y="${k(40)}" width="${k(12)}" height="${k(62)}" rx="${k(6)}"/><rect x="${k(25)}" y="${k(40)}" width="${k(12)}" height="${k(62)}" rx="${k(6)}"/>
-    <rect x="${k(-22)}" y="${k(102)}" width="${k(19)}" height="${k(68)}" rx="${k(9)}"/><rect x="${k(3)}" y="${k(102)}" width="${k(19)}" height="${k(68)}" rx="${k(9)}"/></g>`;
-}
-// İlerleme fotoğrafları: üç poz yan yana
-export const fotoPozlar = () => S(`<g ${B(0)}>${siluet(62, 26)}</g><g ${B(0.2)}>${siluet(150, 26, { yan: true })}</g><g ${B(0.4)}>${siluet(238, 26)}</g>
-  ${yazi(62, 222, 'ön', { boy: 15, agirlik: 750 })}${yazi(150, 222, 'yan', { boy: 15, agirlik: 750 })}${yazi(238, 222, 'arka', { boy: 15, agirlik: 750 })}`);
-// Aynı poz: yarı saydam eski fotoğrafın üstüne hizalanan yeni siluet (soğan kabuğu), vizör köşeleri
-export const fotoHizala = () => S(`<g opacity=".4">${siluet(150, 20, { sinif: 'hk-ten2', s: 1.12 })}</g><g ${B(0.3)}>${siluet(150, 30, { sinif: 'hk-v', s: 1.02 })}</g>
-  <path class="hk-cs" d="M76 34 v-16 h16 M224 34 v-16 h-16 M76 190 v16 h16 M224 190 v16 h-16" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`, { alt: 'eski fotoğraf yarı saydam' });
-
-// Numaralı adım (nasıl yapılır kartları)
-export function numara(n, toplam, alt = '') {
-  const noktalar = Array.from({ length: toplam }, (_, i) => `<circle class="${i < n ? 'hk-v' : 'hk-p'}" cx="${150 + (i - (toplam - 1) / 2) * 22}" cy="196" r="6"/>`).join('');
-  return S(`<circle class="hk-p" cx="150" cy="104" r="70"/><circle class="hk-v hk-belir" style="--g:.15s" cx="150" cy="104" r="54"/>${yazi(150, 122, n, { sinif: `${ust('v')} hk-sira`, boy: 50 })}${noktalar}${alt ? yazi(150, 228, alt, { sinif: 'hk-soluk', boy: 13, agirlik: 600 }) : ''}`, { vb: '0 0 300 240' });
-}
-
-// Kas: bükülü kol (üst kol, pazı, dirsek, ön kol, yumruk tek siluet; manken teni), pazı protein moru (kas = protein)
-export const kas = (alt = '') => S(`<path class="hk-ten" d="M22 198 V134 C38 128 54 124 68 120 C86 92 142 86 166 122 L184 72 C186 56 196 40 214 36 C234 32 252 46 250 64 C249 76 242 84 234 88 L222 166 C220 186 206 198 186 198 Z"/>
-  <path ${B(0.2, 'hk-pr')} d="M74 122 C92 98 142 94 162 124 C134 134 100 134 74 122Z"/><path class="hk-parla" d="M92 110 C104 100 124 98 138 104" fill="none" stroke-width="5" stroke-linecap="round"/>
-  <path class="hk-c-ten2" d="M206 50 q9 -5 18 0 M204 64 q10 -5 20 0 M190 150 q12 10 26 4" fill="none" stroke-width="3" stroke-linecap="round"/>`, { alt });
-// Telefon ve "+" (yaz, Kiloa hesaplar)
-export const telefon = (metin = '') => S(`<rect class="hk-p" x="104" y="28" width="92" height="180" rx="18"/><rect class="hk-z" x="114" y="44" width="72" height="140" rx="8"/>
-  <rect ${B(0.2, 'hk-u')} x="122" y="60" width="56" height="12" rx="6"/><rect ${B(0.35, 'hk-u')} x="122" y="82" width="44" height="12" rx="6"/><rect ${B(0.5, 'hk-u')} x="122" y="104" width="50" height="12" rx="6"/>
-  <g ${B(0.7)}><circle class="hk-v" cx="166" cy="160" r="16"/><path class="hk-cz" d="M166 152 v16 M158 160 h16" stroke-width="3.5" stroke-linecap="round"/></g>${metin ? yazi(150, 232, metin, { sinif: 'hk-soluk', boy: 13, agirlik: 600 }) : ''}`);
-export const tik = (renk = 'i') => S(`<circle class="${RENK[renk]}" cx="150" cy="114" r="76"/><polyline class="hk-dol hk-cz" style="--uz:150;--son:0" fill="none" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" points="112,116 140,144 192,90"/>`);
-// Kalkan: koruma. İçinde simge (tik: güvende, arti: sağlık / doktor, kilit: gizlilik), yazı kalkanın altında
-export function kalkan(simge = 'tik', alt = '') {
-  const ic = {
-    tik: '<polyline class="hk-cz" fill="none" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" points="124,112 144,132 180,92"/>',
-    arti: `<g class="${ust('i')}"><rect x="139" y="76" width="22" height="70" rx="6"/><rect x="115" y="100" width="70" height="22" rx="6"/></g>`,
-    kilit: `<path class="hk-cz" d="M134 106 v-14 a16 16 0 0 1 32 0 v14" fill="none" stroke-width="9" stroke-linecap="round"/><rect class="${ust('i')}" x="122" y="104" width="56" height="44" rx="10"/>`,
-  }[simge] || '';
-  return S(`<path class="hk-i" d="M150 26 L214 52 V108 C214 156 184 188 150 202 C116 188 86 156 86 108 V52Z"/><g ${B(0.3)}>${ic}</g>`, { alt });
-}
-// Büyük sayı rozeti
-export const sayiKart = (buyuk, kucuk = '', renk = 'v') => S(`<rect class="hk-p" x="40" y="54" width="220" height="128" rx="28"/>${sayiYazi(150, 128, buyuk, { sinif: renk === 'i' ? 'hk-i-t' : 'hk-v-t', boy: buyuk.replace(SAYI_BIRIM, '$1').length > 6 ? 32 : 42 })}${kucuk ? yazi(150, 160, kucuk, { sinif: 'hk-soluk', boy: sigdir(kucuk, 14, 196), agirlik: 600 }) : ''}`);
-// Merdiven: yandan basamaklar ve tırabzan (merdiven in-çık; evde hareket)
-export const merdiven = () => S(`<path class="hk-p" d="M30 200 V172 H82 V144 H134 V116 H186 V88 H238 V200Z"/>${[0, 1, 2, 3].map((i) => `<rect class="hk-iz-d" x="${30 + i * 52}" y="${170 - i * 28}" width="52" height="3"/>`).join('')}
-  <path class="hk-cs" d="M40 150 L248 46 M56 142 V170 M108 116 V142 M160 90 V114 M212 64 V86" fill="none" stroke-width="4" stroke-linecap="round"/>
-  <g ${B(0.4)} transform="translate(160 76) rotate(90)"><ellipse class="hk-i" cx="0" cy="-5" rx="6" ry="9"/><ellipse class="hk-i" cx="0" cy="9" rx="4.5" ry="5"/></g><g ${B(0.6)} transform="translate(206 50) rotate(90)"><ellipse class="hk-i" cx="0" cy="-5" rx="6" ry="9"/><ellipse class="hk-i" cx="0" cy="9" rx="4.5" ry="5"/></g>`, { alt: 'in, çık; her gün biraz' });
-// Kapı / ev (dışarıda, misafirlikte)
-export const ev = () => S(`<path class="hk-p" d="M70 112 L150 50 L230 112 V196 H70Z"/><rect class="hk-z" x="128" y="138" width="44" height="58" rx="6"/><rect class="hk-y hk-belir" style="--g:.3s" x="92" y="126" width="26" height="26" rx="4"/><rect class="hk-y hk-belir" style="--g:.45s" x="182" y="126" width="26" height="26" rx="4"/>`);
-
-// 3D manken yakın çekimi (Vücut anlatımı); kırmızı işaretler render'ın içinde
-export const resim = (src, alt = '') => `<img class="hk-resim" src="${src}" alt="${alt}" decoding="async">`;
-
-// Rehber çizimleri (A2): uygulama zinciri ve telefon ayar ekranı
-export function zincir(adlar = ['Huawei Health', 'Health Sync', 'Health Connect', 'Kiloa'], renkler = ['v', 'v2', 'i', 'k']) {
-  // Koordinatör T1: numara yok, kutular okla bağlı (3 ok = 3 adım); alt yazı yok (adlar kutuların altında)
-  const x = (n) => 14 + n * 72;
-  // Kutunun içinde simge (saat, köprü, kalp, Kiloa); numara yok: n − 1 ok = n − 1 adım.
-  // Liste uzunluğu değişebilir: ilk kutu saat, son kutu Kiloa, ikinci köprü, aradakiler kalp (Health Connect).
-  const simge = (n) => {
-    const X = x(n);
-    if (n === 0) return `<rect class="hk-on hk-on-v" x="${X + 19}" y="84" width="20" height="28" rx="7"/><rect class="hk-v" x="${X + 23}" y="89" width="12" height="18" rx="4"/>`;
-    if (n === adlar.length - 1) return `<circle class="hk-on hk-on-k" cx="${X + 25}" cy="99" r="11"/><circle class="hk-k" cx="${X + 25}" cy="99" r="4"/><rect class="hk-on hk-on-k" x="${X + 25}" y="104" width="16" height="6" rx="1.5"/>`;
-    if (n === 1) return `<path class="hk-c-on" d="M${X + 14} 104 q15 -22 30 0" fill="none" stroke-width="4" stroke-linecap="round"/><path class="hk-c-on" d="M${X + 14} 104 h30" stroke-width="4" stroke-linecap="round"/>`;
-    return `<path class="hk-on hk-on-i" d="M${X + 29} 112 C${X + 13} 102 ${X + 15} 86 ${X + 23} 86 C${X + 26} 86 ${X + 29} 89 ${X + 29} 91 C${X + 29} 89 ${X + 32} 86 ${X + 35} 86 C${X + 43} 86 ${X + 45} 102 ${X + 29} 112Z"/>`;
-  };
-  const kutu = adlar.map((ad, n) => {
-    const [a, ...b] = ad.split(' ');
-    const ad2 = b.length ? `${yazi(x(n) + 29, 156, a, { boy: 13, agirlik: 700 })}${yazi(x(n) + 29, 173, b.join(' '), { boy: 13, agirlik: 700 })}` : yazi(x(n) + 29, 156, a, { boy: 13, agirlik: 700 });
-    return `<g ${B(n * 0.25)}><rect class="${RENK[renkler[n]] || 'hk-p'}" x="${x(n)}" y="70" width="58" height="58" rx="16"/>${simge(n)}${ad2}</g>`;
-  }).join('');
-  const oklar = adlar.slice(1).map((_, n) => `<path class="hk-dol hk-cs" style="--uz:24;--son:0" d="M${x(n) + 60} 99 h9 M${x(n) + 65} 94 l5 5 l-5 5" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
-  return S(kutu + oklar);
-}
-// Android ayar ekranı (geniş telefon): başlıkta Kiloa; soluk satırlar arasında açılacak anahtar(lar) ve dokunma halkası.
-// secim: anahtar yerine seçenek listesi (ilk satır seçili; pil optimizasyonu gibi)
-export function ayarlar(satirlar = ['Adım', 'Uyku', 'Nabız', 'Kilo'], { secim = false } = {}) {
-  const X0 = 82, W = 136;
-  const hedef = satirlar.slice(0, 4), soluk = ['Depolama', 'Mobil veri', 'Varsayılan'];
-  const liste = secim || hedef.length >= 3 ? hedef.map((a, i) => [a, !secim || i === 0]) : [[soluk[0], false], ...hedef.map((a) => [a, true]), ...soluk.slice(1, 4 - hedef.length).map((a) => [a, false])];
-  const ilk = liste.findIndex(([, v]) => v);
-  const sat = liste.map(([ad, v], n) => { const y = 82 + n * 34;
-    const sag = secim ? '' : v ? `${kutu(X0 + W - 30, y + 8, 22, 13, 6.5, 'hk-i')}<circle class="hk-yazi" cx="${X0 + W - 15}" cy="${y + 14.5}" r="5"/>` : `<path class="hk-cs" d="M${X0 + W - 16} ${y + 9} l5 5 l-5 5" fill="none" stroke-width="2" stroke-linecap="round"/>`;
-    const sol = secim ? `<circle class="${v ? 'hk-ci' : 'hk-cs'}" cx="${X0 + 14}" cy="${y + 14}" r="6.5" fill="none" stroke-width="2.5"/>${v ? `<circle class="hk-i" cx="${X0 + 14}" cy="${y + 14}" r="3.2"/>` : ''}` : '';
-    return `<g ${B(0.15 + n * 0.12)}${v || secim ? '' : ' opacity=".5"'}>${kutu(X0, y, W, 28, 8, v ? 'hk-p' : 'hk-z')}${sol}${yazi(X0 + (secim ? 28 : 8), y + 19, ad, { sinif: v ? 'hk-yazi' : 'hk-soluk', boy: sigdir(ad, 13, secim ? W - 34 : W - 42), agirlik: 700, hiza: 'start' })}${sag}</g>`; }).join('');
-  const halka = secim ? `<circle class="hk-cs" cx="${X0 + 14}" cy="96" r="13" fill="none" stroke-width="2.5" opacity=".8"/>` : `<circle class="hk-cs" cx="${X0 + W - 19}" cy="${96 + ilk * 34}" r="13" fill="none" stroke-width="2.5" opacity=".8"/>`;
-  return S(`<rect class="hk-tel" x="66" y="10" width="168" height="220" rx="24"/><rect class="hk-z" x="74" y="22" width="152" height="200" rx="14"/>${kutu(136, 14, 28, 5, 2.5, 'hk-u')}
-    ${yazi(X0, 48, 'Ayarlar', { sinif: 'hk-soluk', boy: 13, agirlik: 700, hiza: 'start' })}${kutu(X0, 56, 14, 14, 4, 'hk-v')}${yazi(X0 + 20, 68, 'Kiloa', { boy: 14, agirlik: 800, hiza: 'start' })}${sat}
-    <g ${B(0.7)}>${halka}</g>`);
-}
-// =====================================================================================================================
-// Anlatım cilası (Aralık 2026): her konunun kendi görsel dili. Kural: çizim kartın tek fikrini gösterir; bir çizim tek
-// anlamda kullanılır; kişisel sayılar çağırandan (hikayeler.js → calc.js, foods.js, kayıtlar) gelir. Veri yoksa çizim
-// "örnek" diye etiketlenir ve nötr renkte durur. Konu renkleri: kalori mezura sarısı, protein moru, su mavisi, uyku gece
-// laciverti, hareket yeşili, sağlık mercanı. Renkli zemin üstündeki yazı ust(renk) ile (kontrast ≥ 4,5).
-// =====================================================================================================================
+const EN = 352, BOY = 320, SOL = 12, IC = EN - 2 * SOL, ALT = BOY - 12;
 const f1 = (n) => Math.round(n * 10) / 10;
-const kutu = (x, y, w, h, rx, sinif, ek = '') => `<rect class="${sinif}" x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="${rx}"${ek}/>`;
-const ok = (x1, y1, x2, y2, sinif = 'hk-cs', g = 0) => {
-  const a = Math.atan2(y2 - y1, x2 - x1), u = 7;
-  const p = (d) => `${f1(x2 - Math.cos(a + d) * u)} ${f1(y2 - Math.sin(a + d) * u)}`;
-  return `<path ${B(g, sinif)} d="M${f1(x1)} ${f1(y1)} L${f1(x2)} ${f1(y2)} M${p(0.5)} L${f1(x2)} ${f1(y2)} L${p(-0.5)}" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+const kistir = (v, a, b) => Math.max(a, Math.min(b, v));
+
+// ---------- Sahne
+const sahneAdi = (ad) => (KISILI.includes(ad) ? `${ad}-${store.get()?.profil?.cinsiyet === 'k' ? 'k' : 'e'}` : ad);
+/** Sahnedeki işaretli nokta (tools/kart isaret()), tablo biriminde: [x, y] */
+const nokta = (sahne, ad, yedek = [EN / 2, 180]) => { const n = NOKTA[sahneAdi(sahne)]?.[ad]; return n ? [f1(n[0] * EN), f1(n[1] * BOY)] : yedek; };
+export const sahneYolu = (ad) => `img/kart/${sahneAdi(ad)}.webp`;
+const T = (sahne, ic = '') => {
+  const ad = sahneAdi(sahne);
+  return `<div class="hk-tablo" data-sahne="${ad}" style="--hk-sahne:${ZEMIN[ad] || '#24304f'}"><div class="hk-tablo-ic"><img class="hk-foto" src="img/kart/${ad}.webp" alt="" width="800" height="728" decoding="async">`
+    + `<svg class="hk-svg" viewBox="0 0 ${EN} ${BOY}" aria-hidden="true">${ic}</svg></div></div>`;
 };
-const isaretTik = (x, y, r = 11, renk = 'i') => `<circle class="${RENK[renk]}" cx="${f1(x)}" cy="${f1(y)}" r="${r}"/><polyline class="hk-cz" fill="none" stroke-width="${f1(r * 0.28)}" stroke-linecap="round" stroke-linejoin="round" points="${f1(x - r * 0.45)},${f1(y)} ${f1(x - r * 0.1)},${f1(y + r * 0.38)} ${f1(x + r * 0.48)},${f1(y - r * 0.36)}"/>`;
-const isaretCarpi = (x, y, r = 11) => `<circle class="hk-m" cx="${f1(x)}" cy="${f1(y)}" r="${r}"/><path class="hk-cz" d="M${f1(x - r * 0.38)} ${f1(y - r * 0.38)} L${f1(x + r * 0.38)} ${f1(y + r * 0.38)} M${f1(x + r * 0.38)} ${f1(y - r * 0.38)} L${f1(x - r * 0.38)} ${f1(y + r * 0.38)}" fill="none" stroke-width="${f1(r * 0.26)}" stroke-linecap="round"/>`;
-// Sayı + birim, sol ya da sağ hizalı (sayiYazi ortalar)
-const sayiHiza = (x, y, t, { sinif = 'hk-yazi', boy = 30, hiza = 'start' } = {}) => {
+/** Hazır bir tablonun sahnesini değiştirir (aynı bilgi katmanı, başka konu) */
+export const sahnede = (ad, html) => { const s = sahneAdi(ad); return html.replace(/data-sahne="[^"]*" style="[^"]*"/, `data-sahne="${s}" style="--hk-sahne:${ZEMIN[s] || '#24304f'}"`).replace(/img\/kart\/[^"]+\.webp/, `img/kart/${s}.webp`); };
+/** Yalnız sahne: resmin kendisi anlatıyor */
+export const sahne = (ad) => T(ad);
+
+// ---------- Yazı ve şekil
+const B = (g = 0, sinif = '') => `class="hk-belir${sinif ? ' ' + sinif : ''}" style="--g:${f1(g)}s"`;
+const yazi = (x, y, t, { sinif = 'hk-yazi', boy = 15, agirlik = 750, hiza = 'middle' } = {}) =>
+  `<text class="${sinif}" x="${f1(x)}" y="${f1(y)}" text-anchor="${hiza}" font-size="${boy}" font-weight="${agirlik}">${t}</text>`;
+const soluk = (x, y, t, o = {}) => yazi(x, y, t, { sinif: 'hk-soluk', boy: 13, agirlik: 600, ...o });
+// Büyük sayı + birim aynı satırda (birim kuralı): "1.950 kcal" → 1.950 büyük, kcal küçük ve soluk
+const SAYI_BIRIM = /^([~≈+−-]?[\d.,—]+)\s+(\S.*)$/;
+const birimBoy = (boy) => Math.max(13, Math.round(boy * 0.5));
+const sayiYazi = (x, y, t, { sinif = 'hk-yazi', boy = 30, hiza = 'middle' } = {}) => {
   const m = SAYI_BIRIM.exec(t);
-  if (!m) return yazi(x, y, t, { sinif, boy, hiza });
-  return `<text class="${sinif}" x="${x}" y="${y}" text-anchor="${hiza}" font-size="${boy}" font-weight="800">${m[1]}<tspan class="${birimSinif(sinif)}" font-size="${Math.max(13, Math.round(boy * 0.45))}" font-weight="650" dx="4">${m[2]}</tspan></text>`;
+  if (!m) return yazi(x, y, t, { sinif, boy, hiza, agirlik: 800 });
+  return `<text class="${sinif}" x="${f1(x)}" y="${f1(y)}" text-anchor="${hiza}" font-size="${boy}" font-weight="800">${m[1]}<tspan class="hk-birim" font-size="${birimBoy(boy)}" font-weight="650" dx="4">${m[2]}</tspan></text>`;
 };
-const saat2 = (h) => String(h).padStart(2, '0');
-
-// ---------- Besin ve nesne simgeleri (yerel koordinat, merkez 0,0, yaklaşık ±22)
-const IK = {
-  yumurta: '<ellipse class="hk-krem" cx="0" cy="2" rx="15" ry="19"/><ellipse class="hk-parla" cx="-5" cy="-6" rx="3.5" ry="5.5"/>',
-  ekmek: '<path class="hk-k" d="M-17 19 V-1 a17 16 0 1 1 34 0 V19 Z"/><path class="hk-krem" d="M-12 15 V0 a12 11 0 1 1 24 0 V15 Z"/>',
-  tamekmek: '<path class="hk-k" d="M-17 19 V-1 a17 16 0 1 1 34 0 V19 Z"/><path class="hk-y" d="M-12 15 V0 a12 11 0 1 1 24 0 V15 Z"/><g class="hk-k"><ellipse cx="-5" cy="2" rx="2.4" ry="1.6"/><ellipse cx="5" cy="-3" rx="2.4" ry="1.6"/><ellipse cx="2" cy="9" rx="2.4" ry="1.6"/><ellipse cx="-6" cy="11" rx="2.4" ry="1.6"/></g>',
-  elma: '<circle class="hk-m" cx="-6" cy="4" r="14"/><circle class="hk-m" cx="6" cy="4" r="14"/><rect class="hk-k" x="-1.5" y="-17" width="3" height="10" rx="1.5"/><ellipse class="hk-i" cx="8" cy="-13" rx="7" ry="3.5" transform="rotate(-25 8 -13)"/>',
-  tavuk: '<ellipse class="hk-k" cx="-5" cy="-5" rx="15" ry="12.5" transform="rotate(-38 -5 -5)"/><rect class="hk-krem" x="2" y="2" width="16" height="6" rx="3" transform="rotate(42 2 2)"/><circle class="hk-krem" cx="15" cy="17" r="4"/><circle class="hk-krem" cx="18.5" cy="12.5" r="4"/>',
-  balik: '<path class="hk-s" d="M-21 0 C-11 -14 9 -14 15 0 C9 14 -11 14 -21 0Z"/><path class="hk-s" d="M13 0 L24 -10 V10Z"/><circle class="hk-z" cx="-11" cy="-3" r="2.4"/>',
-  yogurt: '<path class="hk-s" d="M-21 -2 H21 A21 19 0 0 1 -21 -2Z"/><ellipse class="hk-krem" cx="0" cy="-2" rx="21" ry="6.5"/>',
-  pilav: '<path class="hk-u" d="M-21 3 H21 A21 17 0 0 1 -21 3Z"/><path class="hk-krem" d="M-18 3 C-15 -15 15 -15 18 3Z"/>',
-  patates: '<ellipse class="hk-y" cx="0" cy="0" rx="20" ry="14"/><g class="hk-k"><circle cx="-8" cy="-3" r="1.8"/><circle cx="5" cy="4" r="1.8"/><circle cx="9" cy="-5" r="1.8"/></g>',
-  findik: '<g class="hk-k"><circle cx="-9" cy="5" r="9"/><circle cx="9" cy="5" r="9"/><circle cx="0" cy="-9" r="9"/></g><g class="hk-y"><circle cx="-9" cy="0" r="4"/><circle cx="9" cy="0" r="4"/><circle cx="0" cy="-14" r="4"/></g>',
-  baklagil: '<path class="hk-u" d="M-21 3 H21 A21 17 0 0 1 -21 3Z"/><path class="hk-k" d="M-18 3 C-14 -13 14 -13 18 3Z"/><g class="hk-y"><circle cx="-8" cy="-3" r="2"/><circle cx="0" cy="-7" r="2"/><circle cx="7" cy="-2" r="2"/><circle cx="-2" cy="0" r="2"/></g>',
-  brokoli: '<rect class="hk-u" x="-4" y="2" width="8" height="18" rx="3"/><g class="hk-i"><circle cx="-10" cy="-2" r="9"/><circle cx="10" cy="-2" r="9"/><circle cx="0" cy="-10" r="10"/><circle cx="0" cy="2" r="8"/></g>',
-  salatalik: '<ellipse class="hk-i" cx="0" cy="0" rx="22" ry="10" transform="rotate(-20)"/><g class="hk-krem"><circle cx="-8" cy="2" r="1.6"/><circle cx="0" cy="-1" r="1.6"/><circle cx="8" cy="-4" r="1.6"/></g>',
-  kola: '<rect class="hk-m" x="-12" y="-19" width="24" height="40" rx="5"/><rect class="hk-u" x="-10" y="-23" width="20" height="6" rx="2"/><rect class="hk-krem" x="-12" y="-3" width="24" height="7"/>',
-  latte: '<path class="hk-krem" d="M-14 -14 H14 L11 20 H-11Z"/><rect class="hk-k" x="-16" y="-21" width="32" height="8" rx="3"/><rect class="hk-k" x="-12.5" y="0" width="25" height="9"/>',
-  cay: '<ellipse class="hk-u" cx="0" cy="21" rx="17" ry="4"/><path class="hk-m" d="M-9 -16 h18 q-3 9 1 17 q4 9 -2 18 h-16 q-6 -9 -2 -18 q4 -8 1 -17z"/>',
-  su: '<path class="hk-u" d="M-14 -19 h28 l-4 39 h-20 z"/><path class="hk-s" d="M-12 -6 h24 l-3 23 h-18 z"/>',
-  soda: '<path class="hk-s" d="M-5 -23 h10 v8 l6 6 v28 a4 4 0 0 1 -4 4 h-14 a4 4 0 0 1 -4 -4 v-28 l6 -6z"/><g class="hk-parla"><circle cx="-2" cy="4" r="2"/><circle cx="3" cy="-3" r="1.6"/><circle cx="1" cy="12" r="1.8"/></g>',
-  ayran: '<path class="hk-u" d="M-14 -19 h28 l-4 39 h-20 z"/><path class="hk-krem" d="M-12 -10 h24 l-3 27 h-18 z"/>',
-  kahve: '<path class="hk-u" d="M-16 -12 H12 V10 a10 10 0 0 1 -10 10 H-6 a10 10 0 0 1 -10 -10Z"/><path class="hk-cs" d="M12 -6 a8 8 0 0 1 0 14" fill="none" stroke-width="4"/><ellipse class="hk-k" cx="-2" cy="-12" rx="14" ry="3.5"/>',
-  meyvesuyu: '<rect class="hk-k" x="-13" y="-16" width="26" height="36" rx="3"/><path class="hk-k" d="M-13 -16 L0 -24 L13 -16Z"/><rect class="hk-u" x="4" y="-30" width="3" height="12" rx="1.5"/><circle class="hk-krem" cx="0" cy="4" r="7"/>',
-  tursu: '<rect class="hk-u" x="-15" y="-14" width="30" height="35" rx="7"/><rect class="hk-k" x="-13" y="-22" width="26" height="9" rx="3"/><g class="hk-i"><rect x="-9" y="-6" width="6" height="22" rx="3"/><rect x="2" y="-4" width="6" height="20" rx="3"/></g>',
-  sucuk: '<g class="hk-m"><circle cx="-10" cy="4" r="10"/><circle cx="9" cy="-5" r="10"/></g><g class="hk-krem"><circle cx="-12" cy="2" r="1.8"/><circle cx="-7" cy="7" r="1.8"/><circle cx="7" cy="-7" r="1.8"/><circle cx="12" cy="-2" r="1.8"/></g>',
-  cips: '<path class="hk-uy" d="M-15 -19 l5 3 5 -3 5 3 5 -3 5 3 l-3 37 h-19z"/><ellipse class="hk-krem" cx="0" cy="2" rx="7" ry="5"/>',
-  corba: '<path class="hk-u" d="M-21 0 H21 A21 18 0 0 1 -21 0Z"/><ellipse class="hk-k" cx="0" cy="0" rx="21" ry="6"/>',
-  zeytinyagi: '<path class="hk-y" d="M-4 -24 h8 v9 l7 9 v26 a4 4 0 0 1 -4 4 h-14 a4 4 0 0 1 -4 -4 v-26 l7 -9z"/><rect class="hk-i" x="-5" y="-27" width="10" height="5" rx="2"/>',
-  peynir: '<path class="hk-krem" d="M-19 -6 L15 -13 L20 9 L-14 15Z"/><g class="hk-u"><circle cx="-6" cy="2" r="2.6"/><circle cx="7" cy="-3" r="2"/></g>',
-  seker: '<rect class="hk-krem" x="-11" y="-11" width="22" height="22" rx="4"/>',
-  alev: '<path class="hk-m" d="M0 -22 C10 -8 17 0 17 9 A17 17 0 0 1 -17 9 C-17 -2 -9 -8 -5 -16 C-3 -9 0 -6 2 -5 C1 -11 -1 -16 0 -22Z"/><path class="hk-v" d="M0 1 C6 7 9 11 9 15 A9 9 0 0 1 -9 15 C-9 11 -6 7 0 1Z"/>',
-  damla: '<path class="hk-s" d="M0 -20 C11 -4 15 3 15 9 A15 15 0 0 1 -15 9 C-15 3 -11 -4 0 -20Z"/>',
-  kan: '<path class="hk-m" d="M0 -20 C11 -4 15 3 15 9 A15 15 0 0 1 -15 9 C-15 3 -11 -4 0 -20Z"/>',
-  ay: '<circle class="hk-y" cx="0" cy="0" r="15"/><circle class="hk-gece" cx="7" cy="-5" r="13"/>',
-  gunes: '<circle class="hk-v" cx="0" cy="0" r="11"/><g class="hk-v"><rect x="-1.5" y="-21" width="3" height="6" rx="1.5"/><rect x="-1.5" y="15" width="3" height="6" rx="1.5"/><rect x="-21" y="-1.5" width="6" height="3" rx="1.5"/><rect x="15" y="-1.5" width="6" height="3" rx="1.5"/></g>',
-  dambil: '<g class="hk-on-ic"><rect x="-17" y="-10" width="7" height="20" rx="2"/><rect x="10" y="-10" width="7" height="20" rx="2"/><rect x="-21" y="-6" width="4" height="12" rx="1.5"/><rect x="17" y="-6" width="4" height="12" rx="1.5"/><rect x="-10" y="-2.5" width="20" height="5" rx="2"/></g>',
-  kalemIc: '<g class="hk-on-ic" transform="rotate(-40)"><rect x="-4.5" y="-18" width="9" height="26" rx="2"/><path d="M-4.5 10 L4.5 10 L0 18Z"/></g>',
-  izIc: '<g class="hk-on-ic"><ellipse cx="-5" cy="6" rx="5" ry="8"/><ellipse cx="6" cy="-6" rx="5" ry="8"/></g>',
-  tikIc: '<polyline class="hk-c-on" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" points="-9,0 -3,7 10,-7"/>',
-  tarti: '<rect class="hk-p" x="-20" y="-16" width="40" height="34" rx="9"/><rect class="hk-z" x="-12" y="-11" width="24" height="9" rx="3"/><g class="hk-u"><rect x="-14" y="2" width="11" height="12" rx="4"/><rect x="3" y="2" width="11" height="12" rx="4"/></g>',
-  mezura: '<circle class="hk-v" cx="-8" cy="0" r="13"/><circle class="hk-z" cx="-8" cy="0" r="4.5"/><rect class="hk-v2" x="-8" y="6" width="30" height="7" rx="1.5"/>',
-  kalem: '<g transform="rotate(-40)"><rect class="hk-v" x="-5" y="-20" width="10" height="30" rx="2"/><path class="hk-krem" d="M-5 10 L5 10 L0 20Z"/><rect class="hk-m" x="-5" y="-24" width="10" height="6" rx="2"/></g>',
-};
-const ik = (ad, x, y, s = 1) => `<g transform="translate(${f1(x)} ${f1(y)})${s !== 1 ? ` scale(${s})` : ''}">${IK[ad] || ''}</g>`;
-export const IKONLAR = Object.keys(IK);
-
-// Sığmayan kısa ad iki satıra (ortadaki boşluktan) bölünür
-const ikiSatir = (t, en) => {
-  if (gen(t, 13) <= en || !t.includes(' ')) return [t];
+// Yazı genişliği tahmini (Onest; harf ve rakam ortalaması), sığdırma için yeterli; denetim araçta
+const gen = (t, boy) => String(t).length * boy * 0.57;
+const sayiGen = (t, boy) => { const m = SAYI_BIRIM.exec(t); return m ? gen(m[1], boy) + 4 + gen(m[2], birimBoy(boy)) : gen(t, boy); };
+const sigdir = (t, boy, en, enAz = 12.5) => kistir(Math.floor((en / (String(t).length * 0.57)) * 2) / 2, enAz, boy);
+const sayiSigdir = (t, boy, en) => { let b = boy; while (b > 14 && sayiGen(t, b) > en) b -= 1; return b; };
+const ikiSatir = (t, boy, en) => {
+  if (gen(t, boy) <= en || !t.includes(' ')) return [t];
   const b = [...t.matchAll(/ /g)].map((m) => m.index).sort((a, c) => Math.abs(a - t.length / 2) - Math.abs(c - t.length / 2))[0];
   return [t.slice(0, b), t.slice(b + 1)];
 };
-// Porsiyon karoları: [{ ik, ad, deger }] (2–4); değer foods.js'ten. renk: değer yazısının konusu (v kalori, pr protein…)
-export function porsiyonlar(liste, { renk = 'v', alt = '' } = {}) {
-  const l = liste.slice(0, 4), n = l.length, ara = 10, W = (268 - (n - 1) * ara) / n;
-  return S(l.map((p, i) => {
-    const x = 16 + i * (W + ara), cx = x + W / 2;
-    const boy = Math.max(15, Math.min(22, Math.floor((W - 14) / (String(p.deger).length * 0.58))));
-    return `<g ${B(i * 0.2)}>${kutu(x, 30, W, 176, 18, 'hk-p')}${ik(p.ik, cx, 84, n > 3 ? 1.05 : 1.25)}
-      ${ikiSatir(p.ad, W - 12).map((t, j, l) => yazi(f1(cx), 146 + (j - (l.length - 1)) * 17, t, { sinif: 'hk-soluk', boy: sigdir(t, 14, W - 12), agirlik: 700 })).join('')}${sayiYazi(f1(cx), 182, p.deger, { sinif: `hk-t-${renk}`, boy })}</g>`;
-  }).join(''), { alt });
-}
+const ondalikYaz = (v) => (Math.round(v * 10) / 10).toLocaleString('tr-TR');
+const saat2 = (h) => String(h).padStart(2, '0');
+const GUN_AD = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'], HAFTA = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+const gunAd = (a) => GUN_AD[new Date(`${a}T12:00:00`).getDay()];
+// Konu renkleri: v kalori sarısı, i yeşil (iyi, hareket), m mercan (dikkat), s su mavisi, pr protein moru, y yağ, k karbonhidrat,
+// u nötr, gece uyku; yy / ys / yt kalori yoğunluğu noktaları. Koyu plakada okunan parlak tonlar (css .hk-tablo).
+const RENK = { v: 'hk-v', i: 'hk-i', m: 'hk-m', s: 'hk-s', sd: 'hk-s', pr: 'hk-pr', y: 'hk-y', k: 'hk-k', u: 'hk-u', gece: 'hk-gece', v2: 'hk-v', p: 'hk-u', yy: 'hk-yog-yesil', ys: 'hk-yog-sari', yt: 'hk-yog-turuncu' };
+const tRenk = (r) => ({ v: 'hk-t-v', v2: 'hk-t-v', i: 'hk-t-i', m: 'hk-t-m', s: 'hk-t-s', sd: 'hk-t-s', pr: 'hk-t-pr', gece: 'hk-t-pr' }[r] || 'hk-yazi');
 
-// Besin etiketi (paket arkasındaki tablo): satırlar [[ad, değer]], vurgulanan satır renkli
+const kutu = (x, y, w, h, rx, sinif, ek = '') => `<rect class="${sinif}" x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" rx="${rx}"${ek}/>`;
+const plaka = (x, y, w, h, rx = 16) => kutu(x, y, w, h, rx, 'hk-p');
+const oval = (cx, cy, r, sinif, ek = '') => `<circle class="${sinif}" cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}"${ek}/>`;
+const cizgi = (d, renk, { uz = 420, en = 4.5, ek = '' } = {}) => `<path class="hk-dol hk-c${renk}" style="--uz:${uz};--son:0" d="${d}" fill="none" stroke-width="${en}" stroke-linecap="round" stroke-linejoin="round"${ek}/>`;
+const kesik = (x1, y1, x2, y2, renk = 's', en = 2.5) => `<line class="hk-c${renk}" x1="${f1(x1)}" x2="${f1(x2)}" y1="${f1(y1)}" y2="${f1(y2)}" stroke-width="${en}" stroke-dasharray="6 5"/>`;
+const ok = (x1, y1, x2, y2, sinif = 'hk-cn', g = 0, en = 3) => {
+  const a = Math.atan2(y2 - y1, x2 - x1), u = 7, p = (d) => `${f1(x2 - Math.cos(a + d) * u)} ${f1(y2 - Math.sin(a + d) * u)}`;
+  return `<path ${B(g, sinif)} d="M${f1(x1)} ${f1(y1)} L${f1(x2)} ${f1(y2)} M${p(0.55)} L${f1(x2)} ${f1(y2)} L${p(-0.55)}" fill="none" stroke-width="${en}" stroke-linecap="round" stroke-linejoin="round"/>`;
+};
+const isaretTik = (x, y, r = 11, renk = 'i') => `${oval(x, y, r, RENK[renk])}<polyline class="hk-cz" fill="none" stroke-width="${f1(r * 0.28)}" stroke-linecap="round" stroke-linejoin="round" points="${f1(x - r * 0.45)},${f1(y)} ${f1(x - r * 0.1)},${f1(y + r * 0.38)} ${f1(x + r * 0.48)},${f1(y - r * 0.36)}"/>`;
+const isaretCarpi = (x, y, r = 11) => `${oval(x, y, r, 'hk-m')}<path class="hk-cz" d="M${f1(x - r * 0.38)} ${f1(y - r * 0.38)} L${f1(x + r * 0.38)} ${f1(y + r * 0.38)} M${f1(x + r * 0.38)} ${f1(y - r * 0.38)} L${f1(x - r * 0.38)} ${f1(y + r * 0.38)}" fill="none" stroke-width="${f1(r * 0.26)}" stroke-linecap="round"/>`;
+
+// ---------- Kalıplar
+/** Alt panel: tablonun altına oturan geniş plaka; ic(y0) içeriği çizer */
+const altPanel = (h, ic, { g = 0, x = SOL, w = IC } = {}) => { const y = ALT - h; return `<g ${B(g)}>${plaka(x, y, w, h, 18)}</g>${ic(y, x, w)}`; };
+/** Duvar paneli: duvarı boş sahnelerde (grafik-*) grafik yukarıda asılı durur */
+const duvar = (ic, { h = 132, y = 76 } = {}) => `<g ${B(0)}>${plaka(SOL, y, IC, h, 18)}</g>${ic(y, h)}`;
+/** Küçük etiket: tek ya da iki satır; ust büyük, alt soluk. cx: orta nokta, y: üst kenar */
+function cipOlcu(cx, ust, alt, { boy = 17, en = 0, enCok = 330, isaret = '' } = {}) {
+  const b = sayiSigdir(ust, boy, enCok - 24), ek = isaret ? 26 : 0, w = kistir(Math.max(en, sayiGen(ust, b) + 24 + ek, alt ? gen(alt, 13) + 22 + ek : 0), 44, enCok);
+  return { b, ek, w, h: alt ? 46 : 32, x: kistir(cx - w / 2, 8, EN - 8 - w) };
+}
+function cip(cx, y, ust, alt = '', { renk = null, g = 0.2, isaret = '', ...o } = {}) {
+  const { b, ek, w, h, x } = cipOlcu(cx, ust, alt, { ...o, isaret }), m = x + w / 2 + ek / 2;
+  return `<g ${B(g)}>${plaka(x, y, w, h, 14)}${isaret === 'tik' ? isaretTik(x + 20, y + h / 2, 10) : isaret === 'carpi' ? isaretCarpi(x + 20, y + h / 2, 10) : ''}${sayiYazi(m, y + (alt ? 21 : 16 + b * 0.35), ust, { sinif: tRenk(renk), boy: b })}${alt ? soluk(m, y + 38, alt, { boy: sigdir(alt, 13, w - 16 - ek) }) : ''}</g>`;
+}
+/** Sahnedeki bir noktayı gösteren etiket: nokta, ince çizgi, etiket */
+function cagri([ax, ay], cx, y, ust, alt = '', o = {}) {
+  // Çizgi etiketin ortasına bakar, kenarında biter (yarı saydam plakanın altından görünmez)
+  const { w, h, x } = cipOlcu(cx, ust, alt, o), mx = x + w / 2, my = y + h / 2, k = Math.max(0, 1 - Math.min(w / 2 / Math.max(1e-6, Math.abs(ax - mx)), h / 2 / Math.max(1e-6, Math.abs(ay - my)))), bx = ax + (mx - ax) * k, yb = ay + (my - ay) * k;
+  return `<g ${B(o.g ?? 0.2)}><path class="hk-cn" d="M${f1(ax)} ${f1(ay)} L${f1(bx)} ${f1(yb)}" fill="none" stroke-width="2"/>${oval(ax, ay, 5, 'hk-n')}${oval(ax, ay, 9, 'hk-cn', ' fill="none" stroke-width="1.5" opacity=".7"')}</g>${cip(cx, y, ust, alt, o)}`;
+}
+/** Nesnelerin altına dizilen etiketler: [{ x, ust, alt, renk, isaret }] eşit genişlikte */
+function siraEtiket(l, { y = null, boy = 18, bar = false } = {}) {
+  const n = l.length, xs = l.map((p) => p.x).filter((x) => x != null), ara = Math.min(...xs.slice(1).map((x, i) => x - xs[i]), 999), W = Math.min(150, (IC - (n - 1) * 8) / n, ara - 6), h = bar ? 62 : 50, y0 = y ?? ALT - h, mx = Math.max(...l.map((p) => p.oran || 0), 1e-9), uz = l.some((p) => ikiSatir(p.alt || '', 12.5, W - 10).length > 1) ? 14 : 0;
+  return l.map((p, i) => {
+    const x = kistir((p.x ?? SOL + W / 2 + i * (W + 8)) - W / 2, 8, EN - 8 - W), cx = x + W / 2, b = sayiSigdir(p.ust, boy, W - 14), alt = ikiSatir(p.alt || '', 12.5, W - 10);
+    const kay = uz && alt.length < 2 ? 7 : 0; // eşit yükseklik: tek satırlı etiket ortalanır
+    return `<g ${B(0.15 + i * 0.15)}>${plaka(x, y0 - uz, W, h + uz, 14)}${bar ? kutu(x + 10, y0 + h - 14, W - 20, 6, 3, 'hk-z') + kutu(x + 10, y0 + h - 14, Math.max(6, (W - 20) * ((p.oran || 0) / mx)), 6, 3, RENK[p.renk] || 'hk-v') : ''}
+      ${sayiYazi(cx, y0 - uz + 23 + (alt[0] ? kay : 13 + uz / 2), p.ust, { sinif: tRenk(p.renk), boy: b })}${alt.map((t, j) => soluk(cx, y0 - uz + 40 + kay + j * 14, t, { boy: sigdir(t, 13, W - 8), agirlik: 650 })).join('')}${p.isaret === 'tik' ? isaretTik(x + W - 6, y0 - uz + 2, 11) : p.isaret === 'carpi' ? isaretCarpi(x + W - 6, y0 - uz + 2, 11) : ''}</g>`;
+  }).join('');
+}
+/** Büyük sayı plakası (sol altta ya da istenen köşede) */
+function buyukSayi(ust, alt = '', { renk = 'v', x = null, y = null, boy = 34, sag = false, g = 0.2, orta = false } = {}) {
+  const b = sayiSigdir(ust, boy, IC - 30), w = kistir(Math.max(sayiGen(ust, b) + 34, alt ? gen(alt, 13.5) + 32 : 0), 90, IC), h = (alt ? 70 : 54) + Math.max(0, b - 32);
+  const X = x ?? (orta ? (EN - w) / 2 : sag ? EN - SOL - w : SOL), Y = y ?? ALT - h;
+  return `<g ${B(g)}>${plaka(X, Y, w, h, 18)}${sayiYazi(X + w / 2, Y + 14 + b * 0.72, ust, { sinif: tRenk(renk), boy: b })}${alt ? soluk(X + w / 2, Y + h - 13, alt, { boy: sigdir(alt, 13.5, w - 18) }) : ''}</g>`;
+}
+/** Uygulama ekranından bir parça: sahnenin üstünde duran kart. satirlar: [[ad, değer, renk?, tik?]] */
+function arayuz(baslik, satirlar, { dugme = '', y = null, x = 34, w = 284, ust = '', arama = false, ek = null, ekran = false } = {}) {
+  const sh = 36, h = (baslik ? 40 : 12) + satirlar.length * (sh + 6) + (dugme ? 48 : 6), y0 = y ?? ALT - h;
+  const s0 = y0 + (baslik ? 40 : 12);
+  const sol = arama ? `<circle class="hk-cn" cx="${x + 23}" cy="${y0 + 20}" r="6" fill="none" stroke-width="2.6"/><path class="hk-cn" d="M${x + 27.5} ${y0 + 24.5} l5 5" stroke-width="2.6" stroke-linecap="round"/>` : '';
+  return `<g ${B(0.05)}>${ekran ? '' : plaka(x, y0, w, h, 20)}${baslik ? `${sol}${yazi(x + (sol ? 42 : 18), y0 + 27, baslik, { boy: 16, agirlik: 800, hiza: 'start' })}${ust ? soluk(x + w - 18, y0 + 27, ust, { hiza: 'end', boy: 13.5, agirlik: 700 }) : ''}` : ''}</g>
+    ${satirlar.map(([a, d, r, t], i) => { const yy = s0 + i * (sh + 6), da = d ? sayiGen(d, 14.5) + 12 : 0, on = r === 'sec';
+      return `<g ${B(0.15 + i * 0.12)}>${kutu(x + 10, yy, w - 20, sh, 12, on ? 'hk-v' : 'hk-z')}${t === true ? isaretTik(x + 30, yy + sh / 2, 9) : t === false ? `${oval(x + 30, yy + sh / 2, 8.5, 'hk-cs', ' fill="none" stroke-width="2" stroke-dasharray="3.5 3"')}` : ''}${yazi(x + (t != null ? 48 : 24), yy + 23, a, { sinif: on ? 'hk-on' : 'hk-yazi', boy: sigdir(a, 14.5, w - 48 - (t != null ? 24 : 0) - da), agirlik: 700, hiza: 'start' })}${d ? yazi(x + w - 24, yy + 23, d, { sinif: on ? 'hk-on' : r ? tRenk(r) : 'hk-soluk', boy: sigdir(d, 14.5, 120), agirlik: 700, hiza: 'end' }) : ''}</g>`; }).join('')}
+    ${ek ? ek(s0, x, w) : ''}${dugme ? `<g ${B(0.55)}>${kutu(x + 10, y0 + h - 46, w - 20, 36, 18, 'hk-v')}${yazi(x + w / 2, y0 + h - 23, dugme, { sinif: 'hk-on', boy: sigdir(dugme, 15, w - 50), agirlik: 800 })}</g>` : ''}`;
+}
+/** Büyük telefonun ekranı: çerçeve sahnede, içindeki arayüz burada. İçerik kısaysa (y0: üst kenarı) üstü soluk satırlarla dolar. */
+const TELEFON = ['telefon', 'telefon-mutfak', 'telefon-saglik'];
+const ekranYeri = (sahne) => { const a = nokta(sahne, 'a'), b = nokta(sahne, 'b'); return { x: a[0], y: a[1], w: b[0] - a[0] }; };
+function ekranZemin(sahne, y0) {
+  const { x, y, w } = ekranYeri(sahne), bos = []; for (let k = y0 - 38; k > y + 24; k -= 38) bos.push(k);
+  return `<path class="hk-ekran" d="M${x} ${BOY + 40} V${y + 28} a28 28 0 0 1 28 -28 H${x + w - 28} a28 28 0 0 1 28 28 V${BOY + 40} Z"/>${kutu(EN / 2 - 22, y + 9, 44, 7, 3.5, 'hk-z')}${bos.map((k, i) => kutu(x + 10, k, i % 2 ? (w - 20) * 0.62 : w - 20, 30, 12, 'hk-z', ` opacity="${f1(0.5 - i * 0.12)}"`)).join('')}`;
+}
+function telefonda(sahne, baslik, satirlar, o = {}, ek = '') {
+  const { x, w } = ekranYeri(sahne), h = (baslik ? 40 : 12) + satirlar.length * 42 + (o.dugme ? 48 : 6);
+  return T(sahne, `${ekranZemin(sahne, ALT - h)}${arayuz(baslik, satirlar, { ...o, x, w, ekran: true })}${ek}`);
+}
+const dokunus = (x, y, g = 0.8) => `<g ${B(g)}>${oval(x, y, 17, 'hk-cn', ' fill="none" stroke-width="2.5" opacity=".85"')}${oval(x, y, 10, 'hk-n', ' opacity=".45"')}</g>`;
+/** Yatay çubuk satırları: [{ ad, deger, oran, renk, golge }] */
+const cubukSatir = (l, y, { x = SOL + 16, w = IC - 32, ara = 38, kalin = 12 } = {}) => {
+  const mx = Math.max(...l.map((s) => Math.max(s.oran, s.golge || 0)), 1e-9);
+  return l.map((s, i) => { const yy = y + i * ara; return `<g ${B(0.15 + i * 0.15)}>${yazi(x, yy, s.ad, { boy: sigdir(s.ad, 14, w * 0.62), agirlik: 700, hiza: 'start' })}${s.deger ? sayiYazi(x + w, yy, s.deger, { sinif: tRenk(s.renk), boy: 16, hiza: 'end' }) : ''}
+    ${kutu(x, yy + 7, w, kalin, kalin / 2, 'hk-z')}${s.golge ? kutu(x, yy + 7, w * (s.golge / mx), kalin, kalin / 2, 'hk-u', ' opacity=".55"') : ''}${kutu(x, yy + 7, Math.max(8, w * (s.oran / mx)), kalin, kalin / 2, RENK[s.renk] || 'hk-v')}</g>`; }).join('');
+};
+/** Çizgi grafiği yardımcıları: değerleri kutuya yerleştirir */
+const olcek = (l, { x, y, w, h, lo = Math.min(...l), hi = Math.max(...l) }) => { const X = (i) => x + (i / Math.max(1, l.length - 1)) * w, Y = (v) => y + ((hi - v) / Math.max(1e-9, hi - lo)) * h; return { X, Y, d: l.map((v, i) => `${i ? 'L' : 'M'}${f1(X(i))} ${f1(Y(v))}`).join(' ') }; };
+// Yumuşak eğri (Catmull-Rom → kübik)
+const egri = (p) => p.map(([x, y], i) => { if (!i) return `M${f1(x)} ${f1(y)}`; const a = p[Math.max(0, i - 2)], b = p[i - 1], c = p[i], d = p[Math.min(p.length - 1, i + 1)];
+  return `C${f1(b[0] + (c[0] - a[0]) / 6)} ${f1(b[1] + (c[1] - a[1]) / 6)} ${f1(c[0] - (d[0] - b[0]) / 6)} ${f1(c[1] - (d[1] - b[1]) / 6)} ${f1(x)} ${f1(y)}`; }).join(' ');
+const golge = (d, x0, x1, taban, renk) => `<path class="${RENK[renk]}" d="${d} L${f1(x1)} ${taban} L${f1(x0)} ${taban} Z" opacity=".16"/>`;
+
+// ================================ Besin ve öğün
+/** Sahnedeki nesnelerin altına etiket: liste sırası sahnedeki a, b, c… noktalarıyla aynı */
+const uclu = (sahne, noktalar, l, o = {}) => T(sahne, siraEtiket(l.map((p, i) => ({ x: nokta(sahne, noktalar[i])[0], ...p })), o));
+
+/** Alışkın olunan porsiyonlar: [{ ad, deger, oran? }] (2–4); değer foods.js'ten */
+export function porsiyonlar(liste, { renk = 'v', sahne = 'kcal-uclu', noktalar = ['a', 'b', 'c', 'd'] } = {}) {
+  return uclu(sahne, noktalar, liste.slice(0, 4).map((p) => ({ ust: p.deger, alt: p.ad, renk, oran: p.oran })), { bar: liste.some((p) => p.oran != null) });
+}
+/** Sahnenin işaretli yerlerini gösteren etiketler: [[nokta adı ya da [x, y], cx, y, üst, alt, renk]] */
+export const gosterge = (sahne, l) => T(sahne, l.map(([n, cx, y, ust, alt = '', renk = null], i) => cagri(Array.isArray(n) ? n : nokta(sahne, n), cx, y, ust, alt, { renk, g: 0.15 + i * 0.2 })).join(''));
+
+// Paketin arkasındaki besin değerleri tablosu, ekmeğin yanında; "Enerji" satırı vurgulu
 export function etiket(satirlar, { vurgu = 0, ust0 = 'Besin değerleri', alt0 = '100 g için' } = {}) {
-  return S(`${kutu(62, 14, 176, 212, 12, 'hk-kagit')}${yazi(76, 42, ust0, { sinif: 'hk-on-kagit', boy: 16, agirlik: 800, hiza: 'start' })}
-    ${yazi(76, 62, alt0, { sinif: 'hk-kagit-soluk', boy: 13, agirlik: 650, hiza: 'start' })}<rect class="hk-kagit-cizgi" x="72" y="70" width="156" height="4" rx="1"/>
-    ${satirlar.slice(0, 4).map(([ad, d], i) => {
-    const y = 80 + i * 34, v = i === vurgu;
-    return `<g ${B(0.2 + i * 0.15)}>${v ? kutu(68, y, 164, 30, 8, 'hk-v') : `<rect class="hk-kagit-cizgi" x="72" y="${y + 31}" width="156" height="1.5"/>`}
-      ${yazi(78, y + 21, ad, { sinif: v ? ust('v') : 'hk-on-kagit', boy: 15, agirlik: v ? 800 : 650, hiza: 'start' })}${yazi(222, y + 21, d, { sinif: v ? ust('v') : 'hk-on-kagit', boy: 15, agirlik: 800, hiza: 'end' })}</g>`;
-  }).join('')}`);
+  const x = 178, y = 84, w = 162, sh = 30;
+  return T('etiket-ekmek', `<g ${B(0.1)}>${kutu(x, y, w, 62 + satirlar.length * sh, 12, 'hk-kagit')}${yazi(x + 14, y + 25, ust0, { sinif: 'hk-on-kagit', boy: 15, agirlik: 800, hiza: 'start' })}${yazi(x + 14, y + 42, alt0, { sinif: 'hk-kagit-soluk', boy: 12.5, agirlik: 600, hiza: 'start' })}${kutu(x + 12, y + 49, w - 24, 3.5, 1, 'hk-on-kagit')}</g>
+    ${satirlar.slice(0, 4).map(([ad, d], i) => { const yy = y + 56 + i * sh, v = i === vurgu; return `<g ${B(0.25 + i * 0.12)}>${v ? kutu(x + 7, yy, w - 14, 27, 8, 'hk-v') : kutu(x + 12, yy + 28, w - 24, 1, 0, 'hk-kagit-cizgi')}${yazi(x + 14, yy + 18.5, ad, { sinif: v ? 'hk-on' : 'hk-on-kagit', boy: 13, agirlik: v ? 800 : 600, hiza: 'start' })}${yazi(x + w - 14, yy + 18.5, d, { sinif: v ? 'hk-on' : 'hk-on-kagit', boy: 13, agirlik: 800, hiza: 'end' })}</g>`; }).join('')}`);
 }
-
-// Terazi: giren (besin) ve harcanan (alev); harcanan ağır basar = açık
-export function terazi() {
-  const a = 8 * Math.PI / 180, yL = 74 - 92 * Math.tan(a), yR = 74 + 92 * Math.tan(a);
-  const kefe = (x, y, ic, ad, g) => `<g ${B(g)}><path class="hk-iz-c" d="M${x - 26} ${f1(y + 40)} L${x} ${f1(y)} L${x + 26} ${f1(y + 40)}" fill="none" stroke-width="2"/>
-    <path class="hk-p" d="M${x - 34} ${f1(y + 40)} H${x + 34} A34 16 0 0 1 ${x - 34} ${f1(y + 40)}Z"/>${ic(f1(y + 26))}${yazi(x, f1(y + 82), ad, { boy: 15, agirlik: 750 })}</g>`;
-  return S(`${kutu(146, 72, 8, 116, 3, 'hk-u')}${kutu(104, 186, 92, 14, 7, 'hk-u')}
-    <rect class="hk-p" x="56" y="70" width="188" height="8" rx="4" transform="rotate(8 150 74)"/><circle class="hk-u" cx="150" cy="74" r="8"/>
-    ${kefe(58, yL, (y) => ik('ekmek', 46, y, 0.62) + ik('elma', 72, y, 0.6), 'giren', 0.2)}${kefe(242, yR, (y) => ik('alev', 242, y - 2, 0.8), 'harcanan', 0.35)}`);
+// Halka tabağın kendisi: oran dolar; ortada büyük sayı, birimi altında
+export function halka(oran, renk = 'v', buyuk = '', kucuk = '', { sahne = 'butce-tabak' } = {}) {
+  const [cx, cy] = nokta(sahne, 'm'), y = cy + 8, o = kistir(oran || 0, 0, 1), m = SAYI_BIRIM.exec(buyuk), ana = m ? m[1] : buyuk, boy = sigdir(ana, 34, 96, 16);
+  return T(sahne, `<g ${B(0)}><ellipse class="hk-p" cx="${cx}" cy="${y}" rx="78" ry="73"/></g><ellipse class="hk-iz" cx="${cx}" cy="${y}" rx="91" ry="86" fill="none" stroke-width="14"/>
+    <ellipse class="hk-dol hk-c${renk}" pathLength="100" style="--uz:100;--son:${f1(100 * (1 - o))}" cx="${cx}" cy="${y}" rx="91" ry="86" fill="none" stroke-width="14" stroke-linecap="${o > 0 ? 'round' : 'butt'}" transform="rotate(-90 ${cx} ${y})"${o ? '' : ' opacity="0"'}/>
+    <g ${B(0.2)}><text class="hk-yazi" x="${cx}" y="${f1(y + 2)}" text-anchor="middle" font-size="${boy}" font-weight="800">${ana}${m ? `<tspan class="hk-birim" x="${cx}" dy="20" font-size="14.5" font-weight="650">${m[2]}</tspan>` : ''}</text>${kucuk ? soluk(cx, y + 42, kucuk, { boy: sigdir(kucuk, 13.5, 104, 11.5), agirlik: 700 }) : ''}</g>`);
 }
-
-// Öğün kaydı (Öğünler ekranındaki gibi): başlık, satırlar [[ad, kcal]], toplam ve ekleme satırı
-export function kayitListesi(baslik, satirlar) {
-  const toplam = satirlar.reduce((t, [, k]) => t + k, 0);
-  return S(`${kutu(34, 18, 232, 206, 20, 'hk-p')}${yazi(52, 50, baslik, { boy: 16, agirlik: 800, hiza: 'start' })}${yazi(248, 50, `${sayi(toplam)} kcal`, { sinif: 'hk-t-v', boy: 15, agirlik: 800, hiza: 'end' })}
-    ${satirlar.slice(0, 2).map(([ad, k], i) => `<g ${B(0.2 + i * 0.2)}>${kutu(46, 66 + i * 46, 208, 38, 11, 'hk-z')}${yazi(60, 90 + i * 46, ad, { boy: 15, agirlik: 700, hiza: 'start' })}${yazi(240, 90 + i * 46, `${sayi(k)} kcal`, { sinif: 'hk-soluk', boy: 14, agirlik: 700, hiza: 'end' })}</g>`).join('')}
-    <g ${B(0.7)}>${kutu(46, 162, 208, 44, 14, 'hk-v')}<path class="hk-cz" d="M70 184 h14 M77 177 v14" stroke-width="3" stroke-linecap="round"/>${yazi(96, 190, 'yemek ekle', { sinif: ust('v'), boy: 15, agirlik: 800, hiza: 'start' })}</g>`);
+// Tabak: dilimler gerçek tabakta; [{ oran, renk, ad }] payıyla birlikte
+export function tabak(dilimler = null) {
+  if (!dilimler) return gosterge('tabak-kurali', [['sebze', 74, 232, '½ sebze', '', 'i'], ['protein', 282, 80, '¼ protein', '', 'pr'], ['tahil', 270, 244, '¼ tahıl', '', 'v']]);
+  const yer = [['salata', 78, 226], ['et', 262, 82], ['tadim', 262, 244]];
+  return gosterge('once-salata', dilimler.map((d, i) => [...yer[i], d.ad, '', d.renk]));
 }
-
-// Tek büyük bardak: bugün içilen / hedef (ml), yanında ölçek çizgileri
-export function bardak(icilen, hedef) {
-  const o = Math.max(0, Math.min(1, hedef ? icilen / hedef : 0));
-  const ust0 = 34, alt0 = 206, H = alt0 - ust0;
-  const xL = (y) => 104 + ((y - ust0) / H) * 12, xR = (y) => 200 - ((y - ust0) / H) * 12;
-  const yS = alt0 - 6 - o * (H - 14);
-  const su = o > 0 ? `<path ${B(0.2, 'hk-s')} d="M${f1(xL(yS) + 6)} ${f1(yS)} H${f1(xR(yS) - 6)} L${f1(xR(alt0 - 6) - 4)} ${alt0 - 6} H${f1(xL(alt0 - 6) + 4)}Z"/>` : '';
-  const cizgi = [0.5, 1].map((k) => { const y = alt0 - 6 - k * (H - 14); return `<rect class="hk-iz-d" x="${f1(xR(y) + 8)}" y="${f1(y - 1)}" width="12" height="2.5" rx="1"/>${yazi(f1(xR(y) + 26), f1(y + 5), `${ondalikYaz((hedef * k) / 1000)} L`, { sinif: 'hk-soluk', boy: 13, agirlik: 650, hiza: 'start' })}`; }).join('');
-  return S(`<path class="hk-p" d="M104 ${ust0} H200 L188 ${alt0} H116Z"/>${su}${cizgi}
-    ${sayiYazi(52, 118, `${ondalikYaz(icilen / 1000)} L`, { sinif: 'hk-t-s', boy: 26 })}${yazi(52, 142, 'bugün', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}`, { alt: 'çizgi: günlük hedefin' });
+export const tabakSimge = () => T('protein-ogun', cip(EN / 2, 262, 'Tartı yok, sayı yok', 'göz kararı yeter', { boy: 17 }));
+// İki tabak: tam tahıl ve sebze, beyaz un ve şeker; altında tokluk süresi
+export function ikiTabak() {
+  return uclu('iki-tabak', ['a', 'b'], [{ ust: 'uzun tok tutar', alt: 'tam tahıl, sebze', renk: 'i', oran: 0.9 }, { ust: 'çabuk acıktırır', alt: 'beyaz un, şeker', renk: 'm', oran: 0.35 }], { bar: true, boy: 16 });
 }
-
-// Su gün içine yayılır: 08–22 arası iki saatte bir bardak
-export function suGunu(hedef) {
-  const n = 8, bardakMl = Math.round(hedef / n / 10) * 10;
-  const x = (i) => 32 + i * 33.7;
-  return S(`<rect class="hk-iz-d" x="20" y="152" width="260" height="3" rx="1.5"/>
-    ${Array.from({ length: n }, (_, i) => `<g ${B(i * 0.1)}>${ik('su', x(i), 120, 0.72)}${yazi(f1(x(i)), 178, saat2(8 + i * 2), { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}</g>`).join('')}
-    ${yazi(150, 62, `${n} × ${sayi(bardakMl)} ml`, { boy: 20, agirlik: 800 })}`, { alt: `toplam ≈ ${ondalikYaz(hedef / 1000)} L` });
+// El ölçüsü: gerçek el, elin gösterdiği miktar
+export function el(tip = 'avuc-ici') {
+  const [s, ust, alt] = { 'avuc-ici': ['el-avuc', '100–120 g', 'et, tavuk, balık'], yumruk: ['el-yumruk', '1 bardak', 'pilav, makarna'], avuc: ['el-dolu', '30 g', 'kuruyemiş'], basparmak: ['el-basparmak', '1 kaşık', 'yağ, fıstık ezmesi'] }[tip];
+  return T(s, buyukSayi(`≈ ${ust}`, alt, { boy: 26 }));
 }
-
-// Uyku yayı: 24 saatlik kadranda yatıştan kalkışa gece; ortada süre
-export function geceYayi(yatis = '23:30', kalkis = '07:00', { ornek = false, alt = 'son gecen' } = {}) {
-  const dk = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
-  const a0 = dk(yatis), a1 = dk(kalkis), aralik = (a1 - a0 + 1440) % 1440, sure = aralik / 60;
-  const cx = 150, cy = 116, r = 70;
-  const nk = (d, rr) => { const a = (d / 1440) * 2 * Math.PI; return [cx + Math.sin(a) * rr, cy - Math.cos(a) * rr]; };
-  const [x0, y0] = nk(a0, r), [x1, y1] = nk(a1, r);
-  const etiketYer = (d) => { const [x, y] = nk(d, r + 30 + 8 * Math.abs(Math.sin((d / 1440) * 2 * Math.PI))); // yandaki saat halkaya değmesin
-    return [Math.max(30, Math.min(270, x)), Math.max(18, Math.min(228, y + 5))]; };
-  const [ex0, ey0] = etiketYer(a0), [ex1, ey1] = etiketYer(a1);
-  const [mx, my] = nk((a0 + aralik / 2) % 1440, r);
-  return S(`<circle class="hk-iz" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke-width="16"/>
-    <path ${B(0.2, ornek ? 'hk-cs' : 'hk-cgece')} d="M${f1(x0)} ${f1(y0)} A${r} ${r} 0 ${aralik > 720 ? 1 : 0} 1 ${f1(x1)} ${f1(y1)}" fill="none" stroke-width="16" stroke-linecap="round"/>
-    ${['00', '06', '12', '18'].map((t, i) => { const [x, y] = nk(i * 360, r - 30); return yazi(f1(x), f1(y + 5), t, { sinif: 'hk-soluk', boy: 13, agirlik: 650 }); }).join('')}
-    ${sayiYazi(cx, cy + 9, `${ondalikYaz(sure >= 10 ? Math.round(sure) : Math.round(sure * 10) / 10)} sa`, { boy: 24 })}
-    <g ${B(0.4)}><circle class="hk-gece" cx="${f1(mx)}" cy="${f1(my)}" r="15"/>${ik('ay', mx, my, 0.55)}</g>${yazi(f1(ex0), f1(ey0), yatis, { boy: 14, agirlik: 750 })}${yazi(f1(ex1), f1(ey1), kalkis, { boy: 14, agirlik: 750 })}`, { alt: ornek ? 'örnek gece' : alt });
-}
-
-// Oruç penceresi: 24 saatlik çubukta oruç (gece rengi) ve yemek penceresi (yeşil)
-export function orucPenceresi(plan = 16, bitis = 20) {
-  const x = (h) => 24 + (h / 24) * 252, bas = bitis - (24 - plan);
-  const orta = (x(bas) + x(bitis)) / 2;
-  return S(`${kutu(24, 104, 252, 32, 16, 'hk-gece')}<rect ${B(0.2, 'hk-i')} x="${f1(x(bas))}" y="104" width="${f1(x(bitis) - x(bas))}" height="32" rx="8"/>
-    ${yazi(f1(orta), 125, `${24 - plan} sa`, { sinif: ust('i'), boy: 15, agirlik: 800 })}${yazi(f1((24 + x(bas)) / 2), 125, `${plan} sa`, { sinif: ust('gece'), boy: 15, agirlik: 800 })}
-    ${[0, 6, 12, 18, 24].map((h) => yazi(f1(x(h)), 162, saat2(h), { sinif: 'hk-soluk', boy: 13, agirlik: 650 })).join('')}
-    ${ik('ay', f1((24 + x(bas)) / 2), 70, 0.9)}${ik('gunes', f1(orta), 70, 0.9)}${yazi(f1((24 + x(bas)) / 2), 200, 'oruç', { sinif: 'hk-soluk', boy: 14, agirlik: 700 })}${yazi(f1(orta), 200, 'yemek', { sinif: 'hk-soluk', boy: 14, agirlik: 700 })}`, { alt: `${plan}:${24 - plan} düzeni` });
-}
-
-// Tansiyon: kol bandı ve iki sayılı ölçer; değer yoksa örnek
-export function kolBandi(buyuk = null, kucuk = null) {
-  const ornek = buyuk == null;
-  const b = ornek ? '120' : String(buyuk), k = ornek ? '80' : String(kucuk);
-  return S(`${kutu(12, 128, 170, 44, 22, 'hk-u')}${kutu(62, 118, 72, 64, 10, ornek ? 'hk-p' : 'hk-s')}
-    <path class="hk-cs" d="M98 118 C98 72 150 62 176 78" fill="none" stroke-width="4" stroke-linecap="round"/>
-    ${kutu(178, 30, 104, 150, 16, 'hk-p')}${kutu(190, 42, 80, 86, 9, 'hk-z')}
-    ${yazi(230, 80, b, { sinif: ornek ? 'hk-soluk' : 'hk-yazi', boy: 26 })}${yazi(230, 114, k, { sinif: ornek ? 'hk-soluk' : 'hk-yazi', boy: 22 })}
-    ${yazi(230, 158, 'mmHg', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}`, { alt: ornek ? 'örnek değer' : 'son ölçümün' });
-}
-
-// Nabız: avuç yukarı bilek, nabız noktası ve iki parmak; "30 sn × 2"
-export function bilekNabiz() {
-  return S(`<path class="hk-ten" d="M8 122 H184 C194 114 210 108 228 108 H252 Q278 108 278 138 Q278 170 252 172 H226 C210 172 198 170 188 166 H8Z"/><path class="hk-ten2" d="M226 110 C232 92 248 84 258 90 Q264 96 256 106 L246 118Z"/>
-    <g ${B(0.2)}><circle class="hk-cm" cx="174" cy="146" r="11" fill="none" stroke-width="3" opacity=".75"/><circle class="hk-cm" cx="174" cy="146" r="19" fill="none" stroke-width="2.5" opacity=".45"/><circle class="hk-m" cx="174" cy="146" r="5"/></g>
-    <g ${B(0.35)}><path class="hk-ten2" d="M134 52 L160 132 a9 9 0 0 0 17 -6 L152 48Z"/><path class="hk-ten2" d="M156 46 L182 126 a9 9 0 0 0 17 -6 L174 42Z"/></g>
-    <polyline class="hk-dol hk-cm" style="--uz:240;--son:0" fill="none" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" points="14,62 40,62 50,42 62,84 72,62 100,62"/>
-    <g ${B(0.5)}>${kutu(196, 28, 92, 36, 18, 'hk-m')}${yazi(242, 52, '30 sn × 2', { sinif: ust('m'), boy: 15, agirlik: 800 })}</g>`, { alt: 'bilekten ya da boyundan' });
-}
-// Kan tahlili kâğıdı: [[ad, değer|null]]
-export function tahlilKagidi(satirlar) {
-  return S(`${kutu(56, 12, 188, 216, 12, 'hk-kagit')}${yazi(72, 42, 'Kan tahlili', { sinif: 'hk-on-kagit', boy: 16, agirlik: 800, hiza: 'start' })}${ik('kan', 222, 34, 0.55)}
-    <rect class="hk-kagit-cizgi" x="68" y="54" width="164" height="3" rx="1"/>
-    ${satirlar.slice(0, 4).map(([ad, d], i) => { const y = 66 + i * 38; return `<g ${B(0.2 + i * 0.15)}>${yazi(72, y + 22, ad, { sinif: 'hk-on-kagit', boy: 14, agirlik: 650, hiza: 'start' })}
-      <rect class="hk-kagit-kutu" x="172" y="${y + 4}" width="60" height="26" rx="6"/>${d != null ? yazi(202, y + 22, d, { sinif: 'hk-on-kagit', boy: 14, agirlik: 800 }) : ''}</g>`; }).join('')}`);
-}
-
-// Aylar takvimi: 12 ay (2 sıra), kan tahlili ayları renkli ve damlalı; etiketler altta
-export function aylarSeridi(isaretler) {
-  const harita = new Map(isaretler.map(([a, ad]) => [Math.min(11, a), ad]));
-  const x = (a) => 24 + (a % 6) * 44, y = (a) => 34 + Math.floor(a / 6) * 52;
-  const kut = Array.from({ length: 12 }, (_, a) => { const v = harita.has(a); return `<g ${B(v ? 0.3 : a * 0.02)}>${kutu(x(a), y(a), 38, 44, 10, v ? 'hk-m' : 'hk-p')}${v ? `<g class="hk-on hk-on-m">${`<path d="M${x(a) + 19} ${y(a) + 9} C${x(a) + 26} ${y(a) + 19} ${x(a) + 29} ${y(a) + 24} ${x(a) + 29} ${y(a) + 28} A10 10 0 0 1 ${x(a) + 9} ${y(a) + 28} C${x(a) + 9} ${y(a) + 24} ${x(a) + 12} ${y(a) + 19} ${x(a) + 19} ${y(a) + 9}Z"/>`}</g>` : yazi(x(a) + 19, y(a) + 28, a + 1, { sinif: 'hk-soluk', boy: 13, agirlik: 700 })}</g>`; }).join('');
-  const cw = (264 - (isaretler.length - 1) * 8) / isaretler.length;
-  const et = isaretler.map(([, ad], i) => `${kutu(24 + i * (cw + 8), 162, cw, 30, 15, 'hk-p')}${yazi(f1(24 + i * (cw + 8) + cw / 2), 182, ad, { boy: sigdir(ad, 13, cw - 10), agirlik: 750 })}`).join('');
-  return S(kut + et, { alt: 'tahlil ayları' });
-}
-// Tartı mini grafiği: kişinin son tartıları (nokta) ve trend çizgisi; veri: [{ kg, trend }]
-export function tartiMini(veri, { alt = 'son tartıların' } = {}) {
-  if (!veri || veri.length < 3) return trend();
-  const l = veri.slice(-14), deg = l.flatMap((x) => [x.kg, x.trend]);
-  const lo = Math.min(...deg) - 0.3, hi = Math.max(...deg) + 0.3;
-  const x = (i) => 30 + (i / Math.max(1, l.length - 1)) * 240, y = (v) => 50 + ((hi - v) / (hi - lo)) * 130;
-  const d = l.map((p, i) => `${i ? 'L' : 'M'}${f1(x(i))} ${f1(y(p.trend))}`).join(' ');
-  return S(`<g class="hk-soluk-d">${l.map((p, i) => `<circle ${B(i * 0.04)} cx="${f1(x(i))}" cy="${f1(y(p.kg))}" r="4.5"/>`).join('')}</g>
-    <path class="hk-dol hk-cv" style="--uz:400;--son:0" d="${d}" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    ${yazi(30, 30, `${ondalikYaz(l[0].trend)} kg`, { sinif: 'hk-soluk', boy: 13, agirlik: 650, hiza: 'start' })}${yazi(270, 212, `${ondalikYaz(l.at(-1).trend)} kg`, { sinif: 'hk-t-v', boy: 15, agirlik: 800, hiza: 'end' })}`, { alt });
-}
-
-// Tartı durur, bel incelir: iki çizgi
-export function ikiCizgi() {
-  return S(`<line class="hk-iz-c" x1="24" y1="200" x2="276" y2="200" stroke-width="2"/>
-    <path class="hk-dol hk-cv" style="--uz:300;--son:0" d="M24 66 C70 80 110 94 150 96 L246 98" fill="none" stroke-width="5" stroke-linecap="round"/>
-    <path class="hk-dol hk-cm" style="--uz:300;--son:0" d="M24 120 C90 132 170 150 246 176" fill="none" stroke-width="5" stroke-linecap="round"/>
-    ${yazi(254, 103, 'kilo', { sinif: 'hk-t-v', boy: 14, agirlik: 800, hiza: 'start' })}${yazi(254, 181, 'bel', { sinif: 'hk-t-m', boy: 14, agirlik: 800, hiza: 'start' })}
-    ${yazi(196, 80, 'tartı durdu', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}`, { alt: 'bel incelmeye devam ediyor' });
-}
-
-// Az uyku ve iştah hormonları: açlık ↑, tokluk ↓
-export function hormonlar() {
-  const sutun = (cx, h0, h, renk, ad1, yukari, g) => `<g ${B(g)}>${kutu(cx - 30, 192 - h0, 60, h0, 12, 'hk-p')}${kutu(cx - 30, 192 - h, 60, h, 12, renk)}
-    ${yukari ? ok(cx, 192 - h + 40, cx, 192 - h + 12, 'hk-cz') : ok(cx, 192 - h + 10, cx, 192 - h + 36, 'hk-cz')}${yazi(cx, 216, ad1, { boy: 14, agirlik: 750 })}</g>`;
-  return S(`${sutun(96, 90, 136, 'hk-m', 'açlık hormonu', true, 0.2)}${sutun(204, 120, 62, 'hk-s', 'tokluk hormonu', false, 0.4)}
-    <g ${B(0)}>${kutu(100, 14, 100, 30, 15, 'hk-gece')}${yazi(150, 35, '6 saatten az', { sinif: ust('gece'), boy: 14, agirlik: 800 })}</g>`);
-}
-
-// Uyku gecesi çubukları: [{ saat }]; esik çizgisi; bant: [alt, üst] yeterli aralık
-export function uykuCubuklari(veri, { esik = null, bant = null } = {}) {
-  const ornek = !veri?.length;
-  const l = ornek ? [7.2, 6.1, 5.8, 7.6, 6.4, 8.1, 7.0].map((saat) => ({ saat })) : veri.slice(-14);
-  const n = l.length, w = Math.min(24, (210 - (n - 1) * 6) / n), x = (i) => 26 + i * (w + 6), taban = 196, H = 160, mx = 10;
-  const y = (s) => taban - (Math.min(mx, s) / mx) * H, sag = x(n - 1) + w;
-  const bantS = '';
-  const bantC = bant ? bant.map((v) => `<line class="hk-ci" x1="20" x2="${f1(sag + 6)}" y1="${f1(y(v))}" y2="${f1(y(v))}" stroke-width="2.5" stroke-dasharray="6 5"/>`).join('') : '';
-  const esikS = esik != null ? `<line class="hk-cs" x1="20" x2="${f1(sag + 6)}" y1="${f1(y(esik))}" y2="${f1(y(esik))}" stroke-width="2.5" stroke-dasharray="6 5"/>` : '';
-  return S(`${bantS}${l.map((g, i) => `<rect ${B(i * 0.05, ornek ? 'hk-u' : esik != null && g.saat < esik ? 'hk-gece' : 'hk-gece2')} x="${f1(x(i))}" y="${f1(y(g.saat))}" width="${f1(w)}" height="${f1(taban - y(g.saat))}" rx="5"/>`).join('')}${esikS}${bantC}
-    ${esik != null ? yazi(f1(sag + 12), f1(y(esik) + 5), `${ondalikYaz(esik)} sa`, { boy: 14, agirlik: 800, hiza: 'start' }) : ''}
-    ${bant ? yazi(f1(sag + 12), f1((y(bant[0]) + y(bant[1])) / 2 + 5), `${bant[0]}–${bant[1]} sa`, { sinif: 'hk-t-i', boy: 14, agirlik: 800, hiza: 'start' }) : ''}`, { alt: ornek ? 'örnek hafta' : `son ${n} gece` });
-}
-
-// Kronometre (süre): dolu yay süre / 60 dk
-export function kronometre(dk, alt = '') {
-  const c = 2 * Math.PI * 56, o = Math.min(1, dk / 60);
-  return S(`${kutu(138, 18, 24, 18, 5, 'hk-p')}<circle class="hk-p" cx="150" cy="122" r="82"/><circle class="hk-z" cx="150" cy="122" r="68"/>
-    <circle class="hk-iz" cx="150" cy="122" r="56" fill="none" stroke-width="8"/>
-    <circle class="hk-dol hk-cv" style="--uz:${c.toFixed(1)};--son:${(c * (1 - o)).toFixed(1)}" cx="150" cy="122" r="56" fill="none" stroke-width="8" stroke-linecap="round" transform="rotate(-90 150 122)"/>
-    ${sayiYazi(150, 134, `${dk} dk`, { boy: 30 })}`, { alt });
-}
-
-// Bölünmüş süre: n parça × dk = toplam
-export function parcaliSure(n = 3, dk = 10) {
-  const w = 72, ara = (264 - n * w) / (n - 1);
-  return S(`${Array.from({ length: n }, (_, i) => { const x = 18 + i * (w + ara); return `<g ${B(i * 0.25)}>${kutu(x, 64, w, 60, 14, 'hk-i')}${yazi(x + w / 2, 100, `${dk} dk`, { sinif: ust('i'), boy: 18, agirlik: 800 })}</g>${i < n - 1 ? yazi(f1(x + w + ara / 2), 101, '+', { boy: 20, agirlik: 800 }) : ''}`; }).join('')}
-    ${sayiYazi(150, 186, `${n * dk} dk`, { boy: 32 })}`, { alt: 'aynı gün içinde' });
-}
-
-// Konuşma balonu ve kişi: metin satırları '|' ile; ek: balonun yanındaki küçük çizim
-export function konusma(metin, { ek = '' } = {}) {
-  const satir = metin.split('|'), h = 30 + satir.length * 24;
-  return S(`<circle class="hk-ten" cx="66" cy="152" r="26"/><path class="hk-ten" d="M22 228 C22 188 110 188 110 228Z"/>
-    <g ${B(0.2)}>${kutu(104, 30, 182, h, 20, 'hk-p')}<path class="hk-p" d="M120 ${28 + h} L100 ${56 + h} L148 ${28 + h}Z"/>
-    ${satir.map((s, i) => yazi(195, 30 + h / 2 + 7 + (i - (satir.length - 1) / 2) * 24, s, { boy: sigdir(s, 17, 164), agirlik: 750 })).join('')}</g>${ek}`);
-}
-
-// Öğünler ekranı: üç öğün yazılı, "Günü tamamla" düğmesine dokunuş
-export function dugmeMock(ad) {
-  return S(`${kutu(30, 24, 240, 188, 22, 'hk-p')}${['Kahvaltı', 'Öğle', 'Akşam'].map((a, i) => `${isaretTik(54, 52 + i * 30, 9)}${yazi(70, 57 + i * 30, a, { boy: 14, agirlik: 700, hiza: 'start' })}`).join('')}
-    <g ${B(0.3)}>${kutu(48, 144, 204, 48, 24, 'hk-v')}${yazi(134, 174, ad, { sinif: ust('v'), boy: 16, agirlik: 800 })}</g>
-    <g ${B(0.6)}><circle class="hk-ten" cx="228" cy="176" r="12"/><circle class="hk-cz" cx="228" cy="168" r="20" fill="none" stroke-width="2.5" opacity=".55"/></g>`);
-}
-// Görev satırı (Bugün'deki görev listesi): işaretli kutu ve görev adı
-export function gorevSatiri(ad, ust0 = 'Bugünün görevi') {
-  return S(`${yazi(30, 64, ust0, { sinif: 'hk-soluk', boy: 13, agirlik: 700, hiza: 'start' })}
-    <g ${B(0.2)}>${kutu(24, 80, 252, 64, 18, 'hk-p')}${isaretTik(58, 112, 16)}${yazi(86, 118, ad, { boy: sigdir(ad, 16, 180), agirlik: 750, hiza: 'start' })}</g>
-    <g opacity=".5">${kutu(24, 156, 252, 50, 16, 'hk-p')}<circle class="hk-u" cx="58" cy="181" r="12"/>${kutu(84, 175, 120, 12, 6, 'hk-u')}</g>`, { alt: 'gün sonunda kendiliğinden işaretlenir' });
-}
-
-// Telefon ekranı (uygulamanın kendi ekranlarının sade kopyası): ekranda gerçek yazılar; satirlar: [[ad, değer]]
-export function telefonEkran(tur = 'liste', { metin = '', sayi1 = '', satirlar = [] } = {}) {
-  const X0 = 98, X1 = 202, W = X1 - X0;
-  const baslik = (t, y = 52) => yazi(X0, y, t, { boy: 14, agirlik: 800, hiza: 'start' });
-  const satir = (y, a, d, { sinif = 'hk-p', on = null, g = 0 } = {}) => `<g ${B(g)}>${kutu(X0 - 2, y, W + 4, 30, 9, sinif)}${yazi(X0 + 8, y + 20, a, { sinif: on ? ust(on) : 'hk-yazi', boy: sigdir(a, 13, d ? W - 46 : W - 14), agirlik: 700, hiza: 'start' })}${d ? yazi(X1 - 6, y + 20, d, { sinif: on ? ust(on) : 'hk-soluk', boy: 13, agirlik: 700, hiza: 'end' }) : ''}</g>`;
-  const dugme = (y, t, renk = 'v', g = 0.5) => `<g ${B(g)}>${kutu(X0 - 2, y, W + 4, 32, 16, RENK[renk])}${yazi(150, y + 21, t, { sinif: ust(renk), boy: sigdir(t, 14, W - 8), agirlik: 800 })}</g>`;
-  const ekran = {
-    liste: `${baslik('Kahvaltı')}${yazi(X1, 52, 'kcal', { sinif: 'hk-soluk', boy: 13, agirlik: 700, hiza: 'end' })}${satirlar.slice(0, 3).map(([a, d], i) => satir(66 + i * 36, a, d, { g: 0.15 * i })).join('')}${dugme(176, '+ ekle')}`,
-    ogunler: `${baslik('Öğünler')}${['Kahvaltı', 'Öğle', 'Akşam'].map((a, i) => `${satir(66 + i * 36, a, '', { g: 0.15 * i })}<g ${B(0.15 * i)}>${isaretTik(X1 - 10, 81 + i * 36, 7)}</g>`).join('')}${dugme(176, 'Günü tamamla')}`,
-    bildirim: `${yazi(150, 54, '08:00', { boy: 22, agirlik: 800 })}${[['hk-v', 'Tartı zamanı'], ['hk-k', 'Öğünü yaz'], ['hk-s', 'Su zamanı']].map(([r, a], i) => `<g ${B(0.2 + i * 0.25)}>${kutu(X0 - 2, 72 + i * 42, W + 4, 34, 10, 'hk-p')}<circle class="${r}" cx="${X0 + 10}" cy="${89 + i * 42}" r="6"/>${yazi(X0 + 22, 94 + i * 42, a, { boy: sigdir(a, 13, W - 26), agirlik: 700, hiza: 'start' })}</g>`).join('')}`,
-    gecikme: `${yazi(150, 54, '08:40', { boy: 22, agirlik: 800 })}<g ${B(0.2)}>${kutu(X0 - 2, 72, W + 4, 34, 10, 'hk-p')}<circle class="hk-v" cx="${X0 + 10}" cy="89" r="6"/>${yazi(X0 + 22, 94, 'Tartı zamanı', { boy: 13, agirlik: 700, hiza: 'start' })}</g>
-      ${yazi(150, 134, '40 dk geç geldi', { sinif: 'hk-t-m', boy: 13, agirlik: 800 })}<g ${B(0.4)}>${kutu(126, 154, 44, 22, 5, 'hk-u')}${kutu(130, 158, 10, 14, 2, 'hk-m')}${kutu(171, 160, 4, 10, 1.5, 'hk-u')}</g>${yazi(150, 196, 'pil tasarrufu', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}`,
-    barkod: `${baslik('Barkod')}${kutu(X0 + 6, 66, W - 12, 70, 8, 'hk-kagit')}${Array.from({ length: 18 }, (_, i) => `<rect class="hk-on-kagit" x="${X0 + 16 + i * 4.6}" y="74" width="${i % 3 ? 2 : 3.2}" height="46"/>`).join('')}${yazi(150, 132, '8 690000', { sinif: 'hk-on-kagit', boy: 13, agirlik: 650 })}<rect ${B(0.3, 'hk-m')} x="${X0}" y="98" width="${W}" height="3" rx="1.5"/>${dugme(154, 'kalori geldi', 'i')}`,
-    magaza: `<g ${B(0)}>${kutu(126, 46, 48, 48, 13, 'hk-i')}<path class="hk-c-on" d="M138 76 q12 -18 24 0 M138 76 h24" fill="none" stroke-width="4" stroke-linecap="round"/></g>${yazi(150, 116, 'Health Sync', { boy: 15, agirlik: 800 })}${yazi(150, 136, 'deneme süresi', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}${dugme(160, 'Yükle', 'i')}`,
-    form: `${baslik('Kan tahlili')}${['Şeker', 'HbA1c', 'LDL'].map((a, i) => `<g ${B(0.15 * i)}>${yazi(X0, 76 + i * 34, a, { sinif: 'hk-soluk', boy: 13, agirlik: 700, hiza: 'start' })}${kutu(X1 - 34, 62 + i * 34, 36, 22, 6, 'hk-p')}</g>`).join('')}${dugme(176, 'Kaydet')}`,
-    adim: `${baslik('Bugün')}<path class="hk-iz" d="M110 132 a40 40 0 1 1 80 0" fill="none" stroke-width="10" stroke-linecap="round"/><path ${B(0.2, 'hk-ci')} d="M110 132 a40 40 0 0 1 62 -33" fill="none" stroke-width="10" stroke-linecap="round"/>
-      ${yazi(150, 128, sayi1 || '—', { boy: sigdir(sayi1 || '—', 20, 50), agirlik: 800 })}${yazi(150, 160, 'adım', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}${dugme(176, 'buraya yaz', 'v')}`,
-    oneri: `${baslik('Akşam için')}${satirlar.slice(0, 3).map(([a, d], i) => satir(64 + i * 36, a, d, { g: 0.15 * i })).join('')}${yazi(150, 196, 'kalan bütçene göre', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}`,
-    hafta: `${yazi(X0, 52, 'Cumartesi', { sinif: 'hk-soluk', boy: 13, agirlik: 700, hiza: 'start' })}${satir(60, 'Menemen', '', { g: 0.1 })}${satir(94, 'Lahmacun', '', { g: 0.2 })}${yazi(X0, 146, 'Pazar', { sinif: 'hk-soluk', boy: 13, agirlik: 700, hiza: 'start' })}${satir(154, 'Mangal', '', { g: 0.3 })}`,
-  }[tur] || '';
-  return S(`<rect class="hk-tel" x="80" y="10" width="140" height="${metin ? 208 : 220}" rx="24"/><rect class="hk-z" x="88" y="22" width="124" height="${metin ? 188 : 200}" rx="14"/>${kutu(136, 14, 28, 5, 2.5, 'hk-u')}${ekran}${metin ? yazi(150, 230, metin, { sinif: 'hk-soluk', boy: 13, agirlik: 600 }) : ''}`);
-}
-
-// Arama kutusu ve sonuçlar (en yakın yemeği seç)
-export function aramaKutusu(sorgu, sonuclar, sec = 0) {
-  return S(`${kutu(24, 22, 252, 42, 21, 'hk-p')}<circle class="hk-cs" cx="48" cy="41" r="8" fill="none" stroke-width="3"/><path class="hk-cs" d="M54 47 l7 7" stroke-width="3" stroke-linecap="round"/>
-    ${yazi(70, 48, sorgu, { boy: 15, agirlik: 700, hiza: 'start' })}
-    ${sonuclar.slice(0, 3).map((s, i) => { const y = 80 + i * 46; const v = i === sec; return `<g ${B(0.2 + i * 0.15)}>${kutu(24, y, 252, 38, 12, v ? 'hk-v' : 'hk-p')}${yazi(42, y + 25, s, { sinif: v ? ust('v') : 'hk-yazi', boy: sigdir(s, 15, 180), agirlik: v ? 800 : 650, hiza: 'start' })}${v ? isaretTik(254, y + 19, 10, 'i') : ''}</g>`; }).join('')}`);
-}
-
-// Hedef tahtası ve tek ok: uç merkeze saplanmış, tüyler kuyrukta
-export function hedefTahta() {
-  return S(`<circle class="hk-p" cx="132" cy="128" r="86"/><circle class="hk-z" cx="132" cy="128" r="64"/><circle class="hk-p" cx="132" cy="128" r="42"/><circle class="hk-m" cx="132" cy="128" r="20"/>
-    <g ${B(0.3)}><path class="hk-cv" d="M140 120 L250 42" stroke-width="6" stroke-linecap="round"/><path class="hk-v" d="M132 128 L150 122 L144 112Z"/>
-    <path class="hk-cv" d="M236 52 L232 30 M244 46 L240 24 M236 52 L258 54 M244 46 L266 48" stroke-width="5" stroke-linecap="round"/></g>`, { alt: 'bir hafta, bir odak' });
-}
-// Yapışkan notlar: [metin] ('|' satır sonu)
-export function notlar(liste) {
-  const yer = [[22, 26, -4, 'v2'], [156, 46, 3, 'krem'], [80, 138, -2, 'v2']];
-  return S(liste.slice(0, 3).map((m, i) => {
-    const [x, y, a, r] = yer[i], s = m.split('|');
-    return `<g ${B(i * 0.25)} transform="rotate(${a} ${x + 61} ${y + 38})">${kutu(x, y, 122, 76, 6, RENK[r])}${s.map((t, j) => yazi(x + 61, y + 44 + (j - (s.length - 1) / 2) * 22, t, { sinif: ust(r), boy: sigdir(t, 15, 106), agirlik: 750 })).join('')}</g>`;
-  }).join(''));
-}
-
-// Kendi kuralın sürer: iki çizgi haftalar boyunca
-export function surdurme() {
-  const x = (h) => 30 + h * 30;
-  return S(`${yazi(30, 54, 'dışarıdan kural', { sinif: 'hk-soluk', boy: 14, agirlik: 700, hiza: 'start' })}<path class="hk-dol hk-cs" style="--uz:120;--son:0" d="M${x(0)} 78 H${x(3)}" stroke-width="8" stroke-linecap="round"/>${isaretCarpi(x(3) + 18, 78, 10)}
-    ${yazi(30, 128, 'kendi kuralın', { boy: 14, agirlik: 800, hiza: 'start' })}<path class="hk-dol hk-ci" style="--uz:260;--son:0" d="M${x(0)} 152 H${x(7.6)}" stroke-width="8" stroke-linecap="round"/>
-    ${[1, 4, 8].map((h) => yazi(f1(x(h - 1) + 6), 196, `${h}. hafta`, { sinif: 'hk-soluk', boy: 13, agirlik: 650 })).join('')}`);
-}
-
-// Güven ölçeği: düşük / orta / yüksek, kişinin durumu ▼
-export function guvenOlcegi(guven = null) {
-  const ad = [['dusuk', 'düşük', 'u'], ['orta', 'orta', 'v2'], ['yuksek', 'yüksek', 'i']];
-  const i = ad.findIndex(([k]) => k === guven);
-  return S(`${ad.map(([, a, r], n) => `${kutu(24 + n * 86, 112, 80, 26, 13, n <= i ? RENK[r] : 'hk-p')}${yazi(64 + n * 86, 166, a, { sinif: n === i ? 'hk-yazi' : 'hk-soluk', boy: 14, agirlik: n === i ? 800 : 650 })}`).join('')}
-    ${i >= 0 ? `<g ${B(0.4)}><path class="hk-yazi" d="M${55 + i * 86} 88 h18 l-9 13z"/>${yazi(64 + i * 86, 76, 'sen', { boy: 15, agirlik: 800 })}</g>` : yazi(150, 82, 'henüz ölçülmedi', { sinif: 'hk-soluk', boy: 14, agirlik: 700 })}`, { alt: 'harcama ölçümünün güveni' });
-}
-
-// Gün noktaları: son 28 gün (eski → yeni), tamamlanan gün dolu
-export function gunNoktalari(gunler, { alt = 'son 28 gün, tamamlanan günler' } = {}) {
-  const l = gunler.slice(-28), dolu = l.filter(Boolean).length;
-  return S(`${l.map((v, i) => `<rect ${B((i % 7) * 0.05, v ? 'hk-i' : 'hk-p')} x="${36 + (i % 7) * 33}" y="${26 + Math.floor(i / 7) * 33}" width="27" height="27" rx="7"/>`).join('')}
-    ${sayiYazi(150, 200, `${dolu} gün`, { boy: 28 })}`, { alt });
-}
-
-// Alışkanlık karoları: [[simge, ad]] işaretli
-export function aliskanliklar(liste) {
-  const n = liste.length, W = (264 - (n - 1) * 12) / n;
-  return S(liste.map(([s, a], i) => { const x = 18 + i * (W + 12); return `<g ${B(i * 0.2)}>${kutu(x, 46, W, 140, 18, 'hk-p')}${ik(s, x + W / 2, 100, 1.2)}${yazi(f1(x + W / 2), 162, a, { boy: sigdir(a, 15, W - 10), agirlik: 750 })}${isaretTik(x + W - 6, 50, 13)}</g>`; }).join(''), { alt: 'işe yarayanlar' });
-}
-
-// Aç / kapa düğmesi
-export function anahtarDugme(ad, acik = false, alt = '') {
-  return S(`${yazi(150, 72, ad, { boy: 20, agirlik: 800 })}<g ${B(0.2)}>${kutu(100, 96, 100, 52, 26, acik ? 'hk-i' : 'hk-u')}<circle class="hk-yazi" cx="${acik ? 174 : 126}" cy="122" r="20"/></g>
-    ${yazi(150, 186, acik ? 'açık' : 'kapalı', { sinif: 'hk-soluk', boy: 15, agirlik: 700 })}`, { alt });
-}
-
-// Eşitlik: iki karo ve "="
-export function esitlik([a1, d1, r1 = 'v'], [a2, d2, r2 = 'i']) {
-  const k = (x, a, d, r, g) => `<g ${B(g)}>${kutu(x, 64, 116, 112, 18, 'hk-p')}${sayiYazi(x + 58, 118, d, { sinif: `hk-t-${r}`, boy: 22 })}${yazi(x + 58, 154, a, { sinif: 'hk-soluk', boy: 14, agirlik: 700 })}</g>`;
-  return S(`${k(14, a1, d1, r1, 0)}${yazi(150, 130, '=', { boy: 34 })}${k(170, a2, d2, r2, 0.3)}`);
-}
-
-// Haftalık açık: 7 gün × açık; altta aynı toplam çubuğundan fazla bir günün yediği küçük dilim
-export function haftaAcik(acik, fazla = 500) {
-  const top = acik * 7, W = 252, x0 = 24, w = (W - 12) / 7, parca = Math.max(6, Math.min(W, (fazla / top) * W));
-  return S(`${yazi(150, 46, `7 gün × ${sayi(acik)} kcal açık`, { boy: 15, agirlik: 800 })}
-    ${Array.from({ length: 7 }, (_, i) => `<rect ${B(i * 0.06, 'hk-i')} x="${f1(x0 + i * (w + 2))}" y="60" width="${f1(w)}" height="36" rx="7"/>`).join('')}
-    <g ${B(0.6)}>${kutu(x0, 124, W - parca - 2, 36, 8, 'hk-i')}${kutu(x0 + W - parca, 124, parca, 36, 6, 'hk-m')}
-    ${yazi(x0, 186, `kalan ≈ ${sayi(top - fazla)} kcal`, { sinif: 'hk-t-i', boy: 15, agirlik: 800, hiza: 'start' })}${yazi(x0 + W, 186, `+${sayi(fazla)}`, { sinif: 'hk-t-m', boy: 15, agirlik: 800, hiza: 'end' })}</g>`, { alt: 'fazla bir gün, haftanın küçük bir dilimi' });
-}
-// Ertesi gün: aç kalma yolu ve normal plan yolu (tabaklar)
-export function ertesiGun() {
-  const tabak1 = (cx, cy, r, renk) => `<circle class="hk-p" cx="${cx}" cy="${cy}" r="25"/><circle class="hk-z" cx="${cx}" cy="${cy}" r="19"/>${r ? `<circle class="${renk}" cx="${cx}" cy="${cy}" r="${r}"/>` : ''}`;
-  const sira = (y, l, ad, g, tik) => `<g ${B(g)}>${yazi(18, y + 5, ad, { boy: 15, agirlik: 750, hiza: 'start' })}${l.map(([r, renk], i) => tabak1(114 + i * 66, y, r, renk)).join('')}${ok(142, y, 152, y)}${ok(208, y, 218, y)}${tik ? isaretTik(280, y, 11) : isaretCarpi(280, y, 11)}</g>`;
-  return S(`${sira(76, [[16, 'hk-k'], [0], [18, 'hk-m']], 'aç kal', 0, false)}${sira(164, [[16, 'hk-k'], [11, 'hk-k'], [11, 'hk-k']], 'normal', 0.3, true)}
-    ${['dün', 'bugün', 'yarın'].map((g, i) => yazi(114 + i * 66, 214, g, { sinif: 'hk-soluk', boy: 13, agirlik: 650 })).join('')}`);
-}
-
-// Hafta çubukları ve plan çizgisi; toplam: haftanın ortalaması sütunu; alan: plan altında kalan açık
-export function haftaCubuk(degerler, { vurgu = [], toplam = false, alan = false } = {}) {
-  const ad = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
-  const genis = toplam ? 186 : 256, w = (genis - 6 * 8) / 7, taban = 190, H = 140, plan = 0.72;
-  const y = (v) => taban - v * H, yp = y(plan);
-  const cub = degerler.map((v, i) => { const x = 22 + i * (w + 8); const r = vurgu.includes(i) ? 'hk-m' : 'hk-i';
-    const fark = alan && v < plan ? `<rect class="hk-i" x="${f1(x)}" y="${f1(yp)}" width="${f1(w)}" height="${f1(y(v) - yp)}" rx="4" opacity=".25"/>` : '';
-    return `<g ${B(i * 0.06)}>${fark}${kutu(x, y(v), w, taban - y(v), 6, r)}${yazi(f1(x + w / 2), 212, ad[i], { sinif: 'hk-soluk', boy: 13, agirlik: 700 })}</g>`; }).join('');
-  const ort = degerler.reduce((a, b) => a + b, 0) / 7;
-  const top = toplam ? `<g ${B(0.6)}>${kutu(228, y(ort), 50, taban - y(ort), 10, ort <= plan ? 'hk-i' : 'hk-m')}<line class="hk-cs" x1="222" x2="284" y1="${f1(yp)}" y2="${f1(yp)}" stroke-width="2.5" stroke-dasharray="6 4"/>${yazi(253, 212, 'hafta', { boy: 13, agirlik: 800 })}</g>` : '';
-  return S(`${cub}<line class="hk-cs" x1="16" x2="${f1(22 + genis)}" y1="${f1(yp)}" y2="${f1(yp)}" stroke-width="2.5" stroke-dasharray="6 4"/>${yazi(18, f1(yp - 34), 'plan', { sinif: 'hk-soluk', boy: 13, agirlik: 700, hiza: 'start' })}${top}`);
-}
-
-// Menü kartı: iyi seçimler ✓, kaçınılacaklar ✗
+export const kasik = (metin = '') => T('yag-kasik', buyukSayi(metin, '1 yemek kaşığı', { boy: 32 }));
+export function tencere() { const n = nokta('yag-tencere', 'tencere'); return T('yag-tencere', cagri([n[0] - 62, n[1] - 84], 84, 258, 'Kaç kaşık?', 'göz kararı', { renk: 'v' })); }
+export const yagOlcu = () => uclu('yag-olcu', ['sise', 'kasik'], [{ ust: 'şişeden', alt: 'ne kadar, belli değil', renk: 'm', isaret: 'carpi' }, { ust: 'kaşıkla', alt: '1 kaşık, 1 satır', renk: 'i', isaret: 'tik' }], { boy: 17 });
+export function ekmek(adet = 1, metin = '') { return T(adet > 1 ? 'ekmek-tabak' : 'ekmek-dilim', metin ? buyukSayi(metin, adet > 1 ? '' : '1 dilim', { boy: 30 }) : ''); }
+export function ekmekSepeti(adet, kcal) { return T('ekmek-sepeti', buyukSayi(`≈ ${sayi(kcal)} kcal`, `${adet} dilim, daha yemek gelmeden`, { boy: 30 })); }
+export function cay(seker = 2, ust = '', alt = '') { const s = seker > 1 ? 'cay-iki' : 'cay-bir', n = nokta(s, 'seker'); return T(s, cagri(n, 268, 252, ust || `${seker} küp`, alt, { renk: 'm' })); }
+export const ikiPorsiyon = (oran = 1.5) => uclu('porsiyon-iki', ['ev', 'restoran'], [{ ust: '× 1', alt: 'evdeki tabak' }, { ust: `× ${String(oran).replace('.', ',')}`, alt: 'restoran tabağı', renk: 'm' }], { boy: 22 });
+export const kapidanOnce = () => gosterge('kapi-atistir', [[[106, 214], 66, 270, 'yoğurt', '', 'pr'], [[262, 214], 250, 270, '2 yumurta', '', 'pr']]);
 export function menuKarti(iyi, kotu) {
-  const sat = [...iyi.map((a) => [a, true]), ...kotu.map((a) => [a, false])].slice(0, 5);
-  return S(`${kutu(66, 12, 168, 216, 14, 'hk-kagit')}${yazi(150, 42, 'Menü', { sinif: 'hk-on-kagit', boy: 17, agirlik: 800 })}<rect class="hk-kagit-cizgi" x="92" y="52" width="116" height="2.5" rx="1"/>
-    ${sat.map(([a, iy], i) => { const y = 82 + i * 30; return `<g ${B(0.15 + i * 0.12)}>${yazi(84, y + 5, a, { sinif: 'hk-on-kagit', boy: 15, agirlik: 650, hiza: 'start' })}${iy ? isaretTik(212, y, 9) : isaretCarpi(212, y, 9)}</g>`; }).join('')}`);
+  const sut = (x, l, r, isr, g) => l.map((a, i) => `<g ${B(g + i * 0.12)}>${plaka(x, 196 + i * 37, 160, 32, 12)}${isr(x + 18, 212 + i * 37, 9)}${yazi(x + 36, 217 + i * 37, a, { boy: sigdir(a, 14.5, 116), agirlik: 700, hiza: 'start' })}</g>`).join('');
+  return T('izgara', sut(SOL, iyi, 'i', isaretTik, 0.1) + sut(EN - SOL - 160, kotu, 'm', isaretCarpi, 0.4));
 }
+export const ogunProtein = (liste) => uclu('protein-ogun', ['kahvalti', 'ogle', 'aksam'], liste.map(([o, d]) => ({ ust: d, alt: o, renk: 'pr' })));
+/** Protein şeridi (Bugün'deki gibi): bugün / hedef, isteğe bağlı %80 işareti */
+export function proteinMezura(bugun, hedef, { yuzde80 = false, etiket = 'bugün', sahne = 'protein-uclu' } = {}) {
+  const o = kistir(hedef ? bugun / hedef : 0, 0, 1), W = IC - 32, x = SOL + 16;
+  return T(sahne, altPanel(yuzde80 ? 122 : 104, (y) => `${sayiYazi(x, y + 34, `${sayi(bugun)} g`, { sinif: 'hk-t-pr', boy: 28, hiza: 'start' })}${soluk(x + W, y + 22, etiket, { hiza: 'end' })}${yazi(x + W, y + 40, `hedef ${sayi(hedef)} g`, { boy: 14, hiza: 'end' })}
+    ${kutu(x, y + 54, W, 24, 12, 'hk-z')}<rect ${B(0.3, 'hk-pr')} x="${x}" y="${f1(y + 54)}" width="${f1(Math.max(14, W * o))}" height="24" rx="12"/>${yuzde80 ? `${kesik(x + W * 0.8, y + 50, x + W * 0.8, y + 84, 'n')}${yazi(x + W * 0.8, y + 102, `%80 = ${sayi(Math.round(hedef * 0.8))} g`, { boy: 14, agirlik: 800 })}` : ''}`));
+}
+// Ne kadar protein: üç besin, çubuklarıyla
+export const proteinUclu = (l) => uclu('protein-uclu', ['tavuk', 'yumurta', 'yogurt'], l.map(([ad, g]) => ({ ust: `~${g} g`, alt: ad, renk: 'pr', oran: g })), { bar: true });
+// İçecekler: [{ ad, k }] kcal; çubukla
+export const icecekler = (liste) => uclu('icecek-sekerli', ['a', 'b', 'c', 'd'], liste.map((x) => ({ ust: sayi(x.k), alt: x.ad, renk: x.k > 5 ? 'v' : 'i', oran: x.k })), { bar: true, boy: 20 });
+export function icecekSec(liste, { cizik = false, sahne = cizik ? 'icecek-yok' : 'icecek-sade' } = {}) {
+  return uclu(sahne, ['a', 'b', 'c', 'd'], liste.map(([a, e]) => ({ ust: e || a, alt: e ? a : '', renk: cizik ? 'm' : 'i', isaret: cizik ? 'carpi' : e ? '' : 'tik' })), { boy: 15 });
+}
+export const makro = (l) => uclu('makro-uclu', ['a', 'b', 'c'], l.map(([ad, k, renk]) => ({ ust: `${k} kcal`, alt: ad, renk, oran: k })), { bar: true });
+// Kalori yoğunluğu: üç besin (nokta rengiyle)
+export const yogunlukUclu = (l) => uclu('yogunluk-uclu', ['a', 'b', 'c'], l.map(([ad, d, renk]) => ({ ust: d, alt: ad, renk, oran: 1 })), { bar: true });
+export function lifTabagi(l) { return uclu('lif-dortlu', ['a', 'b', 'c', 'd'], l.map((a) => ({ ust: a, renk: 'i' })), { boy: 15 }); }
+export function lifToplam(parcalar, hedef) {
+  const top = parcalar.reduce((t, p) => t + p[1], 0), mx = Math.max(hedef, top) * 1.04, W = IC - 32, x0 = SOL + 16;
+  return T('once-salata', altPanel(118, (y) => { let x = x0; const p = parcalar.map(([ad, g], i) => { const w = (g / mx) * W, s = `<g ${B(0.2 + i * 0.15)}>${kutu(x + 1, y + 50, w - 2, 28, 7, 'hk-i', ` opacity="${f1(1 - i * 0.1)}"`)}${yazi(x + w / 2, y + 69, g, { sinif: 'hk-on', boy: 14, agirlik: 800 })}${soluk(x + w / 2, y + 96, ad, { boy: sigdir(ad, 12.5, w + 14, 12) })}</g>`; x += w; return s; }).join(''), xh = x0 + (hedef / mx) * W;
+    return `${sayiYazi(x0, y + 34, `${top} g`, { sinif: 'hk-t-i', boy: 26, hiza: 'start' })}${yazi(x0 + W, y + 31, `hedefin ${hedef} g`, { boy: 14, hiza: 'end' })}${p}${kesik(xh, y + 42, xh, y + 84, 'n')}`; }));
+}
+export const tuzKasigi = (sodyum, gram = 5) => T('tuz-kasik', buyukSayi(`${String(gram).replace('.', ',')} g tuz`, `≈ ${sayi(sodyum)} mg sodyum`, { boy: 32 }));
+export const suTutma = () => uclu('su-tutma', ['tuz', 'su'], [{ ust: 'tuz, hamur', alt: 'dün akşam' }, { ust: '+1–2 kg', alt: 'su, yağ değil', renk: 's' }], { boy: 18 });
+export function butceCubugu(parca, adet, hedef) {
+  const W = IC - 32, x0 = SOL + 16, w = (parca / hedef) * W, yuzde = Math.round((parca * adet * 100) / hedef);
+  return T('yag-olcu', altPanel(112, (y) => `${sayiYazi(x0, y + 34, `${sayi(parca * adet)} kcal`, { sinif: 'hk-t-v', boy: 26, hiza: 'start' })}${yazi(x0 + W, y + 31, `bütçenin %${yuzde}`, { boy: 15, agirlik: 800, hiza: 'end' })}${kutu(x0, y + 50, W, 26, 9, 'hk-z')}
+    ${Array.from({ length: adet }, (_, i) => `<rect ${B(0.25 + i * 0.2, 'hk-v')} x="${f1(x0 + i * w)}" y="${f1(y + 50)}" width="${f1(Math.max(5, w - 2))}" height="26" rx="7"/>`).join('')}${soluk(x0, y + 98, `${adet} yemek kaşığı yağ`, { hiza: 'start' })}${soluk(x0 + W, y + 98, `bütçen ${sayi(hedef)} kcal`, { hiza: 'end' })}`));
+}
+export const kayitListesi = (baslik, satirlar) => telefonda('telefon-mutfak', baslik, satirlar.map(([a, k]) => [a, `${sayi(k)} kcal`]), { ust: `${sayi(satirlar.reduce((t, [, k]) => t + k, 0))} kcal`, dugme: '+ yemek ekle' });
+export const mutfakTartisi = (gram) => T('mutfak-tartisi', cagri(nokta('mutfak-tartisi', 'ekran'), EN / 2, 258, `${gram} g`, 'göz değil, tartı', { renk: 'i', boy: 22 }));
+export const kavanozlar = () => uclu('kavanozlar', ['a', 'b', 'c'], [{ ust: 'nohut' }, { ust: 'fasulye' }, { ust: 'mercimek' }], { boy: 15 });
+export const hazirlikKaplari = () => uclu('hazirlik-kap', ['a', 'b', 'c'], [{ ust: 'tavuk', alt: 'marine' }, { ust: 'yumurta', alt: '6–8 tane' }, { ust: 'sebze', alt: 'doğranmış' }], { boy: 16 });
+// İki tabak karşılaştırması: [ad, kcal, renk] × 2 (dışarıda yemek)
+export const ikiSecenek = (sahne, [n1, n2], l, birim = ' kcal') => uclu(sahne, [n1, n2], l.map(([ad, d, renk]) => ({ ust: `${String(d).includes('.') ? String(d).replace('.', ',') : sayi(d)}${birim}`, alt: ad, renk, oran: d })), { bar: true, boy: 20 });
 
-// Ekmek sepeti ve kalori etiketi
-export function ekmekSepeti(adet, kcal) {
-  return S(`${Array.from({ length: adet }, (_, i) => `<g ${B(i * 0.15)}>${ik('ekmek', 150 + (i - (adet - 1) / 2) * 40, 112 - (i % 2) * 10, 1.25)}</g>`).join('')}
-    <path class="hk-k" d="M66 128 H234 L218 204 H82Z"/><g class="hk-on hk-on-k" opacity=".35">${[0, 1, 2].map((i) => `<rect x="84" y="${146 + i * 18}" width="132" height="4" rx="2"/>`).join('')}</g>
-    <g ${B(0.5)}>${kutu(178, 26, 104, 38, 19, 'hk-v')}${yazi(230, 51, `≈${sayi(kcal)} kcal`, { sinif: ust('v'), boy: 15, agirlik: 800 })}</g>`, { alt: `${adet} dilim` });
+// ================================ Enerji ve denge
+export const terazi = (ust = ['giren', 'yediklerin'], alt = ['harcanan', 'günün hareketi']) => uclu('terazi', ['giren', 'harcanan'], [{ ust: ust[0], alt: ust[1], renk: 'v' }, { ust: alt[0], alt: alt[1], renk: 'i' }], { boy: 17 });
+export function dengeSutun(alinan = null, harcanan = null) {
+  if (alinan == null || harcanan == null) return terazi(['alınan', 'yediklerin'], ['harcanan', 'fark: açık']);
+  const fark = Math.round(alinan - harcanan);
+  return T('terazi', `${siraEtiket([{ x: nokta('terazi', 'giren')[0], ust: sayi(alinan), alt: 'Alınan', renk: 'v' }, { x: nokta('terazi', 'harcanan')[0], ust: sayi(harcanan), alt: 'Harcanan', renk: 'i' }], { y: 206 })}${cip(EN / 2, 272, `${fark > 0 ? '+' : fark < 0 ? '−' : ''}${sayi(Math.abs(fark))} kcal`, '', { boy: 20, g: 0.6 })}`);
 }
-
-// İki porsiyon: ev ve restoran (yemek yüzeyi orana göre)
-export function ikiPorsiyon(oran = 1.5) {
-  const tab = (cx, r, ad, g) => `<g ${B(g)}><circle class="hk-p" cx="${cx}" cy="104" r="${f1(r + 16)}"/><circle class="hk-z" cx="${cx}" cy="104" r="${f1(r + 8)}"/><ellipse class="hk-k" cx="${cx}" cy="104" rx="${f1(r)}" ry="${f1(r * 0.8)}"/>${yazi(cx, 196, ad, { boy: 15, agirlik: 750 })}</g>`;
-  return S(`${tab(78, 34, 'ev × 1', 0)}${tab(212, 34 * Math.sqrt(oran), `restoran × ${String(oran).replace('.', ',')}`, 0.3)}`);
+// Dünkü enerji dengesi şeridi (İlerleme'dekiyle aynı ölçek ve renkler): ▼ plan, ● dün
+export function dengeSeridi(fark = null, plan = null) {
+  const { alt: enAz, ust: enCok } = dengeOlcegi(fark ?? 0), x0 = 34, x1 = 318, x = (v) => x0 + ((kistir(v, enAz, enCok) - enAz) / (enCok - enAz)) * (x1 - x0);
+  return T('denge-tas', altPanel(122, (y) => `<defs><linearGradient id="hk-dg" x1="0" x2="1"><stop offset="0" class="hk-dg-sol"/><stop offset="${((0 - enAz) / (enCok - enAz)).toFixed(3)}" class="hk-dg-orta"/><stop offset="1" class="hk-dg-sag"/></linearGradient></defs>
+    <rect x="${x0}" y="${y + 52}" width="${x1 - x0}" height="16" rx="8" fill="url(#hk-dg)"/><line class="hk-cn" x1="${f1(x(0))}" x2="${f1(x(0))}" y1="${y + 46}" y2="${y + 74}" stroke-width="2"/>
+    ${plan != null ? `<g ${B(0.3)}><path class="g-denge-plan hk-n" d="M${f1(x(plan) - 8)} ${y + 34}h16l-8 12z"/>${yazi(kistir(x(plan), 48, 304), y + 26, 'plan', { boy: 14 })}</g>` : ''}${fark != null ? `<g ${B(0.6)}>${oval(x(fark), y + 60, 11, 'hk-n')}${yazi(kistir(x(fark), 48, 304), y + 92, 'dün', { boy: 14 })}</g>` : ''}
+    ${soluk(x0, y + 110, '‹ açık', { hiza: 'start' })}${soluk(x1, y + 110, 'fazla ›', { hiza: 'end' })}`));
 }
-
-// Kapıdan çıkmadan önce: proteinli bir şey ve kapı
-export function kapidanOnce() {
-  return S(`<g ${B(0)}>${kutu(24, 140, 144, 10, 5, 'hk-u')}${ik('yumurta', 62, 116)}${ik('yogurt', 128, 118)}</g>
-    ${ok(178, 120, 200, 120, 'hk-cs', 0.3)}<g ${B(0.4)}>${kutu(208, 40, 70, 160, 8, 'hk-p')}${kutu(218, 52, 50, 136, 5, 'hk-z')}<circle class="hk-v" cx="258" cy="124" r="5"/></g>
-    ${yazi(96, 186, 'çıkmadan önce', { sinif: 'hk-soluk', boy: 14, agirlik: 700 })}`);
+// Günlük harcamanın üç parçası: dinlenme (BMR), hareket, sindirim (besinlerin termik etkisi ≈ harcamanın %10'u)
+export function enerjiYigini(bmr, tdee, { vurgu = null, sahne = 'insan-enerji' } = {}) {
+  const sindirim = Math.round(tdee * 0.1), hareket = Math.max(0, Math.round(tdee - bmr - sindirim));
+  const p = [['sindirim', sindirim, 'v'], ['hareket', hareket, 'i'], ['dinlenme', bmr, 's']], x = 176, y = 78, w = 164, H = 170;
+  let yy = y + 46;
+  return T(sahne, `<g ${B(0)}>${plaka(x, y, w, 230, 18)}${sayiYazi(x + 14, y + 30, `${sayi(vurgu ? bmr : tdee)} kcal`, { boy: 21, hiza: 'start', sinif: vurgu ? 'hk-t-s' : 'hk-yazi' })}</g>${p.map(([ad, d, r], i) => { const h = (d / Math.max(1, tdee)) * H, soluk1 = vurgu && vurgu !== ad, o = yy + h / 2; yy += h;
+    const et = i === 0 ? Math.max(y + 62, o) : i === 1 ? Math.max(y + 98, o) : o; // küçük parçaların adı üst üste binmesin
+    return `<g ${B(0.2 + (2 - i) * 0.2)}>${kutu(x + 14, yy - h, 34, h - 2, 7, soluk1 ? 'hk-u' : RENK[r], soluk1 ? ' opacity=".5"' : '')}${yazi(x + 58, et - 1, ad, { sinif: soluk1 ? 'hk-soluk' : 'hk-yazi', boy: 14.5, hiza: 'start' })}${soluk(x + 58, et + 14, `${sayi(d)} kcal`, { hiza: 'start' })}</g>`; }).join('')}`);
 }
-
-// Öğünlerde protein: [[öğün, simge, değer]]
-export function ogunProtein(liste) {
-  const n = liste.length, ara = 264 / n, r = n > 2 ? 40 : 50;
-  return S(liste.map(([o, s, d], i) => { const cx = 18 + ara * i + ara / 2; return `<g ${B(i * 0.2)}><circle class="hk-p" cx="${f1(cx)}" cy="94" r="${r}"/><circle class="hk-z" cx="${f1(cx)}" cy="94" r="${r - 9}"/>${ik(s, cx, 94, n > 2 ? 0.95 : 1.15)}
-    ${yazi(f1(cx), 166, o, { sinif: 'hk-soluk', boy: 14, agirlik: 700 })}${sayiYazi(f1(cx), 196, d, { sinif: 'hk-t-pr', boy: 20 })}</g>`; }).join(''));
+export function haftaAcik(acik, fazla = 500) {
+  const top = acik * 7, W = IC - 32, x0 = SOL + 16, w = (W - 12) / 7, parca = kistir((fazla / top) * W, 14, W);
+  return T('hafta-sonu', altPanel(128, (y) => `${yazi(x0, y + 24, `7 gün × ${sayi(acik)} kcal açık`, { boy: 14, hiza: 'start' })}${Array.from({ length: 7 }, (_, i) => `<rect ${B(0.1 + i * 0.05, 'hk-i')} x="${f1(x0 + i * (w + 2))}" y="${y + 34}" width="${f1(w)}" height="22" rx="6"/>`).join('')}
+    <g ${B(0.6)}>${kutu(x0, y + 66, W - parca - 2, 22, 6, 'hk-i')}${kutu(x0 + W - parca, y + 66, parca, 22, 6, 'hk-m')}${yazi(x0, y + 110, `kalan ≈ ${sayi(top - fazla)} kcal`, { sinif: 'hk-t-i', boy: 14.5, hiza: 'start' })}${yazi(x0 + W, y + 110, `+${sayi(fazla)} o gün`, { sinif: 'hk-t-m', boy: 14.5, hiza: 'end' })}</g>`));
 }
-
-// Protein mezurası (Bugün'deki protein şeridi gibi): bugün / hedef, isteğe bağlı %80 işareti
-export function proteinMezura(bugun, hedef, { yuzde80 = false, alt = '', etiket = 'bugün' } = {}) {
-  const o = Math.max(0, Math.min(1, hedef ? bugun / hedef : 0)), x0 = 20, W = 260;
-  const cizgi = Array.from({ length: 21 }, (_, i) => `<rect class="hk-koyu-d" x="${f1(x0 + 6 + i * 12.4)}" y="110" width="2" height="${i % 5 === 0 ? 16 : 9}"/>`).join('');
-  const s80 = yuzde80 ? `<line class="hk-cs" x1="${f1(x0 + W * 0.8)}" x2="${f1(x0 + W * 0.8)}" y1="98" y2="160" stroke-width="2.5" stroke-dasharray="5 4"/>${yazi(f1(x0 + W * 0.8), 182, `%80 = ${sayi(Math.round(hedef * 0.8))} g`, { boy: 14, agirlik: 800 })}` : '';
-  return S(`${kutu(x0, 110, W, 38, 8, 'hk-u')}<rect ${B(0.2, 'hk-pr')} x="${x0}" y="110" width="${f1(Math.max(8, W * o))}" height="38" rx="8"/>${cizgi}${s80}
-    ${sayiHiza(x0, 88, `${sayi(bugun)} g`, { sinif: 'hk-t-pr', boy: 30 })}${yazi(x0 + 2, 50, etiket, { sinif: 'hk-soluk', boy: 13, agirlik: 650, hiza: 'start' })}
-    ${yazi(x0 + W, yuzde80 ? 212 : 176, `hedef ${sayi(hedef)} g`, { sinif: 'hk-soluk', boy: 14, agirlik: 700, hiza: 'end' })}`, { alt });
+export const ertesiGun = () => T('sabah-kahvaltisi', cip(EN / 2, 262, 'Normal kahvaltı', 'telafi yok', { isaret: 'tik', boy: 18 }));
+// Hafta çubukları ve plan çizgisi; toplam: haftanın ortalaması; alan: hafta içi kazanılan pay
+export function haftaCubuk(degerler, { vurgu = [], toplam = false, sahne = 'takvim' } = {}) {
+  const gn = toplam ? 212 : IC - 32, w = (gn - 6 * 7) / 7, x0 = SOL + 16, plan = 0.72, ort = degerler.reduce((a, b) => a + b, 0) / 7;
+  return T(sahne, altPanel(150, (y) => { const taban = y + 122, Y = (v) => taban - v * 84, yp = Y(plan);
+    return `${degerler.map((v, i) => { const x = x0 + i * (w + 7); return `<g ${B(i * 0.06)}>${kutu(x, Y(v), w, taban - Y(v), 6, vurgu.includes(i) ? 'hk-m' : 'hk-i')}${soluk(x + w / 2, y + 140, HAFTA[i], { boy: 12.5 })}</g>`; }).join('')}
+      ${toplam ? `<g ${B(0.6)}>${kutu(270, Y(ort), 48, taban - Y(ort), 9, 'hk-v')}${yazi(294, y + 140, 'hafta', { boy: 13, agirlik: 800 })}</g>` : ''}${kesik(x0 - 4, yp, SOL + IC - 12, yp, 'n', 2)}${yazi(x0, y + 24, 'kesikli çizgi: planın', { sinif: 'hk-soluk', boy: 13, agirlik: 600, hiza: 'start' })}`; }));
 }
-
-// Kilo kaybının bileşimi: [[ad, yağ payı 0–1]]; kalan pay kas
-export function kayipBilesimi(satirlar) {
-  return S(`${satirlar.map(([ad, yag], i) => { const y = 44 + i * 78, W = 252, wy = W * yag; return `<g ${B(i * 0.3)}>${yazi(24, y, ad, { boy: 15, agirlik: 750, hiza: 'start' })}${kutu(24, y + 12, wy - 2, 36, 8, 'hk-y')}${kutu(24 + wy, y + 12, W - wy, 36, 8, 'hk-pr')}</g>`; }).join('')}
-    ${kutu(76, 202, 18, 18, 5, 'hk-y')}${yazi(102, 216, 'yağ', { sinif: 'hk-soluk', boy: 14, agirlik: 700, hiza: 'start' })}${kutu(170, 202, 18, 18, 5, 'hk-pr')}${yazi(196, 216, 'kas', { sinif: 'hk-soluk', boy: 14, agirlik: 700, hiza: 'start' })}`);
+export function kalanCubuk(yenen, hedef) {
+  const W = IC - 32, x0 = SOL + 16, wy = Math.min(W, (yenen / Math.max(1, hedef)) * W), kalan = Math.max(0, hedef - yenen);
+  return T('gece-mutfak', altPanel(112, (y) => `${sayiYazi(x0, y + 34, `${sayi(kalan)} kcal`, { sinif: 'hk-t-v', boy: 28, hiza: 'start' })}${soluk(x0 + W, y + 31, 'akşam yemeğine', { hiza: 'end' })}${kutu(x0, y + 50, W, 26, 12, 'hk-z')}${wy > 8 ? `<rect ${B(0.2, 'hk-u')} x="${x0}" y="${y + 50}" width="${f1(wy)}" height="26" rx="12"/>` : ''}${kalan > 0 ? `<rect ${B(0.4, 'hk-v')} x="${f1(x0 + wy + 2)}" y="${y + 50}" width="${f1(Math.max(8, W - wy - 2))}" height="26" rx="12"/>` : ''}
+    ${soluk(x0, y + 98, `yediğin ${sayi(yenen)} kcal`, { hiza: 'start' })}`));
 }
-
-// Ev antrenmanının hareketleri: pozSvg (hikayeler.js hareketFoto: gerçekçi manken görseli; ids: antrenman.js HAREKETLER_K)
-export function hareketler(ids, pozSvg) {
-  const yer = (i) => (i < 4 ? [10 + i * 72, 26] : [46 + (i - 4) * 72, 112]);
-  return S(ids.slice(0, 7).map((id, i) => { const [x, y] = yer(i); return `<g ${B(i * 0.08)}>${kutu(x, y, 66, 78, 12, 'hk-p')}${pozSvg(id, 'a', 'hk-hc').replace('<svg ', `<svg x="${x + 3}" y="${y + 18}" width="60" height="40" `)}</g>`; }).join(''), { alt: `${Math.min(7, ids.length)} hareket, ekipmansız` });
+/** Denklem: [değer, etiket] × 2 ve sonuç */
+export function denklem(a, islem, b, sonuc, { renk = 'v', sahne = 'laptop' } = {}) {
+  const k = (x, w, [d, e], y, g) => `<g ${B(g)}>${kutu(x, y, w, 52, 13, 'hk-z')}${yazi(x + w / 2, y + 23, d, { boy: sigdir(d, 17, w - 12), agirlik: 800 })}${soluk(x + w / 2, y + 41, e, { boy: sigdir(e, 12.5, w - 8, 11.5) })}</g>`;
+  return T(sahne, altPanel(146, (y) => `${k(SOL + 12, 134, a, y + 12, 0.1)}${yazi(EN / 2, y + 45, islem, { boy: 22, agirlik: 800 })}${k(SOL + IC - 146, 134, b, y + 12, 0.25)}
+    <g ${B(0.5)}>${kutu(SOL + 12, y + 74, IC - 24, 60, 15, RENK[renk])}${sayiYazi(EN / 2, y + 103, sonuc[0], { sinif: 'hk-on', boy: sayiSigdir(sonuc[0], 28, 280) })}${yazi(EN / 2, y + 124, sonuc[1], { sinif: 'hk-on', boy: 13.5, agirlik: 650 })}</g>`));
 }
-export function ikiHareket([a, aAd], [b, bAd], pozSvg) {
-  const k = (x, id, ad, g) => `<g ${B(g)}>${kutu(x, 40, 128, 124, 16, 'hk-p')}${pozSvg(id, 'a', 'hk-hc').replace('<svg ', `<svg x="${x + 8}" y="62" width="112" height="75" `)}${yazi(x + 64, 192, ad, { boy: sigdir(ad, 15, 128), agirlik: 750 })}</g>`;
-  return S(k(14, a, aAd, 0) + k(158, b, bAd, 0.3));
+export function esitlik([a1, d1], [a2, d2], { sahne = 'sabah-kahvaltisi' } = {}) {
+  return T(sahne, `${siraEtiket([{ x: 88, ust: d1, alt: a1, renk: 'v' }, { x: 264, ust: d2, alt: a2, renk: 'v' }], { boy: 19 })}<g ${B(0.5)}>${oval(EN / 2, ALT - 25, 14, 'hk-v')}${yazi(EN / 2, ALT - 18, '=', { sinif: 'hk-on', boy: 21, agirlik: 800 })}</g>`);
 }
-
-// Hafta şeridi: dolu günlerde simge (dambil, kalemIc, izIc, tikIc)
-export function haftaSimge(durum, simge, ust0 = '') {
-  const ad = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
-  return S(`${ust0 ? yazi(150, 54, ust0, { boy: 20, agirlik: 800 }) : ''}${ad.map((g, i) => { const x = 18 + i * 39; const d = durum[i];
-    return `<g ${B(i * 0.08)}>${kutu(x, 84, 33, 60, 10, d ? RENK[d] : 'hk-p')}${d ? `<g class="hk-on-${d}">${ik(simge, x + 16.5, 114, 0.62)}</g>` : ''}${yazi(x + 16.5, 168, g, { sinif: 'hk-soluk', boy: 13, agirlik: 700 })}</g>`; }).join('')}`);
-}
-
-// Dönem şeridi: [[ad, hafta, renk]] ve üstünde kilo çizgisi (molada düz)
-export function donemSeridi(parcalar) {
-  const top = parcalar.reduce((t, p) => t + p[1], 0), W = 252;
-  let x = 24, yol = 'M24 64', yk = 64;
-  const ic = parcalar.map(([ad, h, r], i) => { const w = (h / top) * W; const s = `<g ${B(i * 0.2)}>${kutu(x + 2, 128, w - 4, 40, 10, RENK[r])}${yazi(f1(x + w / 2), 153, ad, { sinif: ust(r), boy: sigdir(ad, 15, w - 12), agirlik: 800 })}</g>`;
-    yk += r === 'v2' ? 0 : 22; yol += ` L${f1(x + w)} ${yk}`; x += w; return s; }).join('');
-  return S(`${ic}<path class="hk-dol hk-cv" style="--uz:320;--son:0" d="${yol}" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>${yazi(24, 44, 'kilo', { sinif: 'hk-t-v', boy: 14, agirlik: 800, hiza: 'start' })}
-    ${yazi(150, 198, 'mola: 1–2 hafta', { sinif: 'hk-soluk', boy: 14, agirlik: 700 })}`);
-}
-
 // Aynı toplam: iki gün düzeni (öğün saatleri), ikisi de aynı kalori
 export function ayniToplam(hedef) {
-  const x = (h) => 100 + ((h - 6) / 18) * 176;
-  const sira = (y, ad, saatler, g) => `<g ${B(g)}>${yazi(18, y + 5, ad, { boy: 15, agirlik: 750, hiza: 'start' })}<rect class="hk-iz-d" x="100" y="${y - 1.5}" width="176" height="3" rx="1.5"/>${saatler.map((h) => `<circle class="hk-v" cx="${f1(x(h))}" cy="${y}" r="10"/>`).join('')}</g>`;
-  return S(`${sira(66, '3 öğün', [8, 13, 19], 0)}${sira(128, 'oruçlu', [12, 16, 19.5], 0.3)}${[6, 12, 18, 24].map((h) => yazi(f1(Math.min(270, x(h))), 162, saat2(h), { sinif: 'hk-soluk', boy: 13, agirlik: 650 })).join('')}
-    ${yazi(150, 206, `ikisi de ≈ ${sayi(hedef)} kcal`, { boy: 17, agirlik: 800 })}`);
+  const x = (h) => 106 + ((h - 6) / 18) * 210;
+  return T('protein-ogun', altPanel(142, (y) => `${yazi(EN / 2, y + 26, `ikisi de ≈ ${sayi(hedef)} kcal`, { sinif: 'hk-t-v', boy: 17, agirlik: 800 })}${[['3 öğün', [8, 13, 19]], ['oruçlu', [12, 16, 19.5]]].map(([ad, s], i) => `<g ${B(0.2 + i * 0.25)}>${yazi(SOL + 16, y + 57 + i * 34, ad, { boy: 14, hiza: 'start' })}${kutu(106, y + 50 + i * 34, 210, 4, 2, 'hk-z')}${s.map((h) => oval(x(h), y + 52 + i * 34, 9, 'hk-v')).join('')}</g>`).join('')}${[6, 12, 18, 24].map((h) => soluk(x(h), y + 126, saat2(h), { boy: 12.5 })).join('')}`));
 }
-
-// Kilo ve harcama: iki kiloda günlük harcama (siluet genişliği kiloyla)
 export function kiloHarcama([kg0, k0, ad0], [kg1, k1, ad1]) {
-  const kisi = (cx, kg, k, ad, gen, g) => `<g ${B(g)}>${yazi(cx, 16, ad, { boy: 13, agirlik: 750 })}<g transform="translate(${cx} 0) scale(${gen} 1) translate(${-cx} 0)">${siluet(cx, 28, { s: 0.84 })}</g>
-    ${yazi(cx, 192, `${ondalikYaz(kg)} kg`, { sinif: 'hk-soluk', boy: 14, agirlik: 700 })}${sayiYazi(cx, 222, `${sayi(k)} kcal`, { sinif: 'hk-t-v', boy: 20 })}</g>`;
-  return S(kisi(80, kg0, k0, ad0, 1.25, 0) + ok(136, 106, 164, 106, 'hk-cs', 0.3) + kisi(220, kg1, k1, ad1, 1.05, 0.4), { alt: '' });
+  const n0 = nokta('yol-plato', 'y25'), n1 = nokta('yol-plato', 'y75');
+  return T('yol-plato', `${cagri([n0[0] + 14, n0[1] - 6], 92, 244, `${sayi(k0)} kcal`, `${ad0}, ${ondalikYaz(kg0)} kg`, { renk: 'v', boy: 20, en: 140 })}${cagri(n1, 260, 244, `${sayi(k1)} kcal`, `${ad1}, ${ondalikYaz(kg1)} kg`, { renk: 'i', boy: 20, g: 0.5, en: 140 })}`);
 }
-
-// Bekçi bandı: formülün 0,6–1,5 katı; hesaplanan bandın dışında ▼
-export function bantDisi(oran = null) {
-  const ornek = oran == null, o = ornek ? 0.45 : oran;
-  const x = (v) => 24 + ((Math.max(0.2, Math.min(2, v)) - 0.2) / 1.8) * 252;
-  return S(`${kutu(24, 110, 252, 24, 12, 'hk-p')}<rect ${B(0.2, 'hk-i')} x="${f1(x(0.6))}" y="110" width="${f1(x(1.5) - x(0.6))}" height="24" rx="6" opacity=".55"/>
-    <line class="hk-cs" x1="${f1(x(1))}" x2="${f1(x(1))}" y1="102" y2="142" stroke-width="3"/>${yazi(f1(x(1)), 166, 'formül', { boy: 14, agirlik: 800 })}
-    ${yazi(f1(x(0.6)), 192, '× 0,6', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}${yazi(f1(x(1.5)), 192, '× 1,5', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}
-    <g ${B(0.5)}><path class="${ornek ? 'hk-u' : 'hk-m'}" d="M${f1(x(o) - 9)} 84 h18 l-9 13z"/>${yazi(f1(Math.max(60, x(o))), 72, ornek ? 'örnek' : 'hesaplanan', { boy: 14, agirlik: 800 })}</g>`, { alt: 'yeşil bant: olası harcama' });
-}
-
-// Kontrol listesi (boş kutular, kâğıt)
-export function kontrolListesi(satirlar) {
-  return S(`${kutu(40, 22, 220, 196, 14, 'hk-kagit')}${satirlar.slice(0, 3).map((s, i) => { const y = 48 + i * 56; return `<g ${B(0.15 + i * 0.15)}><rect class="hk-kagit-kutu" x="60" y="${y}" width="26" height="26" rx="6"/>${yazi(100, y + 19, s, { sinif: 'hk-on-kagit', boy: sigdir(s, 15, 146), agirlik: 700, hiza: 'start' })}</g>`; }).join('')}`);
-}
-
-// Mutfak tartısı ve kase: ekranda gram
-export function mutfakTartisi(gram) {
-  return S(`<path class="hk-u" d="M86 108 H214 A64 44 0 0 1 86 108Z"/><path class="hk-krem" d="M96 108 C104 76 196 76 204 108Z"/>
-    ${kutu(132, 148, 36, 10, 4, 'hk-p')}${kutu(66, 156, 168, 50, 16, 'hk-p')}${kutu(112, 166, 76, 30, 8, 'hk-z')}${yazi(150, 187, `${gram} g`, { sinif: 'hk-t-i', boy: 16, agirlik: 800 })}`, { alt: 'bir hafta porsiyonu tart' });
-}
-
-// Tencere ve şişeden dökülen yağ
-export function tencere() {
-  return S(`<g transform="translate(206 62) rotate(-55) scale(1.5)">${IK.zeytinyagi}</g>
-    <path ${B(0.3, 'hk-cy')} d="M174 86 C168 102 164 112 162 126" fill="none" stroke-width="5" stroke-linecap="round"/>
-    ${kutu(52, 142, 22, 12, 6, 'hk-u')}${kutu(226, 142, 22, 12, 6, 'hk-u')}${kutu(70, 128, 160, 80, 18, 'hk-u')}
-    ${yazi(150, 180, 'kaç kaşık?', { boy: 16, agirlik: 800 })}`);
-}
-
-// Şişeden mi, kaşıkla mı: iki küçük sahne
-export function yagOlcu() {
-  return S(`<g ${B(0)}><g transform="translate(64 62) rotate(-60) scale(1.1)">${IK.zeytinyagi}</g><path class="hk-cy" d="M52 82 C50 104 54 124 60 140" fill="none" stroke-width="5" stroke-linecap="round"/>${kutu(22, 144, 96, 22, 11, 'hk-u')}${isaretCarpi(70, 192, 11)}${yazi(70, 228, 'şişeden', { sinif: 'hk-soluk', boy: 14, agirlik: 700 })}</g>
-    <g ${B(0.3)}><g transform="translate(118 132) scale(.7)"><ellipse class="hk-p" cx="104" cy="0" rx="48" ry="30"/><ellipse class="hk-y" cx="102" cy="1" rx="37" ry="20"/><path class="hk-p" d="M146 -5 C176 -6 206 -11 250 -14 A10 10 0 0 1 252 6 C206 7 176 5 146 5 Z"/></g>${isaretTik(190, 192, 11)}${yazi(190, 228, 'kaşıkla', { boy: 14, agirlik: 800 })}</g>`);
-}
-
-// Bütçe çubuğu: günlük hedefin içinde birkaç kaşık yağ
-const yuzdeEki = (n) => { const b = n % 10, o = Math.floor((n % 100) / 10); const k = b ? { 1: 'i', 2: 'si', 3: 'ü', 4: 'ü', 5: 'i', 6: 'sı', 7: 'si', 8: 'i', 9: 'u' }[b] : { 0: 'ı', 1: 'u', 2: 'si', 3: 'u', 4: 'ı', 5: 'si', 6: 'ı', 7: 'i', 8: 'i', 9: 'ı' }[o]; return `’${k}`; };
-export function butceCubugu(parca, adet, hedef) {
-  const W = 252, x0 = 24, w = (parca / hedef) * W, yuzde = Math.round((parca * adet * 100) / hedef);
-  return S(`${yazi(x0, 66, `${adet} kaşık yağ = ${sayi(parca * adet)} kcal`, { boy: 16, agirlik: 800, hiza: 'start' })}${kutu(x0, 88, W, 40, 10, 'hk-p')}
-    ${Array.from({ length: adet }, (_, i) => `<rect ${B(0.2 + i * 0.2, 'hk-y')} x="${f1(x0 + i * w)}" y="88" width="${f1(Math.max(4, w - 2))}" height="40" rx="6"/>`).join('')}
-    ${yazi(x0 + W, 154, `günlük bütçen ${sayi(hedef)} kcal`, { sinif: 'hk-soluk', boy: 14, agirlik: 700, hiza: 'end' })}${yazi(x0, 200, `bütçenin %${yuzde}${yuzdeEki(yuzde)}`, { sinif: 'hk-t-v', boy: 24, agirlik: 800, hiza: 'start' })}`);
-}
-// Denklem: üst satırda iki karo ve işlem, altta sonuç karosu; [değer, etiket]
-export function denklem(a, islem, b, sonuc, { renk = 'v' } = {}) {
-  const k = (x, w, [d, e], g) => `<g ${B(g)}>${kutu(x, 28, w, 58, 14, 'hk-p')}${yazi(f1(x + w / 2), 64, d, { boy: sigdir(d, 18, w - 14), agirlik: 800 })}${yazi(f1(x + w / 2), 106, e, { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}</g>`;
-  return S(`${k(14, 118, a, 0)}${yazi(150, 64, islem, { boy: 22, agirlik: 800 })}${k(168, 118, b, 0.2)}
-    <g ${B(0.5)}>${kutu(60, 128, 180, 64, 18, RENK[renk])}${sayiYazi(150, 171, sonuc[0], { sinif: ust(renk), boy: sigdir(sonuc[0], 30, 160) })}${yazi(150, 218, sonuc[1], { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}</g>`);
-}
-
-// Yarım daire gösterge (bel ÷ boy): yeşil < 0,5, sarı < 0,6, mercan; kişinin değeri ibre
-export function oranGosterge(deger = null, { min = 0.35, max = 0.75, esikler = [0.5, 0.6] } = {}) {
-  const cx = 150, cy = 168, r = 100;
-  const aci = (v) => Math.PI * (1 - (Math.max(min, Math.min(max, v)) - min) / (max - min));
-  const nk = (v, rr) => [cx + Math.cos(aci(v)) * rr, cy - Math.sin(aci(v)) * rr];
-  const yay = (a, b, sinif) => { const [x0, y0] = nk(a, r), [x1, y1] = nk(b, r); return `<path class="${sinif}" d="M${f1(x0)} ${f1(y0)} A${r} ${r} 0 0 1 ${f1(x1)} ${f1(y1)}" fill="none" stroke-width="22"/>`; };
-  const ibre = deger != null ? (() => { const [x, y] = nk(deger, r - 32); return `<g ${B(0.4)}><path class="hk-cyazi" d="M${cx} ${cy} L${f1(x)} ${f1(y)}" stroke-width="5" stroke-linecap="round"/><circle class="hk-yazi" cx="${cx}" cy="${cy}" r="9"/></g>`; })() : '';
-  return S(`${yay(min, esikler[0], 'hk-ci')}${yay(esikler[0], esikler[1], 'hk-cuy')}${yay(esikler[1], max, 'hk-cm')}${ibre}
-    ${esikler.map((e) => { const [x, y] = nk(e, r + 26); return yazi(f1(x), f1(y + 5), ondalikYaz(e), { boy: 14, agirlik: 750 }); }).join('')}
-    ${deger != null ? yazi(cx, 214, `senin oranın ${String(Math.round(deger * 100) / 100).replace('.', ',')}`, { boy: 16, agirlik: 800 }) : yazi(cx, 214, 'belini ölçünce görünür', { sinif: 'hk-soluk', boy: 14, agirlik: 700 })}`);
-}
-
-// Siluet ve ölçü çizgileri: [[ad, y (siluet içinde 0–170)]]; boyOk: boy oku
-export function siluetOlcu(cizgiler, { boyOk = false } = {}) {
-  const cx = 104, ust0 = 24, s = 1.12;
-  return S(`${siluet(cx, ust0, { s })}${boyOk ? `<path class="hk-cs" d="M40 ${ust0} V${ust0 + 190} M34 ${ust0 + 8} L40 ${ust0} L46 ${ust0 + 8} M34 ${ust0 + 182} L40 ${ust0 + 190} L46 ${ust0 + 182}" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
-    ${cizgiler.map(([ad, y], i) => { const yy = ust0 + y * s; return `<g ${B(0.2 + i * 0.15)}><path class="hk-cv" d="M${cx - 44} ${f1(yy)} H${cx + 44}" stroke-width="4" stroke-linecap="round"/><path class="hk-iz-c" d="M${cx + 50} ${f1(yy)} H172" stroke-width="2" stroke-dasharray="3 4"/>${yazi(180, f1(yy + 5), ad, { boy: sigdir(ad, 15, 112), agirlik: 750, hiza: 'start' })}</g>`; }).join('')}`);
-}
-
-// Kemer ve delikler: içe doğru bir delik daha = inceldin
-export function kemer() {
-  return S(`${kutu(12, 104, 276, 40, 10, 'hk-k')}<rect class="hk-cs" x="24" y="94" width="44" height="60" rx="8" fill="none" stroke-width="6"/>
-    ${[150, 178, 206, 234, 262].map((x, i) => (i === 1 ? `<circle class="hk-z" cx="${x}" cy="124" r="7"/>` : `<circle class="hk-on hk-on-k" cx="${x}" cy="124" r="5" opacity=".45"/>`)).join('')}
-    <circle class="hk-cv" cx="178" cy="124" r="13" fill="none" stroke-width="3"/>${ok(236, 70, 190, 70, 'hk-cv', 0.3)}${yazi(242, 75, 'içe', { sinif: 'hk-t-v', boy: 15, agirlik: 800, hiza: 'start' })}
-    ${yazi(150, 196, 'kemer kaçıncı delikte?', { sinif: 'hk-soluk', boy: 14, agirlik: 700 })}`);
-}
-
-// Yatak ve uyanış (nabız sabah, kalkmadan)
-export function yatakUyanis() {
-  return S(`${kutu(24, 110, 14, 96, 6, 'hk-u')}${kutu(244, 130, 14, 76, 6, 'hk-u')}${kutu(30, 150, 220, 36, 10, 'hk-p')}${kutu(46, 132, 50, 24, 12, 'hk-krem')}
-    <circle class="hk-ten" cx="80" cy="124" r="16"/><path class="hk-s" d="M98 134 H244 V168 H98Z"/>
-    <g ${B(0.3)}>${kutu(204, 30, 12, 8, 4, 'hk-p')}${kutu(236, 30, 12, 8, 4, 'hk-p')}<circle class="hk-p" cx="226" cy="62" r="28"/><circle class="hk-z" cx="226" cy="62" r="22"/><path class="hk-cv" d="M226 62 V48 M226 62 L236 68" stroke-width="4" stroke-linecap="round"/></g>
-    ${ik('gunes', 130, 62, 1)}`, { alt: 'uyanınca, kalkmadan' });
-}
-
-// Akıllı saat: ekranda büyük ve küçük yazı
-export function akilliSaat(buyuk, kucuk, { simge = 'ay', alt = '' } = {}) {
-  return S(`${kutu(120, 16, 60, 52, 12, 'hk-u')}${kutu(120, 170, 60, 44, 12, 'hk-u')}${kutu(104, 58, 92, 124, 30, 'hk-p')}${kutu(114, 68, 72, 104, 22, 'hk-gece')}
-    ${ik(simge, 150, 94, 0.55)}${yazi(150, 136, buyuk, { sinif: ust('gece'), boy: sigdir(buyuk, 22, 62), agirlik: 800 })}${yazi(150, 158, kucuk, { sinif: ust('gece'), boy: 13, agirlik: 650 })}`, { alt });
-}
-
-// Saat → telefon → Kiloa (otomatik adım)
-export function saatTelefon(adim) {
-  return S(`${kutu(18, 84, 64, 76, 18, 'hk-p')}${kutu(26, 92, 48, 60, 12, 'hk-gece')}<path class="hk-ci" d="M40 126 a10 10 0 1 1 20 0" fill="none" stroke-width="4" stroke-linecap="round"/>
-    ${ok(92, 122, 120, 122, 'hk-cs', 0.2)}${kutu(130, 40, 76, 150, 14, 'hk-p')}${kutu(138, 54, 60, 118, 7, 'hk-z')}${yazi(168, 116, adim, { boy: sigdir(adim, 18, 54), agirlik: 800 })}${yazi(168, 136, 'adım', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}
-    ${ok(216, 122, 240, 122, 'hk-cs', 0.4)}<g ${B(0.6)}>${kutu(248, 100, 40, 44, 12, 'hk-v')}<path class="hk-cz" d="M258 122 l6 6 l12 -12" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>`, { alt: 'saat, Health Connect, Kiloa' });
-}
-
-// Aynı kıyafet ve kahvaltıdan önce
-export function kiyafetAc() {
-  return S(`<g ${B(0)}><path class="hk-cs" d="M80 40 a10 10 0 1 1 10 10 v8 L44 82 H136 L90 58" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <path class="hk-s" d="M58 86 L44 104 L58 114 V178 H122 V114 L136 104 L122 86 L106 86 C104 96 76 96 74 86Z"/>${yazi(90, 214, 'aynı kıyafet', { sinif: 'hk-soluk', boy: 14, agirlik: 700 })}</g>
-    <g ${B(0.3)}><circle class="hk-p" cx="212" cy="128" r="44"/><circle class="hk-iz" cx="212" cy="128" r="32" fill="none" stroke-width="3"/>${kutu(154, 96, 6, 66, 3, 'hk-u')}<path class="hk-u" d="M148 96 h18 v16 a9 9 0 0 1 -18 0z"/>${kutu(264, 96, 7, 66, 3.5, 'hk-u')}${yazi(212, 214, 'kahvaltıdan önce', { sinif: 'hk-soluk', boy: 14, agirlik: 700 })}</g>`);
-}
-
-// Sert zemin ve halı: tartının yeri
-export function zeminKarsilastir() {
-  const t = (cx, y, a) => `<g transform="rotate(${a} ${cx} ${y})">${kutu(cx - 46, y - 44, 92, 44, 12, 'hk-p')}${kutu(cx - 26, y - 36, 52, 16, 4, 'hk-z')}</g>`;
-  return S(`<g ${B(0)}>${[0, 1, 2, 3].map((i) => kutu(14 + i * 32, 152, 30, 20, 3, 'hk-u')).join('')}${t(76, 150, 0)}${isaretTik(76, 72, 12)}${yazi(76, 204, 'sert zemin', { boy: 15, agirlik: 750 })}</g>
-    <g ${B(0.3)}><path class="hk-m" d="M164 160 q8 -8 16 0 q8 -8 16 0 q8 -8 16 0 q8 -8 16 0 q8 -8 16 0 q8 -8 16 0 V176 H164Z" opacity=".75"/>${t(222, 152, -7)}${isaretCarpi(222, 72, 12)}${yazi(222, 204, 'halı', { sinif: 'hk-soluk', boy: 15, agirlik: 700 })}</g>`);
-}
-
-// Tartı girişi (uygulamadaki giriş kartı): kg ve düne göre fark
-export function tartiGiris(kg = null, fark = null) {
-  return S(`${kutu(30, 26, 240, 188, 22, 'hk-p')}${yazi(52, 58, 'Bugünkü tartı', { sinif: 'hk-soluk', boy: 14, agirlik: 700, hiza: 'start' })}
-    ${sayiYazi(150, 118, kg != null ? `${ondalikYaz(kg)} kg` : '—,— kg', { boy: 38 })}
-    ${fark != null ? `<g ${B(0.4)}>${kutu(60, 144, 180, 40, 20, 'hk-z')}${yazi(150, 170, `düne göre ${fark > 0 ? '+' : fark < 0 ? '−' : ''}${ondalikYaz(Math.abs(fark))} kg`, { boy: 15, agirlik: 750 })}</g>` : ''}`, { alt: kg != null ? 'son tartın' : '' });
-}
-
-// Sabah sırası: uyan → tuvalet → tartı → kahvaltı
-export function sabahSirasi(vurgu = 1) {
-  const ad = ['uyan', 'tuvalet', 'tartı', 'kahvaltı'], x = (i) => 40 + i * 73;
-  const simge = [ik('gunes', x(0), 108, 1.1), `${kutu(x(1) - 17, 86, 34, 46, 8, 'hk-s')}<circle class="hk-on-s" cx="${x(1) + 9}" cy="110" r="3"/>`, ik('tarti', x(2), 110, 1), ik('kahve', x(3), 110, 1)];
-  return S(ad.map((a, i) => `<g ${B(i * 0.2)}>${i === vurgu ? `<circle class="hk-p" cx="${x(i)}" cy="110" r="34"/>` : ''}${simge[i]}${yazi(x(i), 172, a, { sinif: i === vurgu ? 'hk-yazi' : 'hk-soluk', boy: 14, agirlik: i === vurgu ? 800 : 650 })}</g>${i < 3 ? ok(x(i) + 25, 110, x(i) + 46, 110, 'hk-cs', i * 0.2 + 0.1) : ''}`).join(''), { alt: 'her sabah aynı sıra' });
-}
-
-// Yemekten hemen sonra yaz: biten tabak (çatal, bıçak) → telefon
-export function tabakTelefon() {
-  return S(`<g ${B(0)}><circle class="hk-p" cx="84" cy="124" r="52"/><circle class="hk-iz" cx="84" cy="124" r="38" fill="none" stroke-width="3"/>${kutu(22, 92, 6, 64, 3, 'hk-u')}<path class="hk-u" d="M16 92 h18 v14 a9 9 0 0 1 -18 0z"/>${kutu(140, 92, 7, 64, 3.5, 'hk-u')}</g>
-    ${ok(156, 124, 190, 124, 'hk-cs', 0.3)}${yazi(174, 104, 'hemen', { sinif: 'hk-t-v', boy: 14, agirlik: 800 })}
-    <g ${B(0.4)}>${kutu(200, 46, 84, 152, 16, 'hk-tel')}${kutu(208, 58, 68, 128, 8, 'hk-z')}${kutu(216, 72, 52, 10, 5, 'hk-p')}${kutu(216, 90, 40, 10, 5, 'hk-p')}<circle class="hk-v" cx="242" cy="156" r="15"/><path class="hk-cz" d="M242 148 v16 M234 156 h16" stroke-width="3.5" stroke-linecap="round"/></g>`);
-}
-// Hareket ekle (uygulamadaki satır): yürüyüş ve hesaplanan kalori
-export function hareketEkle(dk, kcal) {
-  return S(`${kutu(26, 32, 248, 176, 22, 'hk-p')}${yazi(48, 64, 'Hareket ekle', { boy: 16, agirlik: 800, hiza: 'start' })}
-    <g ${B(0.2)}>${kutu(42, 80, 216, 48, 14, 'hk-z')}<circle class="hk-i" cx="68" cy="104" r="12"/>${yazi(90, 110, `Yürüyüş, ${dk} dk`, { boy: 15, agirlik: 700, hiza: 'start' })}</g>
-    <g ${B(0.5)}>${kutu(42, 142, 216, 48, 24, 'hk-i')}${yazi(150, 172, `≈ ${sayi(kcal)} kcal yaktın`, { sinif: ust('i'), boy: 16, agirlik: 800 })}</g>`);
-}
-
-// Ev antrenmanı ekipmanı: tuğla duvar, sandalye (yandan), iki basamak, su şişeli sırt çantası; zemin çizgisi
-export function ekipman() {
-  const zemin = 178;
-  const duvar = `<g ${B(0)}>${kutu(14, 38, 50, zemin - 38, 4, 'hk-p')}${[0, 1, 2, 3, 4, 5].map((r) => `<rect class="hk-iz-d" x="14" y="${60 + r * 20}" width="50" height="2"/><rect class="hk-iz-d" x="${r % 2 ? 26 : 44}" y="${40 + r * 20}" width="2" height="20"/>`).join('')}${yazi(39, 204, 'duvar', { sinif: 'hk-soluk', boy: 13, agirlik: 700 })}</g>`;
-  const sandalye = `<g ${B(0.15)}>${kutu(84, 70, 10, zemin - 70, 4, 'hk-u')}${kutu(84, 70, 12, 56, 5, 'hk-p')}${kutu(84, 118, 58, 12, 5, 'hk-p')}${kutu(132, 126, 9, zemin - 126, 4, 'hk-u')}${yazi(112, 204, 'sandalye', { sinif: 'hk-soluk', boy: 13, agirlik: 700 })}</g>`;
-  const basamak = `<g ${B(0.3)}>${kutu(160, 146, 70, zemin - 146, 6, 'hk-p')}${kutu(184, 118, 46, 30, 6, 'hk-p')}<rect class="hk-iz-d" x="160" y="146" width="24" height="2"/>${yazi(195, 204, 'basamak', { sinif: 'hk-soluk', boy: 13, agirlik: 700 })}</g>`;
-  const canta = `<g ${B(0.45)}><path class="hk-cs" d="M250 112 a14 16 0 0 1 28 0" fill="none" stroke-width="4"/><g transform="translate(274 106) scale(.7)">${IK.soda}</g><path class="hk-s" d="M242 112 H286 Q290 112 290 118 V170 Q290 178 282 178 H246 Q238 178 238 170 V118 Q238 112 242 112Z"/>${kutu(248, 140, 32, 22, 6, 'hk-sd')}${yazi(264, 204, 'çanta', { sinif: 'hk-soluk', boy: 13, agirlik: 700 })}</g>`;
-  return S(`<rect class="hk-iz-d" x="8" y="${zemin}" width="286" height="3" rx="1.5"/>${duvar}${sandalye}${basamak}${canta}`, { alt: '' });
-}
-
-// Kavanozlar (haşlanmış nohut, mercimek, fasulye): dağınık taneler
-export function kavanozlar() {
-  const tane = (x, sinif, n) => `<g class="${sinif}">${Array.from({ length: n }, (_, j) => { const a = j * 2.399, r = 6 + (j % 5) * 4.4; return `<ellipse cx="${f1(x + Math.cos(a) * Math.min(22, r))}" cy="${f1(140 + Math.sin(a) * Math.min(34, r * 1.3) + (j % 3) * 4)}" rx="5.5" ry="4.2" transform="rotate(${(j * 37) % 180} ${f1(x + Math.cos(a) * Math.min(22, r))} ${f1(140 + Math.sin(a) * Math.min(34, r * 1.3) + (j % 3) * 4)})"/>`; }).join('')}</g>`;
-  return S([60, 150, 240].map((x, i) => `<g ${B(i * 0.2)}>${kutu(x - 28, 50, 56, 18, 6, 'hk-k')}${kutu(x - 34, 66, 68, 128, 18, 'hk-p')}${tane(x, ['hk-krem', 'hk-k', 'hk-m'][i], 18)}${kutu(x - 26, 76, 8, 60, 4, 'hk-parla')}</g>`).join(''), { alt: 'buzdolabında 4–5 gün' });
-}
-// Hazırlık kapları: [simge]
-export function hazirlikKaplari(simgeler) {
-  return S(simgeler.slice(0, 3).map((s, i) => { const x = 18 + i * 90; return `<g ${B(i * 0.2)}>${kutu(x, 76, 84, 92, 16, 'hk-p')}${kutu(x + 8, 86, 68, 72, 10, 'hk-z')}${kutu(x - 2, 64, 88, 14, 7, 'hk-s')}${ik(s, x + 42, 122, 1.05)}</g>`; }).join(''), { alt: 'hafta içi hazır' });
-}
-
-// Ses → liste (sesle yaz)
-export function sesListe(satirlar) {
-  return S(`${kutu(30, 82, 40, 68, 20, 'hk-v')}<path class="hk-cs" d="M22 124 a28 28 0 0 0 56 0 M50 152 V176 M36 176 H64" fill="none" stroke-width="4" stroke-linecap="round"/>
-    <g ${B(0.2)}><path class="hk-cs" d="M84 100 a26 26 0 0 1 0 40 M94 90 a40 40 0 0 1 0 60" fill="none" stroke-width="3.5" stroke-linecap="round"/></g>
-    <g ${B(0.4)}>${kutu(112, 42, 174, 160, 18, 'hk-p')}${satirlar.slice(0, 3).map(([a, d], i) => `${yazi(128, 82 + i * 44, a, { boy: 15, agirlik: 750, hiza: 'start' })}${yazi(272, 82 + i * 44, d, { sinif: 'hk-soluk', boy: 14, agirlik: 700, hiza: 'end' })}`).join('')}</g>`);
-}
-
-// Koç: diyet listesi yok, her gün bir görev
-export function kocGorev(gorev) {
-  return S(`<g ${B(0)} opacity=".75">${kutu(18, 40, 104, 150, 12, 'hk-p')}${[0, 1, 2, 3, 4, 5].map((i) => kutu(32, 60 + i * 20, 76 - (i % 3) * 14, 7, 3.5, 'hk-u')).join('')}<path class="hk-cm" d="M24 52 L116 180" stroke-width="5" stroke-linecap="round"/>
-    ${yazi(70, 214, 'diyet listesi', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}</g>
-    <g ${B(0.3)}>${kutu(140, 78, 146, 74, 18, 'hk-v')}${yazi(158, 106, 'Bugün', { sinif: ust('v'), boy: 14, agirlik: 700, hiza: 'start' })}${yazi(158, 134, gorev, { sinif: ust('v'), boy: sigdir(gorev, 17, 116), agirlik: 800, hiza: 'start' })}
-    ${yazi(213, 184, 'tek görev', { boy: 14, agirlik: 800 })}</g>`);
-}
-
-// Tartı ve mezura birlikte (sıklıkları)
-export function tartiMezura() {
-  return S(`<g ${B(0)}>${ik('tarti', 80, 102, 2.2)}${yazi(80, 176, 'tartı', { boy: 15, agirlik: 800 })}${yazi(80, 198, 'haftada 3 ve üstü', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}</g>
-    <g ${B(0.3)}>${ik('mezura', 214, 100, 2.4)}${yazi(214, 176, 'mezura', { boy: 15, agirlik: 800 })}${yazi(214, 198, 'iki haftada bir', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}</g>`);
-}
-
-// Rakam satırları: [[simge, ad, değer, renk]]
-export function rakamlar(satirlar) {
-  return S(satirlar.slice(0, 3).map(([s, a, d, r], i) => { const y = 30 + i * 62; return `<g ${B(i * 0.2)}>${kutu(20, y, 260, 52, 16, 'hk-p')}${ik(s, 48, y + 26, 0.7)}${yazi(78, y + 32, a, { boy: 15, agirlik: 700, hiza: 'start' })}${sayiHiza(266, y + 34, d, { sinif: `hk-t-${r}`, boy: 20, hiza: 'end' })}</g>`; }).join(''));
-}
-
-// Kilo cetveli: başlangıç kilosundan %5 ve %10 işaretleri
-export function yuzdeCetvel(kilo, yuzdeler = [5, 10]) {
-  const enAz = kilo * (1 - Math.max(...yuzdeler) / 100) - kilo * 0.03;
-  const x = (kg) => 24 + ((kg - enAz) / (kilo - enAz)) * 252;
-  const a = x(kilo * (1 - yuzdeler[1] / 100)), b = x(kilo * (1 - yuzdeler[0] / 100));
-  return S(`${kutu(24, 110, 252, 20, 10, 'hk-p')}<rect ${B(0.2, 'hk-i')} x="${f1(a)}" y="110" width="${f1(b - a)}" height="20" rx="6"/>
-    <path class="hk-yazi" d="M267 86 h18 l-9 13z"/>${yazi(284, 74, `${ondalikYaz(kilo)} kg`, { boy: 14, agirlik: 800, hiza: 'end' })}
-    ${yuzdeler.map((y, i) => { const kg = kilo * (1 - y / 100); return `<g ${B(0.4 + i * 0.2)}><line class="hk-cs" x1="${f1(x(kg))}" x2="${f1(x(kg))}" y1="102" y2="140" stroke-width="2.5"/>${yazi(f1(x(kg)), 164, `%${y}`, { sinif: 'hk-t-i', boy: 15, agirlik: 800 })}${yazi(f1(x(kg)), 186, `${ondalikYaz(Math.round(kg * 10) / 10)} kg`, { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}</g>`; }).join('')}`, { alt: 'başlangıç kilondan' });
-}
-
-// Tarih şeridi: [[ad, tarih, renk]] (erken, plan, geç)
-export function tarihSeridi(liste) {
-  const x = (i) => 54 + i * 96; // Onest gerçekten yüklenince "30 Mar 2028" sağdan taşıyordu
-  return S(`<rect class="hk-iz-d" x="30" y="118" width="240" height="4" rx="2"/>${liste.map(([a, t, r], i) => `<g ${B(i * 0.2)}><circle class="${RENK[r]}" cx="${x(i)}" cy="120" r="12"/>${yazi(x(i), 90, a, { boy: 14, agirlik: 800 })}${yazi(x(i), 156, t, { sinif: 'hk-soluk', boy: sigdir(t, 14, 84), agirlik: 700 })}</g>`).join('')}`);
-}
-
-// İlk haftalar: hızlı düşüş (su) sonra yavaş (yağ)
-export function ilkHaftalar() {
-  return S(`<rect class="hk-s" x="24" y="40" width="64" height="150" rx="10" opacity=".22"/><line class="hk-iz-c" x1="24" y1="192" x2="282" y2="192" stroke-width="2"/>
-    <path class="hk-dol hk-cv" style="--uz:340;--son:0" d="M28 50 C44 92 62 110 88 116 C140 128 210 146 280 166" fill="none" stroke-width="5" stroke-linecap="round"/>
-    ${yazi(56, 214, 'su', { sinif: 'hk-t-s', boy: 15, agirlik: 800 })}${yazi(190, 214, 'yağ', { sinif: 'hk-t-v', boy: 15, agirlik: 800 })}`);
-}
-
-// Akşam açlığı: gün boyu açlık eğrisi (gündüz az yenen gün)
-export function aclikEgrisi() {
-  const x = (h) => 24 + ((h - 7) / 17) * 252;
-  return S(`<line class="hk-iz-c" x1="24" y1="190" x2="276" y2="190" stroke-width="2"/>
-    <path class="hk-dol hk-cm" style="--uz:360;--son:0" d="M${x(7)} 172 C${f1(x(11))} 166 ${f1(x(15))} 152 ${f1(x(18))} 120 S ${f1(x(21))} 66 ${f1(x(21.5))} 62" fill="none" stroke-width="5" stroke-linecap="round"/>
-    <circle class="hk-v" cx="${f1(x(8))}" cy="190" r="5"/><circle class="hk-v" cx="${f1(x(13))}" cy="190" r="6"/>
-    <g ${B(0.6)}>${kutu(f1(x(21.5) - 38), 18, 76, 30, 15, 'hk-m')}${yazi(f1(x(21.5)), 39, '21:30', { sinif: ust('m'), boy: 15, agirlik: 800 })}</g>
-    ${[7, 12, 18, 24].map((h) => yazi(f1(Math.min(268, x(h))), 214, saat2(h), { sinif: 'hk-soluk', boy: 13, agirlik: 650 })).join('')}${yazi(28, 40, 'açlık', { sinif: 'hk-t-m', boy: 14, agirlik: 800, hiza: 'start' })}`);
-}
-
-// Küçük adımların bir yılı: [[ad, kg, renk]] satırları ve toplam
 export function birikim(satirlar) {
-  const top = satirlar.reduce((t, s) => t + s[1], 0), W = 252;
-  return S(`${satirlar.map(([a, kgv, r], i) => { const y = 30 + i * 62; return `<g ${B(i * 0.3)}>${yazi(24, y + 14, a, { boy: 15, agirlik: 750, hiza: 'start' })}${kutu(24, y + 24, Math.max(10, (kgv / top) * W), 22, 8, RENK[r])}${yazi(276, y + 14, `≈ ${ondalikYaz(kgv)} kg`, { sinif: 'hk-soluk', boy: 14, agirlik: 700, hiza: 'end' })}</g>`; }).join('')}
-    ${sayiYazi(150, 200, `≈${ondalikYaz(top)} kg`, { sinif: 'hk-t-i', boy: 32 })}`, { alt: 'bir yılda, yağ olarak' });
+  const top = satirlar.reduce((t, s) => t + s[1], 0);
+  return T('denge-tas', altPanel(152, (y) => `${sayiYazi(SOL + 16, y + 36, `≈${ondalikYaz(top)} kg`, { sinif: 'hk-t-i', boy: 30, hiza: 'start' })}${soluk(SOL + IC - 16, y + 32, 'bir yılda, yağ olarak', { hiza: 'end' })}${cubukSatir(satirlar.map(([ad, k, r]) => ({ ad, deger: `≈ ${ondalikYaz(k)} kg`, oran: k, renk: r })), y + 66, { ara: 44 })}`));
 }
+export const sayiKart = (buyuk, kucuk = '', { renk = 'v', sahne = 'sabah-kahvaltisi' } = {}) => T(sahne, buyukSayi(buyuk, kucuk, { renk, boy: 38, orta: true }));
 
-// Lif tabağı: dört bölüm [[simge, ad]]
-export function lifTabagi(bolumler) {
-  const cx = 150, cy = 118, r = 86;
-  return S(`<circle class="hk-p" cx="${cx}" cy="${cy}" r="${r + 14}"/><circle class="hk-z" cx="${cx}" cy="${cy}" r="${r}"/><path class="hk-iz-c" d="M${cx - r} ${cy} H${cx + r} M${cx} ${cy - r} V${cy + r}" stroke-width="3"/>
-    ${bolumler.slice(0, 4).map(([s, a], i) => { const dx = i % 2 ? 1 : -1, dy = i < 2 ? -1 : 1; return `<g ${B(i * 0.2)}>${ik(s, cx + dx * 42, dy < 0 ? cy - 48 : cy + 50, 0.8)}${yazi(cx + dx * 42, dy < 0 ? cy - 14 : cy + 30, a, { boy: 13, agirlik: 750 })}</g>`; }).join('')}`);
+// ================================ Tartı, eğilim, yol
+const KG = [78, 77.4, 78.3, 77.6, 77.9, 77, 77.5, 76.6, 76.9, 76.1, 76.4, 75.8], KGT = [78, 77.8, 77.8, 77.7, 77.6, 77.4, 77.2, 77, 76.8, 76.6, 76.4, 76.2];
+function egilim(kg, tr, { ustYazi = '', bas = '', son = '', sahne = 'grafik-filiz' } = {}) {
+  return T(sahne, duvar((y, h) => { const lo = Math.min(...kg, ...tr) - 0.2, hi = Math.max(...kg, ...tr) + 0.2, k = { x: SOL + 22, y: y + 36, w: IC - 44, h: h - (bas ? 74 : 58), lo, hi }, a = olcek(kg, k), b = olcek(tr, k), p = tr.map((v, i) => [b.X(i), b.Y(v)]);
+    return `${soluk(SOL + 18, y + 22, ustYazi, { hiza: 'start' })}${golge(egri(p), p[0][0], p.at(-1)[0], y + h - (bas ? 28 : 12), 'v')}${kg.map((v, i) => oval(a.X(i), a.Y(v), 4, `hk-n hk-belir`, ` style="--g:${f1(i * 0.05)}s"`)).join('')}${cizgi(egri(p), 'v')}
+      ${bas ? `<g ${B(0.4)}>${yazi(SOL + 18, y + h - 10, bas, { sinif: 'hk-soluk', boy: 13, hiza: 'start' })}</g>` : ''}${son ? `<g ${B(1)}>${kutu(SOL + IC - 88, y + 8, 80, 26, 13, 'hk-v')}${yazi(SOL + IC - 48, y + 26, son, { sinif: 'hk-on', boy: sigdir(son, 14, 70), agirlik: 800 })}</g>` : ''}`; }));
 }
+export const trend = ({ sahne = 'grafik-filiz' } = {}) => egilim(KG, KGT, { ustYazi: 'örnek: nokta tartı, çizgi yön', sahne });
 
-// Lif toplamı: porsiyonların gramı yan yana, hedef çizgisi
-export function lifToplam(parcalar, hedef) {
-  const top = parcalar.reduce((t, p) => t + p[1], 0), mx = Math.max(hedef, top) * 1.08, W = 252, x0 = 24;
-  let x = x0;
-  const ic = parcalar.map(([, g, s], i) => { const w = (g / mx) * W; const p = `<g ${B(i * 0.2)}>${kutu(x + 1, 96, w - 2, 44, 8, 'hk-i')}${ik(s, x + w / 2, 66, 0.62)}${yazi(f1(x + w / 2), 162, `${g} g`, { sinif: 'hk-soluk', boy: 13, agirlik: 700 })}</g>`; x += w; return p; }).join('');
-  const xh = x0 + (hedef / mx) * W;
-  return S(`${ic}<line class="hk-cs" x1="${f1(xh)}" x2="${f1(xh)}" y1="88" y2="148" stroke-width="3" stroke-dasharray="5 4"/>${sayiYazi(150, 206, `${top} g`, { sinif: 'hk-t-i', boy: 30 })}`, { alt: `kesikli çizgi: hedefin ${hedef} g` });
+/** Kişinin son tartıları (nokta) ve trend çizgisi; veri: [{ kg, trend }] */
+export function tartiMini(veri, { alt = 'son tartıların', sahne = 'grafik-filiz' } = {}) {
+  if (!veri || veri.length < 3) return trend({ sahne });
+  const l = veri.slice(-14);
+  return egilim(l.map((p) => p.kg), l.map((p) => p.trend), { ustYazi: alt, bas: `${ondalikYaz(l[0].trend)} kg`, son: `${ondalikYaz(l.at(-1).trend)} kg`, sahne });
 }
-
-// Tuz: çay kaşığı ve sodyum karşılığı
-export function tuzKasigi(sodyum) {
-  return S(`<g transform="translate(-4 100)"><ellipse class="hk-p" cx="104" cy="0" rx="40" ry="24"/><ellipse class="hk-z" cx="102" cy="1" rx="31" ry="16"/><path class="hk-krem" d="M74 2 C80 -18 124 -18 130 2Z"/><path class="hk-p" d="M140 -4 C170 -5 200 -9 240 -12 A9 9 0 0 1 242 5 C200 6 170 4 140 4 Z"/></g>
-    ${sayiYazi(150, 176, '5 g tuz', { boy: 26 })}${yazi(150, 206, `≈ ${sayi(sodyum)} mg sodyum`, { sinif: 'hk-soluk', boy: 14, agirlik: 700 })}`);
+export function zigzag(etiketler = [], { sahne = 'grafik-defter' } = {}) {
+  const p = [[34, 60], [66, 34], [98, 74], [132, 54], [168, 30], [204, 78], [238, 50], [276, 34], [304, 66], [320, 58]], tepe = [1, 4, 7];
+  return T(sahne, duvar((y) => `${cizgi(p.map(([a, b], i) => `${i ? 'L' : 'M'}${a} ${y + 34 + b * 0.8}`).join(' '), 's', { uz: 460 })}${etiketler.slice(0, 3).map((t, i) => { const [a, b] = p[tepe[i]], w = gen(t, 14) + 22, cx = kistir(a, SOL + 10 + w / 2, SOL + IC - 10 - w / 2); return `<g ${B(0.7 + i * 0.2)}>${kutu(cx - w / 2, y + 10, w, 27, 13, 'hk-m')}${yazi(cx, y + 28.5, t, { sinif: 'hk-on', boy: 14, agirlik: 800 })}${oval(a, y + 34 + b * 0.8, 5, 'hk-n')}</g>`; }).join('')}`, { h: 138 }));
 }
-
-// Yürüyüşün kalorisi: süre ve alev
-export function yuruyusKcal(dk, kcal) {
-  return S(`${kutu(74, 44, 20, 12, 4, 'hk-p')}<circle class="hk-p" cx="84" cy="112" r="58"/><circle class="hk-z" cx="84" cy="112" r="46"/>${sayiYazi(84, 122, `${dk} dk`, { boy: 26 })}
-    ${ok(152, 112, 178, 112, 'hk-cs', 0.3)}<g ${B(0.4)}>${ik('alev', 232, 96, 1.9)}</g>${sayiYazi(232, 196, `~${sayi(kcal)} kcal`, { sinif: 'hk-t-v', boy: 22 })}`);
+// Yolun kendisi grafik: düşüş (yol-dag), plato (yol-plato); sicrama: tek günlük su artışı
+export function grafik(tip = 'dusus') {
+  if (tip === 'plato') { const n = nokta('yol-plato', 'y50'); return T('yol-plato', cagri(n, 176, 240, '2–3 hafta düz', 'sonra yeniden iner', { boy: 18 })); }
+  if (tip === 'dusus') return yolBasSon('başlangıç', 'hedef');
+  const p = [[34, 54], [70, 60], [108, 66], [142, 70], [168, 24], [200, 74], [240, 82], [280, 90], [318, 96]];
+  return T('grafik-defter', duvar((y) => `${cizgi(p.map(([a, b], i) => `${i ? 'L' : 'M'}${a} ${y + 26 + b * 0.86}`).join(' '), 'v')}<g ${B(0.8)}>${oval(168, y + 26 + 24 * 0.86, 7, 'hk-s')}${kutu(184, y + 14, 126, 30, 15, 'hk-s')}${yazi(247, y + 34, 'su ve tuz', { sinif: 'hk-on', boy: 15, agirlik: 800 })}</g>`));
 }
-
-// Adım artışı: şu anki ortalama ve haftalık basamaklar
-export function adimArtisi(ort = null) {
-  const ornek = ort == null, o = ornek ? 4000 : ort, l = [o, o + 2000, o + 2500, o + 3000], mx = l[3] * 1.12;
-  const ad = ['şimdi', '1. hafta', '2. hafta', '3. hafta'];
-  return S(l.map((v, i) => { const h = (v / mx) * 150, x = 26 + i * 66; return `<g ${B(i * 0.2)}>${kutu(x, 186 - h, 50, h, 10, ornek ? 'hk-u' : i ? 'hk-i' : 'hk-p')}${yazi(x + 25, 208, ad[i], { sinif: 'hk-soluk', boy: 13, agirlik: 700 })}${ornek ? '' : yazi(x + 25, f1(176 - h), sayi(Math.round(v / 100) * 100), { boy: 13, agirlik: 750 })}</g>`; }).join(''), { alt: ornek ? 'örnek: her hafta biraz daha' : '' });
+const yolBasSon = (bas, son, ek = '') => { const a = nokta('yol-dag', ek ? 'y60' : 'y50'), b = nokta('yol-dag', 'y100'); return T('yol-dag', `${ek}${cagri(a, 74, a[1] + (ek ? -78 : 34), bas, ek ? '' : 'buradasın', { boy: 16 })}${cagri(b, 280, 104, son, '', { renk: 'i', boy: 16, g: 0.6 })}`); };
+/** Kişisel yol (Hall modelinin haftalık noktaları): dağ yolu ve altında gerçek eğri */
+export function projeksiyon(yol, hedefKg, alt = '') {
+  if (!yol?.length) return grafik('dusus');
+  const kg = yol.map((n) => n.kg), lo = Math.min(hedefKg, kg.at(-1)) - 0.5, hi = kg[0], gMax = Math.max(7, yol.at(-1).g), X = (g) => 28 + (g / gMax) * 296;
+  const y0 = ALT - 92, Y = (k) => y0 + 34 + ((hi - k) / Math.max(1, hi - lo)) * 42, d = yol.map((n, i) => `${i ? 'L' : 'M'}${f1(X(n.g))} ${f1(Y(n.kg))}`).join(' ');
+  return yolBasSon(`${ondalikYaz(kg[0])} kg`, `${ondalikYaz(hedefKg)} kg`, `<g ${B(0)}>${plaka(SOL, y0, IC, 92, 18)}</g>${cizgi(d, 'v')}${kesik(28, Y(hedefKg), 324, Y(hedefKg), 'i', 2)}${soluk(28, y0 + 22, alt, { hiza: 'start' })}${yazi(324, y0 + 22, `hedef ${ondalikYaz(hedefKg)} kg`, { sinif: 'hk-t-i', boy: 13.5, hiza: 'end' })}`);
 }
-
-// İçeceklerin kalorisi: [{ ik, ad, k }] (foods.js); sütun boyu kaloriyle, simge sütunun üstünde, sayı simgenin üstünde
-export function icecekler(liste) {
-  const mx = Math.max(...liste.map((x) => x.k), 1), n = liste.length, ara = 264 / n, taban = 188;
-  return S(`<rect class="hk-iz-d" x="16" y="${taban}" width="268" height="2.5" rx="1"/>${liste.map((x, i) => { const cx = 18 + ara * i + ara / 2, h = 6 + (x.k / mx) * 76, tepe = taban - h;
-    return `<g ${B(i * 0.15)}>${kutu(cx - 18, tepe, 36, h, 8, x.k > 5 ? 'hk-v' : 'hk-u')}${ik(x.ik, cx, tepe - 24, 0.82)}${yazi(f1(cx), f1(tepe - 54), sayi(x.k), { boy: 15, agirlik: 800 })}${yazi(f1(cx), 210, x.ad, { sinif: 'hk-soluk', boy: sigdir(x.ad, 13, ara - 6), agirlik: 700 })}</g>`; }).join('')}`, { alt: 'kcal, bir porsiyon' });
+export function yuzdeCetvel(kilo, yuzdeler = [5, 10]) {
+  const n = ['y50', 'y75', 'y100'].map((a) => nokta('yol-dag', a)), kg = (y) => `${ondalikYaz(Math.round(kilo * (1 - y / 100) * 10) / 10)} kg`;
+  return T('yol-dag', `${cagri(n[0], 78, 254, `${ondalikYaz(kilo)} kg`, 'başlangıç', { boy: 18 })}${cagri(n[1], 270, 200, `%${yuzdeler[0]}`, kg(yuzdeler[0]), { renk: 'i', boy: 20, g: 0.4 })}${cagri(n[2], 92, 92, `%${yuzdeler[1]}`, kg(yuzdeler[1]), { renk: 'i', boy: 20, g: 0.7 })}`);
 }
-// İçecek seçimi: [[simge, ad, etiket]]; cizik: üstü çizili (bugün yok)
-export function icecekSec(liste, { cizik = false } = {}) {
-  const n = liste.length, ara = 264 / n;
-  return S(liste.map(([s, a, e], i) => { const cx = 18 + ara * i + ara / 2, r = Math.min(32, ara / 2 - 4); return `<g ${B(i * 0.15)}><circle class="hk-p" cx="${f1(cx)}" cy="100" r="${f1(r)}"/>${ik(s, cx, 100, 1)}${cizik ? `<path class="hk-cm" d="M${f1(cx - r + 4)} ${f1(100 + r - 6)} L${f1(cx + r - 4)} ${f1(100 - r + 6)}" stroke-width="5" stroke-linecap="round"/>` : ''}
-    ${yazi(f1(cx), 158, a, { boy: sigdir(a, 14, ara - 6), agirlik: 750 })}${e ? yazi(f1(cx), 182, e, { sinif: cizik ? 'hk-t-m' : 'hk-t-i', boy: 14, agirlik: 800 }) : ''}</g>`; }).join(''));
+export const tarihSeridi = (liste) => T('takvim', altPanel(96, (y) => `${kutu(52, y + 44, 248, 4, 2, 'hk-u')}${liste.map(([a, t, r], i) => { const x = 66 + i * 110; return `<g ${B(0.15 + i * 0.2)}>${yazi(x, y + 26, a, { boy: 15, agirlik: 800, sinif: tRenk(r) })}${oval(x, y + 46, 9, RENK[r])}${soluk(x, y + 78, t, { boy: sigdir(t, 13.5, 104), agirlik: 700 })}</g>`; }).join('')}`));
+export function ilkHaftalar() {
+  const p = [[34, 40], [58, 76], [90, 98], [150, 112], [220, 126], [318, 146]];
+  return T('grafik-mezura', duvar((y) => `${kutu(SOL + 8, y + 8, 78, 116, 12, 'hk-s', ' opacity=".24"')}${cizgi(egri(p.map(([a, b]) => [a, y - 14 + b * 0.82])), 'v')}${yazi(SOL + 47, y + 114, 'su', { sinif: 'hk-t-s', boy: 16, agirlik: 800 })}${yazi(222, y + 52, 'yağ: yavaş ve kalıcı', { sinif: 'hk-t-v', boy: 15, agirlik: 800 })}`));
 }
-
-// Gün kartı (haftanın en iyi günü): gün adı, kcal, protein
-export function gunKarti(gun, kcal, protein) {
-  return S(`${kutu(50, 30, 200, 180, 22, 'hk-p')}<path class="hk-i" d="M50 74 V52 a22 22 0 0 1 22 -22 H228 a22 22 0 0 1 22 22 V74Z"/>${yazi(150, 59, gun, { sinif: ust('i'), boy: 17, agirlik: 800 })}
-    ${sayiYazi(150, 128, `${sayi(kcal)} kcal`, { sinif: 'hk-t-v', boy: 30 })}${sayiYazi(150, 178, `${sayi(protein)} g protein`, { sinif: 'hk-t-pr', boy: 20 })}`);
-}
-
-// Hedef değişimi: bu hafta → gelecek hafta
-export function hedefDegisim(eski, yeni) {
-  const k = (x, d, a, vurgu, g) => `<g ${B(g)}>${kutu(x, 66, 112, 104, 18, vurgu ? 'hk-v' : 'hk-p')}${sayiYazi(x + 56, 118, `${sayi(d)} kcal`, { sinif: vurgu ? ust('v') : 'hk-soluk', boy: 22 })}${yazi(x + 56, 152, a, { sinif: vurgu ? ust('v') : 'hk-soluk', boy: 13, agirlik: 700 })}</g>`;
-  return S(`${k(18, eski ?? yeni, 'bu hafta', false, 0)}${ok(138, 118, 162, 118, 'hk-cs', 0.3)}${k(170, yeni, 'gelecek hafta', true, 0.4)}`, { alt: 'haftada en fazla 150 kcal' });
-}
-
-// Değerler iyileşir: üç karta önce (mercan, soluk) ve sonra (yeşil) çubuğu
-export function degerlerIyilesir() {
-  const k = (x, ad, a, b, g) => `<g ${B(g)}>${kutu(x, 30, 84, 168, 16, 'hk-p')}${yazi(x + 42, 56, ad, { boy: sigdir(ad, 14, 76), agirlik: 800 })}
-    <rect class="hk-m" x="${x + 14}" y="${180 - a}" width="24" height="${a}" rx="6" opacity=".55"/><rect class="hk-i" x="${x + 46}" y="${180 - b}" width="24" height="${b}" rx="6"/>${ok(x + 26, 166 - a, x + 58, 172 - b - 8, 'hk-cs', g + 0.3)}</g>`;
-  return S(`${k(14, 'şeker', 92, 62, 0)}${k(108, 'tansiyon', 96, 70, 0.2)}${k(202, 'kolesterol', 88, 58, 0.4)}`, { alt: 'önce ve sonra, kilo verdikçe' });
-}
-// Tabak (saymadan dengeli): yarısı sebze, çeyreği protein, çeyreği tahıl; sayı yok, simgeler
-export function tabakSimge() {
-  const cx = 150, cy = 116, r = 86;
-  return S(`<circle class="hk-p" cx="${cx}" cy="${cy}" r="${r + 14}"/><circle class="hk-z" cx="${cx}" cy="${cy}" r="${r}"/><path class="hk-iz-c" d="M${cx} ${cy - r} V${cy + r} M${cx} ${cy} H${cx + r}" stroke-width="3"/>
-    <g ${B(0)}>${ik('brokoli', cx - 44, cy - 24, 1.1)}${ik('salata', cx - 44, cy + 30, 1)}</g><g ${B(0.2)}>${ik('tavuk', cx + 42, cy - 36, 1)}</g><g ${B(0.4)}>${ik('pilav', cx + 42, cy + 38, 0.95)}</g>`, { alt: 'saymadan: yarım, çeyrek, çeyrek' });
-}
-
-// Su iç ve bekle: bardak → 10 dakika
-export function suBekle(dk = 10) {
-  return S(`<g ${B(0)}>${ik('su', 74, 112, 2.6)}</g>${ok(130, 112, 158, 112, 'hk-cs', 0.3)}
-    <g ${B(0.4)}>${kutu(212, 30, 20, 12, 4, 'hk-p')}<circle class="hk-p" cx="222" cy="112" r="62"/><circle class="hk-z" cx="222" cy="112" r="50"/>${sayiYazi(222, 122, `${dk} dk`, { boy: 26 })}</g>`, { alt: 'sonra hâlâ açsan ye' });
-}
-
-// Yemekten önce iki bardak su
-export function bardakTabak() {
-  return S(`<g ${B(0)}>${ik('su', 50, 104, 1.8)}${ik('su', 104, 104, 1.8)}</g>${ok(138, 112, 162, 112, 'hk-cs', 0.3)}
-    <g ${B(0.4)}><circle class="hk-p" cx="226" cy="112" r="56"/><circle class="hk-z" cx="226" cy="112" r="44"/>${ik('corba', 226, 108, 1.2)}</g>
-    ${yazi(77, 172, '2 bardak', { boy: 15, agirlik: 800 })}${yazi(226, 196, 'sonra öğün', { sinif: 'hk-soluk', boy: 14, agirlik: 700 })}`);
-}
-
-// İki aşama: formülle tahmin → verinle ölçüm; [[ad, değer]]
-export function ikiAsama([a1, d1], [a2, d2]) {
-  const k = (x, a, d, r, g) => `<g ${B(g)}>${kutu(x, 58, 116, 104, 18, r ? RENK[r] : 'hk-p')}${sayiYazi(x + 58, 112, d, { sinif: r ? ust(r) : 'hk-soluk', boy: sigdir(d, 22, 104) })}${yazi(x + 58, 146, a, { sinif: r ? ust(r) : 'hk-soluk', boy: 14, agirlik: 750 })}</g>`;
-  return S(`${k(14, a1, d1, null, 0)}${ok(138, 110, 162, 110, 'hk-cs', 0.3)}${k(170, a2, d2, d2 === '?' ? null : 'i', 0.4)}
-    ${yazi(72, 196, 'bugün', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}${yazi(228, 196, 'birkaç hafta sonra', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}`);
-}
-
-// İki bardak: normal gün ve hareketli gün; ek su üstte ayrı katman
-export function ikiBardak([a1, ml1], [a2, ml2]) {
-  const H = 132, oran = H / Math.max(ml1, ml2);
-  const b = (cx, a, ml, ek, g) => { const h = ml * oran, he = ek * oran; return `<g ${B(g)}><path class="hk-p" d="M${cx - 44} 46 H${cx + 44} L${cx + 36} 200 H${cx - 36}Z"/>
-    <path class="hk-s" d="M${cx - 37} ${f1(196 - h + he)} H${cx + 37} L${cx + 33} 196 H${cx - 33}Z"/>${ek ? `<path class="hk-sd" d="M${cx - 38} ${f1(196 - h)} H${cx + 38} L${cx + 37.5} ${f1(196 - h + he)} H${cx - 37.5}Z"/>${yazi(cx + 50, f1(200 - h + he / 2), `+${sayi(ek)} ml`, { sinif: 'hk-t-s', boy: 14, agirlik: 800, hiza: 'start' })}` : ''}
-    ${sayiYazi(cx, 34, `${ondalikYaz(ml / 1000)} L`, { sinif: 'hk-t-s', boy: 20 })}${yazi(cx, 222, a, { sinif: 'hk-soluk', boy: 14, agirlik: 700 })}</g>`; };
-  return S(b(66, a1, ml1, 0, 0) + b(186, a2, ml2, ml2 - ml1, 0.3));
-}
-// Doktor: steteskop ve not panosu
-export function doktor() {
-  return S(`<g ${B(0)}>${kutu(152, 30, 120, 164, 12, 'hk-kagit')}${kutu(186, 22, 52, 18, 6, 'hk-u')}${[0, 1, 2, 3].map((i) => `<rect class="hk-kagit-cizgi" x="170" y="${66 + i * 26}" width="${84 - (i % 2) * 22}" height="5" rx="2.5"/>`).join('')}</g>
-    <g ${B(0.3)}><path class="hk-cs" d="M54 40 V96 a34 34 0 0 0 68 0 V40" fill="none" stroke-width="6" stroke-linecap="round"/><path class="hk-cs" d="M88 130 V168 a24 24 0 0 0 48 0 V150" fill="none" stroke-width="6" stroke-linecap="round"/><circle class="hk-m" cx="136" cy="142" r="14"/><circle class="hk-u" cx="54" cy="36" r="6"/><circle class="hk-u" cx="122" cy="36" r="6"/></g>`, { alt: 'birlikte planla' });
-}
-
-// Öğün listesi: kahvaltı, öğle, akşam; yazılanlar işaretli (bugünün kaydı)
-export function ogunListesi(dolu = [], { vurgu = null } = {}) {
-  const ad = [['kahvalti', 'Kahvaltı'], ['ogle', 'Öğle'], ['aksam', 'Akşam']];
-  return S(ad.map(([id, a], i) => { const y = 30 + i * 62, d = dolu.includes(id); return `<g ${B(i * 0.2)}>${kutu(24, y, 252, 52, 16, vurgu === id ? 'hk-v' : 'hk-p')}${d ? isaretTik(56, y + 26, 14) : `<circle class="hk-cs" cx="56" cy="${y + 26}" r="13" fill="none" stroke-width="3" stroke-dasharray="4 4"/>`}
-    ${yazi(84, y + 32, a, { sinif: vurgu === id ? ust('v') : 'hk-yazi', boy: 16, agirlik: 750, hiza: 'start' })}${yazi(258, y + 32, d ? 'yazıldı' : 'yaz', { sinif: vurgu === id ? ust('v') : 'hk-soluk', boy: 14, agirlik: 700, hiza: 'end' })}</g>`; }).join(''), { alt: 'bugünkü kaydın' });
-}
-
-// Akşama kalan: bugün yenen ve akşama kalan bütçe
-export function kalanCubuk(yenen, hedef) {
-  const W = 252, x0 = 24, wy = Math.min(W, (yenen / Math.max(1, hedef)) * W), kalan = Math.max(0, hedef - yenen);
-  return S(`${kutu(x0, 96, W, 44, 12, 'hk-p')}${wy > 6 ? `<rect ${B(0.2, 'hk-u')} x="${x0}" y="96" width="${f1(wy)}" height="44" rx="12"/>` : ''}${kalan > 0 ? `<rect ${B(0.4, 'hk-v')} x="${f1(x0 + wy + 2)}" y="96" width="${f1(W - wy - 2)}" height="44" rx="12"/>` : ''}
-    ${yazi(x0, 76, `yedin ${sayi(yenen)} kcal`, { sinif: 'hk-soluk', boy: 14, agirlik: 700, hiza: 'start' })}${sayiHiza(x0 + W, 188, `${sayi(kalan)} kcal`, { sinif: 'hk-t-v', boy: 28, hiza: 'end' })}${yazi(x0 + W, 212, 'akşam yemeğine', { sinif: 'hk-soluk', boy: 13, agirlik: 650, hiza: 'end' })}`);
-}
-
-// Su şişesi ve masa (göz önünde duran su)
-export function sise() {
-  return S(`${kutu(20, 176, 260, 14, 7, 'hk-u')}<g ${B(0.2)}>${kutu(126, 24, 26, 18, 5, 'hk-u')}<path class="hk-p" d="M118 42 H160 V60 C176 70 180 82 180 96 V160 a16 16 0 0 1 -16 16 H114 a16 16 0 0 1 -16 -16 V96 C98 82 102 70 118 60Z"/><path class="hk-s" d="M104 106 H174 V158 a12 12 0 0 1 -12 12 H116 a12 12 0 0 1 -12 -12Z"/></g>
-    <g ${B(0.4)} opacity=".7">${kutu(208, 116, 52, 60, 6, 'hk-p')}${kutu(214, 122, 40, 34, 4, 'hk-z')}</g>`, { alt: 'göz önünde' });
-}
-
-// İki karo ve ok: [üst yazı, alt yazı, renk]
-export function okKaro([d1, a1, r1], [d2, a2, r2]) {
-  const k = (x, d, a, r, g) => `<g ${B(g)}>${kutu(x, 62, 116, 112, 18, RENK[r] || 'hk-p')}${sayiYazi(x + 58, 116, d, { sinif: RENK[r] ? ust(r) : 'hk-yazi', boy: sigdir(d, 24, 104) })}${yazi(x + 58, 150, a, { sinif: RENK[r] ? ust(r) : 'hk-soluk', boy: 14, agirlik: 700 })}</g>`;
-  return S(`${k(14, d1, a1, r1, 0)}${ok(138, 118, 162, 118, 'hk-cs', 0.3)}${k(170, d2, a2, r2, 0.4)}`);
-}
-
-// Akşamı öğlende seç: zaman çizgisinde seçim ve hazır akşam yemeği
-export function planZaman() {
-  const x = (h) => 30 + ((h - 8) / 14) * 240;
-  return S(`<rect class="hk-iz-d" x="30" y="128" width="240" height="4" rx="2"/>${[8, 13, 19, 22].map((h) => yazi(f1(x(h)), 160, saat2(h), { sinif: 'hk-soluk', boy: 13, agirlik: 650 })).join('')}
-    <g ${B(0.2)}><circle class="hk-v" cx="${f1(x(13))}" cy="130" r="10"/>${kutu(f1(x(13) - 52), 62, 104, 40, 14, 'hk-p')}${yazi(f1(x(13)), 88, 'seçtin', { boy: 15, agirlik: 800 })}<path class="hk-cs" d="M${f1(x(13))} 102 V118" stroke-width="2"/></g>
-    <g ${B(0.5)}><circle class="hk-i" cx="${f1(x(19))}" cy="130" r="10"/>${kutu(f1(x(19) - 52), 62, 104, 40, 14, 'hk-i')}${yazi(f1(x(19)), 88, 'hazır', { sinif: ust('i'), boy: 15, agirlik: 800 })}<path class="hk-cs" d="M${f1(x(19))} 102 V118" stroke-width="2"/></g>
-    ${yazi(150, 204, 'aç karnına karar yok', { sinif: 'hk-soluk', boy: 14, agirlik: 700 })}`);
-}
-
-// Değer çizgisi: [sayı] son ölçümler (nabız gibi); azdan çoka 2'den az veri: örnek eğri
-export function degerCizgisi(degerler, { birim = '', alt = '' } = {}) {
-  const ornek = !degerler || degerler.length < 3;
-  const l = ornek ? [78, 77, 75, 74, 72, 71, 70] : degerler.slice(-10);
-  const lo = Math.min(...l) - 2, hi = Math.max(...l) + 2;
-  const x = (i) => 34 + (i / (l.length - 1)) * 232, y = (v) => 52 + ((hi - v) / (hi - lo)) * 124;
-  const d = l.map((v, i) => `${i ? 'L' : 'M'}${f1(x(i))} ${f1(y(v))}`).join(' ');
-  return S(`<line class="hk-iz-c" x1="24" y1="194" x2="276" y2="194" stroke-width="2"/><path class="hk-dol ${ornek ? 'hk-cs' : 'hk-cm'}" style="--uz:420;--son:0" d="${d}" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    ${l.map((v, i) => `<circle class="${ornek ? 'hk-u' : 'hk-m'}" cx="${f1(x(i))}" cy="${f1(y(v))}" r="5"/>`).join('')}
-    ${ornek ? '' : `${yazi(34, f1(Math.max(24, y(l[0]) - 16)), `${l[0]} ${birim}`, { sinif: 'hk-soluk', boy: 13, agirlik: 650, hiza: 'start' })}${yazi(266, f1(Math.min(222, y(l.at(-1)) + 30)), `${l.at(-1)} ${birim}`, { sinif: 'hk-t-m', boy: 15, agirlik: 800, hiza: 'end' })}`}`, { alt: ornek ? 'örnek: zamanla düşer' : alt });
-}
-
-// Oturup dinlen: oturan siluet ve süre
-export function oturDinlen(pozSvg, dk = 5) {
-  return S(`<g ${B(0)}>${kutu(18, 36, 150, 160, 18, 'hk-p')}${pozSvg('otur-kalk', 'a', 'hk-hc').replace('<svg ', '<svg x="22" y="54" width="142" height="95" ')}</g>
-    <g ${B(0.3)}>${kutu(196, 24, 18, 11, 4, 'hk-p')}<circle class="hk-p" cx="232" cy="96" r="50"/><circle class="hk-z" cx="232" cy="96" r="40"/>${sayiYazi(232, 106, `${dk} dk`, { boy: 22 })}</g>
-    ${yazi(232, 180, 'dinlen', { boy: 15, agirlik: 800 })}${yazi(93, 220, 'sırt dayalı, ayaklar yerde', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}`);
-}
-
-// İki tansiyon ölçümü ve ortalaması (örnek değerler, nötr)
-export function ikiOlcum() {
-  const k = (x, a, d, vurgu, g) => `<g ${B(g)}>${kutu(x, 54, 82, 92, 14, 'hk-p')}${yazi(x + 41, 98, d, { sinif: vurgu ? 'hk-yazi' : 'hk-soluk', boy: sigdir(d, 18, 74), agirlik: 800 })}${yazi(x + 41, 124, a, { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}</g>`;
-  return S(`${k(10, '1. ölçüm', '128/84', false, 0)}${k(112, '2. ölçüm', '124/82', false, 0.2)}${yazi(103, 106, '+', { sinif: 'hk-soluk', boy: 16, agirlik: 800 })}${ok(198, 100, 214, 100, 'hk-cs', 0.3)}
-    <g ${B(0.4)}>${kutu(220, 46, 70, 108, 14, 'hk-u')}${yazi(255, 98, '126/', { boy: 17, agirlik: 800 })}${yazi(255, 118, '83', { boy: 17, agirlik: 800 })}${yazi(255, 140, 'ort.', { sinif: 'hk-yazi', boy: 13, agirlik: 650 })}</g>
-    ${yazi(150, 196, '1 dakika arayla', { sinif: 'hk-soluk', boy: 14, agirlik: 700 })}`, { alt: 'örnek değerler' });
-}
-
-// Beklenen ve gerçek: ilk ay beklenenden yavaş giden çizgi
 export function beklenenGercek() {
-  return S(`<line class="hk-iz-c" x1="24" y1="196" x2="276" y2="196" stroke-width="2"/>
-    <path class="hk-cs" d="M28 52 C80 82 150 126 210 160" fill="none" stroke-width="4" stroke-dasharray="7 6" stroke-linecap="round"/>
-    <path class="hk-dol hk-cv" style="--uz:320;--son:0" d="M28 52 C90 70 160 90 210 98" fill="none" stroke-width="5" stroke-linecap="round"/>
-    ${yazi(218, 103, 'gerçek', { sinif: 'hk-t-v', boy: 14, agirlik: 800, hiza: 'start' })}${yazi(218, 165, 'beklenen', { sinif: 'hk-soluk', boy: 14, agirlik: 700, hiza: 'start' })}${yazi(150, 222, 'ilk 4 hafta', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}`);
+  return T('grafik-filiz', duvar((y) => `<path class="hk-cs" d="M34 ${y + 26} C110 ${y + 50} 180 ${y + 84} 236 ${y + 112}" fill="none" stroke-width="3.5" stroke-dasharray="7 6" stroke-linecap="round"/>${cizgi(`M34 ${y + 26} C110 ${y + 36} 180 ${y + 50} 236 ${y + 58}`, 'v', { uz: 260 })}${yazi(244, y + 63, 'gerçek', { sinif: 'hk-t-v', boy: 15, agirlik: 800, hiza: 'start' })}${soluk(244, y + 117, 'beklenen', { boy: 14.5, hiza: 'start' })}${soluk(34, y + 116, 'ilk 4 hafta', { hiza: 'start' })}`));
+}
+export function ikiCizgi() {
+  return T('grafik-mezura', duvar((y) => `${cizgi(`M34 ${y + 30} C90 ${y + 42} 130 ${y + 48} 170 ${y + 50} L262 ${y + 51}`, 'v', { uz: 260 })}${cizgi(`M34 ${y + 66} C100 ${y + 76} 180 ${y + 92} 262 ${y + 112}`, 'm', { uz: 260 })}${yazi(270, y + 56, 'kilo', { sinif: 'hk-t-v', boy: 15, agirlik: 800, hiza: 'start' })}${yazi(270, y + 117, 'bel', { sinif: 'hk-t-m', boy: 15, agirlik: 800, hiza: 'start' })}${soluk(216, y + 32, 'tartı durdu')}`));
+}
+/** Değer çizgisi: kişinin kayıtları; yoksa örnek ve nötr */
+function kayitCizgisi(degerler, birim, ornekDeger, { alt = '', ornekAlt = '', renk = 'v', sahne = 'grafik-ayak' } = {}) {
+  const ornek = !degerler || degerler.length < 2, l = ornek ? ornekDeger : degerler.slice(-10), r = ornek ? 's' : renk;
+  return T(sahne, duvar((y, h) => { const p = olcek(l, { x: SOL + 26, y: y + 48, w: IC - 52, h: h - 82, lo: Math.min(...l) - 0.5, hi: Math.max(...l) + 0.5 }), n = l.map((v, i) => [p.X(i), p.Y(v)]);
+    return `${soluk(SOL + 18, y + 22, ornek ? ornekAlt : alt, { hiza: 'start' })}${cizgi(n.map(([a, b], i) => `${i ? 'L' : 'M'}${f1(a)} ${f1(b)}`).join(' '), r)}${n.map(([a, b]) => oval(a, b, 4.5, ornek ? 'hk-u' : RENK[renk])).join('')}
+      ${ornek ? '' : `${yazi(SOL + 18, y + h - 10, `${ondalikYaz(l[0])} ${birim}`, { sinif: 'hk-soluk', boy: 13.5, hiza: 'start' })}${yazi(SOL + IC - 18, y + 24, `${ondalikYaz(l.at(-1))} ${birim}`, { sinif: tRenk(renk), boy: 17, agirlik: 800, hiza: 'end' })}`}`; }));
+}
+export const degerCizgisi = (d, { birim = '', alt = '' } = {}) => kayitCizgisi(d?.length >= 3 ? d : null, birim, [78, 77, 75, 74, 72, 71, 70], { alt, ornekAlt: 'örnek: zamanla düşer', renk: 'm' });
+export const olcuDegisim = (d, { duz = false } = {}) => kayitCizgisi(d, 'cm', duz ? [17, 17, 17, 17, 17] : [42, 41.6, 41.2, 40.9, 40.4], { alt: 'senin ölçülerin', ornekAlt: duz ? 'örnek: genelde değişmez' : 'örnek: zamanla incelir', sahne: 'grafik-mezura' });
+export const tarti = (metin = '') => T('tarti', cagri(nokta('tarti', 'ekran'), 176, 252, metin, 'her sabah aynı', { boy: 18 }));
+export const tartiGiris = (kg = null, fark = null) => T('tarti', buyukSayi(kg != null ? `${ondalikYaz(kg)} kg` : '—,— kg', fark != null ? `düne göre ${fark > 0 ? '+' : fark < 0 ? '−' : ''}${ondalikYaz(Math.abs(fark))} kg` : kg != null ? 'son tartın' : 'bugünkü tartın', { boy: 38, orta: true }));
+export const tartiMezura = () => T('tarti-mezura', siraEtiket([{ x: 106, ust: 'haftada 3+', alt: 'tartı', renk: 'v' }, { x: 262, ust: '2 haftada 1', alt: 'mezura', renk: 'm' }], { boy: 17 }));
+export function sabahSirasi(vurgu = 1) {
+  const ad = ['uyan', 'tuvalet', 'tartı', 'kahvaltı'];
+  return T('sabah-yatak', altPanel(74, (y) => ad.map((a, i) => { const x = 52 + i * 83, v = i <= vurgu; return `<g ${B(i * 0.2)}>${oval(x, y + 28, 14, i === vurgu ? 'hk-v' : 'hk-z')}${yazi(x, y + 33, i + 1, { sinif: `${i === vurgu ? 'hk-on' : 'hk-yazi'} hk-no`, boy: 15, agirlik: 800 })}${yazi(x, y + 60, a, { sinif: v ? 'hk-yazi' : 'hk-soluk', boy: 13.5 })}${i < 3 ? ok(x + 22, y + 28, x + 60, y + 28, 'hk-cs', i * 0.2 + 0.1, 2.5) : ''}</g>`; }).join('')));
+}
+export const kiyafetAc = () => T('kiyafet', cip(EN / 2, 262, 'Hep aynı kıyafet', 'kahvaltıdan önce', { boy: 18 }));
+export const zeminKarsilastir = () => uclu('tarti-zemin', ['sert', 'hali'], [{ ust: 'sert zemin', renk: 'i', isaret: 'tik' }, { ust: 'halı', renk: 'm', isaret: 'carpi' }], { boy: 17 });
+
+// ================================ Alışkanlık, gün ve hafta
+const SIMGE = {
+  dambil: '<path d="M-9 0 H9 M-9 -6 V6 M9 -6 V6 M-13 -3.5 V3.5 M13 -3.5 V3.5"/>', kalemIc: '<path d="M-8 8 L-7 3 L5 -9 L9 -5 L-3 7 Z M2 -6 L6 -2"/>',
+  izIc: '<path d="M-6 9 V3 M-6 -1 C-9 -1 -10 -9 -6 -9 C-2 -9 -3 -1 -6 -1 M6 5 V0 M6 -4 C3 -4 2 -11 6 -11 C10 -11 9 -4 6 -4"/>', tikIc: '<path d="M-7 0 L-2 5 L8 -6"/>',
+};
+/** Hafta şeridi: dolu günlerde simge; durum 'i' tamam, 'v' bugün, '' boş */
+export function haftaSimge(durum, simge = 'tikIc', ust0 = '', { sahne = 'takvim' } = {}) {
+  return T(sahne, altPanel(ust0 ? 108 : 84, (y) => `${ust0 ? yazi(EN / 2, y + 26, ust0, { boy: 17, agirlik: 800 }) : ''}${HAFTA.map((g, i) => { const x = SOL + 32 + i * 44, yy = y + (ust0 ? 60 : 32), d = durum[i];
+    return `<g ${B(0.1 + i * 0.07)}>${oval(x, yy, 17, d ? RENK[d] : 'hk-z')}${d ? `<g class="hk-cz" transform="translate(${x} ${yy})" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${SIMGE[simge] || SIMGE.tikIc}</g>` : ''}${soluk(x, yy + 35, g)}</g>`; }).join('')}`));
+}
+export const hafta = (durum, ust0 = '', o = {}) => haftaSimge(durum, 'tikIc', ust0, o);
+/** Son 28 gün (eski → yeni), tamamlanan gün dolu */
+export function gunNoktalari(gunler, { sahne = 'takvim' } = {}) {
+  const l = gunler.slice(-28), dolu = l.filter(Boolean).length;
+  return T(sahne, altPanel(112, (y) => `${sayiYazi(SOL + 16, y + 34, `${dolu} gün`, { boy: 26, hiza: 'start' })}${soluk(SOL + IC - 16, y + 30, 'son 28 gün, tamamlanan günler', { hiza: 'end' })}${l.map((v, i) => `<rect ${B(0.1 + (i % 14) * 0.03, v ? 'hk-i' : 'hk-z')} x="${f1(SOL + 16 + (i % 14) * 21.3)}" y="${y + 48 + Math.floor(i / 14) * 25}" width="18" height="20" rx="5"/>`).join('')}`));
+}
+// Son 7 günün eklenen şekeri ve günlük sınır; veri yoksa "örnek hafta": nötr renk, sınırı aşan renk yok
+export function sekerHafta(veri = null, sinir = 25) {
+  const ornek = !veri, l = ornek ? [18, 30, 12, 22, 36, 15, 20].map((g, i) => ({ g, ad: HAFTA[i] })) : veri.map((x) => ({ g: x.g, ad: gunAd(x.a) })), mx = Math.max(40, ...l.map((x) => x.g * 1.08));
+  return T('grafik-defter', duvar((y, h) => { const taban = y + h - 26, Y = (v) => taban - (v / mx) * (h - 60), ys = Y(sinir);
+    return `${soluk(SOL + 16, y + 22, ornek ? 'örnek hafta' : 'son 7 gün, eklenen şeker', { hiza: 'start' })}${l.map((x, i) => `<g ${B(i * 0.07)}>${kutu(SOL + 18 + i * 36, Math.min(taban - 4, Y(x.g)), 26, Math.max(4, taban - Y(x.g)), 6, ornek ? 'hk-u' : x.g > sinir ? 'hk-m' : 'hk-i')}${soluk(SOL + 31 + i * 36, y + h - 9, x.ad)}</g>`).join('')}${kesik(SOL + 12, ys, SOL + 268, ys, 'n')}${yazi(SOL + 274, ys + 5, `${sinir} g`, { boy: 15, agirlik: 800, hiza: 'start' })}`; }, { h: 142 }));
+}
+// Adım hedefi: son 7 günün adımı, ortalaması ve hedefi. veri: { gunler: [{ adim }], ortalama, hedef }; yoksa "örnek hafta"
+export function adimHedef(veri = null, artis = 500) {
+  const ornek = !veri, dg = ornek ? [0.52, 0.66, 0.44, 0.6, 0.7, 0.48, 0.58] : veri.gunler.map((x) => x.adim), ort = ornek ? 0.57 : veri.ortalama, hed = ornek ? 0.76 : veri.hedef, mx = (ornek ? 1 : Math.max(...dg, hed, 1)) * 1.06;
+  const esit = !ornek && Math.abs(hed - ort) < 200;
+  return T('grafik-ayak', duvar((y, h) => { const taban = y + h - 12, H = h - 52, Y = (v) => taban - (Math.max(0, v) / mx) * H, yo = Y(ort), yh = Y(hed), lo = Math.max(yo + 5, yh + 23), lh = Math.min(yh + 5, lo - 18);
+    return `${soluk(SOL + 18, y + 24, ornek ? 'örnek hafta' : 'son 7 gün', { hiza: 'start' })}${esit ? yazi(SOL + IC - 18, y + 25, 'hedefin ≈ ortalaman', { sinif: 'hk-t-i', boy: 16, agirlik: 800, hiza: 'end' }) : sayiYazi(SOL + IC - 18, y + 27, `+${sayi(ornek ? artis : Math.max(100, Math.round((hed - ort) / 100) * 100))} adım`, { sinif: 'hk-t-v', boy: 21, hiza: 'end' })}
+      ${dg.map((v, i) => `<rect ${B(i * 0.07, ornek ? 'hk-u' : 'hk-i')} x="${SOL + 18 + i * 29}" y="${f1(Math.min(taban - 4, Y(v)))}" width="21" height="${f1(Math.max(4, taban - Y(v)))}" rx="5"/>`).join('')}
+      <line class="hk-cv" x1="${SOL + 12}" x2="${SOL + 226}" y1="${f1(yh)}" y2="${f1(yh)}" stroke-width="3" stroke-dasharray="7 5"/>${esit ? '' : `<line class="hk-cs" x1="${SOL + 12}" x2="${SOL + 226}" y1="${f1(yo)}" y2="${f1(yo)}" stroke-width="2.5" stroke-dasharray="4 5"/>${soluk(SOL + 236, lo, 'ortalama', { hiza: 'start' })}`}${yazi(SOL + 236, esit ? yh + 5 : lh, 'hedef', { sinif: 'hk-t-v', boy: 14.5, agirlik: 800, hiza: 'start' })}`; }, { h: 138 }));
+}
+export function adimArtisi(ort = null) {
+  const ornek = ort == null, o = ornek ? 4000 : ort, l = [o, o + 2000, o + 2500, o + 3000], mx = l[3];
+  return T('grafik-ayak', duvar((y, h) => l.map((v, i) => { const taban = y + h - 30, H = (v / mx) * (h - 66), x = SOL + 20 + i * 74; return `<g ${B(i * 0.2)}>${kutu(x, taban - H, 60, H, 9, ornek ? 'hk-u' : i ? 'hk-i' : 'hk-z')}${soluk(x + 30, y + h - 12, ['şimdi', '1. hafta', '2. hafta', '3. hafta'][i])}${ornek ? (i ? '' : yazi(x + 30, taban - H - 9, 'örnek', { boy: 13, sinif: 'hk-soluk' })) : yazi(x + 30, taban - H - 9, sayi(Math.round(v / 100) * 100), { boy: 14 })}</g>`; }).join(''), { h: 138 }));
+}
+export const adim = () => T('yuruyus');
+export const yuruyusKcal = (dk, kcal) => T('ayakkabi', buyukSayi(`~${sayi(kcal)} kcal`, `${dk} dakika tempolu yürüyüş`, { boy: 34 }));
+export function kronometre(dk, alt = '') {
+  const [cx, cy] = nokta('kronometre', 'm'), r = 58;
+  return T('kronometre', `<g ${B(0)}>${oval(cx, cy, r - 9, 'hk-p')}</g><circle class="hk-dol hk-cv" pathLength="100" style="--uz:100;--son:${f1(100 - (Math.min(60, dk) / 60) * 100)}" cx="${cx}" cy="${cy}" r="${r + 2}" fill="none" stroke-width="11" stroke-linecap="round" transform="rotate(-90 ${cx} ${cy})"/>${sayiYazi(cx, cy + 9, `${dk} dk`, { boy: 26 })}${alt ? cip(cx, 268, alt, '', { boy: 16, g: 0.5 }) : ''}`);
+}
+export function parcaliSure(n = 3, dk = 10) {
+  const w = 74, ara = 22, x0 = (EN - n * w - (n - 1) * ara) / 2;
+  return T('bank', altPanel(104, (y) => `${Array.from({ length: n }, (_, i) => `<g ${B(0.1 + i * 0.25)}>${kutu(x0 + i * (w + ara), y + 12, w, 38, 12, 'hk-i')}${yazi(x0 + i * (w + ara) + w / 2, y + 37, `${dk} dk`, { sinif: 'hk-on', boy: 17, agirlik: 800 })}</g>${i < n - 1 ? yazi(x0 + (i + 1) * (w + ara) - ara / 2, y + 38, '+', { boy: 20, agirlik: 800 }) : ''}`).join('')}<g ${B(0.9)}>${sayiYazi(EN / 2, y + 86, `${n * dk} dk`, { sinif: 'hk-t-i', boy: 28 })}</g>`));
+}
+/** Konuşma balonu: metin satırları '|' ile */
+export function konusma(metin, { sahne = 'doydum', agiz = null } = {}) {
+  const l = metin.split('|'), [ax, ay] = agiz || nokta(sahne, 'agiz', [178, 96]), boy = 17, w = Math.max(...l.map((s) => gen(s, boy))) + 30, h = 22 + l.length * 22, x = EN - 10 - w, y = Math.max(78, ay - 40);
+  return T(sahne, `<g ${B(0.2)}><path class="hk-n" d="M${f1(x + 6)} ${f1(y + h * 0.42)} L${f1(Math.min(x - 8, ax + 26))} ${f1(ay + 2)} L${f1(x + 6)} ${f1(y + h * 0.78)}Z"/>${kutu(x, y, w, h, 18, 'hk-n')}${l.map((s, i) => yazi(x + w / 2, y + 28 + i * 22, s, { sinif: 'hk-koyu', boy, agirlik: 750 })).join('')}</g>`);
+}
+export const aliskanliklar = (l) => uclu('protein-uclu', ['tavuk', 'yumurta', 'yogurt'], l.map((a) => ({ ust: a, isaret: 'tik' })), { boy: 17 });
+export function hedefTahta() { return T('hedef', cip(EN / 2, 262, 'Bir hafta, bir odak', '', { boy: 18 })); }
+/** Yapışkan notlar: [metin] ('|' satır sonu); yazı kâğıdın kendisinde */
+export const notlar = (l) => T('notlar', l.slice(0, 3).map((m, i) => { const [x, y] = nokta('notlar', 'abc'[i]), s = m.split('|'); return `<g ${B(i * 0.25)}>${kutu(x - 43, y - 8, 86, 12 + s.length * 18, 8, 'hk-kagit2')}${s.map((t, j) => yazi(x, y + 9 + j * 18, t, { sinif: 'hk-on-kagit', boy: sigdir(t, 14, 80, 12), agirlik: 750 })).join('')}</g>`; }).join(''));
+export const surdurme = () => uclu('filizler', ['a', 'b', 'c', 'd'], [{ ust: '1. hafta' }, { ust: '2. hafta' }, { ust: '4. hafta' }, { ust: '8. hafta', renk: 'i' }], { boy: 15 });
+export const guvenOlcegi = (guven = null, { sahne = 'filizler' } = {}) => { const ad = [['dusuk', 'düşük', 'u'], ['orta', 'orta', 'v'], ['yuksek', 'yüksek', 'i']], i = ad.findIndex(([k]) => k === guven);
+  return T(sahne, altPanel(96, (y) => `${yazi(SOL + 16, y + 25, 'harcama ölçümünün güveni', { sinif: 'hk-soluk', boy: 13, agirlik: 600, hiza: 'start' })}${i < 0 ? yazi(SOL + IC - 16, y + 25, 'henüz ölçülmedi', { boy: 13.5, hiza: 'end' }) : ''}${ad.map(([, a, r], n) => { const x = SOL + 16 + n * 100; return `<g ${B(0.15 + n * 0.15)}>${kutu(x, y + 42, 94, 16, 8, n <= i ? RENK[r] : 'hk-z')}${yazi(x + 47, y + 80, a, { sinif: n === i ? 'hk-yazi' : 'hk-soluk', boy: 14, agirlik: n === i ? 800 : 600 })}</g>`; }).join('')}`)); };
+export const kontrolListesi = (satirlar) => { const [x0, y0] = nokta('pano', 'a'), [x1] = nokta('pano', 'b'), w = x1 - x0;
+  return T('pano', satirlar.slice(0, 3).map((s, i) => { const y = Math.max(80, y0 + 30) + i * 56, l = ikiSatir(s, 14, w - 48); return `<g ${B(0.15 + i * 0.2)}>${kutu(x0 + 8, y - 6, w - 16, 48, 10, 'hk-kagit2')}<rect class="hk-kagit-kutu" x="${x0 + 14}" y="${y + 7}" width="21" height="21" rx="5"/>${l.map((t, j) => yazi(x0 + 43, y + (l.length > 1 ? 14 : 23) + j * 17, t, { sinif: 'hk-on-kagit', boy: sigdir(t, 14, w - 56, 12), agirlik: 700, hiza: 'start' })).join('')}</g>`; }).join('')); };
+export const donemSeridi = (parcalar) => { const top = parcalar.reduce((t, p) => t + p[1], 0), W = IC - 32;
+  return T('bank', altPanel(112, (y) => { let x = SOL + 16, yk = y + 24, d = `M${x} ${yk}`; const ic = parcalar.map(([ad, h, r], i) => { const w = (h / top) * W, s = `<g ${B(0.1 + i * 0.2)}>${kutu(x + 1, y + 66, w - 2, 32, 10, RENK[r])}${yazi(x + w / 2, y + 87, ad, { sinif: 'hk-on', boy: 15, agirlik: 800 })}</g>`; yk += i === 1 ? 0 : 14; x += w; d += ` L${f1(x)} ${yk}`; return s; }).join('');
+    return `${cizgi(d, 'n', { uz: 330 })}${soluk(SOL + IC - 16, y + 24, 'kilon', { hiza: 'end' })}${ic}`; })); };
+export const anahtarDugme = (ad, acik = false, alt = '', { sahne = 'bank' } = {}) => T(sahne, (TELEFON.includes(sahne) ? ekranZemin(sahne, ALT - 86) : '') + altPanel(80, (y) => `${yazi(SOL + 20, y + 35, ad, { boy: 19, agirlik: 800, hiza: 'start' })}${soluk(SOL + 20, y + 57, alt, { hiza: 'start', boy: 13.5 })}<g ${B(0.3)}>${kutu(SOL + IC - 82, y + 22, 64, 36, 18, acik ? 'hk-i' : 'hk-u')}${oval(SOL + IC - (acik ? 36 : 64), y + 40, 14, 'hk-n')}</g>`));
+export function hedefDegisim(eski, yeni) {
+  return T('hedef', `${siraEtiket([{ x: 88, ust: `${sayi(eski ?? yeni)} kcal`, alt: 'bu hafta' }, { x: 264, ust: `${sayi(yeni)} kcal`, alt: 'gelecek hafta', renk: 'v' }], { boy: 19 })}<g ${B(0.5)}>${oval(EN / 2, ALT - 25, 14, 'hk-v')}<path class="hk-cz" d="M${EN / 2 - 6} ${ALT - 25} h12 m-5 -5 l5 5 l-5 5" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>`);
+}
+export const gunKarti = (gun, kcal, protein) => T('sabah-kahvaltisi', arayuz(gun, [['Kalori', `${sayi(kcal)} kcal`, 'v'], ['Protein', `${sayi(protein)} g`, 'pr']], { ust: 'en iyi günün' }));
+export const rakamlar = (l) => uclu('rakam-uclu', ['a', 'b', 'c'], l.map(([a, d, r]) => ({ ust: d, alt: a, renk: r })), { boy: 19 });
+export function ikiAsama([a1, d1], [a2, d2], { sahne = 'filizler' } = {}) {
+  return T(sahne, `${siraEtiket([{ x: 88, ust: d1, alt: `bugün, ${a1}` }, { x: 264, ust: d2 === '?' ? 'senin sayın' : d2, alt: `sonra, ${a2}`, renk: 'i' }], { boy: 19 })}<g ${B(0.5)}>${oval(EN / 2, ALT - 25, 14, 'hk-i')}<path class="hk-cz" d="M${EN / 2 - 6} ${ALT - 25} h12 m-5 -5 l5 5 l-5 5" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>`);
+}
+export const okKaro = ([d1, a1, r1], [d2, a2, r2]) => T('calar-saat', `${siraEtiket([{ x: 88, ust: d1, alt: a1, renk: r1 }, { x: 264, ust: d2, alt: a2, renk: r2 }], { boy: 22 })}<g ${B(0.5)}>${oval(EN / 2, ALT - 25, 14, 'hk-n')}<path class="hk-cz" d="M${EN / 2 - 6} ${ALT - 25} h12 m-5 -5 l5 5 l-5 5" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>`);
+export const planZaman = () => T('gece-mutfak', altPanel(92, (y) => [['12:00', 'karar ver', 'i'], ['19:00', 'hazır yemeği ye', 'v']].map(([s, a, r], i) => `<g ${B(0.2 + i * 0.4)}>${oval(SOL + 28, y + 28 + i * 36, 8, RENK[r])}${yazi(SOL + 46, y + 33 + i * 36, s, { sinif: tRenk(r), boy: 17, agirlik: 800, hiza: 'start' })}${yazi(SOL + 104, y + 33 + i * 36, a, { boy: 15.5, hiza: 'start' })}</g>`).join('') + `<path class="hk-cs" d="M${SOL + 28} ${y + 38} V${y + 54}" stroke-width="2.5" stroke-linecap="round"/>`));
+export const egerO = (eger = 'Acıkırsam', o = 'önce su içerim') => T('su-bardak', altPanel(104, (y) => [['Eğer', eger, 'v'], ['O zaman', o, 'i']].map(([e, d, r], i) => `<g ${B(0.15 + i * 0.4)}>${kutu(SOL + 14, y + 13 + i * 42, 84, 34, 17, RENK[r])}${yazi(SOL + 56, y + 35 + i * 42, e, { sinif: 'hk-on', boy: 14.5, agirlik: 800 })}${yazi(SOL + 112, y + 36 + i * 42, d, { boy: sigdir(d, 16.5, 200), hiza: 'start' })}</g>`).join('')));
+/** Açlık ölçeği 1–10 (Öğünler'deki kaydırıcıyla aynı adlar): 8 ve üstü "çok aç" */
+export const aclikOlcegi = (esik = 8) => T('gece-mutfak', altPanel(110, (y) => `${yazi(SOL + 16, y + 26, 'tok', { sinif: 'hk-t-i', boy: 15, agirlik: 800, hiza: 'start' })}${yazi(SOL + IC - 16, y + 26, 'çok aç', { sinif: 'hk-t-m', boy: 15, agirlik: 800, hiza: 'end' })}${Array.from({ length: 10 }, (_, i) => { const n = i + 1, h = n >= esik ? 40 : 28, x = SOL + 16 + i * 29.8; return `<g ${B(i * 0.04)}>${kutu(x, y + 76 - h, 25, h, 7, n >= esik ? 'hk-m' : n >= 5 ? 'hk-v' : 'hk-i')}${yazi(x + 12.5, y + 96, n, { sinif: n >= esik ? 'hk-yazi' : 'hk-soluk', boy: 13.5, agirlik: n >= esik ? 800 : 600 })}</g>`; }).join('')}`));
+export function aclikEgrisi() {
+  const X = (h) => 30 + ((h - 7) / 17) * 292;
+  return T('gece-mutfak', altPanel(136, (y) => `${cizgi(`M${X(7)} ${y + 98} C${f1(X(11))} ${y + 94} ${f1(X(15))} ${y + 86} ${f1(X(18))} ${y + 66} S ${f1(X(21))} ${y + 36} ${f1(X(21.5))} ${y + 32}`, 'm', { uz: 340 })}<g ${B(0.6)}>${kutu(X(21.5) - 74, y + 12, 64, 27, 13, 'hk-m')}${yazi(X(21.5) - 42, y + 31, '21:30', { sinif: 'hk-on', boy: 15, agirlik: 800 })}${oval(X(21.5), y + 32, 6, 'hk-n')}</g>${yazi(SOL + 18, y + 28, 'açlık, gün boyu', { sinif: 'hk-soluk', boy: 13.5, agirlik: 600, hiza: 'start' })}${[7, 12, 18, 24].map((h) => soluk(Math.min(316, X(h) + 4), y + 124, saat2(h))).join('')}`));
+}
+export const saat = (alt = '21:00 sonrası yok') => T('saat-21', cip(nokta('saat-21', 'm')[0], 200, alt, '', { renk: 'm', boy: 18 }));
+
+// ================================ Su
+export const suBekle = (dk = 10) => T('su-bekle', cagri(nokta('su-bekle', 'sure'), 250, 262, `${dk} dk`, '', { renk: 'v', boy: 22 }));
+export const bardakTabak = () => T('su-tabak', cip(nokta('su-tabak', 'su')[0] + 24, 258, '2 bardak su', 'sonra öğün', { renk: 's', boy: 18 }));
+export function bardak(icilen, hedef) {
+  const o = kistir(hedef ? icilen / hedef : 0, 0, 1), x = 176, y = 92, w = 164;
+  return T('su-bardak', `<g ${B(0)}>${plaka(x, y, w, 116, 18)}</g>${soluk(x + 16, y + 26, 'bugün içtiğin', { hiza: 'start' })}${sayiYazi(x + 16, y + 60, `${ondalikYaz(icilen / 1000)} L`, { sinif: 'hk-t-s', boy: 32, hiza: 'start' })}${kutu(x + 16, y + 74, w - 32, 10, 5, 'hk-z')}${o ? `<rect ${B(0.3, 'hk-s')} x="${x + 16}" y="${y + 74}" width="${f1(Math.max(10, (w - 32) * o))}" height="10" rx="5"/>` : ''}${yazi(x + 16, y + 104, `hedefin ${ondalikYaz(hedef / 1000)} L`, { boy: 14, hiza: 'start' })}`);
+}
+export function suGunu(hedef) {
+  const n = 8, ml = Math.round(hedef / n / 10) * 10;
+  return T('su-gunu', altPanel(96, (y) => `${yazi(SOL + 16, y + 27, `${n} × ${sayi(ml)} ml`, { sinif: 'hk-t-s', boy: 19, agirlik: 800, hiza: 'start' })}${soluk(SOL + IC - 16, y + 26, `toplam ≈ ${ondalikYaz(hedef / 1000)} L`, { hiza: 'end' })}${kutu(SOL + 26, y + 51, 276, 3, 1.5, 'hk-u')}${Array.from({ length: n }, (_, i) => { const x = SOL + 28 + i * 38.8; return `<g ${B(0.1 + i * 0.09)}>${oval(x, y + 52, 9, 'hk-s')}${soluk(x, y + 82, saat2(8 + i * 2))}</g>`; }).join('')}`));
+}
+export const sise = () => T('sise', cagri([nokta('sise', 's')[0] + 14, 150], 268, 100, 'göz önünde', 'unutulmaz', { renk: 's', boy: 18 }));
+export const ikiBardak = ([a1, ml1], [a2, ml2]) => uclu('su-iki', ['a', 'b'], [{ ust: `${ondalikYaz(ml1 / 1000)} L`, alt: a1, renk: 's', oran: ml1 }, { ust: `${ondalikYaz(ml2 / 1000)} L`, alt: `${a2}, +${sayi(ml2 - ml1)} ml`, renk: 's', oran: ml2 }], { bar: true, boy: 22 });
+
+// ================================ Uyku ve oruç
+/** Yatıştan kalkışa gece: [yatış] çubuk [kalkış], ortada süre */
+export function geceYayi(yatis = '23:30', kalkis = '07:00', { ornek = false, alt = 'son gecen', sahne = 'uyku' } = {}) {
+  const dk = (s) => { const [h, m] = s.split(':').map(Number); return h * 60 + m; }, sure = ((dk(kalkis) - dk(yatis) + 1440) % 1440) / 60;
+  return T(sahne, altPanel(98, (y) => `${soluk(EN / 2, y + 22, ornek ? 'örnek gece' : alt)}${yazi(SOL + 18, y + 54, yatis, { boy: 20, agirlik: 800, hiza: 'start' })}${yazi(SOL + IC - 18, y + 54, kalkis, { boy: 20, agirlik: 800, hiza: 'end' })}${sayiYazi(EN / 2, y + 56, `${ondalikYaz(sure >= 10 ? Math.round(sure) : sure)} sa`, { sinif: ornek ? 'hk-soluk' : 'hk-t-pr', boy: 28 })}
+    <path class="hk-dol ${ornek ? 'hk-cs' : 'hk-cgece'}" style="--uz:300;--son:0" d="M${SOL + 24} ${y + 78} H${SOL + IC - 24}" fill="none" stroke-width="10" stroke-linecap="round"/><path class="hk-n" d="M${SOL + 28} ${y + 73} a5.5 5.5 0 1 0 5 8.2 a5 5 0 0 1 -5 -8.2Z"/>${oval(SOL + IC - 24, y + 78, 5, 'hk-n')}`));
+}
+export const hormonlar = () => T('gece-mutfak', siraEtiket([{ x: 88, ust: 'açlık ↑', alt: 'açlık hormonu artar', renk: 'm' }, { x: 264, ust: 'tokluk ↓', alt: 'tokluk hormonu azalır', renk: 's' }], { boy: 20 }));
+/** Uyku geceleri: [{ saat }]; esik: kesikli çizgi; bant: [alt, üst] yeterli aralık */
+export function uykuCubuklari(veri, { esik = null, bant = null } = {}) {
+  const ornek = !veri?.length, l = ornek ? [7.2, 6.1, 5.8, 7.6, 6.4, 8.1, 7.0].map((saat) => ({ saat })) : veri.slice(-14), n = l.length, W = 244, w = Math.min(26, (W - (n - 1) * 6) / n), x = (i) => SOL + 18 + i * (w + 6), sag = SOL + 268;
+  return T('sabah-yatak', altPanel(136, (y) => { const taban = y + 122, Y = (s) => taban - (Math.min(10, s) / 10) * 88;
+    return `${soluk(SOL + 18, y + 22, ornek ? 'örnek hafta' : `son ${n} gece`, { hiza: 'start' })}${l.map((g, i) => `<rect ${B(i * 0.05, ornek ? 'hk-u' : esik != null && g.saat < esik ? 'hk-m' : 'hk-gece')} x="${f1(x(i))}" y="${f1(Y(g.saat))}" width="${f1(w)}" height="${f1(taban - Y(g.saat))}" rx="5"/>`).join('')}${esik != null ? kesik(SOL + 12, Y(esik), sag, Y(esik), 'n') + yazi(sag + 6, Y(esik) + 5, `${ondalikYaz(esik)} sa`, { boy: 15, agirlik: 800, hiza: 'start' }) : ''}${bant ? bant.map((v) => kesik(SOL + 12, Y(v), sag, Y(v), 'i')).join('') + yazi(sag + 6, (Y(bant[0]) + Y(bant[1])) / 2 + 5, `${bant[0]}–${bant[1]} sa`, { sinif: 'hk-t-i', boy: 14.5, agirlik: 800, hiza: 'start' }) : ''}`; }));
+}
+export const yatakUyanis = () => T('sabah-yatak', cip(EN / 2, 262, 'Gözünü aç, ölç, sonra kalk', '', { boy: 17 }));
+/** Oruç penceresi: 24 saatlik tabak kadranında yemek ve oruç dilimi */
+export function orucPenceresi(plan = 16, bitis = 20) {
+  const [cx, cy0] = nokta('oruc-tabak', 'm'), cy = cy0 + 8, bas = bitis - (24 - plan), a = (h) => (h / 24) * 2 * Math.PI, p = (h, r) => `${f1(cx + Math.sin(a(h)) * r * 1.04)} ${f1(cy - Math.cos(a(h)) * r * 0.98)}`;
+  const yay = (h0, h1, renk, g) => `<path ${B(g, `hk-c${renk}`)} d="M${p(h0 + 0.35, 86)} A89 84 0 ${h1 - h0 > 12 ? 1 : 0} 1 ${p(h1 - 0.35, 86)}" fill="none" stroke-width="17" stroke-linecap="butt"/>`;
+  return T('oruc-tabak', `<g ${B(0)}><ellipse class="hk-p" cx="${cx}" cy="${cy}" rx="74" ry="70"/></g>${yay(bitis, bas + 24, 'gece', 0.1)}${yay(bas, bitis, 'i', 0.3)}<g ${B(0.4)}>${yazi(cx, cy - 8, `${plan} sa oruç`, { sinif: 'hk-t-pr', boy: 18, agirlik: 800 })}${yazi(cx, cy + 17, `${24 - plan} sa yemek`, { sinif: 'hk-t-i', boy: 18, agirlik: 800 })}${soluk(cx, cy + 39, `${plan}:${24 - plan} düzeni`)}</g>`);
 }
 
-// Tuz ve hamur su tutar: tuzluk + ekmek → su damlaları
-export function suTutma() {
-  return S(`<g ${B(0)}>${kutu(36, 82, 50, 74, 16, 'hk-metal')}<path class="hk-metal2" d="M40 86 q21 -34 42 0z"/><g class="hk-soluk-d"><circle cx="54" cy="68" r="3"/><circle cx="62" cy="62" r="3"/><circle cx="70" cy="68" r="3"/></g>${ik('ekmek', 116, 128, 1.3)}</g>
-    ${ok(150, 116, 176, 116, 'hk-cs', 0.3)}<g ${B(0.5)}>${ik('damla', 214, 92, 1.3)}${ik('damla', 250, 124, 1.1)}${ik('damla', 210, 150, 1)}</g>
-    ${yazi(90, 196, 'tuzlu, hamurlu gün', { sinif: 'hk-soluk', boy: 13, agirlik: 650 })}${yazi(232, 196, '+1–2 kg su', { sinif: 'hk-t-s', boy: 15, agirlik: 800 })}`);
+// ================================ Beden
+export function bkiSkala(deger) {
+  const a = 14, b = 40, x0 = SOL + 16, x1 = SOL + IC - 16, x = (v) => x0 + ((kistir(v, a, b) - a) / (b - a)) * (x1 - x0), d = [[a, 18.5, 's', 'zayıf'], [18.5, 25, 'i', 'normal'], [25, 30, 'v', 'fazla'], [30, b, 'm', 'obezite']];
+  return T('insan-boy', altPanel(122, (y) => `<defs><clipPath id="hk-bki"><rect x="${x0}" y="${y + 50}" width="${x1 - x0}" height="18" rx="9"/></clipPath></defs><g clip-path="url(#hk-bki)">${d.map(([p, q, r]) => `<rect class="${RENK[r]}" x="${f1(x(p))}" y="${y + 50}" width="${f1(x(q) - x(p))}" height="18"/>`).join('')}</g>${[18.5, 25, 30].map((v) => yazi(x(v), y + 86, String(v).replace('.', ','), { boy: 13.5 })).join('')}${d.map(([p, q, , ad]) => soluk((x(p) + x(q)) / 2, y + 108, ad, { boy: sigdir(ad, 13, x(q) - x(p) - 2) })).join('')}
+    ${deger != null ? `<g ${B(0.4)}><path class="hk-n" d="M${f1(x(deger) - 8)} ${y + 34} h16 l-8 12z"/>${yazi(kistir(x(deger), 62, 290), y + 26, `sen ${(Math.round(deger * 10) / 10).toFixed(1).replace('.', ',')}`, { boy: 18, agirlik: 800 })}</g>` : ''}`));
 }
-
-// Beden asistanı giysi ölçüleri (bedenEkran.js giysiNasilAc): kart 1 nereden nereye, kart 2 sık hata ya da ipucu
-// Kol boyu çiziminde sağ kol ayrı çizilir (dirsek hafif bükük ya da düz); mezura yolu sarı çizgi
-function kolluGovde(cx, u, bukuk, s = 1) {
-  const k = (v) => f1(v * s);
-  const omuz = [cx + 28 * s, u + 44 * s], dirsek = bukuk ? [cx + 42 * s, u + 82 * s] : [cx + 32 * s, u + 82 * s], bilek = bukuk ? [cx + 36 * s, u + 120 * s] : [cx + 32 * s, u + 120 * s];
-  const kol = `<path class="hk-c-ten" d="M${f1(omuz[0])} ${f1(omuz[1])} L${f1(dirsek[0])} ${f1(dirsek[1])} L${f1(bilek[0])} ${f1(bilek[1])}" fill="none" stroke-width="${k(12)}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const govde = `<g class="hk-ten"><circle cx="${cx}" cy="${f1(u + 16 * s)}" r="${k(16)}"/><rect x="${f1(cx - 25 * s)}" y="${f1(u + 36 * s)}" width="${k(50)}" height="${k(74)}" rx="${k(18)}"/><rect x="${f1(cx - 37 * s)}" y="${f1(u + 40 * s)}" width="${k(12)}" height="${k(62)}" rx="${k(6)}"/>
-    <rect x="${f1(cx - 22 * s)}" y="${f1(u + 102 * s)}" width="${k(19)}" height="${k(68)}" rx="${k(9)}"/><rect x="${f1(cx + 3 * s)}" y="${f1(u + 102 * s)}" width="${k(19)}" height="${k(68)}" rx="${k(9)}"/></g>`;
-  return { svg: govde + kol, omuz, dirsek, bilek };
+export const fotoPozlar = () => T('foto-poz', [['on', 'ön'], ['yan', 'yan'], ['arka', 'arka']].map(([n, a], i) => cip(nokta('foto-poz', n)[0], 266, a, '', { boy: 16, en: 62, g: 0.1 + i * 0.2 })).join(''));
+export function fotoHizala() { const x0 = 92, x1 = 260, y0 = 78, y1 = 306, k = 26;
+  return T('foto-hizala', `<path ${B(0.2, 'hk-cn')} d="M${x0} ${y0 + k} V${y0} H${x0 + k} M${x1 - k} ${y0} H${x1} V${y0 + k} M${x1} ${y1 - k} V${y1} H${x1 - k} M${x0 + k} ${y1} H${x0} V${y1 - k}" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>${kesik(EN / 2, y0 + 8, EN / 2, y1 - 8, 'v', 2)}${cip(302, 200, 'aynı yer', 'aynı ışık', { boy: 15, g: 0.6 })}`); }
+export function kas() { const [x, y] = nokta('kas', 'kol'); return T('kas', `<g ${B(0.2)}>${oval(x, y, 20, 'hk-cpr', ' fill="none" stroke-width="3"')}${oval(x, y, 30, 'hk-cpr', ' fill="none" stroke-width="2" opacity=".5"')}</g>${cagri([x, y], 268, 250, 'kas', 'yakıtı protein', { renk: 'pr', boy: 19, g: 0.3 })}`); }
+/** Kilo kaybının bileşimi: [[ad, yağ payı 0–1]]; kalan pay kas */
+export const kayipBilesimi = (satirlar, { sahne = 'kas' } = {}) => T(sahne, altPanel(128, (y) => satirlar.map(([ad, yag], i) => { const W = IC - 32, x = SOL + 16, yy = y + 24 + i * 44, w = W * yag; return `<g ${B(0.1 + i * 0.3)}>${yazi(x, yy, ad, { boy: 14.5, hiza: 'start' })}${kutu(x, yy + 7, w - 2, 16, 6, 'hk-v')}${kutu(x + w, yy + 7, W - w, 16, 6, 'hk-pr')}</g>`; }).join('') + `${oval(SOL + 22, y + 112, 6, 'hk-v')}${soluk(SOL + 34, y + 116.5, 'giden yağ', { hiza: 'start' })}${oval(SOL + 122, y + 112, 6, 'hk-pr')}${soluk(SOL + 134, y + 116.5, 'giden kas', { hiza: 'start' })}`));
+/** Sütun yerine satır çubukları: [{ ad, h, h0, renk, ust }] */
+export const sutunlar = (l, { sahne = 'denge-tas' } = {}) => T(sahne, altPanel(28 + l.length * 42, (y) => cubukSatir(l.map((s) => ({ ad: s.ad, deger: s.ust, oran: s.h, golge: s.h0, renk: s.renk })), y + 27, { ara: 42 })));
+export const cubuklar = (l, birim = '', { sahne = 'laptop' } = {}) => T(sahne, altPanel(28 + l.length * 40, (y) => cubukSatir(l.slice(0, 4).map(([ad, d, renk]) => ({ ad, deger: `${String(d).includes('.') ? String(d).replace('.', ',') : sayi(d)}${birim}`, oran: d, renk })), y + 27, { ara: 40 })));
+/** Ölçü yerleri: gerçek bedende mezura halkaları; [nokta, ad] */
+export const olcuYerleri = (l, vurgu = null) => T('insan-olcu', l.map(([n, ad], i) => { const p = nokta('insan-olcu', n), sag = i % 2 === 0; return cagri([p[0] + (sag ? 22 : -22), p[1]], sag ? 292 : 62, kistir(p[1] - 16, 80, 280), ad, '', { boy: 16, g: 0.15 + i * 0.2, renk: vurgu === ad ? 'v' : null }); }).join(''));
+export function belBoyOlcu() { const b = nokta('insan-boy', 'bel'), t = nokta('insan-boy', 'tepe'), a = nokta('insan-boy', 'taban'); return T('insan-boy', `${cagri([b[0], b[1]], 290, 112, 'bel', '', { renk: 'v', boy: 17 })}${cagri([t[0] - 8, (t[1] + a[1]) / 2 + 20], 54, 180, 'boy', '', { boy: 17, g: 0.4 })}${cip(EN / 2, 264, 'bel ÷ boy < 0,5', '', { boy: 20, renk: 'i', g: 0.7 })}`); }
+/** Bel ÷ boy göstergesi: yeşil < 0,5, sarı < 0,6, mercan; kişinin değeri ▼ */
+export function oranGosterge(deger = null, { min = 0.35, max = 0.75, esikler = [0.5, 0.6], sahne = 'insan-olcu' } = {}) {
+  const x0 = SOL + 16, x1 = SOL + IC - 16, x = (v) => x0 + ((kistir(v, min, max) - min) / (max - min)) * (x1 - x0), d = [[min, esikler[0], 'i'], [esikler[0], esikler[1], 'v'], [esikler[1], max, 'm']];
+  return T(sahne, altPanel(100, (y) => `${d.map(([p, q, r], i) => kutu(x(p) + (i ? 1 : 0), y + 52, x(q) - x(p) - 2, 16, 8, RENK[r])).join('')}${esikler.map((e) => yazi(x(e), y + 87, ondalikYaz(e), { boy: 14 })).join('')}${deger != null ? `<g ${B(0.4)}><path class="hk-n" d="M${f1(x(deger) - 8)} ${y + 37} h16 l-8 12z"/>${yazi(kistir(x(deger), 92, 260), y + 28, `senin oranın ${String(Math.round(deger * 100) / 100).replace('.', ',')}`, { boy: 16, agirlik: 800 })}</g>` : yazi(EN / 2, y + 32, 'belini ölçünce oranın burada', { sinif: 'hk-soluk', boy: 14.5 })}`));
 }
-export function giysiCizim(id, n = 0) {
-  const cx = 150, u = 30, s = 1.1, k = (v) => f1(v * s);
-  const cizgi = (d, g = 0.3) => `<path ${B(g, 'hk-cv')} d="${d}" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const uc = (x, y) => `<circle class="hk-v" cx="${f1(x)}" cy="${f1(y)}" r="6"/>`;
-  if (id === 'omuzGenisligi' && n === 0) return S(`${siluet(cx, u, { s })}${cizgi(`M${f1(cx - 37 * s)} ${f1(u + 42 * s)} Q${cx} ${f1(u + 34 * s)} ${f1(cx + 37 * s)} ${f1(u + 42 * s)}`)}${uc(cx - 37 * s, u + 42 * s)}${uc(cx + 37 * s, u + 42 * s)}`, { alt: 'sırttan, omuz ucundan omuz ucuna' });
-  if (id === 'omuzGenisligi') return S(`<path class="hk-s" d="M96 60 L66 84 L82 104 L100 94 V206 H200 V94 L218 104 L234 84 L204 60 L182 60 C178 76 122 76 118 60Z"/>${cizgi('M100 66 H200')}${uc(100, 66)}${uc(200, 66)}`, { alt: 'oturan gömleğin omuz dikişleri arası' });
-  if (id === 'kolBoyu' && n === 0) {
-    const g = kolluGovde(cx - 10, u - 6, true, 1.15);
-    return S(`${g.svg}${cizgi(`M${f1(g.omuz[0])} ${f1(g.omuz[1])} L${f1(g.dirsek[0] + 8)} ${f1(g.dirsek[1])} L${f1(g.bilek[0] + 6)} ${f1(g.bilek[1])}`)}${uc(g.omuz[0], g.omuz[1])}${uc(g.bilek[0] + 6, g.bilek[1])}`, { alt: 'omuz ucu, dirsek, bilek' });
-  }
-  if (id === 'kolBoyu') {
-    const a = kolluGovde(78, 22, false, 0.95), b = kolluGovde(204, 22, true, 0.95);
-    return S(`<g ${B(0)}>${a.svg}${isaretCarpi(112, 210, 11)}</g><g ${B(0.3)}>${b.svg}${cizgi(`M${f1(b.omuz[0])} ${f1(b.omuz[1])} L${f1(b.dirsek[0] + 7)} ${f1(b.dirsek[1])} L${f1(b.bilek[0] + 6)} ${f1(b.bilek[1])}`, 0.5)}${isaretTik(238, 210, 11)}</g>`, { alt: '' });
-  }
-  if (id === 'disBacak' && n === 0) return S(`${siluet(cx, 14, { yan: true, s: 1.12 })}${cizgi(`M${f1(cx + 22)} ${f1(14 + 102 * 1.12)} V206`)}${uc(cx + 22, 14 + 102 * 1.12)}${uc(cx + 22, 206)}`, { alt: 'yandan, kemer hizasından yere' });
-  return S(`${siluet(cx, 14, { s: 1.12 })}<g ${B(0.2)}><path class="hk-cs" d="M${cx - 44} ${f1(14 + 78 * 1.12)} H${cx + 44}" stroke-width="4" stroke-dasharray="6 5" stroke-linecap="round"/>${isaretCarpi(cx + 66, 14 + 78 * 1.12, 10)}</g>
-    ${cizgi(`M${cx - 44} ${f1(14 + 100 * 1.12)} H${cx + 44}`, 0.4)}<g ${B(0.4)}>${isaretTik(cx + 66, 14 + 100 * 1.12, 10)}</g>`, { alt: 'doğal bel değil, kemer hizası' });
-}
-// Haftanın özeti iki parça: 7 günün kalorisi ve ortalama çizgisi; tartı noktaları ve aşağı giden yön
-export function ozetIkili() {
-  const g = [0.62, 0.7, 0.55, 0.74, 0.6, 0.82, 0.66];
-  const sol = `${kutu(14, 30, 130, 170, 18, 'hk-p')}${g.map((v, i) => kutu(28 + i * 15, 160 - v * 90, 10, v * 90, 4, 'hk-v')).join('')}<line class="hk-cs" x1="24" x2="134" y1="${f1(160 - 0.67 * 90)}" y2="${f1(160 - 0.67 * 90)}" stroke-width="2.5" stroke-dasharray="5 4"/>${yazi(79, 186, 'ortalama', { boy: 14, agirlik: 800 })}`;
-  const nok = [[176, 86], [192, 78], [206, 98], [222, 92], [236, 112], [252, 108], [266, 126]];
-  const sag = `<g ${B(0.3)}>${kutu(156, 30, 130, 170, 18, 'hk-p')}${nok.map(([x, y]) => `<circle class="hk-soluk-d" cx="${x}" cy="${y}" r="4"/>`).join('')}<path class="hk-cv" d="M172 80 C200 92 230 104 268 124" fill="none" stroke-width="4" stroke-linecap="round"/>${ok(240, 140, 266, 156, 'hk-cv')}${yazi(221, 186, 'yön', { boy: 14, agirlik: 800 })}</g>`;
-  return S(sol + sag);
-}
-
-// Ölçüm hatası: mezuranın yakın görünümü; iki okuma 1 cm arayla
-export function mezuraHata() {
-  // 8b: ölçek kutunun içinde 18 px pay bırakır ("100" etiketi her yazı tipinde kutuda kalır)
-  const x = (cm) => 36 + (cm - 96) * 57;
-  return S(`${kutu(18, 92, 264, 56, 6, 'hk-v2')}${Array.from({ length: 41 }, (_, i) => { const cm = 96 + i / 10, b = i % 10 === 0, o = i % 5 === 0; return `<rect class="hk-on hk-on-v2" x="${f1(x(cm) - 1)}" y="92" width="2" height="${b ? 22 : o ? 15 : 9}"/>`; }).join('')}
-    ${[96, 97, 98, 99, 100].map((cm) => yazi(f1(x(cm)), 140, cm, { sinif: ust('v2'), boy: 14, agirlik: 750 })).join('')}
-    <g ${B(0.3)}><path class="hk-m" d="M${f1(x(97.6) - 8)} 74 h16 l-8 12z"/>${yazi(f1(x(97.6)), 66, 'bugün', { boy: 13, agirlik: 750 })}</g><g ${B(0.5)}><path class="hk-i" d="M${f1(x(98.6) - 8)} 58 h16 l-8 12z"/>${yazi(f1(x(98.6)), 50, 'geçen sefer', { boy: 13, agirlik: 750 })}</g>
-    <path class="hk-cs" d="M${f1(x(97.6))} 164 V176 H${f1(x(98.6))} V164" fill="none" stroke-width="2.5"/>${yazi(f1(x(98.1)), 198, '1 cm', { boy: 16, agirlik: 800 })}`, { alt: 'mezura gevşek ya da yamuk olunca' });
-}
-
-// Health Sync ekranı: kaynak ve hedef seçimi (iki blok, seçili değerler işaretli)
-export function kaynakHedef(kaynak = 'Huawei Health', hedef = 'Health Connect') {
-  const X0 = 82, W = 136;
-  const blok = (y, et, d, g) => `<g ${B(g)}>${yazi(X0, y, et, { sinif: 'hk-soluk', boy: 13, agirlik: 700, hiza: 'start' })}${kutu(X0, y + 8, W, 34, 9, 'hk-p')}${isaretTik(X0 + 16, y + 25, 8)}${yazi(X0 + 30, y + 30, d, { boy: sigdir(d, 13, W - 36), agirlik: 750, hiza: 'start' })}</g>`;
-  return S(`<rect class="hk-tel" x="66" y="10" width="168" height="220" rx="24"/><rect class="hk-z" x="74" y="22" width="152" height="200" rx="14"/>${kutu(136, 14, 28, 5, 2.5, 'hk-u')}
-    ${kutu(X0, 34, 14, 14, 4, 'hk-v2')}${yazi(X0 + 20, 46, 'Health Sync', { boy: 14, agirlik: 800, hiza: 'start' })}${blok(78, 'Kaynak', kaynak, 0.2)}${ok(150, 128, 150, 142, 'hk-cs', 0.35)}${blok(162, 'Hedef', hedef, 0.5)}`);
-}
-
-// Formülün parçaları: ölçüler çip olarak (vurgulanan bu bölge), altta sonuç; ust0: kimin formülü
+/** Formülün parçaları: ölçüler çip olarak (bu bölge vurgulu), altta sonuç */
 export function formulParca(parcalar, vurgu, { sonuc = 'vücut yağı %', ust0 = '' } = {}) {
-  const w = parcalar.map((p) => Math.max(58, gen(p, 15) + 22)), ara = 22, top = w.reduce((a, b) => a + b, 0) + ara * (parcalar.length - 1);
-  const s = Math.min(1, 280 / top);
-  let x = 150 - (top * s) / 2;
-  const cip = parcalar.map((p, i) => { const ww = w[i] * s, v = p === vurgu; const g = `<g ${B(i * 0.12)}>${kutu(x, 84, ww, 40, 20, v ? 'hk-v' : 'hk-p')}${yazi(f1(x + ww / 2), 109, p, { sinif: v ? ust('v') : 'hk-yazi', boy: sigdir(p, 15, ww - 10), agirlik: v ? 800 : 700 })}</g>${i < parcalar.length - 1 ? yazi(f1(x + ww + (ara * s) / 2), 110, '+', { sinif: 'hk-soluk', boy: 16, agirlik: 800 }) : ''}`; x += ww + ara * s; return g; }).join('');
-  return S(`${ust0 ? yazi(150, 60, ust0, { sinif: 'hk-soluk', boy: 14, agirlik: 700 }) : ''}${cip}${ok(150, 136, 150, 160, 'hk-cs', 0.5)}
-    <g ${B(0.6)}>${kutu(80, 168, 140, 40, 14, 'hk-i')}${yazi(150, 193, sonuc, { sinif: ust('i'), boy: 15, agirlik: 800 })}</g>`, { alt: '' });
+  const w0 = parcalar.map((p) => gen(p, 15) + 22), ara = 18, s = Math.min(1, (IC - 28 - ara * (parcalar.length - 1)) / w0.reduce((a, b) => a + b, 0));
+  return T('insan-olcu', altPanel(128, (y) => { let x = (EN - w0.reduce((a, b) => a + b * s, 0) - ara * (parcalar.length - 1)) / 2;
+    const c = parcalar.map((p, i) => { const w = w0[i] * s, v = p === vurgu, g = `<g ${B(0.1 + i * 0.12)}>${kutu(x, y + 34, w, 34, 17, v ? 'hk-v' : 'hk-z')}${yazi(x + w / 2, y + 56, p, { sinif: v ? 'hk-on' : 'hk-yazi', boy: sigdir(p, 15, w - 10), agirlik: v ? 800 : 700 })}</g>${i < parcalar.length - 1 ? yazi(x + w + ara / 2, y + 57, '+', { sinif: 'hk-soluk', boy: 16, agirlik: 800 }) : ''}`; x += w + ara; return g; }).join('');
+    return `${soluk(EN / 2, y + 23, ust0)}${c}<g ${B(0.6)}>${kutu(EN / 2 - 82, y + 80, 164, 36, 13, 'hk-i')}${yazi(EN / 2, y + 103, sonuc, { sinif: 'hk-on', boy: 15.5, agirlik: 800 })}</g>`; }));
 }
-
-// Bölge ölçüsünün değişimi: kişinin kayıtları (cm); yoksa örnek ve nötr. duz: genelde değişmeyen ölçü
-export function olcuDegisim(degerler, { duz = false } = {}) {
-  const ornek = !degerler || degerler.length < 2;
-  const l = ornek ? (duz ? [17, 17, 17, 17, 17] : [42, 41.6, 41.2, 40.9, 40.4]) : degerler.slice(-8);
-  const lo = Math.min(...l) - 1, hi = Math.max(...l) + 1;
-  const x = (i) => 40 + (i / (l.length - 1)) * 220, y = (v) => 62 + ((hi - v) / (hi - lo)) * 110;
-  const d = l.map((v, i) => `${i ? 'L' : 'M'}${f1(x(i))} ${f1(y(v))}`).join(' ');
-  const r = ornek ? 'hk-cs' : 'hk-cv', n = ornek ? 'hk-u' : 'hk-v';
-  return S(`<line class="hk-iz-c" x1="24" y1="196" x2="276" y2="196" stroke-width="2"/><path class="hk-dol ${r}" style="--uz:340;--son:0" d="${d}" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    ${l.map((v, i) => `<circle class="${n}" cx="${f1(x(i))}" cy="${f1(y(v))}" r="5.5"/>`).join('')}
-    ${ornek ? '' : `${yazi(40, f1(y(l[0]) - 16), `${ondalikYaz(l[0])} cm`, { sinif: 'hk-soluk', boy: 13, agirlik: 650, hiza: 'start' })}${yazi(260, f1(Math.min(222, y(l.at(-1)) + 28)), `${ondalikYaz(l.at(-1))} cm`, { sinif: 'hk-t-v', boy: 15, agirlik: 800, hiza: 'end' })}`}`,
-    { alt: ornek ? (duz ? 'örnek: genelde değişmez' : 'örnek: zamanla incelir') : 'senin ölçülerin' });
+export const mezura = (metin = '') => T('mezura', cip(EN / 2, 262, metin, '', { boy: 17 }));
+export function mezuraHata() {
+  const X = (cm) => 34 + (cm - 96) * 71;
+  return T('mezura', altPanel(118, (y) => `<g ${B(0.1)}>${kutu(SOL + 8, y + 50, IC - 16, 40, 6, 'hk-v')}${Array.from({ length: 41 }, (_, i) => `<rect class="hk-on" x="${f1(X(96 + i / 10) - 0.8)}" y="${y + 50}" width="1.6" height="${i % 10 === 0 ? 16 : i % 5 === 0 ? 11 : 7}"/>`).join('')}${[96, 97, 98, 99, 100].map((c) => yazi(X(c), y + 83, c, { sinif: 'hk-on', boy: 13.5, agirlik: 750 })).join('')}</g>
+    <g ${B(0.3)}><path class="hk-m" d="M${f1(X(97) - 7)} ${y + 35} h14 l-7 11z"/>${yazi(X(97) - 2, y + 26, 'bugün', { sinif: 'hk-t-m', boy: 14.5 })}</g><g ${B(0.5)}><path class="hk-i" d="M${f1(X(98) - 7)} ${y + 35} h14 l-7 11z"/>${yazi(X(98) + 22, y + 26, 'geçen sefer', { sinif: 'hk-t-i', boy: 14.5 })}</g>${soluk(EN / 2, y + 109, '1 cm: mezura gevşek ya da yamuksa')}`));
 }
-
-// İç bacak boyu (beden asistanı): 0 doğru yer (kitap ve dik çizgi), 1 duruş (duvar, çıplak ayak), 2 sık hata (ayakkabı), 3 neden (jean boyu L)
+export function kemer() { const k = nokta('kot-kemer', 'kemer'), t = nokta('kot-kemer', 'kot'); return T('kot-kemer', `${cagri([k[0], k[1] - 40], 268, 90, 'kaçıncı delik?', 'içe doğru = inceldin', { renk: 'v', boy: 16 })}${cagri([t[0], t[1] + 26], 106, 262, 'pantolon bedenin', '', { boy: 16, g: 0.5 })}`); }
+// Beden asistanı giysi ölçüleri: gerçek bedende ve gömlekte mezura yolu
+const mezuraYolu = (p, g = 0.3) => `<path ${B(g, 'hk-cv')} d="${p.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ')}" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>${[p[0], p.at(-1)].map(([x, y]) => oval(x, y, 6, 'hk-n')).join('')}`;
+export function giysiCizim(id, n = 0) {
+  const o = (a) => nokta('foto-hizala', a), gm = (a) => nokta('gomlek-olcu', a);
+  if (id === 'omuzGenisligi' && n) { const a = gm('omuzS'), b = gm('omuzD'); return T('gomlek-olcu', `${mezuraYolu([[a[0] + 6, a[1] + 14], [b[0] - 6, b[1] + 14]])}${cip(EN / 2, 262, 'dikişten dikişe', '', { boy: 17, g: 0.5 })}`); }
+  if (id === 'omuzGenisligi') { const a = nokta('foto-poz', 'arka'); return T('foto-poz', `${mezuraYolu(giysiYol('arkaOmuz', a))}${cip(EN / 2, 262, 'sırttan, omuz ucundan omuz ucuna', '', { boy: 15.5, g: 0.5 })}`); }
+  if (id === 'kolBoyu') return T('foto-hizala', `${mezuraYolu(giysiYol('kol', o('tepe')))}${n ? cip(92, 214, 'dirsek hafif bükük', '', { boy: 14.5, g: 0.5, enCok: 168, isaret: 'tik' }) : cip(288, 150, 'omuzdan bileğe', 'dirsek üstünden', { boy: 14.5, g: 0.5, enCok: 126 })}`);
+  if (n) { const k = giysiYol('kemer', o('tepe')), d = giysiYol('dogalBel', o('tepe')); return T('foto-hizala', `<g ${B(0.2)}><path class="hk-cs" d="M${d[0].join(' ')} L${d[1].join(' ')}" stroke-width="4" stroke-dasharray="6 5" stroke-linecap="round"/></g>${mezuraYolu(k, 0.4)}${cip(290, d[0][1] - 40, 'doğal bel', '', { boy: 14.5, isaret: 'carpi', g: 0.3 })}${cip(290, k[0][1] + 12, 'kemer hizası', '', { boy: 14.5, isaret: 'tik', g: 0.6 })}`); }
+  return T('foto-poz', `${mezuraYolu(giysiYol('disBacak', nokta('foto-poz', 'yan')))}${cip(266, 232, 'kemerden yere', '', { boy: 16, g: 0.5 })}`);
+}
+// Ölçü çizgilerinin sahnedeki yeri (kadın / erkek çekiminde ayrı); sayılar tablo biriminde
+const giysiYol = (ad) => { const p = (l) => l.map(([s, n]) => nokta(s, n)), F = 'foto-hizala', D = 'foto-poz';
+  return p({ arkaOmuz: [[D, 'oR'], [D, 'oL']], kol: [[F, 'omuz'], [F, 'dirsek'], [F, 'bilek']], kemer: [[F, 'kemer1'], [F, 'kemer2']], dogalBel: [[F, 'bel1'], [F, 'bel2']], disBacak: [[D, 'kemer'], [D, 'yer']] }[ad]); };
 export function icBacakCizim(n = 0) {
-  const cx = 150, u = 16, s = 1.1;
-  const cizgi = (d, g = 0.3) => `<path ${B(g, 'hk-cv')} d="${d}" fill="none" stroke-width="5" stroke-linecap="round"/>`;
-  const uc = (x, y) => `<circle class="hk-v" cx="${f1(x)}" cy="${f1(y)}" r="6"/>`;
-  const kasik = u + 102 * s, yer = u + 170 * s;
-  const kitap = `${kutu(cx - 22, kasik - 10, 44, 10, 2, 'hk-k')}`;
-  if (n === 0) return S(`${siluet(cx, u, { s })}${kitap}${cizgi(`M${cx} ${f1(kasik)} V${f1(yer)}`)}${uc(cx, kasik)}${uc(cx, yer)}<rect class="hk-iz-d" x="40" y="${f1(yer + 2)}" width="220" height="3"/>`, { alt: 'kitabın üst kenarından yere, dik' });
-  if (n === 1) return S(`${kutu(70, 10, 18, yer - 6, 3, 'hk-p')}<rect class="hk-iz-d" x="40" y="${f1(yer + 2)}" width="220" height="3"/>${siluet(cx, u, { s })}<g class="hk-ten"><ellipse cx="${cx - 16}" cy="${f1(yer - 1)}" rx="13" ry="5"/><ellipse cx="${cx + 16}" cy="${f1(yer - 1)}" rx="13" ry="5"/></g>${yazi(64, 120, 'duvar', { sinif: 'hk-soluk', boy: 13, agirlik: 700, hiza: 'end' })}`, { alt: 'çıplak ayak, sırt duvara' });
-  if (n === 2) {
-    const k = (x, ayakkabi, g) => `<g ${B(g)}>${siluet(x, u + 6, { s: 0.92 })}${ayakkabi ? `<g>${kutu(x - 25, u + 6 + 170 * 0.92 - 9, 24, 13, 5, 'hk-k')}${kutu(x + 1, u + 6 + 170 * 0.92 - 9, 24, 13, 5, 'hk-k')}</g>` : ''}</g>`;
-    return S(`${k(84, true, 0)}${isaretCarpi(130, 40, 11)}${k(216, false, 0.3)}${isaretTik(262, 40, 11)}<rect class="hk-iz-d" x="24" y="${f1(u + 6 + 172 * 0.92 + 4)}" width="252" height="3"/>`, { alt: 'ayakkabıyla değil, çıplak ayakla' });
-  }
-  return S(`<path class="hk-s" d="M104 30 H196 L204 206 H162 L150 92 L138 206 H96Z"/><rect class="hk-sd" x="104" y="30" width="92" height="14" rx="3"/>
-    ${cizgi('M150 96 L162 200', 0.3)}${uc(150, 96)}${uc(162, 200)}<rect class="hk-iz-d" x="40" y="208" width="220" height="3"/>
-    <g ${B(0.5)}>${kutu(214, 120, 64, 34, 17, 'hk-v')}${yazi(246, 143, 'boy L', { sinif: ust('v'), boy: 15, agirlik: 800 })}</g>`, { alt: 'jeanin boyu (L) bu ölçüden' });
+  const a = nokta('ic-bacak', 'ust'), b = nokta('ic-bacak', 'taban');
+  if (n === 0) return T('ic-bacak', `${mezuraYolu([[a[0], a[1] + 6], [b[0], b[1]]])}${cagri([a[0] + 4, a[1] + 8], 284, 92, 'kitabın üstü', '', { boy: 15.5, g: 0.5 })}${cagri([b[0] + 4, b[1] - 6], 284, 262, 'yer, dik', '', { boy: 15.5, g: 0.7 })}`);
+  if (n === 1) return T('foto-hizala', `${cip(290, 250, 'çıplak ayak', '', { boy: 15.5, isaret: 'tik' })}${cip(64, 128, 'sırt duvarda', '', { boy: 15, g: 0.5 })}`);
+  if (n === 2) return T('ayakkabi', cip(EN / 2, 258, 'ayakkabıyla ölçme', '', { boy: 17, isaret: 'carpi' }));
+  return T('kot-kemer', cagri([nokta('kot-kemer', 'kot')[0], nokta('kot-kemer', 'kot')[1] - 30], 106, 84, 'boy L', 'bu ölçüden', { renk: 'v', boy: 19 }));
 }
 
-// Beden önerisinin güveni üç etkene bakar: [[ad, değer, iyi mi]]; iyi olan yeşil tik, olmayan sarı ünlem
-export function guvenUclu(etkenler) {
-  return S(etkenler.slice(0, 3).map(([a, d, iyi], i) => { const y = 30 + i * 62;
-    const isaret = iyi ? isaretTik(54, y + 26, 13) : `<circle class="hk-uy" cx="54" cy="${y + 26}" r="13"/><rect class="hk-cz-d" x="52" y="${y + 17}" width="4" height="11" rx="2"/><circle class="hk-cz-d" cx="54" cy="${y + 33}" r="2.4"/>`;
-    return `<g ${B(i * 0.2)}>${kutu(24, y, 252, 52, 16, 'hk-p')}${isaret}${yazi(80, y + 32, a, { boy: 15, agirlik: 700, hiza: 'start' })}${yazi(260, y + 32, d, { sinif: iyi ? 'hk-t-i' : 'hk-t-v', boy: sigdir(d, 15, 110), agirlik: 800, hiza: 'end' })}</g>`; }).join(''), { alt: 'üçü de yeşilse güven yüksek' });
+// ================================ Sağlık
+export function kolBandi(buyuk = null, kucuk = null) {
+  const ornek = buyuk == null, m = nokta('tansiyon', 'mans'), x = 12, y = 78;
+  return T('tansiyon', `<g ${B(0.1)}>${plaka(x, y, 118, 100, 18)}${soluk(x + 59, y + 22, ornek ? 'örnek değer' : 'son ölçümün')}${yazi(x + 31, y + 58, ornek ? '120' : buyuk, { sinif: ornek ? 'hk-soluk' : 'hk-yazi', boy: 23, agirlik: 800 })}${yazi(x + 60, y + 56, '/', { sinif: 'hk-soluk', boy: 20 })}${yazi(x + 88, y + 58, ornek ? '80' : kucuk, { sinif: ornek ? 'hk-soluk' : 'hk-yazi', boy: 23, agirlik: 800 })}${soluk(x + 59, y + 84, 'mmHg')}</g>${cagri([m[0] + 8, m[1]], 286, 96, 'kalp hizası', '', { renk: 'v', boy: 16, g: 0.5 })}`);
+}
+export function bilekNabiz() { const [x, y] = nokta('nabiz', 'bilek'); return T('nabiz', `<g ${B(0.2)}>${oval(x, y, 13, 'hk-cm', ' fill="none" stroke-width="3"')}${oval(x, y, 22, 'hk-cm', ' fill="none" stroke-width="2" opacity=".55"')}</g>${cagri([x, y], 278, 256, '30 sn × 2', 'atışları say', { renk: 'm', boy: 20 })}${cip(72, 262, 'iki parmak', '', { boy: 16, g: 0.6 })}`); }
+/** Kan tahlili: [[ad, değer|null]] */
+export const tahlilKagidi = (l) => T('tahlil', altPanel(86, (y) => l.slice(0, 4).map(([ad, d], i) => { const x = SOL + 12 + (i % 2) * 155, yy = y + 12 + Math.floor(i / 2) * 34; return `<g ${B(0.15 + i * 0.12)}>${kutu(x, yy, 149, 28, 9, 'hk-z')}${yazi(x + 11, yy + 19, ad, { boy: sigdir(ad, 13.5, d != null ? 88 : 104), agirlik: 700, hiza: 'start' })}${d != null ? yazi(x + 139, yy + 19.5, d, { sinif: 'hk-yazi', boy: 14.5, agirlik: 800, hiza: 'end' }) : oval(x + 134, yy + 14, 6.5, 'hk-cs', ' fill="none" stroke-width="2" stroke-dasharray="3 3"')}</g>`; }).join('')));
+/** Tahlil ayları: 12 ay, işaretli aylar dolu; [[ay, ad]] */
+export function aylarSeridi(l, { sahne = 'doktor' } = {}) {
+  const X = (a) => SOL + 22 + a * 25.8, son = Math.max(...l.map(([a]) => a)), ad = l.map(([a, t]) => [Math.min(11, son > 11 ? (a / son) * 11 : a), t]);
+  return T(sahne, altPanel(92, (y) => `${Array.from({ length: 12 }, (_, a) => { const v = ad.some(([k]) => Math.round(k) === a); return `<g ${B(v ? 0.4 : a * 0.03)}>${oval(X(a), y + 32, v ? 11 : 7, v ? 'hk-m' : 'hk-z')}</g>`; }).join('')}${ad.map(([a, t]) => { const w = gen(t, 14.5); return `<g ${B(0.5)}>${yazi(kistir(X(Math.round(a)), SOL + 14 + w / 2, SOL + IC - 14 - w / 2), y + 68, t, { sinif: 'hk-t-m', boy: 14.5, agirlik: 800 })}</g>`; }).join('')}`));
+}
+export const oturDinlen = (dk = 5) => T('dinlen', cip(268, 262, `${dk} dk`, 'sırt dayalı, sessiz', { renk: 'i', boy: 22 }));
+export const ikiOlcum = () => T('grafik-ayak', duvar((y) => `${[['1. ölçüm', '128/84', 24], ['2. ölçüm', '124/82', 126]].map(([a, d, x], i) => `<g ${B(0.1 + i * 0.25)}>${kutu(x, y + 34, 90, 62, 13, 'hk-z')}${yazi(x + 45, y + 62, d, { boy: 18, agirlik: 800 })}${soluk(x + 45, y + 83, a)}</g>`).join('')}${yazi(120, y + 71, '+', { sinif: 'hk-soluk', boy: 17, agirlik: 800 })}<g ${B(0.6)}>${kutu(238, y + 28, 90, 74, 14, 'hk-i')}${yazi(283, y + 60, '126/83', { sinif: 'hk-on', boy: 19, agirlik: 800 })}${yazi(283, y + 83, 'ortalama', { sinif: 'hk-on', boy: 13, agirlik: 650 })}</g>${ok(220, y + 66, 233, y + 66, 'hk-cn', 0.5, 2.5)}${soluk(28, y + 22, 'örnek değerler', { hiza: 'start' })}${soluk(28, y + 118, 'arada 1 dakika dinlen', { hiza: 'start' })}`));
+export const degerlerIyilesir = () => T('tahlil', altPanel(76, (y) => ['şeker', 'tansiyon', 'kolesterol'].map((a, i) => { const x = SOL + 12 + i * 103; return `<g ${B(0.1 + i * 0.2)}>${kutu(x, y + 11, 98, 54, 13, 'hk-z')}${yazi(x + 49, y + 32, a, { boy: sigdir(a, 14.5, 90) })}<path class="hk-dol hk-ci" style="--uz:80;--son:0" d="M${x + 20} ${y + 42} L${x + 44} ${y + 46} L${x + 78} ${y + 55}" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`; }).join('')));
+/** Koruma ve doktor sahneleri: simge 'arti' doktor, 'kilit' gizlilik, 'tik' hedef */
+export const kalkan = (simge = 'tik', alt = '') => T({ arti: 'doktor', kilit: 'kilit', tik: 'hedef' }[simge], alt ? cip(EN / 2, 262, alt, '', { isaret: 'tik', boy: 16 }) : '');
+export const doktor = () => T('doktor');
+
+// ================================ Hareket (medya/hareket çekimleri)
+/** Bir ya da birkaç hareket fotoğrafı: [[yol, ad]] */
+export function hareketFotolari(l) {
+  const n = l.length, sut = n > 2 ? 3 : n, sat = Math.ceil(n / sut), ust = n > 2 ? 70 : 0, W = EN / sut, H = (BOY - ust) / sat;
+  return `<div class="hk-tablo" data-sahne="hareket" style="--hk-sahne:#1b2338"><div class="hk-tablo-ic"><svg class="hk-svg" viewBox="0 0 ${EN} ${BOY}" aria-hidden="true">${l.map(([yol, ad], i) => { const x = (i % sut) * W, y = ust + Math.floor(i / sut) * H, w = ad ? gen(ad, 14) + 22 : 0;
+    return `<g ${B(i * 0.08)}><svg x="${f1(x + 1)}" y="${f1(y + 1)}" width="${f1(W - 2)}" height="${f1(H - 2)}" viewBox="0 0 ${f1(W)} ${f1(H)}" preserveAspectRatio="xMidYMid slice"><image href="${yol}" width="${f1(W)}" height="${f1(H)}" preserveAspectRatio="xMidYMid slice"/></svg>${ad ? kutu(x + W / 2 - w / 2, BOY - 46, w, 32, 14, 'hk-p') + yazi(x + W / 2, BOY - 25, ad, { boy: 14 }) : ''}</g>`; }).join('')}</svg></div></div>`;
+}
+export const ekipman = () => T('ekipman', `${cip(188, 196, 'sandalye', '', { boy: 15 })}${cip(286, 270, 'su şişesi', '', { boy: 15, g: 0.4 })}${cip(80, 278, 'varsa ağırlık', '', { boy: 14.5, g: 0.6 })}`);
+
+// ================================ Uygulama ve telefon
+/** Telefon ayar ekranından bir parça: satirlar açılacak anahtarlar; secim: seçenek listesi (ilk satır seçili) */
+export function ayarlar(satirlar = ['Bildirimler'], { secim = false, sahne = 'telefon' } = {}) {
+  const l = secim || satirlar.length >= 3 ? satirlar.map((a, i) => [a, !secim || i === 0]) : [['Depolama', null], ...satirlar.map((a) => [a, true]), ['Mobil veri', null]];
+  const tel = TELEFON.includes(sahne), { x, w } = tel ? ekranYeri(sahne) : { x: 44, w: 264 }, sh = 38, h = 44 + l.length * (sh + 6) + 8, y0 = ALT - h, hed = l.findIndex(([, v]) => v), yy = (i) => y0 + 42 + i * (sh + 6);
+  return T(sahne, `${tel ? ekranZemin(sahne, y0) : ''}<g ${B(0.05)}>${tel ? '' : plaka(x, y0, w, h, 20)}${yazi(x + 18, y0 + 28, 'Ayarlar › Kiloa', { boy: 15.5, agirlik: 800, hiza: 'start' })}</g>${l.map(([a, v], i) => `<g ${B(0.15 + i * 0.12)}${v == null ? ' opacity=".55"' : ''}>${kutu(x + 10, yy(i), w - 20, sh, 12, 'hk-z')}${secim ? `${oval(x + 30, yy(i) + 19, 8, v ? 'hk-ci' : 'hk-cs', ' fill="none" stroke-width="2.5"')}${v ? oval(x + 30, yy(i) + 19, 4, 'hk-i') : ''}` : ''}${yazi(x + (secim ? 48 : 24), yy(i) + 24, a, { sinif: v ? 'hk-yazi' : 'hk-soluk', boy: 15, agirlik: v ? 750 : 600, hiza: 'start' })}${secim ? '' : v ? `${kutu(x + w - 62, yy(i) + 9, 36, 20, 10, 'hk-i')}${oval(x + w - 36, yy(i) + 19, 7.5, 'hk-n')}` : `<path class="hk-cs" d="M${x + w - 32} ${yy(i) + 13} l6 6 l-6 6" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`}</g>`).join('')}${secim ? '' : dokunus(x + w - 40, yy(hed) + 22)}`);
+}
+/** Saat → köprü → Health Connect → Kiloa; ok sayısı = adım sayısı, numara yok */
+export function zincir(adlar = ['Huawei Health', 'Health Sync', 'Health Connect', 'Kiloa']) {
+  const X = (i) => SOL + 43 + i * 81, r = ['m', 'v', 's', 'i'];
+  return T('saat-telefon', altPanel(92, (y) => `${adlar.map((ad, i) => `<g ${B(0.1 + i * 0.25)}>${oval(X(i), y + 30, 14, RENK[r[i]])}<path class="hk-cz" d="M${X(i) - 5} ${y + 30} l4 4 l7 -8" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>${ad.split(' ').map((s, j) => yazi(X(i), y + 62 + j * 16, s, { boy: 13.5, agirlik: 700 })).join('')}</g>`).join('')}${adlar.slice(1).map((_, i) => `<path class="hk-dol hk-cs" style="--uz:60;--son:0" d="M${X(i) + 22} ${y + 30} h34 M${X(i) + 50} ${y + 24} l6 6 l-6 6" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}`));
+}
+export const saatTelefon = (adimS) => { const s = nokta('saat-telefon', 'saat'), t = nokta('saat-telefon', 'telefon'); return T('saat-telefon', `<path class="hk-dol hk-cv" style="--uz:240;--son:0" d="M${s[0] + 44} ${s[1] - 14} C${s[0] + 90} ${s[1] - 78} ${t[0] - 96} ${t[1] - 22} ${t[0] - 54} ${t[1] + 4}" fill="none" stroke-width="4" stroke-linecap="round"/>${cip(s[0] + 20, 262, 'saatin', '', { boy: 16 })}${cip(t[0], t[1] - 16, adimS, 'adım', { renk: 'i', boy: 20, g: 0.6 })}${cip(t[0] - 6, 262, 'kendiliğinden', '', { boy: 15.5, g: 0.8 })}`); };
+export function akilliSaat(buyuk, kucuk) { const [x0, y0] = nokta('akilli-saat', 'a'), [x1, y1] = nokta('akilli-saat', 'b'), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 + 8;
+  return T('akilli-saat', `<g ${B(0.2)}>${kutu(x0 + 14, cy - 58, x1 - x0 - 28, 116, 26, 'hk-saat')}<path class="hk-gece" d="M${cx - 4} ${cy - 46} a13 13 0 1 0 12 19 a12 12 0 0 1 -12 -19Z"/>${sayiYazi(cx, cy + 16, buyuk, { sinif: 'hk-t-pr', boy: 34 })}${soluk(cx, cy + 40, kucuk, { boy: 14.5 })}</g>`); }
+const EKRAN = {
+  liste: (o) => telefonda('telefon-mutfak', 'Kahvaltı', o.satirlar.map(([a, d]) => [a, `${d} kcal`]), { dugme: '+ ekle' }),
+  ogunler: () => telefonda('telefon', 'Öğünler', [['Kahvaltı', 'yazıldı', null, true], ['Öğle', 'yazıldı', null, true], ['Akşam', 'yazıldı', null, true]], { dugme: 'Günü tamamla' }),
+  adim: (o) => telefonda('telefon-saglik', 'Sağlık uygulaman', [['Bugünkü adım', o.sayi1 || '—', 'i']], { dugme: 'Kiloa’ya yaz' }),
+  oneri: (o) => telefonda('telefon-mutfak', 'Akşam için', o.satirlar.map(([a, d]) => [a, `${d} kcal`]), { ust: 'bütçene göre' }),
+  hafta: () => ['hafta-sonu', arayuz('Hafta sonu', [['Cumartesi', 'menemen, lahmacun', null, true], ['Pazar', 'mangal', null, true]])],
+  form: () => ['tahlil', arayuz('Kan tahlili', [['Açlık şekeri', 'yaz'], ['HbA1c', 'yaz'], ['LDL', 'yaz']])],
+  bildirim: () => telefonda('telefon', '', [['Tartı zamanı', '08:00', 'v'], ['Öğünü yaz', '13:00', 'v'], ['Su zamanı', '16:00', 'v']]),
+  gecikme: () => telefonda('telefon-mutfak', '', [['Tartı zamanı', '08:00'], ['40 dakika sonra geldi', '08:40', 'm']]),
+  barkod: () => { const [x, y] = nokta('barkod', 'k'); return ['barkod', `<path ${B(0.1, 'hk-cv')} d="M${x - 40} ${y - 18} v-12 h12 M${x + 28} ${y - 30} h12 v12 M${x + 40} ${y + 26} v12 h-12 M${x - 28} ${y + 38} h-12 v-12" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path ${B(0.4, 'hk-cm')} d="M${x - 36} ${y + 4} h72" stroke-width="3" stroke-linecap="round"/>${cip(nokta('barkod', 't')[0], 266, 'kalorisi geldi', '', { boy: 16, isaret: 'tik', g: 0.7 })}`]; },
+  magaza: () => ['saat-telefon', arayuz('Health Sync', [['Saatinin köprüsü', 'deneme süresi']], { dugme: 'Aç' })],
+};
+export function telefonEkran(tur, o = {}) { const r = EKRAN[tur]({ satirlar: [], ...o }); return Array.isArray(r) ? T(...r) : r; }
+export const dugmeMock = (ad) => telefonda('telefon', 'Bugün', [['Üç öğün', 'yazıldı', null, true]], { dugme: ad }, dokunus(EN / 2 + 72, ALT - 28));
+export const gorevSatiri = (ad, { sahne = 'hosgeldin' } = {}) => T(sahne, arayuz('Bugünün görevi', [[ad, 'tamam', 'i', true]]));
+export const aramaKutusu = (sorgu, sonuclar, sec = 0) => telefonda('telefon-mutfak', sorgu, sonuclar.slice(0, 3).map((s, i) => [s, i === sec ? 'en yakın' : '', i === sec ? 'sec' : null]), { arama: true });
+export const ogunListesi = (dolu = [], { vurgu = null } = {}) => telefonda('telefon-mutfak', 'Bugünkü kaydın', [['kahvalti', 'Kahvaltı'], ['ogle', 'Öğle'], ['aksam', 'Akşam']].map(([id, a]) => { const d = dolu.includes(id); return [a, d ? 'yazıldı' : 'yaz', vurgu === id ? 'sec' : null, d]; }));
+export const tabakTelefon = () => T('tabak-telefon', cip(EN / 2, 262, 'Çatalı bırak, telefonu al', '', { boy: 17 }));
+export const hareketEkle = (dk, kcal) => telefonda('telefon-saglik', 'Hareket ekle', [[`Yürüyüş, ${dk} dk`, `≈ ${sayi(kcal)} kcal`, 'i']], { dugme: 'Kaydet' });
+export const sesListe = (satirlar) => { const x = 128, w = 212; return T('mikrofon', `<g ${B(0.1)}><path class="hk-cv" d="M104 96 a34 34 0 0 1 0 50 M116 84 a52 52 0 0 1 0 74" fill="none" stroke-width="4" stroke-linecap="round"/></g>${arayuz('Duyduğum', satirlar, { x, w, y: 118 })}`); };
+export const kocGorev = (gorev) => T('hosgeldin', arayuz('Bugünün görevi', [[gorev, '', null, false]]));
+export function tamamlandi() { return telefonda('telefon', 'Bugün', [['Günü tamamla', 'tamam', 'i', true]]); }
+/** Bekçi bandı: formülün 0,6–1,5 katı; hesaplanan bandın dışında */
+export function bantDisi(oran = null) {
+  const ornek = oran == null, o = ornek ? 0.45 : oran, x0 = SOL + 16, W = IC - 32, x = (v) => x0 + ((kistir(v, 0.2, 2) - 0.2) / 1.8) * W;
+  return T('laptop', altPanel(118, (y) => `${kutu(x0, y + 48, W, 18, 9, 'hk-z')}<rect ${B(0.2, 'hk-i')} x="${f1(x(0.6))}" y="${y + 48}" width="${f1(x(1.5) - x(0.6))}" height="18" rx="6"/>${yazi(x(1), y + 62, 'formül', { sinif: 'hk-on', boy: 13, agirlik: 800 })}${soluk(x(0.6), y + 84, '× 0,6')}${soluk(x(1.5), y + 84, '× 1,5')}<g ${B(0.5)}><path class="${ornek ? 'hk-u' : 'hk-m'}" d="M${f1(x(o) - 8)} ${y + 32} h16 l-8 12z"/>${yazi(kistir(x(o), 70, 282), y + 25, ornek ? 'örnek' : 'hesaplanan', { sinif: ornek ? 'hk-soluk' : 'hk-t-m', boy: 15, agirlik: 800 })}</g>${soluk(EN / 2, y + 107, 'yeşil bant: olası harcama')}`));
+}
+export function ozetIkili() {
+  const g = [0.62, 0.7, 0.55, 0.74, 0.6, 0.82, 0.66], n = [[196, 30], [214, 24], [232, 42], [250, 38], [268, 54], [286, 52], [306, 66]], w = 160;
+  return T('laptop', `<g ${B(0.1)}>${plaka(SOL, 192, w, 116, 16)}${g.map((v, i) => kutu(SOL + 16 + i * 19, 278 - v * 66, 13, v * 66, 4, 'hk-v')).join('')}${kesik(SOL + 10, 278 - 0.67 * 66, SOL + w - 10, 278 - 0.67 * 66, 'n', 2)}${yazi(SOL + w / 2, 298, 'ortalama', { boy: 14 })}</g><g ${B(0.4)}>${plaka(EN - SOL - w, 192, w, 116, 16)}${n.map(([x, y]) => oval(x, 192 + y, 4, 'hk-n')).join('')}<path class="hk-cv" d="M194 216 C230 224 264 236 310 260" fill="none" stroke-width="4" stroke-linecap="round"/>${yazi(EN - SOL - w / 2, 298, 'yön', { boy: 14 })}</g>`);
 }
 
-// Tablonun kaynağı: tarayıcı penceresinde site adı, beden tablosu ve tarih çipi
+// ================================ Beden asistanı ve listeler
+/** Liste satırları: [[ad, değer, renk noktası?]] */
+export function liste(satirlar, { sahne = 'laptop' } = {}) {
+  const l = satirlar.slice(0, 3), nokta1 = l.some((s) => s[2]), W = IC, x0 = SOL + (nokta1 ? 42 : 18), x1 = SOL + W - 18, tek = l.every(([a, d]) => gen(a, 15.5) + gen(d, 15.5) + 16 <= x1 - x0), h = tek ? 42 : 56, y0 = ALT - l.length * (h + 8) + 8;
+  return T(sahne, l.map(([ad, d, renk], i) => { const y = y0 + i * (h + 8), sinif = renk ? 'hk-yazi' : 'hk-v-t'; return `<g ${B(0.1 + i * 0.2)}>${plaka(SOL, y, W, h, 14)}${renk ? oval(SOL + 24, y + h / 2, 8, RENK[renk] || 'hk-v') : ''}${tek ? yazi(x0, y + 26, ad, { boy: 15.5, agirlik: 700, hiza: 'start' }) + yazi(x1, y + 26, d, { sinif, boy: 15.5, agirlik: 800, hiza: 'end' }) : yazi(x0, y + 24, ad, { boy: 15, agirlik: 700, hiza: 'start' }) + yazi(x0, y + 44, d, { sinif, boy: sigdir(d, 14.5, x1 - x0), agirlik: 750, hiza: 'start' })}</g>`; }).join(''));
+}
+/** Beden önerisinin güveni: [[ad, değer, iyi mi]] */
+export const guvenUclu = (l) => T('kiyafet', l.slice(0, 3).map(([a, d, iyi], i) => { const y = ALT - 142 + i * 50; return `<g ${B(0.1 + i * 0.2)}>${plaka(SOL, y, IC, 42, 14)}${iyi ? isaretTik(SOL + 26, y + 21, 11) : `${oval(SOL + 26, y + 21, 11, 'hk-v')}<path class="hk-cz" d="M${SOL + 26} ${y + 15} v7 M${SOL + 26} ${y + 27} v.1" stroke-width="3" stroke-linecap="round"/>`}${yazi(SOL + 48, y + 26.5, a, { boy: 15.5, agirlik: 700, hiza: 'start' })}${yazi(SOL + IC - 18, y + 26.5, d, { sinif: iyi ? 'hk-t-i' : 'hk-t-v', boy: sigdir(d, 15.5, 150), agirlik: 800, hiza: 'end' })}</g>`; }).join(''));
+/** Tablonun kaynağı: dizüstünün ekranında site ve beden tablosu */
 export function kaynakKarti(site, tarih) {
-  return S(`${kutu(30, 24, 240, 170, 16, 'hk-p')}${kutu(30, 24, 240, 34, 16, 'hk-tel')}<rect class="hk-tel" x="30" y="44" width="240" height="14"/>
-    ${[0, 1, 2].map((i) => `<circle class="${['hk-m', 'hk-uy', 'hk-i'][i]}" cx="${46 + i * 14}" cy="41" r="4.5"/>`).join('')}${kutu(96, 32, 162, 18, 9, 'hk-z')}${yazi(106, 46, site, { sinif: 'hk-yazi', boy: sigdir(site, 13, 144), agirlik: 700, hiza: 'start' })}
-    ${[0, 1, 2, 3].map((r) => [0, 1, 2].map((c) => kutu(46 + c * 70, 70 + r * 24, 64, 18, 4, r === 0 ? 'hk-u' : 'hk-z')).join('')).join('')}
-    <g ${B(0.4)}>${kutu(150, 172, 112, 34, 17, 'hk-v')}${yazi(206, 194, tarih, { sinif: ust('v'), boy: sigdir(tarih, 14, 100), agirlik: 800 })}</g>`, { alt: '' });
+  const [x0, y0] = nokta('laptop', 'a'), [x1, y1] = nokta('laptop', 'b'), w = x1 - x0;
+  return T('laptop', `<g ${B(0.1)}>${kutu(x0, y0, w, y1 - y0, 4, 'hk-n')}${kutu(x0, y0, w, 26, 4, 'hk-saat')}${kutu(x0 + 10, y0 + 5, w - 20, 16, 8, 'hk-n')}${[0, 1, 2, 3].map((r) => [0, 1, 2].map((c) => kutu(x0 + 14 + c * ((w - 28) / 3), y0 + 36 + r * 21, (w - 40) / 3, 15, 3, r ? 'hk-hucre' : 'hk-s')).join('')).join('')}</g>${cip(EN / 2, 252, site, tarih, { boy: 17, renk: 'v', g: 0.5 })}`);
 }
-
-// Tablo yanlışsa: ürün sayfası ve Kiloa'daki tablo yan yana, farklı hücre işaretli, kalemle düzelt
 export function tabloKarsilastir() {
-  const tablo = (x, ad, fark, g) => `<g ${B(g)}>${yazi(x + 60, 46, ad, { sinif: 'hk-soluk', boy: 13, agirlik: 700 })}${kutu(x, 56, 120, 132, 12, 'hk-p')}
-    ${[0, 1, 2, 3].map((r) => [0, 1].map((c) => kutu(x + 10 + c * 52, 66 + r * 28, 48, 22, 5, fark && r === 2 && c === 1 ? 'hk-uy' : r === 0 ? 'hk-u' : 'hk-z')).join('')).join('')}</g>`;
-  return S(`${tablo(16, 'ürün sayfası', false, 0)}${tablo(164, 'Kiloa', true, 0.3)}${ok(140, 122, 160, 122, 'hk-cs', 0.2)}
-    <g ${B(0.6)} transform="translate(258 160)">${IK.kalem}</g>`, { alt: 'farklıysa kendi değerini yaz' });
+  const t = (x, ad, fark, g) => `<g ${B(g)}>${plaka(x, 176, 156, 132, 16)}${yazi(x + 78, 199, ad, { boy: 14.5 })}${[0, 1, 2].map((r) => [0, 1].map((c) => kutu(x + 14 + c * 66, 210 + r * 30, 62, 24, 6, fark && r === 1 && c === 1 ? 'hk-m' : r ? 'hk-z' : 'hk-u')).join('')).join('')}</g>`;
+  return T('laptop', `${t(SOL, 'ürün sayfası', false, 0.1)}${t(EN - SOL - 156, 'Kiloa', true, 0.4)}<g ${B(0.8)}>${yazi(EN - SOL - 156 + 111, 257, 'düzelt', { sinif: 'hk-on', boy: 13.5, agirlik: 800 })}</g>`);
 }
 
-// Açlık ölçeği 1–10 (Öğünler'deki kaydırıcıyla aynı adlar): 8 ve üstü "çok aç" bölgesi vurgulu
-export function aclikOlcegi(esik = 8) {
-  const x = (n) => 22 + (n - 1) * 26;
-  const renk = (n) => (n >= esik ? 'hk-m' : n >= 5 ? 'hk-uy' : 'hk-i');
-  return S(`${Array.from({ length: 10 }, (_, i) => { const n = i + 1; return `<g ${B(i * 0.04)}>${kutu(x(n), n >= esik ? 92 : 100, 22, n >= esik ? 52 : 36, 6, renk(n))}${yazi(x(n) + 11, 168, n, { sinif: n >= esik ? 'hk-yazi' : 'hk-soluk', boy: 13, agirlik: n >= esik ? 800 : 650 })}</g>`; }).join('')}
-    ${yazi(22, 74, 'tok', { sinif: 'hk-t-i', boy: 14, agirlik: 800, hiza: 'start' })}<g ${B(0.5)}><path class="hk-cm" d="M${x(esik)} 80 H${x(10) + 22}" stroke-width="3" stroke-linecap="round"/>${yazi(x(10) + 22, 70, 'çok aç', { sinif: 'hk-t-m', boy: 14, agirlik: 800, hiza: 'end' })}</g>`, { alt: 'çok acıkmadan ara öğün planla' });
-}
-
-// Eğer–o zaman planı (Koç ekranındaki planlar): tetik ve yapılacak iki satır, ok
-export function egerO(eger = 'Acıkırsam', o = 'önce su içerim') {
-  const sat = (y, et, d, r, g) => `<g ${B(g)}>${kutu(30, y, 240, 56, 16, 'hk-p')}${kutu(42, y + 14, 82, 28, 14, RENK[r])}${yazi(83, y + 33, et, { sinif: ust(r), boy: 14, agirlik: 800 })}${yazi(136, y + 34, d, { boy: sigdir(d, 15, 128), agirlik: 750, hiza: 'start' })}</g>`;
-  return S(`${sat(48, 'Eğer', eger, 'v2', 0)}${ok(150, 110, 150, 126, 'hk-cs', 0.3)}${sat(132, 'O zaman', o, 'i', 0.5)}`, { alt: 'önceden verilen karar' });
-}
+// 3B manken yakın çekimi (Ölçüm anlatımı); kırmızı işaretler çekimin içinde
+export const resim = (src, alt = '') => `<img class="hk-resim" src="${src}" alt="${alt}" decoding="async">`;

@@ -80,7 +80,7 @@ test('kapsam: her bilgi kartı, her terim, "Nasıl?"ı olan her görev ve her ö
     assert.ok(k, 'bölge ' + r.id);
     if (!r.giyim) assert.ok(k.kartlar.filter((c) => c.gorsel.includes(`yakin/e-${r.id}-`)).length >= 2, r.id + ': 3B manken yakın çekimleri');
   }
-  assert.ok(l['olcu-bel'].kartlar.some((c) => c.baslik === 'Nefesini tutma'));
+  assert.ok(l['olcu-bel'].kartlar.some((c) => c.baslik === 'Göbeğini saklama, nefes ver'));
   for (const id of ['olcum-genel', 'kurulum-hesap', 'hosgeldin', 'neden-plato', 'neden-yagsiz', 'neden-sicrama']) assert.ok(l[id], id);
   assert.ok(l['olcum-genel'].kartlar.every((c) => c.gorsel.includes('<img')), 'Doğru ölçü için: mankenin kendisi');
 });
@@ -192,7 +192,7 @@ test('Denetim 8 B: BKİ skalası, enerji yığını, kuvvet gün sayısı ve at�
   assert.equal(k.baslik, `${haftaPlani(1).gun} günle başlar, ${gerek}. haftadan ${haftaPlani(8).gun} gün`);
   assert.equal(k.baslik, '2 günle başlar, 3. haftadan 3 gün');
   assert.match(k.gorsel, /1–2\. hafta[^]*3–8\. hafta/);
-  assert.match(k.gorsel, />2 gün<[^]*>3 gün</);
+  assert.match(k.gorsel, />2(?:<tspan[^>]*>)? ?gün<[^]*>3(?:<tspan[^>]*>)? ?gün</);
   assert.ok(!/haftada 3 gün/i.test(k.baslik + k.metin), 'hikâye 1. haftaya 3 gün demez');
   assert.equal(antrenmanHaftasi(), antrenmanHaftasi(), 'seyir bugünkü haftadan bağımsız');
   const tum = Object.values(l).flatMap((x) => x.kartlar);

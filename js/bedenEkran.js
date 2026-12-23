@@ -193,14 +193,14 @@ export function kaynakKartlari(t, r, yas, duzelt, cizim) {
   }
   kartlar.push({
     gorsel: C.kaynakKarti ? C.kaynakKarti(esc(kaynakAd.length > 22 ? `${kaynakAd.slice(0, 21)}…` : kaynakAd), esc(tarihYaz(t.tarih, true))) : liste([['Kaynak', esc(kaynakAd.length > 16 ? `${kaynakAd.slice(0, 15)}…` : kaynakAd)], ['Tarih', esc(tarihYaz(t.tarih, true))]]),
-    baslik: 'Tablonun kaynağı',
+    baslik: 'Bu tablo nereden geldi?',
     metin: t.not || (t.ozel ? 'Bu tabloyu sen yazdın.' : 'Markanın beden rehberindeki vücut ölçüleri.'),
     kucuk: `${kaynakAd}, ${tarihYaz(t.tarih, true)}`,
     ...(url ? { eylem: { ad: 'Kaynağı aç', calistir: () => window.open(url, '_blank', 'noopener') } } : {}),
   });
   kartlar.push({
     gorsel: C.tabloKarsilastir ? C.tabloKarsilastir() : liste([['Ürün sayfası', 'bak'], ['Farklıysa', 'düzelt']]),
-    baslik: 'Tablo yanlışsa',
+    baslik: 'İki tabloyu yan yana koy',
     metin: 'Ürün sayfasındaki tabloya bak, farklıysa düzelt.',
     eylem: { ad: 'Tabloyu düzelt', calistir: duzelt },
   });
@@ -429,18 +429,18 @@ function olcuSeridi(t, tm, dugmesiz = false) {
 const GIYSI_TARIF = {
   omuzGenisligi: {
     kisa: 'Sırttan, bir omuz ucundan diğerine',
-    kartlar: [['Nereden nereye', 'Sırttan, bir omuz kemiği ucundan diğerine, sırt eğrisini izleyerek.'],
-      ['Tek başınaysan', 'Başka biri ölçsün; tek başınaysan iyi oturan gömleğin omuz dikişleri arasını ölç.']],
+    kartlar: [['Bir omuz ucundan ötekine', 'Sırttan, bir omuz kemiği ucundan diğerine, sırt eğrisini izleyerek.'],
+      ['Gömleğin dikişi de söyler', 'Başka biri ölçsün; tek başınaysan iyi oturan gömleğin omuz dikişleri arasını ölç.']],
   },
   kolBoyu: {
     kisa: 'Omuz ucundan, bükük dirsekten bileğe',
-    kartlar: [['Nereden nereye', 'Omuz ucundan, hafif bükük dirsek üzerinden bilek kemiğine.'],
-      ['Kolun duruşu', 'Düz kolla ölçme; dirsek hafif bükük olsun.']],
+    kartlar: [['Dirseğin üstünden bileğe', 'Omuz ucundan, hafif bükük dirsek üzerinden bilek kemiğine.'],
+      ['Dirseğini hafifçe bük', 'Düz kolla ölçme; dirsek hafif bükük olsun.']],
   },
   disBacak: {
     kisa: 'Yandan, pantolon belinden yere kadar',
-    kartlar: [['Nereden nereye', 'Yandan, pantolon belinden (kemerin oturduğu yer) yere kadar.'],
-      ['Başlangıç noktası', 'Doğal belden başlama; kemerin oturduğu yerden ölç.']],
+    kartlar: [['Kemerden yere, yandan', 'Yandan, pantolon belinden (kemerin oturduğu yer) yere kadar.'],
+      ['Başlangıç kemerin yeri', 'Doğal belden başlama; kemerin oturduğu yerden ölç.']],
   },
 };
 async function giysiNasilAc(id, ad) {

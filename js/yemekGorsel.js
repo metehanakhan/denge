@@ -1582,7 +1582,7 @@ export async function fotoKaynaklariAc() {
       <p class="ikincil kucuk">Fotoğrafı henüz bulunmayan yemeklerde tabak çizimi görürsün.</p>
       <p class="ikincil kucuk">Paketli ürünlerin görselleri temsilîdir: ürünün paketini değil, türünü gösterir. Çoğunu biz çizdik, kalanı yukarıdaki fotoğraflardan hazırlandı. Etiket değerleri Open Food Facts katkıcılarından (openfoodfacts.org), Open Database License (ODbL).</p>
       <h3>Spor görüntüleri</h3>
-      <div class="liste" data-spor-kaynak>${satir('BodyParts3D', 'Kas haritaları', `© The Database Center for Life Science, ${dis('https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html', 'CC BY 4.0')}, değiştirildi`)}${satir('Microsoft Rocketbox', 'Antrenörler', `Copyright (c) 2020 Microsoft, ${dis('https://github.com/microsoft/Microsoft-Rocketbox', 'MIT')}`)}</div>
+      <div class="liste" data-spor-kaynak>${satir('BodyParts3D', 'Kas haritaları', `© The Database Center for Life Science, ${dis('https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html', 'CC BY 4.0')}, değiştirildi`)}${satir('Microsoft Rocketbox', 'Antrenörler ve bilgi kartlarındaki kişiler', `Copyright (c) 2020 Microsoft, ${dis('https://github.com/microsoft/Microsoft-Rocketbox', 'MIT')}`)}</div>
       <h3>Türkiye haritası</h3>
       <div class="liste" data-harita-kaynak>${satir('Turkey-Maps-GeoJSON', 'İl sınırları', `${dis('https://github.com/alpers/Turkey-Maps-GeoJSON', 'Özgün harita')}, ${dis('https://www.apache.org/licenses/LICENSE-2.0', 'Apache License 2.0')}, değiştirildi`)}</div>`,
   });

@@ -101,6 +101,7 @@ const DOSYALAR = [
   './js/hikayeler.js',
   './js/hizKart.js',
   './js/hikayeCizim.js',
+  './js/kartSahne.js',
   './js/yonlendir.js',
   './js/ayristir.js',
   './js/simgeler.js',
@@ -244,6 +245,33 @@ const DOSYALAR = [
   './js/demo.js', // 1.20: "Örnek veriyle dene" çevrimdışı da açılsın
 ];
 
+// Bilgi kartlarının sahneleri (img/kart, ~2 MB): kurulumu bekletmez; uygulama açıldıktan sonra arka planda kalıcı önbelleğe
+// iner, böylece hiç bakılmamış kart da internetsiz açılır. Liste tools/kart/dizin.py'den.
+const KARTLAR = [/*kart*/
+  'akilli-saat', 'ayakkabi', 'baklava-iki', 'bank', 'barkod', 'butce-tabak', 'calar-saat', 'cay-bir',
+  'cay-iki', 'denge-tas', 'dinlen-e', 'dinlen-k', 'doktor', 'doner-iki', 'doydum-e', 'doydum-k',
+  'ekipman', 'ekmek-dilim', 'ekmek-iki', 'ekmek-sepeti', 'ekmek-tabak', 'el-avuc-e', 'el-avuc-k', 'el-basparmak-e',
+  'el-basparmak-k', 'el-dolu-e', 'el-dolu-k', 'el-yumruk-e', 'el-yumruk-k', 'etiket-ekmek', 'filizler', 'foto-hizala-e',
+  'foto-hizala-k', 'foto-poz-e', 'foto-poz-k', 'gece-mutfak', 'gomlek-olcu', 'grafik-ayak', 'grafik-defter', 'grafik-filiz',
+  'grafik-mezura', 'hafta-sonu', 'hazirlik-kap', 'hedef', 'hosgeldin', 'ic-bacak-e', 'ic-bacak-k', 'icecek-sade',
+  'icecek-sekerli', 'icecek-yerine', 'icecek-yok', 'iftar', 'iki-tabak', 'insan-boy-e', 'insan-boy-k', 'insan-enerji-e',
+  'insan-enerji-k', 'insan-olcu-e', 'insan-olcu-k', 'izgara', 'kahvalti', 'kapi-atistir', 'karb-uclu', 'kas-e',
+  'kas-k', 'kavanozlar', 'kcal-uclu', 'kilit', 'kiyafet', 'kot-kemer', 'kronometre', 'laptop',
+  'lif-dortlu', 'makro-uclu', 'mezura', 'mikrofon', 'mutfak-tartisi', 'nabiz-e', 'nabiz-k', 'notlar',
+  'once-salata', 'oruc-tabak', 'pano', 'porsiyon-iki', 'protein-ogun', 'protein-uclu', 'rakam-uclu', 'saat-21',
+  'saat-telefon', 'sabah-kahvaltisi', 'sabah-yatak', 'seker-yigin', 'sise', 'su-bardak', 'su-bekle', 'su-gunu',
+  'su-iki', 'su-tabak', 'su-tutma', 'tabak-kurali', 'tabak-telefon', 'tahlil', 'takvim', 'tansiyon-e',
+  'tansiyon-k', 'tarti', 'tarti-mezura', 'tarti-zemin', 'telefon', 'telefon-mutfak', 'telefon-saglik', 'terazi',
+  'tuz-gizli', 'tuz-kasik', 'uyku-e', 'uyku-k', 'yag-kasik', 'yag-olcu', 'yag-tencere', 'yogunluk-uclu',
+  'yol-dag', 'yol-plato', 'yuruyus-e', 'yuruyus-k',
+/*kart-son*/];
+let kartIndi = null;
+const kartlariIndir = async () => {
+  const c = await caches.open(YEMEK), var_ = new Set((await c.keys()).map((r) => new URL(r.url).pathname.split('/img/kart/')[1]).filter(Boolean));
+  const eksik = KARTLAR.filter((ad) => !var_.has(`${ad}.webp`));
+  while (eksik.length) await Promise.all(eksik.splice(0, 4).map((ad) => c.add(`./img/kart/${ad}.webp`)));
+};
+
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SURUM).then((c) => c.addAll(DOSYALAR)).then(() => self.skipWaiting()));
 });
@@ -287,7 +315,8 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   // Paketli ürünlerin ortak tür görselleri (img/urun/tur/) da aynı kalıcı önbellekte; önceden indirilmez, ilk görüldüğünde girer
-  if (url.pathname.includes('/img/yemek/') || url.pathname.includes('/img/tarif/') || url.pathname.includes('/img/urun/') || url.pathname.includes('/img/uretim/') || url.pathname.includes('/img/kategori/')) {
+  if (!kartIndi) e.waitUntil(kartIndi = kartlariIndir().catch(() => { kartIndi = null; })); // ağ yoksa sonraki istekte yeniden
+  if (url.pathname.includes('/img/kart/') || url.pathname.includes('/img/yemek/') || url.pathname.includes('/img/tarif/') || url.pathname.includes('/img/urun/') || url.pathname.includes('/img/uretim/') || url.pathname.includes('/img/kategori/')) {
     e.respondWith(caches.open(YEMEK).then(async (c) => {
       const v = await c.match(e.request, { ignoreSearch: true });
       const ag = fetch(e.request).then((r) => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => v);

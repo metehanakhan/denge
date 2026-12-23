@@ -31,10 +31,10 @@ test('Y-06/Y-08: yönergeler "Nasıl ölçülür?" kart pencerelerinde, 3 adım;
   const metin = (tur) => l['saglik-' + tur].kartlar.map((k) => `${k.baslik} ${k.metin} ${k.kucuk || ''}`).join(' ');
   for (const [tur, parcalar] of Object.entries({
     nabiz: ['yataktan kalkmadan', '30 saniye', '2 ile çarp', 'Bileğinden ya da boynundan', 'Kilo verdikçe ve yürüdükçe genelde düşer'],
-    tansiyon: ['kahvaltıdan önce', '5 dakika oturup dinlen', 'Kol kalp hizasında', 'Ayakların yerde', 'konuşma', '1 dakika arayla iki kez', 'ortalamasını'],
-    uyku: ['ne zaman yattın', 'ne zaman kalktın', '6 saatin altındaki uyku ertesi gün iştahı artırabilir', 'düzeltip kaydet', 'senin girdiğin geçerli olur'],
+    tansiyon: ['kahvaltıdan önce', '5 dakika dinlen', 'Kol kalp hizasında', 'Ayakların yerde', 'konuşma', '1 dakika arayla iki kez', 'ortalamasını'],
+    uyku: ['kaçta yattın', 'kaçta kalktın', '6 saatin altındaki uyku ertesi gün iştahını artırabilir', 'düzeltip kaydet', 'senin girdiğin geçerli olur'],
     tahlil: ['Aile hekiminden', '3 ayda bir', 'rakamla görürsün', 'Boş bıraktıkların kaydedilmez'],
-    form: ['Ayda bir, 5 dakika', 'Tartı yavaşladığında seni tutacak', 'Yapamadıklarını boş bırak', 'kemeri kaçıncı delikten', 'içe doğru arttıkça incelirsin'],
+    form: ['Ayda bir, 5 dakika', 'Tartı yavaşladığında seni bu rakamlar tutar', 'Yapamadıklarını boş bırak', 'kemeri kaçıncı delikten', 'içe doğru arttıkça incelirsin'],
   })) for (const p of parcalar) assert.ok(metin(tur).includes(p), `${tur}: "${p}" taşınmamış`);
   // Form testlerinin nasıl yapılacağı (FORM[].nasil) kartlarda
   for (const id of ['oturKalk', 'yuruyusDk']) assert.ok(metin('form').includes(FORM.find((f) => f.id === id).nasil), id);

@@ -11,6 +11,7 @@ const atla = chromeVar ? false : 'Chrome/Edge yok';
 const SW = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
 const SURUM = /const SURUM = '([^']+)'/.exec(SW)[1];
 const LISTE = [.../const DOSYALAR = \[([\s\S]*?)\n\];/.exec(SW)[1].matchAll(/^\s*'(\.\/[^']*)'/gm)].map((m) => m[1]);
+const KARTLAR = [.../\/\*kart\*\/([\s\S]*?)\/\*kart-son\*\//.exec(SW)[1].matchAll(/'([\w-]+)'/g)].map((m) => m[1]);
 let t;
 before(async () => { if (!atla) t = await tarayiciAc({ genislik: 360, yukseklik: 800, olcek: 1 }); });
 after(async () => { await t?.kapat(); });
@@ -48,5 +49,11 @@ test('servis çalışanı kurulur; listedeki her dosya ve 26 madalya önbellekte
     const parca = await fetch(klip, { headers: { Range: 'bytes=0-3' } });
     return { oynadi, h, kayitli, durum: parca.status, parca: await parca.text(), harita: await (await fetch(harita)).text() };`);
   assert.deepEqual(spor, { oynadi: true, h: 200, kayitli: 'true,true', durum: 206, parca: 'ISAR', harita: 'ISARETLI' });
+  // Bilgi kartlarının sahneleri: hiç kart açılmadan arka planda kalıcı önbelleğe iner; hepsi gerçek, tam boy resim
+  const kart = await t.js(`const l = ${JSON.stringify(KARTLAR)}, c = await caches.open('kiloa-yemek-1'); let n = 0;
+    for (let i = 0; i < 200; i++) { n = (await c.keys()).filter((r) => r.url.includes('/img/kart/')).length; if (n >= l.length) break; await new Promise((r) => setTimeout(r, 100)); }
+    const kotu = []; for (const a of l) { const v = await c.match(new URL('/img/kart/' + a + '.webp', location.origin).href), g = v && await createImageBitmap(await v.blob()).catch(() => null); if (g?.width !== 800 || g?.height !== 728) kotu.push(a); }
+    return { n, kotu };`);
+  assert.deepEqual(kart, { n: KARTLAR.length, kotu: [] });
   await t.js(`for (const k of await navigator.serviceWorker.getRegistrations()) await k.unregister(); for (const a of await caches.keys()) await caches.delete(a); return 1;`);
 });

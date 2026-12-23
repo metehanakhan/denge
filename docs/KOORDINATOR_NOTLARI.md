@@ -16,6 +16,12 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
    - Bitmiş promptların ayrıntısını yeniden okuma; YOL_HARITASI'ndan yalnızca sıradaki promptun bölümünü oku.
 
 ## Koordinatör notları
+- **BİLGİ KARTLARI ONAY BEKLİYOR (claude/bilgi-kartlari, 23 Aralık).** Yayın, etiket ve birleştirme yok; 1.20.2'den sonraki sürümü bekler.
+  - Kullanıcı (23 Aralık): "Bu tarz kartların hepsi bulunsun yerine yeni anlatımlar daha güzelleri gelsin hepsi değişssin bu cizimlerin".
+  - 101 konu, 294 kart (demo profili). 247 kartın düz çizimi yerine 3B sahne ve canlı bilgi katmanı geldi; 47 ölçü kartının 3B mankeni kaldı, başlıkları yenilendi. Ayrıca giysi ölçüsü, beden tablosu, koç (?) kartları ve El ölçüsü sayfası.
+  - Yeni sağlık bilgisi yok, yalnız söyleyiş değişti. Mebran'ın acil ve kriz uyarılarına dokunulmadı.
+  - Kapat düğmesi ilerleme çizgilerinden ayrıldı. Resimler (124 dosya, ~1,8 MB) uygulama açılınca arka planda iner, kartlar internetsiz açılır.
+  - Tarz ve yeni sahne ekleme: docs/tasarim/BILGI_KARTLARI.md. Görüntüler: docs/tasarim/onay/bilgi-kartlari/. Gerçek telefonda denenmedi.
 - **MEBRAN'IN MUTFAĞI ONAY BEKLİYOR (claude/mebran-urun-tarif, 22 Aralık).** Yayın, etiket ve birleştirme yok; 1.20.2 birleştirmesi bekliyor.
   - Kullanıcı: "Mebran bir ürün sorsak onun detaylarını bilir mi, yeni eklenen yemekler tariflere göre yemek hazırlatabilir mi, yeniliklerden öğrensin mebran".
   - Yeni dosya js/mebraMutfak.js: ürün, tarif, eldeki malzeme, hazır menü ve yenilik cevapları uygulamanın verisinden canlı okunur. Ayrıntı: docs/tasarim/MEBRA.md bölüm 23.
