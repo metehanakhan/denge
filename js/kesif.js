@@ -3,7 +3,7 @@
 // durağı, bahçenin o anki hâli ve ayın sahnesi kendi çizim dosyalarından gelir. Tembel yüklenir.
 import { store, anahtar } from './store.js';
 import { AYLAR, esc, sayi } from './ui.js';
-import { bahceDurumu } from './bahce.js';
+import { bahceDurumu, YATAK } from './bahce.js';
 import { bahceSvg, isikSaati } from './bahceCizim.js';
 import { resimAdresi } from './bahceKatman.js';
 import { turDurumu, durak, durakAdi, yonelme, varisSozu, gecilenIller, YOLLAR } from './turkiyeRota.js';
@@ -25,7 +25,8 @@ export function turOzeti(s = store.get(), b = anahtar()) {
     : { k: t.yol.d.at(-1), yazi: varisSozu(durakAdi(t.yol.d.at(-1), t.yol)), oran: 1, il: gecilenIller(s).size };
 }
 export function bahceOzeti(d) {
-  if (d.acan) return `${d.acan} bitki`;
+  const n = d.sira * YATAK + d.acan; // Bahçem ekranındaki "bitkin büyüdü" sayısıyla aynı: biten bahçeler de sayılır
+  if (n) return `${sayi(n)} bitki`;
   return d.simdiki ? `${d.simdiki.ad} ${d.simdiki.evre ? 'büyüyor' : 'ekili'}` : 'Bahçen tamam';
 }
 let son = { an: '', html: '' };
