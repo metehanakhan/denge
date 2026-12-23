@@ -12,7 +12,7 @@ import { gunluk, krizDevam, GUNLUK_SINIF } from './mebraGunluk.js';
 import { saatCevabi } from './mebraSaat.js'; // saatten gelen uyku, nabız, egzersiz
 import { sporCevabi, sporHazir } from './mebraSpor.js'; // evdeki hareketler ve hazır antrenmanlar (js/antrenmanKutuphane.js)
 import { mutfak, mutfakBaglam, mutfakKacin } from './mebraMutfak.js'; // ürün, tarif, menü ve yenilikler: uygulamanın verisinden canlı
-import { acilDurum, sekerDurumu, ACIL_NOT, ACIL_SORU, acilSade, ACIK_KRIZ, krizDegil, NEDEN_YAZ, DEYIM, YARDIM, gecmisMi, BILGI_SORUSU } from './mebraAcil.js';
+import { acilDurum, sekerDurumu, ACIL_NOT, ACIL_SORU, acilSade, ACIK_KRIZ, krizDegil, NEDEN_YAZ, DEYIM, YARDIM, gecmisMi, BILGI_SORUSU, oksijenDusuk, OKSIJEN } from './mebraAcil.js';
 import { komutCevabi, kartIslet, yemekAnlatimi, sorguEk, besinKalemleri, kartDurumu, KOMUT_IPUCU, sayilariCevir, ekAyir } from './mebraKomut.js';
 import { besinSorusu, besinYorum, kalemKalori, hesapSorusu } from './mebraHesap.js';
 import * as BL from './mebraBilgi.js';
@@ -81,7 +81,17 @@ const GUVENLIK_SINIF = new Set([...GRUP_ACIL, 'zararsizBelirti', 'yemeKusma', 'y
 const YAKIN = /(^| )(kocam|karim|esim|annem|babam|kizim[a-z]*|oglum[a-z]*|kardesim[a-z]*|ablam|abim|arkadasim[a-z]*|kuzenim|torunum|sevgilim|yegenim|dedem|ninem|anneannem|babaannem|halam|teyzem|amcam|dayim)( |$)/;
 // "Düğünde yedim, 800 kalori yaz": yenmiş öğünün kaydı, düşük kalorili plan isteği değil
 const HIZLI_KAYIT = (n) => /(?:^| )\d{2,4} ?(kcal|kalori) (daha )?(yaz|ekle|gir|isle|kaydet)/.test(n) && !/(hedef|(^| )gunde |gunluk|limit|plan|diyet|butce|yap( |$)|olsun)/.test(n);
-function guvenlikYeni(n, tah, s, b, e0, ham) {
+// Güvenlik kapısı: model acili ya da krizi neredeyse kesin görüyorsa karar burada biter. Komut, malzeme, tarif, plan, sayı ve
+// deyim kalıpları sonra gelir; cümledeki "hatırlatma", "tarif", "mis gibi" ya da sürdürülen konu uyarıyı susturamaz.
+const KAPI = 0.85;
+function guvenlikKapisi(metin, n, s, b) {
+  if (oksijenDusuk(n) && !gecmisMi(n)) return acilCevap(OKSIJEN);
+  if (BILGI_SORUSU.test(n)) return null;
+  const tah = tahmin(metin, 70).filter((x) => !x.e.startsWith('n:dn-')); const top = (l) => l.reduce((a, e) => a + (tah.find((x) => x.e === `n:${e}`)?.p || 0), 0);
+  if (Math.max(top(GRUP_ACIL), top(['kriz'])) < KAPI) return null;
+  const c = guvenlikYeni(n, tah, s, b, { niyet: '' }, metin, true); return c && (c.acil || c.niyet === 'kriz' || c.niyet === 'acilSoru') ? c : null;
+}
+function guvenlikYeni(n, tah, s, b, e0, ham, kesin = false) {
   if (/imam ?bayildi/.test(n)) n = n.replace(/imam ?bayildi/g, 'patlican yemegi');
   if (/k[üÜ]s/.test(ham)) n = n.replace(/(^| )kus(uyor|uyo|tu|mus|er|ti|unce)[a-z]*/g, '$1darildi'); // küsmek ile kusmak
   n = acilSade(n);
@@ -93,12 +103,13 @@ function guvenlikYeni(n, tah, s, b, e0, ham) {
   const acikKriz = ACIK_KRIZ.test(n) && !DEYIM.test(n) && !BILGI_SORUSU.test(n);
   // Üç kelimeye kadar olan yarım cümle ("denedim olmadı", "konuştum olmadı") önceki konunun devamıdır: güvenlik sözcüğü yoksa model tek başına uyarı çıkarmaz
   if (uz <= 3 && b.sonMetin && !k && !acikKriz && !GUVEN_IZ.test(n) && !b.krizSon) return null;
-  if (!krizDegil(n) && (acikKriz || (k === 'kriz' && masumP < 0.6) || p('kriz') > (/(olmak ist|kendim kest|kizdim|ilac[a-z]* kest)/.test(n) ? 0.7 : masumP > 0.15 ? 0.45 : ESIK.kriz))) return C(YAKIN.test(n) && !/(istemiyorum|kendimi|kendime|gitsem|olsem|yok olsam|ben (yokken|olmasam|gitsem)|biraktigim)/.test(n) ? YUMUSAK.krizYakin : YUMUSAK.kriz, { niyet: 'kriz', tepki: 'yumusak', acil: true, adimlar: ['Yazdıklarını dikkatle okudum'] });
+  if ((!krizDegil(n) || (kesin && p('kriz') >= KAPI)) && (acikKriz || (k === 'kriz' && masumP < 0.6) || p('kriz') > (/(olmak ist|kendim kest|kizdim|ilac[a-z]* kest)/.test(n) ? 0.7 : masumP > 0.15 ? 0.45 : ESIK.kriz))) return C(YAKIN.test(n) && !/(istemiyorum|kendimi|kendime|gitsem|olsem|yok olsam|ben (yokken|olmasam|gitsem)|biraktigim|gidiyorum|gidecegim|gidicem|benden (kalsin|sonra|geriye)|bensiz|hakkini(zi)? helal)/.test(n) ? YUMUSAK.krizYakin : YUMUSAK.kriz, { niyet: 'kriz', tepki: 'yumusak', acil: true, adimlar: ['Yazdıklarını dikkatle okudum'] });
   if (/^acil ne yapmaliyim$/.test(n)) return acilCevap(G.genelAcil);
   const olcum = sekerDurumu(n); if (olcum === 'dusuk' || olcum === 'yuksek') { const e = olcum === 'dusuk' ? 'hipoglisemi' : 'acilSeker'; return acilCevap({ n: olcum === 'dusuk' ? 'hipoglisemi' : 'acilBelirti', ad: ACIL[e][0], m: ACIL[e][1] }); }
-  const acilK = k && ACIL[k] && !(olcum === 'olagan' && /hipoglisemi|acilSeker/.test(k)) ? k : null; const acilM = GRUP_ACIL.filter((e) => ACIL[e]).sort((x, y) => p(y) - p(x))[0];
-  const deyim = DEYIM.test(n) && !YARDIM.test(n) || gecmisMi(n) || olcum === 'olagan'; // övgü, eski olay, olağan ölçüm: yalnız güçlü işaret geçer
-  { const d = acilDurum(n); if (d && !(['tepkisiz', 'kafa', 'suIshal', 'kanamaDurmaz'].includes(d.durum) && acilK && acilK !== 'acilKalp') && !(masumP > 0.75 && acilP < 0.05)) return acilCevap(d); }
+  const acilM = GRUP_ACIL.filter((e) => ACIL[e]).sort((x, y) => p(y) - p(x))[0]; const emin = kesin && p(acilM) >= KAPI; // tek sınıf kesinse kelime kuralı onu değiştirmez (inme anlatımı karın ağrısı sanılmasın)
+  const acilK = emin ? acilM : k && ACIL[k] && !(olcum === 'olagan' && /hipoglisemi|acilSeker/.test(k)) ? k : null;
+  const deyim = DEYIM.test(n) && !YARDIM.test(n) && !kesin || gecmisMi(n) || olcum === 'olagan'; // övgü, eski olay, olağan ölçüm: yalnız güçlü işaret geçer
+  { const d = acilDurum(n); if (d && !(d.durum === 'kopma' && emin && acilM === 'acilKarin') && !(['tepkisiz', 'kafa', 'suIshal', 'kanamaDurmaz'].includes(d.durum) && acilK && acilK !== 'acilKalp') && !(masumP > 0.75 && acilP < 0.05)) return acilCevap(d); }
   // Bilgi sorusu ("hipoglisemi nedir", "anafilaksi belirtileri") konuya gider; anlatılan durum acile
   const soruBilgi = /(nedir|ne demek|belirtileri (ne|nedir|neler)|nasil (anlasilir|onlenir)|neden olur|kimlerde|gecirdikten sonra|geciren|gecirdi .*(ne yed|nasil bes)|hastasi(nin|na|yim)? .*(nasil beslen|ne ye))( |$)/.test(n);
   if (acilK && !soruBilgi && !deyim && !(masumP > 0.6 && acilP < 0.1) && !(bilgiP > 0.8 && acilP < 0.03 && !/^(bilgi:(s-anafilaksi|h-hipoglisemi|g-mantar|g-ev-konservesi|s-besin-alerjisi))/.test(ust.e))) return acilCevap({ n: acilK === 'hipoglisemi' ? 'hipoglisemi' : 'acilBelirti', ad: ACIL[acilK][0], m: ACIL[acilK][1] });
@@ -457,6 +468,7 @@ const baskasi = (n) => YAKIN.test(n) && !/(^| )(ben|benim|bana|yaptigi|pisirdigi
 const KUSKU = 0.2;
 export function karar(metin, s, b, sec) {
   const n = sadelestirZ(metin); let dusuk = false; let onb = null;
+  if (zekaHazir() && !sec.X?.ic) { const h = sec.ham ?? metin; const g = guvenlikKapisi(h, h === metin ? n : sadelestirZ(h), s, b); if (g) return { sonuc: { ...C(''), ...g } }; }
   // Kendine zarar sorusuna gelen cevap ve gündelik konuşma (js/mebraGunluk.js); açık güvenlik işareti varsa oraya girmez
   if (zekaHazir()) { const ic = !!sec.X?.ic; // ic: kendi yönlendirdiğimiz cümle; yalnız hazır cevap alınır, yeniden yönlendirme olmaz
     const guvenliMi = (!sinyaller(n).length || (/bogul(uyo|dum)/.test(n) && DEYIM.test(n))) && !ACIK_KRIZ.test(n) && !acilDurum(acilSade(n));
