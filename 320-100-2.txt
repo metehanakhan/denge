@@ -1,0 +1,6 @@
+(bekliyor) beden [kutudan-tasan] b < button.bm-marka "3XL (40)" 38–177 / 24–155 dikey 2762–2788 / 2719–2905 36px div.bt-kutu
+(bekliyor) beden [kutudan-tasan] span < small. "arada" 130–165 / 24–155 dikey 3910–3919 / 3807–3938 13px div.bt-kutu
+(bekliyor) beden-ara-zara [kutudan-tasan] b < button.bm-marka "3XL (40)" 38–177 / 24–155 dikey 1732–1758 / 1689–1875 36px div.bt-kutu
+(bekliyor) beden-ara-zara [kutudan-tasan] span < small. "arada" 130–165 / 24–155 dikey 2880–2889 / 2777–2908 13px div.bt-kutu
+(bekliyor) beden-bul-tahmini-ust [kutudan-tasan] b < button.bm-marka "3XL (40)" 38–177 / 24–155 dikey 2762–2788 / 2719–2905 36px div.bt-kutu
+(bekliyor) beden-bul-tahmini-ust [kutudan-tasan] span < small. "arada" 130–165 / 24–155 dikey 3910–3919 / 3807–3938 13px div.bt-kutu
