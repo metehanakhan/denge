@@ -160,3 +160,23 @@ Bulunamayan (7 Aralık):
 - Kadın takım çoğu markada ayrı değil (üst tablosu); erkek takım yalnız Zara, H&M, ASOS, LCW, Jack & Jones'ta.
 - Davranışa etkisi: H&M (varsayılan favori) artık erkek pantolon tablosu taşıdığı için beden yolculuğu H&M pantolon geçişini de kutlar. Beden takvimi türün bütün markalarını taradığından 22 markada sınıra yakın biri neredeyse hep çıkar; "hedef kilonda da bu bedendesin" mesajı daha seyrek görünür (sınama hedefi 117,9 kg'a çekildi). Takvimi favorilerle sınırlamak ayrı bir tasarım kararı.
 - Gömlek yakası: LCW, Koton, Trendyol, U.S. Polo Assn., H&M, Levi's'te var; Zara (3. taraf), Jack & Jones (dönüşüm) yaklaşık. Uniqlo, DeFacto, Puma, Decathlon'da yok.
+
+## 23 Aralık 2026: resmî sayfalardan yeniden okunanlar
+
+| Marka | Kim | Türler | Durum | Kaynak |
+|---|---|---|---|---|
+| H&M | Erkek | ust, gomlek, dis, takim, pantolon | resmî | https://www.hm.com/xk/customer-service/sizeguide/men/ |
+| H&M | Kadın | ust, gomlek, dis, takim, pantolon, elbise | resmî | https://www.hm.com/xk/customer-service/sizeguide/ladies/ |
+| Adidas | Erkek | ust, dis | resmî | https://www.adidas.co.uk/help/size_charts/men-shirts_tops |
+| Adidas | Erkek | pantolon | resmî | https://www.adidas.com/us/help/size_charts/men-pants_shorts |
+| Adidas | Kadın | ust, dis, pantolon | resmî | https://www.adidas.co.uk/help/size_charts/women-shirts_tops |
+| DeFacto | Erkek | pantolon, jean | resmî | https://www.defacto.com.tr/statik/beden-rehberi |
+| DeFacto | Kadın | ust, dis, pantolon | resmî | https://www.defacto.com.tr/statik/beden-rehberi |
+| Jack & Jones | Erkek | gomlek | resmî | https://www.jackjones.com/en-gr/content/size-guide |
+| Bershka | Erkek | pantolon | resmî | https://www.bershka.com/tr/ |
+| Tommy Hilfiger | Erkek | ust, dis, gomlek, pantolon, takim | resmî | https://tr.tommy.com/tommy-hilfiger-erkek-beden-tablosu |
+| Mango | Kadın | ust, gomlek, dis, pantolon, elbise | yaklaşık | https://www.mangooutlet.com/lt/en/size-guide |
+| Adidas | Kadın | elbise | yaklaşık | https://www.adidas.co.uk/help/size_charts/women-shirts_tops |
+| DeFacto | Kadın | elbise | yaklaşık | https://www.defacto.com.tr/statik/beden-rehberi |
+
+Kadın alt giyim tablolarındaki "bel" doğal beldir (en ince yer), erkek tablolarındaki pantolonun durduğu yer. Elbise satırları markanın kadın göğüs, bel ve kalça tablosundan türetildi.

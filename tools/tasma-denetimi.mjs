@@ -67,11 +67,15 @@ export const YERLER = [
       yaz('[data-ub-a]', '57'); yaz('[data-ub-b]', '82'); yaz('[data-ub-paca]', '19'); await bekle(200); document.querySelector('[data-ub-kalip]').click();`],
   ].map(([ad, f]) => [ad, 'daha', ac('/js/bedenEkran.js', `const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
     const yaz = (sec, v) => { const e = document.querySelector(sec); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); };
-    m.bedenAsistaniAc(); await bekle(400); document.querySelector('[data-urune-bak]').click(); for (let i = 0; i < 40 && !document.querySelector('[data-ub-a]'); i++) await bekle(100); ${f}`)]),
+    await m.urunBakAc('ust'); await bekle(300); document.querySelector('[data-ub-ince]').open = true; await bekle(100); ${f}`)]),
   ['beden-kiyafet-ekle', 'daha', ac('/js/bedenUrunEkran.js', "m.referansEkleAc({ grup: 'pantolon' })")],
-  // Mezurasız "Bedenimi bul" (BEDEN_BUL.md): akışın üç adımı (kalıp, şekil, sonuç)
-  ...[1, 2, 3].map((n) => [`beden-bul-${n}`, 'daha', ac('/js/bedenEkran.js', `await m.bedenimiBulAc(); await new Promise((r) => setTimeout(r, 400));
-    for (let i = 1; i < ${n}; i++) { document.querySelector('.sayfa-arka:last-of-type [data-bb-ileri]').click(); await new Promise((r) => setTimeout(r, 200)); }`)]),
+  // Bedenim: tek menü, kadın profilinde ve türlerde aynı düzen
+  ['bedenim', 'vucut', ac('/js/bedenEkran.js', 'await m.bedenimAc()')],
+  ['bedenim-jean', 'vucut', ac('/js/bedenEkran.js', "await m.bedenimAc({ tur: 'jean' })")],
+  ['beden-sekmesi', 'vucut', `document.querySelector('[data-olcum-bolum="beden"]')?.click()`],
+  // Mezurasız "Bedenimi bul" (BEDEN_BUL.md): akışın altı adımı (üstte ve pantolonda giyilen, kalıp, karın, göğüs, sonuç)
+  ...[1, 2, 3, 4, 5, 6].map((n) => [`beden-bul-${n}`, 'daha', ac('/js/bedenEkran.js', `await m.bedenimiBulAc(); await new Promise((r) => setTimeout(r, 400));
+    for (let i = 1; i < ${n}; i++) { document.querySelector('.sayfa-arka:last-of-type [data-bb-ileri]')?.click(); await new Promise((r) => setTimeout(r, 200)); }`)]),
   ['tarif', 'ogunler', ac('/js/tarifEkran.js', 'm.tarifAc()')],
   ['haftalik-menu', 'daha', ac('/js/haftalikEkran.js', 'm.haftalikMenuAc()')],
   // Sıra 7: mutfak dersi kutusu tarif kartında (lahmacun) ve porsiyon alt sayfasında (kola)

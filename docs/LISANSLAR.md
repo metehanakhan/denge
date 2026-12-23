@@ -117,3 +117,15 @@ Antrenman ekranındaki kas haritaları (`medya/hareket/*-harita.webp`) BodyParts
 - **Lisans sayfası:** https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html (22 Aralık 2026'da okundu). Ticari kullanım, değiştirme ve dağıtma serbest; atıf gerekir.
 - **Yaptığımız değişiklikler:** ağlar sadeleştirildi, kadın ve erkek antrenörün bedenine oturtuldu, yeniden renklendirildi (`tools/hareket/anatomi.py`, `harita.py`).
 - Dosyalar GitHub'daki bir kopyadan çekilir (`tools/hareket/anatomi_indir.sh`). O kopyada eski lisans yazısı (CC BY-SA 2.1 Japonya) durur; hak sahibinin güncel sayfası CC BY 4.0 der. Model dosyaları depoya girmez.
+
+## Giyinik mankenler: MakeHuman gövdesi (CC0)
+
+`img/giyim/` altındaki mankenler, giysiler ve ölçüm sahneleri bu projede `tools/giyim/` koduyla üretildi: gövde MakeHuman'ın temel ağı ve ölçü hedefleridir (CC0, atıf gerekmez), giysiler kumaş benzetimiyle o gövdeye bizim giydirdiğimiz kendi modelimiz, çekim Blender Cycles. Dışarıdan giysi modeli, doku ya da fotoğraf yok.
+
+## Beden hesabının verisi
+
+- **NHANES 2017-2020 ve 2021-2023** (CDC, ABD kamu malı): kadın kalça ve karın katsayıları.
+- **ANSUR I (1988) ve ANSUR II (2012)** (ABD ordusu, kamu malı): boyun, kol, iç bacak, kadın göğüs ve doğal bel katsayıları.
+- **bodyfat** (Johnson 1996, StatLib): erkek göğüs, karın, kalça katsayıları. **bdims** (Heinz ve ark. 2003): yalnız deneme.
+
+Uygulamaya yalnız hesaplanmış katsayılar girer; ham veri depoda tutulmaz.

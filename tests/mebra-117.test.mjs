@@ -68,7 +68,7 @@ test('mağaza modu: "şu an LCW\'deyim" markayı anlar; "peki pantolonda?" tür�
 });
 
 test('mağaza modu: ölçü yoksa beden söylemez, önce hangi ölçüyü alacağını söyler (Göğüs ölç)', () => {
-  kur((s) => { s.olcum = []; });
+  kur((s) => { s.olcum = []; s.profil.yas = null; }); // yaş yoksa boy ve kilodan tahmin de yapılamaz
   for (const q of ['Mağazadayım', "H&M'deyim"]) {
     const [c] = konus([q]);
     assert.equal(c.niyet, 'magaza', q);

@@ -62,3 +62,7 @@ test('beden söylendikten sonra aynı kişi için ürün ya da marka değişince
   const l = konus(['kız arkadaşıma elbise alacağım', ...yaz, 'peki pantolon', "H&M'de kaç olur", 'bugün kaç adım attım']);
   assert.equal(l[5].w?.tip, 'hediye'); assert.match(JSON.stringify(l[5].w.satirlar), /pantolon/); assert.match(l[6].metin, /H&M/); assert.notEqual(l[7].niyet, 'hediyeBeden');
 });
+test('söylenen ölçü (göğüs, bel) tahminin önüne geçer, kilo sorulmaz, yüzde söylenmez', () => {
+  const r = konus(['kız arkadaşıma tişört alacağım beli 70 göğsü 90 boyu 168 zara'])[0]; assert.equal(r.w?.tip, 'hediye'); assert.match(r.metin, /verdiğin ölçü\.\sGöğüs\s90\scm/); assert.doesNotMatch(r.metin, /%|yüzde/);
+  assert.match(konus(['kız arkadaşıma pantolon alacağım beli 72 mango'])[0].metin, /Bel\s72\scm/); assert.equal(konus(['belim 90 oldu'])[0].niyet, 'eylem');
+});

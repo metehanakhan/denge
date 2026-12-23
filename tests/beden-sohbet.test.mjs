@@ -272,9 +272,15 @@ test('yeni kullanıcı: karşılama boy ve kiloyu söyler, ölçü yoksa "Bedeni
   assert.match(a.metin, /göğüs ölçün yok/);
   assert.equal(a.eylemler[0].tip, 'bedenimiBul');
   assert.ok(a.ciplar.includes('Mezuram yok, bedenimi bul'));
-  const [c] = konus(["Zara'da bedenim ne"]);
-  assert.equal(c.eylemler[0].tip, 'olcuAl');
-  assert.equal(c.eylemler[0].bolge, 'gogus');
+  // Ölçü olmadan da boy ve kilodan beden söyler, tahmin olduğunu belirtir
+  const [c] = konus(["H&M'de bedenim ne"]);
+  assert.match(c.metin, /XXL uygun[^]*tahmin/);
+  assert.equal(c.kartlar[0].tahmini, true);
+  // Yaş da yoksa tahmin yapılamaz: göğüs ölçüsü istenir
+  store.guncelle((s) => { s.profil.yas = null; });
+  const [d] = konus(["Zara'da bedenim ne"]);
+  assert.equal(d.eylemler[0].tip, 'olcuAl');
+  assert.equal(d.eylemler[0].bolge, 'gogus');
 });
 
 test('geçmiş: en çok 40 mesaj, küçük JSON; temizleme niyeti onaylı eylem döner', () => {
