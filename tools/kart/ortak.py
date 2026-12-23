@@ -19,7 +19,7 @@ class Arsiv(dict):
 
 urun.TUR = Arsiv(urun.TUR)
 import tatli, yemek, yemek2, yemek3, yemek4, yemek5, yemek6, icecek, uret
-from urun import mal, hx, donel, levha, dis_dik, dis_daire, kure, tup, halkalar, boz, bukum, rnd, orgu
+from urun import hx, donel, levha, dis_dik, dis_daire, kure, tup, halkalar, boz, bukum, rnd, orgu
 from uret import kutu, silindir, srgb
 pi, sin, cos, rad = math.pi, math.sin, math.cos, math.radians
 EN, BOY = 880, 800
@@ -75,6 +75,14 @@ def icec(ad, konum, olcek=.058, aci=0):
 
 
 # ---------------------------------------------------------------- gereçler
+def mal(*a, **k):
+    """urun.mal, metre ölçüsünde: kabartma derinliği yemek biriminden (≈ 6 cm) metreye indirilir."""
+    m = urun.mal(*a, **k)
+    for n in m.node_tree.nodes:
+        if n.type == 'BUMP': n.inputs['Distance'].default_value *= .05
+    return m
+
+
 def duz(ad, renk, *a, **k): return uret.duz(ad, renk.lstrip('#'), *a, **k)
 def m_(renk, puruz=.5, **k): return mal('m', hx(renk), puruz=puruz, **k)
 def seramik(renk='#F4EFE6', **k): return mal('seramik', hx(renk), puruz=.28, cila=.5, ss=.1, sso=.002, **k)
@@ -265,8 +273,20 @@ def noktalar():
     return r
 
 
+def cam_gecir():
+    """Cam ve sıvı gölge ile dolaylı ışığı geçirir: kavanozun, bardağın içi karanlık kalmaz (kostik kapalı)."""
+    for m in bpy.data.materials:
+        if not m.node_tree: continue
+        N, L = m.node_tree.nodes, m.node_tree.links
+        cam_mi = any(n.type == 'BSDF_GLASS' for n in N) or any(n.type == 'BSDF_PRINCIPLED' and not n.inputs['Transmission Weight'].is_linked and n.inputs['Transmission Weight'].default_value > .4 for n in N)
+        out = next((n for n in N if n.type == 'OUTPUT_MATERIAL'), None)
+        if not cam_mi or not out or not out.inputs['Surface'].links: continue
+        k = out.inputs['Surface'].links[0].from_socket; lp = N.new('ShaderNodeLightPath'); mx = N.new('ShaderNodeMath'); mx.operation = 'MAXIMUM'; L.new(lp.outputs['Is Shadow Ray'], mx.inputs[0]); L.new(lp.outputs['Is Diffuse Ray'], mx.inputs[1])
+        t = N.new('ShaderNodeBsdfTransparent'); g = next((n for n in N if n.type == 'BSDF_GLASS'), None); c = tuple(g.inputs['Color'].default_value) if g and not g.inputs['Color'].is_linked else (1, 1, 1, 1); t.inputs[0].default_value = c; x = N.new('ShaderNodeMixShader'); L.new(mx.outputs[0], x.inputs[0]); L.new(k, x.inputs[1]); L.new(t.outputs[0], x.inputs[2]); L.new(x.outputs[0], out.inputs['Surface'])
+
+
 def cek(yol, en=EN, boy=BOY, ornek=48):
-    s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles; c.device = 'CPU'; c.samples = ornek; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 10; c.transmission_bounces = 10; c.transparent_max_bounces = 24; c.sample_clamp_indirect = 4; c.caustics_reflective = False; c.caustics_refractive = False; c.seed = 3
+    cam_gecir(); s = bpy.context.scene; s.render.engine = 'CYCLES'; c = s.cycles; c.device = 'CPU'; c.samples = ornek; c.use_adaptive_sampling = True; c.adaptive_threshold = .03; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 10; c.transmission_bounces = 10; c.transparent_max_bounces = 24; c.sample_clamp_indirect = 4; c.caustics_reflective = False; c.caustics_refractive = False; c.seed = 3
     s.render.resolution_x, s.render.resolution_y = en, boy; s.render.resolution_percentage = 100; s.render.image_settings.file_format = 'PNG'; s.render.image_settings.color_mode = 'RGB'; s.view_settings.view_transform = 'AgX'; s.view_settings.look = 'AgX - Medium High Contrast'; s.view_settings.exposure = ISIK.get('poz', .55)
     s.render.filepath = yol; bpy.ops.render.render(write_still=True)
 

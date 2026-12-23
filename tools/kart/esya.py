@@ -25,7 +25,7 @@ KABUK = ('#B4682A', '#8E4A18')
 
 def dilim_ekmek(konum=(0, 0, 0), aci=0, egim=(0, 0), tam=False, boy=.10):
     """Tost dilimi biçiminde ekmek: gözenekli iç, kızarmış kenar."""
-    ic = mal('ic', hx('#B98A56' if tam else '#F0DDB6'), hx('#9C6E3E' if tam else '#E4CB9A'), 60, puruz=.95, ss=.2, sso=.002, kab=[('voronoi', 260, -1), ('gurultu', 420, .7)], kavruk=hx(KABUK[1] if tam else KABUK[0]), benek=(hx('#6E4521'), 160, .64) if tam else None)
+    ic = mal('ic', hx('#B98A56' if tam else '#F0DDB6'), hx('#9C6E3E' if tam else '#E4CB9A'), 60, puruz=.95, ss=.2, sso=.002, kab=[('voronoi', 260, -1), ('gurultu', 420, .7)], kavruk=hx(KABUK[1] if tam else KABUK[0]), benek=(hx('#6E4521'), 160, .64) if tam else (hx('#D9BC86'), 220, .60))
     w = boy; D = []
     for i in range(300):
         t = 2 * pi * i / 300; x, y = cos(t), sin(t); r = (abs(x) ** 4.5 + abs(y) ** 4.5) ** (-1 / 4.5); px, py = x * r * w * .46, y * r * w * .46
@@ -79,7 +79,7 @@ def bol(fn, konum, r, n=80, olcek=.06, kat=1.0, tohum=1):
 
 def salata(konum, r=.06, n=60, kat=.5): return bol([lambda: yemek.yaprak(.34), lambda: yemek.yaprak(.28, '#8FBE4A', '#6FA534'), yemek.cherry, lambda: yemek.salatalik(.19), yemek.havuc_ip if hasattr(yemek, 'havuc_ip') else yemek.havuc, lambda: yemek.yaprak(.30, '#5C8F2E', '#457A22')], konum, r, n, .06, kat, 4)
 def pilav(konum, r=.05, bulgur=False, n=900, kat=.42):
-    f = yemek.bulgur if bulgur else yemek.pirinc; m = m_('#C08A44' if bulgur else '#F3ECDC', .7); o = kure(1, (konum[0], konum[1], konum[2]), (r * .96, r * .96, kat * .06 * .98), m, 48); kes_alt(o); bol(f, konum, r, n, .06, kat, 3); return o
+    f = yemek.bulgur if bulgur else yemek.pirinc; m = m_('#C99A55' if bulgur else '#F3ECDC', .7); o = kure(1, (konum[0], konum[1], konum[2]), (r * .96, r * .96, kat * .06 * .98), m, 48); kes_alt(o); bol(f, konum, r, n, .06, kat, 3); return o
 def kes_alt(o):
     bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < -.0001 - 1e-6 and v.co.z < -.12 * o.dimensions.z], context='VERTS'); bm.to_mesh(o.data); bm.free()
 
@@ -127,10 +127,13 @@ def surahi(konum, su=True):
     return grup(L, konum)
 
 
-def zeytinyagi(konum=(0, 0, 0), dolu=.75, egim=0, aci=0, mantar=True):
+def zeytinyagi(konum=(0, 0, 0), dolu=.75, egim=0, aci=0, mantar=True, agiz=None):
+    """agiz: verilirse şişe eğik durur ve ağzı bu noktaya gelir (dökme)."""
+    if agiz: e = rad(egim); konum = (agiz[0] - .213 * sin(e), agiz[1], agiz[2] - .213 * cos(e))
     P = [(.030, 0), (.034, .004), (.034, .135), (.030, .150), (.014, .172), (.0125, .205), (.015, .208), (.015, .215)]; d = [(a, b) for a, b in P]; L = [donel('sise', [(0, .001), (.026, .001)] + d + [(r - .0022, z) for r, z in reversed(d) if z > .003] + [(0, .006)], cam((.93, .98, .90, 1)), 96)]
     s = [(r - .0021, z) for r, z in d if .003 < z < .215 * dolu]; s = [(.0318, .0062)] + s + [(s[-1][0], .150 * dolu)] if dolu < .65 else [(.0318, .0062), (.0318, .133), (.0278, .149)]
-    L.append(donel('yag', [(0, .0062)] + s + [(0, s[-1][1])], YAG(), 96))
+    if agiz: s = [(r - .0021, z) for r, z in [(.034, .118), (.034, .135), (.030, .150), (.014, .172), (.0125, .205), (.015, .208), (.015, .213)]]
+    L.append(donel('yag', [(0, s[0][1])] + s + [(0, s[-1][1])], YAG(), 96))
     if mantar: L.append(donel('mn', [(0, .200), (.0100, .200), (.0110, .232), (0, .232)], m_('#C69A6A', .9, kab=[('voronoi', 300, .6)]), 32))
     et = donel('etk', [(.0343, .040), (.0345, .040), (.0345, .100), (.0343, .100)], m_('#F1E6CE', .8), 96); L.append(et); L.append(donel('etk2', [(.0346, .062), (.0347, .062), (.0347, .078), (.0346, .078)], m_('#7E8F3E', .8), 96)); q = grup(L); q.location = konum; q.rotation_euler = (0, rad(egim), rad(aci)); return q
 

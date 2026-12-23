@@ -40,7 +40,7 @@ def _():
 
 @sahne('kahvalti')
 def _():
-    studyo(TERRA, arka=.45); tava((-.055, .0, .0), .085, 150); al(lambda: (yemek2.TUR if 0 else {**Arsiv.eski, **urun.TUR})['menemen-harci'][0](), (-.055, 0, .006), .055) if 0 else bol([lambda: yemek.top(yemek.yas('mn', '#D9481E', '#E8A52A', cila=.6), .16), lambda: yemek.topak(yemek.yas('yu', '#F4C548', '#F0B032', cila=.5), .22), yemek.biber_y, yemek.maydanoz], (-.055, 0, .006), .076, 260, .055, .35, 5)
+    studyo(TERRA, arka=.45); tava((-.055, .0, .0), .085, 150); q = levha('mn', dis_daire(.072, 160, .04), .016, .006, lambda x, y: .006 * noise.noise(V((x * 55, y * 55, 1))) + .003 * noise.noise(V((x * 160, y * 160, 2))), m=mal('mn', hx('#D2441C'), hx('#F3BE45'), 34, gecis=(.44, .60), puruz=.28, cila=.6, ss=.25, ssr=(1, .5, .2), sso=.003, kab=[('gurultu', 220, .8)]), nr=80, kenar_k=0); q.location = (-.055, 0, .007); bol([yemek.biber_y, yemek.maydanoz, yemek.biber_y], (-.055, 0, .019), .062, 46, .062, .05, 5)
     simit((.095, .015, .0), 20); ince_belli((.055, .125, 0)); kase((.150, .115, 0), .035, .028, '#5B8FB9'); bol(lambda: yemek.zeytin(), (.150, .115, .010), .028, 40, .055, .35, 6); tabak((-.17, .135, 0), .055); al('peynir-ezine', (-.17, .135, .006), .028); bez(.20, .13, (.10, -.02, -.001), 14, '#EFE7D8', serit='#5B8FB9')
     kam_masa(.70, 32, 0, (.005, .035, .02), 56, 4.5)
 
@@ -99,7 +99,7 @@ def _():
 @sahne('protein-uclu')
 def _():
     studyo(MOR, arka=.5); kutu((-.135, 0, .007), (.13, .17, .014), ahsap('9A6A3E', (14, 1.2, 14)), .005); tavuk_gogsu((-.135, .015, .014), 62, .95); tavuk_gogsu((-.128, -.035, .014), 50, .8); tabak((0, -.004, 0), .055, '#F1ECE2'); yumurta((0, -.006, .008)); yumurta((.028, .020, .008)) if 0 else None
-    kase((.135, 0, 0), .056, .046, '#7E6BA8', dolu=YOG()); dolu_kasik((.205, -.02, 0), 160); al(yemek.maydanoz, (.128, .004, .040), .08); isaret(tavuk=(-.135, -.09, 0), yumurta=(0, -.06, 0), yogurt=(.135, -.06, 0)); kam_masa(.66, 26, 0, (0, .0, .03), 55, 4)
+    kase((.135, 0, 0), .056, .046, '#7E6BA8', dolu=YOG()); dolu_kasik((.205, -.02, 0), 160); al(yemek.maydanoz, (.128, .004, .040), .08); isaret(tavuk=(-.135, -.09, 0), yumurta=(0, -.06, 0), yogurt=(.135, -.06, 0)); kam_masa(.62, 26, 0, (0, -.012, .03), 58, 4)
 
 @sahne('protein-ogun')
 def _():
@@ -126,11 +126,11 @@ def _():
 
 @sahne('yag-kasik')
 def _():
-    studyo('#4F6B3A', arka=.45); dolu_kasik((.035, -.010, .040), -62, 'yag', olcek=1.5); akis((.036, -.010, .175), (.036, -.010, .052)); zeytinyagi((-.048, -.006, .232), .6, 118, 0, False); kase((.17, .11, 0), .05, .036, '#EFE7D8', dolu=YAG()); [al(yemek.zeytin, (.10 + .022 * i, .02 + .015 * (i % 2), .006), .085) for i in range(4)]; kam_masa(.60, 12, 0, (.02, 0, .100), 58, 3)
+    studyo('#4F6B3A', arka=.45); dolu_kasik((.035, -.010, .040), -62, 'yag', olcek=1.5); akis((.036, -.010, .150), (.036, -.010, .052)); zeytinyagi(egim=112, mantar=False, agiz=(.034, -.010, .152)); kase((.17, .11, 0), .05, .036, '#EFE7D8', dolu=YAG()); [al(yemek.zeytin, (.10 + .022 * i, .02 + .015 * (i % 2), .006), .085) for i in range(4)]; kam_masa(.60, 12, 0, (.02, 0, .100), 58, 3)
 
 @sahne('yag-tencere')
 def _():
-    studyo(TERRA, 'tas', arka=.45); tencere((.035, 0, 0), .105, .080, '#D9573F'); s = levha('s', dis_daire(.098, 100), .006, .002, lambda x, y: .003 * noise.noise(V((x * 60, y * 60, 1))), m=mal('sos', hx('#C9421E'), hx('#D9641E'), 40, puruz=.2, cila=.7, ss=.2, sso=.002), nr=50, kenar_k=0); s.location = (.035, 0, .050); bol([yemek.biber_y, yemek.havuc, yemek.bezelye, yemek.mantar], (.035, 0, .050), .085, 46, .075, .15, 2); akis((.0, -.006, .185), (.0, -.006, .060), .0042, .0026); zeytinyagi((-.088, -.004, .235), .6, 118, 0, False); al(yemek.sogan, (.19, .06, .015), .09); isaret(tencere=(.035, -.105, .035)); kam_masa(.72, 20, 0, (.0, 0, .095), 56, 3.4)
+    studyo(TERRA, 'tas', arka=.45); tencere((.035, 0, 0), .105, .080, '#D9573F'); s = levha('s', dis_daire(.098, 100), .006, .002, lambda x, y: .003 * noise.noise(V((x * 60, y * 60, 1))), m=mal('sos', hx('#C9421E'), hx('#D9641E'), 40, puruz=.2, cila=.7, ss=.2, sso=.002), nr=50, kenar_k=0); s.location = (.035, 0, .050); bol([yemek.biber_y, yemek.havuc, yemek.bezelye, yemek.mantar], (.035, 0, .050), .085, 46, .075, .15, 2); akis((.0, -.006, .165), (.0, -.006, .056), .0042, .0026); zeytinyagi(egim=112, mantar=False, agiz=(-.002, -.006, .168)); al(yemek.sogan, (.19, .06, .015), .09); isaret(tencere=(.035, -.105, .035)); kam_masa(.72, 20, 0, (.0, 0, .095), 56, 3.4)
 
 @sahne('yag-olcu')
 def _():
@@ -138,11 +138,11 @@ def _():
 
 @sahne('makro-uclu')
 def _():
-    studyo(LACI, arka=.5); kase((-.140, 0, 0), .050, .036, '#F4EFE6', dolu=YAG()); tabak((0, 0, 0), .058); yumurta((-.016, .0, .008), 30, True); yumurta((.024, -.008, .008), -30, True); [dilim_ekmek((.140 + .006 * i, .004 * i, .003 + .0135 * i), 8 + 10 * i, boy=.085) for i in range(3)]; isaret(a=(-.140, -.055, 0), b=(0, -.060, 0), c=(.140, -.055, 0)); kam_masa(.66, 26, 0, (0, .0, .025), 55, 4)
+    studyo(LACI, arka=.5); kase((-.140, 0, 0), .050, .036, '#F4EFE6', dolu=YAG()); tabak((0, 0, 0), .058); yumurta((-.016, .0, .008), 30, True); yumurta((.024, -.008, .008), -30, True); [dilim_ekmek((.140 + .006 * i, .004 * i, .003 + .0135 * i), 8 + 10 * i, boy=.085) for i in range(3)]; isaret(a=(-.140, -.055, 0), b=(0, -.060, 0), c=(.140, -.055, 0)); kam_masa(.62, 26, 0, (0, -.012, .025), 58, 4)
 
 @sahne('karb-uclu')
 def _():
-    studyo(HARDAL, arka=.5); tabak((-.140, 0, 0), .058); dilim_ekmek((-.140, 0, .010), 12, boy=.085); kase((0, 0, 0), .054, .040, '#5B8FB9'); pilav((0, 0, .026), .044, False, 700, .35); tabak((.140, 0, 0), .058); pt = mal('pt', hx('#D9B06A'), hx('#B98A48'), 60, puruz=.7, kab=[('gurultu', 90, .5)]); boz(kure(1, (.140, 0, .034), (.040, .029, .026), pt, 60), .003, 30); isaret(a=(-.140, -.060, 0), b=(0, -.056, 0), c=(.140, -.060, 0)); kam_masa(.66, 26, 0, (0, .0, .025), 55, 4)
+    studyo(HARDAL, arka=.5); tabak((-.140, 0, 0), .058); dilim_ekmek((-.140, 0, .010), 12, boy=.085); kase((0, 0, 0), .054, .040, '#5B8FB9'); pilav((0, 0, .026), .044, False, 700, .35); tabak((.140, 0, 0), .058); pt = mal('pt', hx('#D9B06A'), hx('#B98A48'), 60, puruz=.7, kab=[('gurultu', 90, .5)]); boz(kure(1, (.140, 0, .034), (.040, .029, .026), pt, 60), .003, 30); isaret(a=(-.140, -.060, 0), b=(0, -.056, 0), c=(.140, -.060, 0)); kam_masa(.62, 26, 0, (0, -.012, .025), 58, 4)
 
 @sahne('iki-tabak')
 def _():
@@ -150,13 +150,13 @@ def _():
 
 @sahne('kcal-uclu')
 def _():
-    studyo(TERRA, arka=.5); tabak((-.140, 0, 0), .058); dilim_ekmek((-.140, 0, .010), 12, boy=.085); tabak((0, 0, 0), .050); yumurta((0, 0, .008)); bardak((.140, 0, 0), 'kola', .042); isaret(a=(-.140, -.060, 0), b=(0, -.056, 0), c=(.140, -.040, 0)); kam_masa(.66, 20, 0, (0, .0, .040), 55, 3.6)
+    studyo(TERRA, arka=.5); tabak((-.140, 0, 0), .058); dilim_ekmek((-.140, 0, .010), 12, boy=.085); tabak((0, 0, 0), .050); yumurta((0, 0, .008)); bardak((.140, 0, 0), 'kola', .042); isaret(a=(-.140, -.060, 0), b=(0, -.056, 0), c=(.140, -.040, 0)); kam_masa(.62, 20, 0, (0, -.012, .040), 58, 3.6)
 
 @sahne('yogunluk-uclu')
 def _():
     studyo(ADA, 'tas', arka=.5)
     for x, k in ((-.140, '#8BC86A'), (0, '#E3D35B'), (.140, '#FCA243')): tabak((x, 0, 0), .060, '#FBF8F1', k)
-    [al(lambda: yemek.salatalik(.24), (-.140 + .024 * cos(a), .024 * sin(a), .012), .085, 0, (24, 0)) for a in np.linspace(0, 5.3, 6)]; tavuk_gogsu((0, .004, .008), 24, .70); bol(lambda: yemek.top(tatli.km('findik'), .13), (.140, 0, .010), .036, 46, .055, .5, 3); isaret(a=(-.140, -.062, 0), b=(0, -.062, 0), c=(.140, -.062, 0)); kam_masa(.66, 30, 0, (0, .0, .02), 55, 4.5)
+    [al(lambda: yemek.salatalik(.24), (-.140 + .024 * cos(a), .024 * sin(a), .012), .085, 0, (24, 0)) for a in np.linspace(0, 5.3, 6)]; tavuk_gogsu((0, .004, .008), 24, .70); bol(lambda: yemek.top(tatli.km('findik'), .13), (.140, 0, .010), .036, 46, .055, .5, 3); isaret(a=(-.140, -.062, 0), b=(0, -.062, 0), c=(.140, -.062, 0)); kam_masa(.62, 30, 0, (0, -.012, .02), 58, 4.5)
 
 @sahne('ekmek-dilim')
 def _():
@@ -233,7 +233,7 @@ def _():
 
 @sahne('gece-mutfak')
 def _():
-    studyo('#24304F', 'tas', '#8E93A0', arka=.5, pencere=False, isi=1.2); kutu((.31, .30, .3), (.30, .3, .72), mal('bd', hx('#D9DEE6'), puruz=.3, cila=.5), .02); kutu((.165, .13, .3), (.012, .06, .60), parlayan('#FFE2A8', 6), 0); tabak((-.06, 0, 0), .080, '#FBF8F1'); [al('cookie-kakaolu' if 'cookie-kakaolu' in {**Arsiv.eski, **urun.TUR} else 'biskuvi', (-.06, 0, .008), .038)]; kase((.055, .055, 0), .052, .036, '#C2694A'); al('cips-tahil', (.055, .055, .020), .028); saat((-.13, .492, .25), .085, 23, 40); kam_masa(.72, 14, 0, (.0, .02, .095), 55, 3.2, gece=True)
+    studyo('#24304F', 'tas', '#8E93A0', arka=.5, pencere=False, isi=1.2); kutu((.31, .30, .3), (.30, .3, .72), mal('bd', hx('#D9DEE6'), puruz=.3, cila=.5), .02); kutu((.165, .13, .3), (.012, .06, .60), parlayan('#FFE2A8', 6), 0); tabak((-.06, 0, 0), .080, '#FBF8F1'); [al('cookie-kakaolu' if 'cookie-kakaolu' in {**Arsiv.eski, **urun.TUR} else 'biskuvi', (-.06, 0, .008), .038)]; kase((.055, .055, 0), .052, .036, '#C2694A'); al('cips-tahil', (.055, .055, .020), .028); saat((-.13, .492, .195), .075, 23, 40); kam_masa(.72, 14, 0, (.0, .02, .095), 55, 3.2, gece=True)
 
 @sahne('sabah-kahvaltisi')
 def _():
@@ -260,7 +260,7 @@ def _():
 
 @sahne('rakam-uclu')
 def _():
-    studyo(PETROL, 'tas', arka=.5); tabak((-.140, 0, 0), .060); al('biskuvi' if 0 else 'pogaca-cikolatali', (-.140, 0, .007), .030) if 0 else simit((-.140, 0, .008), 0, .036, .010); tabak((0, 0, 0), .060); yumurta((-.016, .0, .008), 30, True); yumurta((.024, -.008, .008), -30, True); bardak((.140, 0, 0), 'su', .044); isaret(a=(-.140, -.062, 0), b=(0, -.062, 0), c=(.140, -.04, 0)); kam_masa(.66, 20, 0, (0, .0, .040), 55, 3.6)
+    studyo(PETROL, 'tas', arka=.5); tabak((-.140, 0, 0), .060); al('biskuvi' if 0 else 'pogaca-cikolatali', (-.140, 0, .007), .030) if 0 else simit((-.140, 0, .008), 0, .036, .010); tabak((0, 0, 0), .060); yumurta((-.016, .0, .008), 30, True); yumurta((.024, -.008, .008), -30, True); bardak((.140, 0, 0), 'su', .044); isaret(a=(-.140, -.062, 0), b=(0, -.062, 0), c=(.140, -.04, 0)); kam_masa(.62, 20, 0, (0, -.012, .040), 58, 3.6)
 
 @sahne('tabak-telefon')
 def _():
@@ -268,6 +268,6 @@ def _():
 
 @sahne('hosgeldin')
 def _():
-    studyo(PETROL, arka=.62); kutu((0, 0, -.001), (.01, .01, .001), m_('#000000'), 0); tabak((-.105, .02, 0), .080, '#FBF8F1', '#E0B565'); yumurta((-.130, .030, .008), 20, True); al(yemek.brokoli, (-.085, .045, .018), .085); al(yemek.cherry, (-.100, -.012, .018), .075); al(yemek.cherry, (-.075, .002, .018), .075); bardak((.135, .050, 0), 'su', .042); mezura_rulo((.040, -.070, 0), 0, .10); elma((.045, .065, 0)); L = ayakkabi('k')
-    for i, o in enumerate(L): o.scale = (.42,) * 3; o.location = (.020 + .052 * i, .185, 0); o.rotation_euler.z = rad(14 - 20 * i)
+    studyo(PETROL, arka=.62); kutu((0, 0, -.001), (.01, .01, .001), m_('#000000'), 0); tabak((-.105, .02, 0), .080, '#FBF8F1', '#E0B565'); yumurta((-.130, .030, .008), 20, True); al(yemek.brokoli, (-.085, .045, .018), .085); al(yemek.cherry, (-.100, -.012, .018), .075); al(yemek.cherry, (-.075, .002, .018), .075); bardak((.135, .050, 0), 'su', .042); mezura_rulo((.040, -.070, 0), 0, .10); elma((.205, .10, 0)); L = ayakkabi('k')
+    for i, o in enumerate(L): o.scale = (.42,) * 3; o.location = (-.03 + .058 * i, .155 + .01 * i, 0); o.rotation_euler.z = rad(34 - 16 * i)
     saksi((-.23, .22, 0), .8); defter((.19, -.03, 0), -14, .09, .12, '#C2694A'); kam_masa(.74, 24, 0, (.0, .03, .045), 55, 3.6)
