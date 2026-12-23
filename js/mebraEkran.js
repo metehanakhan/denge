@@ -738,7 +738,7 @@ function kur() {
         if (Y.sohbetIci(e.is)) { if (e.is === 'sohbetAra') aramaAc(); else if (e.is === 'temizle') await temizle(); else if (sesliAcik(store.get()) !== (e.is === 'sesli')) { if (okur?.ses) sesliDegistir(); else bildir('Bu telefonda Türkçe ses yok'); } break; }
         await kapat(); await Y.yonetAc(e); break;
       }
-      case 'bedenKartlari': B().then((m) => m.bedenAsistaniAc({ tur })); break;
+      case 'bedenKartlari': B().then((m) => m.bedenimAc({ tur })); break;
       case 'temizle': temizle(); break;
       case 'olcuAl': import('./views/vucut.js').then((m) => m.bolgeAc(e.bolge)); break;
       case 'olcuKaydet': {

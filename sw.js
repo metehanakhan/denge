@@ -9,6 +9,7 @@ const DOSYALAR = [
   './index.html',
   './manifest.webmanifest',
   './css/app.css',
+  './css/beden.css',
   './css/turkiye.css',
   './css/turkiyeGezinti.css',
   './css/bahce.css',
@@ -198,6 +199,10 @@ const DOSYALAR = [
   './js/bedenUrun.js',
   './js/bedenUrunEkran.js',
   './js/bedenTahmin.js',
+  './js/bedenEmin.js',
+  './js/bedenHesap.js',
+  './js/bedenGorsel.js',
+  './js/bedenimEkran.js',
   './js/bedenBulEkran.js',
   './js/asistanAd.js',
   './js/mebra.js',
@@ -343,7 +348,7 @@ self.addEventListener('fetch', (e) => {
   }
   // Paketli ürünlerin ortak tür görselleri (img/urun/tur/) da aynı kalıcı önbellekte; önceden indirilmez, ilk görüldüğünde girer
   if (!kartIndi) e.waitUntil(kartIndi = kartlariIndir().catch(() => { kartIndi = null; })); // ağ yoksa sonraki istekte yeniden
-  if (url.pathname.includes('/img/kart/') || url.pathname.includes('/img/yemek/') || url.pathname.includes('/img/tarif/') || url.pathname.includes('/img/urun/') || url.pathname.includes('/img/uretim/') || url.pathname.includes('/img/kategori/')) {
+  if (url.pathname.includes('/img/kart/') || url.pathname.includes('/img/yemek/') || url.pathname.includes('/img/tarif/') || url.pathname.includes('/img/urun/') || url.pathname.includes('/img/uretim/') || url.pathname.includes('/img/kategori/') || url.pathname.includes('/img/giyim/')) {
     e.respondWith(caches.open(YEMEK).then(async (c) => {
       const v = await c.match(e.request, { ignoreSearch: true });
       const ag = fetch(e.request).then((r) => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => v);

@@ -12,7 +12,8 @@ export const TURLER = [
   { id: 'takim', ad: 'Takım elbise', kisa: 'Takım', birincil: ['gogus'], ikincil: ['bel'] },
   { id: 'elbise', ad: 'Elbise', kisa: 'Elbise', birincil: ['gogus', 'bel', 'kalca'], ikincil: [], cins: 'k' },
 ];
-export const turler = (cins) => TURLER.filter((t) => !t.cins || t.cins === cins);
+const KADIN_SIRA = ['ust', 'elbise', 'pantolon', 'jean', 'gomlek', 'dis', 'takim'];
+export const turler = (cins) => (cins === 'k' ? KADIN_SIRA.map((id) => TURLER.find((t) => t.id === id)) : TURLER.filter((t) => !t.cins));
 export const turBul = (id) => TURLER.find((t) => t.id === id);
 // Bir tablonun belirleyici ölçüleri. Kadın alt giyiminde tablodaki "bel" DOĞAL beldir (en ince yer; M: göğüs 90, bel 72,
 // kalça 98): göbek hizasındaki pantolon beliyle kıyaslanırsa beden 1–2 numara büyük çıkar (docs/beden/DOGRULUK.md).

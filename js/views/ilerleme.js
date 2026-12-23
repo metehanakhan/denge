@@ -413,7 +413,7 @@ export function render(kok) {
       return;
     }
     if (kocTiklama(e, bugun)) return;
-    if (e.target.closest('[data-beden-ac]')) { import('../bedenEkran.js').then((m) => m.bedenAsistaniAc()); return; }
+    if (e.target.closest('[data-beden-ac]')) { import('../bedenEkran.js').then((m) => m.bedenimAc()); return; }
     if (e.target.closest('[data-rozet-tum]')) { rozetlerAc(); return; }
     if (e.target.closest('[data-takvim-ac]')) { takvimAc(); return; }
     if (rozetDokun(e)) return;
