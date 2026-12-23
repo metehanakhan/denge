@@ -1,0 +1,401 @@
+Attributes: Application, 0x115ad48c0, pid: 8387, label: 'Safari'
+Element subtree:
+ →Application, 0x115ad48c0, pid: 8387, label: 'Safari'
+    Window (Main), 0x115ad4a00, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x115ad4b40, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x115ad4c80, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x115ad4dc0, {{0.0, 0.0}, {402.0, 874.0}}
+          Other, 0x115ad4f00, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x115ad5040, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x115ad5180, {{0.0, 0.0}, {402.0, 874.0}}
+                Other, 0x115ad52c0, {{0.0, 0.0}, {402.0, 874.0}}
+                  Other, 0x115ad5400, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x115ad5540, {{0.0, 0.0}, {402.0, 874.0}}
+                      Other, 0x115ad5680, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'SafariWindow?View=Narrow&BarsKeptMinimized=false&UUID=0A0028C9-2431-4544-A1AA-69F6A8E54605&UsingLoweredBar=true&IsSecure=false&IsTabBarAvailable=false'
+                        Other, 0x115ad57c0, {{0.0, 0.0}, {402.0, 874.0}}
+                          Other, 0x115ad5900, {{0.0, 0.0}, {402.0, 874.0}}
+                            Other, 0x115ad5a40, {{0.0, 0.0}, {402.0, 49.0}}
+                              Other, 0x115ad5b80, {{0.0, 0.0}, {402.0, 49.0}}
+                              Other, 0x115ad5cc0, {{0.0, 0.0}, {402.0, 49.0}}
+                            Other, 0x115ad5e00, {{0.0, 0.0}, {402.0, 62.0}}
+                            ScrollView, 0x115ad5f40, {{0.0, 0.0}, {402.0, 874.0}}
+                              Other, 0x115ad6080, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'TabDocument?IsLoadedUsingDesktopUserAgent=false&InReaderMode=false&UUID=69AFE825-5FD3-40A4-994F-EDF18ED2BD9A&IsPrivate=false&IsPageLoaded=true&WebViewProcessID=8399'
+                                WebView, 0x115ad61c0, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'WebView'
+                                  WebView, 0x115ad6300, {{0.0, 0.0}, {402.0, 874.0}}
+                                    Other, 0x115ad6440, {{0.0, 0.0}, {402.0, 62.0}}
+                                    Other, 0x115ad6580, {{0.0, 0.0}, {402.0, 874.0}}
+                                    WebView, 0x115ad66c0, {{0.0, 0.0}, {402.0, 874.0}}
+                                      Other, 0x115ad6800, {{0.0, 0.0}, {402.0, 874.0}}
+                                        Other, 0x115ad6940, {{0.0, 0.0}, {402.0, 874.0}}
+                                          Other, 0x115ad6a80, {{0.0, 62.0}, {402.0, 874.0}}
+                                            Other, 0x115ad6bc0, {{0.0, 62.0}, {402.0, 2143.0}}, label: 'Kiloa', Focused
+                                              Other, 0x115ad6d00, {{0.0, 62.0}, {402.0, 110.0}}, label: 'başlık', Focused
+                                                Other, 0x115ad6e40, {{2.0, 80.0}, {384.0, 85.0}}, Focused
+                                                  Button, 0x115ad6f80, {{2.0, 80.0}, {44.0, 44.0}}, label: 'Önceki gün', Focused
+                                                  Button, 0x115ad70c0, {{42.0, 84.0}, {143.0, 36.0}}, label: 'Tarih seç: Çarşamba, 23 Aralık', Focused
+                                                  Button, 0x115ad7200, {{180.0, 80.0}, {45.0, 44.0}}, label: 'Sonraki gün', Focused, Disabled
+                                                  Other, 0x115ad7340, {{16.0, 134.0}, {370.0, 31.0}}, label: 'İyi geceler, Deniz', value: 1, Focused
+                                                    StaticText, 0x115ad7480, {{16.0, 132.0}, {258.0, 34.0}}, label: 'İyi geceler, Deniz', value: İyi geceler, Deniz, Focused
+                                                StaticText, 0x115ad75c0, {{269.0, 92.0}, {20.0, 20.0}}, label: '45', value: 45, Focused
+                                                StaticText, 0x115ad7700, {{294.0, 92.0}, {25.0, 20.0}}, label: 'gün', value: gün, Focused
+                                                Link, 0x115ad7840, {{342.0, 80.0}, {44.0, 44.0}}, label: 'Profil ve ayarlar', Focused
+                                              Other, 0x115ad7980, {{0.0, 172.0}, {402.0, 2033.0}}, label: 'ana içerik', Focused
+                                                Other, 0x115ad7ac0, {{16.0, 188.0}, {378.0, 10.0}}, Focused
+                                                Other, 0x115ad7c00, {{16.0, 275.0}, {370.0, 1014.0}}, Focused
+                                                  Button, 0x115ad7d40, {{111.0, 275.0}, {180.0, 113.0}}, label: '927 kcal kaldı. Asistana sor: Kaç kalorim kaldı?', Focused
+                                                  StaticText, 0x115ad7e80, {{47.0, 407.0}, {60.0, 27.0}}, label: '1.063', value: 1.063, Focused
+                                                  StaticText, 0x115ad3340, {{61.0, 437.0}, {31.0, 16.0}}, label: 'yedin', value: yedin, Focused
+                                                  StaticText, 0x115ad03c0, {{295.0, 407.0}, {60.0, 27.0}}, label: '1.990', value: 1.990, Focused
+                                                  StaticText, 0x115ae8000, {{304.0, 437.0}, {43.0, 16.0}}, label: 'hedefin', value: hedefin, Focused
+                                                  Button, 0x115ae8140, {{16.0, 466.0}, {52.0, 128.0}}, label: 'Sabah aç karnına tartıl: tamam', Focused
+                                                  Button, 0x115ae8280, {{76.0, 466.0}, {250.0, 128.0}}, label: 'Bugünün görevi 1/3 tamam Su hedefini tamamla', Focused
+                                                  Switch, 0x115ae83c0, {{272.0, 480.0}, {40.0, 40.0}}, label: 'Su hedefini tamamla: tamamlandı olarak işaretle', value: 0, Focused
+                                                  Button, 0x115ae8500, {{334.0, 466.0}, {52.0, 128.0}}, label: 'Sonra: Günlük kalori hedefini aşma', Focused
+                                                  Button, 0x115ae8640, {{16.0, 606.0}, {179.0, 212.0}}, label: 'Adım ayrıntısı', Focused
+                                                  StaticText, 0x115ae8780, {{264.0, 630.0}, {16.0, 18.0}}, label: 'Su', value: Su, Focused
+                                                  Other, 0x115ae88c0, {{224.0, 665.0}, {145.0, 42.0}}, Focused
+                                                    StaticText, 0x115ae8a00, {{224.0, 665.0}, {51.0, 42.0}}, label: '1,5', value: 1,5, Focused
+                                                    StaticText, 0x115ae8b40, {{277.0, 684.0}, {44.0, 17.0}}, label: '/ 3,1 L', value: / 3,1 L, Focused
+                                                  Button, 0x115ae8c80, {{224.0, 731.0}, {9.0, 22.0}}, label: '1. bardak', Focused
+                                                  Button, 0x115ae8dc0, {{235.0, 731.0}, {9.0, 22.0}}, label: '2. bardak', Focused
+                                                  Button, 0x115ae8f00, {{246.0, 731.0}, {10.0, 22.0}}, label: '3. bardak', Focused
+                                                  Button, 0x115ae9040, {{258.0, 731.0}, {9.0, 22.0}}, label: '4. bardak', Focused
+                                                  Button, 0x115ae9180, {{269.0, 731.0}, {9.0, 22.0}}, label: '5. bardak', Focused
+                                                  Button, 0x115ae92c0, {{280.0, 731.0}, {10.0, 22.0}}, label: '6. bardak', Focused
+                                                  Button, 0x115ae9400, {{292.0, 731.0}, {9.0, 22.0}}, label: '7. bardak', Focused
+                                                  Button, 0x115ae9540, {{303.0, 731.0}, {10.0, 22.0}}, label: '8. bardak', Focused
+                                                  Button, 0x115ae9680, {{315.0, 731.0}, {9.0, 22.0}}, label: '9. bardak', Focused
+                                                  Button, 0x115ae97c0, {{326.0, 731.0}, {9.0, 22.0}}, label: '10. bardak', Focused
+                                                  Button, 0x115ae9900, {{337.0, 731.0}, {10.0, 22.0}}, label: '11. bardak', Focused
+                                                  Button, 0x115ae9a40, {{349.0, 731.0}, {9.0, 22.0}}, label: '12. bardak', Focused
+                                                  Button, 0x115ae9b80, {{360.0, 731.0}, {10.0, 22.0}}, label: '13. bardak', Focused
+                                                  Button, 0x115ae9cc0, {{224.0, 767.0}, {34.0, 34.0}}, label: 'Su ayarları: bardak boyu ve günlük hedef', Focused
+                                                  Button, 0x115ae9e00, {{295.0, 767.0}, {34.0, 34.0}}, label: 'Bir bardak geri al', Focused
+                                                  Button, 0x115ae9f40, {{335.0, 767.0}, {34.0, 34.0}}, label: 'Bir bardak su ekle', Focused
+                                                  Other, 0x115aea080, {{16.0, 830.0}, {370.0, 66.0}}, label: 'Asistan önerisi, bölge', Focused
+                                                    Button, 0x115aea1c0, {{25.0, 841.0}, {44.0, 44.0}}, label: 'Mebran: sohbeti aç', Focused
+                                                    StaticText, 0x115aea300, {{77.0, 843.0}, {46.0, 17.0}}, label: 'Mebran', value: Mebran, Focused
+                                                    StaticText, 0x115aea440, {{77.0, 860.0}, {103.0, 22.0}}, label: 'Su içme vakti.', value: Su içme vakti., Focused
+                                                    Button, 0x115aea580, {{222.0, 841.0}, {154.0, 44.0}}, label: 'Suyum ne durumda?', Focused
+                                                  Other, 0x115aea6c0, {{35.0, 917.0}, {104.0, 44.0}}, label: 'Protein. Asistana sor: Protein nereden alırım?', value: 2, Focused
+                                                    Button, 0x115aea800, {{35.0, 917.0}, {104.0, 44.0}}, label: 'Protein. Asistana sor: Protein nereden alırım?', value: 2, Focused
+                                                  StaticText, 0x115aea940, {{290.0, 927.0}, {23.0, 24.0}}, label: '54', value: 54, Focused
+                                                  StaticText, 0x115aeaa80, {{312.0, 930.0}, {55.0, 20.0}}, label: '/ 142 g', value:  / 142 g, Focused
+                                                  Image, 0x115aeabc0, {{35.0, 963.0}, {332.0, 10.0}}, label: '54 / 142 g protein', Focused
+                                                  StaticText, 0x115aead00, {{49.0, 992.0}, {80.0, 17.0}}, label: 'Karbonhidrat', value: Karbonhidrat, Focused
+                                                  StaticText, 0x115aeae40, {{35.0, 1013.0}, {26.0, 17.0}}, label: '135', value: 135, Focused
+                                                  StaticText, 0x115aeaf80, {{60.0, 1015.0}, {44.0, 15.0}}, label: '/ 216 g', value:  / 216 g, Focused
+                                                  StaticText, 0x115aeb0c0, {{225.0, 992.0}, {23.0, 17.0}}, label: 'Yağ', value: Yağ, Focused
+                                                  StaticText, 0x115aeb200, {{211.0, 1013.0}, {18.0, 17.0}}, label: '36', value: 36, Focused
+                                                  StaticText, 0x115aeb340, {{228.0, 1015.0}, {36.0, 15.0}}, label: '/ 62 g', value:  / 62 g, Focused
+                                                  Other, 0x115aeb480, {{35.0, 1089.0}, {76.0, 44.0}}, label: 'Kilo. Asistana sor: Kilom nasıl gidiyor?', value: 2, Focused
+                                                    Button, 0x115aeb5c0, {{35.0, 1089.0}, {76.0, 44.0}}, label: 'Kilo. Asistana sor: Kilom nasıl gidiyor?', value: 2, Focused
+                                                  Link, 0x115aeb700, {{331.0, 1089.0}, {44.0, 44.0}}, label: 'Kilo grafiği', Focused
+                                                  Other, 0x115aeb840, {{35.0, 1165.0}, {142.0, 58.0}}, Focused
+                                                    StaticText, 0x115aeb980, {{35.0, 1165.0}, {125.0, 58.0}}, label: '106,5', value: 106,5, Focused
+                                                    StaticText, 0x115aebac0, {{163.0, 1195.0}, {15.0, 18.0}}, label: 'kg', value: kg, Focused
+                                                  StaticText, 0x115aebc00, {{35.0, 1223.0}, {85.0, 17.0}}, label: 'trend 107,7 kg', value: trend 107,7 kg, Focused
+                                                  StaticText, 0x115aebd40, {{262.0, 1140.0}, {96.0, 16.0}}, label: '−0,9 kg bu hafta', value: −0,9 kg bu hafta, Focused
+                                                  Image, 0x115aebe80, {{189.0, 1167.0}, {178.0, 74.0}}, label: 'Son 30 gün: Tartılar ve trend; trend 111,7 kg'dan 107,7 kg'a', Focused
+                                                  Button, 0x115b10000, {{35.0, 1252.0}, {102.0, 37.0}}, label: 'Bugünkü tartı 106,5 kg, düzenle', Focused
+                                                Other, 0x115b10140, {{16.0, 1331.0}, {378.0, 682.0}}, Focused
+                                                  Other, 0x115b10280, {{16.0, 1340.0}, {66.0, 25.0}}, label: 'Öğünler', value: 2, Focused
+                                                    StaticText, 0x115b103c0, {{16.0, 1340.0}, {67.0, 25.0}}, label: 'Öğünler', value: Öğünler, Focused
+                                                  Link, 0x115b10500, {{350.0, 1331.0}, {44.0, 45.0}}, label: 'Bütün öğünler', Focused
+                                                  Link, 0x115b10640, {{33.0, 1397.0}, {60.0, 22.0}}, label: 'Kahvaltı', Focused
+                                                    StaticText, 0x115b10780, {{33.0, 1397.0}, {60.0, 22.0}}, label: 'Kahvaltı', value: Kahvaltı, Focused
+                                                  StaticText, 0x115b108c0, {{251.0, 1393.0}, {45.0, 30.0}}, label: '371', value: 371, Focused
+                                                  StaticText, 0x115b10a00, {{297.0, 1403.0}, {24.0, 17.0}}, label: 'kcal', value: kcal, Focused
+                                                  Button, 0x115b10b40, {{333.0, 1388.0}, {40.0, 41.0}}, label: 'Kahvaltı ekle', Focused
+                                                  Link, 0x115b10c80, {{33.0, 1466.0}, {35.0, 22.0}}, label: 'Öğle', Focused
+                                                    StaticText, 0x115b10dc0, {{33.0, 1466.0}, {35.0, 22.0}}, label: 'Öğle', value: Öğle, Focused
+                                                  StaticText, 0x115b10f00, {{251.0, 1462.0}, {45.0, 30.0}}, label: '690', value: 690, Focused
+                                                  StaticText, 0x115b11040, {{297.0, 1472.0}, {24.0, 17.0}}, label: 'kcal', value: kcal, Focused
+                                                  Button, 0x115b11180, {{333.0, 1457.0}, {40.0, 41.0}}, label: 'Öğle ekle', Focused
+                                                  StaticText, 0x115b112c0, {{33.0, 1527.0}, {51.0, 22.0}}, label: 'Akşam', value: Akşam, Focused
+                                                  Button, 0x115b11400, {{33.0, 1554.0}, {156.0, 33.0}}, label: 'Akşam: dünkü öğünü ekle, 713 kcal', Focused
+                                                  Button, 0x115b11540, {{333.0, 1536.0}, {40.0, 41.0}}, label: 'Akşam ekle', Focused
+                                                  StaticText, 0x115b11680, {{33.0, 1616.0}, {69.0, 22.0}}, label: 'Ara öğün', value: Ara öğün, Focused
+                                                  Button, 0x115b117c0, {{33.0, 1643.0}, {138.0, 33.0}}, label: 'Ara öğün: dünkü öğünü ekle, 205 kcal', Focused
+                                                  Button, 0x115b11900, {{333.0, 1625.0}, {40.0, 41.0}}, label: 'Ara öğün ekle', Focused
+                                                  Button, 0x115b11a40, {{16.0, 1702.0}, {370.0, 75.0}}, label: 'Harcaman artık ölçülüyor: ayrıntıyı aç', Focused
+                                                  StaticText, 0x115b11b80, {{61.0, 1810.0}, {27.0, 20.0}}, label: 'Çay', value: Çay, Focused
+                                                  Button, 0x115b11cc0, {{35.0, 1845.0}, {44.0, 45.0}}, label: 'Bir çay eksilt', Focused
+                                                  StaticText, 0x115b11e00, {{88.0, 1853.0}, {14.0, 28.0}}, label: '2', value: 2, Focused
+                                                  StaticText, 0x115b11f40, {{103.0, 1862.0}, {37.0, 16.0}}, label: 'bardak', value: bardak, Focused
+                                                  Button, 0x115b12080, {{148.0, 1845.0}, {45.0, 45.0}}, label: 'Bir çay ekle', Focused
+                                                  StaticText, 0x115b121c0, {{235.0, 1810.0}, {39.0, 20.0}}, label: 'Şeker', value: Şeker, Focused
+                                                  Button, 0x115b12300, {{209.0, 1845.0}, {44.0, 45.0}}, label: 'Bir küp şeker eksilt', Focused
+                                                  StaticText, 0x115b12440, {{270.0, 1853.0}, {15.0, 28.0}}, label: '0', value: 0, Focused
+                                                  StaticText, 0x115b12580, {{286.0, 1862.0}, {20.0, 16.0}}, label: 'küp', value: küp, Focused
+                                                  Button, 0x115b126c0, {{323.0, 1845.0}, {44.0, 45.0}}, label: 'Bir küp şeker ekle', Focused
+                                                  StaticText, 0x115b12800, {{61.0, 1904.0}, {44.0, 20.0}}, label: 'Ekmek', value: Ekmek, Focused
+                                                  Button, 0x115b12940, {{33.0, 1932.0}, {96.0, 27.0}}, label: 'Ekmek türünü değiştir', Focused
+                                                  Button, 0x115b12a80, {{35.0, 1968.0}, {44.0, 45.0}}, label: 'Bir dilim ekmek eksilt', Focused
+                                                  StaticText, 0x115b12bc0, {{94.0, 1976.0}, {14.0, 28.0}}, label: '0', value: 0, Focused
+                                                  StaticText, 0x115b12d00, {{109.0, 1985.0}, {25.0, 16.0}}, label: 'dilim', value: dilim, Focused
+                                                  Button, 0x115b12e40, {{149.0, 1968.0}, {44.0, 45.0}}, label: 'Bir dilim ekmek ekle', Focused
+                                                  StaticText, 0x115b12f80, {{235.0, 1904.0}, {108.0, 20.0}}, label: 'Sebze ve meyve', value: Sebze ve meyve, Focused
+                                                  Other, 0x115b130c0, {{207.0, 1932.0}, {22.0, 19.0}}, label: '3 / 5 porsiyon', Focused
+                                                    StaticText, 0x115b13200, {{207.0, 1933.0}, {22.0, 17.0}}, label: '3/5', value: 3/5, Focused
+                                                  Button, 0x115b13340, {{207.0, 1967.0}, {26.0, 27.0}}, label: '1. porsiyon', Focused
+                                                  Button, 0x115b13480, {{241.0, 1967.0}, {26.0, 27.0}}, label: '2. porsiyon', Focused
+                                                  Button, 0x115b135c0, {{275.0, 1967.0}, {26.0, 27.0}}, label: '3. porsiyon', Focused
+                                                  Button, 0x115b13700, {{309.0, 1967.0}, {26.0, 27.0}}, label: '4. porsiyon', Focused
+                                                  Button, 0x115b13840, {{343.0, 1967.0}, {26.0, 27.0}}, label: '5. porsiyon', Focused
+                                              Other, 0x115b13980, {{12.0, 694.0}, {378.0, 70.0}}, label: 'Ana menü, dolaşma', Focused
+                                                Link, 0x115b13ac0, {{34.0, 737.0}, {34.0, 16.0}}, label: 'Bugün', Focused
+                                                  StaticText, 0x115b13c00, {{34.0, 737.0}, {34.0, 16.0}}, label: 'Bugün', value: Bugün, Focused
+                                                Link, 0x115b13d40, {{106.0, 737.0}, {42.0, 16.0}}, label: 'Öğünler', Focused
+                                                  StaticText, 0x115b13e80, {{106.0, 737.0}, {42.0, 16.0}}, label: 'Öğünler', value: Öğünler, Focused
+                                                Button, 0x115b18000, {{173.0, 701.0}, {56.0, 56.0}}, label: 'Hızlı ekle: öğün, su, tartı, ölçü', Focused
+                                                Link, 0x115b18140, {{254.0, 737.0}, {42.0, 16.0}}, label: 'İlerleme', Focused
+                                                  StaticText, 0x115b18280, {{254.0, 737.0}, {42.0, 16.0}}, label: 'İlerleme', value: İlerleme, Focused
+                                                Link, 0x115b183c0, {{334.0, 737.0}, {34.0, 16.0}}, label: 'Ölçüm', Focused
+                                                  StaticText, 0x115b18500, {{334.0, 737.0}, {34.0, 16.0}}, label: 'Ölçüm', value: Ölçüm, Focused
+                                              Other, 0x115b18640, {{0.0, 119.0}, {402.0, 658.0}}, label: 'Kiloa’yı ana ekranına ekle, web sorgu kutusu', Focused
+                                                Other, 0x115b18780, {{1.0, 131.0}, {400.0, 63.0}}, label: 'bölüm başlığı', Focused
+                                                  Other, 0x115b188c0, {{25.0, 148.0}, {316.0, 30.0}}, label: 'Kiloa’yı ana ekranına ekle', value: 2, Focused
+                                                    StaticText, 0x115b18a00, {{25.0, 148.0}, {256.0, 30.0}}, label: 'Kiloa’yı ana ekranına ekle', value: Kiloa’yı ana ekran..., Focused
+                                                  Button, 0x115b18b40, {{349.0, 145.0}, {36.0, 37.0}}, label: 'Kapat', Focused
+                                                Other, 0x115b18c80, {{25.0, 405.0}, {352.0, 26.0}}, Focused
+                                                  StaticText, 0x115b18dc0, {{64.0, 406.0}, {274.0, 24.0}}, label: 'Tam ekran açılır, internetsiz çalışır.', value: Tam ekran açılır, ..., Focused
+                                                Button, 0x115b18f00, {{25.0, 442.0}, {352.0, 76.0}}, label: 'Kayıtların kopyalandı Şimdi aşağıdaki adımlara geç', Focused
+                                                Other, 0x115b19040, {{25.0, 533.0}, {352.0, 218.0}}, Focused
+                                                  Other, 0x115b19180, {{26.0, 534.0}, {350.0, 69.0}}, Focused
+                                                    Other, 0x115b192c0, {{94.0, 547.0}, {266.0, 43.0}}, Focused
+                                                      StaticText, 0x115b19400, {{94.0, 547.0}, {83.0, 22.0}}, label: 'Sağ alttaki', value: Sağ alttaki , Focused
+                                                      StaticText, 0x115b19540, {{176.0, 547.0}, {18.0, 22.0}}, label: '•••', value: •••, Focused
+                                                      StaticText, 0x115b19680, {{94.0, 547.0}, {185.0, 43.0}}, label: 'düğmesine dokun,', value:  düğmesine dokun, , Focused
+                                                      StaticText, 0x115b197c0, {{148.0, 568.0}, {50.0, 22.0}}, label: 'Paylaş', value: Paylaş, Focused
+                                                      StaticText, 0x115b19900, {{197.0, 568.0}, {39.0, 22.0}}, label: '’ı seç', value: ’ı seç, Focused
+                                                  Other, 0x115b19a40, {{26.0, 602.0}, {350.0, 84.0}}, Focused
+                                                    StaticText, 0x115b19b80, {{94.0, 615.0}, {123.0, 22.0}}, label: 'Ana Ekrana Ekle', value: Ana Ekrana Ekle, Focused
+                                                    StaticText, 0x115b19cc0, {{216.0, 615.0}, {48.0, 22.0}}, label: '’yi seç', value: ’yi seç, Focused
+                                                    StaticText, 0x115b19e00, {{94.0, 635.0}, {135.0, 38.0}}, label: 'Görünmüyorsa önce Daha Fazla’ya dokun', value: Görünmüyorsa önce ..., Focused
+                                                  Other, 0x115b19f40, {{26.0, 685.0}, {350.0, 65.0}}, Focused
+                                                    Other, 0x115b1a080, {{94.0, 706.0}, {105.0, 22.0}}, Focused
+                                                      StaticText, 0x115b1a1c0, {{94.0, 706.0}, {32.0, 22.0}}, label: 'Ekle', value: Ekle, Focused
+                                                      StaticText, 0x115b1a300, {{125.0, 706.0}, {74.0, 22.0}}, label: '’ye dokun', value: ’ye dokun, Focused
+                                                Button, 0x115b1a440, {{118.0, 762.0}, {166.0, 45.0}}, label: 'Şimdilik burada kalayım', Focused
+                                    Other, 0x115b1a580, {{0.0, 0.0}, {402.0, 874.0}}
+                                    Other, 0x115b1a6c0, {{0.0, 776.0}, {402.0, 98.0}}
+                                    Other, 0x115b1a800, {{369.0, 62.0}, {30.0, 750.0}}, label: 'Düşey sarma çubuğu, 4 sayfa', value: %0
+                                      Other, 0x115b1a940, {{396.0, 65.0}, {3.0, 744.0}}
+                                    Other, 0x115b1aa80, {{62.0, 841.0}, {278.0, 30.0}}, label: 'Yatay sarma çubuğu, 1 sayfa', value: %0
+                                      Other, 0x115b1abc0, {{65.0, 868.0}, {272.0, 3.0}}
+                                    Other, 0x115b1ad00, {{369.0, 62.0}, {30.0, 750.0}}, label: 'Düşey sarma çubuğu, 4 sayfa', value: %0
+                                      Other, 0x115b1ae40, {{396.0, 65.0}, {3.0, 744.0}}
+                                    Other, 0x115b1af80, {{62.0, 841.0}, {278.0, 30.0}}, label: 'Yatay sarma çubuğu, 1 sayfa', value: %0
+                                      Other, 0x115b1b0c0, {{65.0, 868.0}, {272.0, 3.0}}
+                              Other, 0x115b1b200, {{62.0, 841.0}, {278.0, 30.0}}, label: 'Yatay sarma çubuğu, 1 sayfa', value: %0
+                                Other, 0x115b1b340, {{59.0, 868.0}, {284.0, 3.0}}
+                              Other, 0x115b1b480, {{62.0, 841.0}, {278.0, 30.0}}, label: 'Yatay sarma çubuğu, 1 sayfa', value: %0
+                                Other, 0x115b1b5c0, {{59.0, 868.0}, {284.0, 3.0}}
+                        Other, 0x115b1b700, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'CapsuleViewController'
+                          Other, 0x115b1b840, {{0.0, 776.0}, {402.0, 98.0}}
+                            Other, 0x115b1b980, {{0.0, 776.0}, {402.0, 98.0}}
+                              Other, 0x115b1bac0, {{0.0, 776.0}, {402.0, 98.0}}
+                                Other, 0x115b1bc00, {{0.0, 776.0}, {402.0, 98.0}}
+                                  Other, 0x115b1bd40, {{0.0, 776.0}, {402.0, 98.0}}
+                                    Other, 0x115b1be80, {{0.0, 776.0}, {402.0, 98.0}}
+                                      Other, 0x115b24000, {{0.0, 776.0}, {402.0, 98.0}}
+                                  Other, 0x115b24140, {{0.0, 776.0}, {402.0, 98.0}}
+                                    Other, 0x115b24280, {{0.0, 776.0}, {402.0, 98.0}}
+                            Other, 0x115b243c0, {{34.0, 792.0}, {48.0, 48.0}}
+                              Other, 0x115b24500, {{34.0, 792.0}, {48.0, 48.0}}
+                                Button, 0x115b24640, {{34.0, 792.0}, {48.0, 48.0}}, identifier: 'BackButton', label: 'Geri'
+                            Other, 0x115b24780, {{90.0, 792.0}, {222.0, 48.0}}
+                              Other, 0x115b248c0, {{90.0, 792.0}, {222.0, 48.0}}
+                                Other, 0x115b24a00, {{90.0, 792.0}, {222.0, 48.0}}
+                                  Other, 0x115b24b40, {{90.0, 792.0}, {222.0, 48.0}}, identifier: 'CapsuleNavigationBar?isSelected=true&isDistractionControlOverlayUp=false', Selected
+                                    Button, 0x115b24c80, {{94.0, 796.0}, {40.0, 40.0}}, identifier: 'PageFormatMenuButton', label: 'Sayfa Menüsü'
+                                      StaticText, 0x115b24dc0, {{94.0, 796.0}, {0.0, 0.0}}
+                                    TextField, 0x115b24f00, {{165.7, 806.0}, {71.0, 20.3}}, identifier: 'TabBarItemTitle', label: 'Adres', value: ‎localhost
+                                    Button, 0x115b25040, {{281.3, 805.7}, {17.7, 21.0}}, identifier: 'ReloadButton', label: 'yenile'
+                            Other, 0x115b25180, {{320.0, 792.0}, {48.0, 48.0}}
+                              Other, 0x115b252c0, {{320.0, 792.0}, {48.0, 48.0}}
+                                Button, 0x115b25400, {{320.0, 792.0}, {48.0, 48.0}}, identifier: 'MoreMenuButton', label: 'Daha Fazla'
+                  Other, 0x115b25540, {{0.0, 0.0}, {402.0, 874.0}}
+                    Other, 0x115b25680, {{0.0, 0.0}, {402.0, 874.0}}
+            Other, 0x115b257c0, {{0.0, 0.0}, {402.0, 874.0}}
+              Other, 0x115b25900, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x115b25a40, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x115b25b80, {{0.0, 0.0}, {402.0, 874.0}}, identifier: 'PopoverDismissRegion', label: 'açılır pencereyi kapat'
+        Popover, 0x115b25cc0, {{0.0, 63.0}, {402.0, 811.0}}
+          Image, 0x115b25e00, {{-150.0, -87.0}, {702.0, 1111.0}}
+          Other, 0x115b25f40, {{0.0, 63.0}, {402.0, 811.0}}
+            Other, 0x115b26080, {{0.0, 63.0}, {402.0, 811.0}}
+              Other, 0x115b261c0, {{0.0, 63.0}, {402.0, 811.0}}
+                Other, 0x115b26300, {{0.0, 63.0}, {402.0, 811.0}}
+                  Other, 0x115b26440, {{0.0, 63.0}, {402.0, 811.0}}
+                    Other, 0x115b26580, {{0.0, 63.0}, {402.0, 811.0}}
+                      Other, 0x115b266c0, {{0.0, 63.0}, {0.0, 0.0}}
+                        Other, 0x115b26800, {{0.0, 63.0}, {402.0, 811.0}}
+                          Other, 0x115b26940, {{0.0, 63.0}, {402.0, 811.0}}
+                            Other, 0x115b26a80, {{0.0, 63.0}, {402.0, 811.0}}
+                              Other, 0x115b26bc0, {{0.0, 63.0}, {402.0, 811.0}}
+            Other, 0x115b26d00, {{0.0, 63.0}, {402.0, 811.0}}
+              Other, 0x115b26e40, {{0.0, 63.0}, {402.0, 811.0}}, identifier: 'ActivityListView'
+                Other, 0x115b26f80, {{0.0, 63.0}, {402.0, 811.0}}
+                Other, 0x115b270c0, {{0.0, 63.0}, {402.0, 811.0}}, identifier: 'ShareSheet.RemoteContainerView'
+                  Other, 0x115b27200, {{0.0, 63.0}, {402.0, 811.0}}
+                    Other, 0x115b27340, {{0.0, 63.0}, {402.0, 811.0}}
+                      Other, 0x115b27480, {{0.0, 63.0}, {402.0, 811.0}}
+                        Other, 0x115b275c0, {{0.0, 63.0}, {402.0, 811.0}}
+                          Other, 0x115b27700, {{0.0, 63.0}, {402.0, 811.0}}
+                            Other, 0x115b27840, {{0.0, 63.0}, {402.0, 811.0}}
+                              Other, 0x115b27980, {{0.0, 63.0}, {402.0, 811.0}}
+                                Other, 0x115b27ac0, {{0.0, 63.0}, {402.0, 811.0}}
+                                  NavigationBar, 0x115b27c00, {{0.0, 73.0}, {402.0, 119.0}}, identifier: 'Kiloa'
+                                    Other, 0x115b27d40, {{107.0, 91.0}, {220.0, 18.0}}, identifier: 'LP.CaptionBar.TopCaption', label: 'Kiloa'
+                                    Button, 0x115b27e80, {{346.0, 77.0}, {36.0, 36.0}}, identifier: 'header.closeButton', label: 'Kapat'
+                                    Image, 0x115b28000, {{44.0, 107.0}, {32.0, 32.0}}
+                                    Other, 0x115b28140, {{107.0, 109.0}, {220.0, 20.0}}, identifier: 'LP.CaptionBar.BottomCaption', label: 'localhost'
+                                    Button, 0x115b28280, {{107.0, 140.0}, {114.0, 36.0}}, label: 'Seçenekler '
+                                      StaticText, 0x115b283c0, {{119.0, 147.7}, {90.0, 20.3}}, label: 'Seçenekler '
+                                  Other, 0x115b28500, {{0.0, 63.0}, {402.0, 811.0}}
+                                    Other, 0x115b28640, {{0.0, 63.0}, {402.0, 811.0}}
+                                      Other, 0x115b28780, {{0.0, 63.0}, {402.0, 811.0}}, identifier: 'shareSheet.activity.contentView'
+                                        CollectionView, 0x115b288c0, {{0.0, 63.0}, {402.0, 811.0}}, identifier: 'activityCollectionView'
+                                          Other, 0x115b28a00, {{0.0, 63.0}, {402.0, 811.0}}
+                                            Other, 0x115b28b40, {{0.0, 63.0}, {402.0, 183.8}}
+                                          Other, 0x115b28c80, {{0.0, 63.0}, {402.0, 811.0}}
+                                          ScrollView, 0x115b28dc0, {{22.0, 192.0}, {358.0, 123.0}}
+                                            Cell, 0x115b28f00, {{22.0, 192.0}, {82.0, 122.3}}, identifier: 'shareCell', label: 'News'
+                                              Other, 0x115b29040, {{22.0, 192.0}, {82.0, 122.3}}
+                                                Other, 0x115b29180, {{22.0, 284.0}, {82.0, 14.3}}
+                                                  StaticText, 0x115b292c0, {{22.0, 284.0}, {82.0, 14.3}}, identifier: 'cellTitleLabel', label: 'News'
+                                                  StaticText, 0x115b29400, {{22.0, 284.0}, {32.7, 30.3}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                  Other, 0x115b29540, {{22.0, 284.0}, {82.0, 14.3}}
+                                                Image, 0x115b29680, {{29.0, 208.0}, {68.0, 68.0}}, identifier: 'activityImageView'
+                                            Cell, 0x115b297c0, {{114.0, 192.0}, {82.0, 122.3}}, identifier: 'shareCell', label: 'Anımsatıcılar'
+                                              Other, 0x115b29900, {{114.0, 192.0}, {82.0, 122.3}}
+                                                Other, 0x115b29a40, {{114.0, 284.0}, {82.0, 14.3}}
+                                                  StaticText, 0x115b29b80, {{114.0, 284.0}, {82.0, 14.3}}, identifier: 'cellTitleLabel', label: 'Anımsatıcılar'
+                                                  StaticText, 0x115b29cc0, {{114.0, 284.0}, {32.7, 30.3}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                  Other, 0x115b29e00, {{114.0, 284.0}, {82.0, 14.3}}
+                                                Image, 0x115b29f40, {{121.0, 208.0}, {68.0, 68.0}}, identifier: 'activityImageView'
+                                            Cell, 0x115b2a080, {{206.0, 192.0}, {82.0, 122.3}}, identifier: 'shareCell', label: 'Daha Fazla'
+                                              Other, 0x115b2a1c0, {{206.0, 192.0}, {82.0, 122.3}}
+                                                Other, 0x115b2a300, {{206.0, 284.0}, {82.0, 14.3}}
+                                                  StaticText, 0x115b2a440, {{206.0, 284.0}, {82.0, 14.3}}, identifier: 'cellTitleLabel', label: 'Daha Fazla'
+                                                  StaticText, 0x115b2a580, {{206.0, 284.0}, {32.7, 30.3}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                  Other, 0x115b2a6c0, {{206.0, 284.0}, {82.0, 14.3}}
+                                                Image, 0x115b2a800, {{213.0, 208.0}, {68.0, 68.0}}, identifier: 'activityImageView'
+                                          ScrollView, 0x115b2a940, {{22.0, 316.0}, {358.0, 138.3}}
+                                            Cell, 0x115b2aa80, {{22.0, 316.0}, {82.0, 138.3}}, identifier: 'actionGroupCell', label: 'Kopyala'
+                                              Other, 0x115b2abc0, {{22.0, 316.0}, {82.0, 138.3}}
+                                                Other, 0x115b2ad00, {{22.0, 408.0}, {82.0, 14.3}}
+                                                  StaticText, 0x115b2ae40, {{22.0, 408.0}, {82.0, 14.3}}, identifier: 'cellTitleLabel', label: 'Kopyala'
+                                                  StaticText, 0x115b2af80, {{22.0, 408.0}, {32.7, 30.3}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                  Other, 0x115b2b0c0, {{22.0, 408.0}, {82.0, 14.3}}
+                                                Other, 0x115b2b200, {{28.0, 332.0}, {70.0, 70.0}}
+                                                Image, 0x115b2b340, {{47.0, 348.7}, {32.0, 36.7}}, identifier: 'activityImageView', label: 'kopyala'
+                                            Cell, 0x115b2b480, {{114.0, 316.0}, {82.0, 138.3}}, identifier: 'actionGroupCell', label: 'Şuraya Ekle: Yer İşaretleri'
+                                              Other, 0x115b2b5c0, {{114.0, 316.0}, {82.0, 138.3}}
+                                                Other, 0x115b2b700, {{114.0, 408.0}, {82.0, 30.3}}
+                                                  StaticText, 0x115b2b840, {{114.0, 408.0}, {82.0, 30.3}}, identifier: 'cellTitleLabel', label: 'Şuraya Ekle: Yer İşaretleri'
+                                                  StaticText, 0x115b2b980, {{114.0, 408.0}, {32.7, 30.3}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                  Other, 0x115b2bac0, {{114.0, 408.0}, {82.0, 30.3}}
+                                                Other, 0x115b2bc00, {{120.0, 332.0}, {70.0, 70.0}}
+                                                Image, 0x115b2bd40, {{139.0, 351.0}, {32.0, 32.0}}, identifier: 'activityImageView', label: 'yer işareti'
+                                            Cell, 0x115b2be80, {{206.0, 316.0}, {82.0, 138.3}}, identifier: 'actionGroupCell', label: 'Okuma Listesine Ekle'
+                                              Other, 0x115ba8000, {{206.0, 316.0}, {82.0, 138.3}}
+                                                Other, 0x115ba8140, {{206.0, 408.0}, {82.0, 30.3}}
+                                                  StaticText, 0x115ba8280, {{206.0, 408.0}, {82.0, 30.3}}, identifier: 'cellTitleLabel', label: 'Okuma Listesine Ekle'
+                                                  StaticText, 0x115ba83c0, {{206.0, 408.0}, {32.7, 30.3}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                  Other, 0x115ba8500, {{206.0, 408.0}, {82.0, 30.3}}
+                                                Other, 0x115ba8640, {{212.0, 332.0}, {70.0, 70.0}}
+                                                Image, 0x115ba8780, {{231.0, 356.3}, {32.0, 21.0}}, identifier: 'activityImageView', label: 'okuma listesi'
+                                            Cell, 0x115ba88c0, {{298.0, 316.0}, {82.0, 138.3}}, identifier: 'actionGroupCell', label: 'Daha Az Görüntüle'
+                                              Other, 0x115ba8a00, {{298.0, 316.0}, {82.0, 138.3}}
+                                                Other, 0x115ba8b40, {{298.0, 408.0}, {82.0, 30.3}}
+                                                  StaticText, 0x115ba8c80, {{298.0, 408.0}, {82.0, 30.3}}, identifier: 'cellTitleLabel', label: 'Daha Az Görüntüle'
+                                                  StaticText, 0x115ba8dc0, {{298.0, 408.0}, {32.7, 30.3}}, identifier: 'cellTitleLabel', label: 'Apple Inc'
+                                                  Other, 0x115ba8f00, {{298.0, 408.0}, {82.0, 30.3}}
+                                                Other, 0x115ba9040, {{304.0, 332.0}, {70.0, 70.0}}
+                                                Image, 0x115ba9180, {{323.0, 357.7}, {32.0, 17.7}}, identifier: 'activityImageView', label: 'yukarı git'
+                                          Other, 0x115ba92c0, {{28.0, 315.0}, {346.0, 1.0}}, identifier: 'collectionView.footerView'
+                                          Cell, 0x115ba9400, {{16.0, 464.3}, {370.0, 50.3}}, identifier: 'actionGroupCell', label: 'Yer İşaretini Şuraya Ekle…'
+                                            Other, 0x115ba9540, {{16.0, 464.3}, {370.0, 50.3}}
+                                              Other, 0x115ba9680, {{16.0, 464.3}, {370.0, 50.3}}
+                                            Other, 0x115ba97c0, {{16.0, 464.3}, {370.0, 50.3}}
+                                              Other, 0x115ba9900, {{16.0, 464.3}, {370.0, 50.3}}
+                                              Other, 0x115ba9a40, {{32.0, 473.7}, {32.0, 32.0}}, identifier: 'imageStackView'
+                                                Image, 0x115ba9b80, {{32.0, 472.0}, {32.0, 35.3}}, identifier: 'activityImageView', label: 'yer işareti'
+                                              Other, 0x115ba9cc0, {{32.0, 473.7}, {32.0, 32.0}}
+                                              Other, 0x115ba9e00, {{72.0, 479.3}, {298.0, 20.3}}, identifier: 'titleStackView'
+                                                StaticText, 0x115ba9f40, {{72.0, 479.3}, {298.0, 20.3}}, identifier: 'titleLabel', label: 'Yer İşaretini Şuraya Ekle…'
+                                              Other, 0x115baa080, {{72.0, 479.3}, {298.0, 20.3}}
+                                          Cell, 0x115baa1c0, {{16.0, 514.7}, {370.0, 50.3}}, identifier: 'actionGroupCell', label: 'Favorilere Ekle'
+                                            Other, 0x115baa300, {{16.0, 514.7}, {370.0, 50.3}}
+                                              Other, 0x115baa440, {{16.0, 514.7}, {370.0, 50.3}}
+                                            Other, 0x115baa580, {{16.0, 514.7}, {370.0, 50.3}}
+                                              Other, 0x115baa6c0, {{16.0, 514.7}, {370.0, 50.3}}
+                                              Other, 0x115baa800, {{32.0, 524.0}, {32.0, 32.0}}, identifier: 'imageStackView'
+                                                Image, 0x115baa940, {{32.0, 520.3}, {32.0, 38.3}}, identifier: 'activityImageView', label: 'favori'
+                                              Other, 0x115baaa80, {{32.0, 524.0}, {32.0, 32.0}}
+                                              Other, 0x115baabc0, {{72.0, 529.7}, {298.0, 20.3}}, identifier: 'titleStackView'
+                                                StaticText, 0x115baad00, {{72.0, 529.7}, {298.0, 20.3}}, identifier: 'titleLabel', label: 'Favorilere Ekle'
+                                              Other, 0x115baae40, {{72.0, 529.7}, {298.0, 20.3}}
+                                          Other, 0x115baaf80, {{72.0, 513.7}, {298.0, 1.0}}
+                                          Cell, 0x115bab0c0, {{16.0, 565.0}, {370.0, 50.3}}, identifier: 'actionGroupCell', label: 'Sayfada Bul'
+                                            Other, 0x115bab200, {{16.0, 565.0}, {370.0, 50.3}}
+                                              Other, 0x115bab340, {{16.0, 565.0}, {370.0, 50.3}}
+                                            Other, 0x115bab480, {{16.0, 565.0}, {370.0, 50.3}}
+                                              Other, 0x115bab5c0, {{16.0, 565.0}, {370.0, 50.3}}
+                                              Other, 0x115bab700, {{32.0, 574.3}, {32.0, 32.0}}, identifier: 'imageStackView'
+                                                Image, 0x115bab840, {{32.0, 570.7}, {32.3, 42.0}}, identifier: 'activityImageView', label: 'belge ara'
+                                              Other, 0x115bab980, {{72.0, 580.0}, {298.0, 20.3}}, identifier: 'titleStackView'
+                                                StaticText, 0x115babac0, {{72.0, 580.0}, {298.0, 20.3}}, identifier: 'titleLabel', label: 'Sayfada Bul'
+                                              Other, 0x115babc00, {{72.0, 580.0}, {298.0, 20.3}}
+                                          Other, 0x115babd40, {{72.0, 564.0}, {298.0, 1.0}}
+                                          Cell, 0x115babe80, {{16.0, 615.3}, {370.0, 50.3}}, identifier: 'actionGroupCell', label: 'Ana Ekrana Ekle'
+                                            Other, 0x115bb4000, {{16.0, 615.3}, {370.0, 50.3}}
+                                              Other, 0x115bb4140, {{16.0, 615.3}, {370.0, 50.3}}
+                                            Other, 0x115bb4280, {{16.0, 615.3}, {370.0, 50.3}}
+                                              Other, 0x115bb43c0, {{16.0, 615.3}, {370.0, 50.3}}
+                                              Other, 0x115bb4500, {{32.0, 624.7}, {32.0, 32.0}}, identifier: 'imageStackView'
+                                                Image, 0x115bb4640, {{32.0, 623.0}, {32.0, 35.3}}, identifier: 'activityImageView', label: 'Ana ekrana ekle'
+                                              Other, 0x115bb4780, {{72.0, 630.3}, {298.0, 20.3}}, identifier: 'titleStackView'
+                                                StaticText, 0x115bb48c0, {{72.0, 630.3}, {298.0, 20.3}}, identifier: 'titleLabel', label: 'Ana Ekrana Ekle'
+                                              Other, 0x115bb4a00, {{72.0, 630.3}, {298.0, 20.3}}
+                                          Other, 0x115bb4b40, {{72.0, 614.3}, {298.0, 1.0}}
+                                          Cell, 0x115bb4c80, {{16.0, 685.7}, {370.0, 50.3}}, identifier: 'actionGroupCell', label: 'İşaretle'
+                                            Other, 0x115bb4dc0, {{16.0, 685.7}, {370.0, 50.3}}
+                                              Other, 0x115bb4f00, {{16.0, 685.7}, {370.0, 50.3}}
+                                            Other, 0x115bb5040, {{16.0, 685.7}, {370.0, 50.3}}
+                                              Other, 0x115bb5180, {{16.0, 685.7}, {370.0, 50.3}}
+                                              Other, 0x115bb52c0, {{32.0, 695.0}, {32.0, 32.0}}, identifier: 'imageStackView'
+                                                Image, 0x115bb5400, {{32.0, 692.3}, {32.0, 37.3}}, identifier: 'activityImageView', label: 'İşaretle'
+                                              Other, 0x115bb5540, {{72.0, 700.7}, {298.0, 20.3}}, identifier: 'titleStackView'
+                                                StaticText, 0x115bb5680, {{72.0, 700.7}, {298.0, 20.3}}, identifier: 'titleLabel', label: 'İşaretle'
+                                              Other, 0x115bb57c0, {{72.0, 700.7}, {298.0, 20.3}}
+                                          Cell, 0x115bb5900, {{16.0, 736.0}, {370.0, 50.3}}, identifier: 'actionGroupCell', label: 'Yazdır'
+                                            Other, 0x115bb5a40, {{16.0, 736.0}, {370.0, 50.3}}
+                                              Other, 0x115bb5b80, {{16.0, 736.0}, {370.0, 50.3}}
+                                            Other, 0x115bb5cc0, {{16.0, 736.0}, {370.0, 50.3}}
+                                              Other, 0x115bb5e00, {{16.0, 736.0}, {370.0, 50.3}}
+                                              Other, 0x115bb5f40, {{32.0, 745.3}, {32.0, 32.0}}, identifier: 'imageStackView'
+                                                Image, 0x115bb6080, {{32.0, 742.3}, {32.0, 38.7}}, identifier: 'activityImageView', label: 'yazdır'
+                                              Other, 0x115bb61c0, {{72.0, 751.0}, {298.0, 20.3}}, identifier: 'titleStackView'
+                                                StaticText, 0x115bb6300, {{72.0, 751.0}, {298.0, 20.3}}, identifier: 'titleLabel', label: 'Yazdır'
+                                              Other, 0x115bb6440, {{72.0, 751.0}, {298.0, 20.3}}
+                                          Other, 0x115bb6580, {{72.0, 735.0}, {298.0, 1.0}}
+                                          Other, 0x115bb66c0, {{16.0, 786.3}, {370.0, 74.3}}, identifier: 'collectionView.footerEditView'
+                                            Button, 0x115bb6800, {{121.3, 806.3}, {159.3, 34.3}}, identifier: 'editButton', label: 'Eylemleri Düzenle'
+                                              StaticText, 0x115bb6940, {{133.3, 813.3}, {135.3, 20.3}}, label: 'Eylemleri Düzenle'
+                                        Other, 0x115bb6a80, {{28.0, 192.0}, {346.0, 1.0}}
+                                  Other, 0x115bb6bc0, {{0.0, 63.0}, {402.0, 811.0}}
+                                    Other, 0x115bb6d00, {{0.0, 63.0}, {402.0, 811.0}}
+    Window, 0x115bb6e40, {{0.0, 0.0}, {402.0, 874.0}}
+      Other, 0x115bb6f80, {{0.0, 0.0}, {402.0, 874.0}}
+        Other, 0x115bb70c0, {{0.0, 0.0}, {402.0, 874.0}}
+Path to element:
+ →Application, 0x115ad48c0, pid: 8387, label: 'Safari'
+Query chain:
+ →Find: Application 'com.apple.mobilesafari'
+  Output: {
+    Application, 0x115bb7200, pid: 8387, label: 'Safari'
+  }
