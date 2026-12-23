@@ -5847,7 +5847,7 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 /* Boy: solda sayı, sağda asılı mezura; imleç ikisini bağlar */
 .k-boy .cetvel { display: grid; grid-template-columns: minmax(0, 1fr) 150px; align-items: center; }
 .k-boy .ct-deger, .k-boy .ct-elle { grid-area: 1 / 1; } .k-boy .ct-sar { grid-area: 1 / 2; margin-top: 0; filter: drop-shadow(0 14px 16px rgb(0 0 0 / .34)); } .k-boy .ct-girdi { grid-column: 1 / -1; width: 100%; }
-.k-boy .ct-deger { position: relative; text-align: left; white-space: nowrap; } .kurulum.k-boy .ct-deger b { font-size: 5.25rem; }
+.k-boy .ct-deger { position: relative; text-align: left; white-space: nowrap; } .kurulum.k-boy .ct-deger b { font-size: min(5.25rem, 18.5vw); } /* dar telefonda son rakam imlecin altında kalmasın */
 .k-boy .ct-deger small { position: absolute; left: 6px; top: 100%; margin: 0; } .kurulum.k-boy .ct-elle { justify-self: start; margin: 190px 0 0; }
 .k-boy .ct-pencere { height: 400px; background-size: 66px 100%; border-radius: 4px; } .k-boy .ct-serit { margin: 200px 0; } .kurulum.k-boy .ct-dikey .ct-pencere { background-size: 66px 100%; }
 .k-boy .ct-rakam { left: 82px; font-size: 1rem; } .kurulum.k-boy .ct-dikey .ct-imlec { left: -26px; width: 100px; }
@@ -5867,6 +5867,12 @@ body.mb-top-var #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) 
 .gn-sec { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
 .kurulum .gn-sec .k-kart { gap: 12px; min-height: 78px; padding: 10px 14px; border-radius: 22px; } .gn-sec .k-kart b { font-size: .9375rem; line-height: 1.25; } .gn-sec .simge-kutu { flex: none; }
 .kurulum .gn-sec .k-kart[aria-pressed="true"]::after { top: -7px; right: -5px; }
+/* Orta boy telefon: dört seçenek de Devam'ın altında kalmadan görünür */
+@media (max-height: 820px) {
+  .gn { margin-top: 14px; padding: 14px 16px 10px; } .gn-ust { min-height: 69px; } .gn-cubuk { height: 78px; margin-top: -18px; }
+  .gn-sec { gap: 8px; margin-top: 10px; } .kurulum .gn-sec .k-kart { min-height: 58px; padding: 7px 12px; }
+}
+@media (max-height: 770px) { .kurulum.k-boy .ct-dikey .ct-pencere { height: 340px; } .kurulum.k-boy .ct-dikey .ct-serit { margin-block: 170px; } }
 /* Hız: mezuradan gösterge */
 .hg { margin-top: 22px; padding: 20px 20px 16px; text-align: center; }
 .hg-svg { display: block; width: min(100%, 31vh, 280px); margin-inline: auto; overflow: visible; }
