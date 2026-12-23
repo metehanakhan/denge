@@ -1,0 +1,49 @@
+360-100 {"W":360,"H":756,"dpr":3,"yb":"1","webview":"113"}
+360-100 ADIM {"bugun":[],"detay":[],"elle":[]}
+360-130 {"W":360,"H":756,"dpr":3,"yb":"1.3","webview":"113"}
+360-130 ADIM {"bugun":[],"detay":[],"elle":[]}
+360-130 bugun temiz
+360-130 ogunler temiz
+360-130 vucut temiz
+360-130 daha temiz
+360-130 ilerleme-ozet temiz
+360-130 ilerleme-vucut temiz
+360-130 planim-asamalar temiz
+360-130 planim-bugun temiz
+360-130 porsiyon temiz
+360-130 elle-gir HATA {"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":78,"scriptId":"1308","exception":{"type":"object","subtype":"error","className":"Synt
+360-130 elle-kiloAc HATA {"exceptionId":2,"text":"Uncaught","lineNumber":0,"columnNumber":78,"scriptId":"1408","exception":{"type":"object","subtype":"error","className":"Synt
+360-130 elle-suAc HATA {"exceptionId":3,"text":"Uncaught","lineNumber":0,"columnNumber":78,"scriptId":"1517","exception":{"type":"object","subtype":"error","className":"Synt
+360-130 yemek-ekle temiz
+360-130 spor HATA {"exceptionId":4,"text":"Uncaught","lineNumber":0,"columnNumber":78,"scriptId":"1708","exception":{"type":"object","subtype":"error","className":"Synt
+360-130 mebran-acilis HATA {"exceptionId":5,"text":"Uncaught","lineNumber":0,"columnNumber":78,"scriptId":"1840","exception":{"type":"object","subtype":"error","className":"Synt
+360-130 turkiye HATA {"exceptionId":6,"text":"Uncaught","lineNumber":0,"columnNumber":78,"scriptId":"1917","exception":{"type":"object","subtype":"error","className":"Synt
+360-130 haftalik-ozet temiz
+360-130 menu-sayfasi temiz
+360-150 {"W":360,"H":756,"dpr":3,"yb":"1.5","webview":"113"}
+360-150 ADIM {"bugun":[],"detay":[],"elle":[]}
+320-100 {"W":320,"H":670,"dpr":3.375,"yb":"1","webview":"113"}
+320-100 ADIM {"bugun":[],"detay":[],"elle":[]}
+320-130 {"W":320,"H":670,"dpr":3.375,"yb":"1.3","webview":"113"}
+320-130 ADIM {"bugun":[],"detay":[],"elle":[]}
+320-130 bugun temiz
+320-130 ogunler temiz
+320-130 vucut temiz
+320-130 daha temiz
+320-130 ilerleme-ozet temiz
+320-130 ilerleme-vucut temiz
+320-130 planim-asamalar temiz
+320-130 planim-bugun temiz
+320-130 porsiyon temiz
+320-130 elle-gir HATA {"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":78,"scriptId":"1316","exception":{"type":"object","subtype":"error","className":"Synt
+320-130 elle-kiloAc HATA {"exceptionId":2,"text":"Uncaught","lineNumber":0,"columnNumber":78,"scriptId":"1428","exception":{"type":"object","subtype":"error","className":"Synt
+320-130 elle-suAc HATA {"exceptionId":3,"text":"Uncaught","lineNumber":0,"columnNumber":78,"scriptId":"1525","exception":{"type":"object","subtype":"error","className":"Synt
+320-130 yemek-ekle ["kisalan-sayi span < span.esnek \"1 porsiyon, 150 g\" 86–159 / 86–157 dikey 3077–3137 / 3072–3143 17px"]
+320-130 spor HATA {"exceptionId":4,"text":"Uncaught","lineNumber":0,"columnNumber":78,"scriptId":"1738","exception":{"type":"object","subtype":"error","className":"Synt
+320-130 mebran-acilis HATA {"exceptionId":5,"text":"Uncaught","lineNumber":0,"columnNumber":78,"scriptId":"1859","exception":{"type":"object","subtype":"error","className":"Synt
+320-130 turkiye HATA {"exceptionId":6,"text":"Uncaught","lineNumber":0,"columnNumber":78,"scriptId":"1929","exception":{"type":"object","subtype":"error","className":"Synt
+320-130 haftalik-ozet temiz
+320-130 menu-sayfasi temiz
+360-200 {"W":360,"H":756,"dpr":3,"yb":"2","webview":"113"}
+360-200 ADIM {"bugun":[],"detay":[],"elle":["kirpilan b < div.eg-gunler \"Bugün\" 309–382 / 0–360 dikey 773–790 / 212–756 24px"]}
+TOPLAM 2
