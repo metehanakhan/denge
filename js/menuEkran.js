@@ -5,7 +5,7 @@ import { plan, gunHedefi } from './calc.js';
 import { MENU_TURLERI, MENU_SUZGEC, MENULER, menuListesi, menuOzellikleri, menuOlcekle, menuyuEkle, menuSlotlari, satirGosterim } from './menuler.js';
 import { DIYET, KACINILAN, alerjenAdi, tercihOku, tercihYaz, tercihBos } from './alerjen.js';
 import { kalemGorseli } from './yemekGorsel.js';
-import { ikon, esc, sayi, tarihYaz, sayfaAc, bildir, titret, ayrinti } from './ui.js';
+import { ikon, esc, sayi, tarihYaz, sayfaAc, bildir, titret, ayrinti, renkStili, veriKutu } from './ui.js';
 import { gunSahnesi, fotoImg } from './views/ogunler.js';
 import { sayiSatiri, tarifDetayAc, besinSayfasi, alerjenSatiri, alisveriseEkle, gunuPlanaKoy, haftalikMenuAc } from './haftalikEkran.js';
 import { haftaBasi, planGunleri } from './tarifler.js';
@@ -26,7 +26,7 @@ export function menuListesiAc(tarih, { plana = null } = {}) {
   const suzgec = new Set();
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Hazır menüler',
-    sinif: 'tam-boy',
+    sinif: 'tam-boy as as-menu',
     icerik: `
       <div class="cip-sira" data-turler role="group" aria-label="Menü türü"></div>
       <div class="cip-sira" data-suzgecler role="group" aria-label="Süzgeçler">${MENU_SUZGEC.map((x) => `<button class="cip" data-suz="${x.id}" aria-pressed="false" title="${esc(x.kural)}">${esc(x.ad)}</button>`).join('')}</div>
@@ -74,22 +74,22 @@ export function menuDetayAc(id, tarih, { listeKapat = null, plana = null } = {})
   const gunYazi = tarih === anahtar() ? 'bugüne' : `${tarihYaz(tarih, true)} gününe`;
   const { sayfa, kapat } = sayfaAc({
     baslik: menu.ad,
-    sinif: 'tam-boy',
+    sinif: 'tam-boy as as-menu md-sayfa',
     icerik: `
       ${gunSahnesi(o)}
-      <div class="tarif-ust">
-        <p class="yt-ozet"><b class="buyuk-sayi">${sayi(o.toplam)}</b><span class="birim">kcal</span></p>
-        <p class="ikincil">${sayi(protein)} g protein, ${sayi(o.sodyum)} mg sodyum</p>
-        ${ozellikler(menu).length ? `<p class="ikincil kucuk">${esc(ozellikler(menu).join(', '))}</p>` : ''}
+      <div class="td-ust">
+        <p class="td-kcal"><b>${sayi(o.toplam)}</b><span>kcal</span></p>
+        <div class="tr-makro">${veriKutu({ simge: 'protein', ad: 'Protein', deger: sayi(protein), birim: 'g', oran: (protein * 4) / o.toplam })}${veriKutu({ simge: 'su', ad: 'Sodyum', deger: sayi(o.sodyum), birim: 'mg', oran: o.sodyum / 2000 })}</div>
+        ${ozellikler(menu).length ? `<p class="td-etiketler">${ozellikler(menu).map((x) => `<span>${esc(x)}</span>`).join('')}</p>` : ''}
       </div>
       ${alerjenSatiri(oz.icerik)}
       ${OGUNLER.map((og) => {
         const v = o.ogunler[og.id];
         if (!v) return '';
-        return `<div><p class="bolum-baslik md-bolum"><span>${og.ad}</span><span><b>${sayi(v.k)}</b> kcal</span></p><div class="liste">${v.liste.map((x) => {
+        return `<section class="md-ogun"><h3><span>${og.ad}</span><span>${sayi(v.k)} kcal</span></h3><div class="md-izgara">${v.liste.map((x) => {
           const u = kalemGorseli(x.besin), y = satirGosterim(x);
-          return `<button type="button" class="liste-ogesi" ${x.tarif ? `data-tarif-bak="${x.tarif}"` : `data-besin-bak="${esc(x.besin.id)}"`} data-bak-ogun="${og.id}"><span class="kf${u ? '' : ' bos'}" aria-hidden="true">${u ? fotoImg(u) : ''}</span><span class="esnek"><b>${esc(y.ad)}</b><span>${esc(y.miktar)}</span></span><span class="sag-deger">${sayi(x.k)}<span class="birim">kcal</span></span></button>`;
-        }).join('')}</div></div>`;
+          return `<button type="button" class="md-tabak" ${x.tarif ? `data-tarif-bak="${x.tarif}"` : `data-besin-bak="${esc(x.besin.id)}"`} data-bak-ogun="${og.id}">${u ? fotoImg(u) : ''}<b>${esc(y.ad)}</b><span>${esc(y.miktar)}, <strong>${sayi(x.k)} kcal</strong></span></button>`;
+        }).join('')}</div></section>`;
       }).join('')}
       ${o.tuzNotlari.length || menu.not ? ayrinti([...o.tuzNotlari, ...(menu.not ? [menu.not] : [])].map((n) => `<p>${esc(n)}</p>`).join(''), 'Porsiyon ve tuz ayarı') : ''}
       <div class="yt-ikili">
@@ -142,10 +142,10 @@ function gunSecAc(menu, tarih) {
   const bas = haftaBasi(tarih < bugun ? bugun : tarih);
   const gunler = planGunleri(bas).filter((a) => a >= bugun);
   const { sayfa, kapat } = sayfaAc({
-    baslik: 'Hangi güne?',
-    icerik: `<div class="liste">${gunler.map((a) => {
+    baslik: 'Hangi güne?', sinif: 'as as-menu',
+    icerik: `<div class="gs-izgara">${gunler.map((a) => {
       const dolu = p?.bas === bas && Object.values(p.gunler?.[a] || {}).some((l) => l?.length);
-      return `<button class="liste-ogesi" data-gun="${a}"><span class="esnek"><b>${a === bugun ? 'Bugün' : a === gunEkle(bugun, 1) ? 'Yarın' : gunAdi(a)}</b><span>${tarihYaz(a, true)}${dolu ? ', dolu, yerine geçer' : ''}</span></span>${ikon('sag', 'k')}</button>`;
+      return `<button class="gs-gun rk" style="${renkStili(dolu ? 'haftalik' : 'hakkinda')}" data-gun="${a}"><b>${a === bugun ? 'Bugün' : a === gunEkle(bugun, 1) ? 'Yarın' : gunAdi(a)}</b><span>${tarihYaz(a, true)}${dolu ? ', dolu, yerine geçer' : ''}</span></button>`;
     }).join('')}</div>`,
   });
   sayfa.addEventListener('click', (e) => {
@@ -171,7 +171,7 @@ export function gecenMenuler(kap, tarifId, tarih) {
 export function tercihSayfasiAc(sonra) {
   let t = tercihOku();
   const { sayfa, kapat } = sayfaAc({
-    baslik: 'Beslenme tercihi',
+    baslik: 'Beslenme tercihi', sinif: 'as as-menu',
     onKapat: () => sonra?.(),
     icerik: '<div class="yigin" data-t></div>',
   });
@@ -179,8 +179,8 @@ export function tercihSayfasiAc(sonra) {
   const ciz = () => {
     const n = menuListesi({ tarih: anahtar(), tercih: t }).length;
     kok.innerHTML = `
-      <div><p class="bolum-baslik">Beslenme</p><div class="cip-sira sar" role="group" aria-label="Beslenme">${[{ id: '', ad: 'Hepsini yerim' }, ...DIYET].map((d) => `<button class="cip" data-diyet="${d.id}" aria-pressed="${(t.diyet || '') === d.id}">${d.ad}</button>`).join('')}</div></div>
-      <div><p class="bolum-baslik">Yemediklerin</p><div class="cip-sira sar" role="group" aria-label="Yemediklerin">${KACINILAN.map((a) => `<button class="cip" data-kacin="${a}" aria-pressed="${t.kacin.includes(a)}">${esc(alerjenAdi(a))}</button>`).join('')}</div></div>
+      <div><h3 class="pl-baslik">Beslenme</h3><div class="tc-izgara" role="group" aria-label="Beslenme">${[{ id: '', ad: 'Hepsini yerim' }, ...DIYET].map((d) => `<button class="cip" data-diyet="${d.id}" aria-pressed="${(t.diyet || '') === d.id}">${d.ad}</button>`).join('')}</div></div>
+      <div><h3 class="pl-baslik">Yemediklerin</h3><div class="tc-izgara tc-yemem" role="group" aria-label="Yemediklerin">${KACINILAN.map((a) => `<button class="cip" data-kacin="${a}" aria-pressed="${t.kacin.includes(a)}">${esc(alerjenAdi(a))}</button>`).join('')}</div></div>
       <p class="ikincil" role="status">${tercihBos(t) ? '' : `${n} menü uyuyor. `}Paketli malzemede etiketi de oku.</p>
       <button class="dugme tam" data-tamam>${ikon('tamam', 'k')} Tamam</button>`;
   };

@@ -83,7 +83,7 @@ export async function kameraAc({ aci = 'on', sirali = false, onBitti } = {}) {
   const destek = !!navigator.mediaDevices?.getUserMedia;
   const { sayfa, kapat } = sayfaAc({
     baslik: 'İlerleme fotoğrafı',
-    sinif: 'tam-boy',
+    sinif: 'tam-boy as as-foto',
     icerik: '<div class="foto-cekim" data-c></div>',
     onKapat: () => { clearInterval(geri); akis?.getTracks().forEach((t) => t.stop()); buyukleriBirak(); onBitti?.(); },
   });
@@ -109,12 +109,12 @@ export async function kameraAc({ aci = 'on', sirali = false, onBitti } = {}) {
       <div class="cip-sira">${ACILAR.map((a) => `<button class="cip" data-aci="${a.id}" aria-pressed="${a.id === sira[i]}">${a.ad}</button>`).join('')}</div>
       ${destek ? `<div class="vizor ${yon === 'user' ? 'ayna' : ''}"><video playsinline muted></video>${h ? '<img class="hayalet" data-hayalet alt="">' : ''}<div class="vizor-sayac" data-sayac hidden></div><div class="vizor-cizgi"></div></div>
         ${h ? `<label class="satir" style="gap:var(--b-3)"><span class="ikincil kucuk" style="white-space:nowrap">Önceki ${aciAd.toLocaleLowerCase('tr')}</span><input type="range" min="0" max="0.8" step="0.05" value="${saydamlik}" data-saydam class="esnek" aria-label="Önceki fotoğrafın saydamlığı"></label>` : `<p class="ikincil kucuk">İlk ${aciAd.toLocaleLowerCase('tr')} fotoğrafın. Sonraki seferde bu fotoğraf kalıp olarak görünecek.</p>`}
-        <div class="satir" style="gap:var(--b-2)">
-          <button class="dugme ikincil-d esnek" data-yon>${ikon('kopya', 'k')} ${yon === 'user' ? 'Arka kamera' : 'Ön kamera'}</button>
-          <button class="dugme ikincil-d esnek" data-zaman aria-pressed="${zamanlayici}">${ikon('saat', 'k')} 10 sn ${zamanlayici ? 'açık' : 'kapalı'}</button>
+        <div class="fc-dugmeler">
+          <button class="dugme ikincil-d" data-yon>${ikon('kopya', 'k')} ${yon === 'user' ? 'Arka kamera' : 'Ön kamera'}</button>
+          <button class="dugme ikincil-d" data-zaman aria-pressed="${zamanlayici}">${ikon('saat', 'k')} 10 sn ${zamanlayici ? 'açık' : 'kapalı'}</button>
         </div>
         <button class="dugme tam buyuk-dugme" data-cek>${ikon('kamera', 'k')} ${aciAd} fotoğrafı çek</button>` : ''}
-      <label class="dugme hayalet tam" style="cursor:pointer">${ikon('yukle', 'k')} Galeriden seç<input type="file" accept="image/*" data-dosya hidden></label>
+      <label class="dugme ikincil-d tam fc-galeri">${ikon('yukle', 'k')} Galeriden seç<input type="file" accept="image/*" data-dosya hidden></label>
       <div class="mbr-ek">${sorDugmesi('İlerleme fotoğrafı nasıl çekilir?', { metin: 'Nasıl çekerim?' })}</div>`;
     if (destek) {
       await kameraBaslat();
@@ -180,7 +180,7 @@ export async function karsilastirAc() {
   let a = s[0].t, b = s[s.length - 1].t;
   let bulanik = false;
   let mod = 'surgu';
-  const { sayfa } = sayfaAc({ baslik: 'Karşılaştır', sinif: 'tam-boy', icerik: '<div class="yigin" data-k></div>', onKapat: buyukleriBirak });
+  const { sayfa } = sayfaAc({ baslik: 'Karşılaştır', sinif: 'tam-boy as as-foto', icerik: '<div class="yigin" data-k></div>', onKapat: buyukleriBirak });
   const kok = sayfa.querySelector('[data-k]');
   const secenek = (sec) => s.map((x) => `<option value="${x.t}" ${x.t === sec ? 'selected' : ''}>${tarihYaz(x.t)}</option>`).join('');
   // Ay kolajı: her ay (bu açıda) son fotoğraf
@@ -230,7 +230,7 @@ async function yonetAc() {
   const meta = await metaListe();
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Fotoğrafları yönet',
-    sinif: 'tam-boy',
+    sinif: 'tam-boy as as-foto',
     icerik: `<p class="ikincil kucuk">Toplam ${boyutYaz(meta.reduce((x, m) => x + (m.boyut || 0), 0))}. Silinen fotoğraf geri gelmez.</p>
       <div class="foto-izgara">${[...meta].sort((x, y) => y.zaman - x.zaman).map((m) => `<figure><img data-src="${m.id}" alt=""><figcaption>${tarihYaz(m.t, true)}, ${ACILAR.find((x) => x.id === m.aci)?.ad}</figcaption><button class="ikon-dugme" data-sil="${m.id}" aria-label="Sil">${ikon('sil', 'k')}</button></figure>`).join('')}</div>`,
   });

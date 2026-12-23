@@ -8,11 +8,11 @@ import {
   haftaBasi, planGunleri, besinAdi, malzemeAdi, otomatikDoldur, slotKcal, gunKcal, alisverisListesi, alisverisMetni, hafifSatiri,
 } from './tarifler.js';
 import { tarifDersKutusu } from './dersler.js';
-import { tarifGorseli, yemekGorseli, TABAK_CIZIMI, fotoAltyazi } from './yemekGorsel.js';
+import { tarifGorseli, yemekGorseli, TABAK_CIZIMI, fotoAltyazi, MALZEME_FOTOLARI } from './yemekGorsel.js';
 import { kesirYaz } from './menuler.js';
 import { alerjenYazi, icerikBul, tercihOku, tercihBos, tercihOzeti, tercihUyar } from './alerjen.js';
 import { FOODS } from './foods.js';
-import { sayfaAc, ikon, esc, sayi, ondalik, sade, bildir, titret, tarihYaz, onayla, ayrinti, icGrup, GUN_KISA, renkStili, sepetCizimi } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, sade, bildir, titret, tarihYaz, onayla, ayrinti, icGrup, GUN_KISA, renkStili, sepetCizimi, veriKutu } from './ui.js';
 
 const OGUN_AD = Object.fromEntries(OGUNLER.map((o) => [o.id, o.ad]));
 const GUN_AD = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
@@ -196,6 +196,7 @@ function hafifKarti(t) {
   return `<div class="oneri${h.hafif ? ' basari' : ''}" data-hafif="${h.hafif ? 'evet' : 'hayir'}">${ikon(h.hafif ? 'ampul' : 'bilgi')}<div><b>${esc(h.baslik)}</b><p>${esc(h.metin)}</p>${alt}</div></div>`;
 }
 
+const malzemeFotosu = (fid) => { const f = MALZEME_FOTOLARI.has(fid) ? fid : fid.replace(/-cig$/, ''); return MALZEME_FOTOLARI.has(f) ? `img/malzeme/${f}.webp` : yemekGorseli(fid)?.kucuk || null; };
 export function tarifDetayAc(id, { tarih = anahtar(), ogun = null, sec = null } = {}) {
   const t = tarifBul(id);
   if (!t) return;
@@ -206,7 +207,7 @@ export function tarifDetayAc(id, { tarih = anahtar(), ogun = null, sec = null } 
   let yaptimBirak = null;
   const { sayfa, kapat } = sayfaAc({
     baslik: t.ad,
-    sinif: 'tam-boy',
+    sinif: 'tam-boy as as-tarif td-sayfa',
     onKapat: () => yaptimBirak?.(),
     icerik: `
       ${gorsel ? '' : `<figure class="ba-kapak bos" role="img" aria-label="Fotoğraf bekliyor">${TABAK_CIZIMI}<figcaption>Fotoğraf bekliyor</figcaption></figure>`}
@@ -215,14 +216,14 @@ export function tarifDetayAc(id, { tarih = anahtar(), ogun = null, sec = null } 
         ${gorselRozeti(gorsel)}
         ${gorsel.foto ? `<figcaption>${esc(fotoAltyazi(gorsel))}</figcaption>` : ''}
       </figure>` : ''}
-      <div class="tarif-ust">
-        <p class="yt-ozet"><b class="buyuk-sayi">${sayi(t.deger.k)}</b><span class="birim">kcal</span><span class="ikincil">${sure(t)}, ${t.porsiyon} porsiyon</span></p>
-        <dl class="yt-makro">${[['Protein', t.deger.p], ['Karb.', t.deger.c], ['Yağ', t.deger.f], ['Lif', t.deger.l]].map(([ad, v]) => `<div><dt>${ad}</dt><dd>${ondalik(v)} g</dd></div>`).join('')}</dl>
-        ${t.etiket.length ? `<p class="ikincil kucuk">${t.etiket.map(etiketAd).join(', ')}</p>` : ''}
+      <div class="td-ust">
+        <p class="td-kcal"><b>${sayi(t.deger.k)}</b><span>kcal</span><span class="ikincil">${sure(t)}, ${t.porsiyon} porsiyon</span></p>
+        <div class="tr-makro">${[['Protein', t.deger.p, 'protein', 4], ['Karb.', t.deger.c, 'ekmek', 4], ['Yağ', t.deger.f, 'oruc', 9], ['Lif', t.deger.l, 'yaprak', 2]].map(([ad, v, sm, kat]) => veriKutu({ simge: sm, ad, deger: ondalik(v), birim: 'g', oran: t.deger.k ? (v * kat) / t.deger.k : 0 })).join('')}</div>
+        ${t.etiket.length ? `<p class="td-etiketler">${t.etiket.map((x) => `<span>${etiketAd(x)}</span>`).join('')}</p>` : ''}
       </div>
       ${alerjenSatiri(t.icerik)}
-      ${icGrup('Malzemeler', t.malzemeler.map((x) => `<div class="liste-ogesi yt-malzeme"><span class="esnek"><b>${esc(malzemeAdi(x.fid))}</b>${x.o && x.o !== `${x.g} g` ? `<span>${esc(x.o)}</span>` : ''}</span><span class="ds-deger">${sayi(x.g)} g</span></div>`).join(''))}
-      ${t.adimlar.length ? `<div><p class="bolum-baslik">Yapılışı</p><div class="yt-adimlar">${t.adimlar.map((a, i) => `<div class="rehber-adim"><span class="no">${i + 1}</span><p>${esc(a)}</p></div>`).join('')}</div></div>` : ''}
+      <section><h3 class="pl-baslik">Malzemeler</h3><div class="td-malzeme">${t.malzemeler.map((x) => { const f = malzemeFotosu(x.fid); return `<div><b>${esc(malzemeAdi(x.fid))}</b>${f ? `<img src="${f}" alt="" width="46" height="46" loading="lazy">` : ''}<span class="td-gr">${sayi(x.g)} g${x.o && x.o !== `${x.g} g` ? `<small>${esc(x.o)}</small>` : ''}</span></div>`; }).join('')}</div></section>
+      ${t.adimlar.length ? `<section><h3 class="pl-baslik">Yapılışı</h3><ol class="td-adimlar">${t.adimlar.map((a, i) => `<li class="rk" style="${renkStili('tencere')}"><b aria-hidden="true">${i + 1}</b><p>${esc(a)}</p></li>`).join('')}</ol></section>` : ''}
       <div class="yt-ikili">
         ${t.adimlar.length ? `<button class="dugme ikincil-d" data-adim-adim>${ikon('kitap', 'k')} Adım adım</button>` : ''}
         <button class="dugme ikincil-d" data-alisa>${ikon('liste', 'k')} Listeye ekle</button>
@@ -233,12 +234,10 @@ export function tarifDetayAc(id, { tarih = anahtar(), ogun = null, sec = null } 
       })()}
       <div data-gecen-menuler></div>
       ${sec ? `<button class="dugme tam" data-sec>${ikon('tamam', 'k')} Plana koy</button>` : `
-        <div class="kart duz yigin" style="gap:var(--b-3)">
+        <div class="td-ekle rk" style="${renkStili('tencere')}">
           <div class="bolumlu ogun-secici" role="group" aria-label="Öğün">${OGUNLER.map((o) => `<button class="cip" data-ogun="${o.id}" aria-pressed="${o.id === hedefOgun}">${o.ad}</button>`).join('')}</div>
-          <div class="satir arasi">
-            <div class="adimlayici"><button class="ikon-dugme" data-mik="-0.5" aria-label="Azalt">−</button><b data-mik-yaz>1 porsiyon</b><button class="ikon-dugme" data-mik="0.5" aria-label="Artır">+</button></div>
-            <span class="kucuk"><b data-kcal>${sayi(t.deger.k)}</b> kcal</span>
-          </div>
+          <div class="adimlayici"><button class="ikon-dugme" data-mik="-0.5" aria-label="Azalt">−</button><b data-mik-yaz>1 porsiyon</b><button class="ikon-dugme" data-mik="0.5" aria-label="Artır">+</button></div>
+          <p><b data-kcal>${sayi(t.deger.k)}</b> kcal</p>
           <button class="dugme tam" data-ekle>${ikon('arti', 'k')} Öğüne ekle</button>
         </div>`}`,
   });
@@ -359,7 +358,7 @@ export function haftalikMenuAc() {
 }
 
 function slotDuzenleAc(a, o, sonra) {
-  const { sayfa, kapat } = sayfaAc({ baslik: `${gunAdi(a)}, ${OGUN_AD[o]}`, icerik: '<div class="yigin" data-s></div>', onKapat: sonra });
+  const { sayfa, kapat } = sayfaAc({ baslik: `${gunAdi(a)}, ${OGUN_AD[o]}`, sinif: 'as as-menu', icerik: '<div class="yigin" data-s></div>', onKapat: sonra });
   const kok = sayfa.querySelector('[data-s]');
   const slot = () => store.get().haftalikPlan.gunler[a][o] || [];
   const degistir = (fn) => store.guncelle((s) => { s.haftalikPlan.gunler[a][o] = fn([...(s.haftalikPlan.gunler[a][o] || [])].map((x) => ({ ...x }))); });
@@ -368,14 +367,14 @@ function slotDuzenleAc(a, o, sonra) {
     const hedef = store.get().haftalikPlan.hedef;
     const gk = gunKcal(store.get().haftalikPlan.gunler[a]);
     kok.innerHTML = `
-      <div class="liste">${s.map((x, i) => {
-        const t = tarifBul(x.t);
-        return `<div class="liste-ogesi">
-          <button class="esnek metin-sol" data-bak="${x.t}"><b>${esc(t.ad)}</b><span>${sayi(t.deger.k * x.m)} kcal, ${ondalik(t.deger.p * x.m)} g protein</span></button>
+      <div>${s.map((x, i) => {
+        const t = tarifBul(x.t), f = (tarifGorseli(x.t) || yemekGorseli(x.t))?.kucuk;
+        return `<div class="sd-kutu rk" style="${renkStili('haftalik')}">
+          <button class="sd-bak" data-bak="${x.t}">${f ? `<img src="${f}" alt="" width="64" height="64">` : '<i></i>'}<span><b>${esc(t.ad)}</b><span>${sayi(t.deger.k * x.m)} kcal, ${ondalik(t.deger.p * x.m)} g protein</span></span></button>
           <div class="adimlayici"><button class="ikon-dugme" data-m="${i}|-0.5" aria-label="Azalt">−</button><b>${ondalik(x.m)}<span class="birim">porsiyon</span></b><button class="ikon-dugme" data-m="${i}|0.5" aria-label="Artır">+</button></div>
         </div>`;
       }).join('') || '<div class="bos-durum">Boş</div>'}</div>
-      <p class="ikincil kucuk">Gün toplamı ${sayi(gk)} / ${sayi(hedef)} kcal${Math.abs(gk - hedef) > hedef * TOLERANS ? (kayitModu() ? ', harcamandan %5\'ten fazla uzak' : ', hedeften %5\'ten fazla uzak') : ''}</p>
+      <p class="sd-toplam rk" style="${renkStili('ogun')}"><i class="pg-dolu" style="--o:${Math.min(100, Math.round((gk / hedef) * 100))}%" aria-hidden="true"></i>Gün toplamı ${sayi(gk)} / ${sayi(hedef)} kcal${Math.abs(gk - hedef) > hedef * TOLERANS ? (kayitModu() ? ', harcamandan %5\'ten fazla uzak' : ', hedeften %5\'ten fazla uzak') : ''}</p>
       <div class="ikili-eylem">
         <button class="dugme ikincil-d" data-ekle>${ikon('arti', 'k')} Tarif ekle</button>
         ${s.length ? `<button class="dugme hayalet" data-ana>Ana tarifi değiştir</button>` : ''}
