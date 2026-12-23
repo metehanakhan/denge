@@ -11,8 +11,9 @@ const bitkiYeri = (i) => { const [x, y, s] = YERLER[i]; return yer(x + CEVRE[0] 
 
 /* ---------- Resim olarak çizimler: bir kez üretilir, her yerde aynı adres kullanılır ---------- */
 const adresler = new Map();
-const boylu = (svg) => svg.replace('<svg ', (m) => { const [, , w, h] = /viewBox="([^"]+)"/.exec(svg)[1].split(' ').map(Number); return `${m}width="${Math.round(w * 3)}" height="${Math.round(h * 3)}" `; });
-export function resimAdresi(anahtar, uret) { let u = adresler.get(anahtar); if (!u) adresler.set(anahtar, (u = URL.createObjectURL(new Blob([boylu(uret())], { type: 'image/svg+xml' })))); return u; }
+/** Tek başına resim olabilen SVG: ad alanı (yoksa tarayıcı çizmez) ve boy eklenir */
+export const resimSvg = (svg) => svg.replace('<svg ', (m) => { if (!/^<svg[^>]* xmlns=/.test(svg)) m += 'xmlns="http://www.w3.org/2000/svg" '; const [, , w, h] = /viewBox="([^"]+)"/.exec(svg)[1].split(' ').map(Number); return `${m}width="${Math.round(w * 3)}" height="${Math.round(h * 3)}" `; });
+export function resimAdresi(anahtar, uret) { let u = adresler.get(anahtar); if (!u) adresler.set(anahtar, (u = URL.createObjectURL(new Blob([resimSvg(uret())], { type: 'image/svg+xml' })))); return u; }
 const URET = {
   bitki: (tur, b, isik = 'gunduz', yatak = '') => bitkiSvg(tur, +b, { isik, yatak: !!yatak }),
   yerde: (tur, b, isik) => bitkiSvg(tur, +b, { isik, yatak: 'on', cevre: CEVRE.join(' ') }),

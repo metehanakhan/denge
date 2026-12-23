@@ -31,3 +31,6 @@ test('evre sayfası bugünkü evreye kadar açılır; ulaşılmayan evre gölge,
   await bas('.bh-evreler [data-b="0"]'); await bekle(3900); assert.equal(await js("return document.querySelector('.bh-evreler [aria-pressed=\"true\"]').dataset.b"), '0');
   assert.equal(await js("const e = document.querySelector('.bh-evre-kat'); return e.scrollWidth <= e.clientWidth"), true); assert.equal(t.hatalar.length, 0, t.hatalar[0]);
 });
+test('ayın sahnesi resim olarak da çizilir: on iki ay', { skip: atla, timeout: 90000 }, async () => {
+  assert.deepEqual(await js("const { resimAdresi } = await import('/js/bahceKatman.js'), { aySahnesi } = await import('/js/hikayemCizim.js'), kotu = []; for (let ay = 0; ay < 12; ay++) { const i = new Image(); i.src = resimAdresi('deneme|' + ay, () => aySahnesi(ay, { kesit: '60 260 300 380' })); await i.decode().catch(() => kotu.push(ay)); if (!i.naturalWidth && !kotu.includes(ay)) kotu.push(ay); } return kotu;"), []);
+});

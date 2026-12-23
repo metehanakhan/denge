@@ -43,3 +43,9 @@ test('Bahçe: konuklar, ışıklar ve bütün bahçeler çizilir; gece arı ve k
   for (const isik of ['sabah', 'gunduz', 'aksam', 'gece']) for (const b of B.BAHCELER) { assert.equal(b.d.length, B.YATAK); assert.ok(b.d.every((x) => B.BITKILER[x])); const s = C.bahceSvg({ bitkiler: b.d.map((tur, i) => ({ i, tur, bakim: (i * 5) % 9 })), konuklar: B.KONUK.map((k) => k.id), isik }); assert.ok(!/NaN|undefined/.test(s)); }
   assert.deepEqual(C.isiktakiler(['ari', 'kelebek', 'kus'], 'gece'), ['kus']);
 });
+
+test('resim olarak konan her çizimde ad alanı ve boy vardır (yoksa tarayıcı çizmez): on iki ay sahnesi, bitki, konuk', async () => {
+  const { resimSvg } = await import('../js/bahceKatman.js'), { aySahnesi } = await import('../js/hikayemCizim.js'), { konukSvg, bahceSvg } = await import('../js/bahceCizim.js'), { bitkiSvg } = await import('../js/bahceTur.js');
+  const l = [...Array.from({ length: 12 }, (_, ay) => aySahnesi(ay, { kesit: '60 260 300 380' })), bitkiSvg('nar', 5), konukSvg('kedi', 'gece'), bahceSvg({ bitkiler: [], isik: 'gunduz' })];
+  for (const [i, x] of l.entries()) { const bas = /^\s*<svg [^>]*>/.exec(resimSvg(x))?.[0] ?? ''; assert.equal(bas.match(/ xmlns="http:\/\/www\.w3\.org\/2000\/svg"/g)?.length, 1, `${i}: ${bas}`); assert.match(bas, / width="\d+" height="\d+"/); }
+});
