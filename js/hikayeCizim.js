@@ -629,7 +629,7 @@ export const guvenUclu = (l) => T('kiyafet', l.slice(0, 3).map(([a, d, iyi], i) 
 /** Tablonun kaynağı: dizüstünün ekranında site ve beden tablosu */
 export function kaynakKarti(site, tarih) {
   const [x0, y0] = nokta('laptop', 'a'), [x1, y1] = nokta('laptop', 'b'), w = x1 - x0;
-  return T('laptop', `<g ${B(0.1)}>${kutu(x0, y0, w, y1 - y0, 4, 'hk-n')}${kutu(x0, y0, w, 26, 4, 'hk-saat')}${kutu(x0 + 10, y0 + 5, w - 20, 16, 8, 'hk-n')}${yazi(x0 + 18, y0 + 17.5, site, { sinif: 'hk-koyu', boy: sigdir(site, 12.5, w - 34, 11.5), agirlik: 700, hiza: 'start' })}${[0, 1, 2, 3].map((r) => [0, 1, 2].map((c) => kutu(x0 + 14 + c * ((w - 28) / 3), y0 + 36 + r * 21, (w - 40) / 3, 15, 3, r ? 'hk-hucre' : 'hk-s')).join('')).join('')}</g>${cip(EN / 2, 262, tarih, '', { boy: 17, renk: 'v', g: 0.5 })}`);
+  return T('laptop', `<g ${B(0.1)}>${kutu(x0, y0, w, y1 - y0, 4, 'hk-n')}${kutu(x0, y0, w, 26, 4, 'hk-saat')}${kutu(x0 + 10, y0 + 5, w - 20, 16, 8, 'hk-n')}${[0, 1, 2, 3].map((r) => [0, 1, 2].map((c) => kutu(x0 + 14 + c * ((w - 28) / 3), y0 + 36 + r * 21, (w - 40) / 3, 15, 3, r ? 'hk-hucre' : 'hk-s')).join('')).join('')}</g>${cip(EN / 2, 252, site, tarih, { boy: 17, renk: 'v', g: 0.5 })}`);
 }
 export function tabloKarsilastir() {
   const t = (x, ad, fark, g) => `<g ${B(g)}>${plaka(x, 176, 156, 132, 16)}${yazi(x + 78, 199, ad, { boy: 14.5 })}${[0, 1, 2].map((r) => [0, 1].map((c) => kutu(x + 14 + c * 66, 210 + r * 30, 62, 24, 6, fark && r === 1 && c === 1 ? 'hk-m' : r ? 'hk-z' : 'hk-u')).join('')).join('')}</g>`;

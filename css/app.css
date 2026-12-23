@@ -1230,7 +1230,7 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .hk-serit span.simdi.son b { animation-duration: 4s; }
 .hikaye.durdu .hk-serit span.simdi b { animation-play-state: paused; }
 @keyframes hk-serit { to { width: 100%; } }
-.hk-ust { position: absolute; top: 28px; left: 18px; z-index: 4; min-height: 40px; display: flex; gap: var(--b-2); align-items: center; font-size: 15px; font-weight: 750; color: #fff; text-shadow: 0 1px 6px rgb(8 12 24 / .55); max-width: calc(100% - 86px); }
+.hk-ust { position: absolute; top: 28px; left: 18px; z-index: 4; min-height: 40px; display: flex; gap: var(--b-2); align-items: center; font-size: .9375rem; font-weight: 750; color: #fff; text-shadow: 0 1px 6px rgb(8 12 24 / .55); max-width: calc(100% - 86px); }
 .hk-logo { flex: none; display: grid; place-items: center; }
 /* Kapat: ilerleme çizgisinden 14 px aşağıda, 44 px dokunma alanı (görünen daire 38 px) */
 .hk-kapat { position: absolute; top: 26px; right: 10px; z-index: 5; width: 44px; height: 44px; border: 0; padding: 3px; background: none; display: grid; place-items: center; color: #fff; cursor: pointer; }
@@ -1253,8 +1253,8 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .hk-metin { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; z-index: 3; padding: 18px 22px 20px; }
 .hk-metin > .hk-eylem, .hk-metin > .hk-ikili { margin-top: auto; }
 .hk-metin > p:last-of-type { margin-bottom: var(--b-3); }
-.hk-metin h2 { color: var(--metin-guclu); font-size: 23px; line-height: 1.16; font-weight: 800; letter-spacing: -.01em; margin: 0 0 var(--b-2); text-wrap: balance; }
-.hk-metin p { color: var(--metin); font-size: 15.5px; line-height: 1.45; margin: 0; }
+.hk-metin h2 { color: var(--metin-guclu); font-size: min(1.4375rem, 25px); line-height: 1.16; font-weight: 800; letter-spacing: -.01em; margin: 0 0 var(--b-2); text-wrap: balance; }
+.hk-metin p { color: var(--metin); font-size: .96875rem; line-height: 1.45; margin: 0; }
 .hk-metin .hk-kucuk { color: var(--soluk); font-size: var(--y-14); margin-top: var(--b-2); }
 .hk-eylem { margin-top: var(--b-4); min-height: 48px; font-size: var(--y-16, 16px); }
 .hk-ikili { display: flex; gap: var(--b-2); margin-top: var(--b-4); }
@@ -1344,6 +1344,7 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .hikaye { background: rgb(5 8 18 / .7); } }
 :root[data-tema="acik"] .hikaye { background: rgb(14 20 48 / .38); }
 .hk-pencere { position: relative; width: 100%; max-width: 420px; --hk-en: min(420px, calc(100vw - 36px)); --hk-tavan: calc(100vh - 36px); --hk-gorsel: max(170px, min(calc(var(--hk-en) / 1.1), calc(var(--hk-tavan) - var(--hk-metin, 240px)))); height: min(calc(var(--hk-gorsel) + var(--hk-metin, 240px)), var(--hk-tavan)); border-radius: var(--r-4); overflow: hidden; animation: hk-buyu .32s var(--egri); }
+@media (max-height: 700px) { .hk-pencere { --hk-tavan: calc(100vh - 16px); } .hk-ust { top: 18px; } .hk-kapat { top: 16px; } }
 @supports (height: 100dvh) { .hk-pencere { --hk-tavan: calc(100dvh - 36px); } }
 @keyframes hk-buyu { from { opacity: 0; } }
 .hikaye.kapaniyor .hk-pencere { transform: scale(.96); transition: transform 200ms var(--egri); }
@@ -2645,7 +2646,7 @@ html.olcum-acik body { height: 100vh; height: 100dvh; min-height: 0; overflow: h
 
 /* Z6-F2: anlatım kartında seviye etiketi (koç kartı renkleri; Gün'de amber yazı #9A5B00) */
 /* A1 (Denetim 8): seviye etiketi başlığın altında; başlık her kartta aynı yerde kalır */
-.hk-seviye { display: block; font-size: 13px; font-weight: 600; color: var(--kk-renk); margin-top: 2px; }
+.hk-seviye { display: block; font-size: .8125rem; font-weight: 600; color: var(--kk-renk); margin-top: 2px; }
 :root[data-tema="acik"] .hk-seviye.kk-dikkat { color: #9A5B00; }
 /* Z6-F2: render kartı medyası. Pencerenin üst köşelerinde kırpılır (KARARLAR 4, F2 d);kutu zemini klibin zemini. W çipi mezuranın rengi (#FF8A5B) ve koyu yazısı, iki temada aynı. */
 .hk-medya { position: absolute; inset: 0; margin: 0; overflow: hidden; isolation: isolate; background: var(--klip-zemin); }

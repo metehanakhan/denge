@@ -648,7 +648,7 @@ function rehberler() {
       { gorsel: C.zincir(), baslik: 'Adımların bir gündür gelmedi', metin: 'Zincirin bir halkası uyudu: son eşitleme 24 saatten eski. Çoğu zaman bir kez yeniden denemek yeter.',
         eylem: { ad: 'Şimdi eşitle', calistir: () => simdiEsitle() } },
       { gorsel: C.telefonEkran('magaza'), baslik: 'Köprü uygulamasını aç', metin: 'Saatin Health Sync ile bağlıysa onu bir kez aç; bekleyen adımları o zaman gönderir.', eylem: y('Health Sync’i aç', 'healthSync') },
-      { gorsel: C.ayarlar(['Kısıtlama yok', 'Optimize et', 'Kısıtla'], { secim: true, sahne: 'telefon-saglik' }), baslik: 'Pil kısıtlamasını kaldır', metin: 'Pil optimizasyonu listesinde Kiloa’yı ve köprü uygulamasını “Kısıtlama yok” yap.', eylem: y('Pil ayarlarını aç', 'pil') },
+      { gorsel: C.ayarlar(['Kısıtlama yok', 'Optimize et', 'Kısıtla'], { secim: true, sahne: 'telefon-saglik' }), baslik: 'Pil kısıtlamasını kaldır', metin: 'Pil optimizasyonu listesinde Kiloa’yı ve köprü uygulamasını “Kısıtlama yok” yap.', eylem: y('Ayarları aç', 'pil') },
     ] },
     'rehber-bildirim': { ad: 'Hatırlatıcılar', kartlar: [
       { gorsel: C.telefonEkran('bildirim'), baslik: 'Günde üç küçük dokunuş', metin: 'Sabah tartı, öğün kaydı ve su için günde en fazla 3 kısa hatırlatma.' },
@@ -665,7 +665,7 @@ function rehberler() {
     ] },
     'rehber-pil': { ad: 'Bildirimler gecikiyorsa', kartlar: [
       { gorsel: C.telefonEkran('gecikme'), baslik: 'Telefonun Kiloa’yı uyutmuş', metin: 'Bazı telefonlar pil için uygulamaları uyutur; hatırlatma geç gelir.' },
-      { gorsel: C.ayarlar(['Kısıtlama yok', 'Optimize et', 'Kısıtla'], { secim: true }), baslik: 'Kiloa’yı uyanık bırak', metin: 'Pil optimizasyonu listesinde Kiloa’yı “Kısıtlama yok” yap.', eylem: y('Pil ayarlarını aç', 'pil') },
+      { gorsel: C.ayarlar(['Kısıtlama yok', 'Optimize et', 'Kısıtla'], { secim: true }), baslik: 'Kiloa’yı uyanık bırak', metin: 'Pil optimizasyonu listesinde Kiloa’yı “Kısıtlama yok” yap.', eylem: y('Ayarları aç', 'pil') },
     ] },
   };
 }
