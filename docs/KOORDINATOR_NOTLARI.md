@@ -2986,3 +2986,12 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Kalktı: kendiliğinden konuşan ipucu balonu ve Ayarlar > Asistan'daki anahtarı. Rozet penceresi, sağlık uyarıları ve
   topun hareketleri duruyor; kutlama anında top sessizce takla atar.
 - Görüntüler: `docs/tasarim/onay/mebran-anlat/` (iki tema, 360 ve 412 px).
+
+## Mebran: topun yeri ve evde spor bilgisi (23 Aralık, dal `claude/asistan-ek`) (ONAY BEKLİYOR)
+
+- Top, yazının üstünde durmaz: açılış turunun durakları ekrandaki yazılardan boş yerlere konur (`js/mebraTop.js`
+  `bosYer`); sohbette büyük top konuşma alanına sığmadığında (kaydırma, klavye, büyük yazı) başlıktaki küçük yerine
+  geçer. %130 yazıda 320, 360 ve 412 px'te denendi. Köşedeki duruş yeri değişmedi.
+- `js/mebraSpor.js`: hareketin nasıl yapıldığı, hangi kası çalıştırdığı, ağrıda ne yapılacağı ve hazır antrenman
+  önerisi. Bütün adlar `js/antrenmanKutuphane.js`'ten okunur; dosya yokken bu katman susar, eski cevaplar gelir.
+- Model eğitiminin varsayılanları yayındaki modelle aynı yapıldı (`egit.py`: AGIRLIK 2, BOYUT 160).

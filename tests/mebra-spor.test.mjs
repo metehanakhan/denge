@@ -43,7 +43,7 @@ test('hamilelikte önce doktor onayı söylenir, yatılan hareketli antrenman ge
   const c = sor('20 dakikalık antrenman öner', { profil: { saglik: { hamile: true } } }); assert.match(c.metin, /^Hamilelikte.*doktor/); assert.equal(c.eylemler[0].id, 'a');
 });
 test('kayıt, bilgi, ağrı ve başkasının sorusu araya girmez; model güvenlik sezerse yalnız hareketin adı geçen soru yanıtlanır', () => {
-  for (const q of ['10 dakika spor yaptım ekle', 'göbek eritmek için hangi hareketi yapayım', 'dizim ağrıyor hangi hareketi yapabilirim', 'spor yaparken göğsüm sıkışıyor', 'oğlum için hareket öner', 'haftada kaç gün spor yapmalıyım', 'bana kolay bir şey öner', 'otur kalk yaptım']) assert.equal(sor(q), null, q);
+  for (const q of ['10 dakika spor yaptım ekle', 'göbek eritmek için hangi hareketi yapayım', 'dizim ağrıyor hangi hareketi yapabilirim', 'spor yaparken göğsüm sıkışıyor', 'oğlum için hareket öner', 'haftada kaç gün spor yapmalıyım', 'bana kolay bir şey öner', 'otur kalk yaptım', 'jeanim esnemiyor, kumaş ayarını değiştir']) assert.equal(sor(q), null, q);
   const k = (q) => S.sporCevabi(sadelestirZ(q), {}, { kuskulu: true });
   assert.ok(k('ay köşesi nasıl yapılır')); assert.equal(k('10 dakikalık antrenman öner'), null); assert.equal(k('ay köşesi yaparken bayılacak gibi oldum'), null);
 });
