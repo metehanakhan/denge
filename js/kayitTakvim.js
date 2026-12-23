@@ -67,4 +67,4 @@ export function takvimSayfasi(s = store.get(), bugun = anahtar()) {
     ${seri >= 2 ? `<p class="ikincil">Serin ${sayi(seri)} gün. Haftada bir boş gün onu bozmaz.</p>` : ''}
     <button class="dugme tam" style="margin-top:var(--b-4)" data-kapat>Kapat</button>`;
 }
-export const takvimAc = () => sayfaAc({ baslik: 'Kayıt takvimi', icerik: takvimSayfasi() });
+export const takvimAc = () => sayfaAc({ baslik: 'Kayıt takvimi', sinif: 'as as-kayit', icerik: takvimSayfasi() });

@@ -116,7 +116,7 @@ export function platoHesapla() {
   const metin = u?.tdee != null
     ? `Son haftalarına göre gerçek harcaman ~${sayi(u.tdee)} kcal. Günlük hedefin ${sayi(r.onceHedef)} yerine ${sayi(r.sonraHedef)} kcal. Hedef değişimi haftalık kontrolde en fazla 150 kcal.`
     : `Gerçek harcamayı hesaplamak için ${u?.hazirTarih ? `${u.hazirTarih} tarihine kadar ` : ''}düzenli tartı ve en az 10 tamamlanmış gün gerekiyor. Bu arada hareket düzeyini (Daha › Profil ve hedefler) gözden geçir.`;
-  sayfaAc({ baslik: 'Harcama yeniden hesaplandı', icerik: `<p>${metin}</p><p class="ikincil kucuk">Kalori tabanı ve en fazla %30 açık sınırı her zaman korunur.</p><button class="dugme tam" data-kapat>Tamam</button>` });
+  sayfaAc({ baslik: 'Harcama yeniden hesaplandı', sinif: 'as as-yemek pt-sayfa', icerik: `${u?.tdee != null ? `<section class="pt-ust rk"><p><b>${sayi(u.tdee)}</b> kcal</p><span>günlük gerçek harcaman</span></section>` : ''}<p>${metin}</p><p class="ikincil kucuk">Kalori tabanı ve en fazla %30 açık sınırı her zaman korunur.</p><button class="dugme tam" data-kapat>Tamam</button>` });
 }
 
 // ---------- Y2 sağlık güvenliği: çizimden önce bir kez (Bugün render başı) ----------
@@ -314,7 +314,7 @@ export function kocTiklama(e, tarih) {
       nedenKaydet(tarih, 'ara', id, { neden: n.dataset.neden, ...(dokunuldu ? { aclik } : {}) });
       titret(10);
       const pl = nedenPlanlari(n.dataset.neden)[0];
-      if (pl) sayfaAc({ baslik: 'Planını hatırla', icerik: `<p><span class="ikincil">Eğer</span> ${esc(pl.eger)}<br><span class="ikincil">o zaman</span> <b>${esc(pl.o)}</b></p><button class="dugme tam" data-kapat>Tamam</button>` });
+      if (pl) sayfaAc({ baslik: 'Planını hatırla', sinif: 'as as-eger pt-sayfa', icerik: `<p><span class="ikincil">Eğer</span> ${esc(pl.eger)}<br><span class="ikincil">o zaman</span> <b>${esc(pl.o)}</b></p><button class="dugme tam" data-kapat>Tamam</button>` });
       else bildir(`Not edildi: ${nedenAd(n.dataset.neden).toLocaleLowerCase('tr')}`);
       return true;
     }
@@ -330,7 +330,7 @@ export function kocTiklama(e, tarih) {
     return true;
   }
   const kn = e.target.closest('[data-kk-neden]');
-  if (kn && NEDEN[kn.dataset.kkNeden]) { const n = (kayitModu() && NEDEN_KAYIT[kn.dataset.kkNeden]) || NEDEN[kn.dataset.kkNeden]; sayfaAc({ baslik: n.baslik, icerik: `${n.metin}<button class="dugme tam" data-kapat>Tamam</button>` }); return true; }
+  if (kn && NEDEN[kn.dataset.kkNeden]) { const n = (kayitModu() && NEDEN_KAYIT[kn.dataset.kkNeden]) || NEDEN[kn.dataset.kkNeden]; sayfaAc({ baslik: n.baslik, sinif: 'as as-plan pt-sayfa', icerik: `${n.metin}<button class="dugme tam" data-kapat>Tamam</button>` }); return true; }
   const kk = e.target.closest('[data-kural-kapat]');
   if (kk) { kuralKapat(kk.dataset.kuralKapat); return true; }
   return false;

@@ -89,7 +89,7 @@ export async function yedekAl() {
   const f = await fotoBoyutu();
   const parolaAlani = (id, ad) => `<div class="alan"><label for="${id}">${ad}</label><input class="girdi" id="${id}" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="ps-hata"></div>`;
   const { sayfa, kapat } = sayfaAc({
-    baslik: 'Yedek al',
+    baslik: 'Yedek al', sinif: 'as as-yedek',
     icerik: `${f.adet ? `<label class="liste-ogesi" style="cursor:pointer"><input type="checkbox" data-foto style="width:22px;height:22px;accent-color:var(--nane)">
         <span class="esnek"><b>Fotoğrafları yedeğe dahil et</b><span>${f.adet} fotoğraf, yaklaşık ${boyutYazi(f.bayt * 1.37)} ek boyut</span></span></label>
       <p class="ikincil kucuk">Seçmezsen fotoğraflar yalnız telefonda kalır.</p>` : ''}

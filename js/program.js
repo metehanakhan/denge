@@ -8,14 +8,14 @@ import { kiloOzeti } from './calc.js';
 import { FOODS } from './foods.js';
 import { antrenmanYapildi } from './antrenman.js';
 import { adimHedefi, olcuGunuMu } from './calc.js';
-import { sayfaAc, ikon, esc, sayi, ondalik, isaretli, tarihYaz, bildir, titret, onayla, gunKisa, azHareket } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, isaretli, tarihYaz, bildir, titret, onayla, gunKisa, azHareket, veriKutu, renkStili } from './ui.js';
 import { hikayeAcId } from './hikaye.js';
 import { haftalikIcgoru } from './koc.js';
 import { kocKarti, aralikSeridi, gunNoktalari } from './kocKarti.js';
 import { icgoruKocKarti, ayrintiSoru } from './kocEkran.js';
 import { modDurumu } from './mod.js';
 import { bildirimDestegi } from './bildirim.js';
-import { simgeKutusu, SIMGELER } from './simgeler.js';
+import { simgeKutusu, simgeGlif, SIMGELER } from './simgeler.js';
 
 export const PROGRAM_GUN = PROGRAM.length;
 
@@ -246,8 +246,8 @@ export async function bilgiKartiAc(id, a = anahtar()) {
   const h = await hikayeAcId(id, { onBitir: isaretle }).catch(() => null);
   if (h) return;
   sayfaAc({
-    baslik: 'Bilgi kartı',
-    icerik: `<div class="kart bilgi-kart"><h3>${esc(k.baslik)}</h3><p>${esc(k.metin)}</p></div>
+    baslik: 'Bilgi kartı', sinif: 'as as-kart',
+    icerik: `<div class="mk-bilgi"><h3>${esc(k.baslik)}</h3><p>${esc(k.metin)}</p></div>
       <button class="dugme tam" data-kapat>${ikon('tamam', 'k')} Okudum</button>`,
   });
   isaretle();
@@ -373,11 +373,11 @@ export function haftaOzetiAc(a = anahtar(), { isaretle = true } = {}) {
   // Sıra 9 / P1-7: programın 1. haftası (öğrenme haftası): grafikte bant ve renk yok, "aşmadın" sayımı yok
   const ilk = !kayit && !!pg && pg <= 7;
   const yalin = kayit || ilk;
-  const satir = (et, deger, alt = '') => `<div class="liste-ogesi"><span class="esnek"><b>${et}</b>${alt ? `<span>${alt}</span>` : ''}</span><span class="sag-deger">${deger}</span></div>`;
+  const O = (x, h) => (h > 0 ? x / h : 0);
   const { sayfa, kapat } = sayfaAc({
-    baslik: 'Haftanın özeti',
+    baslik: 'Haftanın özeti', sinif: 'as as-ozet hafta-ozeti',
     icerik: `
-      <p class="ikincil">${tarihYaz(o.gunler[0], true)} – ${tarihYaz(a, true)}</p>
+      <p class="oz-tarih">${tarihYaz(o.gunler[0], true)} – ${tarihYaz(a, true)}</p>
       <div class="istatistik ozet-kutular">
         <div><div class="etiket">Kayıt</div><div class="deger">${o.kayit}/7 gün</div>${kayitNoktalari(o)}</div>
         ${kiloKutusu(a)}
@@ -386,15 +386,14 @@ export function haftaOzetiAc(a = anahtar(), { isaretle = true } = {}) {
         <div class="g-cizim" data-hafta-kalori></div>
         ${yalin ? '' : lejant([{ renk: RENK.aralik, ad: 'Hedefte (±%7)' }, { renk: RENK.alt, ad: 'Altında' }, { renk: RENK.ust, ad: 'Üstünde' }])}</div>
       <div class="yigin ozet-notlar">${kocNotuKarti(o, pg, a)}${icgoruKocKarti(haftalikIcgoru(a), a)}</div>
-      <div class="liste">
-        ${kayit ? satir('Ortalama kalori', `${o.ortGun ? sayi(o.ortK) + ' kcal' : '—'}<small>harcaman ≈${sayi(o.pl.hedef)} kcal</small>`, o.ortGun ? `${o.ortGun} biten günden` : 'Biten gün yok')
-          : ilk ? satir('Ortalama kalori', `${o.ortGun ? sayi(o.ortK) + ' kcal' : '—'}`, o.ortGun ? `${o.ortGun} tamamlanan günden` : 'Tamamlanan gün yok')
-          : satir('Ortalama kalori', `${o.ortGun ? sayi(o.ortK) + ' kcal' : '—'}<small>hedef ${sayi(o.pl.hedef)} kcal</small>`, o.ortGun ? `${o.hedefAlti}/${o.ortGun} gün hedefi aşmadın` : 'Biten gün yok')}
-        ${satir('Ortalama protein', `${o.ortGun ? sayi(o.ortP) + ' g' : '—'}<small>hedef ${o.pl.protein} g</small>`)}
-        ${satir('Ortalama su', `${ondalik(o.ortSu / 1000)} L<small>hedef ${ondalik(o.pl.su / 1000)} L</small>`)}
-        ${satir('Ortalama adım', `${o.ortAdim ? sayi(o.ortAdim) : '—'}<small>${o.ortAdim ? ondalik(adimKm(o.ortAdim)) + ' km' : ''}</small>`)}
-        ${satir('Tamamlanmış gün', `${o.tamam}/7`, kayit ? 'Özet ve doktor raporu bu günlerden' : 'Gerçek harcaman bu günlerden hesaplanır')}
-        ${o.gorevToplam ? satir('Görevler', `${o.gorevBiten}/${o.gorevToplam}`) : ''}
+      <div class="pl-kutular">
+        ${veriKutu({ simge: 'ogun', ad: 'Ortalama kalori', deger: o.ortGun ? sayi(o.ortK) : '—', birim: o.ortGun ? 'kcal' : '', oran: yalin ? null : O(o.ortK, o.pl.hedef), sinif: 'genis',
+          alt: kayit ? `harcaman ≈${sayi(o.pl.hedef)} kcal, ${o.ortGun ? `${o.ortGun} biten günden` : 'biten gün yok'}` : ilk ? (o.ortGun ? `${o.ortGun} tamamlanan günden` : 'Tamamlanan gün yok') : `hedef ${sayi(o.pl.hedef)} kcal, ${o.ortGun ? `${o.hedefAlti}/${o.ortGun} gün hedefi aşmadın` : 'biten gün yok'}` })}
+        ${veriKutu({ simge: 'protein', ad: 'Ortalama protein', deger: o.ortGun ? sayi(o.ortP) : '—', birim: o.ortGun ? 'g' : '', alt: `hedef ${o.pl.protein} g`, oran: O(o.ortP, o.pl.protein) })}
+        ${veriKutu({ simge: 'su', ad: 'Ortalama su', deger: ondalik(o.ortSu / 1000), birim: 'L', alt: `hedef ${ondalik(o.pl.su / 1000)} L`, oran: O(o.ortSu, o.pl.su) })}
+        ${veriKutu({ simge: 'adim', ad: 'Ortalama adım', deger: o.ortAdim ? sayi(o.ortAdim) : '—', alt: o.ortAdim ? ondalik(adimKm(o.ortAdim)) + ' km' : '' })}
+        ${o.gorevToplam ? veriKutu({ simge: 'yildiz', ad: 'Görevler', deger: `${o.gorevBiten}/${o.gorevToplam}`, oran: O(o.gorevBiten, o.gorevToplam) }) : ''}
+        ${veriKutu({ simge: 'takvimOnay', ad: 'Tamamlanmış gün', deger: `${o.tamam}/7`, oran: o.tamam / 7, sinif: 'genis', alt: kayit ? 'Özet ve doktor raporu bu günlerden' : 'Gerçek harcaman bu günlerden hesaplanır' })}
       </div>`,
   });
   const kal = o.gunler.map((d) => { const t = gunToplam(d); return t.kayit ? t.k : NaN; });
@@ -444,19 +443,19 @@ export function gunOzetiHtml(a = anahtar()) {
   const kayit = kayitModu(s.profil), yalin = sadeceKayit(a, s.profil);
   const gg = gununGorevleri(a), yarin = gununGorevleri(gunEkle(a, 1));
   const biten = gg ? gg.gorevler.filter((x) => gorevTamam(x, a)).length : 0;
-  const satir = (et, deger, alt = '') => `<div class="liste-ogesi"><span class="esnek"><b>${et}</b></span><span class="sag-deger">${deger}${alt ? `<small>${alt}</small>` : ''}</span></div>`;
-  return `<div class="liste" data-gun-ozeti>
-      ${satir('Kalori', `${sayi(t.k)} kcal`, kayit ? `harcaman ≈${sayi(pl.hedef)}` : yalin ? '' : `hedef ${sayi(gunHedefi(a, pl))}`)}
-      ${satir('Protein', `${sayi(t.p)} g`, `hedef ${sayi(pl.protein)}`)}
-      ${satir('Su', `${ondalik(t.su / 1000)} L`, `hedef ${ondalik(suHedefi(s.profil, g) / 1000)}`)}
-      ${g?.adim ? satir('Adım', sayi(g.adim)) : ''}
-      ${gg ? satir('Görevler', `${biten}/${gg.gorevler.length}`) : ''}
+  const suH = suHedefi(s.profil, g), O = (x, h) => (h > 0 ? x / h : 0);
+  return `<div class="pl-kutular" data-gun-ozeti>
+      ${veriKutu({ simge: 'ogun', ad: 'Kalori', deger: sayi(t.k), birim: 'kcal', sinif: 'genis', alt: kayit ? `harcaman ≈${sayi(pl.hedef)}` : yalin ? '' : `hedef ${sayi(gunHedefi(a, pl))}`, oran: kayit || yalin ? null : O(t.k, gunHedefi(a, pl)) })}
+      ${veriKutu({ simge: 'protein', ad: 'Protein', deger: sayi(t.p), birim: 'g', alt: `hedef ${sayi(pl.protein)}`, oran: O(t.p, pl.protein) })}
+      ${veriKutu({ simge: 'su', ad: 'Su', deger: ondalik(t.su / 1000), birim: 'L', alt: `hedef ${ondalik(suH / 1000)}`, oran: O(t.su, suH) })}
+      ${g?.adim ? veriKutu({ simge: 'adim', ad: 'Adım', deger: sayi(g.adim) }) : ''}
+      ${gg ? veriKutu({ simge: 'yildiz', ad: 'Görevler', deger: `${biten}/${gg.gorevler.length}`, oran: O(biten, gg.gorevler.length) }) : ''}
     </div>
-    <div class="oneri" style="margin-top:var(--b-4)">${ikon('ampul')}<div><b>Yarın için tek öneri</b><p data-yarin-oneri>${esc(yarinOnerisi(a))}</p></div></div>
-    ${yarin ? `<p class="ikincil kucuk" style="margin-top:var(--b-3)">Yarın: ${esc(yarin.baslik)}</p>` : ''}`;
+    <div class="pl-sapma oz-oneri rk" style="${renkStili('ampul')}">${simgeGlif('ampul', 32)}<h3>Yarın için tek öneri</h3><p data-yarin-oneri>${esc(yarinOnerisi(a))}</p></div>
+    ${yarin ? `<p class="ikincil oz-yarin">Yarın: ${esc(yarin.baslik)}</p>` : ''}`;
 }
 export function gunuTamamlaAc(a = anahtar()) {
-  const { sayfa, kapat } = sayfaAc({ baslik: 'Günün özeti', icerik: '<div data-gun-sonu></div>' });
+  const { sayfa, kapat } = sayfaAc({ baslik: 'Günün özeti', sinif: 'as as-ozet', icerik: '<div data-gun-sonu></div>' });
   const ic = sayfa.querySelector('[data-gun-sonu]');
   const ciz = () => {
     const tamam = !!gunOku(a)?.tamam;
@@ -525,7 +524,7 @@ export function haftaGoruldu(no) {
 }
 // Haftanın planı: tam görev kartı (hafta tanıtımı, görevler, haftanın noktaları) alt sayfada; dokunuşlar Bugün'deki gibi
 export function haftaPlaniAc(a, eylemler) {
-  const { sayfa, kapat } = sayfaAc({ baslik: 'Bu hafta', icerik: '<div data-hafta-plan-ic></div>' });
+  const { sayfa, kapat } = sayfaAc({ baslik: 'Bu hafta', sinif: 'as as-program bu-hafta', icerik: '<div data-hafta-plan-ic></div>' });
   const ic = sayfa.querySelector('[data-hafta-plan-ic]');
   const ciz = () => { ic.innerHTML = gorevKarti(a); };
   ciz();
@@ -688,7 +687,8 @@ export function gorevKarti(a) {
         ${gg.gorevler.map((g, i) => {
           const tamam = durumlar[i];
           const eylem = g.eylem?.startsWith('kart:') ? 'Kartı aç' : g.eylem?.startsWith('tanis:') ? 'Cevapla' : eylemAd[g.eylem];
-          return `<li class="gorev ${tamam ? 'tamam' : ''}">
+          const sm = tamam ? 'spor' : { tarti: 'kilo', yemek: 'ogun', olcu: 'olcu', su: 'su', adim: 'adim', hareket: 'adim', antrenman: 'spor', tahlil: 'kalp', tansiyon: 'kalp', haftalikMenu: 'ogun', oneri: 'ogun' }[g.eylem] || 'yildiz';
+          return `<li class="gorev rk ${tamam ? 'tamam' : ''}" style="${renkStili(sm)}">
             <button class="gorev-isaret" data-gorev="${i}" aria-pressed="${tamam}" aria-label="${esc(gorevMetni(g, a))}${g.kontrol && g.kontrol !== 'ozet' ? ' (kendiliğinden işaretlenir)' : ''}">${ikon('tamam', 'k')}</button>
             <div class="esnek">
               <b>${esc(gorevMetni(g, a))}</b>
@@ -876,8 +876,8 @@ export function gorevTiklama(e, a, eylemler) {
     (g.nasil ? hikayeAcId('gorev-' + g.id, { sonEylem, ilkNot: not }) : Promise.resolve(null)).catch(() => null).then((h) => {
       if (h) return;
       const { sayfa, kapat } = sayfaAc({
-        baslik: gorevMetni(g, a),
-        icerik: `${not ? `<p class="gorev-amac"><b>Bugünün amacı:</b> ${esc(gg.not)}</p>` : ''}${g.nasil ? `<p>${esc(g.nasil)}</p>` : ''}${g.eylem ? '<button class="dugme tam" data-git>Hadi başla</button>' : ''}`,
+        baslik: gorevMetni(g, a), sinif: 'as as-program',
+        icerik: `${not ? `<p class="gorev-amac mk-amac rk" style="${renkStili('program')}"><b>Bugünün amacı:</b> ${esc(gg.not)}</p>` : ''}${g.nasil ? `<p>${esc(g.nasil)}</p>` : ''}${g.eylem ? '<button class="dugme tam" data-git>Hadi başla</button>' : ''}`,
       });
       sayfa.querySelector('[data-git]')?.addEventListener('click', () => { kapat(); setTimeout(() => calistir(g, a, eylemler), 250); });
     });

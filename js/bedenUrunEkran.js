@@ -173,7 +173,7 @@ export function urunBakHtml(s, d) {
 
 export function urunBakAc({ tur = 'ust', baglam }) {
   const d = { sekme: 'iki', grup: ubGrup(tur), a: '', b: '', paca: '', enMi: null, metin: '', yarim: {}, ref: null };
-  const { sayfa } = sayfaAc({ baslik: 'Bu ürüne bak', sinif: 'tam-boy beden-sayfa ub-sayfa', icerik: '<div class="yigin" data-ub></div>' });
+  const { sayfa } = sayfaAc({ baslik: 'Bu ürüne bak', sinif: 'tam-boy beden-sayfa ub-sayfa as as-urun', icerik: '<div class="yigin" data-ub></div>' });
   const kok = sayfa.querySelector('[data-ub]');
   // Yalnız sonuç, hata yazıları ve en/çevre çipleri güncellenir (girdiler yeniden çizilmez)
   // Sonuç kartı ilk kez belirince (bekliyor → tamam) bir kez yumuşakça gelir; yazarken her tuşta yeniden oynamaz
@@ -241,6 +241,13 @@ export function urunBakAc({ tur = 'ust', baglam }) {
 // ---------- Kalıp kartı (F7 verisi; paçadan tahmin edilen kalıp) ----------
 // F7'nin görselli kart bileşeni uygulamada henüz yok; burada kalıbın profil tablosu (4 sütun), "Kime iyi gelir",
 // "Şuna dikkat" ve vücut ölçüne göre "Sana uygun" rozeti (pantolonKalip.kalipRozetleri, jean) gösterilir.
+// Kalıbın silueti: uyluk ve diz profilden, paça gerçek paça eninden (cm) genişler
+function kalipCizimi(k) {
+  const g = (v) => (/çok dar/i.test(v) ? -3 : /dar/i.test(v) ? 0 : /çok geniş/i.test(v) ? 13 : /geniş/i.test(v) ? 9 : /rahat/i.test(v) ? 6 : 4);
+  const u = 38 + g(k.profil.uyluk), d = 24 + g(k.profil.diz) * 1.5, p = ((k.paca[0] + k.paca[1]) / 2) * 1.45;
+  const bacak = (y) => `C${80 + y * (u + 8)} 60 ${80 + y * (22 + d / 2 + 2)} 100 ${80 + y * (22 + d / 2)} 128 L${80 + y * (24 + p / 2)} 208 H${80 + y * (24 - p / 2)} L${80 + y * (22 - d / 2)} 128`;
+  return `<svg class="ub-kalip-cizim" viewBox="0 0 160 216" aria-hidden="true"><path d="M46 10H114 ${bacak(1)} L80 70 L${80 - (22 - d / 2)} 128 L${80 - (24 - p / 2)} 208 H${80 - (24 + p / 2)} L${80 - (22 + d / 2)} 128 C${80 - (22 + d / 2 + 2)} 100 ${80 - (u + 8)} 60 46 10Z"/><path class="kemer" d="M46 10H114l2 14H44z"/></svg>`;
+}
 export function kalipKartiHtml(id, vucut = {}) {
   const k = kalipBul(id);
   if (!k) return '';
@@ -248,8 +255,7 @@ export function kalipKartiHtml(id, vucut = {}) {
   const kart = r.kartlar.find((x) => x.id === id);
   return `<div class="yigin ub-kalip" data-ub-kalip-kart="${k.id}">
     ${kart?.rozet ? `<p class="ub-kalip-rozet"><span class="rozet guven-yuksek">${ikon('tamam', 'k')} ${esc(METIN[kart.rozet])}</span></p>` : ''}
-    <div class="tablo-kap"><table class="beden-tablo ub-kalip-tablo"><thead><tr><th>Bel</th><th>Uyluk</th><th>Diz</th><th>Paça</th></tr></thead>
-      <tbody><tr>${['bel', 'uyluk', 'diz', 'paca'].map((p) => `<td>${esc(k.profil[p])}</td>`).join('')}</tr></tbody></table></div>
+    <div class="ub-kalip-sahne">${kalipCizimi(k)}<dl>${[['bel', 'Bel'], ['uyluk', 'Uyluk'], ['diz', 'Diz'], ['paca', 'Paça']].map(([p, ad]) => `<div><dt>${ad}</dt><dd>${esc(k.profil[p])}</dd></div>`).join('')}</dl></div>
     <p class="kucuk ikincil">Paça eni ${ondalik(k.paca[0])}–${ondalik(k.paca[1])} cm (düz ölçü)</p>
     <section><p class="bolum-baslik">Kime iyi gelir</p><p>${esc(k.kime)}</p></section>
     ${k.dikkat ? `<section><p class="bolum-baslik">Şuna dikkat</p><p>${esc(k.dikkat)}</p></section>` : ''}
@@ -259,7 +265,7 @@ export function kalipKartiHtml(id, vucut = {}) {
 export function kalipKartiAc(id, vucut) {
   const k = kalipBul(id);
   if (!k) return;
-  sayfaAc({ baslik: `${k.ad} kalıbı`, sinif: 'ub-kalip-sayfa', icerik: kalipKartiHtml(id, vucut) });
+  sayfaAc({ baslik: `${k.ad} kalıbı`, sinif: 'ub-kalip-sayfa as as-beden', icerik: kalipKartiHtml(id, vucut) });
 }
 
 // ---------- Referans kıyafet ekle (4 sayı + ad) ----------
@@ -289,7 +295,7 @@ export function referansEkleHtml(grup) {
 }
 export function referansEkleAc({ grup = 'ust' } = {}) {
   let g = ubGrup(grup);
-  const { sayfa, kapat } = sayfaAc({ baslik: 'Kıyafet ekle', sinif: 'ub-ref-sayfa', icerik: `<div class="yigin" data-ref-govde>${referansEkleHtml(g)}</div>` });
+  const { sayfa, kapat } = sayfaAc({ baslik: 'Kıyafet ekle', sinif: 'ub-ref-sayfa as as-beden', icerik: `<div class="yigin" data-ref-govde>${referansEkleHtml(g)}</div>` });
   const govde = sayfa.querySelector('[data-ref-govde]');
   govde.addEventListener('click', (e) => {
     const t = e.target.closest('[data-ref-tur]');

@@ -20,7 +20,7 @@ export async function soruAc(id) {
   const t = SOZLUK[id];
   if (!t) return;
   const h = await hikayeAcId('sozluk-' + id).catch(() => null);
-  if (!h) sayfaAc({ baslik: t.baslik, icerik: `<p>${esc(t.metin)}</p><button class="dugme tam" data-kapat>Anladım</button>` });
+  if (!h) sayfaAc({ baslik: t.baslik, sinif: 'as as-yardim', icerik: `<p class="mk-metin">${esc(t.metin)}</p><button class="dugme tam" data-kapat>Anladım</button>` });
 }
 document.addEventListener('click', (e) => {
   const q = e.target.closest('[data-soru]');

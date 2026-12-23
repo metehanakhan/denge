@@ -263,7 +263,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
   let sorgu = '';
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Yemek ekle',
-    sinif: 'tam-boy yemek-sayfa',
+    sinif: 'tam-boy yemek-sayfa as as-yemek ye-ana',
     onKapat: () => document.body.classList.remove('sepet-acik'),
     icerik: `
       <div class="ye-ust">
@@ -514,7 +514,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
   function degistirAc(i) {
     const x = satirlar[i];
     const { sayfa: s2, kapat: k2 } = sayfaAc({
-      baslik: 'Hangi yemek?',
+      baslik: 'Hangi yemek?', sinif: 'as as-yemek',
       icerik: `<div class="arama">${ikon('ara')}<input class="girdi" type="search" data-d-ara value="${esc(x.besin?.ad || x.metin)}"></div><div class="liste" data-d-liste></div>`,
     });
     const inp = s2.querySelector('[data-d-ara]');
@@ -673,7 +673,7 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
 
   const { sayfa, kapat } = sayfaAc({
     baslik: besin.ad,
-    sinif: 'por-sayfa',
+    sinif: 'por-sayfa as as-yemek',
     icerik: `
       <div class="por-ust">
         ${'barkod' in besin ? `<figure class="por-temsili" role="img" aria-label="${esc(besin.ad)}, ${TEMSILI.toLocaleLowerCase('tr')}"><span class="por-foto" data-por-foto>${besinKucuk(besin, { nokta: false })}</span><figcaption>${TEMSILI}</figcaption></figure>` : `<span class="por-foto" data-por-foto>${besinKucuk(besin, { nokta: false })}</span>`}
@@ -762,8 +762,8 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
       sayZaman = requestAnimationFrame(adim);
     }
     sonK = k;
-    makroKutu.innerHTML = [['Protein', d.p, 'protein'], ['Karbonhidrat', d.c, 'karb'], ['Yağ', d.f, 'yag']]
-      .map(([ad, v, r]) => `<span class="pm" style="--pm-renk:var(--${r})"><i aria-hidden="true"></i><span>${ad}</span><b>${ondalik(v)}<span class="birim">g</span></b></span>`).join('')
+    makroKutu.innerHTML = [['Protein', d.p, 'protein', 4], ['Karbonhidrat', d.c, 'karb', 4], ['Yağ', d.f, 'yag', 9]]
+      .map(([ad, v, r, kat]) => `<span class="pm" style="--pm-renk:var(--${r});--o:${d.k ? Math.min(100, Math.round((v * kat * 100) / d.k)) : 0}%"><i aria-hidden="true"></i><span>${ad}</span><b>${ondalik(v)}<span class="birim">g</span></b></span>`).join('')
       + `<span class="pm-alt">Lif ${besin.lt ? 'yaklaşık ' : ''}${ondalik(d.l)} g, ${besin.sk != null ? `şeker ${ondalik((besin.sk * gram()) / 100)} g, ` : ''}sodyum ${besin.st ? 'yaklaşık ' : ''}${sayi(d.s)} mg${besin.th ? '. Değerler tahmini' : ''}</span>`;
     dugmeK.textContent = `, ${sayi(k)} kcal`;
   }
@@ -870,7 +870,7 @@ export function hizliCipleri({ k = null, ad = '' } = {}) {
 
 export function hizliEkleAc({ tarih, ogun = ogunTahmin(), k: k0 = null, ad: ad0 = '' }) {
   const { sayfa, kapat } = sayfaAc({
-    baslik: 'Hızlı kalori ekle',
+    baslik: 'Hızlı kalori ekle', sinif: 'as as-yemek hk-sayfa',
     icerik: `
       <div class="cip-sira hizli-kcal" data-hazir role="group" aria-label="Hazır değerler">${hizliCipleri({ k: k0, ad: ad0 })}</div>
       <div class="alan"><label>Kalori</label><div class="girdi-birim"><input class="girdi" inputmode="numeric" data-k placeholder="0" value="${k0 || ''}"><span>kcal</span></div></div>
@@ -926,7 +926,7 @@ export function ozelYemekAc({ baslangic = {}, onKaydet, duzenle = null }) {
   const r = porG / 100;
   const deger = (x) => (duzenle ? ondalik((duzenle[x] || 0) * r) : b[x] != null ? ondalik(b[x]) : '');
   const { sayfa, kapat } = sayfaAc({
-    baslik: duzenle ? 'Yemeği düzenle' : 'Kendi yemeğini ekle',
+    baslik: duzenle ? 'Yemeği düzenle' : 'Kendi yemeğini ekle', sinif: 'as as-yemek oy-sayfa',
     icerik: `
       <p class="ikincil">Ambalajdaki değerleri <b>bir porsiyon</b> için gir.</p>
       <div class="alan"><label>Ad</label><input class="girdi" data-ad value="${esc(b.ad || '')}" placeholder="Ör. annemin mercimek köftesi" maxlength="60"></div>
@@ -1042,7 +1042,7 @@ export function barkodAc({ tarih, ogun, elleAra = null }) {
   // bulunamazsa "Elle ara" (yemek ekle aramasına döner) ya da "Değerleri gir"
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Barkod tara',
-    sinif: 'bk-sayfa',
+    sinif: 'bk-sayfa as as-magaza',
     icerik: `
       <div class="bk-vizor${destek ? ' canli' : ''}" data-vizor>
         ${destek ? '<video playsinline muted></video>' : ''}
@@ -1152,7 +1152,7 @@ export function barkodAc({ tarih, ogun, elleAra = null }) {
 // Tartısız porsiyon rehberi.
 export function elRehberiAc(eller = []) {
   sayfaAc({
-    baslik: 'El ölçüsü',
+    baslik: 'El ölçüsü', sinif: 'as as-yemek el-sayfa',
     icerik: `
       <p class="ikincil">Mutfak tartısı gerekmez: elin her zaman yanında ve bedenine göre. Bu besin için: ${eller.map((x) => `<b>${esc(EL[x.el].ad)}</b> ≈ ${sayi(x.g)} g`).join(', ') || '—'}.</p>
       <div class="el-rehber">${Object.entries(EL).map(([id, e]) => `

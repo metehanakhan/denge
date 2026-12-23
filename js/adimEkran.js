@@ -2,7 +2,8 @@
 // Bugün'deki adım kutusu js/views/bugun.js'te (ilk yük modül sayısı artmasın); bu dosya dokununca yüklenir.
 import { store, anahtar } from './store.js';
 import { adimHedefi, adimOzeti, adimKaynagi } from './calc.js';
-import { sayi, sayfaAc, esc, halkaSvg, gunKisa, tarihYaz, ayrinti } from './ui.js';
+import { sayi, sayfaAc, esc, gunKisa, tarihYaz, ayrinti, renkStili, veriKutu } from './ui.js';
+import { simgeGlif } from './simgeler.js';
 import { inceCubuklar, hedefKutulari, grafikYerlestir, grafikBagla, lejant, degerlerBag, gunEtiketi } from './charts.js';
 
 const SAAT_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6V3h6v3M9 18v3h6v-3M12 10v2l1 1"/></svg>';
@@ -26,22 +27,20 @@ export function adimDetayAc(tarih = anahtar()) {
     const oz = adimOzeti(tarih, donem);
     const simdi = tarih === anahtar() ? new Date().getHours() : null;
     kok.innerHTML = `
-      <div class="adim-detay-ust"><div class="kutu-deger">${sayi(g?.adim || 0)}<span class="birim">adım</span></div>${halkaSvg((g?.adim || 0) / h.hedef, { r: 34, k: 8 })}</div>
-      <p class="ikincil">Hedefin ${sayi(h.hedef)} adım. ${esc(adimKaynagi(tarih) || '')}</p>
-      <div class="g-kart" data-adim-saatlik>
-        ${g?.adimSaatlik ? `<div class="g-bas"><h3 class="g-ad">Bugün saat saat</h3><span class="g-donem">${simdi != null ? `şimdi ${String(simdi).padStart(2, '0')}:00` : ''}</span></div>
-        <div class="g-cizim" data-saatlik-g></div>` : ''}
-        <div class="g-ilerleme" role="img" aria-label="Hedefin yüzde ${sayi(Math.min(100, ((g?.adim || 0) / h.hedef) * 100))}'i"><i style="width:${Math.min(100, ((g?.adim || 0) / h.hedef) * 100).toFixed(1)}%"></i></div>
-        <p class="g-dipnot">${(g?.adim || 0) >= h.hedef ? 'Bugünkü hedefi geçtin.' : `Hedefe ${sayi(h.hedef - (g?.adim || 0))} adım kaldı.`}</p>
-      </div>
+      <section class="adim-detay-ust rk" style="${renkStili('adim')}" data-adim-saatlik><i class="ad-yol" style="--o:${Math.min(100, ((g?.adim || 0) / h.hedef) * 100).toFixed(1)}%" aria-hidden="true">${simgeGlif('adim', 30)}</i>
+        <p><b>${sayi(g?.adim || 0)}</b> adım</p>
+        <span>Hedefin ${sayi(h.hedef)} adım. ${esc(adimKaynagi(tarih) || '')}</span>
+        <strong role="img" aria-label="Hedefin yüzde ${sayi(Math.min(100, ((g?.adim || 0) / h.hedef) * 100))}'i">${(g?.adim || 0) >= h.hedef ? 'Bugünkü hedefi geçtin.' : `Hedefe ${sayi(h.hedef - (g?.adim || 0))} adım kaldı.`}</strong></section>
+      ${g?.adimSaatlik ? `<div class="g-kart"><div class="g-bas"><h3 class="g-ad">Bugün saat saat</h3><span class="g-donem">${simdi != null ? `şimdi ${String(simdi).padStart(2, '0')}:00` : ''}</span></div>
+        <div class="g-cizim" data-saatlik-g></div></div>` : ''}
       <div class="g-kart" data-adim-donem-kart>
         <div class="g-bas"><h3 class="g-ad">Son günler</h3><div class="cip-sira"><button class="cip" data-adim-donem="7" aria-pressed="${donem === 7}">7 gün</button><button class="cip" data-adim-donem="30" aria-pressed="${donem === 30}">30 gün</button></div></div>
         <div class="g-cizim" data-adim-donem-g></div>
         ${donem === 7 ? lejant([{ tur: 'kutu', ad: `Hedef ${sayi(h.hedef)} adım` }]) : lejant([{ tur: 'cizgi', renk: 'var(--g-etiket-guclu)', ad: `Hedef ${sayi(h.hedef)} adım` }, { tur: 'cizgi', renk: 'var(--metin)', ad: '7 günlük ortalama' }])}
         ${degerlerBag()}
       </div>
-      <div class="ikili-rakam" style="margin-top:var(--b-3)"><div><b>${sayi(oz.ortalama)}<span class="birim">adım</span></b>ortalama</div><div><b>${oz.enIyi ? sayi(oz.enIyi.adim) : '0'}<span class="birim">adım</span></b>${oz.enIyi ? 'en iyi gün, ' + new Date(oz.enIyi.t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) : 'en iyi gün'}</div></div>
-      <div class="liste">${ayrinti(`<p>${adimHedefMetni(h)}</p>`, 'Hedef nasıl belirleniyor?')}</div>`;
+      <div class="pl-kutular">${veriKutu({ simge: 'grafik', ad: 'Ortalama', deger: sayi(oz.ortalama), alt: 'adım' })}${veriKutu({ simge: 'yildiz', ad: 'En iyi gün', deger: oz.enIyi ? sayi(oz.enIyi.adim) : '0', alt: oz.enIyi ? new Date(oz.enIyi.t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) : 'adım' })}</div>
+      ${ayrinti(`<p>${adimHedefMetni(h)}</p>`, 'Hedef nasıl belirleniyor?')}`;
     const yer = (sec, fn) => grafikYerlestir(kok.querySelector(sec), fn);
     if (g?.adimSaatlik) yer('[data-saatlik-g]', (w) => inceCubuklar({ degerler: g.adimSaatlik.map((v, i) => (simdi != null && i > simdi ? NaN : v)), simdi, etiketler: ['00', '12', '23'], birim: 'adım', genislik: w, yukseklik: 130, etiket: `Bugün saat saat adım, toplam ${sayi(g?.adim || 0)}`, noktaEtiket: (i) => `${String(i).padStart(2, '0')}:00–${String(i + 1).padStart(2, '0')}:00` }));
     const gl = oz.gunler;
@@ -49,7 +48,7 @@ export function adimDetayAc(tarih = anahtar()) {
     else yer('[data-adim-donem-g]', (w) => inceCubuklar({ degerler: gl.map((x) => x.adim ?? NaN), hedef: h.hedef, ortalama7: true, etiketler: [tarihYaz(gl[0].t, true), tarihYaz(gl[Math.floor(gl.length / 2)].t, true), gl.at(-1).t === anahtar() ? 'Bugün' : tarihYaz(gl.at(-1).t, true)], birim: 'adım', genislik: w, yukseklik: 160, etiket: `Son 30 günün adımı, ortalama ${sayi(oz.ortalama)} adım`, noktaEtiket: (i) => gunEtiketi(gl[i].t) }));
     grafikBagla(kok);
   };
-  const { sayfa } = sayfaAc({ baslik: 'Adım', icerik: '<div class="yigin" data-adim-ic></div>' });
+  const { sayfa } = sayfaAc({ baslik: 'Adım', sinif: 'as as-adim', icerik: '<div class="yigin" data-adim-ic></div>' });
   const kok = sayfa.querySelector('[data-adim-ic]');
   ciz(kok);
   kok.addEventListener('click', (e) => { const d = e.target.closest('[data-adim-donem]'); if (d) { donem = +d.dataset.adimDonem; ciz(kok); } });

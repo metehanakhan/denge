@@ -116,7 +116,7 @@ test('hazır menü ve süzgeçler (1.20.1): menü ayrıntısından hepsi eklenir
   for (let i = 0; i < 30 && !(await js(`return !!${sonSayfa}.querySelector('[data-menu-set]')`)); i++) await bekle(100);
   await js(`${sonSayfa}.querySelector('[data-menu-set]').click(); return 1;`);
   await bekle(500);
-  const m = await js(`const s = ${sonSayfa}; return { kalem: s.querySelectorAll('.mn-liste .liste-ogesi').length, dugme: s.querySelector('[data-mn-ekle]')?.textContent || '' }`);
+  const m = await js(`const s = ${sonSayfa}; return { kalem: s.querySelectorAll('.mn-liste .md-tabak').length, dugme: s.querySelector('[data-mn-ekle]')?.textContent || '' }`);
   assert.ok(m.kalem >= 2, `kalem ${m.kalem}`);
   assert.match(m.dugme, /Hepsini akşam yemeğine ekle/);
   const once = await js(`const { store, anahtar } = await import('/js/store.js'); return (store.get().gunler[anahtar()]?.ogun?.aksam || []).length`);

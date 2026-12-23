@@ -114,7 +114,7 @@ export function rozetKutla() {
   const goster = () => {
     if (document.querySelector('.sayfa-arka, .tur-kok')) { setTimeout(goster, 1500); return; }
     titret([30, 60, 30]);
-    sayfaAc({ baslik: 'Yeni rozet', icerik: kutlamaIcerik(yeni[0], yeni.slice(1)) });
+    sayfaAc({ baslik: 'Yeni rozet', sinif: 'as as-rozet rozet-tek', icerik: kutlamaIcerik(yeni[0], yeni.slice(1)) });
   };
   setTimeout(goster, 600);
 }
@@ -140,7 +140,7 @@ export function rozetAc(id) {
   const r = ROZETLER.find((x) => x.id === id);
   if (!r) return;
   const gun = s.rozetler?.[id];
-  sayfaAc({ baslik: 'Rozet', icerik: kutlamaIcerik(r, ROZETLER.filter((x) => x.id !== id && gun && s.rozetler?.[x.id] === gun)) });
+  sayfaAc({ baslik: 'Rozet', sinif: 'as as-rozet rozet-tek', icerik: kutlamaIcerik(r, ROZETLER.filter((x) => x.id !== id && gun && s.rozetler?.[x.id] === gun)) });
 }
 
 // K8 metin diyeti: İlerleme'de son kazanılan rozetler (Z2 Özet: 3), yer kalırsa en yakın rozetler; tamamı "Tümü" penceresinde
@@ -156,7 +156,7 @@ const rozetOge = (r, kisa = false) => `
 export function rozetDokun(e) {
   const x = e.target.closest('[data-rozet]'); if (!x) return false;
   const r = rozetDurumu().find((y) => y.id === x.dataset.rozet); if (!r) return false;
-  sayfaAc({ baslik: r.kazanildi ? 'Rozet' : 'Sıradaki rozet', icerik: kutlamaIcerik(r, [], { kilitli: !r.kazanildi }) }); return true;
+  sayfaAc({ baslik: r.kazanildi ? 'Rozet' : 'Sıradaki rozet', sinif: `as as-rozet rozet-tek${r.kazanildi ? '' : ' bekleyen'}`, icerik: kutlamaIcerik(r, [], { kilitli: !r.kazanildi }) }); return true;
 }
 export function rozetRafi({ son: sonSayi = 2 } = {}) {
   const l = rozetDurumu();
@@ -171,7 +171,7 @@ export function rozetRafi({ son: sonSayi = 2 } = {}) {
 }
 export function rozetlerAc() {
   const l = rozetDurumu();
-  sayfaAc({ baslik: `Rozetler, ${l.filter((r) => r.kazanildi).length}/${l.length}`,
-    icerik: `${AILELER.map(([id, ad]) => { const x = l.filter((r) => r.aile === id); return x.length ? `<h3 class="rozet-aile">${ad}<span>${x.filter((r) => r.kazanildi).length}/${x.length}</span></h3><div class="rozet-raf">${x.map((r) => rozetOge(r)).join('')}</div>` : ''; }).join('')}<button class="dugme tam" style="margin-top:var(--b-4)" data-kapat>Kapat</button>`,
+  sayfaAc({ baslik: `Rozetler, ${l.filter((r) => r.kazanildi).length}/${l.length}`, sinif: 'tam-boy as as-rozet rozet-vitrin',
+    icerik: `${AILELER.map(([id, ad]) => { const x = l.filter((r) => r.aile === id); return x.length ? `<section class="rozet-dolap" data-aile="${id}"><h3 class="rozet-aile">${ad}<span>${x.filter((r) => r.kazanildi).length}/${x.length}</span></h3><div class="rozet-raf">${x.map((r) => rozetOge(r)).join('')}</div></section>` : ''; }).join('')}<button class="dugme tam" style="margin-top:var(--b-4)" data-kapat>Kapat</button>`,
     onAc: (kok) => kok.addEventListener('click', rozetDokun) });
 }

@@ -89,7 +89,7 @@ export async function parolaylaAc(metin) {
   return new Promise((bitti) => {
     let sonuc = null;
     const { sayfa, kapat } = sayfaAc({
-      baslik: 'Parolalı yedek',
+      baslik: 'Parolalı yedek', sinif: 'as as-yedek',
       icerik: `<form class="yigin" data-ps-form>
           <div class="alan"><label for="ps-ac">Yedeğin parolası</label><input class="girdi" id="ps-ac" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="ps-hata"></div>
           <p class="ps-hata" id="ps-hata" role="alert" hidden></p>

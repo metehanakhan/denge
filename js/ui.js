@@ -1,4 +1,4 @@
-import { simgeKutusu } from './simgeler.js';
+import { simgeKutusu, simgeGlif, SIMGELER as SIMGE_SETI } from './simgeler.js';
 // Denge — arayüz yardımcıları: ikonlar, biçimlendirme, alt sayfa (sheet), bildirim.
 
 // Küçük ikonlar tek aile (22 Aralık, kullanıcı: "küçük ikonları da elden geçir"): 24×24, yuvarlak uç ve köşe, nesnelerde
@@ -264,7 +264,7 @@ export function onayla(metin, { baslik = 'Emin misin?', evet = 'Evet', hayir = '
   return new Promise((coz) => {
     let sonuc = false;
     const { sayfa, kapat } = sayfaAc({
-      baslik, sinif: 'onay-sayfa',
+      baslik, sinif: `onay-sayfa as${tehlike ? ' as-tehlike' : ' as-plan'}`,
       icerik: `<p>${esc(metin)}</p>
         <div class="onay-dugmeler"><button class="dugme ikincil-d" data-onay="0">${esc(hayir)}</button><button class="dugme ${tehlike ? 'tehlike' : ''}" data-onay="1">${esc(evet)}</button></div>`,
       onKapat: () => coz(sonuc),
@@ -556,6 +556,16 @@ export const ayrinti = (ic, ad = 'Ayrıntı') => `<details class="ic-ayrinti"><s
 // Başlıklı liste kartı: ad (isteğe bağlı) üstte küçük, not altta tek satır
 export const icGrup = (ad, satirlar, not = '') => `<section class="ic-grup">${ad ? `<p class="bolum-baslik">${ad}</p>` : ''}<div class="liste">${satirlar}</div>${not ? `<p class="ic-not">${not}</p>` : ''}</section>`;
 
+// Alındıkça dolan alışveriş çantası (Planım > Alışveriş ve haftalık menünün listesi)
+export const sepetCizimi = (o) => `<svg class="pl-sepet" viewBox="0 0 120 128" aria-hidden="true"><defs><clipPath id="pl-sepet-k"><path d="M14 40h92l-7 72a14 14 0 0 1-14 12H35a14 14 0 0 1-14-12z"/></clipPath></defs>
+  <path class="kulp" d="M40 52V30a20 20 0 0 1 40 0v22"/><g clip-path="url(#pl-sepet-k)"><rect class="ic" x="0" y="36" width="120" height="92"/><path class="dolu" style="transform:translateY(${((1 - o) * 88).toFixed(1)}px)" d="M-10 42c20-8 34 6 56 0s34-8 56 0 20 4 28 0v110H-10z"/></g></svg>`;
+// Veri kutusu (22 Aralık, Ufuk): konunun renginde kutu, hedefe varıldığı kadar alttan dolar. simge renk de verir
+export const renkStili = (ad) => `--r1:${(SIMGE_SETI[ad] || SIMGE_SETI.takvimOnay).r1};--r2:${(SIMGE_SETI[ad] || SIMGE_SETI.takvimOnay).r2}`;
+export function veriKutu({ simge, glif = simge, ad, deger, birim = '', alt = '', oran = null, sinif = '', etiket = 'div', veri = '' }) {
+  const o = oran == null ? 0 : Math.round(Math.max(0, Math.min(1, oran || 0)) * 100);
+  return `<${etiket} class="veri-kutu rk${sinif ? ' ' + sinif : ''}" style="${renkStili(simge)}" ${veri}>${o ? `<i class="pg-dolu" style="--o:${o}%" aria-hidden="true"></i>` : ''}<span class="vk-ad">${simgeGlif(glif, 22)}${ad}</span><b>${deger}${birim ? `<small> ${birim}</small>` : ''}</b>${alt ? `<span class="vk-alt">${alt}</span>` : ''}</${etiket}>`;
+}
+
 // ---------- "Devamı": uzun açıklama iki satıra iner, dokununca açılır ----------
 export function devami(metin, sinif = 'ikincil') {
   return `<p class="${sinif} devami">${esc(metin)}</p><button type="button" class="metin-dugme devami-d" data-devami>Devamı</button>`;
@@ -611,11 +621,11 @@ export function takvimAc({ deger, max = null, min = null, baslik = 'Tarih seç' 
   return new Promise((coz) => {
     let sonuc = null;
     const { sayfa, kapat } = sayfaAc({
-      baslik, sinif: 'takvim-sayfa',
+      baslik, sinif: 'takvim-sayfa as as-plan',
       icerik: `<div class="tk-bas"><button type="button" class="ikon-dugme" data-tk-ay="-1" aria-label="Önceki ay">${ikon('sol')}</button><b data-tk-baslik aria-live="polite"></b><button type="button" class="ikon-dugme" data-tk-ay="1" aria-label="Sonraki ay">${ikon('sag')}</button></div>
         <div class="tk-gunler" aria-hidden="true">${['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map((x) => `<span>${x}</span>`).join('')}</div>
         <div class="tk-izgara" role="grid" data-tk-izgara></div>
-        <button type="button" class="dugme hayalet tam" data-tk-bugun ${max && bugun > max ? 'disabled' : ''}>Bugün</button>`,
+        <button type="button" class="pl-hap tk-bugun" data-tk-bugun ${max && bugun > max ? 'disabled' : ''}>Bugün</button>`,
       onKapat: () => coz(sonuc),
     });
     const ciz = () => {

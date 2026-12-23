@@ -73,7 +73,7 @@ test('Y-07: tahlil şeridinin yeşil bandı TAHLIL hedefiyle aynı; bant içi "i
 
 test('Y-06: sağlık alt sayfalarında kırmızı yalnız acil rozette; yüksek değer (tablo, rozet) mercan', () => {
   const css = oku('css/app.css');
-  assert.match(css, /\.saglik-sayfa \.tahlil-tablo td\.guvenlik[^{]*\{ color: var\(--yuksek-metin\)/);
+  assert.match(css, /\.saglik-sayfa \.tahlil-kutu\.guvenlik > b[^{]*\{ color: var\(--yuksek-metin\)/);
   assert.match(css, /\.saglik-sayfa \.rozet\.guvenlik \{[^}]*color: var\(--yuksek-metin\)/);
   const tanim = css.match(/\.saglik-sayfa, \.saglik-ekle \{ --yuksek-metin: (#[0-9A-F]{6})/i)?.[1];
   assert.equal(tanim, '#FF8E7A', 'Gece: kk-saglik mercanı');

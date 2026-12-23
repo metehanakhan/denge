@@ -2,13 +2,14 @@
 // Hesap yok: her gün calc.js planGunu()'dan gelir. Bu modül ilk yüklemede değil; Araçlar > Planım ve Bugün'deki
 // "30 gün" bağlantısıyla açılır. Metinler gunSatirlari()'nda (saf işlev; birim testleri buradan okur).
 import { store, anahtar, gunEkle, OGUNLER } from './store.js';
-import { planGunu, planGunleri, planBaslangici, PLAN, kayitModu, planRiski } from './calc.js';
+import { gunToplam, planGunu, planGunleri, planBaslangici, PLAN, kayitModu, planRiski } from './calc.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, tarihYaz, gunAdi, bildir, AYLAR_K } from './ui.js';
-import { simgeKutusu } from './simgeler.js';
+import { simgeGlif, SIMGELER } from './simgeler.js';
 import { kocKarti } from './kocKarti.js';
 
 // Hareket simgeleri (ui.js çizgi ikonları): kuvvet = dambıl, yürüyüş = yürüyen kişi, dinlenme = nefes
 export const hareketSimgesi = (tur, cls = 'k') => ikon(tur === 'kuvvet' ? 'kuvvet' : tur === 'yuruyus' ? 'yuruyus' : 'nefes', cls);
+const renk = (ad) => `--r1:${SIMGELER[ad].r1};--r2:${SIMGELER[ad].r2}`;
 export const HAREKET_AD = { kuvvet: 'Kuvvet', yuruyus: 'Yürüyüş', dinlenme: 'Dinlenme' };
 
 export const haftaBasligi = (h) => (PLAN.hafta[h - 1] ? `${h}. hafta: ${PLAN.hafta[h - 1]}` : 'Son iki gün');
@@ -61,20 +62,17 @@ export const ogunYazilari = (pg) => ({
 async function ogunBolumu(pg) {
   const og = pg.ogunler;
   const yz = ogunYazilari(pg);
-  if (!og.slotlar) {
-    return `<p class="ds-baslik">Öğünler</p><div class="kart ds-kart"><div class="liste">
-      <button class="liste-ogesi ds-satir" data-pg="menu">${simgeKutusu('haftalik', 42)}<span class="esnek"><b>Haftalık menünü oluştur</b><span>${yz.bos}</span></span>${ikon('sag', 'k')}</button></div></div>`;
-  }
-  const ust = yz.ust;
-  const T = await import('./tarifler.js');
+  const menu = (b, alt) => `<button class="pl-kutu-d genis pg-menu rk" style="${renk('haftalik')}" data-pg="menu">${simgeGlif('haftalik', 36)}<b>${b}</b><span>${alt}</span></button>`;
+  if (!og.slotlar) return `<h3 class="pl-baslik">Öğünler</h3><div class="pl-kutular">${menu('Haftalık menünü oluştur', yz.bos)}</div>`;
+  const [T, G] = await Promise.all([import('./tarifler.js'), import('./yemekGorsel.js')]);
   const satir = (o) => {
     const slot = og.slotlar[o.id] || [];
     if (!slot.length) return '';
     const ad = slot.map((x) => `${esc((T.tarifBul(x.t)?.ad || x.t).replace(/ \(.*\)$/, ''))}${x.m !== 1 ? ` ×${ondalik(x.m)}` : ''}`).join(' + ');
-    return `<div class="liste-ogesi ds-satir"><span class="esnek"><b>${o.ad}</b><span>${ad}</span></span><span class="sag-deger">${sayi(T.slotKcal(slot))}<span class="birim">kcal</span></span></div>`;
+    const g = slot.map((x) => G.tarifGorseli(x.t)?.kucuk).filter(Boolean).slice(0, 2);
+    return `<div class="pg-ogun">${g.length ? `<span class="pg-foto n${g.length}" aria-hidden="true">${g.map((y) => `<img src="${y}" alt="" width="96" height="96" loading="lazy" decoding="async" onerror="this.remove()">`).join('')}</span>` : ''}<small>${o.ad}</small><b>${ad}</b><p><b>${sayi(T.slotKcal(slot))}</b> kcal</p></div>`;
   };
-  return `<p class="ds-baslik">Öğünler <span class="pg-ust">(${ust})</span></p><div class="kart ds-kart"><div class="liste">${OGUNLER.map(satir).join('')}
-    <button class="liste-ogesi ds-satir" data-pg="menu">${simgeKutusu('haftalik', 42)}<span class="esnek"><b>Haftalık menü</b><span>Değiştir ya da alışveriş listesi</span></span>${ikon('sag', 'k')}</button></div></div>`;
+  return `<h3 class="pl-baslik">Öğünler <small>${yz.ust}</small></h3><div class="pl-kutular">${OGUNLER.map(satir).join('')}${menu('Haftalık menü', 'Değiştir ya da alışveriş listesi')}</div>`;
 }
 
 // ---------- Sıra 6b: plan bitti, "30 gün tamam" ----------
@@ -99,15 +97,17 @@ export const PLAN_TAMAM = {
 };
 export function planTamamAc() {
   const o = planOzetSayilari();
-  const r = (n, ad) => `<div><b>${sayi(n)}</b>${ad}</div>`;
+  const r = (n, ad) => `<p><b>${sayi(n)}</b>${ad}</p>`;
+  let gunler = [];
+  try { gunler = planGunleri(store.get()).filter(Boolean); } catch { /* yalnız süs */ }
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Planım',
-    sinif: 'plan-tamam-sayfa',
-    icerik: `<div class="rozet-kutlama"><div class="rozet-buyuk">${ikon('takvim', 'b')}</div>
-        <h3>${PLAN_TAMAM.baslik}</h3><p class="ikincil">${PLAN_TAMAM.metin}</p></div>
-      <div class="ikili-rakam uclu" data-plan-tamam-sayi>${r(o.kayitli, 'kayıtlı gün')}${r(o.hareket, 'hareket günü')}${r(o.tarti, 'tartı')}</div>
-      <div class="oneri" style="margin-top:var(--b-4)">${ikon('ampul')}<div><b>Sırada ne var?</b><p>${PLAN_TAMAM.sonra}</p></div></div>
-      <div class="plan-tamam-dugmeler"><button class="dugme tam" data-kapat>Devam</button><button class="metin-dugme" data-plan-tamam-30>30 günü gör</button></div>`,
+    sinif: 'plan-tamam-sayfa as as-plan',
+    icerik: `<div class="pt-otuz" aria-hidden="true">${Array.from({ length: PLAN.gun }, (_, i) => `<i style="--o:${(gunler[i]?.durum?.oran || 0).toFixed(2)};--i:${i}"></i>`).join('')}</div>
+      <div class="pt-soz"><h3>${PLAN_TAMAM.baslik}</h3><p>${PLAN_TAMAM.metin}</p></div>
+      <div class="pl-yg-sayi" data-plan-tamam-sayi>${r(o.kayitli, 'kayıtlı gün')}${r(o.hareket, 'hareket günü')}${r(o.tarti, 'tartı')}</div>
+      <div class="pl-sapma rk" style="${renk('ampul')}">${simgeGlif('ampul', 32)}<h3>Sırada ne var?</h3><p>${PLAN_TAMAM.sonra}</p></div>
+      <div class="pl-dugmeler"><button class="dugme tam" data-kapat>Devam</button><button class="pl-hap pt-gor" data-plan-tamam-30>30 günü gör</button></div>`,
   });
   sayfa.addEventListener('click', (e) => { if (e.target.closest('[data-plan-tamam-30]')) { kapat(); planAc(); } });
   return { sayfa, kapat };
@@ -119,30 +119,37 @@ export async function gunSayfasiAc(tarih = anahtar()) {
   const bugunMu = pg.bugun;
   const satirlar = gunSatirlari(pg);
   const eylemli = new Set(bugunMu ? ['hareket', 'su', 'adim', 'tarti', 'olcu', 'foto'] : []);
-  const isaret = (x) => (x.tamam ? `<span class="pg-tamam" aria-label="tamam">${ikon('tamam', 'k')}</span>` : eylemli.has(x.id) ? ikon('sag', 'k') : '');
+  const KUTU_RENK = { su: 'su', adim: 'adim', tarti: 'kilo', olcu: 'olcu', foto: 'kamera', uyku: 'gorunum' };
+  const KUTU_SIMGE = { ...KUTU_RENK, uyku: 'oruc' };
+  // Su ve adım kutusu o günün kaydı kadar dolar
+  const doluluk = { su: pg.gelecek ? 0 : gunToplam(tarih).su / pg.su.ml, adim: pg.adim.hedef && !pg.gelecek ? (store.get().gunler?.[tarih]?.adim || 0) / pg.adim.hedef : 0 };
   const satirHtml = (x) => {
-    const ic = `${simgeKutusu(x.simge, 42)}<span class="esnek"><b>${esc(x.baslik)}</b><span>${esc(x.alt)}</span></span>${isaret(x)}`;
-    return eylemli.has(x.id) ? `<button class="liste-ogesi ds-satir" data-pg="${x.id}">${ic}</button>` : `<div class="liste-ogesi ds-satir">${ic}</div>`;
+    const o = Math.round(Math.max(0, Math.min(1, doluluk[x.id] || 0)) * 100);
+    const ic = `${o ? `<i class="pg-dolu" style="--o:${o}%" aria-hidden="true"></i>` : ''}${simgeGlif(KUTU_SIMGE[x.id] || 'takvimOnay', 32)}${x.tamam ? `<span class="pg-tamam" aria-label="tamam">${ikon('tamam', 'k')}</span>` : ''}<b>${esc(x.baslik)}</b><span>${esc(x.alt)}</span>`;
+    const s = `class="pl-kutu-d pg-kutu rk" style="${renk(KUTU_RENK[x.id] || 'takvimOnay')}"`;
+    return eylemli.has(x.id) ? `<button ${s} data-pg="${x.id}">${ic}</button>` : `<div ${s}>${ic}</div>`;
   };
   const hareket = satirlar[0];
   const diger = satirlar.slice(1);
+  const hs = pg.hareket.tur === 'kuvvet' ? 'spor' : pg.hareket.tur === 'yuruyus' ? 'ayakta' : 'gorunum';
+  const [hBas, hDk] = hareket.baslik.split(/, (?=~)/);
+  const hIc = `<span class="pl-an-simge" aria-hidden="true">${pg.hareket.tur === 'dinlenme' ? simgeGlif('oruc', 150) : simgeGlif(hs, 150)}</span><small>${HAREKET_AD[pg.hareket.tur]}</small>
+    <b>${esc(hBas)}</b>${hDk ? `<p class="pl-an-dk"><b>${esc(hDk.replace(/ dk$/, ''))}</b> dk</p>` : ''}<p class="pl-an-not">${esc(hareket.alt)}</p>${hareket.tamam ? `<span class="pg-tamam" aria-label="tamam">${ikon('tamam', 'k')}</span>` : ''}`;
   const { sayfa, kapat } = sayfaAc({
     baslik: `${pg.gun}. gün, ${tarihYaz(tarih, true)} ${gunAdi(tarih)}`,
-    sinif: 'tam-boy plan-gun-sayfa',
-    icerik: `<div class="yigin" style="gap:var(--b-4)">
-      <p class="pg-hafta"><span class="cip">${haftaBasligi(pg.hafta)}</span></p>
-      <section class="ds-grup" data-pg-ogun><p class="ds-baslik">Öğünler</p></section>
-      <section class="ds-grup"><p class="ds-baslik">Hareket</p><div class="kart ds-kart"><div class="liste">${satirHtml(hareket)}</div>
-        ${hareket.uyari ? `<p class="pg-dur" role="note">${ikon('bilgi', 'k')}<span>${esc(hareket.uyari)}</span></p>` : ''}</div></section>
-      <section class="ds-grup"><p class="ds-baslik">Gün boyu</p><div class="kart ds-kart"><div class="liste">${diger.map(satirHtml).join('')}</div></div></section>
-      <section class="ds-grup" data-pg-ders></section>
-    </div>`,
+    sinif: 'tam-boy plan-gun-sayfa as as-plan',
+    icerik: `<p class="pg-hafta">${haftaBasligi(pg.hafta)}</p>
+      <section>${eylemli.has('hareket') ? `<button class="pl-antrenman pg-hareket rk" style="${renk(hs)}" data-pg="hareket">${hIc}</button>` : `<div class="pl-antrenman pg-hareket rk" style="${renk(hs)}">${hIc}</div>`}
+        ${hareket.uyari ? `<p class="pg-dur" role="note">${ikon('bilgi', 'k')}<span>${esc(hareket.uyari)}</span></p>` : ''}</section>
+      <section><h3 class="pl-baslik">Gün boyu</h3><div class="pl-kutular">${diger.map(satirHtml).join('')}</div></section>
+      <section data-pg-ogun><h3 class="pl-baslik">Öğünler</h3></section>
+      <section data-pg-ders></section>`,
   });
   sayfa.querySelector('[data-pg-ogun]').innerHTML = await ogunBolumu(pg);
   // Günün dersi (Koç paketi 3, Sıra 7): dersler.js tembel yüklenir; kayıt modunda nötr metin
   const { gununDersi, dersKutusu } = await import('./dersler.js');
   const dk = dersKutusu(gununDersi(pg.gun, { kayit: kayitModu() }));
-  if (dk) sayfa.querySelector('[data-pg-ders]').innerHTML = `<p class="ds-baslik">Günün dersi</p>${dk}`;
+  if (dk) sayfa.querySelector('[data-pg-ders]').innerHTML = `<h3 class="pl-baslik">Günün dersi</h3>${dk}`;
   sayfa.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-pg]');
     if (!b) return;
@@ -177,8 +184,8 @@ function cip(pg) {
   const t = tonu(pg);
   const durum = pg.gelecek ? '' : `, ${t === 3 ? 'hepsi tamam' : `%${Math.round((pg.durum?.oran || 0) * 100)} tamam`}`;
   const etiket = `${pg.gun}. gün, ${tarihYaz(pg.tarih, true)}, ${HAREKET_AD[pg.hareket.tur]}${pg.hareket.uzun ? ' (uzun)' : ''}${durum}`;
-  return `<button class="p30-cip${pg.bugun ? ' bugun' : ''}${pg.gelecek ? ' gelecek' : ` ton-${t}`}" data-p30="${pg.tarih}" aria-label="${esc(etiket)}"${pg.bugun ? ' aria-current="date"' : ''}>
-    <i>${hareketSimgesi(pg.hareket.tur)}</i><small${pg.gun === 1 || pg.tarih.endsWith('-01') ? ' class="p30-ay"' : ''}>${cipGunu(pg.tarih, pg.gun === 1)}</small></button>`;
+  return `<button class="p30-cip${pg.bugun ? ' bugun' : ''}${pg.gelecek ? ' gelecek' : ` ton-${t}`}" style="--o:${pg.gelecek ? 0 : Math.round((pg.durum?.oran || 0) * 100)}%" data-p30="${pg.tarih}" aria-label="${esc(etiket)}"${pg.bugun ? ' aria-current="date"' : ''}>
+    ${hareketSimgesi(pg.hareket.tur)}<small${pg.gun === 1 || pg.tarih.endsWith('-01') ? ' class="p30-ay"' : ''}>${cipGunu(pg.tarih, pg.gun === 1)}</small></button>`;
 }
 
 export function planAc() {
@@ -193,17 +200,16 @@ export function planAc() {
     if (kayit) return kocKarti({ seviye: 'bilgi', simge: 'bebek', ust: 'Hareket', baslik: 'Doktorunla belirle', metin: 'Yürüyüş ve kuvvet hareketlerinin süresini ve türünü doktorunla belirle.', kompakt: true });
     return '';
   };
+  const simdi = gunler.find((g) => g?.bugun);
   const haftalar = [0, 1, 2, 3, 4].map((i) => gunler.slice(i * 7, i * 7 + 7));
   const { sayfa, kapat } = sayfaAc({
     baslik: '30 gün',
-    sinif: 'tam-boy plan-sayfa',
-    icerik: `<div class="yigin" style="gap:var(--b-4)">
+    sinif: 'tam-boy plan-sayfa as as-plan',
+    icerik: `${simdi ? `<div class="p30-soz"><p><b>${simdi.gun}</b>. gün</p><span>${haftaBasligi(simdi.hafta)}</span></div>` : ''}
       <div data-p30-ust>${ustKart()}</div>
-      ${bitti ? `<div class="kart ds-kart"><div class="liste"><button class="liste-ogesi ds-satir" data-p30-tamam>${simgeKutusu('takvimOnay', 42)}<span class="esnek"><b>${PLAN_TAMAM.baslik}</b><span>Ne yaptın, sırada ne var</span></span>${ikon('sag', 'k')}</button></div></div>` : ''}
-      <div class="p30-lejant" aria-hidden="true">${['kuvvet', 'yuruyus', 'dinlenme'].map((t) => `<span>${hareketSimgesi(t)}${HAREKET_AD[t]}</span>`).join('')}</div>
-      <div class="p30-lejant p30-anahtar" aria-hidden="true">${DURUM_ANAHTARI.map(([l, ad]) => `<span><b class="p30-ornekler">${l.map((s) => `<i class="p30-ornek ${s}"></i>`).join('')}</b>${ad}</span>`).join('')}</div>
-      ${haftalar.map((l, i) => `<section class="p30-hafta"><h3>${haftaBasligi(i + 1)}</h3><div class="p30-gunler">${l.map(cip).join('')}</div></section>`).join('')}
-    </div>`,
+      ${bitti ? `<button class="pl-kutu-d genis p30-bitti rk" style="${renk('spor')}" data-p30-tamam>${simgeGlif('takvimOnay', 36)}<b>${PLAN_TAMAM.baslik}</b><span>Ne yaptın, sırada ne var</span></button>` : ''}
+      ${haftalar.map((l, i) => `<section class="p30-hafta${simdi?.hafta === i + 1 ? ' bu' : ''}"><h3>${haftaBasligi(i + 1)}</h3><div class="p30-gunler">${l.map(cip).join('')}</div></section>`).join('')}
+      <div class="p30-lejant" aria-hidden="true">${['kuvvet', 'yuruyus', 'dinlenme'].map((t) => `<span>${hareketSimgesi(t)}${HAREKET_AD[t]}</span>`).join('')}${DURUM_ANAHTARI.map(([l, ad]) => `<span><i class="p30-ornek ${l.at(-1)}"></i>${ad}</span>`).join('')}</div>`,
   });
   sayfa.addEventListener('click', (e) => {
     if (e.target.closest('[data-p30-doktor]')) {

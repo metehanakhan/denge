@@ -454,7 +454,7 @@ export function tansiyonGrafigi({ olcumler, bas, bit, sinir = [130, 85], ust2 = 
   const gunler = [...new Set(l.map((x) => x.t))].sort();
   s += isabetler(gunler.map((t) => {
     const o = l.filter((x) => x.t === t), mx = o.reduce((a, b) => (b.buyuk > a.buyuk ? b : a));
-    return { x: gunX(t), y: y(mx.buyuk), etiket: gunEtiketi(t), deger: `${o.map((x) => `${x.buyuk}/${x.kucuk}`).join(', ')} mmHg`, durumAd: { aralik: 'Normal', ust: 'Sınırda', saglik: 'Yüksek' }[o.map((x) => tansiyonSinifi(x.buyuk, x.kucuk, sinir, ust2)).sort((a, b) => ['aralik', 'ust', 'saglik'].indexOf(b) - ['aralik', 'ust', 'saglik'].indexOf(a))[0]] };
+    return { x: gunX(t), y: y(mx.buyuk), etiket: gunEtiketi(t), deger: `${o.map((x) => `${x.buyuk}/${x.kucuk}`).join(', ')} mmHg`, durumAd: { aralik: 'Normal', ust: 'Yüksek normal', saglik: 'Yüksek' }[o.map((x) => tansiyonSinifi(x.buyuk, x.kucuk, sinir, ust2)).sort((a, b) => ['aralik', 'ust', 'saglik'].indexOf(b) - ['aralik', 'ust', 'saglik'].indexOf(a))[0]] };
   }), ust, alt, 0, gx1);
   return s + '</svg>';
 }
@@ -701,9 +701,13 @@ export function grafikBagla(kok, { canlandir = true } = {}) {
       if (!svg) return;
       const satirlar = [...svg.querySelectorAll('.g-isabet')].reverse();
       const durumVar = satirlar.some((r) => r.dataset.durum);
+      // Satırın zemini değerin kendisi (en büyüğe göre); sayı yazıdan okunur, okunamazsa zemin boş kalır
+      const sayisi = (r) => { const m = /\d[\d.]*(,\d+)?/.exec(r.dataset.deger || ''); return m ? +m[0].replace(/\.(?=\d{3})/g, '').replace(',', '.') || 0 : 0; };
+      const enCok = Math.max(...satirlar.map(sayisi), 0);
+      const oran = (r) => (enCok ? Math.round(sayisi(r) / enCok * 100) : 0);
       sayfaAc({
-        baslik: kart.querySelector('.g-ad, h2')?.textContent?.trim() || 'Değerler',
-        icerik: `<table class="g-tablo"><thead><tr><th>Tarih</th><th>Değer</th>${durumVar ? '<th>Durum</th>' : ''}</tr></thead><tbody>${satirlar.map((r) => `<tr><td>${esc(r.dataset.etiket)}</td><td>${esc(r.dataset.deger)}</td>${durumVar ? `<td>${esc(r.dataset.durum)}</td>` : ''}</tr>`).join('')}</tbody></table>`,
+        baslik: kart.querySelector('.g-ad, h2')?.textContent?.trim() || 'Değerler', sinif: `as ${/\bas-[a-z]+/.exec(b.closest('.sayfa')?.className || '')?.[0] || 'as-ozet'} deger-sayfa`,
+        icerik: `<table class="g-tablo"><thead><tr><th>Tarih</th><th>Değer</th>${durumVar ? '<th>Durum</th>' : ''}</tr></thead><tbody>${satirlar.map((r) => `<tr style="--o:${oran(r)}%"><td>${esc(r.dataset.etiket)}</td><td>${esc(r.dataset.deger)}</td>${durumVar ? `<td>${esc(r.dataset.durum)}</td>` : ''}</tr>`).join('')}</tbody></table>`,
       });
     });
   }

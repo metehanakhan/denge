@@ -6,7 +6,7 @@ import { FOODS } from './foods.js';
 import { store, gun, uid, OGUNLER, saatEk, ogunYonelme, kalemleriCikar } from './store.js';
 import { besinDeger } from './calc.js';
 import { kaynakNotu } from './besinKaynak.js';
-import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, bildir, titret, veriKutu, renkStili } from './ui.js';
 import { yemekTarifi, yemekGorseli, yemekTarifHesabi, HAFIF_BAG } from './yemekTarifleri.js';
 import { TABAK_CIZIMI, MALZEME_FOTOLARI, fotoAltyazi, fotoYeri } from './yemekGorsel.js';
 import { tarifBul } from './tarifler.js';
@@ -141,10 +141,8 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
   const kutular = () => {
     const d = besinDeger(besin, n * porsiyonG);
     return `
-      <div class="ba-kutu ana"><span class="deger">${sayi(d.k)}</span><span class="etiket">kcal</span></div>
-      <div class="ba-kutu"><span class="deger">${ondalik(d.p)} g</span><span class="etiket"><i style="background:var(--protein)"></i>protein</span></div>
-      <div class="ba-kutu"><span class="deger">${ondalik(d.c)} g</span><span class="etiket" title="karbonhidrat"><i style="background:var(--karb)"></i>karb.</span></div>
-      <div class="ba-kutu"><span class="deger">${ondalik(d.f)} g</span><span class="etiket"><i style="background:var(--yag)"></i>yağ</span></div>
+      <p class="td-kcal"><b>${sayi(d.k)}</b><span>kcal</span></p>
+      <div class="tr-makro">${[['Protein', d.p, 'protein', 4], ['Karb.', d.c, 'ekmek', 4], ['Yağ', d.f, 'oruc', 9, 'su']].map(([ad, v, sm, kat, glif], i) => veriKutu({ simge: sm, glif, ad, deger: ondalik(v), birim: 'g', oran: d.k ? (v * kat) / d.k : 0, sinif: i ? '' : 'genis' })).join('')}</div>
       <p class="ba-alt ikincil kucuk">Lif ${ondalik(d.l)} g, sodyum ${sayi(d.s)} mg${besin.yk ? '. Yaklaşık değer: zincirin kendi tablosu değil, benzer tariflerin ortalaması' : `. ${kaynakNotu(besin.id)}`}</p>`;
   };
   const malzemeler = () => {
@@ -172,7 +170,7 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
   let yaptimBirak = null;
   const { sayfa, kapat } = sayfaAc({
     baslik: besin.ad,
-    sinif: 'tam-boy besin-ayrinti',
+    sinif: 'tam-boy besin-ayrinti as as-tarif',
     onKapat: () => yaptimBirak?.(),
     icerik: `
       ${g?.eksik ? `<figure class="ba-kapak bos" role="img" aria-label="Fotoğraf bekliyor">${TABAK_CIZIMI}<figcaption>Fotoğraf bekliyor</figcaption></figure>` : ''}
@@ -185,7 +183,7 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
       <div class="ba-baslik">
         <p class="ikincil">${esc(besin.kat || '')}${t ? `, ${t.sure} dakika` : ''}. 1 porsiyon ≈ ${sayi(porsiyonG)} g</p>
       </div>
-      <div class="ba-kutular" data-kutular aria-live="polite">${kutular()}</div>
+      <div class="td-ust" data-kutular aria-live="polite">${kutular()}</div>
       <div class="ba-olcek">
         <span class="etiket">Porsiyon</span>
         <div class="adimlayici">
@@ -196,13 +194,13 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
       </div>
       ${t ? `
       <section aria-labelledby="ba-malz">
-        <p class="bolum-baslik" id="ba-malz">Malzemeler</p>
+        <h3 class="pl-baslik" id="ba-malz">Malzemeler</h3>
         <div class="satir arasi ba-malz-ust"><span class="ikincil" data-malz-n>${porYazi()} için</span>
           <button class="metin-dugme kucuk" data-tencere>Tarifin tamamı (${t.porsiyon} porsiyon)</button></div>
         <ul class="ba-malzeme" data-malzemeler>${malzemeler()}</ul>
       </section>
       <section aria-labelledby="ba-haz">
-        <p class="bolum-baslik" id="ba-haz">Hazırlanışı</p>
+        <h3 class="pl-baslik" id="ba-haz">Hazırlanışı</h3>
         <ol class="ba-adimlar">${t.adimlar.map((a) => `<li><p>${esc(a.m)}</p>${a.dk ? `<span class="rozet">${ikon('saat', 'k')} ${a.dk} dk</span>` : ''}</li>`).join('')}</ol>
         <p class="ikincil kucuk">Adımlardaki su ve süreler ${t.porsiyon} porsiyonluk tarif içindir.</p>
         <button class="dugme ikincil-d tam" data-adim-adim>${ikon('kitap', 'k')} Adım adım pişir</button>
@@ -276,7 +274,7 @@ export function adimAdimAc(besin, t, n = 1) {
 
   const { sayfa, kapat } = sayfaAc({
     baslik: besin.ad,
-    sinif: 'tam-boy adim-modu',
+    sinif: 'tam-boy adim-modu as as-tarif',
     icerik: '<div class="am-ilerleme" aria-hidden="true"><i data-cubuk></i></div><div class="am-govde" data-govde aria-live="polite"></div>',
     onKapat: () => {
       clearInterval(sayac);
@@ -293,10 +291,10 @@ export function adimAdimAc(besin, t, n = 1) {
     const a = t.adimlar[i];
     sayfa.querySelector('[data-cubuk]').style.width = `${((i + 1) / t.adimlar.length) * 100}%`;
     govde.innerHTML = `
-      <p class="am-no">Adım ${i + 1} / ${t.adimlar.length}</p>
+      <p class="am-no">Adım <b>${i + 1}</b> / ${t.adimlar.length}</p>
       <p class="am-metin">${esc(a.m)}</p>
       ${(a.mal || []).length ? `<ul class="ba-malzeme am-malz">${a.mal.map((f) => malzemeSatiri(malz.get(f), oran)).join('')}</ul>` : ''}
-      ${a.dk ? `<button class="dugme ikincil-d tam" data-sayac>${ikon('saat', 'k')} <span data-sayac-yaz>${sayac ? dk(kalan) : `${a.dk} dakikalık zamanlayıcı`}</span></button>` : ''}
+      ${a.dk ? `<button class="am-saat${sayac ? ' calisiyor' : ''}" data-sayac style="${renkStili('tencere')};--o:${sayac ? (kalan / (a.dk * 60)).toFixed(4) : 1}"><span data-sayac-yaz>${sayac ? dk(kalan) : `<b>${a.dk}</b> dakikalık zamanlayıcı`}</span></button>` : ''}
       <div class="ikili-eylem am-eylem">
         <button class="dugme ikincil-d" data-onceki ${i === 0 ? 'disabled' : ''}>${ikon('sol', 'k')} Önceki</button>
         <button class="dugme" data-sonraki>${i === t.adimlar.length - 1 ? `${ikon('tamam', 'k')} Bitti` : `Sonraki ${ikon('sag', 'k')}`}</button>
@@ -317,7 +315,7 @@ export function adimAdimAc(besin, t, n = 1) {
       sayac = setInterval(() => {
         kalan--;
         const y = sayfa.querySelector('[data-sayac-yaz]');
-        if (y) y.textContent = dk(Math.max(0, kalan));
+        if (y) { y.textContent = dk(Math.max(0, kalan)); y.parentElement.style.setProperty('--o', (kalan / (t.adimlar[i].dk * 60)).toFixed(4)); }
         if (kalan <= 0) { clearInterval(sayac); sayac = null; titret(400); bildir('Süre doldu'); ciz(); }
       }, 1000);
       ciz();

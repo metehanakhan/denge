@@ -236,14 +236,22 @@ export function haftaPaylasVerisi(s = store.get(), bugun = anahtar(), pl = null)
   };
 }
 export function haftaPaylasAc(veri) {
+  const ozet = (goster) => ({ ...veri, kiloGizli: !goster, ...(goster ? {} : { trend: null, bel: null }) });
+  let adres = null;
   sayfaAc({
-    baslik: 'Haftayı paylaş',
-    icerik: `<p class="ikincil">Görselde son 7 günün kaydı, protein ortalaman ve günlük hedefin olur. Yemek ayrıntısı olmaz.</p>
-      <label class="kontrol-satir" style="margin-top:var(--b-4)"><input type="checkbox" data-paylas-kilo><span><b>Kilo trendini ve beli göster</b><span class="ikincil kucuk">Kapalıysa görselde kilo yok</span></span></label>
-      <button type="button" class="dugme tam" style="margin-top:var(--b-4)" data-paylas-git>${ikon('paylas', 'k')} Görseli paylaş</button>`,
-    onAc: (sayfa, kapat) => sayfa.querySelector('[data-paylas-git]').addEventListener('click', () => {
-      const goster = sayfa.querySelector('[data-paylas-kilo]').checked;
-      import('./paylas.js').then((m) => m.ozetPaylas({ ...veri, kiloGizli: !goster, ...(goster ? {} : { trend: null, bel: null }) })).finally(() => kapat());
-    }),
+    baslik: 'Haftayı paylaş', sinif: 'as as-ortak hp-sayfa',
+    icerik: `<img class="hp-gorsel" data-hp-gorsel alt="Paylaşılacak görsel" hidden>
+      <p class="ikincil">Görselde son 7 günün kaydı, protein ortalaman ve günlük hedefin olur. Yemek ayrıntısı olmaz.</p>
+      <label class="kontrol-satir"><input type="checkbox" data-paylas-kilo><span><b>Kilo trendini ve beli göster</b><span class="ikincil kucuk">Kapalıysa görselde kilo yok</span></span></label>
+      <button type="button" class="dugme tam" data-paylas-git>${ikon('paylas', 'k')} Görseli paylaş</button>`,
+    onAc: (sayfa, kapat) => {
+      const kutu = sayfa.querySelector('[data-paylas-kilo]'), img = sayfa.querySelector('[data-hp-gorsel]');
+      // Önizleme: paylaşılacak görselin kendisi
+      const onizle = () => import('./paylas.js').then((m) => m.ozetGorseli(ozet(kutu.checked))).then((b) => { if (!b || !sayfa.isConnected) return; if (adres) URL.revokeObjectURL(adres); adres = URL.createObjectURL(b); img.src = adres; img.hidden = false; }).catch(() => {});
+      kutu.addEventListener('change', onizle);
+      onizle();
+      sayfa.querySelector('[data-paylas-git]').addEventListener('click', () => { import('./paylas.js').then((m) => m.ozetPaylas(ozet(kutu.checked))).finally(() => kapat()); });
+    },
+    onKapat: () => { if (adres) URL.revokeObjectURL(adres); },
   });
 }
