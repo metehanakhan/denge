@@ -244,4 +244,4 @@ def main():
         if buyuk: os.makedirs(buyuk, exist_ok=True); kaydet(im.resize((800, 800), Image.LANCZOS), os.path.join(buyuk, f'{ad}.webp'), 80 * 1024)  # ayrıntı sayfasının kapağı
         kaydet(im.resize((320, 320), Image.LANCZOS), os.path.join(cikti, f'icecek-{ad}.webp')); print('yazıldı', ad, flush=True)
 
-main()
+if __name__ == '__main__': main()

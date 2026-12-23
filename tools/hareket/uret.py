@@ -56,8 +56,8 @@ def cer(z, x):
 class Insan:
     def __init__(s, cins):
         ad, kod = KAR[cins]; s.cins = cins; s.tex = RB + ad + '/Textures/' + kod
-        bpy.ops.import_scene.fbx(filepath=RB + ad + '/Export/' + ad + '.fbx')
-        s.arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE'); s.mesh = next(o for o in bpy.data.objects if o.type == 'MESH')
+        once = set(bpy.data.objects); bpy.ops.import_scene.fbx(filepath=RB + ad + '/Export/' + ad + '.fbx'); yeni = [o for o in bpy.data.objects if o not in once]
+        s.arm = next(o for o in yeni if o.type == 'ARMATURE'); s.mesh = next(o for o in yeni if o.type == 'MESH')
         if s.arm.animation_data: s.arm.animation_data_clear()
         for pb in s.arm.pose.bones: pb.matrix_basis = Matrix()
         bpy.context.view_layer.update()
