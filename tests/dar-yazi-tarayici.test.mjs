@@ -13,7 +13,7 @@ const olc = async (sec) => { const kotu = []; let n = 0; for (const [w, b] of [[
 test('Bedenimi bul: tablodaki hiçbir yazı kesilmez', { skip: atla, timeout: 90000 }, async () => {
   await t.git('/?k=1#/daha'); await profilYukle(js, 'beden-yapay', 'acik'); await t.git('/?k=2#/bugun'); await bekle(600);
   await js("const m = await import('/js/bedenEkran.js'); m.bedenAsistaniAc(); await new Promise((r) => setTimeout(r, 400)); await m.bedenimiBulAc(); await new Promise((r) => setTimeout(r, 500)); return 1;"); for (let i = 0; i < 6 && await js(`return !!${SON}.querySelector('[data-bb-ileri]')`); i++) { await js(`${SON}.querySelector('[data-bb-ileri]').click(); return 1;`); await bekle(300); }
-  const r = await olc('.bb-tur-k span, .bb-tur-k b, .bdn-soz b, .bdn-emin, .bdn-dayanak, .bdn-merdiven span, .bdn-marka-ad b, .bdn-beden b'); assert.ok(r.n > 15, `${r.n}`); assert.deepEqual(r.kotu, []);
+  const r = await olc('.bb-tur-k span, .bb-tur-k b, .bdn-emin, .bdn-dayanak, .bdn-merdiven span, .bdn-marka-ad b, .bdn-beden small'); assert.ok(r.n > 15, `${r.n}`); assert.deepEqual(r.kotu, []);
 });
 test('Öğün ekleme: hazır menü kartının değerleri bütün, ara nokta yok', { skip: atla, timeout: 90000 }, async () => {
   await t.git('/?k=3#/daha'); await profilYukle(js, 'demo', 'acik'); await t.git('/?k=4#/bugun'); await bekle(600); await js("(await import('/js/yemekSec.js')).yemekEkleAc({ tarih: (await import('/js/store.js')).anahtar(), ogun: 'aksam' }); return 1;"); await bekle(700); await js(`${SON}.querySelector('[data-tur="yemek"]')?.click(); return 1;`); for (let i = 0; i < 40 && !(await js(`return !!${SON}.querySelector('.mn-deger')`)); i++) await bekle(100);

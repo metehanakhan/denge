@@ -61,7 +61,7 @@ def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
     if tur == 'kalip':
         pan, *_ = G.pantolon(b, gv, kot(), 'jean')
         # Dolgun kadın gövdesinde kasık aşağıda: etek kalça üstünde biter, bol kalıp kumaşı kol altında dolanmaz
-        ek = {'dar': dict(etek=.085), 'normal': dict(etek=.062), 'rahat': dict(etek=.030, ge=.11, su=.75, ko=.38, kb=.74)}[p[2]] if cins == 'k' and sev >= 11 else None
+        ek = {'dar': dict(etek=.085), 'normal': dict(etek=.082), 'rahat': dict(etek=.040, ge=.11, su=.75, ko=.38, kb=.74)}[p[2]] if cins == 'k' and sev >= 11 else None
         o, h = G.tisort(b, gv, G.kumas('mercan', '#E8512F'), None, p[2], ek, **({'kare': 10} if cins == 'k' and p[2] == 'dar' else {}))
         G.yaka_bandi(h[0], G.kumas('riba', '#CB4522'))
         G.altina_sok(pan, o)
@@ -123,7 +123,7 @@ def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
                 o.hide_render = True
     ust = [o for o in bpy.data.objects if o.name.startswith('tisort') and not o.hide_render]
     if ust and tur != 'esya':
-        G.ortuleni_sil(gv, ust)
+        G.ortuleni_sil(gv, ust, kolpay=.012 if tur == 'kalip' and p[2] != 'dar' and cins == 'k' and sev >= 11 else .032)
     os.makedirs(cikti, exist_ok=True)
     G.cek(os.path.join(cikti, ad + '.png'))
 

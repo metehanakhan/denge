@@ -583,7 +583,7 @@ def _ust_yumusat(o, z0, kez):
     bm.free()
 
 
-def ortuleni_sil(gv, giysiler, pay=.022, uzak=.15):
+def ortuleni_sil(gv, giysiler, pay=.022, uzak=.15, kolpay=.032):
     """Giysinin altında kalan ten silinir: kumaş yumuşatılınca ten dışarı taşmaz. Giysi kenarına yakın ten kalır."""
     dg = bpy.context.evaluated_depsgraph_get()
     agac = []
@@ -606,7 +606,7 @@ def ortuleni_sil(gv, giysiler, pay=.022, uzak=.15):
     for v in bm.verts:
         for t, kd in agac:
             p, n, _i, d = t.ray_cast(v.co - v.normal * .055, v.normal, uzak)
-            if p is not None and n.dot(v.normal) > (.75 if v[kol] > .02 else .1) and kd.find(p)[2] > (.032 if v[kol] > .02 else pay) and kd.find(v.co)[2] > (.032 if v[kol] > .02 else pay):
+            if p is not None and n.dot(v.normal) > (.75 if v[kol] > .02 else .1) and kd.find(p)[2] > (kolpay if v[kol] > .02 else pay) and kd.find(v.co)[2] > (kolpay if v[kol] > .02 else pay):
                 sil.append(v)
                 break
             # Dolgulu ve kırışık kumaşta ışın kıvrıma takılır: gövdede en yakın kumaş noktası da yeter
