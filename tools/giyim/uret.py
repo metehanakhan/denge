@@ -158,9 +158,10 @@ def ustluk(G, b, gv, H, cins):
         _leke(G, 'ustluk', b, gv, H, g - .062 * H, g + .026 * H, 0)
 
 
-def _gomlek(G, b, gv, H, renk, kalip='normal', etek=.012, **k):
+def _gomlek(G, b, gv, H, renk, pan, kalip='normal', etek=.012, **k):
     m = G.kumas('gomlek', renk, 'dokuma')
     o, h = G.tisort(b, gv, m, None, kalip, dict(uzun=.93, etek=etek, ko=.30, yaka=.55, egil=2.0, **k))
+    G.altina_sok(pan, o)
     G.gomlek_yaka(h[0], m, H)
     zu = min(p.z for p, _ in h[0]) - .002
     za = min(v.co.z for v in o.data.vertices)
@@ -176,14 +177,29 @@ def _gomlek(G, b, gv, H, renk, kalip='normal', etek=.012, **k):
 
 def t_gomlek(G, b, gv, H, kz, kot, ip, mt):
     pan, *_ = G.pantolon(b, gv, kot(), 'jean')
-    o = _gomlek(G, b, gv, H, '#C9D8F0')
-    G.altina_sok(pan, o)
+    _gomlek(G, b, gv, H, '#C9D8F0', pan)
 
 
 def t_pantolon(G, b, gv, H, kz, kot, ip, mt):
-    pan, *_ = G.pantolon(b, gv, G.kumas('chino', '#B89464', 'dokuma', '#CBAA7C'), 'chino', ip(), G.duz('dg', '#6B4A2A', .4))
+    pan, _bant, (_P, _N, en, ust) = G.pantolon(b, gv, G.kumas('chino', '#B89464', 'dokuma', '#CBAA7C'), 'chino', ip(), G.duz('dg', '#6B4A2A', .4))
     o, h = G.tisort(b, gv, G.kumas('krem', '#E9E3D6'), None, 'dar', dict(etek=.10, ge=.03, ko=.14, kb=.5, kucul=0))
     G.yaka_bandi(h[0], G.kumas('riba', '#D8D0C0'))
+    # Tişört pantolonun içinde: kemerin altı kesilir, üstü kemere doğru içeri girer
+    import bmesh
+    z0 = ust - en * .5
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < z0 - .012], context='VERTS')
+    ey = sum(v.co.y for v in bm.verts) / len(bm.verts)
+    kol = bm.verts.layers.float.get('kol')
+    for v in bm.verts:
+        if v.co.z < z0 + .05 and not (kol and v[kol] > .3):
+            t = min(1, (z0 + .05 - v.co.z) / .05)
+            k = 1 - .10 * t * t
+            v.co.x *= k
+            v.co.y = ey + (v.co.y - ey) * k
+    bm.to_mesh(o.data)
+    bm.free()
 
 
 def t_dis(G, b, gv, H, kz, kot, ip, mt):
@@ -250,17 +266,17 @@ def t_takim(G, b, gv, H, kz, kot, ip, mt):
     bm.free()
     G.altina_sok(pan, o)
     if b['cins'] == 'e':
-        G.ayikla(o, g, .004, 1)
+        G.ayikla(o, g, .004, 1, min(v.co.z for v in g.data.vertices) + .04)
     G.ortuleni_sil(g, [o], .012)
     G.bitir(o, .0035)
     # Yakalar (klapa)
     import numpy as np
     for y in (1, -1):
         Z = np.linspace(dz + .004, yu + .004 * H, 26)
-        P = G.yuzeye(o, [(y * (acik(z) + .003), 0, z) for z in Z], pay=.004)
+        P = G.yuzeye(o, [(y * (acik(z) + .009), 0, z) for z in Z], pay=.004)
         if len(P) < 8:
             continue
-        P = [V(q) for q in P]
+        P = [V((q[0] - y * .016, q[1], q[2])) for q in P]  # klapa kesik kenarın üstünü örter
         n = len(P)
         D, W, E = [], [], []
         for i in range(n):

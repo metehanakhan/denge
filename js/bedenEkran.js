@@ -56,13 +56,17 @@ export function olculer(s = store.get()) {
 // Eksik ölçüler tahminle dolar (js/bedenTahmin.js) ve saklanmaz: her çağrıda güncel kiloyla hesaplanır. Bedenimi bul hiç
 // yapılmamışsa şekil "bilmiyorum" sayılır. Hamilelikte (calc.kayitModu) tahmin yok.
 const kiloTarihte = (s, t) => [...(s.tarti || [])].filter((x) => x.t <= t).sort((a, b) => b.t.localeCompare(a.t))[0]?.kg ?? null;
+// Ölçü alındığı gün(e en yakın tartı, en çok 21 gün uzakta) kaç kiloydu; bilinmiyorsa ölçü olduğu gibi kullanılır
+const olcuKilosu = (s, t) => [...(s.tarti || [])].map((x) => ({ kg: x.kg, g: Math.abs(gunFarki(x.t, t)) })).filter((x) => x.g <= 21).sort((a, b) => a.g - b.g)[0]?.kg ?? null;
 export function hesapGirdisi(s = store.get(), bul = ayar(s).bul) {
   const p = s.profil || {};
   const giyilen = [...(bul?.giyilen || [])];
   for (const g of ayar(s).geribildirim.filter((x) => x.his === 'tam' && gunFarki(x.t, anahtar()) <= 365).slice(-3)) {
     if (!giyilen.some((x) => x.marka === g.marka && x.tur === g.tur)) giyilen.push({ marka: g.marka, tur: g.tur, beden: g.beden, his: 'tam', kilo: kiloTarihte(s, g.t) });
   }
-  return { cinsiyet: cins(s), boy: p.boy, kilo: p.kilo, yas: p.yas, hamile: kayitModu(p), olcu: olculer(s).olcu, sekil: bul || {}, giyilen };
+  const { olcu, tarih } = olculer(s);
+  const olcuKilo = Object.fromEntries(['gogus', 'bel', 'karin', 'pantolonBel', 'kalca', 'boyun'].filter((m) => olcu[m] != null && tarih?.[MOTOR_OLCU[m] || m]).map((m) => [m, olcuKilosu(s, tarih[MOTOR_OLCU[m] || m])]).filter(([, kg]) => kg));
+  return { cinsiyet: cins(s), boy: p.boy, kilo: p.kilo, yas: p.yas, hamile: kayitModu(p), olcu, olcuKilo, sekil: bul || {}, giyilen };
 }
 const OLCU_DIZI = ['gogus', 'karin', 'bel', 'pantolonBel', 'kalca', 'boyun', 'icBacak'];
 // Döner: { olcu, tarih, tahmini: [ölçü adları], tahmin: vucutTahmin çıktısı | null, sd }
@@ -72,7 +76,7 @@ export function olculerTahminli(s = store.get(), bul = ayar(s).bul) {
   if (!(g.boy > 0 && g.kilo > 0 && g.yas > 0)) return { olcu, tarih, tahmini: [], tahmin: null, sd: {} };
   const v = vucutCikar(g, tumTablolar(s));
   if (v.durum !== 'tamam') return { olcu, tarih, tahmini: [], tahmin: null, sd: {} };
-  return { olcu: v.olcu, tarih, tahmini: OLCU_DIZI.filter((m) => v.tahmini.includes(m)), tahmin: v.tahmin, sd: v.sd, dayanak: v.dayanak };
+  return { olcu: v.olcu, tarih, tahmini: OLCU_DIZI.filter((m) => v.tahmini.includes(m)), tasinan: v.tasinan, tahmin: v.tahmin, sd: v.sd, dayanak: v.dayanak };
 }
 export function profilTahmini(s = store.get(), bul = ayar(s).bul) {
   const p = s.profil || {};

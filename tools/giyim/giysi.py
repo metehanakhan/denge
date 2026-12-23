@@ -410,14 +410,14 @@ def carpan(gv):
     return bpy.data.objects['carpan']
 
 
-def ayikla(o, govde, pay=.0022, tekrar=2):
+def ayikla(o, govde, pay=.0022, tekrar=2, zalt=-9):
     """Gövdeye giren köşeleri yüzeyin dışına iter."""
     dg = bpy.context.evaluated_depsgraph_get()
     t = BVHTree.FromObject(govde.evaluated_get(dg), dg)
     for _ in range(tekrar):
         for v in o.data.vertices:
             p, n, _i, d = t.find_nearest(v.co)
-            if p is None:
+            if p is None or v.co.z < zalt:
                 continue
             if (v.co - p).dot(n) < pay:
                 v.co = p + n * pay
@@ -609,6 +609,12 @@ def ortuleni_sil(gv, giysiler, pay=.022, uzak=.15):
             if p is not None and n.dot(v.normal) > (.75 if v[kol] > .3 else .1) and kd.find(p)[2] > (.05 if v[kol] > .3 else pay) and kd.find(v.co)[2] > (.05 if v[kol] > .3 else pay):
                 sil.append(v)
                 break
+            # Dolgulu ve kırışık kumaşta ışın kıvrıma takılır: gövdede en yakın kumaş noktası da yeter
+            if v[kol] < .3 and kd.find(v.co)[2] > pay:
+                p, _n, _i, d = t.find_nearest(v.co)
+                if p is not None and d < .07 and kd.find(p)[2] > pay:
+                    sil.append(v)
+                    break
     bmesh.ops.delete(bm, geom=sil, context='VERTS')
     bm.to_mesh(gv.data)
     bm.free()

@@ -188,7 +188,8 @@ export function olcuIndeksi(tablo, olcu, deger) {
   return { i: icinde.i, oran: icinde.hi > icinde.lo ? (deger - icinde.lo) / (icinde.hi - icinde.lo) : 0.5, arada: null, disari: null };
 }
 
-const fmt = (x) => (Math.round(x * 10) / 10).toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+const SAYI = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 }); // bir kez kurulur: hesap yüzlerce kez çağırır
+const fmt = (x) => SAYI.format(Math.round(x * 10) / 10);
 const aralikYaz = ([lo, hi]) => (lo === hi ? `${fmt(lo)} cm` : `${fmt(lo)}–${fmt(hi)} cm`);
 
 // Ana öneri. olcu: { gogus, bel, karin, kalca, boyun, pantolonBel, icBacak, boy, pazu, uyluk } (cm).

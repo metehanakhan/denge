@@ -5,35 +5,36 @@ import { store } from './store.js';
 import { ikon, esc, ondalik, sayfaAc, titret } from './ui.js';
 import { simgeGlif } from './simgeler.js';
 import { kayitModu } from './calc.js';
-import { KALIPLAR, OLCU_AD, OLCU_IYELIK, turler, yonelmeEki } from './beden.js';
+import { KALIPLAR, OLCU_AD, OLCU_IYELIK, turler, turBirincil, yonelmeEki } from './beden.js';
 import { bedenAdi, DERECE_METNI } from './bedenHesap.js';
 import { bedenim, bedenAyari, cins, kalipSec, markaMonogram, giyimOlculeriHtml } from './bedenEkran.js';
 import { turYolu, resim } from './bedenGorsel.js';
 
 const KISA = 6; // ilk bakışta gösterilen marka
-const yuzde = (p) => Math.round(p * 100);
 const TUR_AD = { ust: 'Üst giyimde', gomlek: 'Gömlekte', dis: 'Dış giyimde', pantolon: 'Pantolonda', jean: 'Jeanda', takim: 'Takımda', elbise: 'Elbisede' };
 
 // ---------- Parçalar (saf; testlenir) ----------
 export const turCipleri = (s, tur, attr = 'data-bd-tur') => `<div class="cip-sira bdn-turler" role="tablist" aria-label="Giysi türü">${turler(cins(s)).map((t) => `<button type="button" class="cip" role="tab" ${attr}="${t.id}" aria-selected="${t.id === tur}" aria-pressed="${t.id === tur}">${t.kisa}</button>`).join('')}</div>`;
 
-// Beden merdiveni: olası bedenlerin sütunları; en olası olan dolu
+// Komşu bedenler arasında yerin: üç harf, seninki dolu, olası ikinci beden çerçeveli
 export function merdiven(genel) {
-  const l = genel.dagilim.filter((x) => !/^yok-/.test(x.ad) && x.p >= 0.03).sort((a, b) => b.p - a.p).slice(0, 4)
-    .sort((a, b) => bedenAdi(a.ad).sira - bedenAdi(b.ad).sira);
-  if (l.length < 2) return '';
-  const en = Math.max(...l.map((x) => x.p));
-  return `<div class="bdn-merdiven" role="img" aria-label="${esc(l.map((x) => `${x.ad} yüzde ${yuzde(x.p)}`).join(', '))}">${l.map((x) => `<span class="${x.ad === genel.beden ? 'sec' : ''}"><i style="height:${Math.max(8, Math.round((x.p / en) * 100))}%"></i><b>${esc(x.ad)}</b></span>`).join('')}</div>`;
+  const l = genel.dagilim.filter((x) => !/^yok-/.test(x.ad)).map((x) => ({ ...x, sira: bedenAdi(x.ad).sira })).sort((a, b) => a.sira - b.sira);
+  const i = l.findIndex((x) => x.ad === genel.beden);
+  if (i < 0 || l.length < 2) return '';
+  const bas = Math.max(0, Math.min(i - 1, l.length - 3));
+  return `<div class="bdn-merdiven" aria-hidden="true">${l.slice(bas, bas + 3).map((x) => `<span class="${x.ad === genel.beden ? 'sec' : x.ad === genel.ikinci && genel.derece === 'arada' ? 'olur' : ''}">${esc(x.ad)}</span>`).join('')}</div>`;
 }
 export function eminSozu(genel) {
   if (genel.derece === 'arada' && genel.ikinci) return `${esc(genel.ikinci)} de olabilir`;
-  return DERECE_METNI[genel.derece];
+  return genel.derece === 'zayif' ? DERECE_METNI.zayif : '';
 }
 const dayanakSozu = (b) => {
   const x = b.satirlar.find((m) => m.r.olcu && !m.yok)?.r || b.satirlar[0]?.r;
   if (!x?.olcu) return '';
   const v = b.vucut.olcu[x.olcu] ?? x.deger;
-  return `${OLCU_IYELIK[x.olcu]} ${b.vucut.tahmini.includes(x.olcu) ? 'yaklaşık ' : ''}${ondalik(v)} cm`;
+  const ta = b.vucut.tasinan?.[x.olcu];
+  if (ta) return `${OLCU_IYELIK[x.olcu]} şimdi yaklaşık ${Math.round(v)} cm: ölçtüğünden beri ${ondalik(Math.abs(Math.round(ta.kilo)))} kilo ${ta.kilo < 0 ? 'verdin' : 'aldın'}`;
+  return b.vucut.tahmini.includes(x.olcu) ? `Boy ve kilona göre ${OLCU_IYELIK[x.olcu].toLocaleLowerCase('tr')} yaklaşık ${Math.round(v)} cm` : `${OLCU_IYELIK[x.olcu]} ${ondalik(v)} cm, senin ölçün`;
 };
 // Sahne: manken ve büyük söz. secenek.kalip: gösterilen kalıp
 export function sahneHtml(s, tur, b, { kalip = 'normal', ek = '' } = {}) {
@@ -41,7 +42,7 @@ export function sahneHtml(s, tur, b, { kalip = 'normal', ek = '' } = {}) {
   const ad = g?.beden;
   const soz = !g ? '<p class="bdn-ne">Önce bir ölçü</p>'
     : ad ? `<p class="bdn-tur">${TUR_AD[tur]}</p><p class="bdn-soz${ad.length > 3 ? ' uzun' : ''}"><b data-birimsiz="beden harfi">${esc(ad)}</b>${g.numara ? `<span>${esc(g.numara)} beden</span>` : ''}</p>
-        <p class="bdn-emin">${eminSozu(g)}</p>${merdiven(g)}<p class="bdn-dayanak">${dayanakSozu(b)}</p>`
+        ${eminSozu(g) ? `<p class="bdn-emin">${eminSozu(g)}</p>` : ''}${merdiven(g)}<p class="bdn-dayanak">${dayanakSozu(b)}</p>`
       : `<p class="bdn-tur">${TUR_AD[tur]}</p><p class="bdn-ne">${g.yok === 'kucuk' ? 'Çoğu markanın en küçüğünden küçüksün' : 'Çoğu markanın en büyüğünden büyüksün'}</p><p class="bdn-dayanak">${dayanakSozu(b)}</p>`;
   return `<div class="bdn-sahne" data-bd-sahne="${tur}">
     <div class="bdn-manken${['pantolon', 'jean'].includes(tur) ? ' alt' : ''}">${resim(turYolu(s, tur, kalip))}</div>
@@ -64,8 +65,8 @@ export function markaListesi(b, { sayi = KISA } = {}) {
 function kesinHtml(s, b) {
   if (kayitModu(s.profil)) return '';
   const giris = (attr, simge, baslik, alt) => `<button type="button" class="bdn-kesin" ${attr}>${simgeGlif(simge, 34)}<span><b>${baslik}</b><small>${alt}</small></span>${ikon('sag', 'k')}</button>`;
-  if (!bedenAyari(s).bul && b.vucut.tahmini.length) return giris('data-bedenimi-bul', 'aski', 'Bedenimi bul', 'Giydiğin bir bedeni söyle, netleşsin');
-  if (b.kesin) return giris(`data-bd-olc="${b.kesin.olcu}"`, 'olcu', `${OLCU_AD_BELIRT[b.kesin.olcu] || OLCU_AD[b.kesin.olcu]} ölç`, `Eminliğim %${yuzde(b.kesin.once)} yerine %${yuzde(b.kesin.sonra)} olur`);
+  if (!bedenAyari(s).bul && turBirincil(b.genel.tur, cins(s)).some((m) => b.vucut.tahmini.includes(m))) return giris('data-bedenimi-bul', 'aski', 'Bedenimi bul', 'Giydiğin bir bedeni söyle, netleşsin');
+  if (b.kesin) return giris(`data-bd-olc="${b.kesin.olcu}"`, 'olcu', `${OLCU_AD_BELIRT[b.kesin.olcu] || OLCU_AD[b.kesin.olcu]} ölç`, b.vucut.tasinan?.[b.kesin.olcu] ? 'Kilon değişti, eski ölçün kaldı' : 'Bedenin en çok bununla kesinleşir');
   return '';
 }
 const OLCU_AD_BELIRT = { gogus: 'Göğsünü', bel: 'Belini', pantolonBel: 'Pantolon belini', kalca: 'Kalçanı', boyun: 'Boynunu' };

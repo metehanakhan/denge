@@ -28,12 +28,10 @@
 .bdn-emin { font-size: 1.0625rem; font-weight: 680; line-height: 1.25; }
 .bdn-ne { font-size: 1.5rem; font-weight: 720; letter-spacing: -.02em; line-height: 1.15; text-wrap: balance; }
 .bdn-dayanak { font-size: .875rem; color: var(--sahne-soluk); line-height: 1.35; }
-.bdn-merdiven { display: flex; align-items: flex-end; gap: 6px; width: min(100%, 196px); margin: 12px 0 6px; }
-.bdn-merdiven span { flex: 1; min-width: 0; display: grid; grid-template-rows: 64px auto; align-items: end; gap: 6px; text-align: center; }
-.bdn-merdiven i { display: block; border-radius: 10px 10px 4px 4px; background: var(--bdn-sutun, rgb(255 255 255 / .24)); }
-.bdn-merdiven b { font-size: min(.8125rem, 3.4vw / var(--yb)); font-weight: 650; color: var(--sahne-soluk); }
-.bdn-merdiven .sec i { background: linear-gradient(180deg, #FF9A76, #F2553A); }
-.bdn-merdiven .sec b { color: var(--sahne-yazi); font-weight: 760; }
+.bdn-merdiven { display: flex; gap: 6px; margin: 12px 0 8px; }
+.bdn-merdiven span { display: grid; place-items: center; min-width: 46px; min-height: 40px; padding: 0 9px; border-radius: 14px; background: var(--bdn-sutun, rgb(255 255 255 / .16)); color: var(--sahne-soluk); font-size: min(.9375rem, 3.9vw / var(--yb)); font-weight: 680; }
+.bdn-merdiven .sec { background: linear-gradient(180deg, #FF9A76, #F2553A); color: #FFFFFF; font-weight: 780; }
+.bdn-merdiven .olur { box-shadow: inset 0 0 0 2px #FF9A76; color: var(--sahne-yazi); }
 .bdn-kalip { justify-self: stretch; background: var(--sahne-iz); border-color: transparent; }
 .bdn-kalip .cip { min-height: 44px; color: var(--sahne-yazi); font-weight: 650; }
 .bdn-kalip .cip[aria-pressed="true"] { background: var(--sahne-yazi); color: #14215E; }

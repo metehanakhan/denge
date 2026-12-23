@@ -27,7 +27,8 @@ import { vucutTahmin, kiloEgimi } from './bedenTahmin.js';
 import { giyilenGozlem, bedenOlasiligi, MEZURA_SD } from './bedenEmin.js';
 
 const cinsi = (g) => (g.cinsiyet === 'k' || g.cins === 'k' ? 'k' : 'e');
-const fmt = (x) => (Math.round(x * 2) / 2).toLocaleString('tr-TR');
+const SAYI = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
+const fmt = (x) => SAYI.format(Math.round(x * 2) / 2);
 const buyuk = (x) => String(x).replace(/^./, (c) => c.toLocaleUpperCase('tr'));
 
 // ---------- Beden adları ----------
@@ -55,14 +56,52 @@ export function tablodaBeden(tablo, ad) {
   const s = String(ad ?? '').trim().toLocaleUpperCase('en');
   return (b.find((x) => x.ad === ad) || b.find((x) => bedenAdi(x.ad).ad === (ESAD[s] || s)) || b.find((x) => bedenAdi(x.ad).numara === s) || b.find((x) => x.ad.replace(/^W/, '') === s))?.ad || null;
 }
+// Aynı boy, kilo ve yaştaki insanlarda ölçüler birlikte oynar (artıkların bağıntısı): erkek 250 sivil (bodyfat), kadın
+// ANSUR I ile bdims ortalaması. Ölçülen yer, ölçülmeyenin tahminini bu kadar düzeltir. Kaynak: docs/beden/DOGRULUK.md
+const ILINTI = {
+  e: { 'gogus|karin': 0.20, 'gogus|kalca': -0.24, 'gogus|boyun': 0.03, 'karin|kalca': 0.22, 'boyun|karin': -0.16, 'boyun|kalca': -0.26 },
+  k: { 'bel|gogus': 0.45, 'gogus|karin': 0.27, 'gogus|kalca': -0.20, 'bel|karin': 0.51, 'bel|kalca': -0.09, 'kalca|karin': 0.17 },
+};
+const ilinti = (cins, a, b) => (a === b ? 1 : ILINTI[cins][[a, b].sort().join('|')] ?? 0);
+function coz(A, b) { // küçük doğrusal dizge (Gauss)
+  const n = b.length, M = A.map((r, i) => [...r, b[i]]);
+  for (let i = 0; i < n; i++) {
+    const p = M.slice(i).reduce((en, r, k) => (Math.abs(r[i]) > Math.abs(M[en][i]) ? i + k : en), i);
+    [M[i], M[p]] = [M[p], M[i]];
+    if (Math.abs(M[i][i]) < 1e-9) return b.map(() => 0);
+    for (let k = 0; k < n; k++) if (k !== i) { const f = M[k][i] / M[i][i]; for (let j = i; j <= n; j++) M[k][j] -= f * M[i][j]; }
+  }
+  return M.map((r, i) => r[n] / r[i]);
+}
+// Ölçülenlerin öbür ölçülere söylediği: { olcu, orta, sd, ilinti }[] (tahminle birleşecek gözlem biçiminde)
+function ilintiGozlemi(cins, olcu, taban) {
+  const S = ['gogus', 'bel', 'karin', 'kalca', 'boyun'].filter((m) => olcu[m] != null && taban.olcu[m] != null);
+  if (!S.length) return [];
+  const A = S.map((a) => S.map((b) => ilinti(cins, a, b)));
+  const z = S.map((m) => Math.max(-3, Math.min(3, (olcu[m] - taban.olcu[m]) / taban.sd[m])));
+  const l = [];
+  for (const m of ['gogus', 'bel', 'karin', 'kalca', 'boyun']) {
+    if (olcu[m] != null || taban.olcu[m] == null) continue;
+    const r = S.map((a) => ilinti(cins, a, m)), w = coz(A, r);
+    const acik = w.reduce((t, x, i) => t + x * r[i], 0); // açıklanan pay
+    if (!(acik > 0.01)) continue;
+    const kay = w.reduce((t, x, i) => t + x * z[i], 0), sd = taban.sd[m];
+    // Koşullu ortalama ve belirsizliği verecek eşdeğer gözlem
+    const v = 1 / (1 / (sd * sd * (1 - acik)) - 1 / (sd * sd));
+    l.push({ olcu: m, orta: taban.olcu[m] + (kay * sd) / acik, sd: Math.sqrt(v), ilinti: true });
+  }
+  return l;
+}
+const TASI_KG = 2; // bu kadar kilo değişince mezura ölçüsü eskimiş sayılır (≈1,5 cm, mezuranın kendi payı kadar)
 // Kişinin bütün ölçüleri: bilinenler olduğu gibi, eksikler tahminle; her birinin belirsizliği (sd, cm)
-// Döner: { durum: 'tamam' | 'hamile' | 'eksik', eksik, olcu, sd, tahmini, tahmin, dayanak }
+// girdi.olcuKilo: { gogus: 92 } o ölçü alındığındaki kilo; belirgin değiştiyse ölçü bugünkü kiloya taşınır (tasinan)
+// Döner: { durum: 'tamam' | 'hamile' | 'eksik', eksik, olcu, sd, tahmini, tasinan, tahmin, dayanak }
 export function vucutCikar(girdi, tablolar = TABLOLAR) {
   const cins = cinsi(girdi);
   const olcu = Object.fromEntries(Object.entries(girdi.olcu || {}).filter(([, v]) => Number(v) > 0).map(([k, v]) => [k, +v]));
   const boyVar = girdi.boy > 0, kiloVar = girdi.kilo > 0;
   if (boyVar) olcu.boy = +girdi.boy;
-  const cik = (x) => ({ olcu, sd: {}, tahmini: [], tahmin: null, dayanak: [], ...x });
+  const cik = (x) => ({ olcu, sd: {}, tahmini: [], tasinan: {}, tahmin: null, dayanak: [], ...x });
   if (girdi.hamile) return cik({ durum: 'hamile' });
   const giyilen = (girdi.giyilen || []).map((g) => { const tablo = tabloBul(tablolar, cins, g); return tablo && { tablo, his: g.his, kilo: g.kilo, beden: tablodaBeden(tablo, g.beden) }; }).filter((g) => g?.beden);
   const kanit = ['gogus', 'bel', 'karin', 'pantolonBel', 'kalca'].filter((m) => olcu[m] != null);
@@ -90,13 +129,33 @@ export function vucutCikar(girdi, tablolar = TABLOLAR) {
   }
   if (!boyVar) for (const m of ['gogus', 'karin', 'pantolonBel', 'bel', 'kalca', 'boyun', 'icBacak']) ekSd[m] = Math.hypot(ekSd[m] || 0, (m === 'icBacak' ? 0.6 : 0.15) * BOY_SD);
   const gozlem = giyilen.flatMap((g) => giyilenGozlem(g, { cins, boy, kilo }));
+  const tasinan = {}, tsd = {};
+  const taban = vucutTahmin({ cinsiyet, boy, kilo, yas }, girdi.sekil, [], ekSd);
+  if (kiloVar) for (const [m, kg0] of Object.entries(girdi.olcuKilo || {})) {
+    const fark = kilo - kg0;
+    if (olcu[m] == null || !(kg0 > 0) || Math.abs(fark) < TASI_KG) continue;
+    const kay = kiloEgimi(cins, m, boy, (kilo + kg0) / 2) * fark; // iki kilonun ortasındaki eğim
+    if (!kay) continue;
+    let x = olcu[m] + kay, sd = Math.hypot(MEZURA_SD, 0.35 * kay); // kişiden kişiye eğim payı (yaklaşık)
+    const t = taban.olcu?.[m];
+    if (t != null) { const w = sd ** 2 / (sd ** 2 + taban.sd[m] ** 2); x += w * (t - x); sd *= Math.sqrt(1 - w); } // çok kilo değiştiyse boy-kilo tahmini de söz alır
+    tasinan[m] = { once: olcu[m], kilo: Math.round(fark * 10) / 10 };
+    olcu[m] = Math.round(x * 2) / 2;
+    tsd[m] = sd;
+  }
+  gozlem.push(...ilintiGozlemi(cins, olcu, taban));
+  // Erkekte pantolon beli göbek hizasıdır: karnını ölçmüşse o; yalnız doğal bel varsa ondan yaklaşık (göbek ≈3 cm geniş)
+  if (cins === 'e' && olcu.pantolonBel == null) {
+    if (olcu.karin != null) gozlem.push({ olcu: 'pantolonBel', orta: olcu.karin, sd: 1.5, ilinti: true });
+    else if (olcu.bel != null) gozlem.push({ olcu: 'pantolonBel', orta: olcu.bel + 3, sd: 4, ilinti: true });
+  }
   // Kadın tablolarındaki bel doğal beldir; yalnız pantolon beli ölçülmüşse doğal bel ondan yaklaşık çıkarılır
-  if (cins === 'k' && olcu.bel == null && olcu.pantolonBel != null) gozlem.push({ olcu: 'bel', orta: olcu.pantolonBel - 4.5, sd: 4 });
+  if (cins === 'k' && olcu.bel == null && olcu.pantolonBel != null) gozlem.push({ olcu: 'bel', orta: olcu.pantolonBel - 4.5, sd: 4, ilinti: true });
   const tahmin = vucutTahmin({ cinsiyet, boy, kilo, yas }, girdi.sekil, gozlem, ekSd);
   const tahmini = Object.keys(tahmin.olcu).filter((m) => olcu[m] == null);
-  const sd = {};
+  const sd = { ...tsd };
   for (const m of tahmini) { olcu[m] = tahmin.olcu[m]; sd[m] = tahmin.sd[m]; }
-  return cik({ durum: 'tamam', sd, tahmini, tahmin, dayanak: tahmin.dayanak, kilo, kiloTahmini: !kiloVar });
+  return cik({ durum: 'tamam', sd, tahmini, tasinan, tahmin, dayanak: tahmin.dayanak, kilo, kiloTahmini: !kiloVar });
 }
 
 // ---------- Tek tablo ----------
@@ -151,8 +210,15 @@ export function genelBeden(tablolar, tur, cins, vucut, secenek = {}) {
   const l = dagilim(satirlar, sistem, (x) => x.r.emin);
   // Birçok markanın en büyüğüne sığmasa da öbürlerinde bedeni varsa o söylenir; sığmayan markalar satırlarında görünür
   const olan = l.filter((x) => !/^yok-/.test(x.ad)), olanP = olan.reduce((a, x) => a + x.p, 0);
+  // Markaların ortancası: en sık çıkan ad değil. Bazı markaların bedeni bitince büyük kişiye küçük ad çıkmasın (kilo artınca küçülmez)
+  const yer = (x) => (x.ad === 'yok-kucuk' ? -999 : x.ad === 'yok-buyuk' ? 999 : bedenAdi(x.ad).sira);
+  const d = [...l].sort((a, b) => yer(a) - yer(b)), top = d.reduce((a, x) => a + x.p, 0);
+  let bir = 0, i = 0;
+  while (i < d.length - 1 && (bir += d[i].p) < top / 2) i++;
+  const ort = d[i], uc = d.filter((x) => !/^yok-/.test(x.ad));
+  const orta1 = !ort ? null : ort.ad === 'yok-buyuk' ? uc.at(-1) : ort.ad === 'yok-kucuk' ? uc[0] : ort;
   if (olanP >= 0.25) for (const x of olan) x.p /= olanP;
-  const ana = olanP >= 0.25 ? olan[0] : l[0], iki = olan.find((x) => x !== ana && x.p >= 0.12) || null;
+  const ana = olanP >= 0.25 ? orta1 : l[0], iki = olan.find((x) => x !== ana && x.p >= 0.12) || null;
   const yok = !ana || /^yok-/.test(ana.ad) ? (ana?.ad === 'yok-kucuk' ? 'kucuk' : 'buyuk') : null;
   const nm = satirlar.map((x) => x.t.bedenler.map((b) => bedenAdi(b.ad)).find((b) => b.ad === ana?.ad)?.numara).filter(Boolean);
   const numara = nm.length ? [...nm].sort((a, b) => nm.filter((x) => x === b).length - nm.filter((x) => x === a).length)[0] : null;
@@ -194,7 +260,7 @@ export function kesinlestir(genel, vucut) {
   if (!genel?.beden) return null;
   let en = null;
   for (const m of turBirincil(genel.tur, genel.cins)) {
-    if (!vucut.tahmini.includes(m)) continue;
+    if (!vucut.tahmini.includes(m) && !vucut.tasinan?.[m]) continue;
     const sd = { ...vucut.sd };
     delete sd[m];
     const l = dagilim(genel.satirlar, genel.sistem, (x) => bedenOlasiligi(x.t, vucut.olcu, sd, x.s, x.r));
@@ -213,11 +279,17 @@ export function sonrakiBeden(genel, vucut, girdi) {
   const L = genel.satirlar.filter((x) => bedenAdi(x.t.bedenler[0].ad).sistem === genel.sistem);
   const olcu = { ...vucut.olcu };
   const tasinan = ['gogus', 'karin', 'pantolonBel', 'bel', 'kalca', 'boyun'].filter((m) => olcu[m] != null);
+  // Markaların ortancası (genelBeden ile aynı kural)
+  const ortanca = () => {
+    const l = L.map((x) => { const r = bedenOner(x.t, olcu, x.s); return { ad: r.beden ? bedenAdi(r.beden).ad : null, s: r.beden ? bedenAdi(r.beden).sira : r.yon === 'kucuk' ? -999 : 999, w: AGIRLIK(x.t) }; }).sort((a, b) => a.s - b.s);
+    const top = l.reduce((a, x) => a + x.w, 0);
+    let bir = 0;
+    return l.find((x) => (bir += x.w) >= top / 2)?.ad;
+  };
+  if (ortanca() !== genel.beden) return null; // sınırda: kesin kilo söylenmez
   for (let k = 1; k <= 30 && girdi.kilo - k >= 18.5 * (girdi.boy / 100) ** 2; k++) {
     for (const m of tasinan) olcu[m] -= kiloEgimi(genel.cins, m, girdi.boy, girdi.kilo - k + 0.5);
-    const p = new Map();
-    for (const x of L) { const r = bedenOner(x.t, olcu, x.s); if (r.beden) { const b = bedenAdi(r.beden).ad; p.set(b, (p.get(b) || 0) + AGIRLIK(x.t)); } }
-    const en = [...p].sort((a, b) => b[1] - a[1])[0]?.[0];
+    const en = ortanca();
     if (en && bedenAdi(en).sira < sira) return { beden: en, kilo: Math.round(girdi.kilo - k), fark: k };
   }
   return null;
@@ -233,16 +305,16 @@ export function bedenHesapla(girdi = {}, tablolar = TABLOLAR) {
   if (vucut.durum === 'eksik') return { durum: 'eksik', eksik: vucut.eksik, soru: EKSIK_SORU[vucut.eksik[0]], tur };
   const sapma = Array.isArray(girdi.geribildirim) ? (t) => sapmaHesapla(girdi.geribildirim, t.marka, t.tur) : null;
   const genel = genelBeden(tablolar, tur, cins, vucut, { kalip: girdi.kalip || 'normal', kumas: girdi.kumas || 'bilmiyorum', sapma, yas: girdi.olcuYasi ?? null });
-  const temel = { tur, olcu: vucut.olcu, sd: vucut.sd, tahmini: vucut.tahmini, dayanak: vucut.dayanak };
+  const temel = { tur, olcu: vucut.olcu, sd: vucut.sd, tahmini: vucut.tahmini, tasinan: vucut.tasinan, dayanak: vucut.dayanak };
   if (!genel) return { ...temel, durum: vucut.durum === 'hamile' ? 'hamile' : 'tabloYok', markalar: [] };
   const markalar = markaSatirlari(genel, { favoriler: girdi.favoriler || [] });
   const sec = girdi.marka ? markalar.find((m) => m.marka === girdi.marka) : null;
   const ornek = (sec?.r || genel.satirlar.find((x) => bedenAdi(x.r.beden).ad === genel.beden)?.r || genel.satirlar[0].r);
-  const olcuSoz = ornek.olcu ? `${buyuk(OLCU_AD[ornek.olcu])} ${vucut.tahmini.includes(ornek.olcu) ? 'yaklaşık ' : ''}${fmt(vucut.olcu[ornek.olcu] ?? ornek.deger)} cm` : '';
+  const olcuSoz = ornek.olcu ? `${buyuk(OLCU_AD[ornek.olcu])} ${vucut.tahmini.includes(ornek.olcu) || vucut.tasinan?.[ornek.olcu] ? 'yaklaşık ' : ''}${fmt(vucut.olcu[ornek.olcu] ?? ornek.deger)} cm` : '';
   const sonuc = {
     ...temel, durum: 'tamam', markalar, genel, kesinlestir: kesinlestir(genel, vucut), sonraki: sonrakiBeden(genel, vucut, girdi),
     beden: genel.beden, numara: genel.numara, ikinci: genel.ikinci, olasilik: genel.olasilik, derece: genel.derece,
-    neden: genel.beden ? `${olcuSoz}, markaların çoğunda ${genel.beden}` : `${olcuSoz}, çoğu markanın ${genel.yok === 'kucuk' ? 'en küçüğünden küçük' : 'en büyüğünden büyük'}`,
+    neden: genel.beden ? `${olcuSoz}, ${genel.olasilik >= 0.5 || !genel.ikinci ? `markaların çoğunda ${genel.beden}` : `markaya göre ${[genel.beden, genel.ikinci].sort((a, b) => bedenAdi(a).sira - bedenAdi(b).sira).join(' ya da ')}`}` : `${olcuSoz}, çoğu markanın ${genel.yok === 'kucuk' ? 'en küçüğünden küçük' : 'en büyüğünden büyük'}`,
   };
   if (girdi.marka && !sec) return { ...sonuc, durum: 'tabloYok', marka: girdi.marka };
   if (sec) {
