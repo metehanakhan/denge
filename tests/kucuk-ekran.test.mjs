@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 const KOK = new URL('../', import.meta.url);
 // Baştan tasarlanan ekranların kuralları: o işler birleşince bu liste boşalır
-const BEKLEYEN = ['.bmd b', ':root .sg-hero .g-deger'];
+const BEKLEYEN = [':root .sg-hero .g-deger'];
 test('css: ekran ya da kap enine göre yazılan yazı boyu --yb ile bölünür', () => {
   const kotu = []; let n = 0;
   for (const d of readdirSync(new URL('css/', KOK)).filter((x) => x.endsWith('.css'))) {

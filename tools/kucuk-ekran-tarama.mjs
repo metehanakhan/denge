@@ -49,7 +49,7 @@ export const EK_YERLER = [
   ...['Bugün kaç kalori aldım?', 'Kaç adım attım?', 'Bu hafta nasıl geçti?', 'Kahvaltıda ne yiyeyim?'].map((q, i) => [`mebran-soru-${i + 1}`, 'bugun', `${MB} const g = document.querySelector('[data-mb-soru]'); g.value = ${JSON.stringify(q)}; g.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('[data-mb-gonder]').click(); await W(4500);`]),
 ];
 
-// Sayfada çalışır: bütün yazı parçaları. Kaydırma gerekmez, yalnız yerleşim ölçülür. Bilerek kırpılanlar sayılmaz: dönen seçim çarkı,
+// Sayfada çalışır: bütün yazı parçaları. Kaydırma gerekmez, yalnız yerleşim ölçülür. Bilerek kırpılanlar sayılmaz: dönen seçim çarkı ve kayan cetvel,
 // Mebran'ın sırayla dönen durum sözü, sürüklenen harita
 /** secici: yalnız bu öğenin içi ölçülür (yoksa en üstteki sayfa) */
 export const tasmaOlc = (secici = '') => `(() => {
@@ -62,7 +62,7 @@ export const tasmaOlc = (secici = '') => `(() => {
   const zeminli = (s) => { const al = /rgba?\\(([^)]+)\\)/.exec(s.backgroundColor)?.[1].split(/[ ,/]+/).map(Number); const dolu = s.backgroundColor.startsWith('color(') ? !/\\/ 0\\)/.test(s.backgroundColor) : al && (al.length < 4 || al[3] > .02); return dolu || s.backgroundImage !== 'none' || (parseFloat(s.borderTopWidth) > 0 && parseFloat(s.borderLeftWidth) > 0) || s.boxShadow !== 'none'; };
   const y = document.createTreeWalker(kok, NodeFilter.SHOW_TEXT);
   for (let n; (n = y.nextNode());) {
-    const e = n.parentElement; if (!n.data.trim() || !e || e.closest('.gizli-metin, .sr-only, script, style, option, title, desc, .mb-top, .eg-cark-ic, .mb-durum-yazi, .tt-h text') || !gor(e)) continue;
+    const e = n.parentElement; if (!n.data.trim() || !e || e.closest('.gizli-metin, .sr-only, script, style, option, title, desc, .mb-top, .eg-cark-ic, .ct-rakam, .mb-durum-yazi, .tt-h text') || !gor(e)) continue;
     const rg = document.createRange(); rg.selectNodeContents(n); const q = [...rg.getClientRects()].filter((r) => r.width > 1 && r.height > 1); if (!q.length) continue;
     const svg = e.closest('svg');
     const b = svg ? e.getBoundingClientRect() : { left: Math.min(...q.map((r) => r.left)), right: Math.max(...q.map((r) => r.right)), top: Math.min(...q.map((r) => r.top)), bottom: Math.max(...q.map((r) => r.bottom)) };

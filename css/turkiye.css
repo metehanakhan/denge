@@ -81,7 +81,7 @@
 :root[data-tema="acik"] .tt-bolge { background: linear-gradient(170deg, color-mix(in srgb, var(--b) 40%, #FFFFFF), color-mix(in srgb, var(--b) 13%, #FFFFFF)); }
 .tt-bolge:first-child { grid-column: 1 / -1; }
 .tt-bolge.b-mar { --b: #FF6B4C; } .tt-bolge.b-kar { --b: #22B877; } .tt-bolge.b-ic { --b: #F5A623; } .tt-bolge.b-ege { --b: #3E9DEB; } .tt-bolge.b-akd { --b: #E85BA6; } .tt-bolge.b-dog { --b: #8A74F5; } .tt-bolge.b-gun { --b: #1FB0B4; }
-.tt-bolge b { position: absolute; z-index: 1; top: 14px; left: 16px; font-size: 1.0625rem; font-weight: 700; } .tt-bolge .s { position: absolute; z-index: 1; left: 16px; bottom: 12px; font-size: 1.5rem; font-weight: 700; } .tt-bolge .s small { font-size: .875rem; font-weight: 600; opacity: .8; }
+.tt-bolge b { position: absolute; z-index: 1; top: 14px; left: 16px; right: 8px; font-size: min(1.0625rem, 17px / var(--yb)); line-height: 1.2; font-weight: 700; } .tt-bolge .s { position: absolute; z-index: 1; left: 16px; bottom: 12px; font-size: 1.5rem; font-weight: 700; } .tt-bolge .s small { font-size: .875rem; font-weight: 600; opacity: .8; }
 .tt-bolge .tt-h { position: absolute; right: 10px; bottom: 10px; width: min(56%, 100% - 5.1rem); height: 62%; } .tt-bolge:first-child .tt-h { width: 46%; height: 84%; }
 .tt-iller { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(148px, 8.75rem), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .tt-iller li { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px 6px 8px; border-radius: 16px; background: var(--tt-kutu); font-weight: 600; color: var(--metin-2); }
