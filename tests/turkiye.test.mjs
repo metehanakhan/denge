@@ -71,8 +71,8 @@ test('Türkiye turu: harita her ilden çıkan yolda, her bölgede ve bütün ül
   const H = await import('../js/turkiyeHarita.js');
   for (const p of Object.keys(IL)) for (const [en, boy] of [[412, 480], [360, 370]]) {
     const q = durum({ '2026-12-10': 1369 }); Z.basla(q, +p, '2026-12-10'); const t = Z.turDurumu(q, '2026-12-10'), y = t.yol;
-    const s = H.haritaSvg({ pencere: H.yolPenceresi(y, en, boy), en, gecilen: new Set([+p]), kazik: new Set([+p]), yol: y, km: y.km / 2, sonraki: t.sonraki.k, etiket: 'Tur' });
-    assert.ok(!/NaN|undefined/.test(s), p); assert.equal(s.match(/class="tt-kazik"/g).length, 1); assert.doesNotMatch(s, /tt-yol-(isilti|kenar|ic|eski)/, 'geçilen yolun çizgisi yok'); assert.match(s, /class="tt-il-ad/); assert.match(s, /class="tt-durak-ad/);
+    const s = H.haritaSvg({ pencere: H.yolPenceresi(y, en, boy), en, gecilen: new Set([+p]), tabela: new Set([+p]), yol: y, km: y.km / 2, sonraki: t.sonraki.k, etiket: 'Tur' });
+    assert.ok(!/NaN|undefined/.test(s), p); assert.equal(s.match(/class="tt-tabela"/g).length, 1); assert.doesNotMatch(s, /tt-yol-(isilti|kenar|ic|eski)/, 'geçilen yolun çizgisi yok'); assert.match(s, /class="tt-il-ad/); assert.match(s, /class="tt-durak-ad/);
   }
   for (const b of BOLGELER) { const s = H.haritaSvg({ pencere: H.bolgePenceresi(b.iller, 46), en: 396, gecilen: new Set(), iller: b.iller, adlar: 'hepsi', kal: 6, etiket: b.ad }); assert.ok(!/NaN|undefined/.test(s), b.id); assert.ok((s.match(/tt-il-ad/g) || []).length >= b.iller.length - 1, `${b.ad}: ${(s.match(/tt-il-ad/g) || []).length}/${b.iller.length}`); }
   const s = H.haritaSvg({ pencere: H.butunTurkiye, en: 412, gecilen: new Set([34]), adlar: '', sus: true, kal: 4, etiket: 'Türkiye' }); assert.ok(!/NaN|undefined/.test(s));

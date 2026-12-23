@@ -9,7 +9,7 @@
 //  yol: { il, hedef (0: gidilecek il kalmadı), uz, km, yer: [gezi yeri], sec: 1 (kullanıcı seçti), bekle: 1 (il damgası ilk 3 km'de), t }
 //  iz: [[il, il], [il]] gezilen iller, sırasıyla; başka ile geçince yeni parça başlar. yarim: { il: yol } geçişte yarım kalan yollar
 //  geri: { il, km } yanlış geçiş geri alınabilir (3 km yürünene kadar). damga/gezi: { il ya da yer: gün }. yeni: pasaportta basılacak damgalar
-//  cakilan: [il] haritada kazığının çakılışı gösterilen iller; gorulen: { n, il, km } gezginin en son görüldüğü yer
+//  cakilan: [il] haritada tabelasının dikilişi gösterilen iller; gorulen: { n, il, km } gezginin en son görüldüğü yer
 //  silinen: [damga] pasaporttan silinen ama bu turda gezilmiş sayılan yerler (eski.sifir: kaçıncı bitişte silindiği)
 //  haber: { k, t, g, n } son damga haberi. varis: { k, t, ara } bir kez açılacak varış ekranı. eski: bitmiş turun damgaları
 // Damga bir kez vurulur, adım sonradan düzeltilse de geri alınmaz.
@@ -212,7 +212,7 @@ export function yenidenBasla(s, il, bugun) {
 export const bitisSayisi = (T) => (T ? (T.eski?.tur || 0) + (T.bitti ? 1 : 0) : 0);
 /** Pasaportu boşaltma düğmesi yalnız 81 ili bitirene görünür; kullanınca bir sonraki bitişe kadar gizlenir */
 export const sifirlanabilir = (s) => { const T = tur(s); return bitisSayisi(T) > (T?.eski?.sifir || 0) && Object.keys(damgalar(s)).length > 0; };
-/** Pasaporttaki bütün damgaları siler. Süren turun yolu, gezilen illeri, kazıkları ve adımları kalır */
+/** Pasaporttaki bütün damgaları siler. Süren turun yolu, gezilen illeri, tabelaları ve adımları kalır */
 export function damgaSifirla(s) {
   if (!sifirlanabilir(s)) return false;
   const T = s.turkiye; T.silinen = [...Object.keys(T.damga), ...Object.keys(T.gezi)];
@@ -243,7 +243,7 @@ export function gorulenKm(T, d) {
   return q && q.km + g.km < d.km ? q.km + g.km : null;
 }
 /** Kazığı haritada henüz çakılmamış iller */
-export const yeniKazik = (T) => Object.keys(T?.damga || {}).map(Number).filter((p) => IL[p] && !T.cakilan?.includes(p));
+export const yeniTabela = (T) => Object.keys(T?.damga || {}).map(Number).filter((p) => IL[p] && !T.cakilan?.includes(p));
 export const goruldu = (s) => { const T = tur(s); if (T) T.gorulen = { n: T.iz.length, il: T.yol.il, km: Math.min(T.yol.uz, T.yol.km) }, T.cakilan = Object.keys(T.damga).map(Number); };
 const dun = (t) => { const d = new Date(`${t}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); };
 /** Pasaporttaki bütün damgalar (biten turunkiler de) */

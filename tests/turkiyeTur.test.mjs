@@ -198,11 +198,11 @@ test('Rastgele kullanım: 300 kişi, karışık geçiş, geri alma, silme, saat 
     const gercek = Object.entries(s.gunler).filter(([t]) => t >= B).reduce((a, [, g]) => a + g.adim, 0); assert.ok(s.turkiye.top[1] >= gercek - 130, `${n}: ${s.turkiye.top[1]} < ${gercek}`); // yalnız varışta harcanmış adım geri alınmaz: sayılan, gerçekten az olamaz
   }
 });
-test('Damgaları sıfırlama: yalnız bitirene açık; süren tur, kazıklar ve adımlar kalır; bir sonraki bitişe kadar gizli; yedekten dönünce eski damgalar gelir', () => {
+test('Damgaları sıfırlama: yalnız bitirene açık; süren tur, tabelalar ve adımlar kalır; bir sonraki bitişe kadar gizli; yedekten dönünce eski damgalar gelir', () => {
   const s = kisi({ gunler: { '2026-12-10': { adim: 9000 } } }); T.basla(s, 34, '2026-12-10'); assert.equal(T.sifirlanabilir(s), false); assert.equal(T.damgaSifirla(s), false);
   for (const p of Object.keys(IL)) s.turkiye.damga[p] = '2026-12-10'; s.turkiye.yol = { il: 35, hedef: 0, uz: 0, km: 0, yer: [], t: '2026-12-10' }; s.turkiye.iz = [[34, 35]]; s.turkiye.bitti = '2026-12-10';
-  assert.ok(T.sifirlanabilir(s)); assert.ok(T.yenidenBasla(s, 49, '2026-12-11')); assert.equal(T.turDurumu(s, '2026-12-11').tur, 2); assert.equal(T.gecilenIller(s).size, 1, 'kazıklar sıfırlandı'); assert.deepEqual(T.yeniKazik(s.turkiye), [49]);
-  assert.equal(Object.keys(T.damgalar(s)).length > 80, true, 'damgalar kaldı'); s.gunler['2026-12-12'] = { adim: 20000 }; T.isle(s, '2026-12-12'); T.goruldu(s); assert.deepEqual(T.yeniKazik(s.turkiye), []);
+  assert.ok(T.sifirlanabilir(s)); assert.ok(T.yenidenBasla(s, 49, '2026-12-11')); assert.equal(T.turDurumu(s, '2026-12-11').tur, 2); assert.equal(T.gecilenIller(s).size, 1, 'tabelalar sıfırlandı'); assert.deepEqual(T.yeniTabela(s.turkiye), [49]);
+  assert.equal(Object.keys(T.damgalar(s)).length > 80, true, 'damgalar kaldı'); s.gunler['2026-12-12'] = { adim: 20000 }; T.isle(s, '2026-12-12'); T.goruldu(s); assert.deepEqual(T.yeniTabela(s.turkiye), []);
   const yedek = JSON.parse(JSON.stringify(s)), yol = JSON.stringify([s.turkiye.yol, s.turkiye.iz, s.turkiye.damga, s.turkiye.cakilan, s.turkiye.top, s.gunler]);
   assert.ok(T.damgaSifirla(s)); assert.deepEqual(T.damgalar(s), {}); assert.equal(JSON.stringify([s.turkiye.yol, s.turkiye.iz, s.turkiye.damga, s.turkiye.cakilan, s.turkiye.top, s.gunler]), yol); assert.equal(T.sifirlanabilir(s), false);
   assert.equal(T.onar(s, '2026-12-12'), false, 'kayıt sağlam'); s.gunler['2026-12-13'] = { adim: 90000 }; T.isle(s, '2026-12-13'); assert.ok(Object.keys(T.damgalar(s)).length > 0, 'sonraki yerler boş pasaporta basılır'); assert.equal(T.sifirlanabilir(s), false);

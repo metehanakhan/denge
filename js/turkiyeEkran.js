@@ -6,7 +6,7 @@ import { IL, BOLGELER } from './turkiyeIller.js';
 import { durak, varisSozu, yonelme, ayrilma } from './turkiyeRota.js';
 import { sahne, sahneAdresi, altRenk } from './turkiyeCizim.js';
 import { GEZI_IL, GEZI_YER } from './turkiyeGeziYer.js';
-import { tur, isle, degisti, basla, yonSec, gec, geriAl, yenidenBasla, turDurumu, damgalar as damgaListesi, gecilenIller, sehirDurumu, gorulenKm, goruldu, yeniKazik, sifirlanabilir, damgaSifirla, adimYaz, kmAdim } from './turkiyeTur.js';
+import { tur, isle, degisti, basla, yonSec, gec, geriAl, yenidenBasla, turDurumu, damgalar as damgaListesi, gecilenIller, sehirDurumu, gorulenKm, goruldu, yeniTabela, sifirlanabilir, damgaSifirla, adimYaz, kmAdim } from './turkiyeTur.js';
 import { geziKutusu, sehirAc, cizimBekle } from './turkiyeGeziEkran.js';
 import { haritaSvg, bolgePenceresi, butunTurkiye } from './turkiyeHarita.js';
 import { gezintiKur } from './turkiyeGezinti.js';
@@ -36,7 +36,7 @@ export async function varisKontrol() {
   return true;
 }
 const basEkrani = () => ilSecAc({ mod: 'basla', onSec: (il) => { store.sessiz((s) => { basla(s, il, anahtar()); }); yolAc(); } });
-// 81 il bitince yeni tur: kazıklar sıfırlanır, damgalar kalır
+// 81 il bitince yeni tur: tabelalar sıfırlanır, damgalar kalır
 const yeniTur = (sonra) => ilSecAc({ mod: 'yeniden', onSec: (il) => { store.sessiz((s) => { yenidenBasla(s, il, anahtar()); }); sonra?.(); } });
 
 // ---------- Yolun (harita)
@@ -66,16 +66,16 @@ function yolAc() {
   const k = kat({ ad: 'Türkiye turu', sinif: 'tt-yolun', sag: `<button type="button" class="tt-dg" data-pasaport aria-label="Pasaportum">${PASAPORT}</button>`, ic: `<div class="tt-kaydir"><div class="tt-harita" data-harita></div><div class="tt-alt" data-ic>${yolIc()}</div></div>`, onKapat: () => birak() });
   // Gezgin son görülen yerden bugünkü yere yürür: ekran açılınca ve açıkken yeni adım gelince
   const nereden = () => { const d = durum(), km = d && gorulenKm(tur(store.get()), d); return km == null || d.km - km < 0.5 || azHareket() ? null : km; };
-  const gorduYaz = () => store.sessiz((s) => { goruldu(s); }), kaziklar = () => (azHareket() ? [] : yeniKazik(tur(store.get())));
-  let ilk = { km: nereden(), kazik: kaziklar() }; // ilk yürüyüş başlayana kadar harita son görülen hâliyle durur
-  const harita = gezintiKur(k.el.querySelector('[data-harita]'), { durum: haritaDurumu, basKm: ilk.km, yeniKazik: ilk.kazik, onResim: (il, kutu) => hikayeAc(il, { kutu, nereye: (x) => harita.resimKutusu(x) }), onBasla: hikayeIsit });
-  const yurut = (km, kazik) => { gorduYaz(); harita.yuru(km, kazik); };
+  const gorduYaz = () => store.sessiz((s) => { goruldu(s); }), tabelalar = () => (azHareket() ? [] : yeniTabela(tur(store.get())));
+  let ilk = { km: nereden(), tabela: tabelalar() }; // ilk yürüyüş başlayana kadar harita son görülen hâliyle durur
+  const harita = gezintiKur(k.el.querySelector('[data-harita]'), { durum: haritaDurumu, basKm: ilk.km, yeniTabela: ilk.tabela, onResim: (il, kutu) => hikayeAc(il, { kutu, nereye: (x) => harita.resimKutusu(x) }), onBasla: hikayeIsit });
+  const yurut = (km, tabela) => { gorduYaz(); harita.yuru(km, tabela); };
   // Üstünde başka ekran varken (yol ayrımı) bekler ki yürüyüş görülsün
-  const ilkYuru = () => { if (!k.el.isConnected) return; if (!ustteMi(k)) { setTimeout(ilkYuru, 400); return; } const km = nereden(), kazik = kaziklar(); ilk = null; yurut(km, kazik); };
+  const ilkYuru = () => { if (!k.el.isConnected) return; if (!ustteMi(k)) { setTimeout(ilkYuru, 400); return; } const km = nereden(), tabela = tabelalar(); ilk = null; yurut(km, tabela); };
   setTimeout(ilkYuru, 700);
   const yenile = () => {
     const ic = k.el.querySelector('[data-ic]'), eski = ic.querySelector('.tt-etap img'); ic.innerHTML = yolIc(); const yeni = ic.querySelector('.tt-etap img'); if (eski && yeni?.src === eski.src) yeni.replaceWith(eski);
-    damgayiCiz(ic); const oynat = !ilk && ustteMi(k), km = oynat ? nereden() : null, kazik = oynat ? kaziklar() : []; harita.guncelle(km, kazik); if (km != null || kazik.length) yurut(km, kazik);
+    damgayiCiz(ic); const oynat = !ilk && ustteMi(k), km = oynat ? nereden() : null, tabela = oynat ? tabelalar() : []; harita.guncelle(km, tabela); if (km != null || tabela.length) yurut(km, tabela);
   };
   damgayiCiz(k.el);
   let w = innerWidth; const boyut = () => { if (innerWidth !== w) { w = innerWidth; yenile(); } };
@@ -147,7 +147,7 @@ async function pasaportAc({ onKapat } = {}) {
   defter = defterKur(k.el.querySelector('[data-defter]'), { damgalar, bekleyen, doku: doku || undefined, ad: s.profil?.ad || '', toplamKm: T.top[0], degisti: (n) => serit?.goster(SAYFALAR[n].il || null), vuruldu: (x) => store.sessiz((q) => { if (tur(q)) q.turkiye.yeni = q.turkiye.yeni.filter((y) => y !== String(x)); }) });
   k.el.addEventListener('click', async (e) => {
     if (e.target.closest('[data-sifirla]') && !defter.mesgul()) { // yalnız 81 ili bitirende görünür
-      if (!await onayla('Pasaportundaki bütün damgalar silinir. Süren turun, kazıkların ve adımların kalır.', { baslik: 'Damgaları sıfırlayalım mı?', evet: 'Damgaları sıfırla', tehlike: true })) return;
+      if (!await onayla('Pasaportundaki bütün damgalar silinir. Süren turun, tabelaların ve adımların kalır.', { baslik: 'Damgaları sıfırlayalım mı?', evet: 'Damgaları sıfırla', tehlike: true })) return;
       store.sessiz((q) => { damgaSifirla(q); }); k.kapat(); setTimeout(() => pasaportAc({ onKapat }), 260); return;
     }
     if (e.target.closest('[data-tumu]') && !defter.mesgul()) { sehirlerAc({ damgalar, simdi: SAYFALAR[defter.sayfa()].il, sec: (il, sayfa) => sec(il, sayfa, 260) }); }
