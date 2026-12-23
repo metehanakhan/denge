@@ -1,0 +1,55 @@
+// Türkiye turunu ilk kez açana amacını anlatan dört ekran. Yazılar YAZI'da. Sonuncusu neyin beklediğini söylemez: ne yazıda ne ekran okuyucuda.
+import { store } from './store.js';
+import { kat } from './katman.js';
+import { IL } from './turkiyeIller.js';
+import { haritaSvg } from './turkiyeHarita.js';
+import { rastgele, sahneAdresi } from './turkiyeCizim.js';
+import { sayfaSvg, damgaSayfasi, kapakSvg, SAYFALAR } from './turkiyePasaport.js';
+import { gezginCinsi } from './turkiyeGezgin.js';
+
+export const YAZI = [
+  ['Adımların seni gezdirsin', 'Sen her gün yürü, gezginin Türkiye’yi il il dolaşsın.'],
+  ['Yolunu sen seç', 'Nereden başlayacağını da her yol ayrımında nereye gideceğini de sen belirle.'],
+  ['Damgaları topla', 'Gezdiğin yerler pasaportuna işlensin, bitirdiğin ile işaretin dikilsin.'],
+  ['Yolun sonunda seni bekleyen bir şey var', 'Ne olduğunu yalnız 81 ili yürüyenler biliyor.'],
+];
+const kisi = (c, poz, x, alt, h, ek = '') => `<image href="img/tanitim/${c}-${poz}.webp" x="${x - h * 0.2874}" y="${alt - h * 0.955}" width="${h * 0.5747}" height="${h}" ${ek}/>`;
+const golge = (x, y, r) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.3}" fill="#0B1020" opacity=".28"/>`;
+const pin = (p, x, y, r) => `<path d="M${x} ${y + r}V${y + r + 34}" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="${x}" cy="${y + r + 36}" r="4.500" fill="#fff"/><clipPath id="tn${p}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><circle cx="${x}" cy="${y + 3}" r="${r + 5}" fill="#0B1020" opacity=".22"/><circle cx="${x}" cy="${y}" r="${r + 4}" fill="#fff"/><image href="${sahneAdresi(IL[p], 'kutu')}" x="${x - r * 1.35}" y="${y - r}" width="${r * 2.7}" height="${r * 2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#tn${p})"/>`;
+const zemin = (x, y, en) => `<div class="tn-zemin">${haritaSvg({ pencere: [x - en / 2, y - en * 0.5, en, en], en: 620, adlar: '', kal: 9, etiket: '' })}</div>`;
+const ust = (ic) => `<svg class="tn-ust" viewBox="0 0 412 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${ic}</svg>`;
+
+const kart = (p, x, y, aci) => `<g transform="translate(${x} ${y}) rotate(${aci})"><rect x="-71" y="-85" width="142" height="180" rx="16" fill="#0B1020" opacity=".2"/><rect x="-71" y="-91" width="142" height="180" rx="16" fill="#fff"/><clipPath id="tk${p}"><rect x="-63" y="-83" width="126" height="126" rx="10"/></clipPath><image href="${sahneAdresi(IL[p], 'kutu')}" x="-85" y="-83" width="170" height="126" preserveAspectRatio="xMidYMid slice" clip-path="url(#tk${p})"/><text y="71" text-anchor="middle" class="karsilama" font-size="17" fill="#14211C">${IL[p].ad}</text></g>`;
+
+function gece(c) {
+  const r = rastgele(81); let y = ''; for (let i = 0; i < 74; i++) { const a = r() * 412, b = r() * 300, s = 0.5 + r() * 1.1; y += `<circle cx="${a.toFixed(1)}" cy="${b.toFixed(1)}" r="${s.toFixed(2)}" fill="#fff" opacity="${(0.25 + r() * 0.6).toFixed(2)}"/>`; }
+  return `<defs><linearGradient id="tg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070A20"/><stop offset=".45" stop-color="#161B49"/><stop offset=".66" stop-color="#34316F"/></linearGradient><radialGradient id="tg2"><stop offset="0" stop-color="#FFE9B8" stop-opacity=".95"/><stop offset=".16" stop-color="#FFCF7D" stop-opacity=".62"/><stop offset=".5" stop-color="#F59E54" stop-opacity=".2"/><stop offset="1" stop-color="#F59E54" stop-opacity="0"/></radialGradient>
+    <linearGradient id="tg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD48A" stop-opacity=".95"/><stop offset=".35" stop-color="#C98BA0" stop-opacity=".5"/><stop offset="1" stop-color="#5A5FA8" stop-opacity=".34"/></linearGradient><linearGradient id="tg4" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2A2358"/><stop offset=".5" stop-color="#4B3A7C"/><stop offset="1" stop-color="#241E4E"/></linearGradient>
+    <linearGradient id="tt1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2C2F6B"/><stop offset="1" stop-color="#1B2050"/></linearGradient><linearGradient id="tt2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D2257"/><stop offset="1" stop-color="#121640"/></linearGradient><linearGradient id="tt3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141945"/><stop offset="1" stop-color="#0B0F2B"/></linearGradient></defs>
+    <rect width="412" height="560" fill="url(#tg1)"/>${y}
+    <path d="M0 300C40 280 70 292 104 270S170 262 206 282 300 300 340 268 396 276 412 262V560H0Z" fill="#2A2C66"/>
+    <circle cx="246" cy="216" r="150" fill="url(#tg2)"/>
+    <path d="M0 336C50 318 92 330 140 306 178 286 206 250 246 248 288 250 310 292 352 306 380 316 398 312 412 308V560H0Z" fill="url(#tt1)"/><path d="M140 306C178 286 206 250 246 248 288 250 310 292 352 306" fill="none" stroke="#FFD79A" stroke-opacity=".5" stroke-width="1.500"/>
+    <g transform="translate(246 250)"><ellipse cx="0" cy="0" rx="34" ry="5" fill="#0B0F2B" opacity=".6"/><path d="M-27 1C-24-14-25-32-17-46-12-57-6-60 1-60 9-60 15-56 19-45 26-31 24-14 28 1 21 4 17-1 12 2 6 5 2 0-3 3-9 5-13 0-18 2-22 4-24 2-27 1Z" fill="url(#tg4)"/><path d="M-9-52C-13-34-10-18-15-1M3-57C5-38 0-20 3 0M12-50C17-34 14-18 19-1" fill="none" stroke="#17123A" stroke-opacity=".7" stroke-width="1.600" stroke-linecap="round"/><path d="M-27 1C-24-14-25-32-17-46-12-57-6-60 1-60 9-60 15-56 19-45 26-31 24-14 28 1" fill="none" stroke="#FFE3AE" stroke-width="1.800"/></g>
+    <path d="M241 252C262 270 300 276 286 298 268 326 168 322 150 356 132 392 236 404 238 446 240 494 176 520 168 560H300C312 520 330 492 318 446 304 398 208 392 214 362 220 336 306 330 312 298 314 276 272 268 252 251Z" fill="url(#tg3)"/>
+    <path d="M0 396C44 372 92 380 128 402 92 430 60 436 40 476 24 508 20 536 20 560H0Z" fill="url(#tt2)"/><path d="M412 372C372 366 346 384 322 408 348 436 366 452 374 492 380 520 380 540 380 560H412Z" fill="url(#tt2)"/>
+    <path d="M0 486C40 470 84 486 118 512 134 526 140 544 142 560H0Z" fill="url(#tt3)"/><path d="M412 470C380 470 352 492 338 520 332 534 330 548 330 560H412Z" fill="url(#tt3)"/>
+    ${golge(206, 536, 44)}${kisi(c, 'dur', 206, 541, 230, 'style="filter:brightness(.5) saturate(.8) contrast(1.05)"')}`;
+}
+const SAHNE = [
+  (c) => zemin(1560, 640, 1500) + ust(`${pin(6, 92, 116, 33)}${pin(50, 316, 150, 38)}
+    <path d="M-6 512C46 508 104 500 168 498" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="26 17" stroke-linecap="round"/><path d="M232 486C280 470 330 430 318 236" fill="none" stroke="#14211C" stroke-opacity=".62" stroke-width="6" stroke-dasharray=".1 15" stroke-linecap="round"/>${golge(206, 498, 62)}${kisi(c, 'yuru', 206, 506, 372)}`),
+  (c) => zemin(1500, 760, 900) + ust(`<path d="M196 470C180 400 120 372 96 300" fill="none" stroke="#14211C" stroke-opacity=".62" stroke-width="7" stroke-dasharray=".1 17" stroke-linecap="round"/><path d="M216 470C236 400 296 372 318 300" fill="none" stroke="#14211C" stroke-opacity=".62" stroke-width="7" stroke-dasharray=".1 17" stroke-linecap="round"/>
+    ${kart(50, 96, 178, -7)}${kart(61, 316, 178, 7)}<image href="img/tanitim/ayrim.webp" x="160" y="196" width="96" height="152"/>${golge(206, 520, 48)}${kisi(c, 'dur', 206, 528, 268)}`),
+  (c) => { const n = damgaSayfasi('50'), d = Object.fromEntries(SAYFALAR[n].d.map((k, i) => [k, `2026-12-${String(3 + i * 4).padStart(2, '0')}`])); return zemin(1560, 640, 1500) + `<div class="tn-pas"><div class="arka">${kapakSvg('tn')}</div><div class="on">${sayfaSvg(n, { damgalar: d })}</div></div>` + ust(`${golge(300, 516, 46)}${kisi(c, 'selam', 296, 524, 262)}<image href="img/tanitim/isaret.webp" x="334" y="334" width="104" height="200" preserveAspectRatio="xMinYMax meet"/>`); },
+  (c) => ust(gece(c)),
+];
+/** sayfa: açılacak ekran; tekrar: "nasıl çalışır"dan açıldı; bitince(): son düğme */
+export function tanitimAc({ sayfa = 0, tekrar = false, bitince = () => {}, gecildi = () => {} } = {}) {
+  const c = gezginCinsi(store.get()); let n = -1;
+  const k = kat({ ad: 'Türkiye turu', sinif: 'tn', sag: '<button type="button" class="tn-gec" data-gec>Geç</button>', ic: `<div class="tn-resim"></div><div class="tn-alt"><div class="tn-yazi" aria-live="polite"><h1 class="karsilama"></h1><p></p></div><div class="tn-nokta" aria-hidden="true">${YAZI.map(() => '<i></i>').join('')}</div><button type="button" class="tt-dugme" data-ileri></button></div>` });
+  const $ = (s) => k.el.querySelector(s);
+  function git(i) { n = i; k.el.dataset.n = i; $('.tn-resim').innerHTML = SAHNE[i](c); $('h1').textContent = YAZI[i][0]; $('.tn-yazi p').textContent = YAZI[i][1]; [...k.el.querySelectorAll('.tn-nokta i')].forEach((x, j) => x.classList.toggle('sec', j === i)); $('[data-gec]').hidden = i === 3; $('[data-ileri]').textContent = i < 3 ? 'Devam' : tekrar ? 'Tamam' : 'Başlangıcımı seç'; }
+  $('[data-ileri]').addEventListener('click', () => { if (n < 3) git(n + 1); else { k.kapat(); bitince(); } }); $('[data-gec]').addEventListener('click', () => { gecildi(); k.kapat(); bitince(); });
+  git(sayfa); return k;
+}
