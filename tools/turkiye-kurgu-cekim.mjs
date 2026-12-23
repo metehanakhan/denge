@@ -16,7 +16,6 @@ const ORTAK = `const { store, anahtar, gunEkle } = await import('/js/store.js'),
   const gor = (s) => { Z.goruldu(s); s.turkiye.varis = null; s.turkiye.yeni = []; }; const bitir = (s) => { yuru(s, 34, [9000]); const T = s.turkiye, { IL } = await0; for (const p of Object.keys(IL)) { T.damga[p] ??= gunEkle(b, -((p * 7) % 300) - 1); } T.iz = [[34, Number(35)]]; T.yol = { il: 35, hedef: 0, uz: 0, km: 0, yer: [], t: b }; T.bitti = b; T.top = [9450, 13400000]; T.varis = { k: 35, t: b, son: 1 }; };
   const await0 = await import('/js/turkiyeIller.js'); const d = (x) => document.querySelector(x), bekle = (ms) => new Promise((r) => setTimeout(r, ms));`;
 const SAHNE = {
-<<<<<<< HEAD
   'tanitim-k0': `store.guncelle((s) => { bos(s); s.profil.cinsiyet = 'k'; }); const st = await import('/js/katman.js'); await st.stilEkle('turkiye'); await st.stilEkle('turkiyeGezinti'); (await import('/js/turkiyeTanitim.js')).tanitimAc({ sayfa: 0 }); await bekle(1500);`,
   'tanitim-k1': `store.guncelle((s) => { bos(s); s.profil.cinsiyet = 'k'; }); const st = await import('/js/katman.js'); await st.stilEkle('turkiye'); await st.stilEkle('turkiyeGezinti'); (await import('/js/turkiyeTanitim.js')).tanitimAc({ sayfa: 1 }); await bekle(1500);`,
   'tanitim-k2': `store.guncelle((s) => { bos(s); s.profil.cinsiyet = 'k'; }); const st = await import('/js/katman.js'); await st.stilEkle('turkiye'); await st.stilEkle('turkiyeGezinti'); (await import('/js/turkiyeTanitim.js')).tanitimAc({ sayfa: 2 }); await bekle(1500);`,
@@ -25,11 +24,9 @@ const SAHNE = {
   'tanitim-e1': `store.guncelle((s) => { bos(s); s.profil.cinsiyet = 'e'; }); const st = await import('/js/katman.js'); await st.stilEkle('turkiye'); await st.stilEkle('turkiyeGezinti'); (await import('/js/turkiyeTanitim.js')).tanitimAc({ sayfa: 1 }); await bekle(1500);`,
   'tanitim-e2': `store.guncelle((s) => { bos(s); s.profil.cinsiyet = 'e'; }); const st = await import('/js/katman.js'); await st.stilEkle('turkiye'); await st.stilEkle('turkiyeGezinti'); (await import('/js/turkiyeTanitim.js')).tanitimAc({ sayfa: 2 }); await bekle(1500);`,
   'tanitim-e3': `store.guncelle((s) => { bos(s); s.profil.cinsiyet = 'e'; }); const st = await import('/js/katman.js'); await st.stilEkle('turkiye'); await st.stilEkle('turkiyeGezinti'); (await import('/js/turkiyeTanitim.js')).tanitimAc({ sayfa: 3 }); await bekle(1500);`,
-=======
   'tabela-dogu': `store.guncelle((s) => { bos(s); Z.basla(s, 50, b); const T = s.turkiye; T.iz = [[63, 27, 46, 38, 50]]; for (const p of [63, 27, 46, 38, 50]) T.damga[p] = b; T.varis = null; T.yeni = []; Z.goruldu(s); }); await E.turkiyeAc();`,
   'tabela-bati': `store.guncelle((s) => { bos(s); Z.basla(s, 26, b); const T = s.turkiye; T.iz = [[35, 45, 43, 3, 26]]; for (const p of [35, 45, 43, 3, 26]) T.damga[p] = b; T.varis = null; T.yeni = []; Z.goruldu(s); }); await E.turkiyeAc();`,
   'tabela-kuzey': `store.guncelle((s) => { bos(s); Z.basla(s, 14, b); const T = s.turkiye; T.iz = [[34, 41, 54, 81, 14]]; for (const p of [34, 41, 54, 81, 14]) T.damga[p] = b; T.varis = null; T.yeni = []; Z.goruldu(s); }); await E.turkiyeAc();`,
->>>>>>> claude/turkiye-kurgu
   'basla-bos': `store.guncelle(bos); await E.turkiyeAc();`,
   'basla-secili': `store.guncelle(bos); await E.turkiyeAc(); await bekle(300); const a = d('[data-ara]'); a.value = 'muş'; a.dispatchEvent(new Event('input')); await bekle(100); d('.yk-bulunan [data-il="49"]').click();`,
   'basla-arama': `store.guncelle(bos); await E.turkiyeAc(); await bekle(300); const a = d('[data-ara]'); a.value = 'iz'; a.dispatchEvent(new Event('input'));`,
