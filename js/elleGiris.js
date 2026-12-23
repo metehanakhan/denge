@@ -204,9 +204,8 @@ export function kiloAc(tarih = anahtar(), mevcut = null, { sonra } = {}) {
       if (!(v >= S.min && v <= S.max)) { alanHatasi(g, 'Kilonu 30 ile 350 arasında yaz, örneğin 82,4.'); return false; }
       const yakin = store.get().tarti.filter((x) => x.t !== t).at(-1);
       if (yakin && Math.abs(v - yakin.kg) > TARTI_FARK_SOR && !sor(v, g, `Son tartın ${ondalikSabit(yakin.kg)} kg.`)) return false;
-      // Düzenlemede gün değiştiyse kayıt taşınır; önceki günün tartısı yalnız "Düzenle" ile açıldıysa kalkar
-      const tasi = mevcut != null && t !== tarih, geriAl = tartiYedegi([...new Set([t, tarih])]);
-      if (tasi) tartiSil(tarih);
+      // Gün okları o günün kendi tartısını açar: başka güne geçip kaydetmek açılan günün kaydını silmez (taşımaz)
+      const geriAl = tartiYedegi([t]);
       const tr = trend().filter((x) => x.t < t).pop();
       tartiKaydet(t, v);
       hcSonra(() => hcKiloYaz(v, t));

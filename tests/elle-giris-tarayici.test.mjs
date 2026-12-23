@@ -46,11 +46,11 @@ test('kilo: yazınca, düğmeyle ve mezurayla değişir; uzak değer bir kez sor
   assert.equal(await al(`JSON.stringify(s.tarti)`), once);
 });
 
-test('kilo: düzenlerken gün değişirse kayıt taşınır, eski günün tartısı kalmaz', D, async () => {
+test('kilo: bugünün tartısı açıkken düne geçip yazmak bugünkünü silmez', D, async () => {
   await t.git(`/?s=${++n}#/bugun`);
   await t.js(`${S} store.guncelle((s) => { s.tarti = [{ t: gunEkle(b, -5), kg: 107 }, { t: b, kg: 106.4 }]; }); await (await import('/js/sayfalar.js')).tartiAc(b, 106.4); return 1`); await bekle(400);
-  await bas('[data-eg-gun="-1"]'); await yaz('[data-kg]', '106,4'); await bas('[data-kaydet]');
-  assert.deepEqual(await al(`s.tarti.map((q) => [q.t === dun, q.kg])`), [[false, 107], [true, 106.4]]);
+  await bas('[data-eg-gun="-1"]'); await yaz('[data-kg]', '106,7'); await bas('[data-kaydet]');
+  assert.deepEqual(await al(`s.tarti.map((q) => [q.t === dun, q.kg])`), [[false, 107], [true, 106.7], [false, 106.4]]);
 });
 
 test('adım: sütun çekilir, + ekler, saatten geleni ezer ama saatin sayısı durur; saatinkine dönülür', D, async () => {
