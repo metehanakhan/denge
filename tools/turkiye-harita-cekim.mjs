@@ -45,6 +45,9 @@ await cdp('Emulation.setCPUThrottlingRate', { rate: 1 });
 
 }
 if (kareTema || process.argv.includes('--kare')) {
+  // Kare çekiminde dokunma sayfanın içinden verilir: Page.captureScreenshot'tan sonra gelen CDP dokunuşlarının yeri ölçekle kayıyor, harita videoda titriyordu
+  const dok = (type, l = []) => js(`const l = ${JSON.stringify(l)}, E = (t, i, p) => { const e = new PointerEvent(t, { pointerId: 90 + i, pointerType: 'touch', isPrimary: !i, bubbles: true, cancelable: true, clientX: p[0], clientY: p[1], button: t === 'pointermove' ? -1 : 0 }); window.__hedef[i].dispatchEvent(e); }; window.__hedef ??= []; window.__son ??= [];
+    if (${JSON.stringify(type)} === 'touchStart') l.forEach((p, i) => { __hedef[i] = document.elementFromPoint(p[0], p[1]); __son[i] = p; E('pointerdown', i, p); }); else if (${JSON.stringify(type)} === 'touchMove') l.forEach((p, i) => { __son[i] = p; E('pointermove', i, p); }); else { __son.forEach((p, i) => E('pointerup', i, p)); __son = []; } return 1;`);
   const SAAT = `const P = performance, Z = { t: P.now(), raf: [], zam: [], no: 0 }; window.__z = Z; P.now = () => Z.t;
     window.requestAnimationFrame = (f) => { Z.raf.push({ f, no: ++Z.no }); return Z.no; }; window.cancelAnimationFrame = (i) => { Z.raf = Z.raf.filter((x) => x.no !== i); if (Z.bu) Z.bu = Z.bu.filter((x) => x.no !== i); };
     const st = window.setTimeout; window.__st = st; window.requestIdleCallback = (f) => window.setTimeout(() => f({ didTimeout: false, timeRemaining: () => 20 }), 1); Object.defineProperty(Event.prototype, 'timeStamp', { get: () => Z.t }); window.setTimeout = (f, ms = 0, ...a) => { Z.zam.push({ s: Z.t + ms, f: () => f(...a), id: ++Z.no }); return Z.no; }; window.clearTimeout = (i) => { Z.zam = Z.zam.filter((x) => x.id !== i); };
