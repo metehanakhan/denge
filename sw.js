@@ -18,6 +18,7 @@ const DOSYALAR = [
   './js/katman.js',
   './js/kesif.js',
   './js/bahce.js',
+  './js/bahceBitki.js',
   './js/bahceCizim.js',
   './js/bahceEkran.js',
   './js/turkiyeIller.js',
