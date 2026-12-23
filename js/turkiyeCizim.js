@@ -144,6 +144,8 @@ const kartKesit = (d) => `0 ${d.plaka === 50 ? 172 : ozel(d)?.ust ?? KART_UST[d.
 // Haritadaki küçük yuvarlak: yapının kendisi kadraja sığsın diye çizim kendi karesini verebilir (daire: [x, y, en])
 const kesitKutusu = (d, kesit) => { const q = kesit === 'yuvarlak' && ozel(d)?.daire; return q ? `${q[0]} ${q[1]} ${q[2]} ${q[2]}` : KESIT[kesit]; };
 export const sahne = (d, kesit = 'tam', sinif = '') => `<svg class="tt-sahne ${sinif}" viewBox="${kesit === 'kart' ? kartKesit(d) : kesitKutusu(d, kesit)}" preserveAspectRatio="xMidY${kesit === 'kart' ? 'Min' : 'Mid'} slice" aria-hidden="true" focusable="false">${sahneIci(d, { sagda: kesit === 'kart' })}</svg>`;
+/** Sahne tek bir resim olarak (data adresi): yüzlerce parça sayfaya girmez, hareketli ekranlarda biçim ve katman hesabı yok denecek kadar azalır. css: object-fit cover */
+export function sahneAdresi(d, kesit = 'tam') { const q = kesit === 'kart' ? kartKesit(d) : kesitKutusu(d, kesit), [, , w, h] = q.split(' '); return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${q}" width="${w}" height="${h}">${sahneIci(d, { sagda: kesit === 'kart' })}</svg>`)}`; }
 export const sahneKesit = (d, x, y, w, h, kesit = 'yuvarlak') => `<svg x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(h)}" viewBox="${kesitKutusu(d, kesit)}" preserveAspectRatio="xMidYMid slice">${sahneIci(d)}</svg>`;
 export const altRenk = (d) => (d.tur === 'magara' && !ozel(d) ? '#170F2E' : isik(d).alt);
 

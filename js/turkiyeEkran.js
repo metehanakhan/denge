@@ -4,13 +4,13 @@ import { esc, sayi, ondalik, ikon, azHareket, onayla } from './ui.js';
 import { kat, stilEkle, ustteMi } from './katman.js';
 import { IL, BOLGELER } from './turkiyeIller.js';
 import { YOLLAR, turDurumu, varislariIsle, yolaCik, degisti, gecilenIller, bitenYollar, durak, durakAdi, yolBul, varisSozu, yonelme, sayac } from './turkiyeRota.js';
-import { sahne, altRenk } from './turkiyeCizim.js';
+import { sahne, sahneAdresi, altRenk } from './turkiyeCizim.js';
 import { GEZI_IL, GEZI_YER } from './turkiyeGeziYer.js';
 import { geziIsle, geziDegisti, sehirDurumu, yerdesin } from './turkiyeGeziHesap.js';
 import { geziKutusu, sehirAc, cizimBekle } from './turkiyeGeziEkran.js';
 import { haritaSvg, bolgePenceresi, butunTurkiye } from './turkiyeHarita.js';
 import { gezintiKur } from './turkiyeGezinti.js';
-import { hikayeAc } from './turkiyeHikaye.js';
+import { hikayeAc, hikayeIsit } from './turkiyeHikaye.js';
 
 const PASAPORT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M13.600 7.300a3.700 3.700 0 1 0 0 6a3 3 0 1 1 0-6zM9 17.500h6"/></svg>';
 export const stilYukle = () => stilEkle('turkiye').then(() => stilEkle('turkiyeGezinti'));
@@ -56,20 +56,21 @@ function girisAc() {
 
 // ---------- Yolun (harita)
 const haritaDurumu = () => { const s = store.get(), d = turDurumu(s, anahtar()); return { yol: d.yol, km: d.km, sonraki: d.sonraki, gecilen: gecilenIller(s), etiket: `${d.yol.ad} haritası. Bu yolda ${kmYaz(d.km)} kilometre yürüdün.${d.sonraki ? ` Sırada ${durakAdi(d.sonraki.k, d.yol)}.` : ''}` }; };
+const kartResmi = (d) => `<img class="tt-sahne" alt="" decoding="sync" draggable="false" src="${sahneAdresi(d, 'kart')}">`;
 function yolIc() {
   const s = store.get(), d = turDurumu(s, anahtar()), iller = gecilenIller(s);
   const son = durakAdi(d.yol.d.at(-1), d.yol), hedef = d.sonraki ? durak(d.sonraki.k) : durak(d.yol.d.at(-1));
   return `<p class="tt-buyuk"><b>${kmYaz(d.km)}</b>km bu yolda</p>
-    ${d.sonraki ? `<button type="button" class="tt-etap" data-etap style="--o:${Math.max(0, Math.min(1, d.oran)).toFixed(3)}" aria-label="${esc(`${yonelme(durakAdi(d.sonraki.k, d.yol))} yaklaşık ${sayi(d.kalan)} kilometre kaldı`)}">${sahne(hedef, 'kart')}<span class="tt-etap-ust"><b>${esc(yonelme(durakAdi(d.sonraki.k, d.yol)))} ~${sayi(d.kalan)} km</b>${d.gun ? `<span>${sayi(d.gun)} gün</span>` : ''}</span><span class="tt-serit"><i></i><u style="left:0"></u><u style="left:100%"></u><em></em></span></button>`
-    : `<div class="tt-etap" style="--o:1">${sahne(hedef, 'kart')}<span class="tt-etap-ust"><b>${esc(varisSozu(son))}</b><span>Yol bitti</span></span></div><button type="button" class="tt-dugme" data-yeni-yol>Yeni yol seç</button>`}
+    ${d.sonraki ? `<button type="button" class="tt-etap" data-etap style="--o:${Math.max(0, Math.min(1, d.oran)).toFixed(3)}" aria-label="${esc(`${yonelme(durakAdi(d.sonraki.k, d.yol))} yaklaşık ${sayi(d.kalan)} kilometre kaldı`)}">${kartResmi(hedef)}<span class="tt-etap-ust"><b>${esc(yonelme(durakAdi(d.sonraki.k, d.yol)))} ~${sayi(d.kalan)} km</b>${d.gun ? `<span>${sayi(d.gun)} gün</span>` : ''}</span><span class="tt-serit"><i></i><u style="left:0"></u><u style="left:100%"></u><em></em></span></button>`
+    : `<div class="tt-etap" style="--o:1">${kartResmi(hedef)}<span class="tt-etap-ust"><b>${esc(varisSozu(son))}</b><span>Yol bitti</span></span></div><button type="button" class="tt-dugme" data-yeni-yol>Yeni yol seç</button>`}
     ${GEZI_IL[d.onceki.k] ? geziKutusu(d.onceki.k) : ''}
     <div class="tt-bugun">${d.bugunAdim ? `<span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><span class="esnek">Bugün ${kmYaz(d.bugunKm)} km yürüdün</span><small>${sayi(d.bugunAdim)} adım</small>` : '<span class="esnek">Bugün henüz adımın yok</span><button type="button" class="dugme ikincil-d kucuk-d" data-adim-ekle>Adım yaz</button>'}</div>
     <button type="button" class="tt-kart" data-bolgeler><span><b>Bölgeler</b><span class="s">${iller.size}<small>/81 il</small></span></span>${haritaSvg({ pencere: butunTurkiye, en: 200, gecilen: iller, adlar: '', sus: false, kal: 3 })}</button>`;
 }
 function yolAc() {
   const k = kat({ ad: 'Türkiye turu', sinif: 'tt-yolun', sag: `<button type="button" class="tt-dg" data-pasaport aria-label="Pasaportum">${PASAPORT}</button>`, ic: `<div class="tt-kaydir"><div class="tt-harita" data-harita></div><div class="tt-alt" data-ic>${yolIc()}</div></div>`, onKapat: () => birak() });
-  const harita = gezintiKur(k.el.querySelector('[data-harita]'), { durum: haritaDurumu, onResim: (il, kutu) => hikayeAc(il, { kutu, nereye: (x) => harita.resimKutusu(x) }) });
-  const yenile = () => { k.el.querySelector('[data-ic]').innerHTML = yolIc(); harita.guncelle(); };
+  const harita = gezintiKur(k.el.querySelector('[data-harita]'), { durum: haritaDurumu, onResim: (il, kutu) => hikayeAc(il, { kutu, nereye: (x) => harita.resimKutusu(x) }), onBasla: hikayeIsit });
+  const yenile = () => { const ic = k.el.querySelector('[data-ic]'), eski = ic.querySelector('.tt-etap img'); ic.innerHTML = yolIc(); const yeni = ic.querySelector('.tt-etap img'); if (eski && yeni?.src === eski.src) yeni.replaceWith(eski); harita.guncelle(); };
   let w = innerWidth; const boyut = () => { if (innerWidth !== w) { w = innerWidth; yenile(); } };
   const birakStore = store.dinle(() => { isle(); yenile(); if (bekleyenler().length && ustteMi(k)) setTimeout(() => varisAkisi({ sonra: yenile }), 500); });
   cizimBekle([turDurumu(store.get(), anahtar()).onceki.k], 20000).then((tamam) => { if (tamam && k.el.isConnected) yenile(); });

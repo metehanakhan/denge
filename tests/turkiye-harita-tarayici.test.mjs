@@ -28,7 +28,7 @@ test('harita her yöne kayar, iki parmakla yakınlaşır, yerine döner; ekran k
   await js("const { store, anahtar } = await import('/js/store.js'); store.guncelle((s) => { s.gunler[anahtar()].adim = 2500; }); return 1;"); await bekle(300);
   const c = await nokta(); assert.ok(Math.hypot(c[0] - b[0], c[1] - b[1]) < 14, 'adım gelince harita başa dönmez');
   await cek([[170, 300], [240, 340]], [[100, 250], [310, 390]]); assert.ok((await olcek()) < u0 * 0.62, 'iki parmakla yakınlaşma');
-  const kara = () => js("const r = document.querySelector('[data-alan]').getBoundingClientRect(); let n = 0; for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) n += document.elementsFromPoint(r.left + (r.width * i) / 12, r.top + (r.height * j) / 12).some((e) => e.dataset?.il); return n / 121;");
+  const kara = () => js("const { ilBul } = await import('/js/turkiyeGezinti.js'); const s = document.querySelector('.tt-g-zemin.on .tt-h'), b = s.viewBox.baseVal, q = s.getBoundingClientRect(), r = document.querySelector('[data-alan]').getBoundingClientRect(); let n = 0; for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) n += ilBul(b.x + ((r.left + (r.width * i) / 12 - q.left) * b.width) / q.width, b.y + ((r.top + (r.height * j) / 12 - q.top) * b.height) / q.height) != null; return n / 121;");
   for (const [p, q] of [[[340, 420], [60, 160]], [[60, 160], [340, 420]]]) { for (let i = 0; i < 7; i++) await cek([p], [q], 5); assert.ok((await kara()) > 0.12, `köşeye kadar kaydırınca da ülke ekranda kalır: ${await kara()}`); }
   await js("document.querySelector('[data-yerim]').click(); return 1;"); await bekle(900);
   const e = await nokta(); assert.ok(Math.hypot(e[0] - a[0], e[1] - a[1]) < 14 && Math.abs((await olcek()) - u0) < 0.05, 'yerine dönüş');

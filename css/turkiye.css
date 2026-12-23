@@ -20,32 +20,32 @@
 .tt-h .yuz { fill: color-mix(in srgb, var(--b) 40%, #17213F); stroke: #0B1226; stroke-linejoin: round; }
 .tt-h .yan { fill: color-mix(in srgb, var(--b) 22%, #070B18); stroke: color-mix(in srgb, var(--b) 22%, #070B18); stroke-linejoin: round; }
 .tt-h .yuz.gecti { fill: color-mix(in srgb, var(--b) 90%, #FFFFFF); stroke: #FFFFFF; }
-.tt-h .tt-kiyi { fill: none; stroke: #4C8FD0; stroke-linejoin: round; } .tt-h .k0 { opacity: .07; } .tt-h .k1 { opacity: .09; } .tt-h .k2 { opacity: .14; }
-.tt-h .tt-golge { fill: #000; opacity: .34; }
+.tt-h .tt-kiyi { fill: none; stroke: #4C8FD0; stroke-linejoin: round; } .tt-h .k0 { stroke-opacity: .07; } .tt-h .k1 { stroke-opacity: .09; } .tt-h .k2 { stroke-opacity: .14; }
+.tt-h .tt-golge { fill: #000; fill-opacity: .34; }
 .tt-h .tt-gol { fill: #3B7FC4; } .tt-h .tt-gol.tuz { fill: #F5B9CB; }
 .tt-h .tt-dag .a { fill: #5E6B96; } .tt-h .tt-dag .b { fill: #3D466E; } .tt-h .tt-dag .k { fill: #F2F6FF; }
 .tt-h .tt-agac .a { fill: #2FA573; } .tt-h .tt-agac .b { fill: #1D7551; }
 .tt-h text { text-anchor: middle; }
-.tt-h .tt-il-ad { font-weight: 600; fill: #E6EBF7; opacity: .86; }
-.tt-h .tt-il-ad.gecti { font-weight: 750; fill: #0E1322; opacity: .92; }
+.tt-h .tt-il-ad { font-weight: 600; fill: #E6EBF7; fill-opacity: .86; }
+.tt-h .tt-il-ad.gecti { font-weight: 750; fill: #0E1322; fill-opacity: .92; }
 .tt-h .tt-yol-kalan, .tt-h .tt-yol-ic, .tt-h .tt-yol-kenar, .tt-h .tt-yol-isilti, .tt-h .tt-bag { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.tt-h .tt-yol-kalan { stroke: #FFFFFF; opacity: .78; } .tt-h .tt-yol-ic { stroke: #FFFFFF; } .tt-h .tt-yol-kenar { stroke: #0F7A48; } .tt-h .tt-yol-isilti { stroke: #5BE49B; opacity: .28; }
-.tt-h .tt-bag { stroke: #FFFFFF; opacity: .4; }
+.tt-h .tt-yol-kalan { stroke: #FFFFFF; stroke-opacity: .78; } .tt-h .tt-yol-ic { stroke: #FFFFFF; } .tt-h .tt-yol-kenar { stroke: #0F7A48; } .tt-h .tt-yol-isilti { stroke: #5BE49B; stroke-opacity: .28; }
+.tt-h .tt-bag { stroke: #FFFFFF; stroke-opacity: .4; }
 .tt-h .tt-nokta-dis { fill: #FFFFFF; } .tt-h .tt-nokta { fill: #5A657E; } .tt-h .tt-nokta.gecti { fill: #1FA866; }
-.tt-h .tt-resim .cerceve { fill: #A8B1C6; } .tt-h .tt-resim.gecti .cerceve { fill: #FFFFFF; } .tt-h .tt-resim .perde { fill: #0E1322; opacity: .34; }
+.tt-h .tt-resim .cerceve { fill: #A8B1C6; } .tt-h .tt-resim.gecti .cerceve { fill: #FFFFFF; } .tt-h .tt-resim .perde { fill: #0E1322; fill-opacity: .34; }
 .tt-h .tt-durak-ad { font-weight: 700; fill: #FFFFFF; stroke: #10182C; stroke-linejoin: round; paint-order: stroke; }
-.tt-h .tt-sen .hale { fill: #5BE49B; opacity: .24; }
+.tt-h .tt-sen .hale { fill: #5BE49B; fill-opacity: .24; }
 :root[data-tema="acik"] .tt-h .yuz { fill: color-mix(in srgb, var(--b) 60%, #FFF3D8); stroke: #FFFFFF; }
 :root[data-tema="acik"] .tt-h .yan { fill: color-mix(in srgb, var(--b) 62%, #6B5A4C); stroke: color-mix(in srgb, var(--b) 62%, #6B5A4C); }
 :root[data-tema="acik"] .tt-h .yuz.gecti { fill: color-mix(in srgb, var(--b) 84%, #5A1036); stroke: #FFFFFF; }
-:root[data-tema="acik"] .tt-h .tt-kiyi { stroke: #FFFFFF; } :root[data-tema="acik"] .tt-h .k0 { opacity: .16; } :root[data-tema="acik"] .tt-h .k1 { opacity: .2; } :root[data-tema="acik"] .tt-h .k2 { opacity: .3; }
-:root[data-tema="acik"] .tt-h .tt-golge { fill: #0B4A63; opacity: .24; }
+:root[data-tema="acik"] .tt-h .tt-kiyi { stroke: #FFFFFF; } :root[data-tema="acik"] .tt-h .k0 { stroke-opacity: .16; } :root[data-tema="acik"] .tt-h .k1 { stroke-opacity: .2; } :root[data-tema="acik"] .tt-h .k2 { stroke-opacity: .3; }
+:root[data-tema="acik"] .tt-h .tt-golge { fill: #0B4A63; fill-opacity: .24; }
 :root[data-tema="acik"] .tt-h .tt-gol { fill: #35A9DC; } :root[data-tema="acik"] .tt-h .tt-gol.tuz { fill: #FFFFFF; }
 :root[data-tema="acik"] .tt-h .tt-dag .a { fill: #A9927C; } :root[data-tema="acik"] .tt-h .tt-dag .b { fill: #7D6858; } :root[data-tema="acik"] .tt-h .tt-dag .k { fill: #FFFFFF; }
 :root[data-tema="acik"] .tt-h .tt-agac .a { fill: #1F8A5B; } :root[data-tema="acik"] .tt-h .tt-agac .b { fill: #146543; }
-:root[data-tema="acik"] .tt-h .tt-il-ad { fill: #2A2118; opacity: .84; } :root[data-tema="acik"] .tt-h .tt-il-ad.gecti { fill: #14101A; opacity: 1; }
-:root[data-tema="acik"] .tt-h .tt-yol-kalan { stroke: #2A2118; opacity: .58; } :root[data-tema="acik"] .tt-h .tt-bag { stroke: #2A2118; }
-:root[data-tema="acik"] .tt-h .tt-resim .cerceve { fill: #FFFFFF; } :root[data-tema="acik"] .tt-h .tt-resim .perde { fill: #FFFFFF; opacity: .2; }
+:root[data-tema="acik"] .tt-h .tt-il-ad { fill: #2A2118; fill-opacity: .84; } :root[data-tema="acik"] .tt-h .tt-il-ad.gecti { fill: #14101A; fill-opacity: 1; }
+:root[data-tema="acik"] .tt-h .tt-yol-kalan { stroke: #2A2118; stroke-opacity: .58; } :root[data-tema="acik"] .tt-h .tt-bag { stroke: #2A2118; }
+:root[data-tema="acik"] .tt-h .tt-resim .cerceve { fill: #FFFFFF; } :root[data-tema="acik"] .tt-h .tt-resim .perde { fill: #FFFFFF; fill-opacity: .2; }
 :root[data-tema="acik"] .tt-h .tt-durak-ad { fill: #14201B; stroke: #FFFDF6; }
 
 /* Yolun */
@@ -55,7 +55,7 @@
 .tt-buyuk { margin: 0; padding-inline: 6px; font-size: 1.25rem; font-weight: 600; color: var(--metin-2); line-height: 1; }
 .tt-buyuk b { margin-right: 6px; font-size: 3.75rem; font-weight: var(--sayi-agirlik); letter-spacing: -.035em; color: var(--metin-guclu); }
 .tt-etap { position: relative; display: block; width: 100%; height: 184px; padding: 0; border: 0; border-radius: var(--r-4); overflow: hidden; text-align: left; color: #fff; background: #1A1440; }
-.tt-etap .tt-sahne { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tt-etap .tt-sahne { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 .tt-etap::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgb(20 14 48 / .58) 0, rgb(20 14 48 / .06) 40%, rgb(10 20 30 / .1) 58%, rgb(10 16 28 / .78) 100%), linear-gradient(90deg, transparent calc(var(--o) * 100% - 20px), rgb(14 19 34 / .26) calc(var(--o) * 100% + 50px)); }
 .tt-etap-ust { position: absolute; z-index: 2; inset: 16px 20px auto; display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; justify-content: space-between; }
 .tt-etap-ust b { font-size: 1.1875rem; font-weight: 700; } .tt-etap-ust span { font-size: .9375rem; font-weight: 600; }
