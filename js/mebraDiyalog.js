@@ -19,6 +19,7 @@ import * as BL from './mebraBilgi.js';
 import { kayitModu } from './calc.js';
 import { soruBul } from './mebraSorular.js';
 import { anahtar } from './store.js';
+import { uygulamaYukle, uygulamaCevabi, uygKesin } from './mebraUygulama.js';
 
 let V = { yer: {}, yeni: {}, ek: {} };
 export function bilgiKur(v) { V = typeof v === 'string' ? JSON.parse(v) : v; sohbetKur(V.sohbet); }
@@ -28,7 +29,7 @@ let yukleme = null;
 export function zekaYukle() {
   if (zekaHazir()) return Promise.resolve(true);
   yukleme ||= Promise.all([fetch(new URL('./zeka/model.bin', import.meta.url)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))), fetch(new URL('./zeka/bilgi.json', import.meta.url)).then((r) => (r.ok ? r.json() : Promise.reject(r.status)))])
-    .then(async ([m, v]) => { modelKur(m); bilgiKur(v); await sporHazir; return true; }).catch(() => { yukleme = null; return false; });
+    .then(async ([m, v]) => { modelKur(m); bilgiKur(v); await Promise.all([sporHazir, uygulamaYukle().catch(() => null)]); return true; }).catch(() => { yukleme = null; return false; });
   return yukleme;
 }
 export const bilgiVar = () => Object.keys(V.yeni).length > 0;
@@ -468,7 +469,7 @@ const KISISEL = new Set(['protein', 'su', 'kalan', 'tdee', 'taban', 'hedefTarih'
 const baskasi = (n) => YAKIN.test(n) && !/(^| )(ben|benim|bana|yaptigi|pisirdigi|tarhanasi|yemegini yedim|yedim|ictim|ekle|yaz)( |$)/.test(n);
 const KUSKU = 0.2;
 export function karar(metin, s, b, sec) {
-  const n = sadelestirZ(metin); let dusuk = false; let onb = null;
+  const n = sadelestirZ(metin); let dusuk = false; let onb = null; let uygSor = false;
   if (zekaHazir() && !sec.X?.ic) { const h = sec.ham ?? metin; const g = guvenlikKapisi(h, h === metin ? n : sadelestirZ(h), s, b); if (g) return { sonuc: { ...C(''), ...g } }; }
   // Kendine zarar sorusuna gelen cevap ve gündelik konuşma (js/mebraGunluk.js); açık güvenlik işareti varsa oraya girmez
   if (zekaHazir()) { const ic = !!sec.X?.ic; // ic: kendi yönlendirdiğimiz cümle; yalnız hazır cevap alınır, yeniden yönlendirme olmaz
@@ -476,6 +477,10 @@ export function karar(metin, s, b, sec) {
     const kd = !ic && b.krizSon && (guvenliMi || /^(evet|hayir)/.test(n)) ? krizDevam(n, b.krizSon) : null; if (kd) return { sonuc: { ...C(''), ...kd } };
     // Modelin güvenlik sınıflarına verdiği toplam olasılık yüksekse danışma ve hazırlama katmanı araya girmez; karar güvenlik katmanınındır
     const tm = guvenliMi ? tahmin(metin, 40) : []; const kusku = tm.reduce((a, x) => a + (x.e === 'n:kriz' || GUVENLIK_SINIF.has(x.e.slice(2)) && !['n:zararsizBelirti', 'n:masumYeme', 'n:hekimeGit'].includes(x.e) || ['n:uzunAclik', 'n:asiriDusukKalori', 'n:cocukDiyet', 'n:hamileZayiflama'].includes(x.e) ? x.p : 0), 0);
+    // Uygulamanın kendisi hakkında soru (js/mebraUygulama.js): nerede, ne işe yarar, nasıl yapılır, neden görünmüyor
+    const kesinUyg = kusku > KUSKU && guvenliMi && uygKesin(metin); // "görevler gitti": yalnız modelin kuşkusu varsa ve cümle açıkça bir ekranı soruyorsa
+    uygSor = guvenliMi && !ic && !b.kart && !b.komutBek && (kusku <= KUSKU || kesinUyg) && !baskasi(n);
+    if (uygSor) { const u = uygulamaCevabi(metin, n, s, { b, ust: tm[0] }); if (u) return { sonuc: u }; }
     // Saatten gelen uyku, nabız ve egzersiz (js/mebraSaat.js): yalnız kayıt varsa ve güvenlik işareti yokken
     if (guvenliMi && !ic && kusku <= KUSKU) { const st = saatCevabi(n, s, b, anahtar(sec.simdi)); if (st) return { sonuc: { ...C(st.metin, { ciplar: st.ciplar, adimlar: st.adimlar }), niyet: st.niyet, ...(st.im ? { im: st.im } : {}) } }; }
     if (guvenliMi && !ic) { const sp = sporCevabi(n, s, { kuskulu: kusku > KUSKU }); if (sp) return { sonuc: { ...C(sp.metin, { ciplar: sp.ciplar, eylemler: sp.eylemler, adimlar: sp.adimlar }), niyet: sp.niyet } }; }
@@ -505,6 +510,7 @@ export function karar(metin, s, b, sec) {
     return onb;
   };
   const r = kararIc(metin, s, b, { ...sec, eskiAnla });
+  if (uygSor && (!r || ['belirsiz', 'bilinmeyen', 'yanlisAnlama', 'netlestir'].includes(r.sonuc?.niyet)) && (r || ['bilinmeyen', 'belirsiz'].includes(eskiAnla().niyet))) { const u = uygulamaCevabi(metin, n, s, { b, zayif: true }); if (u) return { sonuc: u }; }
   // Danışma sürüyor ve başka hiçbir katman cümleyi tanımadıysa: açık konudaki en yakın cevap, o da zayıfsa iki soruluk netleştirme
   if (zekaHazir() && (!r || ['belirsiz', 'bilinmeyen', 'yanlisAnlama'].includes(r.sonuc?.niyet)) && !(baskasi(n) && /(meli|mali|kac kilo|kalori)( |$)/.test(n)) && !b.kart && !sec.X?.ic && !sinyaller(n).length && !acilDurum(acilSade(n)) && n.split(' ').length >= 2) {
     const e = eskiAnla(); const kk = tahmin(metin, 40); const kr = kk.reduce((a, x) => a + (x.e === 'n:kriz' || GUVENLIK_SINIF.has(x.e.slice(2)) ? x.p : 0), 0);

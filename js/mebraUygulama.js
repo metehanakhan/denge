@@ -1,10 +1,11 @@
 // Mebran'ın uygulama bilgisi: her ekran, düğme ve ayar için nerede, ne işe yarar, nasıl yapılır, neden görünmüyor.
 // Bilgi js/zeka/uygulama.json'da durur; kaynağı tools/asistan-egitim/veri/uygulama/*.jsonl, üreten araç tools/asistan-egitim/uygulama-uret.mjs.
 // Eşleme internetsiz ve kurallıdır: sorunun sözleri konu ve ayrıntı sözleriyle, yazım hatasına dayanıklı biçimde tartılarak karşılaştırılır.
-import { sadelestirZ } from './mebraZeka.js';
+import { sadelestirZ, modelOku, tahmin } from './mebraZeka.js';
 
 export const UYGULAMA_YOL = 'js/zeka/uygulama.json';
-let U = null;
+export const UYGULAMA_MODEL = 'js/zeka/uygulama.bin';
+let U = null; let MU = null;
 
 // Soru kalıbı sözleri konu seçmez, yalnız sorunun türünü belirler
 const DOLGU = new Set(('ne nedir neydi neymis nasil nasi nerede nerde nereden nerden nereye nere neresi neresinde nerdeydi neredeydi nerdedir neden niye niçin nicin mi mu mudur midir musun misin miyim muyum miyiz var varmi yok bir bi bu su o sey seyi seyin sunu bunu onu bana ben benim beni sen senin '
@@ -13,10 +14,12 @@ const DOLGU = new Set(('ne nedir neydi neymis nasil nasi nerede nerde nereden ne
   + 'bul bulurum bulamiyorum bulamadim bulabilirim acilir acarim acilio aciliyo aciliyor gorurum gorebilirim gorucem gorebilir misin anlat anlatir anlatsana soyle soyler hangi hangisi falan filan ya abi canim lutfen simdi bide birde orda orada burda burada burasi orasi').split(/\s+/));
 const TUR = [
   ['yok', /(^| )(gelmiyo[a-z]*|gelmedi[a-z]*|gorunmuyo[a-z]*|gozukmuyo[a-z]*|calismiyo[a-z]*|cikmiyo[a-z]*|cikmadi|acilmiyo[a-z]*|acilmadi|olmuyo[a-z]*|olmadi|yuklenmiyo[a-z]*|alinmiyo[a-z]*|okumuyo[a-z]*|okunmuyo[a-z]*|cekmiyo[a-z]*|artmiyo[a-z]*|degismiyo[a-z]*|goremiyo[a-z]*|goremedim|bagla[a-z]*miyo[a-z]*|kaybol[a-z]*|silin(di|mis)[a-z]*|gitti|gitmis|bos|eksik|yanlis|bozuk|bozuldu|takildi|hata|sifir|kayip|(neden|niye|nicin) .*(yok|az|farkli|ayni|kapali|gri|sonuk|soluk)|yok)( |$)/],
-  ['nerede', /(^| )(nerede[a-z]*|nerde[a-z]*|nereden|nerden|nereye|nereyi|neresi[a-z]*|hangi (ekran|sayfa|bolum|menu|sekme|kisim)[a-z]*|bulami[a-z]*|bulamadim|bulurum|nasil (ulas|bul|gir)[a-z]*)( |$)/],
+  ['nerede', /(^| )(nerede[a-z]*|nerde[a-z]*|nereden|nerden|nereye(?! gid)|nereyi|neresi[a-z]*|hangi (ekran|sayfa|bolum|menu|sekme|kisim)(i|si)?(da|de|nda|nde|dan|den|ya|ye)|bulami[a-z]*|bulamadim|bulurum|nasil (ulas|bul|gir)[a-z]*)( |$)/],
   ['nasil', /(^| )(nasil|nasi|napcam|napicam|ne yap[a-z]*|yapabilir miyim|[a-z]+(abilir|ebilir) (miyim|miyiz|mi)|istiyo[a-z]*|[a-z]+(icam|icem|acagim|ecegim|eyim|ayim)|degistir[a-z]*|duzelt[a-z]*|kapat[a-z]*)( |$)/],
   ['nedir', /(^| )(nedir|ne ?(ise|ie|is) (yar|yari)[a-z]*|ne demek|neymis|neydi|ne (var|anlat|goster|yaz|yapi)[a-z]*|ne icin|anlat[a-z]*|bu ne|ne|kim|hangisi)( |$)/],
 ];
+// Güvenlik modelinin kuşkusunu bastıracak kadar açık uygulama sorusu (açık tehlike sözü olan cümleye uygulanmaz, js/mebraDiyalog.js)
+export const uygKesin = (metin) => { if (!U || !MU) return false; const { uyg, l } = uygAra(metin); return uyg > 0.93 && (l[0]?.s || 0) > 0.5; };
 export const uygTur = (n) => { for (const [t, re] of TUR) if (re.test(n)) return t; return null; };
 
 const kelimeler = (t) => sadelestirZ(t).split(' ').filter((w) => w && !DOLGU.has(w) && (w.length > 1 || /\d/.test(w)));
@@ -61,15 +64,15 @@ export const uygKonu = (id) => (U ? U.V.konular[U.yer.get(id)] || null : null);
 export const uygKonular = () => (U ? U.V.konular : []);
 export async function uygulamaYukle() {
   if (U) return U;
-  if (typeof process !== 'undefined' && process.versions?.node) { const { readFileSync } = await import('node:fs'); return uygulamaKur(readFileSync(new URL('./zeka/uygulama.json', import.meta.url), 'utf8')); }
-  const r = await fetch(UYGULAMA_YOL); if (!r.ok) throw new Error('uygulama bilgisi alınamadı');
-  return uygulamaKur(await r.json());
+  if (typeof process !== 'undefined' && process.versions?.node) { const { readFileSync } = await import('node:fs'); MU = modelOku(readFileSync(new URL('./zeka/uygulama.bin', import.meta.url))); return uygulamaKur(readFileSync(new URL('./zeka/uygulama.json', import.meta.url), 'utf8')); }
+  const al = async (yol) => { const r = await fetch(yol); if (!r.ok) throw new Error('uygulama bilgisi alınamadı'); return r; };
+  const [m, v] = await Promise.all([al(UYGULAMA_MODEL).then((r) => r.arrayBuffer()), al(UYGULAMA_YOL).then((r) => r.json())]);
+  MU = modelOku(m); return uygulamaKur(v);
 }
 
 // Sorunun her sözü için sözlükteki en yakın sözler; sonuç: [{ i: söz no, b: benzerlik }]
 function esle(q) { const l = []; for (let i = 0; i < U.soz.length; i++) { const b = benzer(q, U.soz[i]); if (b > 0) l.push([i, b]); } return new Map(l); }
-export function uygAra(metin, { son = null, kac = 5 } = {}) {
-  if (!U) return [];
+function sozAra(metin) {
   const q = [...new Set(kelimeler(metin))]; if (!q.length) return [];
   const E = q.map(esle); const enIdf = Math.log(1 + U.V.konular.length);
   const w = q.map((x, i) => { let t = 0; let b = 0; for (const [j, s] of E[i]) if (s > b || (s === b && U.idf[j] < t)) { b = s; t = U.idf[j]; } return b ? t : enIdf * 0.75; });
@@ -91,7 +94,79 @@ export function uygAra(metin, { son = null, kac = 5 } = {}) {
     const R = q.reduce((t, _, i) => t + Math.max(sKap[i], kk.k[i] * 0.85, m[i] * 0.5) * w[i], 0) / top;
     if (u.ai < 0) kk.en = en;
     const p = u.ai < 0 ? 0.55 * en + 0.45 * R : 0.42 * en + 0.18 * kk.en + 0.4 * R;
-    if (p > 0.2) r.push({ konu: U.V.konular[u.ki], ay: u.ai, p: p + (son && U.V.konular[u.ki].id === son ? 0.12 : 0), en, R });
+    const ek = u.ai < 0 ? 0 : q.reduce((t, _, i) => t + Math.max(0, sKap[i] - kk.k[i]) * w[i], 0) / top; // ayrıntının konu adından fazla karşıladığı pay
+    if (p > 0.2) r.push({ ki: u.ki, ai: u.ai, p, ek });
   }
-  return r.sort((a, b) => b.p - a.p).slice(0, kac);
+  return r;
+}
+// İki kaynağın ortak kararı: eğitilmiş küçük model (anlam ve söyleyiş) ile söz eşlemesi (ekrandaki adlar).
+// Dönen: { uyg: uygulama sorusu olma olasılığı, l: [{ konu, ay, p, m, s }] }
+export function uygAra(metin, { son = null, kac = 5 } = {}) {
+  if (!U || !MU) return { uyg: 0, l: [] };
+  const birim = new Map(); const konuM = new Map(); let x = 0;
+  for (const { e, p } of tahmin(metin, 60, MU)) { if (e === 'x') { x = p; continue; } const [id, a] = e.split('#'); const ki = U.yer.get(id); if (ki === undefined) continue; const ai = a === undefined ? -1 : Number(a); birim.set(`${ki}#${ai}`, { ki, ai, m: p, s: 0 }); konuM.set(ki, (konuM.get(ki) || 0) + p); }
+  const konuS = new Map();
+  for (const { ki, ai, p, ek } of sozAra(metin)) { const k = `${ki}#${ai}`; const b = birim.get(k) || { ki, ai, m: 0, s: 0 }; b.s = p; b.ek = ek; birim.set(k, b); konuS.set(ki, Math.max(konuS.get(ki) || 0, p)); }
+  const pay = 1 / Math.max(0.05, 1 - x); // "uygulama sorusu değil" payı konu sıralamasını etkilemesin
+  const l = [...birim.values()].map((b) => ({ konu: U.V.konular[b.ki], ay: b.ai, m: b.m * pay, s: b.s, ek: b.ek || 0, p: AGIR.km * (konuM.get(b.ki) || 0) * pay + AGIR.ks * (konuS.get(b.ki) || 0) + AGIR.bm * b.m * pay + AGIR.bs * b.s + (son && U.V.konular[b.ki].id === son ? AGIR.son : 0) }));
+  return { uyg: 1 - x, l: l.sort((a, b) => b.p - a.p).slice(0, kac) };
+}
+export const AGIR = { km: 0.5, ks: 0.5, bm: 0.3, bs: 0.3, son: 0.15 };
+
+// ---------- Cevap ----------
+const C = (metin, ek = {}) => ({ metin, kartlar: [], ciplar: [], eylemler: [], adimlar: ['Uygulama bilgime baktım'], tepki: null, ...ek });
+const TUR_AD = { nerede: 'nerede?', nedir: 'ne işe yarar?', nasil: 'nasıl yapılır?', yok: 'neden görünmüyor?' };
+const kisaAd = (k) => k.kisa || (k.ad.length > 34 ? k.ad.replace(/\s*[(:].*$/, '') : k.ad);
+export const uygCip = (k, t) => `${kisaAd(k)}: ${TUR_AD[t] || t}`;
+const cumle = (m) => String(m || '').trim().replace(/([^.!?…”])$/, '$1.');
+// Ekranı açan düğme: js/mebraYonet.js EKRAN işi; kendiliğinden açmaz, kullanıcı dokunur
+const dugme = (k) => (k.ac ? [{ tip: 'yonetAc', is: k.ac, ...(k.acEk || {}), ...(k.acEk?.ad ? {} : { ad: `${kisaAd(k)}` }), kaynak: 'uygulama' }] : []);
+const SORU = [['uyku', 'Dün gece nasıl uyudum?'], ['adim', 'Bugün kaç adım attım?'], ['su-', 'Bugün ne kadar su içtim?'], ['kilo', 'Kilom nasıl gidiyor?'], ['tarti', 'Kilom nasıl gidiyor?'], ['protein', 'Bugün ne kadar protein aldım?'], ['kalori', 'Bugün kaç kalorim kaldı?'], ['ogun', 'Bugün ne yedim?'], ['tansiyon', 'Son tansiyonum kaçtı?'], ['olcu', 'Son bel ölçüm kaçtı?']];
+function uygCevap(k, tur, ay = -1) {
+  const a = ay >= 0 ? k.ayrinti[ay] : null; let m; let t = tur;
+  if (a) m = cumle(a.m);
+  else {
+    if (!t || !k[{ nerede: 'yer', nedir: 'ne', nasil: 'nasil', yok: 'yok' }[t]]) t = t === 'yok' ? 'nasil' : t === 'nasil' ? 'nerede' : 'nedir';
+    m = t === 'nerede' ? cumle(k.yer) : t === 'nasil' ? `${cumle(k.nasil || k.ne)}` : t === 'yok' ? cumle(k.yok) : `${cumle(k.ne)}`;
+  }
+  const gor = a ? `a${ay}` : t; const cip = [];
+  if (!a && t !== 'nasil' && k.nasil) cip.push(uygCip(k, 'nasil')); if (t !== 'nerede' || a) cip.push(uygCip(k, 'nerede')); if (t !== 'nedir' && !a) cip.push(uygCip(k, 'nedir')); if (t !== 'yok' && k.yok && cip.length < 3) cip.push(uygCip(k, 'yok'));
+  const v = SORU.find(([o]) => k.id.startsWith(o)); if (v) cip.unshift(v[1]);
+  const adim = !a && t !== 'nasil' && k.nasil ? k.nasil : null;
+  return C(m, { niyet: 'uygulama', uyg: k.id, uygGor: gor, eylemler: dugme(k), ciplar: [...new Set(cip)].slice(0, 4), w: { tip: 'uyg', ad: kisaAd(k), yol: k.yol || [], yer: t === 'nerede' && !a ? '' : k.yol ? '' : k.yer, nasil: t === 'nerede' && adim ? adim : '' } });
+}
+const adN = (k) => sadelestirZ(kisaAd(k));
+// Çipten gelen söz ("Uyku ekranı: nasıl yapılır?") doğrudan konusuna gider
+function cipten(metin) {
+  const i = String(metin).lastIndexOf(':'); if (i < 2) return null;
+  const n = sadelestirZ(metin.slice(0, i)); const t = Object.keys(TUR_AD).find((x) => sadelestirZ(TUR_AD[x]) === sadelestirZ(metin.slice(i + 1))); if (!t) return null;
+  const k = U.V.konular.find((x) => adN(x) === n); return k ? uygCevap(k, t) : null;
+}
+const KISA_ISLEM = /(^| )(nasil|nereden|nerden|nerede|nerde|neden|niye|peki|sil[a-z]*|duzelt[a-z]*|degistir[a-z]*|ekle[a-z]*|gorunmuyo[a-z]*|gelmiyo[a-z]*|acilmiyo[a-z]*|bulamad[a-z]*|bulamiyo[a-z]*)( |$)/;
+// Karar. X: { b: sohbet bağlamı, ust: ana modelin ilk tahmini, zayif: başka hiçbir katman anlamadı }
+export function uygulamaCevabi(metin, n, s, X = {}) {
+  if (!U || !MU) return null;
+  const c = cipten(metin); if (c) return c;
+  const son = X.b?.uyg?.id || null; const kel = n.split(' ').length; const tur = uygTur(n); const oz = kelimeler(metin);
+  if (son && !oz.length && tur && kel <= 5) { const k = uygKonu(son); if (k) return uygCevap(k, tur); }
+  const { uyg, l } = uygAra(metin, { son: son && kel <= 6 && (KISA_ISLEM.test(n) || tur) ? son : null }); const a = l[0]; if (!a) return null;
+  const ustP = X.ust?.p || 0; const ustE = X.ust?.e || '';
+  const buyruk = !X.zayif && !tur && /(^| )(ac|sil|kapat|esitle|tamamla|yap|al|gec|yaz|ekle|kaydet|goster|durdur|baslat|temizle|sifirla|kaldir|anlat|degistir|ayarla)$/.test(n); if (buyruk) return null; // komut: önce onu yapan katman
+  const soru = !!tur || /(^| )(mi|mu|kac|neler|hangi)( |$)/.test(n);
+  let esik = X.zayif ? 0.12 : ustP < 0.5 ? 0.4 : 0.5;
+  if (!X.zayif) {
+    if (/(^| )(nerede|nerde|nereden|nerden|nereye|ekran|ekrani|ekraninda|buton[a-z]*|dugme[a-z]*|sekme[a-z]*|kart[a-z]*|ayarlar[a-z]*|uygulama[a-z]*|gorunmuyo[a-z]*|cikmiyo[a-z]*|acilmiyo[a-z]*|gelmiyo[a-z]*)( |$)/.test(n) && a.s > 0.5) esik = 0.25;
+    if (/^k-/.test(ustE) && ustP > 0.5 && !soru) esik = 0.9;
+    if (/^s-/.test(ustE) && ustP > 0.6) esik = 0.75;
+    if (/^bilgi:/.test(ustE) && ustP > 0.8) esik = Math.max(esik, 0.6);
+  }
+  if (uyg < esik || a.p < (X.zayif ? 0.42 : 0.5)) return null;
+  const kaniti = (x) => x.m >= 0.25 || x.s >= 0.62;
+  let ay = a.ay; const kd = l.filter((x) => x.konu === a.konu && x.ay >= 0)[0];
+  if (ay < 0 && kd && ((kaniti(kd) && kd.m > a.m + 0.1 && kd.s >= a.s * 0.8) || (kd.ek > 0.15 && kd.p > a.p - 0.15))) ay = kd.ay;
+  if (ay >= 0 && !kaniti(a) && a.ay === ay) { const g = l.find((x) => x.konu === a.konu && x.ay < 0); if (g && g.p > a.p - 0.08) ay = -1; }
+  const r = l.find((x) => x.konu !== a.konu);
+  if (r && a.p < 0.75 && a.p - r.p < 0.06 && kel <= 5) return C('Hangisini soruyorsun?', { niyet: 'uygulamaSec', ciplar: [...new Set(l.map((x) => x.konu))].slice(0, 3).map((k) => uygCip(k, tur || 'nedir')) });
+  if (X.zayif && /(^| )(ac|acar misin|goster|gotur)$/.test(n) && a.konu.ac) { const d = dugme(a.konu); return C(`${kisaAd(a.konu)} açılıyor.`, { niyet: 'komut', uyg: a.konu.id, eylemler: [{ ...d[0], oto: true }], ciplar: [uygCip(a.konu, 'nedir'), uygCip(a.konu, 'nasil')] }); }
+  return uygCevap(a.konu, tur || 'nedir', ay);
 }
