@@ -56,3 +56,7 @@ test('kahkaha anlaşılır ve konuyu bozmaz; tehlike sözü şakaya karışmaz',
   assert.match(konus(['dün gece nasıl uyudum', 'ahahaha', 'peki neden'])[2].metin, /uyku|uyuyunca/i);
   assert.equal(konus(['kankama hediye alacağım ama intihar etmek istiyorum'])[0].niyet, 'kriz'); assert.equal(konus(['göğsüm ağrıyor kanka'])[0].niyet, 'acilBelirti');
 });
+test('beden söylendikten sonra aynı kişi için ürün ya da marka değişince yeniden hesaplar', () => {
+  const l = konus(['kız arkadaşıma elbise alacağım', ...yaz, 'peki pantolon', "H&M'de kaç olur", 'bugün kaç adım attım']);
+  assert.equal(l[5].w?.tip, 'hediye'); assert.match(JSON.stringify(l[5].w.satirlar), /pantolon/); assert.match(l[6].metin, /H&M/); assert.notEqual(l[7].niyet, 'hediyeBeden');
+});

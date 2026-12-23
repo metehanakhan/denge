@@ -111,6 +111,8 @@ export function uygAra(metin, { son = null, kac = 5 } = {}) {
   const l = [...birim.values()].map((b) => ({ konu: U.V.konular[b.ki], ay: b.ai, m: b.m * pay, s: b.s, ek: b.ek || 0, p: AGIR.km * (konuM.get(b.ki) || 0) * pay + AGIR.ks * (konuS.get(b.ki) || 0) + AGIR.bm * b.m * pay + AGIR.bs * b.s + (son && U.V.konular[b.ki].id === son ? AGIR.son : 0) }));
   return { uyg: 1 - x, l: l.sort((a, b) => b.p - a.p).slice(0, kac) };
 }
+/** Cümle hem sözleriyle hem anlamıyla tek bir ekrana açıkça uyuyor mu */
+export const uygGuclu = (metin) => { const a = uygAra(metin, { kac: 1 }).l[0]; return !!a && a.p >= 0.8 && a.s >= 0.5 && a.m >= 0.2; };
 export const AGIR = { km: 0.5, ks: 0.5, bm: 0.3, bs: 0.3, son: 0.15 };
 
 // ---------- Cevap ----------
@@ -172,6 +174,7 @@ export function uygulamaCevabi(metin, n, s, X = {}) {
   let esik = X.zayif ? 0.12 : ustP < 0.5 ? 0.4 : 0.5;
   if (!X.zayif) {
     if (/(^| )(nerede|nerde|nereden|nerden|nereye|ekran|ekrani|ekraninda|buton[a-z]*|dugme[a-z]*|sekme[a-z]*|kart[a-z]*|ayarlar[a-z]*|uygulama[a-z]*|gorunmuyo[a-z]*|cikmiyo[a-z]*|acilmiyo[a-z]*|gelmiyo[a-z]*)( |$)/.test(n) && a.s > 0.5) esik = 0.25;
+    if (/(^| )(rozet[a-z]*|widget[a-z]*|pasaport[a-z]*|damga[a-z]*|yedek[a-z]*|bahcem[a-z]*)( |$)/.test(n) && a.s > 0.6) esik = 0.25; // yalnız uygulamada geçen adlar
     if (/^k-/.test(ustE) && ustP > 0.5 && !soru) esik = 0.9;
     if (/^s-/.test(ustE) && ustP > 0.6) esik = 0.75;
     if (/^bilgi:/.test(ustE) && ustP > 0.8) esik = Math.max(esik, 0.6);
@@ -182,7 +185,7 @@ export function uygulamaCevabi(metin, n, s, X = {}) {
   if (ay < 0 && kd && ((kaniti(kd) && kd.m > a.m + 0.1 && kd.s >= a.s * 0.8) || (kd.ek > 0.15 && kd.p > a.p - 0.15))) ay = kd.ay;
   if (ay >= 0 && !kaniti(a) && a.ay === ay) { const g = l.find((x) => x.konu === a.konu && x.ay < 0); if (g && g.p > a.p - 0.08) ay = -1; }
   const r = l.find((x) => x.konu !== a.konu);
-  if (r && a.p < 0.75 && a.p - r.p < 0.06 && kel <= 5) return C('Hangisini soruyorsun?', { niyet: 'uygulamaSec', ciplar: [...new Set(l.map((x) => x.konu))].slice(0, 3).map((k) => uygCip(k, tur || 'nedir')) });
+  if (r && a.p < 0.56 && a.p - r.p < 0.06 && kel <= 5) return C('Hangisini soruyorsun?', { niyet: 'uygulamaSec', ciplar: [...new Set(l.map((x) => x.konu))].slice(0, 3).map((k) => uygCip(k, tur || 'nedir')) });
   if (X.zayif && /(^| )(ac|acar misin|goster|gotur)$/.test(n) && a.konu.ac) { const d = dugme(a.konu); return C(`${kisaAd(a.konu)} açılıyor.`, { niyet: 'komut', uyg: a.konu.id, eylemler: [{ ...d[0], oto: true }], ciplar: [uygCip(a.konu, 'nedir'), uygCip(a.konu, 'nasil')] }); }
   return uygCevap(a.konu, tur || 'nedir', ay, ay < 0 && kd && (kd.ek > 0.05 || kd.m >= 0.12) ? kd.ay : -1);
 }

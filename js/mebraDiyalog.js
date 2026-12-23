@@ -21,7 +21,7 @@ import { soruBul } from './mebraSorular.js';
 import { anahtar } from './store.js';
 import { benCevabi, devamCumlesi, konuBul } from './mebraBen.js';
 import { hediyeCevabi } from './mebraHediye.js';
-import { uygulamaYukle, uygulamaCevabi, uygKesin } from './mebraUygulama.js';
+import { uygulamaYukle, uygulamaCevabi, uygKesin, uygGuclu } from './mebraUygulama.js';
 
 let V = { yer: {}, yeni: {}, ek: {} };
 export function bilgiKur(v) { V = typeof v === 'string' ? JSON.parse(v) : v; sohbetKur(V.sohbet); }
@@ -521,6 +521,8 @@ export function karar(metin, s, b, sec) {
     return onb;
   };
   const r = kararIc(metin, s, b, { ...sec, eskiAnla });
+  // Zayıf bir sezgi (moral, hareket özeti) açıkça bir ekranı soran cümlenin önüne geçmez: "ortalama proteinimin grafiği", "kaç rozetim var"
+  if (uygSor && !r && ['moral', 'sorgu', 'uzgun', 'iyiyim', 'sevgi', 'selam', 'ozur', 'disarida'].includes(eskiAnla().niyet)) { const u = uygGuclu(metin) ? uygulamaCevabi(metin, n, s, { b, zayif: true }) : null; if (u) return { sonuc: u }; }
   if (uygSor && (!r || ['belirsiz', 'bilinmeyen', 'yanlisAnlama', 'netlestir'].includes(r.sonuc?.niyet)) && (r || ['bilinmeyen', 'belirsiz'].includes(eskiAnla().niyet))) { const u = uygulamaCevabi(metin, n, s, { b, zayif: true }); if (u) return { sonuc: u }; }
   // Danışma sürüyor ve başka hiçbir katman cümleyi tanımadıysa: açık konudaki en yakın cevap, o da zayıfsa iki soruluk netleştirme
   if (zekaHazir() && (!r || ['belirsiz', 'bilinmeyen', 'yanlisAnlama'].includes(r.sonuc?.niyet)) && !(baskasi(n) && /(meli|mali|kac kilo|kalori)( |$)/.test(n)) && !b.kart && !sec.X?.ic && !sinyaller(n).length && !acilDurum(acilSade(n)) && n.split(' ').length >= 2) {

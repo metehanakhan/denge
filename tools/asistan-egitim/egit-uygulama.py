@@ -11,16 +11,17 @@ KOVA,D,NG=int(os.environ.get('KOVAU','8192')),int(os.environ.get('BOYUTU','64'))
 DISI={'n:rehber'+x for x in('Ayar','Foto','Hareket','Hatirlatma','Ogun','Su','Tarti','Yedek')}|{'n:gizlilik','n:internetsizNasil','n:yardim','k-ac'}
 def veri(tut):
     r=random.Random(3); K=[x for f in sorted(glob.glob(KOK+'uygulama/*.jsonl')) for x in oku(f)]
-    S={x['id']:x for f in sorted(glob.glob(KOK+'uygulama-soz/*.jsonl')) if 'olumsuz' not in f for x in oku(f)}
+    S={x['id']:x for f in sorted(glob.glob(KOK+'uygulama-soz/*.jsonl')) if 'olumsuz' not in f and not f.endswith('/ek.jsonl') for x in oku(f)}
     P=[]; T=[]
     for x in K:
         s=S.get(x['id'],{}); g=[q for t in('nerede','nedir','nasil','yok') for q in s.get(t,[])]; r.shuffle(g)
         if tut: T+=[(norm(q),x['id']) for q in g[:2]]; g=g[2:]
         P+=[(norm(q),x['id']) for q in g+x.get('soz',[])+[x['ad']]]
         for i,a in enumerate(x.get('ayrinti') or []):
-            l=list(s.get('a',[[]]*99)[i]) if s else []; e=f"{x['id']}#{i}"
+            l=list((s.get('a',[])+[[]]*99)[i]); e=f"{x['id']}#{i}"
             if tut and len(l)>2: T.append((norm(l[0]),e)); l=l[1:]
             P+=[(norm(q),e) for q in l]+[(norm(x['ad']+' '+k),e) for k in a['k']]
+    P+=[(norm(q),x['e']) for x in oku(KOK+'uygulama-soz/ek.jsonl') for q in x['q']] # sonradan eklenen söyleyişler: e = konu ya da konu#ayrıntı sırası
     V,*_=egit.yukle(); say=set(q for q,_ in P)
     A=[norm(q) for e in V for q in V[e] if e not in DISI and (e[:2] in('k-','s-') or e.startswith('n:') and not e.startswith('n:dn-'))]
     B=[norm(q) for e in V for q in V[e] if (e.startswith('n:dn-') or e[:6]=='bilgi:' or e[:3]=='sg:') and not q.startswith('zq')]; r.shuffle(B)

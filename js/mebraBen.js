@@ -163,6 +163,8 @@ export function benCevabi(n, s, X) {
     let m = X.sec(`ben-${k}`, KIM[k]); if (k === 'model' && /haftanı bilirim/.test(m) && haftaBilgi(s, X.bugun).kayit < 3) m = m.replace('Dünün haberini bilmem ama senin haftanı bilirim 😄', 'Dünün haberini bilmem; seninkini öğrenmem için de biraz yazman lazım 😄');
     return C(y(m), k === 'insan' ? 'yapayZeka' : k === 'model' ? 'modelin' : k === 'gelistiren' || k === 'tanisma' ? 'kimYapti' : k, { ben: /haftanı|haftani|seninkini/.test(m) ? 'hafta' : k, tepki: 'selam', ciplar: KIM_CIP[k], adimlar: ['Kendimi tanıtıyorum'] });
   }
+  if (/^(peki |sen |burada |uygulamada |kiloada |bu uygulamada |bu uygulamayla |seninle |ben )*(neler|ne) (yapabilir(im|iz|sin|siniz)|yapabiliyo[a-z]*)( burada| uygulamada| kiloada| seninle)?$/.test(n) && n !== 'neler yapabilirsin') return { devret: 'neler yapabilirsin', tam: true };
+  if (kel <= 8 && /(^| )metehan( |$)/.test(n) && !/(ekle|yaz|hediye|beden|mesaj|ara )/.test(n)) return C(y(X.sec('ben-gelistiren', KIM.gelistiren)), 'kimYapti', { ben: 'gelistiren', ciplar: KIM_CIP.gelistiren });
   if (saka && kel <= 8) {
     if (b.ben === 'hal' && /^(iyiyim|iyi|super|fena degil)/.test(n) && kel <= 4) return C(X.sec('laf-iyiyim', LAF.find((x) => x[0] === 'iyiyim')[2]), 'iyiyim', { ciplar: LAF.find((x) => x[0] === 'iyiyim')[3], tepki: 'mutlu' });
     if (YAS[0].test(n) && !/(annem|babam|ben |esim)/.test(n)) return C(X.sec('laf-yas', YAS[1]), 'kacYasinda', { ciplar: ['Seni kim yaptı?', 'Modelin ne?', 'Şaka yap'], tepki: 'mutlu' });
