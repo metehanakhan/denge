@@ -22,7 +22,7 @@ test('Ayarlar saat kartından Huawei: önce doğrudan yol, listede yoksa Health 
     await bas('[data-iste="tansiyon"]'); await bas('[data-izin]'); await new Promise((r) => setTimeout(r, 400));
     return { ilk, iki, yollar, anlatim, ac: window.__ac, istek: window.__istek, son: ${YAZI}, hc: store.get().hc.bagli, saat: store.get().profil.saat };`);
   assert.match(r.ilk, /Play Store’da aç/);
-  assert.match(r.iki, /Listede Health Connect yok/); assert.match(r.yollar, /dosyayla\s*Ücretsiz[\s\S]*Birkaç gün[\s\S]*Elle gir\s*Ücretsiz[\s\S]*Health Sync ile\s*Ücretli/); assert.equal(r.anlatim, 'Health Sync’i kur', 'kart o yolun resimli adımlarını açar');
+  assert.match(r.iki, /Listede Health Connect yok/); assert.match(r.yollar, /telefonun saysın[\s\S]*dosyayla\s*Birkaç gün sürer[\s\S]*Elle gir\s*Health Sync ile\s*Ücretli/); assert.equal(r.anlatim, 'Health Sync’i kur', 'kart o yolun resimli adımlarını açar');
   assert.equal(r.ac[0].veri, 'market://details?id=nl.appyhapps.healthsync');
   assert.ok(r.istek.read.includes('sleep') && !r.istek.read.includes('bloodPressure'));
   assert.deepEqual(r.istek.write, []);
@@ -68,7 +68,7 @@ test('web’de Apple Watch: dosya ve kestirme yolu açılır; Apple Sağlık dos
     const xml = '<?xml version="1.0"?><HealthData locale="tr_TR"><Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Apple Watch" startDate="' + g(1, '00') + '" endDate="' + g(1, '07') + '" value="HKCategoryValueSleepAnalysisAsleepCore"/><Record type="HKQuantityTypeIdentifierStepCount" sourceName="Apple Watch" unit="count" startDate="' + g(1, '09') + '" endDate="' + g(1, '10') + '" value="4321"/></HealthData>';
     const D = await import('/js/dosyaAl.js'); D.dosyaAlAc('apple', { dosya: new Blob([xml]) }); await new Promise((r) => setTimeout(r, 900)); const ozet = ${YAZI}; await bas('[data-da-ekle]'); await new Promise((r) => setTimeout(r, 500));
     const s = store.get(); return { yazi, ozet, uyku: s.saglikVeri.uyku.at(-1).saat, adim: Object.values(s.gunler).some((x) => x.adim === 4321) };`);
-  assert.match(r.yazi, /Apple Sağlık dosyasıyla\s*Ücretsiz[\s\S]*Kestirmeyle[\s\S]*Elle gir/); assert.match(r.ozet, /gece uyku/);
+  assert.match(r.yazi, /Apple Sağlık dosyasıyla\s*Kestirmeyle\s*Elle gir/); assert.match(r.ozet, /gece uyku/);
   assert.deepEqual([r.uyku, r.adim], [7, true]);
   assert.deepEqual(t.hatalar, []);
 });
@@ -81,5 +81,5 @@ test('yol kartları: her marka ve yol çizimli; telefonun sayacı ve dosya resim
     const yollar = l.map((x) => [x.dataset.yol, x.querySelector('svg').childElementCount > 0]);
     await bas('[data-yol="telefon"]'); await w(500); const tel = document.querySelectorAll('.ny-kart').length; await bas('[data-kapat]'); await w(600);
     await bas('[data-yol="dosya"]'); await w(500); await bas('[data-ny-hazir]'); await w(700); return { kendi, tasan, yollar, tel, dosya: !!document.querySelector('[data-da-sec]') };`);
-  assert.deepEqual(r, { kendi: 0, tasan: 0, yollar: [['dosya', true], ['kestirme', true], ['telefon', true], ['elle', true]], tel: 2, dosya: true });
+  assert.deepEqual(r, { kendi: 0, tasan: 0, yollar: [['telefon', true], ['dosya', true], ['kestirme', true], ['elle', true]], tel: 2, dosya: true });
 });
