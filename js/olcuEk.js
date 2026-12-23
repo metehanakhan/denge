@@ -38,14 +38,14 @@ export function tempo(l, sinir) {
   for (const p of seriParcalari(l)) p.forEach((x, i) => { o[yer(x[1])] += i < p.length - 1 ? p[i + 1][0] - x[0] : 5; });
   return o;
 }
-/** Saf: günün zirvesi { an, v, hareket? } */
-export function zirve(l, hareket) { const z = l.reduce((a, x) => (x[1] > a[1] ? x : a)), h = hareket.find((x) => z[0] >= x.bas - 10 && z[0] <= x.son + 10); return { an: z[0], v: z[1], ...(h ? { hareket: h } : {}) }; }
+/** Saf: günün zirvesi { an, v, hareket? }; ham: günün en yüksek tek ölçümü (kalpSeri z), yoksa çizginin tepesi */
+export function zirve(l, hareket, ham = null) { const z = ham || l.reduce((a, x) => (x[1] > a[1] ? x : a)), h = hareket.find((x) => z[0] >= x.bas - 10 && z[0] <= x.son + 10); return { an: z[0], v: z[1], ...(h ? { hareket: h } : {}) }; }
 const HAREKET_SOZ = { yuruyus: 'yürüyüşünde', kosu: 'koşunda', bisiklet: 'bisiklette', yuzme: 'yüzerken' };
 export function nabizGunKartlari(s, l, t, gunOrt) {
-  const z = zirve(l, hareketAnlari(s, t)), once = (s.hcGunluk?.kalp || []).filter((x) => x.t < t && gunFarki(x.t, t) <= 7 && x.ort > 0).map((x) => x.ort), o = once.length >= 3 ? Math.round(ort(once)) : null, f = o == null ? 0 : gunOrt - o;
+  const z = zirve(l, hareketAnlari(s, t), s.hcGunluk?.kalpSeri?.[t]?.z), once = (s.hcGunluk?.kalp || []).filter((x) => x.t < t && gunFarki(x.t, t) <= 7 && x.ort > 0).map((x) => x.ort), o = once.length >= 3 ? Math.round(ort(once)) : null, f = o == null ? 0 : gunOrt - o;
   const mebran = mebranKart({ baslik: `En yüksek ${z.v}, ${saatYaz(z.an)}${z.hareket ? ` ${HAREKET_SOZ[z.hareket.tip] || 'antrenmanında'}` : ''}`,
     satirlar: o == null ? [] : [['Günün ortalaması', `${gunOrt} atım`, gunOrt / 120], ['Önceki günlerin', `${o} atım`, o / 120, true]],
-    oneri: o == null ? '' : Math.abs(f) < 3 ? 'Ortalaman önceki günlerle aynı düzeyde' : `Ortalaman önceki günlerden ${Math.abs(f)} atım ${f > 0 ? 'yüksek' : 'düşük'}`, simge: 'nabizAtim' });
+    oneri: o == null ? '' : Math.abs(f) < 3 ? 'Ortalaman önceki günlerle aynı düzeyde' : `Ortalaman önceki günlerden ${Math.abs(f)} atım ${f > 0 ? 'yüksek' : 'düşük'}`, simge: 'kalp' });
   const d = tempo(l, tempoSiniri(s, t)), top = d.reduce((a, x) => a + x, 0);
   const tempoH = top >= 180 && !kayitModu(s.profil) ? kart('Günün temposu', `<dl class="uy-evreler tempo">${TEMPO.map(([k, ad], i) => `<div class="tp-${k}"><dt>${ad}</dt><dd><b>${sureYaz(d[i])}</b></dd><i aria-hidden="true"><u style="width:${((d[i] / top) * 100).toFixed(1)}%"></u></i></div>`).join('')}</dl>`) : '';
   return { mebran, tempo: tempoH };
@@ -74,12 +74,14 @@ export function uykuKiyas(l, uyku, bugun) {
 }
 const ONERI = { nabiz: ['Yorgun ya da uykusuz günlerde birkaç atım oynaması olağan', 'uyku'], hrv: ['Günden güne oynar, haftalık ortalamaya bak', 'nabizAralik'], vo2: ['Tempolu yürüyüş bu değeri haftalar içinde artırır', 'spor'] };
 export function olcuKartlari(s, id, o, l, bugun) {
-  const k = haftaKiyas(l, bugun), y1 = ['km'].includes(o.birim) || o.on || ['solunum', 'vo2'].includes(id), yaz = (v) => `${o.on ? '%' : ''}${y1 ? ondalik(v) : sayi(Math.round(v))}${o.on ? '' : ` ${o.birim === 'VO₂ max' ? '' : o.birim}`.trimEnd()}`, c = [];
+  // Fark, ekranda yazan (yuvarlanmış) iki sayının farkıdır
+  const y1 = ['km'].includes(o.birim) || o.on || ['solunum', 'vo2'].includes(id), yuv = (v) => (y1 ? Math.round(v * 10) / 10 : Math.round(v)), k0 = haftaKiyas(l, bugun), k = k0 && { bu: yuv(k0.bu), gecen: yuv(k0.gecen), fark: yuv(yuv(k0.bu) - yuv(k0.gecen)) }, yaz = (v) => `${o.on ? '%' : ''}${y1 ? ondalik(v) : sayi(Math.round(v))}${o.on ? '' : ` ${o.birim === 'VO₂ max' ? '' : o.birim}`.trimEnd()}`, c = [];
   if (k) {
     const q = KIYAS[id] || { esik: Math.max(k.gecen * .05, .1), yon: ['az', 'fazla'] }, ust = Math.max(k.bu, k.gecen) * 1.12, f = Math.abs(k.fark), fy = o.on ? `${ondalik(f)} puan` : yaz(f), toplam = !KIYAS[id];
     c.push(mebranKart({ baslik: f < q.esik ? 'Bu hafta geçen haftayla aynı düzeyde' : `Bu hafta geçen haftadan ${toplam ? 'günde ' : ''}${fy} ${q.yon[k.fark > 0 ? 1 : 0]}`, satirlar: [[toplam ? 'Bu hafta, günde' : 'Bu hafta', yaz(k.bu), k.bu / ust], [toplam ? 'Geçen hafta, günde' : 'Geçen hafta', yaz(k.gecen), k.gecen / ust, true]], oneri: ONERI[id]?.[0] || '', simge: ONERI[id]?.[1] }));
   }
   const g = KIYAS[id] && id !== 'spo2' && id !== 'kalp' ? gidis(l, bugun) : null;
+  if (g) { g.ilk = yuv(g.ilk); g.son = yuv(g.son); g.fark = yuv(g.son - g.ilk); }
   if (g) c.push(kart('Başlangıçtan bu yana', `<div class="ek-gidis"><p><b>${Math.abs(g.fark) < KIYAS[id].esik ? 'Değişmedi' : `${g.fark > 0 ? '+' : '−'}${o.on ? `${ondalik(Math.abs(g.fark))} puan` : yaz(Math.abs(g.fark))}`}</b><span>${yaz(g.ilk)}, şimdi ${yaz(g.son)}</span></p>${gidisCizgi(g.hafta.map((x) => x[1]), g.hafta.map((x) => x[0]))}<div class="ek-tarih" aria-hidden="true"><span>${tarihYaz(g.bas, true)}</span><span>Bugün</span></div></div>`));
   const u = ['nabiz', 'hrv'].includes(id) ? uykuKiyas(l, s.saglikVeri?.uyku, bugun) : null;
   if (u) { const ust = Math.max(u.uzun, u.kisa) * 1.12; c.push(kart('Uykunla birlikte', `<div class="um-ol sade ek">${[['7 saat ve üstü uyku', u.uzun], ['Daha kısa uyku', u.kisa]].map(([ad, v], i) => `<div${i ? ' class="o"' : ''}><span>${ad}</span><b>${yaz(v)}</b><i><u style="width:${((v / ust) * 100).toFixed(1)}%"></u></i></div>`).join('')}</div>`)); }
