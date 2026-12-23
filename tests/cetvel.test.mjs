@@ -28,3 +28,12 @@ test('cetvel: boy 1 cm dikey, yaş çarkı; HTML gizli girdi ve "Elle yaz" içer
   const c = cetvel({ id: 'k-yas', birim: 'yaş', min: 15, max: 100, adim: 1, deger: 35, yon: 'cark' });
   assert.equal((c.match(/class="ct-satir"/g) || []).length, 86);
 });
+
+test('yatay cetvelde komşu rakamların arası en az 60 px (üç haneli rakamlar üst üste binmez)', async () => {
+  const { cetvel: ciz } = await import('../js/cetvel.js');
+  for (const a of [{ min: 10, max: 200, adim: 0.5 }, { min: 60.6, max: 160, adim: 0.1 }, { min: 0, max: 400, adim: 5 }, { min: 0, max: 100, adim: 1 }]) {
+    const x = [...ciz({ id: 'x', birim: 'cm', deger: a.min, ...a }).matchAll(/class="ct-rakam" style="left:(\d+)px"/g)].map((m) => +m[1]);
+    assert.ok(x.length > 2, `adım ${a.adim}: rakam var`);
+    assert.ok(x.every((v, i) => !i || v - x[i - 1] >= 60), `adım ${a.adim}: en dar ara ${Math.min(...x.slice(1).map((v, i) => v - x[i]))} px`);
+  }
+});
