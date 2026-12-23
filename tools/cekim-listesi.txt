@@ -1,9 +1,18 @@
-# GitHub'daki "Denetim" iş akışının çekim adımı bu komutları sırayla koşar (satır başına bir komut)
-node tools/1202-gorsel-cekim.mjs
-node tools/kolaylik-hepsi.mjs sonra ekranlar yemek kayit ayarlar icsayfa kurulum grafik yenilik
-node tools/ilerleme1202-cekim.mjs
-node tools/ayar1202-cekim.mjs
-node tools/1202-hatirlatma-cekim.mjs
-node tools/1202-program-cekim.mjs
-node tools/menu-tarif-cekim.mjs
-node tools/besin-kaynak-cekim.mjs
+git fetch -q --depth 1 origin aef36b5a96dccb75d3a43445e6c7740b0b654ac1
+git worktree add -q ../surum-a aef36b5a96dccb75d3a43445e6c7740b0b654ac1
+mkdir -p docs/tasarim/onay/pasaport-akicilik
+node tools/turkiye-cekim.mjs pasaport-sehir pasaport-surgu pasaport-alt sehirler sehirler-gezdim gezi-pasaport
+node tools/turkiye-cekim.mjs --buyuk pasaport-sehir sehirler
+node ../surum-a/tools/pasaport-akicilik.mjs --hiz=4
+cp ../surum-a/docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-a1.txt
+node tools/pasaport-akicilik.mjs --hiz=4
+cp docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-c1.txt
+node ../surum-a/tools/pasaport-akicilik.mjs --hiz=4
+cp ../surum-a/docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-a2.txt
+node tools/pasaport-akicilik.mjs --hiz=4
+cp docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-c2.txt
+node ../surum-a/tools/pasaport-akicilik.mjs --hiz=4
+cp ../surum-a/docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-a3.txt
+node tools/pasaport-akicilik.mjs --hiz=4
+cp docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-c3.txt
+node tools/pasaport-akicilik.mjs

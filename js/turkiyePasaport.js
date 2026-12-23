@@ -60,7 +60,7 @@ export function sayfaSvg(n, { damgalar = {}, gizli = new Set(), ad = '', toplamK
   }
   const vurulan = s.d.filter((k) => damgalar[k] && !gizli.has(k)), bos = s.d.filter((k) => !vurulan.includes(k)), yaz = (k, t) => { const [x, y, o] = damgaYeri(s, k); return `<g transform="translate(${x} ${y}) scale(${o})">${damgaCiz(k, t)}</g>`; };
   const fon = `<path transform="translate(170 262) scale(4.300)" d="${GEZI_SIMGE[s.fon] || ''}" fill="#701628" opacity=".055"/><text x="170" y="44" text-anchor="middle" class="karsilama" style="font-size:17px" fill="#701628">${esc(s.ad)}</text><text x="170" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#8A6B4C">${esc(s.tema)}</text>`;
-  return `<svg viewBox="0 0 ${PW} ${PH}" role="img" aria-label="${esc(`${s.ad}, ${s.tema}. Damgalı: ${vurulan.map(yerAdi).join(', ') || 'yok'}. Bekleyen: ${bos.map(yerAdi).join(', ') || 'yok'}.`)}">${kagit(n)}${fon}<g opacity=".42">${bos.map((k) => yaz(k, '')).join('')}</g><g class="tt-damgali">${vurulan.map((k) => yaz(k, tarihYazisi(damgalar[k]))).join('')}</g>${no}${kagitUst(n)}</svg>`;
+  return `<svg viewBox="0 0 ${PW} ${PH}" role="img" aria-label="${esc(`${s.ad}, ${s.tema}. Damgalı: ${vurulan.map(yerAdi).join(', ') || 'yok'}. Bekleyen: ${bos.map(yerAdi).join(', ') || 'yok'}.`)}">${kagit(n)}${fon}<g>${bos.map((k) => yaz(k, '')).join('')}</g><g class="tt-damgali">${vurulan.map((k) => yaz(k, tarihYazisi(damgalar[k]))).join('')}</g>${no}${kagitUst(n)}</svg>`;
 }
 // Sayfaların biçimi. Sayfalar gölge ağacında (shadow root) durur: uygulamanın :has() kuralları yüzünden belgeye eklenen her parça
 // bütün ekranın biçimini yeniden hesaplatıyordu (yavaş telefonda sayfa başına 60 ms). Burada yalnız sayfanın kendisi hesaplanır.

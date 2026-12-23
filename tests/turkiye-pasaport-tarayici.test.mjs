@@ -31,6 +31,11 @@ test('şehirler ekranı resimleriyle açılır, boş kutu görünmez; seçilen �
   await js("[...document.querySelectorAll('.tt-sehirler .tt-il')].find((x) => !x.hidden).click(); return 1;"); await bekle(1900);
   assert.equal(await js("return document.querySelector('.tt-serit-yer [aria-current]').dataset.il"), '49'); assert.equal(await sayi(), String(await js("return (await import('/js/turkiyePasaport.js')).damgaSayfasi('49')")));
 });
+test('yol kartlarının resmi pasaport açıldıktan sonra gelir, açılışta kurulmaz', { skip: atla, timeout: 90000 }, async () => {
+  await ac(); await bas('[data-pasaport]'); await bekle(120); assert.equal(await js("return document.querySelectorAll('.tt-pasaport .tt-rota .tt-sahne').length"), 0);
+  await bekle(1500); await js("const e = document.querySelector('.tt-pasaport .tt-kaydir'); e.scrollTop = e.scrollHeight; return 1;"); await bekle(1500);
+  assert.equal(await js("return document.querySelector('.tt-pasaport .tt-rota img.geldi')?.naturalWidth > 0"), true);
+});
 test('bekleyen damga ilin sayfasına vurulur; eski damgalar ve ilerleme aynen kalır', { skip: atla, timeout: 90000 }, async () => {
   await ac("s.turkiye.bekleyen = ['34'];"); const once = await js("return JSON.stringify((await import('/js/store.js')).store.get().turkiye.damga)");
   await bas('[data-pasaporta]'); await bekle(4200);
