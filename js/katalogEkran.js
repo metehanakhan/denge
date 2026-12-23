@@ -221,8 +221,8 @@ export function kategoriAc({ ust = null, koleksiyon = null, alt = null, ogunAl, 
         ${u ? `<div class="cip-sira solma" data-altlar role="group" aria-label="Alt kategori"></div>` : ''}
         ${suzgec ? `<div class="sz-sira solma sz-secici" data-sz-secici role="group" aria-label="Süzgeçler"></div><p class="sz-kural" data-sz-kural></p>` : ''}
         <div class="kt-arac">
-          <label class="kt-sec"><span>Sırala</span><select class="girdi" data-sirala>${A.SIRALAMA.map(([id, ad]) => `<option value="${id}">${esc(ad)}</option>`).join('')}</select></label>
-          <label class="kt-sec"><span>Marka</span><select class="girdi" data-marka></select></label>
+          <button type="button" class="kt-sec" data-sec="sira"><span>Sırala</span><b></b>${ikon('sag', 'k')}</button>
+          <button type="button" class="kt-sec" data-sec="marka"><span>Marka</span><b></b>${ikon('sag', 'k')}</button>
         </div>
         <p class="kt-not" data-ogun-not></p>
       </div>
@@ -231,7 +231,8 @@ export function kategoriAc({ ust = null, koleksiyon = null, alt = null, ogunAl, 
   });
   const kartlar = sayfa.querySelector('[data-kartlar]');
   const daha = sayfa.querySelector('[data-daha]');
-  const markaSec = sayfa.querySelector('[data-marka]');
+  const markaSec = sayfa.querySelector('[data-sec="marka"]');
+  let markaListe = [];
   let liste = [];
   let cizilen = 0;
 
@@ -253,12 +254,28 @@ export function kategoriAc({ ust = null, koleksiyon = null, alt = null, ogunAl, 
     const c = [[null, 'Tümü', tum], ...u.alt.map(([id, ad]) => [id, ad, say(r.get(id) || [])]).filter(([, , n]) => n)];
     kutu.innerHTML = c.map(([id, ad, n]) => `<button class="cip" data-alt="${id || ''}" aria-pressed="${(id || null) === durum.alt}">${esc(ad)} <span class="kt-cip-sayi">${sayi(n)}</span></button>`).join('');
   }
+  const secYaz = () => {
+    sayfa.querySelector('[data-sec="sira"] b').textContent = A.SIRALAMA.find(([id]) => id === durum.sira)[1];
+    markaSec.querySelector('b').textContent = durum.marka || 'Tüm markalar';
+  };
+  function secimAc(tur) {
+    const l = tur === 'sira' ? A.SIRALAMA : [['', 'Tüm markalar'], ...markaListe.map(([x, n]) => [x, x, n])];
+    const s = sayfaAc({
+      baslik: tur === 'sira' ? 'Sırala' : 'Marka', sinif: 'as as-yemek',
+      icerik: `<div class="kt-secenekler" role="group">${l.map(([id, ad, n]) => `<button type="button" data-id="${esc(id)}" aria-pressed="${id === durum[tur]}"><span>${esc(ad)}</span>${n ? `<small>${sayi(n)}</small>` : ''}${id === durum[tur] ? ikon('tamam', 'k') : ''}</button>`).join('')}</div>`,
+    });
+    s.sayfa.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-id]'); if (!b) return;
+      durum[tur] = b.dataset.id; secYaz(); listeCiz({ gecis: true }); s.kapat();
+    });
+  }
   function markaCiz() {
     const taban = rafListesi({ ...durum, marka: '' }, ag);
     const m = markalar(taban);
     if (durum.marka && !m.some(([x]) => x === durum.marka)) durum.marka = '';
-    markaSec.innerHTML = `<option value="">Tüm markalar</option>${m.map(([x, n]) => `<option value="${esc(x)}" ${x === durum.marka ? 'selected' : ''}>${esc(x)} (${sayi(n)})</option>`).join('')}`;
-    markaSec.closest('.kt-sec').hidden = m.length < 2;
+    markaListe = m;
+    markaSec.hidden = m.length < 2;
+    secYaz();
   }
   function parcaEkle() {
     const yeni = liste.slice(cizilen, cizilen + PARCA);
@@ -308,6 +325,7 @@ export function kategoriAc({ ust = null, koleksiyon = null, alt = null, ogunAl, 
       return;
     }
     if (e.target.closest('[data-sz-bilgi]')) { suzgecBilgiAc(); return; }
+    const sc = e.target.closest('[data-sec]'); if (sc) { secimAc(sc.dataset.sec); return; }
     if (e.target.closest('[data-daha-goster]')) { parcaEkle(); return; }
     const h = e.target.closest('[data-hizli-ekle]');
     if (h) {
@@ -319,10 +337,6 @@ export function kategoriAc({ ust = null, koleksiyon = null, alt = null, ogunAl, 
     }
     const b = e.target.closest('[data-besin]');
     if (b) { const x = FOODS.find((y) => y.id === b.dataset.besin); if (x) besinAc(x); }
-  });
-  sayfa.addEventListener('change', (e) => {
-    if (e.target.matches('[data-sirala]')) { durum.sira = e.target.value; listeCiz({ gecis: true }); }
-    if (e.target.matches('[data-marka]')) { durum.marka = e.target.value; listeCiz({ gecis: true }); }
   });
   if (durum.suzgec) { uzunBasDinle(sayfa); detayYukle().then(() => { if (sayfa.isConnected) { markaCiz(); listeCiz(); } }).catch(() => {}); }
   notCiz(); altCiz(); szCiz(); markaCiz(); listeCiz();

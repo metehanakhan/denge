@@ -339,11 +339,12 @@ export function agacKur(besinler) {
 // doyuruculuk (100 g'da protein ve lifin kaloriye oranı, şeker eksi; 80 kcal altı 80 sayılır: neredeyse kalorisiz içecek
 // ya da sebze listeyi kapmasın)
 export const SIRALAMA = [['oneri', 'Önerilen'], ['kcal', 'Kalori artan'], ['protein', 'Protein yüksek'], ['lif', 'Lif yüksek'], ['seker', 'Şeker az']];
+const cig = (b) => (/\(çiğ/.test(b.ad) ? 1 : 0); // çiğ malzeme önerinin başında durmaz
 const doyurma = (b) => (b.p + b.l * 1.5 - (b.sk ?? 0) * 0.3) / Math.max(80, b.k);
 export function sirala(l, tur = 'oneri', { gorselVar = (b) => !!b.gt } = {}) {
   const g = new Map();
   const gv = (b) => { if (!g.has(b.id)) g.set(b.id, gorselVar(b) ? 1 : 0); return g.get(b.id); };
-  const f = { oneri: (a, b) => gv(b) - gv(a) || doyurma(b) - doyurma(a), kcal: (a, b) => porsiyonKcal(a) - porsiyonKcal(b), protein: (a, b) => b.p - a.p, lif: (a, b) => b.l - a.l, seker: (a, b) => (a.sk ?? 50) - (b.sk ?? 50) }[tur] || (() => 0);
+  const f = { oneri: (a, b) => cig(a) - cig(b) || gv(b) - gv(a) || doyurma(b) - doyurma(a), kcal: (a, b) => porsiyonKcal(a) - porsiyonKcal(b), protein: (a, b) => b.p - a.p, lif: (a, b) => b.l - a.l, seker: (a, b) => (a.sk ?? 50) - (b.sk ?? 50) }[tur] || (() => 0);
   return [...l].sort((a, b) => f(a, b) || a.ad.localeCompare(b.ad, 'tr'));
 }
 // Kartta kısa porsiyon: "1 porsiyon (30 g)" yerine "30 g"; "1 paket (33 g)" yerine "1 paket"

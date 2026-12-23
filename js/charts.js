@@ -704,10 +704,12 @@ export function grafikBagla(kok, { canlandir = true } = {}) {
       // Satırın zemini değerin kendisi (en büyüğe göre); sayı yazıdan okunur, okunamazsa zemin boş kalır
       const sayisi = (r) => { const m = /\d[\d.]*(,\d+)?/.exec(r.dataset.deger || ''); return m ? +m[0].replace(/\.(?=\d{3})/g, '').replace(',', '.') || 0 : 0; };
       const enCok = Math.max(...satirlar.map(sayisi), 0);
+      // Alttaki ince çizginin rengi satırın kendi durumu: aralıkta yeşil, üstünde ve altında grafikteki renk; durum yoksa konunun rengi
+      const renk = (r) => { const d = (r.dataset.durum || '').toLocaleLowerCase('tr'); return /üstünde|^yüksek/.test(d) ? 'd-ust' : /altında|kısa|düşük/.test(d) ? 'd-alt' : /hedefte|aralıkta|yeterli|^normal/.test(d) ? 'd-iyi' : ''; };
       const oran = (r) => (enCok ? Math.round(sayisi(r) / enCok * 100) : 0);
       sayfaAc({
         baslik: kart.querySelector('.g-ad, h2')?.textContent?.trim() || 'Değerler', sinif: `as ${/\bas-[a-z]+/.exec(b.closest('.sayfa')?.className || '')?.[0] || 'as-ozet'} deger-sayfa`,
-        icerik: `<table class="g-tablo"><thead><tr><th>Tarih</th><th>Değer</th>${durumVar ? '<th>Durum</th>' : ''}</tr></thead><tbody>${satirlar.map((r) => `<tr style="--o:${oran(r)}%"><td>${esc(r.dataset.etiket)}</td><td>${esc(r.dataset.deger)}</td>${durumVar ? `<td>${esc(r.dataset.durum)}</td>` : ''}</tr>`).join('')}</tbody></table>`,
+        icerik: `<table class="g-tablo"><thead><tr><th>Tarih</th><th>Değer</th>${durumVar ? '<th>Durum</th>' : ''}</tr></thead><tbody>${satirlar.map((r) => `<tr class="${renk(r)}" style="--o:${oran(r)}%"><td>${esc(r.dataset.etiket)}</td><td>${esc(r.dataset.deger)}</td>${durumVar ? `<td>${esc(r.dataset.durum)}</td>` : ''}</tr>`).join('')}</tbody></table>`,
       });
     });
   }
