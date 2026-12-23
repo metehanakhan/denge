@@ -2,4 +2,5 @@
 node tools/turkiye-cekim.mjs giris yol yol-alt bolgeler bolge varis-kapadokya siradaki pasaport-sayfa adim-sayfasi --buyuk
 node tools/bahce-cekim.mjs --buyuk
 node tools/hikayem-cekim.mjs --buyuk
-node tools/turkiye-cekim.mjs yol yol-karadeniz yol-van adim-sayfasi giris
+node tools/turkiye-cekim.mjs yol yol-karadeniz yol-van adim-sayfasi varis-kapadokya
+node tools/hikayem-cekim.mjs

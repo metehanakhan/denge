@@ -82,8 +82,8 @@
 .tt-bolge:first-child { grid-column: 1 / -1; }
 .tt-bolge.b-mar { --b: #FF6B4C; } .tt-bolge.b-kar { --b: #22B877; } .tt-bolge.b-ic { --b: #F5A623; } .tt-bolge.b-ege { --b: #3E9DEB; } .tt-bolge.b-akd { --b: #E85BA6; } .tt-bolge.b-dog { --b: #8A74F5; } .tt-bolge.b-gun { --b: #1FB0B4; }
 .tt-bolge b { position: absolute; z-index: 1; top: 14px; left: 16px; font-size: 1.0625rem; font-weight: 700; } .tt-bolge .s { position: absolute; z-index: 1; left: 16px; bottom: 12px; font-size: 1.5rem; font-weight: 700; } .tt-bolge .s small { font-size: .875rem; font-weight: 600; opacity: .8; }
-.tt-bolge .tt-h { position: absolute; right: 10px; bottom: 10px; width: 56%; height: 62%; } .tt-bolge:first-child .tt-h { width: 46%; height: 84%; }
-.tt-iller { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.tt-bolge .tt-h { position: absolute; right: 10px; bottom: 10px; width: min(56%, 100% - 5.1rem); height: 62%; } .tt-bolge:first-child .tt-h { width: 46%; height: 84%; }
+.tt-iller { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(148px, 8.75rem), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .tt-iller li { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px 6px 8px; border-radius: 16px; background: var(--tt-kutu); font-weight: 600; color: var(--metin-2); }
 .tt-iller .no { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 12px; font-size: .9375rem; font-weight: 700; background: rgb(var(--k-metin) / .09); }
 .tt-iller .gecti { color: var(--metin-guclu); font-weight: 700; } .tt-iller .gecti .no { background: var(--b); color: #14101A; }
@@ -93,6 +93,7 @@
 .tt-varis > .tt-sahne { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tt-varis .tt-bas { position: absolute; inset: 0 0 auto; } .tt-varis .tt-dg { background: rgb(255 255 255 / .24); color: #fff; }
 .tt-varis-yazi { position: absolute; z-index: 2; inset: auto 24px calc(28px + var(--alt-guvenli)); display: grid; gap: 10px; text-align: center; }
+.tt-varis-yazi::before { content: ""; position: absolute; z-index: -1; inset: -72px -24px calc(-28px - var(--alt-guvenli)); background: linear-gradient(180deg, transparent, var(--tt-alt-renk, #170F2E) 96px); }
 .tt-varis-yazi h1 { margin: 0; font-size: clamp(1.375rem, 7.4vw, 1.9375rem); line-height: 1.2; letter-spacing: -.02em; color: #fff; }
 .tt-varis-yazi .bir { margin: 0; font-size: 1.0625rem; font-weight: 650; color: #FFD9B0; } .tt-varis-yazi .iki { margin: 0; font-size: .9375rem; color: #DCD4EA; }
 .tt-varis-yazi .tt-dugme { margin-top: 22px; background: #fff; color: #170F2E; }
@@ -144,10 +145,10 @@
 @keyframes ttSars { 0%, 100% { transform: none; } 20% { transform: translate(1px, 5px) scale(.992); } 45% { transform: translate(-1px, -2px); } 70% { transform: translate(1px, 1px); } }
 
 /* Adım sayfasındaki giriş kutusu */
-.tt-davet { position: relative; display: block; width: 100%; min-height: 124px; padding: 0; border: 0; border-radius: var(--r-4); overflow: hidden; text-align: left; color: #fff; background: #1A1440; }
+.tt-davet { position: relative; display: block; width: 100%; min-height: 140px; padding: 0; border: 0; border-radius: var(--r-4); overflow: hidden; text-align: left; color: #fff; background: #1A1440; }
 .tt-davet .tt-sahne { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tt-davet::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgb(20 14 48 / .58), rgb(20 14 48 / 0) 48%, rgb(10 12 28 / .84)); }
-.tt-davet span { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; gap: 34px; min-height: 124px; padding: 14px 18px 13px; } .tt-davet b { display: block; font-size: 1.125rem; font-weight: 700; } .tt-davet small { font-size: .875rem; font-weight: 600; opacity: .92; }
+.tt-davet span { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; gap: 34px; min-height: 140px; padding: 14px 18px 13px; } .tt-davet b { display: block; font-size: 1.125rem; font-weight: 700; } .tt-davet small { font-size: .875rem; font-weight: 600; opacity: .92; }
 @media (max-height: 700px) { .tt-harita { height: 50vh; height: 50dvh; } .tt-etap { height: 146px; } .tt-varis-yazi .tt-dugme { margin-top: 12px; } }
 @media (min-width: 640px) { .tt-kaydir > * { max-width: 560px; margin-inline: auto; } }
 @media (prefers-reduced-motion: reduce) { .tt-kat, .tt-balon, .tt-varis-yazi > *, .tt-vur, .tt-vur-halka, .tt-sars { animation: none; transition: none; } }
