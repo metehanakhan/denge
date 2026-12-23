@@ -7218,3 +7218,19 @@ button.mb-kars-ad { border: 0; background: none; padding: 0; text-align: left; f
 .menu-ikili { flex-wrap: wrap; } .menu-ikili .dugme.esnek { flex: 1 1 max-content; }
 .gun-seridi .gs-gun { min-width: 3.25rem; }
 .ilerleme-sekmeler .cip { font-size: min(var(--y-14), 4.1vw); padding-inline: 2px; }
+/* Telefonda yazı %130'a büyüyünce dar kutudaki kısa yazılar kutusuna göre büyür: ekran eninin payı üst sınırdır.
+   %100'de hiçbiri küçülmez (360 ve 412 px'te bugünkü boylar); kalori sayacına dokunulmaz. */
+.bb-tarih .tarih-yazi { font-size: min(.9375rem, 4.2vw); }
+.gk.simdi .gs-metin span { font-size: min(.8125rem, 3.7vw); }
+.kutu-ikili .kutu-bas { font-size: min(.8125rem, 3.7vw); }
+.kutu-ikili .kutu-adim .kutu-deger { font-size: min(2rem, 7.9vw); }
+.kutu-ikili .kutu-adim .kutu-deger .birim { font-size: min(.8125rem, 3.3vw); }
+.kutu-ikili .kutu-adim .kutu-not { font-size: min(.75rem, 3.4vw); }
+@media (max-width: 379px) { .kutu-ikili .kutu-adim .kutu-deger { font-size: min(1.5rem, 6.8vw); } }
+:root .oo-makro > .oo-m .makro-ad { font-size: min(.8125rem, 3.34vw); }
+:root .oo-makro > .oo-m .oo-deger { font-size: min(.75rem, 3.06vw); } :root .oo-makro > .oo-m .oo-deger b { font-size: min(1.375rem, 5.3vw); }
+:root .ok-bas h2 { font-size: min(1.375rem, 6.2vw); } :root .ok-top { font-size: min(.875rem, 3.9vw); } :root .ok-top b { font-size: min(1.5rem, 6.7vw); }
+.md-fark b { font-size: min(.875rem, 3.9vw); } .md-fark small { font-size: min(var(--y-12), 3.4vw); }
+.manken-kart .md-govde { flex-wrap: wrap; } .manken-kart .md-farklar { flex: 1 1 auto; min-width: 0; justify-content: flex-end; }
+.manken-kart .md-fark b { font-size: min(1rem, 4.2vw); } .manken-kart .md-fark small { font-size: min(.8125rem, 3.4vw); }
+@media (max-width: 379px) { .manken-kart .md-fark b { font-size: min(.9375rem, 4.2vw); } .manken-kart .md-fark small { font-size: min(.75rem, 3.4vw); } }
