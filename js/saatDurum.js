@@ -41,6 +41,6 @@ export function saatDurum(s, m = null, bugun = anahtar()) {
   const olcum = gelen.filter((x) => !['kilo', 'yag', 'tansiyon'].includes(x.id)); // tartı ve tansiyon aleti saat değildir
   if (!olcum.length && tel) return { ...son, tur: 'saatYok', baslik: 'Saatinden veri gelmiyor', alt: 'Gelen adım telefonunun kendi sayacından.', is: izinsiz.some((x) => x.beklenen) ? 'izin' : 'rehber' };
   if (!olcum.length) return { ...son, tur: 'bos', baslik: liste.some((x) => x.hal === 'durdu') ? 'Saatinden veri gelmiyor' : 'İlk veri bekleniyor', alt: liste.some((x) => x.hal === 'durdu') ? 'Saatinin uygulamasını açıp eşitle.' : 'Saatin eşitlenince burada görünür.', is: izinsiz.some((x) => x.beklenen) ? 'izin' : 'rehber' };
-  if (eksik.length) return { ...son, tur: 'eksik', baslik: `${ilk(adlar(eksik))} gelmiyor`, alt: eksik.some((x) => x.hal === 'izin') ? 'Kiloa’ya izin vermen yeterli.' : m?.uygulama ? `${m.uygulama} bunu paylaşmıyor olabilir.` : 'Saatinin uygulaması bunu paylaşmıyor olabilir.', is: eksik.some((x) => x.hal === 'izin') ? 'izin' : 'rehber' };
+  if (eksik.length) return { ...son, tur: 'eksik', baslik: `${ilk(adlar(eksik))} gelmiyor`, alt: eksik.some((x) => x.hal === 'izin') ? 'Kiloa’ya izin vermen yeterli.' : tel ? 'Gelen adım da telefonunun kendi sayacından.' : m?.uygulama ? `${m.uygulama} bunu paylaşmıyor olabilir.` : 'Saatinin uygulaması bunu paylaşmıyor olabilir.', is: eksik.some((x) => x.hal === 'izin') ? 'izin' : 'rehber' };
   return { ...son, tur: 'tam', baslik: 'Saatinin verisi geliyor', alt: '', is: izinsiz.length ? 'izin' : null };
 }

@@ -92,7 +92,7 @@ export function canliHtml(s, m) {
   return { gelen: o.gelen.length + (o.liste.some((x) => x.hal === 'telefon') ? 1 : 0), durum: o, html: `<div class="sb-canli" data-hal="${o.tur}">${saatCiz(kadranVerisi(s, anahtar(), adimHedefi().hedef), { boy: 168, telefon: telefon || o.tur === 'saatYok' })}
       <h3>${esc(o.baslik)}</h3>${o.alt ? `<p>${esc(o.alt)}</p>` : ''}</div>
     ${o.is === 'izin' ? `<button type="button" class="dugme tam" data-eksik-izin>${o.eksik.length || o.tur === 'bos' ? 'İzin ver' : `${ek} veri için daha izin ver`}</button>` : o.is === 'rehber' && m ? `<button type="button" class="dugme tam" data-nasil>Nasıl yapılır?</button>` : ''}
-    <div class="sb-gelen">${goster.map((x) => `<div class="${x.hal === 'geliyor' ? 'var' : x.hal}">${simgeKutusu(TUR_SIMGE[x.id], 32)}<span class="esnek"><b>${esc(x.ad)}</b><span>${alt(x)}</span></span>${x.deger ? `<b class="sb-deger">${esc(x.deger)}</b>` : ''}${x.deger && x.kaynakAd ? `<span class="sb-kaynak">${esc(x.kaynakAd)}</span>` : ''}</div>`).join('')}</div>` };
+    <div class="sb-gelen">${goster.map((x) => `<div class="${x.hal === 'geliyor' ? 'var' : x.hal}">${simgeKutusu(TUR_SIMGE[x.id], 32)}<span class="esnek"><b>${esc(x.ad)}</b><span>${alt(x)}</span></span>${x.deger ? `<b class="sb-deger">${esc(x.deger)}</b>` : ''}${x.deger && x.kaynakAd && x.hal !== 'telefon' ? `<span class="sb-kaynak">${esc(x.kaynakAd)}</span>` : ''}</div>`).join('')}</div>` };
 }
 const canliSayfa = (s, m, sdk) => {
   const { gelen, html, durum } = canliHtml(s, m), telefon = durum.tur === 'telefon';

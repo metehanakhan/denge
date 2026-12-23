@@ -8,7 +8,7 @@ import { KESTIRME } from './appleVeri.js';
 import { stil } from './saatEkran.js';
 
 const RENK = { huawei: '#E2504F', samsung: '#2F7FEA', xiaomi: '#EE8A1C', google: '#24A563', garmin: '#2F7FEA', amazfit: '#7B55F0', apple: '#E85478', diger: '#20A866' };
-const BASLIK = { huawei: 'Huawei’yi bağla', samsung: 'Samsung’u bağla', xiaomi: 'Xiaomi’yi bağla', google: 'Google Health’i bağla', garmin: 'Garmin’i bağla', amazfit: 'Amazfit’i bağla', apple: 'Apple Watch’u bağla' };
+const BASLIK = { huawei: 'Huawei’yi bağla', samsung: 'Samsung’u bağla', xiaomi: 'Xiaomi’yi bağla', google: 'Google Health’i bağla', garmin: 'Garmin’i bağla', amazfit: 'Amazfit’i bağla', apple: 'Apple Watch’unu bağla' };
 // Kart: { b: başlık (tek dokunuş), a: açıklama, uyg: ekranın adı, tur, l: satırlar, h: yanan satır, eylem?: { ad, git | yol | adres } }
 const izin = { b: 'Kiloa’da İzin ver’e dokun', a: 'Açılan pencerede Tümüne izin ver’i seç.', uyg: 'Health Connect', tur: 'anahtar', l: ['Tümüne izin ver', 'Adım', 'Uyku', 'Nabız'], h: 0 };
 // Tek uygulama içi menü yolu: her menü adı bir kart
@@ -78,7 +78,7 @@ function ekran(k) {
 const kart = (k, i, n) => `<article class="ny-kart" aria-label="${i + 1} / ${n}">
   <div class="ny-telefon" aria-hidden="true"><div class="ny-ekran"><b class="ny-ad">${esc(k.uyg)}</b>${ekran(k)}</div></div>
   <h3>${esc(k.b)}</h3>${k.a ? `<p>${esc(k.a)}</p>` : ''}
-  ${k.eylem ? `<button type="button" class="dugme ${k.eylem.soluk ? 'hayalet' : 'ikincil-d'}" data-ny-eylem="${i}">${esc(k.eylem.ad)}</button>` : ''}
+  ${k.eylem && i < n - 1 ? `<button type="button" class="dugme ${k.eylem.soluk ? 'hayalet' : 'ikincil-d'}" data-ny-eylem="${i}">${esc(k.eylem.ad)}</button>` : ''}
 </article>`;
 
 /** yolSec(id): anlatımdan başka yola geçiş ('healthsync', 'dosya', 'kestirme'); açan ekran verir */
@@ -94,14 +94,15 @@ export function nasilAc(m, { yolSec = () => {}, baslangic = 0 } = {}) {
   sayfa.style.setProperty('--ny', RENK[m.id] || RENK.diger);
   const serit = sayfa.querySelector('.ny-serit'), nokta = [...sayfa.querySelectorAll('.ny-noktalar i')], ileri = sayfa.querySelector('[data-ny-ileri]');
   let i = 0;
-  const isle = () => { nokta.forEach((x, j) => x.classList.toggle('simdi', j === i)); ileri.textContent = i === n - 1 ? 'Anladım' : 'Devam'; };
+  const isle = () => { nokta.forEach((x, j) => x.classList.toggle('simdi', j === i)); ileri.textContent = i < n - 1 ? 'Devam' : l[i].eylem?.ad || 'Anladım'; };
   const git = (j, yumusak = true) => { i = Math.max(0, Math.min(n - 1, j)); serit.scrollTo({ left: serit.clientWidth * i, behavior: yumusak && !azHareket() ? 'smooth' : 'auto' }); isle(); };
   serit.addEventListener('scroll', () => { const j = Math.round(serit.scrollLeft / Math.max(1, serit.clientWidth)); if (j !== i) { i = j; isle(); } }, { passive: true });
   serit.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); git(i + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); git(i - 1); } });
   sayfa.addEventListener('click', (e) => {
-    if (e.target.closest('[data-ny-ileri]')) { if (i === n - 1) kapat(); else git(i + 1); return; }
-    const x = l[e.target.closest('[data-ny-eylem]')?.dataset.nyEylem]?.eylem;
-    if (!x) return;
+    const son = e.target.closest('[data-ny-ileri]') && i === n - 1; // son kartın işi alttaki büyük düğmededir
+    if (e.target.closest('[data-ny-ileri]') && !son) { git(i + 1); return; }
+    const x = son ? l[i].eylem : l[e.target.closest('[data-ny-eylem]')?.dataset.nyEylem]?.eylem;
+    if (!x) { if (son) kapat(); return; }
     if (x.git) yonlendir(x.git);
     else if (x.adres) window.open(x.adres, '_blank', 'noopener');
     else { kapat(); setTimeout(() => yolSec(x.yol), 260); }

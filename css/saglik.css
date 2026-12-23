@@ -57,7 +57,7 @@
 .ny-dosya { position: relative; display: flex; align-items: center; gap: 12px; min-height: 68px; margin-top: 6px; padding: 10px 14px; border-radius: 18px; background: var(--ny); color: #FFFFFF; font-weight: 660; font-size: .9375rem; overflow-wrap: anywhere; } .ny-dosya u { flex: none; display: grid; place-items: center; width: 40px; height: 48px; border-radius: 8px 14px 8px 8px; background: #FFFFFF; color: #14201B; font-size: .75rem; font-weight: 800; text-decoration: none; }
 .ny-profil { position: absolute; right: 16px; top: 12px; width: 34px; height: 34px; } .ny-profil u { display: block; width: 34px; height: 34px; border-radius: 50%; background: var(--ny); box-shadow: inset 0 0 0 3px #FFFFFF; } .ny-profil .ny-parmak { right: 6px; bottom: -22px; }
 .ny-not { margin: 0; text-align: center; font-size: .75rem; color: var(--metin-2); }
-.ny .ny-alt { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-inline: 24px; } .ny-alt .dugme { min-width: 132px; }
+.ny .ny-alt { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-inline: 0; padding-inline: 24px; border: 0; } .ny-alt .dugme { min-width: 132px; }
 .ny-noktalar { display: flex; gap: 6px; } .ny-noktalar i { width: 8px; height: 8px; border-radius: 4px; background: rgb(var(--k-metin) / .24); transition: width .2s; } .ny-noktalar .simdi { width: 22px; background: var(--metin-guclu); }
 @media (max-height: 640px) { .ny-telefon { min-height: 150px; } .ny-kart h3 { font-size: 1.25rem; } }
 @media (prefers-reduced-motion: reduce) { .ny-parmak, .ny-cek .ny-parmak { animation: none; } }
