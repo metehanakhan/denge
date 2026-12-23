@@ -21,7 +21,7 @@ import { soruBul } from './mebraSorular.js';
 import { anahtar } from './store.js';
 import { benCevabi, devamCumlesi, konuBul } from './mebraBen.js';
 import { hediyeCevabi } from './mebraHediye.js';
-import { uygulamaYukle, uygulamaCevabi, uygKesin, uygGuclu } from './mebraUygulama.js';
+import { uygulamaYukle, uygulamaCevabi, uygKesin, uygGuclu, uygSil } from './mebraUygulama.js';
 
 let V = { yer: {}, yeni: {}, ek: {} };
 export function bilgiKur(v) { V = typeof v === 'string' ? JSON.parse(v) : v; sohbetKur(V.sohbet); }
@@ -486,7 +486,7 @@ export function karar(metin, s, b, sec) {
       const bn = benCevabi(n, s, { b, kuskulu: kusku > KUSKU, sec: sec.X?.sec || ((_, l) => l[0]), bugun: anahtar(sec.simdi), saat: (sec.simdi || new Date()).getHours() }); if (bn) return bn.devret ? bn : { sonuc: bn };
       const dv = !b.uyg || b.uyg.yas > 0 || /onemli/.test(n) ? devamCumlesi(n, b.kn, s, anahtar(sec.simdi)) : null;
       if (dv?.c) return { sonuc: { ...C(dv.c, { ciplar: DEVAM_CIP[b.kn.a] || [] }), niyet: 'devam' } };
-      if (dv) { if (['yaz', 'nerede'].includes(dv.t)) { const u = uygulamaCevabi(dv.m, sadelestirZ(dv.m), s, { b: {}, ust: null }); if (u) return { sonuc: { ...u, kn: b.kn } }; } else return { devret: dv.m, tam: true }; }
+      if (dv) { if (dv.t === 'sil') { const u = uygSil(b.kn.a); if (u) return { sonuc: { ...u, kn: b.kn } }; } else if (['yaz', 'nerede'].includes(dv.t)) { const u = uygulamaCevabi(dv.m, sadelestirZ(dv.m), s, { b: {}, ust: null }); if (u) return { sonuc: { ...u, kn: b.kn } }; } else return { devret: dv.m, tam: true }; }
     }
     // Uygulamanın kendisi hakkında soru (js/mebraUygulama.js): nerede, ne işe yarar, nasıl yapılır, neden görünmüyor
     const kesinUyg = kusku > KUSKU && guvenliMi && uygKesin(metin); // "görevler gitti": yalnız modelin kuşkusu varsa ve cümle açıkça bir ekranı soruyorsa

@@ -13,6 +13,7 @@ const DOLGU = new Set(('ne nedir neydi neymis nasil nasi nerede nerde nereden ne
   + 'yapilir yapiliyor yapiliyo yaparim yapicam yapacagim yapcam yapmam yapabilirim yapayim yapiyorum yapiyoruz yapiyo yapiyor yapilcak napcam napicam ediyorum ederim edilir ediliyo edebilirim oluyor oluyo olur oldu olan olmus olarak ise yarar yariyo yariyor yarıyor demek anlama geliyo geliyor lazim gerek gerekiyor istiyorum isterim istiyom '
   + 'bul bulurum bulamiyorum bulamadim bulabilirim acilir acarim acilio aciliyo aciliyor gorurum gorebilirim gorucem gorebilir misin anlat anlatir anlatsana soyle soyler hangi hangisi falan filan ya abi canim lutfen simdi bide birde orda orada burda burada burasi orasi').split(/\s+/));
 const TUR = [
+  ['nasil', /(^| )(nasil|nasi|nereden|nerden) (sil|duzelt|degistir|geri al|azalt|iptal|cikar)[a-z]*( |$)/],
   ['yok', /(^| )(gelmiyo[a-z]*|gelmedi[a-z]*|gorunmuyo[a-z]*|gozukmuyo[a-z]*|calismiyo[a-z]*|cikmiyo[a-z]*|cikmadi|acilmiyo[a-z]*|acilmadi|olmuyo[a-z]*|olmadi|yuklenmiyo[a-z]*|alinmiyo[a-z]*|okumuyo[a-z]*|okunmuyo[a-z]*|cekmiyo[a-z]*|artmiyo[a-z]*|degismiyo[a-z]*|goremiyo[a-z]*|goremedim|bagla[a-z]*miyo[a-z]*|kaybol[a-z]*|silin(di|mis)[a-z]*|gitti|gitmis|bos|eksik|yanlis|bozuk|bozuldu|takildi|hata|sifir|kayip|(neden|niye|nicin) .*(yok|az|farkli|ayni|kapali|gri|sonuk|soluk)|yok)( |$)/],
   ['nerede', /(^| )(nerede[a-z]*|nerde[a-z]*|nereden|nerden|nereye(?! gid)|nereyi|neresi[a-z]*|hangi (ekran|sayfa|bolum|menu|sekme|kisim)(i|si)?(da|de|nda|nde|dan|den|ya|ye)|bulami[a-z]*|bulamadim|bulurum|nasil (ulas|bul|gir)[a-z]*)( |$)/],
   ['nasil', /(^| )(nasil|nasi|napcam|napicam|ne yap[a-z]*|yapabilir miyim|[a-z]+(abilir|ebilir) (miyim|miyiz|mi)|istiyo[a-z]*|[a-z]+(icam|icem|acagim|ecegim|eyim|ayim)|degistir[a-z]*|duzelt[a-z]*|kapat[a-z]*)( |$)/],
@@ -111,6 +112,9 @@ export function uygAra(metin, { son = null, kac = 5 } = {}) {
   const l = [...birim.values()].map((b) => ({ konu: U.V.konular[b.ki], ay: b.ai, m: b.m * pay, s: b.s, ek: b.ek || 0, p: AGIR.km * (konuM.get(b.ki) || 0) * pay + AGIR.ks * (konuS.get(b.ki) || 0) + AGIR.bm * b.m * pay + AGIR.bs * b.s + (son && U.V.konular[b.ki].id === son ? AGIR.son : 0) }));
   return { uyg: 1 - x, l: l.sort((a, b) => b.p - a.p).slice(0, kac) };
 }
+/** Konusu bilinen devam sorusu: "nasıl silerim" son konuşulan kaydın düzeltme anlatımına gider */
+export const uygSil = (konu) => { const [id, ay] = SIL[konu] || []; const k = id && uygKonu(id); return k ? uygCevap(k, 'nasil', ay ?? -1) : null; };
+const SIL = { uyku: ['uyku-duzelt'], adim: ['adim-yaz'], su: ['su-kutusu', 0], tansiyon: ['tansiyon', 0], yemek: ['ogun-duzelt'], kalori: ['ogun-duzelt'], protein: ['ogun-duzelt'], kilo: ['tarti-gecmisi'], olcu: ['olcu-gecmisi'] };
 /** Cümle hem sözleriyle hem anlamıyla tek bir ekrana açıkça uyuyor mu */
 export const uygGuclu = (metin) => { const a = uygAra(metin, { kac: 1 }).l[0]; return !!a && a.p >= 0.8 && a.s >= 0.5 && a.m >= 0.2; };
 export const AGIR = { km: 0.5, ks: 0.5, bm: 0.3, bs: 0.3, son: 0.15 };
@@ -159,7 +163,11 @@ function devamAra(metin, son, oz) {
 export function uygulamaCevabi(metin, n, s, X = {}) {
   if (!U || !MU) return null;
   const c = cipten(metin); if (c) return c;
+  // "dün gece nasıl uyudum": kendi kaydını soruyor; az önce ekran konuşulmuş olsa da ekran anlatılmaz
+  if (/(^| )(nasil|kac|ne|ne kadar|neler|iyi mi)( |$)/.test(n) && /(^| )(uyudum|uyumusum|yedim|yemisim|ictim|icmisim|attim|atmisim|yurudum|yurumusum|yaktim|verdim|vermisim|kosmusum|kostum)( mi| acaba| ben| bugun| dun)*$/.test(n)) return null;
   const son = X.b?.uyg?.id || null; const kel = n.split(' ').length; const tur = uygTur(n); const oz = kelimeler(metin);
+  // Neyin silineceği belli değilse sorulur; "tüm verileri sil" hiç tahmin edilmez
+  if ((!son || X.b.uyg.yas > 0) && /^(peki |bunu |onu |yanlis (yazdim|ekledim|girdim) |ben )*(nasil|nereden|nerden|nasi) (sil|duzelt|geri al)[a-z]*( peki| ya)?$/.test(n)) return C('Neyi silmek ya da düzeltmek istiyorsun?', { niyet: 'uygulamaSec', ciplar: ['Yanlış yemeği nasıl silerim?', 'Yanlış tartıyı nasıl silerim?', 'Uyku kaydı nasıl silinir?', 'Fazla suyu nasıl azaltırım?'] });
   if (son && X.b.uyg.yas === 0 && /^(peki |ama |iyi de |e )*(neden|niye|nicin)( ki| ya| acaba)*$/.test(n)) { const k = uygKonu(son); const t = X.b.uyg.gor === 'yok' ? 'nasil' : 'yok'; if (k?.[t]) return uygCevap(k, t); }
   if (son && !oz.length && tur && kel <= 5 && X.b.uyg.yas === 0) { const k = uygKonu(son); if (k) return uygCevap(k, tur); }
   // Az önce bir ekran konuşulduysa eksik söylenen devam cümlesi ("peki nasıl siliyorum", "grafiği var mı") o ekranın ailesinde aranır

@@ -193,9 +193,11 @@ const KONU = [
   ['kalori', /(^| )(kalori[a-z]*|kcal)( |$)/, { neden: 'kalori hedefim neden bu kadar', yap: 'kalorimi tutturmak için ne yapayım', kac: 'günde kaç kalori almalıyım', gecen: 'bu hafta ortalama kaç kalori aldım', yaz: 'yemek nasıl eklenir', nerede: 'kalori grafiğim nerede' }],
   ['kilo', /(^| )(kilom|kilomu|kilo|tarti[a-z]*|trend[a-z]*)( |$)/, { neden: 'kilom neden inmiyor', yap: 'kilo vermek için ne yapmalıyım', kac: 'haftada kaç kilo vermeliyim', gecen: 'geçen aya göre kaç kilo verdim', yaz: 'tartı nasıl eklenir', nerede: 'kilo grafiğim nerede' }],
   ['olcu', /(^| )(bel|belim|kalca|gogus|olcu[a-z]*)( |$)/, { neden: 'bel ölçüm neden önemli', yap: 'belimi inceltmek için ne yapayım', kac: 'bel kaç cm olmalı', yaz: 'ölçü nasıl yazılır', nerede: 'ölçülerim nerede' }],
+  ['yemek', /(^| )(yedim|yemisim|yediklerim[a-z]*|kahvaltida|ogunlerim[a-z]*|ogunum[a-z]*)( |$)/, { yaz: 'yemek nasıl eklenir', nerede: 'dünün öğünlerini nerede görürüm' }],
 ];
 const ON = '^(peki |ya |e |ee |iyi de |ama |tamam |tamam da |hmm |anladim |anladim da |ok |o zaman |yani |valla |hee |ha )*'; const SN = '( peki| ya| ki| acaba| o zaman| yani| bu| bunu| simdi| sence| ben)*$';
 const DEVAM = [
+  ['sil', new RegExp(`${ON}(bunu |onu |yanlisi |yanlis yazdim |yanlis yaptim |yanlis ekledim )*(nasil|nereden|nerden|nasi) (sil|duzelt|degistir|geri al|azalt)[a-z]*${SN}`)],
   ['nerede', new RegExp(`${ON}(bunu |bunlari |onu |onlari |hepsini |bu |o |grafigi |grafigini |gecmisi |gecmisini |listesi |listesini )*(nereden|nerden|nerede|nerde|nereye|hangi ekranda|hangi ekrandan) ?(gorurum|gorucem|gorebilirim|goruyorum|bakarim|bakicam|bakabilirim|bakiyorum|var|yaziyor|yaziyo|bulurum|gorunuyor|gorunuyo|cikiyo)?${SN}|${ON}(grafigi|gecmisi|tablosu|listesi|ekrani) (var mi|nerede|nerde|varmi)${SN}`)],
   ['yaz', new RegExp(`${ON}(bunu |bunlari |onu |elle |kendim |yenisini |uygulamaya |buraya )*(nereye|nasil|nereden|nerden|nerede|nasi) (elle )?(yaz|gir|ekl|kayded|isle)[a-z]*${SN}`)],
   ['neden', new RegExp(`${ON}(bu |bunun |o |boyle )*(neden|niye|nicin|sebebi ne|neden boyle|niye boyle|neden oyle|neden onemli|neden ki|(neden|niye) bu kadar( az| cok| dusuk| yuksek)?|nedenmis|neden oluyo|neden oluyor)( onemli| boyle| oyle| oluyor| oluyo| oldu)*${SN}`)],
@@ -224,6 +226,7 @@ function devamSozu(t, k, s, bugun) {
 export function devamCumlesi(n, k, s, bugun) {
   if (!k?.a || n.split(' ').length > 7) return null; const K = KONU.find((x) => x[0] === k.a)?.[2]; if (!K) return null;
   for (const [t, re] of DEVAM) if (re.test(n) && !konuBul(n)) {
+    if (t === 'sil') return { t, m: '' };
     const c = devamSozu(t, k.a, s, bugun); if (c) return { t, c };
     if (t === 'neden' && k.a === 'uyku') { const u = haftaBilgi(s, bugun).uykuOrt; return { t, m: k.bilgi ? K.etki : u && u < 6.5 ? K.nedenAz : K.neden }; }
     return K[t] ? { t, m: K[t] } : null;

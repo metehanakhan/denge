@@ -19,6 +19,8 @@ test('uyku sorusunun devamı uykuda kalır', () => {
   assert.match(konus(['uyku kısmı nerde', 'nasıl silerim'])[1].metin, /çöp simgesi/);
   assert.match(konus(['uyku kısmı nerde', 'peki neden önemli'])[1].metin, /iştah/);
 });
+test('"nasıl silerim" son konuşulan kayda gider, belli değilse sorar; tüm verileri sil hiç önerilmez', () => { for (const [q, re] of [['bugün ne kadar su içtim', /Eksi/], ['dün ne yedim', /çöp/], ['kilom kaç', /çöp/], ['dün gece kaç saat uyudum', /çöp/]]) assert.match(konus([q, 'nasıl silerim'])[1].metin, re, q); assert.equal(konus(['nasıl silerim'])[0].niyet, 'uygulamaSec'); });
+test('ekran konuşulduktan sonra kendi kaydını sorarsa kaydı gelir', () => { assert.match(konus(['uyku kısmı nerede', 'nasıl silerim', 'dün gece nasıl uyudum'])[2].metin, /uyumuşsun/); assert.equal(konus(['yemek ekle nerede', 'dün ne yedim'])[1].uyg, undefined); });
 test('ekran sorusuna yol ve ekranı açan düğme gelir', () => {
   const r = konus(['uyku nerede'])[0]; assert.equal(r.w.tip, 'uyg'); assert.ok(r.w.yol.includes('Uyku')); assert.ok(r.eylemler.length);
 });
