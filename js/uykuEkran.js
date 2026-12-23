@@ -4,7 +4,7 @@ import { store, anahtar, gunEkle, gunFarki } from './store.js';
 import { veri, sil, geriKoy, UYKU_BANDI, UYKU_KISA } from './saglik.js';
 import { sayfaAc, ikon, esc, bildir, tarihYaz } from './ui.js';
 import { gunGrafik, grafikSec, sonGunler, eksen } from './saglikGrafik.js';
-import { geceCizimi, evreSureleri, evreHalka, hipnoGez } from './uykuGrafik.js';
+import { geceCizimi, evreSureleri, evreSatirlari, hipnoGez } from './uykuGrafik.js';
 import { mebranGece } from './uykuOneri.js';
 import { ASISTAN_ADI } from './asistanAd.js';
 import { simgeGlif } from './simgeler.js';
@@ -30,17 +30,13 @@ export function uykuOzeti(l) {
 /** Saf: son yedi gecenin özeti, o gece dahil; en az beş geceyle. Kutu, Mebran ve dönem kartı aynı ortalamayı yazar */
 export const haftaOzeti = (l, t) => { const o = uykuOzeti(l.filter((x) => { const f = gunFarki(x.t, t); return f >= 0 && f < 7; })); return o?.gece >= 5 ? o : null; };
 
-const evreHtml = (u) => {
-  const l = evreSureleri(u);
-  return l.length ? `<div class="uy-evreler">${evreHalka(u)}<dl>${l.map((x) => `<div class="uy-${x.k}"><dt>${x.ad}</dt><dd><b>${dkYaz(x.dk)}</b>${x.oran != null ? `<em>%${x.oran}</em>` : '<em></em>'}</dd></div>`).join('')}</dl></div>` : '';
-};
 const kaynakYaz = (u) => (u.kaynak === 'hc' ? u.kaynakAd || 'Saatinden' : 'Elle girdin');
 // Gece seçilir: eski ve yeni geceye oklarla, grafikten de
 function geceHtml(l, i, bugun) {
   const u = l[i], kisa = u.saat < UYKU_BANDI.alt, durum = u.saat < UYKU_KISA.saat ? 'Kısa' : kisa ? 'Biraz kısa' : u.saat > UYKU_BANDI.ust ? 'Uzun' : 'Yeterli';
   return `<section class="uy-gece" aria-live="polite"><div class="uy-gez"><button type="button" class="ikon-dugme" data-uy-gez="-1" aria-label="Önceki gece" ${i ? '' : 'disabled'}>${ikon('sol', 'k')}</button><b>${geceAdi(u.t, bugun)}</b><button type="button" class="ikon-dugme" data-uy-gez="1" aria-label="Sonraki gece" ${i < l.length - 1 ? '' : 'disabled'}>${ikon('sag', 'k')}</button></div>
     <p class="uy-sure" data-g-deger>${buyukSure(u.saat)}</p><p class="uy-durum" data-uy-oku><span class="${kisa ? 'az' : ''}">${durum}</span>${u.sekerleme ? `<span>+${u.sekerleme} dk şekerleme</span>` : ''}</p>
-    ${geceCizimi(u, { gez: true })}${evreHtml(u)}
+    ${geceCizimi(u, { gez: true })}${evreSatirlari(u, dkYaz)}
     <div class="uy-dip"><span>${esc(kaynakYaz(u))}</span><button type="button" data-uy-duzelt="${u.t}">Düzelt</button><button type="button" data-uy-sil="${u.t}">Sil</button></div></section>`;
 }
 function mebranHtml(s, l, bugun) {

@@ -6,10 +6,10 @@ import { veri, tansiyonSinif, formZamani } from './saglik.js';
 import { ikon, esc, sayi, tarihYaz } from './ui.js';
 import { simgeKutusu, simgeGlif } from './simgeler.js';
 import { adimHedefi, adimKaynagi } from './calc.js';
-import { mini, sonGunler } from './saglikGrafik.js';
+import { mini, miniSeri, sonGunler } from './saglikGrafik.js';
 import { geceCizimi } from './uykuGrafik.js';
 import { geceler, geceAdi, haftaOzeti, sureYaz, buyukSure } from './uykuEkran.js';
-import { olcuOlcek, OLCU, olcuDegeri, gunSoz } from './olcuEkran.js';
+import { olcuOlcek, kalpSerisi, OLCU, olcuDegeri, gunSoz } from './olcuEkran.js';
 import { hcDestek, hcBagli } from './saglikbag.js';
 import { saatDurum } from './saatDurum.js';
 import { marka } from './saatMarka.js';
@@ -38,7 +38,7 @@ function olcuKutu(s, id, bugun, tl) {
   if (!x || gunFarki(x.t, bugun) > 60) return '';
   const m = new Map(l.map((y) => [y.t, y])), taze = gunFarki(x.t, bugun) <= 6;
   return kutu({ e: id, renk: o.renk, simge: TEMBEL[id], ad: o.ad.replace(', tartıdan', ''), deger: esc(olcuDegeri(id, x)), birim: o.on ? '' : o.birim, alt: gunSoz(x.t, bugun),
-    grafik: taze ? mini({ tur: o.tur, gunler: tl, bugun, ...olcuOlcek(id, l, tl), ...(o.tur === 'sutun' ? { eks: null } : {}), yazE: sayi }) : '' });
+    grafik: id === 'kalp' && x.t === bugun && kalpSerisi(s, bugun) ? miniSeri({ l: kalpSerisi(s, bugun), eks: olcuOlcek(id, l, [bugun]).eks }) : taze ? mini({ tur: o.tur, gunler: tl, bugun, ...olcuOlcek(id, l, tl), ...(o.tur === 'sutun' ? { eks: null } : {}), yazE: sayi }) : '' });
 }
 /** Saatin durumu tek satır: ne geliyor, gelmiyorsa ne; dokununca bağlama sayfası */
 export function saatSatiri(s) {

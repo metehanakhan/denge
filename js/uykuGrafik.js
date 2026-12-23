@@ -76,14 +76,10 @@ export function hipnoGez(kok, gece, oku) {
   kok.addEventListener('pointermove', (e) => { if (e.target.closest?.('[data-hg-gez]') && (e.pointerType === 'mouse' || e.buttons)) yer(e); });
   for (const t of ['pointerup', 'pointercancel', 'pointerout']) kok.addEventListener(t, (e) => { if (e.target.closest?.('[data-hg-gez]')) birak(); });
 }
-/** Saf: evrelerin halkası; ortasında kaç kez uyanıldığı (evre çizgisi varsa) */
-export function evreHalka(u) {
-  const l = evreSureleri(u); if (!l.length) return '';
-  const top = l.reduce((a, x) => a + x.dk, 0) || 1, R = 50, C = 2 * Math.PI * R, bosluk = 15, sirali = ['d', 'h', 'r', 'u', 'x'].map((k) => l.find((x) => x.k === k)).filter((x) => x?.dk > 0);
-  const kul = C - bosluk * sirali.length; let b = 0; // yuvarlak uçlar birbirine değmesin
-  const uyanma = evreParcalari(u.evre?.c).filter((p) => p.k === 'u').length;
-  return `<div class="uy-halka"><svg viewBox="0 0 120 120" aria-hidden="true">${sirali.map((x) => { const w = Math.max(.5, (x.dk / top) * kul), h = `<circle class="uh-${x.k}" cx="60" cy="60" r="${R}" stroke-dasharray="${n1(w)} ${n1(C - w)}" stroke-dashoffset="${n1(-b - bosluk / 2)}"/>`; b += w + bosluk; return h; }).join('')}</svg>
-    ${u.evre?.c ? `<p><b>${uyanma}</b><span>uyanma</span></p>` : ''}</div>`;
+/** Saf: evre satırları; grafikteki sırayla ad, süre, pay ve ince çubuk (uyanma sayısı Uyanık satırında) */
+export function evreSatirlari(u, sureYaz) {
+  const l = evreSureleri(u), top = l.reduce((a, x) => a + x.dk, 0) || 1, uyanma = evreParcalari(u.evre?.c).filter((p) => p.k === 'u').length;
+  return l.length ? `<dl class="uy-evreler">${['u', 'r', 'h', 'd', 'x'].map((k) => l.find((x) => x.k === k)).filter(Boolean).map((x) => `<div class="uy-${x.k}"><dt>${x.ad}${x.k === 'u' && uyanma ? `<small>${uyanma} kez</small>` : ''}</dt><dd><b>${sureYaz(x.dk)}</b><em>%${Math.round((x.dk / top) * 100)}</em></dd><i aria-hidden="true"><u style="width:${((x.dk / top) * 100).toFixed(1)}%"></u></i></div>`).join('')}</dl>` : '';
 }
 /** Evre süreleri: [{ k, ad, dk, oran }] (oran: uyku içindeki pay; uyanık ayrı) */
 export function evreSureleri(u) {
