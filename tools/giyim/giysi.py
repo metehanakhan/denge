@@ -287,7 +287,7 @@ def benzet(o, carpan, kare=36, sabit=None, sertlik=8, egilme=.6, kucul=0.0, kutl
     carpan.collision.damping = .6
     m = o.modifiers.new('kumas', 'CLOTH')
     t = m.settings
-    t.quality = 8
+    t.quality = 6
     t.mass = kutle
     t.air_damping = 2.5
     t.tension_stiffness = t.compression_stiffness = sertlik
@@ -299,7 +299,7 @@ def benzet(o, carpan, kare=36, sabit=None, sertlik=8, egilme=.6, kucul=0.0, kutl
         t.vertex_group_mass = sabit
         t.pin_stiffness = 1
     k = m.collision_settings
-    k.collision_quality = 4
+    k.collision_quality = 3
     k.distance_min = itme
     k.use_self_collision = False
     m.point_cache.frame_start, m.point_cache.frame_end = 1, kare
@@ -314,6 +314,34 @@ def benzet(o, carpan, kare=36, sabit=None, sertlik=8, egilme=.6, kucul=0.0, kutl
     bpy.data.meshes.remove(eski)
     s.frame_set(1)
     return o
+
+
+def carpan(gv):
+    """Benzetim ve ayıklama için düzleştirilmiş gövde: göğüs ucu, göbek gibi ayrıntılar kumaşa çıkmaz. Kolsuz hâli mezura için."""
+    if 'carpan' in bpy.data.objects:
+        return bpy.data.objects['carpan']
+    for ad, kolsuz in (('carpan', False), ('kolsuz', True)):
+        bm = kabuk(gv)
+        kol = bm.verts.layers.float['kol']
+        vs = [v for v in bm.verts if v[kol] < .5 and not v.is_boundary]
+        kom = {v: [e.other_vert(v) for e in v.link_edges] for v in vs}
+        if not kolsuz:
+            for _ in range(22):
+                y = {v: sum((k.co for k in kom[v]), V()) / len(kom[v]) for v in vs}
+                for v in vs:
+                    v.co = v.co.lerp(y[v], .6)
+            bm.normal_update()
+            for v in vs:
+                v.co += v.normal * .003
+        else:
+            bmesh.ops.delete(bm, geom=[v for v in bm.verts if v[kol] > .3], context='VERTS')
+        me = bpy.data.meshes.new(ad)
+        bm.to_mesh(me)
+        bm.free()
+        o = bpy.data.objects.new(ad, me)
+        bpy.context.scene.collection.objects.link(o)
+        o.hide_render = True
+    return bpy.data.objects['carpan']
 
 
 def ayikla(o, govde, pay=.0022, tekrar=2):
@@ -475,8 +503,9 @@ def ust_kesim(b, gv, kb, etek, yaka=1.0, uzun=False):
     return bm, E, K
 
 
-def tisort(b, gv, m, m2, kalip='normal', ayar=None, kare=30, bas=None):
+def tisort(b, gv, m, m2, kalip='normal', ayar=None, kare=24, bas=None):
     a = dict(TISORT[kalip], **(ayar or {}))
+    cg = carpan(gv)
     H = b['H'] / 100
     uzun = a.get('uzun')
     bm, E, K = ust_kesim(b, gv, uzun or a['kb'], a['etek'], yaka=a.get('yaka', 1.0), uzun=bool(uzun))
@@ -544,15 +573,16 @@ def tisort(b, gv, m, m2, kalip='normal', ayar=None, kare=30, bas=None):
     uz = np.array([np.min(np.linalg.norm(ym - p, axis=1)) for p in nd])
     if kare:
         _grup(o, 'sabit', np.clip(1.4 - uz / .035, 0, 1))
-        benzet(o, gv, kare, 'sabit', egilme=a['egil'], kucul=a['kucul'], sertlik=10 if kalip != 'dar' else 20)
+        benzet(o, cg, kare, 'sabit', egilme=a['egil'], kucul=a['kucul'], sertlik=10 if kalip != 'dar' else 20)
     bm = bmesh.new()
     bm.from_mesh(o.data)
-    yumusat(bm, 2)
+    yumusat(bm, {'dar': 2, 'normal': 4, 'rahat': 6}[kalip])
     if bas:
         bas(bm, K, H)
     bm.to_mesh(o.data)
     bm.free()
-    ayikla(o, gv)
+    ayikla(o, cg)
+    ayikla(o, gv, .0015, 1)
     # Yaka ribanası ve dikişler
     bm = bmesh.new()
     bm.from_mesh(o.data)
@@ -778,7 +808,7 @@ def altina_sok(pan, ust, kemer_mi=True):
     alt = min((ust.matrix_world @ v.co).z for v in ust.data.vertices)
     bm = bmesh.new()
     bm.from_mesh(pan.data)
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > alt + .075], context='VERTS')
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > alt + .045], context='VERTS')
     bm.to_mesh(pan.data)
     bm.free()
     for o in list(bpy.data.objects):
@@ -788,12 +818,21 @@ def altina_sok(pan, ust, kemer_mi=True):
     t = BVHTree.FromObject(pan.evaluated_get(dg), dg)
     for _ in range(2):
         for v in ust.data.vertices:
-            if v.co.z > alt + .11:
+            if v.co.z > alt + .10:
                 continue
             p, n, _i, d = t.find_nearest(v.co)
-            if p is not None and (v.co - p).dot(n) < .0045 and d < .05:
-                h = p + n * .0045
-                v.co = v.co.lerp(h, min(1, (alt + .11 - v.co.z) / .04))
+            if p is not None and (v.co - p).dot(n) < .009 and d < .06:
+                h = p + n * .009
+                v.co = v.co.lerp(h, min(1, (alt + .10 - v.co.z) / .05))
+    bm = bmesh.new()
+    bm.from_mesh(ust.data)
+    vs = [v for v in bm.verts if v.co.z < alt + .10 and not v.is_boundary]
+    for _ in range(4):
+        y = {v: sum((e.other_vert(v).co for e in v.link_edges), V()) / len(v.link_edges) for v in vs}
+        for v in vs:
+            v.co = v.co.lerp(y[v], .5)
+    bm.to_mesh(ust.data)
+    bm.free()
     ust.data.update()
 
 

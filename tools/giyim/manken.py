@@ -111,8 +111,8 @@ def kur(cins, seviye, karin=0.0, gogus=0.0, kalca=0.0, kol=21.0, bacak=4.0, dirs
     if gogus:
         olcu['gogus'] = olcu['gogus'] + 1.15 * gogus
     if kalca:
-        olcu['kalca'] = olcu['kalca'] + 1.25 * kalca
-        olcu['uyluk'] = olcu['uyluk'] + 0.5 * kalca
+        olcu['kalca'] = olcu['kalca'] + .85 * kalca
+        olcu['uyluk'] = olcu['uyluk'] + 0.45 * kalca
     g = govde()
     v = g.sekil(cins, x['kilo'], olcu, ek_karin)
     if karin < 0:  # düz karın: ön karın duvarı hafifçe içeri

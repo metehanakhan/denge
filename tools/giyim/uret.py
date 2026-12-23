@@ -45,7 +45,7 @@ def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
     sekil = {}
     if tur in ('karin', 'gogus', 'kalca'):
         sekil = {tur: {'duz': -1, 'dar': -1, 'orta': 0, 'siskin': 1, 'genis': 1}[p[2]]}
-    b = M.kur(cins, sev, **sekil, **({'kol': 30, 'geri': 34} if tur == 'karin' else {}))
+    b = M.kur(cins, sev, **sekil, **({'kol': 30, 'geri': 34} if tur == 'karin' else {'bacak': -2.0} if tur == 'icbacak' else {}))
     kil = G.kil()
     gv = G.govde_nesne(b, kil)
     H = b['H'] / 100
@@ -64,7 +64,7 @@ def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
         sort(G, b, gv, H, kz, cins)
         z = {'karin': b['bolge']['karin']['merkez'][1] / 100, 'gogus': b['bolge']['gogus']['merkez'][1] / 100, 'kalca': b['bolge']['kalca']['merkez'][1] / 100}[tur]
         en = .020
-        _o, KP, KN = G.mezura_halka([gv], z, en, G.duz('mez', '#FF7A59', .42), yari=.32 if tur != 'kalca' else .40, eks=(0, -b['bolge'][tur]['merkez'][2] / 100))
+        _o, KP, KN = G.mezura_halka([G.carpan(gv) and bpy.data.objects['kolsuz']], z, en, G.duz('mez', '#FF7A59', .42), yari=.45, eks=(0, -b['bolge'][tur]['merkez'][2] / 100))
         G.cizgiler(KP, KN, en, G.duz('cz', '#4A1D10', .7))
         tam(-78 if tur == 'karin' else 0)
     elif tur == 'pbel':
@@ -78,10 +78,19 @@ def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
         pan, *_ = G.pantolon(b, gv, kot(), 'jean', ip(), mt())
         ustluk(G, b, gv, H, cins)
         w = .011
-        y0 = -.012
+        y0 = -.075
         KO = [(-w, y0, kz - .004), (w, y0, kz - .004), (w, y0, .002), (-w, y0, .002)]
-        t = G._nesne('serit', KO, [(0, 3, 2, 1)], G.duz('mez', '#FFC64B', .42))
+        t = G._nesne('serit', KO, [(0, 3, 2, 1)], G.duz('mez', '#FFC64B', .42, 0, .25))
         t.modifiers.new('k', 'SOLIDIFY').thickness = .0015
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(0, y0 + .045, kz - .012))
+        kt = bpy.context.active_object
+        kt.scale = (.028, .15, .15)
+        kt.location.z = kz - .080
+        kt.data.materials.append(G.duz('kitap', '#E8512F', .6))
+        kt.modifiers.new('b', 'BEVEL').width = .003
+        y0 = -.082 - .035
+        for q in t.data.vertices:
+            q.co.y = y0
         cz = G.duz('cz', '#3A2A10', .7)
         KO, F = [], []
         for k in range(int((kz - .01) * 100)):
@@ -118,9 +127,11 @@ def _leke(G, ad, b, gv, H, alt, ust, yan, renk='#2A3040'):
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if v[kol] > .35 or v.co.z > ust + .03 or v.co.z < alt - .03], context='VERTS')
     G.kes(bm, (0, 0, ust), (0, 0, 1))
     G.kes(bm, (0, 0, alt), (0, 0, -1))
+    if ad == 'ustluk':
+        G.yumusat(bm, 9)
     bm.normal_update()
     for v in bm.verts:
-        v.co += v.normal * .0018
+        v.co += v.normal * (.0045 if ad == 'ustluk' else .0018)
     o = G._nesnele(bm, ad, G.kumas(ad, renk, 'orme'))
     G.bitir(o, .0016)
     return o
