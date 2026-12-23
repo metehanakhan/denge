@@ -38,7 +38,14 @@ export async function varisKontrol() {
   await stilYukle(); varisAc({ sonra: null });
   return true;
 }
-const basEkrani = () => ilSecAc({ mod: 'basla', onSec: (il) => { store.sessiz((s) => { basla(s, il, anahtar()); }); yolAc(); } });
+const ilkSecim = () => ilSecAc({ mod: 'basla', onSec: (il) => { store.sessiz((s) => { basla(s, il, anahtar()); }); yolAc(); } });
+// Tanıtım yalnız ilk açılışta çıkar (s.turTanitim: yarıda kapatanın kaldığı ekran, 4: gördü); 'Nasıl çalışır?' yeniden açar
+const tanit = (o) => import('./turkiyeTanitim.js').then((m) => m.tanitimAc({ bagla: adimKaynagi() === 'baglanir' ? () => adimYolu('bagla') : null, ...o }));
+function basEkrani() {
+  const n = store.get().turTanitim || 0; if (n > 3) return ilkSecim();
+  const yaz = (x) => store.sessiz((s) => { s.turTanitim = x; });
+  return tanit({ sayfa: Math.max(0, Math.min(3, Math.floor(n) || 0)), kaldi: yaz, bitince: () => { yaz(4); ilkSecim(); } }).catch(() => ilkSecim());
+}
 // 81 il bitince yeni tur: tabelalar sıfırlanır, damgalar kalır
 const yeniTur = (sonra) => ilSecAc({ mod: 'yeniden', onSec: (il) => { store.sessiz((s) => { yenidenBasla(s, il, anahtar()); }); sonra?.(); } });
 
@@ -73,7 +80,8 @@ function yolIc() {
     ${GEZI_IL[d.il] ? geziKutusu(d.il) : ''}
     ${d.bugunAdim ? `<div class="tt-bugun"><span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><span class="esnek">Bugün ${sayi(d.bugunAdim)} adım</span><small>${kmYaz(d.bugunKm)} km</small></div>` : ''}
     <button type="button" class="tt-kart" data-bolgeler><span><b>Bölgeler</b><span class="s">${iller.size}<small>/81 il</small></span></span>${haritaSvg({ pencere: butunTurkiye, en: 200, gecilen: iller, adlar: '', sus: false, kal: 3 })}</button>
-    ${d.bitti ? '' : '<button type="button" class="yk-gecis" data-gec>Başka ilden devam et</button>'}`;
+    ${d.bitti ? '' : '<button type="button" class="yk-gecis" data-gec>Başka ilden devam et</button>'}
+    <button type="button" class="yk-gecis" data-nasil>Nasıl çalışır?</button>`;
 }
 // Haber kutusundaki damga pasaporttakinin aynısıdır; çizimi pasaport koduyla birlikte iner
 const damgayiCiz = (kok) => { const y = kok.querySelector('[data-damga-ciz]'); if (y) import('./turkiyePasaport.js').then((m) => { y.innerHTML = m.damgaCiz(y.dataset.damgaCiz, m.tarihYazisi(damgaListesi(store.get())[y.dataset.damgaCiz])); }).catch(() => {}); };
@@ -106,6 +114,7 @@ function yolAc() {
     else if (b('geri-al')) { store.sessiz((s) => { geriAl(s, anahtar()); goruldu(s); }); yenile(); }
     else if (b('ayrim')) yolAyrimi();
     else if (b('gec')) ilSecAc({ mod: 'gec', onSec: (il) => { store.sessiz((s) => { gec(s, il, anahtar()); goruldu(s); }); k.el.querySelector('.tt-kaydir').scrollTop = 0; yenile(); } });
+    else if (b('nasil')) tanit({ tekrar: true }).catch(() => {});
     else if (b('bolgeler')) bolgelerAc();
     else if (b('sehir')) sehirAc(+b('sehir').dataset.sehir);
     else if (b('etap')) durakAc(durum(), yolAyrimi);

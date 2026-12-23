@@ -114,10 +114,10 @@ export async function kutlamaAc({ bitince = () => {}, ozet = bitisOzeti(store.ge
 
 // ---------- Madalya: ön yüzü harita, arkası bitiş günü. Rozetlerden ve pasaporttan açılır
 export async function madalyaAc() {
-  const s = store.get(), o = bitisOzeti(s); if (!o) return null; await stilYukle(); const n = bitisSayisi(tur(s)), gun = s.rozetler?.['tur-81'] && n < 2 ? s.rozetler['tur-81'] : o[4];
-  const k = kat({ ad: '81 il madalyası', baslik: '', sinif: 'kt mdl', ic: `<div class="kt-gok" style="opacity:1"></div><div class="tt-kaydir"><button type="button" class="mdl-cevir" aria-label="${SOZ.cevir}" aria-pressed="false"><span class="mdl-ic"><img class="on" src="img/kutlama/madalya.webp" alt="" width="560" height="840"><span class="arka"><img src="img/kutlama/madalya-arka.webp" alt="" width="420" height="460"><b>${esc(tarihYaz(gun))}</b></span></span></button>
+  const s = store.get(), o = bitisOzeti(s), rz = s.rozetler?.['tur-81']; if (!o && !rz) return null; await stilYukle(); const n = Math.max(1, bitisSayisi(tur(s))), gun = o?.[4] || rz; // tur kaydı kaybolsa da madalya kalır
+  const k = kat({ ad: '81 il madalyası', baslik: '', sinif: 'kt mdl', ic: `<div class="kt-gok" style="opacity:1"></div><div class="tt-kaydir"><button type="button" class="mdl-cevir" aria-label="${SOZ.cevir}" aria-pressed="false"><span class="mdl-ic"><img class="on" src="img/kutlama/madalya.webp" alt="" width="560" height="840"><span class="arka"><img src="img/kutlama/madalya-arka.webp" alt="" width="420" height="460"><b>${esc(tarihYaz(gun)).replace(/ (\d{4})$/, '<br>$1')}</b></span></span></button>
     <div class="mdl-yazi"><h1 class="karsilama">${SOZ.madalya[0]}</h1><p>${esc(n > 1 ? `Türkiye'yi ${n} kez baştan sona yürüdün` : `${tarihYaz(gun)} günü bitirdin`)}</p></div>
-    <div class="kt-rakam">${rakamlar(o).map(([x, a]) => `<span><b>${sayi(x)}</b><small>${a}</small></span>`).join('')}</div><div class="kt-son"><button type="button" class="tt-dugme" data-izle>${SOZ.izle}</button><button type="button" class="kt-paylas" data-paylas>${SOZ.paylas}</button></div></div>` });
+    ${o ? `<div class="kt-rakam">${rakamlar(o).map(([x, a]) => `<span><b>${sayi(x)}</b><small>${a}</small></span>`).join('')}</div><div class="kt-son"><button type="button" class="tt-dugme" data-izle>${SOZ.izle}</button><button type="button" class="kt-paylas" data-paylas>${SOZ.paylas}</button></div>` : ''}</div>` });
   k.el.addEventListener('click', (e) => {
     const c = e.target.closest('.mdl-cevir'); if (c) c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true'));
     else if (e.target.closest('[data-izle]')) kutlamaAc({ ozet: o }).catch(() => {});

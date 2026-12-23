@@ -21,16 +21,13 @@ const ust = (ic) => `<svg class="tn-ust" viewBox="0 0 412 560" preserveAspectRat
 
 const kart = (p, x, y, aci) => `<g transform="translate(${x} ${y}) rotate(${aci})"><rect x="-71" y="-85" width="142" height="180" rx="16" fill="#0B1020" opacity=".2"/><rect x="-71" y="-91" width="142" height="180" rx="16" fill="#fff"/><clipPath id="tk${p}"><rect x="-63" y="-83" width="126" height="126" rx="10"/></clipPath><image href="${sahneAdresi(IL[p], 'kutu')}" x="-85" y="-83" width="170" height="126" preserveAspectRatio="xMidYMid slice" clip-path="url(#tk${p})"/><text y="71" text-anchor="middle" style="font:600 16px Unbounded,sans-serif" fill="#14211C">${IL[p].ad}</text></g>`;
 
-// 81 ilin resmi tek haritada; dar bölgelerde birbirini iterek yer açar. Üstte ve altta yedi ilin büyük resmi
-const UNLU = [[61, 336, 122, 42], [34, 76, 122, 45], [50, 206, 88, 53], [35, 50, 424, 37], [20, 146, 450, 40], [63, 254, 450, 40], [49, 356, 424, 41]];
+// 81 ilin resmi tek haritada; üstte ve altta yedi ilin büyük resmi. Resimler hazır tek dosyadadır (tools/tanitim-iller.mjs), harita temaya göre çizilir
+export const UNLU = [[34, 76, 122, 45], [67, 206, 88, 53], [61, 336, 122, 42], [35, 50, 424, 37], [20, 146, 450, 40], [50, 254, 450, 40], [49, 356, 424, 41]];
 function butun() {
-  const E = 404, u = (HARITA.w + 20) / E, X = (x) => 4 + (x + 10) / u, Y = (y) => 280 - (HARITA.h / 2 - y) / u, l = Object.values(IL).map((i) => ({ p: i.plaka, x: X(i.ax), y: Y(i.ay), x0: X(i.ax), y0: Y(i.ay), r: Math.min(9.4, Math.max(7, i.en / u * 0.36)) }));
-  for (let k = 0; k < 160; k++) { for (const a of l) { for (const b of l) { if (a === b) continue; const dx = a.x - b.x, dy = a.y - b.y, m = Math.hypot(dx, dy) || 0.1, e = a.r + b.r + 1.6 - m; if (e > 0) { a.x += (dx / m) * e * 0.25; a.y += (dy / m) * e * 0.25; } } a.x += (a.x0 - a.x) * 0.04; a.y += (a.y0 - a.y) * 0.04; } }
-  const resim = (p, x, y, r, k, id) => `<clipPath id="${id}${p}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}"/></clipPath><circle cx="${x.toFixed(1)}" cy="${(y + k).toFixed(1)}" r="${(r + k).toFixed(1)}" fill="#0B1020" opacity=".25"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r + k).toFixed(1)}" fill="#fff"/><image href="${sahneAdresi(IL[p], 'yuvarlak')}" x="${(x - r).toFixed(1)}" y="${(y - r).toFixed(1)}" width="${(r * 2).toFixed(1)}" height="${(r * 2).toFixed(1)}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${id}${p})"/>`;
+  const E = 404, u = (HARITA.w + 20) / E;
   return ust(`<defs><radialGradient id="tn-isik"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><ellipse class="tn-hale" cx="206" cy="280" rx="300" ry="220" fill="url(#tn-isik)"/>
-    <svg x="4" y="${(280 - 120).toFixed(1)}" width="${E}" height="240" overflow="visible">${haritaSvg({ pencere: [-10, HARITA.h / 2 - 120 * u, E * u, 240 * u], en: E, adlar: '', sus: false, kal: 7 })}</svg>
-    ${l.sort((a, b) => a.y - b.y).map((q) => resim(q.p, q.x, q.y, q.r, 1.3, 'ta')).join('')}
-    ${UNLU.map(([p, x, y, r]) => `${resim(p, x, y, r, 3.4, 'tb')}<text class="tn-ad" x="${x}" y="${y + r + 19}">${IL[p].ad}</text>`).join('')}`);
+    <svg x="4" y="160" width="${E}" height="240" overflow="visible">${haritaSvg({ pencere: [-10, HARITA.h / 2 - 120 * u, E * u, 240 * u], en: E, adlar: '', sus: false, kal: 7 })}</svg>
+    <image href="img/tanitim/iller.webp" x="0" y="20" width="412" height="480"/>${UNLU.map(([p, x, y, r]) => `<text class="tn-ad" x="${x}" y="${y + r + 19}">${IL[p].ad}</text>`).join('')}`);
 }
 
 function gece(c) {
@@ -56,12 +53,13 @@ const SAHNE = [
     return zemin(900, 420, 1500) + `<div class="tn-pas"><div class="arka">${sayfa('kizkulesi', 14)}</div><div class="on">${sayfa('ayasofya', 1)}</div></div>` + ust(`${golge(222, 520, 46)}${kisi(c, 'selam', 216, 528, 250)}${golge(314, 521, 26)}<image href="img/tanitim/istanbul.webp" x="252" y="360" width="140" height="166"/>`); },
   (c) => ust(gece(c)),
 ];
-/** sayfa: açılacak ekran; bagla(): adım sayımı kapalıysa ilk ekrandaki düğme, var olan bağlama ekranına götürür; tekrar: "nasıl çalışır"dan açıldı; bitince(): son düğme */
-export function tanitimAc({ sayfa = 0, tekrar = false, bagla = null, bitince = () => {}, gecildi = () => {} } = {}) {
-  const c = gezginCinsi(store.get()); let n = -1;
-  const k = kat({ ad: 'Türkiye turu', sinif: 'tn', sag: '<button type="button" class="tn-gec" data-gec>Geç</button>', ic: `<div class="tn-resim"></div><div class="tn-alt"><div class="tn-yazi" aria-live="polite"><h1 class="karsilama"></h1><p></p></div>${bagla ? '<button type="button" class="tn-bagla" data-bagla>Adım sayımını aç</button>' : ''}<div class="tn-nokta" aria-hidden="true">${YAZI.map(() => '<i></i>').join('')}</div><button type="button" class="tt-dugme" data-ileri></button></div>` });
+/** sayfa: açılacak ekran; kaldi(n): yarıda kapatılınca hangi ekranda kaldığı; bagla(): adım sayımı kapalıysa ilk ekrandaki düğme, var olan bağlama ekranına götürür; tekrar: "nasıl çalışır"dan açıldı; bitince(): son düğme */
+export function tanitimAc({ sayfa = 0, tekrar = false, bagla = null, bitince = () => {}, kaldi = () => {} } = {}) {
+  const c = gezginCinsi(store.get()); let n = -1, bitti = false;
+  const k = kat({ ad: 'Türkiye turu', sinif: 'tn', onKapat: () => { if (!bitti) kaldi(n); }, sag: '<button type="button" class="tn-gec" data-gec>Geç</button>', ic: `<div class="tn-resim"></div><div class="tn-alt"><div class="tn-yazi" aria-live="polite"><h1 class="karsilama"></h1><p></p></div>${bagla ? '<button type="button" class="tn-bagla" data-bagla>Adım sayımını aç</button>' : ''}<div class="tn-nokta" aria-hidden="true">${YAZI.map(() => '<i></i>').join('')}</div><button type="button" class="tt-dugme" data-ileri></button></div>` });
   const $ = (s) => k.el.querySelector(s);
   function git(i) { n = i; k.el.dataset.n = i; $('.tn-resim').innerHTML = SAHNE[i](c); $('h1').textContent = YAZI[i][0]; $('.tn-yazi p').textContent = YAZI[i][1]; [...k.el.querySelectorAll('.tn-nokta i')].forEach((x, j) => x.classList.toggle('sec', j === i)); $('[data-gec]').hidden = i === 3; if (bagla) $('[data-bagla]').hidden = i !== 0; $('[data-ileri]').textContent = i < 3 ? 'Devam' : tekrar ? 'Tamam' : 'Başlangıcımı seç'; }
-  $('[data-ileri]').addEventListener('click', () => { if (n < 3) git(n + 1); else { k.kapat(); bitince(); } }); $('[data-gec]').addEventListener('click', () => { gecildi(); k.kapat(); bitince(); });
+  const son = () => { if (bitti) return; bitti = true; k.kapat(); bitince(); };
+  $('[data-ileri]').addEventListener('click', () => { if (n < 3) git(n + 1); else son(); }); $('[data-gec]').addEventListener('click', son);
   $('[data-bagla]')?.addEventListener('click', bagla); git(sayfa); return k;
 }

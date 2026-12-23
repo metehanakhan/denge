@@ -1,6 +1,7 @@
 // Türkiye turunun hesabı (js/turkiyeTur.js): başlangıç, yol ayrımı, damga, varış, başka ile geçiş, kayıt ve beklenmedik durumlar; uzun benzetim.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 const depo = {};
 globalThis.localStorage ??= { getItem: (k) => (k in depo ? depo[k] : null), setItem: (k, v) => { depo[k] = String(v); }, removeItem: (k) => { delete depo[k]; } };
 globalThis.window ??= globalThis; globalThis.addEventListener ??= () => {};
@@ -223,4 +224,12 @@ test('Günün sözü: adım yokken çağrı, günden güne değişir; adım vark
   const bos = { ...d, kalanAdim: 40000, bugunAdim: 0 }, s = new Set(); for (let g = 0; g < 10; g++) s.add(turSozu(bos, { gunNo: g }).bas); assert.equal(s.size, BOS_SOZ.length, 'sözler dönüşür');
   assert.deepEqual(turSozu(bos, { kaynak: 'bagli' }).dugmeler.map((x) => x[0]), ['getir', 'yaz']); assert.deepEqual(turSozu(bos, { kaynak: 'baglanir' }).dugmeler.map((x) => x[0]), ['bagla', 'yaz']); assert.deepEqual(turSozu(bos).dugmeler.map((x) => x[0]), ['yaz']);
   assert.equal(turSozu({ ...d, bitti: true }), null); assert.equal(turSozu({ ...d, hedef: 0 }), null); assert.equal(turSozu(null), null);
+});
+
+test('Sürpriz bitmeden ele verilmez: tanıtım, gizli rozet ve tur ekranı ne beklediğini söylemez', async () => {
+  const { YAZI } = await import('../js/turkiyeTanitim.js'), { SOZ } = await import('../js/turkiyeKutlama.js'), oku = (d) => readFileSync(new URL(`../js/${d}.js`, import.meta.url), 'utf8');
+  assert.equal(YAZI.length, 4); assert.doesNotMatch(JSON.stringify(YAZI), /madalya|rozet|kutlama|uçak|havai|Dünya|ödül/i);
+  assert.doesNotMatch(oku('turkiyeTanitim'), /aria-label="[^"]*(madalya|kutlama|ödül)/i);
+  const gizli = oku('rozet').match(/const GIZLI = '([^\n]*)'/)[1]; assert.doesNotMatch(gizli, /81|Türkiye|tur-81|madalya|il\b/);
+  assert.equal(SOZ.final[0], "Çok yakında Dünya'ya açılıyoruz.");
 });
