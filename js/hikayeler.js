@@ -632,12 +632,6 @@ async function simdiEsitle() {
 function rehberler() {
   const y = (ad, yonlendir) => ({ ad, yonlendir });
   return {
-    'rehber-saat': { ad: 'Saat verilerini bağla', kartlar: [
-      { gorsel: C.zincir(), baslik: 'Saatin verisi 3 adımda gelir', metin: 'Huawei Health doğrudan bağlanmıyor. Araya küçük bir köprü uygulaması giriyor.' },
-      { gorsel: C.telefonEkran('magaza', { metin: 'Health Sync' }), baslik: 'Health Sync’i yükle', metin: 'Play Store’dan kur, Huawei hesabınla giriş yap.', kucuk: 'Deneme süresi var; sonra tek seferlik küçük bir ücret.', eylem: y('Play Store’da aç', 'healthSync') },
-      { gorsel: C.kaynakHedef(), baslik: 'Kaynak Huawei, hedef Health Connect', metin: 'Health Sync’te kaynağa Huawei Health, hedefe Health Connect’i seç.', eylem: y('Health Sync’i aç', 'healthSync') },
-      { gorsel: C.ayarlar(['Adım', 'Uyku', 'Nabız', 'Kilo']), baslik: 'Kiloa’ya izin ver', metin: 'Adım, uyku, nabız, kilo: hepsini aç. Kiloa sadece okur, kimseyle paylaşmaz.', eylem: y('Health Connect izinlerini aç', 'hcIzin') },
-    ] },
     // 1202/ayar (Y8a): Bugün'deki adım kutusunun "!" işareti. Kurulum değil sorun giderme: yeniden dene, köprü, pil.
     'rehber-esitleme': { ad: 'Adımlar gelmiyorsa', kartlar: [
       { gorsel: C.zincir(), baslik: 'Adımların bir gündür gelmedi', metin: 'Health Connect ile son eşitleme 24 saatten eski. Çoğu zaman bir kez yeniden denemek yeter.',

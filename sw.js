@@ -31,6 +31,11 @@ const DOSYALAR = [
   './icons/maskable-512.png',
   './icons/favicon-32.png',
   './icons/apple-touch-icon.png',
+  './css/iphone.css',
+  './js/iphone.js',
+  './js/barkodOku.js',
+  './js/iphoneSaglik.js',
+  './js/takvimHatirlat.js',
   './icons/f6/icon.svg',
   './icons/f6/favicon-32.png',
   './icons/f6/android-yuvarlak.png',
@@ -65,6 +70,15 @@ const DOSYALAR = [
   './js/hcVeri.js',
   './js/hcEkran.js',
   './js/adimTani.js',
+  './js/saatEkran.js',
+  './css/elle.css',
+  './js/elleCizim.js',
+  './js/elleGir.js',
+  './js/elleGiris.js',
+  './js/elleSaglik.js',
+  './js/saatMarka.js',
+  './js/saatCizim.js',
+  './js/telefonAdim.js',
   './js/hikaye.js',
   './js/hikayeler.js',
   './js/hizKart.js',
@@ -240,6 +254,12 @@ const YEMEK = 'kiloa-yemek-1';
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // Open Food Facts vb. doğrudan ağa
+  // iPhone takvim hatırlatması (js/takvimHatirlat.js): Takvim yalnız gerçek adresten gelen .ics dosyasını açar. Dosyayı sunucu
+  // değil burası üretir; içerik adresin sorgusunda, ağa hiç çıkmaz.
+  if (url.pathname.endsWith('/kiloa-hatirlatma.ics')) {
+    e.respondWith(new Response(url.searchParams.get('v') || '', { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="kiloa-hatirlatma.ics"' } }));
+    return;
+  }
   // 3B klipler (R6): ilk açılışta indirilmez; açılınca bir kez tamamı alınıp önbelleğe yazılır, parça (Range) istekleri
   // önbellekten 206 ile karşılanır (206 yanıtı önbelleğe yazılamaz).
   if (url.pathname.includes('/medya/')) {

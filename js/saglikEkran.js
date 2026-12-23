@@ -1,7 +1,7 @@
 // Ölçüm > Sağlık: tansiyon, dinlenme nabzı, uyku, kan tahlili, aylık form testi. Her birinde giriş, geçmiş ve trend.
 import { store, anahtar } from './store.js';
-import { veri, tansiyonSinif, tansiyonUyari, nabizSinif, TAHLIL, tahlilDegerlendir, uykuSaati, kisaUyku, FORM, formZamani, kaydet, sil, apneDurumu } from './saglik.js';
-import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, tarihYaz, tarihAlani, gunKisa, saatGirdi, saatOku, saatGecersiz, ayrinti } from './ui.js';
+import { veri, tansiyonSinif, tansiyonUyari, nabizSinif, TAHLIL, tahlilDegerlendir, FORM, formZamani, kaydet, sil, apneDurumu } from './saglik.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, tarihYaz, tarihAlani, gunKisa, ayrinti } from './ui.js';
 import { bolgeCizgi, tansiyonGrafigi, tansiyonSinifi, hedefKutulari, miniBolge, grafikYerlestir, grafikBagla, sayiYaz, RENK, lejant, degerlerBag, gunEtiketi, grafikBasi, durumYaziRengi } from './charts.js';
 import { adimGunleri, adimHedefi } from './calc.js';
 import { gunEkle } from './store.js';
@@ -137,27 +137,15 @@ export function saglikKarti() {
     </section>`;
 }
 
-// Ö TUR 1: boş sağlık ölçülerinin tek giriş satırı → hangisini ekleyeceğini seçtiren kısa alt sayfa
+// Boş sağlık ölçülerinin tek giriş satırı: eksik olanların (hepsi doluysa üçünün) kutuları ve saat bağlama
 export function saglikSecAc() {
-  const v = veri();
-  const secenek = [
-    ['nabiz', 'kalp', 'Dinlenik nabız', 'Sabah, kalkmadan', !v.nabiz?.length],
-    ['tansiyon', 'kalp', 'Tansiyon', 'Haftada bir, sabah', !v.tansiyon?.length],
-    ['uyku', 'ay', 'Uyku', 'Yatış ve kalkış saati', !v.uyku?.length],
-  ].filter((x) => x[4]);
-  const { sayfa, kapat } = sayfaAc({
-    baslik: 'Sağlık verisi ekle',
-    icerik: `<div class="liste">${secenek.map(([e, ik, ad, alt]) => `<button class="liste-ogesi" data-sec="${e}">${ikon(ik)}<span class="esnek"><b>${ad}</b><span>${alt}</span></span>${ikon('sag', 'k')}</button>`).join('')}</div>
-      <button class="dugme hayalet tam" data-hc>${ikon('saat', 'k')} Saatini bağla (Health Connect)</button>`,
-  });
-  sayfa.addEventListener('click', (e) => {
-    if (e.target.closest('[data-hc]')) { kapat(); setTimeout(() => import('./hcEkran.js').then((m) => m.hcAc()), 260); return; }
-    const b = e.target.closest('[data-sec]');
-    if (!b) return;
-    kapat();
-    setTimeout(() => saglikAc(b.dataset.sec), 260);
-  });
+  const v = veri(), l = [['nabiz', 'nabiz'], ['tansiyon', 'tansiyon'], ['uyku', 'uyku']];
+  const eksik = l.filter(([, a]) => !v[a]?.length);
+  return import('./elleGir.js').then((m) => m.elleGirAc({ turler: (eksik.length ? eksik : l).map(([t]) => t), baslik: 'Sağlık verisi ekle', saat: true }));
 }
+
+// Giriş ekranları ayrı dosyalarda (js/elleGir.js); kayıttan sonra bu sayfa yeniden çizilir
+const elleAc = (tur, sonra) => import('./elleGir.js').then((m) => m.elleAc(tur, undefined, { sonra }));
 
 export function saglikAc(tur) {
   if (tur === 'adim') { import('./adimEkran.js').then((m) => m.adimDetayAc()); return; }
@@ -271,22 +259,7 @@ function tansiyonAc() {
         ${gecmisListesi('tansiyon', tansiyonSatiri)}`;
     },
     ciz: (sayfa) => { const l = veri().tansiyon || []; if (l.length) tansiyonGrafikKart(sayfa, l); },
-    ekle: (yenile) => ekleSayfasi({
-      baslik: 'Tansiyon ekle', yenile,
-      icerik: `<div class="form-izgara" style="grid-template-columns:repeat(2,1fr)">
-        <div class="alan"><label for="tn-b">Büyük</label><div class="girdi-birim"><input id="tn-b" class="girdi" inputmode="numeric" data-b placeholder="ör. 120"><span>mmHg</span></div></div>
-        <div class="alan"><label for="tn-k">Küçük</label><div class="girdi-birim"><input id="tn-k" class="girdi" inputmode="numeric" data-k placeholder="ör. 80"><span>mmHg</span></div></div>
-        <div class="alan tam"><label for="tn-n">Nabız (isteğe bağlı)</label><div class="girdi-birim"><input id="tn-n" class="girdi" inputmode="numeric" data-n placeholder="ör. 72"><span>atım/dk</span></div></div>
-        <div class="alan tam"><label>Tarih</label>${tarihAlani({ deger: anahtar(), max: anahtar() })}</div>
-      </div>`,
-      kaydet: (sayfa) => {
-        const b = parseInt(sayfa.querySelector('[data-b]').value, 10), k = parseInt(sayfa.querySelector('[data-k]').value, 10), n = parseInt(sayfa.querySelector('[data-n]').value, 10);
-        if (!(b >= 70 && b <= 260 && k >= 40 && k <= 160 && b > k)) { bildir('Büyük ve küçük değeri kontrol et (ör. 128 / 82)'); return null; }
-        kaydet('tansiyon', { t: sayfa.querySelector('[data-t]').value || anahtar(), zaman: new Date().toTimeString().slice(0, 5), buyuk: b, kucuk: k, nabiz: n >= 30 && n <= 220 ? n : null });
-        const u = tansiyonUyari();
-        return u ? (u.acil ? 'Tansiyon çok yüksek: Ölçüm > Sağlık kartındaki uyarıyı oku' : 'İki ölçümde de 140/90 üstü: doktora görünmeni öneririz') : `${b}/${k} kaydedildi, ${tansiyonSinif(b, k).ad}`;
-      },
-    }),
+    ekle: (yenile) => elleAc('tansiyon', yenile),
   });
 }
 
@@ -316,16 +289,7 @@ function nabizAc() {
       const sp = (store.get().hcGosterge?.spo2 || []).slice(-30);
       if (sp.length >= 2) grafikCiz(sayfa, (w) => bolgeCizgi({ noktalar: sp.map((x) => ({ t: x.t, y: x.deger })), bant: { alt: 95, ust: 100 }, tur: 'egri', r: 3, birim: '%', basamak: 1, genislik: w, yukseklik: 150, bitis: anahtar(), sonEtiket: 'Bugün', deger: (v) => `%${sayiYaz(v, 1)}`, yEtiket: (v) => `%${v}`, etiket: `Gece oksijen doygunluğu, son ${sp.length} gece`, durumAdlari: { aralik: 'Olağan', alt: '%95 altı', ust: 'Olağan' } }), '[data-spo2-g]');
     },
-    ekle: (yenile) => ekleSayfasi({
-      baslik: 'Nabız ekle', yenile,
-      icerik: '<div class="girdi-birim"><input class="girdi buyuk" inputmode="numeric" data-n placeholder="72" aria-label="Dinlenme nabzı"><span>atım/dk</span></div>',
-      kaydet: (sayfa) => {
-        const n = parseInt(sayfa.querySelector('[data-n]').value, 10);
-        if (!(n >= 30 && n <= 200)) { bildir('Nabzı kontrol et'); return null; }
-        kaydet('nabiz', { t: anahtar(), deger: n });
-        return `${n} atım/dk kaydedildi`;
-      },
-    }),
+    ekle: (yenile) => elleAc('nabiz', yenile),
   });
 }
 
@@ -392,40 +356,7 @@ function uykuAc() {
         grafikCiz(sayfa, (w) => hedefKutulari({ degerler: tl.map((t) => m.get(t) ?? NaN), hedef: 7, kutu: 9, etiketler: tl.map((t, i) => (i === 6 ? 'Bugün' : gunKisa(t))), bugun: m.has(bugun) ? 6 : null, birim: 'saat', basamak: 1, genislik: w, yukseklik: 170, tarihler: tl, etiket: 'Son 7 gecenin uykusu; hedef 7 saat', deger: (v) => `${saatYaz(v)} ${saatBirim(v)}` }));
       }
     },
-    ekle: (yenile) => {
-      let kalite = 3;
-      // Bu gecenin kaydı saatten geldiyse form onunla dolu açılır: saat yatışı yanlış algıladıysa düzeltip kaydedersin
-      const bugunHc = (veri().uyku || []).find((x) => x.t === anahtar() && x.kaynak === 'hc');
-      ekleSayfasi({
-        baslik: 'Uyku ekle', yenile,
-        icerik: `
-          ${bugunHc ? `<div class="oneri">${ikon('saat')}<div><b>Bu gece saatinden geldi${bugunHc.kaynakAd ? ` (${esc(bugunHc.kaynakAd)})` : ''}</b><p>${bugunHc.yatis}–${bugunHc.kalkis}, ${ondalik(bugunHc.saat)} saat. Yanlışsa düzeltip kaydet.</p></div></div>` : ''}
-          <div class="form-izgara">
-            <div class="alan"><label>Yatış</label>${saatGirdi({ deger: bugunHc?.yatis || '23:30', attr: 'data-y', etiket: 'Yatış saati' })}</div>
-            <div class="alan"><label>Kalkış</label>${saatGirdi({ deger: bugunHc?.kalkis || '07:00', attr: 'data-k', etiket: 'Kalkış saati' })}</div>
-          </div>
-          <div class="alan"><span class="etiket">Kalite</span><div class="cip-sira sar">${[1, 2, 3, 4, 5].map((n) => `<button class="cip" data-q="${n}" aria-pressed="${n === kalite}">${n}, ${KALITE[n]}</button>`).join('')}</div></div>
-          <p class="ikincil" data-sure></p>`,
-        bagla: (sayfa) => {
-          const sureYaz = () => { sayfa.querySelector('[data-sure]').textContent = `${ondalik(uykuSaati(saatOku(sayfa.querySelector('[data-y]'), '23:30'), saatOku(sayfa.querySelector('[data-k]'), '07:00')))} saat uyku`; };
-          sureYaz();
-          sayfa.addEventListener('input', sureYaz);
-          sayfa.addEventListener('click', (e) => {
-            const q = e.target.closest('[data-q]');
-            if (q) { kalite = +q.dataset.q; sayfa.querySelectorAll('[data-q]').forEach((x) => x.setAttribute('aria-pressed', x === q)); }
-          });
-        },
-        kaydet: (sayfa) => {
-          if (saatGecersiz(sayfa)) return null; // Sıra 2 / E1
-          const yatis = saatOku(sayfa.querySelector('[data-y]')), kalkis = saatOku(sayfa.querySelector('[data-k]'));
-          if (!yatis || !kalkis) { bildir('Saatleri gir'); return null; }
-          const saat = uykuSaati(yatis, kalkis);
-          store.guncelle((s) => { s.saglikVeri ??= {}; s.saglikVeri.uyku = (s.saglikVeri.uyku || []).filter((x) => x.t !== anahtar()); });
-          kaydet('uyku', { t: anahtar(), yatis, kalkis, saat, kalite });
-          return kisaUyku() ? 'Üç gecedir 6 saatin altında uyuyorsun; bu gece erken yatmayı dene' : `${ondalik(saat)} saat kaydedildi`;
-        },
-      });
-    },
+    ekle: (yenile) => elleAc('uyku', yenile),
   });
 }
 

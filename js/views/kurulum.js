@@ -453,7 +453,12 @@ export function render(kok) {
     const sg = k('[data-saglik]');
     if (sg) { t.saglik[sg.dataset.saglik] = !t.saglik[sg.dataset.saglik]; t.saglikSoruldu = true; if (t.saglik.insulin && t.hiz >= 1) t.hiz = 0.75; sg.setAttribute('aria-pressed', t.saglik[sg.dataset.saglik]); t.saglikSoruldu = Object.values(t.saglik).some(Boolean); saglikDevam(t.saglikSoruldu); kok.querySelector('[data-saglik-yok]')?.setAttribute('aria-pressed', 'false'); taslakKaydet(); sayacTazele(); return; }
     if (k('[data-kurulum-hesap]')) { import('../hikaye.js').then((m) => m.hikayeAcId('kurulum-hesap', { baglam: { p: { ...t }, pl: kurulumPlani(t) } })); return; }
-    if (k('[data-yedek]')) { kok.querySelector('[data-yedek-dosya]').click(); return; }
+    if (k('[data-yedek]')) {
+      const sec = () => kok.querySelector('[data-yedek-dosya]')?.click();
+      // iPhone'da Safari'deki kayıtlar uygulamaya kendiliğinden geçmez: panodan yapıştırma da sunulur (js/iphone.js)
+      if (navigator.standalone === true) import('../iphone.js').then((m) => m.kayitGetirAc(sec)); else sec();
+      return;
+    }
     if (k('[data-ileri]')) {
       if (EKRANLAR[adim] === 'saglik' && !t.saglikSoruldu) { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: azHareket() ? 'auto' : 'smooth' }); return; }
       const hata = topla(kok);

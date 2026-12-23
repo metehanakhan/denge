@@ -4,6 +4,9 @@ import { store } from './store.js';
 import { sayfaAc, ikon, esc, bildir, sayi, ayrinti } from './ui.js';
 import { simgeKutusu } from './simgeler.js';
 import { eskiEsitleme } from './calc.js';
+import { TUR_SIMGE, marka } from './saatMarka.js';
+import { canliHtml, saatBaglaAc } from './saatEkran.js';
+import { telKapat, telSenkron } from './telefonAdim.js';
 import { hcDestek, hcBagli, hcBaglan, hcKes, hcSenkron, hcTurleri, hcTurAc, hcAyarlariAc, HC_OKU, HC_YAZ } from './saglikbag.js';
 
 const zamanYaz = (iso) => {
@@ -15,13 +18,8 @@ const zamanYaz = (iso) => {
   return d.toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 };
 
-// Huawei saat kurulumu artık 4 kartlık rehber (A2): Huawei Health → Health Sync → Health Connect → Denge izinleri
-const huaweiKarti = () => `<button class="hikaye-onizleme kart duz" data-hikaye="rehber-saat"><span class="hk-mini">${ikon('kalp')}</span>
-  <span class="esnek"><b>Saat verilerini bağla</b><span class="ikincil kucuk">Huawei saat için 4 kart</span><span class="hikaye-bag">Rehberi aç ${ikon('sag', 'k')}</span></span></button>`;
-
 // 1202/ayar (Y-12): her veri türü tek satır (simge, ad, son eşitleme saati, anahtar). Gerekçeler, öncelik kuralı ve köprü
 // gecikmesi (?) sayfalarında (hcBilgi); hiçbiri silinmedi, taşındı.
-const TUR_SIMGE = { adim: 'adim', kilo: 'kilo', egzersiz: 'spor', uyku: 'oruc', nabiz: 'kalp', hrv: 'saat', spo2: 'hiz', yag: 'olcu', tansiyon: 'tansiyon', su: 'su', beslenme: 'ogun' };
 
 // Saf: son eşitleme, satıra sığan biçimde: bugün "09:40", dün "dün", daha eski "14 Ara"
 export function esitlemeKisa(iso, simdi = new Date()) {
@@ -92,15 +90,15 @@ function taniBolumu(t, yorum) {
   return `
     <div class="oneri ${yorum.iyi ? 'basari' : ''}">${ikon(yorum.iyi ? 'tamam' : 'bilgi')}<div><b>${yorum.iyi ? 'Sonuç' : 'Bakılacak yer'}</b><p>${esc(yorum.metin)}</p></div></div>
     <div class="liste">
-      ${satirT('Uygulama', `${esc(t.uygulama)} · ${apk ? 'APK' : 'Web'}`)}
+      ${satirT('Uygulama', `${esc(t.uygulama)}, ${apk ? 'APK' : 'Web'}`)}
       ${satirT('Sağlık eklentisi', null, apk ? `Sürüm ${esc(t.eklentiSurum || '?')}` : 'Web sürümünde yok', iyiRozet(apk))}
       ${apk ? satirT('Health Connect', null, t.hc?.hazir ? 'Telefonda hazır' : /update/i.test(t.hc?.neden || '') ? 'Güncellenmeli (Play Store)' : 'Yok ya da kapalı', iyiRozet(t.hc?.hazir, 'hazır', 'sorun')) : ''}
-      ${apk ? satirT('Bağlantı', null, t.bagli ? `Bağlı · Kiloa'da adım okuma ${t.adimAcik ? 'açık' : 'kapalı'}` : 'Bağlı değil', iyiRozet(t.bagli && t.adimAcik, 'bağlı', t.bagli ? 'kapalı' : 'yok')) : ''}
+      ${apk ? satirT('Bağlantı', null, t.bagli ? `Bağlı, Kiloa'da adım okuma ${t.adimAcik ? 'açık' : 'kapalı'}` : 'Bağlı değil', iyiRozet(t.bagli && t.adimAcik, 'bağlı', t.bagli ? 'kapalı' : 'yok')) : ''}
       ${adimIzin ? satirT('Okuma izinleri', null, izinler, iyiRozet(adimIzin.var, 'adım var', 'adım yok')) : ''}
       ${t.gecmisIzin ? satirT('30 günden eski veri izni', null, t.gecmisIzin === 'desteklenmiyor' ? 'Bu Health Connect sürümünde yok' : t.gecmisIzin === 'var' ? 'Verildi' : 'Verilmedi (adım için gerekmez)') : ''}
       ${apk ? satirT('Son eşitleme', zamanYaz(t.sonSenk)) : ''}
-      ${b ? satirT('Bugün, gece yarısından beri', sy(b.toplanmis), `Health Connect'in saydığı (aynı adımı bir kez). Ham kayıtlar: ${sy(b.ham)} adım, ${sayi(b.kayit)} kayıt${b.kaynaklar.length ? ` · ${b.kaynaklar.map((k) => `${esc(k.ad)} ${sy(k.adim)}`).join(', ')}` : ''}`) : ''}
-      ${t.gunler.map((g, i) => satirT(gunAd(g.t, i), sy(g.kiloa), `Kiloa'da${g.kaynak ? ` (${g.kaynak === 'hc' ? 'Health Connect' : 'elle'})` : ''}${apk ? ` · Health Connect ${sy(g.hcSimdi ?? g.hc)}` : ''}`)).join('')}
+      ${b ? satirT('Bugün, gece yarısından beri', sy(b.toplanmis), `Health Connect'in saydığı (aynı adımı bir kez). Ham kayıtlar: ${sy(b.ham)} adım, ${sayi(b.kayit)} kayıt${b.kaynaklar.length ? `: ${b.kaynaklar.map((k) => `${esc(k.ad)} ${sy(k.adim)}`).join(', ')}` : ''}`) : ''}
+      ${t.gunler.map((g, i) => satirT(gunAd(g.t, i), sy(g.kiloa), `Kiloa'da${g.kaynak ? ` (${{ hc: 'Health Connect', telefon: 'telefonun sayacı' }[g.kaynak] || 'elle'})` : ''}${apk ? `, Health Connect ${sy(g.hcSimdi ?? g.hc)}` : ''}`)).join('')}
       ${apk ? satirT('Son hata', null, t.hatalar[0] ? esc(t.hatalar[0].hata) : t.sonHata ? `${esc(t.sonHata.hata)} (${zamanYaz(t.sonHata.zaman)})` : 'Yok', iyiRozet(!t.hatalar.length && !t.sonHata, 'yok', 'var')) : ''}
     </div>
     <p class="ikincil kucuk">Hiçbir şey telefonundan kendiliğinden gönderilmez.</p>
@@ -109,7 +107,7 @@ function taniBolumu(t, yorum) {
 
 export async function hcAc({ adimTani = false } = {}) {
   const destek = hcDestek();
-  const { sayfa, kapat } = sayfaAc({ baslik: 'Health Connect', sinif: 'tam-boy as as-hc', icerik: '<div class="yigin" data-hc></div>' });
+  const { sayfa, kapat } = sayfaAc({ baslik: 'Saat ve sağlık', sinif: 'tam-boy as as-hc as-saat', icerik: '<div class="yigin" data-hc></div>' });
   const kok = sayfa.querySelector('[data-hc]');
   let taniAcik = false;
   // Adım tanılama: açılınca bir kez denetler; "Yeniden denetle" ile tekrar
@@ -124,27 +122,26 @@ export async function hcAc({ adimTani = false } = {}) {
   };
   const ciz = async () => {
     const s = store.get();
-    const bagli = hcBagli();
+    const bagli = hcBagli(), tel = !!s.telAdim?.acik;
     const { v } = destek ? await hcTurleri(s) : { v: 8 };
     const okuListe = HC_OKU.filter((x) => x.surum <= v), yazListe = HC_YAZ.filter((x) => x.surum <= v);
     const izin = { oku: new Set(s.hc?.izin || []), yaz: new Set(s.hc?.izinYaz || []) };
     const izinli = (x, yon) => (bagli && s.hc?.[yon === 'oku' ? 'izin' : 'izinYaz'] ? [].concat(x.tur).every((t) => izin[yon].has(t)) : null);
     kok.innerHTML = `
-      <p class="ikincil">Saatin ve tartının verileri kendiliğinden gelir, telefonunda kalır. ${soruBag('oncelik', 'Hangi değer geçerli, ne zaman eşitlenir?')}</p>
-      ${!destek ? `<div class="oneri">${ikon('bilgi')}<div><b>APK sürümünde</b><p>Bağlanmak için Android uygulamasını (APK) kur.</p></div></div>`
-        : bagli ? `<div class="kart duz"><div class="satir arasi"><span class="ikincil">Durum</span><b class="iyi">Bağlı</b></div>
-            <div class="satir arasi" style="margin-top:var(--b-2)"><span class="ikincil">Son eşitleme</span><b class="hc-son">${eskiEsitleme(s) ? '<button type="button" class="esit-uyari" data-hikaye="rehber-esitleme" aria-label="Eşitleme gecikti. Ne yapabilirim?">!</button>' : ''}${zamanYaz(s.hc?.sonSenk)}</b></div>
-            ${v >= 8 ? `<div class="satir arasi" style="margin-top:var(--b-2)"><span class="ikincil">12 aylık geçmiş</span><b>${s.hc?.gecmisIzin ? (s.hc?.gecmisAlindi ? 'alındı' : 'sıradaki eşitlemede') : 'izin yok'}</b></div>` : ''}</div>
+      ${bagli || tel ? `${canliHtml(s, marka(s.saatKur?.marka || s.profil.saat)).html}
+          <p class="sb-senk">${eskiEsitleme(s) ? '<button type="button" class="esit-uyari" data-hikaye="rehber-esitleme" aria-label="Eşitleme gecikti. Ne yapabilirim?">!</button>' : ''}Son eşitleme ${zamanYaz(s.hc?.sonSenk || s.telAdim?.son)}${bagli && v >= 8 && s.hc?.gecmisIzin ? `, 12 aylık geçmiş ${s.hc?.gecmisAlindi ? 'alındı' : 'sırada'}` : ''}</p>
+          ${s.telAdim?.hata ? `<div class="oneri">${ikon('bilgi')}<div><b>${s.telAdim.hata === 'izin' ? 'Adım izni kapanmış' : 'Telefonun adımı okunamadı'}</b><p>${s.telAdim.hata === 'izin' ? 'Ayarlar › İzinler › Fiziksel aktivite’yi aç.' : 'Biraz sonra yeniden denenir.'}</p></div></div>` : ''}
           <div class="ikili-eylem"><button class="dugme hayalet" data-kes>Bağlantıyı kes</button><button class="dugme" data-senk>${ikon('yenile', 'k')} Şimdi eşitle</button></div>`
-        : `<button class="dugme tam" data-baglan>${ikon('kalp', 'k')} Health Connect'e bağlan</button>
-           <p class="ikincil kucuk">İzin ekranında istemediğin türü kapatabilirsin. Android 14’ten eski telefonda önce Play Store’dan “Health Connect”i kur.</p>`}
+        : `<button class="dugme tam" data-baglan>${ikon('saat', 'k')} Saatini bağla</button>`}
+      <p class="ikincil">Saatin ve tartının verileri Health Connect’ten gelir, telefonunda kalır. ${soruBag('oncelik', 'Hangi değer geçerli, ne zaman eşitlenir?')}</p>
+      ${!destek ? '<p class="ikincil kucuk">Bağlanmak için Android uygulamasını (APK) kur.</p>' : bagli ? '' : '<p class="ikincil kucuk">İzin ekranında istemediğin türü kapatabilirsin. Android 14’ten eski telefonda önce Play Store’dan “Health Connect”i kur.</p>'}
       ${bagli ? `<div><button class="satir arasi metin-dugme hc-tani-ac" data-tani aria-expanded="${taniAcik}"><b>Hangi veri geliyor?</b>${ikon(taniAcik ? 'eksi' : 'arti', 'k')}</button>
         ${taniAcik ? `<p class="ikincil kucuk">Son 7 günde gelen kayıtlar</p><div class="liste">${okuListe.filter((x) => s.hc?.oku?.[x.id] !== false).map((x) => taniSatiri(x, s)).join('')}</div>` : ''}</div>` : ''}
       <div class="adim-tani"><button class="satir arasi metin-dugme hc-tani-ac" data-adim-tani aria-expanded="${adimTaniAcik}"><b>Adım tanılama</b>${ikon(adimTaniAcik ? 'eksi' : 'arti', 'k')}</button>
         ${adimTaniAcik ? `<div class="yigin adim-tani-ic">${taniBolumu(taniSonuc, taniYorum)}</div>` : ''}</div>
       <div><p class="bolum-baslik">Okunanlar ${soruBag('oku', 'Okunanlar ne işe yarar?')}</p><div class="liste">${okuListe.map((x) => turSatiri(x, 'oku', s, izinli(x, 'oku'))).join('')}</div></div>
       <div><p class="bolum-baslik">Health Connect'e yazılanlar ${soruBag('yaz', 'Kiloa neyi yazar?')}</p><div class="liste">${yazListe.map((x) => turSatiri(x, 'yaz', s, izinli(x, 'yaz'))).join('')}</div></div>
-      ${huaweiKarti()}`;
+      ${bagli || tel ? `<button class="dugme ikincil-d tam" data-baska>${s.saatKur?.yol === 'telefon' ? 'Saatim var, bağla' : 'Başka saat bağla'}</button>` : ''}`;
   };
   await ciz();
   if (adimTaniAcik) taniCalistir();
@@ -157,24 +154,12 @@ export async function hcAc({ adimTani = false } = {}) {
     if (hcBagli() && t.checked) { const r = await hcBaglan(); if (!r.ok) bildir('İzin verilmedi; bu tür gelmeyecek'); await ciz(); }
   });
   sayfa.addEventListener('click', async (e) => {
-    if (e.target.closest('[data-baglan]') && !e.target.closest('[data-baglan]').dataset.dogrudan) {
-      const { hikayeAcId } = await import('./hikaye.js');
-      hikayeAcId('rehber-saat', { baslangic: 3, onKapat: () => setTimeout(ciz, 300) });
-      return;
-    }
-    if (e.target.closest('[data-baglan]')) {
-      const r = await hcBaglan();
-      if (r.ok) bildir('Health Connect bağlandı');
-      else if (r.neden === 'yok') bildir('Health Connect bu telefonda yok; Play Store\'dan kurabilirsin');
-      else if (r.neden === 'guncelle') bildir('Health Connect güncellenmeli; Play Store\'dan güncelle');
-      else bildir('İzin verilmedi; elle girişle devam ediyorsun');
-      await ciz();
-      return;
-    }
+    if (e.target.closest('[data-baglan]')) { kapat(); setTimeout(() => saatBaglaAc(), 260); return; }
+    if (e.target.closest('[data-baska]')) { kapat(); setTimeout(() => saatBaglaAc({ sec: true }), 260); return; }
     if (e.target.closest('[data-senk]')) {
       const b = e.target.closest('[data-senk]');
       b.disabled = true;
-      const n = await hcSenkron();
+      const n = ((hcBagli() ? await hcSenkron().catch(() => 0) : 0) || 0) + (await telSenkron());
       bildir(n ? `${n} kayıt güncellendi` : 'Yeni veri yok');
       await ciz();
       return;
@@ -188,6 +173,6 @@ export async function hcAc({ adimTani = false } = {}) {
     }
     const bilgi = e.target.closest('[data-hc-bilgi]');
     if (bilgi) { hcBilgiAc(bilgi.dataset.hcBilgi, destek ? (await hcTurleri()).v : 8); return; }
-    if (e.target.closest('[data-kes]')) { hcKes(); kapat(); bildir('Bağlantı kesildi; eski kayıtların duruyor'); }
+    if (e.target.closest('[data-kes]')) { hcKes(); if (store.get().telAdim?.acik) telKapat(); kapat(); bildir('Bağlantı kesildi; eski kayıtların duruyor'); }
   });
 }
