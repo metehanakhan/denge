@@ -3,7 +3,7 @@ import { simgeKutusu } from '../simgeler.js';
 import { store, anahtar, gunEkle } from '../store.js';
 import { BOLGELER, GIYIM_BOLGELERI, TUM_BOLGELER, OLCUM_GENEL, KAYIT } from '../content.js';
 import { sonOlcumler, vucutYagi, yagSinif, belBoy, belKalca, yagDurumu, kayitModu, sonrakiOlcuGunu, OLCU_ARALIK } from '../calc.js';
-import { anlatDugmesi, ikon, esc, ondalik, sayi, iki, isaretli, okuSayi, sayfaAc, bildir, titret, tarihYaz, onayla, tarihAlani, ondalikSabit } from '../ui.js';
+import { anlatDugmesi, ikon, esc, ondalik, sayi, iki, isaretli, okuSayi, sayfaAc, bildir, titret, tarihYaz, onayla, tarihAlani, ondalikSabit, veriKutu } from '../ui.js';
 import { bolgeCizgi, miniBolge, grafikYerlestir, monotonYol } from '../charts.js';
 import { ortak } from '../ortak.js';
 import { saglikKarti, saglikAc, saglikSecAc } from '../saglikEkran.js';
@@ -197,7 +197,7 @@ function olcuGunuBitti(liste) {
   if (!temel) { bildir('Ölçü günü tamamlandı'); setTimeout(() => olcuGunuFotoOner(), 300); return; }
   const kalan = BOLGELER.filter((x) => !TEMEL_BOLGELER.includes(x.id)).map((x) => x.id);
   const { sayfa, kapat } = sayfaAc({
-    baslik: 'Temel ölçüler tamam',
+    baslik: 'Temel ölçüler tamam', sinif: 'as as-beden',
     icerik: `<p>Vücut yağı ve sağlık riski için bu dördü yeter.</p>
       <button class="dugme tam" data-ileri>İleri seviye: kalan ${kalan.length} bölge</button>
       <button class="dugme hayalet tam" data-bitir>Bitir</button>`,
@@ -472,14 +472,13 @@ export function yagAyrintisiAc() {
   // Navy'nin eksik ölçüsü (K3): erkekte boyun ve karın/bel, kadında boyun, bel ve kalça
   const kadin = s.profil.cinsiyet === 'k';
   const navyEksik = [!son.boyun && 'boyun', !(son.karin || son.bel) && (kadin ? 'bel' : 'karın'), kadin && !son.kalca && 'kalça'].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' ve $1');
-  const satir = (ad, alt, deger) => `<div class="liste-ogesi"><span class="esnek"><b>${ad}</b><span>${alt}</span></span><span class="sag-deger">${deger}</span></div>`;
   return sayfaAc({
     baslik: 'Yağ oranın nasıl hesaplandı?',
-    sinif: 'yag-ayrinti',
-    icerik: `<div class="liste">
-        ${satir('Navy', kadin ? 'Boyun, bel ve kalça' : 'Boyun ve karın', yd.navy != null ? `%${ondalik(yd.navy)}` : `<span class="ikincil kucuk">${navyEksik ? `${navyEksik} ölçüsü yok` : 'hesaplanamadı'}</span>`)}
-        ${satir('RFM', 'Boy ve bel', yd.rfm != null ? `%${ondalik(yd.rfm)}` : '—')}
-        ${satir('Kullanılan', yd.yontem === 'ortalama' ? 'İkisinin ortalaması' : yd.ayrisma ? 'İki sonuç 6 puandan fazla ayrıştı; RFM' : 'RFM', `%${ondalik(yd.oran)}`)}
+    sinif: 'yag-ayrinti as as-yag',
+    icerik: `${veriKutu({ simge: 'alev', ad: 'Kullanılan', deger: `%${ondalik(yd.oran)}`, oran: yd.oran / 100, sinif: 'genis yg-ana', alt: yd.yontem === 'ortalama' ? 'İkisinin ortalaması' : yd.ayrisma ? 'İki sonuç 6 puandan fazla ayrıştı; RFM' : 'RFM' })}
+      <div class="pl-kutular">
+        ${veriKutu({ simge: 'olcu', ad: 'Navy', deger: yd.navy != null ? `%${ondalik(yd.navy)}` : '—', oran: yd.navy != null ? yd.navy / 100 : null, alt: yd.navy != null ? (kadin ? 'Boyun, bel ve kalça' : 'Boyun ve karın') : navyEksik ? `${navyEksik} ölçüsü yok` : 'hesaplanamadı' })}
+        ${veriKutu({ simge: 'aski', ad: 'RFM', deger: yd.rfm != null ? `%${ondalik(yd.rfm)}` : '—', oran: yd.rfm != null ? yd.rfm / 100 : null, alt: 'Boy ve bel' })}
       </div>
       <p class="ikincil kucuk">Hedef hesabında bu oran kullanılır.</p>
       <div class="ikili-eylem"><button class="dugme hayalet" data-soru="vucutyagi">Vücut yağı nedir?</button><button class="dugme ikincil-d" data-hikaye="yag-orani">Nasıl hesaplanır?</button></div>`,

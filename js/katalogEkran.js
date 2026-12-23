@@ -6,7 +6,7 @@
 import { FOODS, paketliHazir, paketliYukle } from './foods.js';
 import { store, ogunYonelme } from './store.js';
 import { plan, gunHedefi, gunToplam, kayitModu, ogrenmeHaftasi } from './calc.js';
-import { sayfaAc, ikon, esc, sayi, ondalik, bosDurum, azHareket, bildir } from './ui.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, bosDurum, azHareket, bildir, ayrinti } from './ui.js';
 import { menuListesi, menuOlcekle, satirKaydi, satirGosterim } from './menuler.js';
 import { urunGorseli, katIkonu, gorselYukle } from './yemekSec.js';
 import { ambalajSvg } from './ambalaj.js';
@@ -135,10 +135,11 @@ export function menuSetAc({ id, ogun, tarih, ekle }) {
   const kalemler = set.v.liste.map(satirKaydi);
   const { sayfa, kapat } = sayfaAc({
     baslik: set.ad,
-    sinif: 'mn-sayfa',
+    sinif: 'mn-sayfa as as-menu',
     icerik: `<div class="mn-vitrin buyuk" aria-hidden="true">${vitrinHtml(set)}</div>
-      <p class="mn-ozet"><span><b>${sayi(set.k)}</b> kcal</span><span><b>${sayi(set.p)}</b> g protein</span><span>${set.v.liste.length} kalem</span>${rozet(set)}</p>
-      <div class="liste mn-liste">${set.v.liste.map((x) => { const u = gorsel?.kalemGorseli(x.besin); return `<button type="button" class="liste-ogesi" data-mn-bak="${esc(x.tarif || x.besin.id)}"${x.tarif ? ' data-tarifli' : ''}><span class="kf${u ? '' : ' bos'}" aria-hidden="true">${u ? `<img src="${u}" alt="" width="400" height="400" loading="lazy" decoding="async">` : ''}</span><span class="esnek"><b>${esc(satirGosterim(x).ad)}</b><span>${esc(satirGosterim(x).miktar)}</span></span><span class="sag-deger">${sayi(x.k)}<small>kcal</small></span></button>`; }).join('')}</div>
+      <div class="td-ust"><p class="td-kcal"><b>${sayi(set.k)}</b><span>kcal</span>${rozet(set)}</p>
+        <p class="td-etiketler"><span><b>${sayi(set.p)}</b> g protein</span><span>${set.v.liste.length} kalem</span></p></div>
+      <div class="md-izgara mn-liste">${set.v.liste.map((x) => { const u = gorsel?.kalemGorseli(x.besin); return `<button type="button" class="md-tabak" data-mn-bak="${esc(x.tarif || x.besin.id)}"${x.tarif ? ' data-tarifli' : ''}>${u ? `<img src="${u}" alt="" width="400" height="400" loading="lazy" decoding="async">` : ''}<b>${esc(satirGosterim(x).ad)}</b><span>${esc(satirGosterim(x).miktar)}, <strong>${sayi(x.k)} kcal</strong></span></button>`; }).join('')}</div>
       <div class="yapiskan-alt"><button class="dugme tam" data-mn-ekle>${ikon('arti', 'k')} Hepsini ${esc(ogunYonelme(ogun).toLocaleLowerCase('tr'))} ekle</button></div>`,
   });
   // Kaleme dokununca tarifi (adım adım) ya da yemeğin sayfası
@@ -162,10 +163,10 @@ function suzgecBolumu() {
 // Ölçütler: her süzgecin tek cümlelik kuralı ve dayanağı
 export function suzgecBilgiAc() {
   sayfaAc({
-    baslik: 'Süzgeç ölçütleri',
+    baslik: 'Süzgeç ölçütleri', sinif: 'as as-yemek sz-sayfa',
     icerik: `<p class="ikincil">Değerler 100 g (içecekte 100 ml) içindir. Eşikler, ambalajdaki “yüksek protein”, “az şekerli” gibi beyanların yasal sınırlarıdır. Birden çok süzgeç seçince hepsine uyanlar kalır.</p>
       <div class="sz-kurallar">${A.SUZGEC.map((x) => `<div class="sz-kural-satir sz-${x.renk}"><span class="sz-simge">${suzgecIkon(x)}</span><p><b>${esc(x.ad)}</b>${esc(x.kural)}</p></div>`).join('')}</div>
-      <p class="ikincil kucuk">Dayanak: Türk Gıda Kodeksi Beslenme ve Sağlık Beyanları Yönetmeliği Ek-1 (AB 1924/2006 ile aynı eşikler); tuz için İngiltere Gıda Standartları Ajansı ön yüz etiketi rehberi; işlenmiş et için Dünya Sağlık Örgütü IARC (2015); işlenme düzeyi için NOVA sınıflaması (Open Food Facts).</p>`,
+      ${ayrinti(`<p>Türk Gıda Kodeksi Beslenme ve Sağlık Beyanları Yönetmeliği Ek-1 (AB 1924/2006 ile aynı eşikler); tuz için İngiltere Gıda Standartları Ajansı ön yüz etiketi rehberi; işlenmiş et için Dünya Sağlık Örgütü IARC (2015); işlenme düzeyi için NOVA sınıflaması (Open Food Facts).</p>`, 'Dayanak')}`,
   });
 }
 // Uzun basınca kural (dokunmatik): 550 ms basılı kalırsa kuralı gösterir, ardından gelen tıklama yutulur

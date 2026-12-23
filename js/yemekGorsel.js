@@ -1571,7 +1571,7 @@ export async function fotoKaynaklariAc() {
     kisi.set(k, [...(kisi.get(k) || []), ad.get(id) || id]);
   }
   sayfaAc({
-    baslik: 'Fotoğraf kaynakları',
+    baslik: 'Fotoğraf kaynakları', sinif: 'as as-kart fk-sayfa',
     icerik: `<p class="ikincil">Yemek fotoğrafları Wikimedia Commons, Pexels ve Unsplash'ten alındı ve uygulamanın içine kondu. Hepsinde yemeği zemininden ayırdık, boyutunu küçülttük, ışığını ve rengini hafifçe eşitledik; bazı tabakları düzleştirdik. Fotoğrafçılara teşekkürler.</p>
       <h3>Creative Commons fotoğrafları</h3>
       <p class="ikincil kucuk">CC BY-SA fotoğrafların bizim düzenlediğimiz hâli de aynı lisansla paylaşılır.</p>

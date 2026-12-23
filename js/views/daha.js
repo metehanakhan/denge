@@ -660,7 +660,7 @@ async function yukle() {
     return;
   }
   sayfaAc({
-    baslik: 'Ana ekrana ekle',
+    baslik: 'Ana ekrana ekle', sinif: 'as as-gorunum',
     icerik: `<div class="yigin">
       <div class="rehber-adim"><span class="no">1</span><p>Chrome'da sağ üstteki <b>⋮</b> menüsüne dokun.</p></div>
       <div class="rehber-adim"><span class="no">2</span><p><b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>'yi seç.</p></div>
@@ -743,7 +743,7 @@ async function guncellemeDenetle() {
   if (!son) { bildir('Henüz yayınlanmış bir sürüm yok'); return; }
   if (surumKarsilastir(son.surum, SURUM) <= 0) { bildir(`En güncel sürümü kullanıyorsun (${SURUM})`); return; }
   const { sayfa, kapat } = sayfaAc({
-    baslik: `Yeni sürüm: ${son.surum}`,
+    baslik: `Yeni sürüm: ${son.surum}`, sinif: 'as as-program',
     icerik: `<p class="ikincil">Yüklü sürüm ${SURUM}. Verilerin korunur; yine de önce yedek al.</p>
       ${son.not ? `<div class="kart duz"><p class="kucuk" style="white-space:pre-line">${esc(son.not.slice(0, 800))}</p></div>` : ''}
       <button class="dugme tam" data-indir>${ikon('indir', 'k')} APK'yı indir</button>
