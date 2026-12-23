@@ -110,7 +110,7 @@ export function seriGez(kok, al, sec) {
 export function miniSeri({ l, eks }) {
   if (l.length < 2) return '';
   const y = (v) => 100 - kis(((v - eks.alt) / (eks.ust - eks.alt)) * 100, 0, 100), s = l.at(-1);
-  return `<span class="sgm sgm-nokta sayili" aria-hidden="true"><span class="sgm-alan"><q>${eks.ust}</q><q>${eks.alt}</q>${cizgiHtml(seriParcalari(l).map((q) => q.map(([d, v]) => [(d / 1440) * 100, y(v)])), { duz: true })}<b class="sgm-son" style="left:${((s[0] / 1440) * 100).toFixed(1)}%;bottom:${(100 - y(s[1])).toFixed(1)}%"></b></span><span class="sgm-ad saat">${SAATLER.map((h) => `<em>${h}</em>`).join('')}</span></span>`;
+  return `<span class="sgm sgm-nokta sayili" aria-hidden="true"><span class="sgm-olcek"><q>${eks.ust}</q><q>${eks.alt}</q></span><span class="sgm-alan">${cizgiHtml(seriParcalari(l).map((q) => q.map(([d, v]) => [(d / 1440) * 100, y(v)])), { duz: true })}<b class="sgm-son" style="left:${((s[0] / 1440) * 100).toFixed(1)}%;bottom:${(100 - y(s[1])).toFixed(1)}%"></b></span><span class="sgm-ad saat">${SAATLER.map((h) => `<em>${h}</em>`).join('')}</span></span>`;
 }
 /** Kutunun içindeki küçük hâli: son 7 gün, altında gün harfleri; bugün dolu, ötekiler sönük. Ölçeği iç ekranla aynıdır (eks);
  *  aralık ve noktada ölçek sayıları yazılır, küçük oynama büyük görünmesin. Dokunma yok, kutu zaten düğme. */
@@ -118,7 +118,7 @@ export function mini({ tur = 'sutun', gunler, bugun, deger, eks = null, hedef = 
   const l = gunler.map(deger), s = l.flatMap((d) => (d == null ? [] : typeof d === 'object' ? [d.alt, d.ust] : [d])).filter(Number.isFinite);
   if (!s.length) return '';
   const a = eks?.alt ?? 0, u = eks?.ust ?? Math.max(...s, hedef ?? -Infinity), y = (v) => kis(((v - a) / (u - a || 1)) * 100, 0, 100), sayili = tur !== 'sutun';
-  return `<span class="sgm sgm-${tur}${sayili ? ' sayili' : ''}" aria-hidden="true"><span class="sgm-alan">${sayili ? `<q>${yazE(u)}</q><q>${yazE(a)}</q>` : ''}${tur === 'nokta' ? cizgiHtml(gunParcalari(l, (d) => 100 - y(d))) : ''}${hedef != null ? `<s style="bottom:${y(hedef).toFixed(1)}%"></s>` : ''}${l.map((d, i) => {
+  return `<span class="sgm sgm-${tur}${sayili ? ' sayili' : ''}" aria-hidden="true">${sayili ? `<span class="sgm-olcek"><q>${yazE(u)}</q><q>${yazE(a)}</q></span>` : ''}<span class="sgm-alan">${tur === 'nokta' ? cizgiHtml(gunParcalari(l, (d) => 100 - y(d))) : ''}${hedef != null ? `<s style="bottom:${y(hedef).toFixed(1)}%"></s>` : ''}${l.map((d, i) => {
     const c = gunler[i] === bugun ? ' class="son"' : '';
     if (d == null || (typeof d === 'number' && !Number.isFinite(d))) return `<i${c}></i>`;
     const [x0, x1] = typeof d === 'object' ? [y(d.alt), y(d.ust)] : [0, y(d)];
