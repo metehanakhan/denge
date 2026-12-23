@@ -2180,6 +2180,28 @@ html.olcum-acik body { height: 100vh; height: 100dvh; min-height: 0; overflow: h
 .om-ciftler { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .om-anahtar { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 8px; border-radius: var(--r-tam); border: var(--kart-cerceve); background: var(--kart-zemin); box-shadow: var(--kart-golge); font-weight: 600; font-size: .9375rem; }
 .om-anahtar .anahtar-dugme { width: 44px; height: 26px; }
+/* Kaydet her telefonda görünür: içerik uzarsa altta sabit durur, içerik arkasından kayar */
+.om-sabit { position: sticky; bottom: 0; z-index: 3; margin-bottom: calc(-16px - var(--alt-guvenli)); padding: 14px 0 calc(16px + var(--alt-guvenli)); background: linear-gradient(transparent, var(--zemin) 14px); }
+.om-cetvel[data-cet="1"] .ct-deger b { font-size: min(5.5rem, 21vw); }
+/* Kısa ekran: görsel, sayı ve aralar küçülür; hepsi kaydırmadan sığar */
+@media (max-height: 840px) {
+  .om:has(.om-sabit) { gap: 10px; }
+  .om-kucuk-gorsel { width: clamp(72px, calc(100vh - 640px), 152px); border-radius: var(--r-2); }
+  .om-cetvel .ct-sar { margin-top: 10px; }
+}
+@media (max-height: 700px) {
+  .om:has(.om-sabit) { gap: 6px; }
+  .om-kucuk-gorsel { width: 72px; }
+  .om-soru { font-size: 1.25rem; margin-top: 0; }
+  .om-cetvel[data-cet="1"] .ct-deger b { font-size: min(4rem, 17vw); }
+  .om-cetvel .ct-yatay .ct-pencere { height: 90px; }
+  .om-cetvel .ct-sar { margin-top: 4px; }
+  .om-cetvel .ct-elle { min-height: 36px; margin-top: 0; }
+}
+@media (max-width: 379px) {
+  .om-ciftler { gap: 6px; } .om-ciftler .tarih-cip { padding-inline: 10px; } .om-ciftler > * { font-size: .8125rem; }
+  .om-anahtar { padding: 0 10px 0 6px; gap: 6px; }
+}
 .om-ortalama { text-align: center; color: var(--metin-2); font-size: .9375rem; min-height: 1.4em; }
 .om-ortalama b { color: var(--metin); }
 
@@ -7271,3 +7293,19 @@ button.mb-kars-ad { border: 0; background: none; padding: 0; text-align: left; f
 .menu-ikili { flex-wrap: wrap; } .menu-ikili .dugme.esnek { flex: 1 1 max-content; }
 .gun-seridi .gs-gun { min-width: 3.25rem; }
 .ilerleme-sekmeler .cip { font-size: min(var(--y-14), 4.1vw); padding-inline: 2px; }
+/* Telefonda yazı %130'a büyüyünce dar kutudaki kısa yazılar kutusuna göre büyür: ekran eninin payı üst sınırdır.
+   %100'de hiçbiri küçülmez (360 ve 412 px'te bugünkü boylar); kalori sayacına dokunulmaz. */
+.bb-tarih .tarih-yazi { font-size: min(.9375rem, 4.2vw); }
+.gk.simdi .gs-metin span { font-size: min(.8125rem, 3.7vw); }
+.kutu-ikili .kutu-bas { font-size: min(.8125rem, 3.7vw); }
+.kutu-ikili .kutu-adim .kutu-deger { font-size: min(2rem, 7.9vw); }
+.kutu-ikili .kutu-adim .kutu-deger .birim { font-size: min(.8125rem, 3.3vw); }
+.kutu-ikili .kutu-adim .kutu-not { font-size: min(.75rem, 3.4vw); }
+@media (max-width: 379px) { .kutu-ikili .kutu-adim .kutu-deger { font-size: min(1.5rem, 6.8vw); } }
+:root .oo-makro > .oo-m .makro-ad { font-size: min(.8125rem, 3.34vw); }
+:root .oo-makro > .oo-m .oo-deger { font-size: min(.75rem, 3.06vw); } :root .oo-makro > .oo-m .oo-deger b { font-size: min(1.375rem, 5.3vw); }
+:root .ok-bas h2 { font-size: min(1.375rem, 6.2vw); } :root .ok-top { font-size: min(.875rem, 3.9vw); } :root .ok-top b { font-size: min(1.5rem, 6.7vw); }
+.md-fark b { font-size: min(.875rem, 3.9vw); } .md-fark small { font-size: min(var(--y-12), 3.4vw); }
+.manken-kart .md-govde { flex-wrap: wrap; } .manken-kart .md-farklar { flex: 1 1 auto; min-width: 0; justify-content: flex-end; }
+.manken-kart .md-fark b { font-size: min(1rem, 4.2vw); } .manken-kart .md-fark small { font-size: min(.8125rem, 3.4vw); }
+@media (max-width: 379px) { .manken-kart .md-fark b { font-size: min(.9375rem, 4.2vw); } .manken-kart .md-fark small { font-size: min(.75rem, 3.4vw); } }

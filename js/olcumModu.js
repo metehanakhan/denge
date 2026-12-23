@@ -244,7 +244,7 @@ export function olcumAc(id, { liste = null } = {}) {
       <div class="om-cetvel" data-cet="2" hidden></div>
       <div class="om-cetvel" data-cet="3" hidden></div>
       <p class="om-ortalama" data-om-ort aria-live="polite"></p>
-      <div class="om-alt"><button type="button" class="dugme tam" data-om-kaydet>Kaydet</button></div>`;
+      <div class="om-alt om-sabit"><button type="button" class="dugme tam" data-om-kaydet>Kaydet</button></div>`;
     const kg = kok.querySelector('.om-kucuk-gorsel img');
     kg.addEventListener('error', () => { if (kg.dataset.yedekSrc) { kg.src = kg.dataset.yedekSrc; kg.dataset.yedekSrc = ''; } });
     // Cetvelin geç gelen geri çağrısı sayfa kapandıktan ya da yeniden çizildikten sonra da gelebilir: öğe yoksa sessizce çık.
