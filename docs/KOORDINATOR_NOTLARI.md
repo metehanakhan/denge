@@ -3018,3 +3018,9 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Kalp hızı değişkenliği ve gece oksijeni bilerek yok: ilki elle ölçülemez, ikincisi gece ortalamasıdır; gündüz parmak ölçümü yanlış uyarı çıkarırdı.
 - Eski formlar kalktı (`js/sayfalar.js`, `js/saglikEkran.js`); `tartiAc`, `adimAc`, `hareketAc` aynı adla sürüyor. Bugün'de su sayısına dokununca miktar yazılır.
 - Test: `tests/elle-giris-tarayici.test.mjs` (10 deneme). Görüntüler: `docs/tasarim/onay/elle-giris/`. **Denenmedi:** gerçek telefon ve gerçek iPhone.
+
+## iPhone web sürümü (22 Aralık, dal `claude/iphone-web`) (ONAYLANDI: "En iyi olanakları sunalım", her şey 1.20.2'de)
+
+- Ana ekrana ekleme anlatımı ve kayıt taşıma `js/iphone.js`, hatırlatmaların takvime eklenmesi `js/takvimHatirlat.js` (dosyayı `sw.js` üretir), Apple Sağlık ekranı `js/iphoneSaglik.js` (elle giriş kutuları), kendi barkod okuyucumuz `js/barkodOku.js`, açılış görselleri `icons/acilis/`.
+- Bilgiler, sınırlar ve gerçek iPhone denetim listesi: `docs/IPHONE.md`. Sanal iPhone denemesi: `.github/workflows/iphone.yml` (`tools/iphone` değişince koşar).
+- Sunucu, hesap ve kapalıyken gelen bildirim yok; önerisi belgede. **Denenmedi:** gerçek iPhone, kamerayla barkod.
