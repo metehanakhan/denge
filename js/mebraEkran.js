@@ -199,12 +199,23 @@ function kur() {
 
   // ---------- Topun yeri: karşılamada büyük (×1,65), sohbette başlıkta adın solunda (×0,6) ----------
   const yer = (h = hedef) => {
-    const ref = h === 'kahraman' ? akisIc.querySelector('.mb-yer') : kok.querySelector('.mb-bas-yer');
+    let ref = h === 'kahraman' ? akisIc.querySelector('.mb-yer') : kok.querySelector('.mb-bas-yer');
     if (!ref) return null;
-    const r = ref.getBoundingClientRect();
+    let r = ref.getBoundingClientRect();
+    // Büyük top yalnız konuşma alanına bütünüyle sığarken durur; kaydırınca, klavye açılınca ya da büyük yazıda
+    // başlığın ve öneri çiplerinin üstüne binmesin diye başlıktaki küçük yerine geçer
+    if (h === 'kahraman') { const a = akis.getBoundingClientRect(); if (r.top < a.top - 2 || r.bottom + 4 > a.bottom) { h = 'baslik'; r = kok.querySelector('.mb-bas-yer').getBoundingClientRect(); } }
     return { x: r.left + r.width / 2 - T.BOY / 2, y: r.top + r.height / 2 - T.BOY / 2, s: h === 'kahraman' ? 1.65 : 0.6 };
   };
-  const yerineKoy = () => { const y = yer(); if (y && !T.T.mesgul) T.yerlestir(y.x, y.y, y.s); };
+  let gecis = false;
+  const yerineKoy = async () => {
+    const y = yer(); if (!y || T.T.mesgul || gecis) return;
+    if (Math.abs(T.konumu().s - y.s) < 0.01) return T.yerlestir(y.x, y.y, y.s);
+    gecis = true; if (y.s < 1) T.suzmeDur(); try { await T.git([{ ...y, e: T.EGRI.ucus }], 260); } finally { gecis = false; } // büyük yer ↔ başlık
+    if (!kok.isConnected || kapaniyor) return;
+    if (y.s > 1) T.suzul();
+    yerineKoy();
+  };
   const ucur = async (h, ms, easing) => { hedef = h; const y = yer(h); if (!y) return; T.T.bakisKilit = true; await T.git([{ ...y, e: easing }], ms); T.T.durum = h; T.T.bakisKilit = false; };
 
   // ---------- Çipler: kaydırma çubuğu yok, sürükle, kenarlar solar ----------
