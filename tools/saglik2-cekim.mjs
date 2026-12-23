@@ -24,7 +24,7 @@ export const SAAT_VERI = `const { store, anahtar, gunEkle } = await import('/js/
 const ac = (t) => `(await import('/js/saglikEkran.js')).saglikAc('${t}'); await new Promise((r) => setTimeout(r, 700));`;
 // [ad, profil, rota, önce, sonra, tam boy mu]
 const HALLER = [
-  ['bugun', 'demo', '#/bugun', SAAT_VERI, '', false], ['bugun-saatsiz', 'demo', '#/bugun', '', '', false],
+  ['bugun', 'demo', '#/bugun', SAAT_VERI, '', true], ['bugun-saatsiz', 'demo', '#/bugun', '', '', true],
   ['saglik', 'demo', '#/vucut?bolum=saglik', SAAT_VERI, '', true], ['saglik-saatsiz', 'demo', '#/vucut?bolum=saglik', '', '', true], ['saglik-bos', 'yeni', '#/vucut?bolum=saglik', '', '', true],
   ['uyku', 'demo', '#/vucut?bolum=saglik', SAAT_VERI, ac('uyku'), true], ['uyku-saatsiz', 'demo', '#/vucut?bolum=saglik', '', ac('uyku'), true], ['uyku-bos', 'yeni', '#/vucut?bolum=saglik', '', ac('uyku'), true],
   ['uyku-30', 'demo', '#/vucut?bolum=saglik', SAAT_VERI, `${ac('uyku')} document.querySelector('[data-uy-donem="30"]').click(); await new Promise((r) => setTimeout(r, 300));`, true],

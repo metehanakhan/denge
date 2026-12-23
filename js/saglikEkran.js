@@ -52,6 +52,7 @@ export function tahlilOzeti(th, cinsiyet = 'e') {
   return [yuksek ? `${yuksek} değer yüksek` : '', dusuk ? `${dusuk} değer düşük` : ''].filter(Boolean).join(', ');
 }
 
+const tuplerHtml = (th, cinsiyet) => `<div class="sg-tupler" aria-hidden="true">${Object.keys(TAHLIL).filter((k) => th[k] != null).map((k) => `<i class="${tahlilSinifi(k, th[k], cinsiyet)?.renk || ''}"></i>`).join('')}</div>`;
 export function saglikKarti() {
   const s = store.get();
   const v = veri(s);
@@ -61,6 +62,13 @@ export function saglikKarti() {
   const thDurum = tahlilOzeti(th, s.profil.cinsiyet);
   return `
     <section class="sp" data-tur="saglik">
+      ${uyari ? (uyari.acil ? kocKarti({ seviye: 'acil', baslik: `Tansiyonun ${uyari.buyuk}/${uyari.kucuk}`, sinif: 'saglik-ici',
+        metin: '5 dakika dinlenip yeniden ölç. Yine bu düzeydeyse ya da baş ağrısı, göğüs ağrısı, görme bozukluğu varsa <b>hemen bir sağlık kuruluşuna başvur.</b>',
+        eylemler: [{ ad: 'Yeniden ölç', attr: 'data-saglik-ac="tansiyon"' }, { ad: "112'yi ara", birincil: true, href: 'tel:112' }] })
+        : kocKarti({ seviye: 'saglik', simge: 'kalpAcil', baslik: 'Tansiyonun için doktora görün', metin: esc(uyari.metin), sinif: 'saglik-ici', not: 'Bu bir tanı değil.' })) : ''}
+      ${spo2 ? kocKarti({ seviye: 'saglik', simge: 'kalpAcil', baslik: 'Gece oksijen değerin birkaç gecedir düşük', sinif: 'saglik-ici',
+        metin: `Saatin son ${spo2.length} gece ortalama <b>%${spo2.map((x) => String(x.deger).replace('.', ',')).join(', %')}</b> ölçtü. Horlama ya da gündüz uykululuk da varsa bir doktora danış.`, not: 'Bu bir tanı değil.' }) : ''}
+      ${panoHtml(s, { tansiyonDurumu, tahlilAlt: thDurum, tansiyonCizim, tahlilCizim: th ? tuplerHtml(th, s.profil.cinsiyet) : '' })}
       ${(() => {
         const ad = apneDurumu(s);
         // K8: kapatılınca (×, profil.apne = 'gec') bir daha sorulmaz
@@ -72,13 +80,6 @@ export function saglikKarti() {
           eylemler: [{ ad: 'Anladım', attr: 'data-apne="kapat"' }], not: 'Bu bir tanı değil. Kilo vermek de çoğu zaman belirgin rahatlama sağlar.' });
         return '';
       })()}
-      ${uyari ? (uyari.acil ? kocKarti({ seviye: 'acil', baslik: `Tansiyonun ${uyari.buyuk}/${uyari.kucuk}`, sinif: 'saglik-ici',
-        metin: '5 dakika dinlenip yeniden ölç. Yine bu düzeydeyse ya da baş ağrısı, göğüs ağrısı, görme bozukluğu varsa <b>hemen bir sağlık kuruluşuna başvur.</b>',
-        eylemler: [{ ad: 'Yeniden ölç', attr: 'data-saglik-ac="tansiyon"' }, { ad: "112'yi ara", birincil: true, href: 'tel:112' }] })
-        : kocKarti({ seviye: 'saglik', simge: 'kalpAcil', baslik: 'Tansiyonun için doktora görün', metin: esc(uyari.metin), sinif: 'saglik-ici', not: 'Bu bir tanı değil.' })) : ''}
-      ${spo2 ? kocKarti({ seviye: 'saglik', simge: 'kalpAcil', baslik: 'Gece oksijen değerin birkaç gecedir düşük', sinif: 'saglik-ici',
-        metin: `Saatin son ${spo2.length} gece ortalama <b>%${spo2.map((x) => String(x.deger).replace('.', ',')).join(', %')}</b> ölçtü. Horlama ya da gündüz uykululuk da varsa bir doktora danış.`, not: 'Bu bir tanı değil.' }) : ''}
-      ${panoHtml(s, { tansiyonDurumu, tahlilAlt: thDurum })}
     </section>`;
 }
 
@@ -192,7 +193,7 @@ function tansiyonGrafikKart(sayfa, l) {
   ciz();
 }
 
-const tansiyonSatiri = (x) => `<span class="esnek"><b>${x.buyuk}/${x.kucuk}${x.nabiz ? `, ${x.nabiz}` : ''}${kaynak(x)}</b><span>${tarihYaz(x.t)}${x.zaman ? `, ${x.zaman}` : ''}${rozetTam(tansiyonSinif(x.buyuk, x.kucuk))}</span></span>${rozet(tansiyonSinif(x.buyuk, x.kucuk))}`;
+const tansiyonSatiri = (x) => `<span class="esnek"><b>${x.buyuk}/${x.kucuk}${kaynak(x)}</b><span>${tarihYaz(x.t, true)}${x.zaman ? `, ${x.zaman.replace(':', '.')}` : ''}${x.nabiz ? `, nabız ${x.nabiz}` : ''}${rozetTam(tansiyonSinif(x.buyuk, x.kucuk))}</span></span>${rozet(tansiyonSinif(x.buyuk, x.kucuk))}`;
 // Tansiyon durumu (üst kart): son ölçüm ve sınıfı. Yazı rengi sınıfa göre (Normal yeşil, Yüksek normal amber, 140/90 üstü
 // mercan; Gün temasında koyu tonlar). Kırmızı yalnız acil düzeyde (≥ 180/110, seviye 5; Ölçüm'deki acil kartla aynı eşik).
 export const TANSIYON_ACIL_SEVIYE = 5;
@@ -257,10 +258,10 @@ function tahlilAc() {
       const th = l.at(-1), girilen = Object.keys(TAHLIL).filter((k) => th[k] != null);
       const takip = girilen.filter((k) => tahlilSinifi(k, th[k], p.cinsiyet)?.renk !== 'iyi').length;
       return `${durumBasi({ baslik: 'Son tahlil', deger: `${girilen.length - takip}/${girilen.length}`, birim: 'değer hedefte',
-        durum: takip ? 'Takipte' : 'İyi', durumRenk: takip ? 'ust' : 'aralik', aciklama: tarihYaz(th.t, true) }, `<div class="sg-tupler" aria-hidden="true">${girilen.map((k) => `<i class="${tahlilSinifi(k, th[k], p.cinsiyet)?.renk || ''}"></i>`).join('')}</div>`)}
+        durum: takip ? 'Takipte' : 'İyi', durumRenk: takip ? 'ust' : 'aralik', aciklama: tarihYaz(th.t, true) }, tuplerHtml(th, p.cinsiyet))}
         ${tahlilTablosu(p.cinsiyet)}
         ${eylemSatiri('tahlil', false, { nasil: 'Nasıl yaptırılır?' })}
-        <div class="sg-gecmis satir"><h3 class="pl-baslik">Tahlillerin</h3><div class="liste">${l.map((x, i) => [x, i]).reverse().slice(0, 8).map(([x, i]) => `<div class="liste-ogesi"><span class="esnek"><b>${tarihYaz(x.t)}</b><span>${Object.keys(TAHLIL).filter((k) => x[k] != null).length} değer</span></span><button type="button" class="ikon-dugme" data-duzelt="${i}" aria-label="Düzelt">${ikon('kalem', 'k')}</button><button type="button" class="ikon-dugme" data-sil="${i}" aria-label="Sil">${ikon('sil', 'k')}</button></div>`).join('')}</div></div>`;
+        <div class="sg-gecmis tekli"><h3 class="pl-baslik">Tahlillerin</h3><div class="liste">${l.map((x, i) => [x, i]).reverse().slice(0, 8).map(([x, i]) => `<div class="liste-ogesi"><span class="esnek"><b>${tarihYaz(x.t)}</b><span>${Object.keys(TAHLIL).filter((k) => x[k] != null).length} değer</span></span><button type="button" class="ikon-dugme" data-duzelt="${i}" aria-label="Düzelt">${ikon('kalem', 'k')}</button><button type="button" class="ikon-dugme" data-sil="${i}" aria-label="Sil">${ikon('sil', 'k')}</button></div>`).join('')}</div></div>`;
     },
     ekle: (yenile, no = null) => { const eski = no == null ? null : veri().tahlil?.[no]; return ekleSayfasi({
       baslik: eski ? 'Tahlili düzelt' : 'Tahlil ekle', yenile,

@@ -41,7 +41,7 @@ export function gunGrafik({ tur = 'sutun', gunler, bugun, deger, eks, yazE = Str
   const yol = nokta.length > 1 ? `<svg class="sgr-yol" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M${nokta.map(([a, b]) => `${a.toFixed(2)} ${b.toFixed(2)}`).join('L')}"/></svg>` : '';
   const dolu = gunler.filter((t) => (tur === 'aralik' ? deger(t) : Number.isFinite(deger(t))));
   const oku = secili && dolu.includes(secili) ? `${tarihYaz(secili)}: ${yaz(secili)}` : `${dolu.length} gün kayıtlı`;
-  return `<div class="sgr sgr-${tur}${n > 8 ? ' uzun' : ''}" data-sgr style="--n:${n};--y:${yukseklik}px">
+  return `<div class="sgr sgr-t-${tur}${n > 8 ? ' uzun' : ''}" data-sgr style="--n:${n};--y:${yukseklik}px">
     <div class="sgr-alan" tabindex="0" role="slider" aria-label="${esc(ad)}" aria-valuemin="1" aria-valuemax="${Math.max(1, dolu.length)}" aria-valuenow="${Math.max(1, dolu.indexOf(secili) + 1)}" aria-valuetext="${esc(oku)}">${bantH}${cizgiler}${hedefH}${yol}<div class="sgr-gunler">${sutunlar}</div></div>
     <div class="sgr-adlar" aria-hidden="true">${adlar(gunler, bugun).map((x, i) => `<span class="${gunler[i] === secili ? 'secili' : ''}">${x ? `<u>${esc(x)}</u>` : ''}</span>`).join('')}</div></div>`;
 }

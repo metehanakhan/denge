@@ -9,12 +9,19 @@ import { stil } from './saatEkran.js';
 
 const RENK = { huawei: '#E2504F', samsung: '#2F7FEA', xiaomi: '#EE8A1C', google: '#24A563', garmin: '#2F7FEA', amazfit: '#7B55F0', apple: '#E85478', diger: '#20A866' };
 const BASLIK = { huawei: 'Huawei’yi bağla', samsung: 'Samsung’u bağla', xiaomi: 'Xiaomi’yi bağla', google: 'Google Health’i bağla', garmin: 'Garmin’i bağla', amazfit: 'Amazfit’i bağla', apple: 'Apple Watch’unu bağla' };
+const YOL_BASLIK = { dosya: 'Dosyayla al', healthsync: 'Health Sync ile', telefon: 'Telefonunun sayacı', kestirme: 'Kestirmeyle al' };
 // Kart: { b: başlık (tek dokunuş), a: açıklama, uyg: ekranın adı, tur, l: satırlar, h: yanan satır, eylem?: { ad, git | yol | adres } }
 const izin = { b: 'Kiloa’da İzin ver’e dokun', a: 'Açılan pencerede Tümüne izin ver’i seç.', uyg: 'Health Connect', tur: 'anahtar', l: ['Tümüne izin ver', 'Adım', 'Uyku', 'Nabız'], h: 0 };
 // Tek uygulama içi menü yolu: her menü adı bir kart
 const menu = (uyg, git, yol, son) => yol.map((ad, i) => ({ b: `“${ad}”${i === 0 ? ' ile başla' : ' satırına dokun'}`, a: i === yol.length - 1 ? son : i === 0 ? `${uyg} uygulamasında.` : '', uyg, tur: 'liste', l: komsu(ad), h: 1, ...(i === 0 ? { eylem: { ad: 'Uygulamayı aç', git } } : {}) }));
 const komsu = (ad) => ['', ad, ''];
 
+const APPLE_DOSYA = [
+  { b: 'iPhone’unda Sağlık’ı aç', a: 'Sağ üstteki resmine dokun.', uyg: 'Sağlık', tur: 'profil', l: ['Uyku', 'Nabız', 'Adım'] },
+  { b: 'En altta Dışa Aktar’a dokun', a: 'Tam adı “Tüm Sağlık Verilerini Dışa Aktar”. Hazırlanması birkaç dakika sürebilir.', uyg: 'Profil', tur: 'liste', l: ['', '', 'Tüm Sağlık Verilerini Dışa Aktar'], h: 2 },
+  { b: 'Dosyalar’a Kaydet’i seç', a: '', uyg: 'Paylaş', tur: 'liste', l: ['', 'Dosyalar’a Kaydet', ''], h: 1 },
+  { b: 'Dosyayı Kiloa’da seç', a: 'ZIP’i açman gerekmez. Dosya telefonundan çıkmaz.', uyg: 'Kiloa', tur: 'dosya', l: ['dışa aktarılan.zip'], eylem: { ad: 'Dosyayı seç', yol: 'dosya' } },
+];
 export const ANLATIM = {
   huawei: () => [
     { b: 'Huawei Health’i aç, ekranı aşağı çek', a: 'Saatin eşitlensin, dünkü uykun görünsün.', uyg: 'Huawei Health', tur: 'cek', l: ['Uyku', 'Adım', 'Nabız'], eylem: { ad: 'Huawei Health’i aç', git: 'huaweiHealth' } },
@@ -44,19 +51,25 @@ export const ANLATIM = {
   garmin: () => menu('Garmin Connect', 'garmin', ['Menü', 'Ayarlar', 'Bağlı uygulamalar', 'Health Connect'], 'Aç ve bütün verilere izin ver.').concat(izin),
   amazfit: () => menu('Zepp', 'amazfit', ['Profil', 'Üçüncü taraf hesap bağlama', 'Health Connect'], 'Aç ve bütün verilere izin ver.').concat(izin),
   diger: () => [{ b: 'Saatinin uygulamasında Health Connect’i ara', a: 'Çoğunda Ayarlar’da ya da Veri paylaşımı’nda durur.', uyg: 'Saatinin uygulaması', tur: 'liste', l: ['', 'Health Connect', ''], h: 1 }, { b: 'Bütün verileri aç', a: 'En az adım ve uykuyu.', uyg: 'Health Connect', tur: 'anahtar', l: ['Adım', 'Uyku', 'Nabız'], h: -1 }, izin],
+  // Bütün markalarda: telefonun kendi adım sayacı
+  telefon: () => [
+    { b: 'Telefonun yanındayken adımını sayar', a: 'Uyku ve nabız gelmez, onları elle yazabilirsin.', uyg: 'Kiloa', tur: 'sayac', l: ['Adım'] },
+    { b: 'Sorunca izin ver', a: '', uyg: 'Kiloa', tur: 'secim', l: ['İzin ver', 'İzin verme'], h: 0, eylem: { ad: 'Saymaya başla', yol: 'telefon' } },
+  ],
+  'apple:kestirme': () => (KESTIRME.url ? ANLATIM.apple() : [
+    { b: 'Kiloa kestirmesini bir kez kur', a: 'Kurması uzun, adımları sırayla göstereceğiz.', uyg: 'Kestirmeler', tur: 'liste', l: ['', 'Kiloa', ''], h: 1 },
+    { b: 'Her gün kestirmeye dokun', a: 'Verin panoya kopyalanır.', uyg: 'Kestirmeler', tur: 'dugme', l: ['Kiloa'] },
+    { b: 'Kiloa’da Yapıştır’a dokun', a: 'iPhone sorunca İzin Ver’i seç.', uyg: 'Kiloa', tur: 'dugme', l: ['Yapıştır'], eylem: { ad: 'Kuruluma geç', yol: 'kestirme' } },
+  ]),
+  'apple:dosya': () => APPLE_DOSYA,
   apple: () => (KESTIRME.url ? [
     { b: 'Kiloa kestirmesini ekle', a: 'Bir kez. Kestirmeler açılınca Kestirme Ekle’ye dokun.', uyg: 'Kestirmeler', tur: 'dugme', l: ['Kestirme Ekle'], eylem: { ad: 'Kestirmeyi ekle', adres: KESTIRME.url } },
     { b: 'Kestirmeyi çalıştır', a: 'Sorunca Her Zaman İzin Ver’i seç. Verin panoya kopyalanır.', uyg: 'Kestirmeler', tur: 'secim', l: ['Her Zaman İzin Ver', 'Bir Kez İzin Ver'], h: 0 },
     { b: 'Kiloa’da Yapıştır’a dokun', a: 'iPhone sorunca İzin Ver’i seç.', uyg: 'Kiloa', tur: 'dugme', l: ['Yapıştır'], eylem: { ad: 'Verimi al', yol: 'kestirme' } },
-  ] : [
-    { b: 'iPhone’unda Sağlık’ı aç', a: 'Sağ üstteki resmine dokun.', uyg: 'Sağlık', tur: 'profil', l: ['Uyku', 'Nabız', 'Adım'] },
-    { b: 'En altta Dışa Aktar’a dokun', a: 'Tam adı “Tüm Sağlık Verilerini Dışa Aktar”. Hazırlanması birkaç dakika sürebilir.', uyg: 'Profil', tur: 'liste', l: ['', '', 'Tüm Sağlık Verilerini Dışa Aktar'], h: 2 },
-    { b: 'Dosyalar’a Kaydet’i seç', a: '', uyg: 'Paylaş', tur: 'liste', l: ['', 'Dosyalar’a Kaydet', ''], h: 1 },
-    { b: 'Dosyayı Kiloa’da seç', a: 'ZIP’i açman gerekmez. Dosya telefonundan çıkmaz.', uyg: 'Kiloa', tur: 'dosya', l: ['dışa aktarılan.zip'], eylem: { ad: 'Dosyayı seç', yol: 'dosya' } },
-  ]),
+  ] : APPLE_DOSYA),
 };
 /** Saf: marka (yoluyla) → kart listesi */
-export const anlatimKartlari = (m) => (ANLATIM[m?.yolId ? `${m.id}:${m.yolId}` : m?.id] || ANLATIM.diger)();
+export const anlatimKartlari = (m) => ((m?.yolId && (ANLATIM[`${m.id}:${m.yolId}`] || ANLATIM[m.yolId])) || ANLATIM[m?.id] || ANLATIM.diger)();
 
 // ---------- Çizim: telefon ekranı
 const bos = '<i class="ny-bos"></i>';
@@ -70,6 +83,7 @@ function ekran(k) {
   if (k.tur === 'anahtar') return l.map((x, i) => satir(x, yan(i), x ? anahtar(yan(i) || k.h === 0) + (i === Math.max(0, k.h) ? parmak : '') : '')).join('');
   if (k.tur === 'secim') return l.map((x, i) => satir(x, yan(i), `<em class="ny-daire${yan(i) ? ' acik' : ''}"></em>${yan(i) ? parmak : ''}`)).join('');
   if (k.tur === 'magaza') return `<div class="ny-magaza"><u></u><span>${esc(l[0])}</span></div><div class="ny-dugme yan">Yükle${parmak}</div>`;
+  if (k.tur === 'sayac') return `<div class="ny-sayac"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="48"/><circle cx="60" cy="60" r="48" pathLength="100" stroke-dasharray="68 100" transform="rotate(-90 60 60)"/></svg><b>6.120</b></div>`;
   if (k.tur === 'dugme') return `<div class="ny-dugme yan">${esc(l[0])}${parmak}</div>`;
   if (k.tur === 'dosya') return `<div class="ny-dosya yan"><u>ZIP</u><span>${esc(l[0])}</span>${parmak}</div>`;
   if (k.tur === 'profil') return `<div class="ny-profil"><u class="yan"></u>${parmak}</div>${l.map((x) => satir(x, false)).join('')}`;
@@ -86,9 +100,9 @@ export function nasilAc(m, { yolSec = () => {}, baslangic = 0 } = {}) {
   stil();
   const l = anlatimKartlari(m), n = l.length;
   const { sayfa, kapat } = sayfaAc({
-    baslik: BASLIK[m.id] || 'Saatini bağla',
+    baslik: YOL_BASLIK[m.yolId] || BASLIK[m.id] || 'Saatini bağla',
     sinif: 'tam-boy ny', icerik: `<div class="ny-serit" tabindex="0">${l.map((k, i) => kart(k, i, n)).join('')}</div>
-      <p class="ny-not">Ekranlar temsilidir.</p>
+      ${m.yolId === 'dosya' ? '<button type="button" class="ny-hazir" data-ny-hazir>Dosyam hazır</button>' : ''}<p class="ny-not">Ekranlar temsilidir.</p>
       <div class="eylem-alt ny-alt"><span class="ny-noktalar" aria-hidden="true">${l.map(() => '<i></i>').join('')}</span><button type="button" class="dugme" data-ny-ileri>Devam</button></div>`,
   });
   sayfa.style.setProperty('--ny', RENK[m.id] || RENK.diger);
@@ -99,6 +113,7 @@ export function nasilAc(m, { yolSec = () => {}, baslangic = 0 } = {}) {
   serit.addEventListener('scroll', () => { const j = Math.round(serit.scrollLeft / Math.max(1, serit.clientWidth)); if (j !== i) { i = j; isle(); } }, { passive: true });
   serit.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); git(i + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); git(i - 1); } });
   sayfa.addEventListener('click', (e) => {
+    if (e.target.closest('[data-ny-hazir]')) { kapat(); setTimeout(() => yolSec('dosya'), 260); return; }
     const son = e.target.closest('[data-ny-ileri]') && i === n - 1; // son kartın işi alttaki büyük düğmededir
     if (e.target.closest('[data-ny-ileri]') && !son) { git(i + 1); return; }
     const x = son ? l[i].eylem : l[e.target.closest('[data-ny-eylem]')?.dataset.nyEylem]?.eylem;

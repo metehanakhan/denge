@@ -2,6 +2,7 @@
 // lazım"): saatini seç → adımlar → izin → canlı kontrol. İzin verilmezse, Health Connect yoksa ya da eskiyse ve veri
 // gelmezse ne yapılacağı aynı sayfadadır. "Saatim yok" telefonun kendi adımına götürür. Veri: js/saatMarka.js; tür tür
 // durum (saatten mi telefondan mı, ne eksik): js/saatDurum.js; resimli "Nasıl yapılır?": js/nasilYap.js.
+import { yolKartlari } from './yolSecim.js';
 import { store, anahtar, gunFarki } from './store.js';
 import { sayfaAc, ikon, esc, bildir, tarihYaz } from './ui.js';
 import { simgeKutusu, simgeGlif } from './simgeler.js';
@@ -37,10 +38,9 @@ const secHtml = () => `
 
 const nasilDugmesi = (m) => `<button type="button" class="sb-nasil" data-nasil>${ikon('bilgi', 'k')} Nasıl yapılır?</button>`;
 // Doğrudan yol olmadıysa: öteki yollar, her biri kendi bedeliyle
-const YOL_SIMGE = { dogrudan: 'saglikUyg', healthsync: 'esitle', dosya: 'yedek', kestirme: 'hiz', telefon: 'telefon', elle: 'el' };
 const yolHtml = (baslik, alt, yollar, m) => `<h3 class="sb-soru">${esc(baslik)}</h3>${alt ? `<p class="sb-not sol">${esc(alt)}</p>` : ''}
-  <div class="sb-yollar">${yollar.map((y) => `<button type="button" data-yol="${y.id}">${simgeKutusu(YOL_SIMGE[y.id], 44)}<span class="esnek"><b>${esc(y.ad)}${y.ucretli ? '<em class="sb-ucret">Ücretli</em>' : ''}</b><span>${esc(y.alt)}</span></span>${ikon('sag', 'k')}</button>`).join('')}</div>
-  <div class="sb-dip">${m?.id === 'apple' ? nasilDugmesi(m) : m?.adimlar.length ? '<button class="metin-dugme sb-ayrinti" data-geri>Adımlara dön</button>' : ''}<button class="metin-dugme sb-ayrinti" data-degistir>Başka saat seç</button></div>`;
+  ${yolKartlari(yollar)}
+  <div class="sb-dip">${m?.adimlar.length ? '<button class="metin-dugme sb-ayrinti" data-geri>Adımlara dön</button>' : ''}<button class="metin-dugme sb-ayrinti" data-degistir>Başka saat seç</button></div>`;
 
 const adimHtml = (m, n, yuklu) => `${zincir(m, n)}
   <div class="sb-adimlar">${m.adimlar.map((a, i) => {
@@ -72,14 +72,12 @@ const sorunHtml = (k) => { const x = SORUN[k]; return `<div class="sb-sorun">${s
   ${k === 'apk' ? '' : '<button class="metin-dugme sb-ayrinti" data-degistir>Başka saat seç</button>'}`; };
 
 // Apple Watch: verisi iPhone'daki Apple Sağlık'ta. Web sayfası orayı okuyamaz; üç yol var, üçü de iPhone'un içinde biter.
-const appleYollar = () => [
-  ...(KESTIRME.url ? [{ id: 'kestirme', ad: 'Tek dokunuşla al', alt: 'Kiloa kestirmesini bir kez ekle, sonra her gün iki dokunuş.' }] : []),
-  { id: 'dosya', ad: 'Apple Sağlık dosyasını al', alt: 'Uyku, nabız, adım, egzersiz; geçmişinle birlikte.' },
-  ...(KESTIRME.url ? [] : [{ id: 'kestirme', ad: 'Kestirme kur', alt: 'Bir kez kurması uğraştırır, sonra her gün iki dokunuş.' }]),
-  ...(hcDestek() || telDestek() ? [{ id: 'telefon', ad: 'Adımı bu telefon saysın', alt: 'Android telefonun kendi sayacı.' }] : []),
-  { id: 'elle', ad: 'Elle gir', alt: 'Uykunu ve adımını yazarsın.' },
-];
-const webYollar = (m) => [...(m.yollar || []).filter((y) => y.id === 'dosya'), { id: 'elle', ad: 'Elle gir', alt: 'Uykunu, adımını ve nabzını yazarsın.' }];
+const ELLE = { id: 'elle', ad: 'Elle gir', etiket: ['Ücretsiz', 'Hemen'] };
+const appleYollar = () => {
+  const kestirme = { id: 'kestirme', ad: 'Kestirmeyle', etiket: ['Ücretsiz', KESTIRME.url ? 'Her gün iki dokunuş' : 'Kurması uzun'] }, dosya = { id: 'dosya', ad: 'Apple Sağlık dosyasıyla', etiket: ['Ücretsiz', 'Uyku, nabız, adım', 'Birkaç dakika'] };
+  return [...(KESTIRME.url ? [kestirme, dosya] : [dosya, kestirme]), ...(hcDestek() || telDestek() ? [{ id: 'telefon', ad: 'Bu telefonun sayacı', etiket: ['Ücretsiz', 'Yalnız adım'] }] : []), ELLE];
+};
+const webYollar = (m) => [...(m.yollar || []).filter((y) => y.id === 'dosya'), ELLE];
 
 const HAL = { telefon: 'telefonunun sayacı', gelmedi: 'gelmiyor', izin: 'izin yok', hata: 'okunamadı' };
 const neZaman = (x) => (x.gece && gunYaz(x.t) === 'bugün' ? 'bu gece' : gunYaz(x.t));
@@ -121,6 +119,12 @@ export function saatBaglaAc({ secili = null, sec = false, nasil: ilkAnlatim = fa
     if (!d.m || (kendiliginden && store.get().saatKur?.nasil?.[d.m.id])) return;
     kur({ nasil: { ...(store.get().saatKur?.nasil || {}), [d.m.id]: true } });
     import('./nasilYap.js').then((m) => m.nasilAc(d.m, { yolSec: (id) => yolAc(id) }));
+  };
+  // Karttan: önce o yolun resimli adımları (elle girişin kendi ekranı var); son kartın düğmesi yolu başlatır (yolAc)
+  const yolBas = (id) => {
+    if (id === 'elle') return yolAc(id);
+    if (id === 'healthsync') yolAc(id);
+    return import('./nasilYap.js').then((m) => m.nasilAc({ ...d.m, yolId: id }, { yolSec: yolAc }));
   };
   const yolAc = (id) => {
     if (id === 'yollar') return git('yollar');
@@ -178,13 +182,13 @@ export function saatBaglaAc({ secili = null, sec = false, nasil: ilkAnlatim = fa
       store.guncelle((s) => { s.profil.saat = m.id; s.saatKur = { marka: m.id, adim: 0, yol: 'saat', ...(s.saatKur?.nasil ? { nasil: s.saatKur.nasil } : {}) }; });
       d.m = m; d.n = 0;
       git(m.id === 'apple' ? 'apple' : hcDestek() ? 'adim' : 'web');
-      if (m.id === 'apple' || hcDestek()) nasil(true);
+      if (m.id !== 'apple' && hcDestek()) nasil(true); // Apple'da anlatım seçilen yolun kartından açılır
     } else if ((b = el('[data-telefon]'))) is(b, () => telefonYolu());
     else if ((b = el('[data-tel-sayac]'))) is(b, () => telefonYolu(true));
     else if (el('[data-degistir]')) git('sec');
     else if (el('[data-nasil]')) nasil();
     else if (el('[data-yollar]')) { if (d.m?.yollar) git('yollar'); else yolAc('elle'); }
-    else if ((b = el('[data-yol]'))) yolAc(b.dataset.yol);
+    else if ((b = el('[data-yol]'))) yolBas(b.dataset.yol);
     else if (el('[data-geri]')) git('adim');
     else if ((b = el('[data-eksik-izin]'))) is(b, async () => { const s = store.get(); d.iste = HC_OKU.filter((x) => turAcik(s, 'oku', x.id)).map((x) => x.id); const y = s.hc?.yaz; await izinAl(); if (y) store.guncelle((z) => { if (z.hc) z.hc.yaz = y; }); });
     else if ((b = el('[data-adima]'))) { d.n = +b.dataset.adima; kur({ adim: d.n }); git('adim'); }

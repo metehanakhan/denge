@@ -9,7 +9,7 @@ import { stil } from './saatEkran.js';
 
 const dkYaz = (d) => { const s = Math.floor(d / 60), k = Math.round(d % 60); return s ? `${s} sa${k ? ` ${k} dk` : ''}` : `${k} dk`; };
 export const sureYaz = (saat) => dkYaz(Math.round(saat * 60));
-const buyukSure = (saat) => { const d = Math.round(saat * 60), s = Math.floor(d / 60), k = d % 60; return `${s}<small>sa</small>${k ? ` ${k}<small>dk</small>` : ''}`; };
+export const buyukSure = (saat) => { const d = Math.round(saat * 60), s = Math.floor(d / 60), k = d % 60; return `${s}<small>sa</small>${k ? ` ${k}<small>dk</small>` : ''}`; };
 const dkOku = (x) => { const [a, b] = x.split(':').map(Number); return a * 60 + b; };
 const ort = (l) => l.reduce((a, x) => a + x, 0) / l.length;
 const saatNokta = (d) => { const x = ((Math.round(d / 5) * 5) % 1440 + 1440) % 1440; return `${String(Math.floor(x / 60)).padStart(2, '0')}.${String(x % 60).padStart(2, '0')}`; };

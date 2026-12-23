@@ -7,7 +7,7 @@ import { ikon, esc, sayi, tarihYaz } from './ui.js';
 import { simgeKutusu, simgeGlif } from './simgeler.js';
 import { adimHedefi, adimKaynagi } from './calc.js';
 import { mini, sonGunler, geceCizimi } from './saglikGrafik.js';
-import { geceler, geceAdi, uykuOzeti, sureYaz } from './uykuEkran.js';
+import { geceler, geceAdi, uykuOzeti, sureYaz, buyukSure } from './uykuEkran.js';
 import { OLCU, olcuDegeri, gunSoz } from './olcuEkran.js';
 import { hcDestek, hcBagli } from './saglikbag.js';
 import { saatDurum } from './saatDurum.js';
@@ -22,7 +22,7 @@ function geceKutusu(s, bugun) {
   if (!u) return `<section class="sp-kutu sp-uyku genis bos"><span class="sp-ad">${simgeGlif('uyku', 20)}Uyku</span><b class="sp-bos-yazi">${hcBagli() ? 'Saatin uykunu henüz göndermedi' : 'Dün gece nasıl uyudun?'}</b>
     <span class="sp-ikili"><button type="button" data-saglik-elle="uyku">Elle gir</button>${hcDestek() || !hcBagli() ? `<button type="button" data-saat-ac>${hcBagli() ? 'Neden gelmiyor?' : 'Saatimden al'}</button>` : ''}</span></section>`;
   const o = uykuOzeti(l.filter((x) => x !== u && gunFarki(x.t, u.t) <= 7)), f = o && o.gece >= 4 ? Math.round((u.saat - o.ort) * 60) : null;
-  return kutu({ e: 'uyku', renk: 'uyku', simge: 'uyku', genis: true, ad: `Uyku<em>${geceAdi(u.t, bugun)}</em>`, deger: sureYaz(u.saat).replace(/(sa|dk)/g, '<small>$1</small>'),
+  return kutu({ e: 'uyku', renk: 'uyku', simge: 'uyku', genis: true, ad: `Uyku<em>${geceAdi(u.t, bugun)}</em>`, deger: buyukSure(u.saat),
     alt: f == null ? '' : Math.abs(f) < 10 ? 'Haftalık ortalaman kadar' : `Haftalık ortalamandan ${sureYaz(Math.abs(f) / 60)} ${f > 0 ? 'fazla' : 'az'}`, grafik: geceCizimi(u, { kucuk: true }) });
 }
 function adimKutu(s, bugun, tl) {
@@ -49,17 +49,18 @@ export function saatSatiri(s) {
 }
 
 /** acilTn: acil tansiyon rozeti (js/saglikEkran.js), tahlilAlt: son tahlilin tek cümlelik sonucu */
-export function panoHtml(s, { tansiyonDurumu, tahlilAlt = '' }) {
+export function panoHtml(s, { tansiyonDurumu, tahlilAlt = '', tansiyonCizim = () => '', tahlilCizim = '' }) {
   const bugun = anahtar(), tl = sonGunler(bugun, 7), v = veri(s), tn = v.tansiyon?.at(-1), th = v.tahlil?.at(-1), fz = formZamani(s);
   const tnl = new Map((v.tansiyon || []).map((x) => [x.t, x]));
   const kutular = [adimKutu(s, bugun, tl), ...['kalp', 'nabiz', 'spo2', 'hrv'].map((id) => olcuKutu(s, id, bugun, tl)), olcuKutu(s, 'hareket', bugun, tl), ...['mesafe', 'aktifKalori', 'kat', 'solunum', 'vo2', 'yag'].map((id) => olcuKutu(s, id, bugun, tl))].filter(Boolean);
   const bitmis = [
     kutu({ e: 'tansiyon', renk: 'tansiyon', simge: 'tansiyonAlet', ad: 'Tansiyon', deger: tn ? `${tn.buyuk}/${tn.kucuk}` : '<span class="sp-ekle">Ekle</span>', alt: tn ? '' : 'Haftada bir, sabah', uyari: tn ? tansiyonDurumu(tn) : '',
-      grafik: tn && gunFarki(tn.t, bugun) <= 6 && tl.filter((t) => tnl.has(t)).length > 1 ? mini({ tur: 'aralik', gunler: tl, bugun, deger: (t) => { const x = tnl.get(t); return x ? { alt: x.kucuk, ust: x.buyuk } : null; }, alt: 40, ust: Math.max(160, tn.buyuk) }) : '' }),
-    kutu({ e: 'tahlil', renk: 'tahlil', simge: 'seker', ad: 'Kan tahlili', deger: th ? tarihYaz(th.t, true) : '<span class="sp-ekle">Ekle</span>', alt: th ? esc(tahlilAlt) : 'Üç ayda bir' }),
+      grafik: tn && gunFarki(tn.t, bugun) <= 6 && tl.filter((t) => tnl.has(t)).length > 1 ? mini({ tur: 'aralik', gunler: tl, bugun, deger: (t) => { const x = tnl.get(t); return x ? { alt: x.kucuk, ust: x.buyuk } : null; }, alt: 40, ust: Math.max(160, tn.buyuk) }) : tn ? tansiyonCizim(tn.buyuk, tn.kucuk) : '' }),
+    kutu({ e: 'tahlil', renk: 'tahlil', simge: 'seker', ad: 'Kan tahlili', deger: th ? tarihYaz(th.t, true) : '<span class="sp-ekle">Ekle</span>', alt: th ? esc(tahlilAlt) : 'Üç ayda bir', grafik: tahlilCizim }),
   ];
-  if (kutular.length % 2) bitmis.push(kutu({ e: 'form', renk: 'form', simge: 'ayakta', ad: 'Form testi', deger: fz.ilk ? '<span class="sp-ekle">Başla</span>' : fz.gun ? `${fz.gun}` : 'Zamanı', birim: fz.ilk || !fz.gun ? '' : 'gün sonra', alt: fz.ilk ? '5 dakika sürer' : '' }));
-  else bitmis.push(kutu({ e: 'form', renk: 'form', simge: 'ayakta', genis: true, ad: 'Form testi', deger: fz.ilk ? '<span class="sp-ekle">Başla</span>' : fz.gun ? `${fz.gun}` : 'Zamanı', birim: fz.ilk || !fz.gun ? '' : 'gün sonra', alt: fz.ilk ? '5 dakika sürer' : '' }));
+  // Form testi: sayılan gün kutunun altında dolar (30 günde bir)
+  bitmis.push(kutu({ e: 'form', renk: 'form', simge: 'ayakta', genis: !(kutular.length % 2), ad: 'Form testi', deger: fz.ilk ? '<span class="sp-ekle">Başla</span>' : fz.gun ? `${fz.gun}` : 'Zamanı', birim: fz.ilk || !fz.gun ? '' : 'gün sonra', alt: fz.ilk ? '5 dakika sürer' : '',
+    grafik: fz.ilk ? '' : `<span class="sp-dolan" aria-hidden="true"><i style="width:${Math.max(4, Math.min(100, 100 - (fz.gun / 30) * 100)).toFixed(0)}%"></i></span>` }));
   const nb = !v.nabiz?.length && !s.hcGunluk?.kalp?.length;
   return `<div class="sp-pano">${geceKutusu(s, bugun)}${kutular.join('')}${bitmis.join('')}</div>
     ${saatSatiri(s)}

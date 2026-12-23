@@ -18,11 +18,11 @@ const YAZI = `[...document.querySelectorAll('.sayfa')].at(-1).innerText`;
 test('Ayarlar saat kartından Huawei: önce doğrudan yol, listede yoksa Health Sync; uygulama yüklü değilse Play Store, kapatılan tür istenmez, bağlanınca ilk veri beklenir', { skip: atla }, async () => {
   await t.git(`/?h=${++n}#/daha`);
   const r = await t.js(`${SAHTE(true)} await new Promise((r) => setTimeout(r, 300)); document.querySelector('#icerik [data-e="hc"]').click(); await new Promise((r) => setTimeout(r, 900)); ${BAS}
-    await bas('[data-marka="huawei"]'); const ilk = ${YAZI}; await bas('[data-tamam]'); const iki = ${YAZI}; await bas('[data-yollar]'); const yollar = ${YAZI}; await bas('[data-yol="healthsync"]'); await bas('[data-git]'); await bas('[data-tamam]'); await bas('[data-tamam]');
+    await bas('[data-marka="huawei"]'); const ilk = ${YAZI}; await bas('[data-tamam]'); const iki = ${YAZI}; await bas('[data-yollar]'); const yollar = ${YAZI}; await bas('[data-yol="healthsync"]'); await new Promise((r) => setTimeout(r, 500)); const anlatim = document.querySelector('.sayfa.ny h3')?.textContent; await bas('[data-kapat]'); await new Promise((r) => setTimeout(r, 600)); await bas('[data-git]'); await bas('[data-tamam]'); await bas('[data-tamam]');
     await bas('[data-iste="tansiyon"]'); await bas('[data-izin]'); await new Promise((r) => setTimeout(r, 400));
-    return { ilk, iki, yollar, ac: window.__ac, istek: window.__istek, son: ${YAZI}, hc: store.get().hc.bagli, saat: store.get().profil.saat };`);
+    return { ilk, iki, yollar, anlatim, ac: window.__ac, istek: window.__istek, son: ${YAZI}, hc: store.get().hc.bagli, saat: store.get().profil.saat };`);
   assert.match(r.ilk, /Play Store’da aç/);
-  assert.match(r.iki, /Listede Health Connect yok/); assert.match(r.yollar, /dosya al[\s\S]*birkaç gün[\s\S]*Elle gir[\s\S]*Health Sync ile\s*Ücretli/);
+  assert.match(r.iki, /Listede Health Connect yok/); assert.match(r.yollar, /dosyayla\s*Ücretsiz[\s\S]*Birkaç gün[\s\S]*Elle gir\s*Ücretsiz[\s\S]*Health Sync ile\s*Ücretli/); assert.equal(r.anlatim, 'Health Sync’i kur', 'kart o yolun resimli adımlarını açar');
   assert.equal(r.ac[0].veri, 'market://details?id=nl.appyhapps.healthsync');
   assert.ok(r.istek.read.includes('sleep') && !r.istek.read.includes('bloodPressure'));
   assert.deepEqual(r.istek.write, []);
@@ -68,7 +68,18 @@ test('web’de Apple Watch: dosya ve kestirme yolu açılır; Apple Sağlık dos
     const xml = '<?xml version="1.0"?><HealthData locale="tr_TR"><Record type="HKCategoryTypeIdentifierSleepAnalysis" sourceName="Apple Watch" startDate="' + g(1, '00') + '" endDate="' + g(1, '07') + '" value="HKCategoryValueSleepAnalysisAsleepCore"/><Record type="HKQuantityTypeIdentifierStepCount" sourceName="Apple Watch" unit="count" startDate="' + g(1, '09') + '" endDate="' + g(1, '10') + '" value="4321"/></HealthData>';
     const D = await import('/js/dosyaAl.js'); D.dosyaAlAc('apple', { dosya: new Blob([xml]) }); await new Promise((r) => setTimeout(r, 900)); const ozet = ${YAZI}; await bas('[data-da-ekle]'); await new Promise((r) => setTimeout(r, 500));
     const s = store.get(); return { yazi, ozet, uyku: s.saglikVeri.uyku.at(-1).saat, adim: Object.values(s.gunler).some((x) => x.adim === 4321) };`);
-  assert.match(r.yazi, /Apple Sağlık dosyasını al[\s\S]*Kestirme kur[\s\S]*Elle gir/); assert.match(r.ozet, /gece uyku/);
+  assert.match(r.yazi, /Apple Sağlık dosyasıyla\s*Ücretsiz[\s\S]*Kestirmeyle[\s\S]*Elle gir/); assert.match(r.ozet, /gece uyku/);
   assert.deepEqual([r.uyku, r.adim], [7, true]);
   assert.deepEqual(t.hatalar, []);
+});
+
+test('yol kartları: her marka ve yol çizimli; telefonun sayacı ve dosya resimli adımla açılır; "Dosyam hazır" dosyaya geçer; 360 pikselde taşmaz', { skip: atla }, async () => {
+  await t.boyut(360, 780, 2, true); await t.git(`/?h=${++n}#/daha`);
+  const r = await t.js(`${SAHTE(true)} store.guncelle((s) => { delete s.saatKur; }); const m = await import('/js/saatEkran.js'); m.saatBaglaAc({ sec: true }); const w = (n) => new Promise((r) => setTimeout(r, n)); await w(300); ${BAS}
+    await bas('[data-marka="apple"]'); await w(400); const kendi = document.querySelectorAll('.sayfa.ny').length;
+    const l = [...document.querySelectorAll('.yc-kart')], tasan = [...document.querySelectorAll('.yc-kart, .yc-kart *')].filter((x) => { const q = x.getBoundingClientRect(); return q.right > innerWidth || q.left < 0; }).length + l.filter((x) => x.scrollWidth > x.clientWidth + 1).length;
+    const yollar = l.map((x) => [x.dataset.yol, x.querySelector('svg').childElementCount > 0]);
+    await bas('[data-yol="telefon"]'); await w(500); const tel = document.querySelectorAll('.ny-kart').length; await bas('[data-kapat]'); await w(600);
+    await bas('[data-yol="dosya"]'); await w(500); await bas('[data-ny-hazir]'); await w(700); return { kendi, tasan, yollar, tel, dosya: !!document.querySelector('[data-da-sec]') };`);
+  assert.deepEqual(r, { kendi: 0, tasan: 0, yollar: [['dosya', true], ['kestirme', true], ['telefon', true], ['elle', true]], tel: 2, dosya: true });
 });
