@@ -27,12 +27,17 @@ for (const hiz of hizlar) {
   await js("for (const b of document.querySelectorAll('.sayfa [data-kapat]')) b.click(); await (await import('/js/turkiyeEkran.js')).turkiyeAc(); for (const b of document.querySelectorAll('.tt-varis [data-tt-geri]')) b.click(); return 1;"); await bekle(2500);
   await js("window.__o = { l: [], g: [], on: false }; let s = 0; const f = (z) => { if (__o.on) __o.l.push(z - s); s = z; requestAnimationFrame(f); }; requestAnimationFrame(f); new PerformanceObserver((q) => { if (__o.on) for (const e of q.getEntries()) __o.g.push(e.duration); }).observe({ type: 'longtask' }); return 1;");
   await cdp('Emulation.setCPUThrottlingRate', { rate: hiz }); await bekle(800);
+  const izli = process.argv.includes('--iz'); let izL = [], izBitti = null;
+  if (izli) { t.olaylarDinle('Tracing.dataCollected', (p) => { for (const e of p.value) if (e.ph === 'X' && e.dur) izL.push(e); }); t.olaylarDinle('Tracing.tracingComplete', () => izBitti?.()); }
+  const izBas = async () => { izL = []; await cdp('Tracing.start', { traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline'] }, transferMode: 'ReportEvents' }); };
+  const izSon = async () => { const b = new Promise((r) => { izBitti = r; }); await cdp('Tracing.end'); await b; const m = {}; for (const e of izL) { if (e.name === 'RunTask' || e.name === 'ThreadControllerImpl::RunTask') continue; const q = (m[e.name] ??= [0, 0, 0]); q[0] += e.dur / 1000; q[1]++; q[2] = Math.max(q[2], e.dur / 1000); } yaz('   ' + Object.entries(m).sort((a, b) => b[1][0] - a[1][0]).slice(0, 16).map(([k, q]) => `${k} ${Math.round(q[0])}/${q[1]} (${Math.round(q[2])})`).join(', ')); };
   yaz(`\nİşlemci ${hiz} kat yavaş\n${'hareket'.padEnd(30)}${['kare', 'takılan', 'uzun', 'en uzun', 'kayıp ms', 'uzun iş'].map((x) => x.padStart(9)).join('')}`);
   const T = { kare: 0, takilan: 0, uzun: 0, en: 0, kayip: 0, is: 0 };
   const olc = async (ad, f) => {
-    await js('__o.l = []; __o.g = []; __o.on = true; return 1;'); await f();
+    await js('__o.l = []; __o.g = []; __o.on = true; return 1;'); if (izli) await izBas(); await f();
     const r = await js('__o.on = false; const l = __o.l.slice(1); return { kare: l.length, takilan: l.filter((x) => x > 25).length, uzun: l.filter((x) => x > 50).length, en: Math.round(Math.max(...l)), kayip: Math.round(l.reduce((a, x) => a + Math.max(0, x - 17), 0)), is: __o.g.length };');
     yaz(ad.padEnd(30) + [r.kare, r.takilan, r.uzun, r.en, r.kayip, r.is].map((x) => String(x).padStart(9)).join(''));
+    if (izli) await izSon();
     for (const k of Object.keys(T)) T[k] = k === 'en' ? Math.max(T.en, r.en) : T[k] + r[k]; await bekle(500);
   };
   await olc('sürükle ve süzül', async () => { for (const [a, b] of [[[320, 340], [90, 300]], [[90, 330], [330, 300]], [[200, 400], [230, 230]], [[230, 250], [200, 400]]]) { await hareket(cizik(a, b), 260); await bekle(900); } });

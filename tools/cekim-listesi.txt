@@ -1,2 +1,1 @@
-node tools/turkiye-akicilik.mjs
-node tools/turkiye-harita-cekim.mjs --kare
+node tools/turkiye-akicilik.mjs --hiz=4 --iz
