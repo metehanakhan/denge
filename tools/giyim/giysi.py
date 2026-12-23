@@ -263,7 +263,7 @@ def en_buyuk_parca(bm):
 
 def yumusat(bm, tur, guc=.5, sabit_kenar=True):
     bm.verts.ensure_lookup_table()
-    vs = [v for v in bm.verts if not (sabit_kenar and v.is_boundary)]
+    vs = [v for v in bm.verts if v.link_edges and not (sabit_kenar and v.is_boundary)]
     kom = {v: [e.other_vert(v) for e in v.link_edges] for v in vs}
     for _ in range(tur):
         y = {v: sum((k.co for k in kom[v]), V()) / len(kom[v]) for v in vs}
