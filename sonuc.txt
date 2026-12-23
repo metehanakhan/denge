@@ -1,0 +1,37 @@
+360-130 {"W":360,"H":756,"dpr":3,"yb":"1.3","webview":"113"}
+360-130 Mebran {"once":"kose","simdi":"kose","sure":905,"sag":18,"alt":116}
+360-130 ADIM {"bugun":[],"detay":[],"elle":[]}
+360-130 bugun temiz
+360-130 ogunler temiz
+360-130 vucut temiz
+360-130 daha temiz
+360-130 ilerleme-ozet temiz
+360-130 ilerleme-vucut temiz
+360-130 planim-asamalar temiz
+360-130 planim-bugun temiz
+360-130 porsiyon temiz
+360-130 elle-gir temiz
+360-130 elle-kiloAc temiz
+360-130 elle-suAc temiz
+360-130 yemek-ekle temiz
+360-130 spor temiz
+360-130 mebran-acilis temiz
+360-130 turkiye temiz
+360-130 haftalik-ozet temiz
+360-130 menu-sayfasi temiz
+360-130 hatirlatma temiz
+360-130 ozel-yemek temiz
+360-130 hizli-kalori temiz
+320-130 {"W":320,"H":670,"dpr":3.375,"yb":"1.3","webview":"113"}
+320-130 Mebran {"once":"kose","simdi":"kose","sure":901,"sag":18,"alt":156}
+320-130 ADIM {"bugun":[],"detay":[],"elle":[]}
+360-150 {"W":360,"H":756,"dpr":3,"yb":"1.5","webview":"113"}
+360-150 Mebran {"once":"kose","simdi":"kose","sure":904,"sag":18,"alt":180}
+360-150 ADIM {"bugun":[],"detay":[],"elle":[]}
+360-100 {"W":360,"H":756,"dpr":3,"yb":"1","webview":"113"}
+360-100 Mebran {"once":"kose","simdi":"kose","sure":901,"sag":18,"alt":116}
+360-100 ADIM {"bugun":[],"detay":[],"elle":[]}
+360-200 {"W":360,"H":756,"dpr":3,"yb":"2","webview":"113"}
+360-200 Mebran {"once":"kose","simdi":"kose","sure":903,"sag":18,"alt":116}
+360-200 ADIM {"bugun":[],"detay":[],"elle":[]}
+TOPLAM 0
