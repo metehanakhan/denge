@@ -3195,9 +3195,8 @@ html.olcum-acik body { height: 100vh; height: 100dvh; min-height: 0; overflow: h
 .mb-top-dugme { position: fixed; left: 0; top: 0; z-index: 62; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mb-top-dugme[hidden], body.kurulumda .mb-top-dugme, body.kilitli .mb-top-dugme { display: none; }
 .mb-top-dugme:focus-visible { outline: 2px solid var(--vurgu); outline-offset: 4px; }
-/* Top görünürken sayfa sonu topun üstüne kadar kaydırılabilir: son kartın düğmeleri topun altında kalmaz */
-body:has(.mb-top-dugme:not([hidden])) #icerik { padding-bottom: calc(70px + 12px + var(--alt-guvenli) + 28px + 64px); }
-@media (min-width: 900px) { body:has(.mb-top-dugme:not([hidden])) #icerik { padding-bottom: 104px; } }
+/* Top görünürken sayfa sonu topun üstüne kadar kaydırılabilir: aşağıda body.mb-top-var kuralı. body:has(...) kullanma: sayfanın herhangi
+   bir yerine bir öğe eklenince bütün sayfanın biçimi yeniden hesaplanır, zayıf telefonda her seferinde 2-6 kare takılır */
 /* Açılış turunda topun uğradığı kart bir an parlar */
 #icerik .kart.mb-ziyaret { box-shadow: 0 0 0 1.5px rgb(255 141 106 / .55), 0 10px 30px -12px rgb(255 107 74 / .45); transition: box-shadow 300ms var(--egri); }
 /* Mebran anlatsın (js/mebraAnlat.js): karttaki küçük yüz (görünen 24 px, dokunma alanı 44 px) */
@@ -6016,9 +6015,9 @@ img.resim-yok:is([src*='img/yemek/'], [src*='img/tarif/'], [src*='img/urun/'], [
 .bugun-izgara .kilo-ana .kutu-deger { font-size: 2.75rem; }
 
 .kutu-ikili .kutu-halka { transform: translateX(10px); }
-/* Üst çubuk ve sekmeler sahnenin üstünde saydam; kaydırınca (body.kaydi, js/app.js) sayfanın zemini gelir */
-body:has(.gok):not(.kaydi) .ust-bar, body:has(.gok):not(.kaydi) :is(.ilerleme-sekmeler, .olcum-bolumler) { background: transparent; }
-body:has(.gok):not(.kaydi) .bolumlu:is(.ilerleme-sekmeler *, .olcum-bolumler *) { background: var(--sahne-iz); border-color: transparent; }
+/* Üst çubuk ve sekmeler sahnenin üstünde saydam (body.gok-var, js/app.js); kaydırınca (body.kaydi) sayfanın zemini gelir */
+body.gok-var:not(.kaydi) .ust-bar, body.gok-var:not(.kaydi) :is(.ilerleme-sekmeler, .olcum-bolumler) { background: transparent; }
+body.gok-var:not(.kaydi) .bolumlu:is(.ilerleme-sekmeler *, .olcum-bolumler *) { background: var(--sahne-iz); border-color: transparent; }
 .ust-bar, .ilerleme-sekmeler, .olcum-bolumler { transition: background var(--s-orta) var(--egri); }
 /* İlerleme > Özet: ufuk, kilonun kendi çizgisi */
 :root { --gok-inis: linear-gradient(180deg, #1B1638 0%, #4C2B4C 45%, #A05A36 100%); }
@@ -7090,8 +7089,8 @@ a.sahne-dugme { text-decoration: none; }
 .gok[data-gok="sofra"] { --gok-ust: #1C1230; --gok-sofra: linear-gradient(180deg, #1C1230 0%, #53233C 38%, #A8452F 74%, #E9853A 100%); }
 :root[data-tema="acik"] .gok[data-gok="sofra"] { --gok-ust: #FFF4E4; --gok-sofra: linear-gradient(180deg, #FFF4E4 0%, #FFE3BC 45%, #FFC987 80%, #FFB566 100%); }
 .gok[data-gok="sofra"]::before { background: var(--gok-sofra) bottom / 100% calc(100% - 210px) no-repeat, var(--gok-ust); }
-body:has(.gok):not(.kaydi) .gun-seridi .gs-gun:not([aria-current="date"]) { border-color: transparent; background: var(--sahne-iz); color: var(--sahne-yazi); }
-body:has(.gok):not(.kaydi) .gun-seridi .gs-gun:not([aria-current="date"]) span { color: var(--sahne-soluk); }
+body.gok-var:not(.kaydi) .gun-seridi .gs-gun:not([aria-current="date"]) { border-color: transparent; background: var(--sahne-iz); color: var(--sahne-yazi); }
+body.gok-var:not(.kaydi) .gun-seridi .gs-gun:not([aria-current="date"]) span { color: var(--sahne-soluk); }
 .gun-seridi { position: relative; z-index: 1; }
 :root .kart.ogun-ozet { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
 .os-sahne { padding: 4px 0 26px; margin-bottom: 16px; }

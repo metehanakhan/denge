@@ -1,5 +1,6 @@
 // Adımlarınla Türkiye turu: yollar, sayaç, varış, damga ve yeni yol (js/turkiyeRota.js); veri ve pasaport bütünlüğü.
 import test from 'node:test';
+import { readdirSync, readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 const depo = {};
 globalThis.localStorage ??= { getItem: (k) => (k in depo ? depo[k] : null), setItem: (k, v) => { depo[k] = String(v); }, removeItem: (k) => { delete depo[k]; } };
@@ -112,4 +113,9 @@ test('atıf uygulamanın içinde: kaynaklar sayfası il sınırlarının sahibin
   const { readFileSync } = await import('node:fs');
   const k = readFileSync(new URL('../js/yemekGorsel.js', import.meta.url), 'utf8').split('export async function fotoKaynaklariAc')[1].split('\n}\n')[0];
   for (const x of ['https://github.com/alpers/Turkey-Maps-GeoJSON', "'Apache License 2.0')}, değiştirildi"]) assert.ok(k.includes(x), x);
+});
+test('akıcılık: body:has(...) yok; harita ve hikâyede yalnız transform ve opacity hareketi', () => {
+  // body:has: sayfanın herhangi bir yerine öğe eklenince bütün sayfanın biçimi yeniden hesaplanıyordu (4 kat yavaş işlemcide 50-100 ms)
+  for (const f of readdirSync('css').filter((x) => x.endsWith('.css'))) assert.ok(!/(^|[\s,{}])(body|html|:root)[^\s,{}]*:has\(/m.test(readFileSync(`css/${f}`, 'utf8').replace(/\/\*[^]*?\*\//g, '')), f);
+  const g = readFileSync('css/turkiyeGezinti.css', 'utf8'); assert.ok(!/clip-path|transition: (left|top|width|height)/.test(g), 'yalnız transform ve opacity');
 });
