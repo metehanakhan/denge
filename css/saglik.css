@@ -161,5 +161,6 @@ button.sp-kutu:active { transform: scale(.98); }
 .ny-sayac { position: relative; display: grid; place-items: center; width: 132px; height: 132px; margin: 6px auto 0; } .ny-sayac svg { position: absolute; inset: 0; } .ny-sayac circle { fill: none; stroke: rgb(127 135 155 / .3); stroke-width: 13; stroke-linecap: round; } .ny-sayac circle + circle { stroke: var(--ny); } .ny-sayac b { font-size: 1.625rem; font-weight: 700; letter-spacing: -.03em; }
 .yc-kart:only-child { display: grid; grid-template-columns: minmax(0, 48%) minmax(0, 1fr); align-items: center; gap: 14px; } .yc-kart.ilk:only-child svg { height: 104px; } .yc-kart.ilk:only-child b { font-size: 1.1875rem; }
 .tel-oneri { position: relative; } .tel-oneri .yc-kart { padding-right: 44px; } .tel-oneri > .ikon-dugme { position: absolute; right: 4px; top: 4px; width: 44px; height: 44px; background: none; color: #F2F4F8; } :root[data-tema="acik"] .tel-oneri > .ikon-dugme { color: #14201B; }
-[data-tel-yer]:not(:empty) { margin-bottom: 12px; } .as-adim .tel-oneri { margin-bottom: 14px; }
+[data-tel-yer]:not(:empty) { margin-bottom: 12px; } .kutu-not svg { flex: none; }
 .kuvvet-kart .ikili-eylem > .dugme { font-size: min(1rem, 4.1vw / var(--yb)); }
+.sp-deger, .ol-deger, .saglik-sayfa .sg-hero .g-deger { column-gap: 5px; } :root .sayfa .sg-hero .g-deger small, .sp-deger small, .ol-deger small { margin-left: 0; } .sp-kutu.genis .sp-deger small { margin: 0 .25em 0 0; } .sp-kutu.genis .sp-deger { column-gap: 0; }

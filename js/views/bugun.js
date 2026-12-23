@@ -90,7 +90,7 @@ function adimKutusu(tarih = anahtar()) {
   // 118/adim: elle girilmiş günde Health Connect farklı sayıyorsa ikisi de görünür, tek dokunuşla onunkine geçilir
   const hcFarkli = adim && /^elle/i.test(kaynak || '') && g?.adimHc > 0 && g.adimHc !== adim;
   if (hcFarkli) alt = `<span class="kutu-not">Elle girdin,<wbr> Health&nbsp;Connect&nbsp;${sayi(g.adimHc)}</span><button class="kutu-eylem" data-adim-hc>Onu kullan</button>`;
-  else if (adim) alt = `${/^elle/i.test(kaynak) ? '' : `<span class="kutu-not">${SAAT_SVG}${esc(kaynak)}</span>`}${kcal ? `<span class="kutu-not">yürüyüşten ${sayi(kcal)} kcal</span>` : ''}`;
+  else if (adim) alt = `${/^elle/i.test(kaynak) ? '' : `<span class="kutu-not">${SAAT_SVG}${esc(kaynak)}</span>`}${kcal && !/sonrası$/.test(kaynak) ? `<span class="kutu-not">yürüyüşten ${sayi(kcal)} kcal</span>` : ''}`;
   // Web'de Health Connect yok: "Saatini bağla" yerine "telefonda kendiliğinden gelir" notu ve elle giriş
   else if (saatSecili && !bagli && hcDestek()) alt = `<button class="kutu-eylem" data-hikaye="rehber-saat">${SAAT_SVG}Saatini bağla</button>`;
   else alt = `<span class="kutu-not">${adimBosNotu(s)}</span><button class="kutu-eylem" data-adim-gir>Elle gir</button>`;

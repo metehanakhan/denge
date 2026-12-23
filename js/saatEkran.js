@@ -61,7 +61,7 @@ const SORUN = {
   apk: { baslik: 'Telefon uygulaması gerekir', metin: 'Saat verisi kendiliğinden yalnız Kiloa’nın Android uygulamasına gelir. Burada elle yazabilirsin.', dugmeler: [['Elle gir', 'data-elle-gir']] },
   yok: { baslik: 'Health Connect kurulu değil', metin: 'Saat verisini telefonda o tutar. Play Store’dan kur, sonra buraya dön.', dugmeler: [['Play Store’da aç', 'data-git="hcYukle"'], ['Kurdum', 'data-izin']] },
   guncelle: { baslik: 'Health Connect eski', metin: 'Play Store’dan güncelle, sonra buraya dön.', dugmeler: [['Play Store’da aç', 'data-git="hcYukle"'], ['Güncelledim', 'data-izin']] },
-  red: { baslik: 'İzin verilmedi', metin: 'Sorun değil, elle yazmaya devam edebilirsin. Fikrin değişirse izin penceresinde en az Adım’ı aç.', dugmeler: [['Yeniden sor', 'data-izin'], ['Elle gir', 'data-elle-gir']] },
+  red: { baslik: 'İzin verilmedi', metin: 'İzin penceresinde en az Adım’ı aç.', dugmeler: [['Yeniden sor', 'data-izin'], ['Elle gir', 'data-elle-gir']] },
   // Android iki retten sonra pencereyi göstermez: ayardan açılır, dönünce kendiliğinden görülür
   ayar: { baslik: 'İzni ayardan aç', metin: 'Android artık sormuyor. Açılan sayfada Kiloa’yı seç, izinleri aç ve geri dön.', dugmeler: [['Ayarı aç', 'data-git="hcAyar"'], ['Açtım', 'data-bak']] },
   telRed: { baslik: 'İzin verilmedi', metin: 'Adımı saymak için “Fiziksel aktivite” izni gerekir. Ayarlar › İzinler’den açabilirsin.', dugmeler: [['Ayarı aç', 'data-git="uygulama"'], ['Yeniden dene', 'data-telefon'], ['Elle gir', 'data-elle-gir']] },

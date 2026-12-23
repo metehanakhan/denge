@@ -57,7 +57,7 @@ export const ANLATIM = {
     { b: 'Sorunca izin ver', a: '', uyg: 'Kiloa', tur: 'secim', l: ['İzin ver', 'İzin verme'], h: 0, eylem: { ad: 'Saymaya başla', yol: 'telefon' } },
   ],
   'apple:kestirme': () => (KESTIRME.url ? ANLATIM.apple() : [
-    { b: 'Kiloa kestirmesini bir kez kur', a: 'Kurması uzun, adımları sırayla göstereceğiz.', uyg: 'Kestirmeler', tur: 'liste', l: ['', 'Kiloa', ''], h: 1 },
+    { b: 'Kiloa kestirmesini bir kez kur', a: 'Kurulum bir kez yapılır.', uyg: 'Kestirmeler', tur: 'liste', l: ['', 'Kiloa', ''], h: 1 },
     { b: 'Her gün kestirmeye dokun', a: 'Verin panoya kopyalanır.', uyg: 'Kestirmeler', tur: 'dugme', l: ['Kiloa'] },
     { b: 'Kiloa’da Yapıştır’a dokun', a: 'iPhone sorunca İzin Ver’i seç.', uyg: 'Kiloa', tur: 'dugme', l: ['Yapıştır'], eylem: { ad: 'Kuruluma geç', yol: 'kestirme' } },
   ]),

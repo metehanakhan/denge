@@ -165,7 +165,7 @@ export const hcHataKaydi = (e) => ({ hata: hcHataMetni(e), ayrinti: `${e?.code ?
 export function adimBosNotu(s, destek = hcDestek()) {
   if (!destek) return 'Telefon uygulamasında kendiliğinden gelir';
   if (s.saatKur?.telBas || (s.telAdim?.acik && !s.hc?.bagli)) return 'Telefonun sayıyor, henüz adım yok';
-  if (!s.hc?.bagli) return 'Health Connect bağlı değil';
+  if (!s.hc?.bagli) return 'Henüz adım yok';
   if (s.hc.durum?.hazir === false) return /update/i.test(s.hc.durum.neden || '') ? 'Health Connect güncellenmeli' : 'Health Connect kullanılamıyor';
   if (s.hc.tani?.adim?.izinYok || (Array.isArray(s.hc.izin) && !s.hc.izin.includes('steps'))) return 'Adım izni verilmedi';
   if (s.hc.tani?.adim?.hata) return 'Adım okunamadı';
