@@ -5,7 +5,7 @@ import { store, anahtar } from './store.js';
 import { esc, sayi, ondalik, ikon, azHareket, titret } from './ui.js';
 import { kat, stilEkle, ustteMi } from './katman.js';
 import { YOLLAR, turDurumu, durak, durakAdi, yolBul, yonelme } from './turkiyeRota.js';
-import { sahne, altRenk } from './turkiyeCizim.js';
+import { sahneAdresi, altRenk } from './turkiyeCizim.js';
 import { GEZI_IL, GEZI_YER } from './turkiyeGeziYer.js';
 import { geziYukle } from './turkiyeGezi.js';
 import { sehirDurumu } from './turkiyeGeziHesap.js';
@@ -23,17 +23,22 @@ export function hikayeSayfalari(s, k, bugun = anahtar()) {
   if (g) for (const y of sehirDurumu(s, +k).yerler) l.push({ d: GEZI_YER[y.id], ad: GEZI_YER[y.id].ad, durum: y.tarih ? `${tarihYaz(y.tarih)} tarihinde gezdin` : damga && y.kalan ? `${kmYaz(y.kalan)} km sonra burada olacaksın` : damga ? 'Sıradaki yerlerden biri' : `${yonelme(x.ad)} varınca açılır`, cumle: GEZI_YER[y.id].cumle || '', geldin: !!y.tarih });
   return l;
 }
+// Sahne resmi: tek <img>; çözülünce hazırdır. Parmak haritadaki resme değince (hikayeIsit) önceden başlar
+const isinan = new Map();
+const resim = (d) => { const img = new Image(); img.className = 'tt-sahne'; img.alt = ''; img.draggable = false; img.src = sahneAdresi(d, 'hikaye'); return { img, hazir: img.decode().catch(() => {}) }; };
+export function hikayeIsit(k) { const a = String(k); if (isinan.has(a) || !durak(k)) return; isinan.clear(); isinan.set(a, resim(durak(k))); }
+
 /**
  * @param {string|number} k il plakası ya da 'tuz'
  * @param {{ kutu?: {left:number,top:number,width:number,height:number}|null, nereye?: (il: string) => DOMRect|null, onKapat?: () => void }} o
  *   kutu: dokunulan resmin yeri (oradan büyür); nereye: kapanırken o ilin resmi ekrandaysa yeri (oraya küçülür)
  */
 export async function hikayeAc(k, { kutu = null, nereye, onKapat } = {}) {
-  await stilEkle('turkiyeGezinti');
+  hikayeIsit(k); await Promise.all([stilEkle('turkiyeGezinti'), Promise.race([isinan.get(String(k))?.hazir, new Promise((ok) => { setTimeout(ok, 400); })])]);
   const s = store.get(), t = turDurumu(s, anahtar()), yol = t ? yolBul(t.yol.id) : null, sira = yol?.d.some((q) => String(q) === String(k)) ? yol.d.map(String) : [String(k)];
   let il = String(k), n = 0, on = null, cubuk = null, gecis = null, istek = 0, tutuyor = false, durdu = false, bitti = false, isler = [];
   const kucuk = (q) => { if (q) el.style.setProperty('--kucuk', `translate(${(q.left + q.width / 2 - innerWidth / 2).toFixed(1)}px,${(q.top + q.height / 2 - innerHeight / 2).toFixed(1)}px) scale(${Math.max(0.06, q.width / innerWidth).toFixed(4)})`); };
-  const kt = kat({ ad: durakAdi(durak(k).plaka ?? k, yol), baslik: ' ', sinif: 'tt-hk', sonme: 280, ic: '<div class="tt-hk-serit" aria-hidden="true"></div><div class="tt-hk-alan" tabindex="0" role="group" aria-roledescription="hikâye"></div><p class="sr-only" aria-live="polite" data-duyuru></p>',
+  const kt = kat({ ad: durakAdi(durak(k).plaka ?? k, yol), baslik: ' ', sinif: 'tt-hk', sonme: 280, sakin: 480, ic: '<div class="tt-hk-serit" aria-hidden="true"></div><div class="tt-hk-alan" tabindex="0" role="group" aria-roledescription="hikâye"></div><p class="sr-only" aria-live="polite" data-duyuru></p>',
     onKapat: () => { bitti = true; cubuk?.cancel(); isler.forEach(clearTimeout); document.removeEventListener('visibilitychange', cubukDurumu); kucuk(nereye?.(il) || kutu); el.style.transform = ''; onKapat?.(); } });
   const el = kt.el, alan = el.querySelector('.tt-hk-alan'), serit = el.querySelector('.tt-hk-serit'), baslik = el.querySelector('.tt-bas h2');
   kucuk(kutu);
@@ -42,13 +47,16 @@ export async function hikayeAc(k, { kutu = null, nereye, onKapat } = {}) {
   const listeler = new Map(), sayfa = new Map(), hazirIl = new Set();
   const liste = (i) => { if (!listeler.has(i)) listeler.set(i, hikayeSayfalari(store.get(), i)); return listeler.get(i); };
   const komsu = (i, m, y) => { if (m + y >= 0 && m + y < liste(i).length) return [i, m + y]; const j = sira[sira.indexOf(i) + y]; return j == null ? null : [j, y < 0 ? liste(j).length - 1 : 0]; };
-  const sayfaHtml = (p) => `${sahne(p.d, 'hikaye')}<div class="tt-hk-yazi"><h1 class="karsilama">${esc(p.ad)}</h1><p class="bir">${p.geldin ? `<i>${ikon('tamam')}</i>` : ''}${esc(p.durum)}</p>${p.cumle ? `<p class="iki">${esc(p.cumle)}</p>` : ''}</div>`;
+  const sayfaHtml = (p) => `<div class="tt-hk-yazi"><h1 class="karsilama">${esc(p.ad)}</h1><p class="bir">${p.geldin ? `<i>${ikon('tamam')}</i>` : ''}${esc(p.durum)}</p>${p.cumle ? `<p class="iki">${esc(p.cumle)}</p>` : ''}</div>`;
   function hazirla(q) { // gezi yerlerinin çizim dosyası önce iner; sayfa ancak resmiyle birlikte görünür
     if (!q) return null; const [i, m] = q, a = `${i}:${m}`; let p = sayfa.get(a); if (p) return p;
-    const e = document.createElement('article'); e.className = 'tt-hk-s'; e.setAttribute('inert', '');
+    const e = document.createElement('article'); e.className = 'tt-hk-s'; e.setAttribute('aria-hidden', 'true');
     p = { e, il: i, n: m, dolu: false }; sayfa.set(a, p); alan.append(e);
-    const ciz = () => { if (bitti) return; const x = liste(i)[m]; e.style.setProperty('--tt-alt-renk', altRenk(x.d)); e.innerHTML = sayfaHtml(x); p.dolu = true; };
-    if (!m || hazirIl.has(i)) ciz(); else p.bekle = geziYukle([i]).then((tamam) => { if (tamam) hazirIl.add(i); ciz(); });
+    const ciz = () => { // resim çözülmeden sayfa hazır sayılmaz: boş sayfa görünmez
+      if (bitti) return null; const x = liste(i)[m], r = (!m && isinan.get(i)) || resim(x.d); if (!m) isinan.delete(i);
+      e.style.setProperty('--tt-alt-renk', altRenk(x.d)); e.innerHTML = sayfaHtml(x); e.prepend(r.img); return r.hazir.then(() => { p.dolu = true; });
+    };
+    p.bekle = !m || hazirIl.has(i) ? ciz() : geziYukle([i]).then((tamam) => { if (tamam) hazirIl.add(i); return ciz(); });
     return p;
   }
   const sonra = (f, ms) => { const no = setTimeout(() => { isler = isler.filter((x) => x !== no); if (bitti) return; if (globalThis.requestIdleCallback) requestIdleCallback(() => { if (!bitti) f(); }, { timeout: 300 }); else f(); }, ms); isler.push(no); };
@@ -76,7 +84,7 @@ export async function hikayeAc(k, { kutu = null, nereye, onKapat } = {}) {
   function yaz(p) {
     const yeniIl = p.il !== il || !serit.dataset.il; il = p.il; n = p.n; const l = liste(il), x = l[n];
     if (yeniIl) { serit.dataset.il = il; baslik.textContent = durakAdi(durak(il).plaka ?? il, yol); serit.innerHTML = l.length > 1 ? l.map(() => '<i><b></b></i>').join('') : ''; serit.classList.toggle('cok', l.length > 14); }
-    for (const q of sayfa.values()) { q.e.classList.toggle('acik', q === p); q.e.toggleAttribute('inert', q !== p); }
+    for (const q of sayfa.values()) { q.e.classList.toggle('acik', q === p); q.e.setAttribute('aria-hidden', String(q !== p)); }
     el.style.backgroundColor = altRenk(x.d);
     el.querySelector('[data-duyuru]').textContent = `${baslik.textContent}. ${x.ad}. ${x.durum}. ${x.cumle}${l.length > 1 ? ` ${n + 1}/${l.length}` : ''}`;
     cubukKur();
@@ -85,7 +93,7 @@ export async function hikayeAc(k, { kutu = null, nereye, onKapat } = {}) {
   /** Öndeki sayfa kalkar, alttaki görünür. kay: parmakla çekildiyse gittiği yöne kayar (-1 sol, 1 sağ), yoksa söner */
   async function gec(q, { kay = 0, x = 0, hiz = 0 } = {}) {
     bitir(); const no = ++istek, y = hazirla(q); if (!y || y === on) return;
-    if (!y.dolu) { await y.bekle; if (bitti || no !== istek) return; }
+    if (!y.dolu && on) { await y.bekle; if (bitti || no !== istek) return; } // ilk sayfanın resmi açılıştan önce beklendi
     const eski = on; on = y; yaz(y);
     if (!eski || azHareket()) { eski?.e.classList.remove('on'); if (eski) eski.e.style.transform = ''; y.e.classList.add('on'); y.e.classList.remove('arka'); komsulariKur(eski ? 60 : 460); return; }
     arkaya(y); const w = alan.clientWidth;

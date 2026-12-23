@@ -53,11 +53,10 @@ export function zeminIc(kapali, acik, u, kal) {
   const kat = (l, w, ys, y, s) => (l.length ? `<g data-z="${s ? 'acik' : 'kapali'}" stroke-width="${n0(w * u)}">${ys.map((x) => `<g ${t(x)}>${kenar(l)}</g>`).join('')}<g${y ? ` ${t(y)}` : ''}>${yuz(l, s)}</g></g>` : '');
   return `<g data-z="kiyi">${KIYI.map((w, i) => `<path class="tt-kiyi k${i}" d="${butun}" stroke-width="${n0(w * 2 * u)}"/>`).join('')}<path class="tt-golge" d="${butun}" ${t(q.golge)}/></g>` + kat(kapali, 0.9, q.kapali, 0, '') + kat(acik, 1.2, q.acik, q.yuz, ' gecti');
 }
-export function zeminAyarla(el, u, kal = 5) {
+export function zeminAyarla(el, u, kal = 5) { // çizgi kalınlıkları css'te ekran pikselidir (vector-effect), yalnız kaymalar değişir
   const q = kayma(u, kal), t = (e, y) => e.setAttribute('transform', `translate(0 ${y.toFixed(1)})`);
   for (const g of el.children) {
-    if (g.dataset.z === 'kiyi') KIYI.forEach((w, i) => g.children[i].setAttribute('stroke-width', (w * 2 * u).toFixed(1))), t(g.children[3], q.golge);
-    else { const a = g.dataset.z === 'acik'; g.setAttribute('stroke-width', ((a ? 1.2 : 0.9) * u).toFixed(1)); q[g.dataset.z].forEach((y, i) => t(g.children[i], y)); if (a) t(g.children[3], q.yuz); }
+    if (g.dataset.z === 'kiyi') t(g.children[3], q.golge); else { q[g.dataset.z].forEach((y, i) => t(g.children[i], y)); if (g.dataset.z === 'acik') t(g.children[3], q.yuz); }
   }
 }
 

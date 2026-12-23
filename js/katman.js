@@ -7,14 +7,15 @@ export const stilEkle = (ad) => (stiller[ad] ??= new Promise((ok) => {
   l.onload = l.onerror = () => ok(); document.head.append(l); setTimeout(ok, 2500);
 }));
 
-// ---------- Tam ekran katman: geri tuşu, odak, Esc
+// ---------- Tam ekran katman: geri tuşu, odak, Esc. sonme: kapanma süresi; sakin: alttaki katman bu kadar ms sonra (açılış ve kapanış hareketi bitince) devre dışı kalır ya da geri gelir, hareket takılmasın
 const acikKatlar = [];
-export function kat({ ad, sinif = '', ic, sag = '', onKapat, baslik = ad, sonme = 230 }) {
+export function kat({ ad, sinif = '', ic, sag = '', onKapat, baslik = ad, sonme = 230, sakin = 0 }) {
   const once = document.activeElement, el = document.createElement('section');
   el.className = `tt-kat ${sinif}`; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', ad);
   el.innerHTML = `<header class="tt-bas"><button type="button" class="tt-dg" data-tt-geri aria-label="Geri">${ikon('sol')}</button><h2>${esc(baslik)}</h2>${sag || '<span></span>'}</header>${ic}`;
   const ustteki = acikKatlar.at(-1);
-  ustteki?.el.setAttribute('inert', '');
+  let sakinle = 0;
+  if (sakin) sakinle = setTimeout(() => { if (!bitti) ustteki?.el.setAttribute('inert', ''); }, sakin); else ustteki?.el.setAttribute('inert', '');
   document.body.append(el); document.body.classList.add('kilitli');
   let bitti = false;
   const birak = katmanEkle((t) => kapat(t === true));
@@ -23,7 +24,7 @@ export function kat({ ad, sinif = '', ic, sag = '', onKapat, baslik = ad, sonme 
     birak(gecmisten === true); document.removeEventListener('keydown', tus, true);
     acikKatlar.splice(acikKatlar.indexOf(kayit), 1);
     el.classList.add('kapaniyor'); setTimeout(() => el.remove(), azHareket() ? 0 : sonme);
-    ustteki?.el.removeAttribute('inert');
+    clearTimeout(sakinle); if (sakin) setTimeout(() => { if (acikKatlar.at(-1) === ustteki) ustteki?.el.removeAttribute('inert'); }, sonme + 40); else ustteki?.el.removeAttribute('inert');
     if (!acikKatlar.length && !document.querySelector('.sayfa-arka')) document.body.classList.remove('kilitli');
     onKapat?.(); once?.focus?.({ preventScroll: true });
   }
