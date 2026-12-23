@@ -129,7 +129,7 @@ test('C6: hareket halkası adım yüzdesini gösterir ("%88"); kcal ikincil sat�
   const kutu = parca(h, 'class="kutu kutu-adim"');
   const g = store.get().gunler[anahtar()];
   assert.match(kutu, new RegExp(`class="kh-yazi"[^>]*>${bugun.adimYuzdesi(g.adim, calc.adimHedefi(anahtar()).hedef)}<`));
-  assert.match(kutu, /kcal hareket/);
+  assert.match(kutu, /yürüyüşten [\d.]+ kcal/); assert.doesNotMatch(kutu, /hedefin/, 'hedefe eklenen pay yalnız göstergede');
   // K3: değer Su gibi tek satır "4.380 / 5.000" (birim başlıkta; ekran okuyucuya "adım")
   assert.match(kutu, new RegExp(`class="kutu-deger kutu-adim-deger">${ui.sayi(g.adim).replace('.', '\\.')}<wbr><span class="birim">/ [\\d.]+</span><span class="gizli-metin"> adım</span>`));
 });

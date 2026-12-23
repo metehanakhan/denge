@@ -32,7 +32,7 @@ const metinler = {
       : [`${ad} için henüz öğün yok.`, 'Yazdıkça yediklerinin toplamı burada birikir.', DOKTOR];
     if (ogrenmeHaftasi(gun, s)) return [t.kayit ? `${ad} ${kcal(t.k)} yazdın.` : 'Öğünlerini yazdıkça toplamı burada birikir.', 'İlk hafta yalnız yazıyoruz, sınır yok.', 'Günlük hedefin ikinci haftada başlıyor.'];
     const hedef = gunHedefi(gun, pl), kalan = Math.round(hedef) - Math.round(t.k), ek = hareketEki(gun, pl).kcal;
-    const nereden = ek ? `Hedefin ${kcal(hedef)}; bunun ${sayi(ek)} kadarı hareketinden geldi.` : `Hedefin ${kcal(hedef)}; tartıların geldikçe onu güncel tutuyorum.`;
+    const nereden = ek ? `Hedefin ${kcal(hedef)}; ${sayi(ek)} kadarı hareket payın. Yaktığının yalnız bir kısmını eklerim, tahminler çoğu zaman yüksek çıkar.` : `Hedefin ${kcal(hedef)}; tartıların geldikçe onu güncel tutuyorum.`;
     if (!t.kayit) return [`${ad} için henüz öğün yok, günün tamamı duruyor.`, nereden, 'İlk öğününü yazınca kalanı burada görürsün.'];
     if (kalan < 0) return [`${ad} hedefinin ${kcal(-kalan)} üstündesin.`, 'Tek gün tabloyu değiştirmez.', 'Sonraki öğünde her zamanki düzenine dön, aç kalma.'];
     return [`${ad} ${kcal(t.k)} yedin, ${kcal(kalan)} yerin ${gun === bugun ? 'var' : 'kalmış'}.`, nereden];

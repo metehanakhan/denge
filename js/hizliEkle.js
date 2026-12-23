@@ -39,7 +39,7 @@ export function kisayolBilgisi(tarih, s = store.get()) {
       resim: `<img class="hz-tabak" src="img/tarif/k/${OGUN_TABAGI[ogunTahmin()] || OGUN_TABAGI.ogle}.webp" alt="" width="150" height="150">` },
     su: { yazi: `${ondalik(t.su / 1000)}${suH > 0 ? ` / ${ondalik(suH / 1000)}` : ''} L`, resim: `<span class="hz-hap" aria-hidden="true">+${sayi(bardak)} ml</span>`, dol: suH > 0 ? Math.min(1, t.su / suH) : 0 },
     tarti: { yazi: kg && (bugunKg || !kayit) ? `${bugunKg ? '' : 'Son '}${ondalik(kg)} kg` : 'Tartını yaz', resim: kayit ? '' : tartiCizgisi(sonKg.map((x) => x.kg)) },
-    egzersiz: { yazi: t.yakilan ? `Bugün ${sayi(t.yakilan)} kcal` : 'Yürüyüş, spor',
+    egzersiz: { yazi: t.yakilan ? `Toplam ${sayi(t.yakilan)} kcal` : 'Yürüyüş, spor',
       resim: ust ? adimTepesi(adimlar.map((a) => a / ust)) : '' },
     olcu: { yazi: bel ? `Bel ${ondalik(bel)} cm` : 'Bel, karın, kalça', resim: `<span class="hz-mezura" aria-hidden="true">${'<i></i>'.repeat(11)}</span>` },
     beden: { yazi: 'Bedenini bul', resim: '<span class="hz-harf" aria-hidden="true"><i>S</i><i>M</i><i>L</i></span>' },

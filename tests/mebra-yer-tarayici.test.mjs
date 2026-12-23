@@ -39,12 +39,26 @@ test('sohbet: büyük top kaydırınca ve klavye açılınca başlığa geçer, 
   o = await olc(); assert.ok(o.boy > 80 && o.icinde, 'klavye kapanınca: ' + JSON.stringify(o));
 });
 
-test('%130 yazıda köşede duran top düğmenin ve sayının üstünde kalmaz; normal yazıda köşenin yeri değişmez', { skip: atla, timeout: 90000 }, async () => {
+test('köşede duran top düğmenin üstünde kalmaz (%100 ve %130)', { skip: atla, timeout: 90000 }, async () => {
   await t.boyut(412, 915, 1);
   const olc = async (yazi) => { await git('/?m=' + yazi + '#/bugun'); return js(`${T} document.documentElement.style.fontSize = '${yazi}%'; for (let i = 0; i < 140 && T.T.durum !== 'kose'; i++) await W(100); await W(1800); for (let i = 0; i < 30 && T.T.durum !== 'kose'; i++) await W(100);
     const m = document.querySelector('.mb-top').getBoundingClientRect(), a = document.querySelector('.alt-menu').getBoundingClientRect(), x = m.x + m.width / 2, y = m.y + m.height / 2;
     const altta = [...document.querySelectorAll('#icerik button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width >= 20 && r.width <= 220 && r.height >= 20 && r.height <= 76 && r.top < a.top - 4 && Math.hypot(x - Math.max(r.left, Math.min(r.right, x)), y - Math.max(r.top, Math.min(r.bottom, y))) < 26; }).map((e) => e.getAttribute('aria-label') || e.textContent.trim());
     return { bosluk: Math.round(a.top - m.bottom), altta, durum: T.T.durum };`); };
   const b = await olc(130); assert.deepEqual(b.altta, [], JSON.stringify(b));
-  const n = await olc(100); assert.ok(Math.abs(n.bosluk - 14) <= 1, JSON.stringify(n));
+  const n = await olc(100); assert.deepEqual(n.altta, [], JSON.stringify(n)); assert.ok(n.bosluk >= 13, JSON.stringify(n));
+});
+
+test('kaydırınca duran top hiçbir düğmeyi kapatmaz: beş ekran, beş kaydırma yeri', { skip: atla, timeout: 110000 }, async () => {
+  await t.boyut(394, 875, 1); const kotu = []; let kaydi = 0;
+  for (const rota of ['bugun', 'ogunler', 'ilerleme', 'vucut', 'daha']) {
+    await git(`/?k=${rota}#/${rota}`);
+    const l = await js(`${T} for (let i = 0; i < 140 && T.T.durum !== 'kose'; i++) await W(100); const c = [], S = document.scrollingElement;
+      for (const o of [0, .25, .5, .75, 1]) { scrollTo(0, (S.scrollHeight - innerHeight) * o); await W(1500); for (let i = 0; i < 30 && (T.T.durum !== 'kose' || T.T.mesgul); i++) await W(100);
+        const m = document.querySelector('.mb-top').getBoundingClientRect(), a = document.querySelector('.alt-menu').getBoundingClientRect(), x = m.x + m.width / 2, y = m.y + m.height / 2;
+        const alt = [...document.querySelectorAll('#icerik :is(button, a[href], input, select, [role="button"])')].filter((e) => { const r = e.getBoundingClientRect(); return r.width >= 20 && r.width <= 220 && r.height >= 20 && r.height <= 76 && r.top < a.top - 4 && Math.hypot(x - Math.max(r.left, Math.min(r.right, x)), y - Math.max(r.top, Math.min(r.bottom, y))) < 26; }).map((e) => e.getAttribute('aria-label') || e.textContent.trim().slice(0, 30));
+        c.push({ o, bosluk: Math.round(a.top - m.bottom), alt }); } return c;`);
+    for (const x of l) { if (x.alt.length) kotu.push({ rota, ...x }); if (x.bosluk > 20) kaydi++; }
+  }
+  assert.deepEqual(kotu, []); assert.ok(kaydi > 0, 'en az bir yerde top gerçekten kaydı');
 });

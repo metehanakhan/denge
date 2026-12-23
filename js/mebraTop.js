@@ -56,16 +56,16 @@ export function kose() {
   if (!r || !r.height) return { x: W - BOY - 24, y: H - BOY - 24 - kayma, s: 1 };
   return { x: Math.min(W - BOY - 18, r.right - BOY - 6), y: r.top - BOY - 14 - kayma, s: 1 };
 }
-// Büyük yazıda köşe (yukarı doğru, px): altta düğme ya da sayı kalıyorsa top aynı kenarda boş yere kadar kayar.
-// Normal yazıda her zaman 0'dır; köşenin yeri değişmez.
+// Köşe (yukarı doğru, px): altta düğme kalıyorsa top aynı kenarda boş yere kadar kayar, boşalınca köşeye döner
+// (23 Aralık 2026: her yazı boyutunda; top dururken hiçbir düğmeyi kapatmaz). Büyük yazıda sayılardan da kaçar.
 let kayma = 0;
-export const KAYMA_UST = 200;
-/** taban: kaymasız köşe; engeller: düğme ve sayı kutuları. Şimdiki yer hâlâ boşsa korunur (titremesin); yer yoksa 0 */
-export function kaymaBul(taban, engeller, simdiki = 0) {
+export const KAYMA_UST = 320;
+/** taban: kaymasız köşe; engeller: düğme ve sayı kutuları. Şimdiki yer hâlâ boşsa korunur (titremesin); yer yoksa `yok` */
+export function kaymaBul(taban, engeller, simdiki = 0, yok = 0) {
   const bos = (k, pay = 2) => !topDegerMi({ ...taban, y: taban.y - k }, engeller, pay);
   if (bos(0)) return 0; if (simdiki && bos(simdiki, -2)) return simdiki;
   for (const pay of [2, -2]) for (let k = 4; k <= KAYMA_UST; k += 4) if (bos(k, pay)) return k; // dar yerde kıl payı sığana razı
-  return 0;
+  return yok;
 }
 let yaziOlc = null;
 // Yazı telefon ayarından büyütülmüş mü: aynı yazı sayfada ve (ayardan etkilenmeyen) tuvalde ölçülür
@@ -80,15 +80,21 @@ function buyukYazi() {
   }
   yaziOlc = { t: simdi(), b }; return b;
 }
-function engelKutulari() {
+// genis: satır boyu düğmeler ("Öğle yemeğine ekle") de sayılır; liste ekranında yer kalmazsa yalnız küçük düğmelere bakılır
+function engelKutulari(genis, sayilar) {
   const alt = document.querySelector('.alt-menu')?.getBoundingClientRect?.().top || innerHeight;
-  const l = [...document.querySelectorAll('#icerik :is(button, a[href], input, select, [role="button"])')].map((e) => e.getBoundingClientRect()).filter((r) => r.width >= 20 && r.width <= 220 && r.height >= 20 && r.height <= 76); // kart boyu düğmeler ve su çubuğunun ince bölmeleri sayılmaz
-  return [...l, ...yaziKutulari((t) => /\d/.test(t))].filter((r) => r.top < alt - 4 && r.bottom > 0);
+  const l = [...document.querySelectorAll('#icerik :is(button, a[href], input, select, [role="button"])')].map((e) => e.getBoundingClientRect()).filter((r) => r.width >= 20 && r.width <= (genis ? Infinity : 220) && r.height >= 20 && r.height <= 76); // kart boyu düğmeler ve su çubuğunun ince bölmeleri sayılmaz
+  return [...l, ...(sayilar ? yaziKutulari((t) => /\d/.test(t)) : [])].filter((r) => r.top < alt - 4 && r.bottom > 0);
+}
+function kaymaHedefi(eski) {
+  kayma = 0; const t = kose(); kayma = eski;
+  const b = buyukYazi();
+  for (const [genis, sayilar] of b ? [[true, true], [false, true], [true, false], [false, false]] : [[true, false], [false, false]]) { const k = kaymaBul(t, engelKutulari(genis, sayilar), eski, null); if (k != null) return k; }
+  return 0;
 }
 async function kaymaGuncelle() {
   if (T.durum !== 'kose' || aktif || basis || T.mesgul || !document.createTreeWalker) return;
-  const eski = kayma; let yeni = 0;
-  if (buyukYazi()) { kayma = 0; const t = kose(); kayma = eski; yeni = kaymaBul(t, engelKutulari(), eski); }
+  const eski = kayma, yeni = kaymaHedefi(eski);
   if (yeni === eski) return;
   const n = nesil; kayma = yeni; T.durum = 'donus'; suzmeDur(); dugmeGuncelle();
   await git([{ ...kose(), e: EGRI.ucus }], 320); if (n !== nesil || T.durum !== 'donus') return;

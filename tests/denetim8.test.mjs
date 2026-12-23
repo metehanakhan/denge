@@ -211,9 +211,9 @@ test('K3 / A6: dengeOlcegi dışa aktarılır, NaN değerde şerit çökmez', ()
 
 test('Son K3 / A4: 1. haftada adım kartı "hedefine eklendi" demez (gösterge hareket payını katmaz)', () => {
   const k = readFileSync(join(JS, 'views', 'bugun.js'), 'utf8');
-  const satir = k.split('\n').find((l) => /const eklendi =/.test(l));
+  const kutu = k.slice(k.indexOf('function adimKutusu'), k.indexOf('data-adim-kutu'));
+  assert.ok(kutu.length > 500 && !/hedefine/.test(kutu.replace(/\/\/.*/g, '')), 'adım kutusu hedefe eklenenden söz etmez (pay yalnız göstergede)');
   // Sıra 0: sadeceKayit = öğrenme haftası ya da kayıt modu (hamilelik / emzirme)
-  assert.ok(satir && /!sadeceKayit\(tarih\)/.test(satir), 'eklendi öğrenme haftasında yanlış olmalı');
   assert.match(readFileSync(join(JS, 'program.js'), 'utf8'), /export const sadeceKayit = \(a, p = store\.get\(\)\.profil\) => kayitModu\(p\) \|\| ogrenmeHaftasi\(a\);/);
   const h = readFileSync(join(JS, 'hikayeler.js'), 'utf8');
   assert.ok(/b\.ogrenme \? `2\. haftadan bütçen/.test(h), 'kalori bilgi kartı 1. haftada "2. haftadan" der');

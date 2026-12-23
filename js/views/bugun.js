@@ -2,7 +2,7 @@
 import { simgeKutusu, simgeGlif } from '../simgeler.js';
 import { store, anahtar, OGUNLER, gunOku, gunFarki } from '../store.js';
 import { SAYAC, sayacDegeri, sebzeMeyve, adimHedefi, adimKaynagi, eskiEsitleme, esnekFark, kiloKoridoru } from '../calc.js';
-import { plan, hareketEki, gunHedefi, gunToplam, ogunToplam, suHedefi, trend, haftalikHiz, adimKcal, seriDurumu } from '../calc.js';
+import { plan, gunHedefi, gunToplam, ogunToplam, suHedefi, trend, haftalikHiz, adimKcal, seriDurumu } from '../calc.js';
 import { kotuGun } from '../oneri.js';
 import { kocKarti, gunNoktalari } from '../kocKarti.js';
 import { YETERLILIK, tamamlanmis, kontrolSecimi, kontrolKarari } from '../calc.js';
@@ -81,8 +81,8 @@ function adimKutusu(tarih = anahtar()) {
   const { hedef } = adimHedefi(tarih);
   const kaynak = adimKaynagi(tarih);
   const kcal = adimKcal(adim, s.profil);
-  // A4: 1. haftada gösterge hareket payını hedefe katmaz (gostergeHedefi); "hedefine +N" yalnız 2. haftadan
-  const eklendi = adim && !sadeceKayit(tarih) && hareketEki(tarih, plan()).kcal; // göstergedeki "+N hareket" ile aynı sayı
+  // Adım kutusu yalnız yürüyüşün yaktığını yazar, hedeften söz etmez: hedefe eklenen pay göstergede tek yerde yazılır
+  // (calc.js hareketEki; pay çoğu zaman egzersizden gelir, adımlar ancak hareket düzeyinin üstündeyse sayılır)
   const saatSecili = s.profil.saat && s.profil.saat !== 'yok';
   const bagli = !!s.hc?.bagli;
   let alt;
@@ -90,7 +90,7 @@ function adimKutusu(tarih = anahtar()) {
   // 118/adim: elle girilmiş günde Health Connect farklı sayıyorsa ikisi de görünür, tek dokunuşla onunkine geçilir
   const hcFarkli = adim && /^elle/i.test(kaynak || '') && g?.adimHc > 0 && g.adimHc !== adim;
   if (hcFarkli) alt = `<span class="kutu-not">Elle girdin,<wbr> Health&nbsp;Connect&nbsp;${sayi(g.adimHc)}</span><button class="kutu-eylem" data-adim-hc>Onu kullan</button>`;
-  else if (adim) alt = `${/^elle/i.test(kaynak) ? '' : `<span class="kutu-not">${SAAT_SVG}${esc(kaynak)}</span>`}${eklendi > 0 ? `<span class="kutu-not">hedefine +${sayi(eklendi)}</span>` : kcal ? `<span class="kutu-not">${sayi(kcal)} kcal hareket</span>` : ''}`;
+  else if (adim) alt = `${/^elle/i.test(kaynak) ? '' : `<span class="kutu-not">${SAAT_SVG}${esc(kaynak)}</span>`}${kcal ? `<span class="kutu-not">yürüyüşten ${sayi(kcal)} kcal</span>` : ''}`;
   // Web'de Health Connect yok: "Saatini bağla" yerine "telefonda kendiliğinden gelir" notu ve elle giriş
   else if (saatSecili && !bagli && hcDestek()) alt = `<button class="kutu-eylem" data-hikaye="rehber-saat">${SAAT_SVG}Saatini bağla</button>`;
   else alt = `<span class="kutu-not">${adimBosNotu(s)}</span><button class="kutu-eylem" data-adim-gir>Elle gir</button>`;
@@ -275,7 +275,7 @@ export function render(kok) {
         <div class="kg-yay">${yayGosterge(oran, { asim: !ogrenme && kalan < 0 })}
           <button type="button" data-mebran-sor="${esc(gostergeSorusu)}" aria-label="${esc(`${sayi(buyuk)} ${buyukAd}. Asistana sor: ${gostergeSorusu}`)}" class="kg-orta"><b>${sayi(buyuk)}</b><span>${buyukAd}</span></button></div>
         ${ogrenme ? `<div class="kg-ikili ogrenme"><div><b>${ogunYazi}</b></div><div class="kg-soluk">${soluHedefYazisi(pl, p)}</div></div>`
-          : `<div class="kg-ikili"><div><b>${sayi(t.k)}</b><span>yedin</span></div><div><b>${sayi(hedef)}</b><span>${hareketPayi ? `hedefin, +${sayi(hareketPayi)} hareket` : 'hedefin'}</span></div></div>`}
+          : `<div class="kg-ikili"><div><b>${sayi(t.k)}</b><span>yedin</span></div><div><b>${sayi(hedef)}</b><span>${hareketPayi ? `hedefin, ${hareketPayi > 0 ? '+' : ''}${sayi(hareketPayi)} hareket payı` : 'hedefin'}</span></div></div>`}
         ${(() => { const n = aksamAyrilan(tarih, pl); return n ? `<button class="kg-disarida" data-hikaye="disarida-aksam">${ikon('ogun', 'k')}<span>Akşama ${sayi(n)} kcal ayrıldı</span></button>` : ''; })()}
         ${toparlanmaSatiri(tarih)}
         ${esnek && !ogrenme ? `<p class="kg-disarida" data-esnek-satir>${ikon('takvim', 'k')}<span>Esnek hafta sonu: bugün ${sayi(Math.abs(esnek))} kcal ${esnek < 0 ? 'az' : 'fazla'}</span></p>` : ''}
