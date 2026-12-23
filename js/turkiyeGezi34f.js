@@ -1,7 +1,7 @@
 // İstanbul'un gezi yerleri 6: korular ve Karadeniz kıyısı (Emirgan, Japon Bahçesi, Şile Feneri, Ağva). Kendi çizimimiz, SVG.
 export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, orman, cizgi, E, kem, golge, isilti, yan, alem, penc, ara, derz, agac, servi, kisi, marti, deniz, vapur, lamba, yelken, kopru, lale }) => ({
   // Emirgan Korusu: ahşap Sarı Köşk, kıvrım kıvrım lale tarhları, küçük göl ve ördekler
-  'emirgan': { ust: 280, yakin: 760, uzaksiz: 1, ortasiz: 1, simge: 'M-12-30Q-15-16 0-15Q15-16 12-30L5-23L0-34L-5-23ZM-1.400-14H1.400V6H-1.400ZM2 2Q14 0 14-14Q3-10 2 2ZM-2 2Q-14 0-14-14Q-3-10-2 2ZM-34-18Q-36-8-26-7Q-16-8-18-18L-23-13L-26-20L-29-13ZM-27-6H-25V6H-27ZM18-18Q16-8 26-7Q36-8 34-18L29-13L26-20L23-13ZM25-6H27V6H25Z', ciz: (T, D, gx) => {
+  'emirgan': { ust: 280, yakin: 760, uzaksiz: 1, ortasiz: 1, ciz: (T, D, gx) => {
     const yes = ['#6FB56C', '#2F7A52', '#9BD08A'], ye2 = ['#4E9E68', '#256A4C', '#7CC08A'], W = yan(D, ['#FFE58A', '#F6C445', '#C08A2E']), r = rastgele(46);
     let o = P('M-10 440V400Q70 380 160 392T330 384T390 388V470H-10Z', '#6FB28A') + orman(420, 22, 46, ['#3F8F66', '#2A6E50'], 8);
     // ağaçlar arasından Boğaz ve köprü
@@ -27,7 +27,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, orman, cizgi, E, kem, 
     return o + kisi(190, 512, 21, '#2F6FB0') + kisi(200, 513, 20, '#FFF1D8') + kisi(206, 484, 13, '#C8402B') + kisi(184, 556, 34, '#7A4DB0') + marti(330, 372, 6) + marti(232, 330, 7);
   } },
   // Baltalimanı Japon Bahçesi: gölet üstünde taş köprü, küçük şelale, çay evi, taş fener, açmış kirazlar, sazan uçurtmaları
-  'japonbahcesi': { ust: 276, yakin: 760, uzaksiz: 1, ortasiz: 1, renk: { on: ['#4E7F6E', '#2B4F5C', '#141A38'], alt: '#141A38' }, simge: 'M-30-22Q-16-24-10-34H10Q16-24 30-22V-19H22V-4H17V-19H-17V-4H-22V-19H-30ZM-12-16H12V-4H-12ZM-40 6Q0-14 40 6H33Q0-5-33 6ZM-26-34A3 3 0 1 1-26-34.100ZM28-32A3 3 0 1 1 28-32.100ZM-36-30A2 2 0 1 1-36-30.100Z', ciz: (T, D, gx) => {
+  'japonbahcesi': { ust: 330, yakin: 760, uzaksiz: 1, ortasiz: 1, renk: { on: ['#4E7F6E', '#2B4F5C', '#141A38'], alt: '#141A38' }, ciz: (T, D, gx) => {
     const sk = ['#FFC2DC', '#E583B4', '#FFE4F0'], yes = ['#7FB98A', '#3F8570', '#AEDBAA'], ah = '#6B3F36', r = rastgele(77);
     let o = P('M-10 440V396Q60 372 150 384T300 376T390 384V460H-10Z', '#9FB8D4') + P('M-10 446V416Q90 396 200 406T390 402V470H-10Z', '#7FA8B4');
     // bambu çit ve arkadaki ağaçlar
@@ -56,7 +56,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, orman, cizgi, E, kem, 
     return o + kisi(182, 500, 27, '#E2503E') + kisi(200, 500, 26, '#2F6FB0') + kisi(76, 484, 20, '#3FA39A') + marti(262, 296, 7);
   } },
   // Şile Feneri: kayalığın ucunda siyah beyaz kuşaklı sekizgen fener, yanında bekçi evi; Karadeniz'e uzanan ışık
-  'sile': { ust: 222, yakin: 760, uzaksiz: 1, ortasiz: 1, simge: 'M-4-42H4L6-36H-6ZM-5-34H5V-27H-5ZM-8-25H8V-22H-8ZM-6-20H6L7-13H-7ZM-7.500-11H7.500L8.500-4H-8.500ZM-9-2H9L10 6H-10ZM-9-34L-38-42V-24L-9-28ZM9-34L38-42V-24L9-28ZM14-6H28V6H14Z', ciz: (T, D) => {
+  'sile': { ust: 222, yakin: 760, uzaksiz: 1, ortasiz: 1, ciz: (T, D) => {
     const r = rastgele(19), S = yan(D, ['#FFFFFF', '#E6E4F0', '#8E90BC']), ks = yan(D, ['#4A4F7E', '#2A2E58', '#14183A']);
     let o = '';
     // ışık huzmeleri
@@ -80,7 +80,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, orman, cizgi, E, kem, 
     return o + kisi(242, 476, 17, '#C8402B') + kisi(252, 476, 16, '#E8B04A') + marti(150, 378, 8) + marti(132, 366, 6) + marti(320, 356, 7);
   } },
   // Ağva: ormanın içinden denize akan yeşil dere; kazıklı iskeleler, ahşap evler, sandallar
-  'agva': { ust: 292, yakin: 760, uzaksiz: 1, ortasiz: 1, simge: 'M-32-14H-6L-10-4Q-19 0-28-4ZM-20-16V-34L-8-18ZM-23-17L-32-20L-23-32ZM8-22L20-32L32-22V-20H29V-6H11V-20H8ZM17-16V-6H23V-16ZM6-4H36V-1H6ZM9 0H12V6H9ZM30 0H33V6H30ZM-40 3Q-30-1-22 3T-6 3V6Q-14 2-22 6T-40 6Z', ciz: (T, D, gx) => {
+  'agva': { ust: 336, yakin: 760, uzaksiz: 1, ortasiz: 1, ciz: (T, D, gx) => {
     const yes = ['#5FAE6C', '#2A7450', '#8FCB84'], ye2 = ['#8CC46A', '#4A8F4E', '#B9DF90'], r = rastgele(71);
     // ufukta Karadeniz, dere iki yamacın arasından gelir
     let o = P('M-10 420H390V470H-10Z', '#3FA9C8') + R(-10, 420, 400, 1.500, '#fff', 0, 'opacity=".6"') + P('M150 434Q190 428 232 434V444H150Z', '#F2DDB4') + P('M-10 450V376Q40 340 100 372Q140 392 172 438L176 470H-10Z', lg(D, [[0, '#6FB87C'], [1, '#2F7A58']])) + P('M390 450V360Q340 336 292 372Q246 400 214 438L210 470H390Z', lg(D, [[0, '#7CC084'], [1, '#2F7A58']]));

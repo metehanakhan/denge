@@ -3,7 +3,7 @@
 export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, orman, cizgi, E, kem, sivri, golge, isilti, yan, alem, kub, min, penc, ara, dis, derz, agac, servi, kisi, marti, lamba, lale }) => {
   return {
     // Ayasofya: gül rengi sıvalı ağır gövde, iri payandalar, büyük kemer ve basık kurşun kubbe; biri tuğla dört minare
-    'ayasofya': { ust: 250, yakin: 516, uzaksiz: 1, renk: { on: ['#4E7F6E', '#2B4F5C', '#141A38'], alt: '#141A38' }, simge: 'M0-41V-38Q17-36 20-25H-20Q-17-36 0-38ZM-24-23H24V-12H32V6H6V-1A6 6 0 0 0-6-1V6H-32V-12H-24ZM-40-26L-38-34L-36-26V6H-40ZM36-26L38-34L40-26V6H36Z', ciz: (T, D) => {
+    'ayasofya': { ust: 250, yakin: 516, uzaksiz: 1, renk: { on: ['#4E7F6E', '#2B4F5C', '#141A38'], alt: '#141A38' }, ciz: (T, D) => {
       const G = yan(D, ['#F6C0A2', '#E39A80', '#B56A66']), G2 = yan(D, ['#EFAF92', '#D98C76', '#A55E60']), K = lg(D, [[0, '#A9B4CC'], [0.5, '#8290B0'], [1, '#5A6489']], [0, 0, 1, 0]), tas = '#F3E6D2', y = 490;
       let o = P(sirt(430, 7, 34, 50), T.uzak[1], 'opacity=".8"') + orman(440, 16, 34, T.agac, 12);
       // arka minareler: solda iki kalın taş, sağda ince taş ve kırmızı tuğla
@@ -29,7 +29,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, orman, cizgi, E, kem, 
       return o + kisi(122, 506, 16, '#2F6FB0') + kisi(131, 507, 15, '#E8B04A') + kisi(256, 508, 16, '#C8402B') + kisi(318, 505, 14, '#3FA39A') + marti(116, 262, 9) + marti(138, 246, 6) + marti(262, 236, 7);
     } },
     // Sultanahmet Camii: basamak basamak inen mavi gri kubbeler ve altı minare; önde lale bahçesi
-    'sultanahmet': { ust: 238, yakin: 512, uzaksiz: 1, simge: 'M0-40V-37Q11-34 12-27H-12Q-11-34 0-37ZM-18-25H18Q22-21 22-15H-22Q-22-21-18-25ZM-26-13H26V6H5V0A5 5 0 0 0-5 0V6H-26ZM-31-34L-29.500-40L-28-34V6H-31ZM28-34L29.500-40L31-34V6H28ZM-39-22L-37.500-28L-36-22V6H-39ZM36-22L37.500-28L39-22V6H36ZM-23.500-30L-22-36L-20.500-30V-18H-23.500ZM20.500-30L22-36L23.500-30V-18H20.500Z', ciz: (T, D) => {
+    'sultanahmet': { ust: 238, yakin: 512, uzaksiz: 1, ciz: (T, D) => {
       const S = yan(D, ['#FBF4E8', '#E2DCDD', '#A9A6BC']), K = lg(D, [[0, '#B7C8E2'], [0.45, '#8CA2C8'], [1, '#566A98']], [0, 0, 1, 0]), Q = { cam: '#4A5B86', cer: '#F7F2EA' }, mo = { tas: '#F8F1E6', golge: '#9C99B4', kulah: '#6C7FA9', kkoyu: '#435080' };
       let o = orman(446, 18, 32, T.agac, 12) + min(128, 440, 214, 9, { ...mo, serefe: [0.3, 0.42, 0.54] }) + min(252, 440, 214, 9, { ...mo, serefe: [0.3, 0.42, 0.54] });
       // büyük kubbe, kasnak, dört yandaki yarım kubbeler
@@ -52,7 +52,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, orman, cizgi, E, kem, 
       return o + kisi(184, 505, 15, '#2F6FB0') + kisi(195, 508, 16, '#E8704A') + marti(74, 286, 8) + marti(306, 262, 7) + marti(92, 270, 5);
     } },
     // Topkapı Sarayı: Bâbüsselâm, iki sivri külahlı kule arasındaki mazgallı kapı; arkada Adalet Kulesi
-    'topkapi': { ust: 268, yakin: 518, uzaksiz: 1, simge: 'M-22-40L-13-24H-31ZM22-40L31-24H13ZM-30-22H-14V6H-30ZM14-22H30V6H14ZM-12-18H-9V-15H-6V-18H-2V-15H2V-18H6V-15H9V-18H12V6H6V-1A6 6 0 0 0-6-1V6H-12ZM-42-10H-32V6H-42ZM32-10H42V6H32Z', ciz: (T, D) => {
+    'topkapi': { ust: 268, yakin: 518, uzaksiz: 1, ciz: (T, D) => {
       const S = yan(D, ['#FFF0D4', '#EBD0AC', '#B98F7E']), K = lg(D, [[0, '#A7B3CE'], [0.5, '#7D8BB0'], [1, '#4C577F']], [0, 0, 1, 0]), der = '#A87F66', yes = ['#5FA377', '#2F6B57', '#8FC48D'];
       let o = P(sirt(436, 6, 3, 44), T.uzak[1], 'opacity=".7"');
       // Adalet Kulesi: taş gövde, sütunlu köşk, uzun külah
@@ -73,7 +73,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, orman, cizgi, E, kem, 
       return o + agac(20, 506, 62, yes, 9) + agac(362, 506, 66, yes, 11) + kisi(178, 506, 16, '#C8402B') + kisi(188, 505, 15, '#2F6FB0') + kisi(212, 512, 18, '#E8B04A') + marti(196, 276, 8) + marti(214, 264, 5) + marti(312, 306, 7);
     } },
     // Yerebatan Sarnıcı: suyun içinde sıra sıra sütun, tuğla tonozlar, ters duran Medusa başı
-    'yerebatan': { ust: 300, yakin: 760, uzaksiz: 1, ortasiz: 1, renk: { alt: '#0E0A20', on: ['#0E0A20', '#0E0A20', '#0E0A20'], yildiz: 0 }, simge: 'M-36-36H36V-32H30Q26-22 20-20V0H12V-20Q6-22 4-32H-4Q-6-22-12-20V0H-20V-20Q-26-22-30-32H-36ZM-38 3Q-30-1-22 3T-6 3T10 3T26 3T38 3V6Q30 2 22 6T6 6T-10 6T-26 6T-38 6Z', ciz: (T, D) => {
+    'yerebatan': { ust: 300, yakin: 760, uzaksiz: 1, ortasiz: 1, renk: { alt: '#0E0A20', on: ['#0E0A20', '#0E0A20', '#0E0A20'], yildiz: 0 }, ciz: (T, D) => {
       const uf = 402, yer = 86, tavan = 170, ses = 64, isi = lg(D, [[0, '#FFE2A0'], [0.35, '#F0A552'], [1, '#7A3B3A']], [0, 1, 0, 0]);
       let o = R(-10, -10, 400, 850, lg(D, [[0, '#1B0F26'], [0.25, '#3A1C2E'], [0.46, '#A3542F'], [0.5, '#D98A3E'], [0.56, '#6B3A3A'], [0.75, '#14102A'], [1, '#0E0A20']])) + isilti(D, 190, uf, 150, '#FFC467', 0.9);
       const kat = [7, 5.4, 4.2, 3.3, 2.6, 2.05, 1.6];

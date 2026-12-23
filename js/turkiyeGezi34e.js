@@ -1,7 +1,7 @@
 // İstanbul'un gezi yerleri 5: Taksim, Beylerbeyi Sarayı, Çamlıca, Haydarpaşa Garı. Kendi çizimimiz, SVG.
 export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, orman, cizgi, E, kem, golge, isilti, yan, alem, kub, min, penc, ara, derz, agac, servi, kisi, marti, deniz, vapur, bulut, lamba, yelken, kopru, lale }) => ({
   // Taksim Meydanı: kemerli Cumhuriyet Anıtı, yuvarlak havuzlu yeşillik, arkada kırmızı küresi görünen kültür merkezi
-  'taksim': { ust: 288, yakin: 760, uzaksiz: 1, ortasiz: 1, simge: 'M-18-34H18V-28H14V2H-14V-28H-18ZM-8 2V-14A8 8 0 0 1 8-14V2H3V-13A3 3 0 0 0-3-13V2ZM-24 4H24V7H-24ZM-3-42A3 3 0 1 1 3-42L4-36H-4Z', ciz: (T, D) => {
+  'taksim': { ust: 288, yakin: 760, uzaksiz: 1, ortasiz: 1, ciz: (T, D) => {
     const S = yan(D, ['#FFE9CC', '#EDC5AE', '#A8708A']), PE = yan(D, ['#F2B8A4', '#D48C88', '#8A4A6E']), br = ['#6E8A78', '#3E5A5A', '#A7C2A4'], r = rastgele(33);
     // arkadaki yapılar
     let o = [[-10, 330, 54, '#A8607A'], [40, 350, 40, '#8E4E72'], [-12, 372, 20, '#9A5576']].map(([x, u, w, c]) => { let q = R(x, u, w, 170, c), p = '', a = ''; for (let i = 0; i < Math.floor(w / 9); i++) for (let j = 0; j < 12; j++) { const k = `M${n1(x + 4 + i * 9)} ${u + 8 + j * 11}h4.500v6h-4.500Z`; if (r() < 0.45) p += k; else a += k; } return q + P(p, '#FFD98A') + P(a, '#5A2C58', 'opacity=".6"'); }).join('');
@@ -25,7 +25,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, orman, cizgi, E, kem, 
     return o + marti(118, 330, 7, '#FFE9D0') + marti(262, 318, 8, '#FFE9D0');
   } },
   // Beylerbeyi Sarayı: rıhtımda beyaz mermer yazlık saray, iki uçta çadır çatılı deniz köşkleri, üstünden geçen Boğaz köprüsü
-  'beylerbeyi': { ust: 280, yakin: 760, uzaksiz: 1, ortasiz: 1, simge: 'M-20-24H20V-20H18V2H-18V-20H-20ZM-14-15V-6H-10V-15ZM-4-15V-6H4V-15ZM10-15V-6H14V-15ZM-34-20L-25-12H-27V2H-41V-12H-43ZM34-20L43-12H41V2H27V-12H25ZM-44 4H44V7H-44ZM-40-30Q0-26 40-34V-32Q0-23-40-28Z', ciz: (T, D, gx) => {
+  'beylerbeyi': { ust: 280, yakin: 760, uzaksiz: 1, ortasiz: 1, ciz: (T, D, gx) => {
     const S = yan(D, ['#FFFDF4', '#F4E9DC', '#C8B8BE']), gl = '#B7A4B2', Q = { cam: '#5F86A8', cer: '#fff' }, yes = ['#5FAE78', '#2F7A5B', '#8FCB90'];
     let o = P(sirt(418, 9, 14, 44), '#8CC4A6') + P('M-10 410Q90 366 210 380T390 398V500H-10Z', '#5FA982') + orman(424, 20, 40, ['#3F8A64', '#2A6A50'], 9);
     // köprü: dev ayak sağda, tabliye yukarıda
@@ -48,7 +48,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, orman, cizgi, E, kem, 
     return o + marti(66, 350, 8) + marti(88, 338, 6) + marti(236, 350, 7);
   } },
   // Çamlıca: laleyi andıran seyir kulesi, tepedeki altı minareli cami, çiçekli yamaç ve aşağıda kent
-  'camlica': { ust: 222, yakin: 760, uzaksiz: 1, ortasiz: 1, renk: { on: ['#4E7F6E', '#2B4F5C', '#141A38'], alt: '#141A38' }, simge: 'M-1.200-46H1.200L2-34Q8-30 7-20Q6-10 5 6H-5Q-6-10-7-20Q-8-30-2-34ZM-30-14Q-29-20-22-20T-14-14V-10H-10V6H-34V-10H-30ZM16 6Q18-2 28-4T42 6Z', ciz: (T, D, gx) => {
+  'camlica': { ust: 222, yakin: 760, uzaksiz: 1, ortasiz: 1, renk: { on: ['#4E7F6E', '#2B4F5C', '#141A38'], alt: '#141A38' }, ciz: (T, D, gx) => {
     const r = rastgele(63), K = lg(D, [[0, '#B9BEDC'], [0.5, '#8B90BC'], [1, '#5A5F94']], [0, 0, 1, 0]), S = yan(D, ['#FFF4E4', '#E9D3CC', '#AE93AA']), mo = { tas: '#FFF1E0', golge: '#A98CA6', kulah: '#8086B4', kkoyu: '#565B90' };
     // aşağıda Boğaz ve kent
     let o = P('M-10 424Q90 410 190 416T390 408V520H-10Z', '#B9A4CC') + P('M-10 430H390V470H-10Z', '#9A8CC0'); let ks = '', kc = ''; for (let i = 0; i < 90; i++) { const x = r() * 396 - 8, w = 3 + r() * 7, h = 5 + r() * 16; ks += `M${n1(x)} 440v${n1(-h)}h${n1(w)}v${n1(h)}Z`; if (r() < 0.7) kc += `M${n1(x + 1)} ${n1(440 - h + 2)}h1.200v1.500h-1.200Z`; } o += P(ks, '#8478AE') + P(kc, '#FFE3A6', 'opacity=".8"') + P('M-10 440Q100 434 200 442T390 438V462H-10Z', '#F2B7B4') + cizgi('M20 446h60M120 449h70M230 447h50M310 450h44M70 453h50', '#fff', 1.4, 0.5) + kopru(64, 206, 432, 404, '#6E6AA0', { k: 0.6 });
@@ -69,7 +69,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, orman, cizgi, E, kem, 
     return o + kisi(214, 522, 19, '#2F6FB0') + kisi(224, 523, 18, '#C8402B') + kisi(196, 546, 26, '#E8B04A') + bulut(326, 262, 0.8, 0.6) + bulut(60, 288, 0.7, 0.5) + marti(180, 340, 8) + marti(200, 328, 6);
   } },
   // Haydarpaşa Garı: denizin kıyısında iki yuvarlak kuleli, dik arduvaz çatılı taş gar; rıhtım basamakları, sis ve vapur
-  'haydarpasa': { ust: 254, yakin: 760, uzaksiz: 1, ortasiz: 1, simge: 'M-30-40L-22-26H-38ZM30-40L38-26H22ZM-37-24H-23V4H-37ZM23-24H37V4H23ZM-20-20L-12-32H-6L0-38L6-32H12L20-20ZM-21-18H21V4H5V-3A5 5 0 0 0-5-3V4H-21ZM-42 6H42V9H-42Z', ciz: (T, D, gx) => {
+  'haydarpasa': { ust: 254, yakin: 760, uzaksiz: 1, ortasiz: 1, ciz: (T, D, gx) => {
     const S = yan(D, ['#FFF4DE', '#EBD6B8', '#A9968C']), K = lg(D, [[0, '#7F96A4'], [0.5, '#56707F'], [1, '#33495A']], [0, 0, 1, 0]), gl = '#6E6668', Q = { cam: '#48606E', cer: '#FFF8E8' };
     let o = P('M-10 434V414Q60 402 150 410T390 404V434Z', '#A9C2BE') + P('M-10 436V424Q110 414 390 420V436Z', '#8FB0AC') + [[16, 1], [366, -1]].map(([x, e]) => cizgi(`M${x} 440V376M${x - 14 * e} 376H${x + 30 * e}M${x} 366L${x + 28 * e} 376M${x} 366L${x - 12 * e} 376M${x} 366V376`, '#6E8E90', 2.6, 0.75)).join('');
     // gövde

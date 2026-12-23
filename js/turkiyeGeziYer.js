@@ -2,7 +2,7 @@
 // Yer: [kimlik, ad, ışık, cümle, damga (çerçeve, mürekkep, eğim), damgadaki kısa ad]. Cümle yalnız kaynağı görülmüş bilgidir ('' = yok).
 // Kaynaklar docs/LISANSLAR.md "Türkiye turu, gezi yerleri" bölümünde. Sayfa: pasaportta o ilin bir sayfası; '34' gibi yalın plaka ilin ana damgasıdır.
 const ILLER = {
-  34: { dosya: ['34', '34b', '34c', '34d', '34e', '34f'], ana: 'Galata Kulesi', yer: [
+  34: { dosya: ['34', '34b', '34c', '34d', '34e', '34f'], ana: 'Galata Kulesi', kisa: 'Galata Kulesi', yer: [
     ['ayasofya', 'Ayasofya', 'safak', "537'de tamamlandı, kubbesinin çapı 32,6 metre.", ['c', 0, -7]],
     ['sultanahmet', 'Sultanahmet Camii', 'gunduz', 'Altı minaresinde toplam 16 şerefe var.', ['yildiz', 2, 5], 'Sultanahmet'],
     ['topkapi', 'Topkapı Sarayı', 'gunduz', 'Yaklaşık 400 yıl boyunca padişahların eviydi.', ['kemer', 1, -4], 'Topkapı'],
@@ -44,5 +44,5 @@ export const GEZI_IL = {}; // plaka → { ana, yerler: [kimlik], sayfa: [{ ad, f
 let tohum = 101;
 for (const [p, i] of Object.entries(ILLER)) {
   for (const [k, ad, isik, cumle, damga, kisa = ad] of i.yer) GEZI_YER[k] = { gezi: k, il: +p, tohum: tohum++, ad, kisa, isik, cumle, damga };
-  GEZI_IL[p] = { ana: i.ana, dosya: i.dosya, sayfa: i.sayfa.map(([ad, fon, d]) => ({ ad, fon, d })), yerler: i.sayfa.flatMap((s) => s[2]).filter((k) => k !== p) };
+  GEZI_IL[p] = { ana: i.ana, kisa: i.kisa || i.ana, dosya: i.dosya, sayfa: i.sayfa.map(([ad, fon, d]) => ({ ad, fon, d })), yerler: i.sayfa.flatMap((s) => s[2]).filter((k) => k !== p) };
 }

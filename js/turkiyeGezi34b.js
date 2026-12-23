@@ -2,7 +2,7 @@
 export const yerler = ({ lg, n1, R, C, P, rastgele, cizgi, E, kem, sivri, golge, isilti, yan, alem, kub, min, penc, ara, dis, derz, agac, servi, kisi, marti, deniz, vapur, lamba }) => {
   return {
     // Süleymaniye Camii: tepenin üstünde dört minareli siluet, altında kat kat evler, önde Haliç ve vapur
-    'suleymaniye': { ust: 236, yakin: 760, uzaksiz: 1, ortasiz: 1, simge: 'M0-34V-31Q14-29 16-20H-16Q-14-29 0-31ZM-22-18H22V-9H-22ZM-28-30L-26.500-40L-25-30V-9H-28ZM25-30L26.500-40L28-30V-9H25ZM-38-22L-36.500-30L-35-22V-9H-38ZM35-22L36.500-30L38-22V-9H35ZM-42-6Q0-10 42-6V-2H-42ZM-38 3Q-30-1-22 3T-6 3T10 3T26 3T38 3V6Q30 2 22 6T6 6T-10 6T-26 6T-38 6Z', ciz: (T, D, gx) => {
+    'suleymaniye': { ust: 236, yakin: 760, uzaksiz: 1, ortasiz: 1, ciz: (T, D, gx) => {
       const S = yan(D, ['#FFE0BC', '#E3A98F', '#93506B']), K = lg(D, [[0, '#B99AB4'], [0.45, '#80699A'], [1, '#473A6B']], [0, 0, 1, 0]), Q = { cam: '#5A2C52', isik: 0.85 }, mo = { tas: '#FFDDBB', golge: '#A25A74', kulah: '#5D4A80', kkoyu: '#33285A', isik: '#FFD98A' };
       let o = P('M-10 420Q60 396 120 394H262Q330 396 390 424V500H-10Z', '#7E3F62');
       o += min(82, 400, 142, 7.500, { ...mo, serefe: [0.36, 0.52] }) + min(298, 400, 142, 7.500, { ...mo, serefe: [0.36, 0.52] });
@@ -28,7 +28,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, cizgi, E, kem, sivri, golge,
       return o + marti(196, 496, 8) + marti(178, 488, 6) + marti(330, 286, 7) + marti(44, 300, 8);
     } },
     // Kapalıçarşı: boyalı tonozların altında uzayan sokak; halılar, cam fenerler, bakırlar
-    'kapalicarsi': { ust: 262, yakin: 760, uzaksiz: 1, ortasiz: 1, renk: { alt: '#1C0F22', on: ['#1C0F22', '#1C0F22', '#1C0F22'], yildiz: 0 }, simge: 'M-36 6V-12A36 30 0 0 1 36-12V6H28V-11A28 23 0 0 0-28-11V6ZM-22 6V-9A22 18 0 0 1 22-9V6H15V-8A15 12 0 0 0-15-8V6ZM-1-24H1V-17Q6-15 5-9Q3-4 0-3Q-3-4-5-9Q-6-15-1-17Z', ciz: (T, D) => {
+    'kapalicarsi': { ust: 262, yakin: 760, uzaksiz: 1, ortasiz: 1, renk: { alt: '#1C0F22', on: ['#1C0F22', '#1C0F22', '#1C0F22'], yildiz: 0 }, ciz: (T, D) => {
       const vx = 190, vy = 420, r = rastgele(61); // kaçış noktası
       const px = (x, k) => vx + (x - vx) * k, py = (y, k) => vy + (y - vy) * k;
       let o = R(-10, -10, 400, 850, '#3A1D2C') + P(`M${vx - 177} 540V420H${vx + 177}V540L400 850H-20Z`, lg(D, [[0, '#F0C48A'], [0.16, '#C98F62'], [0.4, '#7A4A48'], [1, '#1C0F22']])) ;
@@ -70,7 +70,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, cizgi, E, kem, sivri, golge,
       return o;
     } },
     // İstiklal Caddesi: 19. yüzyıl cepheleri arasında gelen kırmızı nostaljik tramvay
-    'istiklal': { ust: 300, yakin: 760, uzaksiz: 1, ortasiz: 1, renk: { alt: '#120D2A', on: ['#120D2A', '#120D2A', '#120D2A'] }, simge: 'M-1-42H1V-36H10V-34H-10V-36H-1ZM-18-32H18Q22-32 22-27V0H-22V-27Q-22-32-18-32ZM-17-26V-13H-6V-26ZM-4-26V-13H4V-26ZM6-26V-13H17V-26ZM-3-9A3 3 0 1 0 3-9A3 3 0 1 0-3-9ZM-18 2H18L22 6H-22Z', ciz: (T, D) => {
+    'istiklal': { ust: 300, yakin: 760, uzaksiz: 1, ortasiz: 1, renk: { alt: '#120D2A', on: ['#120D2A', '#120D2A', '#120D2A'] }, ciz: (T, D) => {
       const vx = 190, vy = 430, r = rastgele(16);
       let o = P('M-10 430H390V850H-10Z', lg(D, [[0, '#C9788A'], [0.1, '#7E4A74'], [0.3, '#3A2850'], [0.6, '#120D2A']]));
       o += isilti(D, vx, vy - 20, 120, '#FFD08A', 0.8);

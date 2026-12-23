@@ -2,7 +2,7 @@
 export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, cam, orman, cizgi, E, kem, sivri, golge, isilti, yan, alem, kub, min, penc, ara, dis, derz, agac, servi, kisi, marti, deniz, vapur, bulut, lamba, yelken, kopru }) => {
   return {
     // Kız Kulesi: denizin ortasında küçük adacık; kare gövde, balkon, camlı köşk ve kurşun külah
-    'kizkulesi': { ust: 262, yakin: 760, uzaksiz: 1, ortasiz: 1, simge: 'M-0.8-44H0.8V-38Q7-33 8-28H-8Q-7-33-0.8-38ZM-7-26H7V-18H-7ZM-11-16H11V-13H-11ZM-8-11H8V-2H26V2H-26V-2H-8ZM-38 5Q-30 1-22 5T-6 5T10 5T26 5T38 5V8Q30 4 22 8T6 8T-10 8T-26 8T-38 8Z', ciz: (T, D, gx) => {
+    'kizkulesi': { ust: 262, yakin: 760, uzaksiz: 1, ortasiz: 1, ciz: (T, D, gx) => {
       const S = yan(D, ['#FFF1D8', '#F2CFAE', '#B87A7C']), K = lg(D, [[0, '#A493BC'], [0.5, '#77689C'], [1, '#43396C']], [0, 0, 1, 0]), uz = '#A55A78';
       // karşı kıyı: tarihî yarımadanın silueti
       const u = 430, kc = (x, r) => P(`M${x - r} ${u - 12}Q${x - r} ${u - 12 - r} ${x} ${u - 13 - r}Q${x + r} ${u - 12 - r} ${x + r} ${u - 12}V${u}H${x - r}Z`, uz) + [-1, 1].map((e) => P(`M${x + e * r * 1.35 - 1} ${u}V${u - 28 - r * 0.5}L${x + e * r * 1.35} ${u - 36 - r * 0.5}L${x + e * r * 1.35 + 1} ${u - 28 - r * 0.5}V${u}Z`, uz) + P(`M${x + e * r * 1.8 - 0.8} ${u}V${u - 24 - r * 0.4}L${x + e * r * 1.8} ${u - 31 - r * 0.4}L${x + e * r * 1.8 + 0.8} ${u - 24 - r * 0.4}V${u}Z`, uz)).join('');
@@ -27,7 +27,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, cam, orman, cizgi, E, 
       return o + marti(120, 330, 9) + marti(140, 316, 6) + marti(276, 354, 8) + marti(296, 344, 6) + marti(92, 356, 5);
     } },
     // Dolmabahçe Sarayı: denize bakan beyaz mermer cephe; ortada yüksek tören salonu, rıhtımda deniz kapısı
-    'dolmabahce': { ust: 292, yakin: 760, uzaksiz: 1, ortasiz: 1, simge: 'M-16-36H16V-32H14V-6H-14V-32H-16ZM-38-22H-16V-6H-38ZM16-22H38V-6H16ZM-42-4H42V-1H-42ZM-38 3Q-30-1-22 3T-6 3T10 3T26 3T38 3V6Q30 2 22 6T6 6T-10 6T-26 6T-38 6Z', ciz: (T, D, gx) => {
+    'dolmabahce': { ust: 292, yakin: 760, uzaksiz: 1, ortasiz: 1, ciz: (T, D, gx) => {
       const S = yan(D, ['#FFFDF6', '#F6ECDC', '#CDBFC0']), gl = '#B9A9B4', Q = { cam: '#5F86A8', cer: '#FFFFFF' }, y = 470;
       let o = P(sirt(392, 12, 71, 40), '#8CC4A6') + orman(404, 22, 40, ['#4E9A72', '#377A5C'], 7) + orman(420, 18, 46, ['#3F8A64', '#2A6A50'], 11);
       const kor = (x, yy, w, n) => R(x, yy, w, 1.8, '#fff') + R(x, yy + 5.500, w, 1.600, '#fff') + cizgi(ara(x + 1.500, x + w - 1.500, n).map((q) => `M${n1(q)} ${yy + 1}V${yy + 6}`).join(''), '#F1E6D6', 1.5);
@@ -55,7 +55,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, cam, orman, cizgi, E, 
       return o + marti(76, 322, 9) + marti(98, 308, 6) + marti(282, 330, 8) + marti(266, 540, 7);
     } },
     // Ortaköy: su kıyısında ince uzun pencereli, tek kubbeli Büyük Mecidiye Camii; arkada ışıklı Boğaz köprüsü
-    'ortakoy': { ust: 262, yakin: 760, uzaksiz: 1, ortasiz: 1, simge: 'M-13-34L-11.500-42L-10-34V-10H-13ZM17-34L18.500-42L20-34V-10H17ZM3.500-30Q13-28 13.500-20H-6.500Q-6-28 3.500-30ZM-8-18H15V6H-8ZM-42-12Q-26-14-22-32Q-18-14-14-14V-11H-42ZM-24-30H-20V6H-24ZM20-14Q30-16 42-24V-21Q34-14 20-11ZM-36 3H-28V6H-36Z', ciz: (T, D) => {
+    'ortakoy': { ust: 262, yakin: 760, uzaksiz: 1, ortasiz: 1, ciz: (T, D) => {
       const S = yan(D, ['#FFF3DE', '#F2D2B4', '#A87A92']), K = lg(D, [[0, '#B4B7DC'], [0.45, '#8285B8'], [1, '#474A84']], [0, 0, 1, 0]), gl = '#9A6E8E', Q = { cam: '#FFC765', cer: '#FFF9EC' };
       let o = '';
       // karşı yaka
@@ -82,7 +82,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, cam, orman, cizgi, E, 
       return o + marti(120, 346, 9) + marti(138, 334, 6) + marti(338, 326, 7);
     } },
     // Rumeli Hisarı: Boğaz'ın dar yerinde yamaçtan inen surlar, üç dev yuvarlak kule, baharda erguvanlar
-    'rumelihisari': { ust: 290, yakin: 760, uzaksiz: 1, ortasiz: 1, simge: 'M-32-38H-29V-35H-26V-38H-22V-35H-19V-38H-16V6H-32ZM14-42H17V-39H20V-42H24V-39H27V-42H30V6H14ZM-14-14L-2-20V-24H1V-21H4V-24H7V-20L12-22V6H-14ZM-8-4A3 3 0 0 1-2-4V6H-8Z', ciz: (T, D, gx) => {
+    'rumelihisari': { ust: 290, yakin: 760, uzaksiz: 1, ortasiz: 1, ciz: (T, D, gx) => {
       const S = yan(D, ['#FFEBCD', '#DDB896', '#8E6E78']), S2 = yan(D, ['#F2D4B2', '#C9A088', '#7C6070']), der = '#7A5A66', y = 494, erg = [['#E86FB4', '#B23E8C', '#F7A6D2'], ['#D95AA6', '#A03482', '#F28CC6']], yes = ['#7DB77E', '#3E7F66', '#A8D49A'], r = rastgele(52);
       let o = P('M-10 440V412Q50 398 110 408T250 414T390 402V440Z', '#8FA3C4') + kopru(286, 470, 398, 300, '#7C8DB6', { k: 0.9 });
       o += deniz(D, 432, ['#F0B9B4', '#3F62A0'], gx, '#FFF6DA', { t: 13, n: 30, alt: 850 });
@@ -104,7 +104,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, cam, orman, cizgi, E, 
       return o + kisi(214, 507, 14, '#2F6FB0') + kisi(222, 507, 13, '#C8402B') + kisi(304, 507, 14, '#E8B04A') + marti(300, 338, 9) + marti(318, 326, 6) + marti(158, 284, 7) + marti(278, 536, 6);
     } },
     // Büyükada: çam kaplı tepeler, beyaz ahşap köşkler, kubbeli tarihî iskele ve yanaşan vapur
-    'buyukada': { ust: 304, yakin: 760, uzaksiz: 1, ortasiz: 1, simge: 'M0-34V-31Q9-29 10-23H-10Q-9-29 0-31ZM-14-21H14V-8H-14ZM-32-16H-16V-8H-32ZM16-16H32V-8H16ZM-40-6H40V-3H-40ZM-30-20L-24-34L-18-20ZM18-20L24-34L30-20ZM-38 3Q-30-1-22 3T-6 3T10 3T26 3T38 3V6Q30 2 22 6T6 6T-10 6T-26 6T-38 6Z', ciz: (T, D, gx) => {
+    'buyukada': { ust: 304, yakin: 760, uzaksiz: 1, ortasiz: 1, ciz: (T, D, gx) => {
       const S = yan(D, ['#FFFDF4', '#F2E6D2', '#C4B4B4']), K = lg(D, [[0, '#A9C3D6'], [0.5, '#7899B4'], [1, '#48688A']], [0, 0, 1, 0]), cy = ['#3E9468', '#226A50'], r = rastgele(77);
       let o = P('M-10 438V424Q30 414 70 420T130 430V438Z', '#7FB6C6') + P('M300 438Q340 418 390 414V438Z', '#7FB6C6');
       o += P('M-10 470Q10 392 78 368Q132 330 190 352Q238 372 262 366Q330 362 390 424V500H-10Z', lg(D, [[0, '#6FB57C'], [1, '#2F7A5B']]));

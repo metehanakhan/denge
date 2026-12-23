@@ -3,7 +3,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, cizgi, E, kem, sivri, 
   const guvercin = (x, y, e = 1) => `<g transform="translate(${x} ${y}) scale(${e} 1)">` + P('M-4 -2Q-2 -5 2 -4L4 -6.500L5.500 -5.500L7 -5L5 -4Q4 0 0 0Q-3 0 -7 -1Z', '#7D86A6') + cizgi('M0 0v1.6M1.6 0v1.6', '#D96A5A', 0.7) + '</g>';
   return {
     // Mısır Çarşısı: önde renk renk baharat tepeleri, arkada taş ve tuğla kapı, küçük kubbeler ve Yeni Cami
-    'misircarsisi': { ust: 262, yakin: 760, uzaksiz: 1, ortasiz: 1, renk: { alt: '#2A1424' }, simge: 'M-34 6L-22-14L-10 6ZM-13 6L0-20L13 6ZM10 6L22-14L34 6ZM-8-24H8L5-30H-5ZM-1-38H1V-30H-1Z', ciz: (T, D) => {
+    'misircarsisi': { ust: 262, yakin: 760, uzaksiz: 1, ortasiz: 1, renk: { alt: '#2A1424' }, ciz: (T, D) => {
       const S = yan(D, ['#FBF0DC', '#DDD0CC', '#A395AC']), K = lg(D, [[0, '#B3C0DA'], [0.5, '#8796B8'], [1, '#56618C']], [0, 0, 1, 0]), Q = { cam: '#4E4A74', cer: '#FFF8EA' }, mo = { tas: '#F6EBDA', golge: '#9A8CA6', kulah: '#6A7A9E', kkoyu: '#434E78' };
       // Yeni Cami
       let o = min(108, 420, 200, 9, { ...mo, serefe: [0.3, 0.42, 0.54] }) + min(262, 420, 200, 9, { ...mo, serefe: [0.3, 0.42, 0.54] }) + kub(185, 330, 42, 42, K, { dilim: 11, ucu: 1.6 }) + R(143, 328, 84, 10, S) + penc(ara(150, 220, 11), 337, 4, 7.500, Q) + kub(150, 366, 33, 30, K, { dilim: 6, ucu: 0.8 }) + kub(220, 366, 33, 30, K, { dilim: 6, ucu: 0.8 }) + kub(185, 372, 38, 32, K, { dilim: 8, ucu: 0 }) + [126, 244].map((x) => R(x - 5, 352, 10, 20, S) + kub(x, 352, 6.500, 8, K, { dilim: 3, ucu: 0.6 })).join('') + R(116, 370, 138, 60, S) + penc(ara(126, 244, 10), 390, 6, 12, Q) + penc(ara(126, 244, 10), 412, 7, 15, Q);
@@ -22,7 +22,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, cizgi, E, kem, sivri, 
       return o + marti(70, 326, 8) + marti(314, 312, 9) + marti(296, 300, 6);
     } },
     // Galata Köprüsü: korkuluk boyunca oltacılar, altta lokantalar; arkada Karaköy ve Galata Kulesi
-    'galatakoprusu': { ust: 276, yakin: 760, uzaksiz: 1, ortasiz: 1, simge: 'M-42-14H42V-9H-42ZM-38-7H-32V4H-38ZM-18-7H-12V4H-18ZM12-7H18V4H12ZM32-7H38V4H32ZM-24-16V-26A3 3 0 0 1-18-26V-16ZM-20-24Q-6-46 4-40L5-28H3.500L3-38Q-6-42-18-22ZM14-16V-26A3 3 0 0 1 20-26V-16ZM18-24Q30-44 38-38L39-26H37.500L37-36Q30-40 20-22ZM-42 6H42V8.500H-42Z', ciz: (T, D, gx) => {
+    'galatakoprusu': { ust: 276, yakin: 760, uzaksiz: 1, ortasiz: 1, ciz: (T, D, gx) => {
       const S = yan(D, ['#FFF0DA', '#E9CDB8', '#A9849A']), r = rastgele(29), dv = ['#F6DCC4', '#F0C4AC', '#E9D8CC', '#F7E6C8', '#E6B4A4', '#D8C4CE'], ct = ['#B9604E', '#A24E50', '#8E5A6A'];
       // Karaköy sırtı: kat kat evler
       let o = P('M-10 452V398Q60 372 130 352T250 330Q320 338 390 372V452Z', '#C99AA6');
@@ -44,7 +44,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, cizgi, E, kem, sivri, 
       return o + marti(96, 412, 9) + marti(118, 400, 6) + marti(296, 392, 9) + marti(276, 404, 6) + marti(170, 446, 8) + marti(330, 560, 8);
     } },
     // Pierre Loti: tepedeki çay bahçesinden kıvrılan Haliç; teleferik kabinleri, serviler
-    'pierreloti': { ust: 292, yakin: 760, uzaksiz: 1, ortasiz: 1, simge: 'M-40-34L40-14V-11.500L-40-31.500ZM-6-24H-4V-18H4Q8-18 8-14V-4Q8 0 4 0H-12Q-16 0-16-4V-14Q-16-18-12-18H-6ZM-12-14V-7H-6V-14ZM-3-14V-7H4V-14ZM-40 6Q-10-2 6 4T40 2V7H-40Z', ciz: (T, D, gx) => {
+    'pierreloti': { ust: 292, yakin: 760, uzaksiz: 1, ortasiz: 1, ciz: (T, D, gx) => {
       const r = rastgele(88), su = lg(D, [[0, '#FFD9A0'], [0.35, '#F29B74'], [1, '#6E3A78']]);
       // kentin iki yakası, Haliç kıvrılarak geliyor
       let o = P('M-10 402Q60 386 130 392T270 388T390 394V560H-10Z', '#9C4E72') + P('M-10 412Q90 402 190 406T390 404V560H-10Z', '#7E3C66');
@@ -66,7 +66,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, cizgi, E, kem, sivri, 
       return o + marti(180, 366, 8) + marti(202, 356, 6) + marti(300, 350, 7);
     } },
     // Balat: yokuş boyunca yan yana cumbalı renkli evler, taş basamaklar, asılı çamaşırlar; tepede kırmızı okul
-    'balat': { ust: 276, yakin: 760, uzaksiz: 1, ortasiz: 1, simge: 'M-34 6V-18L-25-26L-16-18V6H-21V-4H-29V6ZM-12 6V-28L-3-36L6-28V6H1V-4H-7V6ZM10 6V-22L20-31L30-22V6H25V-6H15V6ZM-29-15V-9H-21V-15ZM-7-24V-16H1V-24ZM15-19V-12H25V-19Z', ciz: (T, D) => {
+    'balat': { ust: 276, yakin: 760, uzaksiz: 1, ortasiz: 1, ciz: (T, D) => {
       const yer = (x) => 548 - (x + 10) * 0.17, gl = '#4A3A6A';
       // tepede kırmızı tuğla okul: kule, kubbe
       let o = P('M-10 470V420Q120 396 240 372T390 356V500Z', '#8FBF8A') + R(196, 320, 170, 90, '#B5443C') + R(300, 320, 66, 90, '#6E2434', 0, 'opacity=".35"') + R(192, 315, 178, 6, '#E8A58C') + derz(196, 322, 170, 84, 6, '#7A2A30', 0.3, 0.6) + penc(ara(208, 354, 9), 346, 7, 16, { cam: '#4A3350', cer: '#F2C4A8' }) + penc(ara(208, 354, 9), 376, 7, 17, { cam: '#4A3350', cer: '#F2C4A8' }) + R(258, 268, 44, 60, '#C2504A') + R(284, 268, 18, 60, '#6E2434', 0, 'opacity=".35"') + R(254, 262, 52, 7, '#F2C4A8') + dis(254, 262, 52, 6, '#F2C4A8', 6) + penc([270, 290], 300, 8, 20, { cam: '#4A3350', cer: '#F2C4A8' }) + kub(280, 257, 20, 21, lg(D, [[0, '#E8837A'], [1, '#8E3038']], [0, 0, 1, 0]), { dilim: 7, ucu: 1.2 });
@@ -94,7 +94,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, cizgi, E, kem, sivri, 
       return o + kisi(92, 556, 34, '#2F6FB0') + kisi(108, 555, 33, '#FFF1D8') + kisi(228, 530, 30, '#C8402B') + marti(96, 300, 8) + marti(120, 288, 6);
     } },
     // Kariye: tuğla ve taş kuşaklı Bizans yapısı, yüksek kasnaklı kubbeler, kemerli cephe ve tek minare
-    'kariye': { ust: 262, yakin: 512, uzaksiz: 1, renk: { on: ['#4E7F6E', '#2B4F5C', '#141A38'], alt: '#141A38' }, simge: 'M-1-44H1V-40Q11-37 11-29V-22H-11V-29Q-11-37-1-40ZM-30-24Q-30-32-22-32T-14-24V-20H-30ZM14-24Q14-32 22-32T30-24V-20H14ZM-34-18H34V6H26V-4A6 6 0 0 0 14-4V6H6V-6A6 6 0 0 0-6-6V6H-14V-4A6 6 0 0 0-26-4V6H-34Z', ciz: (T, D) => {
+    'kariye': { ust: 262, yakin: 512, uzaksiz: 1, renk: { on: ['#4E7F6E', '#2B4F5C', '#141A38'], alt: '#141A38' }, ciz: (T, D) => {
       const ts = '#F6DDBC', tg = '#C8674E', K = lg(D, [[0, '#E08A6A'], [0.5, '#C4634C'], [1, '#8A3A40']], [0, 0, 1, 0]), kr = '#7A3A44', yes = ['#7FB87C', '#3E7F62', '#A9D498'];
       let o = P(sirt(440, 7, 3, 50), T.uzak[1], 'opacity=".7"') + agac(44, 470, 116, yes, 3) + agac(342, 470, 124, yes, 6) + servi(76, 470, 118, ['#3F7F62', '#285A4B']);
       o += min(300, 480, 200, 13, { tas: '#FBEBD4', golge: '#B08A84', kulah: '#6C7FA9', kkoyu: '#435080', serefe: [0.34] });
@@ -112,7 +112,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, cizgi, E, kem, sivri, 
       return o + marti(110, 330, 8) + marti(130, 318, 6);
     } },
     // İstanbul Surları: kat kat inen Bizans surları, taş ve tuğla kuşaklı kuleler; önünde bostanlar ve gelincikler
-    'surlar': { ust: 268, yakin: 760, uzaksiz: 1, ortasiz: 1, simge: 'M-38-30H-34V-26H-30V-30H-26V-26H-22V-30H-18V6H-38ZM18-30H22V-26H26V-30H30V-26H34V-30H38V6H18ZM-16-16H-12V-12H-8V-16H-4V-12H0V-16H4V-12H8V-16H12V-12H16V6H6V-1A6 6 0 0 0-6-1V6H-16Z', ciz: (T, D) => {
+    'surlar': { ust: 268, yakin: 760, uzaksiz: 1, ortasiz: 1, ciz: (T, D) => {
       const ts = '#F2D8B4', tg = '#C26A50', gl = '#5A3350', yes = ['#7FB87C', '#3E7F62', '#A9D498'];
       let o = P('M-10 440V408Q80 392 170 402T390 396V460H-10Z', '#A9B8CC') + P('M-10 446Q120 420 390 434V480H-10Z', '#8FB99A');
       const kule = (x, y, w, h, s) => { const yk = 15 * s, u = y - h; let q = golge(x + w * 0.1, y, w * 0.7, 5 * s, 0.25) + kusak(x - w / 2, u, w, h, ts, tg, yk) + R(x + w * 0.14, u, w * 0.36, h, gl, 0, 'opacity=".34"') + dis(x - w / 2 - 2 * s, u, w + 4 * s, 4, '#F8E4C4', 9 * s) + P(kem(x - w * 0.12, u + h * 0.44, w * 0.2, h * 0.2), tg) + P(kem(x - w * 0.12, u + h * 0.44, w * 0.14, h * 0.17), '#4A3350'); return q; };

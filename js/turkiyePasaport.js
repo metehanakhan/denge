@@ -4,6 +4,9 @@
 import { IL, BOLGELER } from './turkiyeIller.js';
 import { EK, durak } from './turkiyeRota.js';
 import { damga, damgaBicimi, MUREKKEP } from './turkiyeCizim.js';
+import { GEZI_IL, GEZI_YER } from './turkiyeGeziYer.js';
+import { GEZI_SIMGE } from './turkiyeGeziSimge.js';
+import { geziDamga } from './turkiyeGeziDamga.js';
 import { esc, ikon, azHareket, titret } from './ui.js';
 
 const PW = 340, PH = 460; // sayfa birimi
@@ -20,14 +23,34 @@ for (const b of BOLGELER) {
   const n = Math.ceil(l.length / EN_COK); let i = 0;
   for (let s = 0; s < n; s++) { const c = Math.ceil((l.length - i) / (n - s)); SAYFALAR.push({ tur: 'bolge', b: b.id, ad: b.ad, d: l.slice(i, i + c), no: s + 1, n }); i += c; }
 }
-export const damgaSayfasi = (k) => SAYFALAR.findIndex((s) => s.d?.includes(String(k)));
+export const damgaSayfasi = (k, l = SAYFALAR) => l.findIndex((s) => s.d?.includes(String(k)));
+/** Defterin sayfaları: varılan ilin gezi yerleri için o ilin kendi sayfaları, bölgesinin sayfalarından sonra araya girer */
+export function sayfalar(damgalar = {}) {
+  const l = [];
+  SAYFALAR.forEach((s, i) => {
+    l.push(s);
+    if (s.tur !== 'bolge' || SAYFALAR[i + 1]?.b === s.b) return;
+    const iller = SAYFALAR.filter((x) => x.b === s.b).flatMap((x) => x.d).filter((k) => damgalar[k] && GEZI_IL[k]).sort((a, b) => (damgalar[a] < damgalar[b] ? -1 : damgalar[a] > damgalar[b] ? 1 : 0));
+    for (const k of iller) GEZI_IL[k].sayfa.forEach((x, no, t) => l.push({ tur: 'sehir', il: k, b: s.b, ad: IL[k].ad, tema: x.ad, fon: x.fon, d: x.d, no: no + 1, n: t.length }));
+  });
+  return l;
+}
 const YER = {
   6: [[90, 88, 1], [250, 98, 1], [92, 214, 1], [252, 222, 1], [88, 338, 1], [250, 346, 1]],
   5: [[92, 92, 1.08], [250, 104, 1.06], [94, 222, 1.06], [250, 232, 1.04], [170, 350, 1.24]],
   4: [[96, 116, 1.18], [246, 132, 1.18], [98, 294, 1.18], [246, 308, 1.18]],
   3: [[170, 92, 1.2], [104, 226, 1.2], [230, 346, 1.2]],
 };
-const damgaYeri = (s, k) => (YER[s.d.length] || YER[6])[s.d.indexOf(String(k))];
+const SEHIR_YER = { // il sayfası: üstte ilin adı ve sayfanın konusu
+  5: [[90, 134, 1.02], [252, 146, 1.02], [92, 264, 1.02], [252, 274, 1.02], [170, 376, 1.02]],
+  4: [[95, 152, 1.16], [246, 166, 1.16], [97, 330, 1.16], [246, 346, 1.16]],
+  3: [[100, 146, 1.24], [238, 254, 1.24], [104, 358, 1.24]],
+  2: [[170, 166, 1.4], [170, 340, 1.4]],
+};
+const damgaYeri = (s, k) => { const y = ((s.tur === 'sehir' ? SEHIR_YER : YER)[s.d.length] || YER[6])[s.d.indexOf(String(k))]; return s.tur === 'sehir' && IL[k] ? [y[0], y[1], y[2] * 1.06] : y; };
+const yerAdi = (k, s) => GEZI_YER[k]?.ad ?? (s?.tur === 'sehir' ? GEZI_IL[k].ana : durak(k).ad);
+const damgaCiz = (k, s, tarih) => (GEZI_YER[k] ? geziDamga(GEZI_YER[k], GEZI_SIMGE[k] || '', MUREKKEP, { tarih }) : damga(k, durak(k), { tarih, ad: s.tur === 'sehir' ? GEZI_IL[k].kisa : k === '50' ? 'Kapadokya' : undefined }));
+const damgaRengi = (k) => MUREKKEP[GEZI_YER[k] ? GEZI_YER[k].damga[1] : damgaBicimi(k, durak(k))[1]];
 
 const ayYildiz = (x, y, r, f) => { const yl = Array.from({ length: 10 }, (_, i) => { const a = -Math.PI + (i * Math.PI) / 5, q = i % 2 ? r * 0.18 : r * 0.47; return `${(x + r * 1.02 + q * Math.cos(a)).toFixed(1)} ${(y + q * Math.sin(a)).toFixed(1)}`; }).join('L'); const a = r, b = r * 0.8, d = r * 0.25; const cx = (a * a - b * b + d * d) / (2 * d), cy = Math.sqrt(a * a - cx * cx); return `<path d="M${(x + cx).toFixed(1)} ${(y - cy).toFixed(1)}A${a} ${a} 0 1 0 ${(x + cx).toFixed(1)} ${(y + cy).toFixed(1)}A${b} ${b} 0 1 1 ${(x + cx).toFixed(1)} ${(y - cy).toFixed(1)}Z" fill="${f}"/><path d="M${yl}Z" fill="${f}"/>`; };
 export function kapakSvg(k = '') {
@@ -41,18 +64,19 @@ const dalgalar = (t) => { let o = ''; for (let j = 0; j < 23; j++) { let d = '';
 const kagit = (no) => `<defs><linearGradient id="kg${no}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCF5E6"/><stop offset="1" stop-color="#F2E5CB"/></linearGradient><linearGradient id="kc${no}"><stop offset="0" stop-color="#5A3A1E" stop-opacity=".34"/><stop offset=".07" stop-color="#5A3A1E" stop-opacity=".1"/><stop offset=".2" stop-color="#5A3A1E" stop-opacity="0"/></linearGradient></defs><rect width="${PW}" height="${PH}" fill="url(#kg${no})"/>${dalgalar(no * 0.7)}`;
 const kagitUst = (no) => `<rect width="${PW}" height="${PH}" fill="url(#kc${no})"/>`;
 /** gizli: henüz vurulmamış (birazdan vurulacak) damgalar; yeri boş görünür */
-export function sayfaSvg(n, { damgalar = {}, gizli = new Set(), ad = '', toplamKm = 0 } = {}) {
-  const s = SAYFALAR[n];
+export function sayfaSvg(n, { damgalar = {}, gizli = new Set(), ad = '', toplamKm = 0, liste = SAYFALAR } = {}) {
+  const s = liste[n];
   if (!s) return '';
   if (s.tur === 'kapak') return kapakSvg();
   const alt = (t) => `<text x="${PW / 2}" y="${PH - 15}" text-anchor="middle" font-size="11.500" font-weight="650" fill="#8A6B4C">${esc(t)}</text>`;
   if (s.tur === 'kimlik') {
-    const il = Object.keys(damgalar).filter((k) => IL[k]).length, satir = (y, a, b) => `<text x="36" y="${y}" font-size="12" font-weight="600" fill="#8A6B4C">${a}</text><text x="36" y="${y + 24}" font-size="21" font-weight="700" fill="#3A2118">${esc(b)}</text><path d="M36 ${y + 36}H${PW - 36}" stroke="#C9A77E" stroke-width="1" stroke-dasharray="1.500 3"/>`;
+    const il = Object.keys(damgalar).filter((k) => IL[k]).length, yer = Object.keys(damgalar).filter((k) => GEZI_YER[k]).length, satir = (y, a, b) => `<text x="36" y="${y}" font-size="12" font-weight="600" fill="#8A6B4C">${a}</text><text x="36" y="${y + 24}" font-size="21" font-weight="700" fill="#3A2118">${esc(b)}</text><path d="M36 ${y + 36}H${PW - 36}" stroke="#C9A77E" stroke-width="1" stroke-dasharray="1.500 3"/>`;
     const kisa = ad.length > 20 ? `${ad.slice(0, 19)}…` : ad;
-    return `<svg viewBox="0 0 ${PW} ${PH}" role="img" aria-label="${esc(`Türkiye Gezi Pasaportu. ${ad ? ad + '. ' : ''}${il} il damgalandı.`)}">${kagit(n)}<text x="36" y="66" class="karsilama" font-size="19" fill="#701628">Türkiye</text><text x="36" y="94" class="karsilama" font-size="19" fill="#701628">Gezi Pasaportu</text>${satir(152, 'Gezgin', kisa || 'Sen')}${satir(228, 'Damgalanan il', `${il} / 81`)}${satir(304, 'Yürünen yol', `${Math.floor(toplamKm).toLocaleString('tr-TR')} km`)}<g opacity=".14">${ayYildiz(248, 392, 34, '#701628')}</g>${kagitUst(n)}</svg>`;
+    return `<svg viewBox="0 0 ${PW} ${PH}" role="img" aria-label="${esc(`Türkiye Gezi Pasaportu. ${ad ? ad + '. ' : ''}${il} il damgalandı.`)}">${kagit(n)}<text x="36" y="66" class="karsilama" font-size="19" fill="#701628">Türkiye</text><text x="36" y="94" class="karsilama" font-size="19" fill="#701628">Gezi Pasaportu</text>${satir(152, 'Gezgin', kisa || 'Sen')}${satir(228, yer ? 'Damgalanan il ve gezilen yer' : 'Damgalanan il', yer ? `${il} / 81 il, ${yer} yer` : `${il} / 81`)}${satir(304, 'Yürünen yol', `${Math.floor(toplamKm).toLocaleString('tr-TR')} km`)}<g opacity=".14">${ayYildiz(248, 392, 34, '#701628')}</g>${kagitUst(n)}</svg>`;
   }
-  const vurulan = s.d.filter((k) => damgalar[k] && !gizli.has(k)), yaz = (k, t) => { const [x, y, o] = damgaYeri(s, k); return `<g transform="translate(${x} ${y}) scale(${o})">${damga(k, durak(k), { tarih: t, ad: k === '50' ? 'Kapadokya' : undefined })}</g>`; };
-  return `<svg viewBox="0 0 ${PW} ${PH}" role="img" aria-label="${esc(`${s.ad}. Damgalı: ${vurulan.map((k) => durak(k).ad).join(', ') || 'yok'}. Bekleyen: ${s.d.filter((k) => !vurulan.includes(k)).map((k) => durak(k).ad).join(', ') || 'yok'}.`)}">${kagit(n)}<g opacity=".42">${s.d.filter((k) => !vurulan.includes(k)).map((k) => yaz(k, '')).join('')}</g><g class="tt-damgali">${vurulan.map((k) => yaz(k, tarihYazisi(damgalar[k]))).join('')}</g>${alt(s.n > 1 ? `${s.ad} ${s.no}` : s.ad)}${kagitUst(n)}</svg>`;
+  const vurulan = s.d.filter((k) => damgalar[k] && !gizli.has(k)), yaz = (k, t) => { const [x, y, o] = damgaYeri(s, k); return `<g transform="translate(${x} ${y}) scale(${o})">${damgaCiz(k, s, t)}</g>`; }, sehir = s.tur === 'sehir';
+  const fon = sehir ? `<path transform="translate(170 262) scale(4.300)" d="${GEZI_SIMGE[s.fon] || ''}" fill="#701628" opacity=".055"/><text x="170" y="44" text-anchor="middle" class="karsilama" style="font-size:17px" fill="#701628">${esc(s.ad)}</text><text x="170" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#8A6B4C">${esc(s.n > 1 ? s.tema : 'Gezi yerleri')}</text>` : '';
+  return `<svg viewBox="0 0 ${PW} ${PH}" role="img" aria-label="${esc(`${sehir ? `${s.ad}, ${s.tema}` : s.ad}. Damgalı: ${vurulan.map((k) => yerAdi(k, s)).join(', ') || 'yok'}. Bekleyen: ${s.d.filter((k) => !vurulan.includes(k)).map((k) => yerAdi(k, s)).join(', ') || 'yok'}.`)}">${kagit(n)}${fon}<g opacity=".42">${s.d.filter((k) => !vurulan.includes(k)).map((k) => yaz(k, '')).join('')}</g><g class="tt-damgali">${vurulan.map((k) => yaz(k, tarihYazisi(damgalar[k]))).join('')}</g>${alt(sehir ? (s.n > 1 ? `${s.ad} ${s.no}/${s.n}` : s.ad) : s.n > 1 ? `${s.ad} ${s.no}` : s.ad)}${kagitUst(n)}</svg>`;
 }
 const DOKU = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><filter id="n" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="7" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 4.9"/></filter><rect width="180" height="180" filter="url(#n)"/></svg>')}")`;
 
@@ -60,17 +84,17 @@ const DOKU = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://w
  * Defteri yere kurar. bekleyen: sırayla kendiliğinden vurulacak duraklar; vuruldu(k) her damgadan sonra, bitti() hepsinden sonra.
  * Döner: { git(n), sayfa(), kapat() }
  */
-export function defterKur(yer, { damgalar = {}, bekleyen = [], ad = '', toplamKm = 0, baslangic = null, vuruldu = () => {}, bitti = () => {}, degisti = () => {} } = {}) {
-  const sakin = azHareket(), gizli = new Set(bekleyen.map(String)), son = SAYFALAR.length - 1;
-  let n = baslangic ?? (bekleyen.length ? Math.max(1, damgaSayfasi(bekleyen[0])) : 0), hareket = null, kapandi = false;
+export function defterKur(yer, { damgalar = {}, bekleyen = [], ad = '', toplamKm = 0, baslangic = null, vuruldu = () => {}, bitti = () => {}, degisti = () => {}, icindekiler = null } = {}) {
+  const sakin = azHareket(), gizli = new Set(bekleyen.map(String)), liste = sayfalar(damgalar), son = liste.length - 1;
+  let n = baslangic ?? (bekleyen.length ? Math.max(1, damgaSayfasi(bekleyen[0], liste)) : 0), hareket = null, kapandi = false;
   yer.style.setProperty('--tt-doku', DOKU);
   yer.innerHTML = `<div class="tt-defter" tabindex="0" role="group" aria-roledescription="defter" aria-label="Türkiye Gezi Pasaportu"><div class="tt-defter-arka"></div><div class="tt-defter-yapraklar"></div><div class="tt-sf" data-alt></div><div class="tt-golge-yer"><div class="tt-golge-serit" data-golge hidden></div></div><div class="tt-kes" data-kes hidden><div class="tt-sf" data-ust></div></div><div class="tt-kiv" data-kiv hidden><div class="tt-sf tt-arka-yuz" data-arka><div class="tt-kiv-isik" data-isik></div></div></div><div class="tt-sf tt-kapak" data-kapak hidden></div></div>
-    <div class="tt-pager"><button type="button" class="tt-dg" data-geri aria-label="Önceki sayfa">${ikon('sol')}</button><span data-ad aria-live="polite"></span><button type="button" class="tt-dg" data-ileri aria-label="Sonraki sayfa">${ikon('sag')}</button></div>`;
+    <div class="tt-pager"><button type="button" class="tt-dg" data-geri aria-label="Önceki sayfa">${ikon('sol')}</button><button type="button" class="tt-sayfa-adi" data-icindekiler><span data-ad aria-live="polite"></span></button><button type="button" class="tt-dg" data-ileri aria-label="Sonraki sayfa">${ikon('sag')}</button></div>`;
   const $ = (s) => yer.querySelector(s), kutu = $('.tt-defter'), alt = $('[data-alt]'), ust = $('[data-ust]'), kes = $('[data-kes]'), kiv = $('[data-kiv]'), arka = $('[data-arka]'), isik = $('[data-isik]'), golge = $('[data-golge]'), kapak = $('[data-kapak]');
-  const svg = (i) => sayfaSvg(i, { damgalar, gizli, ad, toplamKm });
+  const svg = (i) => sayfaSvg(i, { damgalar, gizli, ad, toplamKm, liste });
   const olcu = () => { const r = kutu.getBoundingClientRect(); return { W: kutu.offsetWidth, H: kutu.offsetHeight, r }; };
   const B = 1600;
-  const adYaz = () => { const s = SAYFALAR[n]; $('[data-ad]').innerHTML = s.tur === 'bolge' ? `${esc(s.ad)}${s.n > 1 ? ` <small>${s.no}/${s.n}</small>` : ''}` : esc(s.ad); $('[data-geri]').disabled = n === 0; $('[data-ileri]').disabled = n === son; degisti(n); };
+  const adYaz = () => { const s = liste[n]; $('[data-ad]').innerHTML = s.no ? `${esc(s.ad)}${s.n > 1 ? ` <small>${s.no}/${s.n}</small>` : ''}` : esc(s.ad); $('[data-geri]').disabled = n === 0; $('[data-ileri]').disabled = n === son; degisti(n); };
   function dur() { // kıvrım yok: tek sayfa
     alt.innerHTML = svg(n); alt.classList.toggle('tt-kapak', n === 0);
     for (const e of [kes, kiv, golge, kapak]) e.hidden = true;
@@ -157,6 +181,7 @@ export function defterKur(yer, { damgalar = {}, bekleyen = [], ad = '', toplamKm
   kutu.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); cevir(1); } if (e.key === 'ArrowLeft') { e.preventDefault(); cevir(-1); } });
   $('[data-geri]').addEventListener('click', () => { if (!vuruyor) cevir(-1); });
   $('[data-ileri]').addEventListener('click', () => { if (!vuruyor) cevir(1); });
+  $('[data-icindekiler]').addEventListener('click', () => { if (!vuruyor && !mesgul) icindekiler?.(liste, n); });
 
   // Damgalar kendiliğinden vurulur: sayfa açılır, damga iner, mürekkep halkası, hafif sarsıntı ve titreşim
   const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -166,21 +191,21 @@ export function defterKur(yer, { damgalar = {}, bekleyen = [], ad = '', toplamKm
     vuruyor = true;
     await bekle(sakin ? 60 : 700);
     for (const k0 of bekleyen) {
-      const k = String(k0), hedef = damgaSayfasi(k);
+      const k = String(k0), hedef = damgaSayfasi(k, liste);
       if (kapandi) return;
       if (hedef < 0) { gizli.delete(k); vuruldu(k); continue; }
       while (n !== hedef && !kapandi) { if (Math.abs(hedef - n) > 1) { n = hedef - Math.sign(hedef - n); dur(); } await cevir(Math.sign(hedef - n)); await bekle(sakin ? 0 : 260); }
       if (kapandi) return;
       if (!sakin) {
-        const { W } = olcu(), s = SAYFALAR[n], [x, y, o] = damgaYeri(s, k), b = W / PW, c = 150 * o * b;
+        const { W } = olcu(), s = liste[n], [x, y, o] = damgaYeri(s, k), b = W / PW, c = 150 * o * b;
         const el = document.createElement('div');
         el.className = 'tt-vur'; el.style.cssText = `left:${x * b - c / 2}px;top:${y * b - c / 2}px;width:${c}px;height:${c}px`;
-        el.innerHTML = `<svg viewBox="-75 -75 150 150" width="100%" height="100%" class="tt-damgali" style="font-family:Onest,sans-serif">${damga(k, durak(k), { tarih: tarihYazisi(damgalar[k]), ad: k === '50' ? 'Kapadokya' : undefined })}</svg>`;
+        el.innerHTML = `<svg viewBox="-75 -75 150 150" width="100%" height="100%" class="tt-damgali" style="font-family:Onest,sans-serif">${damgaCiz(k, s, tarihYazisi(damgalar[k]))}</svg>`;
         kutu.append(el);
         await bekle(400);
         if (kapandi) return;
         titret(38); kutu.classList.add('tt-sars');
-        const h = document.createElement('i'); h.className = 'tt-vur-halka'; h.style.cssText = `${el.style.cssText};--mur:${MUREKKEP[damgaBicimi(k, durak(k))[1]]}`; kutu.append(h);
+        const h = document.createElement('i'); h.className = 'tt-vur-halka'; h.style.cssText = `${el.style.cssText};--mur:${damgaRengi(k)}`; kutu.append(h);
         await bekle(120);
         gizli.delete(k); alt.innerHTML = svg(n); el.remove();
         await bekle(520); h.remove(); kutu.classList.remove('tt-sars');
