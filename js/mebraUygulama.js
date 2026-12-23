@@ -162,6 +162,8 @@ export function uygulamaCevabi(metin, n, s, X = {}) {
   if (son && !oz.length && tur && kel <= 5 && X.b.uyg.yas === 0) { const k = uygKonu(son); if (k) return uygCevap(k, tur); }
   // Az önce bir ekran konuşulduysa eksik söylenen devam cümlesi ("peki nasıl siliyorum", "grafiği var mı") o ekranın ailesinde aranır
   const dev = son && X.b.uyg.yas === 0 && kel <= 6 && (tur || KISA_ISLEM.test(n) || /(^| )(mi|mu|miyim|muyum|nereye|kac)( |$)/.test(n)) ? devamAra(metin, son, oz) : null; if (dev) return uygCevap(dev.konu, tur || 'nedir', dev.ay);
+  // Konunun kendisi ("uyku neden önemli") ya da kişinin kendi değeri ("bedenim ne") soruluyor, ekran değil
+  if (/(neden|niye|nicin) (bu kadar |cok )?(onemli|gerekli)|faydasi ne|faydalari|ne faydasi/.test(n) || /^(kendi |benim |peki |simdi )*(ust |alt |pantolon |tisort )?bedenim (ne|kac|nedir|kacti)( peki| benim)?$/.test(n)) return null;
   const { uyg, l } = uygAra(metin); const a = l[0]; if (!a) return null;
   const ustP = X.ust?.p || 0; const ustE = X.ust?.e || '';
   const buyruk = !X.zayif && !tur && /(^| )(ac|sil|kapat|esitle|tamamla|yap|al|gec|yaz|ekle|kaydet|goster|durdur|baslat|temizle|sifirla|kaldir|anlat|degistir|ayarla)$/.test(n); if (buyruk) return null; // komut: önce onu yapan katman

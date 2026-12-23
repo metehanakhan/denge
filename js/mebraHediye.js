@@ -71,11 +71,11 @@ export function kisiOku(ham, n, k = {}, s = null, soru = null) {
 const ACILIS = {
   sevgili: ['Bedenini bilmiyorsun ha? Tamam, bu aramızda kalsın, ona söylemem 🤫', '“Sana büyük aldım” deme de ne dersen de 😅 Gel şu işi sağlama alalım.', 'Doğum günü mü, yoksa bir halt mı yedin? 👀 Neyse, bedenini bulalım, gerisi sende.'],
   sevgiliBey: 'Ooo romantik bey sahalara döndü 😎 Yanlış beden alıp koltukta yatma diye ben buradayım.', sevgiliHanim: 'Ooo sürpriz var, romantizm havada 😎 Yanlış beden alıp büyüyü bozma diye ben buradayım.',
-  kanka: ['Kankana hediye mi? Kesin borcun var 😂 Hadi bedenini bulalım.', 'Kankalar arası hediye ciddi iştir. Yanlış beden alırsan ömür boyu dalga geçer 😅', 'Şimdi alıyorsun da o sana en son ne aldı? 👀 Neyse, bedenini bulalım.', 'Bedenini ezbere biliyorsan kanka değil, kardeşsiniz siz 😂 Bilmiyorsan ben buradayım.'],
+  kanka: ['Kankana hediye mi? Kesin borcun var 😂 Hadi bedenini bulalım.', 'Kankalar arası hediye ciddi iştir. Yanlış beden alırsan ömür boyu dalga geçer 😅', 'Şimdi alıyorsun da o sana en son ne aldı? 👀 Neyse, bedenini bulalım.', 'Bedenini ezbere biliyorsan kanka değil, kardeşsiniz siz 😂 Bilmiyorsan ben buradayım.', 'Kankanın kilosunu soracaksın ha? Cesaretine hayranım, ben burada bekliyorum 🍿'],
   // Yalnız erkek kullanıcı erkek kankasına alırken; takılma alışverişin hâline, kişiye değil
-  kankaBey: ['Bir erkek, bir erkeğe kendi isteğiyle kıyafet alıyor. Bu dostluk müzeye kaldırılır 🏛', 'Erkek erkeğe alışveriş ha? Ortalama süre dört dakika, denenen ürün sıfır 😅 Dur, bari bedeni ben bulayım.', '“L olur ona ya” diye bir ölçü birimi yok kanka 😂 Gel doğru düzgün bakalım.', 'İki erkek, bir {u}, sıfır fikir. Neyse ki ben varım 😎'],
+  kankaBey: ['Bir erkek, bir erkeğe kendi isteğiyle kıyafet alıyor. Bu dostluk müzeye kaldırılır 🏛', 'Erkek erkeğe alışveriş ha? Ortalama süre dört dakika, denenen ürün sıfır 😅 Dur, bari bedeni ben bulayım.', '“L olur ona ya” diye bir ölçü birimi yok kanka 😂 Gel doğru düzgün bakalım.', 'İki erkek, bir {u}, sıfır fikir. Neyse ki ben varım 😎', 'Kankana kıyafet mi? Borcunu böyle kapatıyorsan söyle, bir beden büyük alalım, tam ödeşin 😄', 'Sen buna hediye diyorsun, o bunu üç yıl halı sahada giyecek ⚽ Gel tam oturanı bulalım.'],
   renk: 'Kankana {r} {u}? İlginç renklere saygı duymak üzere eğitildim 😅 Bedenini bulalım, gerisi onun sorunu.', kesim: 'Kankana {r} {u} ha? Kesime saygı duyuyorum, soru sormuyorum 😂',
-  kankaHanim: ['“Bir bakıp çıkarız” dediniz, üç saat oldu 😂 Bedenini bulalım da en azından o kısa sürsün.', 'Kankana {u} ha? Umarım sonra ödünç almak için değildir 😏', 'Kız kıza karar: on yedi parça denendi, ilk bakılan alındı 😅 Gel ilkinde bulalım.'],
+  kankaHanim: ['“Bir bakıp çıkarız” dediniz, üç saat oldu 😂 Bedenini bulalım da en azından o kısa sürsün.', 'Kankana {u} ha? Umarım sonra ödünç almak için değildir 😏', 'Kız kıza karar: on yedi parça denendi, ilk bakılan alındı 😅 Gel ilkinde bulalım.', 'Kankana alıyorum deyip kendi bedenini yazarsan anlarım, haberin olsun 😏', '“Sana çok yakıştı” yalanına gerek kalmasın, doğru bedeni bulalım 💅'],
   // Aileye ve kime olduğu belli olmayana şaka yok: sıcak, kısa
   aile: ['{K} hediye, ne güzel düşünmüşsün 🎁 Tam oturanı birlikte bulalım.', '{K} bir şey almak çok ince bir hareket 😊 Bedenini şansa bırakmayalım.'],
   baska: ['Güzel bir jest 🎁 Bedenini birlikte bulalım.', 'Hediyeyi tam oturtmak için buradayım 😊'],
@@ -101,7 +101,7 @@ function sirada(k, s) {
   if (!k.kalip) return 'kalip'; return k.marka ? null : 'marka';
 }
 const kimdir = (k) => k.kimAd || (k.cins === 'k' ? 'o' : 'o'); const YAPI = { ince: 19.5, orta: 22.5, dolgun: 27 };
-const mt = (b) => `${Math.floor(b / 100)}.${String(b % 100).padStart(2, '0')}`;
+const mt = (b) => `${Math.floor(b / 100)},${String(b % 100).padStart(2, '0')}`;
 function sonuc(k, s, X, saka) {
   const y = (m) => (saka ? m : sade(m)); const saklik = ['sevgili', 'kanka'].includes(k.kim); const kp = y(saklik ? X.sec('hd-kapanis', KAPANIS) : X.sec('hd-kapanis2', KAPANIS_SADE)); const u = k.urunAd || 'ürün';
   const son = (beden, neden, ek = '') => C(`Bedeni ${beden}. ${neden}${ek ? ` ${ek}` : ''} ${kp}`, { hediye: null, w: { tip: 'hediye', beden, satirlar: [['Ürün', u], k.boy ? ['Boy', `${mt(k.boy)} m${k.boyTahmin ? ' (tahmin)' : ''}`] : null, k.kilo ? ['Kilo', `${k.kilo} kg${k.yapi ? ' (tahmin)' : ''}`] : null, k.marka && k.marka !== 'yok' ? ['Marka', k.marka] : null].filter(Boolean) }, ciplar: ['Başka birine de bak', 'Mağazadayım'] });
@@ -141,7 +141,7 @@ export function hediyeCevabi(metin, n, s, X) {
   if (!k.kim) k.kim = 'baska'; if (/normal (kalip|kesim|olsun)/.test(n) && !k.kalip) k.kalip = 'normal';
   if (k.urun && k.boy && (k.kilo || k.simdi)) { k.kalip ||= 'normal'; k.marka ||= 'yok'; } // hepsini tek mesajda verene hemen cevap
   const q = sirada(k, s); if (!q) return sonuc(k, s, X, saka);
-  const l = [...(ACILIS[k.kim === 'cocuk' ? 'aile' : k.kim] || ACILIS.baska)]; const kul = s.profil?.cinsiyet === 'k' ? 'k' : 'e'; if (k.kim === 'kanka' && k.cins === kul) l.splice(0, l.length, ...(kul === 'e' ? [...ACILIS.kanka, ...ACILIS.kankaBey] : [...ACILIS.kankaHanim, ACILIS.kanka[3]]));
+  const l = [...(ACILIS[k.kim === 'cocuk' ? 'aile' : k.kim] || ACILIS.baska)]; const kul = s.profil?.cinsiyet === 'k' ? 'k' : 'e'; if (k.kim === 'kanka' && k.cins === kul) l.splice(0, l.length, ...(kul === 'e' ? [...ACILIS.kanka, ...ACILIS.kankaBey] : [...ACILIS.kankaHanim, ...ACILIS.kanka.slice(3)]));
   if (k.kim === 'sevgili') l.push(s.profil?.cinsiyet === 'k' ? ACILIS.sevgiliHanim : ACILIS.sevgiliBey); const rk = k.kim === 'kanka' && n.match(/(^| )(fosforlu( yesil| sari| pembe| turuncu)?|neon( yesil| sari| pembe)?|leopar|simli|pullu|zebra)( |$)/); const ks = k.kim === 'kanka' && !rk && n.match(/(^| )(skinny|slim fit|ispanyol paca|crop|dusuk bel)( |$)/); const TR = { yesil: 'yeşil', sari: 'sarı', ispanyol: 'İspanyol', paca: 'paça', dusuk: 'düşük' }; const rs = (m) => m[2].split(' ').map((x) => TR[x] || x).join(' ');
   const ac = y((rk ? ACILIS.renk.replace('{r}', rs(rk)) : ks ? ACILIS.kesim.replace('{r}', rs(ks)) : X.sec(`hd-${k.kim}`, l)).replace('{u}', k.urunAd || 'hediye').replace('{K}', yonel(k)));
   const eksik = [!k.urun ? 'ne alacağını' : null, ...(k.tur === 'ayakkabi' || k.tur === 'ic' ? [] : [!k.boy ? 'boyunu' : null, !k.kilo && !k.simdi ? 'tahmini kilosunu ya da giydiği bedeni' : null, !k.marka ? 'varsa markayı' : null])].filter(Boolean);

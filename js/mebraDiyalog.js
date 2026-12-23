@@ -470,6 +470,7 @@ const ACIK_SOZ = {
 const KISISEL = new Set(['protein', 'su', 'kalan', 'tdee', 'taban', 'hedefTarih', 'kiloTrend', 'haftalikOrt', 'ogunDurum', 'bmi', 'bmr', 'kaloriHedef', 'makro', 'lif', 'sodyum', 'gunOzet', 'neYesem', 'tarifOner', 'ogunFikri']);
 const baskasi = (n) => YAKIN.test(n) && !/(^| )(ben|benim|bana|yaptigi|pisirdigi|tarhanasi|yemegini yedim|yedim|ictim|ekle|yaz)( |$)/.test(n);
 const KUSKU = 0.2;
+const DEVAM_CIP = { uyku: ['Daha iyi uyumak için ne yapayım?', 'Uyku nasıl eklenir?', 'Haftam nasıl geçti?'], adim: ['Adımımı nasıl artırırım?', 'Bugün kaç adım attım?'], protein: ['Proteinimi nasıl artırırım?', 'Bugün proteinim ne durumda?'], kalori: ['Ne pişireyim?', 'Bugün ne yedim?'], kilo: ['Kilom nasıl gidiyor?', 'Hedefime ne zaman ulaşırım?'] };
 export function karar(metin, s, b, sec) {
   const n = sadelestirZ(metin); let dusuk = false; let onb = null; let uygSor = false;
   if (zekaHazir() && !sec.X?.ic) { const h = sec.ham ?? metin; const g = guvenlikKapisi(h, h === metin ? n : sadelestirZ(h), s, b); if (g) return { sonuc: { ...C(''), ...g } }; }
@@ -483,7 +484,8 @@ export function karar(metin, s, b, sec) {
     if (guvenliMi && !ic && !b.kart && !b.komutBek && !b.gorusme && (!b.akis || b.akis.tip === 'goster') && !b.rutin) {
       const hd = hediyeCevabi(metin, n, s, { b, sec: sec.X?.sec || ((_, l) => l[0]), saka: s.mebra?.saka !== false }); if (hd) return { sonuc: hd }; // başkası için beden (js/mebraHediye.js)
       const bn = benCevabi(n, s, { b, kuskulu: kusku > KUSKU, sec: sec.X?.sec || ((_, l) => l[0]), bugun: anahtar(sec.simdi), saat: (sec.simdi || new Date()).getHours() }); if (bn) return bn.devret ? bn : { sonuc: bn };
-      const dv = !b.uyg || b.uyg.yas > 0 ? devamCumlesi(n, b.kn, s, anahtar(sec.simdi)) : null;
+      const dv = !b.uyg || b.uyg.yas > 0 || /onemli/.test(n) ? devamCumlesi(n, b.kn, s, anahtar(sec.simdi)) : null;
+      if (dv?.c) return { sonuc: { ...C(dv.c, { ciplar: DEVAM_CIP[b.kn.a] || [] }), niyet: 'devam' } };
       if (dv) { if (['yaz', 'nerede'].includes(dv.t)) { const u = uygulamaCevabi(dv.m, sadelestirZ(dv.m), s, { b: {}, ust: null }); if (u) return { sonuc: { ...u, kn: b.kn } }; } else return { devret: dv.m, tam: true }; }
     }
     // Uygulamanın kendisi hakkında soru (js/mebraUygulama.js): nerede, ne işe yarar, nasıl yapılır, neden görünmüyor

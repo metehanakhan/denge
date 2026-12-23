@@ -5,7 +5,7 @@
 //  - Hafta ve motivasyon sözlerindeki her sayı kayıttan gelir; kaydı olmayana uydurma övgü yok, ayrı söz var.
 //  - Kilo, yemek ya da beden üzerinden suçlama yok; aç kalmaya, aşırı spora çağrı yok. Şaka ayarı kapalıysa sade konuşur.
 import { ASISTAN_ADI, TASARIMCI } from './asistanAd.js';
-import { kayitGunu, kayitModu, kiloVermeEngeli, seriDurumu, adimHedefi, suHedefi } from './calc.js';
+import { gunHedefi, gunToplam, ogrenmeHaftasi, plan, kayitGunu, kayitModu, kiloVermeEngeli, seriDurumu, adimHedefi, suHedefi } from './calc.js';
 import { sakaVar } from './mebraEspri.js';
 import { saatYaz } from './mebraSaat.js';
 import { gulmeMi } from './mebraHediye.js';
@@ -61,7 +61,7 @@ const KIM_RE = [
   ['model', /(^| )(model(in|iniz)?|surumun|motorun|altyapin|beynin)( ne| nedir| hangi| kim| neymis| hangisi| adi ne)( |$)|hangi (model|yapay zeka|zeka|dil modeli|ai)|(sen|senin) .*model|(chat ?gpt|gpt|claude|gemini|siri|copilot|alexa|deepseek|llama)[a-z]* (mi|misin|musun|mu|kullan|tabanli|ile)|(neyle|nasil|ne ile) (calisiyorsun|calisiyon|calisiyosun|egitildin|ogrendin)|nasil (egitildin|egitiyolar|bir yapay zekasin)/],
   ['insan', /(^| )(insan|robot|bot|gercek|makine|yapay zeka|canli|program) ?(misin|musun|mi|mu|biri misin|insan misin|sin)( sen| yoksa.*)?$|^(sen )?(insan|gercek|robot|bot) .{0,14}(misin|musun|yoksa)|karsimda (kim|insan)|yapay zeka ?mi(sin)?/],
   ['kimsin', /^(sen |sende |pardon |peki |e |ya |iyi de |merhaba |selam |siz )*(kimsin|kimsiniz|nesin|neysin|kim sin|ne sin|necisin|ne ayaksin|kim oluyorsun|kimsin ya|kim)( sen| ya| ki| peki| acaba| mebran| boyle)*$|(kendini|kendinden) (tanit|bahset|anlat)[a-z]*|(adin|ismin) (ne|neydi|nedir)( |$)|(^| )sen (kimsin|nesin|necisin|tam olarak nesin)|^(sen )?ne tur (bir )?(seysin|asistansin)|mebran (kim|kimdir|nedir|ne demek|necisin)$|kiminle konusuyorum/],
-  ['guncel', /(guncel|son dakika|bugunku) (haber|bilgi|olay)[a-z]*|haberler(de|i)? (ne|neler|oku|soyle|var)|internete? (bak|gir|bagla|eris|cik|ara)[a-z]*( mi(sin)?| misin| musun)?$|(dolar|euro|altin) (kac|ne kadar)|mac (kac kac|sonucu|ne oldu)|(cumhurbaskani|basbakan) kim|bilgilerin (guncel|yeni) mi|ne kadar guncel/],
+  ['guncel', /(guncel|son dakika|bugunku) (haber|bilgi|olay)[a-z]*|haberler(de|i)? (ne|neler|oku|soyle|var)|internete? (bak|gir|bagla|eris|cik|ara)[a-z]*( mi(sin)?| misin| musun)?$|internete? (bagli|cikiyo|giriyo|baglani)[a-z]* ?(misin|musun|mi|mu)|(dolar|euro|altin) (kac|ne kadar)|mac (kac kac|sonucu|ne oldu)|(cumhurbaskani|basbakan) kim|bilgilerin (guncel|yeni) mi|ne kadar guncel/],
 ];
 const KIM_CIP = { kimsin: ['Seni kim yaptı?', 'Modelin ne?', 'Haftam nasıl geçti?'], kimYapti: ['Sen kimsin?', 'Modelin ne?', 'Beni motive et'], model: ['Neymiş haftam?', 'İnternet olmadan nasıl çalışıyorsun?', 'Seni kim yaptı?'], insan: ['Seni kim yaptı?', 'Modelin ne?', 'Beni motive et'], gelistiren: ['Sen kimsin?', 'Neler yapabilirsin?'], tanisma: ['Haftam nasıl geçti?', 'Neler yapabilirsin?', 'Beni motive et'], guncel: ['Bugün ne yedim?', 'Bugün kaç adım attım?', 'Neler yapabilirsin?'] };
 const sade = (m) => m.replace(/\s?[\u{1F300}-\u{1FAFF}]/gu, '');
@@ -151,6 +151,8 @@ const LAF = [
   ['kustum', /^(sana |ben |seninle )*(kustum|darildim|konusmuyorum|kirildim|gicik oldum)( sana| artik| ya)*$/, ['Eyvah! Barışma teklifim hazır: bir şaka, bir bilmece ya da tam sessizlik. Hangisini istersin? 😅', 'Haklıysan özür dilerim. Neyi yanlış anladım, bir söyle, düzelteyim.'], ['Şaka yap', 'Bilmece sor', 'Yanlış anladın']],
 ];
 const GULDU = ['😂 Sen gülünce ben de gülüyorum, bulaşıcı bu.', 'Güldürdüysem ne mutlu 😄 Devam mı?', '😄 O kahkahayı duydum. Karın kası da çalıştı, spor sayarız.', '😂 Tamam tamam, ciddileşelim. Nerede kalmıştık?'];
+// Üzgün olana şaka yok; önce ne olduğunu sorar
+const KOTU = ['Bunu yazman iyi oldu, buradayım. Moralin mi bozuk, yoksa bedenin mi rahatsız? Göğüs ağrısı, nefes darlığı ya da bayılma gibi bir şey varsa beklemeden 112’yi ara.', 'Üzüldüm. Biraz anlatmak ister misin: canını sıkan bir şey mi oldu, yoksa bir yerin mi ağrıyor? Ağrı şiddetliyse ya da nefesin daralıyorsa beklemeden 112’yi ara.'];
 const YAS = [/(kac yasindasin|yasin kac|ne zaman dogdun|dogum gunun)/, ['Kiloa’yla yaşıtım sayılır. Kilom sıfır, boyum bir parmak ucu 😄', 'Telefon yaşıyla gencim, şaka yaşıyla biraz emekliyim 😅']];
 // ---------- Karar ----------
 // X: { b: bağlam, sec: tekrar etmeyen seçici, bugun, saat }
@@ -172,6 +174,7 @@ export function benCevabi(n, s, X) {
   if (b.ben === 'hafta2' && kel <= 4 && /^(anlat|devam|baska|daha|e+$|hadi|soyle)/.test(n)) return { devret: 'neyi eksik yapıyorum', tam: true };
   if (b.ben === 'motive' && kel <= 5 && /^(bir tane daha|bi tane daha|bir daha|bi daha|baska|baska bir sey|devam|devam et|daha|biraz daha|daha fazla|yetmedi|yine|hadi|guzelmis|iyi geldi)( soyle| ver| et| devam)*$/.test(n)) return motivasyon('gaz', s, X.bugun, X.saat, sec, saka);
   if (X.kuskulu) return null; // model tehlike kuşkusu görüyorsa motivasyon sözü güvenlik katmanının önüne geçmez
+  if (/^(bugun |ben |nedense |cok )*kendimi (cok |biraz |bugun |gercekten )*(kotu|berbat|igrenc|halsiz|mutsuz) hissed[a-z]*( bugun| ya| mebran)*$/.test(n)) return C(X.sec('ben-kotu', KOTU), 'moral', { ciplar: ['Moralim bozuk', 'Bir yerim ağrıyor', 'Nefes egzersizi'], tepki: 'yumusak' });
   if (GAZ_RE.test(n) && kel <= 10 && !/(nasil motive|ne motive|neden motiv)/.test(n)) return motivasyon('gaz', s, X.bugun, X.saat, sec, saka);
   if (!DISARI.test(n) && kel <= 6) { if (ISTEKSIZ_RE.test(n)) return motivasyon('isteksiz', s, X.bugun, X.saat, sec, saka); if (ZOR_RE.test(n)) return motivasyon('zor', s, X.bugun, X.saat, sec, saka); }
   return null;
@@ -193,16 +196,33 @@ const ON = '^(peki |ya |e |ee |iyi de |ama |tamam |tamam da |hmm |anladim |anlad
 const DEVAM = [
   ['nerede', new RegExp(`${ON}(bunu |bunlari |onu |onlari |hepsini |bu |o |grafigi |grafigini |gecmisi |gecmisini |listesi |listesini )*(nereden|nerden|nerede|nerde|nereye|hangi ekranda|hangi ekrandan) ?(gorurum|gorucem|gorebilirim|goruyorum|bakarim|bakicam|bakabilirim|bakiyorum|var|yaziyor|yaziyo|bulurum|gorunuyor|gorunuyo|cikiyo)?${SN}|${ON}(grafigi|gecmisi|tablosu|listesi|ekrani) (var mi|nerede|nerde|varmi)${SN}`)],
   ['yaz', new RegExp(`${ON}(bunu |bunlari |onu |elle |kendim |yenisini |uygulamaya |buraya )*(nereye|nasil|nereden|nerden|nerede|nasi) (elle )?(yaz|gir|ekl|kayded|isle)[a-z]*${SN}`)],
-  ['neden', new RegExp(`${ON}(bu |bunun |o |boyle )*(neden|niye|nicin|sebebi ne|neden boyle|niye boyle|neden oyle|neden onemli|neden ki|nedenmis|neden oluyo|neden oluyor)( onemli| boyle| oyle| oluyor| oluyo| oldu)*${SN}`)],
+  ['neden', new RegExp(`${ON}(bu |bunun |o |boyle )*(neden|niye|nicin|sebebi ne|neden boyle|niye boyle|neden oyle|neden onemli|neden ki|(neden|niye) bu kadar( az| cok| dusuk| yuksek)?|nedenmis|neden oluyo|neden oluyor)( onemli| boyle| oyle| oluyor| oluyo| oldu)*${SN}`)],
   ['yap', new RegExp(`${ON}(bunun icin |bu durumda |simdi |daha iyi olmasi icin )*(ne yapayim|ne yapmaliyim|ne yapmam lazim|napayim|napcam|napicam|ne yapabilirim|ne onerirsin|nasil duzeltirim|nasil duzelir|nasil duzeltebilirim|nasil artiririm|nasil arttiririm|nasil iyilesir|nasil azaltirim|nasil duzene girer|onerin ne|onerin var mi|bi onerin var mi|cozumu ne|cozum ne)${SN}`)],
   ['kac', new RegExp(`${ON}(bu |o |sence |simdi )*(az mi|cok mu|yeterli mi|yeter mi|iyi mi|normal mi|kotu mu|kac olmali|ne kadar olmali|ideali ne|ideali kac|normali ne|normali kac|kac saat olmali|fazla mi)( bu| sence| peki)*${SN}`)],
   ['gecen', new RegExp(`${ON}(bu |gecen |onceki |gecmis )*(hafta|ay|gunler)[a-z]* ?(nasildi|nasil|ne kadardi|kacti|ne kadar|peki|ortalamam|ortalama ne)?${SN}`)],
 ];
 export function konuBul(n) { for (const [k, re] of KONU) if (re.test(n)) return k; return null; }
+// Kendi verisine bakarak iki kısa cevap: "az mı / çok mu" ve "peki neden". Veri yoksa null; o zaman genel bilgi gelir.
+function devamSozu(t, k, s, bugun) {
+  const h = haftaBilgi(s, bugun); const uy = (s.saglikVeri?.uyku || []).filter((x) => x.saat > 0 && x.saat < 18 && x.t <= bugun).sort((a, b) => (a.t < b.t ? 1 : -1))[0];
+  if (k === 'uyku' && uy) {
+    const x = uy.saat, z = saatYaz(x), o = h.uykuOrt;
+    if (t === 'kac') return x < 6 ? `Biraz az: ${z}. Yetişkinlerin çoğuna 7-9 saat iyi gelir. Bu akşam yarım saat erken yatmak bile fark eder.` : x < 7 ? `Sınırda: ${z}. Yetişkinlerin çoğuna 7-9 saat iyi gelir; yarım saat daha eklersen tamamsın.` : x <= 9.2 ? `Hayır, gayet yerinde: ${z}. Yetişkinlerin çoğuna 7-9 saat iyi gelir${o && o < 6.8 ? `, yalnız haftalık ortalaman ${saatYaz(Math.round(o * 12) / 12)}; bu geceki gibi devam` : ''}.` : `Biraz uzun: ${z}. Arada olur, yorgun haftanın ardından beden kapatır. Hep böyleyse ve yine de yorgun kalkıyorsan doktoruna söyle.`;
+    if (t === 'neden') return x < 6.5 ? `Kesin nedeni kayıttan göremem ama en sık olanlar belli: geç saatte ekran, öğleden sonra kahve ya da çay, ağır akşam yemeği, her gün değişen yatış saati. Hangisi tanıdık geldi? Az uyku ertesi gün açlığı da artırır, o yüzden önemsiyorum.` : `Çünkü uyku iştahı da enerjiyi de ayarlar: az uyuyunca canın daha çok tatlı ister, hareket etmek zorlaşır. Senin bu gecen ${z}; yatış ve kalkış saatini aynı tutmak bunu korumanın en kolay yolu.`;
+  }
+  if (k === 'uyku' && t === 'neden') return 'Çünkü uyku iştahı da enerjiyi de ayarlar: az uyuyunca canın daha çok tatlı ister, hareket etmek zorlaşır. Yetişkinlerin çoğuna 7-9 saat iyi gelir.';
+  if (k === 'adim') { if (t === 'neden') return 'Yürümek kan şekerini, tansiyonu ve uykuyu iyi etkiler, üstelik iştahı kabartmadan enerji harcatır. Yemekten sonra 10 dakika bile sayılır.'; }
+  if (k === 'protein' && t === 'neden') return 'Protein uzun süre tok tutar ve kilo verirken kasını korur. Her öğünde yumurta, yoğurt, et, balık ya da baklagilden biri olursa gerisi kolay.';
+  if (k === 'kalori') { if (kayitModu(s.profil) || ogrenmeHaftasi(bugun, s)) return null; const y = Math.round(gunToplam(bugun).k), hedef = Math.round(gunHedefi(bugun, plan(s.profil))); if (t === 'kac' && y > 0 && hedef) return y > hedef * 1.05 ? `Hedefinin ${sayi(y - hedef)} kcal üstünde. Tek gün haftayı değiştirmez; yarın olağan planına dön, öğün atlama.` : y > hedef * 0.75 ? `Hayır, hedefine yakın gidiyorsun: ${sayi(y)} / ${sayi(hedef)} kcal.` : `Hayır, çok değil: bugün ${sayi(y)} kcal yazdın, hedefin ${sayi(hedef)} kcal. Kalan ${sayi(hedef - y)} kcal için bir öğün daha rahat sığar.`; if (t === 'neden' && hedef) return `Günlük hedefin ${sayi(hedef)} kcal; boyundan, kilondan, yaşından ve hareketinden hesaplandı, kilo verme hızına göre de biraz düşürüldü. Güvenli alt sınırın altına inmez. Kilon değiştikçe o da yenilenir.`; }
+  if (k === 'kilo' && t === 'neden') { const l = (s.tarti || []).filter((x) => x.kg).slice(-14); const f = l.length >= 4 ? l[0].kg - l.at(-1).kg : 0; const b = 'Günlük iniş çıkış çoğu zaman su, tuz ve bağırsak içeriğidir; o yüzden tek güne değil haftalık ortalamaya bak.';
+    return kayitModu(s.profil) ? b : f >= 0.4 ? `Çünkü son haftalarda yediğin, harcadığından az kaldı; tartı da bunu gösteriyor. ${b}` : f <= -0.4 ? `Tartının çıkması hemen yağ demek değil. ${b} İki üç hafta böyle giderse porsiyonlara birlikte bakalım.` : `Şu an yerinde sayıyor gibi. ${b} İki üç hafta sürerse porsiyonları ve adımını birlikte gözden geçirelim.`; }
+  return null;
+}
 /** Devam cümlesinin tam hâli ya da null. k: { a: konu, yas } */
 export function devamCumlesi(n, k, s, bugun) {
   if (!k?.a || n.split(' ').length > 7) return null; const K = KONU.find((x) => x[0] === k.a)?.[2]; if (!K) return null;
   for (const [t, re] of DEVAM) if (re.test(n) && !konuBul(n)) {
+    const c = devamSozu(t, k.a, s, bugun); if (c) return { t, c };
     if (t === 'neden' && k.a === 'uyku') { const u = haftaBilgi(s, bugun).uykuOrt; return { t, m: k.bilgi ? K.etki : u && u < 6.5 ? K.nedenAz : K.neden }; }
     return K[t] ? { t, m: K[t] } : null;
   }
