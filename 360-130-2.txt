@@ -1,0 +1,8 @@
+(bekliyor) beden [kutudan-tasan] b < button.bm-marka "3XL (40)" 38–224 / 24–175 dikey 3166–3200 / 3117–3346 47px div.bt-kutu
+(bekliyor) beden [kutudan-tasan] span < small. "yaklaşık" 285–347 / 185–336 dikey 4343–4355 / 4240–4446 17px div.bt-kutu
+(bekliyor) beden-ara-zara [kutudan-tasan] b < button.bm-marka "3XL (40)" 38–224 / 24–175 dikey 1951–1985 / 1902–2131 47px div.bt-kutu
+(bekliyor) beden-ara-zara [kutudan-tasan] span < small. "yaklaşık" 285–347 / 185–336 dikey 3128–3140 / 3025–3231 17px div.bt-kutu
+(bekliyor) tansiyon [kirpilan] small < div.g-deger "mmHg" 334–405 / 24–336 dikey 245–262 / 140–454 23px
+(bekliyor) uyku [kirpilan] small < div.g-deger "dk" 314–341 / 24–336 dikey 246–263 / 140–446 23px
+(bekliyor) beden-bul-tahmini-ust [kutudan-tasan] b < button.bm-marka "3XL (40)" 38–224 / 24–175 dikey 3166–3200 / 3117–3346 47px div.bt-kutu
+(bekliyor) beden-bul-tahmini-ust [kutudan-tasan] span < small. "yaklaşık" 285–347 / 185–336 dikey 4343–4355 / 4240–4446 17px div.bt-kutu
