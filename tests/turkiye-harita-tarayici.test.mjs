@@ -33,6 +33,10 @@ test('harita her yöne kayar, iki parmakla yakınlaşır, yerine döner; ekran k
   await js("document.querySelector('[data-yerim]').click(); return 1;"); await bekle(900);
   const e = await nokta(); assert.ok(Math.hypot(e[0] - a[0], e[1] - a[1]) < 14 && Math.abs((await olcek()) - u0) < 0.05, 'yerine dönüş');
 });
+test('il adının dış çizgisi yazının arkasında ayrı katmandır: eski WebView çizgiyi harfin üstüne basmaz', { skip: atla, timeout: 60000 }, async () => {
+  await ac(); const l = await js(`return [...document.querySelectorAll('.tt-pin em')].map((e) => { const a = getComputedStyle(e), b = getComputedStyle(e, '::before'); return [e.textContent, b.content.slice(1, -1), parseFloat(a.webkitTextStrokeWidth), parseFloat(b.webkitTextStrokeWidth), b.zIndex, a.transform !== 'none', e.getBoundingClientRect().width - parseFloat(b.width)]; });`);
+  assert.ok(l.length > 5); for (const [ad, arka, c0, c1, z, katman] of l) { assert.ok(ad); assert.equal(arka, ad); assert.equal(c0, 0); assert.ok(c1 > 2); assert.equal(z, '-1'); assert.ok(katman); }
+});
 test('resme dokununca ilin hikâyesi açılır: varılmayan il de; damga vurulmaz; geri tuşu kapatır', { skip: atla, timeout: 90000 }, async () => {
   await ac(); const once = await js("return JSON.stringify((await import('/js/store.js')).store.get().turkiye)");
   await dokun(await pin(25)); assert.equal(await js("return document.querySelector('.tt-hk h2').textContent"), 'Erzurum');

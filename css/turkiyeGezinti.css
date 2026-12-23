@@ -25,10 +25,12 @@
 .tt-pin span::after { content: ""; position: absolute; z-index: 0; inset: 2.400px; border-radius: 50%; background: #7E93B8; }
 .tt-pin.gecti span, :root[data-tema="acik"] .tt-pin span { background: #fff; }
 .tt-pin img { position: relative; z-index: 1; display: block; width: 100%; height: 100%; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .2s linear; } .tt-pin img.geldi { opacity: 1; } .tt-pin img.hemen { transition: none; }
-.tt-pin em { left: 0; top: calc(var(--r) + 4px); transform: translateX(-50%); font-style: normal; font-size: .75rem; font-weight: 700; line-height: 1; white-space: nowrap; color: #fff; -webkit-text-stroke: 3.400px #10182C; paint-order: stroke fill; }
+.tt-pin em { left: 0; top: calc(var(--r) + 4px); transform: translateX(-50%); font-style: normal; font-size: .75rem; font-weight: 700; line-height: 1; white-space: nowrap; color: #fff; }
+/* Dış çizgi ayrı katmanda, yazının arkasında: eski WebView'ler (Chrome 123 öncesi) HTML yazısında paint-order bilmez, çizgi harfi kapatıyordu */
+.tt-pin em::before { content: attr(data-ad); position: absolute; z-index: -1; left: 0; top: 0; -webkit-text-stroke: 3.400px #10182C; }
 .tt-pin.ustte em { top: calc(0px - var(--r) - 18px); }
-.tt-pin.diger em { font-size: .6875rem; } .tt-pin.kucuk em { top: calc(var(--r) + 3px); font-size: .625rem; -webkit-text-stroke-width: 2.800px; } .tt-pin.kucuk span { padding: 1.800px; left: calc(0px - var(--r) - 1.800px); top: calc(0px - var(--r) - 1.800px); width: calc(var(--r) * 2 + 3.600px); height: calc(var(--r) * 2 + 3.600px); } .tt-pin.kucuk span::after { inset: 1.800px; }
-:root[data-tema="acik"] .tt-pin em { color: #14201B; -webkit-text-stroke-color: #FFFDF6; }
+.tt-pin.diger em { font-size: .6875rem; } .tt-pin.kucuk em { top: calc(var(--r) + 3px); font-size: .625rem; } .tt-pin.kucuk em::before { -webkit-text-stroke-width: 2.800px; } .tt-pin.kucuk span { padding: 1.800px; left: calc(0px - var(--r) - 1.800px); top: calc(0px - var(--r) - 1.800px); width: calc(var(--r) * 2 + 3.600px); height: calc(var(--r) * 2 + 3.600px); } .tt-pin.kucuk span::after { inset: 1.800px; }
+:root[data-tema="acik"] .tt-pin em { color: #14201B; } :root[data-tema="acik"] .tt-pin em::before { -webkit-text-stroke-color: #FFFDF6; }
 .tt-pin b { display: none; z-index: 2; left: calc(var(--r) * .74 - 7px); top: calc(var(--r) * .74 - 7px); width: 14px; height: 14px; border-radius: 50%; border: 1.500px solid #fff; background: #1FA866; color: #fff; } .tt-pin.gecti b { display: grid; place-items: center; } .tt-pin b svg { width: 9px; height: 9px; stroke-width: 3.4; }
 .tt-kat .tt-pin:focus-visible { outline: none; } .tt-pin:focus-visible span { outline: 3px solid var(--nane); outline-offset: 2px; }
 .tt-pin:active span { transform: scale(.93); }

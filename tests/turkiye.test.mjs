@@ -128,3 +128,6 @@ test('gezilen harita: yakınlaşınca neredeyse her ilin resmi görünür, üst 
   const boy = (l) => Object.fromEntries(l.filter((q) => q.diger).map((q) => [q.k, `${q.r} ${Math.round(q.x)} ${Math.round(q.y)}`]));
   assert.deepEqual(boy(dizi(2.2, 1, [200, 600, 900, 700])), boy(dizi(2.2, 1, [260, 640, 900, 700])));
 });
+test('HTML yazısında dış çizgi paint-order ile verilmez (Chrome 123 öncesi WebView bilmez, harf kapanır)', () => {
+  for (const f of readdirSync('css')) for (const [, ic] of readFileSync(`css/${f}`, 'utf8').matchAll(/\{([^{}]*)\}/g)) assert.ok(!(/text-stroke/.test(ic) && /paint-order/.test(ic)), f);
+});

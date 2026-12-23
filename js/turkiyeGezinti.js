@@ -148,7 +148,7 @@ export function gezintiKur(kutu, { durum, onResim, onBasla }) {
       if (p.im !== im) {
         if (q.gecti && !p.el.querySelector('b')) p.el.lastChild.insertAdjacentHTML('beforeend', `<b>${ikon('tamam')}</b>`);
         if (!yeni && !bas && p.r && p.r !== q.r && !azHareket() && gorunur(q)) p.el.lastChild.firstChild.animate([{ transform: `scale(${(p.r / q.r).toFixed(3)})` }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2, .85, .25, 1)' }); // yakınlaşınca resim büyür, birden değişmez
-        p.im = im; p.r = q.r; p.el.querySelector('em').textContent = q.ad; p.el.setAttribute('aria-label', `${q.ad}, ${q.gecti ? 'geldin' : 'henüz gelmedin'}, resmi aç`);
+        p.im = im; p.r = q.r; const em = p.el.querySelector('em'); em.textContent = q.ad; em.dataset.ad = q.ad; p.el.setAttribute('aria-label', `${q.ad}, ${q.gecti ? 'geldin' : 'henüz gelmedin'}, resmi aç`);
         const s = p.el.style;
         s.setProperty('--r', `${q.r.toFixed(1)}px`); s.setProperty('--yer', `translate(${q.dx.toFixed(1)}px,${q.dy.toFixed(1)}px)`); s.setProperty('--bag', `rotate(${Math.atan2(q.dy, q.dx).toFixed(3)}rad) scaleX(${Math.hypot(q.dx, q.dy).toFixed(1)})`);
       }
