@@ -1,0 +1,13 @@
+(bekliyor) beden [kutudan-tasan] b < button.bm-marka "3XL (40)" 38–255 / 24–175 dikey 3460–3499 / 3406–3691 54px div.bt-kutu
+(bekliyor) beden [kutudan-tasan] span < small. "arada" 136–187 / 24–175 dikey 3520–3534 / 3406–3691 20px div.bt-kutu
+(bekliyor) beden [kutudan-tasan] span.bm-marka-ad "Türkiye genel" 199–344 / 185–336 dikey 4729–4745 / 4709–4940 23px div.bt-kutu
+(bekliyor) beden-urune-bak-hizli [kutudan-tasan] button.cip "Metin yapıştır" 191–347 / 181–332 dikey 234–251 / 220–266 24px button.cip
+(bekliyor) beden-urune-bak [kutudan-tasan] button.cip "Metin yapıştır" 191–347 / 181–332 dikey 233–251 / 220–266 24px button.cip
+(bekliyor) beden-bul-3 [kutudan-tasan] dd < div.bb-olcu "124,5 cm" 37–150 / 24–123 dikey 1126–1143 / 1083–1162 24px div.bb-olcu
+(bekliyor) beden-bul-3 [kutudan-tasan] dt < div.bb-olcu.tahmini "Pantolon beli" 250–358 / 237–336 dikey 1097–1110 / 1083–1162 18px div.bb-olcu.tahmini
+(bekliyor) beden-bul-3 [kutudan-tasan] dd < div.bb-olcu.tahmini "≈108,5 cm" 250–383 / 237–336 dikey 1126–1143 / 1083–1162 24px div.bb-olcu.tahmini
+(bekliyor) beden-bul-3 [ust-uste]  ""124,5 cm" ile "122 cm""  6x24 @581
+(bekliyor) tansiyon [kirpilan] div.g-deger "128/84" 42–376 / 24–336 dikey 219–285 / 145–486 92px
+(bekliyor) tansiyon [kirpilan] small < div.g-deger "mmHg" 382–464 / 24–336 dikey 264–283 / 145–486 27px
+(bekliyor) tahlil [kirpilan] small < div.g-deger "değer hedefte" 208–387 / 24–336 dikey 264–284 / 146–480 27px
+ozel-yemek [kirpilan] input.girdi "1 porsiyon" 146 > 130
