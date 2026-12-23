@@ -60,8 +60,9 @@ export function hikayeAc({ id = null, konu, tur = 'bilgi', kartlar, baslangic = 
   document.body.appendChild(kok);
   document.body.classList.add('kilitli');
   const pencere = kok.querySelector('.hk-pencere');
-  // Metin alanı: konunun en uzun kartı kadar (Denetim 8 A1). Bütün kartlar aynı pencerede, görsel ve başlık kaymaz;
-  // kısa konularda boşluk kalmaz. Yazı tipi yüklenince ve genişlik değişince yeniden ölçülür.
+  // Metin alanı: konunun en uzun kartı kadar (Denetim 8 A1). Bütün kartlar aynı pencerede, sahne ve başlık kaymaz;
+  // kısa konularda boşluk kalmaz. Sahne kalan yeri kaplar (css --hk-gorsel). Yazı tipi yüklenince ve genişlik değişince
+  // yeniden ölçülür.
   const metinOlc = () => {
     let en = 0;
     for (const m of pencere.querySelectorAll('.hk-metin')) {
@@ -72,7 +73,7 @@ export function hikayeAc({ id = null, konu, tur = 'bilgi', kartlar, baslangic = 
       }
       en = Math.max(en, h);
     }
-    pencere.style.setProperty('--hk-metin', `${Math.ceil(en) + 2}px`);
+    pencere.style.setProperty('--hk-metin', `${Math.ceil(en) + 40}px`); // 38 px: metin alanının iç boşluğu
   };
   metinOlc();
   document.fonts?.ready?.then(() => { if (!kapandi) metinOlc(); });
