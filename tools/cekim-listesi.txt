@@ -1,6 +1,9 @@
-# GEÇİCİ (claude/turkiye-turu)
-node tools/turkiye-cekim.mjs giris yol yol-alt bolgeler bolge varis-kapadokya siradaki pasaport-sayfa adim-sayfasi --buyuk
-node tools/bahce-cekim.mjs --buyuk
-node tools/hikayem-cekim.mjs --buyuk
-node tools/turkiye-cekim.mjs yol yol-karadeniz yol-van adim-sayfasi varis-kapadokya
-node tools/hikayem-cekim.mjs
+# GitHub'daki "Denetim" iş akışının çekim adımı bu komutları sırayla koşar (satır başına bir komut)
+node tools/1202-gorsel-cekim.mjs
+node tools/kolaylik-hepsi.mjs sonra ekranlar yemek kayit ayarlar icsayfa kurulum grafik yenilik
+node tools/ilerleme1202-cekim.mjs
+node tools/ayar1202-cekim.mjs
+node tools/1202-hatirlatma-cekim.mjs
+node tools/1202-program-cekim.mjs
+node tools/menu-tarif-cekim.mjs
+node tools/besin-kaynak-cekim.mjs
