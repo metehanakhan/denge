@@ -10,8 +10,16 @@ export const TURLER = [
   { id: 'pantolon', ad: 'Pantolon', kisa: 'Pantolon', birincil: ['pantolonBel', 'kalca'], ikincil: ['icBacak'] },
   { id: 'jean', ad: 'Jean', kisa: 'Jean', birincil: ['pantolonBel'], ikincil: ['kalca'] },
   { id: 'takim', ad: 'Takım elbise', kisa: 'Takım', birincil: ['gogus'], ikincil: ['bel'] },
+  { id: 'elbise', ad: 'Elbise', kisa: 'Elbise', birincil: ['gogus', 'bel', 'kalca'], ikincil: [], cins: 'k' },
 ];
+export const turler = (cins) => TURLER.filter((t) => !t.cins || t.cins === cins);
 export const turBul = (id) => TURLER.find((t) => t.id === id);
+// Bir tablonun belirleyici ölçüleri. Kadın alt giyiminde tablodaki "bel" DOĞAL beldir (en ince yer; M: göğüs 90, bel 72,
+// kalça 98): göbek hizasındaki pantolon beliyle kıyaslanırsa beden 1–2 numara büyük çıkar (docs/beden/DOGRULUK.md).
+const KADIN_ALT = ['kalca', 'bel'];
+export const kadinAlt = (tablo) => tablo.cins === 'k' && ['pantolon', 'jean'].includes(tablo.tur);
+export const birincilOlculer = (tablo) => tablo.birincil || (kadinAlt(tablo) ? KADIN_ALT : turBul(tablo.tur).birincil);
+export const turBirincil = (tur, cins) => birincilOlculer({ tur, cins });
 export const OLCU_IYELIK = { gogus: 'Göğsün', bel: 'Belin', kalca: 'Kalçan', boyun: 'Boynun', pantolonBel: 'Pantolon belin', icBacak: 'İç bacağın', boy: 'Boyun', karin: 'Karnın', pazu: 'Pazun', uyluk: 'Uyluğun' };
 export const OLCU_AD = { gogus: 'göğüs', bel: 'bel', kalca: 'kalça', boyun: 'boyun', pantolonBel: 'pantolon beli', icBacak: 'iç bacak', boy: 'boy', karin: 'karın', pazu: 'pazu', uyluk: 'uyluk' };
 // F0 kumaş esnekliği (PLAN_BEDEN2 §4 F0.3): "arada" sonucunda hangi bedenin seçileceğini belirler; tür başına saklanır.
@@ -124,7 +132,14 @@ export const SAPMA_SINIR = 6;
 // bedenlerin orta noktası sınır olur: LCW 2XL 118, 3XL 126 → 3XL aralığı 122–130.
 // `ortaNokta: true` tablolarda aralıklar arasındaki boşluk da orta noktadan bölünür (PANTOLON_REHBERI §2:
 // W30 78–81, W32 83–86 → sınır 82); dış kenarlar olduğu gibi kalır.
+const ARALIK_BELLEK = new WeakMap(); // aynı tablo ve sütun binlerce kez sorulur (olasılık hesabı)
 export function araliklar(tablo, olcu) {
+  let b = ARALIK_BELLEK.get(tablo.bedenler);
+  if (!b) ARALIK_BELLEK.set(tablo.bedenler, (b = {}));
+  const k = `${olcu}|${tablo.ortaNokta ? 1 : 0}`;
+  return k in b ? b[k] : (b[k] = aralikHesapla(tablo, olcu));
+}
+function aralikHesapla(tablo, olcu) {
   const l = tablo.bedenler.map((b) => b[olcu] || null);
   if (!l.some(Boolean)) return null;
   if (tablo.ortaNokta) {
@@ -184,7 +199,7 @@ export function bedenOner(tablo, olcu, { kalip = 'normal', sapma = 0, yas = null
   const karinD = olcu.karin ?? olcu.bel;
   const gobek = UST_GIYIM.includes(tablo.tur) && olcu.gogus != null && karinD != null && karinD >= olcu.gogus + F0.gobekFark
     ? { fark: karinD - olcu.gogus, deger: Math.max(olcu.gogus, karinD - F0.gobekPay) } : null;
-  const birincil = tablo.birincil || tur.birincil;
+  const birincil = birincilOlculer(tablo);
   // Pantolon ve jean pantolon beliyle önerilir (denetim 7): doğal bel pantolon belinden genelde büyüktür, yerine
   // kullanılırsa kilolu yeni kullanıcıya her markada "yok" çıkar. Pantolon beli birincil ölçüyse ve yoksa ölçüm
   // çağrısı döner. Kalça tablolarında (Nike, Adidas: birincil ['kalca']) kalça yedek değil asıl ölçüdür; öneri sürer.
@@ -273,13 +288,13 @@ export function bedenOner(tablo, olcu, { kalip = 'normal', sapma = 0, yas = null
     durum: arada ? 'arada' : 'tamam', i, beden: tablo.bedenler[i].ad, arada, olcu: bel.m, deger: bel.deger, aralik: a,
     aciklama, guven, notlar, sapma, uzunluk, gobek, kumas,
     // Koordinatör kararları 9: kalça tablosu pantolon beli olmadan kalçadan önerdi (ekranda "kesinleşir" satırı)
-    kalcayaGore: ALT_GIYIM.includes(tablo.tur) && olcu.pantolonBel == null,
+    kalcayaGore: ALT_GIYIM.includes(tablo.tur) && !kadinAlt(tablo) && olcu.pantolonBel == null,
   };
 }
 
 // Tablodaki sütun adı: pantolonda "bel" sütunu pantolon belidir.
 export function tabloSutunu(tablo, m) {
-  if (m === 'pantolonBel') return ['pantolon', 'jean'].includes(tablo.tur) ? 'bel' : null;
+  if (m === 'pantolonBel') return ['pantolon', 'jean'].includes(tablo.tur) && !kadinAlt(tablo) ? 'bel' : null;
   return m;
 }
 
@@ -290,7 +305,7 @@ export function birAltBeden(tablo, olcu, i, { sapma = 0 } = {}) {
   const kalan = [];
   for (const m of ['gogus', 'bel', 'kalca', 'boyun', 'pantolonBel']) {
     // Pantolon ve jean tablolarında "bel" sütunu pantolon belidir: vücut beli onunla kıyaslanmaz
-    if (m === 'bel' && ALT_GIYIM.includes(tablo.tur)) continue;
+    if (m === 'bel' && ALT_GIYIM.includes(tablo.tur) && !kadinAlt(tablo)) continue;
     const sut = tabloSutunu(tablo, m);
     if (!sut || !alt[sut]) continue;
     const d = olcu[m];
@@ -311,9 +326,9 @@ export function sapmaHesapla(geribildirim = [], marka, tur) {
 }
 
 // Ölçüler ne kadar eski? (gün). Birincil ölçülerin en eskisi.
-export function olcuYasi(tarihler, tur, bugun) {
+export function olcuYasi(tarihler, tur, bugun, cins = 'e') {
   const g = (a, b) => Math.round((new Date(b) - new Date(a)) / 86400000);
-  const l = turBul(tur).birincil.map((m) => tarihler[m]).filter(Boolean);
+  const l = turBirincil(tur, cins).map((m) => tarihler[m]).filter(Boolean);
   return l.length ? Math.max(...l.map((t) => g(t, bugun))) : null;
 }
 

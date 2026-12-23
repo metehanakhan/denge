@@ -3,7 +3,7 @@ ad örnekleri (hepsi: --liste):
   kalip-e7-normal          giyinik manken (dar | normal | rahat), bütün boy
   karin-e7-duz             yandan karın (duz | orta | siskin)
   gogus-e7-dar, kalca-k7-genis   önden şekil (dar | orta | genis)
-  tur-e-gomlek             tür (gomlek | dis | pantolon | takim)
+  tur-e-gomlek             tür (gomlek | dis | pantolon | takim; kadında elbise)
   pbel-e7, icbacak-e7      pantolon beli ve iç bacak ölçümü
   esya-ust, esya-pantolon  yalnız giysi
 Çıktı: tools/giyim/cikti/<ad>.png (şeffaf); paketle.py img/giyim/*.webp yapar."""
@@ -28,7 +28,7 @@ def liste():
             L += [f'karin-{c}{s}-{k}' for k in ('duz', 'orta', 'siskin')]
             L += [f'{"gogus" if c == "e" else "kalca"}-{c}{s}-{k}' for k in ('dar', 'orta', 'genis')]
             L += [f'pbel-{c}{s}', f'icbacak-{c}{s}']
-        L += [f'tur-{c}-{t}' for t in ('gomlek', 'dis', 'pantolon', 'takim')]
+        L += [f'tur-{c}-{t}' for t in ('gomlek', 'dis', 'pantolon', 'takim') + (('elbise',) if c == 'k' else ())]
     return L + ['esya-ust', 'esya-pantolon']
 
 
@@ -48,6 +48,8 @@ def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
     b = M.kur(cins, sev, **sekil, **({'kol': 30, 'geri': 34} if tur == 'karin' else {'bacak': -2.0} if tur == 'icbacak' else {}))
     kil = G.kil()
     gv = G.govde_nesne(b, kil)
+    if cins == 'k':
+        G.gogus_yumusat(b, gv)
     H = b['H'] / 100
     kz = b['kasik'] / 100
     kot = lambda: G.kumas('kot', '#1B2D50', 'denim', '#5E82B4')
@@ -115,6 +117,9 @@ def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
         for o in bpy.data.objects:
             if o.name.startswith(('govde', 'goz')):
                 o.hide_render = True
+    ust = [o for o in bpy.data.objects if o.name.startswith('tisort') and not o.hide_render]
+    if ust and tur != 'esya':
+        G.ortuleni_sil(gv, ust)
     os.makedirs(cikti, exist_ok=True)
     G.cek(os.path.join(cikti, ad + '.png'))
 
@@ -210,7 +215,10 @@ def t_takim(G, b, gv, H, kz, kot, ip, mt):
     pan, *_ = G.pantolon(b, gv, G.kumas('tk', renk, 'dokuma', '#66728C'), 'kumas')
     ic = G.kumas('ic', '#F1EFEA', 'dokuma')
     g, hg = G.tisort(b, gv, ic, None, 'dar', dict(etek=.07, kucul=0, ge=.01, yaka=.55, kb=.3), kare=0)
-    G.gomlek_yaka(hg[0], ic, H, boy=.036)
+    if b['cins'] == 'e':
+        G.gomlek_yaka(hg[0], ic, H, boy=.036)
+    else:
+        G.yaka_bandi(hg[0], ic)
     m = G.kumas('ck', renk, 'dokuma', '#66728C')
     o, h = G.tisort(b, gv, m, None, 'normal', dict(uzun=.92, etek=-.004, ge=.055, su=.45, ko=.34, yaka=.9, egil=8), kare=14)
     za = min(v.co.z for v in o.data.vertices)
@@ -223,7 +231,7 @@ def t_takim(G, b, gv, H, kz, kot, ip, mt):
             t = min(1, (z - dz) / (yu - dz))
             return .006 + (.062 * H / 1.7) * t ** .85
         t = (dz - z) / (dz - za)
-        return .006 + .050 * t ** 2.2
+        return .0015 + .012 * t ** 2.2
     # Ön açıklık
     for q in list(o.modifiers):
         o.modifiers.remove(q)
@@ -239,7 +247,9 @@ def t_takim(G, b, gv, H, kz, kot, ip, mt):
     bm.to_mesh(o.data)
     bm.free()
     G.altina_sok(pan, o)
-    G.ayikla(o, g, .004, 1)
+    if b['cins'] == 'e':
+        G.ayikla(o, g, .004, 1)
+    G.ortuleni_sil(g, [o], .012)
     G.bitir(o, .0035)
     # Yakalar (klapa)
     import numpy as np
@@ -258,6 +268,9 @@ def t_takim(G, b, gv, H, kz, kot, ip, mt):
             e = .060 * math.sin(min(1, t / .72) * math.pi / 2) if t < .72 else .060 * (1 - .52 * (t - .72) / .28)
             E.append(max(.003, e * H / 1.7))
         G.acik_bant('klapa', P, D, W, E, .003, m)
+    G.dugmeler(o, .012, [dz - .006], .0085, G.duz('dg', '#2B3242', .35), pay=.007)
+    if b['cins'] == 'k':
+        return
     # Kravat
     k = G.kumas('kr', '#E8512F', 'dokuma')
     zt = min(p.z for p, _ in hg[0]) + .010
@@ -274,10 +287,14 @@ def t_takim(G, b, gv, H, kz, kot, ip, mt):
             F.append((i * 5 + j, i * 5 + j + 1, i * 5 + j + 6, i * 5 + j + 5))
     kr = G._nesne('kravat', KO, F, k)
     kr.modifiers.new('k', 'SOLIDIFY').thickness = .002
-    G.dugmeler(o, .012, [dz - .006], .0085, G.duz('dg', '#2B3242', .35), pay=.007)
 
 
-TUR = {'gomlek': t_gomlek, 'pantolon': t_pantolon, 'dis': t_dis, 'takim': t_takim}
+def t_elbise(G, b, gv, H, kz, kot, ip, mt):
+    o, h = G.tisort(b, gv, G.kumas('elbise', '#A83C6E', 'dokuma', '#B9527F'), None, 'normal', dict(etek=-.20, ge=.03, su=.30, kucul=0, egil=3))
+    G.yaka_bandi(h[0], G.kumas('riba', '#8E2F5B'), en=.010)
+
+
+TUR = {'gomlek': t_gomlek, 'pantolon': t_pantolon, 'dis': t_dis, 'takim': t_takim, 'elbise': t_elbise}
 
 if __name__ == '__main__':
     a = sys.argv[1:]

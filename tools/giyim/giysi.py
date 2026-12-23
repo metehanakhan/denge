@@ -316,6 +316,33 @@ def benzet(o, carpan, kare=36, sabit=None, sertlik=8, egilme=.6, kucul=0.0, kutl
     return o
 
 
+def gogus_yumusat(b, gv, kez=45):
+    """Kadın gövdesinde göğüs, giysi altında tek yumuşak hacim olsun: yalnız göğüs kuşağı, yer yer sönümlü düzleştirme."""
+    H = b['H'] / 100
+    z = b['bolge']['gogus']['merkez'][1] / 100
+    bm = bmesh.new()
+    bm.from_mesh(gv.data)
+    kol = bm.verts.layers.float['kol']
+    vs = {v: max(0, 1 - ((v.co.z - z) / (.095 * H)) ** 2) * max(0, 1 - 2 * v[kol]) for v in bm.verts if not v.is_boundary}
+    vs = {v: w for v, w in vs.items() if w > 0}
+    kom = {v: [e.other_vert(v) for e in v.link_edges] for v in vs}
+    # Uç: ağ orada çok sık olduğundan ayrıca ve daha çok düzleşir
+    for s in (1, -1):
+        uc = min((v for v in vs if v.co.x * s > .02), key=lambda v: v.co.y).co.copy()
+        uv = {v: max(0, 1 - ((v.co - uc).length / .034) ** 2) for v in vs if (v.co - uc).length < .034}
+        for _ in range(500):
+            y = {v: sum((k.co for k in kom[v]), V()) / len(kom[v]) for v in uv}
+            for v, w in uv.items():
+                v.co = v.co.lerp(y[v], .8 * min(1, 2 * w))
+    for _ in range(kez):
+        y = {v: sum((k.co for k in kom[v]), V()) / len(kom[v]) for v in vs}
+        for v, w in vs.items():
+            v.co = v.co.lerp(y[v], .7 * w)
+    bm.to_mesh(gv.data)
+    bm.free()
+    gv.data.update()
+
+
 def carpan(gv):
     """Benzetim ve ayıklama için düzleştirilmiş gövde: göğüs ucu, göbek gibi ayrıntılar kumaşa çıkmaz. Kolsuz hâli mezura için."""
     if 'carpan' in bpy.data.objects:
@@ -326,13 +353,13 @@ def carpan(gv):
         vs = [v for v in bm.verts if v[kol] < .5 and not v.is_boundary]
         kom = {v: [e.other_vert(v) for e in v.link_edges] for v in vs}
         if not kolsuz:
-            for _ in range(22):
+            for _ in range(90 if gv.get('cins') == 'k' else 26):
                 y = {v: sum((k.co for k in kom[v]), V()) / len(kom[v]) for v in vs}
                 for v in vs:
                     v.co = v.co.lerp(y[v], .6)
             bm.normal_update()
             for v in vs:
-                v.co += v.normal * .003
+                v.co += v.normal * (.006 if gv.get('cins') == 'k' else .003)
         else:
             bmesh.ops.delete(bm, geom=[v for v in bm.verts if v[kol] > .3], context='VERTS')
         me = bpy.data.meshes.new(ad)
@@ -498,13 +525,59 @@ def ust_kesim(b, gv, kb, etek, yaka=1.0, uzun=False):
     # Yaka: boynun dibinde öne eğik düzlem
     n0 = K['neck01'][0]
     z = n0.z + (.004 if yaka == 1.0 else .018 * yaka) * H
-    kes(bm, (0, n0.y, z), (0, -.72, 1), lambda v: abs(v.co.x) < .13 * H and v[kol] < .4)
+    if b['cins'] == 'k':
+        z += .010 * H
+    kes(bm, (0, n0.y, z), (0, -.72 if b['cins'] == 'e' else -.42, 1), lambda v: abs(v.co.x) < .13 * H and v[kol] < .4)
     en_buyuk_parca(bm)
     return bm, E, K
 
 
+def _ust_yumusat(o, z0, kez):
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    vs = [v for v in bm.verts if v.co.z > z0 - .06 and not v.is_boundary]
+    for _ in range(kez):
+        y = {v: sum((e.other_vert(v).co for e in v.link_edges), V()) / len(v.link_edges) for v in vs}
+        for v in vs:
+            v.co = v.co.lerp(y[v], .5 * min(1, (v.co.z - z0 + .06) / .04))
+    bm.to_mesh(o.data)
+    bm.free()
+
+
+def ortuleni_sil(gv, giysiler, pay=.022, uzak=.15):
+    """Giysinin altında kalan ten silinir: kumaş yumuşatılınca ten dışarı taşmaz. Giysi kenarına yakın ten kalır."""
+    dg = bpy.context.evaluated_depsgraph_get()
+    agac = []
+    for o in giysiler:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        kn = [v.co.copy() for v in bm.verts if v.is_boundary]
+        from mathutils.kdtree import KDTree
+        kd = KDTree(max(1, len(kn)))
+        for i, p in enumerate(kn):
+            kd.insert(p, i)
+        kd.balance()
+        agac.append((BVHTree.FromBMesh(bm), kd))
+        bm.free()
+    bm = bmesh.new()
+    bm.from_mesh(gv.data)
+    bm.normal_update()
+    sil = []
+    for v in bm.verts:
+        for t, kd in agac:
+            p, n, _i, d = t.ray_cast(v.co - v.normal * .055, v.normal, uzak)
+            if p is not None and n.dot(v.normal) > .1 and kd.find(p)[2] > pay and kd.find(v.co)[2] > pay:
+                sil.append(v)
+                break
+    bmesh.ops.delete(bm, geom=sil, context='VERTS')
+    bm.to_mesh(gv.data)
+    bm.free()
+    gv.data.update()
+
+
 def tisort(b, gv, m, m2, kalip='normal', ayar=None, kare=24, bas=None):
     a = dict(TISORT[kalip], **(ayar or {}))
+    gv['cins'] = b['cins']
     cg = carpan(gv)
     H = b['H'] / 100
     uzun = a.get('uzun')
@@ -555,8 +628,9 @@ def tisort(b, gv, m, m2, kalip='normal', ayar=None, kare=24, bas=None):
         alt = min(kenarlar(bm), key=lambda h: sum(v.co.z for v in h) / len(h))
         boy = (.012 - a['etek']) * H
         halka = alt
-        for _ in range(5):
-            yeni = [bm.verts.new(v.co - V((0, 0, boy / 5))) for v in halka]
+        kat = max(5, int(boy / .022))
+        for _ in range(kat):
+            yeni = [bm.verts.new(v.co - V((0, 0, boy / kat))) for v in halka]
             for i in range(len(halka)):
                 j = (i + 1) % len(halka)
                 bm.faces.new((halka[i], halka[j], yeni[j], yeni[i]))
@@ -577,12 +651,20 @@ def tisort(b, gv, m, m2, kalip='normal', ayar=None, kare=24, bas=None):
     bm = bmesh.new()
     bm.from_mesh(o.data)
     yumusat(bm, {'dar': 2, 'normal': 4, 'rahat': 6}[kalip])
+    # Göğüste kumaş kırışığı toplanmasın: göğüs altının üstü ayrıca düzleşir
+    gz = b['bolge']['gogus']['merkez'][1] / 100 - .055 * H
+    ust_ = [v for v in bm.verts if v.co.z > gz and not v.is_boundary]
+    for _ in range(0 if a.get('uzun') else 26 if b['cins'] == 'k' and kalip != 'dar' else 6):
+        y = {v: sum((e.other_vert(v).co for e in v.link_edges), V()) / len(v.link_edges) for v in ust_}
+        for v in ust_:
+            v.co = v.co.lerp(y[v], .5 * min(1, (v.co.z - gz) / .04))
     if bas:
         bas(bm, K, H)
     bm.to_mesh(o.data)
     bm.free()
     ayikla(o, cg)
-    ayikla(o, gv, .0015, 1)
+    if b['cins'] == 'k':
+        _ust_yumusat(o, gz, 14)
     # Yaka ribanası ve dikişler
     bm = bmesh.new()
     bm.from_mesh(o.data)
@@ -803,12 +885,12 @@ def cizgiler(KP, KN, en, m, adim=.01, kalin=.0012):
     return _nesne('cizgi', KO, F, m)
 
 
-def altina_sok(pan, ust, kemer_mi=True):
-    """Üst pantolonun üstünde durur: pantolonun kapanan yeri silinir, üst kalan yere değmesin diye dışarı itilir."""
+def altina_sok(pan, ust, pay=.009):
+    """Üst pantolonun üstünde durur: pantolonun kapanan yeri silinir, etek pantolona değmesin diye açıya göre yumuşak bir profille dışarı itilir."""
     alt = min((ust.matrix_world @ v.co).z for v in ust.data.vertices)
     bm = bmesh.new()
     bm.from_mesh(pan.data)
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > alt + .045], context='VERTS')
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z > alt + .030], context='VERTS')
     bm.to_mesh(pan.data)
     bm.free()
     for o in list(bpy.data.objects):
@@ -816,23 +898,34 @@ def altina_sok(pan, ust, kemer_mi=True):
             bpy.data.objects.remove(o, do_unlink=True)
     dg = bpy.context.evaluated_depsgraph_get()
     t = BVHTree.FromObject(pan.evaluated_get(dg), dg)
-    for _ in range(2):
-        for v in ust.data.vertices:
-            if v.co.z > alt + .10:
-                continue
-            p, n, _i, d = t.find_nearest(v.co)
-            if p is not None and (v.co - p).dot(n) < .009 and d < .06:
-                h = p + n * .009
-                v.co = v.co.lerp(h, min(1, (alt + .10 - v.co.z) / .05))
     bm = bmesh.new()
     bm.from_mesh(ust.data)
-    vs = [v for v in bm.verts if v.co.z < alt + .10 and not v.is_boundary]
-    for _ in range(4):
-        y = {v: sum((e.other_vert(v).co for e in v.link_edges), V()) / len(v.link_edges) for v in vs}
-        for v in vs:
-            v.co = v.co.lerp(y[v], .5)
+    en_buyuk_parca(bm)
     bm.to_mesh(ust.data)
     bm.free()
+    A = [v for v in ust.data.vertices if v.co.z < alt + .045]
+    cy = sum(v.co.y for v in A) / len(A)
+    N = 72
+    it = np.zeros(N)
+    for v in A:
+        p, n, _i, d = t.find_nearest(v.co)
+        if p is None or d > .08:
+            continue
+        i = int((math.atan2(v.co.y - cy, v.co.x) / (2 * math.pi) % 1) * N) % N
+        it[i] = max(it[i], pay - (v.co - p).dot(n))
+    it = np.max([np.roll(it, k) for k in range(-3, 4)], axis=0)
+    g = np.exp(-np.arange(-6, 7) ** 2 / 14.0)
+    it = sum(np.roll(it, k) * w for k, w in zip(range(-6, 7), g / g.sum()))
+    for v in ust.data.vertices:
+        w = min(1, max(0, (alt + .16 - v.co.z) / .13))
+        if w <= 0:
+            continue
+        w = w * w * (3 - 2 * w)
+        r = V((v.co.x, v.co.y - cy, 0))
+        u = (math.atan2(r.y, r.x) / (2 * math.pi) % 1) * N - .5
+        i = int(math.floor(u))
+        q = it[i % N] * (1 - (u - i)) + it[(i + 1) % N] * (u - i)
+        v.co += r.normalized() * q * w
     ust.data.update()
 
 

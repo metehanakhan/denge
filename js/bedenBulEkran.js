@@ -124,7 +124,7 @@ export function sonucAdimi(s, d) {
   const { olcu, tahmini } = olculerTahminli(s2);
   const farkVar = satirlar.some((x) => x.hucreler.some((h) => h.f));
   const yalnizFark = farkVar && !tahmini.length; // bütün ölçüler mezurayla: tek not, fark notu
-  const olculer = TAHMIN_OLCULERI.map((m) => `<div class="bb-olcu${tahmini.includes(m) ? ' tahmini' : ''}"><dt>${esc(buyukHarf(OLCU_AD[m]))}</dt><dd>${tahmini.includes(m) ? '≈' : ''}${ondalik(olcu[m])} cm</dd></div>`).join('');
+  const olculer = TAHMIN_OLCULERI.filter((m) => olcu[m] != null).map((m) => `<div class="bb-olcu${tahmini.includes(m) ? ' tahmini' : ''}"><dt>${esc(buyukHarf(OLCU_AD[m]))}</dt><dd>${tahmini.includes(m) ? '≈' : ''}${ondalik(olcu[m])} cm</dd></div>`).join('');
   return `<h3 class="bb-baslik">Bedenin</h3>
     <p class="bb-profil" data-bb-profil>${profilSatiri(p)}</p>
     <p class="kucuk bb-not${yalnizFark ? ' bb-fark' : ''}" data-bb-uyari${yalnizFark ? ' data-bb-fark' : ''}>${ikon(yalnizFark ? 'mezura' : 'bilgi', 'k')}<span>${tahmini.length ? TAHMIN_UYARI : farkVar ? FARK_NOT : OLCULU_NOT}${tahmini.length && tahmin.aralikDisi ? ' Profilin, tahminin dayandığı verinin dışında; güven düşük.' : ''}</span></p>

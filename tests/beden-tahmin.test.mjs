@@ -32,24 +32,26 @@ function kur({ kisi = YAPAY, olcu = null, bul = null, hamile = false } = {}) {
 const gorunur = (h) => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const yakin = (a, b, pay = 0.05) => assert.ok(Math.abs(a - b) <= pay, `${a} ≈ ${b}`);
 
-test('katsayılar: erkek 180 cm, 85 kg, 35 yaş → göğüs ≈ 104,9, karın ≈ 92,9, kalça ≈ 100,8 (ham), 0,5 cm yuvarlama', () => {
+test('katsayılar: erkek 180 cm, 85 kg, 35 yaş → göğüs ≈ 102,2, karın ≈ 93,7, kalça ≈ 102,1 (ham), 0,5 cm yuvarlama', () => {
   const K = T.KATSAYI.e;
-  const ham = (m) => K[m].a + K[m].kg * 85 + K[m].boy * 180 + K[m].yas * 35;
-  yakin(ham('gogus'), 104.9);
-  yakin(ham('karin'), 92.9);
-  yakin(ham('kalca'), 100.8);
+  const bki = 85 / 1.8 ** 2;
+  const ham = (m) => K[m].a + (K[m].kg || 0) * 85 + (K[m].bki || 0) * bki + K[m].boy * 180 + K[m].yas * 35;
+  yakin(ham('gogus'), 102.24);
+  yakin(ham('karin'), 93.7);
+  yakin(ham('kalca'), 102.06);
   const r = T.vucutTahmin(YAPAY);
   assert.equal(r.durum, 'tamam');
-  assert.deepEqual([r.olcu.gogus, r.olcu.karin, r.olcu.kalca], [105, 93, 101]);
+  assert.deepEqual([r.olcu.gogus, r.olcu.karin, r.olcu.kalca], [102, 93.5, 102]);
   assert.equal(r.olcu.pantolonBel, r.olcu.karin, 'pantolon beli karınla aynı alınır');
-  assert.equal(r.olcu.bel, undefined, 'doğal bel tahmin edilmez');
+  assert.equal(r.olcu.bel, undefined, 'erkekte doğal bel tahmin edilmez');
   for (const v of Object.values(r.olcu)) assert.equal(v * 2, Math.round(v * 2), '0,5 cm katı');
   assert.equal(r.guven, 'orta');
   assert.equal(r.aralikDisi, false);
   // Kadın katsayıları da uygulanır (yapay 165 cm, 63 kg, 30 yaş)
   const k = T.vucutTahmin({ cinsiyet: 'k', boy: 165, kilo: 63, yas: 30 });
   const Kk = T.KATSAYI.k.kalca;
-  assert.equal(k.olcu.kalca, T.yarimCm(Kk.a + Kk.kg * 63 + Kk.boy * 165 + Kk.yas * 30));
+  assert.equal(k.olcu.kalca, T.yarimCm(Kk.a + Kk.kg * 63 + Kk.bki * (63 / 1.65 ** 2) + Kk.boy * 165 + Kk.yas * 30));
+  assert.ok(k.olcu.karin - k.olcu.bel > 4 && k.olcu.karin - k.olcu.bel < 11, `kadında doğal bel göbek hizasından ince: ${k.olcu.bel} / ${k.olcu.karin}`);
 });
 
 test('şekil kaydırması: üçte birlik dilimler ±1,09·sd; karın pantolon belini de kaydırır; bilmiyorum = orta', () => {
@@ -74,15 +76,15 @@ test('şekil kaydırması: üçte birlik dilimler ±1,09·sd; karın pantolon be
   assert.deepEqual(T.sekilSorulari('k'), ['karin', 'kalca']);
 });
 
-test('veri aralığı dışında: kırpılmaz, güven düşük (yaş 58 üstü dahil)', () => {
-  const yasli = T.vucutTahmin({ ...YAPAY, yas: 64 });
+test('veri aralığı dışında: kırpılmaz, güven düşük (yaş 81 üstü dahil)', () => {
+  const yasli = T.vucutTahmin({ ...YAPAY, yas: 84 });
   assert.equal(yasli.aralikDisi, true);
   assert.equal(yasli.guven, 'dusuk');
   const K = T.KATSAYI.e.gogus;
-  assert.equal(yasli.olcu.gogus, T.yarimCm(K.a + K.kg * 85 + K.boy * 180 + K.yas * 64), 'doğrusal hesap sürer');
+  assert.equal(yasli.olcu.gogus, T.yarimCm(K.a + K.kg * 85 + K.boy * 180 + K.yas * 84), 'doğrusal hesap sürer');
   const agir = T.vucutTahmin({ ...YAPAY, kilo: 160 });
   assert.equal(agir.guven, 'dusuk');
-  assert.equal(T.vucutTahmin({ ...YAPAY, yas: 58 }).aralikDisi, false, 'sınır içeride');
+  assert.equal(T.vucutTahmin({ ...YAPAY, yas: 81 }).aralikDisi, false, 'sınır içeride');
   assert.equal(T.vucutTahmin({ ...YAPAY, boy: undefined }).durum, 'eksik');
 });
 
@@ -103,7 +105,7 @@ test('gerçek ölçü tahmini ezer; tahmin yalnız eksikleri doldurur ve güncel
   let s = kur({ bul: { karin: 'orta', gogus: 'orta' } });
   let t = E.olculerTahminli(s);
   assert.deepEqual(t.tahmini, ['gogus', 'karin', 'pantolonBel', 'kalca', 'boyun', 'icBacak']);
-  assert.equal(t.olcu.gogus, 105);
+  assert.equal(t.olcu.gogus, 102);
   s = kur({ olcu: { gogus: 99 }, bul: { karin: 'orta', gogus: 'orta' } });
   t = E.olculerTahminli(s);
   assert.equal(t.olcu.gogus, 99, 'gerçek ölçü kalır');
@@ -139,7 +141,7 @@ test('oner(): birincil ölçü tahminse tahmini bayrağı, güven en çok orta; 
   assert.match(h, /data-beden-tahmini/);
   assert.doesNotMatch(h, /data-bedenimi-bul[^>]*class="ub-giris/, 'bul varken büyük giriş yok');
   // Aralık dışı: düşük güven
-  s = kur({ kisi: { ...YAPAY, yas: 66 }, bul: { karin: 'orta', gogus: 'orta' } });
+  s = kur({ kisi: { ...YAPAY, yas: 85 }, bul: { karin: 'orta', gogus: 'orta' } });
   const r2 = E.oner(nike, s);
   assert.equal(r2.aralikDisi, true);
   if (r2.guven) assert.equal(r2.guven, 'dusuk');
