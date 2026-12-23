@@ -1,0 +1,20 @@
+a-7345 bugun []
+a-7345 detay [] 1529/1482
+a-12345 bugun []
+a-12345 detay [] 1529/1482
+k-7345 bugun []
+k-7345 detay [] 1529/1482
+y130 bugun []
+y130 detay [] 1644/1597
+y200 bugun []
+y200 detay [] 2163/2116
+w320 bugun []
+w320 detay [] 1825/1778
+bos bugun []
+bos detay [] 1135/1088
+az bugun []
+az detay [] 1529/1482
+yeni bugun []
+yeni detay [] 1529/1482
+w412 bugun []
+w412 detay [] 1529/1482
