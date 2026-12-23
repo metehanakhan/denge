@@ -1,2 +1,3 @@
-# geçici: prova
-node tools/1203-son-cekim.mjs 03 11 12 14 15 16 33
+# GitHub'daki "Denetim" iş akışının çekim adımı bu komutları sırayla koşar (satır başına bir komut)
+node tools/1203-son-cekim.mjs
+node tools/hamile-tarama.mjs --hepsi

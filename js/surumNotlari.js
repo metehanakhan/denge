@@ -56,7 +56,7 @@ export const SURUM_NOTLARI = {
     { simge: 'yildiz', baslik: 'Yeni pasaport', metin: 'Sayfaları çevir, şehrini bul.' },
     { simge: 'kartlar', baslik: 'Yeni bilgi kartları', metin: 'Çizimler ve anlatımlar yenilendi.' },
     { kure: true, baslik: 'Mebran’ın yeni açılışı', metin: 'Suyunu oradan da ekle.' },
-    { simge: 'gorunum', baslik: 'Toparlanan alt menü', metin: 'Sayfa altından taşmaz.' },
+    { simge: 'yaprak', baslik: 'Canlanan Bahçem', metin: 'Bitkilerin evre evre büyür.' },
   ],
 };
 // Ekrana çizilecek maddeler: bekleyen iş yazılmaz, ilk NOT_EN_COK

@@ -24,6 +24,7 @@ const L = [
   ['19-internetsiz-il', { rota: 'daha', engel: 1, kod: TUR + "(await import('/js/turkiyeGeziEkran.js')).sehirAc(25); await W(1800);" }],
   ['20-internetsiz-hikaye', { rota: 'daha', engel: 1, kod: TUR + "const h = await (await import('/js/turkiyeHikaye.js')).hikayeAc(25); await W(900); h.git(1); await W(1800);" }],
   ['21-neler-yeni', { kod: "const N = await import('/js/surumNotlari.js'); N.nelerYeniAc({ surum: '1.20.3' }); await W(2500);" }],
+  ['22-bahcem', { kod: "(await import('/js/bahceEkran.js')).bahceAc(); await W(4000);" }], ['23-bahcem-evre', { kod: "(await import('/js/bahceEkran.js')).bitkiAc('lavanta', 8); await W(3500);" }], ['42-bahcem-acik', { tema: 'acik', kod: "(await import('/js/bahceEkran.js')).bahceAc(); await W(4000);" }],
   ['31-bugun-acik', { tema: 'acik' }], ['33-uc-alan-acik', { tema: 'acik', kod: "document.querySelector('.kesif').scrollIntoView({ block: 'center' }); await W(2200);" }], ['39-mebran-acik', { tema: 'acik', kod: MB }],
   ['41-harita-acik', { tema: 'acik', rota: 'daha', kod: TUR }], ['45-ogunler-acik', { tema: 'acik', rota: 'ogunler', kod: 'await W(1500);' }], ['47-bilgi-karti-acik', { tema: 'acik', kod: KART('kalori', 0) }],
 ];

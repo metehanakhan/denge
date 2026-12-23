@@ -37,7 +37,7 @@ function ic() {
   son = { an, html: `<button type="button" class="ks ks-tur" data-kesif="turkiye">${sahne(durak(t.k), 'kart')}${yazi('Türkiye turu', t.oran == null ? '' : t.yazi)}${AC}
       <span class="ks-dip">${t.oran == null ? '<span class="ks-hap">Yola çık</span>' : `<span class="ks-yol" aria-hidden="true"><i style="width:${Math.round(Math.max(0.03, Math.min(1, t.oran)) * 100)}%"></i></span>`}</span></button>
     <button type="button" class="ks" data-kesif="bahce">${resimli('bh-sahne', `kesif|${d.toplam}|${isik}`, () => bahceSvg({ bitkiler: d.bitkiler, konuklar: d.konuklar, isik, kesit: '0 148 380 436' }))}${yazi('Bahçem', bahceOzeti(d))}${AC}</button>
-    ${h ? `<button type="button" class="ks" data-kesif="hikaye">${resimli('hy-sahne', `kesif-ay|${h.slice(5)}`, () => aySahnesi(+h.slice(5) - 1, { kesit: '30 250 320 368' }).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))}${yazi(`${ay} hikâyen`, `${gun} gün`)}${AC}</button>` : ''}` };
+    ${h ? `<button type="button" class="ks" data-kesif="hikaye">${resimli('hy-sahne', `kesif-ay|${h.slice(5)}`, () => aySahnesi(+h.slice(5) - 1, { kesit: '30 250 320 368' }))}${yazi(`${ay} hikâyen`, `${gun} gün`)}${AC}</button>` : ''}` };
   return son.html;
 }
 export function doldur(yer) { yer.innerHTML = ic(); }
