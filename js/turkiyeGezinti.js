@@ -128,33 +128,36 @@ export function gezintiKur(kutu, { durum, onResim, onBasla }) {
   // Resimler: aynı durağın düğmesi durur, yeri değişince yumuşakça kayar; yeni gelen belirir, giden söner
   function pinleriKur(l, bas) {
     // Klavye sırası: yolun durakları sırasıyla, sonra ötekiler. Duranlar yerinden oynatılmaz, yeni gelen aralarına girer
-    if (pinYolu !== d.yol.id) { pinYolu = d.yol.id; for (const p of pin.values()) { p.el.remove(); p.q = null; p.im = ''; } }
+    if (pinYolu !== d.yol.id) { pinYolu = d.yol.id; for (const p of pin.values()) p.el.remove(); pin.clear(); }
     const yolda = d.yol.d.map(String), siradaki = (id) => { const i = yolda.indexOf(id); if (i < 0) return null; const g = [...pinler.querySelectorAll('.tt-pin')]; return g.find((e) => { const j = yolda.indexOf(e.dataset.durak); return j < 0 || j > i; }) || null; };
     const kalan = new Set([...pin.values()].filter((p) => p.q).map((p) => p.id));
-    const yeniResim = [];
+    // Ekranın epey dışındaki iller düğme olmaz: harita durunca yanaşanlar eklenir (az öğe, daha akıcı kayış)
+    l = l.filter((q) => !q.diger || (Math.abs(q.x - v.x) < W * v.u * 0.8 && Math.abs(q.y - v.y) < H * v.u * 0.8));
+    const yeniResim = [], gorunur = (q) => Math.abs(q.x - v.x) < W * v.u * 0.55 && Math.abs(q.y - v.y) < H * v.u * 0.55;
     for (const q of l) {
       const id = String(q.k); kalan.delete(id);
       let p = pin.get(id); const yeni = !p?.q;
       if (!p) {
         const el = document.createElement('button'); el.type = 'button'; el.dataset.durak = id;
-        el.innerHTML = `<i class="bag"></i><i class="ic"><span><img alt="" decoding="async" draggable="false"></span><em></em><b>${ikon('tamam')}</b></i>`;
+        el.innerHTML = `${q.diger ? '' : '<i class="bag"></i>'}<i class="ic"><span><img alt="" decoding="async" draggable="false"></span><em></em></i>`;
         p = { el, id }; pin.set(id, p); yeniResim.push(q);
       }
       p.q = q; if (p.el.parentNode !== pinler) pinler.insertBefore(p.el, siradaki(id));
       const ad = `tt-pin${q.gecti ? ' gecti' : ''}${q.diger ? ' diger' : ''}${q.kucuk ? ' kucuk' : ''}${q.ustte ? ' ustte' : ''}`; if (p.el.className !== ad) p.el.className = ad;
       const im = [q.ad, q.gecti, q.r.toFixed(1), q.dx.toFixed(1), q.dy.toFixed(1)].join();
       if (p.im !== im) {
-        if (!yeni && !bas && p.r && p.r !== q.r && !azHareket()) p.el.lastChild.firstChild.animate([{ transform: `scale(${(p.r / q.r).toFixed(3)})` }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2, .85, .25, 1)' }); // yakınlaşınca resim büyür, birden değişmez
+        if (q.gecti && !p.el.querySelector('b')) p.el.lastChild.insertAdjacentHTML('beforeend', `<b>${ikon('tamam')}</b>`);
+        if (!yeni && !bas && p.r && p.r !== q.r && !azHareket() && gorunur(q)) p.el.lastChild.firstChild.animate([{ transform: `scale(${(p.r / q.r).toFixed(3)})` }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2, .85, .25, 1)' }); // yakınlaşınca resim büyür, birden değişmez
         p.im = im; p.r = q.r; p.el.querySelector('em').textContent = q.ad; p.el.setAttribute('aria-label', `${q.ad}, ${q.gecti ? 'geldin' : 'henüz gelmedin'}, resmi aç`);
         const s = p.el.style;
         s.setProperty('--r', `${q.r.toFixed(1)}px`); s.setProperty('--yer', `translate(${q.dx.toFixed(1)}px,${q.dy.toFixed(1)}px)`); s.setProperty('--bag', `rotate(${Math.atan2(q.dy, q.dx).toFixed(3)}rad) scaleX(${Math.hypot(q.dx, q.dy).toFixed(1)})`);
       }
-      if (yeni && !bas && !azHareket()) p.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SOL, easing: 'ease-out' });
+      if (yeni && !bas && !azHareket() && gorunur(q)) p.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SOL, easing: 'ease-out' });
     }
     // Önce yolun resimleri, sonra ekranın ortasına yakın olanlar hazırlanır (son istenen öne geçer)
     const uz = (q) => (q.diger ? 1e6 : 0) + Math.hypot(q.x - v.x, q.y - v.y);
     for (const q of yeniResim.sort((a, b) => uz(b) - uz(a))) resimIste(pin.get(String(q.k)).el.querySelector('img'), q.k);
-    for (const id of kalan) { const p = pin.get(id); pinYaz(p); p.q = null; p.im = ''; if (bas || azHareket()) p.el.remove(); else p.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SOL * 0.7, fill: 'forwards' }).finished.then((a) => { a.cancel(); if (!p.q) p.el.remove(); }).catch(() => {}); }
+    for (const id of kalan) { const p = pin.get(id); pinYaz(p); p.q0 = p.q; p.q = null; p.im = ''; if (bas || azHareket() || !gorunur(p.q0 || {})) p.el.remove(); else p.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SOL * 0.7, fill: 'forwards' }).finished.then((a) => { a.cancel(); if (!p.q) p.el.remove(); }).catch(() => {}); }
     const [x, y] = kmYeri(d.yol, d.km); sen.q = { x, y };
   }
   const pinYaz = (p) => { p.el.style.transform = `translate3d(${((p.q.x - v.x) / v.u + W / 2).toFixed(2)}px,${((p.q.y - v.y) / v.u + H / 2).toFixed(2)}px,0)`; };
