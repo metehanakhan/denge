@@ -41,8 +41,9 @@ const ILLER = {
 };
 export const GEZI_YER = {}; // kimlik → yer
 export const GEZI_IL = {}; // plaka → { ana, yerler: [kimlik], sayfa: [{ ad, fon, d }], dosya }
-let tohum = 101;
+// Işığın ve bulutların yeri kimlikten çıkar: araya yer eklenince öbür resimler değişmez
+const tohumu = (k) => [...k].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7) + 101;
 for (const [p, i] of Object.entries(ILLER)) {
-  for (const [k, ad, isik, cumle, damga, kisa = ad] of i.yer) GEZI_YER[k] = { gezi: k, il: +p, tohum: tohum++, ad, kisa, isik, cumle, damga };
+  for (const [k, ad, isik, cumle, damga, kisa = ad] of i.yer) GEZI_YER[k] = { gezi: k, il: +p, tohum: tohumu(k), ad, kisa, isik, cumle, damga };
   GEZI_IL[p] = { ana: i.ana, kisa: i.kisa || i.ana, dosya: i.dosya, sayfa: i.sayfa.map(([ad, fon, d]) => ({ ad, fon, d })), yerler: i.sayfa.flatMap((s) => s[2]).filter((k) => k !== p) };
 }
