@@ -27,5 +27,5 @@ export const yatakCiz = (isik) => { const B = boya(isik); B.yatak = true; const 
 export const AGACLAR = new Set(['kiraz', 'limon', 'zeytin', 'nar', 'cam']);
 export const evreAdi = (tur, b) => EVRE_ADI[tur][Math.floor(kis(b, 0, 8))];
 // Küçük resimde bitkinin çevresi: fide yakından, büyüyen uzaktan görünür (genişlik ve yükseklik birlikte büyür)
-export function kesit(tur, b) { const t = ara(b, 1, 6.6), h = AGACLAR.has(tur) ? kar(56, 160, t) : kar(56, tur === 'aycicegi' ? 146 : 124, t), w = Math.max(76, h * 0.84); return `${-w / 2} ${12 - h} ${w} ${h}`; }
+export function kesit(tur, b) { const t = ara(b, 1, 6.6), h = AGACLAR.has(tur) ? kar(56, 160, t) : kar(56, tur === 'aycicegi' ? 146 : 124, t), w = Math.max(76, h * (AGACLAR.has(tur) ? 0.92 : 0.88)); return `${-w / 2} ${12 - h} ${w} ${h}`; }
 export const bitkiSvg = (tur, b = 8, { isik = 'gunduz', yatak = false, cevre = kesit(tur, b) } = {}) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${cevre}" aria-hidden="true">${bitkiCiz(tur, b, isik, yatak)}</svg>`;
