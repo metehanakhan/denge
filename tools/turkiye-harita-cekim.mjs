@@ -59,7 +59,7 @@ if (process.argv.includes('--kare')) {
     const bas = async (p, f) => { await iz([p]); await kare(5); await f(); await iz([]); };
     await kare(18); await hareket(cizik([90, 320], [340, 370]), 20); await kare(16);
     if (tema === 'koyu') { await hareket(cizik([110, 340], [330, 330]), 18); await kare(16); }
-    await hareket(iki(206, 320, 38, 128), 22); await kare(18); await hareket(cizik([320, 420], [140, 280]), 18); await kare(16);
+    await hareket(iki(206, 260, 38, 128), 22); await kare(18); await hareket(cizik([120, 300], [310, 400]), 18); await kare(16);
     const y = await js("const r = document.querySelector('[data-yerim]').getBoundingClientRect(); return [r.left + 22, r.top + 22];"); await bas(y, () => js("document.querySelector('[data-yerim]').click(); return 1;")); await kare(26);
     const il = tema === 'koyu' ? 25 : 36, p = await pinYeri(il); await bas(p, () => js(`document.querySelector('[data-durak="${il}"]').click(); return 1;`)); await bekle(300); await kare(44);
     for (let i = 0; i < 2; i++) { await bas([330, 480], async () => { await dok('touchStart', [[330, 480]]); await dok('touchEnd'); }); await kare(32); }

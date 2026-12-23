@@ -4,9 +4,10 @@
 import { esc, ikon, azHareket, titret } from './ui.js';
 import { durak } from './turkiyeRota.js';
 import { sahne } from './turkiyeCizim.js';
-import { haritaSvg, yolPenceresi } from './turkiyeHarita.js';
-import { HARITA } from './turkiyeIller.js';
+import { haritaSvg, yolPenceresi, kmYeri } from './turkiyeHarita.js';
+import { HARITA, IL } from './turkiyeIller.js';
 
+const iller = Object.values(IL);
 const PAY = 0.5, U_EN_YAKIN = 1.25, ESIK = 7, CIFT = 260;
 // Küçük yuvarlak resimler <img> olarak konur ve bir kez üretilir: her kaymada sahnenin parçaları yeniden çizilmez
 const adres = new Map();
@@ -25,14 +26,21 @@ export function gezintiKur(kutu, { durum, onResim }) {
   const alan = kutu.querySelector('[data-alan]'), zemin = kutu.querySelector('[data-zemin]'), pinler = kutu.querySelector('[data-pinler]'), yerim = kutu.querySelector('[data-yerim]');
   let W = 0, H = 0, v = null, cizili = null, d = null, kare = 0, bekci = 0, anim = 0, bitti = false;
   const pin = new Map();
-  const yolYeri = () => { const [x, y, w, h] = yolPenceresi(d.yol, W, H); return { x: x + w / 2, y: y + h / 2, u: w / W }; };
+  // Baştaki görünüm: yakınlık yolun boyuna göre, ortada bulunulan yer (alt kenar karta karıştığı için biraz yukarıda)
+  const yolYeri = () => { const u = yolPenceresi(d.yol, W, H)[2] / W, [x, y] = kmYeri(d.yol, d.km); return { x, y: y + 34 * u, u }; };
   const uEnUzak = () => Math.max((HARITA.w + 120) / W, (HARITA.h + 60) / H, yolYeri().u); // bütün Türkiye
+  // Ekranda her zaman bir il kalsın: denize ya da sınırın dışına kaçan görünüm en yakın ilin çevresine çekilir
+  const karada = (q) => {
+    let en = q, m = Infinity;
+    for (const i of iller) { const a = Math.max(W * q.u * 0.3, i.en * 0.5), b = Math.max(H * q.u * 0.24, i.en * 0.4), x = sinirla(q.x, i.ax - a, i.ax + a), y = sinirla(q.y, i.ay - b, i.ay + b), t = Math.hypot(x - q.x, y - q.y); if (t < m) { m = t; en = { u: q.u, x, y }; if (!t) break; } }
+    return en;
+  };
   // Ülke ekrandan taşmasın: yakınken kıyıların biraz dışına çıkılır, bütün Türkiye görününce harita ortada durur
   const duzelt = (q) => { const son = uEnUzak(), u = sinirla(q.u, U_EN_YAKIN, son), k = 1 - u / son, y = yolYeri(), m = sinirla((son - u) / Math.max(1e-6, son - y.u), 0, 1); // m: yolun görünümü (kıyı yolu) her zaman sınırın içinde
     const px = Math.max(0, HARITA.w / 2 + 60 - W * u * (0.5 - 0.44 * k), Math.abs(y.x - HARITA.w / 2) * m), py = Math.max(0, HARITA.h / 2 + 40 - H * u * (0.5 - 0.62 * k), Math.abs(y.y - HARITA.h / 2) * m);
-    return { u, x: sinirla(q.x, HARITA.w / 2 - px, HARITA.w / 2 + px), y: sinirla(q.y, HARITA.h / 2 - py, HARITA.h / 2 + py) }; };
+    return karada({ u, x: sinirla(q.x, HARITA.w / 2 - px, HARITA.w / 2 + px), y: sinirla(q.y, HARITA.h / 2 - py, HARITA.h / 2 + py) }); };
 
-  const ev = () => duzelt(yolYeri()); // yolun bütünü: açılış görünümü ve "yerine dön"
+  const ev = () => duzelt(yolYeri()); // açılış görünümü ve "yerine dön"
 
   // ---------- Çizim
   function ciz() {
