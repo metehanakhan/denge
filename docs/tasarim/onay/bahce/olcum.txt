@@ -1,0 +1,40 @@
+
+eski, işlemci 4 kat yavaş, 3 açılışın ortancası
+hareket                            kare  takılan     uzun  en uzun kayıp ms   takılanlar
+Bahçem açılışı                      105        1        1       67       50   3 1 1
+dururken salınma                    119        0        0       17        0   0 0 0
+su ekle, bitki büyür                152        1        1       83       66   1 1 1
+Bitkilerim açılışı                  108        1        1       83       66   1 1 2
+Bitkilerim kaydırma                 131        0        0       17        0   0 0 0
+Bitkilerim, hemen açılırsa          179        2        1       67       66   2 2 2
+
+yeni, işlemci 4 kat yavaş, 3 açılışın ortancası
+hareket                            kare  takılan     uzun  en uzun kayıp ms   takılanlar
+Bahçem açılışı                      103        2        1       67       83   3 2 2
+dururken salınma                    119        0        0       17        0   0 0 0
+su ekle, bitki büyür                152        2        1       67       50   2 1 2
+evre sayfası açılır, büyür          271        3        1       67       82   3 3 3
+Bitkilerim açılışı                  105        3        0       50       66   2 4 3
+Bitkilerim kaydırma                 131        0        0       17        0   0 0 0
+Bitkilerim, hemen açılırsa          179        1        0       50       33   1 1 1
+
+eski, işlemci 6 kat yavaş, 3 açılışın ortancası
+hareket                            kare  takılan     uzun  en uzun kayıp ms   takılanlar
+Bahçem açılışı                      102        1        1      117      100   1 1 1
+dururken salınma                    119        0        0       17        0   0 0 0
+su ekle, bitki büyür                150        1        1      117      100   1 1 1
+Bitkilerim açılışı                  101        6        1      133      198   6 8 5
+Bitkilerim kaydırma                 122       10        0       33      180   14 7 10
+Bitkilerim, hemen açılırsa          169       10        1      117      264   10 11 10
+
+yeni, işlemci 6 kat yavaş, 3 açılışın ortancası
+hareket                            kare  takılan     uzun  en uzun kayıp ms   takılanlar
+Bahçem açılışı                       95        6        2      117      215   5 6 6
+dururken salınma                    118        1        0       33       16   1 1 2
+su ekle, bitki büyür                151        1        1      100       83   1 1 1
+evre sayfası açılır, büyür          265        6        1      117      198   4 6 7
+Bitkilerim açılışı                   99        5        2       83      165   5 4 5
+Bitkilerim kaydırma                 131        0        0       17        0   0 0 0
+Bitkilerim, hemen açılırsa          174        4        1       83      115   4 4 4
+
+konsol hatası: 0
