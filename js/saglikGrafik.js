@@ -73,32 +73,3 @@ export function mini({ tur = 'sutun', gunler, bugun, deger, alt = 0, ust = null,
     return `<i${c}>${tur === 'cizgi' ? `<b style="bottom:${x1.toFixed(1)}%"></b>` : `<u style="bottom:${x0.toFixed(1)}%;height:${Math.max(6, x1 - x0).toFixed(1)}%"></u>`}</i>`;
   }).join('')}</span><span class="sgm-ad">${gunler.map((t) => `<em${t === bugun ? ' class="son"' : ''}>${gunKisa(t).charAt(0)}</em>`).join('')}</span></span>`;
 }
-
-// ---------- Uyku evreleri ----------
-export const EVRE = { u: 'Uyanık', r: 'REM', h: 'Hafif', d: 'Derin' };
-const SIRA = ['u', 'r', 'h', 'd'];
-const dk = (s) => { const [a, b] = s.split(':').map(Number); return a * 60 + b; };
-/** Saf: 'h40 d55 …' → [{ k, bas, dk }] (bas: yatıştan dakika) */
-export function evreParcalari(c) { let b = 0; return String(c || '').split(' ').filter(Boolean).map((x) => { const p = { k: x[0], bas: b, dk: +x.slice(1) }; b += p.dk; return p; }); }
-/** Gece çizimi: evreler dört katta, altta gerçek saatler. Evre yoksa tek uyku şeridi. kucuk: kutudaki hâli (kat adı yok) */
-export function geceCizimi(u, { kucuk = false } = {}) {
-  if (!u?.yatis || !u?.kalkis) return '';
-  const bas = dk(u.yatis), sure = ((dk(u.kalkis) - bas + 1440) % 1440) || 1440, l = evreParcalari(u.evre?.c), top = l.reduce((a, x) => a + x.dk, 0) || sure;
-  const x = (d) => ((d / top) * 100).toFixed(2), saatler = [];
-  const adim = sure > 480 ? 120 : sure > 180 ? 120 : 60;
-  for (let d = Math.ceil(bas / adim) * adim; d < bas + sure; d += adim) { const p = ((d - bas) / sure) * 100; if (p > 13 && p < 87) saatler.push([p, `${String(Math.floor((d % 1440) / 60)).padStart(2, '0')}.${String(d % 60).padStart(2, '0')}`]); }
-  const nokta = (s) => s.replace(':', '.'), govde = l.length
-    ? `<div class="gc-katlar">${kucuk ? '' : SIRA.map((k) => `<span class="gc-kat" style="grid-row:${SIRA.indexOf(k) + 1}"></span>`).join('')}${l.map((p) => `<i class="gc-${p.k}" style="left:${x(p.bas)}%;width:${x(p.dk)}%;top:${SIRA.indexOf(p.k) * 25}%"></i>`).join('')}</div>`
-    : '<div class="gc-katlar tek"><i class="gc-h" style="left:0;width:100%;top:0"></i></div>';
-  return `<div class="gc${kucuk ? ' kucuk' : ''}" role="img" aria-label="${esc(`${nokta(u.yatis)} ile ${nokta(u.kalkis)} arası uyku`)}">${govde}
-    <div class="gc-saat"><b>${nokta(u.yatis)}</b>${saatler.map(([p, s]) => `<span style="left:${p.toFixed(1)}%">${s}</span>`).join('')}<b>${nokta(u.kalkis)}</b></div></div>`;
-}
-/** Evre süreleri: [{ k, ad, dk, oran }] (oran: uyku içindeki pay; uyanık ayrı) */
-export function evreSureleri(u) {
-  const e = u?.evre;
-  if (e) { const top = e.d + e.r + e.h; return [['d', e.d], ['r', e.r], ['h', e.h], ['u', e.u]].filter(([k, v]) => v > 0 || k !== 'u').map(([k, v]) => ({ k, ad: EVRE[k], dk: v, oran: k === 'u' || !top ? null : Math.round((v / top) * 100) })); }
-  // Eski kayıtta yalnız yüzde var: süre toplamdan
-  if (u?.derin == null || !(u.saat > 0) || (!u.derin && !u.rem)) return [];
-  const t = u.saat * 60, d = (t * u.derin) / 100, r = (t * u.rem) / 100;
-  return [['d', d, u.derin], ['r', r, u.rem], ['h', t - d - r, 100 - u.derin - u.rem]].map(([k, v, o]) => ({ k, ad: EVRE[k], dk: Math.round(v), oran: o }));
-}

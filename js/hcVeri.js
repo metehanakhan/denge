@@ -163,15 +163,16 @@ export function uykuBirlestir(s, ornekler) {
   for (const x of l.slice(0, -CIZGI_GECE)) if (x.evre?.c) delete x.evre.c;
   return n;
 }
-// Dakikalar ve çizgi: { d, r, h, u: dakika, c: "h40 d55 r20 …" } (c sırayla evre ve dakikası; yatıştan kalkışa boşluksuz)
+// Dakikalar ve çizgi: { d, r, h, u: dakika, c: "h40 d55 r20 …" } (c sırayla evre ve dakikası; yatıştan kalkışa boşluksuz).
+// Saatin evre yazmadığı 5 dakikadan uzun aralık 'x' olur (ölçülmedi): uydurma evre çizilmez, kısa boşluk komşusuna katılır
 function evreOzeti(o) {
   const l = o.cizgi.filter((x) => x[1] > 0).sort((a, b) => a[0] - b[0]), c = [];
   let uc = +o.bas;
   const ekle = (k, dk) => { dk = Math.round(dk); if (dk <= 0) return; const son = c.at(-1); if (son?.[0] === k) son[1] += dk; else c.push([k, dk]); };
-  for (const [b, dk, k] of l) { const s1 = b + dk * 60000; if (s1 <= uc) continue; if (b - uc >= 60000) ekle('h', (b - uc) / 60000); ekle(k, (s1 - Math.max(b, uc)) / 60000); uc = s1; }
-  if (+o.son - uc >= 60000) ekle('h', (+o.son - uc) / 60000);
-  const y = (x) => Math.round(x);
-  return { d: y(o.derin), r: y(o.rem), h: Math.max(0, y(o.uyku - o.derin - o.rem)), u: y(o.uyanik), ...(l.length ? { c: c.map(([k, dk]) => k + dk).join(' ') } : {}) };
+  for (const [b, dk, k] of l) { const s1 = b + dk * 60000; if (s1 <= uc) continue; if (b - uc >= 60000) ekle(b - uc >= 3e5 ? 'x' : c.at(-1)?.[0] || k, (b - uc) / 60000); ekle(k, (s1 - Math.max(b, uc)) / 60000); uc = s1; }
+  if (+o.son - uc >= 60000) ekle(+o.son - uc >= 3e5 ? 'x' : c.at(-1)?.[0] || 'x', (+o.son - uc) / 60000);
+  const y = (x) => Math.round(x), bos = l.length ? c.filter((x) => x[0] === 'x').reduce((a, x) => a + x[1], 0) : 0;
+  return { d: y(o.derin), r: y(o.rem), h: Math.max(0, y(o.uyku - o.derin - o.rem - bos)), u: y(o.uyanik), ...(bos ? { x: bos } : {}), ...(l.length ? { c: c.map(([k, dk]) => k + dk).join(' ') } : {}) };
 }
 // Kişinin sildiği saat kaydı sonraki eşitlemede geri gelmesin (yazan: js/saglik.js sil)
 const silindi = (s, tur, no) => !!s.hc?.silinen?.[`${tur}-${no}`];

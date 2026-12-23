@@ -7,7 +7,8 @@ globalThis.localStorage ??= { getItem: (k) => depo.get(k) ?? null, setItem: (k, 
 globalThis.window = globalThis; globalThis.addEventListener ??= () => {}; globalThis.dispatchEvent ??= () => {}; globalThis.CustomEvent ??= class {};
 const { store, anahtar, gunEkle } = await import('../js/store.js');
 const { uykuOzeti, geceler, sureYaz, geceAdi } = await import('../js/uykuEkran.js');
-const { eksen, gunGrafik, geceCizimi, evreSureleri, evreParcalari, sonGunler, mini } = await import('../js/saglikGrafik.js');
+const { eksen, gunGrafik, sonGunler, mini } = await import('../js/saglikGrafik.js');
+const { geceCizimi, evreSureleri, evreParcalari, yerlestir, hipnoYol } = await import('../js/uykuGrafik.js');
 const { panoHtml, kisaHtml } = await import('../js/saglikPano.js');
 const { OLCU } = await import('../js/olcuEkran.js');
 const { sil, geriKoy } = await import('../js/saglik.js');
@@ -50,7 +51,12 @@ test('evreler: süre, pay ve sıra; ölçülmemişse yazılmaz', () => {
   const e = evreSureleri({ saat: 2, evre: { d: 60, r: 30, h: 30, u: 5, c: 'h30 u5 d60 r30' } });
   assert.deepEqual(e.map((x) => [x.ad, x.dk, x.oran]), [['Derin', 60, 50], ['REM', 30, 25], ['Hafif', 30, 25], ['Uyanık', 5, null]]);
   assert.deepEqual(evreSureleri({ saat: 7, derin: 0, rem: 0 }), []);
-  assert.match(geceCizimi({ yatis: '23:00', kalkis: '01:05', evre: { c: 'h30 u5 d60 r30' } }), /gc-d[\s\S]*23\.00[\s\S]*01\.05/);
+  const g = geceCizimi({ yatis: '23:00', kalkis: '01:05', evre: { d: 60, r: 30, h: 30, u: 5, c: 'h30 u5 d60 r30' } });
+  assert.match(g, /Uyanık<\/span><span>REM<\/span><span>Hafif<\/span><span>Derin[\s\S]*23\.00[\s\S]*01\.05/, 'hipnogram sırası ve gerçek saatler'); assert.ok(!/NaN|undefined/.test(g));
+  const y = yerlestir(evreParcalari('h100 u1 d99'), 200, 5); assert.equal(y[1].x1 - y[1].x0, 5, 'kısa uyanma görünür'); assert.ok(Math.abs(y[2].x1 - 200) < 1e-6 && y.every((p, i) => !i || p.x0 === y[i - 1].x1), 'kesintisiz, toplam değişmez');
+  assert.equal((hipnoYol(y, { kat: 40, en: 20, bag: 3, r: 6 }).match(/M/g) || []).length, 1, 'tek parça çizgi');
+  const o = geceCizimi({ yatis: '23:00', kalkis: '01:00', evre: { d: 40, r: 0, h: 40, u: 0, x: 40, c: 'h40 x40 d40' } }); assert.equal((o.match(/class="hg-hale" d="([^"]*)"/)[1].match(/M/g) || []).length, 2, 'ölçülmeyen aralık çizilmez');
+  const e2 = geceCizimi({ yatis: '23:00', kalkis: '06:00', saat: 7 }); assert.ok(/hg tek/.test(e2) && !/REM|Derin/.test(e2), 'evresi olmayan gecede evre uydurulmaz');
 });
 test('grafik her zaman gün adını ve ölçeği yazar; boş gün boş kalır', () => {
   const tl = sonGunler(b, 7), h = gunGrafik({ gunler: tl, bugun: b, deger: (t) => (t === b ? 4000 : null), eks: eksen([4000], { alt: 0 }), yaz: () => '4.000', secili: b, ad: 'Adım' });
