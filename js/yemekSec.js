@@ -1025,11 +1025,17 @@ async function offAra(sorgu) {
   return sonuc;
 }
 
+// iPhone'da BarcodeDetector ayarla açılsa da çalışmıyor; orada hep kendi okuyucumuz
+async function barkodOkuyucu() {
+  if ('BarcodeDetector' in window && !/iPhone|iPad|iPod/.test(navigator.userAgent)) try { return new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128'] }); } catch { /* biçim desteklenmiyor */ }
+  return new (await import('./barkodOku.js')).BarkodOkuyucu();
+}
+
 export function barkodAc({ tarih, ogun, elleAra = null }) {
   // APK'da Google ML Kit tarayıcısı (kamera izni istemez, ilk kullanımdan sonra çevrimdışı çalışır);
-  // web'de tarayıcının BarcodeDetector'ı.
+  // web'de tarayıcının BarcodeDetector'ı; iPhone'da ve olmayan yerde kendi okuyucumuz (js/barkodOku.js).
   const yerelTarayici = eklenti('BarcodeScanner');
-  const destek = !yerelTarayici && 'BarcodeDetector' in window && navigator.mediaDevices?.getUserMedia;
+  const destek = !yerelTarayici && navigator.mediaDevices?.getUserMedia;
   let akis = null;
   let calisiyor = true;
   // 17 Aralık yenileme: vizör (köşe çerçevesi, tarama ışığı), ipucu, elle numara; önce telefondaki katalogda aranır,
@@ -1101,11 +1107,11 @@ export function barkodAc({ tarih, ogun, elleAra = null }) {
     (async () => {
       try {
         const video = sayfa.querySelector('video');
-        akis = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } }, audio: false });
+        akis = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
         if (!calisiyor) { akis.getTracks().forEach((t) => t.stop()); return; }
         video.srcObject = akis;
         await video.play();
-        const dedektor = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128'] });
+        const dedektor = await barkodOkuyucu();
         const dongu = async () => {
           if (!calisiyor) return;
           try {
@@ -1124,7 +1130,20 @@ export function barkodAc({ tarih, ogun, elleAra = null }) {
         dongu();
       } catch {
         sayfa.querySelector('[data-vizor]')?.classList.remove('canli');
-        durum.innerHTML = kocKarti({ seviye: 'bilgi', simge: 'telefon', ust: 'Barkod', baslik: 'Kameraya erişilemedi', kompakt: true, metin: 'İzin verilmediyse kamera iznini aç ya da numarayı elle yaz.', eylemler: [{ ad: 'Nasıl açılır?', attr: 'data-hikaye="rehber-kamera"' }] });
+        durum.innerHTML = kocKarti({ seviye: 'bilgi', simge: 'telefon', ust: 'Barkod', baslik: 'Kameraya erişilemedi', kompakt: true, metin: 'Barkodun fotoğrafını çek ya da numarayı elle yaz.', eylemler: [{ ad: 'Fotoğraf çek', attr: 'data-bk-foto' }, { ad: 'İzin nasıl açılır?', attr: 'data-hikaye="rehber-kamera"' }] }) + '<input type="file" accept="image/*" capture="environment" data-bk-dosya hidden>';
+        durum.querySelector('[data-bk-foto]').onclick = () => durum.querySelector('[data-bk-dosya]').click();
+        durum.querySelector('[data-bk-dosya]').onchange = async (e) => {
+          const f = e.target.files[0];
+          e.target.value = '';
+          if (!f) return;
+          const url = URL.createObjectURL(f), resim = new Image();
+          resim.src = url;
+          const [kod] = await resim.decode().then(async () => new (await import('./barkodOku.js')).BarkodOkuyucu().detect(resim)).catch(() => []);
+          URL.revokeObjectURL(url);
+          if (!kod) { bildir('Barkod okunamadı, daha yakından çek'); return; }
+          sayfa.querySelector('[data-kod]').value = kod.rawValue;
+          bul(kod.rawValue);
+        };
       }
     })();
   }

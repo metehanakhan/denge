@@ -216,7 +216,7 @@ export const HAFTALAR = [
   { no: 1, ad: 'Öğrenme haftası', simge: 'ogun', kisa: 'Yediğini yaz, nerede olduğunu gör.', amac: 'Bu hafta hedefe uymaya çalışma. Yediğin her şeyi dürüstçe yaz; nerede olduğunu görmek ilk adım.' },
   { no: 2, ad: 'Bütçe haftası', simge: 'hesap', kisa: 'Günlük kalorini aşmamayı dene.', amac: 'Artık günlük kalori hedefini aşmamaya çalışıyoruz. Protein seni tok tutacak, sıvı kalorileri bırakıyoruz.' },
   { no: 3, ad: 'Hareket haftası', simge: 'adim', kisa: 'Su, yürüyüş ve ev antrenmanı ekle.', amac: 'Su, yürüyüş ve haftada iki gün 20 dakikalık ev antrenmanı ekliyoruz. Spor salonu şart değil; sandalye ve duvar yeter.' },
-  { no: 4, ad: 'Ustalık haftası', simge: 'program', kisa: 'Dışarıda ve zor günde ne yapacağını öğren.', amac: 'Dışarıda, misafirlikte ve zor bir günde ne yapacağını öğreniyorsun. Hafta sonunda kendi koçun olacaksın.' },
+  { no: 4, ad: 'Ustalık haftası', simge: 'baslangic', kisa: 'Dışarıda ve zor günde ne yapacağını öğren.', amac: 'Dışarıda, misafirlikte ve zor bir günde ne yapacağını öğreniyorsun. Hafta sonunda kendi koçun olacaksın.' },
 ];
 
 const G = {

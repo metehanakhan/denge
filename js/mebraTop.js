@@ -53,8 +53,46 @@ export function kose() {
   const W = document.documentElement.clientWidth, H = innerHeight;
   const menu = document.querySelector('.alt-menu');
   const r = menu && getComputedStyle(menu).display !== 'none' ? menu.getBoundingClientRect() : null;
-  if (!r || !r.height) return { x: W - BOY - 24, y: H - BOY - 24, s: 1 };
-  return { x: Math.min(W - BOY - 18, r.right - BOY - 6), y: r.top - BOY - 14, s: 1 };
+  if (!r || !r.height) return { x: W - BOY - 24, y: H - BOY - 24 - kayma, s: 1 };
+  return { x: Math.min(W - BOY - 18, r.right - BOY - 6), y: r.top - BOY - 14 - kayma, s: 1 };
+}
+// Büyük yazıda köşe (yukarı doğru, px): altta düğme ya da sayı kalıyorsa top aynı kenarda boş yere kadar kayar.
+// Normal yazıda her zaman 0'dır; köşenin yeri değişmez.
+let kayma = 0;
+export const KAYMA_UST = 200;
+/** taban: kaymasız köşe; engeller: düğme ve sayı kutuları. Şimdiki yer hâlâ boşsa korunur (titremesin); yer yoksa 0 */
+export function kaymaBul(taban, engeller, simdiki = 0) {
+  const bos = (k, pay = 2) => !topDegerMi({ ...taban, y: taban.y - k }, engeller, pay);
+  if (bos(0)) return 0; if (simdiki && bos(simdiki, -2)) return simdiki;
+  for (const pay of [2, -2]) for (let k = 4; k <= KAYMA_UST; k += 4) if (bos(k, pay)) return k; // dar yerde kıl payı sığana razı
+  return 0;
+}
+let yaziOlc = null;
+// Yazı telefon ayarından büyütülmüş mü: aynı yazı sayfada ve (ayardan etkilenmeyen) tuvalde ölçülür
+function buyukYazi() {
+  if (yaziOlc && simdi() - yaziOlc.t < 4000) return yaziOlc.b;
+  let b = false;
+  const c = document.createElement('canvas').getContext?.('2d');
+  if (c) {
+    const e = document.createElement('span'); e.textContent = '0000000000'; e.setAttribute('aria-hidden', 'true');
+    e.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font:400 1rem monospace;letter-spacing:0';
+    document.body.append(e); c.font = '400 16px monospace'; b = e.getBoundingClientRect().width / c.measureText(e.textContent).width > 1.1; e.remove();
+  }
+  yaziOlc = { t: simdi(), b }; return b;
+}
+function engelKutulari() {
+  const alt = document.querySelector('.alt-menu')?.getBoundingClientRect?.().top || innerHeight;
+  const l = [...document.querySelectorAll('#icerik :is(button, a[href], input, select, [role="button"])')].map((e) => e.getBoundingClientRect()).filter((r) => r.width >= 20 && r.width <= 220 && r.height >= 20 && r.height <= 76); // kart boyu düğmeler ve su çubuğunun ince bölmeleri sayılmaz
+  return [...l, ...yaziKutulari((t) => /\d/.test(t))].filter((r) => r.top < alt - 4 && r.bottom > 0);
+}
+async function kaymaGuncelle() {
+  if (T.durum !== 'kose' || aktif || basis || T.mesgul || !document.createTreeWalker) return;
+  const eski = kayma; let yeni = 0;
+  if (buyukYazi()) { kayma = 0; const t = kose(); kayma = eski; yeni = kaymaBul(t, engelKutulari(), eski); }
+  if (yeni === eski) return;
+  const n = nesil; kayma = yeni; T.durum = 'donus'; suzmeDur(); dugmeGuncelle();
+  await git([{ ...kose(), e: EGRI.ucus }], 320); if (n !== nesil || T.durum !== 'donus') return;
+  koseyeOtur(); T.durum = 'kose'; suzul(); dugmeGuncelle();
 }
 export const konumu = () => ({ ...konum });
 export function yerlestir(x, y, s) { konum = { x, y, s }; if (top) top.style.transform = `translate(${x}px, ${y}px) scale(${s})`; }
@@ -565,6 +603,7 @@ export function bekci() {
     if (kap.style.opacity || kap.style.transform) { kap.style.opacity = ''; kap.style.transform = ''; is = 'yerlestir'; }
   }
   dugmeGuncelle();
+  kaymaGuncelle();
   return is;
 }
 // Olaylardan gelen denetim: kısa gecikmeyle tek sefer (ardışık resize / visualViewport olayları birleşir)
@@ -734,7 +773,7 @@ function olustur() {
     if (T.durum === 'tur') turKes = true;
     if (T.sohbet || T.durum === 'surukle' || T.durum === 'rehber' || T.durum === 'anlat') return;
     top.classList.add('kayiyor');
-    clearTimeout(kayZaman); kayZaman = setTimeout(() => top.classList.remove('kayiyor'), 320);
+    clearTimeout(kayZaman); kayZaman = setTimeout(() => { top.classList.remove('kayiyor'); bekciZamanla(); }, 320);
   }, { passive: true });
   addEventListener('resize', () => { if (T.durum === 'kose') { const k = kose(); yerlestir(k.x, k.y, 1); dugmeGuncelle(); } bekciZamanla(); });
   // 119/apk-hareket: Android'de görünür alan klavye, dönüş ve sistem çubuklarıyla değişir; uygulamaya dönüşte (WebView
@@ -792,7 +831,34 @@ export function mebraTopuKur(gorunur, { rota = '' } = {}) {
   bekciZamanla(); // her çizimde: top DOM'da, köşede ve görünür mü
 }
 
-// Açılış turu: top ortada belirir, etrafa bakar, Bugün'deki kartları her açılışta başka bir sırayla ve yayla
+// Turda durulacak yer: top yazının ve sayının üstünde durmaz (büyük yazıda kalori sayısını kapatıyordu).
+// yazilar: ekrandaki yazıların kutuları; adaylar sırayla denenir, top + 4 px pay hiçbirine değmiyorsa seçilir.
+const arala = (v, a, b) => Math.max(a, Math.min(b, v));
+export const topDegerMi = (h, yazilar, pay = 4) => {
+  const o = BOY / 2, y = o * h.s + pay, cx = h.x + o, cy = h.y + o;
+  return yazilar.some((r) => Math.hypot(cx - arala(cx, r.left, r.right), cy - arala(cy, r.top, r.bottom)) < y);
+};
+export const bosYer = (adaylar, yazilar) => adaylar.find((h) => !topDegerMi(h, yazilar)) || null;
+function yaziKutulari(uyar = () => true) {
+  const l = [], w = document.createTreeWalker(document.querySelector('#icerik') || document.body, NodeFilter.SHOW_TEXT), a = document.createRange();
+  while (w.nextNode()) {
+    if (!w.currentNode.data.trim() || !uyar(w.currentNode.data)) continue;
+    a.selectNodeContents(w.currentNode);
+    for (const r of a.getClientRects()) if (r.width > 2 && r.bottom > 0 && r.top < innerHeight) l.push(r);
+  }
+  return l;
+}
+// Başlangıç: ortaya en yakın boş yer; sığmazsa top küçülür
+function turBaslangici(W, H, yazilar) {
+  for (const s of [1.9, 1.5, 1.2, 1]) {
+    const l = [], o = BOY / 2, pay = o * s + 6;
+    for (let y = pay + 40; y < H - 90 - pay; y += 14) for (let x = pay; x <= W - pay; x += 14) l.push({ x: x - o, y: y - o, s, u: Math.hypot(x - W / 2, y - o - H * 0.4) });
+    const h = bosYer(l.sort((a, b) => a.u - b.u), yazilar); if (h) return h;
+  }
+  return null;
+}
+
+// Açılış turu: top ortaya yakın boş bir yerde belirir, etrafa bakar, Bugün'deki kartları her açılışta başka bir sırayla ve yayla
 // gezer (bazen küçük bir gösteri), sonra köşeye yayla oturur. Dokunma ya da kaydırma turu keser (top köşeye gider).
 async function acilisTuru() {
   // 119: bekçi turu kurtarırsa (bitiş gelmedi, ekran gizlendi) zincir sessizce biter; top zaten köşededir
@@ -803,15 +869,17 @@ async function turZinciri(n) {
   const W = document.documentElement.clientWidth, H = innerHeight;
   const kartlar = [...document.querySelectorAll('#icerik .kart')].map((k) => ({ k, r: k.getBoundingClientRect() }))
     .filter(({ r }) => r.height > 40 && r.top > 40 && r.bottom < H - 60).slice(0, 6);
-  yerlestir(W / 2 - BOY / 2, H * 0.4, 0); yuz('bos');
+  const yazilar = yaziKutulari(), bas = turBaslangici(W, H, yazilar) || { ...kose(), s: 1 };
+  yerlestir(bas.x, bas.y, 0); yuz('bos');
   await bekle(250); dur(n);
-  await git([{ x: W / 2 - BOY / 2, y: H * 0.4, s: 1.9, e: EGRI.buyu }], 620); dur(n);
+  await git([{ x: bas.x, y: bas.y, s: bas.s, e: EGRI.buyu }], 620); dur(n);
   if (!turKes) { bak(-6, 0); await bekle(380); bak(6, 0); await bekle(380); bak(0, -5); kirp(); await bekle(300); dur(n); }
   const sira = kartlar.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, 4);
   for (const i of sira) {
     if (turKes) break;
     const { k, r } = kartlar[i];
-    const h = { x: Math.max(8, Math.min(W - BOY - 8, r.left + r.width * rast(0.2, 0.8) - BOY / 2)), y: r.top + r.height / 2 - BOY / 2 + rast(-12, 12), s: 1 + Math.random() * 0.25 };
+    const h = bosYer(Array.from({ length: 60 }, (_, j) => ({ x: arala(r.left + r.width * rast(0.08, 0.92) - BOY / 2, 8, W - BOY - 8), y: r.top + r.height * rast(0.1, 0.9) - BOY / 2, s: j < 30 ? 1 + Math.random() * 0.25 : 0.8 })), yazilar);
+    if (!h) continue; // kartta yazısız yer yok: uğramaz
     bak(Math.sign(h.x - konum.x) * 5, Math.sign(h.y - konum.y) * 4);
     const ara = { x: (konum.x + h.x) / 2 + rast(-50, 50), y: Math.min(konum.y, h.y) - 30 - Math.random() * 40, s: h.s * 0.92, o: 0.5 };
     await git(Math.random() < 0.5 ? [ara, h] : [h], rast(480, 700)); dur(n);

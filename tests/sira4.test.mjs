@@ -100,8 +100,8 @@ test('P0-3: görev simgesi türden (eylem önce, sonra kontrol), bilinmeyende pr
   assert.equal(pr.gorevSimgesi({ eylem: 'tanis:x', kontrol: 'tanis:x' }), 'yardim');
   assert.equal(pr.gorevSimgesi({ kontrol: 'protein' }), 'protein');
   assert.equal(pr.gorevSimgesi({ kontrol: 'hedef' }), 'ogun');
-  assert.equal(pr.gorevSimgesi({}), 'program');
-  assert.equal(pr.gorevSimgesi({ eylem: 'yeniTur' }), 'program');
+  assert.equal(pr.gorevSimgesi({}), 'baslangic');
+  assert.equal(pr.gorevSimgesi({ eylem: 'yeniTur' }), 'baslangic');
 });
 
 test('P0-3: hepsi bitince ilk çizim tam, 1,2 sn sonraki çizim küçük; süre yeniden çizimde baştan başlamaz', async () => {

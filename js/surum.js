@@ -11,8 +11,11 @@ export const depoAyarli = () => !DEPO.startsWith('KULLANICI_ADI');
 export const yerel = () => !!window.Capacitor?.isNativePlatform?.();
 export const eklenti = (ad) => (yerel() ? window.Capacitor?.Plugins?.[ad] || null : null);
 
+// iPhone'da web sürümü mü? Orada bildirim, Health Connect ve APK yok; ayarlar kendi ekranlarını açar (js/iphone.js)
+export const iphoneWeb = () => !yerel() && /iPhone|iPad|iPod/.test(globalThis.navigator?.userAgent || '');
+
 export function platform() {
-  if (yerel()) return { id: 'apk', ad: 'APK (Android uygulaması)' };
+  if (yerel()) return { id: 'apk', ad: 'Android uygulaması' };
   const kurulu = window.matchMedia?.('(display-mode: standalone)').matches;
   return kurulu ? { id: 'web', ad: 'Web (ana ekrana eklenmiş)' } : { id: 'web', ad: 'Web (tarayıcıda)' };
 }

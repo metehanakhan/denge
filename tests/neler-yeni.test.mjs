@@ -242,8 +242,8 @@ test('sorun bildir: e-posta taslağında sürüm, platform, ekran ve son 20 hata
 
 test('sorun bildir: Ayarlar > Hakkında satırı ve gizlilik politikasında tek cümle', () => {
   const daha = oku('js/views/daha.js');
-  assert.match(daha, /grup\('Hakkında', `[\s\S]*?satir\('sorun', 'hakkinda', 'Sorun bildir', '([^']+)'\)[\s\S]*?`\)\}/);
-  const alt = /satir\('sorun', 'hakkinda', 'Sorun bildir', '([^']+)'\)/.exec(daha)[1];
+  assert.match(daha, /grup\('Hakkında', `[\s\S]*?satir\('sorun', 'uyari', 'Sorun bildir', '([^']+)'\)[\s\S]*?`\)\}/);
+  const alt = /satir\('sorun', 'uyari', 'Sorun bildir', '([^']+)'\)/.exec(daha)[1];
   assert.ok(alt.length <= 60, alt);
   assert.match(daha, /x === 'sorun'\) import\('\.\.\/sorunBildir\.js'\)\.then\(\(m\) => m\.sorunBildir\(\)\)/);
   const pp = oku('privacypolicy.html');

@@ -103,7 +103,7 @@ function bosAc() {
         <p>Ne yapacağın, ne yiyeceğin tek yerde.</p>
       </section>
       <div class="pl-secim">
-        <button class="kart pl-secim-kart" data-pl-olustur>${simgeKutusu('program', 44)}<b>Planı oluştur</b><span>Profiline göre</span></button>
+        <button class="kart pl-secim-kart" data-pl-olustur>${simgeKutusu('baslangic', 44)}<b>Planı oluştur</b><span>Profiline göre</span></button>
         <button class="kart pl-secim-kart" data-pl-ice>${simgeKutusu('depo', 44)}<b>Planını içe aktar</b><span>Dosya ya da metin</span></button>
       </div>
       <button class="liste-ogesi pl-eski" data-pl-30>${simgeKutusu('takvimOnay', 36)}<span class="esnek"><b>30 günlük başlangıç</b><span>İlk ayın küçük adımları</span></span>${ikon('sag', 'k')}</button>
@@ -428,7 +428,7 @@ function degistirAc(anaKapat) {
     baslik: 'Planı değiştir', sinif: 'pl-alt-sayfa as as-plan',
     icerik: `<div class="pl-kutular">
       <button class="pl-kutu-d uzun rk" style="${renk('depo')}" data-pl-ice>${simgeGlif('depo', 40)}<b>Yeni plan içe aktar</b><span>Dosya ya da metin</span></button>
-      <button class="pl-kutu-d uzun rk" style="${renk('program')}" data-pl-olustur>${simgeGlif('program', 40)}<b>Planı yeniden oluştur</b><span>Profilinden</span></button>
+      <button class="pl-kutu-d uzun rk" style="${renk('baslangic')}" data-pl-olustur>${simgeGlif('baslangic', 40)}<b>Planı yeniden oluştur</b><span>Profilinden</span></button>
     </div>
     <button class="dugme tehlike tam" data-pl-sil>Planı sil</button>`,
   });

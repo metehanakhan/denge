@@ -1,0 +1,59 @@
+# iPhone denemeleri: macOS çalıştırıcısında gerçek iOS simülatörü ve Safari. Yalnız bu iş dalında koşar, yayın yapmaz.
+name: iPhone (yayın yok)
+on:
+  push:
+    branches: ['claude/iphone-web']
+    paths: ['tools/iphone/**', '.github/workflows/iphone.yml']
+permissions:
+  contents: write
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  # Kestirme imzası: 22 Aralık 2026'da denendi, çalıştırıcıda olmuyor ("you must be signed into iCloud"); bağlantıyı iPhone'u olan biri üretir (docs/IPHONE.md).
+  safari:
+    runs-on: macos-26
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { telefon: 'iPhone 17', tema: light, test: testAkisAcik }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "/*\n!/medya\n!/docs\n!/native\n!/tests", sparse-checkout-cone-mode: false }
+      - name: Hazırla
+        run: |
+          mkdir -p /tmp/cekim
+          # Yerel adreste servis çalışanı kapalı; denemede yayındaki gibi açılsın
+          sed -i '' "s/const yerelTest = .*/const yerelTest = false;/" js/app.js
+          (python3 -m http.server 8080 >/tmp/sunucu.log 2>&1 &)
+      - name: Proje
+        timeout-minutes: 5
+        env: { HOMEBREW_NO_AUTO_UPDATE: '1', HOMEBREW_NO_INSTALL_CLEANUP: '1' }
+        run: brew install -q xcodegen && cd tools/iphone/deneme && xcodegen -q
+      - name: Telefonu aç
+        timeout-minutes: 8
+        run: |
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; k=sorted(x for x in d if 'iOS' in x)[-1]; print(next(x['udid'] for x in d[k] if x['name']=='${{ matrix.telefon }}'))")
+          echo "ID=$ID" >> $GITHUB_ENV
+          # Dil açılmadan önce yazılır: tek açılış yeter
+          T=~/Library/Developer/CoreSimulator/Devices/$ID/data/Library/Preferences; mkdir -p "$T"
+          defaults write "$T/.GlobalPreferences.plist" AppleLanguages -array tr-TR; defaults write "$T/.GlobalPreferences.plist" AppleLocale -string tr_TR
+          xcrun simctl boot $ID
+          xcrun simctl spawn $ID defaults write -g AppleLanguages -array tr-TR; xcrun simctl spawn $ID defaults write -g AppleLocale -string tr_TR
+          xcrun simctl ui $ID appearance ${{ matrix.tema }} || true
+          xcrun simctl status_bar $ID override --time 9:41 --batteryLevel 100 --cellularBars 4 || true
+      - name: Dene
+        timeout-minutes: 14
+        run: |
+          cd tools/iphone/deneme
+          xcodebuild test -project Deneme.xcodeproj -scheme Deneme -destination "id=$ID" -only-testing:Sina/Sina/${{ matrix.test }} CODE_SIGNING_ALLOWED=NO 2>&1 | grep -E "BULUNAMADI|simge yok|error|failed|passed|Executed" | tail -40 || true
+          ls /tmp/cekim
+      - name: Görüntüleri dala yaz
+        if: always()
+        run: |
+          cd /tmp/cekim; for f in *.png; do sips -Z 1400 "$f" >/dev/null; done; tail -300 /tmp/sunucu.log | grep -v '" 200\|" 304' > sunucu.txt || true
+          git init -q -b c; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -q -m "iPhone simülatörü: $GITHUB_SHA"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/cekim/iphone-${{ matrix.test }}"

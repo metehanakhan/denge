@@ -1,5 +1,6 @@
 // Vücut: ölçülere göre şekil alan manken, bölgeye dokununca "nasıl ölçülür" kartı, geçmiş ve türetilmiş göstergeler.
 import { simgeKutusu } from '../simgeler.js';
+import { klipYolu as sporGorsel } from '../hareketOynat.js';
 import { store, anahtar, gunEkle } from '../store.js';
 import { BOLGELER, GIYIM_BOLGELERI, TUM_BOLGELER, OLCUM_GENEL, KAYIT } from '../content.js';
 import { sonOlcumler, vucutYagi, yagSinif, belBoy, belKalca, yagDurumu, kayitModu, sonrakiOlcuGunu, OLCU_ARALIK } from '../calc.js';
@@ -362,6 +363,7 @@ export function render(kok) {
     const sa = e.target.closest('[data-saglik-ac]');
     if (sa) { saglikAc(sa.dataset.saglikAc); return; }
     if (e.target.closest('[data-kuvvet-basla]')) { import('../antrenmanEkran.js').then((m) => m.antrenmanAc()); return; }
+    if (e.target.closest('[data-evde-spor]')) { import('../sporEkran.js').then((m) => m.sporAc()); return; }
     if (e.target.closest('[data-kuvvet-hareketler]')) { import('../antrenmanEkran.js').then((m) => m.hareketKartlariAc(antrenmanHaftasi() || 1)); return; }
   };
   if (sp) setTimeout(() => saglikAc(sp), 80);
@@ -508,6 +510,7 @@ function kuvvetKarti() {
         <button class="dugme hayalet" data-kuvvet-hareketler>Hareketler</button>
         <button class="dugme ikincil-d" data-kuvvet-basla>${h ? 'Antrenmanı başlat' : 'Şimdi başla'}</button>
       </div>
+      <button type="button" class="sp-satir sp-giris" data-evde-spor><img src="${sporGorsel('lastik-gogus-b', 'webp')}" alt="" loading="lazy" decoding="async"><span class="esnek"><b>Evde spor</b><span>Lastik, step, kondisyon ve esneme</span></span>${ikon('sag', 'k')}</button>
     </section>`;
 }
 

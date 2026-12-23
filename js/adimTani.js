@@ -20,7 +20,7 @@ export async function adimTaniTopla(h = eklenti('Health'), s = store.get(), simd
   };
   for (let i = 0; i < 3; i++) {
     const k = anahtar(gunBasi(simdi, i)), g = s.gunler?.[k];
-    t.gunler.push({ t: k, kiloa: g?.adim || 0, kaynak: g?.adim ? (g.adimKaynak === 'hc' ? 'hc' : 'elle') : null, hc: g?.adimHc ?? null });
+    t.gunler.push({ t: k, kiloa: g?.adim || 0, kaynak: g?.adim ? ({ hc: 'hc', tel: 'telefon' }[g.adimKaynak] || 'elle') : null, hc: g?.adimHc ?? null });
   }
   if (!h) return t;
   const hata = (adim, e) => t.hatalar.push({ adim, ...hcHataKaydi(e) });
@@ -66,7 +66,7 @@ export async function adimTaniTopla(h = eklenti('Health'), s = store.get(), simd
 /** Saf: tanılamanın tek cümlelik sade yorumu { iyi: bool, metin }. İlk bozuk halka söylenir. */
 export function adimTaniYorum(t) {
   const u = (metin) => ({ iyi: false, metin });
-  if (t.platform === 'web') return u('Web sürümünde Health Connect\'e erişilemez. Adımı "Elle gir" ile yaz ya da Android uygulamasını (APK) kur; orada kendiliğinden gelir.');
+  if (t.platform === 'web') return u('Web sürümünde Health Connect\'e erişilemez. Adımı "Elle gir" ile yaz ya da Android uygulamasını kur; orada kendiliğinden gelir.');
   if (!t.hc?.hazir) return u(/update/i.test(t.hc?.neden || '') ? 'Health Connect güncellenmeli. Play Store\'da "Health Connect"i güncelle, sonra Kiloa\'yı yeniden aç.' : 'Bu telefonda Health Connect yok ya da kapalı. Play Store\'dan "Health Connect"i kur.');
   if (!t.bagli) return u('Health Connect bağlı değil. Bu sayfada "Health Connect\'e bağlan"a dokun.');
   const adimIzin = t.izin?.find((x) => x.id === 'adim');

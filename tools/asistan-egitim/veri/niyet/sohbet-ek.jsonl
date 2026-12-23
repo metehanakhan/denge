@@ -1,0 +1,205 @@
+{"e":"dn-veremiyorum.genel","q":["neden kilo veremiyorum","her şeyi deniyorum bir gram eksilmedi","dikkat ediyorum ama sonuç yok","neyi yanlış yapıyorum da kilo veremiyorum","diyet yapıyorum ama işe yaramıyor","yediğim ortada niye inmiyor bu kilo","bende bir sorun mu var kilo veremiyorum","bir türlü zayıflayamıyorum","ne yapsam kilo veremiyorum"]}
+{"e":"dn-veremiyorum.azyiyorum","q":["az yiyorum ama zayıflamıyorum","hiç yemiyorum yine de kilo gitmiyor","su içsem yarıyor bana","aç geziyorum yine zayıflamıyorum","kalorimi tutuyorum yine de vermiyorum","günde bir öğün yiyorum yine zayıflamıyorum"]}
+{"e":"dn-veremiyorum.metabolizma","q":["benim bünyem kilo vermiyor galiba","metabolizmam mı yavaş acaba"]}
+{"e":"dn-veremiyorum.kiyas","q":["arkadaşım veriyor ben veremiyorum neden"]}
+{"e":"dn-veremiyorum.sporla","q":["spor da yapıyorum ama kilo veremiyorum"]}
+{"e":"dn-durma.genel","q":["kilom durdu ne yapmalıyım","ilk ay verdim sonra durdu","plato dönemine girdim","takıldım kaldım aynı rakamda","çakıldım kaldım şu kiloda","neden artık vermiyorum önceden veriyordum","85 te takıldım inmiyor"]}
+{"e":"dn-durma.sporartir","q":["kilom sabitlendi"]}
+{"e":"dn-durma.yavasladi","q":["başta hızlıydı şimdi hiç gitmiyor","kilo verme hızım kesildi","kilo vermem yavaşladı sonra durdu"]}
+{"e":"dn-durma.nezamanbiter","q":["plato ne kadar sürer","bu duraklama kendiliğinden geçer mi"]}
+{"e":"dn-durma.sonkilolar","q":["son üç kilo bir türlü gitmiyor"]}
+{"e":"dn-gece.genel","q":["geceleri yemek yiyorum","akşam yemeğinden sonra atıştırmadan duramıyorum","gece yarısı mutfağa gidiyorum","akşamları kendimi tutamıyorum","yatmadan önce mutlaka bir şey yiyorum","gece atıştırmasını nasıl bırakırım","geceleri aklım hep buzdolabında"]}
+{"e":"dn-gece.diziekran","q":["dizi izlerken sürekli bir şeyler yiyorum","televizyon karşısında çerez yemeyi bırakamıyorum"]}
+{"e":"dn-gece.uyaninca","q":["gece ikide uyanıp yiyorum"]}
+{"e":"dn-gece.nezamangecer","q":["gece yeme alışkanlığım var"]}
+{"e":"dn-gece.neyiyim","q":["gece canım bir şeyler çekiyor"]}
+{"e":"dn-tatli.genel","q":["tatlısız duramıyorum"]}
+{"e":"dn-tatli.yemeksonrasi","q":["her yemekten sonra tatlı istiyorum"]}
+{"e":"dn-tatli.yenirmi","q":["haftada kaç kere tatlı yiyebilirim","bugün tatlı hakkım var mı"]}
+{"e":"dn-tatli.neden","q":["öğleden sonra tatlı ihtiyacı geliyor"]}
+{"e":"dn-tatli.hangisi","q":["dondurma yesem kilo alır mıyım","sütlaç mı yesem baklava mı"]}
+{"e":"dn-tatli.yerine","q":["tatlı yerine ne yiyebilirim"]}
+{"e":"dn-tatli.adet","q":["adetken tatlıya saldırıyorum"]}
+{"e":"dn-aclik.genel","q":["sürekli açım","midem kazınıyor hep","çok acıkıyorum ne yapayım","tabak boş ben hâlâ açım","açlığa dayanamıyorum"]}
+{"e":"dn-aclik.cabuk","q":["yemek yedikten bir saat sonra acıkıyorum","öğünler beni tutmuyor","iki saatte bir acıkıyorum"]}
+{"e":"dn-aclik.gercekmi","q":["hep aç hissediyorum","gerçekten aç mıyım canım mı çekiyor nasıl anlarım"]}
+{"e":"dn-aclik.doymuyorum","q":["doymuyorum bir türlü","ne yesem doymuyorum","yemekten kalkıyorum doymamış oluyorum"]}
+{"e":"dn-aclik.toktutan","q":["tok kalmak için ne yemeliyim","hangi yiyecekler tok tutar"]}
+{"e":"dn-aclik.neden","q":["aç uyuyorum bazen"]}
+{"e":"dn-kacamak.ertesigun","q":["dün çok yedim ne yapmalıyım","dün gece pizza yedik şimdi ne yapacağım","kaçamaktan sonra nasıl toparlarım"]}
+{"e":"dn-kacamak.genel","q":["bugün kaçamak yaptım","düğünde kaçırdım biraz","hamburger yedim pişmanım","dün ipin ucunu kaçırdım","bir paket cips bitirdim","bugün batırdım her şeyi","bugün abarttım yemekte"]}
+{"e":"dn-kacamak.tarti","q":["bir günde kilo alır mıyım çok yersem"]}
+{"e":"dn-kacamak.sucluluk","q":["üç dilim pasta yedim suçlu hissediyorum"]}
+{"e":"dn-kacamak.gunbitti","q":["bugün gitti artık yarından başlarım"]}
+{"e":"dn-kacamak.uzunara","q":["iki gündür kötü besleniyorum nasıl dönerim"]}
+{"e":"dn-davet.dugun","q":["yarın düğüne gideceğim ne yiyeyim","düğün yemeğinde ne seçmeliyim"]}
+{"e":"dn-davet.genel","q":["akşam yemeğe davetliyim","bu akşam arkadaşlarla yemek var","davette alkol içilecek ne yapayım"]}
+{"e":"dn-davet.evsahibi","q":["misafir gelecek ikramları nasıl yapsam"]}
+{"e":"dn-davet.bayram","q":["bayram ziyaretinde ikramları nasıl geri çeviririm"]}
+{"e":"dn-davet.mangal","q":["mangala çağırdılar","arkadaşlarla rakı balık var akşama"]}
+{"e":"dn-davet.gun","q":["altın günü var yarın"]}
+{"e":"dn-motivasyon.genel","q":["motivasyonum bitti","devam edesim yok","hevesim kaçtı","içimden gelmiyor hiç","bana bir şey söyle de devam edeyim","üşeniyorum her şeye","gaza getir beni","eski hevesim yok","biraz motive et beni"]}
+{"e":"dn-motivasyon.birakmak","q":["bırakmak istiyorum diyeti","yoruldum bu işten","değer mi bu kadar uğraşmaya","pes etmek üzereyim","olmuyor işte bu iş bana göre değil"]}
+{"e":"dn-motivasyon.yarim","q":["hep başlayıp bırakıyorum","iradem yok benim","nasıl istikrarlı olurum","üç gün yapıp dördüncü gün bırakıyorum"]}
+{"e":"dn-motivasyon.farkedilmeme","q":["kimse fark etmedi zayıfladığımı"]}
+{"e":"dn-hizli.ayda","q":["bir ayda on kilo verebilir miyim","ayda kaç kilo vermeliyim","ayda dört kilo iyi mi"]}
+{"e":"dn-hizli.tarih","q":["düğüne üç hafta var kaç kilo veririm","nişanıma yetişir miyim zayıflamaya","mezuniyete kadar incelmem lazım"]}
+{"e":"dn-hizli.genel","q":["haftada kaç kilo vermek sağlıklı"]}
+{"e":"dn-hizli.sokhiz","q":["en hızlı nasıl zayıflarım","acil beş kilo vermem lazım","iki haftada zayıflamam gerek","şok diyet yapsam olur mu","kısa sürede zayıflamanın yolu var mı"]}
+{"e":"dn-hizli.yavas","q":["yavaş gidiyor hızlandıralım"]}
+{"e":"dn-hizli.kacayda","q":["bu hızla ne zamana biter"]}
+{"e":"dn-ekmek.kesmek","q":["ekmeği tamamen kesmeli miyim","ekmek yemesem zayıflar mıyım"]}
+{"e":"dn-ekmek.kacdilim","q":["günde kaç dilim ekmek yiyebilirim"]}
+{"e":"dn-ekmek.doymuyorum","q":["ekmeksiz doymuyorum"]}
+{"e":"dn-ekmek.hangisi","q":["tam buğday mı çavdar mı","beyaz ekmek yasak mı"]}
+{"e":"dn-ekmek.genel","q":["ekmeği bırakamıyorum","her öğün ekmek yiyorum","ekmeği azaltmak istiyorum"]}
+{"e":"dn-ekmek.yerine","q":["kahvaltıda ekmek olmadan olmuyor","ekmek yerine ne yiyebilirim"]}
+{"e":"dn-ekmek.simit","q":["simit yesem olur mu"]}
+{"e":"dn-ekmek.evyapimi","q":["bazlama lavaş kaç dilime denk"]}
+{"e":"dn-karbonhidrat.makarna","q":["makarna yesem kilo alır mıyım","makarna çok seviyorum vazgeçemem","erişte mantı yenir mi diyette"]}
+{"e":"dn-karbonhidrat.aksam","q":["akşam pilav yenir mi","akşam karbonhidrat yemek kilo yapar mı","karbonhidrat saat kaçtan sonra yenmez"]}
+{"e":"dn-karbonhidrat.hangileri","q":["karbonhidrat kötü mü"]}
+{"e":"dn-karbonhidrat.bulgurmu","q":["pirinç mi bulgur mu","bulgur pilavı ne kadar yemeliyim"]}
+{"e":"dn-karbonhidrat.patates","q":["patates yiyebilir miyim diyette"]}
+{"e":"dn-karbonhidrat.kesmek","q":["karbonhidratsız beslenmek işe yarar mı"]}
+{"e":"dn-karbonhidrat.genel","q":["karbonhidratı ne kadar yemeliyim","karbonhidrat yemezsem hızlı zayıflar mıyım"]}
+{"e":"dn-karbonhidrat.pilav","q":["pilavı bırakamıyorum"]}
+{"e":"dn-karbonhidrat.halsizlik","q":["karbonhidratı kestim halsizim"]}
+{"e":"dn-kahvalti.atlamak","q":["kahvaltı yapmak zorunda mıyım","kahvaltıyı atlasam kilo verir miyim","kahvaltı yapmıyorum zararı var mı","sabah sadece kahve içiyorum","kahvaltı kilo aldırır mı","kahvaltıyı es geçip öğlen yesem","on altı sekiz yaparken kahvaltıyı atlasam"]}
+{"e":"dn-kahvalti.canimistemiyor","q":["sabahları iştahım yok"]}
+{"e":"dn-kahvalti.genel","q":["kahvaltıda ne yemeliyim","en tok tutan kahvaltı hangisi"]}
+{"e":"dn-kahvalti.cesit","q":["yumurtasız kahvaltı ne olabilir"]}
+{"e":"dn-kahvalti.miktar","q":["kahvaltıda peynir zeytin yeterli mi"]}
+{"e":"dn-kahvalti.yumurta","q":["her sabah yumurta yemekten bıktım"]}
+{"e":"dn-kahvalti.pratik","q":["işe giderken yanıma kahvaltı olarak ne alayım"]}
+{"e":"dn-gecsaat.saatkurali","q":["akşam altıdan sonra yemek kilo yapar mı","saat yediden sonra yememek lazım mı","kaçtan sonra yemeyeyim","altıdan sonra su bile içmiyorum doğru mu"]}
+{"e":"dn-gecsaat.genel","q":["akşam yemeği en geç kaçta yenmeli","işten dokuzda geliyorum o saatte yesem mi","geç saatte yersem kilo alır mıyım","akşam sekizde yemek geç mi","geç yemek yiyince ne seçmeliyim"]}
+{"e":"dn-gecsaat.gecgelen","q":["eve geç geliyorum yemek saatim onu buluyor"]}
+{"e":"dn-gecsaat.yatmadan","q":["yatmadan kaç saat önce yemeliyim","yemekten hemen sonra yatıyorum"]}
+{"e":"dn-gecsaat.vardiya","q":["vardiyalı çalışıyorum ne zaman yemeliyim","gece vardiyasında ne zaman yiyeyim"]}
+{"e":"dn-sporsuz.genel","q":["spor yapmadan zayıflayabilir miyim","spor sevmiyorum","hareket etmeden kilo vermek mümkün mü","sadece diyetle zayıflanır mı","spor şart mı kilo vermek için","sırf yemekle olur mu bu iş","spor yapmazsam olmaz mı"]}
+{"e":"dn-sporsuz.nekadar","q":["sporsuz kilo verilir mi"]}
+{"e":"dn-sporsuz.vakitsizlik","q":["egzersiz yapacak halim yok"]}
+{"e":"dn-sporsuz.usenme","q":["spora üşeniyorum","spor nefret ediyorum başka yolu yok mu"]}
+{"e":"dn-sporsuz.diz","q":["dizim ağrıyor spor yapamıyorum"]}
+{"e":"dn-spor.genel","q":["hangi sporu yapmalıyım","kilo vermek için en iyi egzersiz","pilates zayıflatır mı","yüzme iyi gelir mi","dizim ağrıyor hangi sporu yapayım","en çok yağ yaktıran spor","bisiklet mi koşu bandı mı"]}
+{"e":"dn-spor.kacgun","q":["haftada kaç gün spor yapmalıyım"]}
+{"e":"dn-spor.evde","q":["evde ne yapabilirim spor olarak","spor salonuna yazılsam mı","aletsiz ne yapabilirim evde"]}
+{"e":"dn-spor.agirlikkardiyo","q":["ağırlık mı kardiyo mu"]}
+{"e":"dn-spor.baslama","q":["spora nereden başlasam","hiç spor yapmadım nasıl başlarım"]}
+{"e":"dn-spor.saat","q":["sabah mı akşam mı spor yapayım"]}
+{"e":"dn-bolgesel.gobek","q":["göbeğim nasıl erir","karın yağları nasıl gider","simitlerimden nasıl kurtulurum","göbek eritme çayı işe yarar mı"]}
+{"e":"dn-bolgesel.mekik","q":["mekik çeksem göbek erir mi","karın kası çıkarmak istiyorum"]}
+{"e":"dn-bolgesel.basen","q":["basenlerim çok kalın","bacaklarım kalın nasıl incelir","basen eritmek için ne yapmalı","popo ve basen için ne yapayım"]}
+{"e":"dn-bolgesel.genel","q":["bölgesel zayıflama var mı","en son nereden zayıflanır"]}
+{"e":"dn-bolgesel.kol","q":["kol altı sarkması nasıl geçer"]}
+{"e":"dn-bolgesel.yuz","q":["gıdım gitsin istiyorum","yüzüm zayıfladı göbeğim duruyor"]}
+{"e":"dn-bolgesel.hamilelik","q":["doğumdan sonra göbeğim gitmedi"]}
+{"e":"dn-bolgesel.yontem","q":["her yer inceldi göbek kaldı"]}
+{"e":"dn-kalori.genel","q":["günde kaç kalori almalıyım","bana kaç kalori lazım","kalori ihtiyacım ne kadar","zayıflamak için kaç kalori yemeliyim","en az kaç kalori almam lazım","günlük kalorim nasıl hesaplanıyor","benim boyumda biri kaç kalori yemeli","kalori sınırım kaç olmalı","kalori hesaplamaktan yoruldum"]}
+{"e":"dn-kalori.cokdusuk","q":["bin kaloriye insem olur mu","300 kalori fazla yesem ne olur","günde 800 kalori yesem"]}
+{"e":"dn-kalori.altinda","q":["hedefimi düşürsem daha hızlı mı olur","hedefimin altında kaldım sorun mu"]}
+{"e":"dn-kalori.asinca","q":["bugün hedefimi geçtim ne olur"]}
+{"e":"dn-kalori.hedefteacim","q":["kaç kaloriyle kilo veririm"]}
+{"e":"dn-kalori.saymaksart","q":["kalori saymak istemiyorum","saymadan zayıflanır mı","her şeyi yazmak zor geliyor","uygulamaya yazmayı unutuyorum","kalori saymadan nasıl dikkat ederim","hesap kitap yapmak istemiyorum"]}
+{"e":"dn-kalori.olcuhatasi","q":["göz kararı yesem olur mu","yemekleri tartmaya üşeniyorum"]}
+{"e":"dn-baslangic.genel","q":["nereden başlamalıyım","yeni başladım ne yapmalıyım","ilk adım ne olsun","kilo vermeye karar verdim","bugün başlasam ilk ne yapayım","nasıl başlayacağımı bilmiyorum","ilk hafta ne yapmalıyım","bana yol göster","sıfırdan başlıyorum","daha önce hiç diyet yapmadım"]}
+{"e":"dn-baslangic.kafakarisik","q":["kafam karışık herkes farklı şey söylüyor"]}
+{"e":"dn-baslangic.cokkilolu","q":["on kilo fazlam var ne yapmalıyım"]}
+{"e":"dn-baslangic.neazalt","q":["neleri kesmem lazım"]}
+{"e":"dn-baslangic.neyenir","q":["neler yasak diyette"]}
+{"e":"dn-baslangic.alisveris","q":["ilk alışverişte ne alayım"]}
+{"e":"dn-baslangic.erteleme","q":["uzun zamandır erteliyorum artık başlamak istiyorum"]}
+{"e":"dn-tarti.genel","q":["bir gecede kilo aldım","neden bir günde kilo aldım","iki kilo birden almışım nasıl olur","tartı yükselince moralim bozuluyor","aldığım bu kilo kaç günde iner","kilo aldım ama az yemiştim"]}
+{"e":"dn-tarti.tuzlu","q":["diyetteyim kilo aldım","tuzlu yedim tartı fırladı"]}
+{"e":"dn-tarti.sabahaksam","q":["akşam sabah farklı çıkıyor tartı"]}
+{"e":"dn-tarti.adet","q":["regl öncesi kilo aldım"]}
+{"e":"dn-tarti.sporsonrasi","q":["spora başladım kilom arttı","kilom inip çıkıyor"]}
+{"e":"dn-tarti.nezaman","q":["ne zaman tartılmalıyım","kıyafetle tartılsam fark eder mi","spordan sonra tartılsam olur mu"]}
+{"e":"dn-tarti.siklik","q":["her gün tartılsam mı","haftada kaç kez tartılayım","hangi gün tartılmak iyi","günde üç kere tartılıyorum"]}
+{"e":"dn-tarti.korku","q":["tartılmaktan korkuyorum","tartıya çıkmasam olur mu"]}
+{"e":"dn-tarti.iki_tarti","q":["tartım bozuk mu her seferinde farklı","hangi tartı doğru gösterir"]}
+{"e":"dn-duygusal.stres","q":["stresli olunca yiyorum","iş stresi yüzünden çok yiyorum","sınav haftası sürekli atıştırıyorum"]}
+{"e":"dn-duygusal.ofke","q":["sinirlenince dolaba koşuyorum"]}
+{"e":"dn-duygusal.uzuntu","q":["sevgilimden ayrıldım sürekli yiyorum","mutsuzken yemek iyi geliyor","morali bozuk olunca kendimi yemeğe veriyorum","ağlayıp ağlayıp dondurma yiyorum"]}
+{"e":"dn-duygusal.genel","q":["duygusal yeme yaşıyorum","aç değilim ama yiyorum","aç olmadığım hâlde yeme isteği geliyor"]}
+{"e":"dn-duygusal.yalnizlik","q":["yalnız kalınca yiyorum"]}
+{"e":"dn-duygusal.sikinti","q":["sıkıntıdan yiyorum"]}
+{"e":"dn-duygusal.yerine","q":["yemek beni rahatlatıyor"]}
+{"e":"dn-vakit.genel","q":["yemek yapmaya vaktim yok","çok yoğunum nasıl sağlıklı besleneceğim","sürekli dışarıdan söylüyorum vakit yok","zamanım kısıtlı ne pişireyim"]}
+{"e":"dn-vakit.ondakika","q":["on dakikada ne yapabilirim","beş dakikalık öğün önerisi"]}
+{"e":"dn-vakit.yorgun","q":["yemek yapmayı bilmiyorum","işten geliyorum mutfağa giresim yok","yemek yapmaya üşeniyorum"]}
+{"e":"dn-vakit.cocukla","q":["çocuklardan kendime vakit kalmıyor","bebekle uğraşırken yemek yiyemiyorum"]}
+{"e":"dn-vakit.hazirlik","q":["haftalık yemek hazırlığı nasıl yapılır","pazar gününden hafta için ne hazırlasam","bir pişirip üç gün yesem olur mu"]}
+{"e":"dn-ofis.ikram","q":["iş yerinde sürekli ikram var"]}
+{"e":"dn-ofis.yemekhane","q":["yemekhanede ne seçmeliyim","tabldotta pilavı alayım mı","öğlen yemek kartıyla ne yesem"]}
+{"e":"dn-ofis.masabasi","q":["masa başı çalışıyorum hareketsizim","bütün gün oturuyorum"]}
+{"e":"dn-ofis.goturmelik","q":["işe ne götürsem","iş yerinde mikrodalga yok ne götüreyim"]}
+{"e":"dn-ofis.cantada","q":["ofis çekmecemde ne dursun"]}
+{"e":"dn-aile.ayrisofra","q":["annem sürekli yemek yapıyor","evde ayrı yemek yapmak zor","ev halkına ayrı kendime ayrı pişiremem"]}
+{"e":"dn-aile.genel","q":["eşim yanımda cips yiyor","evde tek ben dikkat ediyorum","eve abur cubur alıyorlar"]}
+{"e":"dn-aile.israr","q":["annem yemezsem alınıyor","kayınvalidem ısrarla yediriyor"]}
+{"e":"dn-aile.cocukabur","q":["çocuklar için kek yapıyorum ben de yiyorum"]}
+{"e":"dn-aile.endise","q":["eşim diyet yapmama karışıyor"]}
+{"e":"dn-aile.alay","q":["ailem kilomla dalga geçiyor"]}
+{"e":"dn-aile.esinpisirmesi","q":["evde herkes yağlı yiyor","annem kızartma yapmış yine"]}
+{"e":"dn-aile.misafir","q":["aile sofrasında nasıl yapayım"]}
+{"e":"dn-aile.cocukartigi","q":["çocuğun artıklarını yiyorum"]}
+{"e":"dn-butce.genel","q":["bütçem kısıtlı ne yiyebilirim","sağlıklı beslenmek pahalı","ucuz diyet yemekleri","diyet ürünleri çok pahalı","az parayla nasıl zayıflarım","maaşım yetmiyor sağlıklı yemeğe","ay sonu geldi cüzdan boş ne pişireyim"]}
+{"e":"dn-butce.protein","q":["et alamıyorum protein nereden","en ucuz protein kaynağı","balık çok pahalı yerine ne"]}
+{"e":"dn-butce.ogrenci","q":["öğrenciyim param az","yurtta kalıyorum ne yiyeyim"]}
+{"e":"dn-butce.menu","q":["ekonomik menü lazım"]}
+{"e":"dn-butce.evdekiyle","q":["evde sadece makarna var"]}
+{"e":"dn-butce.disarida","q":["ucuza tok tutan yemek"]}
+{"e":"dn-haftasonu.genel","q":["hafta içi iyiyim cumartesi pazar dağılıyorum","hafta sonu kendimi tutamıyorum","cuma akşamı başlıyor pazartesiye kadar sürüyor","hafta sonları nasıl dikkat ederim","hafta içi verdiğimi hafta sonu alıyorum","iki gün bozunca bütün hafta gidiyor","evde olunca hafta sonu sürekli yiyorum","cumartesi günleri düzenim bozuluyor"]}
+{"e":"dn-haftasonu.kahvalti","q":["pazar kahvaltısında kaçırıyorum","hafta sonu serpme kahvaltıya gidiyoruz"]}
+{"e":"dn-haftasonu.aksamdisari","q":["cumartesi dışarı çıkınca abartıyorum"]}
+{"e":"dn-haftasonu.pazarkaygi","q":["pazar günleri çok yiyorum"]}
+{"e":"dn-haftasonu.telafi","q":["hafta sonu kaçamağı zarar verir mi"]}
+{"e":"dn-tatil.genel","q":["tatile gidiyorum kilo almadan nasıl dönerim","tatilde diyet yapılır mı","deniz kenarında ne yesem"]}
+{"e":"dn-tatil.acikbufe","q":["otelde açık büfe var","açık büfede nasıl seçmeliyim","bir hafta oteldeyim"]}
+{"e":"dn-tatil.aldimmi","q":["tatilde bozulmaktan korkuyorum"]}
+{"e":"dn-tatil.donus","q":["tatilden döndüm iki kilo almışım","tatilde aldığım kilo gider mi","tatilden sonra nasıl toparlanırım"]}
+{"e":"dn-tatil.memleket","q":["memlekete gidiyorum annem yedirecek"]}
+{"e":"dn-tatil.yolculuk","q":["seyahatte ne yiyeyim"]}
+{"e":"dn-tatil.tarti","q":["tatildeyken tartım yok"]}
+{"e":"dn-gerialma.genel","q":["verdiğim kiloları geri alır mıyım","daha önce verdim hepsini geri aldım"]}
+{"e":"dn-gerialma.yoyo","q":["yoyo etkisi","hep verip geri alıyorum","bu sefer kalıcı olsun istiyorum","bitince ne kadar yiyebilirim"]}
+{"e":"dn-gerialma.hedefeulasti","q":["hedefime ulaştım şimdi ne yapacağım","hedef kiloma geldim normal yemeye dönebilir miyim"]}
+{"e":"dn-gerialma.korku","q":["diyeti bırakınca kilo alır mıyım","verdiklerimi geri almaktan korkuyorum"]}
+{"e":"dn-gerialma.korumakalori","q":["koruma dönemine nasıl geçerim"]}
+{"e":"dn-porsiyon.disarida","q":["porsiyonu nasıl ayarlarım","porsiyonlarım çok büyük"]}
+{"e":"dn-porsiyon.et","q":["ne kadar yemeliyim bir öğünde","et ne kadar yemeliyim"]}
+{"e":"dn-porsiyon.genel","q":["bir porsiyon ne kadar","porsiyon kontrolü nasıl yapılır","tabağımda ne kadar sebze olmalı"]}
+{"e":"dn-porsiyon.ikincitabak","q":["gözüm doymuyor tabağı dolduruyorum","az yemeyi nasıl öğrenirim","ikinci tabağı almadan duramıyorum"]}
+{"e":"dn-porsiyon.pilavmakarna","q":["kaç kaşık pilav yemeliyim"]}
+{"e":"dn-protein.kaynak","q":["protein kaynakları neler","tavuk yemekten sıkıldım başka protein"]}
+{"e":"dn-protein.toz","q":["protein tozu almalı mıyım"]}
+{"e":"dn-protein.yetmiyor","q":["proteini artırmak istiyorum","öğünüme nasıl protein eklerim","bugün proteinim düşük ne yesem"]}
+{"e":"dn-protein.kahvalti","q":["kahvaltıda protein nasıl alırım"]}
+{"e":"dn-protein.etsiz","q":["et yemiyorum proteinim eksik kalıyor","baklagilden yeterli protein alınır mı"]}
+{"e":"dn-yas.genel","q":["kırk yaşından sonra kilo vermek zor mu","yaşım ilerledi metabolizmam yavaşladı","yaşlandıkça kilo almak normal mi","otuzdan sonra kilo veremez oldum","kırklı yaşlarda nasıl beslenmeli"]}
+{"e":"dn-yas.menopoz","q":["menopozdan sonra kilo aldım"]}
+{"e":"dn-yas.yasli","q":["elli beş yaşındayım zayıflayabilir miyim","altmış yaşında diyet yapılır mı"]}
+{"e":"dn-yas.hiz","q":["yaş ilerleyince ne değişiyor"]}
+{"e":"dn-su.unutuyorum","q":["su içmeyi unutuyorum","kışın hiç su içesim gelmiyor","hatırlatma çalıyor ama yine içmiyorum"]}
+{"e":"dn-su.sevmiyorum","q":["su içemiyorum sevmiyorum","tadı yok suyun içemiyorum"]}
+{"e":"dn-su.nekadar","q":["günde ne kadar su içmeliyim"]}
+{"e":"dn-su.cayyerine","q":["çay kahve su yerine geçer mi","sadece çay içiyorum su yok"]}
+{"e":"dn-su.zayiflatir","q":["su içmek zayıflatır mı"]}
+{"e":"dn-su.cok","q":["su içince sürekli tuvalete gidiyorum"]}
+{"e":"dn-su.bugunaz","q":["su hedefimi tutturamıyorum"]}
+{"e":"dn-ayniyemek.zararlimi","q":["her gün aynı şeyi yesem olur mu","her gün yumurta yenir mi","hep aynı kahvaltıyı yapıyorum"]}
+{"e":"dn-ayniyemek.genel","q":["değişik ne yesem","çeşit yapamıyorum"]}
+{"e":"dn-ayniyemek.tatsiz","q":["diyet yemekleri çok yavan","diyet yemekleri tatsız geliyor"]}
+{"e":"dn-ayniyemek.salatasevmem","q":["salatadan nefret ediyorum"]}
+{"e":"dn-ayniyemek.kahvalti","q":["farklı tatlar istiyorum"]}
+{"e":"dn-ayniyemek.sebzesevmem","q":["sebze sevmiyorum"]}
+{"e":"dn-diyetler.genel","q":["hangi diyet daha iyi","akdeniz diyeti nasıl","en sağlıklı diyet hangisi","bana uygun diyet hangisi"]}
+{"e":"dn-diyetler.aralikli","q":["aralıklı oruç yapsam mı"]}
+{"e":"dn-diyetler.detoks","q":["detoks yapsam işe yarar mı"]}
+{"e":"dn-diyetler.keto","q":["herkes keto yapıyor ben de yapsam mı"]}
+{"e":"dn-diyetler.liste","q":["internette bir liste buldum yapsam mı"]}
+{"e":"dn-diyetler.limonlusu","q":["limonlu su zayıflatır mı"]}
+{"e":"dn-diyetler.sirke","q":["elma sirkesi içsem yağ yakar mı"]}
+{"e":"dn-diyetler.cay","q":["zayıflama çayı alayım mı"]}

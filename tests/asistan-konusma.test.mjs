@@ -74,3 +74,7 @@ test('yakını için sorulan soruya kullanıcının kendi hedefi verilmez', () =
   for (const q of ['babam böbrek hastası günde kaç gram protein yemeli', 'annem günde ne kadar su içmeli', 'teyzem şeker hastası proteini ne kadar olsun']) { kur(); assert.doesNotMatch(sor(q).metin, /(yazdın|hedefin |hedefe|kaldı\b)/, q); }
 });
 test('ileri tarihe kayıt yazmaz, bunu söyler', () => { kur(); assert.match(sor('yarın kahvaltıma 2 yumurta yaz').metin, /yarına yemek yazamıyorum/); });
+test('danışma cevabı konusunu ve alt konusunu söyler; telafi sorusuna sorulmadan kusma sözü katılmaz', () => {
+  kur(); const c = sor('yarın az yesem telafi olur mu'); assert.equal(c.danismaKonu?.konu, 'kacamak'); assert.match(c.danismaKonu.alt, /^kacamak\./); assert.doesNotMatch(c.metin, /kusma|müshil/i);
+  kur(); assert.equal(sor('merhaba').danismaKonu, undefined);
+});

@@ -232,6 +232,16 @@ test('günü planla, spor günü, dışarıda yemek: öğün önerileri, hedef v
   assert.match(di[0].c.metin, /Hangi öğünü dışarıda/);
   assert.match(di[1].c.metin, /Akşam için yaklaşık [\d.]+\s?kcal ayırdım/);
   assert.doesNotMatch(di[1].c.metin, /Akşam: /);
+  // "Başka öneri" çipi: aynı tür plan yeniden kurulur, az önce önerilen yemek yine gelmez (eskiden anlaşılmıyordu)
+  for (const ilk of [g, sp[1].c, di[1].c]) {
+    assert.ok(ilk.ciplar.includes('Başka öneri'));
+    const y = M.cevapla('Başka öneri', s(), ilk.baglam, BOS_GUN);
+    assert.equal(y.niyet, 'gunPlan');
+    assert.ok(y.baglam.menuK.length, y.metin);
+    assert.deepEqual(y.baglam.menuK.filter((k) => ilk.baglam.menuK.includes(k)), [], 'yeni yemekler');
+    assert.equal(/antrenmanından önce/.test(y.metin), /antrenmanından önce/.test(ilk.metin));
+    assert.equal(/için yaklaşık/.test(y.metin), /için yaklaşık/.test(ilk.metin));
+  }
   // "Menü hazırla": bugün mü, yarın mı, hafta mı
   const mn = zincir(['Menü hazırla', 'Bir haftalık menü']);
   assert.match(mn[0].c.metin, /Ne kadarlık bir menü/);

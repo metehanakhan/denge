@@ -11,7 +11,7 @@ import { TANIS_SORULARI } from './program.js';
 export const KILO_NEDENLERI = ['sağlık', 'enerji', 'kıyafetler', 'çocuklarımla oynamak', 'kendimi iyi hissetmek', 'doktor önerdi'];
 export const SAATLER = [
   { id: 'huawei', ad: 'Huawei' }, { id: 'samsung', ad: 'Samsung / Galaxy' }, { id: 'xiaomi', ad: 'Xiaomi' },
-  { id: 'garmin', ad: 'Garmin' }, { id: 'diger', ad: 'Başka bir saat' }, { id: 'yok', ad: 'Saatim yok' },
+  { id: 'google', ad: 'Pixel, Fitbit' }, { id: 'garmin', ad: 'Garmin' }, { id: 'amazfit', ad: 'Amazfit' }, { id: 'apple', ad: 'Apple Watch' }, { id: 'diger', ad: 'Başka bir saat' }, { id: 'yok', ad: 'Saatim yok' },
 ];
 
 // Cevabı yazar; o günün tarihi soruyu "bugün cevaplandı" yapar.
@@ -25,6 +25,7 @@ export function tanisKaydet(id, fn) {
 export const cumleDuzeni = (m) => m.charAt(0).toLocaleUpperCase('tr') + m.slice(1);
 // Saat seçildikten sonraki cümle: marka adıyla ("Adımlarını ve uykunu Huawei saatinden alırız."); "Başka bir saat"te adsız
 export function saatCumlesi(id) {
+  if (id === 'apple') return 'Apple Watch yalnız iPhone ile çalışır; adımını bu telefon sayabilir.';
   const s = SAATLER.find((x) => x.id === id);
   return `Adımlarını ve uykunu ${s && id !== 'diger' ? `<b>${esc(s.ad)}</b> saatinden` : 'saatinden'} alırız.`;
 }
@@ -101,7 +102,7 @@ export function tanisAc(id) {
       yer.innerHTML = govde('saat', { secili: v });
       return;
     }
-    if (e.target.closest('[data-tanis-saat-bagla]')) { kapat(); import('./hikaye.js').then((m) => m.hikayeAcId('rehber-saat')); }
+    if (e.target.closest('[data-tanis-saat-bagla]')) { kapat(); setTimeout(() => import('./saatEkran.js').then((m) => m.saatBaglaAc()), 260); }
   });
   return { sayfa, kapat };
 }
