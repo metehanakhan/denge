@@ -97,6 +97,9 @@ export const acikMi = () => !!ekran;
 
 export async function mebraAc({ soru = '' } = {}) {
   if (ekran) { if (soru) ekran.sor(soru); return ekran; }
+  // Açılış turu sürerken dokunulan düğme boşa gitmez: dokunuş turu keser (mebraTop), top köşesine oturunca sohbet açılır
+  for (let i = 0; T.T.mesgul && T.T.durum === 'tur' && i < 80; i++) await bekle(50);
+  if (ekran) { if (soru) ekran.sor(soru); return ekran; }
   if (T.T.mesgul) return null;
   ekran = kur(); zekaYukle();
   await ekran.ac();

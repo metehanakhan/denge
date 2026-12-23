@@ -1,5 +1,6 @@
 // Adımlarınla Türkiye turu: yollar, sayaç, varış, damga ve yeni yol (js/turkiyeRota.js); veri ve pasaport bütünlüğü.
 import test from 'node:test';
+import { readdirSync, readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 const depo = {};
 globalThis.localStorage ??= { getItem: (k) => (k in depo ? depo[k] : null), setItem: (k, v) => { depo[k] = String(v); }, removeItem: (k) => { delete depo[k]; } };
@@ -59,6 +60,18 @@ test('Türkiye turu: yol bitince fazlası yeni yola yazılır; aynı il ikinci k
   R.yolaCik(s, 'marmara', '2026-12-11'); assert.equal(Math.round(R.turDurumu(s, '2026-12-11').km), 0); assert.ok(!R.bitenYollar(s).has('karadeniz'));
   assert.equal(R.gecilenIller(s).size, 8 + 2 + 1);
 });
+test('Türkiye turu: yarıda yol değişince bugünün adımları yeni yola sayılır; dünküler eski yolda kalır', () => {
+  const s = durum({ '2026-12-10': kmAdim(5), '2026-12-11': 1369 }); R.yolaCik(s, 'kapadokya', '2026-12-10'); R.yolaCik(s, 'agri', '2026-12-11');
+  const d = R.turDurumu(s, '2026-12-11'); assert.ok(Math.abs(d.km - d.bugunKm) < 1e-6 && d.km > 1, `${d.km}`); assert.equal(d.sonraki.k, 29);
+  R.yolaCik(s, 'van', '2026-12-11'); assert.ok(Math.abs(R.turDurumu(s, '2026-12-11').km - d.km) < 1e-6);
+});
+test('Türkiye turu: hikâye sayfaları; varılmayan il açılır ama damgasız görünür', async () => {
+  const { hikayeSayfalari } = await import('../js/turkiyeHikaye.js'), s = durum({ '2026-12-11': 1369 }); R.yolaCik(s, 'agri', '2026-12-11');
+  const once = JSON.stringify(s.turkiye);
+  for (const k of [...Object.keys(IL), 'tuz']) { const l = hikayeSayfalari(s, k, '2026-12-11'); assert.ok(l.length && l.every((p) => p.ad && p.durum && p.d), k); assert.equal(l[0].geldin, k === '24', k); }
+  assert.match(hikayeSayfalari(s, '29', '2026-12-11')[0].durum, /^Gümüşhane'ye ~\d+ km kaldı$/); assert.equal(hikayeSayfalari(s, '24', '2026-12-11')[0].durum, '11.12.2026 tarihinde geldin');
+  assert.ok(hikayeSayfalari(s, '34', '2026-12-11').length > 10); assert.equal(JSON.stringify(s.turkiye), once);
+});
 test('Türkiye turu: yedekten dönüşte tur korunur, tüm veriyi silince gider', () => {
   store.guncelle((s) => { s.profil.kurulum = true; s.gunler['2026-12-10'] = { adim: 5000 }; R.yolaCik(s, 'ege', '2026-12-10'); });
   const y = store.disaAktar(); store.sifirla(); assert.equal(store.get().turkiye, undefined);
@@ -70,12 +83,19 @@ test('Türkiye turu: ekler doğru', () => {
 test('Türkiye turu: her durağın manzarası ve damgası çizilir', () => {
   for (const [k, d] of [...Object.entries(IL), ['tuz', R.EK.tuz]]) for (const s of [sahne(d), damga(k, d), damga(k, d, { tarih: '23.12.2026' })]) { assert.ok(s.length > 200, d.ad); assert.doesNotMatch(s, /NaN|undefined/, d.ad); }
 });
-test('pasaport: 81 il ve Tuz Gölü birer sayfada, birer kez; sayfada en çok altı yer', async () => {
-  const { SAYFALAR, damgaSayfasi, sayfaSvg } = await import('../js/turkiyePasaport.js');
-  const l = SAYFALAR.flatMap((s) => s.d || []); assert.equal(l.length, 82); assert.equal(new Set(l).size, 82);
-  assert.ok(SAYFALAR.every((s) => !s.d || (s.d.length >= 3 && s.d.length <= 6)));
-  assert.equal(SAYFALAR[damgaSayfasi('34')].b, 'mar');
-  const n = damgaSayfasi('34'); assert.match(sayfaSvg(n, { damgalar: { 34: '2026-12-23' } }), /23\.12\.2026/); assert.doesNotMatch(sayfaSvg(n, { damgalar: { 34: '2026-12-23' }, gizli: new Set(['34']) }), /23\.12\.2026/);
+test('Türkiye turu: yerine göre çizilen duraklar ortak yapı çizimini kullanmaz; denizi olmayan ilde deniz yok', () => {
+  const govde = (d) => sahne(d).replace(/tt[a-z]\d+/g, '');
+  for (const d of [66, 31, 27, 44].map((k) => IL[k])) assert.doesNotMatch(sahne(d), /M-10 424H390V500H-10Z/, `${d.ad}: deniz çizilmiş`);
+  const hepsi = [...Object.values(IL), R.EK.tuz]; // 81 il ve Tuz Gölü: hepsinin kendi çizimi var, hiçbiri ötekine eş değil
+  for (const d of hepsi) assert.notEqual(govde(d), govde({ ...d, plaka: undefined, tur: 'kale' }), d.ad);
+  assert.equal(new Set(hepsi.map(govde)).size, 82);
+});
+test('pasaport: 81 ilin her birinin kendi sayfaları var; il ve Tuz Gölü damgaları birer kez, sayfada en çok beş yer', async () => {
+  const { SAYFALAR, damgaSayfasi, ilSayfasi, sayfaSvg } = await import('../js/turkiyePasaport.js');
+  const l = SAYFALAR.flatMap((s) => s.d || []); assert.equal(new Set(l).size, l.length); for (const k of [...Object.keys(IL), 'tuz']) assert.ok(l.includes(k), k);
+  assert.ok(SAYFALAR.every((s) => !s.d || (s.d.length >= 2 && s.d.length <= 5)));
+  assert.equal(new Set(SAYFALAR.map((s) => s.il).filter(Boolean)).size, 81); assert.equal(SAYFALAR[ilSayfasi(34)].no, 1); assert.equal(SAYFALAR[damgaSayfasi('tuz')].il, '68');
+  const n = damgaSayfasi('34'); assert.equal(SAYFALAR[n].b, 'mar'); assert.match(sayfaSvg(n, { damgalar: { 34: '2026-12-23' } }), /23\.12\.2026/); assert.doesNotMatch(sayfaSvg(n, { damgalar: { 34: '2026-12-23' }, gizli: new Set(['34']) }), /23\.12\.2026/);
   assert.doesNotMatch(sayfaSvg(0), /<text/, 'kapakta yazı yok: yalnız ay yıldız');
 });
 
@@ -93,4 +113,9 @@ test('atıf uygulamanın içinde: kaynaklar sayfası il sınırlarının sahibin
   const { readFileSync } = await import('node:fs');
   const k = readFileSync(new URL('../js/yemekGorsel.js', import.meta.url), 'utf8').split('export async function fotoKaynaklariAc')[1].split('\n}\n')[0];
   for (const x of ['https://github.com/alpers/Turkey-Maps-GeoJSON', "'Apache License 2.0')}, değiştirildi"]) assert.ok(k.includes(x), x);
+});
+test('akıcılık: body:has(...) yok; harita ve hikâyede yalnız transform ve opacity hareketi', () => {
+  // body:has: sayfanın herhangi bir yerine öğe eklenince bütün sayfanın biçimi yeniden hesaplanıyordu (4 kat yavaş işlemcide 50-100 ms)
+  for (const f of readdirSync('css').filter((x) => x.endsWith('.css'))) assert.ok(!/(^|[\s,{}])(body|html|:root)[^\s,{}]*:has\(/m.test(readFileSync(`css/${f}`, 'utf8').replace(/\/\*[^]*?\*\//g, '')), f);
+  const g = readFileSync('css/turkiyeGezinti.css', 'utf8'); assert.ok(!/clip-path|transition: (left|top|width|height)/.test(g), 'yalnız transform ve opacity');
 });

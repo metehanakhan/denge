@@ -12,8 +12,8 @@ const dizgeler = (kaynak) => {
   const temiz = kaynak.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/[^\n]*/g, '$1');
   return [...temiz.matchAll(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g)].map((m) => m[0]);
 };
-// Sözcük başında (ulaştın, kötümser gibi başka sözcüklerin içi sayılmaz)
-const YASAKLI = /(?<!\p{L})(aştın|aştı|başarısız|kötü(?!mser)|ceza|yasak)/iu;
+// Sözcük başında (ulaştın, kötümser gibi başka sözcüklerin içi sayılmaz; Sinop Cezaevi bir yer adı)
+const YASAKLI = /(?<!\p{L})(aştın|aştı|başarısız|kötü(?!mser)|ceza(?!evi)|yasak)/iu;
 
 test('dil: kullanıcı metinlerinde suçlayıcı sözcük yok (aştın, başarısız, kötü, ceza, yasak)', () => {
   const kotu = [];

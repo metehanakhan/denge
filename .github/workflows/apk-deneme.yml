@@ -91,3 +91,7 @@ jobs:
           # Yazı tipleri (4) ve gövde ölçüsü klipleri (132 dosya) pakette mi
           y=$(unzip -l "../${{ steps.surum.outputs.dosya }}.apk" | grep -c "public/fonts/.*\.woff2"); g=$(unzip -l "../${{ steps.surum.outputs.dosya }}.apk" | grep -cE "public/medya/beden/.*\.(jpg|mp4|webm)"); echo "::notice::Yazı tipi $y, medya/beden $g dosya"
           [ "$y" = 4 ] && [ "$g" = 132 ] || { echo "::error::yazı tipi $y/4, medya/beden $g/132"; exit 1; }
+          # sw.js ön indirme listesindeki her dosya pakette mi (yeni eklenen js dosyaları dahil)
+          unzip -Z1 "../${{ steps.surum.outputs.dosya }}.apk" | sed -n 's#^assets/public/##p' | sort -u > /tmp/paket.txt
+          sed -n '/^const DOSYALAR = \[/,/^\];/p' ../sw.js | grep -o "'\./[^']*'" | tr -d "'" | sed 's#^\./##; /^$/d' | sort -u > /tmp/liste.txt
+          e=$(comm -23 /tmp/liste.txt /tmp/paket.txt); echo "::notice::Ön indirme listesi $(wc -l < /tmp/liste.txt) dosya, pakette eksik: ${e:-yok}"; [ -z "$e" ] || exit 1

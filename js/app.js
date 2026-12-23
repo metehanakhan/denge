@@ -168,6 +168,8 @@ ustBar.addEventListener('click', (e) => {
 
 // Sahneli ekranlarda (css .gok) üst çubuk saydamdır; içerik altından geçmeye başlayınca zemin gelir
 addEventListener('scroll', () => document.body.classList.toggle('kaydi', scrollY > 12), { passive: true });
+// Ekranda sahne var mı: css'te body:has(.gok) yerine sınıf, çünkü :has gövdeye bağlanınca her küçük değişiklikte bütün sayfa yeniden hesaplanıyordu
+new MutationObserver(() => document.body.classList.toggle('gok-var', !!icerik.querySelector('.gok'))).observe(icerik, { childList: true, subtree: true });
 
 function ciz() {
   const s = store.get();
