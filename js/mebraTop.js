@@ -54,17 +54,18 @@ export function kose() {
   const menu = document.querySelector('.alt-menu');
   const r = menu && getComputedStyle(menu).display !== 'none' ? menu.getBoundingClientRect() : null;
   if (!r || !r.height) return { x: W - BOY - 24, y: H - BOY - 24 - kayma, s: 1 };
-  return { x: Math.min(W - BOY - 18, r.right - BOY - 6), y: r.top - BOY - 14 - kayma, s: 1 };
+  return { x: solda ? Math.max(6, r.left + 6) : Math.min(W - BOY - 18, r.right - BOY - 6), y: r.top - BOY - 14 - kayma, s: 1 };
 }
 // Köşe (yukarı doğru, px): altta düğme kalıyorsa top aynı kenarda boş yere kadar kayar, boşalınca köşeye döner
 // (23 Aralık 2026: her yazı boyutunda; top dururken hiçbir düğmeyi kapatmaz). Büyük yazıda sayılardan da kaçar.
-let kayma = 0;
-export const KAYMA_UST = 320;
+let kayma = 0, solda = false; // solda: sağ kenarda hiç boş yer yoksa (sıkışık düğme sütunu) sol kenar
+export const KAYMA_UST = 520;
 /** taban: kaymasız köşe; engeller: düğme ve sayı kutuları. Şimdiki yer hâlâ boşsa korunur (titremesin); yer yoksa `yok` */
-export function kaymaBul(taban, engeller, simdiki = 0, yok = 0) {
+export function kaymaBul(taban, engeller, simdiki = 0, yok = 0, ust = KAYMA_UST) {
+  ust = Math.min(ust, taban.y - 64); // ekranın üstüne, başlığa çıkmaz
   const bos = (k, pay = 2) => !topDegerMi({ ...taban, y: taban.y - k }, engeller, pay);
-  if (bos(0)) return 0; if (simdiki && bos(simdiki, -2)) return simdiki;
-  for (const pay of [2, -2]) for (let k = 4; k <= KAYMA_UST; k += 4) if (bos(k, pay)) return k; // dar yerde kıl payı sığana razı
+  if (bos(0)) return 0; if (simdiki && simdiki <= ust && bos(simdiki, -2)) return simdiki;
+  for (const pay of [2, -2]) for (let k = 4; k <= ust; k += 4) if (bos(k, pay)) return k; // dar yerde kıl payı sığana razı
   return yok;
 }
 let yaziOlc = null;
@@ -86,18 +87,20 @@ function engelKutulari(genis, sayilar) {
   const l = [...document.querySelectorAll('#icerik :is(button, a[href], input, select, [role="button"])')].map((e) => e.getBoundingClientRect()).filter((r) => r.width >= 20 && (r.width <= 220 || (genis && r.top + r.height / 2 < alt)) && r.height >= 20 && r.height <= 76); // kart boyu düğmeler ve su çubuğunun ince bölmeleri sayılmaz
   return [...l, ...(sayilar ? yaziKutulari((t) => /\d/.test(t)) : [])].filter((r) => r.top < alt - 16 && r.bottom > 0); // çoğu alt barın arkasında olan sayılmaz
 }
+// Kayacaksa önce sayıları da açıkta bırakan yer aranır, yoksa yalnız düğmeler; önce sağ kenar, sonra sol
 function kaymaHedefi(eski) {
-  kayma = 0; const t = kose(); kayma = eski;
-  if (!buyukYazi() && kaymaBul(t, engelKutulari(true, false), 0, null) === 0) return 0; // köşede düğme yoksa yerinde durur
-  // Kayacaksa önce sayıları da açıkta bırakan yer aranır; yoksa yalnız düğmeler
-  for (const [genis, sayilar] of [[true, true], [false, true], [true, false], [false, false]]) { const k = kaymaBul(t, engelKutulari(genis, sayilar), eski, null); if (k != null) return k; }
-  return 0;
+  const yan = solda, taban = (sol) => { solda = sol; kayma = 0; const t = kose(); solda = yan; kayma = eski; return t; };
+  const sag = taban(false);
+  if (!buyukYazi() && kaymaBul(sag, engelKutulari(true, false), 0, null) === 0) return { k: 0, sol: false }; // köşede düğme yoksa yerinde durur
+  for (const [genis, sayilar, ust] of [[true, true, 240], [false, true, 240], [true, false, 240], [false, false, 240], [true, false], [false, false]]) { const k = kaymaBul(sag, engelKutulari(genis, sayilar), yan ? 0 : eski, null, ust); if (k != null) return { k, sol: false }; }
+  const k = kaymaBul(taban(true), engelKutulari(false, false), yan ? eski : 0, null);
+  return k == null ? { k: 0, sol: false } : { k, sol: true };
 }
 async function kaymaGuncelle() {
   if (T.durum !== 'kose' || aktif || basis || T.mesgul || !document.createTreeWalker) return;
-  const eski = kayma, yeni = kaymaHedefi(eski);
-  if (yeni === eski) return;
-  const n = nesil; kayma = yeni; T.durum = 'donus'; suzmeDur(); dugmeGuncelle();
+  const { k: yeni, sol } = kaymaHedefi(kayma);
+  if (yeni === kayma && sol === solda) return;
+  const n = nesil; kayma = yeni; solda = sol; T.durum = 'donus'; suzmeDur(); dugmeGuncelle();
   await git([{ ...kose(), e: EGRI.ucus }], 320); if (n !== nesil || T.durum !== 'donus') return;
   koseyeOtur(); T.durum = 'kose'; suzul(); dugmeGuncelle();
 }
