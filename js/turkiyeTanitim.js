@@ -8,7 +8,7 @@ import { sayfaSvg, damgaSayfasi, kapakSvg, SAYFALAR } from './turkiyePasaport.js
 import { gezginCinsi } from './turkiyeGezgin.js';
 
 export const YAZI = [
-  ['Adımların seni gezdirsin', 'Sen her gün yürü, gezginin Türkiye\'yi il il dolaşsın.'],
+  ['Adımların seni gezdirsin', 'Her gün adımların işlensin, gezginin hiç durmasın.'],
   ['Yolunu sen seç', 'Nereden başlayacağını da her yol ayrımında nereye gideceğini de sen belirle.'],
   ['Damgaları topla', 'Gezdiğin yerler pasaportuna işlensin, vardığın ile tabelan dikilsin.'],
   ['Yolun sonunda seni bekleyen bir şey var', 'Ne olduğunu yalnız 81 ili yürüyenler biliyor.'],
@@ -32,7 +32,7 @@ function gece(c) {
     <path d="M0 336C50 318 92 330 140 306 178 286 206 250 246 248 288 250 310 292 352 306 380 316 398 312 412 308V560H0Z" fill="url(#tt1)"/><path d="M140 306C178 286 206 250 246 248 288 250 310 292 352 306" fill="none" stroke="#FFD79A" stroke-opacity=".5" stroke-width="1.500"/>
     <ellipse cx="246" cy="252" rx="42" ry="6" fill="#0B0F2B" opacity=".5"/><image href="img/tanitim/ortu.webp" x="211" y="185" width="70" height="70"/>
     <path d="M241 252C262 270 300 276 286 298 268 326 168 322 150 356 132 392 236 404 238 446 240 494 176 520 168 560H300C312 520 330 492 318 446 304 398 208 392 214 362 220 336 306 330 312 298 314 276 272 268 252 251Z" fill="url(#tg3)"/>
-    <path d="M0 396C44 372 92 380 128 402 92 430 60 436 40 476 24 508 20 536 20 560H0Z" fill="url(#tt2)"/><path d="M412 372C372 366 346 384 322 408 348 436 366 452 374 492 380 520 380 540 380 560H412Z" fill="url(#tt2)"/>
+    <path d="M-300 340H0V560H-300ZM412 308H712V560H412Z" fill="#1F2559"/><path d="M-300 396H0V560H-300ZM412 372H712V560H412Z" fill="#171C4C"/><path d="M0 396C44 372 92 380 128 402 92 430 60 436 40 476 24 508 20 536 20 560H0Z" fill="url(#tt2)"/><path d="M412 372C372 366 346 384 322 408 348 436 366 452 374 492 380 520 380 540 380 560H412Z" fill="url(#tt2)"/>
     <path d="M0 486C40 470 84 486 118 512 134 526 140 544 142 560H0Z" fill="url(#tt3)"/><path d="M412 470C380 470 352 492 338 520 332 534 330 548 330 560H412Z" fill="url(#tt3)"/>
     ${golge(206, 536, 44)}${kisi(c, 'dur', 206, 541, 230, 'style="filter:brightness(.5) saturate(.8) contrast(1.05)"')}`;
 }
@@ -44,12 +44,12 @@ const SAHNE = [
   (c) => { const n = damgaSayfasi('50'), d = Object.fromEntries(SAYFALAR[n].d.map((k, i) => [k, `2026-12-${String(3 + i * 4).padStart(2, '0')}`])); return zemin(1560, 640, 1500) + `<div class="tn-pas"><div class="arka">${kapakSvg('tn')}</div><div class="on">${sayfaSvg(n, { damgalar: d })}</div></div>` + ust(`${golge(222, 520, 46)}${kisi(c, 'selam', 216, 528, 250)}${golge(314, 521, 26)}<image href="img/tanitim/nevsehir.webp" x="250" y="362" width="142" height="167"/>`); },
   (c) => ust(gece(c)),
 ];
-/** sayfa: açılacak ekran; tekrar: "nasıl çalışır"dan açıldı; bitince(): son düğme */
-export function tanitimAc({ sayfa = 0, tekrar = false, bitince = () => {}, gecildi = () => {} } = {}) {
+/** sayfa: açılacak ekran; bagla(): adım sayımı kapalıysa ilk ekrandaki düğme, var olan bağlama ekranına götürür; tekrar: "nasıl çalışır"dan açıldı; bitince(): son düğme */
+export function tanitimAc({ sayfa = 0, tekrar = false, bagla = null, bitince = () => {}, gecildi = () => {} } = {}) {
   const c = gezginCinsi(store.get()); let n = -1;
-  const k = kat({ ad: 'Türkiye turu', sinif: 'tn', sag: '<button type="button" class="tn-gec" data-gec>Geç</button>', ic: `<div class="tn-resim"></div><div class="tn-alt"><div class="tn-yazi" aria-live="polite"><h1 class="karsilama"></h1><p></p></div><div class="tn-nokta" aria-hidden="true">${YAZI.map(() => '<i></i>').join('')}</div><button type="button" class="tt-dugme" data-ileri></button></div>` });
+  const k = kat({ ad: 'Türkiye turu', sinif: 'tn', sag: '<button type="button" class="tn-gec" data-gec>Geç</button>', ic: `<div class="tn-resim"></div><div class="tn-alt"><div class="tn-yazi" aria-live="polite"><h1 class="karsilama"></h1><p></p></div>${bagla ? '<button type="button" class="tn-bagla" data-bagla>Adım sayımını aç</button>' : ''}<div class="tn-nokta" aria-hidden="true">${YAZI.map(() => '<i></i>').join('')}</div><button type="button" class="tt-dugme" data-ileri></button></div>` });
   const $ = (s) => k.el.querySelector(s);
-  function git(i) { n = i; k.el.dataset.n = i; $('.tn-resim').innerHTML = SAHNE[i](c); $('h1').textContent = YAZI[i][0]; $('.tn-yazi p').textContent = YAZI[i][1]; [...k.el.querySelectorAll('.tn-nokta i')].forEach((x, j) => x.classList.toggle('sec', j === i)); $('[data-gec]').hidden = i === 3; $('[data-ileri]').textContent = i < 3 ? 'Devam' : tekrar ? 'Tamam' : 'Başlangıcımı seç'; }
+  function git(i) { n = i; k.el.dataset.n = i; $('.tn-resim').innerHTML = SAHNE[i](c); $('h1').textContent = YAZI[i][0]; $('.tn-yazi p').textContent = YAZI[i][1]; [...k.el.querySelectorAll('.tn-nokta i')].forEach((x, j) => x.classList.toggle('sec', j === i)); $('[data-gec]').hidden = i === 3; if (bagla) $('[data-bagla]').hidden = i !== 0; $('[data-ileri]').textContent = i < 3 ? 'Devam' : tekrar ? 'Tamam' : 'Başlangıcımı seç'; }
   $('[data-ileri]').addEventListener('click', () => { if (n < 3) git(n + 1); else { k.kapat(); bitince(); } }); $('[data-gec]').addEventListener('click', () => { gecildi(); k.kapat(); bitince(); });
-  git(sayfa); return k;
+  $('[data-bagla]')?.addEventListener('click', bagla); git(sayfa); return k;
 }
