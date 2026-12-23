@@ -137,27 +137,11 @@ export function saglikKarti() {
     </section>`;
 }
 
-// Ö TUR 1: boş sağlık ölçülerinin tek giriş satırı → hangisini ekleyeceğini seçtiren kısa alt sayfa
+// Boş sağlık ölçülerinin tek giriş satırı: eksik olanların (hepsi doluysa üçünün) kutuları ve saat bağlama
 export function saglikSecAc() {
-  const v = veri();
-  const secenek = [
-    ['nabiz', 'kalp', 'Dinlenik nabız', 'Sabah, kalkmadan', !v.nabiz?.length],
-    ['tansiyon', 'kalp', 'Tansiyon', 'Haftada bir, sabah', !v.tansiyon?.length],
-    ['uyku', 'ay', 'Uyku', 'Yatış ve kalkış saati', !v.uyku?.length],
-    ['yag', 'terazi', 'Vücut yağı', 'Tartının gösterdiği yüzde', !v.yagTarti?.length],
-  ].filter((x) => x[4]);
-  const { sayfa, kapat } = sayfaAc({
-    baslik: 'Sağlık verisi ekle',
-    icerik: `<div class="liste">${secenek.map(([e, ik, ad, alt]) => `<button class="liste-ogesi" data-sec="${e}">${ikon(ik)}<span class="esnek"><b>${ad}</b><span>${alt}</span></span>${ikon('sag', 'k')}</button>`).join('')}</div>
-      <button class="dugme hayalet tam" data-hc>${ikon('saat', 'k')} Saatini bağla (Health Connect)</button>`,
-  });
-  sayfa.addEventListener('click', (e) => {
-    if (e.target.closest('[data-hc]')) { kapat(); setTimeout(() => import('./hcEkran.js').then((m) => m.hcAc()), 260); return; }
-    const b = e.target.closest('[data-sec]');
-    if (!b) return;
-    kapat();
-    setTimeout(() => elleAc(b.dataset.sec), 260);
-  });
+  const v = veri(), l = [['nabiz', 'nabiz'], ['tansiyon', 'tansiyon'], ['uyku', 'uyku']];
+  const eksik = l.filter(([, a]) => !v[a]?.length);
+  return import('./elleGir.js').then((m) => m.elleGirAc({ turler: (eksik.length ? eksik : l).map(([t]) => t), baslik: 'Sağlık verisi ekle', saat: true }));
 }
 
 // Giriş ekranları ayrı dosyalarda (js/elleGir.js); kayıttan sonra bu sayfa yeniden çizilir
@@ -323,24 +307,16 @@ function gostergeler() {
 
 // Akıllı tartının vücut yağı yüzdesi: mezura (Navy) yüzdesinden ayrı seri, iki yöntem karıştırılmaz
 function yagAc() {
-  saglikSayfasi({
-    baslik: 'Vücut yağı (tartı)', tur: 'yagTarti',
-    icerik: () => {
-      const l = veri().yagTarti || [];
-      if (!l.length) return `${bosDurum('Henüz kaydın yok. Akıllı tartının gösterdiği yüzdeyi yazman yeter.', 'vucutYag')}<button type="button" class="dugme tam" data-saglik-ekle>İlk ölçümünü ekle</button>`;
-      return `
+  const l = veri().yagTarti || [];
+  const { sayfa } = sayfaAc({
+    baslik: 'Vücut yağı (tartı)',
+    icerik: `
       <p class="ikincil kucuk">Kendi eğilimine bak.</p>
       <div class="liste">${ayrinti('<p>Akıllı tartın bunu ayaklarından geçen zayıf akımla tahmin eder; su ve saat sonucu oynatır. Mezurayla bulunan yüzdeden farklı bir yöntemdir, ikisini karşılaştırma. Her sabah aynı saatte, aç karnına tartıl.</p>', 'Nasıl ölçülür?')}</div>
       <div class="grafik-kutu" data-g></div>
-      <button type="button" class="dugme tam" data-saglik-ekle>${ikon('arti', 'k')} Ekle</button>
-      ${gecmisListesi('yagTarti', (x) => `<span class="esnek"><b>%${ondalik(x.yuzde)}${kaynak(x)}</b><span>${tarihYaz(x.t)}</span></span>`)}`;
-    },
-    ciz: (sayfa) => {
-      const l = veri().yagTarti || [];
-      if (l.length >= 2) grafikCiz(sayfa, (w) => bolgeCizgi({ noktalar: l.map((x) => ({ t: x.t, y: x.yuzde })), renk: 'var(--g-bant)', tur: 'egri', r: 3, birim: '%', basamak: 1, genislik: w, yukseklik: 150, deger: (v) => `%${sayiYaz(v, 1)}`, etiket: `Tartının vücut yağı yüzdesi, ${l.length} ölçüm` }));
-    },
-    ekle: (yenile) => elleAc('yag', yenile),
+      <div class="liste">${[...l].reverse().slice(0, 30).map((x) => `<div class="liste-ogesi"><span class="esnek"><b>%${ondalik(x.yuzde)}${kaynak(x)}</b><span>${tarihYaz(x.t)}</span></span></div>`).join('')}</div>`,
   });
+  if (l.length >= 2) grafikCiz(sayfa, (w) => bolgeCizgi({ noktalar: l.map((x) => ({ t: x.t, y: x.yuzde })), renk: 'var(--g-bant)', tur: 'egri', r: 3, birim: '%', basamak: 1, genislik: w, yukseklik: 150, deger: (v) => `%${sayiYaz(v, 1)}`, etiket: `Tartının vücut yağı yüzdesi, ${l.length} ölçüm` }));
 }
 
 function uykuAc() {
