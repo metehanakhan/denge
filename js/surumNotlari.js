@@ -38,11 +38,11 @@ export const SURUM_NOTLARI = {
   ],
   '1.20.2': [
     { simge: 'gorunum', baslik: 'Yepyeni görünüm', metin: 'Bütün ekranlar yeniden çizildi.' },
-    { simge: 'saat', baslik: 'Saatini bağla', metin: 'Android\'de adım, uyku, nabız kendiliğinden gelir.' },
+    { simge: 'saat', baslik: 'Saatini bağla', metin: 'Android uygulamasında.' },
     { simge: 'spor', baslik: 'Canlı antrenman', metin: 'Hareketi izle, çalışan kası gör.', bekliyor: 'claude/spor-anlatim' },
     { kure: true, baslik: 'Mebran internetsiz', metin: 'Bağlantın yokken de yanıtlar.', bekliyor: 'asistan görevi' },
     { simge: 'tencere', baslik: 'Tarifli menüler', metin: 'Malzemesi ve yapılışı içinde.' },
-    { simge: 'kilo', baslik: 'Kolay kayıt', metin: 'Kilonu, uykunu, suyunu kaydırarak gir.' },
+    { simge: 'kilo', baslik: 'Kolay kayıt', metin: 'Kilonu, uykunu kaydırarak gir.' },
     { simge: 'widget', baslik: 'Yeni widget’lar', metin: 'Kalorin ana ekranında.' },
     { simge: 'paket', baslik: 'Yeni ürün görselleri', metin: 'Markasız ve sade.' },
     { simge: 'yaprak', baslik: 'Denetlenen besin değerleri', metin: 'Tahmini olanlar işaretli.' },
