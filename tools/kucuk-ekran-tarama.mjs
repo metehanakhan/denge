@@ -59,7 +59,7 @@ export const EK_YERLER = [
 ];
 
 // Sayfada çalışır: bütün yazı parçaları. Kaydırma gerekmez, yalnız yerleşim ölçülür. Bilerek kırpılanlar sayılmaz: dönen seçim çarkı ve kayan cetvel,
-// Mebran'ın sırayla dönen durum sözü, sürüklenen harita
+// Mebran'ın sırayla dönen durum sözü, sürüklenen harita, anlatımdaki çizilmiş telefonun aşağı doğru solan satırları
 /** secici: yalnız bu öğenin içi ölçülür (yoksa en üstteki sayfa) */
 export const tasmaOlc = (secici = '') => `(() => {
   const EN = innerWidth, sorun = [], gorulen = new Set();
@@ -72,7 +72,7 @@ export const tasmaOlc = (secici = '') => `(() => {
   const htmlYazi = [], cizimYazi = [];
   const y = document.createTreeWalker(kok, NodeFilter.SHOW_TEXT);
   for (let n; (n = y.nextNode());) {
-    const e = n.parentElement; if (!n.data.trim() || !e || e.closest('.gizli-metin, .sr-only, script, style, option, title, desc, .mb-top, .eg-cark-ic, .ct-rakam, .krs-rakam, .mb-durum-yazi, .tt-h text') || !gor(e)) continue;
+    const e = n.parentElement; if (!n.data.trim() || !e || e.closest('.gizli-metin, .sr-only, script, style, option, title, desc, .mb-top, .eg-cark-ic, .ct-rakam, .krs-rakam, .mb-durum-yazi, .tt-h text, .ny-ekran .ny-satir:not(.yan), .ny-ekran .ny-karolar') || !gor(e)) continue;
     const rg = document.createRange(); rg.selectNodeContents(n); const q = [...rg.getClientRects()].filter((r) => r.width > 1 && r.height > 1); if (!q.length) continue;
     const svg = e.closest('svg');
     const b = svg ? e.getBoundingClientRect() : { left: Math.min(...q.map((r) => r.left)), right: Math.max(...q.map((r) => r.right)), top: Math.min(...q.map((r) => r.top)), bottom: Math.max(...q.map((r) => r.bottom)) };
