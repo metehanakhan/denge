@@ -1,5 +1,5 @@
 // Bahçedeki türlerin evre adları ve çizimleri: bitkiCiz(tur, bakım) o türün o andaki resmini verir.
-import { boya, kis, lale } from './bahceBitki.js';
+import { boya, kis, ara, kar, lale, toprak } from './bahceBitki.js';
 import { papatya, lavanta, aycicegi, gelincik, gul, nergis, sumbul, ortanca } from './bahceCicek.js';
 import { kiraz, limon, zeytin, nar, cam } from './bahceAgac.js';
 
@@ -21,6 +21,11 @@ export const EVRE_ADI = {
   cam: ['Kozalak', 'Çimlendi', 'Fide', 'Küçük fidan', 'Fidan', 'Genç ağaç', 'Sıklaştı', 'Yeşil kozalaklı', 'Erişkin ağaç'],
 };
 const CIZ = { lale, papatya, lavanta, aycicegi, gelincik, gul, nergis, sumbul, ortanca, kiraz, limon, zeytin, nar, cam };
-/** @param {string} tur @param {number} b bakım, 0–8 (ara değer olur) */
+/** @param {string} tur @param {number} b bakım, 0–8 (ara değer olur) @param {string} isik @param {boolean|'on'} yatak toprak yatağıyla mı; 'on': yalnız dip toprağı */
 export function bitkiCiz(tur, b, isik = 'gunduz', yatak = true) { const B = boya(isik); B.yatak = yatak; return B.sar(CIZ[tur](B, kis(b, 0, 8))); }
-export const cizilen = (tur) => tur in CIZ;
+export const yatakCiz = (isik) => { const B = boya(isik); B.yatak = true; const { arka } = toprak(B, 0); return B.sar(arka); };
+export const AGACLAR = new Set(['kiraz', 'limon', 'zeytin', 'nar', 'cam']);
+export const evreAdi = (tur, b) => EVRE_ADI[tur][Math.floor(kis(b, 0, 8))];
+// Küçük resimde bitkinin çevresi: fide yakından, büyüyen uzaktan görünür (genişlik ve yükseklik birlikte büyür)
+export function kesit(tur, b) { const t = ara(b, 1, 6.6), h = AGACLAR.has(tur) ? kar(56, 160, t) : kar(56, tur === 'aycicegi' ? 146 : 124, t), w = Math.max(76, h * 0.84); return `${-w / 2} ${12 - h} ${w} ${h}`; }
+export const bitkiSvg = (tur, b = 8, { isik = 'gunduz', yatak = false, cevre = kesit(tur, b) } = {}) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${cevre}" aria-hidden="true">${bitkiCiz(tur, b, isik, yatak)}</svg>`;

@@ -1,9 +1,4 @@
-# GitHub'daki "Denetim" iş akışının çekim adımı bu komutları sırayla koşar (satır başına bir komut)
-node tools/1202-gorsel-cekim.mjs
-node tools/kolaylik-hepsi.mjs sonra ekranlar yemek kayit ayarlar icsayfa kurulum grafik yenilik
-node tools/ilerleme1202-cekim.mjs
-node tools/ayar1202-cekim.mjs
-node tools/1202-hatirlatma-cekim.mjs
-node tools/1202-program-cekim.mjs
-node tools/menu-tarif-cekim.mjs
-node tools/besin-kaynak-cekim.mjs
+# GEÇİCİ (claude/bahce-evreler): bitince ortak liste geri konur
+node tools/bahce-cekim.mjs
+node tools/bahce-cekim.mjs --buyuk
+node tools/bahce-akicilik.mjs --once=aef36b5a96dccb75d3a43445e6c7740b0b654ac1 --video

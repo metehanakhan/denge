@@ -1,4 +1,4 @@
-// Bahçenin bitkileri, yakın işçilik (kendi çizimimiz, SVG): her bitki tek bir büyüme değeriyle (0–8 bakım, ara değerler de olur) çizilir.
+// Bahçe çizimlerinin ortak yardımcıları ve lale (kendi çizimimiz, SVG): her bitki tek bir büyüme değeriyle (0–8 bakım, ara değerler de olur) çizilir.
 // Böylece her kayıt bitkiyi gözle görülür biçimde ilerletir ve büyüme kesintisiz canlandırılabilir. Işık hep sağ üstten gelir.
 // Taban (0,0), yukarı eksi; bir bitki yaklaşık 110, bir ağaç yaklaşık 140 birimdir. Çizimler rastgele değildir: aynı değer aynı resmi verir.
 export const y1 = (x) => Math.round(x * 10) / 10 || 0;
@@ -53,7 +53,8 @@ export function toprak(B, b, catlak = 0) {
     + D('M-27 -1.5C-20 -8.500 -8 -10.500 1 -10.200C12 -9.800 22 -7.500 27 -1.500C18 2.500 -18 2.500 -27 -1.500Z', B.g(['#A0714E', '#7A5139'])) + D(tane(15, 0.7, 1.7, 1), B.r('#5A3826'), 'opacity=".75"') + D(tane(12, 0.5, 1.2, 1), B.r('#C39A72'), 'opacity=".8"');
   const on = D('M-13 -3.500C-8 -1.200 8 -1.200 13 -3.500C15 1.500 9 4.600 0 4.600C-9 4.600 -15 1.500 -13 -3.500Z', B.g(['#8A5D41', '#5E3C2B'])) + D([[-9, -1, 1.7], [-4, 1, 1.3], [3, -0.4, 1.8], [9, -1.4, 1.4], [6, 2, 1.1], [-7, 2.2, 1]].map(([x, y, r]) => yuv(x, y, r, r * 0.75)).join(''), B.r('#A97E5A')) + D([[-11, -2, 1.2], [0, 1.8, 1.4], [6.4, -1.6, 1.1], [11, 0, 1]].map(([x, y, r]) => yuv(x, y, r, r * 0.75)).join(''), B.r('#4B2E22'));
   const yarik = catlak > 0.05 ? D(yuv(0, -3.4, 7.5 * catlak, 2.2 * catlak), B.r('#3A2219')) + K('M-6 -3.400L-10 -5.200L-14 -4.600M6 -3.600L10 -5.800L15 -5.200M-3 -5L-5 -7.600', B.r('#3A2219'), 0.9 * catlak) : '';
-  return { arka: arka + yarik, on };
+  // 'on': yatak zeminde ayrı çizilir, burada yalnız çatlak ve dip toprağı (js/bahceKatman.js)
+  return B.yatak === 'on' ? { arka: yarik, on } : { arka: arka + yarik, on };
 }
 
 /* ---------- Lale: soğandan çıkar, geniş yaprakları sarar, sapı uzar, yeşil tomurcuk al al olur, açar ---------- */
