@@ -43,14 +43,14 @@ const izinHtml = () => `<p>Yalnız bunları okur. Veriler telefonunda kalır.</p
   <button class="dugme tam" data-izin>İzin ver</button>`;
 
 const SORUN = {
-  apk: { baslik: 'Telefon uygulaması gerekir', metin: 'Saat verisi yalnız Kiloa’nın Android uygulamasına (APK) gelir. Bu sürümde adımı elle yazabilirsin.', dugmeler: [] },
+  apk: { baslik: 'Telefon uygulaması gerekir', metin: 'Saat verisi yalnız Kiloa’nın Android uygulamasına (APK) gelir. Bu sürümde adımı elle yazabilirsin.', dugmeler: [['Elle gir', 'data-elle-gir']] },
   yok: { baslik: 'Health Connect kurulu değil', metin: 'Saat verisini telefonda o tutar. Play Store’dan kur, sonra buraya dön.', dugmeler: [['Play Store’da aç', 'data-git="hcYukle"'], ['Kurdum', 'data-izin']] },
   guncelle: { baslik: 'Health Connect eski', metin: 'Play Store’dan güncelle, sonra buraya dön.', dugmeler: [['Play Store’da aç', 'data-git="hcYukle"'], ['Güncelledim', 'data-izin']] },
-  red: { baslik: 'İzin verilmedi', metin: 'Sorun değil, elle yazmaya devam edebilirsin. Fikrin değişirse izin penceresinde en az Adım’ı aç.', dugmeler: [['Yeniden sor', 'data-izin'], ['Şimdi değil', 'data-kapat']] },
+  red: { baslik: 'İzin verilmedi', metin: 'Sorun değil, elle yazmaya devam edebilirsin. Fikrin değişirse izin penceresinde en az Adım’ı aç.', dugmeler: [['Yeniden sor', 'data-izin'], ['Elle gir', 'data-elle-gir']] },
   // Android iki retten sonra pencereyi göstermez: ayardan açılır, dönünce kendiliğinden görülür
   ayar: { baslik: 'İzni ayardan aç', metin: 'Android artık sormuyor. Açılan sayfada Kiloa’yı seç, izinleri aç ve geri dön.', dugmeler: [['Ayarı aç', 'data-git="hcAyar"'], ['Açtım', 'data-bak']] },
-  telRed: { baslik: 'İzin verilmedi', metin: 'Adımı saymak için “Fiziksel aktivite” izni gerekir. Ayarlar › İzinler’den açabilirsin.', dugmeler: [['Ayarı aç', 'data-git="uygulama"'], ['Yeniden dene', 'data-telefon']] },
-  telYok: { baslik: 'Bu telefon adımı saymıyor', metin: 'Google Play Hizmetleri yok ya da eski. Güncelleyip yeniden dene ya da adımı elle yaz.', dugmeler: [['Yeniden dene', 'data-telefon'], ['Tamam', 'data-kapat']] },
+  telRed: { baslik: 'İzin verilmedi', metin: 'Adımı saymak için “Fiziksel aktivite” izni gerekir. Ayarlar › İzinler’den açabilirsin.', dugmeler: [['Ayarı aç', 'data-git="uygulama"'], ['Yeniden dene', 'data-telefon'], ['Elle gir', 'data-elle-gir']] },
+  telYok: { baslik: 'Bu telefon adımı saymıyor', metin: 'Google Play Hizmetleri yok ya da eski. Güncelleyip yeniden dene ya da adımı elle yaz.', dugmeler: [['Yeniden dene', 'data-telefon'], ['Elle gir', 'data-elle-gir']] },
 };
 const sorunHtml = (k) => { const x = SORUN[k]; return `<div class="sb-sorun">${simgeKutusu({ apk: 'telefon', guncelle: 'yenile' }[k] || 'gizlilik', 64)}<h3>${x.baslik}</h3><p>${x.metin}</p>
   ${x.dugmeler.map(([ad, attr], i) => `<button class="dugme tam${i ? ' hayalet' : ''}" ${attr}>${ad}</button>`).join('')}</div>
@@ -58,7 +58,8 @@ const sorunHtml = (k) => { const x = SORUN[k]; return `<div class="sb-sorun">${s
 
 const appleHtml = () => `<div class="sb-sorun">${simgeKutusu('saat', 64)}<h3>Apple Watch henüz bağlanmıyor</h3>
   <p>Apple Watch yalnız iPhone ile çalışır, verisi Apple Sağlık’ta durur. Kiloa’nın iPhone uygulaması olmadığı için oradan okuyamıyor.</p>
-  <button class="dugme tam" data-telefon>Adımı bu telefon saysın</button></div>
+  <button class="dugme tam" data-telefon>Adımı bu telefon saysın</button>
+  <button type="button" class="dugme hayalet tam" data-elle-gir>Elle gir</button></div>
   <button class="metin-dugme sb-ayrinti" data-degistir>Başka saat seç</button>`;
 
 /** Bağlandıktan sonra: kadranda gerçek veri, tür tür ne geldi; hiçbiri gelmediyse sıradaki iş */
@@ -76,7 +77,7 @@ const canliSayfa = (s, m, sdk) => {
   const yardim = gelen ? [] : telefon ? [] : m?.gelmezse || [];
   return `${html}
     ${telefon && !gelen ? `<p class="sb-not">Telefon adımı bu andan başlayarak sayar. Biraz yürü, sonra yeniden bak.</p>${!s.telAdim?.acik && telDestek() && sdk ? '<button class="dugme tam hayalet" data-tel-sayac>Gelmezse telefonun sayacını kullan</button>' : ''}` : ''}
-    ${yardim.length ? `<div class="sb-yardim">${yardim.map(([b, t, h]) => `<div><b>${esc(b)}</b><p>${esc(t)}</p>${h ? `<button class="dugme kucuk-d ikincil-d" data-git="${h}">Aç</button>` : ''}</div>`).join('')}</div>` : ''}
+    ${yardim.length ? `<div class="sb-yardim">${yardim.map(([b, t, h]) => `<div><b>${esc(b)}</b><p>${esc(t)}</p>${h ? `<button class="dugme kucuk-d ikincil-d" data-git="${h}">Aç</button>` : ''}</div>`).join('')}</div><button type="button" class="dugme ikincil-d tam" data-elle-gir>Elle gir</button>` : ''}
     <div class="ikili-eylem"><button class="dugme hayalet" data-yeniden>${ikon('yenile', 'k')} Yeniden bak</button><button class="dugme" data-kapat>Bitti</button></div>`;
 };
 
@@ -150,6 +151,7 @@ export function saatBaglaAc({ secili = null, sec = false } = {}) {
       is(b, izinAl);
     } else if ((b = el('[data-bak]'))) is(b, async () => { if (await hcIzinBak()) git('canli'); else { bildir('İzin henüz açık değil'); b.disabled = false; } });
     else if ((b = el('[data-yeniden]'))) is(b, async () => { if (hcBagli()) await hcSenkron(); await telSenkron(); ciz(); });
+    else if (el('[data-elle-gir]')) import('./elleGir.js').then((m) => m.elleGirAc());
     else if (el('[data-hc-ac]')) import('./hcEkran.js').then((m) => m.hcAc());
   });
   // Web: saat verisi yok; seçim yine görünür, seçince ne gerektiği yazar
