@@ -9,8 +9,8 @@ let t, js; before(async () => { if (atla) return; t = await tarayiciAc({ genisli
 const dok = (type, l = []) => t.cdp('Input.dispatchTouchEvent', { type, touchPoints: l.map(([x, y], id) => ({ x, y, id })) });
 const cek = async (a, b, n = 8) => { await dok('touchStart', a); for (let i = 1; i <= n; i++) { await dok('touchMove', a.map((p, j) => [p[0] + ((b[j][0] - p[0]) * i) / n, p[1] + ((b[j][1] - p[1]) * i) / n])); await bekle(16); } await bekle(120); await dok('touchEnd'); await bekle(500); };
 const pin = (k) => js(`const r = document.querySelector('.tt-pin[data-durak="${k}"] span')?.getBoundingClientRect(); return r ? [r.left + r.width / 2, r.top + r.height / 2] : null;`);
-const nokta = () => js("const r = document.querySelector('.tt-g-zemin .tt-sen').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2];");
-const olcek = () => js("const s = document.querySelector('.tt-g-zemin .tt-h'); return s.viewBox.baseVal.width / s.getBoundingClientRect().width;");
+const nokta = () => js("const r = document.querySelector('.tt-gezinti .tt-sen').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2];");
+const olcek = () => js("const s = document.querySelector('.tt-g-zemin.on .tt-h'); return s.viewBox.baseVal.width / s.getBoundingClientRect().width;");
 const dokun = async (p) => { await dok('touchStart', [p]); await bekle(40); await dok('touchEnd'); await bekle(700); };
 const ac = async (ek = '') => { await t.git('/?k=1#/daha'); await profilYukle(js, 'demo', 'koyu');
   await js(`const { store, anahtar } = await import('/js/store.js'); const r = await import('/js/turkiyeRota.js'); store.guncelle((s) => { delete s.turkiye; s.gunler[anahtar()].adim = 1369; r.yolaCik(s, 'agri', anahtar()); s.turkiye.bekleyen = []; ${ek} }); return 1;`);

@@ -42,21 +42,37 @@ const GOL = [[42.9, 38.65, 46, 26, -18], [33.38, 38.76, 20, 40, 18, 'tuz'], [31.
 const dag = (x, y, s) => `<g transform="translate(${n0(x)} ${n0(y)}) scale(${s.toFixed(2)})" class="tt-dag"><path class="a" d="M-10 0L0-13L10 0Z"/><path class="b" d="M0-13L10 0H2L3.500-5Z"/><path class="k" d="M0-13L-3.400-8.600L-1.200-9.400L.6-7.800L2.400-9.200L3.400-8.600Z"/></g>`;
 const agac = (x, y, s) => `<g transform="translate(${n0(x)} ${n0(y)}) scale(${s.toFixed(2)})" class="tt-agac"><path class="a" d="M-3.600 0L0-6.500L3.600 0ZM-2.700-4L0-11L2.700-4Z"/><path class="b" d="M0 0V-11L2.700-4H1.500L3.600 0Z"/></g>`;
 
+// Bulunulan yerin işareti (çapı 48 birim)
+export const SEN = `<circle class="hale" r="24"/><circle class="hale" r="16"/><circle r="11.500" fill="#fff"/><circle r="8.800" fill="#1FA866"/><g fill="#fff"><ellipse cx="-2.100" cy="-1.400" rx="1.600" ry="2.600" transform="rotate(-8)"/><circle cx="-2.400" cy="2.800" r="1.200"/><ellipse cx="2.100" cy=".4" rx="1.600" ry="2.600" transform="rotate(8)"/><circle cx="2.100" cy="4.400" r="1.200"/></g>`;
+/* Zemin: kıyı parıltısı, gölge, illerin yanı ve yüzü; geçilen iller biraz yukarıda durur. Kalınlıklar yakınlığa (u) bağlıdır: gezilen
+   haritada zemin bir kez kurulur, zeminAyarla yalnız kalınlıkları ve kaymaları değiştirir (yollar yeniden okunmaz). */
+const KIYI = [20, 12, 6], kenar = (l) => Object.entries(Object.groupBy ? Object.groupBy(l, (i) => i.b) : l.reduce((m, i) => { (m[i.b] ??= []).push(i); return m; }, {})).map(([b, q]) => `<path class="yan b-${b}" d="${q.map((i) => i.d).join('')}"/>`).join('');
+const kayma = (u, kal) => { const h = kal * u, k = 3.4 * u; return { golge: h * 2.1, kapali: [3, 2, 1].map((j) => (h * j) / 3), acik: [3, 2, 1].map((j) => -k + ((h + k) * j) / 3), yuz: -k }; };
+export function zeminIc(kapali, acik, u, kal) {
+  const q = kayma(u, kal), t = (y) => `transform="translate(0 ${n0(y)})"`, butun = [...kapali, ...acik].map((i) => i.d).join(''), yuz = (l, s) => l.map((i) => `<path class="yuz${s} b-${i.b}" data-il="${i.plaka}" d="${i.d}"/>`).join('');
+  const kat = (l, w, ys, y, s) => (l.length ? `<g data-z="${s ? 'acik' : 'kapali'}" stroke-width="${n0(w * u)}">${ys.map((x) => `<g ${t(x)}>${kenar(l)}</g>`).join('')}<g${y ? ` ${t(y)}` : ''}>${yuz(l, s)}</g></g>` : '');
+  return `<g data-z="kiyi">${KIYI.map((w, i) => `<path class="tt-kiyi k${i}" d="${butun}" stroke-width="${n0(w * 2 * u)}"/>`).join('')}<path class="tt-golge" d="${butun}" ${t(q.golge)}/></g>` + kat(kapali, 0.9, q.kapali, 0, '') + kat(acik, 1.2, q.acik, q.yuz, ' gecti');
+}
+export function zeminAyarla(el, u, kal = 5) {
+  const q = kayma(u, kal), t = (e, y) => e.setAttribute('transform', `translate(0 ${y.toFixed(1)})`);
+  for (const g of el.children) {
+    if (g.dataset.z === 'kiyi') KIYI.forEach((w, i) => g.children[i].setAttribute('stroke-width', (w * 2 * u).toFixed(1))), t(g.children[3], q.golge);
+    else { const a = g.dataset.z === 'acik'; g.setAttribute('stroke-width', ((a ? 1.2 : 0.9) * u).toFixed(1)); q[g.dataset.z].forEach((y, i) => t(g.children[i], y)); if (a) t(g.children[3], q.yuz); }
+  }
+}
+
 /**
  * @param {{ pencere: number[], en: number (ekrandaki genişlik, px), gecilen: Set<number>, yol?: object, km?: number, iller?: number[],
  *   adlar?: 'hepsi'|'sigan'|'', sus?: boolean, kal?: number, etiket: string }} o
  * gorunen: gezilen haritada (js/turkiyeGezinti.js) ekranda görünen pencere; çizim ondan geniştir, resimler önce buraya sığdırılır.
+ * bolum: { ust, adlar } döner; zemin (iller) olmadan yol ile süs ve ayrıca il adları (gezilen haritada zemin durur, yalnız bunlar yenilenir).
  * yerlesim: verilirse durak resimleri çizilmez, yerleri bu listeye yazılır (gezilen haritada resimler düğmedir). engel: ekranda dolu kutular.
  */
-export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new Set(), yol = null, km = 0, iller = null, adlar = 'sigan', sus = true, kal = 5, etiket = '', sinif = '', sonraki = null, gorunen = null, yerlesim = null, engel = [] }) {
+export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new Set(), yol = null, km = 0, iller = null, adlar = 'sigan', sus = true, kal = 5, etiket = '', sinif = '', sonraki = null, gorunen = null, yerlesim = null, engel = [], bolum = false }) {
   const u = pw / en; // bir ekran pikseli kaç harita birimi
   const hepsi = Object.values(IL).filter((i) => (!iller || iller.includes(i.plaka)) && i.x > px - 420 && i.x < px + pw + 420 && i.y > py - 320 && i.y < py + ph + 320);
-  const acik = hepsi.filter((i) => gecilen.has(i.plaka)), kapali = hepsi.filter((i) => !gecilen.has(i.plaka)), h = kal * u, k = 3.4 * u, D = [];
-  const butun = hepsi.map((i) => i.d).join('');
-  const yan = (l, ust, alt) => [3, 2, 1].map((j) => l.map((i) => `<path class="yan b-${i.b}" d="${i.d}" transform="translate(0 ${n0(ust + ((alt - ust) * j) / 3)})"/>`).join('')).join('');
-  let o = [20, 12, 6].map((w, i) => `<path class="tt-kiyi k${i}" d="${butun}" stroke-width="${n0(w * 2 * u)}"/>`).join('') + `<path class="tt-golge" d="${butun}" transform="translate(0 ${n0(h * 2.1)})"/>`;
-  o += `<g stroke-width="${n0(0.9 * u)}">${yan(kapali, 0, h)}${kapali.map((i) => `<path class="yuz b-${i.b}" data-il="${i.plaka}" d="${i.d}"/>`).join('')}</g>`;
-  if (acik.length) o += `<g stroke-width="${n0(1.2 * u)}">${yan(acik, -k, h)}${acik.map((i) => `<path class="yuz gecti b-${i.b}" data-il="${i.plaka}" d="${i.d}" transform="translate(0 ${n0(-k)})"/>`).join('')}</g>`;
+  const acik = hepsi.filter((i) => gecilen.has(i.plaka)), kapali = hepsi.filter((i) => !gecilen.has(i.plaka)), k = 3.4 * u, D = [];
+  let o = bolum ? '' : zeminIc(kapali, acik, u, kal);
   const icinde = ([x, y], p = 0) => x > px - p && x < px + pw + p && y > py - p && y < py + ph + p;
   const yolNokta = yol ? egri(yol) : [], uzak = (x, y, m) => yolNokta.every((q) => (q[0] - x) ** 2 + (q[1] - y) ** 2 > m * m);
   const yukari = (x, y) => { const i = acik.find((a) => Math.hypot(a.x - x, a.y - y) < 130); return i ? -k : 0; };
@@ -120,7 +136,7 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
     o += sekil.sort((a, b) => a[1] - b[1]).map((q) => q[2]()).join('');
     const bl = nokta(34.95, 39.0); if (!iller && icinde(bl) && bos(bl[0], bl[1], 10 * u) && u < 7) o += `<g transform="translate(${n0(bl[0])} ${n0(bl[1])}) scale(${u.toFixed(2)})">${balon(D, 0, 0, 12, ['#FFF3DC', '#FF6B4A', '#FFC145'])}</g>`;
   }
-  o += adYazi;
+  if (!bolum) o += adYazi;
   if (yol) {
     const sim = kmYeri(yol, km), e = egri(yol), gec = [...e.filter((q) => q[2] < km), sim], kal2 = [sim, ...e.filter((q) => q[2] > km)];
     o += `<path class="tt-yol-kalan" d="${cizgi(kal2)}" stroke-width="${(3 * u).toFixed(1)}" stroke-dasharray="${(0.1 * u).toFixed(1)} ${(8 * u).toFixed(1)}"/>`;
@@ -132,8 +148,9 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
       D.push(`<clipPath id="${id}"><circle cx="${n0(q.cx)}" cy="${n0(q.cy)}" r="${n0(q.r)}"/></clipPath>`);
       o += `<g class="tt-resim${g ? ' gecti' : ''}"><circle class="cerceve" cx="${n0(q.cx)}" cy="${n0(q.cy)}" r="${n0(q.r + 2.4 * u)}"/><g clip-path="url(#${id})">${sahneKesit(durak(q.k), q.cx - q.r, q.cy - q.r, q.r * 2, q.r * 2)}</g>${g ? `<g transform="translate(${n0(q.cx + q.r * 0.74)} ${n0(q.cy + q.r * 0.74)}) scale(${u.toFixed(2)})"><circle r="7" fill="#fff"/><circle r="5.6" fill="#22A565"/><path d="M-2.400 0l1.800 1.900l3.200-3.600" stroke="#fff" stroke-width="1.500" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>` : `<circle class="perde" cx="${n0(q.cx)}" cy="${n0(q.cy)}" r="${n0(q.r)}"/>`}<text class="tt-durak-ad" x="${n0(q.cx)}" y="${n0(q.ustte ? q.cy - q.r - 7 * u : q.cy + q.r + 15 * u)}" font-size="${(12 * u).toFixed(1)}" stroke-width="${(3.4 * u).toFixed(1)}">${esc(q.ad)}</text></g>`;
     }
-    o += `<g class="tt-sen" transform="translate(${n0(sim[0])} ${n0(sim[1])}) scale(${u.toFixed(2)})"><circle class="hale" r="24"/><circle class="hale" r="16"/><circle r="11.500" fill="#fff"/><circle r="8.800" fill="#1FA866"/><g fill="#fff"><ellipse cx="-2.100" cy="-1.400" rx="1.600" ry="2.600" transform="rotate(-8)"/><circle cx="-2.400" cy="2.800" r="1.200"/><ellipse cx="2.100" cy=".4" rx="1.600" ry="2.600" transform="rotate(8)"/><circle cx="2.100" cy="4.400" r="1.200"/></g></g>`;
+    if (!bolum) o += `<g class="tt-sen" transform="translate(${n0(sim[0])} ${n0(sim[1])}) scale(${u.toFixed(2)})">${SEN}</g>`;
   }
+  if (bolum) return { ust: `<defs>${D.join('')}</defs>${o}`, adlar: adYazi };
   return `<svg class="tt-h ${sinif}" viewBox="${n0(px)} ${n0(py)} ${n0(pw)} ${n0(ph)}" preserveAspectRatio="xMidYMid meet" ${etiket ? `role="img" aria-label="${esc(etiket)}"` : 'aria-hidden="true"'}><defs>${D.join('')}</defs>${o}</svg>`;
 }
 // Yolu sığdıran pencere: ekran oranında (en × boy px)

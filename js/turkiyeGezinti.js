@@ -1,17 +1,22 @@
 // Türkiye turunun gezilen haritası: parmakla her yöne kayar, iki parmakla (ya da çift dokunuşla, düğmeyle, klavyeyle) yakınlaşır.
-// Harita SVG'si ekrandan geniş çizilir; hareket sırasında yalnız kaydırılıp büyütülür, parmak kalkınca o yakınlıkta yeniden çizilir.
+// Akıcılık: hareket sırasında hiçbir şey yeniden çizilmez, katmanlar ekran kartında kayar. Altta bütün ülkenin sade zemini durur (kenardan
+// boşluk görünmez); üstte ayrıntılı iki zemin vardır: hareket durunca arkadaki yeni yakınlığa göre hazırlanır ve öndekinin üstüne yumuşakça gelir.
 // Durak resimleri düğmedir: boyları sabit kalır, dokununca onResim(plaka, kutu) çağrılır. Renkler css/turkiyeGezinti.css ve css/turkiye.css.
-import { esc, ikon, azHareket, titret } from './ui.js';
+import { ikon, azHareket, titret } from './ui.js';
 import { durak } from './turkiyeRota.js';
 import { sahne } from './turkiyeCizim.js';
-import { haritaSvg, yolPenceresi, kmYeri } from './turkiyeHarita.js';
+import { haritaSvg, yolPenceresi, kmYeri, zeminIc, zeminAyarla, SEN } from './turkiyeHarita.js';
 import { HARITA, IL } from './turkiyeIller.js';
 
 const iller = Object.values(IL);
-const PAY = 0.5, U_EN_YAKIN = 1.25, ESIK = 7, CIFT = 260;
-// Küçük yuvarlak resimler <img> olarak konur ve bir kez üretilir: her kaymada sahnenin parçaları yeniden çizilmez
-const adres = new Map();
+const PAY = 0.5, U_EN_YAKIN = 1.25, ESIK = 7, CIFT = 260, KAL = 5, SOL = 200, SUZUL = 290;
+// Küçük yuvarlak resimler <img> olarak konur, bir kez üretilir ve boş anlarda sırayla açılır: toplu açılış haritayı takmasın
+const adres = new Map(), acilan = new Set(), kuyruk = [];
 export const kucukResim = (k) => { if (!adres.has(k)) adres.set(k, `data:image/svg+xml,${encodeURIComponent(sahne(durak(k), 'yuvarlak').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" '))}`); return adres.get(k); };
+const bosta = (f, en = 400) => (globalThis.requestIdleCallback ? requestIdleCallback(f, { timeout: en }) : setTimeout(f, 30));
+let acan = false;
+const resimAc = () => { const q = kuyruk.shift(); if (!q) { acan = false; return; } acan = true; const { img, k } = q; const son = () => { acilan.add(k); img.classList.add('geldi'); bosta(resimAc); }; img.onload = img.onerror = son; img.src = kucukResim(k); };
+const resimIste = (img, k) => { if (acilan.has(k)) { img.src = kucukResim(k); img.className = 'geldi hemen'; return; } kuyruk.push({ img, k }); if (!acan) { acan = true; bosta(resimAc, 80); } };
 const sinirla = (x, a, b) => Math.min(b, Math.max(a, x));
 const YERIM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.500"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3"/><circle cx="12" cy="12" r="1.600" fill="currentColor"/></svg>';
 
@@ -21,98 +26,144 @@ const YERIM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
  */
 export function gezintiKur(kutu, { durum, onResim }) {
   kutu.classList.add('tt-gezinti');
-  kutu.innerHTML = `<div class="tt-g-alan" tabindex="0" role="group" data-alan><div class="tt-g-zemin" data-zemin></div><div class="tt-g-pinler" data-pinler></div></div>
+  kutu.innerHTML = `<div class="tt-g-alan" tabindex="0" role="group" data-alan><div class="tt-g-dunya"></div>${'<div class="tt-g-zemin"><svg class="tt-h" aria-hidden="true"><g></g><g></g></svg><svg class="tt-h tt-g-ad" aria-hidden="true"></svg></div>'.repeat(2)}<div class="tt-g-pinler" data-pinler></div></div>
     <div class="tt-g-dugmeler"><button type="button" data-yerim aria-label="Bulunduğun yere dön" disabled>${YERIM}</button><span><button type="button" data-yakin aria-label="Yakınlaştır">${ikon('arti')}</button><button type="button" data-uzak aria-label="Uzaklaştır">${ikon('eksi')}</button></span></div>`;
-  const alan = kutu.querySelector('[data-alan]'), zemin = kutu.querySelector('[data-zemin]'), pinler = kutu.querySelector('[data-pinler]'), yerim = kutu.querySelector('[data-yerim]');
-  let W = 0, H = 0, v = null, cizili = null, d = null, kare = 0, bekci = 0, anim = 0, bitti = false;
-  const pin = new Map();
+  const alan = kutu.querySelector('[data-alan]'), dunya = kutu.querySelector('.tt-g-dunya'), pinler = kutu.querySelector('[data-pinler]'), yerim = kutu.querySelector('[data-yerim]'), yakin = kutu.querySelector('[data-yakin]'), uzak = kutu.querySelector('[data-uzak]');
+  const zemin = [...kutu.querySelectorAll('.tt-g-zemin')].map((el) => ({ el, kara: el.firstChild.firstChild, ust: el.firstChild.lastChild, ad: el.lastChild, v: null })); // v: çizildiği görünüm
+  let on = null, gecilenler = '', pv = null, soluyor = 0, adGizli = false, kirli = false, evi = null;
+  let W = 0, H = 0, v = null, d = null, kare = 0, bekci = 0, anim = 0, bitti = false;
+  const pin = new Map(), sen = { el: Object.assign(document.createElement('i'), { className: 'tt-g-sen', innerHTML: `<svg class="tt-h" viewBox="-24 -24 48 48" aria-hidden="true"><g class="tt-sen">${SEN}</g></svg>` }) }; pinler.append(sen.el);
   // Baştaki görünüm: yakınlık yolun boyuna göre, ortada bulunulan yer (alt kenar karta karıştığı için biraz yukarıda)
   const yolYeri = () => { const u = yolPenceresi(d.yol, W, H)[2] / W, [x, y] = kmYeri(d.yol, d.km); return { x, y: y + 34 * u, u }; };
   const uEnUzak = () => Math.max((HARITA.w + 120) / W, (HARITA.h + 60) / H, yolYeri().u); // bütün Türkiye
-  // Ekranda her zaman bir il kalsın: denize ya da sınırın dışına kaçan görünüm en yakın ilin çevresine çekilir
-  const karada = (q) => {
-    let en = q, m = Infinity;
+  // Ülke ekrandan taşmasın: yakınken kıyıların biraz dışına çıkılır, bütün Türkiye görününce harita ortada durur
+  const sinirda = (q) => {
+    const son = uEnUzak(), u = sinirla(q.u, U_EN_YAKIN, son), k = 1 - u / son, y = yolYeri(), m = sinirla((son - u) / Math.max(1e-6, son - y.u), 0, 1); // m: yolun görünümü (kıyı yolu) her zaman sınırın içinde
+    const px = Math.max(0, HARITA.w / 2 + 60 - W * u * (0.5 - 0.44 * k), Math.abs(y.x - HARITA.w / 2) * m), py = Math.max(0, HARITA.h / 2 + 40 - H * u * (0.5 - 0.62 * k), Math.abs(y.y - HARITA.h / 2) * m);
+    return { u, x: sinirla(q.x, HARITA.w / 2 - px, HARITA.w / 2 + px), y: sinirla(q.y, HARITA.h / 2 - py, HARITA.h / 2 + py) };
+  };
+  // Durulan yerde her zaman bir il olsun: denize kaçan görünüm en yakın ilin çevresine çekilir (parmak kalkınca, yumuşakça)
+  const duzelt = (z) => {
+    const q = sinirda(z); let en = q, m = Infinity;
     for (const i of iller) { const a = Math.max(W * q.u * 0.3, i.en * 0.5), b = Math.max(H * q.u * 0.24, i.en * 0.4), x = sinirla(q.x, i.ax - a, i.ax + a), y = sinirla(q.y, i.ay - b, i.ay + b), t = Math.hypot(x - q.x, y - q.y); if (t < m) { m = t; en = { u: q.u, x, y }; if (!t) break; } }
     return en;
   };
-  // Ülke ekrandan taşmasın: yakınken kıyıların biraz dışına çıkılır, bütün Türkiye görününce harita ortada durur
-  const duzelt = (q) => { const son = uEnUzak(), u = sinirla(q.u, U_EN_YAKIN, son), k = 1 - u / son, y = yolYeri(), m = sinirla((son - u) / Math.max(1e-6, son - y.u), 0, 1); // m: yolun görünümü (kıyı yolu) her zaman sınırın içinde
-    const px = Math.max(0, HARITA.w / 2 + 60 - W * u * (0.5 - 0.44 * k), Math.abs(y.x - HARITA.w / 2) * m), py = Math.max(0, HARITA.h / 2 + 40 - H * u * (0.5 - 0.62 * k), Math.abs(y.y - HARITA.h / 2) * m);
-    return karada({ u, x: sinirla(q.x, HARITA.w / 2 - px, HARITA.w / 2 + px), y: sinirla(q.y, HARITA.h / 2 - py, HARITA.h / 2 + py) }); };
+  // Parmak sınırı geçince harita lastik gibi direnir, birden durmaz
+  const lastik = (z) => {
+    const en = uEnUzak(), u = z.u < U_EN_YAKIN ? U_EN_YAKIN * (z.u / U_EN_YAKIN) ** 0.3 : z.u > en ? en * (z.u / en) ** 0.3 : z.u, q = sinirda({ ...z, u });
+    const f = (a, b, boy) => { const e = b - a, l = boy * u * 0.4; return a + (Math.sign(e) * l * Math.abs(e)) / (Math.abs(e) + l * 1.6); };
+    return { u, x: f(q.x, z.x, W), y: f(q.y, z.y, H) };
+  };
 
-  const ev = () => duzelt(yolYeri()); // açılış görünümü ve "yerine dön"
+  const ev = () => (evi ??= duzelt(yolYeri())); // açılış görünümü ve "yerine dön"
 
   // ---------- Çizim
-  function ciz() {
+  const cevir = (el, c, u) => { el.style.transform = `translate3d(${((c.x - v.x) / v.u).toFixed(2)}px,${((c.y - v.y) / v.u).toFixed(2)}px,0) scale(${(u / v.u).toFixed(5)})`; };
+  const DU = 3.2, ORTA = { x: HARITA.w / 2, y: HARITA.h / 2 };
+  function dunyaKur() { // değişmeyen parçalar: yalnız yeni bir ile varılınca
+    const a = iller.filter((i) => d.gecilen.has(i.plaka)), k = iller.filter((i) => !d.gecilen.has(i.plaka)), id = a.map((i) => i.plaka).join();
+    if (id === gecilenler && dunya.firstChild) return false;
+    gecilenler = id; const en = HARITA.w / DU, boy = HARITA.h / DU;
+    dunya.style.cssText = `width:${en}px;height:${boy}px;left:${(W - en) / 2}px;top:${(H - boy) / 2}px`;
+    dunya.innerHTML = `<svg class="tt-h" viewBox="0 0 ${HARITA.w} ${HARITA.h}" aria-hidden="true"><g stroke-width="1.5">${iller.map((i) => `<path class="yuz${d.gecilen.has(i.plaka) ? ' gecti' : ''} b-${i.b}" d="${i.d}"/>`).join('')}</g></svg>`;
+    for (const z of zemin) { z.kara.innerHTML = zeminIc(k, a, 3, KAL); z.v = null; z.el.style.visibility = 'hidden'; }
+    return true;
+  }
+  const adlariGoster = (e) => { if (adGizli === !e) return; adGizli = !e; if (on) on.ad.style.opacity = e ? 1 : 0; pinler.classList.toggle('seyrek', !e && v.u > on.v.u * 1.35); };
+  function ciz({ hemen = false } = {}) {
     clearTimeout(bekci); bekci = 0;
-    const en = W * (1 + 2 * PAY), boy = H * (1 + 2 * PAY), l = [], u = v.u;
-    const gorunen = [v.x - (W * u) / 2, v.y - (H * u) / 2, W * u, H * u];
-    zemin.innerHTML = haritaSvg({ pencere: [v.x - (en * u) / 2, v.y - (boy * u) / 2, en * u, boy * u], en, gecilen: d.gecilen, yol: d.yol, km: d.km, sonraki: d.sonraki?.k, gorunen, yerlesim: l,
-      engel: [[gorunen[0] + gorunen[2] - 60 * u, gorunen[1] + gorunen[3] - 182 * u, 60 * u, 182 * u]] });
-    cizili = { ...v };
-    zemin.style.cssText = `width:${en}px;height:${boy}px;left:${(W - en) / 2}px;top:${(H - boy) / 2}px`;
-    // Resimler: aynı durağın düğmesi durur, yalnız yeri değişir
-    const kalan = new Set(pin.keys());
+    if (soluyor && !hemen) { bekci = setTimeout(ciz, 90); return; }
+    if (dunyaKur()) on = null;
+    kirli = false;
+    const en = W * (1 + 2 * PAY), boy = H * (1 + 2 * PAY), l = [], u = v.u, bas = !on || hemen, z = zemin.find((q) => q !== on);
+    const gorunen = [v.x - (W * u) / 2, v.y - (H * u) / 2, W * u, H * u], vb = [v.x - (en * u) / 2, v.y - (boy * u) / 2, en * u, boy * u];
+    const { ust, adlar } = haritaSvg({ bolum: true, pencere: vb, en, gecilen: d.gecilen, yol: d.yol, km: d.km, sonraki: d.sonraki?.k, gorunen, yerlesim: l, engel: [[gorunen[0] + gorunen[2] - 60 * u, gorunen[1] + gorunen[3] - 182 * u, 60 * u, 182 * u]] });
+    z.v = { ...v }; const st = z.el.style;
+    st.transition = 'none'; st.opacity = bas ? 1 : 0; st.zIndex = 2; st.visibility = 'visible'; st.width = `${en}px`; st.height = `${boy}px`; st.left = `${(W - en) / 2}px`; st.top = `${(H - boy) / 2}px`;
+    for (const e of z.el.children) e.setAttribute('viewBox', vb.map((x) => x.toFixed(1)).join(' '));
+    zeminAyarla(z.kara, u, KAL); z.ust.innerHTML = ust; z.ad.innerHTML = adlar; z.ad.style.opacity = 1;
+    const eski = on; on = z; adGizli = false; pinler.classList.remove('seyrek');
+    for (const q of zemin) q.el.classList.toggle('on', q === on);
+    pinleriKur(l, bas); pv = null; uygula();
+    clearTimeout(soluyor); soluyor = 0;
+    if (!eski) return;
+    eski.el.style.zIndex = 1;
+    if (bas) { eski.el.style.visibility = 'hidden'; return; }
+    // Yeni zemin eskinin üstüne gelir; ikisi birlikte kaydığı için parmak beklemez
+    soluyor = setTimeout(() => { soluyor = 0; if (!bitti) eski.el.style.visibility = 'hidden'; }, SOL + 60);
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (!bitti && on === z) { st.transition = `opacity ${SOL}ms linear`; st.opacity = 1; } }));
+  }
+  // Resimler: aynı durağın düğmesi durur, yeri değişince yumuşakça kayar; yeni gelen belirir, giden söner
+  function pinleriKur(l, bas) {
+    const kalan = new Set([...pin.values()].filter((p) => p.q).map((p) => p.id));
     for (const q of l) {
       const id = String(q.k); kalan.delete(id);
-      let p = pin.get(id);
+      let p = pin.get(id); const yeni = !p?.q;
       if (!p) {
-        const el = document.createElement('button'); el.type = 'button'; el.className = 'tt-pin'; el.dataset.durak = id;
-        el.innerHTML = `<i class="bag"></i><span><img alt="" decoding="async" draggable="false" src="${kucukResim(q.k)}"></span><em></em><b>${ikon('tamam')}</b>`;
-        pinler.append(el); p = { el }; pin.set(id, p);
+        const el = document.createElement('button'); el.type = 'button'; el.dataset.durak = id;
+        el.innerHTML = `<i class="bag"></i><i class="ic"><span><img alt="" decoding="async" draggable="false"></span><em></em><b>${ikon('tamam')}</b></i>`;
+        p = { el, id }; pin.set(id, p); resimIste(el.querySelector('img'), q.k);
       }
-      p.q = q; p.el.className = `tt-pin${q.gecti ? ' gecti' : ''}${q.diger ? ' diger' : ''}${q.ustte ? ' ustte' : ''}`;
-      p.el.querySelector('em').textContent = q.ad; p.el.setAttribute('aria-label', `${q.ad}, ${q.gecti ? 'geldin' : 'henüz gelmedin'}, resmi aç`);
-      p.el.style.setProperty('--r', `${q.r.toFixed(1)}px`); p.el.style.setProperty('--dx', `${q.dx.toFixed(1)}px`); p.el.style.setProperty('--dy', `${q.dy.toFixed(1)}px`);
-      p.el.style.setProperty('--bu', `${Math.hypot(q.dx, q.dy).toFixed(1)}px`); p.el.style.setProperty('--ba', `${Math.atan2(q.dy, q.dx).toFixed(3)}rad`);
+      p.q = q; if (p.el.parentNode !== pinler) pinler.append(p.el);
+      const ad = `tt-pin${q.gecti ? ' gecti' : ''}${q.diger ? ' diger' : ''}${q.ustte ? ' ustte' : ''}`; if (p.el.className !== ad) p.el.className = ad;
+      const im = [q.ad, q.gecti, q.r.toFixed(1), q.dx.toFixed(1), q.dy.toFixed(1)].join();
+      if (p.im !== im) {
+        p.im = im; p.el.querySelector('em').textContent = q.ad; p.el.setAttribute('aria-label', `${q.ad}, ${q.gecti ? 'geldin' : 'henüz gelmedin'}, resmi aç`);
+        const s = p.el.style;
+        s.setProperty('--r', `${q.r.toFixed(1)}px`); s.setProperty('--yer', `translate(${q.dx.toFixed(1)}px,${q.dy.toFixed(1)}px)`); s.setProperty('--bag', `rotate(${Math.atan2(q.dy, q.dx).toFixed(3)}rad) scaleX(${Math.hypot(q.dx, q.dy).toFixed(1)})`);
+      }
+      if (yeni && !bas && !azHareket()) p.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SOL, easing: 'ease-out' });
     }
-    for (const id of kalan) { const p = pin.get(id); p.el.remove(); pin.delete(id); }
+    for (const id of kalan) { const p = pin.get(id); pinYaz(p); p.q = null; p.im = ''; if (bas || azHareket()) p.el.remove(); else p.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SOL * 0.7, fill: 'forwards' }).finished.then((a) => { a.cancel(); if (!p.q) p.el.remove(); }).catch(() => {}); }
     // Klavye sırası: yolun durakları sırasıyla, sonra ötekiler
-    const sira = [...d.yol.d.map(String), ...l.filter((q) => q.diger).map((q) => String(q.k))].filter((k) => pin.has(k));
-    if ([...pinler.children].some((e, i) => e.dataset.durak !== sira[i])) { const o = document.activeElement; for (const k of sira) pinler.append(pin.get(k).el); if (pinler.contains(o)) o.focus({ preventScroll: true }); }
-    uygula();
+    const sira = [...d.yol.d.map(String), ...l.filter((q) => q.diger).map((q) => String(q.k))].filter((k) => pin.get(k)?.q), simdi = [...pinler.children].filter((e) => pin.get(e.dataset.durak)?.q).map((e) => e.dataset.durak);
+    if (simdi.join() !== sira.join()) { const o = document.activeElement; for (const k of sira) pinler.append(pin.get(k).el); if (pinler.contains(o)) o.focus({ preventScroll: true }); }
+    const [x, y] = kmYeri(d.yol, d.km); sen.q = { x, y };
   }
+  const pinYaz = (p) => { p.el.style.transform = `translate3d(${((p.q.x - v.x) / v.u + W / 2).toFixed(2)}px,${((p.q.y - v.y) / v.u + H / 2).toFixed(2)}px,0)`; };
   function uygula() {
     kare = 0;
-    if (bitti || !cizili) return;
-    const s = cizili.u / v.u;
-    zemin.style.transform = `translate3d(${((cizili.x - v.x) / v.u).toFixed(2)}px,${((cizili.y - v.y) / v.u).toFixed(2)}px,0) scale(${s.toFixed(4)})`;
-    for (const { el, q } of pin.values()) el.style.transform = `translate3d(${((q.x - v.x) / v.u + W / 2).toFixed(2)}px,${((q.y - v.y) / v.u + H / 2).toFixed(2)}px,0)`;
+    if (bitti || !on) return;
+    cevir(dunya, ORTA, DU); for (const z of zemin) if (z.v && (z === on || soluyor)) cevir(z.el, z.v, z.v.u);
+    // Yalnız kayarken resimler tek parça taşınır; yakınlık değişirken boyları sabit kalsın diye tek tek
+    if (!pv || Math.abs(pv.u - v.u) > 1e-9) { pv = { ...v }; pinler.style.transform = ''; for (const p of pin.values()) if (p.q) pinYaz(p); pinYaz(sen); }
+    else pinler.style.transform = `translate3d(${((pv.x - v.x) / v.u).toFixed(2)}px,${((pv.y - v.y) / v.u).toFixed(2)}px,0)`;
+    if (Math.abs(Math.log(v.u / on.v.u)) > 0.1) adlariGoster(false);
     const e = ev(), uzakta = Math.hypot(e.x - v.x, e.y - v.y) / v.u > 26 || Math.abs(Math.log(e.u / v.u)) > 0.12;
     if (yerim.disabled === uzakta) yerim.disabled = !uzakta;
-    kutu.querySelector('[data-yakin]').disabled = v.u <= U_EN_YAKIN * 1.01; kutu.querySelector('[data-uzak]').disabled = v.u >= uEnUzak() * 0.99;
+    const a = v.u <= U_EN_YAKIN * 1.01, b = v.u >= uEnUzak() * 0.99; if (yakin.disabled !== a) yakin.disabled = a; if (uzak.disabled !== b) uzak.disabled = b;
   }
-  // Çizilen pay bitmek üzereyse ya da hareket durduysa yeniden çiz
-  const disarida = () => { const s = cizili.u / v.u, k = 0.04; return Math.abs((cizili.x - v.x) / v.u) + W / 2 > (W * (1 + 2 * PAY) * s) / 2 - W * k || Math.abs((cizili.y - v.y) / v.u) + H / 2 > (H * (1 + 2 * PAY) * s) / 2 - H * k; };
-  function git(q, { hemen = false } = {}) {
-    v = duzelt(q);
-    if (!cizili || hemen) { ciz(); return; }
-    if (!kare) kare = requestAnimationFrame(() => { if (!bitti && disarida() && Math.abs(Math.log(cizili.u / v.u)) < 0.7) ciz(); else uygula(); });
-    clearTimeout(bekci); bekci = setTimeout(() => { if (!bitti && !parmak.size && !anim && (cizili.x !== v.x || cizili.y !== v.y || cizili.u !== v.u)) ciz(); }, 140);
-  }
+  const ayni = () => on && !kirli && on.v.x === v.x && on.v.y === v.y && on.v.u === v.u;
+  // Hareket durunca (parmak basılı beklerken de) ayrıntı gelir
+  const durunca = () => { if (bitti || anim) return; if (ayni()) adlariGoster(true); else ciz(); };
+  function git(q) { v = q; if (!kare) kare = requestAnimationFrame(uygula); clearTimeout(bekci); bekci = setTimeout(durunca, 170); }
   const dur = () => { cancelAnimationFrame(anim); anim = 0; };
+  // Tek canlandırma: her karede v'yi yazar, bitince ayrıntı gelir
+  function oynat(f) { dur(); const t0 = performance.now(), adim = (t) => { const [q, son] = f(Math.max(0, t - t0)); anim = son ? 0 : requestAnimationFrame(adim); v = q; uygula(); if (son) { bekci = setTimeout(durunca, 0); } }; clearTimeout(bekci); anim = requestAnimationFrame(adim); }
   function uc(hedef, sure = 420) { // yumuşak geçiş; hareket azaltıldıysa doğrudan
-    dur(); const a = { ...v }, b = duzelt(hedef);
-    if (azHareket()) { git(b, { hemen: true }); return; }
-    const t0 = performance.now(), adim = (t) => {
-      const k = Math.min(1, (t - t0) / sure), e = 1 - (1 - k) ** 3, u = a.u * (b.u / a.u) ** e, m = Math.abs(b.u - a.u) < 1e-6 ? e : (u - a.u) / (b.u - a.u);
-      anim = k < 1 ? requestAnimationFrame(adim) : 0; git({ u, x: a.x + (b.x - a.x) * m, y: a.y + (b.y - a.y) * m }); if (k >= 1) ciz();
-    };
-    anim = requestAnimationFrame(adim);
+    const a = { ...v }, b = duzelt(hedef);
+    if (azHareket()) { dur(); v = b; ciz({ hemen: true }); return; }
+    oynat((t) => { const k = Math.min(1, t / sure), e = 1 - (1 - k) ** 3, u = a.u * (b.u / a.u) ** e, m = Math.abs(b.u - a.u) < 1e-6 ? e : (u - a.u) / (b.u - a.u); return [k < 1 ? { u, x: a.x + (b.x - a.x) * m, y: a.y + (b.y - a.y) * m } : b, k >= 1]; });
+  }
+  // Süzülme: varılacak yer baştan bellidir (sınırın içinde), harita oraya yavaşlayarak gider; sonda sıçrama olmaz
+  function suzul(hx, hy) {
+    const a = { ...v }, b = duzelt({ u: a.u, x: a.x - hx * SUZUL * a.u, y: a.y - hy * SUZUL * a.u }), yol = Math.hypot(b.x - a.x, b.y - a.y) / a.u;
+    if (Math.abs(b.u - a.u) > 1e-6 || yol < 1) { uc(b, 280); return; }
+    oynat((t) => { const k = Math.exp(-t / SUZUL), son = yol * k < 0.4; return [son ? b : { u: b.u, x: b.x + (a.x - b.x) * k, y: b.y + (a.y - b.y) * k }, son]; });
   }
   // Ekrandaki (sx, sy) noktasının altındaki yer yerinde kalsın
-  const yakinlas = (q, u, sx = W / 2, sy = H / 2, ex = sx, ey = sy) => { const uu = sinirla(u, U_EN_YAKIN, uEnUzak()), mx = q.x + (sx - W / 2) * q.u, my = q.y + (sy - H / 2) * q.u; return { u: uu, x: mx - (ex - W / 2) * uu, y: my - (ey - H / 2) * uu }; };
+  const yakinlas = (q, u, sx = W / 2, sy = H / 2, ex = sx, ey = sy, esnek = 1) => { const uu = sinirla(u, U_EN_YAKIN / esnek, uEnUzak() * esnek), mx = q.x + (sx - W / 2) * q.u, my = q.y + (sy - H / 2) * q.u; return { u: uu, x: mx - (ex - W / 2) * uu, y: my - (ey - H / 2) * uu }; };
 
   // ---------- Parmak
   const parmak = new Map();
-  let bas = null, surukle = false, iz = [], yut = false, sonDokunus = 0, dokunus = 0;
-  const yer = (e) => { const r = alan.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  let bas = null, ham = null, alanYeri = null, surukle = false, iz = [], yut = false, sonDokunus = 0, dokunus = 0;
+  const yer = (e) => { const r = parmak.size && alanYeri ? alanYeri : (alanYeri = alan.getBoundingClientRect()); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   const orta = () => { const l = [...parmak.values()]; return l.length > 1 ? { x: (l[0].x + l[1].x) / 2, y: (l[0].y + l[1].y) / 2, m: Math.max(24, Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y)) } : { ...l[0], m: 0 }; };
-  const yenidenBas = () => { bas = { ...orta(), v: { ...v } }; iz = []; };
+  const yenidenBas = () => { bas = { ...orta(), v: { ...(ham || v) } }; iz = []; };
   alan.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button) return;
     if (parmak.size >= 2) return;
-    const oynuyordu = !!anim; dur(); parmak.set(e.pointerId, yer(e));
+    const oynuyordu = !!anim; dur(); if (!parmak.size) ham = null; parmak.set(e.pointerId, yer(e));
     if (parmak.size === 1) { surukle = oynuyordu; yut = oynuyordu; }
     else { surukle = true; for (const id of parmak.keys()) try { alan.setPointerCapture(id); } catch { /* parmak kalkmış */ } }
     yenidenBas();
@@ -121,9 +172,9 @@ export function gezintiKur(kutu, { durum, onResim }) {
     if (!parmak.has(e.pointerId)) return;
     parmak.set(e.pointerId, yer(e)); const o = orta();
     if (!surukle) { if (Math.hypot(o.x - bas.x, o.y - bas.y) < ESIK) return; surukle = true; bas.x = o.x; bas.y = o.y; try { alan.setPointerCapture(e.pointerId); } catch { /* parmak kalkmış */ } }
-    yut = true; alan.classList.add('suruluyor');
-    git(yakinlas(bas.v, o.m && bas.m ? (bas.v.u * bas.m) / o.m : bas.v.u, bas.x, bas.y, o.x, o.y));
-    iz.push({ t: performance.now(), x: o.x, y: o.y }); if (iz.length > 8) iz.shift();
+    yut = true; if (e.pointerType === 'mouse') alan.classList.add('suruluyor'); // imleç devralınır: dokunmada sınıf değişmez, biçimler yeniden hesaplanmaz
+    ham = yakinlas(bas.v, o.m && bas.m ? (bas.v.u * bas.m) / o.m : bas.v.u, bas.x, bas.y, o.x, o.y, 2.5); git(lastik(ham));
+    iz.push({ t: e.timeStamp, x: o.x, y: o.y }); if (iz.length > 8) iz.shift();
   });
   const birak = (e) => {
     if (!parmak.delete(e.pointerId)) return;
@@ -131,12 +182,10 @@ export function gezintiKur(kutu, { durum, onResim }) {
     alan.classList.remove('suruluyor');
     if (!surukle) return;
     setTimeout(() => { if (!parmak.size) yut = false; }, 80); // yalnız bu kaydırmanın ardından gelen dokunuş yutulur
-    const t = performance.now(), l = iz.filter((q) => t - q.t < 90), a = l[0], b = l.at(-1);
+    const l = iz.filter((q) => e.timeStamp - q.t < 90), a = l[0], b = l.at(-1);
     let hx = 0, hy = 0; if (a && b && b.t - a.t > 12) { hx = (b.x - a.x) / (b.t - a.t); hy = (b.y - a.y) / (b.t - a.t); }
-    if (Math.hypot(hx, hy) < 0.18 || azHareket()) { ciz(); return; }
-    // Savrulma: hız yaklaşık yarım saniyede söner
-    let son = t; const kay = (z) => { const dt = Math.min(40, z - son); son = z; const f = Math.exp(-dt / 210); git({ u: v.u, x: v.x - hx * dt * v.u, y: v.y - hy * dt * v.u }); hx *= f; hy *= f; anim = Math.hypot(hx, hy) > 0.025 ? requestAnimationFrame(kay) : 0; if (!anim) ciz(); };
-    anim = requestAnimationFrame(kay);
+    if (Math.hypot(hx, hy) >= 0.12 && !azHareket()) { suzul(hx, hy); return; }
+    const c = duzelt(v); if (Math.hypot(c.x - v.x, c.y - v.y) / v.u > 0.5 || Math.abs(c.u - v.u) > 1e-4) uc(c, 300); else ciz();
   };
   alan.addEventListener('pointerup', birak); alan.addEventListener('pointercancel', birak);
   // Dokunma: resim hemen açılır; ilin üstüne dokununca çift dokunuş (yakınlaşma) beklenir
@@ -150,7 +199,7 @@ export function gezintiKur(kutu, { durum, onResim }) {
     sonDokunus = t; const il = e.target.closest('[data-il]')?.dataset.il;
     if (il) dokunus = setTimeout(() => { if (!bitti) onResim(il, { left: e.clientX - 18, top: e.clientY - 18, width: 36, height: 36 }); }, CIFT);
   });
-  alan.addEventListener('wheel', (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); dur(); const q = yer(e); git(yakinlas(v, v.u * Math.exp(sinirla(e.deltaY, -60, 60) * 0.009), q.x, q.y)); }, { passive: false });
+  alan.addEventListener('wheel', (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); dur(); const q = yer(e); git(duzelt(yakinlas(v, v.u * Math.exp(sinirla(e.deltaY, -60, 60) * 0.009), q.x, q.y))); }, { passive: false });
   alan.addEventListener('keydown', (e) => {
     const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (k) { e.preventDefault(); uc({ u: v.u, x: v.x + k[0] * W * 0.3 * v.u, y: v.y + k[1] * H * 0.3 * v.u }, 220); }
@@ -166,11 +215,12 @@ export function gezintiKur(kutu, { durum, onResim }) {
   function olc() { const r = alan.getBoundingClientRect(); if (!r.width || !r.height) return false; const degisti = Math.abs(r.width - W) > 1 || Math.abs(r.height - H) > 1; W = r.width; H = r.height; return degisti; }
   /** Yeni adım, yeni yol ya da yeni boy: yol değiştiyse baştaki görünüme döner, yoksa bakılan yer korunur */
   function guncelle() {
-    const once = d?.yol.id, basta = !v || yerim.disabled; d = durum(); alan.setAttribute('aria-label', `${d.etiket} Oklarla gez, artı ve eksiyle yakınlaş.`);
+    const once = d?.yol.id, basta = !v || yerim.disabled; d = durum(); evi = null; kirli = true; alan.setAttribute('aria-label', `${d.etiket} Oklarla gez, artı ve eksiyle yakınlaş.`);
     olc(); if (!W) return;
-    dur(); if (basta || once !== d.yol.id) v = ev(); v = duzelt(v); ciz();
+    if (on && once === d.yol.id && (parmak.size || anim)) { bekci ||= setTimeout(durunca, 400); return; } // hareket sürerken harita elden alınmaz, durunca yenilenir
+    dur(); if (basta || once !== d.yol.id) v = ev(); v = duzelt(v); ciz({ hemen: !on || once !== d.yol.id });
   }
-  const goz = new ResizeObserver(() => { if (olc() && d) { v = !v || yerim.disabled ? ev() : v; v = duzelt(v); ciz(); } });
+  const goz = new ResizeObserver(() => { if (olc() && d) { evi = null; v = !v || yerim.disabled ? ev() : v; v = duzelt(v); gecilenler = '-'; ciz({ hemen: true }); } });
   goz.observe(alan); guncelle();
-  return { guncelle, yerineDon: () => uc(ev()), gorunum: () => ({ ...v, W, H }), kapat: () => { bitti = true; goz.disconnect(); dur(); cancelAnimationFrame(kare); clearTimeout(bekci); clearTimeout(dokunus); } };
+  return { guncelle, yerineDon: () => uc(ev()), gorunum: () => ({ ...v, W, H }), resimKutusu: (k) => { const p = pin.get(String(k)); return p?.q ? p.el.querySelector('span').getBoundingClientRect() : null; }, kapat: () => { bitti = true; goz.disconnect(); dur(); cancelAnimationFrame(kare); clearTimeout(bekci); clearTimeout(dokunus); clearTimeout(soluyor); } };
 }

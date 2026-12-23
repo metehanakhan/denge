@@ -68,7 +68,7 @@ function yolIc() {
 }
 function yolAc() {
   const k = kat({ ad: 'Türkiye turu', sinif: 'tt-yolun', sag: `<button type="button" class="tt-dg" data-pasaport aria-label="Pasaportum">${PASAPORT}</button>`, ic: `<div class="tt-kaydir"><div class="tt-harita" data-harita></div><div class="tt-alt" data-ic>${yolIc()}</div></div>`, onKapat: () => birak() });
-  const harita = gezintiKur(k.el.querySelector('[data-harita]'), { durum: haritaDurumu, onResim: (il, kutu) => hikayeAc(il, { kutu }) });
+  const harita = gezintiKur(k.el.querySelector('[data-harita]'), { durum: haritaDurumu, onResim: (il, kutu) => hikayeAc(il, { kutu, nereye: (x) => harita.resimKutusu(x) }) });
   const yenile = () => { k.el.querySelector('[data-ic]').innerHTML = yolIc(); harita.guncelle(); };
   let w = innerWidth; const boyut = () => { if (innerWidth !== w) { w = innerWidth; yenile(); } };
   const birakStore = store.dinle(() => { isle(); yenile(); if (bekleyenler().length && ustteMi(k)) setTimeout(() => varisAkisi({ sonra: yenile }), 500); });
