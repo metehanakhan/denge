@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Türkiye haritası ve hikâyesinin akıcılığı: işlemci yavaşlatılır (zayıf telefon), gerçek dokunma olayları verilir, her hareketin kare araları ölçülür.
-//   node tools/turkiye-akicilik.mjs [--hiz=4,6] [--once=<commit>] [--tur=2] [--iz]  → docs/tasarim/onay/turkiye-akicilik/olcum.txt
+//   node tools/turkiye-akicilik.mjs [--hiz=4,6] [--once=<commit>] [--tur=2] [--iz] [--dolu: 81 il gezilmiş, 81 tabela]  → docs/tasarim/onay/turkiye-akicilik/olcum.txt
 // --once: eski uygulama da aynı makinede, sırayla ölçülür (koşular arasında makine hızı değiştiği için karşılaştırma ancak böyle doğru olur).
 // takılan: 25 ms'den uzun kare arası (60 kare/sn'de en az bir kare atlanır); uzun: 50 ms'den uzun; kayıp: atlanan karelerin süresi.
 import { writeFile, mkdir, mkdtemp } from 'node:fs/promises';
@@ -30,7 +30,7 @@ const dokun = async (p) => { await dok('touchStart', [p]); await bekle(40); awai
 await git('/?k=1#/daha'); await profilYukle(js, 'demo', 'koyu');
 for (const hiz of hizlar) {
   await cdp('Emulation.setCPUThrottlingRate', { rate: 1 });
-  await js("const { store, anahtar } = await import('/js/store.js'); const Z = await import('/js/turkiyeTur.js'); store.guncelle((s) => { delete s.turkiye; s.gunler[anahtar()].adim = 1369; Z.basla(s, 6, anahtar()); Z.isle(s, anahtar()); Z.goruldu(s); s.turkiye.varis = null; s.turkiye.yeni = []; }); return 1;");
+  await js(`const { store, anahtar } = await import('/js/store.js'); const Z = await import('/js/turkiyeTur.js'); store.guncelle((s) => { delete s.turkiye; s.gunler[anahtar()].adim = 1369; Z.basla(s, 6, anahtar()); Z.isle(s, anahtar()); ${process.argv.includes('--dolu') ? 'const T = s.turkiye; T.iz = [Array.from({ length: 81 }, (_, i) => i + 1).filter((p) => p !== 6).concat(6)]; for (const p of T.iz[0]) T.damga[p] = anahtar(); ' : ''}Z.goruldu(s); s.turkiye.varis = null; s.turkiye.yeni = []; }); return 1;`);
   await git(`/?k=${Math.random()}#/daha`); await bekle(500);
   await js("for (const b of document.querySelectorAll('.sayfa [data-kapat]')) b.click(); await (await import('/js/turkiyeEkran.js')).turkiyeAc(); for (const b of document.querySelectorAll('.tt-varis [data-tt-geri]')) b.click(); return 1;"); await bekle(2500);
   await js("window.__o = { l: [], g: [], on: false }; let s = 0; const f = (z) => { if (__o.on) __o.l.push(z - s); s = z; requestAnimationFrame(f); }; requestAnimationFrame(f); new PerformanceObserver((q) => { if (__o.on) for (const e of q.getEntries()) __o.g.push(e.duration); }).observe({ type: 'longtask' }); return 1;");

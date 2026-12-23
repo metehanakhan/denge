@@ -19,7 +19,7 @@
 .tt-gezgin .golge { left: -13px; top: -4.500px; width: 34px; height: 10px; border-radius: 50%; background: radial-gradient(closest-side, rgb(6 12 26 / .5), transparent); }
 .tt-g-iz { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
 /* Dikilen yön tabelası: toprağın altında kalan ucu görünmez */
-.tt-g-tabela { position: absolute; left: 0; top: 0; z-index: 3; width: 0; height: 0; } .tt-g-tabela > span { position: absolute; overflow: hidden; } .tt-g-tabela svg { display: block; }
+.tt-g-tabela { position: absolute; left: 0; top: 0; z-index: 3; width: 0; height: 0; font-style: normal; transform-origin: 0 0; } .tt-g-tabela > span { position: absolute; overflow: hidden; } .tt-g-tabela svg { display: block; }
 .tt-tabela text, .tt-g-tabela text { fill: #5A2E12; font-family: Onest, system-ui, sans-serif; font-weight: 780; text-anchor: middle; }
 /* Yalnız transform ve opacity değişir: hareket sırasında ne yerleşim ne boyama olur */
 .tt-pin { position: absolute; left: 0; top: 0; width: 0; height: 0; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; will-change: transform; transition: opacity .16s linear; }

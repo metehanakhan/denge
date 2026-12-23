@@ -61,7 +61,7 @@ export function ilSecAc({ mod, onSec }) {
   k.el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-il]');
     if (b?.matches('button')) { sec(b.dataset.il); if (secili) $('[data-liste] [aria-pressed="true"]')?.scrollIntoView({ block: 'nearest' }); return; }
-    if (e.target.closest('[data-harita]')) { const m = svg.getScreenCTM(); if (!m) return; const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()), il = ilBul(q.x, q.y); if (il) sec(il); return; }
+    if (e.target.closest('[data-harita]')) { const m = svg.getScreenCTM(); if (!m) return; const t = m.inverse(), il = ilBul(t.a * e.clientX + t.c * e.clientY + t.e, t.b * e.clientX + t.d * e.clientY + t.f); if (il) sec(il); return; }
     if (e.target.closest('[data-basla]') && secili && !bitti) { bitti = true; onSec(secili); k.kapat(); }
   });
   return k;
