@@ -39,7 +39,7 @@
 .bh-bitkiler { --tt-zemin: linear-gradient(180deg, #1F5A4E 0, #143534 36%, #0E1322 80%) !important; }
 :root[data-tema="acik"] .bh-bitkiler { --tt-zemin: linear-gradient(180deg, #BFE8C4 0, #E6F4DC 34%, #F4F5EC 70%) !important; }
 .bh-raf { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
-.bh-raf li { position: relative; display: grid; justify-items: center; gap: 4px; padding: 10px 4px 12px; border-radius: var(--r-3); background: rgb(255 255 255 / .1); font-size: .9375rem; color: var(--metin-guclu); } :root[data-tema="acik"] .bh-raf li { background: #FFFFFF; }
+.bh-raf li { position: relative; display: grid; justify-items: center; gap: 4px; padding: 10px 4px 12px; border-radius: var(--r-3); background: rgb(255 255 255 / .1); font-size: .9375rem; color: var(--metin-guclu); } :root[data-tema="acik"] .bh-raf li { background: linear-gradient(180deg, #D5EED6, #F3FAEC); }
 .bh-raf svg { width: 100%; height: 104px; } .bh-konuk svg { height: 62px; }
 .bh-raf b { font-weight: 640; } .bh-raf li i { position: absolute; top: 8px; right: 8px; min-width: 24px; padding: 2px 6px; border-radius: 12px; background: #17935A; color: #fff; font-style: normal; font-size: .8125rem; font-weight: 700; text-align: center; }
 .bh-raf .golge svg { filter: brightness(0) opacity(.3); } :root:not([data-tema="acik"]) .bh-raf .golge svg { filter: brightness(0) invert(1) opacity(.2); } .bh-raf .golge b { color: var(--metin-2); font-weight: 560; }

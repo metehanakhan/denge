@@ -58,7 +58,7 @@ const ISIK = {
 export const isikSaati = (h) => (h < 5 || h >= 21 ? 'gece' : h < 9 ? 'sabah' : h < 17 ? 'gunduz' : 'aksam');
 // 12 yer: 0–3 ön, 4–7 orta, 8–11 arka
 export const YERLER = [[62, 486, 1.02], [150, 498, 1.06], [236, 490, 1.03], [322, 500, 1.05], [44, 400, 0.84], [138, 406, 0.86], [236, 402, 0.85], [334, 408, 0.86], [62, 318, 0.74], [152, 312, 0.72], [240, 318, 0.74], [328, 312, 0.73]];
-const KONUK_YERI = { kelebek: [206, 366, 1.1], ari: [104, 344, 1], kus: [292, 262, 0.95], kirpi: [196, 540, 1.05], kedi: [352, 554, 0.98] };
+const KONUK_YERI = { kelebek: [206, 366, 1.1], ari: [104, 344, 1], kus: [292, 262, 0.95], kirpi: [196, 540, 1.05], kedi: [338, 556, 0.98] };
 let no = 0;
 /** @param {{ bitkiler: {tur:string,evre:number,i:number}[], konuklar?: string[], isik?: string, buyuyen?: number }} o */
 export function bahceSvg({ bitkiler, konuklar = [], isik = 'gunduz', buyuyen = -1, sinif = '', kesit = '0 0 380 600', oran = 'slice', buyuyenler = new Set() }) {
@@ -85,6 +85,7 @@ export function bahceSvg({ bitkiler, konuklar = [], isik = 'gunduz', buyuyen = -
   if (Q.gece) o += [[70, 380], [180, 350], [300, 430], [120, 520], [260, 540], [344, 340]].map(([x, y], i) => `<circle class="bh-ates" cx="${x}" cy="${y}" r="2.400" fill="#FFF2A0" style="--g:${-i * 0.7}s"/>`).join('');
   return `<svg class="bh-sahne ${sinif}" viewBox="${kesit}" preserveAspectRatio="xMidYMax ${oran}" aria-hidden="true" focusable="false">${o}</svg>`;
 }
-export const konukSvg = (id) => `<svg viewBox="-30 -58 60 64" aria-hidden="true">${KONUKLAR[id]}</svg>`;
+const KONUK_KESIT = { kelebek: '-17 -13 34 24', ari: '-15 -15 30 24', kus: '-26 -20 52 34', kirpi: '-32 -34 64 40', kedi: '-30 -60 60 64' };
+export const konukSvg = (id) => `<svg viewBox="${KONUK_KESIT[id]}" aria-hidden="true">${KONUKLAR[id]}</svg>`;
 export const bitkiSvg = (tur, evre = 4) => `<svg viewBox="-52 -136 104 142" aria-hidden="true">${bitki(tur, evre)}</svg>`;
 export const gokRengi = (isik) => (ISIK[isik] || ISIK.gunduz).gok[0];

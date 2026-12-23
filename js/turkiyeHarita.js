@@ -90,7 +90,7 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
       if (w > i.en * 1.12 && KISA[i.plaka]) { ad = KISA[i.plaka]; w = ad.length * f * 0.56; }
       const sig = w <= i.en * (adlar === 'hepsi' ? 1.5 : 1.12);
       if (!sig && adlar !== 'hepsi') continue;
-      const cak = (yy) => kutular.some((q) => q[0] < i.ax + w / 2 && q[0] + q[2] > i.ax - w / 2 && q[1] < yy + f * 0.4 && q[1] + q[3] > yy - f * 0.8) || yolNokta.some((q) => Math.abs(q[0] - i.ax) < w / 2 + 3 * u && Math.abs(q[1] - yy + f * 0.3) < f * 0.62);
+      const cak = (yy) => [...kutular, ...adKutu].some((q) => q[0] < i.ax + w / 2 && q[0] + q[2] > i.ax - w / 2 && q[1] < yy + f * 0.4 && q[1] + q[3] > yy - f * 0.8) || yolNokta.some((q) => Math.abs(q[0] - i.ax) < w / 2 + 3 * u && Math.abs(q[1] - yy + f * 0.3) < f * 0.62);
       const yy = [0, 1.3, -1.3, 2.3, -2.3].map((q) => y + q * f + f * 0.32).find((q) => !cak(q) && Math.abs(q - y) < i.en * 0.42 + f);
       if (yy == null || i.ax - w / 2 < px || i.ax + w / 2 > px + pw) continue;
       adKutu.push([i.ax - w / 2, yy - f * 0.8, w, f * 1.1]);

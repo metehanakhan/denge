@@ -74,6 +74,7 @@
 .tt-kart:active, .tt-dugme:active, .tt-etap:active, .tt-rota:active, .tt-bolge:active { transform: scale(.985); }
 
 /* Bölgeler */
+.tt-turkiye::after { display: none; }
 .tt-turkiye { height: auto; aspect-ratio: 3656 / 1590; margin: 6px 6px 0; }
 .tt-bolgeler { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .tt-bolge { --b: #FF6B4C; position: relative; min-height: 118px; padding: 14px 16px; border: 0; border-radius: var(--r-3); overflow: hidden; text-align: left; color: var(--metin-guclu); background: linear-gradient(170deg, color-mix(in srgb, var(--b) 40%, #161F3A), color-mix(in srgb, var(--b) 15%, #141A2C)); }
@@ -116,7 +117,7 @@
 /* Pasaport defteri */
 .tt-kat.tt-pasaport { --tt-zemin: linear-gradient(180deg, #2B2A5C 0, #171C38 50%, #0E1322 100%); }
 :root[data-tema="acik"] .tt-kat.tt-pasaport { --tt-zemin: linear-gradient(180deg, #F3C9A8 0, #F7E3CF 42%, #EFF3F1 78%); }
-.tt-defter-yer { position: relative; display: grid; place-items: center; padding: 12px 0 6px; overflow: hidden; }
+.tt-defter-yer { position: relative; display: grid; place-items: center; padding: 12px 0 6px; overflow-x: clip; }
 .tt-defter { --dw: min(86vw, 344px, calc((100dvh - 330px) * .74)); position: relative; width: var(--dw); height: calc(var(--dw) / .74); touch-action: pan-y; user-select: none; -webkit-user-select: none; perspective: 1500px; cursor: grab; }
 .tt-defter:focus-visible { outline: 3px solid var(--nane); outline-offset: 8px; border-radius: 12px; }
 .tt-defter-arka { position: absolute; inset: -5px -7px -9px -5px; border-radius: 9px 20px 20px 9px; background: linear-gradient(90deg, #4C0F1C, #7A1B2C 12%, #6A1626); box-shadow: 0 22px 44px rgb(0 0 0 / .42), 0 4px 10px rgb(0 0 0 / .3); }
