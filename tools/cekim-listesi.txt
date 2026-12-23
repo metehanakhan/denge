@@ -1,3 +1,1 @@
-# GitHub'daki "Denetim" iş akışının çekim adımı bu komutları sırayla koşar (satır başına bir komut)
 node tools/turkiye-harita-cekim.mjs --kare
-node tools/turkiye-cekim.mjs --durak=5,7,16,17,20,29,35,36,38,42,61,63,76,81
