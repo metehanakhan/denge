@@ -19,7 +19,7 @@ const dokun = async (s) => { const r = await yer(s); if (!r) return; await dok('
 const sayfa = () => js(`return document.querySelector('.tt-pasaport [data-ad]')?.textContent || ''`);
 
 await git('/?k=1#/daha'); await profilYukle(js, 'demo', 'koyu');
-for (const hiz of hizlar) {
+for (const hiz of process.argv.includes('--yalniz-iz') ? [] : hizlar) {
   await cdp('Emulation.setCPUThrottlingRate', { rate: 1 });
   // İstanbul, Kocaeli, Sakarya gezildi; bir damga vurulmayı bekliyor
   await js("const { store, anahtar } = await import('/js/store.js'); const r = await import('/js/turkiyeRota.js'); const { GEZI_IL } = await import('/js/turkiyeGeziYer.js'); const b = anahtar(); store.guncelle((s) => { delete s.turkiye; s.gunler[b].adim = 1369; r.yolaCik(s, 'kapadokya', b); const T = s.turkiye; T.damga = { 34: b, 41: b, 54: b, 6: b, 7: b, 49: b }; T.gezi = {}; for (const p of [34, 41, 54, 6, 7, 49]) for (const k of GEZI_IL[p].yerler) T.gezi[k] = b; T.bekleyen = ['34']; T.bekleyenGezi = GEZI_IL[34].yerler.slice(0, 2); }); return 1;");
@@ -48,6 +48,29 @@ for (const hiz of hizlar) {
   await olc('şehir seç, deftere dön', async () => { await dokun('.tt-pasaport [data-tumu], .tt-pasaport [data-icindekiler]'); await bekle(1300); await dokun('.tt-kat:last-of-type [data-il="50"], .tt-kat:last-of-type [data-sayfa]'); await bekle(1800); });
   yaz('TOPLAM'.padEnd(30) + Object.values(T).map((x) => String(x).padStart(9)).join(''));
   await js('history.back(); return 1;'); await bekle(500);
+}
+// --iz: tek hareketin izi; ana iş parçacığında süre neye gidiyor (kendi süresi) ve 25 ms'yi aşan işlerin içi
+if (process.argv.includes('--iz')) {
+  await cdp('Emulation.setCPUThrottlingRate', { rate: 1 }); await git('/?iz=1#/daha'); await bekle(500);
+  await js("for (const b of document.querySelectorAll('.sayfa [data-kapat]')) b.click(); await (await import('/js/turkiyeEkran.js')).turkiyeAc(); return 1;"); await bekle(1500); await js("document.querySelector('[data-pasaport]').click(); return 1;"); await bekle(2500); await js("document.querySelector('.tt-serit-yer [data-il=\"34\"]')?.click(); return 1;"); await bekle(2500);
+  await cdp('Emulation.setCPUThrottlingRate', { rate: 4 }); await bekle(800);
+  const D = await yer('.tt-defter'), isler = { cek: async () => { for (let i = 0; i < 2; i++) { await hareket(cizik(D, 0.9, 0.15), 260); await bekle(800); } }, surgu: async () => { const S = await yer('.tt-pasaport [data-surgu]'); await hareket((o) => [[S.x + 14 + (S.w - 28) * o * 0.8, S.y + S.h / 2]], 900); await bekle(600); } };
+  for (const [ad, f] of Object.entries(isler)) {
+    const olay = []; let bitti; const son = new Promise((ok) => { bitti = ok; }); t.olaylarDinle('Tracing.dataCollected', (x) => olay.push(...(x.value || x.params?.value || []))); t.olaylarDinle('Tracing.tracingComplete', () => bitti());
+    await cdp('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'toplevel', 'blink.user_timing'] } }); await f(); await cdp('Tracing.end'); await Promise.race([son, bekle(15000)]);
+    const adlar = new Map(olay.filter((e) => e.name === 'thread_name').map((e) => [`${e.pid}:${e.tid}`, e.args.name])), kol = new Map();
+    for (const e of olay) if (e.ph === 'X' && e.dur) { const k = `${e.pid}:${e.tid}`; if (!kol.has(k)) kol.set(k, []); kol.get(k).push(e); }
+    yaz(`\nİZ ${ad} (${olay.length} olay)`);
+    for (const [k, l] of kol) {
+      l.sort((a, b) => a.ts - b.ts || b.dur - a.dur); const yigin = [], top = {}, ust = [];
+      for (const e of l) { while (yigin.length && yigin.at(-1).ts + yigin.at(-1).dur <= e.ts) yigin.pop(); e.oz = e.dur; e.ic = {}; if (yigin.length) yigin.at(-1).oz -= e.dur; else ust.push(e); e.kok = yigin[0] || e; yigin.push(e); }
+      for (const e of l) { const a = e.name + (e.name === 'FunctionCall' ? ` ${e.args?.data?.functionName}@${(e.args?.data?.url || '').split('/').pop()}` : ''); top[a] = (top[a] || 0) + e.oz; e.kok.ic[a] = (e.kok.ic[a] || 0) + e.oz; }
+      const toplam = ust.reduce((a, e) => a + e.dur, 0) / 1000; if (toplam < 60) continue;
+      const ilk = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n).map(([a, v]) => `${a} ${(v / 1000).toFixed(1)}`).join(', ');
+      yaz(`${adlar.get(k) || k}: ${toplam.toFixed(0)} ms | ${ilk(top, 14)}`);
+      if (/RendererMain/.test(adlar.get(k) || '')) for (const e of ust.filter((x) => x.dur > 25000).slice(0, 14)) yaz(`   +${((e.ts - ust[0].ts) / 1000).toFixed(0)} ${(e.dur / 1000).toFixed(0)} ms: ${ilk(e.ic, 7)}`);
+    }
+  }
 }
 yaz(`konsol hatası: ${t.hatalar.length}${t.hatalar.length ? ' ' + t.hatalar[0].slice(0, 300) : ''}`);
 await writeFile(join(CIKTI, 'olcum.txt'), satir.join('\n') + '\n');

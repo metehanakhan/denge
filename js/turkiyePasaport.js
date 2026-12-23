@@ -102,7 +102,7 @@ export function defterKur(yer, { damgalar = {}, bekleyen = [], ad = '', toplamKm
   const BOSLAR = () => (boslar ??= [yaprakYap(true), yaprakYap(true)]);
 
   const ne = (i) => (i ? `Sayfa ${i} / ${son}, ${SAYFALAR[i].ad}${SAYFALAR[i].n > 1 ? `, ${SAYFALAR[i].tema}` : ''}` : `Kapak, ${son} sayfa`);
-  const sayiYaz = (i) => { adi.innerHTML = i ? `${i}<i> / ${son}</i>` : `Kapak<i> / ${son}</i>`; };
+  const sayiYaz = (i) => { adi.classList.toggle('kapakta', !i); adi.innerHTML = i ? `${i}<i> / ${son}</i>` : `Kapak<i> / ${son}</i>`; };
   const surguYaz = (i) => { surgu.value = i; surgu.style.setProperty('--o', i / son); surgu.setAttribute('aria-valuetext', ne(i)); };
   function adYaz() {
     sayiYaz(n); surguYaz(n); $('.tt-sayfa-adi').setAttribute('aria-label', `${ne(n)}. Şehir seç`); $('[data-oku]').textContent = ne(n);
@@ -222,7 +222,7 @@ export function defterKur(yer, { damgalar = {}, bekleyen = [], ad = '', toplamKm
   // ---------- Sürgü: çekerken sayının yerinde şehrin adı yazar ve çizgi parmağı izler; sayfa arkadan yetişir (saniyede en çok yedi çizim)
   let surNo = 0, surZaman = 0, adNo = 0;
   const yetis = () => { surNo = 0; if (kapandi || mesgul || vuruyor) return; const i = +surgu.value; if (i === n) return; surZaman = performance.now(); n = i; const o = sayfaKur(i); for (const p of sayfa.values()) p.e.style.zIndex = p === o ? 4 : 1; for (const [x, p] of sayfa) if (x !== i && sayfa.size > 5) { p.e.remove(); sayfa.delete(x); } };
-  surgu.addEventListener('input', () => { if (vuruyor || mesgul) { surguYaz(n); return; } const i = +surgu.value; surguYaz(i); adi.textContent = SAYFALAR[i].ad; adi.classList.add('sehir'); clearTimeout(komsuNo); clearTimeout(adNo); surNo ||= setTimeout(yetis, Math.max(0, 140 - (performance.now() - surZaman))); });
+  surgu.addEventListener('input', () => { if (vuruyor || mesgul) { surguYaz(n); return; } const i = +surgu.value; surguYaz(i); adi.textContent = SAYFALAR[i].ad; adi.className = 'sehir'; clearTimeout(komsuNo); clearTimeout(adNo); surNo ||= setTimeout(yetis, Math.max(0, 140 - (performance.now() - surZaman))); });
   surgu.addEventListener('change', () => { clearTimeout(surNo); yetis(); if (!mesgul) { otur(); titret(6); } adi.textContent = SAYFALAR[n].ad; adNo = setTimeout(() => { adi.classList.remove('sehir'); if (!kapandi) sayiYaz(n); }, 900); });
 
   // ---------- Damgalar kendiliğinden vurulur: sayfa açılır, damga iner, mürekkep halkası, hafif sarsıntı ve titreşim
