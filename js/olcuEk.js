@@ -80,6 +80,7 @@ export function olcuKartlari(s, id, o, l, bugun) {
     const q = KIYAS[id] || { esik: Math.max(k.gecen * .05, .1), yon: ['az', 'fazla'] }, ust = Math.max(k.bu, k.gecen) * 1.12, f = Math.abs(k.fark), fy = o.on ? `${ondalik(f)} puan` : yaz(f), toplam = !KIYAS[id];
     c.push(mebranKart({ baslik: f < q.esik ? 'Bu hafta geçen haftayla aynı düzeyde' : `Bu hafta geçen haftadan ${toplam ? 'günde ' : ''}${fy} ${q.yon[k.fark > 0 ? 1 : 0]}`, satirlar: [[toplam ? 'Bu hafta, günde' : 'Bu hafta', yaz(k.bu), k.bu / ust], [toplam ? 'Geçen hafta, günde' : 'Geçen hafta', yaz(k.gecen), k.gecen / ust, true]], oneri: ONERI[id]?.[0] || '', simge: ONERI[id]?.[1] }));
   }
+  else c.push('<p class="ek-bekle">Haftalık kıyas, iki haftalık kayıtla burada çıkar.</p>');
   const g = KIYAS[id] && id !== 'spo2' && id !== 'kalp' ? gidis(l, bugun) : null;
   if (g) { g.ilk = yuv(g.ilk); g.son = yuv(g.son); g.fark = yuv(g.son - g.ilk); }
   if (g) c.push(kart('Başlangıçtan bu yana', `<div class="ek-gidis"><p><b>${Math.abs(g.fark) < KIYAS[id].esik ? 'Değişmedi' : `${g.fark > 0 ? '+' : '−'}${o.on ? `${ondalik(Math.abs(g.fark))} puan` : yaz(Math.abs(g.fark))}`}</b><span>${yaz(g.ilk)}, şimdi ${yaz(g.son)}</span></p>${gidisCizgi(g.hafta.map((x) => x[1]), g.hafta.map((x) => x[0]))}<div class="ek-tarih" aria-hidden="true"><span>${tarihYaz(g.bas, true)}</span><span>Bugün</span></div></div>`));

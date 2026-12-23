@@ -99,7 +99,7 @@ test('gün içi nabız: 5 dakikalık ortalamalar, en çok ölçümü olan kaynak
 test('ölçü sayfasının alt kartları: yeterli kayıt yoksa çıkmaz, sayılar ekrandakiyle tutar, tempo dakikası ölçümden', async () => {
   const E = await import('../js/olcuEk.js'), { OLCU } = await import('../js/olcuEkran.js'), hv = await import('../js/hcVeri.js'), { yuzde } = await import('../js/uykuGrafik.js');
   const l = (n, f) => Array.from({ length: n }, (_, i) => ({ t: gunEkle(b, i - n + 1), deger: f(n - 1 - i) })), s = { profil: { yas: 40 }, saglikVeri: { nabiz: [], uyku: [] } };
-  assert.equal(E.olcuKartlari(s, 'nabiz', OLCU.nabiz, l(5, () => 64), b), ''); assert.equal(E.haftaKiyas(l(9, () => 64), b), null);
+  assert.ok(!/section/.test(E.olcuKartlari(s, 'nabiz', OLCU.nabiz, l(5, () => 64), b))); assert.equal(E.haftaKiyas(l(9, () => 64), b), null);
   const h = E.olcuKartlari(s, 'nabiz', OLCU.nabiz, l(40, (g) => (g < 7 ? 64.4 : 66.6)), b); assert.match(h, /geçen haftadan 3 atım düşük/); assert.match(h, /−3 atım[\s\S]*67 atım, şimdi 64 atım/); assert.ok(!/NaN|undefined/.test(h));
   assert.match(E.olcuKartlari(s, 'nabiz', OLCU.nabiz, l(40, () => 65), b), /aynı düzeyde[\s\S]*Değişmedi/);
   assert.deepEqual(E.tempo([[0, 60], [10, 80], [20, 100], [30, 140], [200, 60]], [75, 90, 126]), [15, 10, 10, 5], 'ölçümsüz aralık sayılmaz');
