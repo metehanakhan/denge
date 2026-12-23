@@ -38,3 +38,13 @@ test('sohbet: büyük top kaydırınca ve klavye açılınca başlığa geçer, 
   await t.boyut(360, 740, 1); await bekle(300);
   o = await olc(); assert.ok(o.boy > 80 && o.icinde, 'klavye kapanınca: ' + JSON.stringify(o));
 });
+
+test('%130 yazıda köşede duran top düğmenin ve sayının üstünde kalmaz; normal yazıda köşenin yeri değişmez', { skip: atla, timeout: 90000 }, async () => {
+  await t.boyut(412, 915, 1);
+  const olc = async (yazi) => { await git('/?m=' + yazi + '#/bugun'); return js(`${T} document.documentElement.style.fontSize = '${yazi}%'; for (let i = 0; i < 140 && T.T.durum !== 'kose'; i++) await W(100); await W(1800); for (let i = 0; i < 30 && T.T.durum !== 'kose'; i++) await W(100);
+    const m = document.querySelector('.mb-top').getBoundingClientRect(), a = document.querySelector('.alt-menu').getBoundingClientRect(), x = m.x + m.width / 2, y = m.y + m.height / 2;
+    const altta = [...document.querySelectorAll('#icerik button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width >= 20 && r.width <= 220 && r.height >= 20 && r.height <= 76 && r.top < a.top - 4 && Math.hypot(x - Math.max(r.left, Math.min(r.right, x)), y - Math.max(r.top, Math.min(r.bottom, y))) < 26; }).map((e) => e.getAttribute('aria-label') || e.textContent.trim());
+    return { bosluk: Math.round(a.top - m.bottom), altta, durum: T.T.durum };`); };
+  const b = await olc(130); assert.deepEqual(b.altta, [], JSON.stringify(b));
+  const n = await olc(100); assert.ok(Math.abs(n.bosluk - 14) <= 1, JSON.stringify(n));
+});

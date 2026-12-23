@@ -53,8 +53,46 @@ export function kose() {
   const W = document.documentElement.clientWidth, H = innerHeight;
   const menu = document.querySelector('.alt-menu');
   const r = menu && getComputedStyle(menu).display !== 'none' ? menu.getBoundingClientRect() : null;
-  if (!r || !r.height) return { x: W - BOY - 24, y: H - BOY - 24, s: 1 };
-  return { x: Math.min(W - BOY - 18, r.right - BOY - 6), y: r.top - BOY - 14, s: 1 };
+  if (!r || !r.height) return { x: W - BOY - 24, y: H - BOY - 24 - kayma, s: 1 };
+  return { x: Math.min(W - BOY - 18, r.right - BOY - 6), y: r.top - BOY - 14 - kayma, s: 1 };
+}
+// Büyük yazıda köşe (yukarı doğru, px): altta düğme ya da sayı kalıyorsa top aynı kenarda boş yere kadar kayar.
+// Normal yazıda her zaman 0'dır; köşenin yeri değişmez.
+let kayma = 0;
+export const KAYMA_UST = 200;
+/** taban: kaymasız köşe; engeller: düğme ve sayı kutuları. Şimdiki yer hâlâ boşsa korunur (titremesin); yer yoksa 0 */
+export function kaymaBul(taban, engeller, simdiki = 0) {
+  const bos = (k, pay = 2) => !topDegerMi({ ...taban, y: taban.y - k }, engeller, pay);
+  if (bos(0)) return 0; if (simdiki && bos(simdiki, -2)) return simdiki;
+  for (const pay of [2, -2]) for (let k = 4; k <= KAYMA_UST; k += 4) if (bos(k, pay)) return k; // dar yerde kıl payı sığana razı
+  return 0;
+}
+let yaziOlc = null;
+// Yazı telefon ayarından büyütülmüş mü: aynı yazı sayfada ve (ayardan etkilenmeyen) tuvalde ölçülür
+function buyukYazi() {
+  if (yaziOlc && simdi() - yaziOlc.t < 4000) return yaziOlc.b;
+  let b = false;
+  const c = document.createElement('canvas').getContext?.('2d');
+  if (c) {
+    const e = document.createElement('span'); e.textContent = '0000000000'; e.setAttribute('aria-hidden', 'true');
+    e.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font:400 1rem monospace;letter-spacing:0';
+    document.body.append(e); c.font = '400 16px monospace'; b = e.getBoundingClientRect().width / c.measureText(e.textContent).width > 1.1; e.remove();
+  }
+  yaziOlc = { t: simdi(), b }; return b;
+}
+function engelKutulari() {
+  const alt = document.querySelector('.alt-menu')?.getBoundingClientRect?.().top || innerHeight;
+  const l = [...document.querySelectorAll('#icerik :is(button, a[href], input, select, [role="button"])')].map((e) => e.getBoundingClientRect()).filter((r) => r.width >= 20 && r.width <= 220 && r.height >= 20 && r.height <= 76); // kart boyu düğmeler ve su çubuğunun ince bölmeleri sayılmaz
+  return [...l, ...yaziKutulari((t) => /\d/.test(t))].filter((r) => r.top < alt - 4 && r.bottom > 0);
+}
+async function kaymaGuncelle() {
+  if (T.durum !== 'kose' || aktif || basis || T.mesgul || !document.createTreeWalker) return;
+  const eski = kayma; let yeni = 0;
+  if (buyukYazi()) { kayma = 0; const t = kose(); kayma = eski; yeni = kaymaBul(t, engelKutulari(), eski); }
+  if (yeni === eski) return;
+  const n = nesil; kayma = yeni; T.durum = 'donus'; suzmeDur(); dugmeGuncelle();
+  await git([{ ...kose(), e: EGRI.ucus }], 320); if (n !== nesil || T.durum !== 'donus') return;
+  koseyeOtur(); T.durum = 'kose'; suzul(); dugmeGuncelle();
 }
 export const konumu = () => ({ ...konum });
 export function yerlestir(x, y, s) { konum = { x, y, s }; if (top) top.style.transform = `translate(${x}px, ${y}px) scale(${s})`; }
@@ -565,6 +603,7 @@ export function bekci() {
     if (kap.style.opacity || kap.style.transform) { kap.style.opacity = ''; kap.style.transform = ''; is = 'yerlestir'; }
   }
   dugmeGuncelle();
+  kaymaGuncelle();
   return is;
 }
 // Olaylardan gelen denetim: kısa gecikmeyle tek sefer (ardışık resize / visualViewport olayları birleşir)
@@ -734,7 +773,7 @@ function olustur() {
     if (T.durum === 'tur') turKes = true;
     if (T.sohbet || T.durum === 'surukle' || T.durum === 'rehber' || T.durum === 'anlat') return;
     top.classList.add('kayiyor');
-    clearTimeout(kayZaman); kayZaman = setTimeout(() => top.classList.remove('kayiyor'), 320);
+    clearTimeout(kayZaman); kayZaman = setTimeout(() => { top.classList.remove('kayiyor'); bekciZamanla(); }, 320);
   }, { passive: true });
   addEventListener('resize', () => { if (T.durum === 'kose') { const k = kose(); yerlestir(k.x, k.y, 1); dugmeGuncelle(); } bekciZamanla(); });
   // 119/apk-hareket: Android'de görünür alan klavye, dönüş ve sistem çubuklarıyla değişir; uygulamaya dönüşte (WebView
@@ -800,10 +839,10 @@ export const topDegerMi = (h, yazilar, pay = 4) => {
   return yazilar.some((r) => Math.hypot(cx - arala(cx, r.left, r.right), cy - arala(cy, r.top, r.bottom)) < y);
 };
 export const bosYer = (adaylar, yazilar) => adaylar.find((h) => !topDegerMi(h, yazilar)) || null;
-function yaziKutulari() {
+function yaziKutulari(uyar = () => true) {
   const l = [], w = document.createTreeWalker(document.querySelector('#icerik') || document.body, NodeFilter.SHOW_TEXT), a = document.createRange();
   while (w.nextNode()) {
-    if (!w.currentNode.data.trim()) continue;
+    if (!w.currentNode.data.trim() || !uyar(w.currentNode.data)) continue;
     a.selectNodeContents(w.currentNode);
     for (const r of a.getClientRects()) if (r.width > 2 && r.bottom > 0 && r.top < innerHeight) l.push(r);
   }
