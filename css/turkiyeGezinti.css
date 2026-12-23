@@ -1,0 +1,48 @@
+/* Türkiye turu: gezilen harita (js/turkiyeGezinti.js) ve ilin hikâyesi (js/turkiyeHikaye.js). css/turkiye.css'ten sonra, tembel yüklenir. */
+.tt-harita.tt-gezinti { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 74px), transparent); mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 74px), transparent); overflow: hidden; }
+.tt-harita.tt-gezinti::after { display: none; }
+.tt-g-alan { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; outline: none; }
+.tt-g-alan.suruluyor { cursor: grabbing; }
+.tt-g-alan:focus-visible { box-shadow: inset 0 0 0 3px var(--nane); border-radius: 20px; }
+.tt-g-zemin { position: absolute; transform-origin: 50% 50%; will-change: transform; } .tt-g-zemin .tt-h { overflow: hidden; }
+.tt-g-pinler { position: absolute; inset: 0; pointer-events: none; }
+.tt-pin { position: absolute; left: 0; top: 0; width: 0; height: 0; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; will-change: transform; }
+.tt-pin > * { position: absolute; transition: left .22s var(--egri), top .22s var(--egri); }
+.tt-pin .bag { left: 0; top: -.7px; width: var(--bu); height: 1.4px; background: #fff; opacity: .42; transform-origin: 0 50%; transform: rotate(var(--ba)); }
+:root[data-tema="acik"] .tt-pin .bag { background: #2A2118; }
+.tt-pin span { pointer-events: auto; left: calc(var(--dx) - var(--r) - 2.400px); top: calc(var(--dy) - var(--r) - 2.400px); width: calc(var(--r) * 2 + 4.800px); height: calc(var(--r) * 2 + 4.800px); padding: 2.400px; border-radius: 50%; background: #C3CADA; box-shadow: 0 3px 10px rgb(4 10 28 / .42); }
+.tt-pin span::before { content: ""; position: absolute; inset: -8px; border-radius: 50%; } /* parmak için geniş dokunma alanı */
+.tt-pin.gecti span, :root[data-tema="acik"] .tt-pin span { background: #fff; }
+.tt-pin img { display: block; width: 100%; height: 100%; border-radius: 50%; background: #7E93B8; pointer-events: none; }
+.tt-pin em { left: var(--dx); top: calc(var(--dy) + var(--r) + 4px); transform: translateX(-50%); font-style: normal; font-size: .75rem; font-weight: 700; line-height: 1; white-space: nowrap; color: #fff; -webkit-text-stroke: 3.400px #10182C; paint-order: stroke fill; }
+.tt-pin.ustte em { top: calc(var(--dy) - var(--r) - 18px); }
+.tt-pin.diger em { font-size: .6875rem; }
+:root[data-tema="acik"] .tt-pin em { color: #14201B; -webkit-text-stroke-color: #FFFDF6; }
+.tt-pin b { display: none; left: calc(var(--dx) + var(--r) * .74 - 7px); top: calc(var(--dy) + var(--r) * .74 - 7px); width: 14px; height: 14px; border-radius: 50%; border: 1.500px solid #fff; background: #1FA866; color: #fff; } .tt-pin.gecti b { display: grid; place-items: center; } .tt-pin b svg { width: 9px; height: 9px; stroke-width: 3.4; }
+.tt-kat .tt-pin:focus-visible { outline: none; } .tt-pin:focus-visible span { outline: 3px solid var(--nane); outline-offset: 2px; }
+.tt-pin:active span { transform: scale(.93); }
+.tt-g-dugmeler { position: absolute; right: 12px; bottom: 42px; display: grid; gap: 8px; justify-items: end; pointer-events: none; }
+.tt-g-dugmeler span { display: grid; border-radius: 22px; background: rgb(24 38 72 / .78); }
+.tt-g-dugmeler button { pointer-events: auto; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: none; color: #fff; } .tt-g-dugmeler svg { width: 22px; height: 22px; }
+.tt-g-dugmeler span button:disabled { opacity: .36; }
+.tt-g-dugmeler [data-yerim] { background: var(--birincil-zemin); color: var(--birincil-yazi); transition: opacity .2s, transform .2s; } .tt-g-dugmeler [data-yerim]:disabled { opacity: 0; transform: scale(.7); pointer-events: none; }
+:root[data-tema="acik"] .tt-g-dugmeler span { background: rgb(255 255 255 / .9); } :root[data-tema="acik"] .tt-g-dugmeler span button { color: #14201B; }
+
+/* Hikâye: dokunulan resimden açılır, aşağı çekince kapanır */
+.tt-kat.tt-hk { background: var(--tt-alt-renk, #170F2E); color: #fff; opacity: 1; transform: translateY(var(--cek, 0)); clip-path: circle(26px at var(--ox, 50%) var(--oy, 60%)); transition: clip-path .42s cubic-bezier(.3, .7, .2, 1), transform .2s var(--egri), opacity .2s; }
+.tt-kat.tt-hk.acik { clip-path: circle(150vmax at var(--ox, 50%) var(--oy, 60%)); }
+.tt-kat.tt-hk.cekiliyor { transition: none; } .tt-kat.tt-hk.kapaniyor { opacity: 0; clip-path: circle(0 at var(--ox, 50%) var(--oy, 60%)); transition: clip-path .22s ease-in, opacity .22s ease-in; }
+.tt-hk .tt-bas { position: absolute; inset: 12px 0 auto; pointer-events: none; } .tt-hk .tt-bas h2 { color: #fff; font-size: 1.1875rem; text-shadow: 0 1px 10px rgb(10 12 30 / .5); } .tt-hk .tt-dg { pointer-events: auto; background: rgb(10 14 34 / .34); color: #fff; }
+.tt-hk::before { content: ""; position: absolute; z-index: 2; inset: 0 0 auto; height: 150px; background: linear-gradient(180deg, rgb(10 14 40 / .5), transparent); pointer-events: none; }
+.tt-hk-serit { position: absolute; z-index: 4; inset: calc(8px + var(--ust-guvenli)) 14px auto; display: flex; gap: 4px; } .tt-hk-serit.cok { gap: 2.500px; }
+.tt-hk-serit i { flex: 1; min-width: 0; height: 3.500px; border-radius: 4px; background: rgb(255 255 255 / .36); overflow: hidden; } .tt-hk-serit b { display: block; height: 100%; background: #fff; transform: scaleX(var(--d, 0)); transform-origin: 0 0; }
+.tt-hk-alan { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; outline: none; } .tt-hk-alan:focus-visible { box-shadow: inset 0 0 0 3px #fff; }
+.tt-hk-s { position: absolute; inset: 0; visibility: hidden; opacity: 0; transition: opacity .3s, visibility 0s .3s; background: var(--tt-alt-renk, #170F2E); } .tt-hk-s.acik { visibility: visible; opacity: 1; transition: opacity .3s; }
+.tt-hk-s > .tt-sahne { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 50% 54%; } .tt-hk-s.acik > .tt-sahne { animation: ttYaklas 9s ease-out both; }
+@keyframes ttYaklas { from { transform: none; } to { transform: scale(1.055); } }
+.tt-hk-yazi { position: absolute; z-index: 2; inset: auto 24px calc(34px + var(--alt-guvenli)); display: grid; gap: 10px; text-align: center; pointer-events: none; }
+.tt-hk-yazi::before { content: ""; position: absolute; z-index: -1; inset: -80px -24px calc(-34px - var(--alt-guvenli)); background: linear-gradient(180deg, transparent, var(--tt-alt-renk, #170F2E) 104px); }
+.tt-hk-yazi h1 { margin: 0; font-size: clamp(1.375rem, 7.2vw, 1.875rem); line-height: 1.2; letter-spacing: -.02em; color: #fff; text-wrap: balance; overflow-wrap: anywhere; }
+.tt-hk-yazi p { margin: 0; } .tt-hk-yazi .bir { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1.0625rem; font-weight: 650; color: #FFD9B0; } .tt-hk-yazi .iki { font-size: 1rem; line-height: 1.4; color: #E6DFF2; text-wrap: balance; }
+.tt-hk-yazi .bir i { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: #1FA866; color: #fff; } .tt-hk-yazi .bir svg { width: 14px; height: 14px; stroke-width: 3; }
+@media (prefers-reduced-motion: reduce) { .tt-kat.tt-hk, .tt-kat.tt-hk.kapaniyor, .tt-hk-s, .tt-pin > *, .tt-g-dugmeler [data-yerim] { transition: none; } .tt-hk-s.acik > .tt-sahne { animation: none; } }

@@ -102,12 +102,13 @@ export const degisti = (s) => { // yazmadan bakar: bekleyen ya da yeni varış v
   const akt = T.yollar.at(-1), sy = sayac(s);
   return yolBul(akt.id).duraklar.some((d) => !T.damga?.[d.k] && sy.km - akt.km + 1e-6 >= d.km);
 };
-// Yeni yola çık: ilk yolda sayaç bugünün adımlarıyla başlar; sonrakilerde biten yolun fazlası bu yola yazılır.
+// Yeni yola çık: ilk yolda sayaç bugünün adımlarıyla başlar; biten yolun fazlası yeni yola yazılır. Yarıda bırakılan yoldan geçilirse
+// bugünün adımları yeni yola sayılır: yoksa ekranda "0 km" ile "bugün 1,1 km" yan yana durur.
 export function yolaCik(s, id, bugun) {
   const T = (s.turkiye ??= { bas: bugun, yollar: [], damga: {}, bekleyen: [] });
   const once = T.yollar.at(-1), sy = sayac(s);
   let km = 0;
-  if (once) { const b = once.km + yolBul(once.id).km; km = sy.km >= b ? b : sy.km; }
+  if (once) { const b = once.km + yolBul(once.id).km; km = sy.km >= b ? b : Math.max(once.km, sy.km - adimKm(Math.max(0, +s.gunler?.[bugun]?.adim || 0), s.profil)); }
   T.yollar.push({ id: yolBul(id).id, km, t: bugun });
   return varislariIsle(s, bugun);
 }
