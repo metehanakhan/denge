@@ -1,0 +1,22 @@
+✗ [5 sn] ağ kapalıyken ilk açılış {"apk":true,"surum":"1.20.2","gorus":"width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content","ag":false,"W":393,"H":825,"dolu":182}
+profil yükleniyor
+  profil: 775 ms
+profil yüklendi
+  bos1: 23 ms
+  rota: 18 ms
+  bos2: 192 ms
+  tur: 303 ms
+EKRAN KARTI Mozilla/5.0 (Linux; Android 15; sdk_gphone64_x86_64 Build/AE3A.240806.043; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0.6367.219 Mobile Safari/537.36 | 2.75 | Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+  [21 sn] sayfa hazır
+1 1/172/- 1/172/- 1/108/- 1/108/- 1/108/- 1/108/-
+  [46 sn] sayfa hazır
+2 1/172/- 1/172/- 1/108/- 1/108/- 1/108/- 1/108/-
+  [70 sn] sayfa hazır
+3 1/172/- 1/172/- 1/108/- 1/108/- 1/108/- 1/108/-
+  [94 sn] sayfa hazır
+4 1/172/- 1/172/- 1/108/- 1/108/- 1/108/- 1/108/-
+  [117 sn] sayfa hazır
+5 1/172/- 1/172/- 1/108/- 1/108/- 1/108/- 1/108/-
+  [141 sn] sayfa hazır
+6 1/172/- 1/172/- 1/108/- 1/108/- 1/108/- 1/108/-
+hata 0
