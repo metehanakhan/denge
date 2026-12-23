@@ -7,7 +7,8 @@ import { adimGunleri, adimHedefi } from './calc.js';
 import { gunEkle } from './store.js';
 import { spo2Dusuk } from './hcVeri.js';
 import { kocKarti, aralikSeridi } from './kocKarti.js';
-import { simgeKutusu } from './simgeler.js';
+import { simgeKutusu, simgeGlif } from './simgeler.js';
+import { renkStili } from './ui.js';
 
 // Rozet tek satır, 11 px (İnceleme 1, madde 2): ROZET_SIGAR karakterden uzun adda kısa ad ("3. evre"), tam ad title'da
 // ve satırın alt metninde (rozetTam) görünür
@@ -173,13 +174,25 @@ const eylemSatiri = (tur, bos, { ilk = 'İlk ölçümünü ekle', nasil = 'Nası
   const e = `<button type="button" class="dugme" data-saglik-ekle>${bos ? ilk : `${ikon('arti', 'k')} Ekle`}</button>`;
   return `<div class="sg-eylem${bos ? ' bos' : ''}">${bos ? e + n : n + e}</div>`;
 };
-const bosDurum = (metin, simge) => `<div class="bos-durum sg-bos">${simgeKutusu(simge, 48)}<p>${metin}</p></div>`;
-const durumBasi = (o) => `<div class="g-kart g-sayfa-bas">${grafikBasi(o)}</div>`;
+const bosDurum = (metin, simge) => `<div class="sg-bos rk">${simgeGlif(simge, 148)}<p>${metin}</p></div>`;
+// Baş kutu: büyük değer ve durum, altında ölçünün kendi çizimi (sayının nerede durduğu)
+const durumBasi = (o, gorsel = '') => `<div class="g-kart g-sayfa-bas sg-hero rk">${grafikBasi(o)}${gorsel}</div>`;
+const yuzdeYer = (v, a, b) => `${(Math.max(0, Math.min(1, (v - a) / (b - a))) * 100).toFixed(1)}%`;
+// Ölçek çubuğu: bölge renkleri ve değerin yeri. sinir: [normalin sonu, sınırın sonu]
+const olcekCubugu = (v, a, b, [s1, s2]) => `<span class="sg-olcek"><i class="b1" style="width:${yuzdeYer(s1, a, b)}"></i><i class="b2" style="left:${yuzdeYer(s1, a, b)};width:calc(${yuzdeYer(s2, a, b)} - ${yuzdeYer(s1, a, b)})"></i><i class="b3" style="left:${yuzdeYer(s2, a, b)}"></i><b style="left:${yuzdeYer(v, a, b)}"></b></span>`;
+const tansiyonCizim = (b, k) => `<div class="sg-olcekler" aria-hidden="true">${olcekCubugu(b, 90, 180, [130, 140])}${olcekCubugu(k, 50, 120, [85, 90])}</div>`;
+// Gece şeridi: 20:00'den 12:00'ye; uyunan saatler aydınlık
+const geceCizimi = (yatis, kalkis) => {
+  const yer = (x) => { const [sa, dk] = x.split(':').map(Number); return (((sa * 60 + dk - 1200 + 1440) % 1440) / 960) * 100; };
+  if (!yatis || !kalkis) return '';
+  const a = Math.min(100, yer(yatis)), b = Math.min(100, yer(kalkis));
+  return b > a ? `<div class="sg-gece" aria-hidden="true">${simgeGlif('oruc', 24)}<span><i style="left:${a.toFixed(1)}%;width:${(b - a).toFixed(1)}%"></i></span><svg viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></div>` : '';
+};
 
 // Sayfa iskeleti: icerik() her kayıtta ve silmede yeniden çizilir (ciz grafikleri yerleştirir); ekle(yenile) "Ekle"nin
 // açtığı alt sayfa
 function saglikSayfasi({ baslik, icerik, ciz = () => {}, ekle, tur }) {
-  const { sayfa, kapat } = sayfaAc({ baslik, sinif: 'tam-boy saglik-sayfa', icerik: '' });
+  const { sayfa, kapat } = sayfaAc({ baslik, sinif: `tam-boy saglik-sayfa as as-${tur}`, icerik: '' });
   const govde = sayfa.querySelector('.sayfa-govde');
   const yenile = () => { govde.innerHTML = icerik(); ciz(sayfa); grafikBagla(sayfa); };
   yenile();
@@ -211,7 +224,7 @@ export function gecmisListesi(tur, satirFn) {
   if (!l.length) return '';
   const satirlar = [...l].map((x, i) => [x, i]).reverse().slice(0, 30).map(([x, i]) => `
     <div class="liste-ogesi">${satirFn(x)}<button class="ikon-dugme" data-sil="${i}" aria-label="Sil">${ikon('sil', 'k')}</button></div>`);
-  return `<div><p class="bolum-baslik">Geçmiş</p><div class="liste">${satirlar.slice(0, GECMIS_ACIK).join('')}</div>
+  return `<div class="sg-gecmis sg-g-${tur}"><h3 class="pl-baslik">Geçmiş</h3><div class="liste">${satirlar.slice(0, GECMIS_ACIK).join('')}</div>
     ${satirlar.length > GECMIS_ACIK ? `<details class="sg-tumu"><summary>Daha eski (${satirlar.length - GECMIS_ACIK})</summary><div class="liste">${satirlar.slice(GECMIS_ACIK).join('')}</div></details>` : ''}</div>`;
 }
 
@@ -257,7 +270,7 @@ export const TANSIYON_ACIL_SEVIYE = 5;
 export function tansiyonBasi(sn) {
   const sf = tansiyonSinif(sn.buyuk, sn.kucuk), acil = sf.seviye >= TANSIYON_ACIL_SEVIYE;
   return durumBasi({ baslik: 'Son ölçüm', deger: `${sn.buyuk}/${sn.kucuk}`, birim: 'mmHg', aciklama: `${tarihYaz(sn.t, true)}${sn.zaman ? `, ${sn.zaman}` : ''}`,
-    durum: acil ? null : esc(sf.ad), durumRenk: tansiyonBolge(sn.buyuk, sn.kucuk), sag: acil ? '<span class="rozet tek g-k-acil">Çok yüksek</span>' : '' });
+    durum: acil ? null : esc(sf.ad), durumRenk: tansiyonBolge(sn.buyuk, sn.kucuk), sag: acil ? '<span class="rozet tek g-k-acil">Çok yüksek</span>' : '' }, tansiyonCizim(sn.buyuk, sn.kucuk));
 }
 function tansiyonAc() {
   saglikSayfasi({
@@ -299,7 +312,7 @@ function nabizAc() {
       const b = nabizBandi(l), son = l.slice(-30), sn = l.at(-1);
       const nB = sn.deger > b.ust ? 'ust' : sn.deger < b.alt ? 'alt' : 'aralik';
       return `${durumBasi({ baslik: 'Dinlenik nabız', donem: `son ${son.length} ölçüm`, deger: String(sn.deger), birim: 'atım/dk', aciklama: tarihYaz(sn.t, true),
-        durum: { aralik: 'Normal', ust: 'Olağandan yüksek', alt: 'Olağandan düşük' }[nB], durumRenk: nB, aralik: `${b.kisisel ? 'senin aralığın' : 'olağan'} ${b.alt}–${b.ust} atım/dk` })}
+        durum: { aralik: 'Normal', ust: 'Olağandan yüksek', alt: 'Olağandan düşük' }[nB], durumRenk: nB, aralik: `${b.kisisel ? 'senin aralığın' : 'olağan'} ${b.alt}–${b.ust} atım/dk` }, `<span class="sg-kalp" aria-hidden="true">${simgeGlif('kalp', 190)}</span>`)}
         <div class="grafik-kutu" data-g></div>
         ${l.length >= 2 ? `${lejant([{ tur: 'bant', renk: RENK.aralik, ad: b.kisisel ? `Senin olağan aralığın ${b.alt}–${b.ust}` : 'Olağan aralık 60–80' }, { renk: RENK.aralik, ad: 'Aralıkta' }, { renk: RENK.ust, ad: 'Üstünde' }, { renk: RENK.alt, ad: 'Altında' }])}${degerlerBag()}` : ''}
         ${eylemSatiri('nabiz', false)}
@@ -335,7 +348,7 @@ function gostergeler() {
   const son = (l) => l?.at(-1);
   const hrv = son(g.hrv), spo2 = son(g.spo2);
   if (!hrv && !spo2) return '';
-  return `<div><p class="bolum-baslik">Saatten gelen göstergeler</p><div class="liste">
+  return `<div><h3 class="pl-baslik">Saatten gelen göstergeler</h3><div class="liste sg-saat">
     ${hrv ? `<div class="liste-ogesi"><span class="esnek"><b>Kalp hızı değişkenliği</b><span>${tarihYaz(hrv.t)}, yüksek olması genelde iyi dinlenmeyi gösterir</span></span><span class="sag-deger">${hrv.deger}<small>ms</small></span></div>` : ''}
     ${spo2 ? `<div class="liste-ogesi"><span class="esnek"><b>Gece oksijen doygunluğu</b><span>${tarihYaz(spo2.t)}, %95 ve üstü olağan</span></span><span class="sag-deger">%${ondalik(spo2.deger)}</span></div>` : ''}
   </div>${(g.spo2 || []).length >= 2 ? '<div class="g-kart" data-spo2><div class="g-bas"><h2 class="g-ad">Gece oksijen doygunluğu</h2><span class="g-donem">%95–100 olağan</span></div><div class="g-cizim" data-spo2-g></div></div>' : ''}<p class="ikincil kucuk">Yalnızca bilgi için; tanı aracı değildir.</p></div>`;
@@ -344,13 +357,15 @@ function gostergeler() {
 // Akıllı tartının vücut yağı yüzdesi: mezura (Navy) yüzdesinden ayrı seri, iki yöntem karıştırılmaz
 function yagAc() {
   const l = veri().yagTarti || [];
+  const sn = l.at(-1);
   const { sayfa } = sayfaAc({
-    baslik: 'Vücut yağı (tartı)',
+    baslik: 'Vücut yağı (tartı)', sinif: 'saglik-sayfa as as-yag',
     icerik: `
-      <p class="ikincil kucuk">Kendi eğilimine bak.</p>
-      <div class="liste">${ayrinti('<p>Akıllı tartın bunu ayaklarından geçen zayıf akımla tahmin eder; su ve saat sonucu oynatır. Mezurayla bulunan yüzdeden farklı bir yöntemdir, ikisini karşılaştırma. Her sabah aynı saatte, aç karnına tartıl.</p>', 'Nasıl ölçülür?')}</div>
-      <div class="grafik-kutu" data-g></div>
-      <div class="liste">${[...l].reverse().slice(0, 30).map((x) => `<div class="liste-ogesi"><span class="esnek"><b>%${ondalik(x.yuzde)}${kaynak(x)}</b><span>${tarihYaz(x.t)}</span></span></div>`).join('')}</div>`,
+      ${sn ? durumBasi({ baslik: 'Son tartı', deger: `%${ondalik(sn.yuzde)}`, aciklama: tarihYaz(sn.t, true) }) : ''}
+      <p class="ikincil">Kendi eğilimine bak.</p>
+      ${l.length >= 2 ? '<div class="grafik-kutu" data-g></div>' : ''}
+      ${ayrinti('<p>Akıllı tartın bunu ayaklarından geçen zayıf akımla tahmin eder; su ve saat sonucu oynatır. Mezurayla bulunan yüzdeden farklı bir yöntemdir, ikisini karşılaştırma. Her sabah aynı saatte, aç karnına tartıl.</p>', 'Nasıl ölçülür?')}
+      ${l.length > 1 ? `<div class="sg-gecmis sg-g-yag"><div class="liste">${[...l].reverse().slice(1, 30).map((x) => `<div class="liste-ogesi"><span class="esnek"><b>%${ondalik(x.yuzde)}${kaynak(x)}</b><span>${tarihYaz(x.t)}</span></span></div>`).join('')}</div></div>` : ''}`,
   });
   if (l.length >= 2) grafikCiz(sayfa, (w) => bolgeCizgi({ noktalar: l.map((x) => ({ t: x.t, y: x.yuzde })), renk: 'var(--g-bant)', tur: 'egri', r: 3, birim: '%', basamak: 1, genislik: w, yukseklik: 150, deger: (v) => `%${sayiYaz(v, 1)}`, etiket: `Tartının vücut yağı yüzdesi, ${l.length} ölçüm` }));
 }
@@ -370,7 +385,7 @@ function uykuAc() {
       const otuz = l.filter((x) => x.t >= gunEkle(bugun, -29) && x.t <= bugun);
       const n = seyrek ? otuz.length : 7, o = seyrek ? (otuz.length ? otuz.reduce((t, x) => t + x.saat, 0) / otuz.length : null) : uOrt;
       return `${durumBasi({ baslik: 'Uyku', donem: seyrek ? 'son 30 gün' : 'son 7 gece', deger: saatYaz(sonU.saat), birim: saatBirim(sonU.saat), aciklama: `${tarihYaz(sonU.t, true)}${sonU.yatis ? `, ${sonU.yatis}–${sonU.kalkis}` : ''}`,
-        durum: { aralik: 'Yeterli', alt: 'Kısa', ust: 'Uzun' }[uB], durumRenk: uB, aralik: o != null ? `${n} gece ort. ${saatYaz(o)} ${saatBirim(o)}` : '' })}
+        durum: { aralik: 'Yeterli', alt: 'Kısa', ust: 'Uzun' }[uB], durumRenk: uB, aralik: o != null ? `${n} gece ort. ${saatYaz(o)} ${saatBirim(o)}` : '' }, geceCizimi(sonU.yatis, sonU.kalkis))}
         <div class="grafik-kutu" data-g></div>
         ${seyrek ? lejant([{ tur: 'bant', renk: RENK.aralik, ad: 'Yeterli 7–9 saat' }, { renk: RENK.aralik, ad: 'Aralıkta' }, { renk: RENK.alt, ad: 'Kısa' }])
           : lejant([{ tur: 'kutu', ad: 'Kutu boyu 9 saat' }, { tur: 'cizgi', renk: 'var(--g-etiket-guclu)', ad: 'Hedef 7 saat' }])}${degerlerBag()}
@@ -469,8 +484,8 @@ function tahlilAc() {
       const th = l.at(-1), girilen = Object.keys(TAHLIL).filter((k) => th[k] != null);
       const takip = girilen.filter((k) => tahlilSinifi(k, th[k], p.cinsiyet)?.renk !== 'iyi').length;
       return `${durumBasi({ baslik: 'Son tahlil', deger: `${girilen.length - takip}/${girilen.length}`, birim: 'değer hedefte',
-        durum: takip ? 'Takipte' : 'İyi', durumRenk: takip ? 'ust' : 'aralik', aciklama: tarihYaz(th.t, true) })}
-        <div>${tahlilTablosu(p.cinsiyet)}</div>
+        durum: takip ? 'Takipte' : 'İyi', durumRenk: takip ? 'ust' : 'aralik', aciklama: tarihYaz(th.t, true) }, `<div class="sg-tupler" aria-hidden="true">${girilen.map((k) => `<i class="${tahlilSinifi(k, th[k], p.cinsiyet)?.renk || ''}"></i>`).join('')}</div>`)}
+        ${tahlilTablosu(p.cinsiyet)}
         ${eylemSatiri('tahlil', false, { nasil: 'Nasıl yaptırılır?' })}`;
     },
     ekle: (yenile) => ekleSayfasi({
@@ -499,9 +514,15 @@ function tahlilAc() {
 function tahlilTablosu(cinsiyet) {
   const l = veri().tahlil || [];
   const son = l.slice(-4);
-  return `<div class="tahlil-tablo"><table><thead><tr><th></th>${son.map((x) => `<th>${tarihYaz(x.t, true)}</th>`).join('')}</tr></thead><tbody>
-    ${Object.entries(TAHLIL).map(([k, t]) => `<tr><th>${t.ad} <small>${t.birim}</small></th>${son.map((x) => { const d = tahlilSinifi(k, x[k], cinsiyet); return `<td class="${d?.renk || ''}">${x[k] != null ? (t.ondalik ? ondalik(x[k]) : sayi(x[k])) : '—'}</td>`; }).join('')}</tr>`).join('')}
-  </tbody></table></div>`;
+  const yaz = (tt, v) => (tt.ondalik ? ondalik(v) : sayi(v));
+  // Her değer kendi kutusunda: son sonuç büyük, hedef bandındaki yeri, altında önceki tahliller
+  return `<div class="tahlil-kutular">${Object.entries(TAHLIL).map(([k, tt]) => {
+    const dolu = son.filter((x) => x[k] != null), x = dolu.at(-1), d = x ? tahlilSinifi(k, x[k], cinsiyet) : null, b = tahlilBandi(k, cinsiyet);
+    const enCok = x && b ? Math.max(b.enCok, x[k] * 1.1) : 1;
+    return `<div class="tahlil-kutu rk ${d?.renk || 'yok'}"><span class="tk-ad">${tt.ad}</span><b>${x ? yaz(tt, x[k]) : '—'}<small> ${tt.birim}</small></b>
+      ${d && b ? `<span class="sg-olcek tk-olcek" role="img" aria-label="${esc(d.ad)}, hedef ${esc(tt.aralik)}"><i class="b1" style="left:${yuzdeYer(b.bant[0], b.enAz, enCok)};width:calc(${yuzdeYer(b.bant[1], b.enAz, enCok)} - ${yuzdeYer(b.bant[0], b.enAz, enCok)})"></i><b style="left:${yuzdeYer(x[k], b.enAz, enCok)}"></b></span>` : ''}
+      ${dolu.length > 1 ? `<span class="tk-once">${dolu.slice(0, -1).reverse().map((y) => `<span>${yaz(tt, y[k])} <small>${tarihYaz(y.t, true)}</small></span>`).join('')}</span>` : ''}</div>`;
+  }).join('')}</div>`;
 }
 
 // Y-08 (1.15.0): her test tek satır: solda küçük simge, tek satır ad, geçmiş değer çipi ("geçen 9 kez"), sağda giriş.
@@ -514,7 +535,7 @@ export const FORM_SATIR = {
   kemer: { simge: 'olcu', ad: 'Kemer deliği' },
 };
 function formAc() {
-  const { sayfa, kapat } = sayfaAc({ baslik: 'Form testi', sinif: 'tam-boy saglik-sayfa', icerik: '' });
+  const { sayfa, kapat } = sayfaAc({ baslik: 'Form testi', sinif: 'tam-boy saglik-sayfa as as-form', icerik: '' });
   const govde = sayfa.querySelector('.sayfa-govde');
   const ciz = () => {
     const l = veri().form || [];
@@ -524,7 +545,7 @@ function formAc() {
       <div class="form-testler">${FORM.map((f) => {
         const r = FORM_SATIR[f.id] || { simge: 'adim', ad: f.ad };
         const gecen = onceki[f.id] != null ? `geçen ${f.ondalik ? ondalik(onceki[f.id]) : sayi(onceki[f.id])} ${f.birim}` : '';
-        return `<div class="form-satir"><span class="fs-simge" aria-hidden="true">${simgeKutusu(r.simge, 32)}</span>
+        return `<div class="form-satir rk" style="${renkStili(r.simge)}"><span class="fs-simge" aria-hidden="true">${simgeGlif(r.simge, 32)}</span>
           <label for="fm-${f.id}" class="fs-ad"><b>${r.ad}</b>${gecen ? `<span class="rozet notr tek fs-cip">${gecen}</span>` : ''}</label>
           <div class="girdi-birim"><input id="fm-${f.id}" class="girdi" inputmode="decimal" data-fm="${f.id}" aria-label="${esc(f.ad)}, ${f.birim}"><span>${f.birim}</span></div></div>`;
       }).join('')}</div>

@@ -56,6 +56,8 @@ export const SAHNELER = [
   { ad: 'adim', profil: 'demo', ac: ac('adimEkran', 'adimDetayAc()') },
   { ad: 'adim-30', profil: 'demo', ac: `const m = await import('/js/adimEkran.js'); m.adimDetayAc(); ${tikla('[data-adim-donem="30"]')}` },
   ...['tansiyon', 'nabiz', 'uyku', 'tahlil', 'form', 'yag'].map((x) => ({ ad: `saglik-${x}`, profil: 'demo', ac: ac('saglikEkran', `saglikAc('${x}')`) })),
+  { ad: 'saglik-yag-dolu', profil: 'demo', ac: `const { store, anahtar, gunEkle } = await import('/js/store.js'); store.guncelle((s) => { s.saglikVeri.yagTarti = [33.9, 33.4, 33.1, 32.6, 32.4, 31.8].map((y, i) => ({ t: gunEkle(anahtar(), (i - 5) * 6), yuzde: y })); }); (await import('/js/saglikEkran.js')).saglikAc('yag');` },
+  { ad: 'saglik-tahlil-cok', profil: 'demo', ac: `const { store, anahtar, gunEkle } = await import('/js/store.js'); store.guncelle((s) => { const x = s.saglikVeri.tahlil.at(-1); s.saglikVeri.tahlil.push({ t: gunEkle(anahtar(), -2), aclikSeker: 96, hba1c: 5.5, ldl: 118, hdl: 41, trigliserit: 164, alt: 33 }); }); (await import('/js/saglikEkran.js')).saglikAc('tahlil');` },
   { ad: 'saglik-sec', profil: 'yeni', ac: ac('saglikEkran', 'saglikSecAc()') },
   { ad: 'saglik-bos', profil: 'yeni', ac: ac('saglikEkran', "saglikAc('tansiyon')") },
   { ad: 'rozetler', profil: 'demo', ac: ac('rozet', 'rozetlerAc()') },
