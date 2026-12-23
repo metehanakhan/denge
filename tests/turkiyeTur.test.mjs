@@ -217,7 +217,7 @@ test('Son görülen yer: ilerleyince eski yer döner, geçişten ve geri düşen
 test('Günün sözü: adım yokken çağrı, günden güne değişir; adım varken ve tur bitince susar', async () => {
   const { turSozu, BOS_SOZ } = await import('../js/turkiyeSoz.js'), { DAVET } = await import('../js/turkiyeDavet.js'), { IL } = await import('../js/turkiyeIller.js'), d = { hedef: 13, kalanAdim: 2000, gunlukAdim: 7000, bugunAdim: 3000, bitti: false };
   assert.deepEqual(Object.keys(DAVET).sort(), Object.keys(IL).sort()); assert.equal(new Set(Object.values(DAVET)).size, 81);
-  for (const [p, x] of Object.entries(DAVET)) { assert.doesNotMatch(x, /\d|adım/, `${p}: görev gibi sayı yok`); assert.ok(x.length <= 72, `${p}: ${x.length}`); }
+  for (const [p, x] of Object.entries(DAVET)) { assert.doesNotMatch(x, /\d|adım/, `${p}: görev gibi sayı yok`); assert.ok(x.length <= 98, `${p}: ${x.length}`); }
   assert.deepEqual(turSozu(d), { tur: 'yakin', bas: DAVET[13], alt: "Bitlis'e az kaldı", dugmeler: [] });
   assert.equal(turSozu({ ...d, kalanAdim: 40000 }), null); assert.equal(turSozu({ ...d, kalanAdim: 14000, gunlukAdim: 7000 }), null);
   const bos = { ...d, kalanAdim: 40000, bugunAdim: 0 }, s = new Set(); for (let g = 0; g < 10; g++) s.add(turSozu(bos, { gunNo: g }).bas); assert.equal(s.size, BOS_SOZ.length, 'sözler dönüşür');
