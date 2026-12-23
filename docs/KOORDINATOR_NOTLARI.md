@@ -3072,6 +3072,8 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - **Konuşma** `js/mebraBen.js`: devam soruları ("peki neden", "az mı", "nasıl silerim"), kimlik, "neymiş haftam", motivasyon, gündelik sözler. Sayılar yalnız kayıttan gelir; üzgün ya da hasta olana şaka yok; şaka ayarı kapalıysa sade konuşur.
 - **Başkası için beden** `js/mebraHediye.js`: hesap `js/bedenHesap.js` (kopya yok), bilgi yalnız sohbette durur. Şaka yalnız sevgili ve arkadaşa; aileye sıcak söz.
 - `claude/beden-ekrani` 35c4850a ve `claude/saglik-ekrani` cfa1937 bu dala alındı; yeni ekranları Mebran biliyor. O dalın eskiyen sınamaları ve `css/beden.css`teki yazı boyları 35c4850a ile düzeldi.
+- **Tarihe bağlı sınamalar:** "tatlı" zinciri 24 Aralık'ta düşüyordu; sınama 7 Aralık'ı sabitliyor, demo verisi ise bugünden geriye üretiliyordu ve o güne az kalori kalmıştı. Kullanıcının cevabı doğru: art arda 430 günde sabah, öğle ve gece denendi (1290 konuşma). mebra-senaryo, mebra-ekran ve asistan-yonet `saat-sabit.mjs` ile, ilk-acilis'in hız sınaması sabit günle koşar.
+- **Yedi küçük düzeltme** (6a5f88cc) ve yeni Adım ekranı Mebran'a öğretildi.
 - Görüntüler: `docs/tasarim/onay/mebran-uygulama/`. **Denenmedi:** gerçek telefon.
 
 ## Beden baştan: "Bedenim" (24 Aralık, dal `claude/beden-ekrani`) (ONAY BEKLİYOR; sonraki sürüm)

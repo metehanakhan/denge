@@ -130,7 +130,8 @@ test('ad ve cinsiyet: tabak yalnız karşılamada; isim kartı ve mezuradan simg
 test('hız: kurulumda ekranda aynı sayıyı gösteren iki kart yok; Dengeli kalır ve nedeni yazar, hesap değişmez', async () => {
   const H = await import('../js/hizKart.js');
   const kisi = { cinsiyet: 'k', yas: 34, boy: 168, kilo: 78, hedefKilo: 66, aktivite: 1.375, hiz: 0.75, saglik: {} };
-  const l = H.hizKartVerisi(kisi);
+  const bugun = new Date(2026, 11, 22); // varış ayı güne göre değişir; ay sınırında iki kart da kalır
+  const l = H.hizKartVerisi(kisi, { bugun });
   assert.deepEqual(l.map((x) => x.v), [0.5, 0.75]);
   assert.equal(l[1].kcal, calc.plan({ ...kisi, uyarlanabilir: false }).hedef);
   assert.match(H.hizKartlari(l, 0.75), /Hızlı, güvenlik sınırı nedeniyle Dengeli ile aynı sonucu verir/);
@@ -138,7 +139,7 @@ test('hız: kurulumda ekranda aynı sayıyı gösteren iki kart yok; Dengeli kal
   for (const cinsiyet of ['e', 'k']) for (const boy of [155, 170, 185]) for (let kilo = 65; kilo <= 140; kilo += 5) for (const aktivite of [1.2, 1.375, 1.55]) {
     const hedefKilo = Math.max(22 * (boy / 100) ** 2, kilo * 0.8);
     if (hedefKilo >= kilo) continue;
-    const g = H.hizKartVerisi({ ...kisi, cinsiyet, boy, kilo, hedefKilo, aktivite }).filter((x) => !x.kilit && x.haftada).map((x) => `${Math.round(x.haftada * 10)} ${x.varis}`);
+    const g = H.hizKartVerisi({ ...kisi, cinsiyet, boy, kilo, hedefKilo, aktivite }, { bugun }).filter((x) => !x.kilit && x.haftada).map((x) => `${Math.round(x.haftada * 10)} ${x.varis}`);
     assert.equal(new Set(g).size, g.length, `${cinsiyet} ${boy} ${kilo} ${aktivite}: ${g}`);
   }
 });

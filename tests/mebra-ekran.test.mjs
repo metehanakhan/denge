@@ -1,6 +1,7 @@
 // 118/ekran: sohbet ekranının canlılığı (docs/tasarim/MEBRA.md §3). Saf işlevler (js/mebraCanli.js): düşünme işaretinin
 // art arda tekrar etmemesi, akıllı çip sıralaması ve sayacı, karşılama kartları, yazarken öneriler, sohbette arama,
 // "Daha kısa", ses düğmelerinin gizlenmesi ve tercih saklama. Profil yalnız yapay "demo" (js/demo.js).
+import './saat-sabit.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';

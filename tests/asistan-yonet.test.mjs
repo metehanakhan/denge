@@ -1,6 +1,7 @@
 // Asistanla uygulamanın bütününü yönetme (js/mebraYonet.js): ekranda elle yapılan 203 işin ikişer cümlesi doğru işe gider,
 // onaydan önce hiçbir şey yazılmaz, "Geri al" kaydı birebir geri getirir; soru ve anlatı cümleleri komut sayılmaz.
 // İşlerin listesi ve beklenen sonuç: tests/veri/asistan-isler.json. Gerçek ekran denemesi: tools/asistan-egitim/isler-ekran.mjs
+import './saat-sabit.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
