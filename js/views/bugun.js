@@ -10,7 +10,7 @@ import { planGunu } from '../calc.js'; // Sıra 6: Bugünün planı satırı
 import { aksamAyrilan } from '../calc.js'; // Y6: "+" menüsünde dışarıda yemek seçilince göstergenin altında tek satır
 import { ortak } from '../ortak.js';
 import { ikon, esc, sayi, ondalik, iki, isaretli, mezura, mezuraTitresim, bildir, halkaSvg, sayfaAc, gunKisa, ondalikSabit, renkStili } from '../ui.js';
-import { miniBolge, tartiNoktalari, kiloMetinleri, kiloCipi, grafikYerlestir } from '../charts.js';
+import { miniBolge, tartiNoktalari, kiloMetinleri, kiloCipi, grafikYerlestir, adimYolu } from '../charts.js';
 import { kiloOzeti } from '../calc.js';
 import { tartiAc, hareketAc, adimAc, suAc, suEkle, suAyarAc, yedekAl, yedekGecikmesi, YEDEK_ERTELE } from '../sayfalar.js';
 import { hcDestek, adimBosNotu, hcAdimKullan } from '../saglikbag.js';
@@ -97,29 +97,15 @@ function adimKutusu(tarih = anahtar()) {
   // 1202/ayar (Y8a): son eşitleme 24 saatten eskiyse "!"; dokununca "Adımlar gelmiyorsa" rehberi (Health Sync, pil)
   const eski = tarih === anahtar() && hcDestek() ? eskiEsitleme(s) : null;
   const uyari = eski ? `<button type="button" class="esit-uyari" data-hikaye="rehber-esitleme" aria-label="${esc(`Adım eşitlemesi gecikti, son eşitleme ${new Date(eski.zaman).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}. Ne yapabilirim?`)}">!</button>` : '';
-  // 119/bugun: Su kutusuyla aynı iskelet: başlık ve sağda yüzde halkası, büyük değer, görsel şerit (son 7 günün adımı),
+  // 119/bugun: Su kutusuyla aynı iskelet: başlık ve sağda yüzde halkası, büyük değer, hedefe dolan yol (24 Aralık; Adım ekranındakiyle aynı çizim),
   // alt satır. Halka yüzdesi C6 kuralıyla aynı (adimYuzdesi).
   return `<section class="kutu kutu-adim" data-adim-kutu ${adim ? 'data-adim-detay role="button" tabindex="0" aria-label="Adım ayrıntısı"' : ''}>
     <div class="kutu-bas">${kutuSimgesi('adim')}<span>Adım</span>${uyari}${halkaSvg(adim / hedef, { r: 20, k: 4, yazi: adimYuzdesi(adim, hedef) })}</div>
     <div class="kutu-deger kutu-adim-deger">${adim ? sayi(adim) : '0'}<wbr><span class="birim">/ ${sayi(hedef)}</span><span class="gizli-metin"> adım</span></div>
-    ${adimSeridi(tarih, hedef)}
+    <div class="adim-yol">${adimYolu({ oran: adim / hedef, genislik: 160, yukseklik: 74, kucuk: true })}</div>
     <div class="kutu-alt">${alt}</div>
   </section>`;
 }
-// Son 7 günün adımı (bugün en sağda, dolu renk): küçük çubuklar, hedef çizgisi kesikli. Ölçek en yüksek günle hedefin büyüğüne kadardır, en çok
-// hedefin 1,25 katı (tek uzun gün ölçeği ezmesin). Kayıt yoksa ince taban izi kalır.
-function adimSeridi(tarih, hedef) {
-  const s = store.get();
-  const gunler = Array.from({ length: 7 }, (_, i) => gunEkle(tarih, i - 6));
-  const tavan = Math.max(hedef, Math.min(hedef * 1.25, Math.max(...gunler.map((t) => s.gunler?.[t]?.adim || 0)))), yuzde = (x) => Math.round((x / tavan) * 100);
-  const cubuk = gunler.map((t, i) => {
-    const a = s.gunler?.[t]?.adim || 0;
-    return `<i class="${i === 6 ? 'bugun' : ''}${a >= hedef ? ' tamam' : ''}" style="--h:${a ? Math.max(12, yuzde(Math.min(a, tavan))) : 0}%"></i>`;
-  }).join('');
-  const etiket = `Son 7 gün adım: ${gunler.map((t) => sayi(s.gunler?.[t]?.adim || 0)).join(', ')}`;
-  return `<div class="adim-serit" style="--hedef:${yuzde(hedef)}%" role="img" aria-label="${esc(etiket)}">${cubuk}</div>`;
-}
-
 // Sıra 9 / P1-10: sağlık sorusunda "evet" diyen kullanıcıya kurulumdan sonra Bugün'de "Başlamadan önce doktoruna danış"
 // kartı. Kurulum günü dahil ilk 3 gün, kapatılana kadar (gece kurup ertesi gün açan da görsün); kapatınca bir daha yok.
 // Notlar kurulumun plan ekranıyla aynı kaynaktan (kurulum.js doktorNotlari); modül yalnız gerekince yüklenir (ilk yük artmaz).

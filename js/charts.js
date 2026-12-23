@@ -141,6 +141,65 @@ function isabetler(liste, ust, alt, solSinir, sagSinir) {
 const svgAc = (W, H, etiket, sinif = '') => `<svg class="g-svg ${sinif}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${ESC(etiket)}" tabindex="0" data-g-etkilesim>`;
 
 /**
+ * Adım yolu (24 Aralık 2026): ince bir çizgi soldan başlar, inip çıkarak hedefe gider; atılan adım kadarı dolar. Çizginin boyu
+ * oranla doğru orantılıdır. Hedef halkası geçilince tik olur, çizgi halkadan sonra da sürer (hedefin 1,6 katında kartın kenarına varır).
+ * Adım ekranı (genişlik ölçülür) ve Bugün kutusu (kucuk: viewBox'la ölçeklenir) aynı çizimi kullanır.
+ */
+const YOL_ROTA = [[0, 0.08], [0.22, 0.34], [0.46, 0.25], [0.7, 0.68], [0.84, 0.82], [1, 0.9]];
+const YOL_HEDEF = 0.8;
+export function adimYolu({ oran = 0, genislik = 360, yukseklik = 170, hedefYazi = '', kucuk = false } = {}) {
+  const W = Math.max(120, Math.round(genislik)), H = yukseklik, ust = hedefYazi ? 34 : 10, alt = H - (kucuk ? 8 : 26);
+  const k = YOL_ROTA.map(([x, y]) => [x * W, alt - y * (alt - ust)]), q = [k[0], ...k, k.at(-1)], p = [];
+  for (let i = 1; i < q.length - 2; i++) for (let j = 0; j < 12; j++) {
+    const t = j / 12, [a, b, c, d] = [q[i - 1], q[i], q[i + 1], q[i + 2]];
+    p.push([0, 1].map((e) => 0.5 * (2 * b[e] + (c[e] - a[e]) * t + (2 * a[e] - 5 * b[e] + 4 * c[e] - d[e]) * t * t + (3 * b[e] - a[e] - 3 * c[e] + d[e]) * t ** 3)));
+  }
+  p.push(k.at(-1));
+  const boy = [0];
+  for (let i = 1; i < p.length; i++) boy.push(boy[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+  const tum = boy.at(-1), hb = tum * YOL_HEDEF, o = Math.max(0, +oran || 0), tam = o >= 1;
+  const kes = (u) => { const i = Math.max(1, boy.findIndex((x) => x >= u)), r = (u - boy[i - 1]) / (boy[i] - boy[i - 1] || 1); return [...p.slice(0, i), [0, 1].map((e) => p[i - 1][e] + (p[i][e] - p[i - 1][e]) * r)]; };
+  const ciz = (l) => 'M' + l.map((a) => `${f1(a[0])} ${f1(a[1])}`).join('L');
+  // Nokta kartın kenarında kesilmesin (ilk adımlarda da); hedef yeni geçildiyse halkanın üstüne binmesin
+  const r1 = kucuk ? 5 : 7.5, son = tum - r1 * 1.6, u = tam ? Math.min(son, hb + (son - hb) * Math.min(1, (o - 1) / 0.6)) : Math.max(o * hb, kucuk ? 12 : 26), dolu = kes(Math.max(u, 0.01)), [x, y] = dolu.at(-1), [hx, hy] = kes(hb).at(-1), g = id('ay'), rt = kucuk ? 7.5 : 11;
+  const nokta = o > 0 && (!tam || u - hb > rt + r1 + 2);
+  return `<svg class="ay${kucuk ? ' ay-kucuk' : ''}${tam ? ' ay-tamam' : ''}" ${kucuk ? '' : `width="${W}" height="${H}" `}viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs><linearGradient id="${g}c" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${f1(Math.max(40, x))}" y2="0"><stop offset="0" class="ay-r0"/><stop offset=".35" class="ay-r1"/><stop offset="1" class="ay-r2"/></linearGradient><linearGradient id="${g}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="ay-a1"/><stop offset="1" class="ay-a2"/></linearGradient><linearGradient id="${g}s" gradientUnits="userSpaceOnUse" x1="${f1(Math.max(0, x - (kucuk ? 22 : 54)))}" y1="0" x2="${f1(x + 0.1)}" y2="0"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient><mask id="${g}m" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="url(#${g}s)"/></mask></defs>`
+    + (o > 0 ? `<g mask="url(#${g}m)"><path class="ay-alan" d="${ciz(dolu)}L${f1(x)} ${H}L0 ${H}Z" fill="url(#${g}a)"/></g>` : '')
+    + `<path class="ay-iz" d="${ciz(p)}"/>${o > 0 ? `<path class="ay-dolu" pathLength="1" d="${ciz(dolu)}" stroke="url(#${g}c)"/>` : ''}`
+    + `<g class="ay-hedef"><circle cx="${f1(hx)}" cy="${f1(hy)}" r="${tam ? rt : r1 - 0.5}"/>${tam ? `<path d="M${f1(hx - rt * 0.41)} ${f1(hy + rt * 0.05)}l${f1(rt * 0.28)} ${f1(rt * 0.28)} ${f1(rt * 0.54)}-${f1(rt * 0.59)}"/>` : ''}${hedefYazi ? `<text x="${f1(hx)}" y="${f1(hy - 22)}" text-anchor="middle">${ESC(hedefYazi)}</text>` : ''}</g>`
+    + (nokta ? `<g class="ay-simdi"><circle class="ay-hale" cx="${f1(Math.max(x, r1))}" cy="${f1(y)}" r="${r1 * 2.1}"/><circle class="ay-nokta" cx="${f1(Math.max(x, r1))}" cy="${f1(y)}" r="${r1}"/></g>` : '') + '</svg>';
+}
+
+/**
+ * Adım çubukları (24 Aralık 2026): günün saatleri ve son günler aynı sade dilde. Bir çubuk öne çıkar (en hareketli saat ya da bugün),
+ * ötekiler soluk; hedef varsa kesikli çizgi. Değeri olmayan yer boş, 0 olan yerde yalnız taban noktası; gelecekteki saat NaN gelir.
+ */
+export function adimCubuklari({ degerler, etiketler, one = -1, hedef = null, kalin = 7, genislik = 312, yukseklik = 150, etiket = 'Grafik', noktaEtiket }) {
+  const W = Math.max(200, Math.round(genislik)), H = yukseklik, n = degerler.length, ust = 18, alt = H - 26, slot = W / n, bw = Math.max(2, Math.min(kalin, slot - 3));
+  const enCok = Math.max(...degerler.map((v) => (Number.isFinite(v) ? v : 0)), hedef || 0, 1);
+  const son = enCok * 1.04, y = (v) => alt - (Math.max(0, v) / son) * (alt - ust);
+  // Ölçek çizgileri yuvarlak sayılarda; yazısı çizginin üstünde, sağda
+  const izgara = hedef != null ? [] : guzelAralik(0, enCok, 3).cizgiler.filter((v) => v > 0 && v <= son);
+  let s = svgAc(W, H, etiket, `ac${one >= 0 ? ' ac-one' : ''}`);
+  izgara.forEach((v) => { s += `<line class="ac-izgara" x1="0" x2="${W}" y1="${f1(y(v))}" y2="${f1(y(v))}"/><text class="g-ek" x="${W}" y="${f1(y(v) - 5)}" text-anchor="end">${sayiYaz(v)}</text>`; });
+  s += '<g class="g-veri">';
+  degerler.forEach((v, i) => {
+    const cx = slot * (i + 0.5);
+    if (!Number.isFinite(v)) return;
+    if (v <= 0) { s += `<circle class="ac-bos" cx="${f1(cx)}" cy="${f1(alt - 1.5)}" r="1.5"/>`; return; }
+    const h = Math.max(bw, alt - y(v));
+    s += `<rect class="ac-cubuk${i === one ? ' one' : ''}${hedef != null && v >= hedef ? ' tam' : ''}" data-i="${i}" style="--i:${i}" x="${f1(cx - bw / 2)}" y="${f1(alt - h)}" width="${f1(bw)}" height="${f1(h)}" rx="${f1(bw / 2)}"/>`;
+  });
+  s += '</g>';
+  if (hedef != null) s += `<line class="ac-hedef" x1="0" x2="${W}" y1="${f1(y(hedef))}" y2="${f1(y(hedef))}"/>`;
+  for (const [i, yazi, guclu] of etiketler) {
+    const cx = slot * (i + 0.5), ew = yaziGenisligi(yazi, 11, guclu ? 600 : 400) / 2, [ex, ea] = cx + ew > W ? [W, 'end'] : cx - ew < 0 ? [0, 'start'] : [cx, 'middle'];
+    s += `<text class="${guclu ? 'g-ekb' : 'g-ek'}" x="${f1(ex)}" y="${H - 6}" text-anchor="${ea}">${ESC(yazi)}</text>`;
+  }
+  return s + isabetler(degerler.map((v, i) => ({ x: slot * (i + 0.5), y: Number.isFinite(v) ? y(v) : alt, etiket: noktaEtiket(i), deger: Number.isFinite(v) ? `${sayiYaz(v)} adım` : 'veri yok', durumAd: hedef != null && Number.isFinite(v) ? (v >= hedef ? 'Hedefte' : 'Hedefin altında') : '' })), ust, alt, 0, W) + '</svg>';
+}
+
+/**
  * Noktalı çizgi (kilo, kalori, ölçü, nabız, SpO2).
  * noktalar: [{ t: 'YYYY-AA-GG', y }]  bant: { alt, ust } (sabit hedef aralığı)  koridor: [{ t, alt, ust }] (kilo beklenen yolu)
  * tur: 'dogrusal' (her parça bitiş noktasının bölge renginde) | 'egri' (monoton, nokta arası renk geçişi)
@@ -663,6 +722,7 @@ export function grafikBagla(kok, { canlandir = true } = {}) {
       svg.classList.add('g-secili');
       svg.querySelectorAll('.g-nokta.on').forEach((n) => n.classList.remove('on'));
       svg.querySelector(`.g-nokta[data-i="${i}"]`)?.classList.add('on');
+      svg.querySelectorAll('.ac-cubuk').forEach((n) => n.classList.toggle('sec', +n.dataset.i === i)); // adim çubukları: seçilen koyulaşır
       const yt = +r.getAttribute('y'), yb = yt + +r.getAttribute('height');
       katman.innerHTML = `<line class="g-secim-cizgi" x1="${x}" x2="${x}" y1="${yt}" y2="${yb}"/><circle class="g-secim-nokta" cx="${x}" cy="${y}" r="4.5"/>${balon(x, y, r.dataset.deger, { sol: 0, sag: W, ust: 0 })}`;
       if (degerEl) degerEl.innerHTML = degerEl.classList.contains('g-tn-bas') ? `<div class="g-tn-tek${r.dataset.deger.includes(',') ? ' cok' : ''}">${degerHtml(r.dataset.deger)}</div>` : degerHtml(r.dataset.deger);

@@ -502,7 +502,7 @@ await adim('Adım (R3): HC 8.x\'ten 6.842 adım gelince Bugün\'de 6.842, kaynak
   dogrula(/6\.842 ?(\/ [\d.]+ )?adım/.test(sonuc.metin || '') && /Saatinden, \d\d:\d\d/.test(sonuc.metin), 'adım kutusu: ' + sonuc.metin);
   dogrula(JSON.stringify(sonuc.saatlik) === JSON.stringify(sonuc.beklenen), 'saatlik: ' + JSON.stringify(sonuc.saatlik));
   await js(`document.querySelector('[data-adim-detay]').click()`); await bekle(600);
-  dogrula(await js(`return !!document.querySelector('.sayfa [data-saatlik-g] .g-ince') && !!document.querySelector('.sayfa [data-adim-donem-g] .g-kutular') && /Son günler/.test(document.querySelector('.sayfa').textContent)`), 'adım detayı açılmadı');
+  dogrula(await js(`return !!document.querySelector('.sayfa [data-saatlik-g] .ac') && !!document.querySelector('.sayfa [data-adim-donem-g] .ac') && /Son günler/.test(document.querySelector('.sayfa').textContent)`), 'adım detayı açılmadı');
   await js(`for (const s of document.querySelectorAll('.sayfa [data-kapat]')) s.click(); delete window.Capacitor;`); await bekle(300);
 });
 
