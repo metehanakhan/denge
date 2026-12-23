@@ -706,7 +706,7 @@ export function grafikBagla(kok, { canlandir = true } = {}) {
       const enCok = Math.max(...satirlar.map(sayisi), 0);
       const oran = (r) => (enCok ? Math.round(sayisi(r) / enCok * 100) : 0);
       sayfaAc({
-        baslik: kart.querySelector('.g-ad, h2')?.textContent?.trim() || 'Değerler', sinif: 'as as-ozet deger-sayfa',
+        baslik: kart.querySelector('.g-ad, h2')?.textContent?.trim() || 'Değerler', sinif: `as ${/\bas-[a-z]+/.exec(b.closest('.sayfa')?.className || '')?.[0] || 'as-ozet'} deger-sayfa`,
         icerik: `<table class="g-tablo"><thead><tr><th>Tarih</th><th>Değer</th>${durumVar ? '<th>Durum</th>' : ''}</tr></thead><tbody>${satirlar.map((r) => `<tr style="--o:${oran(r)}%"><td>${esc(r.dataset.etiket)}</td><td>${esc(r.dataset.deger)}</td>${durumVar ? `<td>${esc(r.dataset.durum)}</td>` : ''}</tr>`).join('')}</tbody></table>`,
       });
     });
