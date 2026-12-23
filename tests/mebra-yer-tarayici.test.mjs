@@ -1,0 +1,50 @@
+// Mebran topunun duracağı yer (23 Aralık 2026): %130 yazıda açılış turu kalori sayısının önünde durmaz; sohbette büyük top
+// kaydırınca ve klavye açılınca başlığın ya da öneri çiplerinin üstüne binmez, başlıktaki küçük yerine geçer, geri döner.
+// Yapay profil; Chrome ya da Edge yoksa atlanır.
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { tarayiciAc, bekle } from '../tools/tarayici.mjs';
+import { profilYukle } from '../tools/profiller.mjs';
+
+const chromeVar = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].filter(Boolean).some((x) => existsSync(x));
+const atla = chromeVar ? false : 'Chrome/Edge yok';
+let t, js, git;
+before(async () => { if (atla) return; t = await tarayiciAc({ genislik: 360, yukseklik: 740, olcek: 1 }); ({ js, git } = t); await git('/?m=1#/daha'); await profilYukle(js, 'demo', 'acik'); await js("const { store } = await import('/js/store.js'); store.guncelle((s) => { delete s.mebra; }); document.fonts?.ready;"); });
+after(async () => { await t?.kapat(); });
+const T = "const T = await import('/js/mebraTop.js'); const W = (ms) => new Promise((r) => setTimeout(r, ms));";
+
+test('%130 yazıda açılış turunun hiçbir durağı yazıya değmez', { skip: atla, timeout: 60000 }, async () => {
+  await git('/?m=2#/bugun');
+  const r = await js(`${T} document.documentElement.style.fontSize = '130%'; const l = []; let on = null;
+    for (let i = 0; i < 160 && T.T.durum !== 'kose'; i++) { await W(80); const e = document.querySelector('.mb-top .mb-kure'); if (!e || T.T.durum !== 'tur') continue;
+      const b = e.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, dur = on && Math.hypot(x - on[0], y - on[1]) < 2 && b.width > 30; on = [x, y]; if (!dur) continue;
+      const q = [...document.querySelectorAll('.kalori-gosterge *')].find((z) => !z.children.length && /^\\d/.test(z.textContent.trim()) && parseFloat(getComputedStyle(z).fontSize) > 30)?.getBoundingClientRect(); if (!q) return 'sayı bulunamadı';
+      const dx = x - Math.max(q.left, Math.min(q.right, x)), dy = y - Math.max(q.top, Math.min(q.bottom, y)); l.push(Math.hypot(dx, dy) - b.width / 2); }
+    return { durum: T.T.durum, n: l.length, enAz: Math.min(...l) };`);
+  assert.equal(r.durum, 'kose', JSON.stringify(r)); assert.ok(r.n > 0 && r.enAz > -8, JSON.stringify(r));
+});
+
+test('sohbet: büyük top kaydırınca ve klavye açılınca başlığa geçer, yer açılınca döner', { skip: atla, timeout: 60000 }, async () => {
+  await js(`${T} await T.sohbetiAc(); for (let i = 0; i < 40 && T.T.mesgul; i++) await W(100); await W(300);`);
+  const olc = (on = '') => js(`${T} ${on} await W(900); const b = document.querySelector('.mb-top .mb-kure').getBoundingClientRect(), a = document.querySelector('.mb-akis').getBoundingClientRect(), y = document.querySelector('.mb-bas-yer').getBoundingClientRect();
+    return { boy: Math.round(b.width), icinde: b.top >= a.top - 3 && b.bottom <= a.bottom, dx: Math.round(b.x + b.width / 2 - y.x - y.width / 2), dy: Math.round(b.y + b.height / 2 - y.y - y.height / 2) };`);
+  let o = await olc(); assert.ok(o.boy > 80 && o.icinde, 'karşılamada büyük: ' + JSON.stringify(o));
+  o = await olc("document.querySelector('.mb-akis').scrollTop = 120;"); assert.ok((Math.abs(o.dx) < 6 && Math.abs(o.dy) < 16) && o.boy < 45, 'kaydırınca: ' + JSON.stringify(o));
+  o = await olc("document.querySelector('.mb-akis').scrollTop = 0;"); assert.ok(o.boy > 80 && o.icinde, 'geri dönünce: ' + JSON.stringify(o));
+  await t.boyut(360, 330, 1); await bekle(300);
+  o = await olc(); assert.ok(o.icinde || (Math.abs(o.dx) < 6 && Math.abs(o.dy) < 16), 'klavye açık: ' + JSON.stringify(o));
+  await t.boyut(360, 740, 1); await bekle(300);
+  o = await olc(); assert.ok(o.boy > 80 && o.icinde, 'klavye kapanınca: ' + JSON.stringify(o));
+});
+
+test('%130 yazıda köşede duran top düğmenin ve sayının üstünde kalmaz; normal yazıda köşenin yeri değişmez', { skip: atla, timeout: 90000 }, async () => {
+  await t.boyut(412, 915, 1);
+  const olc = async (yazi) => { await git('/?m=' + yazi + '#/bugun'); return js(`${T} document.documentElement.style.fontSize = '${yazi}%'; for (let i = 0; i < 140 && T.T.durum !== 'kose'; i++) await W(100); await W(1800); for (let i = 0; i < 30 && T.T.durum !== 'kose'; i++) await W(100);
+    const m = document.querySelector('.mb-top').getBoundingClientRect(), a = document.querySelector('.alt-menu').getBoundingClientRect(), x = m.x + m.width / 2, y = m.y + m.height / 2;
+    const altta = [...document.querySelectorAll('#icerik button')].filter((e) => { const r = e.getBoundingClientRect(); return r.width >= 20 && r.width <= 220 && r.height >= 20 && r.height <= 76 && r.top < a.top - 4 && Math.hypot(x - Math.max(r.left, Math.min(r.right, x)), y - Math.max(r.top, Math.min(r.bottom, y))) < 26; }).map((e) => e.getAttribute('aria-label') || e.textContent.trim());
+    return { bosluk: Math.round(a.top - m.bottom), altta, durum: T.T.durum };`); };
+  const b = await olc(130); assert.deepEqual(b.altta, [], JSON.stringify(b));
+  const n = await olc(100); assert.ok(Math.abs(n.bosluk - 14) <= 1, JSON.stringify(n));
+});

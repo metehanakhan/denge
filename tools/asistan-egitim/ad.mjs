@@ -1,0 +1,3 @@
+globalThis.localStorage={getItem:()=>null,setItem(){},removeItem(){}};globalThis.window=globalThis;globalThis.addEventListener=()=>{};globalThis.dispatchEvent=()=>{};globalThis.CustomEvent=class{};globalThis.document={querySelector:()=>null,querySelectorAll:()=>[],addEventListener(){}};
+const F=await import('../../js/foods.js');await F.paketliYukle();
+const re=new RegExp(process.argv[2],'i');for(const b of F.FOODS)if(re.test(b.ad))console.log(b.id,'|',b.ad,'|',b.marka||'','|k',b.k,'c',b.c,'sk',b.sk,'s',b.s,'|',JSON.stringify(b.por?.slice(0,2)),b.gt||'',Object.keys(b).filter(k=>!['id','ad','marka','k','p','c','f','sk','s','l','por','gt','kat'].includes(k)).join(','));process.exit(0)

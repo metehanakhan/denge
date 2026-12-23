@@ -753,3 +753,25 @@ Kullanıcı (22 Aralık 22.18): "önceki kutucuk daha iyi, çokonat kaç kalori 
 Su, kalori halkası, tartı, tarif ayrıntısı ve pişirme kartları olduğu gibi kaldı. Acil, kriz, yeme sinyali ve sağlık cevabına kutu takılmaz. Gebelikte kalori etkisi ve "daha hafif" gösterilmez. Testler: `tests/mebra-mutfak.test.mjs` (soru → kutu çizelgesi), `tests/mebra-kutu-tarayici.test.mjs`.
 
 **Görseller ölçülerek ortalanır (22 Aralık 23.04, kullanıcı: "Görseller kaymış").** Menü kutusundaki tabaklar 17 piksel aşağı kaymış ve kesilmişti: `.mb-tarif img` kuralı (118 piksel yükseklik, 1,2 büyütme) küçük dairelere de iniyordu. Kural ayrıldı; ayrıca `ortala()` (`js/mebraKutu.js`) görselin dolu alanını ölçüp merkezini kabın merkezine getirir, yuvarlak kapta daireye, köşelide kaba oturtur. Yeni bir kutuda görsel koyarken `foto()` ya da `tarifFoto()` kullan, elle `<img>` ölçme. `tests/mebra-kutu-tarayici.test.mjs` 320 pikselde kayma, taşma, kesilme ve doluluğu ölçer; kenar boşluğu en bozuk 60 dosyayı da dener.
+
+### 23.2 Resimli cevaplar (dal `claude/mebran-gorsel`, 23 Aralık, ONAY BEKLİYOR)
+Kullanıcı (23 Aralık): "Çıktılarında görsellikte olsun düz yazı yerine", "Cola zero içinde cevap verebilsin normal cola ile farklarını anlatsın". Çizim `js/mebraKutuGorsel.js`, seçim `js/mebraKutuSec.js` (`gorselKutu`), yiyecek sırası `js/mebraOgut.js`, içecekler `js/mebraIcecek.js`. Kutu söyleyişe değil cevabın konusuna bakar (`danismaKonu`, `dn.gorK`).
+
+| Kutu | Ne zaman | İçinde |
+|---|---|---|
+| `ogut` | düğün, misafir, mangal, iftar, dönerci, protein kaynağı | Ye / Azalt / Geç sıraları, yiyeceğin resmi; dokununca besin kutusu |
+| `yiyecek` | gece açlığı, tatlı isteği, ara öğün, kahvaltı | resimden seçilir, toplam hesaplanır, öğüne eklenir |
+| `plan` | "yarın için menü", "haftalık yemek listesi" | gün sekmeleri, öğün değiştirme, tarifi açma |
+| `seri`, `kiloHafta` | uyku, nabız, son ayın kilosu | sütunlar ve ortalama çizgisi; dört haftanın ortalaması |
+| `program`, `spor` | haftalık program; hareket ve hazır antrenman | hareketin resmi, numaralı adımlar, tekrar sayısı |
+| `icecek` | zero, light, şekersiz ve şekerlisi (dokuz çift) | bir kutudaki kalori, küp küp şeker, tatlandırıcı, kafein, fenilalanin uyarısı; kolada Zero / Light geçişi |
+
+Kurallar:
+- Üzüntü, hastalık, ağrı, acil ve kriz cevapları yazı kalır. Grafik yalnız kayıttan çizilir; kayıt azsa çıkmaz.
+- Kutuda gösterilen yiyecek cevabın metninde geçer. Ye / Azalt / Geç sırası elle yazılır (`SIRA`); bilgi bankasında o cevap değişirse sıra da gözden geçirilir.
+- Kutu varken ekranda kısa yazı durur, kalanı "Ayrıntısı" satırındadır. Tam metin ekran okuyucuda kalır.
+- İçecekte kalori ve şeker ürün kaydındandır. Tatlandırıcı ve kafein yalnız üreticinin Türkiye sayfasında yazıyorsa gösterilir, yoksa "kaydımda yok" denir. Kaynaklar `js/mebraIcecek.js` başında. Türkiye'deki kola zeroda aspartam yok, lightta var; tarif değişirse orası güncellenir.
+- Eldeki malzemede hepsini kullanan tarif önde gelir, kullanılmayan malzeme kartta yazar, aynı tabak görseli bir öneride iki kez çıkmaz.
+- Spor kutusunun listesi ve resimleri `claude/spor-anlatim` dalından gelir; o dosyalar yoksa kutu çıkmaz, yazı ve düğme kalır.
+
+Testler: `tests/mebra-gorsel.test.mjs` (soru ve kutu çizelgesi), `tests/mebra-kutu-tarayici.test.mjs` (320 piksel, iki tema, yüzde 130 yazı: taşma, kesilme, üst üste binme, görsel ortalama, 44 piksel dokunma alanı). Görüntüler: `docs/tasarim/onay/mebran-mutfak/resimli-*.jpg`.

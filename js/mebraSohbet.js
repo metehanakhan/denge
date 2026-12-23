@@ -355,6 +355,8 @@ export function sohbetNiyeti(n, baglam = {}, { kayit = false } = {}) {
     const d = akisDevam(ak, n, { kayit });
     if (d) return d;
   }
+  // Günün planından sonra "Başka öneri": aynı tür plan, önerilenler olmadan yeniden kurulur
+  if (baglam.niyet === 'gunPlan' && baglam.gunPlan && /^(baska|baska oneri|baska oner|baska bir oneri|baska bir sey oner|baska plan|baska bir plan|begenmedim)$/.test(n)) return { niyet: 'gunPlan', akis: baglam.gunPlan };
   if (/(trend|trent) (neden|niye|nicin) (tartidan|tartiyla|tartiya gore) farkli|tarti(dan|yla)? (ve|ile) trend (farki|neden)|trend tartidan farkli/.test(n)) return { niyet: 'bilgi', bilgi: { id: 'trend-tarti-farki' } };
   if (/beklenen yol/.test(n)) return { niyet: 'bilgi', bilgi: { id: 'beklenen-yol' } };
   // Gündelik "ne yesem" soruları: iş yeri, sıcak ve soğuk hava bilgi konusuna (öğün önerisi değil)
@@ -589,6 +591,7 @@ function gunPlanCevabi(s, ak, X) {
   let kalan = Math.max(0, hedef - yenen);
   const bos = ['kahvalti', 'ogle', 'aksam', 'ara'].filter((o) => !yazilan.has(o));
   const satir = [];
+  const onceki = ak.haric || []; // "Başka öneri": daha önce önerilenler
   const haric = [];
   let disariPay = 0;
   if (ak.tip === 'disari') {
@@ -597,7 +600,7 @@ function gunPlanCevabi(s, ak, X) {
   }
   const plan = bos.filter((o) => !(ak.tip === 'disari' && o === ak.ogun));
   // Hiç öğün yazılmamışsa (dışarıda yemek yoksa) bütün gün yarının menüsü gibi kurulur: hedefe ±%10, taban altı yok
-  const tamGun = !yazilan.size && ak.tip !== 'disari' ? yarininMenusu({ hedef, tercih: (() => { const t = tercihOku(); return { sev: t.sev, sevme: [...new Set([...t.sevme, ...disariYemekler()])] }; })() }) : null;
+  const tamGun = !yazilan.size && ak.tip !== 'disari' ? yarininMenusu({ hedef, gosterilen: onceki, tercih: (() => { const t = tercihOku(); return { sev: t.sev, sevme: [...new Set([...t.sevme, ...disariYemekler()])] }; })() }) : null;
   const payTop = plan.reduce((t, o) => t + OGUN_PAY[o], 0) || 1;
   const dagit = Math.max(0, kalan - disariPay);
   let top = 0;
@@ -611,7 +614,7 @@ function gunPlanCevabi(s, ak, X) {
   for (const o of tamGun?.ogunler.length ? [] : plan) {
     const tavan = Math.round(dagit * OGUN_PAY[o] / payTop);
     if (tavan < 80) continue;
-    const b = oneri(o, tavan, haric);
+    const b = oneri(o, tavan, [...onceki, ...haric]);
     if (!b) continue;
     haric.push(b.k); top += b.kcal;
     satir.push(`${buyukBas(OGUN_ADI[o])}: ${b.ad.toLocaleLowerCase('tr')}${d.kayit ? '' : ` (${kcal(b.kcal)})`}.`);
@@ -633,6 +636,7 @@ function gunPlanCevabi(s, ak, X) {
   return C(`${bas} ${satir.join(' ')} Planı beğendin mi, yoksa bir öğünü değiştirelim mi?`.replace(/\s+/g, ' '), {
     adimlar: ['Bugün yazdıklarına baktım', d.kayit ? 'Kalori açığı olmadan dağıttım' : `Kalan kaloriyi (${kcal(kalan)}) öğün paylarına böldüm`, 'Her öğüne proteini yüksek bir tarif seçtim'],
     ciplar: ['Alışveriş listesi', 'Başka öneri', 'Kaç kalorim kaldı?'], menuK: kler, gosterilen: kler, tarif: kler[0] || null,
+    gunPlan: { tip: ak.tip, ...(ak.zaman ? { zaman: ak.zaman } : {}), ...(ak.ogun ? { ogun: ak.ogun } : {}), haric: [...onceki, ...kler].slice(-24) },
   });
 }
 

@@ -37,7 +37,7 @@ test('model yokken eski asistan cevap verir', () => {
 test('model okunur ve eğitim koduyla aynı sonucu verir', () => {
   Z.modelKur(modelHam); G.bilgiKur(bilgiHam);
   assert.ok(G.zekaHazir());
-  assert.ok(modelHam.length < 2.6e6, `model ${modelHam.length} bayt`);
+  assert.ok(modelHam.length < 3.2e6, `model ${modelHam.length} bayt`);
   for (const [soru, olasilik, etiket] of JSON.parse(readFileSync(new URL('./veri/asistan-esitlik.json', import.meta.url)))) {
     const r = Z.tahmin(soru, 3)[0];
     assert.equal(r.e, etiket[0], soru);

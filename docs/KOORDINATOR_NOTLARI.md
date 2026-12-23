@@ -3008,6 +3008,24 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Kalktı: kendiliğinden çıkan ipuçları ve tanıtım balonları. Bilgiyi Mebran verir: karttaki yüz düğmesi (`js/ui.js` `anlatDugmesi`, `ANLATIM` eşlemesi), Yardım'da "ekranı gezdirsin"; turu telefonun geri tuşu kapatır.
 - Görünür kelime sınırları yükselmedi. Yeni metin: "Bugün tamam", "Kalan kalori" ve "Barkod" kısayolu.
 - Denenmedi: gerçek telefon. Görüntüler 320, 360 ve 412 px ve %130 yazıda tarayıcıda.
+## Mebran: topun yeri ve evde spor bilgisi (23 Aralık, dal `claude/asistan-ek`) (ONAY BEKLİYOR)
+
+- Top, yazının üstünde durmaz: açılış turunun durakları ekrandaki yazılardan boş yerlere konur (`js/mebraTop.js`
+  `bosYer`); sohbette büyük top konuşma alanına sığmadığında (kaydırma, klavye, büyük yazı) başlıktaki küçük yerine
+  geçer. %130 yazıda 320, 360 ve 412 px'te denendi. Köşede dururken altında düğme ya da sayı kalırsa yalnız büyük yazıda
+  aynı kenarda en çok 200 px yukarı kayar (`kaymaBul`); normal yazıda köşe aynı.
+- `js/mebraSpor.js`: hareketin nasıl yapıldığı, hangi kası çalıştırdığı, ağrıda ne yapılacağı ve hazır antrenman
+  önerisi. Bütün adlar `js/antrenmanKutuphane.js`'ten okunur; dosya yokken bu katman susar, eski cevaplar gelir.
+- Model eğitiminin varsayılanları yayındaki modelle aynı yapıldı (`egit.py`: AGIRLIK 2, BOYUT 160).
+- Güvenlik kapısı (`js/mebraDiyalog.js` `guvenlikKapisi`): kişinin yazdığı ham cümle her akıştan önce okunur; model acili ya da
+  krizi en az %85 görüyorsa komut, tarif, deyim ve süren konu araya giremez. Kapalı sınav 555/575, boş uyarı 32/675.
+
+## Mebran: resimli cevaplar ve içecek karşılaştırması (23 Aralık, dal `claude/mebran-gorsel`) (ONAY BEKLİYOR)
+
+- Düz yazı cevapların çoğuna resimli ve dokunulur kutu geldi; zero, light ve şekersiz içecekler şekerlisiyle yan yana
+  karşılaştırılıyor. Ayrıntı: `docs/tasarim/MEBRA.md` 23.2.
+- Yeni dosyalar: `js/mebraKutuGorsel.js`, `js/mebraOgut.js`, `js/mebraIcecek.js` (`sw.js` listesine eklendi).
+- Spor kutusu `claude/spor-anlatim` birleşince görünür (`js/antrenmanKutuphane.js`, `js/hareketOynat.js`).
 
 ## Elle giriş ekranları (22 Aralık, dal `claude/elle-giris`) (ONAYLANDI: kullanıcı "Bekle, girsin", ilk üç ekrana "Ooo manuel girişler harika olmuş" dedi)
 
