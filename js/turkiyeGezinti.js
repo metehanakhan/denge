@@ -49,7 +49,7 @@ export function gezintiKur(kutu, { durum, onResim, onBasla }) {
     <div class="tt-g-dugmeler"><button type="button" data-yerim aria-label="Bulunduğun yere dön" disabled>${YERIM}</button><span><button type="button" data-yakin aria-label="Yakınlaştır">${ikon('arti')}</button><button type="button" data-uzak aria-label="Uzaklaştır">${ikon('eksi')}</button></span></div>`;
   const alan = kutu.querySelector('[data-alan]'), dunya = kutu.querySelector('.tt-g-dunya'), pinler = kutu.querySelector('[data-pinler]'), yerim = kutu.querySelector('[data-yerim]'), yakin = kutu.querySelector('[data-yakin]'), uzak = kutu.querySelector('[data-uzak]');
   const zemin = [...kutu.querySelectorAll('.tt-g-zemin')].map((el) => ({ el, kara: el.firstChild.firstChild, ust: el.firstChild.lastChild, ad: el.lastChild, v: null })); // v: çizildiği görünüm
-  let on = null, gecilenler = '', pv = null, soluyor = 0, adGizli = false, kirli = false, evi = null;
+  let on = null, gecilenler = '', pv = null, soluyor = 0, adGizli = false, kirli = false, evi = null, cizNo = 0, kurulan = 0, pinYolu = '';
   let W = 0, H = 0, v = null, d = null, kare = 0, bekci = 0, anim = 0, bitti = false;
   hareketli = () => !bitti && (!!anim || parmak.size > 0);
   const pin = new Map(), sen = { el: Object.assign(document.createElement('i'), { className: 'tt-g-sen', innerHTML: `<svg class="tt-h" viewBox="-24 -24 48 48" aria-hidden="true"><g class="tt-sen">${SEN}</g></svg>` }) }; pinler.append(sen.el);
@@ -92,7 +92,8 @@ export function gezintiKur(kutu, { durum, onResim, onBasla }) {
   const adlariGoster = (e) => { if (adGizli === !e) return; adGizli = !e; if (on) on.ad.style.opacity = e ? 1 : 0; pinler.classList.toggle('seyrek', !e && v.u > on.v.u * 1.35); };
   function ciz({ hemen = false } = {}) {
     clearTimeout(bekci); bekci = 0;
-    if (soluyor && !hemen) { bekci = setTimeout(ciz, 90); return; }
+    if ((soluyor || kurulan) && !hemen) { bekci = setTimeout(ciz, 90); return; }
+    const no = ++cizNo; kurulan = 0;
     if (dunyaKur()) on = null;
     kirli = false;
     const en = W * (1 + 2 * PAY), boy = H * (1 + 2 * PAY), l = [], u = v.u, bas = !on || hemen, z = zemin.find((q) => q !== on);
@@ -101,7 +102,13 @@ export function gezintiKur(kutu, { durum, onResim, onBasla }) {
     z.v = { ...v }; const st = z.el.style;
     st.transition = 'none'; st.opacity = bas ? 1 : 0; st.zIndex = 2; st.width = `${en}px`; st.height = `${boy}px`; st.left = `${(W - en) / 2}px`; st.top = `${(H - boy) / 2}px`;
     for (const e of z.el.children) e.setAttribute('viewBox', vb.map((x) => x.toFixed(1)).join(' '));
-    zeminAyarla(z.kara, u, KAL); z.ust.innerHTML = ust; z.ad.innerHTML = adlar; z.ad.style.opacity = 1;
+    zeminAyarla(z.kara, u, KAL); z.ust.innerHTML = ust;
+    if (bas) { yerlestir(z, adlar, l, true); return; }
+    // İş iki kareye bölünür; bu arada yeniden yakınlaşıldıysa bu çizim bırakılır
+    kurulan = no; requestAnimationFrame(() => requestAnimationFrame(() => { if (bitti || kurulan !== no) return; kurulan = 0; if (anim || Math.abs(v.u - u) > 1e-6) { kirli = true; clearTimeout(bekci); bekci = setTimeout(durunca, 170); return; } yerlestir(z, adlar, l, false); }));
+  }
+  function yerlestir(z, adlar, l, bas) {
+    const st = z.el.style; z.ad.innerHTML = adlar; z.ad.style.opacity = 1;
     const eski = on; on = z; adGizli = false; pinler.classList.remove('seyrek');
     for (const q of zemin) q.el.classList.toggle('on', q === on);
     pinleriKur(l, bas); pv = null; uygula();
@@ -115,6 +122,9 @@ export function gezintiKur(kutu, { durum, onResim, onBasla }) {
   }
   // Resimler: aynı durağın düğmesi durur, yeri değişince yumuşakça kayar; yeni gelen belirir, giden söner
   function pinleriKur(l, bas) {
+    // Klavye sırası: yolun durakları sırasıyla, sonra ötekiler. Duranlar yerinden oynatılmaz, yeni gelen aralarına girer
+    if (pinYolu !== d.yol.id) { pinYolu = d.yol.id; for (const p of pin.values()) { p.el.remove(); p.q = null; p.im = ''; } }
+    const yolda = d.yol.d.map(String), siradaki = (id) => { const i = yolda.indexOf(id); if (i < 0) return null; const g = [...pinler.querySelectorAll('.tt-pin')]; return g.find((e) => { const j = yolda.indexOf(e.dataset.durak); return j < 0 || j > i; }) || null; };
     const kalan = new Set([...pin.values()].filter((p) => p.q).map((p) => p.id));
     for (const q of l) {
       const id = String(q.k); kalan.delete(id);
@@ -124,7 +134,7 @@ export function gezintiKur(kutu, { durum, onResim, onBasla }) {
         el.innerHTML = `<i class="bag"></i><i class="ic"><span><img alt="" decoding="async" draggable="false"></span><em></em><b>${ikon('tamam')}</b></i>`;
         p = { el, id }; pin.set(id, p); resimIste(el.querySelector('img'), q.k);
       }
-      p.q = q; if (p.el.parentNode !== pinler) pinler.append(p.el);
+      p.q = q; if (p.el.parentNode !== pinler) pinler.insertBefore(p.el, siradaki(id));
       const ad = `tt-pin${q.gecti ? ' gecti' : ''}${q.diger ? ' diger' : ''}${q.ustte ? ' ustte' : ''}`; if (p.el.className !== ad) p.el.className = ad;
       const im = [q.ad, q.gecti, q.r.toFixed(1), q.dx.toFixed(1), q.dy.toFixed(1)].join();
       if (p.im !== im) {
@@ -135,9 +145,6 @@ export function gezintiKur(kutu, { durum, onResim, onBasla }) {
       if (yeni && !bas && !azHareket()) p.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SOL, easing: 'ease-out' });
     }
     for (const id of kalan) { const p = pin.get(id); pinYaz(p); p.q = null; p.im = ''; if (bas || azHareket()) p.el.remove(); else p.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SOL * 0.7, fill: 'forwards' }).finished.then((a) => { a.cancel(); if (!p.q) p.el.remove(); }).catch(() => {}); }
-    // Klavye sırası: yolun durakları sırasıyla, sonra ötekiler
-    const sira = [...d.yol.d.map(String), ...l.filter((q) => q.diger).map((q) => String(q.k))].filter((k) => pin.get(k)?.q), simdi = [...pinler.children].filter((e) => pin.get(e.dataset.durak)?.q).map((e) => e.dataset.durak);
-    if (simdi.join() !== sira.join()) { const o = document.activeElement; for (const k of sira) pinler.append(pin.get(k).el); if (pinler.contains(o)) o.focus({ preventScroll: true }); }
     const [x, y] = kmYeri(d.yol, d.km); sen.q = { x, y };
   }
   const pinYaz = (p) => { p.el.style.transform = `translate3d(${((p.q.x - v.x) / v.u + W / 2).toFixed(2)}px,${((p.q.y - v.y) / v.u + H / 2).toFixed(2)}px,0)`; };
@@ -178,14 +185,14 @@ export function gezintiKur(kutu, { durum, onResim, onBasla }) {
 
   // ---------- Parmak
   const parmak = new Map();
-  let bas = null, ham = null, alanYeri = null, surukle = false, iz = [], yut = false, sonDokunus = 0, dokunus = 0;
+  let isit = 0, bas = null, ham = null, alanYeri = null, surukle = false, iz = [], yut = false, sonDokunus = 0, dokunus = 0;
   const yer = (e) => { const r = parmak.size && alanYeri ? alanYeri : (alanYeri = alan.getBoundingClientRect()); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   const orta = () => { const l = [...parmak.values()]; return l.length > 1 ? { x: (l[0].x + l[1].x) / 2, y: (l[0].y + l[1].y) / 2, m: Math.max(24, Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y)) } : { ...l[0], m: 0 }; };
   const yenidenBas = () => { bas = { ...orta(), v: { ...(ham || v) } }; iz = []; };
   alan.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button) return;
     if (parmak.size >= 2) return;
-    const o = e.target.closest('[data-durak]'); if (o) onBasla?.(o.dataset.durak);
+    const o = e.target.closest('[data-durak]'); clearTimeout(isit); if (o && !parmak.size) isit = setTimeout(() => { if (!surukle && !bitti) onBasla?.(o.dataset.durak); }, 50); // sürükleme başlamadıysa büyük resim hazırlanır
     const oynuyordu = !!anim; dur(); if (!parmak.size) ham = null; parmak.set(e.pointerId, yer(e));
     if (parmak.size === 1) { surukle = oynuyordu; yut = oynuyordu; }
     else { surukle = true; for (const id of parmak.keys()) try { alan.setPointerCapture(id); } catch { /* parmak kalkmış */ } }
