@@ -2,12 +2,15 @@
 // Hikâye kartı denetimi (Denetim 8, A1 ve A2; duman testine bağlı).
 //   node tools/hikaye-tasma.mjs                 → yeni ve demo profili, 360×640 / 390×844 / 412×915, koyu ve açık tema
 //   node tools/hikaye-tasma.mjs --hizli         → yalnız yeni profil (duman testi için)
+//   node tools/hikaye-tasma.mjs --buyuk         → yazı %130
 //   node tools/hikaye-tasma.mjs --konu kalori --konu sozluk-bki --ayrinti --a1
 // Bütün (?) konularını ve kartlarını açar ("Animasyonları azalt" açık, son hâl) ve şunları denetler:
 //   (a) her <text> kutusu SVG viewBox'ının ve kendi şeklinin (yazının altındaki rect, circle, path) içinde;
 //       üstüne başka şekil binmez, bir çizgiyle (stroke) kesişmez
 //   (b) iki <text> kesişmez
-//   (c) yazı ile zemini arasındaki kontrast ≥ 4,5 (18 px ve üstü yazıda ≥ 3)
+//   (c) yazı ile zemini arasındaki kontrast ≥ 4,5 (18 px ve üstü yazıda ≥ 3). Zemin sahne resmidir: yazı kendi plakasında
+//       durmalı; plaka yarı saydamsa arkası bembeyaz ve simsiyah sayılıp kötü olanı ölçülür
+//   (g) yazı üst şeride (ilerleme çizgileri, konu adı, kapat) binmez, resmin kırpılan üst payında kalmaz
 //   (d) A1: bir konunun bütün kartlarında görselin (svg, resim, video) ve başlığın (h2) pencere içindeki konumu aynı
 //       (fark 0 px); resimler önbelleksiz yüklenir, ilk kart yüklenmeden önce ve sonra ölçülür (resim zıplaması)
 //   (e) kartın metni ve düğmesi pencerenin içinde biter
@@ -33,7 +36,7 @@ export const OLC_KODU = `
   if (!pen) return { sorun: ['hikâye açık değil'] };
   const kart = pen.querySelector('.hk-kart:not(.once):not(.sonra)');
   const pr = pen.getBoundingClientRect();
-  const svg = kart.querySelector('.hk-gorsel > svg');
+  const svg = kart.querySelector('.hk-gorsel svg.hk-svg');
   const medyaEl = kart.querySelector('.hk-gorsel > *');
   const h2 = kart.querySelector('.hk-metin h2');
   const mr0 = medyaEl ? medyaEl.getBoundingClientRect() : null;
@@ -55,7 +58,6 @@ export const OLC_KODU = `
   const lum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
   const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
   const opak = (el) => { let o = 1; for (let e = el; e && e !== svg.parentElement; e = e.parentElement) o *= +getComputedStyle(e).opacity; return o; };
-  const penZemin = rgb(getComputedStyle(pen).backgroundColor);
   const gorunur = (el) => { const s = getComputedStyle(el); return s.display !== 'none' && s.visibility !== 'hidden' && opak(el) > 0.05; };
   const dolgu = (el) => { const s = getComputedStyle(el); const c = rgb(s.fill); if (!c || s.fill === 'none') return null; c[3] *= +s.fillOpacity * opak(el); return c[3] > 0.05 ? c : null; };
   const cizgi = (el) => { const s = getComputedStyle(el); const c = rgb(s.stroke); return !!c && s.stroke !== 'none' && parseFloat(s.strokeWidth) > 0 && +s.strokeOpacity * opak(el) > 0.05; };
@@ -69,6 +71,7 @@ export const OLC_KODU = `
   const cizgide = (el, p) => el.isPointInStroke(yerel(el, p));
   const once = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
   const kutular = [];
+  const ustParca = [...pen.querySelectorAll('.hk-serit, .hk-ust > *, .hk-kapat')].map((e) => e.getBoundingClientRect()).filter((r) => r.width && r.height);
   for (const t of svg.querySelectorAll('text')) {
     const yazi = t.textContent.trim();
     if (!yazi || getComputedStyle(t).display === 'none') continue;
@@ -104,6 +107,8 @@ export const OLC_KODU = `
     for (const kutu of satirKutu) {
       kutular.push({ ad, kutu, kimlik });
       if (kutu.l < vbA.x + KENAR || kutu.r > vbB.x - KENAR || kutu.t < vbA.y + KENAR || kutu.b > vbB.y - KENAR) sorun.push('viewBox dışında (4 px pay): ' + ad);
+      if (kutu.t < gr.top + KENAR) sorun.push('resmin kırpılan üstünde: ' + ad);
+      if (ustParca.some((u) => Math.min(u.right, kutu.r) - Math.max(u.left, kutu.l) > 0 && Math.min(u.bottom, kutu.b) - Math.max(u.top, kutu.t) > 0)) sorun.push('üst şeride biniyor: ' + ad);
     }
     const orta = satirKutu[0].orta;
     // Kendi şekli: yazıdan önce çizilen, yazının (ilk satırının) ortasını içeren en üstteki dolu şekil
@@ -116,8 +121,9 @@ export const OLC_KODU = `
     const kesen = sekiller.find((e) => cizgi(e) && noktalar.some((p) => cizgide(e, p)));
     if (kesen) sorun.push('çizgiyle kesişiyor: ' + ad + ' / ' + kesen.tagName + '.' + (kesen.getAttribute('class') || '').split(' ')[0]);
     // (c) kontrast: yazı ve her tspan, zeminin üstünde
-    let z = penZemin;
-    if (zemin) z = ust(dolgu(zemin), penZemin);
+    const altlar = oncekiler.filter((e) => dolgu(e) && icinde(e, orta));
+    if (!altlar.length) sorun.push('plakasız yazı, doğrudan resmin üstünde: ' + ad);
+    const zeminler = [[255, 255, 255, 1], [0, 0, 0, 1]].map((z0) => altlar.reduce((z, e) => ust(dolgu(e), z), z0));
     const px = fs * olcek;
     const esik = px >= 18 ? 3 : 4.5;
     for (const el of [t, ...t.querySelectorAll('tspan')]) {
@@ -127,7 +133,7 @@ export const OLC_KODU = `
     for (const el of [t, ...t.querySelectorAll('tspan')]) {
       const c = dolgu(el);
       if (!c) continue;
-      const k = kontrast(ust(c, z), z);
+      const k = Math.min(...zeminler.map((z) => kontrast(ust(c, z), z)));
       const esikEl = el === t ? esik : (parseFloat(getComputedStyle(el).fontSize) * olcek >= 18 ? 3 : 4.5);
       if (k < esikEl) sorun.push('kontrast ' + k.toFixed(2) + ' < ' + esikEl + ': ' + (el === t ? ad : '"' + el.textContent.trim() + '"'));
     }
@@ -162,7 +168,7 @@ const medya = (koyu) => [{ name: 'prefers-reduced-motion', value: 'reduce' }, { 
  * Tarayıcı açıkken bütün konu × kart × boyut × tema birleşimlerini denetler.
  * Dönen: { sorunlar: [{ profil, tema, boyut, konu, kart, sorun }], a1: [{ profil, tema, boyut, konu, svg, h2 }], sayi }
  */
-export async function denetle(t, { profiller = ['yeni', 'demo'], boyutlar = BOYUTLAR, temalar = ['koyu', 'acik'], konular = null, ayrinti = false } = {}) {
+export async function denetle(t, { profiller = ['yeni', 'demo'], boyutlar = BOYUTLAR, temalar = ['koyu', 'acik'], konular = null, ayrinti = false, buyuk = false } = {}) {
   const { js, git, boyut, cdp } = t;
   await cdp('Network.enable').catch(() => {});
   await cdp('Network.setCacheDisabled', { cacheDisabled: true }).catch(() => {});
@@ -175,6 +181,7 @@ export async function denetle(t, { profiller = ['yeni', 'demo'], boyutlar = BOYU
       await git('/?hikaye-tasma#/daha'); await bekle(300);
       await profilYukle(js, profil, tema);
       await git('/?hikaye-tasma=2#/bugun'); await bekle(500);
+      if (buyuk) await js(`document.documentElement.style.fontSize = '130%'; return true;`); // yazı %130
       const kayitli = await js(`return Object.keys((await import('/js/hikayeler.js')).konular())`);
       const tum = [...kayitli.map((id) => [id, `window.__hk = await (await import('/js/hikaye.js')).hikayeAcId(${JSON.stringify(id)});`]), ...EK_KONULAR];
       const liste = konular?.length ? tum.filter(([id]) => konular.includes(id)) : tum;
@@ -220,7 +227,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const argv = process.argv.slice(2);
   const coklu = (ad) => { const l = []; let i; while ((i = argv.indexOf('--' + ad)) >= 0) { l.push(argv[i + 1]); argv.splice(i, 2); } return l; };
   const bayrak = (ad) => { const i = argv.indexOf('--' + ad); if (i < 0) return false; argv.splice(i, 1); return true; };
-  const hizli = bayrak('hizli'), ayrinti = bayrak('ayrinti'), a1Tablo = bayrak('a1');
+  const hizli = bayrak('hizli'), ayrinti = bayrak('ayrinti'), a1Tablo = bayrak('a1'), buyuk = bayrak('buyuk');
   const konular = coklu('konu'), sP = coklu('profil'), sT = coklu('tema'), sG = coklu('genislik').map(Number);
   const profiller = sP.length ? sP : hizli ? ['yeni'] : ['yeni', 'demo'];
   const temalar = sT.length ? sT : ['koyu', 'acik'];
@@ -228,7 +235,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const t = await tarayiciAc({ genislik: 412, yukseklik: 915, olcek: 1 });
   let kod = 0;
   try {
-    const { sorunlar, a1, sayi } = await denetle(t, { profiller, boyutlar, temalar, konular, ayrinti });
+    const { sorunlar, a1, sayi } = await denetle(t, { profiller, boyutlar, temalar, konular, ayrinti, buyuk });
     if (a1Tablo) {
       const enCok = {};
       for (const x of a1) { const k = `${x.boyut}`; enCok[k] ??= { svg: 0, h2: 0, svgKonu: '', h2Konu: '' }; if (x.svg > enCok[k].svg) Object.assign(enCok[k], { svg: x.svg, svgKonu: x.konu }); if (x.h2 > enCok[k].h2) Object.assign(enCok[k], { h2: x.h2, h2Konu: x.konu }); }

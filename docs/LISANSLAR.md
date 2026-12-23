@@ -104,6 +104,10 @@ Türkiye turu haritasındaki 81 ilin sınırları `js/turkiyeIller.js` içindedi
 - **Lisans:** MIT. Ticari kullanım, değiştirme ve uygulama içinde dağıtma serbest; telif ve izin yazısı korunur: "Copyright (c) 2020 Microsoft"
 - Karakter dosyaları depoya girmez; `tools/hareket/indir.sh` kaynağından çeker. Üretim aracı Blender (GPL) yalnız araçtır, çıktıları lisansından etkilenmez.
 
+## Bilgi kartlarının sahneleri (Kiloa 3B render)
+
+`img/kart/` altındaki 124 sahne bu projede `tools/kart/` koduyla modellendi ve Blender'da çekildi: sofralar, eşyalar, odalar, bitkiler ve doğa kendi modelimiz; dışarıdan fotoğraf, doku ya da hazır model yok. İnsan ve el görünen sahnelerdeki kişiler yukarıdaki Microsoft Rocketbox karakterleridir (MIT, aynı telif yazısı geçerli). Resimlerde marka, logo ve yazı bulunmaz; sayılar ve etiketler uygulamada çizilir (`js/hikayeCizim.js`).
+
 ## Kas haritası: BodyParts3D (CC BY 4.0)
 
 Antrenman ekranındaki kas haritaları (`medya/hareket/*-harita.webp`) BodyParts3D'nin kas modellerinden üretildi.

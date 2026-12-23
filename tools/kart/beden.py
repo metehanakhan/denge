@@ -79,7 +79,7 @@ def _(c):
 def _(c):
     i = _otur_masa(c, {'hedef': (.34, -.56, .775), 'dirsek': (.7, .2, -.5), 'el': ((.1, -1, 0), (0, 0, 1)), 'kavra': 16}, {'hedef': (-.18, -.42, .775), 'dirsek': (.8, .3, -.4), 'el': ((.3, -1, 0), (0, 0, -1)), 'kavra': 10}, '#5E8CA8', govde=(-3, -2, 0, 0, 0, 2)); a, b = i.nokta('L UpperArm'), i.nokta('L Forearm'); q0, q1 = a.lerp(b, .38), a.lerp(b, .88); r = .062 if c == 'e' else .050; m = mal('mn', hx('#2F5F8F'), puruz=.85, kab=[('gurultu', 400, .5)]); g = donel('mans', [(r - .008, 0), (r, .004), (r + .004, .05), (r, (q1 - q0).length - .004), (r - .008, (q1 - q0).length)], m, 64); g.rotation_mode = 'QUATERNION'; g.rotation_quaternion = V((0, 0, 1)).rotation_difference((q1 - q0).normalized()); g.location = q0
     cz = kutu((-.02, -.70, .775), (.20, .13, .055), mal('cz', hx('#F3F1EC'), puruz=.35, cila=.4), .014); e = kutu((-.045, -.715, .8035), (.105, .075, .003), mal('ek', hx('#10151F'), puruz=.08, cila=1), .001); kutu((.058, -.715, .8045), (.030, .030, .005), mal('dg', hx('#E8684A'), puruz=.4), .003); tup('hr', [tuple(q1.lerp(V((.09, -.68, .775)), t) + V((.05 * sin(pi * t), 0, -.10 * sin(pi * t) * (1 - t)))) for t in np.linspace(0, 1, 40)], .0042, m_('#3A3F4A', .6), 12, 3)
-    isaret(ekran=(-.045, -.76, .80), mans=tuple(q0.lerp(q1, .5)), kalp=(.03, -.12, 1.17 if c == 'e' else 1.09)); saksi((-1.0, .9, 0), 2.6); kamera((.09, -.30, .99), 1.95, 14, 12, 60, 2.8, isik_r=1.2, duvar_y=1.35)
+    isaret(ekran=(-.045, -.76, .80), mans=tuple(q0.lerp(q1, .5)), kalp=(.03, -.12, 1.17 if c == 'e' else 1.09)); saksi((-1.0, .9, 0), 2.6); kamera((.09, -.30, 1.06), 2.10, 14, 12, 60, 2.8, isik_r=1.2, duvar_y=1.35)
 
 @sahne('dinlen', kisi=True)
 def _(c):

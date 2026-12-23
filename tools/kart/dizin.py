@@ -1,4 +1,4 @@
-"""js/kartSahne.js üretimi: sahnelerin işaretli noktaları (nokta/*.json), ortalama rengi (resim gelene kadar zemin) ve
+"""js/kartSahne.js ve sw.js KARTLAR listesi üretimi: sahnelerin işaretli noktaları (nokta/*.json), ortalama rengi (resim gelene kadar zemin) ve
 kadın / erkek çekimi olan sahnelerin listesi. Çalıştır: python3 tools/kart/dizin.py"""
 import glob, json, os
 from PIL import Image
@@ -17,4 +17,7 @@ with open(os.path.join(KOK, 'js', 'kartSahne.js'), 'w') as f:
     f.write('export const NOKTA = {\n' + ''.join(f"  '{a}': {j(n)},\n" for a, n in nokta.items()) + '};\n')
     f.write('export const ZEMIN = {\n  ' + ', '.join(f"'{a}': '{r}'" for a, r in zemin.items()) + ',\n};\n')
     f.write('export const KISILI = [' + ', '.join(f"'{a}'" for a in kisili) + '];\n')
+sw = os.path.join(KOK, 'sw.js'); s = open(sw).read(); i, k = s.index('/*kart*/') + 8, s.index('/*kart-son*/')
+satir = [', '.join(f"'{a}'" for a in ad[n:n + 8]) for n in range(0, len(ad), 8)]
+open(sw, 'w').write(s[:i] + '\n  ' + ',\n  '.join(satir) + ',\n' + s[k:])
 print(len(ad), 'sahne', len(kisili), 'kişili', round(sum(os.path.getsize(os.path.join(R, a + '.webp')) for a in ad) / 1e6, 2), 'MB')
