@@ -56,6 +56,7 @@ const DOSYALAR = [
   './js/turkiyeTur.js',
   './js/turkiyeSecim.js',
   './js/turkiyeSoz.js',
+  './js/turkiyeDavet.js',
   './js/turkiyeGezgin.js',
   './js/turkiyeGeziEkran.js',
   './js/paylas.js',

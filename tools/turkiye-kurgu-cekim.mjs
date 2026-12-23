@@ -29,6 +29,7 @@ const SAHNE = {
   'tabela-yalova': `store.guncelle((s) => { bos(s); Z.basla(s, 77, b); const T = s.turkiye; T.iz = [[34, 41, 54, 11, 16, 77]]; for (const p of [34, 41, 54, 11, 16, 77]) T.damga[p] = b; T.varis = null; T.yeni = []; Z.goruldu(s); }); await E.turkiyeAc();`,
   'tabela-kilis': `store.guncelle((s) => { bos(s); Z.basla(s, 79, b); const T = s.turkiye; T.iz = [[1, 80, 31, 46, 27, 79]]; for (const p of [1, 80, 31, 46, 27, 79]) T.damga[p] = b; T.varis = null; T.yeni = []; Z.goruldu(s); }); await E.turkiyeAc();`,
   'tabela-bartin': `store.guncelle((s) => { bos(s); Z.basla(s, 74, b); const T = s.turkiye; T.iz = [[14, 81, 67, 78, 37, 74]]; for (const p of [14, 81, 67, 78, 37, 74]) T.damga[p] = b; T.varis = null; T.yeni = []; Z.goruldu(s); }); await E.turkiyeAc();`,
+  'soz-yakin': `store.guncelle((s) => { yuru(s, 49, [6200, 7400, 5200]); gor(s); const T = s.turkiye; T.yol.hedef = 13; T.yol.km = T.yol.uz - 2; }); await E.turkiyeAc();`,
   'soz-bos': `store.guncelle((s) => { yuru(s, 49, [6200, 5400, 7100, 0]); gor(s); }); await E.turkiyeAc();`,
   'tabela-kuzey': `store.guncelle((s) => { bos(s); Z.basla(s, 14, b); const T = s.turkiye; T.iz = [[34, 41, 54, 81, 14]]; for (const p of [34, 41, 54, 81, 14]) T.damga[p] = b; T.varis = null; T.yeni = []; Z.goruldu(s); }); await E.turkiyeAc();`,
   'basla-bos': `store.guncelle(bos); await E.turkiyeAc();`,
