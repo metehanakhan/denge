@@ -4,7 +4,7 @@ import { esc, sayi, ondalik, ikon, azHareket, onayla } from './ui.js';
 import { kat, stilEkle, ustteMi } from './katman.js';
 import { IL, BOLGELER } from './turkiyeIller.js';
 import { YOLLAR, turDurumu, varislariIsle, yolaCik, degisti, gecilenIller, bitenYollar, durak, durakAdi, yolBul, varisSozu, yonelme, sayac } from './turkiyeRota.js';
-import { sahne, sahneAdresi, altRenk } from './turkiyeCizim.js';
+import { sahne, sahneAdresi, altRenk, gokZemini } from './turkiyeCizim.js';
 import { GEZI_IL, GEZI_YER } from './turkiyeGeziYer.js';
 import { geziIsle, geziDegisti, sehirDurumu, yerdesin } from './turkiyeGeziHesap.js';
 import { geziKutusu, sehirAc, cizimBekle } from './turkiyeGeziEkran.js';
@@ -14,7 +14,8 @@ import { hikayeAc, hikayeIsit } from './turkiyeHikaye.js';
 
 const PASAPORT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M13.600 7.300a3.700 3.700 0 1 0 0 6a3 3 0 1 1 0-6zM9 17.500h6"/></svg>';
 export const stilYukle = () => stilEkle('turkiye').then(() => stilEkle('turkiyeGezinti'));
-const rotaKarti = (y, { secili = null, biten = new Set() } = {}) => `<button type="button" class="tt-rota" data-rota="${y.id}"${secili != null ? ` aria-pressed="${secili === y.id}"` : ''}>${sahne(durak(y.kapak ?? y.d.at(-1)), 'dikey')}${biten.has(y.id) ? `<i class="bitti" role="img" aria-label="Bitti">${ikon('tamam')}</i>` : ''}<span>${esc(y.ad)}<small>~${sayi(y.km)} km</small></span></button>`; // ~: iller arası kuş uçuşu, yaklaşık
+// hafif: resim yerine gökyüzü rengi; resmi sonra resimci() koyar (pasaport açılırken 10 resmin 5 bin parçası kurulmasın)
+const rotaKarti = (y, { secili = null, biten = new Set(), hafif = false } = {}) => `<button type="button" class="tt-rota" data-rota="${y.id}"${hafif ? ` data-resim="${y.kapak ?? y.d.at(-1)}"` : ''}${secili != null ? ` aria-pressed="${secili === y.id}"` : ''}>${hafif ? `<i class="tt-rota-resim" style="background:${gokZemini(durak(y.kapak ?? y.d.at(-1)))}"></i>` : sahne(durak(y.kapak ?? y.d.at(-1)), 'dikey')}${biten.has(y.id) ? `<i class="bitti" role="img" aria-label="Bitti">${ikon('tamam')}</i>` : ''}<span>${esc(y.ad)}<small>~${sayi(y.km)} km</small></span></button>`; // ~: iller arası kuş uçuşu, yaklaşık
 const kmYaz = (x) => (x >= 10 ? sayi(Math.floor(x)) : ondalik(Math.floor(x * 10) / 10));
 
 // ---------- Giriş noktası
@@ -123,14 +124,14 @@ export const adimSozu = (a) => (a >= 1e6 ? `${ondalik(Math.round(a / 1e5) / 10)}
 // Defterin kodu ve dokusu tur açıkken boş anda hazırlanır: pasaport dokununca beklemeden açılır
 const pasaportIsit = () => { const f = () => { import('./turkiyePasaport.js').then((m) => m.dokuHazirla()).catch(() => {}); import('./turkiyeSehirler.js').catch(() => {}); }; setTimeout(() => (globalThis.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : f()), 1200); };
 async function pasaportAc({ bekleyen = [], onKapat, onYol, rotalara = false } = {}) {
-  const [{ defterKur, dokuHazirla, ilSayfasi, SAYFALAR }, { seritKur, sehirlerAc, ilkleriHazirla }] = await Promise.all([import('./turkiyePasaport.js'), import('./turkiyeSehirler.js')]);
+  const [{ defterKur, dokuHazirla, ilSayfasi, SAYFALAR }, { seritKur, sehirlerAc, ilkleriHazirla, resimci }] = await Promise.all([import('./turkiyePasaport.js'), import('./turkiyeSehirler.js')]);
   const doku = await Promise.race([dokuHazirla(), new Promise((ok) => { setTimeout(ok, 900); })]);
   const s = store.get(), d = turDurumu(s, anahtar());
-  let defter = null, serit = null, bekleyenSec = 0, ortNo = 0, hazirlikDur = () => {}; const alttaki = [...document.querySelectorAll('.tt-kat:not(.kapaniyor)')].at(-1); const damgalar = { ...s.turkiye.gezi, ...s.turkiye.damga };
-  const rotalar = () => { const st = store.get(), t = turDurumu(st, anahtar()), biten = bitenYollar(st); return `<p class="tt-ara">${t.bitti ? 'Sıradaki yolun' : 'Yollar'}</p><div class="tt-rotalar">${[...YOLLAR].filter((y) => y.id !== t.yol.id || t.bitti).sort((a, b) => biten.has(a.id) - biten.has(b.id)).map((y) => rotaKarti(y, { biten })).join('')}</div>`; };
-  const k = kat({ ad: 'Pasaportum', sinif: 'tt-pasaport', ic: `<div class="tt-kaydir"><div class="tt-defter-yer" data-defter></div><div class="tt-alt" style="margin-top:8px"><div class="tt-bolum-bas"><p class="tt-ara">Şehirler</p><button type="button" data-tumu>Tümü</button></div><div class="tt-serit-yer" data-serit></div></div><div class="tt-alt" style="margin-top:22px" data-rotalar>${rotalar()}</div></div>`, sakin: 480, onKapat: () => { clearTimeout(bekleyenSec); clearTimeout(ortNo); clearTimeout(seritNo); hazirlikDur(); alttaki?.classList.remove('tt-ortulu'); defter?.kapat(); serit?.kapat(); onKapat?.(); } });
+  let defter = null, serit = null, bekleyenSec = 0, ortNo = 0, hazirlikDur = () => {}, yolResim = null; const alttaki = [...document.querySelectorAll('.tt-kat:not(.kapaniyor)')].at(-1); const damgalar = { ...s.turkiye.gezi, ...s.turkiye.damga };
+  const rotalar = () => { const st = store.get(), t = turDurumu(st, anahtar()), biten = bitenYollar(st); return `<p class="tt-ara">${t.bitti ? 'Sıradaki yolun' : 'Yollar'}</p><div class="tt-rotalar">${[...YOLLAR].filter((y) => y.id !== t.yol.id || t.bitti).sort((a, b) => biten.has(a.id) - biten.has(b.id)).map((y) => rotaKarti(y, { biten, hafif: true })).join('')}</div>`; };
+  const k = kat({ ad: 'Pasaportum', sinif: 'tt-pasaport', ic: `<div class="tt-kaydir"><div class="tt-defter-yer" data-defter></div><div class="tt-alt" style="margin-top:8px"><div class="tt-bolum-bas"><p class="tt-ara">Şehirler</p><button type="button" data-tumu>Tümü</button></div><div class="tt-serit-yer" data-serit></div></div><div class="tt-alt" style="margin-top:22px" data-rotalar>${rotalar()}</div></div>`, sakin: 480, onKapat: () => { clearTimeout(bekleyenSec); clearTimeout(ortNo); clearTimeout(seritNo); hazirlikDur(); yolResim?.kapat(); alttaki?.classList.remove('tt-ortulu'); defter?.kapat(); serit?.kapat(); onKapat?.(); } });
   ortNo = setTimeout(() => alttaki?.classList.add('tt-ortulu'), 620); // açılış hareketi bitince alttaki harita çizimden çıkar
-  const seritAc = () => { if (!k.el.isConnected || !defter) return; if (defter.mesgul() && !bekleyen.length) { seritNo = setTimeout(seritAc, 200); return; } const y = k.el.querySelector('[data-serit]'); serit = seritKur(y, { damgalar, sec, mesgul: () => defter.hareketli() }); hazirlikDur = ilkleriHazirla(() => defter.hareketli()); y.classList.add('geldi'); serit.goster(SAYFALAR[defter.sayfa()].il || null); };
+  const seritAc = () => { if (!k.el.isConnected || !defter) return; if (defter.mesgul() && !bekleyen.length) { seritNo = setTimeout(seritAc, 200); return; } const y = k.el.querySelector('[data-serit]'); serit = seritKur(y, { damgalar, sec, mesgul: () => defter.hareketli() }); hazirlikDur = ilkleriHazirla(() => defter.hareketli()); y.classList.add('geldi'); serit.goster(SAYFALAR[defter.sayfa()].il || null); yolResim = resimci(k.el.querySelector('.tt-kaydir'), 'dikey', () => defter.hareketli(), 500); yolResim.izle(k.el.querySelectorAll('[data-resim]')); };
   let seritNo = setTimeout(seritAc, azHareket() ? 0 : 340); // 81 kutu, defter açıldıktan sonra kurulur
   // Şehir seçilince: önce sayfa çizilir, defter görünür yere gelir, sonra sayfalar o şehre döner
   const sec = async (il, h = ilSayfasi(il), gec = 0) => { k.el.querySelector('.tt-kaydir').scrollTo({ top: 0, behavior: azHareket() || gec ? 'auto' : 'smooth' }); await defter.hazirla(h); clearTimeout(bekleyenSec); bekleyenSec = setTimeout(() => defter.git(h), azHareket() ? 0 : gec); };

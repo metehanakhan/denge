@@ -28,16 +28,16 @@ export function bul(il, q) {
 
 const kart = (il, damgalar, sayfaDa) => {
   const d = ilDurumu(il, damgalar), y = d.damga ? `${d.damga}/${d.yer} damga` : `${d.yer} yer`;
-  return `<button type="button" class="tt-il${d.damga ? '' : ' kapali'}" data-il="${il}" aria-label="${esc(`${IL[il].ad}, ${y}, ${d.sayfa} sayfa`)}"><i class="tt-il-resim" style="background:${gokZemini(durak(il))}"></i><span><b>${esc(IL[il].ad)}</b><small><em data-alt="${y}">${y}</em>${sayfaDa ? `<em>${d.sayfa} sayfa</em>` : ''}</small></span></button>`;
+  return `<button type="button" class="tt-il${d.damga ? '' : ' kapali'}" data-il="${il}" aria-label="${esc(`${IL[il].ad}, ${y}, ${d.sayfa} sayfa`)}"><i class="tt-il-resim" style="background:${gokZemini(durak(il))}"></i>${d.damga ? `<i class="tt-il-damga" aria-hidden="true">${ikon('tamam')}</i>` : ''}<span><b>${esc(IL[il].ad)}</b><small><em data-alt="${y}">${y}</em>${sayfaDa ? `<em>${d.sayfa} sayfa</em>` : ''}</small></span></button>`;
 };
 // Kutuya resmini koyar. Resim çözülmeden eklenmez: o ana kadar ilin gökyüzü durur, sonra resim yumuşakça belirir
-const resimYap = (il, kesit) => { const i = new Image(); i.alt = ''; i.draggable = false; i.src = sahneAdresi(durak(il), kesit); i.hazir = i.decode().catch(() => {}).then(() => { i.oldu = true; }); return i; };
+export const resimYap = (il, kesit) => { const i = new Image(); i.alt = ''; i.draggable = false; i.src = sahneAdresi(durak(il), kesit); i.hazir = i.decode().catch(() => {}).then(() => { i.oldu = true; }); return i; };
 // Şehirler ekranının ilk görünen kutuları: resimleri defter açıkken boş anlarda hazırlanır ve saklanır, ekran resimleriyle açılır
 const ILK = SIRA.slice(0, 14), hazirlar = new Map();
 const hazirKoy = (b) => { const c = hazirlar.get(b.dataset.il); if (c?.oldu) b.firstChild.append(c); };
 // Çizim ekran boyunda bir tuvale dökülür: ekran açılırken 14 çizim birden boyanmaz, hazır görüntü konur
 const tuvaleDok = (il) => {
-  const i = resimYap(il, 'kart'), c = document.createElement('canvas'); c.className = 'geldi hazir'; hazirlar.set(il, c);
+  const i = resimYap(il, 'kutu'), c = document.createElement('canvas'); c.className = 'geldi hazir'; hazirlar.set(il, c);
   return i.hazir.then(() => {
     if (!i.naturalWidth) return;
     c.width = Math.round((Math.min(innerWidth, 560) / 2) * Math.min(devicePixelRatio || 1, 3)); c.height = Math.round((c.width * i.naturalHeight) / i.naturalWidth);
@@ -58,10 +58,10 @@ export function ilkleriHazirla(bekle) {
   no = setTimeout(bir, 300);
   return () => { bitti = true; clearTimeout(no); };
 }
-// Görünen kutuların resmi sırayla, boş anlarda konur. bekle(): defter hareket ediyorsa sıra durur
-function resimci(kok, kesit, bekle = () => false, ilk = 24) {
+// Görünen kutuların (data-il ya da data-resim) resmi sırayla, boş anlarda konur; ilk çocukları resmin yeridir. bekle(): defter hareket ediyorsa sıra durur
+export function resimci(kok, kesit, bekle = () => false, ilk = 24) {
   const sira = []; let no = 0, bitti = false;
-  const koy = (b) => { const i = resimYap(b.dataset.il, kesit); i.hazir.then(() => { if (bitti) return; b.firstChild.append(i); requestAnimationFrame(() => requestAnimationFrame(() => i.classList.add('geldi'))); }); };
+  const koy = (b) => { const i = resimYap(b.dataset.il || b.dataset.resim, kesit); i.hazir.then(() => { if (bitti) return; b.firstChild.append(i); requestAnimationFrame(() => requestAnimationFrame(() => i.classList.add('geldi'))); }); };
   const bir = () => { no = 0; if (!sira.length) return; const dur = bekle(); if (!dur) koy(sira.shift()); no = setTimeout(bir, dur ? 150 : 24); };
   const goz = new IntersectionObserver((l) => { for (const e of l) if (e.isIntersecting) { goz.unobserve(e.target); if (!e.target.firstChild.firstChild) sira.push(e.target); } if (sira.length) { no ||= setTimeout(bir, ilk); ilk = 24; } }, { root: kok, rootMargin: '160px' });
   return { izle: (l) => { for (const b of l) goz.observe(b); }, kapat: () => { bitti = true; goz.disconnect(); clearTimeout(no); sira.length = 0; } };
@@ -89,7 +89,7 @@ export function sehirlerAc({ damgalar, simdi = null, sec }) {
     <div class="tt-secenekler">${[['hepsi', 'Tümü'], ['gezdim', 'Gezdiklerim'], ...BOLGELER.map((b) => [b.id, b.ad])].map(([id, ad]) => `<button type="button" data-suz="${id}" aria-pressed="${id === suz}">${esc(ad)}</button>`).join('')}</div>
     ${BOLGELER.map((b) => `<section class="tt-il-bolum" data-b="${b.id}" aria-label="${esc(b.ad)}"><div class="tt-bolum-bas"><h3 class="tt-ara">${esc(b.ad)}</h3><small></small></div><div class="tt-il-izgara">${SIRA.filter((p) => b.iller.includes(+p)).map((p) => kart(p, damgalar, true)).join('')}</div></section>`).join('')}
     <p class="tt-bulunamadi" role="status" data-yok hidden></p></div></div>`, onKapat: () => r.kapat() });
-  const $ = (s) => k.el.querySelector(s), kay = $('[data-kay]'), ara = $('[data-ara]'), r = resimci(kay, 'kart', undefined, 300);
+  const $ = (s) => k.el.querySelector(s), kay = $('[data-kay]'), ara = $('[data-ara]'), r = resimci(kay, 'kutu', undefined, 300);
   for (const il of ILK) hazirKoy($(`[data-il="${il}"]`));
   r.izle(k.el.querySelectorAll('.tt-il')); if (simdi) $(`[data-il="${simdi}"]`)?.setAttribute('aria-current', 'page');
   const yenile = () => {

@@ -142,10 +142,12 @@ const KESIT = { tam: '0 0 380 824', hikaye: '24 12 332 720', yuvarlak: '82 296 2
 const KART_UST = { kopru: 318, tuz: 318, sur: 300, gol: 300, ev: 300, amfi: 300, ada: 300, ttas: 298, denizkale: 296, anit: 294, peri: 290, tas: 288, bas: 282, sutun: 282, kapi: 278, kubbe: 270, vapur: 270, kaya: 265, medrese: 263, maden: 262, traverten: 262, kilise: 260, kale: 259, minare: 258, turbe: 245, saat: 240, manastir: 240, kanyon: 240, kule: 226, zirve: 212, selale: 205, cami: 204 };
 const kartKesit = (d) => `0 ${ozel(d)?.ust ?? KART_UST[d.tur] ?? 276} 380 188`;
 // Haritadaki küçük yuvarlak: yapının kendisi kadraja sığsın diye çizim kendi karesini verebilir (daire: [x, y, en])
-const kesitKutusu = (d, kesit) => { const q = kesit === 'yuvarlak' && ozel(d)?.daire; return q ? `${q[0]} ${q[1]} ${q[2]} ${q[2]}` : KESIT[kesit]; };
+// Şehir kutusu (yaklaşık 3:2, altında yazı): yapı üst üçte ikide kalsın
+const kutuKesit = (d) => { const [x, y, w] = ozel(d)?.daire || [82, 296, 216], W = Math.max(300, Math.min(380, w * 1.6)); return `${Math.max(0, Math.min(380 - W, x + w / 2 - W / 2))} ${y - w * 0.07} ${W} ${W * 0.67}`; };
+const kesitKutusu = (d, kesit) => { if (kesit === 'kutu') return kutuKesit(d); const q = kesit === 'yuvarlak' && ozel(d)?.daire; return q ? `${q[0]} ${q[1]} ${q[2]} ${q[2]}` : KESIT[kesit]; };
 export const sahne = (d, kesit = 'tam', sinif = '') => `<svg class="tt-sahne ${sinif}" viewBox="${kesit === 'kart' ? kartKesit(d) : kesitKutusu(d, kesit)}" preserveAspectRatio="xMidY${kesit === 'kart' ? 'Min' : 'Mid'} slice" aria-hidden="true" focusable="false">${sahneIci(d, { sagda: kesit === 'kart' })}</svg>`;
 /** Sahne tek bir resim olarak (data adresi): yüzlerce parça sayfaya girmez, hareketli ekranlarda biçim ve katman hesabı yok denecek kadar azalır. css: object-fit cover */
-export function sahneAdresi(d, kesit = 'tam') { const q = kesit === 'kart' ? kartKesit(d) : kesitKutusu(d, kesit), [, , w, h] = q.split(' '); return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${q}" width="${w}" height="${h}">${sahneIci(d, { sagda: kesit === 'kart' })}</svg>`)}`; }
+export function sahneAdresi(d, kesit = 'tam') { const q = kesit === 'kart' ? kartKesit(d) : kesitKutusu(d, kesit), [, , w, h] = q.split(' '); return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${q}" width="${w}" height="${h}">${sahneIci(d, { sagda: kesit === 'kart' || kesit === 'kutu' })}</svg>`)}`; }
 export const sahneKesit = (d, x, y, w, h, kesit = 'yuvarlak') => `<svg x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(h)}" viewBox="${kesitKutusu(d, kesit)}" preserveAspectRatio="xMidYMid slice">${sahneIci(d)}</svg>`;
 export const altRenk = (d) => (d.tur === 'magara' && !ozel(d) ? '#170F2E' : isik(d).alt);
 /** Sahnenin gökyüzü, CSS zemini olarak: resim gelene kadar kutu boş durmaz */
@@ -202,10 +204,12 @@ export function damgaBicimi(k, d) {
   const p = +k; const b = d.ad.length > 9 ? 'ro'[p % 2] : 'chro'[(p * 7 + 1) % 4];
   return [b, (p * 5 + 2) % 7, ((p * 13) % 19) - 9];
 }
-/** Damga (merkez 0,0; yaklaşık 124 × 108 birim). tarih yoksa yeri bekleyen soluk, kesik çizgili boş damga. */
+/** Bekleyen damga: çerçevesi ve simgesi soluk, adı koyu (küçük telefonda da okunsun) */
+export const BOS_RENK = { cizgi: '#C3AC8D', yazi: '#6B4E36' };
+/** Damga (merkez 0,0; yaklaşık 124 × 108 birim). tarih yoksa yeri bekleyen, kesik çizgili boş damga. */
 export function damga(k, d, { tarih = '', ad = d.ad } = {}) {
   const [b, r, aci] = damgaBicimi(k, d), [cerceve, yy, en] = BICIM[b], buyuk = ad.toLocaleUpperCase('tr'), bos = !tarih;
-  const punto = Math.min(b === 'r' ? 13 : 12, en / (buyuk.length * 0.72)), renk = bos ? '#8A6B4C' : MUREKKEP[r];
+  const punto = Math.min(b === 'r' ? 13 : 12, en / (buyuk.length * 0.68)), renk = bos ? BOS_RENK.cizgi : MUREKKEP[r];
   const govde = `<g transform="translate(0 ${b === 'r' || b === 'o' ? -1 : 0}) scale(${b === 'o' ? 0.82 : b === 'r' ? 0.9 : 1})"><path d="${ozel(d)?.simge || SIMGE[d.tur] || SIMGE.zirve}"/></g>`;
-  return `<g class="tt-damga${bos ? ' bos' : ''}" transform="rotate(${bos ? 0 : aci})"><g fill="none" stroke="${renk}" ${bos ? 'stroke-dasharray="5 4"' : ''}>${bos ? cerceve.replace(/<(circle|path|rect|ellipse)[^>]*stroke-width="1.1"\/>/, '').replace('stroke-width="3"', 'stroke-width="1.6"') : cerceve}</g><g fill="${renk}">${govde}<text y="${yy}" text-anchor="middle" font-weight="800" font-size="${n1(punto)}" letter-spacing=".4">${buyuk}</text>${bos ? '' : `<text y="${yy + 10}" text-anchor="middle" font-weight="700" font-size="8">${tarih}</text>`}</g></g>`;
+  return `<g class="tt-damga${bos ? ' bos' : ''}" transform="rotate(${bos ? 0 : aci})"><g fill="none" stroke="${renk}" ${bos ? 'stroke-dasharray="5 4"' : ''}>${bos ? cerceve.replace(/<(circle|path|rect|ellipse)[^>]*stroke-width="1.1"\/>/, '').replace('stroke-width="3"', 'stroke-width="1.6"') : cerceve}</g><g fill="${renk}">${govde}<text y="${yy}"${bos ? ` fill="${BOS_RENK.yazi}"` : ''} text-anchor="middle" font-weight="800" font-size="${n1(punto)}" letter-spacing=".4">${buyuk}</text>${bos ? '' : `<text y="${yy + 10}" text-anchor="middle" font-weight="700" font-size="8">${tarih}</text>`}</g></g>`;
 }

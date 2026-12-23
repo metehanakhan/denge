@@ -1,5 +1,8 @@
 /* Türkiye turu: gezilen harita (js/turkiyeGezinti.js) ve ilin hikâyesi (js/turkiyeHikaye.js). css/turkiye.css'ten sonra, tembel yüklenir. */
-.tt-harita.tt-gezinti { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 74px), transparent); mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 74px), transparent); overflow: hidden; }
+/* Harita rakamın üstünde biter: alt kenar kısa bir geçişle erir, adlar silik kalmaz */
+.tt-harita.tt-gezinti { height: calc(min(56vh, 480px) - 32px); height: calc(min(56dvh, 480px) - 32px); -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(180deg, transparent 0, #000 26px, #000 calc(100% - 22px), transparent); overflow: hidden; }
+.tt-gezinti + .tt-alt { margin-top: -2px; }
+@media (max-height: 700px) { .tt-harita.tt-gezinti { height: calc(50vh - 32px); height: calc(50dvh - 32px); } }
 .tt-harita.tt-gezinti::after { display: none; }
 .tt-g-alan { position: absolute; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; outline: none; }
 .tt-g-alan.suruluyor { cursor: grabbing; }
@@ -24,12 +27,12 @@
 .tt-pin img { position: relative; z-index: 1; display: block; width: 100%; height: 100%; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .2s linear; } .tt-pin img.geldi { opacity: 1; } .tt-pin img.hemen { transition: none; }
 .tt-pin em { left: 0; top: calc(var(--r) + 4px); transform: translateX(-50%); font-style: normal; font-size: .75rem; font-weight: 700; line-height: 1; white-space: nowrap; color: #fff; -webkit-text-stroke: 3.400px #10182C; paint-order: stroke fill; }
 .tt-pin.ustte em { top: calc(0px - var(--r) - 18px); }
-.tt-pin.diger em { font-size: .6875rem; }
+.tt-pin.diger em { font-size: .6875rem; } .tt-pin.kucuk em { top: calc(var(--r) + 3px); font-size: .625rem; -webkit-text-stroke-width: 2.800px; } .tt-pin.kucuk span { padding: 1.800px; left: calc(0px - var(--r) - 1.800px); top: calc(0px - var(--r) - 1.800px); width: calc(var(--r) * 2 + 3.600px); height: calc(var(--r) * 2 + 3.600px); } .tt-pin.kucuk span::after { inset: 1.800px; }
 :root[data-tema="acik"] .tt-pin em { color: #14201B; -webkit-text-stroke-color: #FFFDF6; }
 .tt-pin b { display: none; z-index: 2; left: calc(var(--r) * .74 - 7px); top: calc(var(--r) * .74 - 7px); width: 14px; height: 14px; border-radius: 50%; border: 1.500px solid #fff; background: #1FA866; color: #fff; } .tt-pin.gecti b { display: grid; place-items: center; } .tt-pin b svg { width: 9px; height: 9px; stroke-width: 3.4; }
 .tt-kat .tt-pin:focus-visible { outline: none; } .tt-pin:focus-visible span { outline: 3px solid var(--nane); outline-offset: 2px; }
 .tt-pin:active span { transform: scale(.93); }
-.tt-g-dugmeler { position: absolute; right: 12px; bottom: 42px; display: grid; gap: 8px; justify-items: end; pointer-events: none; }
+.tt-g-dugmeler { position: absolute; right: 12px; bottom: 28px; display: grid; gap: 8px; justify-items: end; pointer-events: none; }
 .tt-g-dugmeler span { display: grid; border-radius: 22px; background: rgb(24 38 72 / .78); }
 .tt-g-dugmeler button { pointer-events: auto; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: none; color: #fff; } .tt-g-dugmeler svg { width: 22px; height: 22px; }
 .tt-g-dugmeler span button:disabled { opacity: .36; }
