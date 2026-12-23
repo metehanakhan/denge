@@ -44,7 +44,7 @@ def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
     cins, sev = ('e', 5) if tur == 'esya' else (p[1][0], int(p[1][1:] or 5))
     sekil = {}
     if tur in ('karin', 'gogus', 'kalca'):
-        sekil = {tur: {'duz': -1, 'dar': -1, 'orta': 0, 'siskin': 1, 'genis': 1}[p[2]]}
+        sekil = {tur: {'duz': -1, 'dar': -1, 'orta': 0, 'siskin': .65 if cins == 'k' else 1, 'genis': 1}[p[2]]}  # kadında karın abartılmasın
     b = M.kur(cins, sev, **sekil, **({'kol': 30, 'geri': 34} if tur == 'karin' else {'bacak': -2.0} if tur == 'icbacak' else {}))
     kil = G.kil()
     gv = G.govde_nesne(b, kil)

@@ -65,7 +65,8 @@ export function hesapGirdisi(s = store.get(), bul = ayar(s).bul) {
     if (!giyilen.some((x) => x.marka === g.marka && x.tur === g.tur)) giyilen.push({ marka: g.marka, tur: g.tur, beden: g.beden, his: 'tam', kilo: kiloTarihte(s, g.t) });
   }
   const { olcu, tarih } = olculer(s);
-  const olcuKilo = Object.fromEntries(['gogus', 'bel', 'karin', 'pantolonBel', 'kalca', 'boyun'].filter((m) => olcu[m] != null && tarih?.[MOTOR_OLCU[m] || m]).map((m) => [m, olcuKilosu(s, tarih[MOTOR_OLCU[m] || m])]).filter(([, kg]) => kg));
+  const olcuKilo = Object.fromEntries(['gogus', 'bel', 'karin', 'pantolonBel', 'kalca', 'boyun'].filter((m) => olcu[m] != null && tarih?.[MOTOR_OLCU[m] || m]).map((m) => [m, olcuKilosu(s, tarih[MOTOR_OLCU[m] || m])]).filter(([, kg]) => kg)
+    .map(([m, kg]) => [m, p.kilo - (kiloTarihte(s, anahtar()) - kg)])); // fark tartıdan tartıya
   return { cinsiyet: cins(s), boy: p.boy, kilo: p.kilo, yas: p.yas, hamile: kayitModu(p), olcu, olcuKilo, sekil: bul || {}, giyilen };
 }
 const OLCU_DIZI = ['gogus', 'karin', 'bel', 'pantolonBel', 'kalca', 'boyun', 'icBacak'];

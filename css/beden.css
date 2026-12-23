@@ -165,7 +165,7 @@ img.bm-giysi { flex: none; width: 48px; height: 48px; padding: 4px; border: 0; b
 .magaza-marka.mg-etiket .magaza-hucre.yok b { font-size: 1.0625rem; font-weight: 600; letter-spacing: 0; line-height: 1.75; color: var(--metin-2); }
 
 /* + menüsü kutusu: kişinin gerçek bedeni ortada */
-.hz-harf i, .hz-harf i:nth-child(2) { width: auto; min-width: 24px; padding: 0 5px; background: rgb(var(--k-metin) / .16); color: inherit; }
+.hz-harf i, .hz-harf i:nth-child(2) { width: auto; min-width: min(24px, 6.4vw); padding: 0 4px; font-size: min(.75rem, 3vw / var(--yb)); background: rgb(var(--k-metin) / .16); color: inherit; }
 .hz-harf i.sec, .hz-harf i.sec:nth-child(2) { background: var(--k1); color: #2A1260; }
 
 @media (max-width: 374px) {
