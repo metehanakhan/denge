@@ -454,7 +454,7 @@ export function tansiyonGrafigi({ olcumler, bas, bit, sinir = [130, 85], ust2 = 
   const gunler = [...new Set(l.map((x) => x.t))].sort();
   s += isabetler(gunler.map((t) => {
     const o = l.filter((x) => x.t === t), mx = o.reduce((a, b) => (b.buyuk > a.buyuk ? b : a));
-    return { x: gunX(t), y: y(mx.buyuk), etiket: gunEtiketi(t), deger: `${o.map((x) => `${x.buyuk}/${x.kucuk}`).join(', ')} mmHg`, durumAd: { aralik: 'Normal', ust: 'Sınırda', saglik: 'Yüksek' }[o.map((x) => tansiyonSinifi(x.buyuk, x.kucuk, sinir, ust2)).sort((a, b) => ['aralik', 'ust', 'saglik'].indexOf(b) - ['aralik', 'ust', 'saglik'].indexOf(a))[0]] };
+    return { x: gunX(t), y: y(mx.buyuk), etiket: gunEtiketi(t), deger: `${o.map((x) => `${x.buyuk}/${x.kucuk}`).join(', ')} mmHg`, durumAd: { aralik: 'Normal', ust: 'Yüksek normal', saglik: 'Yüksek' }[o.map((x) => tansiyonSinifi(x.buyuk, x.kucuk, sinir, ust2)).sort((a, b) => ['aralik', 'ust', 'saglik'].indexOf(b) - ['aralik', 'ust', 'saglik'].indexOf(a))[0]] };
   }), ust, alt, 0, gx1);
   return s + '</svg>';
 }

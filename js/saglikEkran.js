@@ -118,7 +118,7 @@ export function saglikKarti() {
           nb && durumKarti({ e: 'nabiz', ad: 'Dinlenik nabız', deger: nb ? sayi(nb.deger) : null, birim: 'atım/dk', durum: nb ? { aralik: 'Normal', ust: 'Olağandan yüksek', alt: 'Olağandan düşük' }[nbB_] : 'Sabah, kalkmadan', b: nb ? nbB_ : 'aralik',
             mini: nl.length >= 2 ? miniBolge(nl.map((x) => x.deger), { tarihler: nl.map((x) => x.t), bant: [nbB.alt, nbB.ust], renk: '#FF8E7A', genislik: 128, yukseklik: 40 }) : '' }),
           tn && durumKarti({ e: 'tansiyon', ad: 'Tansiyon', deger: tn ? `${tn.buyuk}/${tn.kucuk}` : null, birim: 'mmHg', b: tB, acil: !!tn && tansiyonSinif(tn.buyuk, tn.kucuk).seviye >= TANSIYON_ACIL_SEVIYE,
-            durum: tn ? (tansiyonSinif(tn.buyuk, tn.kucuk).seviye >= TANSIYON_ACIL_SEVIYE ? 'Çok yüksek' : { aralik: 'Normal', ust: 'Sınırda', saglik: 'Yüksek' }[tB]) : 'Haftada bir, sabah',
+            durum: tn ? (tansiyonSinif(tn.buyuk, tn.kucuk).seviye >= TANSIYON_ACIL_SEVIYE ? 'Çok yüksek' : { aralik: 'Normal', ust: 'Yüksek normal', saglik: 'Yüksek' }[tB]) : 'Haftada bir, sabah',
             mini: tl.length >= 2 ? miniBolge(tl.map((x) => x.buyuk), { tarihler: tl.map((x) => x.t), bant: [100, 130], renk: '#FF7A90', genislik: 128, yukseklik: 40 }) : '' }),
           uy && durumKarti({ e: 'uyku', ad: 'Uyku', deger: uy ? saatYaz(uy.saat) : null, birim: uy ? saatBirim(uy.saat) : 'sa', durum: uy ? { aralik: 'Yeterli', alt: 'Kısa', ust: 'Uzun' }[uB] : 'Yatış ve kalkış', b: uB,
             mini: ul.length >= 2 ? miniBolge(ul.map((x) => x.saat), { tarihler: ul.map((x) => x.t), bant: [7, 9], renk: '#7FA3FF', genislik: 128, yukseklik: 40 }) : '' }),
@@ -143,12 +143,12 @@ export function saglikSecAc() {
   const v = veri();
   const secenek = [
     ['nabiz', 'kalp', 'Dinlenik nabız', 'Sabah, kalkmadan', !v.nabiz?.length],
-    ['tansiyon', 'tansiyon', 'Tansiyon', 'Haftada bir, sabah', !v.tansiyon?.length],
-    ['uyku', 'oruc', 'Uyku', 'Yatış ve kalkış saati', !v.uyku?.length],
+    ['tansiyon', 'kalp', 'Tansiyon', 'Haftada bir, sabah', !v.tansiyon?.length],
+    ['uyku', 'ay', 'Uyku', 'Yatış ve kalkış saati', !v.uyku?.length],
   ].filter((x) => x[4]);
   const { sayfa, kapat } = sayfaAc({
-    baslik: 'Sağlık verisi ekle', sinif: 'as as-nabiz',
-    icerik: `<div class="mk-izgara">${secenek.map(([e, ik, ad, alt]) => `<button type="button" class="mk-kutu rk" style="${renkStili(e === 'uyku' ? 'hesap' : ik)}" data-sec="${e}">${simgeGlif(ik, 40)}<b>${ad}</b><span>${alt}</span></button>`).join('')}</div>
+    baslik: 'Sağlık verisi ekle',
+    icerik: `<div class="liste">${secenek.map(([e, ik, ad, alt]) => `<button class="liste-ogesi" data-sec="${e}">${ikon(ik)}<span class="esnek"><b>${ad}</b><span>${alt}</span></span>${ikon('sag', 'k')}</button>`).join('')}</div>
       <button class="dugme hayalet tam" data-hc>${ikon('saat', 'k')} Saatini bağla (Health Connect)</button>`,
   });
   sayfa.addEventListener('click', (e) => {
@@ -231,7 +231,7 @@ export function gecmisListesi(tur, satirFn) {
 // Tansiyon kartı (Apple Sağlık düzeni): başta dönemin büyük ve küçük aralığı, grafik, altta kategori özeti
 const TANSIYON_DONEM = { '1H': 7, '1A': 30, '3A': 90 };
 let tansiyonDonem = '1A';
-const AD = { aralik: 'Normal', ust: 'Sınırda', saglik: 'Yüksek' };
+const AD = { aralik: 'Normal', ust: 'Yüksek normal', saglik: 'Yüksek' };
 function tansiyonGrafikKart(sayfa, l) {
   const yer = sayfa.querySelector('[data-g]');
   const kart = document.createElement('div');
@@ -264,7 +264,7 @@ function tansiyonGrafikKart(sayfa, l) {
 }
 
 const tansiyonSatiri = (x) => `<span class="esnek"><b>${x.buyuk}/${x.kucuk}${x.nabiz ? `, ${x.nabiz}` : ''}${kaynak(x)}</b><span>${tarihYaz(x.t)}${x.zaman ? `, ${x.zaman}` : ''}${rozetTam(tansiyonSinif(x.buyuk, x.kucuk))}</span></span>${rozet(tansiyonSinif(x.buyuk, x.kucuk))}`;
-// Tansiyon durumu (üst kart): son ölçüm ve sınıfı. Yazı rengi sınıfa göre (Normal yeşil, Sınırda amber, 140/90 üstü
+// Tansiyon durumu (üst kart): son ölçüm ve sınıfı. Yazı rengi sınıfa göre (Normal yeşil, Yüksek normal amber, 140/90 üstü
 // mercan; Gün temasında koyu tonlar). Kırmızı yalnız acil düzeyde (≥ 180/110, seviye 5; Ölçüm'deki acil kartla aynı eşik).
 export const TANSIYON_ACIL_SEVIYE = 5;
 export function tansiyonBasi(sn) {
@@ -390,7 +390,7 @@ function uykuAc() {
         ${seyrek ? lejant([{ tur: 'bant', renk: RENK.aralik, ad: 'Yeterli 7–9 saat' }, { renk: RENK.aralik, ad: 'Aralıkta' }, { renk: RENK.alt, ad: 'Kısa' }])
           : lejant([{ tur: 'kutu', ad: 'Kutu boyu 9 saat' }, { tur: 'cizgi', renk: 'var(--g-etiket-guclu)', ad: 'Hedef 7 saat' }])}${degerlerBag()}
         ${eylemSatiri('uyku', false, { nasil: 'Nasıl yazılır?' })}
-        ${gecmisListesi('uyku', (x) => `<span class="esnek"><b>${ondalik(x.saat)} saat${kaynak(x)}</b><span>${tarihYaz(x.t)}, ${x.yatis}–${x.kalkis}, ${uykuAlt(x)}</span></span>${x.saat < 6 ? '<span class="rozet uyari">Kısa</span>' : ''}`)}`;
+        ${gecmisListesi('uyku', (x) => `<span class="esnek"><b>${saatYaz(x.saat)} ${saatBirim(x.saat)}${kaynak(x)}</b><span>${tarihYaz(x.t)}, ${x.yatis}–${x.kalkis}, ${uykuAlt(x)}</span></span>${x.saat < 6 ? '<span class="rozet uyari">Kısa</span>' : ''}`)}`;
     },
     ciz: (sayfa) => {
       const l = veri().uyku || [];

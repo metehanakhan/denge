@@ -179,9 +179,11 @@ export async function karsilastirAc() {
   let a = s[0].t, b = s[s.length - 1].t;
   let bulanik = false;
   let mod = 'surgu';
+  let taraf = 'b'; // şeritten dokunulan tarih hangi kutuya yazılır
   const { sayfa } = sayfaAc({ baslik: 'Karşılaştır', sinif: 'tam-boy as as-foto', icerik: '<div class="yigin" data-k></div>', onKapat: buyukleriBirak });
   const kok = sayfa.querySelector('[data-k]');
-  const secenek = (sec) => s.map((x) => `<option value="${x.t}" ${x.t === sec ? 'selected' : ''}>${tarihYaz(x.t)}</option>`).join('');
+  const tarafKutusu = (id, ad, t, renk) => `<button type="button" class="ft-taraf rk" style="${renkStili(renk)}" data-taraf="${id}" aria-pressed="${taraf === id}"><span>${ad}</span><b>${tarihYaz(t, true)}</b></button>`;
+  const serit = () => `<div class="ft-serit" role="group" aria-label="${taraf === 'a' ? 'Önce' : 'Sonra'}">${s.map((x) => `<button type="button" class="ft-kare" data-tarih="${x.t}" aria-pressed="${x.t === (taraf === 'a' ? a : b)}">${x.acilar[aci] ? `<img data-kucuk="${x.acilar[aci].id}" alt="">` : SILUET[aci] || ''}<span>${tarihYaz(x.t, true)}</span></button>`).join('')}</div>`;
   // Ay kolajı: her ay (bu açıda) son fotoğraf
   const aylar = () => {
     const m = new Map();
@@ -196,21 +198,28 @@ export async function karsilastirAc() {
       <button class="dugme ikincil-d tam" data-kolaj-kaydet>${ikon('indir', 'k')} Kolajı kaydet ya da paylaş</button>`;
   };
   async function ciz() {
+    const kaydir = kok.querySelector('.ft-serit')?.scrollLeft;
     const fa = s.find((x) => x.t === a)?.acilar[aci], fb = s.find((x) => x.t === b)?.acilar[aci];
     kok.innerHTML = `
       <div class="cip-sira">${ACILAR.map((x) => `<button class="cip" data-aci="${x.id}" aria-pressed="${x.id === aci}">${x.ad}</button>`).join('')}</div>
-      <div class="form-izgara"><div class="alan"><label>Önce</label><select class="girdi" data-a>${secenek(a)}</select></div><div class="alan"><label>Sonra</label><select class="girdi" data-b>${secenek(b)}</select></div></div>
-      <div class="cip-sira"><button class="cip" data-mod="surgu" aria-pressed="${mod === 'surgu'}">Sürgü</button><button class="cip" data-mod="yan" aria-pressed="${mod === 'yan'}">Yan yana</button><button class="cip" data-mod="kolaj" aria-pressed="${mod === 'kolaj'}">Ay kolajı</button><button class="cip" data-bulanik aria-pressed="${bulanik}">Yüzü bulanıklaştır</button></div>
       ${mod === 'kolaj' ? kolajHtml()
         : !fa || !fb ? '<div class="bos-durum">Bu açıda iki tarihten birinde fotoğraf yok.</div>'
         : mod === 'yan' ? `<div class="foto-yan ${bulanik ? 'bulanik' : ''}"><figure><img data-src="${fa.id}" alt=""><figcaption>${tarihYaz(a, true)}</figcaption></figure><figure><img data-src="${fb.id}" alt=""><figcaption>${tarihYaz(b, true)}</figcaption></figure></div>`
         : `<div class="foto-surgu ${bulanik ? 'bulanik' : ''}" style="--x:50%"><img data-src="${fb.id}" alt=""><img class="ust" data-src="${fa.id}" alt=""><span class="surgu-cizgi"></span><span class="etiket sol">${tarihYaz(a, true)}</span><span class="etiket sag">${tarihYaz(b, true)}</span></div>
            <input type="range" min="0" max="100" value="50" data-surgu aria-label="Karşılaştırma sürgüsü">`}
+      ${mod === 'kolaj' ? '' : `<div class="ft-taraflar">${tarafKutusu('a', 'Önce', a, 'takvimOnay')}${tarafKutusu('b', 'Sonra', b, 'yaprak')}</div>${serit()}`}
+      <div class="bolumlu"><button class="cip" data-mod="surgu" aria-pressed="${mod === 'surgu'}">Sürgü</button><button class="cip" data-mod="yan" aria-pressed="${mod === 'yan'}">Yan yana</button><button class="cip" data-mod="kolaj" aria-pressed="${mod === 'kolaj'}">Ay kolajı</button></div>
+      <button class="cip ft-bulanik" data-bulanik aria-pressed="${bulanik}">Yüzü bulanıklaştır</button>
       <div class="satir arasi"><span class="ikincil kucuk">${meta.length} fotoğraf</span><button class="metin-dugme soluk-d" data-yonet>Fotoğrafları yönet</button></div>`;
+    const sr = kok.querySelector('.ft-serit');
+    if (sr) { const x = sr.querySelector('[aria-pressed="true"]'); sr.scrollLeft = kaydir ?? (x ? x.offsetLeft - sr.clientWidth / 2 + x.offsetWidth / 2 : 0); }
+    for (const img of kok.querySelectorAll('img[data-kucuk]')) url(img.dataset.kucuk).then((u) => { if (u) img.src = u; });
     for (const img of kok.querySelectorAll('img[data-src]')) img.src = await url(img.dataset.src, 'buyuk');
   }
   kok.addEventListener('click', async (e) => {
     const x = e.target.closest('[data-aci]'); if (x) { aci = x.dataset.aci; ciz(); return; }
+    const tf = e.target.closest('[data-taraf]'); if (tf) { taraf = tf.dataset.taraf; ciz(); kok.querySelector(`[data-taraf="${taraf}"]`)?.focus({ preventScroll: true }); return; }
+    const tr = e.target.closest('[data-tarih]'); if (tr) { if (taraf === 'a') a = tr.dataset.tarih; else b = tr.dataset.tarih; ciz(); kok.querySelector(`[data-tarih="${tr.dataset.tarih}"]`)?.focus({ preventScroll: true }); return; }
     const m = e.target.closest('[data-mod]'); if (m) { mod = m.dataset.mod; ciz(); return; }
     if (e.target.closest('[data-bulanik]')) { bulanik = !bulanik; ciz(); return; }
     if (e.target.closest('[data-kolaj-kaydet]')) {
@@ -220,7 +229,6 @@ export async function karsilastirAc() {
     }
     if (e.target.closest('[data-yonet]')) yonetAc();
   });
-  kok.addEventListener('change', (e) => { if (e.target.matches('[data-a]')) { a = e.target.value; ciz(); } if (e.target.matches('[data-b]')) { b = e.target.value; ciz(); } });
   kok.addEventListener('input', (e) => { if (e.target.matches('[data-surgu]')) kok.querySelector('.foto-surgu').style.setProperty('--x', e.target.value + '%'); });
   ciz();
 }
