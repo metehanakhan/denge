@@ -16,15 +16,20 @@ let acan = false, hareketli = () => false;
 const svgAdresi = (k) => `data:image/svg+xml,${encodeURIComponent(sahne(durak(k), 'yuvarlak').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" '))}`;
 const bosta = (f, en = 400) => (globalThis.requestIdleCallback ? requestIdleCallback(f, { timeout: en }) : setTimeout(f, 30));
 async function resimAc() {
-  if (hareketli()) { setTimeout(resimAc, 120); return; }
-  const k = kuyruk.shift(); if (k == null) { acan = false; return; }
-  if (!adres.has(k)) {
-    let a = svgAdresi(k);
-    try { const im = new Image(); im.src = a; await im.decode(); const c = document.createElement('canvas'); c.width = c.height = 144; c.getContext('2d').drawImage(im, 0, 0, 144, 144); const b = await new Promise((ok) => { c.toBlob(ok, 'image/png'); }); if (b) a = URL.createObjectURL(b); } catch { /* çevrilemezse çizimin kendisi kullanılır */ }
-    adres.set(k, a);
+  const bas = performance.now();
+  for (;;) {
+    if (hareketli()) { setTimeout(resimAc, 120); return; }
+    const k = kuyruk.shift(); if (k == null) { acan = false; return; }
+    if (!adres.has(k)) {
+      let a = svgAdresi(k);
+      // WebP, PNG'den dört kat çabuk paketlenir (WebP yazamayan tarayıcı kendiliğinden PNG verir)
+      try { const im = new Image(); im.src = a; await im.decode(); const c = document.createElement('canvas'); c.width = c.height = 144; c.getContext('2d').drawImage(im, 0, 0, 144, 144); const b = await new Promise((ok) => { c.toBlob(ok, 'image/webp', 0.92); }); if (b) a = URL.createObjectURL(b); } catch { /* çevrilemezse çizimin kendisi kullanılır */ }
+      adres.set(k, a);
+    }
+    for (const img of bekleyen.get(k) || []) { img.onload = () => img.classList.add('geldi'); img.src = adres.get(k); }
+    bekleyen.delete(k);
+    if (performance.now() - bas > 10) { bosta(resimAc, 120); return; } // hızlı telefonda bir boşlukta birkaç resim, yavaşta birer birer
   }
-  for (const img of bekleyen.get(k) || []) { img.onload = () => img.classList.add('geldi'); img.src = adres.get(k); }
-  bekleyen.delete(k); bosta(resimAc);
 }
 const sirala = (k, basa) => { if (adres.has(k)) return; const i = kuyruk.indexOf(k); if (i >= 0) { if (!basa) return; kuyruk.splice(i, 1); } if (basa) kuyruk.splice(basa === true ? 0 : basa, 0, k); else kuyruk.push(k); if (!acan) { acan = true; bosta(resimAc, 80); } };
 function resimIste(img, k) { if (adres.has(k)) { img.className = 'geldi hemen'; img.src = adres.get(k); return; } if (!bekleyen.has(k)) bekleyen.set(k, []); bekleyen.get(k).push(img); sirala(k, true); }
