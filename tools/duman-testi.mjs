@@ -129,7 +129,7 @@ await adim('Haftalık menü: otomatik doldur → 7 gün → alışveriş listesi
   dogrula(Object.keys(v.haftalikPlan?.gunler || {}).length === 7, 'plan oluşmadı: ' + JSON.stringify(Object.keys(v.haftalikPlan?.gunler || {})));
   dogrula(await js(`return document.querySelectorAll('.sayfa .plan-gun').length`) === 7, 'menüde 7 gün görünmüyor');
   await tikla('.sayfa [data-alisveris]'); await bekle(500);
-  const r = await js(`const s = [...document.querySelectorAll('.sayfa')].at(-1); return { baslik: [...s.querySelectorAll('.bolum-baslik')].map((x) => x.textContent.trim()), kalem: s.querySelectorAll('[data-al]').length }`);
+  const r = await js(`const s = [...document.querySelectorAll('.sayfa')].at(-1); return { baslik: [...s.querySelectorAll('section > .pl-baslik')].map((x) => x.textContent.trim()), kalem: s.querySelectorAll('[data-al]').length }`);
   dogrula(r.baslik.length >= 2 && r.kalem >= 5, `alışveriş listesi: ${r.baslik.length} reyon, ${r.kalem} kalem`);
   dogrula(hatalar.length === once, 'sayfa hatası: ' + hatalar.slice(once).join(' | '));
   await js(`for (const s of document.querySelectorAll('.sayfa [data-kapat]')) s.click();`); await bekle(300);
