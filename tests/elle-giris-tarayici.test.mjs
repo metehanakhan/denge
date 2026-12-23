@@ -168,7 +168,7 @@ test('vücut yağı: ölçülerden hesaplanır (Ölçüm ekranıyla aynı sayı)
 test('360 × 640 ve klavye açıkken (iPhone dahil) Kaydet görünür; taşma yok; sağlık seçiminde hepsi doluyken üç kutu', D, async () => {
   await t.boyut(360, 640, 1, true);
   for (const tur of ['kilo', 'adim', 'uyku', 'su', 'hareket', 'nabiz', 'tansiyon', 'yag']) {
-    await ac(tur);
+    await ac(tur); await kutu('[data-kaydet]');
     const olc = () => t.js(`const s = document.querySelector('.sayfa'), k = s.querySelector('[data-kaydet]').getBoundingClientRect(), g = s.querySelector('.sayfa-govde'); return [Math.round(k.bottom), g.scrollWidth - g.clientWidth, [...s.querySelectorAll('button:not([hidden])')].filter((q) => { const r = q.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1 || r.height < 36); }).length]`);
     const [alt, yan, dis] = await olc();
     assert.ok(alt <= 640 && yan <= 0 && dis === 0, `${tur}: ${alt} ${yan} ${dis}`);
