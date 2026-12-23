@@ -14,7 +14,7 @@ import {
   UB_TURLER, ubGrup, IKI_ALAN, ikiSayiSonuc, metinSonuc, REF_ALANLAR, referanslar, referansEkle,
 } from './bedenUrun.js';
 import { bedenim, favoriler } from './bedenEkran.js';
-import { turCipleri, markaSatiri, eminSozu } from './bedenimEkran.js';
+import { turCipleri, markaSatiri, eminSozu, uzunAd } from './bedenimEkran.js';
 import { turYolu, esyaYolu, resim } from './bedenGorsel.js';
 import { kalipBul, kalipRozetleri, METIN } from './pantolonKalip.js';
 
@@ -143,8 +143,8 @@ export function hizliHtml(s, d) {
   const g = b.genel;
   const sonuc = m ? (m.yok
     ? `<p class="bdn-tur">${esc(m.marka)}</p><p class="bdn-ne">Bedenin yok</p><p class="bdn-dayanak">${esc(m.neden)}</p>`
-    : `<p class="bdn-tur">${esc(m.marka)}</p><p class="bdn-soz${m.beden.length > 3 ? ' uzun' : ''}"><b data-birimsiz="beden harfi">${esc(m.beden)}</b></p><p class="bdn-emin">${m.ikinci ? `${esc(m.ikinci)} de olabilir` : 'Büyük olasılıkla'}</p>${m.neden || m.yaklasik ? `<p class="bdn-dayanak">${[m.neden, m.yaklasik ? 'Tablosu yaklaşık' : ''].filter(Boolean).map(esc).join('. ')}</p>` : ''}`)
-    : g?.beden ? `<p class="bdn-tur">Markaların çoğunda</p><p class="bdn-soz${g.beden.length > 3 ? ' uzun' : ''}"><b data-birimsiz="beden harfi">${esc(g.beden)}</b></p><p class="bdn-emin">${eminSozu(g)}</p>` : '<p class="bdn-ne">Önce bir ölçü</p><p class="bdn-dayanak">Bedenim sayfasından ölçünü al.</p>';
+    : `<p class="bdn-tur">${esc(m.marka)}</p><p class="bdn-soz${uzunAd(m.beden) ? ' uzun' : ''}"><b data-birimsiz="beden harfi">${esc(m.beden)}</b></p><p class="bdn-emin">${m.ikinci ? `${esc(m.ikinci)} de olabilir` : 'Büyük olasılıkla'}</p>${m.neden || m.yaklasik ? `<p class="bdn-dayanak">${[m.neden, m.yaklasik ? 'Tablosu yaklaşık' : ''].filter(Boolean).map(esc).join('. ')}</p>` : ''}`)
+    : g?.beden ? `<p class="bdn-tur">Markaların çoğunda</p><p class="bdn-soz${uzunAd(g.beden) ? ' uzun' : ''}"><b data-birimsiz="beden harfi">${esc(g.beden)}</b></p><p class="bdn-emin">${eminSozu(g)}</p>` : '<p class="bdn-ne">Önce bir ölçü</p><p class="bdn-dayanak">Bedenim sayfasından ölçünü al.</p>';
   const uyan = m?.yok ? l.filter((x) => !x.yok && x !== m).slice(0, 3) : [];
   return `${turCipleri(s, d.tip, 'data-ub-tip')}
     ${l.length ? `<div class="ub-alan"><p>Hangi marka?</p><div class="cip-sira sarili">${cipler.map((x) => `<button type="button" class="cip" data-ub-marka="${esc(x.marka)}" aria-pressed="${x === m}">${esc(x.marka)}</button>`).join('')}${cipler.length < l.length ? '<button type="button" class="cip" data-ub-hepsi>Başka</button>' : ''}</div></div>` : ''}

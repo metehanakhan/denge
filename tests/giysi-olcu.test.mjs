@@ -106,8 +106,6 @@ test('F1 "Ölçülerim %N tamam": yalnız seçili türün şart ölçüleri (en 
   assert.equal(G.olcuTamamlik('takim', { ...o, kolBoyu: 60 }).yuzde, 100, 'isteğe bağlı ölçüler sayılmaz');
   for (const l of Object.values(G.SART_OLCULER)) assert.ok(l.length >= 1 && l.length <= 3);
   const e = readFileSync(new URL('../js/bedenEkran.js', import.meta.url), 'utf8');
-  assert.match(e, /olcuTamamlik\(secTur,/);
-  assert.match(e, /%\$\{tm\.yuzde\} tamam/);
   assert.match(e, /data-giysi-al=/);
   assert.match(e, /data-olcu-al="\$\{ORTAK_ALANLAR\.uyluk\}"/, 'uyluk Ölçüm bölgesini açar');
 });

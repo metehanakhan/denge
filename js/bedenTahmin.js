@@ -114,7 +114,7 @@ export function vucutTahmin(kisi = {}, sekil = {}, giyilen = [], ekSd = {}) {
     const w = sd[x.olcu] ** 2 / (sd[x.olcu] ** 2 + x.sd ** 2);
     ham[x.olcu] += w * (x.orta - ham[x.olcu]);
     sd[x.olcu] *= Math.sqrt(1 - w);
-    dayanak.push(x.olcu);
+    if (!x.ilinti) dayanak.push(x.olcu);
   }
   const olcu = Object.fromEntries(Object.keys(ham).map((m) => [m, yarimCm(ham[m])]));
   const disari = aralikDisi(cins, g);

@@ -188,7 +188,8 @@ export function olcuIndeksi(tablo, olcu, deger) {
   return { i: icinde.i, oran: icinde.hi > icinde.lo ? (deger - icinde.lo) / (icinde.hi - icinde.lo) : 0.5, arada: null, disari: null };
 }
 
-const fmt = (x) => (Math.round(x * 10) / 10).toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+const SAYI = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 }); // bir kez kurulur: hesap yüzlerce kez çağırır
+const fmt = (x) => SAYI.format(Math.round(x * 10) / 10);
 const aralikYaz = ([lo, hi]) => (lo === hi ? `${fmt(lo)} cm` : `${fmt(lo)}–${fmt(hi)} cm`);
 
 // Ana öneri. olcu: { gogus, bel, karin, kalca, boyun, pantolonBel, icBacak, boy, pazu, uyluk } (cm).
@@ -335,7 +336,8 @@ export function olcuYasi(tarihler, tur, bugun, cins = 'e') {
 
 // Bu ürün türünde bedeni olan markalar (en ortada olan önce)
 export function alternatifler(tablolar, tur, olcu, cins, haric = null) {
-  return tablolar.filter((t) => t.tur === tur && t.cins === cins && t.marka !== haric)
+  // Standart tablolar (EN 13402, Türkiye genel) mağaza değildir: "şu markalarda var" listesine girmez
+  return tablolar.filter((t) => t.tur === tur && t.cins === cins && t.marka !== haric && !t.standart)
     .map((t) => ({ t, o: bedenOner(t, olcu) }))
     .filter((x) => x.o.durum === 'tamam' || x.o.durum === 'arada')
     .sort((a, b) => Math.abs((a.o.deger - (a.o.aralik[0] + a.o.aralik[1]) / 2)) - Math.abs((b.o.deger - (b.o.aralik[0] + b.o.aralik[1]) / 2)));

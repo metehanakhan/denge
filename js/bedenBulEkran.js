@@ -25,7 +25,7 @@ const GIYILEN = { ust: 'Üstüne iyi oturan bir tişört', pantolon: 'İyi otura
 export function bulAdimlari(s = store.get()) {
   const { olcu } = olculer(s);
   const k = cins(s) === 'k';
-  const altBilinir = k ? olcu.kalca != null && olcu.bel != null : olcu.pantolonBel != null;
+  const altBilinir = k ? olcu.kalca != null && (olcu.bel != null || olcu.pantolonBel != null) : olcu.pantolonBel != null || olcu.karin != null;
   return [
     ...(olcu.gogus == null ? ['giyilen-ust'] : []),
     ...(altBilinir ? [] : ['giyilen-pantolon']),

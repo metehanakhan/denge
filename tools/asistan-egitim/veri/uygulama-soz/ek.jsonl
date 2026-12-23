@@ -71,7 +71,7 @@
 {"e": "mebran-cevap-dugmeleri", "q": ["cevabı kopyalayabilir miyim", "yazdığın cevabı nasıl kopyalarım"]}
 {"e": "gizlilik", "q": ["verilerim internete gidiyor mu", "kayıtlarımı kim görüyor"]}
 {"e": "beden-bolumu", "q": ["artıdaki bedenim ne", "bedenim sayfası nerede", "manken yanındaki harf ne", "markalarda bedenimi görmek istiyorum", "beden sekmesinde neler var"]}
-{"e": "beden-bolumu#3", "q": ["bedenimdeki sütunlar ne", "beden yüzdesi ne demek", "beden çubukları neyi gösteriyor"]}
+{"e": "beden-bolumu#3", "q": ["bedenimin yanındaki harfler ne", "yan yana duran s m l ne demek", "bedenimden ne kadar eminsin", "çerçeveli beden ne demek"]}
 {"e": "beden-bolumu#4", "q": ["kaç kiloda bir beden inerim yazıyor nerede", "l bedene inersin yazan satır", "kaç kilo verince beden düşerim nereden bakarım"]}
 {"e": "bedenimi-bul#4", "q": ["neden giydiğim tişörtü soruyor", "iyi oturan kıyafeti niye istiyor", "giydiğim markayı söylemek şart mı"]}
 {"e": "bedenimi-bul#3", "q": ["beden cevaplarımı silmek istiyorum", "beden tahminini kaldır"]}
@@ -99,3 +99,4 @@
 {"e": "saat-apple", "q": ["apple watch bağlanıyor mu", "apple watch verim nasıl gelir", "apple saatimi nasıl eklerim"]}
 {"e": "saat-apple#0", "q": ["kestirmeyle nasıl alırım", "kiloa kestirmesi ne"]}
 {"e": "kan-tahlili#0", "q": ["tahlilimi nasıl düzeltirim", "eski tahlili silmek istiyorum"]}
+{"e": "beden-bolumu#2", "q": ["girdiğim ölçüleri bedenimde kullanıyor musun", "ölçtüğüm göğüs bedenime sayılıyor mu", "ölçümden sonra kilo verdim bedenim değişti mi"]}

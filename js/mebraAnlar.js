@@ -6,7 +6,7 @@
 import { anahtar, gunEkle, gunFarki, gunOku, tarihten } from './store.js';
 import { kayitModu, trend, seriDurumu, gunToplam, suHedefi, plan } from './calc.js';
 import { ROZETLER } from './rozet.js';
-import { araliklar, tabloSutunu, turBul, OLCU_AD, bulunmaEki } from './beden.js';
+import { araliklar, tabloSutunu, birincilOlculer, OLCU_AD, bulunmaEki } from './beden.js';
 import { tumTablolar, favoriler, olculerTahminli, cins } from './bedenEkran.js';
 import { harfSade, varliklar } from './bedenSohbet.js';
 import { ondalik } from './ui.js';
@@ -79,7 +79,7 @@ export function hedefDurumu(s, h = s.mebra?.hedefKiyafet) {
   const i = bedenIndeksiBul(t, h.beden);
   const { olcu, tahmini } = olculerTahminli(s);
   const satirlar = [], eksik = [];
-  for (const m of t.birincil || turBul(t.tur).birincil) {
+  for (const m of birincilOlculer(t)) {
     const sut = tabloSutunu(t, m);
     const a = sut && araliklar(t, sut)?.[i];
     if (!a) continue;
