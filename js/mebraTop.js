@@ -373,9 +373,10 @@ const ANTIK = {
 };
 // Kutlama: boşta havuzunda değil, yalnız anlamı olan yerde (hedef, rozet, kutlama cevabı). Yüz bir kez takla atar.
 const KUTLAMA = {
-  takla: () => {
+  // k: sıçramanın boyu; Mebran'ın açılışında alçak sıçrar, başlığın yazısını örtmez
+  takla: (k = 1) => {
     ifade('gulen', 1500);
-    return hareket(1500, [{}, { y: 2, sx: 1.08, sy: 0.91, o: 0.14, e: 'cubic-bezier(.2,.6,.4,1)' }, { y: -20, fy: -30, fo: 1, sx: 0.98, sy: 1.03, o: 0.36, e: 'linear' }, { y: -27, fy: -44, fo: 0, o: 0.45, e: 'steps(1, end)' }, { y: -27, fy: 44, fo: 0, o: 0.5, e: 'linear' }, { y: -20, fy: 24, fo: 1, o: 0.58, e: 'cubic-bezier(.5,0,.8,.6)' }, { y: 0, sx: 1.07, sy: 0.92, o: 0.78 }, { y: -3, o: 0.89 }, {}]);
+    return hareket(1500, [{}, { y: 2, sx: 1.08, sy: 0.91, o: 0.14, e: 'cubic-bezier(.2,.6,.4,1)' }, { y: -20 * k, fy: -30, fo: 1, sx: 0.98, sy: 1.03, o: 0.36, e: 'linear' }, { y: -27 * k, fy: -44, fo: 0, o: 0.45, e: 'steps(1, end)' }, { y: -27 * k, fy: 44, fo: 0, o: 0.5, e: 'linear' }, { y: -20 * k, fy: 24, fo: 1, o: 0.58, e: 'cubic-bezier(.5,0,.8,.6)' }, { y: 0, sx: 1.07, sy: 0.92, o: 0.78 }, { y: -3 * k, o: 0.89 }, {}]);
   },
 };
 export const ANTIKLER = Object.keys(ANTIK);
@@ -416,9 +417,9 @@ function oynat(fn) {
   p.then(() => { if (aktif === p) aktif = null; });
   return p;
 }
-export function antik(ad) {
+export function antik(ad, k) {
   const f = ANTIK[ad] || KUTLAMA[ad];
-  return f ? oynat(f) : Promise.resolve();
+  return f ? oynat(k == null ? f : () => f(k)) : Promise.resolve();
 }
 export const oynuyor = () => !!aktif;
 

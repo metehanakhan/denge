@@ -244,7 +244,7 @@ function kur() {
   // 1.17: kutlamayı işaretle (bir kez) ve topu kutlama hareketiyle oynat (hareket azaltılmışsa antik hiç oynamaz)
   function kutlamaYap(ku) {
     store.sessiz((d) => M.kayitUygula(d, ku.kayit));
-    setTimeout(() => { if (kok.isConnected && !T.T.mesgul) T.antik('takla'); }, 1900);
+    setTimeout(() => { if (kok.isConnected && !T.T.mesgul) T.antik('takla', kok.classList.contains('mb-acilis') ? 0.25 : 1); }, 1900);
   }
 
   // ---------- Açılış ekranı (23 Aralık 2026, baştan) ----------
@@ -327,7 +327,7 @@ function kur() {
       const g = M.gunOzeti(store.get());
       suEkle(anahtar(), yon > 0 ? g.bardak : -Math.min(g.su, g.bardak));
       yaz(); pop(b);
-      if (yon > 0 && !T.T.mesgul && k.classList.contains('tamam') && g.su < g.suH) T.antik('takla');
+      if (yon > 0 && !T.T.mesgul && k.classList.contains('tamam') && g.su < g.suH) T.antik('takla', 0.25);
     }
     k._yenile = yaz;
     yaz();
