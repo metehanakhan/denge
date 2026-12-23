@@ -1,0 +1,12 @@
+360-100 bugün {"W":360,"H":756,"dpr":3,"pxCarpan":0.99,"vwCarpan":0.99,"kutuIc":158,"yaziSag":138,"boy":"26.64px","webview":"113"}
+360-100 detay {"kart":[24,336],"sayi":[42,303],"satir":303,"boy":"79.2px"}
+360-130 bugün {"W":360,"H":756,"dpr":3,"pxCarpan":1.29,"vwCarpan":1.29,"kutuIc":158,"yaziSag":170,"boy":"34.632px","webview":"113"}
+360-130 detay {"kart":[24,336],"sayi":[42,391],"satir":391,"boy":"102.96px"}
+360-150 bugün {"W":360,"H":756,"dpr":3,"pxCarpan":1.49,"vwCarpan":1.49,"kutuIc":158,"yaziSag":192,"boy":"39.96px","webview":"113"}
+360-150 detay {"kart":[24,336],"sayi":[42,449],"satir":449,"boy":"118.8px"}
+320-100 bugün {"W":320,"H":670,"dpr":3.375,"pxCarpan":0.99,"vwCarpan":0.99,"kutuIc":138,"yaziSag":123,"boy":"24px","webview":"113"}
+320-100 detay {"kart":[24,296],"sayi":[42,274],"satir":274,"boy":"70.4px"}
+320-130 bugün {"W":320,"H":670,"dpr":3.375,"pxCarpan":1.29,"vwCarpan":1.29,"kutuIc":138,"yaziSag":151,"boy":"31.2px","webview":"113"}
+320-130 detay {"kart":[24,296],"sayi":[42,352],"satir":352,"boy":"91.52px"}
+360-200 bugün {"W":360,"H":756,"dpr":3,"pxCarpan":1.99,"vwCarpan":1.99,"kutuIc":158,"yaziSag":245,"boy":"53.28px","webview":"113"}
+360-200 detay {"kart":[24,336],"sayi":[42,595],"satir":595,"boy":"158.4px"}
