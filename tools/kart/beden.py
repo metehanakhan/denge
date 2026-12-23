@@ -3,10 +3,11 @@ from esya import *
 B = uret.B
 
 
-def beden_halka(i, z, renk='#FF7A59', en=.018, gen=.30, pay=.005):
+def beden_halka(i, z, renk='#FF7A59', en=.018, gen=.30, pay=.009):
     """Verilen yükseklikte bedeni saran mezura: gerçek kesitin dış zarfından."""
-    P = i.en_alt(); q = P[(abs(P[:, 2] - z) < .012) & (abs(P[:, 0]) < gen)][:, :2]; m = q.mean(0); A = np.arctan2(q[:, 1] - m[1], q[:, 0] - m[0]); R = np.hypot(q[:, 0] - m[0], q[:, 1] - m[1]); a = np.linspace(-pi, pi, 73); r = np.array([max([rr * max(0, cos(aa - t)) for aa, rr in zip(A[abs((A - t + pi) % (2 * pi) - pi) < .5], R[abs((A - t + pi) % (2 * pi) - pi) < .5])] or [0]) for t in a[:-1]]); r = np.convolve(np.concatenate([r[-3:], r, r[:3]]), np.ones(7) / 7, 'valid') + pay
-    return mezura([(m[0] + r[k % 72] * cos(a[k % 72]), m[1] + r[k % 72] * sin(a[k % 72]), z) for k in range(73)], en, renk), float(r[36] if 0 else r.max())
+    P = i.en_alt(); q = P[(abs(P[:, 2] - z) < .032 * (gen > .15) + .010) & (abs(P[:, 0]) < gen)][:, :2]; m = (q.min(0) + q.max(0)) / 2; q = q - m; u = np.linspace(-pi, pi, 145)[:-1]; h = np.array([(q @ np.array([cos(t), sin(t)])).max() for t in u])
+    r = np.array([min(hh / cos(t - w) for hh, w in zip(h, u) if cos(t - w) > .25) for t in u]) + pay; r = np.convolve(np.concatenate([r[-3:], r, r[:3]]), np.ones(7) / 7, 'valid')
+    return mezura([(m[0] + r[k % 144] * cos(u[k % 144]), m[1] + r[k % 144] * sin(u[k % 144]), z) for k in range(145)], en, renk), float(r[72] + m[0])
 
 
 YAN = {'yon': (4, 10), 'yan': (.34, .30)}
@@ -14,47 +15,46 @@ YAN = {'yon': (4, 10), 'yan': (.34, .30)}
 
 @sahne('doydum', kisi=True)
 def _(c):
-    e = c == 'e'; i, _g = insan(c, lambda i: otur(i, .46, {'L': {'hedef': (.005, -.135 if e else -.125, 1.13 if e else 1.06), 'dirsek': (.85, -.1, -.7), 'el': ((-1, -.05, .30), (0, 1, 0)), 'kavra': 8}, 'R': {'hedef': (-.24, -.50, .775), 'dirsek': (.8, .3, -.4), 'el': ((-.1, -1, 0), (0, 0, -1)), 'kavra': 10}}, govde=(-2, -2, 0, 2, 4, 6)))
+    e = c == 'e'; i, _g = insan(c, lambda i: otur(i, .46, {'L': {'hedef': (.045, -.165 if e else -.150, 1.02 if e else .97), 'dirsek': (.85, .1, -.7), 'el': ((-1, -.02, .22), (0, 1, 0)), 'kavra': 8}, 'R': {'hedef': (-.24, -.50, .775), 'dirsek': (.8, .3, -.4), 'el': ((-.1, -1, 0), (0, 0, -1)), 'kavra': 10}}, govde=(-2, -2, 0, 2, 4, 6)))
     oda('#C8785A', arka=1.35, zemin='B98B5E'); kutu((0, -.66, .72), (1.7, .72, .035), ahsap('A8743F', (1.2, 14, 14)), .008); uret.sandalye(.03, .46); tabak((.04, -.60, .738), .125); al('borek-kalem', (.36, -.66, .742), .062); tabak((.36, -.66, .7375), .11); tabak((-.40, -.68, .7375), .10); al('kurabiye-un', (-.40, -.68, .745), .055); ince_belli((.22, -.46, .738), olcek=1.2); ince_belli((-.17, -.78, .738), olcek=1.2); saksi((-.95, .85, 0), 2.8, '#EFE6D6'); saksi((1.05, 1.0, 0), 2.3, '#5B8FB9', tohum=5)
     isaret(bas=(0, -.1, 1.45), agiz=(.10, -.12, 1.28 if e else 1.20)); kamera((.08, -.25, 1.08), 2.35, 12, 8, 62, 2.4, isik_r=1.35, duvar_y=1.35)
 
 
 def _el(c, el, kavra, fn, tuval, uzak=.62, basp=None):
     """Masanın üstünde uzanan el; avuçta ya da yanında yiyecek."""
-    i, _g = insan(c, lambda i: dur(i, {'R': {'hedef': (-.075, -.52, 1.02), 'dirsek': (.9, .2, -.7), 'el': el, 'kavra': kavra}}, govde=(4, 6, 6, 4, 0, 0))); p, F, P, T = i.avuc('R')
+    i, _g = insan(c, lambda i: dur(i, {'R': {'hedef': (-.075, -.52, 1.02), 'dirsek': (.9, .2, -.7), 'el': el, 'kavra': kavra, **({'basp': basp} if basp else {})}}, govde=(4, 6, 6, 4, 0, 0))); p, F, P, T = i.avuc('R')
     studyo(tuval, 'ahsap', arka=.55)
     for o in [o for o in bpy.data.objects if o.name.startswith(('Cube', 'duvar'))]: o.location.z += .93; o.location.y -= .30
     fn(p, F, P, T, i); kamera(tuple(p + V((.0, 0, -.005))), uzak, 0, 24, 62, 3.4, duvar_y=.31, isik_r=.42)
     return i, p
 
 @sahne('el-avuc', kisi=True)
-def _(c): _el(c, ((.85, -.45, 0), (0, 0, 1)), 6, lambda p, F, P, T, i: (tavuk_gogsu(tuple(p + V((.010, -.005, -.004))), -24, .74), tabak((.17, -.50, .932), .07), isaret(el=tuple(p))), '#5B4A7E')
+def _(c): _el(c, ((.85, -.45, 0), (0, 0, 1)), 6, lambda p, F, P, T, i: (tavuk_gogsu(tuple(p + V((.010, -.005, -.004))), -24, .74), isaret(el=tuple(p))), '#5B4A7E')
 
 @sahne('el-yumruk', kisi=True)
-def _(c): _el(c, ((.80, -.60, 0), (0, 0, -1)), 82, lambda p, F, P, T, i: (kase((.13, -.60, .932), .062, .046, '#5B8FB9'), pilav((.13, -.60, .962), .052, False, 800, .45), isaret(el=tuple(p), kase=(.13, -.66, .93))), '#C2694A', .66)
+def _(c): _el(c, ((.80, -.60, 0), (0, 0, -1)), 82, lambda p, F, P, T, i: (kase((p.x + .145, p.y + .02, .932), .062, .046, '#5B8FB9'), pilav((p.x + .145, p.y + .02, .962), .052, False, 800, .45), isaret(el=tuple(p), kase=(p.x + .145, p.y - .04, .93))), '#C2694A', .72)
 
 @sahne('el-dolu', kisi=True)
-def _(c): _el(c, ((.85, -.45, .05), (0, 0, 1)), 26, lambda p, F, P, T, i: (bol([lambda: yemek.top(tatli.km('findik'), .14), lambda: yemek.topak(tatli.km('ceviz'), .20, (1.1, 1, .7)), lambda: urun.kure(.16, (0, 0, 0), (1.35, .8, .5), tatli.km('badem'), 18)], tuple(p + V((.006, -.004, -.014))), .030, 34, .052, .45, 3), kase((.18, -.50, .932), .055, .038, '#C99436'), bol(lambda: yemek.topak(tatli.km('ceviz'), .20, (1.1, 1, .7)), (.18, -.50, .95), .042, 40, .055, .4, 5), isaret(el=tuple(p))), '#6E8F72')
+def _(c): _el(c, ((.85, -.45, .05), (0, 0, 1)), 26, lambda p, F, P, T, i: (bol([lambda: yemek.top(tatli.km('findik'), .14), lambda: yemek.topak(tatli.km('ceviz'), .20, (1.1, 1, .7)), lambda: urun.kure(.16, (0, 0, 0), (1.35, .8, .5), tatli.km('badem'), 18)], tuple(p + V((.006, -.004, -.014))), .030, 34, .052, .45, 3), kase((p.x + .155, p.y + .05, .932), .055, .038, '#C99436'), bol(lambda: yemek.topak(tatli.km('ceviz'), .20, (1.1, 1, .7)), (p.x + .155, p.y + .05, .95), .042, 40, .055, .4, 5), isaret(el=tuple(p))), '#6E8F72', .68)
 
 @sahne('el-basparmak', kisi=True)
-def _(c): _el(c, ((.80, -.60, .0), (-.55, -.75, .10)), 84, lambda p, F, P, T, i: (dolu_kasik((.12, -.60, .934), -20, 'yag', olcek=1.05), zeytinyagi((.17, -.40, .932), .75), isaret(el=tuple(p))), '#C99436', .64)
+def _(c): _el(c, ((.85, -.50, 0), (-.5, -.86, 0)), 84, lambda p, F, P, T, i: (dolu_kasik((p.x + .150, p.y + .02, .934), 12, 'yag', olcek=1.05), zeytinyagi((p.x + .10, p.y + .21, .932), .75), isaret(el=tuple(p))), '#C99436', .72, basp=42)
 
 
 @sahne('yuruyus', kisi=True)
 def _(c):
-    h = {}
-    def pz(i): h['h'] = uret.Yuruyus(i); return h['h'].poz(.62 * h['h'].sure)
+    def pz(i): y0 = i.h[B + 'L Foot'].y; return {'kalca': (0, i.kalca0.z - .055), 'govde': [3, 4, 4, 2, -2, -3], 'ayak': {'L': {'y': y0 - .30, 'z': i.h[B + 'L Foot'].z + .012, 'egim': -12, 'x': -.03}, 'R': {'top': .235, 'kalk': 38, 'x': -.03}}, 'kol': {'L': {'yon': (-26, 4), 'yan': (.16, .06), 'kavra': 34}, 'R': {'yon': (24, 62), 'yan': (.14, -.02), 'kavra': 34}}}
     i, _g = insan(c, pz); kutu((0, 0, -.06), (14, 14, .1), mal('ot', hx('#8DB36A'), hx('#6E9A52'), 1.2, puruz=.95, kab=[('gurultu', 60, 1)]), 0); kutu((0, 0, -.008), (1.7, 14, .012), mal('yol', hx('#E3CDA8'), hx('#D3B98E'), 5, puruz=.9, kab=[('gurultu', 90, .6)]), .004)
     for x, y, b, t in ((-1.5, 1.3, 2.4, 1), (1.7, 2.3, 2.9, 2), (-2.5, 3.0, 3.1, 3), (2.7, .9, 2.2, 4), (-.4, 4.6, 3.0, 5), (1.0, 4.9, 2.6, 6), (-1.6, -.1, .0, 7)): b and agac((x, y, 0), b, ('#6BA35C', '#7FB05E', '#5E9A66')[t % 3], tohum=t)
-    [tepe((x, 9.5, -.3), 5.5, 2.6, k, None, 60, .05, t) for x, k, t in ((-4, '#7FA98C', 1), (3.4, '#94B89A', 2))]; kutu((0, 15, 5), (50, .1, 24), parlayan('#BFE3F0', 1.0), 0); [kutu((x, .6, .22), (.05, .05, .45), m_('#F4EFE6'), .01) for x in ()]
-    ISIK['pencere'] = False; isaret(bas=(0, -.2, 1.55)); kamera((.05, 0, .98), 3.6, 34, 5, 58, 2.6, isik_r=1.7); g = lamba((-4, -3, 6), (0, 0, .8), 4.2, 0, (1, .88, .70), 'SUN'); g.data.angle = .02
+    [tepe((x, 9.5, -.3), 5.5, 2.6, k, None, 60, .05, t) for x, k, t in ((-4, '#7FA98C', 1), (3.4, '#94B89A', 2))]; kutu((-11, 10, 5), (60, .1, 24), parlayan('#A9D8EC', .85), 0, (0, 0, rad(48))); [kutu((x, .6, .22), (.05, .05, .45), m_('#F4EFE6'), .01) for x in ()]
+    ISIK['pencere'] = False; ISIK['poz'] = .12; isaret(bas=(0, -.2, 1.55)); kamera((.02, -.05, .96), 3.7, 48, 5, 58, 2.6, isik_r=1.7); g = lamba((-4, -3, 6), (0, 0, .8), 4.2, 0, (1, .88, .70), 'SUN'); g.data.angle = .02
 
 
 @sahne('uyku', kisi=True)
 def _(c):
-    kz = .60
-    def pz(i): ky = -.10; el = lambda s: {'yon': (-86, -84), 'yan': (.16, .04)}; return {'kalca': (ky, kz), 'govde': [-90, -90, -89, -84, -76, -72], 'ayak': {y: {'y': ky - i.bacak * .985, 'z': kz - .015, 'diz': (-.3, 1), 'acik': .05, 'egim': -62} for y in 'LR'}, 'kol': {y: el(1) for y in 'LR'}}
-    i, _g = insan(c, pz); P = i.en_alt(); P = P[P[:, 1] < .40]; oda('#2C3B66', zemin='7A5C44', arka=1.18, pencere=False, isi=1.25); yatak(dolu=P, ort='#4E6FA3', carsaf='#DAD8E0'); pencere(-.95, 1.17, 1.45, .7, .9, '#8FA6E8', 1.1, 'E4E6EE', '#5C6FA8')
+    kz = .555
+    def pz(i): ky = -.10; el = lambda s: {'yon': (88, 87), 'yan': (.14, .02)}; return {'kalca': (ky, kz), 'govde': [-90, -90, -89, -84, -76, -72], 'ayak': {y: {'y': ky - i.bacak * .985, 'z': kz - .015, 'diz': (-.3, 1), 'acik': .05, 'egim': -62} for y in 'LR'}, 'kol': {y: el(1) for y in 'LR'}}
+    i, _g = insan(c, pz); P = i.en_alt(); P = P[P[:, 1] < (.36 if c == 'e' else .30)]; oda('#2C3B66', zemin='7A5C44', arka=1.18, pencere=False, isi=1.25); yatak(dolu=P, ort='#4E6FA3', carsaf='#DAD8E0'); pencere(-.95, 1.17, 1.45, .7, .9, '#8FA6E8', 1.1, 'E4E6EE', '#5C6FA8')
     ay = kure(.075, (-1.02, 1.155, 1.60), m=parlayan('#FFF3CF', 6)); kutu((.82, .92, .26), (.42, .40, .52), ahsap('8A5A34', (14, 1.2, 14)), .01); silindir((.86, .98, .52), (.86, .98, .70), .018, .012, metal('#D9B26A')); donel('ab', [(.11, .70), (.075, .90)], parlayan('#FFC98A', 2.2), 48).location = (.86, .98, 0); calar_saat((.72, .84, .52), 23, 5, 0, '#E8A23C')
     isaret(yastik=(0, .74, .8)); kamera((.08, .16, .66), 3.0, 36, 30, 60, 3, isik_r=1.3, gece=True, duvar_y=1.18)
 
@@ -73,7 +73,7 @@ def _otur_masa(c, kolL, kolR, renk, **k):
 
 @sahne('nabiz', kisi=True)
 def _(c):
-    i = _otur_masa(c, {'hedef': (.03, -.50, .765), 'dirsek': (.9, .2, -.3), 'el': ((-1, -.12, 0), (0, 0, 1)), 'kavra': 14}, {'hedef': (.065, -.545, .845), 'dirsek': (.95, .1, .1), 'el': ((.30, .45, -.85), (.2, .85, .45)), 'kavra': 18}, '#7FA08A', govde=(4, 5, 5, 6, 10, 14)); p = i.nokta('L Hand'); isaret(bilek=tuple(p)); saksi((.62, -.45, .738), 1.1); kamera((p.x + .0, p.y + .06, p.z + .10), 1.02, 0, 26, 60, 3, isik_r=.8, duvar_y=1.35)
+    i = _otur_masa(c, {'hedef': (.115, -.52, .768), 'dirsek': (.9, .2, -.3), 'el': ((-1, -.05, 0), (0, 0, 1)), 'kavra': 14}, {'hedef': (-.055, -.47, .865), 'dirsek': (.9, .1, -.3), 'el': ((-.78, -.18, -.60), (.60, 0, -.78)), 'kavra': 14}, '#7FA08A', govde=(4, 5, 5, 6, 10, 14)); p = i.nokta('L Hand'); isaret(bilek=tuple(p)); saksi((.62, -.45, .738), 1.1); kamera((p.x + .0, p.y + .06, p.z + .10), 1.02, 0, 26, 60, 3, isik_r=.8, duvar_y=1.35)
 
 @sahne('tansiyon', kisi=True)
 def _(c):
@@ -88,7 +88,7 @@ def _(c):
 
 @sahne('insan-olcu', kisi=True)
 def _(c):
-    i, _g = insan(c, lambda i: dur(i, {'L': YAN, 'R': YAN})); n = lambda a: i.nokta(a); zb = n('Neck').z + (.035 if c == 'e' else .030); bel = n('Spine1').z - .01; kar = n('Spine').z - .02; kal = n('L Thigh').z - .035; oda('#4F6F9A', arka=.85, zemin='B98B5E')
+    i, _g = insan(c, lambda i: dur(i, {'L': YAN, 'R': YAN})); n = lambda a: i.nokta(a); zb = n('Neck').z + (.004 if c == 'e' else .012); bel = n('Spine1').z - .01; kar = n('Spine').z - .02; kal = n('L Thigh').z - .035; oda('#4F6F9A', arka=.85, zemin='B98B5E')
     L = [('boyun', zb, .10), ('bel', bel, .20)] + ([('kalca', kal, .22)] if c == 'k' else [('karin', kar - .02, .21)])
     for ad, z, g in L: _h, r = beden_halka(i, z, gen=g); isaret(**{ad: (r, -.02, z)})
     isaret(tepe=(0, 0, i.en_alt()[:, 2].max()), taban=(0, 0, 0)); saksi((-.95, .35, 0), 2.7, '#EFE6D6'); kamera((.10, 0, 1.12), 3.1, 0, 3, 60, 3, isik_r=1.6, duvar_y=.85)
@@ -137,7 +137,7 @@ def _():
 
 @sahne('tarti-zemin')
 def _():
-    _banyo('#C98A5A'); h = levha('hali', dis_dik(.50, .56, .04, 300, .004), .034, .014, lambda x, y: .010 * noise.noise(V((x * 22, y * 22, 1))) + .004 * noise.noise(V((x * 90, y * 90, 2))), m=mal('hl', hx('#B8506A'), hx('#9A3E58'), 90, puruz=1, tuy=1, kab=[('gurultu', 900, 1), ('voronoi', 700, 1)]), nr=110, kenar_k=0); h.location = (.29, 0, 0); tarti((-.27, 0, 0), en=.27); tarti((.29, 0, .028), en=.27, egim=(3, 7)); isaret(sert=(-.27, -.16, 0), hali=(.29, -.16, .03)); kamera((0, .0, .02), 1.25, 0, 40, 55, 5, isik_r=.65)
+    _banyo('#C98A5A'); h = levha('hali', dis_dik(.50, .56, .04, 300, .004), .034, .014, lambda x, y: .010 * noise.noise(V((x * 22, y * 22, 1))) + .004 * noise.noise(V((x * 90, y * 90, 2))), m=mal('hl', hx('#B8506A'), hx('#9A3E58'), 90, puruz=1, tuy=1, kab=[('gurultu', 900, 1), ('voronoi', 700, 1)]), nr=110, kenar_k=0); h.location = (.29, 0, 0); tarti((-.27, 0, 0), en=.27); tarti((.29, 0, .028), en=.27, egim=(3, 7)); isaret(sert=(-.27, -.16, 0), hali=(.29, -.16, .03)); kamera((0, .0, .02), 1.62, 0, 40, 55, 5, isik_r=.65)
 
 @sahne('tarti-mezura')
 def _():

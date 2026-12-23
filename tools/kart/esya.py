@@ -111,7 +111,7 @@ def ince_belli(konum, dolu=True, tabakli=True, olcek=1.0):
     P = [(.0215, 0), (.0225, .003), (.0245, .012), (.0235, .024), (.0195, .038), (.0185, .046), (.0205, .058), (.0245, .070), (.0262, .080)]; zz = np.linspace(0, .080, 40); rr = np.interp(zz, [p[1] for p in P], [p[0] for p in P]); rr = np.convolve(np.pad(rr, 3, 'edge'), np.ones(7) / 7, 'valid'); d = list(zip(rr, zz)); L = []
     g = donel('cam', [(0, .0005), (rr[0] - .002, .0005)] + d + [(r - .0016, z) for r, z in reversed(d) if z > .005] + [(0, .006)], cam(), 96); L.append(g)
     if dolu:
-        s = [(r - .00155, z) for r, z in d if .0058 < z < .069]; c = donel('cay', [(0, .0062)] + s + [(0, s[-1][1])], icecek.icecek_mat('berrak', (.66, .13, .012), {'yogun': 26 * 1.2}), 96); L.append(c)
+        s = [(r - .00155, z) for r, z in d if .0058 < z < .069]; c = donel('cay', [(0, .0062)] + s + [(0, s[-1][1])], icecek.icecek_mat('berrak', (.42, .055, .006), {'yogun': 26 * 1.2}), 96); L.append(c)
     if tabakli:
         L.append(donel('alt', [(0, .001), (.030, .001), (.046, .006), (.0535, .0095), (.0535, .011), (.045, .008), (.028, .0035), (0, .0035)], cam((.96, .98, 1, 1)), 96))
         for o in L[:-1]: o.location.z = .0036
@@ -258,11 +258,11 @@ def kavanoz(konum, fn=None, n=260, r=.036, h=.10, kapak='#C7A06A', tohum=1, olce
     return e
 
 
-def saklama(konum, en=.15, boy=.11, h=.05, aci=0):
-    """Cam saklama kabı."""
+def saklama(konum, en=.15, boy=.11, h=.05, aci=0, renk='#F4EFE6'):
+    """Saklama kabı."""
     n = 200; D0 = dis_dik(en, boy, .022, n); H = []
     for s, z in ((.86, .001), (.93, .006), (1.0, h), (.975, h), (.91, .008), (.86, .005)): H.append([(x * s, y * s, z) for x, y in D0])
-    o = halkalar('sk', [[(0, 0, .001)]] + H + [[(0, 0, .005)]], cam((.95, .99, 1, 1))); return grup([o], konum, aci)
+    o = halkalar('sk', [[(0, 0, .001)]] + H + [[(0, 0, .005)]], seramik(renk)); return grup([o], konum, aci)
 
 
 def akilli_saat(konum, aci=0, egim=72, olcek=1.0, kordon='#2E4A6B', ekran='#0F1424'):
@@ -294,11 +294,12 @@ def ayakkabi(cins='e'):
 
 def tisort(konum, olcek=1.0, renk='#E8A23C', aci=0):
     """Askıda tişört: ön yüz, kıvrımlı kumaş."""
-    D = [(-.10, .30), (-.05, .285), (0, .278), (.05, .285), (.10, .30), (.19, .275), (.29, .17), (.215, .115), (.175, .155), (.178, 0), (.180, -.28), (0, -.29), (-.180, -.28), (-.178, 0), (-.175, .155), (-.215, .115), (-.29, .17), (-.19, .275)]; P = []
+    D = [(-.095, .302), (-.055, .262), (0, .246), (.055, .262), (.095, .302), (.19, .275), (.29, .17), (.215, .115), (.175, .155), (.178, 0), (.180, -.28), (0, -.29), (-.180, -.28), (-.178, 0), (-.175, .155), (-.215, .115), (-.29, .17), (-.19, .275)]; P = []
     for a, b in zip(D, D[1:] + D[:1]): P += [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t) for t in np.linspace(0, 1, 16, endpoint=False)]
     P = [(sum(P[(i + k) % len(P)][0] for k in range(-3, 4)) / 7, sum(P[(i + k) % len(P)][1] for k in range(-3, 4)) / 7) for i in range(len(P))]; s = 7.3
     o = levha('ts', P, .030, .012, lambda x, y: .010 * sin(x * 26 + 2 * noise.noise(V((x * 5, y * 4, s)))) * max(0, .25 - y) * 2.0 + .006 * noise.noise(V((x * 14, y * 9, s))), m=kumas(renk, None, 420, .25), nr=80, yan=4, kenar_k=0); cevir(o, 'X', 90)
-    h = metal('#D9B26A', .25); L = [o, tup('as', [(.0 + .020 * sin(t * 4.4), .012, .285 + .075 * t + .018 * (1 - cos(t * 4.4)) * 0) for t in np.linspace(0, .5, 20)] + [(.022 * cos(a) * 1.0 + .0, .012, .345 + .022 * sin(a)) for a in np.linspace(-.6, 3.6, 30)], .0026, h, 10, 3)]
+    ya = tup('ya', [(x, -.030, y - .001) for x, y in ((.092 * -cos(t), .300 - .056 * sin(t) ** .8) for t in np.linspace(0, pi, 40))], .0052, kumas(renk, None, 420, .25), 12, 3); ic = levha('ic', [(.090 * -cos(t), .300 - .054 * sin(t) ** .8) for t in np.linspace(0, pi, 40)] + [(.088 * cos(t), .300 + .016 * sin(t)) for t in np.linspace(0, pi, 30)][1:-1], .002, .0006, m=kumas('#6E6458', None, 420, .2), nr=16, yan=1, kenar_k=0); cevir(ic, 'X', 90); ic.location.y = -.004
+    h = metal('#D9B26A', .25); L = [o, ya, ic, tup('as', [(.0 + .020 * sin(t * 4.4), .012, .285 + .075 * t + .018 * (1 - cos(t * 4.4)) * 0) for t in np.linspace(0, .5, 20)] + [(.022 * cos(a) * 1.0 + .0, .012, .345 + .022 * sin(a)) for a in np.linspace(-.6, 3.6, 30)], .0026, h, 10, 3)]
     return grup(L, konum, aci, olcek)
 
 
@@ -346,7 +347,7 @@ def mikrofon(konum, olcek=1.0):
 
 
 def laptop(konum, aci=0, olcek=1.0, ekran='#0F1424'):
-    m = metal('#C5C9D1', .35); a = kutu((0, 0, .006), (.32, .22, .012), m, .004); k = kutu((0, .012, .0124), (.28, .11, .001), m_('#2D3342', .6), .0005); L = [a, k]; e = kutu((0, 0, .105), (.32, .007, .21), m, .003); d = kutu((0, -.0037, .106), (.306, .0008, .192), mal('ek', hx(ekran), puruz=.1, cila=1), 0)
+    m = metal('#C5C9D1', .35); a = kutu((0, 0, .006), (.32, .22, .012), m, .004); k = kutu((0, .012, .0124), (.28, .11, .001), m_('#2D3342', .6), .0005); L = [a, k]; e = kutu((0, 0, .105), (.32, .007, .21), m, .003); d = kutu((0, -.0037, .106), (.306, .0008, .192), mal('ek', hx(ekran), puruz=.55, parlak=.1), 0)
     for o in (e, d): o.data.transform(Matrix.Translation(o.location)); o.location = (0, .108, .008); o.rotation_euler.x = rad(-14); L.append(o)
     return grup(L, konum, aci, olcek)
 
@@ -401,11 +402,11 @@ def yatak(konum=(0, 0, 0), ort='#5E7FA8', carsaf='#F1ECE2', basligi='B07B4A', do
     """Baş ucu +y'de tek kişilik yatak: başlık, şilte, yastık, yorgan (dolu: altındaki bedenin nokta bulutu)."""
     kutu((0, 0, .16), (en + .04, 2.04, .18), ahsap(basligi, (1.2, 14, 14)), .02); kutu((0, .03, .34), (en, 1.96, .20), kumas(carsaf, None, 200, .1), .06); kutu((0, 1.05, .55), (en + .08, .05, .95), ahsap(basligi, (14, 14, 1.2)), .02)
     ys = levha('yst', dis_dik(.66, .42, .12, 300), .13, .06, lambda x, y: .012 * noise.noise(V((x * 8, y * 8, 2))) - .035 * math.exp(-(x * x + y * y) / .012), m=kumas('#FBF8F2', None, 300, .1), nr=70, yan=6, kenar_k=0); ys.location = (0, .74, .43)
-    n, k = 150, 190; X = np.linspace(-en / 2 - .07, en / 2 + .07, n); Y = np.linspace(-1.00, .40, k); Z = np.full((n, k), .455)
+    n, k = 150, 190; X = np.linspace(-en / 2 - .07, en / 2 + .07, n); Y = np.linspace(-1.00, .40, k); Z = np.full((n, k), .478)
     if dolu is not None:
-        P = np.asarray(dolu) - np.array(konum); ix = np.clip(((P[:, 0] - X[0]) / (X[-1] - X[0]) * (n - 1)).astype(int), 0, n - 1); iy = np.clip(((P[:, 1] - Y[0]) / (Y[-1] - Y[0]) * (k - 1)).astype(int), 0, k - 1); ok = (P[:, 1] < Y[-1] + .02); np.maximum.at(Z, (ix[ok], iy[ok]), P[ok, 2] + .025)
-        for _ in range(3): Z = np.maximum(Z, .5 * np.maximum(np.maximum(np.roll(Z, 1, 0), np.roll(Z, -1, 0)), np.maximum(np.roll(Z, 1, 1), np.roll(Z, -1, 1))) + .5 * Z - .002)
-        for _ in range(26): Z[1:-1, 1:-1] = (Z[1:-1, 1:-1] * 2 + Z[:-2, 1:-1] + Z[2:, 1:-1] + Z[1:-1, :-2] + Z[1:-1, 2:]) / 6
+        P = np.asarray(dolu) - np.array(konum); ix = np.clip(((P[:, 0] - X[0]) / (X[-1] - X[0]) * (n - 1)).astype(int), 0, n - 1); iy = np.clip(((P[:, 1] - Y[0]) / (Y[-1] - Y[0]) * (k - 1)).astype(int), 0, k - 1); ok = (P[:, 1] < Y[-1] + .02); np.maximum.at(Z, (ix[ok], iy[ok]), P[ok, 2] + .040)
+        for _ in range(9): Z = np.maximum.reduce([Z, np.roll(Z, 1, 0) - .0015, np.roll(Z, -1, 0) - .0015, np.roll(Z, 1, 1) - .0015, np.roll(Z, -1, 1) - .0015])
+        for _ in range(34): Z[1:-1, 1:-1] = (Z[1:-1, 1:-1] * 2 + Z[:-2, 1:-1] + Z[2:, 1:-1] + Z[1:-1, :-2] + Z[1:-1, 2:]) / 6
     KO, F = [], []
     for i in range(n):
         for j in range(k):

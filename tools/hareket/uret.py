@@ -168,6 +168,7 @@ class Insan:
                 Rf = Matrix.Rotation(tw * .5, 3, df) @ Rf
             T[B + yan + ' UpperArm'] = (Ru, None); T[B + yan + ' Forearm'] = (Rf, None); T[B + yan + ' Hand'] = (Rh, None)
             F0, P0 = s.el0[yan]; ek = F0.cross(P0).normalized(); kv = k.get('kavra', 12)
+            if 'basp' in k: G[B + yan + ' Finger0'] = Matrix.Rotation(math.radians(sx * k['basp']), 3, P0)  # başparmak avuç düzleminde açılır
             for f in '1234':
                 for b, o in (('', .8), ('1', 1.2), ('2', .9)):
                     G[B + f'{yan} Finger{f}{b}'] = Matrix.Rotation(math.radians(kv * o), 3, ek)

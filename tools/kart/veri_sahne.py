@@ -4,7 +4,7 @@ from esya import *
 
 def _telefon(duvar, masa, onde, **k):
     """Ekranı tam karşıdan görünen büyük telefon; ekran köşeleri a, b."""
-    studyo(duvar, masa, arka=.55); telefon((0, 0, .070), 0, 0, boy=.30); kutu((0, .030, .012), (.10, .05, .024), ahsap('8A5A34', (1.2, 14, 14)), .005); onde(); w, h = .30 * .485 / 2, .15; isaret(a=(-w + .004, -.0086, .070 + h - .004), b=(w - .004, -.0086, .070 - h + .004)); kamera((0, 0, .092), .74, 0, 0, 58, 3.6, isik_r=.5)
+    studyo(duvar, masa, arka=.55); telefon((0, 0, .158), 0, 0, boy=.30); kutu((0, .030, .012), (.10, .05, .024), ahsap('8A5A34', (1.2, 14, 14)), .005); onde(); w, h = .30 * .485 / 2, .15; isaret(a=(-w + .004, -.0086, .158 + h - .004), b=(w - .004, -.0086, .158 - h + .004)); kamera((0, 0, .160), .76, 0, 0, 58, 3.6, isik_r=.5)
 
 sahne('telefon')(lambda: _telefon('#2C6B66', 'ahsap', lambda: (saksi((-.20, .10, 0), .85), ince_belli((.155, .02, 0), olcek=1.2), kup_seker((.13, -.06, 0), 20))))
 sahne('telefon-mutfak')(lambda: _telefon('#C2694A', 'ahsap', lambda: (kase((.165, .03, 0), .058, .042, '#5B8FB9'), [elma((.150, .03, .030), r=.030), elma((.185, .045, .030), ('#7FA83A', '#C9B23A'), .028)], zeytinyagi((-.165, .06, 0)))))
@@ -22,7 +22,7 @@ def _():
 
 @sahne('saat-telefon')
 def _():
-    studyo('#34507E', 'tas', arka=.5); akilli_saat((-.115, 0, .040), 16, 66, 1.7); telefon((.105, .0, .098), 6, -8, boy=.185); isaret(saat=(-.115, -.03, .055), telefon=(.105, -.01, .11)); kamera((0, 0, .080), .66, 0, 10, 58, 3.6)
+    studyo('#34507E', 'tas', arka=.5); akilli_saat((-.115, 0, .040), 16, 66, 1.7); telefon((.105, .0, .098), 6, -8, boy=.185); isaret(saat=(-.115, -.03, .055), telefon=(.105, -.01, .11)); kamera((0, 0, .085), .58, 0, 9, 58, 3.6)
 
 @sahne('akilli-saat')
 def _():
@@ -88,7 +88,7 @@ def _():
     for s in (-1, 1): silindir((s * .6, -.12, 0), (s * .6, -.10, .42), .022, .022, d); silindir((s * .6, .22, 0), (s * .6, .32, .90), .022, .022, d); silindir((s * .6, -.12, .40), (s * .6, .24, .40), .018, .018, d)
     donel('tr', [(0, 0), (.045, 0), (.047, .006), (.047, .20), (.040, .225), (.036, .23), (.036, .29), (0, .295)], mal('tr', hx('#D9503A'), puruz=.25, cila=.7), 64).location = (.36, .02, .446); fincan((.14, -.02, .446), '#F4EFE6', '#8A4A1E', 1.35); bez(.42, .36, (-.36, .02, .447), 8, '#5B8FB9', kirisik=.03)
     for x, y, b, t in ((-1.6, 1.9, 2.6, 1), (1.5, 2.4, 3.0, 2), (.0, 4.2, 3.2, 3), (-3.2, 3.6, 3.0, 5), (3.2, 4.2, 3.2, 4)): agac((x, y, 0), b, ('#6BA35C', '#7FB05E', '#5E9A66')[t % 3], tohum=t)
-    tepe((2, 10, -.4), 7, 2.4, '#94B89A', None, 60, .05, 2); kutu((0, 16, 5), (50, .1, 24), parlayan('#C6E6F0', 1.0), 0); ISIK['pencere'] = False; isaret(b=(0, -.2, .4)); kamera((.02, 0, .62), 2.6, -12, 9, 56, 2.8, isik_r=1.4); g = lamba((-4, -3, 6), (0, 0, .5), 4.0, 0, (1, .88, .70), 'SUN'); g.data.angle = .02
+    tepe((2, 10, -.4), 7, 2.4, '#94B89A', None, 60, .05, 2); kutu((0, 16, 5), (50, .1, 24), parlayan('#A9D8EC', .85), 0); ISIK['pencere'] = False; ISIK['poz'] = .15; isaret(b=(0, -.2, .4)); kamera((.02, 0, .62), 2.6, -12, 9, 56, 2.8, isik_r=1.4); g = lamba((-4, -3, 6), (0, 0, .5), 4.0, 0, (1, .88, .70), 'SUN'); g.data.angle = .02
 
 @sahne('ekipman')
 def _():
@@ -107,14 +107,14 @@ sahne('grafik-filiz')(lambda: _grafik('#7A3B4E', 'ahsap', lambda: (filiz((-.19, 
 sahne('grafik-ayak')(lambda: _grafik('#4F7A5E', 'ahsap', lambda: [setattr(o, 'scale', (.42,) * 3) or setattr(o, 'location', (.10 + .065 * i, .02, 0)) or setattr(o.rotation_euler, 'z', rad(-58 + 8 * i)) for i, o in enumerate(ayakkabi('e'))] + [bardak((-.17, .02, 0), 'su', .036)]))
 
 
-def _doga(yuk, yol, agaclar, gok='#F3C79A', gun=(.55, .62), ek=lambda h: None, kam=((0, .1, .42), 2.9, 0, 16)):
+def _doga(yuk, yol, agaclar, gok='#F3C79A', gun=(.55, .62), ek=lambda h: None, kam=((0, .1, .56), 3.15, 0, 16)):
     """Maket doğa: yükselti alanı, kıvrılan patika, ağaçlar, güneş."""
     n = 220; KO, F = [], []; X = np.linspace(-1.9, 1.9, n); Y = np.linspace(-1.2, 1.8, n); h = lambda x, y: yuk(x, y) + .020 * noise.fractal(V((x * 2.2, y * 2.2, 3)), 1, 2, 4)
     for x in X:
         for y in Y: KO.append((x, y, h(x, y)))
     for i in range(n - 1):
         for j in range(n - 1): a = i * n + j; F.append((a, a + n, a + n + 1, a + 1))
-    orgu('arazi', KO, F, mal('ot', hx('#8FBE6A'), hx('#5E9A54'), 2.6, puruz=.95, kab=[('gurultu', 40, 1)]))
+    orgu('arazi', KO, F, mal('ot', hx('#86B45E'), hx('#4F8A48'), 2.6, puruz=.95, kab=[('gurultu', 40, 1)]))
     P = [V((x, y, 0)) for x, y in yol]; S = []; Q = [2 * P[0] - P[1]] + P + [2 * P[-1] - P[-2]]
     for i in range(1, len(Q) - 2):
         a, b, c, d = Q[i - 1:i + 3]; S += [.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3) for t in np.linspace(0, 1, 40, endpoint=False)]
@@ -126,7 +126,7 @@ def _doga(yuk, yol, agaclar, gok='#F3C79A', gun=(.55, .62), ek=lambda h: None, k
         for j in range(6): a = i * 7 + j; F.append((a, a + 1, a + 8, a + 7))
     orgu('patika', KO, F, mal('pt', hx('#F4E3BE'), hx('#E3CB9C'), 12, puruz=.9, kab=[('gurultu', 90, .8)]))
     for k, (x, y, b) in enumerate(agaclar): agac((x, y, h(x, y) - .01), b, ('#5E9A54', '#6FAE5C', '#4F8A5C')[k % 3], tohum=k + 1)
-    kutu((0, 3.4, .9), (12, .05, 5), parlayan(gok, .95), 0); g = kure(.20, (gun[0], 3.2, gun[1]), m=parlayan('#FFF1C4', 2.4), ayrinti=48); [tepe((x, 2.6, -.05), 1.6, q, c, None, 50, .04, t) for x, q, c, t in ((-1.5, .50, '#A9BF9A', 1), (1.5, .42, '#BCCBA2', 2))]; ek(h); ISIK['pencere'] = False; ht, uz, az, yk = kam
+    kutu((0, 3.4, .9), (12, .05, 5), parlayan(gok, .95), 0); g = kure(.20, (gun[0], 3.2, gun[1]), m=parlayan('#FFF1C4', 2.4), ayrinti=48); [tepe((x, 2.6, -.05), 1.6, q, c, None, 50, .04, t) for x, q, c, t in ((-1.5, .50, '#A9BF9A', 1), (1.5, .42, '#BCCBA2', 2))]; ek(h); ISIK['pencere'] = False; ISIK['poz'] = .12; ht, uz, az, yk = kam
     for k in (0, .25, .5, .75, 1): p = S[min(m - 1, int(k * (m - 1)))]; isaret(**{f'y{int(k * 100)}': (p.x, p.y, h(p.x, p.y))})
     kamera(ht, uz, az, yk, 58, 5, isik_r=1.5); gn = lamba((-3, -2, 3.2), (0, 0, .2), 3.6, 0, (1, .86, .66), 'SUN'); gn.data.angle = .03
 

@@ -1,7 +1,7 @@
 """Bilgi kartlarının sahneleri için ortak stüdyo (Blender bpy, Cycles CPU): masa, renkli duvar, pencere ışığı, eşya, insan ve kamera.
 Yemekler tools/render/ altındaki kendi modellerimiz, insanlar tools/hareket/uret.py'nin antrenörleri (Microsoft Rocketbox, MIT;
 depoya girmez, tools/hareket/indir.sh çeker). Ölçü birimi metre, yemek modelleri `al` ile gerçek boyuna küçültülür.
-Resimler img/kart/<ad>.webp: 880 × 800, iki temada aynı; yazı ve sayı resme konmaz, js/hikayeCizim.js üstüne yazar."""
+Resimler img/kart/<ad>.webp: 800 × 728, iki temada aynı; yazı ve sayı resme konmaz, js/hikayeCizim.js üstüne yazar."""
 import io, math, os, sys, tempfile, time
 import bpy, bmesh
 import numpy as np
@@ -22,7 +22,7 @@ import tatli, yemek, yemek2, yemek3, yemek4, yemek5, yemek6, icecek, uret
 from urun import hx, donel, levha, dis_dik, dis_daire, kure, tup, halkalar, boz, bukum, rnd, orgu
 from uret import kutu, silindir, srgb
 pi, sin, cos, rad = math.pi, math.sin, math.cos, math.radians
-EN, BOY = 880, 800
+EN, BOY = 800, 728
 SAHNE = {}
 
 
