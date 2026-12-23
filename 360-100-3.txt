@@ -1,0 +1,2 @@
+(bekliyor) beden [kutudan-tasan] b < button.bm-marka "3XL (40)" 38–177 / 24–175 dikey 2599–2625 / 2556–2705 36px div.bt-kutu
+(bekliyor) beden-bul-3 [kutudan-tasan] dd < div.bb-olcu.tahmini "≈108,5 cm" 250–339 / 237–336 dikey 763–774 / 731–790 16px div.bb-olcu.tahmini
