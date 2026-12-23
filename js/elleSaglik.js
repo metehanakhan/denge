@@ -1,11 +1,13 @@
-// Elle giriş ekranları, sağlık değerleri: nabız (kalbe dokunarak sayılabilir), tansiyon (iki sütun), vücut yağı (halka).
+// Elle giriş ekranları, sağlık değerleri: nabız (kalbe dokunarak sayılabilir), tansiyon (aletin ekranı),
+// vücut yağı (ölçülerden hesap).
 // Ortak parçalar js/elleGiris.js'te. Sağlık değeri önceden dolu gelmez: önceki ölçüm soluk görünür, seçilmeden kaydedilmez.
 // Tanı yok; sınıf adları js/saglik.js'ten. Kalp hızı değişkenliği ve gece oksijeni bilerek yok: ilki elle ölçülemez, ikincisi
 // gece ortalamasıdır; gündüz parmak ölçümü yazılsa "birkaç gecedir düşük" uyarısı yanlış çıkardı (js/hcVeri.js spo2Dusuk).
 import { store, anahtar } from './store.js';
-import { ikon, ondalik, ondalikSabit, bildir, titret, tarihYaz, alanHatasi, saatGirdi, saatOku, saatGecersiz, okuSayi } from './ui.js';
+import { vucutYagi, yagDurumu, kayitModu } from './calc.js';
+import { ikon, ondalik, bildir, titret, tarihYaz, alanHatasi, saatGirdi, saatOku, saatGecersiz } from './ui.js';
 import { veri, tansiyonSinif, tansiyonUyari } from './saglik.js';
-import { egSayfa, seritHtml, seritBagla, buyukGirdi, girdiBagla, birKez, listeYedegi, surukle, kaydirici } from './elleGiris.js';
+import { egSayfa, seritHtml, seritBagla, buyukGirdi, girdiBagla, birKez, listeYedegi, kaydirici, carkBagla } from './elleGiris.js';
 
 const kis = (v, a, b) => Math.max(a, Math.min(b, v));
 const gunKaydi = (tur, t) => (veri()[tur] || []).filter((x) => x.t === t).at(-1);
@@ -76,63 +78,60 @@ export function nabizAc(tarih = anahtar(), { sonra } = {}) {
   });
 }
 
-// ---------- Tansiyon ----------
-const TN = { b: { ad: 'Büyük', alan: 'buyuk', min: 70, max: 220, tavan: 260, esik: [130, 140], ilk: 120 }, k: { ad: 'Küçük', alan: 'kucuk', min: 40, max: 130, tavan: 160, esik: [85, 90], ilk: 80 } };
+// ---------- Tansiyon: aletin ekranı, üç çark ----------
+// Kullanıcı sıvı sütunlarını beğenmedi (23 Aralık); değer aletteki gibi okunur: büyük / küçük, yanında nabız. Altta tek ince
+// ölçek: altı sınıf, seçilen yanar. Sınıf adları ve uyarılar js/saglik.js'ten, aynen.
+const TN = { b: { ad: 'Büyük', min: 70, max: 260, ilk: 120 }, k: { ad: 'Küçük', min: 40, max: 160, ilk: 80 }, n: { ad: 'Nabız', min: 30, max: 220, ilk: 70 } };
+const BIRIM = { b: 'mmHg', k: 'mmHg', n: 'atım/dk' };
 export function tansiyonAc(tarih = anahtar(), { sonra } = {}) {
-  const d = { b: null, k: null }, yaz = {}, aria = {}, sol = { b: 120, k: 80 };
+  const d = { b: null, k: null, n: null }, sol = { b: 120, k: 80, n: 70 }, yaz = {}, aria = {};
   const sor = birKez();
-  const oran = (a, v) => kis((v - TN[a].min) / (TN[a].max - TN[a].min), 0, 1);
-  const guncelle = (sayfa, yazma = null) => {
-    for (const a of ['b', 'k']) {
-      const el = sayfa.querySelector(`[data-eg-tup="${a}"]`), v = d[a] ?? sol[a];
-      el.style.setProperty('--v', oran(a, v).toFixed(4));
+  const guncelle = (sayfa, { a: hangi = null, kay = 0, yazma = false } = {}) => {
+    for (const a of hangi ? [hangi] : ['b', 'k', 'n']) {
+      const el = sayfa.querySelector(`[data-eg-tn="${a}"]`), c = el.querySelector('.eg-cark-ic'), v = d[a] ?? sol[a];
       el.classList.toggle('bos', d[a] == null);
-      el.dataset.bant = d[a] == null ? '' : v >= TN[a].esik[1] ? 'yuksek' : v >= TN[a].esik[0] ? 'sinir' : 'iyi';
-      if (yazma !== a) yaz[a](d[a] == null ? '' : String(d[a]));
+      c.style.setProperty('--kay', `${kay}px`);
+      c.innerHTML = [-2, -1, 0, 1, 2].map((i) => `<span style="--i:${i}">${i && v + i >= TN[a].min && v + i <= TN[a].max ? v + i : ''}</span>`).join('');
+      if (!yazma) yaz[a](d[a] == null ? '' : String(d[a]));
       aria[a]();
     }
-    const s = sayfa.querySelector('[data-eg-sinif]'), c = d.b && d.k && d.b > d.k ? tansiyonSinif(d.b, d.k) : null;
-    s.textContent = c ? c.ad : ''; s.dataset.renk = c?.renk || '';
+    const c = d.b >= 70 && d.k >= 40 && d.b > d.k ? tansiyonSinif(d.b, d.k) : null, s = sayfa.querySelector('[data-eg-sinif]');
+    s.textContent = c?.ad || ''; s.dataset.renk = c?.renk || '';
+    sayfa.querySelectorAll('.eg-olcek i').forEach((x, i) => x.classList.toggle('yan', c?.seviye === i));
   };
   return egSayfa({
     tur: 'tansiyon', baslik: 'Tansiyonun kaç?', tarih, sonra,
-    govde: `<div class="eg-tupler">${['b', 'k'].map((a) => `<div class="eg-tup-alan eg-ust"><span class="eg-tup-ad">${TN[a].ad}</span>${buyukGirdi({ attr: `data-${a}`, birim: '', ad: `${TN[a].ad} tansiyon (mmHg)` })}
-        <div class="eg-tup" data-eg-tup="${a}"><i class="dolu"><em aria-hidden="true"></em></i>${TN[a].esik.map((x) => `<u style="--h:${oran(a, x).toFixed(4)}"><span>${x}</span></u>`).join('')}</div></div>`).join('')}</div>
-      <p class="eg-sinif" data-eg-sinif aria-live="polite"></p>
-      <div class="eg-iki"><label><span>${ikon('saat', 'k')}Saat</span>${saatGirdi({ attr: 'data-zaman', etiket: 'Ölçüm saati' })}</label><label><span>${ikon('kalp', 'k')}Nabız, istersen</span><input class="girdi" data-n inputmode="numeric" maxlength="3" placeholder="ör. 72" aria-label="Nabız, isteğe bağlı"></label></div>`,
+    govde: `<div class="eg-alet eg-sahne"><div class="eg-ekran">${['b', 'k', 'n'].map((a) => `<div class="eg-tn-alan" data-eg-tn="${a}"><span class="eg-tn-ad">${TN[a].ad}</span><div class="eg-tn-cark"><div class="eg-cark-ic" aria-hidden="true"></div>${buyukGirdi({ attr: `data-${a} maxlength="3"`, birim: '', ad: `${TN[a].ad}${a === 'n' ? ', istersen' : ' tansiyon (mmHg)'}` })}</div><small>${a === 'n' ? 'istersen' : BIRIM[a]}</small></div>`).join('')}</div>
+        <div class="eg-olcek" aria-hidden="true">${'<i></i>'.repeat(6)}</div><p class="eg-sinif" data-eg-sinif aria-live="polite"></p></div>
+      <div class="eg-iki tek"><label><span>${ikon('saat', 'k')}Ölçtüğün saat</span>${saatGirdi({ attr: 'data-zaman', etiket: 'Ölçüm saati' })}</label></div>`,
     ciz: (t, sayfa) => {
       if (!yaz.b) {
-        for (const a of ['b', 'k']) {
-          const el = sayfa.querySelector(`[data-eg-tup="${a}"]`), T = TN[a];
-          yaz[a] = girdiBagla(sayfa.querySelector(`[data-${a}]`), (v) => { d[a] = Number.isFinite(v) ? Math.round(v) : null; guncelle(sayfa, a); });
-          aria[a] = kaydirici(el, { ad: `${T.ad} tansiyon`, min: T.min, max: T.tavan, adim: 1, oku: () => d[a] ?? sol[a], metin: () => `${d[a] ?? sol[a]} milimetre cıva`, yaz: (v) => { d[a] = kis(v, T.min, T.tavan); guncelle(sayfa); } });
-          surukle(el, (e, ne) => {
-            if (ne === 'bitti') return;
-            if (ne === 'bas') document.activeElement?.blur?.();
-            const r = el.getBoundingClientRect(), v = Math.round(T.min + kis((r.bottom - 6 - e.clientY) / (r.height - 12), 0, 1) * (T.max - T.min));
-            if (v !== d[a]) { if (v % 10 === 0) titret(4); d[a] = v; guncelle(sayfa); }
-          });
+        for (const a of ['b', 'k', 'n']) {
+          const el = sayfa.querySelector(`[data-eg-tn="${a}"] .eg-tn-cark`), T = TN[a], g = sayfa.querySelector(`[data-${a}]`);
+          yaz[a] = girdiBagla(g, (v) => { d[a] = Number.isFinite(v) ? Math.round(v) : null; guncelle(sayfa, { a, yazma: true }); });
+          const kur = (v) => { d[a] = kis(v, T.min, T.max); };
+          aria[a] = kaydirici(el, { ad: a === 'n' ? T.ad : `${T.ad} tansiyon`, min: T.min, max: T.max, adim: 1, oku: () => d[a] ?? sol[a], metin: () => (d[a] == null ? 'seçilmedi' : `${d[a]} ${a === 'n' ? 'atım' : 'milimetre cıva'}`), yaz: (v) => { kur(v); guncelle(sayfa, { a }); } });
+          carkBagla(el, { px: 30, adim: 1, min: T.min, max: T.max, oku: () => d[a] ?? sol[a], yaz: kur, ciz: (kay) => guncelle(sayfa, { a, kay }), odak: () => g.focus() });
         }
         sayfa.querySelector('[data-zaman]').value = new Date().toTimeString().slice(0, 5);
       }
       const o = (veri().tansiyon || []).filter((x) => x.t <= t).at(-1);
-      sol.b = o?.buyuk ?? TN.b.ilk; sol.k = o?.kucuk ?? TN.k.ilk;
-      for (const a of ['b', 'k']) sayfa.querySelector(`[data-${a}]`).placeholder = sol[a];
+      sol.b = o?.buyuk ?? TN.b.ilk; sol.k = o?.kucuk ?? TN.k.ilk; sol.n = o?.nabiz ?? TN.n.ilk;
+      for (const a of ['b', 'k', 'n']) sayfa.querySelector(`[data-${a}]`).placeholder = sol[a];
       guncelle(sayfa);
     },
     kaydet: (t, sayfa) => {
-      const q = (x) => sayfa.querySelector(x), { b, k } = d;
-      if (!(b >= 70 && b <= 260)) { alanHatasi(q('[data-b]'), 'Büyük değeri seç, örneğin 120.'); return false; }
-      if (!(k >= 40 && k <= 160)) { alanHatasi(q('[data-k]'), 'Küçük değeri seç, örneğin 80.'); return false; }
-      if (b <= k) { alanHatasi(q('[data-b]'), 'Büyük değer küçükten yüksek olmalı.'); return false; }
-      if (b - k < 15 && !sor(`${b}/${k}`, q('[data-k]'), `${b}/${k} arası çok dar.`)) return false;
+      const q = (x) => sayfa.querySelector(x), { b, k, n } = d, hata = (a, m) => { alanHatasi(q(`[data-${a}]`), m); const h = q('.eg-tn-alan .alan-hata'); if (h) q('.eg-ekran').after(h); return false; };
+      if (!(b >= 70 && b <= 260)) return hata('b', 'Büyük değeri seç, örneğin 120.');
+      if (!(k >= 40 && k <= 160)) return hata('k', 'Küçük değeri seç, örneğin 80.');
+      if (b <= k) return hata('b', 'Büyük değer küçükten yüksek olmalı.');
+      if (n != null && !(n >= 30 && n <= 220)) return hata('n', 'Nabzı 30 ile 220 arasında yaz.');
+      if (b - k < 15 && !sor(`${b}/${k}`, q('[data-k]'), `${b}/${k} arası çok dar.`)) { const h = q('.eg-tn-alan .alan-hata'); if (h) q('.eg-ekran').after(h); return false; }
       if (saatGecersiz(sayfa)) return false;
-      const ham = q('[data-n]').value.trim(), n = okuSayi(ham);
-      if (ham && !(n >= 30 && n <= 220)) { alanHatasi(q('[data-n]'), 'Nabzı 30 ile 220 arasında yaz.'); return false; }
       const geriAl = listeYedegi('tansiyon'), zaman = saatOku(q('[data-zaman]'), new Date().toTimeString().slice(0, 5));
       store.guncelle((s) => {
         s.saglikVeri ??= {};
-        s.saglikVeri.tansiyon = [...(s.saglikVeri.tansiyon || []), { t, zaman, buyuk: b, kucuk: k, nabiz: ham ? Math.round(n) : null }].sort((x, y) => (x.t + (x.zaman || '')).localeCompare(y.t + (y.zaman || '')));
+        s.saglikVeri.tansiyon = [...(s.saglikVeri.tansiyon || []), { t, zaman, buyuk: b, kucuk: k, nabiz: n }].sort((x, y) => (x.t + (x.zaman || '')).localeCompare(y.t + (y.zaman || '')));
       });
       const u = tansiyonUyari();
       bildir(u ? (u.acil ? 'Tansiyon çok yüksek: Ölçüm > Sağlık kartındaki uyarıyı oku' : 'İki ölçümde de 140/90 üstü: doktora görünmeni öneririz') : `${b}/${k} kaydedildi, ${tansiyonSinif(b, k).ad}`, { geriAl });
@@ -141,44 +140,86 @@ export function tansiyonAc(tarih = anahtar(), { sonra } = {}) {
   });
 }
 
-// ---------- Vücut yağı (tartının gösterdiği yüzde) ----------
+// ---------- Vücut yağı: ölçülerden hesaplanır, elle seçilmez ----------
+// Kullanıcı kararı (23 Aralık): "girdiği bilgiler neticesinde bizim hesaplayıp göstermemiz lazım". Hesap js/calc.js vucutYagi
+// (ABD Donanması formülü; Ölçüm ekranı ve doktor raporuyla aynı sayı). Burada yalnız ölçüler girilir; boy profilden.
+const OLCU = { boyun: { ad: 'Boyun', min: 25, max: 65, ilk: 38 }, karin: { ad: 'Karın', min: 50, max: 200, ilk: 95 }, bel: { ad: 'Bel', min: 45, max: 200, ilk: 85 }, kalca: { ad: 'Kalça', min: 60, max: 200, ilk: 105 } };
+// t gününe kadarki en son değerler: { boyun, karin, bel, kalca }
+export function olculer(t = anahtar(), s = store.get()) {
+  const o = {};
+  for (const x of s.olcum || []) if (x.t <= t) for (const id of Object.keys(OLCU)) if (x[id] > 0) o[id] = x[id];
+  return o;
+}
+// Hesabın istediği ölçüler (vucutYagi ile aynı seçim: erkekte karın, yoksa bel; kadında bel, yoksa karın, ve kalça)
+export const yagOlculeri = (p, o) => (p.cinsiyet === 'k' ? ['boyun', o.bel || !o.karin ? 'bel' : 'karin', 'kalca'] : ['boyun', o.karin || !o.bel ? 'karin' : 'bel']);
+// { yuzde } ya da { eksik: [...] } ya da { sorun }; kayıt modunda (hamilelik, emzirme) hesap yok
+export function yagHesapla(p, o) {
+  if (kayitModu(p)) return { kapali: true };
+  const eksik = yagOlculeri(p, o).filter((id) => !(o[id] > 0));
+  if (eksik.length) return { eksik };
+  const y = vucutYagi(p, o);
+  if (!(y >= 3 && y <= 65)) return { sorun: true };
+  return { yuzde: Math.round(y * 10) / 10, ayrisma: !!yagDurumu(p, o).ayrisma };
+}
 export function yagAc(tarih = anahtar(), { sonra } = {}) {
-  const S = { min: 3, max: 70, adim: 0.1, buyuk: 1, px: 9, ad: 'Vücut yağı yüzdesi' }, CEV = 2 * Math.PI * 92;
-  let v = null, serit, yaz;
-  const sor = birKez(), kilo = (t) => store.get().tarti.filter((x) => x.t <= t).at(-1)?.kg ?? store.get().profil.kilo;
-  const goster = (sayfa, t, soluk) => {
-    const x = v ?? soluk, kg = kilo(t);
-    sayfa.querySelector('[data-eg-halka]').setAttribute('stroke-dasharray', `${((x / 100) * CEV).toFixed(1)} ${CEV.toFixed(1)}`);
-    sayfa.querySelector('.eg-halka').classList.toggle('bos', v == null);
-    sayfa.querySelector('[data-eg-ozet]').innerHTML = v == null ? '' : `<b>${ondalik((kg * v) / 100)} kg</b>yağ, ${ondalik(kg - (kg * v) / 100)} kg yağsız`;
+  const S = { min: 20, max: 200, adim: 0.5, buyuk: 5, px: 10, ad: 'Ölçü' }, CEV = 2 * Math.PI * 92, p = store.get().profil;
+  let o = {}, ilk = {}, idler = [], sec = 'boyun', serit, yaz = {};
+  const kilo = (t) => store.get().tarti.filter((x) => x.t <= t).at(-1)?.kg ?? p.kilo;
+  let gun_ = tarih;
+  const goster = (sayfa, yazma = null) => {
+    const r = yagHesapla(p, o), h = sayfa.querySelector('.eg-halka'), oz = sayfa.querySelector('[data-eg-ozet]');
+    h.classList.toggle('bos', r.yuzde == null);
+    sayfa.querySelector('[data-eg-halka]').setAttribute('stroke-dasharray', `${(((r.yuzde ?? 0) / 100) * CEV).toFixed(1)} ${CEV.toFixed(1)}`);
+    sayfa.querySelector('[data-eg-yuzde]').innerHTML = r.yuzde == null ? '<b>?</b>' : `<b>%${ondalik(r.yuzde)}</b><span>tahmini</span>`;
+    const kg = (kilo(gun_) * (r.yuzde ?? 0)) / 100;
+    oz.innerHTML = r.kapali ? 'Hamilelikte ve emzirirken vücut yağı hesaplanmaz.' : r.eksik ? `${r.eksik.map((x) => OLCU[x].ad).join(' ve ')} ölçünü gir, hesaplayalım`
+      : r.sorun ? 'Bu ölçülerle hesap çıkmıyor, ölçüleri kontrol et' : r.ayrisma ? 'Ölçülerden biri şaşmış olabilir, yeniden ölç' : `<b>${ondalik(kg)} kg</b>yağ, ${ondalik(kilo(gun_) - kg)} kg yağsız`;
+    for (const id of idler) {
+      const k = sayfa.querySelector(`[data-olcu="${id}"]`);
+      k.classList.toggle('secili', id === sec); k.classList.toggle('bos', !(o[id] > 0));
+      k.querySelector('input').readOnly = id !== sec;
+      if (yazma !== id) yaz[id](o[id] > 0 ? ondalik(o[id]) : '');
+    }
   };
-  let gun_ = tarih, soluk = 25;
+  const secim = (sayfa, id) => { sec = id; serit.kur(o[id] || OLCU[id].ilk); serit.once(ilk[id], 'son'); goster(sayfa); };
+  const kapali = kayitModu(p);
   return egSayfa({
-    tur: 'yag', baslik: 'Vücut yağın', tarih, sonra,
-    govde: `<div class="eg-halka eg-sahne"><svg viewBox="0 0 220 220" aria-hidden="true"><defs><linearGradient id="eg-yag-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC27A"/><stop offset="1" stop-color="#F07A12"/></linearGradient></defs><circle class="iz" cx="110" cy="110" r="92"/><circle data-eg-halka cx="110" cy="110" r="92" transform="rotate(-90 110 110)"/></svg>
-        <div>${buyukGirdi({ attr: 'data-yag', birim: '%', ad: 'Vücut yağı yüzdesi', mod: 'decimal' })}</div></div>
-      <p class="eg-fark" data-eg-ozet aria-live="polite"></p>${seritHtml(S)}
-      <p class="eg-saatten-not">Tartının gösterdiği yüzdeyi yaz. Mezurayla hesaplanandan ayrı durur.</p>`,
-    varMi: (t) => elleMi(gunKaydi('yagTarti', t)),
+    tur: 'yag', baslik: 'Vücut yağın', tarih, sonra, gunSabit: kapali,
+    govde: `<div class="eg-halka"><svg viewBox="0 0 220 220" aria-hidden="true"><defs><linearGradient id="eg-yag-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFC27A"/><stop offset="1" stop-color="#F07A12"/></linearGradient></defs><circle class="iz" cx="110" cy="110" r="92"/><circle data-eg-halka cx="110" cy="110" r="92" transform="rotate(-90 110 110)"/></svg><div data-eg-yuzde aria-live="polite"></div></div>
+      <p class="eg-fark" data-eg-ozet aria-live="polite"></p>
+      <div class="eg-olculer" data-eg-olculer${kapali ? ' hidden' : ''}></div><div${kapali ? ' hidden' : ''}>${seritHtml(S)}</div>
+      <p class="eg-saatten-not"${kapali ? ' hidden' : ''}>Boy ${ondalik(p.boy)} cm ile birlikte hesaplanır.</p>`,
     ciz: (t, sayfa) => {
-      gun_ = t;
+      gun_ = t; ilk = olculer(t); o = { ...ilk };
+      const yeni = yagOlculeri(p, o);
       if (!serit) {
-        serit = seritBagla(sayfa, { ...S, metin: (x) => `yüzde ${ondalik(x)}`, degisti: (x) => { v = x; yaz(ondalikSabit(x)); goster(sayfa, gun_, soluk); } });
-        yaz = girdiBagla(sayfa.querySelector('[data-yag]'), (x) => { v = Number.isFinite(x) ? Math.round(x * 10) / 10 : null; if (v >= S.min && v <= S.max) serit.kur(v); goster(sayfa, gun_, soluk); });
+        serit = seritBagla(sayfa, { ...S, metin: (x) => `${OLCU[sec].ad} ${ondalik(x)} santimetre`, degisti: (x) => { o[sec] = kis(x, OLCU[sec].min, OLCU[sec].max); goster(sayfa); } });
+        sayfa.querySelector('[data-eg-olculer]').addEventListener('click', (e) => { const k = e.target.closest('[data-olcu]'); if (k && k.dataset.olcu !== sec) { titret(); secim(sayfa, k.dataset.olcu); } });
       }
-      const x = gunKaydi('yagTarti', t), o = oncekiKayit('yagTarti', t);
-      v = x?.yuzde ?? null; soluk = o?.yuzde ?? 25;
-      serit.kur(v ?? soluk); serit.once(o?.yuzde, o ? tarihYaz(o.t, true) : ''); sayfa.querySelector('[data-yag]').placeholder = ondalikSabit(soluk); yaz(v == null ? '' : ondalikSabit(v)); goster(sayfa, t, soluk);
+      if (yeni.join() !== idler.join()) {
+        idler = yeni; yaz = {};
+        const kok = sayfa.querySelector('[data-eg-olculer]');
+        kok.style.setProperty('--n', idler.length);
+        kok.innerHTML = idler.map((id) => `<label data-olcu="${id}"><span>${OLCU[id].ad}</span><span class="eg-olcu-deger"><input inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="–" aria-label="${OLCU[id].ad} (cm)"><small>cm</small></span></label>`).join('');
+        for (const id of idler) yaz[id] = girdiBagla(kok.querySelector(`[data-olcu="${id}"] input`), (x) => { o[id] = x > 0 ? Math.round(x * 10) / 10 : null; if (x >= S.min && x <= S.max) serit.kur(x); goster(sayfa, id); });
+      }
+      secim(sayfa, idler.find((id) => !(o[id] > 0)) || idler.at(p.cinsiyet === 'k' ? 1 : -1));
     },
-    sil: (t) => gunSil('yagTarti', t, 'Vücut yağı'),
     kaydet: (t, sayfa) => {
-      const g = sayfa.querySelector('[data-yag]');
-      if (!(v >= S.min && v <= S.max)) { alanHatasi(g, 'Yüzdeyi 3 ile 70 arasında seç.'); return false; }
-      const o = oncekiKayit('yagTarti', t);
-      if (o && Math.abs(o.yuzde - v) > 8 && !sor(v, g, `Önceki %${ondalik(o.yuzde)}.`)) return false;
-      const geriAl = listeYedegi('yagTarti');
-      gunYaz('yagTarti', { t, yuzde: v });
-      bildir(`%${ondalik(v)} vücut yağı kaydedildi`, { geriAl });
+      if (kapali) return true;
+      const g = (id) => { secim(sayfa, id); return sayfa.querySelector(`[data-olcu="${id}"] input`); };
+      const uyar = (id, m) => { const x = g(id); alanHatasi(x, m); const h = sayfa.querySelector('.eg-olculer .alan-hata'); if (h) sayfa.querySelector('.eg-olculer').after(h); return false; };
+      const degisen = idler.filter((id) => o[id] !== ilk[id]);
+      for (const id of degisen) if (!(o[id] >= OLCU[id].min && o[id] <= OLCU[id].max)) return uyar(id, `${OLCU[id].ad} ölçünü ${OLCU[id].min} ile ${OLCU[id].max} cm arasında gir.`);
+      if (!degisen.length) { const e = idler.find((id) => !(o[id] > 0)); return e ? uyar(e, `${OLCU[e].ad} ölçünü gir.`) : true; }
+      const eski = structuredClone(store.get().olcum || []);
+      store.guncelle((s) => {
+        let k = s.olcum.find((x) => x.t === t);
+        if (!k) { k = { t }; s.olcum.push(k); s.olcum.sort((a, b) => a.t.localeCompare(b.t)); }
+        for (const id of degisen) k[id] = o[id];
+      });
+      const r = yagHesapla(p, o);
+      bildir(r.yuzde != null ? `Ölçün kaydedildi, vücut yağın yaklaşık %${ondalik(r.yuzde)}` : 'Ölçün kaydedildi', { geriAl: () => store.guncelle((s) => { s.olcum = eski; }) });
       return true;
     },
   });

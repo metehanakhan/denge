@@ -90,7 +90,7 @@ export function render(kok) {
   // Büyük ayar kutusu (22 Aralık): kutunun kendisi ayarın bugünkü hâlini gösterir (su seviyesi, adım sütunları, günün saatleri)
   const karo = (eylem, simge, baslik, deger, alt, cizim = '', sinif = '', ek = '') => `<button class="ds-satir ds-karo ${sinif}" data-e="${eylem}" style="--r:${CIZIMLER[simge].r2}"${ek}><span class="ay-ust">${simgeKutusu(simge, 32)}<b>${baslik}</b></span><span class="ay-deger">${deger}</span>${alt ? `<span class="ay-alt">${alt}</span>` : ''}${cizim}</button>`;
   const grup = (ad, ic, ek = '', ust = '') => `<section class="ds-grup"${ek}><p class="ds-baslik">${ad}</p>${ust}<div class="kart ds-kart"><div class="liste">${ic}</div></div></section>`;
-  const yuklu = window.matchMedia('(display-mode: standalone)').matches;
+  const yuklu = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; // iPhone ana ekranı ikincisini kullanır
   const harf = ((p.ad || 'D').trim().charAt(0) || 'D').toLocaleUpperCase('tr');
   const tercih = s.mebra?.tercih || {};
   const tercihSay = (tercih.sev || []).length + (tercih.sevme || []).length;
