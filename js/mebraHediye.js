@@ -152,6 +152,7 @@ export function hediyeCevabi(metin, n, s, X) {
   const alis = /(^| )(al(ayim|icam|acagim|iyorum|iyom|sam|mak|caz|acagiz|dim)|bakiyorum|ariyorum|hediye[a-z]*|surpriz[a-z]*)( |$)/.test(n);
   const ac = !alis ? 'Bakalım.' : y((rk ? ACILIS.renk.replace('{r}', rs(rk)) : ks ? ACILIS.kesim.replace('{r}', rs(ks)) : X.sec(`hd-${k.kim}`, l)).replace('{u}', k.urunAd || 'hediye').replace('{K}', yonel(k)));
   if (k.kim === 'cocuk' && k.urun && !['ayakkabi', 'ic'].includes(k.tur) && !k.boy) return sor(k, `${ac} `);
-  const eksik = [!k.urun ? 'ne alacağını' : null, ...(k.tur === 'ayakkabi' || k.tur === 'ic' ? [] : [!k.boy ? 'boyunu' : null, !k.kilo && !k.simdi ? 'tahmini kilosunu ya da giydiği bedeni' : null, !k.marka ? 'varsa markayı' : null])].filter(Boolean);
-  return sor(k, `${ac} ${eksik.length > 1 ? `Bana ${eksik.slice(0, -1).join(', ')} ve ${eksik.at(-1)} söyle, gerisi bende. ` : ''}`);
+  // İlk soru tek; bilen öbürlerini de aynı mesaja yazabilir
+  const obur = ['ayakkabi', 'ic'].includes(k.tur) ? [] : [q !== 'urun' && !k.urun ? 'ne alacağını' : null, q === 'urun' && !k.boy ? 'boyunu' : null, !k.kilo && !k.simdi && q !== 'kilo' ? 'kilosunu' : null, !k.marka && q !== 'marka' ? 'markayı' : null].filter(Boolean);
+  const r = sor(k, `${ac} `); if (obur.length) r.metin += ` ${obur.join(obur.length > 2 ? ', ' : ' ve ').replace(/, ([^,]*)$/, ' ve $1').replace(/^./, (c) => c.toLocaleUpperCase('tr'))} biliyorsan aynı mesaja yaz.`; return r;
 }

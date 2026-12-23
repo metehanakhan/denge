@@ -65,7 +65,7 @@ export const uygKonu = (id) => (U ? U.V.konular[U.yer.get(id)] || null : null);
 export const uygKonular = () => (U ? U.V.konular : []);
 export async function uygulamaYukle() {
   if (U) return U;
-  if (typeof process !== 'undefined' && process.versions?.node) { const { readFileSync } = await import('node:fs'); MU = modelOku(readFileSync(new URL('./zeka/uygulama.bin', import.meta.url))); return uygulamaKur(readFileSync(new URL('./zeka/uygulama.json', import.meta.url), 'utf8')); }
+  if (globalThis.process?.versions?.node) { const { readFileSync } = await import('node:fs'); MU = modelOku(readFileSync(new URL('./zeka/uygulama.bin', import.meta.url))); return uygulamaKur(readFileSync(new URL('./zeka/uygulama.json', import.meta.url), 'utf8')); }
   const al = async (yol) => { const r = await fetch(yol); if (!r.ok) throw new Error('uygulama bilgisi alınamadı'); return r; };
   const [m, v] = await Promise.all([al(UYGULAMA_MODEL).then((r) => r.arrayBuffer()), al(UYGULAMA_YOL).then((r) => r.json())]);
   MU = modelOku(m); return uygulamaKur(v);
