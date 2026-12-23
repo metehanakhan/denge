@@ -14,14 +14,23 @@ const { js, git, boyut, cdp } = t;
 const BUYUK = process.argv.includes('--buyuk'); // yazı %130
 const jpg = async (ad0) => { const ad = BUYUK ? `buyuk-${ad0}` : ad0;  const { data } = await cdp('Page.captureScreenshot', { format: 'jpeg', quality: 86 }); await writeFile(join(CIKTI, ad), Buffer.from(data, 'base64')); };
 // Tur: `km` kadar yürünmüş; damgalar tarihleriyle
-const TUR = (km, { bekleyen = false, id = 'kapadokya', bos = false, ek = {} } = {}) => `const { store, anahtar, gunEkle } = await import('/js/store.js'); const r = await import('/js/turkiyeRota.js'); const b = anahtar();
+const TUR = (km, { bekleyen = false, id = 'kapadokya', bos = false, ek = {}, gezi = 0 } = {}) => `const { store, anahtar, gunEkle } = await import('/js/store.js'); const r = await import('/js/turkiyeRota.js'); const gz = await import('/js/turkiyeGeziHesap.js'); const b = anahtar();
   store.guncelle((s) => { delete s.turkiye; const bas = gunEkle(b, -44); for (let i = 0; i <= 44; i++) { const g = (s.gunler[gunEkle(bas, i)] ??= { ogun: { kahvalti: [], ogle: [], aksam: [], ara: [] }, su: 0, hareket: [], adim: 0 }); g.adim = 100; }
     const birim = r.sayac(s, bas).km / 4500; const top = Math.round(${km} / birim); for (let i = 0; i < 44; i++) s.gunler[gunEkle(bas, i)].adim = Math.round((top - 8900) / 44); s.gunler[b].adim = ${bos ? 0 : 8900};
-    s.turkiye = { bas, yollar: [{ id: '${id}', km: 0, t: bas }], damga: {}, bekleyen: [] }; r.varislariIsle(s, b); if (!${bekleyen}) s.turkiye.bekleyen = []; else s.turkiye.bekleyen = s.turkiye.bekleyen.slice(-1); Object.assign(s.turkiye.damga, ${JSON.stringify(ek)}); }); return true;`;
+    s.turkiye = { bas, yollar: [{ id: '${id}', km: 0, t: bas }], damga: {}, bekleyen: [] }; r.varislariIsle(s, b); if (!${bekleyen}) s.turkiye.bekleyen = []; else s.turkiye.bekleyen = s.turkiye.bekleyen.slice(-1); Object.assign(s.turkiye.damga, ${JSON.stringify(ek)}); gz.geziIsle(s, b); s.turkiye.bekleyenGezi = ${gezi} ? s.turkiye.bekleyenGezi?.slice(-${gezi}) : []; }); return true;`;
 const AC = `const m = await import('/js/turkiyeEkran.js'); await m.turkiyeAc(); return true;`;
 const tik = (s, i = 0) => `[...document.querySelectorAll(${JSON.stringify(s)})].at(${i})?.click(); return true;`;
 const COK = { 34: '2026-10-02', 41: '2026-10-19', 54: '2026-10-28', 81: '2026-11-12', 14: '2026-11-20', 6: '2026-12-06', 35: '2026-08-14', 9: '2026-09-01', 61: '2026-07-10', 53: '2026-07-22', 7: '2026-06-18' };
 const EKRANLAR = [
+  // İllerin gezi yerleri (İstanbul'dan 26 km yürünmüş)
+  { id: 'gezi-yol', veri: TUR(26), adim: [AC, `document.querySelector('.tt-kaydir').scrollTop = 330; return true;`], cek: [[412, 'koyu'], [412, 'acik'], [360, 'acik']] },
+  { id: 'gezi-sehir', veri: TUR(26), adim: [AC, tik('[data-sehir]')], cek: [[412, 'koyu'], [412, 'acik'], [360, 'koyu'], [360, 'acik']] },
+  { id: 'gezi-sehir-orta', veri: TUR(26), adim: [AC, tik('[data-sehir]'), `document.querySelector('.tt-sehir-kat .tt-kaydir').scrollTop = 1300; return true;`], cek: [[412, 'koyu'], [412, 'acik']] },
+  { id: 'gezi-varis', veri: TUR(26, { gezi: 2 }), adim: [AC], cek: [[412, 'koyu'], [360, 'koyu']] },
+  { id: 'gezi-yer', veri: TUR(26), adim: [AC, tik('[data-sehir]'), tik('[data-yer="japonbahcesi"]')], cek: [[412, 'koyu'], [360, 'acik']] },
+  { id: 'gezi-pasaport', veri: TUR(26, { gezi: 1 }), adim: [AC, tik('[data-pasaporta]'), 'await new Promise((r) => setTimeout(r, 3200)); return true;'], cek: [[412, 'koyu'], [412, 'acik'], [360, 'acik']] },
+  { id: 'gezi-icindekiler', veri: TUR(268), adim: [AC, tik('[data-pasaport]'), tik('[data-icindekiler]')], cek: [[412, 'koyu'], [360, 'acik']] },
+  { id: 'gezi-bolge', veri: TUR(268), adim: [AC, tik('[data-bolgeler]'), tik('[data-bolge="mar"]')], cek: [[412, 'koyu'], [360, 'acik']] },
   { id: 'giris', veri: 'const { store } = await import("/js/store.js"); store.guncelle((s) => { delete s.turkiye; }); return true;', adim: [AC] },
   { id: 'yol', veri: TUR(268), adim: [AC], cek: [[412, 'koyu'], [412, 'acik'], [360, 'acik'], [360, 'koyu']] },
   { id: 'yol-karadeniz', veri: TUR(590, { id: 'karadeniz' }), adim: [AC], cek: [[412, 'acik']] },

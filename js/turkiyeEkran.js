@@ -5,6 +5,9 @@ import { kat, stilEkle, ustteMi } from './katman.js';
 import { IL, BOLGELER } from './turkiyeIller.js';
 import { YOLLAR, turDurumu, varislariIsle, yolaCik, degisti, gecilenIller, bitenYollar, durak, durakAdi, yolBul, varisSozu, yonelme, sayac } from './turkiyeRota.js';
 import { sahne, altRenk } from './turkiyeCizim.js';
+import { GEZI_IL, GEZI_YER } from './turkiyeGeziYer.js';
+import { geziIsle, geziDegisti, sehirDurumu, yerdesin } from './turkiyeGeziHesap.js';
+import { geziKutusu, sehirAc, cizimBekle } from './turkiyeGeziEkran.js';
 import { haritaSvg, yolPenceresi, bolgePenceresi, butunTurkiye } from './turkiyeHarita.js';
 
 const PASAPORT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M13.600 7.300a3.700 3.700 0 1 0 0 6a3 3 0 1 1 0-6zM9 17.500h6"/></svg>';
@@ -17,11 +20,15 @@ export async function turkiyeAc() {
   await stilYukle();
   if (!store.get().turkiye?.yollar?.length) return girisAc();
   isle();
-  if (store.get().turkiye.bekleyen?.length) return varisAkisi({ sonra: yolAc });
+  const buIl = turDurumu(store.get(), anahtar()).onceki.k;
+  await cizimBekle([buIl, ...(store.get().turkiye.bekleyenGezi || []).map((k) => GEZI_YER[k]?.il)]);
+  if (bekleyenler().length) return varisAkisi({ sonra: yolAc });
   return yolAc();
 }
-const isle = () => { if (degisti(store.get())) store.sessiz((s) => varislariIsle(s, anahtar())); };
-// Uygulama açılışında (app.js): yeni bir ile varıldıysa bir kez, başka pencere yokken
+const isle = () => { const s = store.get(); if (degisti(s) || geziDegisti(s)) store.sessiz((q) => { varislariIsle(q, anahtar()); geziIsle(q, anahtar()); }); };
+// Gösterilmeyi bekleyen damgalar: önce iller, sonra illerin içindeki yerler
+const bekleyenler = () => { const T = store.get().turkiye || {}; return [...(T.bekleyen || []), ...(T.bekleyenGezi || []).filter((k) => GEZI_YER[k])]; };
+// Uygulama açılışında (app.js): yeni bir ile varıldıysa bir kez, başka pencere yokken (il içindeki yerler burada araya girmez, tur açılınca gösterilir)
 export async function varisKontrol() {
   const s = store.get();
   if (!s.turkiye?.yollar?.length || !degisti(s)) return false;
@@ -54,6 +61,7 @@ function yolIc() {
     <div class="tt-alt"><p class="tt-buyuk"><b>${kmYaz(d.km)}</b>km yürüdün</p>
     ${d.sonraki ? `<button type="button" class="tt-etap" data-etap style="--o:${Math.max(0, Math.min(1, d.oran)).toFixed(3)}" aria-label="${esc(`${yonelme(durakAdi(d.sonraki.k, d.yol))} yaklaşık ${sayi(d.kalan)} kilometre kaldı`)}">${sahne(hedef, 'kart')}<span class="tt-etap-ust"><b>${esc(yonelme(durakAdi(d.sonraki.k, d.yol)))} ~${sayi(d.kalan)} km</b>${d.gun ? `<span>${sayi(d.gun)} gün</span>` : ''}</span><span class="tt-serit"><i></i><u style="left:0"></u><u style="left:100%"></u><em></em></span></button>`
     : `<div class="tt-etap" style="--o:1">${sahne(hedef, 'kart')}<span class="tt-etap-ust"><b>${esc(varisSozu(son))}</b><span>Yol bitti</span></span></div><button type="button" class="tt-dugme" data-yeni-yol>Yeni yol seç</button>`}
+    ${GEZI_IL[d.onceki.k] ? geziKutusu(d.onceki.k) : ''}
     <div class="tt-bugun">${d.bugunAdim ? `<span class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span><span class="esnek">Bugün ${ondalik(d.bugunKm)} km ilerledin</span><small>${sayi(d.bugunAdim)} adım</small>` : '<span class="esnek">Bugün henüz adımın yok</span><button type="button" class="dugme ikincil-d kucuk-d" data-adim-ekle>Adım yaz</button>'}</div>
     <button type="button" class="tt-kart" data-bolgeler><span><b>Bölgeler</b><span class="s">${iller.size}<small>/81 il</small></span></span>${haritaSvg({ pencere: butunTurkiye, en: 200, gecilen: iller, adlar: '', sus: false, kal: 3 })}</button></div>`;
 }
@@ -61,12 +69,14 @@ function yolAc() {
   const k = kat({ ad: 'Türkiye turu', sinif: 'tt-yolun', sag: `<button type="button" class="tt-dg" data-pasaport aria-label="Pasaportum">${PASAPORT}</button>`, ic: `<div class="tt-kaydir" data-ic>${yolIc()}</div>`, onKapat: () => birak() });
   const yenile = () => { const y = k.el.querySelector('[data-ic]'), t = y.scrollTop; y.innerHTML = yolIc(); y.scrollTop = t; };
   let w = innerWidth; const boyut = () => { if (innerWidth !== w) { w = innerWidth; yenile(); } };
-  const birakStore = store.dinle(() => { isle(); yenile(); if (store.get().turkiye?.bekleyen?.length && ustteMi(k)) setTimeout(() => varisAkisi({ sonra: yenile }), 500); });
+  const birakStore = store.dinle(() => { isle(); yenile(); if (bekleyenler().length && ustteMi(k)) setTimeout(() => varisAkisi({ sonra: yenile }), 500); });
+  cizimBekle([turDurumu(store.get(), anahtar()).onceki.k], 20000).then((tamam) => { if (tamam && k.el.isConnected) yenile(); });
   addEventListener('resize', boyut); const birak = () => { birakStore(); removeEventListener('resize', boyut); };
   k.el.addEventListener('click', async (e) => {
     if (e.target.closest('[data-pasaport]')) pasaportAc({ onYol: yenile });
     else if (e.target.closest('[data-yeni-yol]')) pasaportAc({ onYol: yenile, rotalara: true });
     else if (e.target.closest('[data-bolgeler]')) bolgelerAc();
+    else if (e.target.closest('[data-sehir]')) sehirAc(+e.target.closest('[data-sehir]').dataset.sehir);
     else if (e.target.closest('[data-etap]')) { const d = turDurumu(store.get(), anahtar()); durakAc(d.sonraki.k, d); }
     else if (e.target.closest('[data-adim-ekle]')) (await import('./sayfalar.js')).adimAc();
   });
@@ -81,8 +91,9 @@ function durakAc(k, d) {
 
 // ---------- Varış ve damga
 function varisAkisi({ sonra, once } = {}) {
-  const T = store.get().turkiye, liste = [...(T.bekleyen || [])], k = liste.at(-1);
+  const T = store.get().turkiye, liste = bekleyenler(), k = T.bekleyen?.at(-1) ?? liste.at(-1);
   if (!k) { sonra?.(); return; }
+  if (GEZI_YER[k]) return yerVarisi(k, liste, sonra);
   const s = store.get(), yol = yolBul(T.yollar.at(-1).id), dr = yol.duraklar.find((q) => String(q.k) === k), x = durak(k), ad = durakAdi(dr?.k ?? k, yol), sy = sayac(s);
   const adim = Math.round(((dr?.km || 0) / Math.max(sy.km, 0.001)) * sy.adim), bas = !dr?.km;
   const kt = kat({ ad: varisSozu(ad), baslik: '', sinif: 'tt-varis', ic: `${sahne(x)}<div class="tt-varis-yazi"><h1 class="karsilama">${esc(varisSozu(ad))}</h1><p class="bir">${bas ? esc(`${yol.ad} burada başlıyor`) : esc(`${sayi(dr.km)} km'yi ${adimSozu(adim)} yürüdün`)}</p><p class="iki">${esc(x.cumle || x.yer)}</p><button type="button" class="tt-dugme" data-pasaporta>Pasaportunu aç</button></div>`, onKapat: () => { if (!gecti) sonra?.(); } });
@@ -91,6 +102,15 @@ function varisAkisi({ sonra, once } = {}) {
   kt.el.querySelector('[data-pasaporta]').focus({ preventScroll: true });
   if (once) setTimeout(once, 260);
   kt.el.querySelector('[data-pasaporta]').addEventListener('click', () => { gecti = true; pasaportAc({ bekleyen: liste, onKapat: sonra || undefined }); setTimeout(() => kt.kapat(), 300); });
+}
+// İlin içinde yeni bir yer: aynı manzara ekranı, damgası pasaportta ilin kendi sayfasına
+function yerVarisi(k, liste, sonra) {
+  const y = GEZI_YER[k], d = sehirDurumu(store.get(), y.il);
+  const kt = kat({ ad: yerdesin(y.ad), baslik: '', sinif: 'tt-varis', ic: `${sahne(y)}<div class="tt-varis-yazi"><h1 class="karsilama">${esc(yerdesin(y.ad))}</h1><p class="bir">${esc(`${IL[y.il].ad}, ${d.acik}/${d.toplam} yer`)}</p>${y.cumle ? `<p class="iki">${esc(y.cumle)}</p>` : ''}<button type="button" class="tt-dugme" data-pasaporta>${liste.length > 1 ? `${liste.length} damgayı vur` : 'Pasaportunu aç'}</button></div>`, onKapat: () => { if (!gecti) sonra?.(); } });
+  let gecti = false;
+  kt.el.style.setProperty('--tt-alt-renk', altRenk(y));
+  const b = kt.el.querySelector('[data-pasaporta]'); b.focus({ preventScroll: true });
+  b.addEventListener('click', () => { gecti = true; pasaportAc({ bekleyen: liste, onKapat: sonra || undefined }); setTimeout(() => kt.kapat(), 300); });
 }
 export const adimSozu = (a) => (a >= 1e6 ? `${ondalik(Math.round(a / 1e5) / 10)} milyon adımla` : a >= 1e4 ? `${sayi(Math.round(a / 1000))} bin adımla` : `${sayi(a)} adımla`);
 
@@ -101,7 +121,7 @@ async function pasaportAc({ bekleyen = [], onKapat, onYol, rotalara = false } = 
   let defter = null;
   const rotalar = () => { const st = store.get(), t = turDurumu(st, anahtar()), biten = bitenYollar(st); return `<p class="tt-ara">${t.bitti ? 'Sıradaki yolun' : 'Yollar'}</p><div class="tt-rotalar">${[...YOLLAR].filter((y) => y.id !== t.yol.id || t.bitti).sort((a, b) => biten.has(a.id) - biten.has(b.id)).map((y) => rotaKarti(y, { biten })).join('')}</div>`; };
   const k = kat({ ad: 'Pasaportum', sinif: 'tt-pasaport', ic: `<div class="tt-kaydir"><div class="tt-defter-yer" data-defter></div><div class="tt-alt" style="margin-top:14px" data-rotalar>${rotalar()}</div></div>`, onKapat: () => { defter?.kapat(); onKapat?.(); } });
-  defter = defterKur(k.el.querySelector('[data-defter]'), { damgalar: { ...s.turkiye.damga }, bekleyen, ad: s.profil?.ad || '', toplamKm: d.toplamKm, vuruldu: (x) => store.sessiz((q) => { q.turkiye.bekleyen = (q.turkiye.bekleyen || []).filter((y) => y !== x); }) });
+  defter = defterKur(k.el.querySelector('[data-defter]'), { damgalar: { ...s.turkiye.gezi, ...s.turkiye.damga }, bekleyen, ad: s.profil?.ad || '', toplamKm: d.toplamKm, vuruldu: (x) => store.sessiz((q) => { q.turkiye.bekleyen = (q.turkiye.bekleyen || []).filter((y) => y !== x); if (q.turkiye.bekleyenGezi) q.turkiye.bekleyenGezi = q.turkiye.bekleyenGezi.filter((y) => y !== x); }), icindekiler: (liste, n) => icindekilerAc(liste, n, (i) => defter.git(i)) });
   if (rotalara) setTimeout(() => k.el.querySelector('[data-rotalar]').scrollIntoView({ block: 'end', behavior: azHareket() ? 'auto' : 'smooth' }), 350);
   k.el.addEventListener('click', async (e) => {
     const r = e.target.closest('[data-rota]');
@@ -118,6 +138,13 @@ async function pasaportAc({ bekleyen = [], onKapat, onYol, rotalara = false } = 
   return k;
 }
 
+// Pasaportun içindekileri: uzun defterde istenen sayfaya tek dokunuşla
+function icindekilerAc(liste, n, git) {
+  const son = liste[n], satir = liste.map((s, i) => ({ s, i })).filter(({ s }) => !s.no || s.no === 1);
+  const k = kat({ ad: 'Sayfalar', ic: `<div class="tt-kaydir"><div class="tt-alt tt-icindekiler">${satir.map(({ s, i }) => `<button type="button" class="${s.tur}" data-sayfa="${i}"${s.ad === son.ad ? ' aria-current="page"' : ''}><span>${esc(s.ad)}</span>${s.n > 1 ? `<small>${s.n} sayfa</small>` : ''}</button>`).join('')}</div></div>` });
+  k.el.addEventListener('click', (e) => { const b = e.target.closest('[data-sayfa]'); if (b) { git(+b.dataset.sayfa); k.kapat(); } });
+}
+
 // ---------- Bölgeler
 function bolgelerAc() {
   const s = store.get(), g = gecilenIller(s);
@@ -126,10 +153,11 @@ function bolgelerAc() {
   k.el.addEventListener('click', (e) => { const b = e.target.closest('[data-bolge]'); if (b) bolgeAc(b.dataset.bolge); });
 }
 function bolgeAc(id) {
-  const b = BOLGELER.find((x) => x.id === id), g = gecilenIller(store.get()), p = bolgePenceresi(b.iller, 46), sig = Math.min(innerWidth, 560) - 16, boy = Math.max((sig * p[3]) / p[2], Math.min(250, innerHeight * 0.32)), en = Math.round((boy * p[2]) / p[3]); // enli bölge (Karadeniz) yana kayar
+  const b = BOLGELER.find((x) => x.id === id), st = store.get(), g = gecilenIller(st), p = bolgePenceresi(b.iller, 46), sig = Math.min(innerWidth, 560) - 16, boy = Math.max((sig * p[3]) / p[2], Math.min(250, innerHeight * 0.32)), en = Math.round((boy * p[2]) / p[3]); // enli bölge (Karadeniz) yana kayar
   const liste = [...b.iller].sort((x, y) => g.has(y) - g.has(x) || IL[x].ad.localeCompare(IL[y].ad, 'tr'));
-  kat({ ad: b.ad, ic: `<div class="tt-kaydir"><div class="tt-bolge-harita" tabindex="0" role="group" aria-label="${esc(b.ad)} haritası"><div style="width:${en}px;height:${Math.round(boy)}px">${haritaSvg({ pencere: p, en, gecilen: g, iller: b.iller, adlar: 'hepsi', kal: 6, etiket: `${b.ad} haritası` })}</div></div>
-    <div class="tt-alt" style="margin-top:20px"><p class="tt-buyuk"><b>${b.iller.filter((x) => g.has(x)).length}</b>/${b.iller.length} il</p><ul class="tt-iller tt-h b-${b.id}" style="height:auto">${liste.map((x) => `<li class="b-${b.id}${g.has(x) ? ' gecti' : ''}"><span class="no">${String(x).padStart(2, '0')}</span>${esc(IL[x].ad)}</li>`).join('')}</ul></div></div>` });
+  const k = kat({ ad: b.ad, ic: `<div class="tt-kaydir"><div class="tt-bolge-harita" tabindex="0" role="group" aria-label="${esc(b.ad)} haritası"><div style="width:${en}px;height:${Math.round(boy)}px">${haritaSvg({ pencere: p, en, gecilen: g, iller: b.iller, adlar: 'hepsi', kal: 6, etiket: `${b.ad} haritası` })}</div></div>
+    <div class="tt-alt" style="margin-top:20px"><p class="tt-buyuk"><b>${b.iller.filter((x) => g.has(x)).length}</b>/${b.iller.length} il</p><ul class="tt-iller tt-h b-${b.id}" style="height:auto">${liste.map((x) => { const ic = `<span class="no">${String(x).padStart(2, '0')}</span>`, d = g.has(x) && sehirDurumu(st, x); return `<li class="b-${b.id}${g.has(x) ? ' gecti' : ''}">${d ? `<button type="button" data-sehir="${x}" aria-label="${esc(`${IL[x].ad}, ${d.acik}/${d.toplam} yer`)}">${ic}<span>${esc(IL[x].ad)}<small>${d.acik}/${d.toplam} yer</small></span></button>` : ic + esc(IL[x].ad)}</li>`; }).join('')}</ul></div></div>` });
+  k.el.addEventListener('click', (e) => { const x = e.target.closest('[data-sehir]'); if (x) sehirAc(+x.dataset.sehir); });
 }
 
 // ---------- Başka ekranlardaki giriş kutusu (adım sayfası)
