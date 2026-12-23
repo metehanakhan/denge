@@ -19,6 +19,8 @@ jobs:
           mkdir www && cp -r index.html privacypolicy.html manifest.webmanifest sw.js css js icons img fonts www/ && rm -rf www/icons/*/android
           npx cap add android && npx cap sync android
           python3 tools/android_hazirla.py --surum "$(grep -oP 'denge-v\K[0-9.]+' sw.js | head -1)" --kod 1
+          keytool -genkeypair -noprompt -keystore "$RUNNER_TEMP/d.keystore" -storepass denemelik -keypass denemelik -alias deneme -keyalg RSA -keysize 2048 -validity 2 -dname "CN=deneme"
+          export DENGE_KEYSTORE="$RUNNER_TEMP/d.keystore" ANDROID_KEYSTORE_PASS=denemelik ANDROID_KEY_ALIAS=deneme ANDROID_KEY_PASS=denemelik
           cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon -q
           cp app/build/outputs/apk/debug/app-debug.apk ../${{ matrix.ad }}.apk
       - uses: actions/upload-artifact@v4
