@@ -38,6 +38,7 @@ export const SURUM_NOTLARI = {
   ],
   '1.20.2': [
     { simge: 'gorunum', baslik: 'Yepyeni görünüm', metin: 'Bütün ekranlar yeniden çizildi.' },
+    { simge: 'yildiz', baslik: 'Üç yeni özellik', metin: 'Türkiye turu, Bahçem, ay hikâyesi.', bekliyor: 'claude/turkiye-turu' },
     { simge: 'saat', baslik: 'Saatini bağla', metin: 'Android uygulamasında.' },
     { simge: 'spor', baslik: 'Canlı antrenman', metin: 'Hareketi izle, çalışan kası gör.' },
     { kure: true, baslik: 'Mebran internetsiz', metin: 'Bağlantın yokken de yanıtlar.' },
