@@ -97,7 +97,7 @@ test('çay şekeri: aylık kazanç hesaptan (eski "ayda ~1 kg" hatası yok)', ()
   const pl = plan();
   const yarim = Math.round(besin('seker', 8 * 2 * 2.8, 'k') / 2), ay = Math.round(((yarim * 30) / pl.kgEnerji) * 10) / 10;
   const k = kart(konular(), 'gorev-cayseker', 3);
-  assert.equal(k.baslik, `Ayda ~${ond(ay)} kg`);
+  assert.equal(k.baslik, `Yarım şeker, ayda ~${ond(ay)} kg`);
   assert.ok(!/ayda ~1 kg/.test(k.metin) || ay === 1, k.metin);
   assert.ok(k.gorsel.includes(`−${tr(yarim)}`), 'günlük kazanç');
 });
