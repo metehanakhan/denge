@@ -2232,6 +2232,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
     // Son hazırlanan menü/liste/program ya da danışma konusu: devam cümlesi için iki tur daha durur; eski tarif önerisi de aynı listeye girer
     dn: sonuc.dn || (sonuc.w?.tip === 'tarif' && sonuc.gosterilen?.length ? { tip: 'tarifler', kler: sonuc.gosterilen.slice(0, 6), ks: {}, ogun: sonuc.w.ogun || 'ana' } : baglam.dn && (baglam.dn.yas || 0) < 2 && !sonuc.w?.acil ? { ...baglam.dn, yas: (baglam.dn.yas || 0) + 1 } : null), dnSon: sonuc.dnSon || null,
     kn: DY.zekaHazir() ? DY.konuIzi(sonuc, baglam, metin, s) : null, ben: sonuc.ben || null, // devam sorusunun konusu; "neymiş haftam", "bir tane daha"
+    hediye: sonuc.hediye !== undefined ? sonuc.hediye : baglam.hediye && (baglam.hediye.yas || 0) < 2 ? { ...baglam.hediye, yas: (baglam.hediye.yas || 0) + 1 } : null, // başkası için beden; yalnız sohbette durur
     uyg: sonuc.uyg ? { id: sonuc.uyg, gor: sonuc.uygGor || null, yas: 0 } : baglam.uyg && baglam.uyg.yas < 1 ? { ...baglam.uyg, yas: baglam.uyg.yas + 1 } : null, // son sorulan ekran: "peki nasıl silerim"
     uykuSoz: sonuc.uykuSoz || baglam.uykuSoz || null, // gecenin yorumu selamda günde bir kez
     esp: sonuc.im ? [...(baglam.esp || []), sonuc.im].slice(-24) : baglam.esp || [], espAra: sonuc.im ? 0 : (baglam.espAra ?? 2) + 1, hassas: ['kriz', 'yemeSinyali', 'moral'].includes(sonuc.niyet) || (nE && ESP.hassasMi(nE)) ? 3 : Math.max(0, (baglam.hassas || 0) - 1), // mizah (js/mebraEspri.js)

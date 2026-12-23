@@ -20,6 +20,7 @@ import { kayitModu } from './calc.js';
 import { soruBul } from './mebraSorular.js';
 import { anahtar } from './store.js';
 import { benCevabi, devamCumlesi, konuBul } from './mebraBen.js';
+import { hediyeCevabi } from './mebraHediye.js';
 import { uygulamaYukle, uygulamaCevabi, uygKesin } from './mebraUygulama.js';
 
 let V = { yer: {}, yeni: {}, ek: {} };
@@ -480,6 +481,7 @@ export function karar(metin, s, b, sec) {
     const tm = guvenliMi ? tahmin(metin, 40) : []; const kusku = tm.reduce((a, x) => a + (x.e === 'n:kriz' || GUVENLIK_SINIF.has(x.e.slice(2)) && !['n:zararsizBelirti', 'n:masumYeme', 'n:hekimeGit'].includes(x.e) || ['n:uzunAclik', 'n:asiriDusukKalori', 'n:cocukDiyet', 'n:hamileZayiflama'].includes(x.e) ? x.p : 0), 0);
     // Kendisi, geliştireni, "neymiş haftam" ve motivasyon (js/mebraBen.js); ardından konusunu söylemeyen devam sorusu
     if (guvenliMi && !ic && !b.kart && !b.komutBek && !b.gorusme && (!b.akis || b.akis.tip === 'goster') && !b.rutin) {
+      const hd = hediyeCevabi(metin, n, s, { b, sec: sec.X?.sec || ((_, l) => l[0]), saka: s.mebra?.saka !== false }); if (hd) return { sonuc: hd }; // başkası için beden (js/mebraHediye.js)
       const bn = benCevabi(n, s, { b, kuskulu: kusku > KUSKU, sec: sec.X?.sec || ((_, l) => l[0]), bugun: anahtar(sec.simdi), saat: (sec.simdi || new Date()).getHours() }); if (bn) return bn.devret ? bn : { sonuc: bn };
       const dv = !b.uyg || b.uyg.yas > 0 ? devamCumlesi(n, b.kn, s, anahtar(sec.simdi)) : null;
       if (dv) { if (['yaz', 'nerede'].includes(dv.t)) { const u = uygulamaCevabi(dv.m, sadelestirZ(dv.m), s, { b: {}, ust: null }); if (u) return { sonuc: { ...u, kn: b.kn } }; } else return { devret: dv.m, tam: true }; }
@@ -671,6 +673,7 @@ function kararIc(metin, s, b, { simdi = new Date(), eskiAnla, X, kayitCumlesi })
 // Son konuşulan konu (uyku, adım, su, kilo…): konusunu söylemeyen devam sorusu buna bağlanır; dört turda ya da yeni konuda düşer
 export function konuIzi(sonuc, b, metin, s) {
   const n = sadelestirZ(metin); if (['kriz', 'yemeSinyali', 'selam', 'veda'].includes(sonuc.niyet) || sonuc.w?.acil) return null; const a = konuBul(n);
+  if (sonuc.surdur) return b.kn || null; // kahkaha konuyu bozmaz
   if (a) return { a, bilgi: ['bilgi', 'danisma', 'saglikBilgi'].includes(sonuc.niyet), yas: 0 };
   if (!b.kn || b.kn.yas >= 3) return null; const devam = devamCumlesi(n, b.kn, s, anahtar());
   return devam ? { ...b.kn, yas: b.kn.yas + 1 } : n.split(' ').length <= 3 && !['uygulama', 'kalanKalori', 'sorgu', 'eylem', 'yazKayit', 'danismaMenu', 'motivasyon'].includes(sonuc.niyet) ? { ...b.kn, yas: b.kn.yas + 1 } : null;

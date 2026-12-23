@@ -7656,3 +7656,14 @@ button.rk { font: inherit; text-align: left; cursor: pointer; transition: transf
 .ye-ana .kt-izgara { container-type: inline-size; } .ye-ana .kt-kutu b { font-size: min(.9375rem, 4.2cqi); overflow-wrap: break-word; } .ye-ana .mn-yazi > b { white-space: normal; overflow: visible; text-overflow: clip; }
 .as-foto .foto-surgu .surgu-cizgi::after { content: none; } .as-foto .bolumlu .cip:not([aria-pressed="true"]) { background: none; } .ft-kare[aria-pressed="true"] { outline: 0; } .ft-kare[aria-pressed="true"]::after { content: ''; position: absolute; inset: 0; border: 3px solid var(--metin-guclu); border-radius: 18px; pointer-events: none; }
 @media (max-width: 380px) { .sg-kalp { right: -44px; bottom: -48px; opacity: .4; } }
+
+/* Mebran'ın uygulama bilgisi kartı: ekrana giden yol ve adımlar; hediye bedeni */
+.mbk-yol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 4px; }
+.mbk-yol li { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border-radius: 99px; font-size: 13px; font-weight: 650; color: var(--metin-guclu); background: color-mix(in srgb, var(--vurgu) 12%, transparent); }
+.mbk-yol li:last-child { background: var(--vurgu); color: #FFFFFF; }
+.mbk-yol li:not(:last-child)::after { content: ''; width: 6px; height: 6px; margin-left: 8px; border: solid var(--metin-2); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+.mbk-adimlar { margin: 0; font-size: 14px; line-height: 1.45; color: var(--metin); }
+ol.mbk-adimlar { padding: 0; list-style: none; counter-reset: adim; display: flex; flex-direction: column; gap: 8px; }
+ol.mbk-adimlar li { counter-increment: adim; display: grid; grid-template-columns: 24px 1fr; gap: 10px; }
+ol.mbk-adimlar li::before { content: counter(adim); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--metin-guclu); background: color-mix(in srgb, var(--vurgu) 14%, transparent); }
+.mbk-hediye { --oge: var(--vurgu); }

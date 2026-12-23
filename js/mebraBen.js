@@ -8,6 +8,7 @@ import { ASISTAN_ADI, TASARIMCI } from './asistanAd.js';
 import { kayitGunu, kayitModu, kiloVermeEngeli, seriDurumu, adimHedefi, suHedefi } from './calc.js';
 import { sakaVar } from './mebraEspri.js';
 import { saatYaz } from './mebraSaat.js';
+import { gulmeMi } from './mebraHediye.js';
 import { gunEkle, gunFarki } from './store.js';
 import { sayi, ondalikSabit } from './ui.js';
 
@@ -139,6 +140,7 @@ export function motivasyon(tur, s, bugun, saat, X, saka) {
 // ---------- Gündelik sohbet: sıcak, kısa, karşılık veren ----------
 // Üzgün ya da sağlık derdi yazmış kişide (b.hassas) ve şaka kapalıyken çalışmaz; eski sakin sözler kalır.
 const LAF = [
+  ['kanka', /(^| )(kanka|kankam|kankacim|kanks|kanki)( |$)/, ['Kankam! Pil tam, keyif yerinde 😄 Sende durumlar nasıl?', 'Söyle kankam, emrindeyim. Ne lazım?', 'Ooo kanka gelmiş, ortam şenlendi 😄 Anlat, ne var ne yok?', 'Buradayım kanka, bir yere gittiğim yok. Bugün ne yapıyoruz?'], ['Haftam nasıl geçti?', 'Bugün ne yapayım?', 'Şaka yap'], 'hal'],
   ['nasilsin', /^(sen |peki |eee? |selam |merhaba |mebran )*(nasilsin|nasilsiniz|naber|nabersin|ne haber|n ?aber|nbr|nasil gidiyo[a-z]*|iyi misin|keyifler nasil|keyfin nasil)( sen| bugun| mebran| bakalim| ya| dostum| kanka)*$/, ['Pil yüzde yüz, keyif yüzde yüz on 😄 Sen nasılsın, bugün nasıl gidiyor?', 'İyiyim, köşemde seni bekliyordum. Senden ne haber?', 'Bomba gibiyim; ne kahvaltı derdim var ne pazartesi sendromu 😄 Sen nasılsın?', 'Sen yazınca daha iyi oldum 😊 Anlat bakalım, günün nasıl?'], ['İyiyim', 'Biraz yorgunum', 'Haftam nasıl geçti?'], 'hal'],
   ['neYapiyorsun', /^(sen |su an |simdi |eee? |mebran )*(napiyosun|napiyorsun|ne yapiyorsun|ne yapiyosun|naptin|ne yaptin|ne is|ne isle mesgulsun)( sen| bugun| mebran| bakalim| su an)*$/, ['Kayıtlarını tozunu alıyordum, sen geldin 😄 Sen ne yapıyorsun?', 'Ekranın köşesinde zıplıyordum, yakalandım 😅 Senin gün nasıl geçiyor?', 'Yeni bir espri çalışıyordum ama henüz hazır değil 😄 Sen anlat, ne var ne yok?'], ['Bugün ne yapayım?', 'Şaka yap', 'Haftam nasıl geçti?'], 'hal'],
   ['iyiyim', /^(ben |ben de |bende |cok |valla |gayet |e |sukur )*(iyiyim|iyi|iyidir|super|superim|harikayim|bomba gibiyim|fena degil|idare eder|cok iyi|sukur|iyi valla|sag ol iyiyim|iyiyim sen)( sen| ya| cok sukur| sukur| valla| tesekkurler| sagol| sag ol)*( nasilsin)?$/, ['Oh, mis. O enerjiyi harcamadan on dakikalık bir yürüyüşe çevirelim mi? 😄', 'Duyduğuma sevindim 😊 Bugün senin için ne yapayım?', 'Güzel haber! Bu modu bir bardak suyla kutlayalım 💧'], ['Bugün ne yapayım?', 'Haftam nasıl geçti?', 'Akşama ne yesem?']],
@@ -148,6 +150,7 @@ const LAF = [
   ['tesekkur', /^(cok |peki |tamam |ok |canim |super |harika )*(tesekkur(ler| ederim| ettim)?|tsk(ler|r)?|tesekkurler|sag ?ol(asin|un)?|eyvallah|eyw|saol|var ol|allah razi olsun)( mebran| canim| cok| ya| kanka| dostum)*$/, ['Ne demek, her zaman 😊', 'Rica ederim. Ücreti bir bardak su, hemen şimdi 😄', 'Lafı olmaz! Ben buradayım, bir yere gittiğim yok zaten 😄', 'Afiyet olsun diyecektim, ağız alışkanlığı 😅 Rica ederim.'], ['Bugün ne yapayım?', 'Suyum ne durumda?', 'Haftam nasıl geçti?']],
   ['kustum', /^(sana |ben |seninle )*(kustum|darildim|konusmuyorum|kirildim|gicik oldum)( sana| artik| ya)*$/, ['Eyvah! Barışma teklifim hazır: bir şaka, bir bilmece ya da tam sessizlik. Hangisini istersin? 😅', 'Haklıysan özür dilerim. Neyi yanlış anladım, bir söyle, düzelteyim.'], ['Şaka yap', 'Bilmece sor', 'Yanlış anladın']],
 ];
+const GULDU = ['😂 Sen gülünce ben de gülüyorum, bulaşıcı bu.', 'Güldürdüysem ne mutlu 😄 Devam mı?', '😄 O kahkahayı duydum. Karın kası da çalıştı, spor sayarız.', '😂 Tamam tamam, ciddileşelim. Nerede kalmıştık?'];
 const YAS = [/(kac yasindasin|yasin kac|ne zaman dogdun|dogum gunun)/, ['Kiloa’yla yaşıtım sayılır. Kilom sıfır, boyum bir parmak ucu 😄', 'Telefon yaşıyla gencim, şaka yaşıyla biraz emekliyim 😅']];
 // ---------- Karar ----------
 // X: { b: bağlam, sec: tekrar etmeyen seçici, bugun, saat }
@@ -159,9 +162,10 @@ export function benCevabi(n, s, X) {
     return C(y(m), k === 'insan' ? 'yapayZeka' : k === 'model' ? 'modelin' : k === 'gelistiren' || k === 'tanisma' ? 'kimYapti' : k, { ben: /haftanı|haftani|seninkini/.test(m) ? 'hafta' : k, tepki: 'selam', ciplar: KIM_CIP[k], adimlar: ['Kendimi tanıtıyorum'] });
   }
   if (saka && kel <= 8) {
-    if (b.ben === 'hal' && /^(iyiyim|iyi|super|fena degil)/.test(n) && kel <= 4) return C(X.sec('laf-iyiyim', LAF[2][2]), 'iyiyim', { ciplar: LAF[2][3], tepki: 'mutlu' });
+    if (b.ben === 'hal' && /^(iyiyim|iyi|super|fena degil)/.test(n) && kel <= 4) return C(X.sec('laf-iyiyim', LAF.find((x) => x[0] === 'iyiyim')[2]), 'iyiyim', { ciplar: LAF.find((x) => x[0] === 'iyiyim')[3], tepki: 'mutlu' });
     if (YAS[0].test(n) && !/(annem|babam|ben |esim)/.test(n)) return C(X.sec('laf-yas', YAS[1]), 'kacYasinda', { ciplar: ['Seni kim yaptı?', 'Modelin ne?', 'Şaka yap'], tepki: 'mutlu' });
-    for (const [k, re, l, cip, ben] of LAF) if (re.test(n)) return C(X.sec(`laf-${k}`, l), k === 'kustum' ? 'ozur' : k, { ben: ben || null, ciplar: cip, tepki: 'mutlu' });
+    if (gulmeMi(n)) return C(X.sec('laf-gulme', GULDU), 'gulme', { ben: b.ben || null, ciplar: ['Şaka yap', 'Bir tane daha', 'Bugün ne yapayım?'], tepki: 'mutlu', surdur: true });
+    for (const [k, re, l, cip, ben] of LAF) if (re.test(n) && (k !== 'kanka' || (kel <= 4 && !/(al|beden|hediye|nasil |nerede|kac|ne ye|ekle|yaz)/.test(n.replace(/nasilsin/, ''))))) return C(X.sec(`laf-${k}`, l), k === 'kustum' ? 'ozur' : k === 'kanka' ? 'nasilsin' : k, { ben: ben || null, ciplar: cip, tepki: 'mutlu' });
   }
   if (/^(benim |bu |peki |ee? )*haftam (nasil|nasildi|nasil gecti|nasil geciyor|nasil gidiyor)( sence| mebran)?$/.test(n) || /(neymis|nasilmis|ne biliyo[a-z]*|neler biliyo[a-z]*|anlat|soyle|dokul|ozetle)[a-z ]* ?(benim |bu )?haft(am|ami|amla|amda|ayi)( |$)|haft(am|ami|amda)( |$).{0,16}(neymis|nasilmis|ne (var|biliyo)|anlat|soyle|bakalim|biliyo)|(haftami) (gercekten |cok |iyi )*(biliyo|taniyo)[a-z]* ?(mu|musun)?( |$)/.test(n) && kel <= 9) return haftaSozu(s, X.bugun, sec, saka);
   if (b.ben === 'hafta' && kel <= 5 && /^(e+ |hadi |peki |madem |iyi |oyle mi |o zaman )*(neymis|nasilmis|anlat|anlat bakalim|soyle|soyle bakalim|hadi( bakalim| anlat| soyle)?|oyle mi|ne biliyo[a-z]*|neler biliyo[a-z]*|ispatla|goster|dokul|e|evet)( bakalim| hadi| bana| ya| o zaman)*$/.test(n)) return haftaSozu(s, X.bugun, sec, saka);
