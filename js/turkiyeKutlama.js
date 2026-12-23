@@ -170,10 +170,10 @@ export async function kartGorseli(o, boy = 'gonderi', iz = bitisYolu(store.get()
 /** Paylaşmadan önceki bakış: boy seçilir, sonra Instagram (kurulu değilse telefonun paylaşma penceresi) ya da kaydetme. Hiçbir şey kendiliğinden gitmez */
 export async function kartPaylas(o) {
   const hazir = {}; let boy = 'hikaye', kapandi = false;
-  const k = kat({ ad: 'Poster', baslik: '', sinif: 'kt pk', onKapat: () => { kapandi = true; for (const h of Object.values(hazir)) h.then((x) => x && URL.revokeObjectURL(x.u)).catch(() => {}); }, ic: `<div class="kt-gok" style="opacity:1"></div><div class="pk-on"><img alt="81 il posteri" hidden></div>
-    <div class="pk-boy" role="group" aria-label="Posterin boyu">${Object.entries(BOYLAR).map(([a, [y]]) => `<button type="button" data-boy="${a}" aria-pressed="${a === boy}">${y}</button>`).join('')}</div>
-    <div class="pk-alt"><button type="button" class="tt-dugme" data-gonder>${ikon('paylas')}<span>${SOZ.instagram}</span></button><button type="button" class="kt-paylas" data-kaydet>Kaydet</button></div>` });
-  const al = (b) => (hazir[b] ??= kartGorseli(o, b).then((x) => { if (!x) delete hazir[b]; return x ? { b: x, u: URL.createObjectURL(x) } : null; })), im = k.el.querySelector('.pk-on img');
+  const k = kat({ ad: 'Poster', baslik: '', sinif: 'kt pst', onKapat: () => { kapandi = true; for (const h of Object.values(hazir)) h.then((x) => x && URL.revokeObjectURL(x.u)).catch(() => {}); }, ic: `<div class="kt-gok" style="opacity:1"></div><div class="pst-on"><img alt="81 il posteri" hidden></div>
+    <div class="pst-boy" role="group" aria-label="Posterin boyu">${Object.entries(BOYLAR).map(([a, [y]]) => `<button type="button" data-boy="${a}" aria-pressed="${a === boy}">${y}</button>`).join('')}</div>
+    <div class="pst-alt"><button type="button" class="tt-dugme" data-gonder>${ikon('paylas')}<span>${SOZ.instagram}</span></button><button type="button" class="kt-paylas" data-kaydet>Kaydet</button></div>` });
+  const al = (b) => (hazir[b] ??= kartGorseli(o, b).then((x) => { if (!x) delete hazir[b]; return x ? { b: x, u: URL.createObjectURL(x) } : null; })), im = k.el.querySelector('.pst-on img');
   const goster = async () => { const b = boy, x = await al(b).catch(() => null); if (kapandi || b !== boy || !x) return; im.src = x.u; im.hidden = false; im.style.aspectRatio = `${BOYLAR[b][1]} / ${BOYLAR[b][2]}`; };
   let mesgul = false;
   k.el.addEventListener('click', async (e) => {

@@ -5,8 +5,8 @@
 - Kayıt ve hesap: `js/turkiyeTur.js` (`s.turkiye`, sürüm 2). Her günün km'si sayıldığı gün yazılır. 1.20.3'ün tur kaydı taşınmaz, yalnız tur sıfırlanır; öteki veriler aynen kalır.
 - Harita ve gezgin: `js/turkiyeHarita.js`, `js/turkiyeGezinti.js`, `js/turkiyeGezgin.js` (kadına kadın, ötekilere erkek).
 - Günün sözü ve varışa az kala davet: `js/turkiyeSoz.js`, `js/turkiyeDavet.js`. Adım sayılı görev cümlesi yazılmaz.
-- 81 il bitince: `js/turkiyeKutlama.js` (kutlama, madalya, paylaşım kartı). Yazıların hepsi `SOZ` içindedir. Madalya `tur-81` rozetidir; bitmeden hiçbir listede adı geçmez.
-- Paylaşma: `js/paylas.js`; APK'da `native/android/paylas/PaylasPlugin.java` (WebView'da Web Share ve blob indirme yok).
+- 81 il bitince: `js/turkiyeKutlama.js` (kutlama, madalya, poster). Yazıların hepsi `SOZ` içindedir. Madalya `tur-81` rozetidir; bitmeden hiçbir listede adı geçmez.
+- Paylaşma: `js/paylas.js`; APK'da `native/android/paylas/PaylasPlugin.java` (WebView'da Web Share ve blob indirme yok). Poster boyları `BOYLAR`: hikâye, gönderi, 50 × 70. Zemin tek resimdir, yol (`bitisYolu`) ve yazılar cihazda çizilir. "Instagram'da paylaş" APK'da Instagram kuruluysa resmi ona verir, değilse telefonun penceresini açar.
 
 ## Birleştirirken bakılacak yer
 `js/turkiyeEkran.js` içindeki `adimKaynagi()` ve `adimYolu()` adım izni ve sayımının ekranlarına bağlanır: `saatEkran.saatBaglaAc`, `sayfalar.adimAc`, `saglikbag` (`hcBagli`, `hcDestek`, `hcSenkron`), `telefonAdim` (`telDestek`, `telSenkron`), `s.telAdim.acik`. Bunların adı değişirse yalnız bu iki işlev değişir.
