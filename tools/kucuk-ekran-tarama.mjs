@@ -65,7 +65,7 @@ export const tasmaOlc = (secici = '') => `(() => {
   const htmlYazi = [], cizimYazi = [];
   const y = document.createTreeWalker(kok, NodeFilter.SHOW_TEXT);
   for (let n; (n = y.nextNode());) {
-    const e = n.parentElement; if (!n.data.trim() || !e || e.closest('.gizli-metin, .sr-only, script, style, option, title, desc, .mb-top, .eg-cark-ic, .ct-rakam, .mb-durum-yazi, .tt-h text') || !gor(e)) continue;
+    const e = n.parentElement; if (!n.data.trim() || !e || e.closest('.gizli-metin, .sr-only, script, style, option, title, desc, .mb-top, .eg-cark-ic, .ct-rakam, .krs-rakam, .mb-durum-yazi, .tt-h text') || !gor(e)) continue;
     const rg = document.createRange(); rg.selectNodeContents(n); const q = [...rg.getClientRects()].filter((r) => r.width > 1 && r.height > 1); if (!q.length) continue;
     const svg = e.closest('svg');
     const b = svg ? e.getBoundingClientRect() : { left: Math.min(...q.map((r) => r.left)), right: Math.max(...q.map((r) => r.right)), top: Math.min(...q.map((r) => r.top)), bottom: Math.max(...q.map((r) => r.bottom)) };
@@ -92,7 +92,7 @@ export const tasmaOlc = (secici = '') => `(() => {
     if (!son && !kayX && (b.right > EN + 1 || b.left < -1)) ekle('ekran-disi', e, n.data, o({ left: 0, right: EN, top: 0, bottom: 0 }));
   }
   // Çizimin içindeki yazı (yüzde halkası) komşu yazının üstünde: çizim yazısı ayarla büyümez, yanındaki büyür
-  for (const [e, yazi, b] of cizimYazi) for (const [e2, yazi2, q] of htmlYazi) if (!e2.contains(e) && q.some((r) => Math.min(r.right, b.right) - Math.max(r.left, b.left) > 1.5 && Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top) > 6)) ekle('cizim-ustunde', e2, yazi2 + ' ile ' + yazi, '');
+  for (const [e, yazi, b] of cizimYazi) for (const [e2, yazi2, q] of htmlYazi) if (e.closest('svg').parentElement.contains(e2) && q.some((r) => Math.min(r.right, b.right) - Math.max(r.left, b.left) > 1.5 && Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top) > 6)) ekle('cizim-ustunde', e2, yazi2 + ' ile ' + yazi, '');
   for (const e of kok.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), textarea')) if (e.value && gor(e) && e.getBoundingClientRect().width > 2 && e.scrollWidth > e.clientWidth + 2 && e.tagName === 'INPUT') ekle('kirpilan', e, e.value, e.scrollWidth + ' > ' + e.clientWidth);
   return sorun;
 })()`;

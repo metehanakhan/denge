@@ -7702,3 +7702,4 @@ button.rk { font: inherit; text-align: left; cursor: pointer; transition: transf
 :root .kutu-ikili .kutu-su .kutu-deger .birim { font-size: min(.8125rem, 3.5vw / var(--yb)); }
 @media (max-width: 379px) { .kutu-ikili .kutu-su .kutu-deger { font-size: min(1.5rem, 6.7vw / var(--yb)); } }
 @media (max-width: 350px) { :root[data-tema="acik"] .kutu-ikili .kutu-bas { font-size: min(.8125rem, 3.7vw / var(--yb)); } }
+@media (max-width: 300px) { .kutu-ikili > .kutu { padding-inline: 11px; } .kutu-ikili .kutu-bas { gap: 4px; } :root[data-tema] .kutu-ikili .kutu-bas { font-size: min(.75rem, 3.6vw / var(--yb)); } }
