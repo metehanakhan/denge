@@ -1,0 +1,10 @@
+ok 1 - metinlerde artık olmayan "Daha" sekmesi geçmez
+ok 2 - hızlı kalori kaydı düzeltilir, öğünü değişir, geri alınır
+ok 3 - Öğünler: hızlı kayda dokununca "Düzelt" dolu sayfayı açar ve kaydeder
+ok 4 - Ayar ara: oruç ve "tüm verileri sil" bulunur, olmayan ayar yok der
+ok 5 - Araçlar'dan okunan bilgi kartı görev kartı olarak da işaretlenir
+ok 6 - favori yıldızı yemek ayrıntısında da var
+ok 7 - ortağa giden kartta protein ve kalori hedefi yok
+ok 8 - iPhone'da hatırlatma her yerden Takvim ekranını açar
+# pass 8
+# fail 0
