@@ -13,7 +13,7 @@ const sayfaOlcek = () => js('return Math.round(visualViewport.scale * 100) / 100
 const olcek = () => js("const s = document.querySelector('.tt-g-zemin.on .tt-h'); return s.viewBox.baseVal.width / s.getBoundingClientRect().width;");
 const orta = (s) => js(`const r = document.querySelector(${JSON.stringify(s)}).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2];`);
 const ac = async () => { await t.git('/?k=1#/daha'); await profilYukle(js, 'demo', 'koyu');
-  await js("const { store, anahtar } = await import('/js/store.js'); const r = await import('/js/turkiyeRota.js'); store.guncelle((s) => { delete s.turkiye; s.gunler[anahtar()].adim = 1369; r.yolaCik(s, 'agri', anahtar()); s.turkiye.bekleyen = []; }); return 1;");
+  await js("const { store, anahtar } = await import('/js/store.js'); const r = await import('/js/turkiyeTur.js'); store.guncelle((s) => { delete s.turkiye; for (const g of Object.values(s.gunler)) g.adim = 0; s.gunler[anahtar()].adim = 1369; r.basla(s, 24, anahtar()); r.yonSec(s, 29, anahtar()); r.goruldu(s); s.turkiye.yeni = []; }); return 1;");
   await t.git(`/?k=${Math.random()}#/daha`); await bekle(500); await js("for (const b of document.querySelectorAll('.sayfa [data-kapat]')) b.click(); await (await import('/js/turkiyeEkran.js')).turkiyeAc(); return 1;"); await bekle(900); };
 
 test('iki parmak haritayı yakınlaştırır, sayfayı yakınlaştırmaz; harita dışında hiçbir şey yakınlaşmaz', { skip: atla, timeout: 90000 }, async () => {

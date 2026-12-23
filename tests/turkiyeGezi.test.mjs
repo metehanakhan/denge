@@ -6,7 +6,7 @@ globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {}
 globalThis.window ??= globalThis; globalThis.addEventListener ??= () => {};
 const { IL } = await import('../js/turkiyeIller.js');
 const R = await import('../js/turkiyeRota.js');
-const H = await import('../js/turkiyeGeziHesap.js');
+const Z = await import('../js/turkiyeTur.js');
 const { GEZI_IL, GEZI_YER } = await import('../js/turkiyeGeziYer.js');
 const { GEZI_SIMGE } = await import('../js/turkiyeGeziSimge.js');
 const { geziYukle, GEZI_CIZIM } = await import('../js/turkiyeGezi.js');
@@ -40,31 +40,17 @@ test('gezi yerleri: her yerin kendi çizimi ve damga simgesi var; çizimde bozuk
   }
   for (const f of readdirSync(new URL('../js/', import.meta.url)).filter((x) => /^turkiyeGezi\d+[a-z]?\.js$/.test(x))) { assert.ok(oku('js/turkiyeGezi.js').includes(`'./${f}'`), `${f} yükleyicide yok`); assert.doesNotMatch(oku(`js/${f}`), /simge: '/, `${f}: node tools/gezi-simge.mjs çalıştır`); }
 });
-test('gezi yerleri: ile varınca yürüdükçe sırayla açılır, sonraki ile varmadan hepsi biter; il hesabı değişmez', () => {
-  const s = durum(0); R.yolaCik(s, 'kapadokya', '2026-12-10');
-  assert.deepEqual(H.geziIsle(s, '2026-12-10'), [], 'varınca yalnız ilin kendisi');
-  const ilk = GEZI_IL[34].yerler, y = H.geziYerleri(s).filter((q) => q.il === 34), izmit = R.yolBul('kapadokya').duraklar[1].km;
-  assert.deepEqual(y.map((q) => q.id), ilk); assert.ok(y.every((q, i) => !i || q.km > y[i - 1].km)); assert.ok(y.at(-1).km < izmit && y[0].km <= 2);
-  s.gunler['2026-12-11'] = { adim: kmAdim(y[1].km + 0.1) };
-  assert.ok(H.geziDegisti(s)); assert.deepEqual(H.geziIsle(s, '2026-12-12'), ilk.slice(0, 2));
-  assert.equal(s.turkiye.gezi[ilk[0]], '2026-12-11'); assert.deepEqual(s.turkiye.bekleyenGezi, ilk.slice(0, 2)); assert.deepEqual(H.geziIsle(s, '2026-12-12'), []);
-  assert.deepEqual(Object.keys(s.turkiye.damga), ['34']); assert.deepEqual(R.varislariIsle(s, '2026-12-12'), []); assert.deepEqual(s.turkiye.bekleyen, ['34']);
-  const d = H.sehirDurumu(s, 34); assert.equal(d.acik, 3); assert.equal(d.toplam, ilk.length + 1); assert.equal(d.sonraki.id, ilk[2]); assert.ok(d.sonraki.kalan > 0 && d.sonraki.kalan <= 2);
-  s.gunler['2026-12-11'].adim = 0; H.geziIsle(s, '2026-12-13'); assert.equal(H.sehirDurumu(s, 34).acik, 3, 'adım geri alınsa da gezilen yer kalır');
-});
-test('gezi yerleri: eski kayıt bozulmaz; önceden geçilen ilin yerleri damgalanır ama en çok üçü gösterilir', () => {
-  const s = durum(300); s.turkiye = { bas: '2026-12-10', yollar: [{ id: 'kapadokya', km: 0, t: '2026-12-10' }], damga: { 34: '2026-12-10', 41: '2026-12-10' }, bekleyen: [] };
-  const once = JSON.stringify([s.turkiye.damga, s.turkiye.yollar, s.turkiye.bekleyen]);
-  H.geziIsle(s, '2026-12-23');
-  assert.equal(JSON.stringify([s.turkiye.damga, s.turkiye.yollar, s.turkiye.bekleyen]), once);
-  assert.ok(GEZI_IL[34].yerler.every((k) => s.turkiye.gezi[k])); assert.equal(s.turkiye.bekleyenGezi.length, 3);
-});
-test('gezi yerleri: yarım bırakılan yolda varılmayan il açılmaz', () => {
-  const s = durum(10); R.yolaCik(s, 'ege', '2026-12-10'); R.yolaCik(s, 'karadeniz', '2026-12-10');
-  assert.ok(H.geziYerleri(s).every((q) => q.il !== 34)); assert.equal(H.geziYerleri({ gunler: {} }).length, 0); assert.equal(H.geziDegisti({ gunler: {} }), false);
+test('gezi yerleri: her ilde yürüdükçe sırayla açılır, sonraki ile varmadan hepsi biter; adım geri alınsa da kalır', () => {
+  for (const p of Object.keys(GEZI_IL)) {
+    const s = durum(0); Z.basla(s, +p, '2026-12-10'); const y = s.turkiye.yol, yerler = GEZI_IL[p].yerler.length + (p === '68' ? 1 : 0);
+    assert.equal(y.yer.length, yerler, p); assert.ok(y.yer.every((_, i) => !i || Z.yerKm(y, i) > Z.yerKm(y, i - 1)), p); assert.ok(!yerler || Z.yerKm(y, yerler - 1) <= y.uz * 0.86, p);
+    for (const g of ['2026-12-11', '2026-12-12']) s.gunler[g] = { adim: kmAdim(Z.yerKm(y, 1) / 2 + 0.1) }; Z.isle(s, '2026-12-12'); // bir günde en çok 100 bin adım sayılır
+    const d = Z.sehirDurumu(s, +p); assert.equal(d.acik, Math.min(p === '68' ? 2 : 3, d.toplam), p); assert.ok(!d.sonraki || d.sonraki.kalan > 0, p);
+    s.gunler['2026-12-11'].adim = 0; Z.isle(s, '2026-12-13'); assert.equal(Z.sehirDurumu(s, +p).acik, d.acik, 'gezilen yer kalır');
+  }
 });
 test('gezi yerleri: ekler doğru', () => {
-  for (const [a, b] of [['Ayasofya', "Ayasofya'dasın"], ['Topkapı Sarayı', "Topkapı Sarayı'ndasın"], ['Galata Köprüsü', "Galata Köprüsü'ndesin"], ['Kapalıçarşı', "Kapalıçarşı'dasın"], ['Efes Harabeleri', "Efes Harabeleri'ndesin"], ['Olimpos', "Olimpos'tasın"], ['Laodikya', "Laodikya'dasın"], ['İzmir Agorası', "İzmir Agorası'ndasın"], ['Balat', "Balat'tasın"], ['Ulu Cami', "Ulu Cami'desin"]]) assert.equal(H.yerdesin(a), b);
+  for (const [a, b] of [['Ayasofya', "Ayasofya'dasın"], ['Topkapı Sarayı', "Topkapı Sarayı'ndasın"], ['Galata Köprüsü', "Galata Köprüsü'ndesin"], ['Kapalıçarşı', "Kapalıçarşı'dasın"], ['Efes Harabeleri', "Efes Harabeleri'ndesin"], ['Olimpos', "Olimpos'tasın"], ['Laodikya', "Laodikya'dasın"], ['İzmir Agorası', "İzmir Agorası'ndasın"], ['Balat', "Balat'tasın"], ['Ulu Cami', "Ulu Cami'desin"]]) assert.equal(R.yerdesin(a), b);
 });
 test('pasaport: ilin bütün sayfaları art arda; il damgası ve gezi yerleri aynı ilin sayfasına vurulur; sayfa numarası doğru', () => {
   const L = P.SAYFALAR, damgalar = { 34: '2026-12-10', ayasofya: '2026-12-11' };
