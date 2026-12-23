@@ -47,7 +47,7 @@ export function ilSecAc({ mod, onSec }) {
   function ciz() {
     const q = ara.value.trim(), l = q ? ilAra(q).filter((i) => i.plaka !== burada).slice(0, 12) : null;
     $('[data-liste]').innerHTML = l ? (l.length ? `<div class="yk-bulunan">${l.map((i) => `<button type="button" data-il="${i.plaka}" aria-pressed="${i.plaka === secili}"><b>${esc(i.ad)}</b><small>${esc(i.yer)}</small></button>`).join('')}</div>` : '<p class="tt-bulunamadi" role="status">Böyle bir il bulamadım.</p>')
-      : `${secili ? ilKart(secili, { secili: true, alt: alt(secili) }) : ''}<div class="yk-kucuk">${oneri.filter((p) => p !== secili).slice(0, 4 - (secili ? 1 : 0)).map((p) => ilKart(p, { alt: alt(p) })).join('')}</div>`;
+      : `${secili ? ilKart(secili, { secili: true, alt: alt(secili) }) : ''}<div class="yk-kucuk">${oneri.filter((p) => p !== secili).slice(0, secili ? 2 : 4).map((p) => ilKart(p, { alt: alt(p) })).join('')}</div>`;
     svg.querySelector('[data-yuvar]')?.remove(); for (const y of svg.querySelectorAll('.yk-secili')) y.classList.remove('yk-secili');
     if (!secili) return;
     svg.querySelector(`[data-il="${secili}"]`)?.classList.add('yk-secili'); const i = IL[secili], r = 21, ust = i.y - butunTurkiye[1] > 60 * u;
@@ -73,13 +73,18 @@ export function ayrimAc({ d, onSec }) {
   let secili = d.hedef, bitti = false; const en = Math.min(innerWidth, 560), boy = Math.round(Math.min(384, innerHeight * 0.42)), yz = yaziBoyu();
   // Pencere: bütün seçenekler sığsın; kenarda resim ve ad payı kalsın
   const px = 58, py = 62, u = Math.max(1.5, ...l.map((p) => Math.max(Math.abs(IL[p].x - m0.x) / (en / 2 - px), Math.abs(IL[p].y - m0.y) / (boy / 2 - py)))), x0 = l.reduce((a, p) => a + IL[p].x - m0.x, 0) / (l.length + 1) * 0.5, y0 = l.reduce((a, p) => a + IL[p].y - m0.y, 0) / (l.length + 1) * 0.5;
-  const pen = [m0.x + x0 - (en * u) / 2, m0.y + y0 - (boy * u) / 2, en * u, boy * u], R = 27;
+  const pen = [m0.x + x0 - (en * u) / 2, m0.y + y0 - (boy * u) / 2 - 22 * u, en * u, boy * u], R = 27;
   // Resimler birbirinden ve bulunulan yerden uzaklaştırılır
   const y = l.map((p) => { const a = Math.atan2(IL[p].y - m0.y, IL[p].x - m0.x), m = Math.max(92 * u, Math.hypot(IL[p].x - m0.x, IL[p].y - m0.y)); return { p, x: m0.x + Math.cos(a) * m, y: m0.y + Math.sin(a) * m }; });
   const sigdir = (q) => { q.x = Math.min(pen[0] + pen[2] - 46 * u, Math.max(pen[0] + 46 * u, q.x)); q.y = Math.min(pen[1] + pen[3] - 66 * u, Math.max(pen[1] + 44 * u, q.y)); };
   for (let t = 0; t < 60; t++) {
     for (let i = 0; i < y.length; i++) for (let j = -1; j < i; j++) { const a = y[i], b = j < 0 ? { x: m0.x, y: m0.y - 34 * u } : y[j], dx = a.x - b.x, dy = (a.y - b.y) * 0.86, m = Math.hypot(dx, dy) || 1, g = (j < 0 ? 84 : 88) * u - m; if (g > 0) { const kx = (dx / m) * g * 0.5, ky = (dy / m) * g * 0.5; a.x += j < 0 ? kx * 2 : kx; a.y += j < 0 ? ky * 2 : ky; if (j >= 0) { b.x -= kx; b.y -= ky; } } }
+    for (const q of y) { // gezginin boyu ve ayak yeri açıkta kalsın: üstte ya yeterince yukarı ya da yana
+      const dx = q.x - m0.x, dy = q.y - m0.y; if (Math.abs(dx) > 62 * u) continue;
+      if (dy > -(R + 20 + 98) * u && dy < 0) { if (Math.abs(dx) > 24 * u) q.x += Math.sign(dx) * 7 * u; else q.y -= 7 * u; } else if (dy >= 0 && dy < (R + 26) * u) q.y += 7 * u;
+    }
     y.forEach(sigdir);
+    for (const q of y) { const dx = q.x - m0.x, dy = q.y - m0.y; if (t > 30 && Math.abs(dx) < 62 * u && dy > -(R + 16 + 98) * u && dy < 0) q.x += (dx < 0 ? -9 : 9) * u; } // yukarı yer yoksa yana
   }
   // Bulunulan ilin adı yolların olmadığı yana yazılır
   const yon = y.map((q) => Math.atan2(q.y - m0.y, q.x - m0.x)), yan = [[0, 1, 30], [0, -1, 98], [1, 0, 0], [-1, 0, 0]].map(([a, b, h]) => ({ a, b, h, f: Math.min(...yon.map((t) => Math.abs(Math.atan2(Math.sin(t - Math.atan2(b, a)), Math.cos(t - Math.atan2(b, a)))))) - (a ? 0.35 : 0) })).sort((a, b) => b.f - a.f)[0];

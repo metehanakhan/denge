@@ -190,7 +190,7 @@
 
 /* Turun seçimleri: başlangıç ili, yol ayrımı, başka ile geçiş (js/turkiyeSecim.js) ve yol ekranındaki kutuları */
 .yk .tt-kaydir { display: flex; flex-direction: column; padding-bottom: 0; }
-.yk-turkiye { flex: none; margin-top: 26px; cursor: pointer; } .yk-turkiye .tt-h { overflow: visible; } .tt-h .yuz.yk-secili { fill: var(--b); }
+.tt-harita.yk-turkiye { flex: none; height: auto; margin-top: 26px; cursor: pointer; } .yk-turkiye .tt-h { overflow: visible; } .tt-h .yuz.yk-secili { fill: var(--b); }
 .yk-harita { position: relative; flex: none; margin-top: -8px; } .yk-harita-ic, .yk-harita-ic .tt-h { height: 100%; }
 .yk-harita::after { content: ""; position: absolute; inset: auto 0 0; height: 36px; background: linear-gradient(180deg, transparent, var(--tt-alt)); pointer-events: none; }
 .yk-gezgin { position: absolute; width: 0; height: 0; pointer-events: none; } .yk-gezgin > svg { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; }

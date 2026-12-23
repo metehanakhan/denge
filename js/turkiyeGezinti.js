@@ -60,7 +60,7 @@ export function gezintiKur(kutu, { durum, onResim, onBasla, basKm = null, yeniKa
   hareketli = () => !bitti && (!!anim || !!yuruyen || parmak.size > 0);
   const pin = new Map(), sen = { el: Object.assign(document.createElement('i'), { className: 'tt-g-sen', innerHTML: `<svg class="tt-h" viewBox="-24 -24 48 48" aria-hidden="true"><g class="tt-sen">${SEN}</g></svg>` }) }; pinler.append(sen.el);
   // Gezgin (js/turkiyeGezgin.js): dururken sakince bekler, yeni gidilen yolu yürüyerek alır. Yürürken yol onun arkasından küçük bir tuvale boyanır
-  let gezgin = null, gezginCins = '', yuruyen = null, bekleyis = 0, yolIzi = null, izKutu = null, tutulan = basKm, gizliKazik = new Set(yeniKazik); const kaziklar = []; // tutulan: yürüyüş başlayana kadar haritada gösterilen eski km. izKutu: yürünen yolun üstüne resim konmaz (varınca resimler yer değiştirmesin)
+  let gezgin = null, gezginCins = '', yuruyen = null, bekleyis = 0, yolIzi = null, izKutu = null, tutulan = basKm, gizliKazik = new Set(yeniKazik); const kaziklar = []; let ucKazik = null; // ucKazik: gezginin ayak ucundaki kazık (onun önünde durur).  tutulan: yürüyüş başlayana kadar haritada gösterilen eski km. izKutu: yürünen yolun üstüne resim konmaz (varınca resimler yer değiştirmesin)
   const gosterilenKm = () => (yuruyen?.km0 ?? tutulan ?? d.km);
   function gezginAyarla() {
     if (!d.gezgin || d.gezgin === gezginCins) return; gezginCins = d.gezgin; const g = gezginKur(d.gezgin, { sakin: azHareket() });
@@ -116,7 +116,10 @@ export function gezintiKur(kutu, { durum, onResim, onBasla, basKm = null, yeniKa
     kirli = false;
     const en = W * (1 + 2 * PAY), boy = H * (1 + 2 * PAY), l = [], u = v.u, bas = !on || hemen, z = zemin.find((q) => q !== on);
     const gorunen = [v.x - (W * u) / 2, v.y - (H * u) / 2, W * u, H * u], vb = [v.x - (en * u) / 2, v.y - (boy * u) / 2, en * u, boy * u];
-    const { ust, adlar } = haritaSvg({ bolum: true, pencere: vb, en, gecilen: d.gecilen, yol: d.yol, km: gosterilenKm(), kalanBas: yuruyen ? d.km : 0, kazik: new Set([...d.gecilen].filter((p) => !gizliKazik.has(p))), sonraki: d.sonraki?.k, gorunen, yerlesim: l, yazi, sen: gezginCins ? [-27, -92, 54, 104] : undefined, engel: [...(izKutu?.yol === d.yol.id && Math.abs(izKutu.u - u) < 0.3 ? izKutu.l : []), [gorunen[0] + gorunen[2] - 60 * u, gorunen[1] + gorunen[3] - 168 * u, 60 * u, 168 * u]] });
+    if (!yuruyen?.t0) { const [x, y] = kmYeri(d.yol, gosterilenKm()); sen.q = { x, y }; }
+    const yk = d.yol.duraklar.map((q) => q.k).find((p) => d.gecilen.has(p) && !gizliKazik.has(p) && Math.hypot(yer(p)[0] - sen.q.x, yer(p)[1] - sen.q.y) < 30 * u) || 0;
+    if ((ucKazik?.q.k || 0) !== yk) { ucKazik?.el.remove(); ucKazik = null; if (yk) { pv ||= { ...v }; ucKazik = kazikEl(yk); kaziklar.pop(); } }
+    const { ust, adlar } = haritaSvg({ bolum: true, pencere: vb, en, gecilen: d.gecilen, yol: d.yol, km: gosterilenKm(), kalanBas: yuruyen ? d.km : 0, kazik: new Set([...d.gecilen].filter((p) => !gizliKazik.has(p) && p !== yk)), sonraki: d.sonraki?.k, gorunen, yerlesim: l, yazi, sen: gezginCins ? [-27, -92, 54, 104] : undefined, engel: [...(izKutu?.yol === d.yol.id && Math.abs(izKutu.u - u) < 0.3 ? izKutu.l : []), [gorunen[0] + gorunen[2] - 60 * u, gorunen[1] + gorunen[3] - 168 * u, 60 * u, 168 * u]] });
     z.v = { ...v }; const st = z.el.style;
     st.transition = 'none'; st.opacity = bas ? 1 : 0; st.zIndex = 2; st.width = `${en}px`; st.height = `${boy}px`; st.left = `${(W - en) / 2}px`; st.top = `${(H - boy) / 2}px`;
     for (const e of z.el.children) e.setAttribute('viewBox', vb.map((x) => x.toFixed(1)).join(' '));
@@ -179,7 +182,7 @@ export function gezintiKur(kutu, { durum, onResim, onBasla, basKm = null, yeniKa
     if (bitti || !on) return;
     cevir(dunya, ORTA, DU); for (const z of zemin) if (z.v && (z === on || soluyor)) cevir(z.el, z.v, z.v.u);
     // Yalnız kayarken resimler tek parça taşınır; yakınlık değişirken boyları sabit kalsın diye tek tek
-    if (!pv || Math.abs(pv.u - v.u) > 1e-9) { pv = { ...v }; pinler.style.transform = ''; for (const p of pin.values()) if (p.q) pinYaz(p); senYaz(); yolIzi?.yaz(); for (const p of kaziklar) kazikYaz(p); }
+    if (!pv || Math.abs(pv.u - v.u) > 1e-9) { pv = { ...v }; pinler.style.transform = ''; for (const p of pin.values()) if (p.q) pinYaz(p); senYaz(); yolIzi?.yaz(); for (const p of kaziklar) kazikYaz(p); if (ucKazik) kazikYaz(ucKazik); }
     else pinler.style.transform = `translate3d(${((pv.x - v.x) / v.u).toFixed(2)}px,${((pv.y - v.y) / v.u).toFixed(2)}px,0)`;
     if (Math.abs(Math.log(v.u / on.v.u)) > 0.1) adlariGoster(false);
     const e = ev(), uzakta = Math.hypot(e.x - v.x, e.y - v.y) / v.u > 26 || Math.abs(Math.log(e.u / v.u)) > 0.12;
