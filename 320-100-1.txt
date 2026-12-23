@@ -1,0 +1,4 @@
+(bekliyor) beden-bul-3 [kutudan-tasan] dd < div.bb-olcu "124,5 cm" 37–112 / 24–109 dikey 837–849 / 805–864 16px div.bb-olcu
+(bekliyor) beden-bul-3 [kutudan-tasan] dd < div.bb-olcu.tahmini "≈108,5 cm" 224–312 / 211–296 dikey 837–849 / 805–864 16px div.bb-olcu.tahmini
+(bekliyor) beden-bul-tahmini-pantolon [kutudan-tasan] b < button.bm-marka "4XL (42)" 38–177 / 24–155 dikey 3314–3340 / 3271–3404 36px div.bt-kutu
+(bekliyor) beden-bul-tahmini-pantolon [kutudan-tasan] span < small. "tahmini" 130–175 / 24–155 dikey 4304–4313 / 4201–4332 13px div.bt-kutu
