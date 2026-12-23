@@ -64,7 +64,7 @@ test('gezi yerleri: yarım bırakılan yolda varılmayan il açılmaz', () => {
   assert.ok(H.geziYerleri(s).every((q) => q.il !== 34)); assert.equal(H.geziYerleri({ gunler: {} }).length, 0); assert.equal(H.geziDegisti({ gunler: {} }), false);
 });
 test('gezi yerleri: ekler doğru', () => {
-  for (const [a, b] of [['Ayasofya', "Ayasofya'dasın"], ['Topkapı Sarayı', "Topkapı Sarayı'ndasın"], ['Galata Köprüsü', "Galata Köprüsü'ndesin"], ['Kapalıçarşı', "Kapalıçarşı'dasın"], ['Balat', "Balat'tasın"], ['Ulu Cami', "Ulu Cami'desin"]]) assert.equal(H.yerdesin(a), b);
+  for (const [a, b] of [['Ayasofya', "Ayasofya'dasın"], ['Topkapı Sarayı', "Topkapı Sarayı'ndasın"], ['Galata Köprüsü', "Galata Köprüsü'ndesin"], ['Kapalıçarşı', "Kapalıçarşı'dasın"], ['Efes Harabeleri', "Efes Harabeleri'ndesin"], ['Balat', "Balat'tasın"], ['Ulu Cami', "Ulu Cami'desin"]]) assert.equal(H.yerdesin(a), b);
 });
 test('pasaport: ilin bütün sayfaları art arda; il damgası ve gezi yerleri aynı ilin sayfasına vurulur; sayfa numarası doğru', () => {
   const L = P.SAYFALAR, damgalar = { 34: '2026-12-10', ayasofya: '2026-12-11' };
@@ -80,6 +80,8 @@ test('pasaport şehirleri: 81 kutu defterin sırasında; damga sayısı doğru; 
   assert.equal(S.SIRA.length, 81); assert.deepEqual(S.ilDurumu('34', { 34: 'x', ayasofya: 'x' }), { damga: 2, yer: GEZI_IL[34].yerler.length + 1, sayfa: GEZI_IL[34].sayfa.length });
   assert.equal(S.sade(' İSTANBUL'), 'istanbul'); assert.equal(S.sade('Iğdır'), 'igdir'); assert.equal(S.sade('Şanlıurfa'), 'sanliurfa');
   assert.deepEqual(S.bul('34', 'istan'), { sayfa: P.ilSayfasi(34), yer: '' }); assert.deepEqual(S.bul('34', 'ayasof'), { sayfa: P.damgaSayfasi('ayasofya'), yer: 'Ayasofya' }); assert.equal(S.bul('6', 'ayasof'), null);
+  // Kısa adıyla yazan da bulur; kimlik eskisiyle aynı kalır ki kazanılmış damga silinmesin
+  for (const q of ['efes', 'efes harabeleri']) assert.equal(S.bul('35', q).yer, 'Efes Harabeleri'); assert.equal(GEZI_YER.efes.ad, 'Efes Harabeleri');
   for (const q of ['muratpasa', 'murat koprusu']) assert.deepEqual(S.bul('49', q), { sayfa: P.damgaSayfasi('49'), yer: 'Muratpaşa Köprüsü' }); assert.equal(S.bul('68', 'tuz gol').yer, 'Tuz Gölü');
 });
 
