@@ -392,6 +392,7 @@ export function seriYaz(ornekler, t) {
   const kay = {};
   for (const x of ornekler || []) { const d = new Date(x.startDate); if (kendiKaydimiz(x) || !(x.value >= 25 && x.value <= 240) || gunAnahtari(d) !== t) continue; const k = (kay[x.sourceId || x.sourceName || '?'] ??= { n: 0, m: new Map() }), i = Math.floor((d.getHours() * 60 + d.getMinutes()) / DILIM), o = k.m.get(i) || [0, 0]; o[0] += x.value; o[1]++; k.n++; k.m.set(i, o); }
   const en = Object.values(kay).sort((a, b) => b.n - a.n)[0]; if (!en) return '';
+  const z = seriZirve(ornekler, t); if (z) en.m.set(Math.floor(z[0] / DILIM), [z[1], 1]); // günün zirvesi ortalamada erimesin: çizgi ile yazılan sayı aynı
   let c = '', once = -2; for (const [i, [top, n]] of [...en.m].sort((a, b) => a[0] - b[0])) { c += i === once + 1 ? ` ${Math.round(top / n)}` : `${c ? '|' : ''}${i}:${Math.round(top / n)}`; once = i; }
   return c;
 }
