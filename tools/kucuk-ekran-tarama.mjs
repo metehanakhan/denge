@@ -49,18 +49,19 @@ export const EK_YERLER = [
   ...['Bugün kaç kalori aldım?', 'Kaç adım attım?', 'Bu hafta nasıl geçti?', 'Kahvaltıda ne yiyeyim?'].map((q, i) => [`mebran-soru-${i + 1}`, 'bugun', `${MB} const g = document.querySelector('[data-mb-soru]'); g.value = ${JSON.stringify(q)}; g.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('[data-mb-gonder]').click(); await W(4500);`]),
 ];
 
-// Sayfada çalışır: bütün yazı parçaları. Kaydırma gerekmez, yalnız yerleşim ölçülür
+// Sayfada çalışır: bütün yazı parçaları. Kaydırma gerekmez, yalnız yerleşim ölçülür. Bilerek kırpılanlar sayılmaz: dönen seçim çarkı,
+// Mebran'ın sırayla dönen durum sözü, sürüklenen harita
 export const TASMA_OLC = `(() => {
   const EN = innerWidth, sorun = [], gorulen = new Set();
   const kok = [...document.querySelectorAll('.mb-sohbet.acik, .sayfa, .tt-kat, .hikaye')].filter((e) => { const r = e.getBoundingClientRect(); return r.height && r.width && getComputedStyle(e).visibility !== 'hidden'; }).at(-1) || document.body;
   const ad = (e) => { const c = (x) => String(x.getAttribute?.('class') || '').trim().split(/\\s+/).filter(Boolean).slice(0, 2).join('.'); const u = e.parentElement; return e.tagName.toLowerCase() + (c(e) ? '.' + c(e) : '') + (c(e) || !u ? '' : ' < ' + u.tagName.toLowerCase() + '.' + c(u)); };
   const ekle = (tur, e, yazi, olcu) => { const k = tur + ad(e); if (gorulen.has(k)) return; gorulen.add(k); e.setAttribute('data-tasma', ''); sorun.push({ tur, oge: ad(e), yazi: yazi.trim().replace(/\\s+/g, ' ').slice(0, 40), olcu }); };
   if (document.scrollingElement.scrollWidth > EN + 1) sorun.push({ tur: 'sayfa-yatay', oge: 'sayfa', yazi: '', olcu: document.scrollingElement.scrollWidth + ' > ' + EN });
-  const gor = (e) => { for (let a = e; a && a !== document.documentElement; a = a.parentElement) { const s = getComputedStyle(a); if (s.visibility === 'hidden' || s.display === 'none' || +s.opacity < .05) return false; } return true; };
+  const gor = (e) => { if (e.checkVisibility && !e.checkVisibility()) return false; for (let a = e; a && a !== document.documentElement; a = a.parentElement) { const s = getComputedStyle(a); if (s.visibility === 'hidden' || s.display === 'none' || +s.opacity < .05) return false; } return true; };
   const zeminli = (s) => { const al = /rgba?\\(([^)]+)\\)/.exec(s.backgroundColor)?.[1].split(/[ ,/]+/).map(Number); const dolu = s.backgroundColor.startsWith('color(') ? !/\\/ 0\\)/.test(s.backgroundColor) : al && (al.length < 4 || al[3] > .02); return dolu || s.backgroundImage !== 'none' || (parseFloat(s.borderTopWidth) > 0 && parseFloat(s.borderLeftWidth) > 0) || s.boxShadow !== 'none'; };
   const y = document.createTreeWalker(kok, NodeFilter.SHOW_TEXT);
   for (let n; (n = y.nextNode());) {
-    const e = n.parentElement; if (!n.data.trim() || !e || e.closest('.gizli-metin, .sr-only, script, style, option, title, desc, .mb-top') || !gor(e)) continue;
+    const e = n.parentElement; if (!n.data.trim() || !e || e.closest('.gizli-metin, .sr-only, script, style, option, title, desc, .mb-top, .eg-cark-ic, .mb-durum-yazi, .tt-h text') || !gor(e)) continue;
     const rg = document.createRange(); rg.selectNodeContents(n); const q = [...rg.getClientRects()].filter((r) => r.width > 1 && r.height > 1); if (!q.length) continue;
     const svg = e.closest('svg');
     const b = svg ? e.getBoundingClientRect() : { left: Math.min(...q.map((r) => r.left)), right: Math.max(...q.map((r) => r.right)), top: Math.min(...q.map((r) => r.top)), bottom: Math.max(...q.map((r) => r.bottom)) };
@@ -72,6 +73,7 @@ export const TASMA_OLC = `(() => {
       const s = getComputedStyle(a); if (s.display === 'contents' || (s.display === 'inline' && a !== e)) continue;
       const ab = a.getBoundingClientRect(), kX = s.overflowX, kY = s.overflowY;
       if (!ab.width || !ab.height) continue;
+      if (ab.width <= 1.5 && ab.height <= 1.5) { son = true; break; } // yalnız ekran okuyucuya
       if (/auto|scroll/.test(kX) && a.scrollWidth > a.clientWidth + 1) kayX = true;
       if (/auto|scroll/.test(kY) && a.scrollHeight > a.clientHeight + 1) kayY = true;
       const uc = s.textOverflow === 'ellipsis' && kX !== 'visible';
@@ -79,7 +81,7 @@ export const TASMA_OLC = `(() => {
       if (s.webkitLineClamp !== 'none' && s.webkitLineClamp) { son = true; break; }
       const yanda = !kayX && (b.right > ab.right + 1.5 || b.left < ab.left - 1.5), dik = !kayY && (alt > ab.bottom + 1.5 || ust < ab.top - 1.5);
       if ((kX === 'hidden' || kX === 'clip') && yanda || (kY === 'hidden' || kY === 'clip') && dik) { ekle('kirpilan', e, n.data, o(ab)); son = true; break; }
-      if (!kutu && !svg && zeminli(s)) { kutu = true; if ((yanda || dik) && !(ab.height < 14 || ab.width < 14)) { ekle('kutudan-tasan', e, n.data, o(ab) + ' ' + ad(a)); son = true; break; } }
+      if (!kutu && !svg && zeminli(s)) { kutu = true; const ic = Math.min(4, parseFloat(s.paddingRight) || 0, parseFloat(s.paddingLeft) || 0), yapisik = !kayX && /\\d/.test(n.data) && ab.width > 60 && (b.right > ab.right - ic + 1 || b.left < ab.left + ic - 1); if ((yanda || dik || yapisik) && !(ab.height < 14 || ab.width < 14)) { ekle('kutudan-tasan', e, n.data, o(ab) + ' ' + ad(a)); son = true; break; } }
       if (s.position === 'fixed') break;
     }
     if (!son && !kayX && (b.right > EN + 1 || b.left < -1)) ekle('ekran-disi', e, n.data, o({ left: 0, right: EN, top: 0, bottom: 0 }));
@@ -88,7 +90,7 @@ export const TASMA_OLC = `(() => {
   return sorun;
 })()`;
 /** Telefonun yazı boyutu ayarı: Android WebView'daki textZoom gibi her yazıyı çarpar */
-export const yaziBuyut = (oran) => `(() => { const k = () => { let s = document.querySelector('#yazi-buyut'); if (!s) { s = document.createElement('style'); s.id = 'yazi-buyut'; (document.head || document.documentElement).append(s); } s.textContent = ${oran} === 100 ? '' : 'html, body { -webkit-text-size-adjust: ${oran}% !important; text-size-adjust: ${oran}% !important; }'; }; if (document.head) k(); else document.addEventListener('DOMContentLoaded', k); })()`;
+export const yaziBuyut = (oran) => `(() => { const k = () => { const h = document.documentElement; if (!h || document.querySelector('#yazi-buyut')) return !!h; const s = document.createElement('style'); s.id = 'yazi-buyut'; s.textContent = 'html, body { -webkit-text-size-adjust: ${oran}% !important; text-size-adjust: ${oran}% !important; }'; h.append(s); return true; }; if (${oran} !== 100 && !k()) { const g = new MutationObserver(() => k() && g.disconnect()); g.observe(document, { childList: true }); } })()`;
 // Adım: beş haneli gün; Health Connect kaynağı ve saatlik dağılım (telefondaki gibi)
 export const buyukGun = (adim) => `const { store, anahtar, gun } = await import('/js/store.js'); const S = await import('/js/surum.js'); const Y = await import('/js/turkiyeRota.js');
   store.guncelle((s) => { const a = anahtar(), g = gun(a); s.gorulenSurum = S.SURUM; g.adim = ${adim}; g.adimKaynak = 'hc'; g.adimSaatlik = Array.from({ length: 24 }, (_, i) => (i > 6 && i < 22 ? Math.round(${adim} / 15) : 0));
