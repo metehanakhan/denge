@@ -1,0 +1,87 @@
+
+===== ÖNCE (1. tur)
+
+İşlemci 6 kat yavaş
+hareket                            kare  takılan     uzun  en uzun kayıp ms  uzun iş
+sürükle ve süzül                    218       48       15      333     2017       14
+uzun sürükle (bırakmadan)           160       36        3      133      838        4
+iki parmakla yakınlaş                40       11        1      100      246        3
+iki parmakla uzaklaş                 62        8        5      283      598        5
+bulunduğun yere dön                  23        5        0       33       82        0
+artı, artı, eksi                     54        7        2      583      898        2
+hikâye açılışı                       78        5        1      217      265        1
+ilden ile geçiş                     165       12        3      167      530        4
+aşağı çek, kapat                     53       14        2       83      312        2
+İstanbul: yerden yere               169       43       12      217     1802       12
+TOPLAM                             1022      189       44      583     7588       47
+
+===== SONRA (1. tur)
+
+İşlemci 6 kat yavaş
+hareket                            kare  takılan     uzun  en uzun kayıp ms  uzun iş
+sürükle ve süzül                    298        0        0       17        0        0
+uzun sürükle (bırakmadan)           202        0        0       17        0        0
+iki parmakla yakınlaş                77        5        2       83      182        1
+iki parmakla uzaklaş                 85        6        1       67      198        4
+bulunduğun yere dön                  61        3        1       50       66        0
+artı, artı, eksi                    101       13        1       50      279        0
+hikâye açılışı                       76        5        2      100      198        2
+ilden ile geçiş                     175        3        0       50       66        0
+aşağı çek, kapat                     62        1        0       50       33        0
+İstanbul: yerden yere               227        6        3       83      215        2
+TOPLAM                             1364       42       10      100     1237        9
+
+===== SONRA (2. tur)
+
+İşlemci 6 kat yavaş
+hareket                            kare  takılan     uzun  en uzun kayıp ms  uzun iş
+sürükle ve süzül                    300        0        0       17        0        0
+uzun sürükle (bırakmadan)           202        0        0       17        0        0
+iki parmakla yakınlaş                77        5        2       83      182        1
+iki parmakla uzaklaş                 83        8        3       83      264        2
+bulunduğun yere dön                  62        4        0       33       65        0
+artı, artı, eksi                    101       13        1       50      262        0
+hikâye açılışı                       77        6        1      100      181        2
+ilden ile geçiş                     174        3        1       50       66        0
+aşağı çek, kapat                     65        1        0       33       16        0
+İstanbul: yerden yere               229        5        3       67      182        3
+TOPLAM                             1370       45       11      100     1218        8
+
+===== ÖNCE (2. tur)
+
+İşlemci 6 kat yavaş
+hareket                            kare  takılan     uzun  en uzun kayıp ms  uzun iş
+sürükle ve süzül                    258       27       11      200     1424       11
+uzun sürükle (bırakmadan)           164       32        1      133      639        1
+iki parmakla yakınlaş                41        8        1      133      231        1
+iki parmakla uzaklaş                 63       10        6      167      580        7
+bulunduğun yere dön                  25        2        0       33       33        0
+artı, artı, eksi                     59        7        3      567      864        2
+hikâye açılışı                       77        5        1      217      265        1
+ilden ile geçiş                     161       16        4      200      728        4
+aşağı çek, kapat                     52       11        2       83      246        2
+İstanbul: yerden yere               170       43        9      183     1802       11
+TOPLAM                             1070      161       38      567     6812       40
+
+Bütün turların toplamı (takılan, uzun, en uzun, kayıp ms, uzun iş)
+6x sürükle ve süzül once                          75      26     333    3441      25
+6x uzun sürükle (bırakmadan) once                 68       4     133    1477       5
+6x iki parmakla yakınlaş once                     19       2     133     477       4
+6x iki parmakla uzaklaş once                      18      11     283    1178      12
+6x bulunduğun yere dön once                        7       0      33     115       0
+6x artı, artı, eksi once                          14       5     583    1762       4
+6x hikâye açılışı once                            10       2     217     530       2
+6x ilden ile geçiş once                           28       7     200    1258       8
+6x aşağı çek, kapat once                          25       4      83     558       4
+6x İstanbul: yerden yere once                     86      21     217    3604      23
+6x sürükle ve süzül yeni                           0       0      17       0       0
+6x uzun sürükle (bırakmadan) yeni                  0       0      17       0       0
+6x iki parmakla yakınlaş yeni                     10       4      83     364       2
+6x iki parmakla uzaklaş yeni                      14       4      83     462       6
+6x bulunduğun yere dön yeni                        7       1      50     131       0
+6x artı, artı, eksi yeni                          26       2      50     541       0
+6x hikâye açılışı yeni                            11       3     100     379       4
+6x ilden ile geçiş yeni                            6       1      50     132       0
+6x aşağı çek, kapat yeni                           2       0      50      49       0
+6x İstanbul: yerden yere yeni                     11       6      83     397       5
+konsol hatası: 0
