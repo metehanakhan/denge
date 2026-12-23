@@ -158,7 +158,7 @@ function gulCicek(B, x, y, R, o, aci, th) {
 function gulTomurcuk(B, x, y, s, aci, c) { return kay(x, y, (c > 0 ? D('M-3.600 -3C-4.600 -9 -2.400 -14.500 0.400 -16.500C3 -14 4.800 -9 3.600 -3Z', B.g(['#FFA3BA', '#E0446E', '#B32350'], 0.8, 0, 0.2, 1)) + K('M0.400 -16Q-2 -11 1.600 -5M0.400 -16Q3 -12 2.600 -7', B.r('#FFD0DC'), 0.6, 'opacity=".7"') : '') + D(yuv(0, 0, 3, 2.8), B.r('#4C9A56')) + D(`M-3.400 0C-5.400 -5 -3 ${y1(-kar(13, 9, c))} -0.400 ${y1(-kar(15.5, 12, c))}C0 -8 0.200 -4 0 0Z`, B.g(['#79BC68', '#3C8450'])) + D(`M3.400 0C5.400 -5 3 ${y1(-kar(13, 9, c))} 0.600 ${y1(-kar(15.5, 12, c))}C0.200 -8 -0.200 -4 0 0Z`, B.g(['#B2DE8C', '#5BA95F'])) + (c > 0.3 ? D('M-1.200 0.400Q-2.200 -6 0.200 -10.500Q2.400 -6 1.200 0.400Z', B.g(['#A3D583', '#549F5B'])) : ''), aci, s); }
 export function gul(B, b) {
   const t = yatak(B, b), dal = [[-3, -76, 0, 0.4, 0], [-28, -50, 0.5, 2.4, 1], [28, -47, 0.8, 2.8, 1], [15, -72, 1.6, 3.8, 2]], kirmizi = (g) => karis('#C25A55', '#5DAE63', g);
-  const Y = [[['', '', ''], ['', '', '']], [['', '', ''], ['', '', '']]], yz = (h) => Y[h].map((T, k) => D(T[0], B.g(k ? (h ? ['#3F9558', '#25694A'] : ['#2F7D52', '#1D5642']) : ['#A06A50', '#7E4A42'])) + D(T[1], B.g(k ? (h ? ['#8AD07F', '#4FA763'] : ['#58A868', '#3A8456']) : ['#D2906C', '#A8684E'])) + K(T[2], B.r(k ? '#BFE6A8' : '#E9B08C'), 0.45, 'opacity=".75"')).join('');
+  const Y = [[['', '', '', ''], ['', '', '', '']], [['', '', '', ''], ['', '', '', '']]], yz = (h) => Y[h].map((T, k) => K(T[3], B.r(k ? '#3F8A50' : '#A8564A'), 1.1) + D(T[0], B.g(k ? (h ? ['#3F9558', '#25694A'] : ['#2F7D52', '#1D5642']) : ['#A06A50', '#7E4A42'])) + D(T[1], B.g(k ? (h ? ['#8AD07F', '#4FA763'] : ['#58A868', '#3A8456']) : ['#D2906C', '#A8684E'])) + K(T[2], B.r(k ? '#BFE6A8' : '#E9B08C'), 0.45, 'opacity=".75"')).join('');
   let sp = '', cc = '';
   dal.forEach(([x, y, gec, d, tip], n) => {
     const g = ara(b, d, d + 4), v0 = ara(b, d, d + 0.8); if (v0 < 0.03) return;
@@ -169,8 +169,9 @@ export function gul(B, b) {
     // Bileşik yaprak: bir sapta beş yaprakçık
     const say = tip === 0 ? [[0.16, -1], [0.36, 1], [0.56, -1], [0.74, 1], [0.9, -1]] : tip === 1 ? [[0.3, n === 1 ? -1 : 1], [0.55, n === 1 ? 1 : -1], [0.8, n === 1 ? -1 : 1]] : [[0.4, 1], [0.68, -1]];
     say.forEach(([k, s], i) => { const v = ara(b, d + 0.3 + k * 1.5, d + 2.6 + k * 1.6); if (v < 0.03) return; const [X0, Y0] = bez(p, k), a = kar(-1.3, -0.28 + (i % 2) * 0.16, v), L = kar(5, 21, v) * (tip === 0 ? 1 : 0.88), cx = Math.cos(a) * s, sy = Math.sin(a), h = i % 2 || tip === 2 ? 0 : 1, k0 = ara(b, d + 1.2 + k, d + 3.2 + k) > 0.5 ? 1 : 0, T = Y[h][k0];
-      T[2] += `M${y1(X0)} ${y1(Y0)}L${y1(X0 + cx * L)} ${y1(Y0 + sy * L)}`; for (const [u, da, r] of [[0.42, -0.95, 0.44], [0.42, 0.95, 0.44], [0.74, -0.8, 0.52], [0.74, 0.8, 0.52], [1, 0, 0.62]]) { const [tam, yari, orta] = ikiYuz(X0 + cx * L * u, Y0 + sy * L * u, L * r, (s > 0 ? a : Math.PI - a) + da * s, 0.42); T[0] += tam; T[1] += yari; T[2] += orta; } });
+      T[3] += `M${y1(X0)} ${y1(Y0)}L${y1(X0 + cx * L)} ${y1(Y0 + sy * L)}`; for (const [u, da, r] of [[0.42, -0.95, 0.44], [0.42, 0.95, 0.44], [0.74, -0.8, 0.52], [0.74, 0.8, 0.52], [1, 0, 0.62]]) { const [tam, yari, orta] = ikiYuz(X0 + cx * L * u, Y0 + sy * L * u, L * r, (s > 0 ? a : Math.PI - a) + da * s, 0.42); T[0] += tam; T[1] += yari; T[2] += orta; } });
     const tv = ara(b, 4.2 + gec * 0.3, 5.2 + gec * 0.3), c = ara(b, 5.1 + gec * 0.2, 6 + gec * 0.25), o = ara(b, 6 + gec * 0.3, 8 + gec * 0.25), R = [20.5, 15.5, 14.5, 12.5][n], ac = [3, -16, 17, 10][n];
+    const uy = ara(b, d + 0.6, d + 1.4) * (1 - ara(tv, 0.05, 0.5)); if (uy > 0.05) cc += [-2.3, -0.85, -1.57].map((a) => { const [tm, yr, or] = ikiYuz(X, Yy + 0.8, 7.5 * uy, a); return D(tm, B.g(['#C9785A', '#9A5548'])) + D(yr, B.r('#E09A74')) + K(or, B.r('#F2C49C'), 0.4); }).join('');
     if (tv > 0.05) cc += o > 0.08 ? gulCicek(B, X, Yy, R * kar(0.62, 1, ara(o, 0, 0.6)), kis((o - 0.08) / 0.92), ac * g, n + 2) : gulTomurcuk(B, X, Yy, kar(0.35, 1.05, tv) * (n ? 0.86 : 1), ac * g, c);
   });
   return t.arka + yz(0) + dikilen(B, b, ['#4B7F4A', '#8DBB6A', '#5E9355'], 25) + sp + yz(1) + cc + t.on;
@@ -201,4 +202,49 @@ export function nergis(B, b) {
     else { const m = kis((o - 0.1) / 0.9); cc += nergisCicek(B, uX + yn * 1.5 * m, uY - R * 0.16 * m, R, m, kar(ba, aci, ara(m, 0, 0.6)), th); }
   }
   return t.arka + sg + yp.slice(0, 3).join('') + sp + yp.slice(3).join('') + cc + t.on;
+}
+
+/* ---------- Sümbül: mor soğan, oluklu geniş yapraklar, alttan üste açılan sık başak ---------- */
+const SUM = [['#C9DBFF', '#8FB0FA', '#5E84EA', '#3E5FC4'], ['#E9DCFF', '#C3A6F5', '#9B78E0', '#7453BE']];
+function sumbulBasak(B, x, y, s, n, b, d, aci, R, bi) { // n çiçekçik; d: gecikme
+  const H = 46, bu = ara(b, 3.2 + d, 6.8 + d * 0.5), c = ara(b, 5 + d * 0.6, 6.3 + d * 0.5), ys = ['#CBE6A6', '#9CCB86', '#6DA86B', '#4B8557'], q = rast(n), T = ['', '', '', ''], ar = ['', '', '', ''], tm = ['', '', '', ''], g = [];
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n, a = i * 2.39996, on = Math.cos(a), X0 = Math.sin(a), gn = kar(12, 5, t ** 1.5) * kar(0.5, 1, bu), X = X0 * gn, Y = -t * H * kar(0.42, 1, bu) - 2 + (q() - 0.5), o = ara(b, 5.9 + t * 1.1 + d * 0.5, 7 + t * 0.95 + d * 0.4), v = X0 * 0.5 + t * 0.35 + (q() - 0.5) * 0.5, k = v > 0.45 ? 0 : v > 0.02 ? 1 : v > -0.35 ? 2 : 3;
+    if (on < -0.45) continue;
+    if (o < 0.15) { const r = kar(1.9, 3.1, bu) * kar(1.1, 0.75, t); tm[k] += yaprakD(X * 0.7, Y + 1, r * 2.1, Math.atan2(-0.55, X0 * 1.3), 0.62); }
+    else { const r = kar(3, 6.1, o) * kar(1.06, 0.84, t), sx = kar(0.62, 1, Math.max(0, on)), don = q() * 1.05; for (let j = 0; j < 6; j++) { const e = don + j * 1.0472, dx = Math.cos(e) * r * sx, dy = Math.sin(e) * r * 0.94, yol = yaprakD(X, Y, Math.hypot(dx, dy), Math.atan2(dy, dx), 0.34); if (on < 0.25) ar[Math.min(3, k + 1)] += yol; else T[dy < -r * 0.2 && dx > -r * 0.3 ? Math.max(0, k - 1) : k] += yol; } if (on > 0.25 && o > 0.5) g.push([X, Y]); }
+  }
+  const kol = D(`M${y1(-10.500 * kar(0.35, 1, bu))} 0C${y1(-12 * kar(0.4, 1, bu))} ${y1(-H * 0.5 * bu)} -5 ${y1(-H * kar(0.42, 0.98, bu))} 0 ${y1(-H * kar(0.42, 1, bu))}C5 ${y1(-H * kar(0.42, 0.98, bu))} ${y1(12 * kar(0.4, 1, bu))} ${y1(-H * 0.5 * bu)} ${y1(10.500 * kar(0.35, 1, bu))} 0Q0 4 ${y1(-10.500 * kar(0.35, 1, bu))} 0Z`, B.r(karis('#5C9A62', bi[3], ara(c, 0.2, 0.7))), op(0.75 * ara(bu, 0, 0.2)));
+  const r4 = (l, w) => [3, 2, 1, 0].map((i) => D(l[i], B.r(gecis(ys[i], bi[i], w, bi[0])))).join('');
+  return kay(x, y, kol + r4(ar, 1) + r4(tm, c) + r4(T, 1) + K(g.map(([X, Y]) => nk(X, Y)).join(''), B.r('#FFF7D6'), 1.5) + K(g.map(([X, Y]) => nk(X + 0.2, Y + 0.2)).join(''), B.r(bi[3]), 0.6), aci, s);
+}
+// Yeşilden asıl renge açık bir krem üzerinden geçilir; doğrudan karışım griye düşer
+const gecis = (a, z, c, or = '#F6F2E2') => (c < 0.5 ? karis(a, karis(or, z, 0.25), c * 2) : karis(karis(or, z, 0.25), z, c * 2 - 1));
+export function sumbul(B, b) {
+  const t = yatak(B, b), q = ara(b, 0, 1.1), ton = ['#9BD48E', '#5BAE6C', '#3B8D5E', '#22664A'], sg = q >= 0.95 ? '' : `<g ${op(1 - ara(q, 0.55, 0.9))} transform="translate(0 ${y1(kar(-1, 5, q))}) scale(${y1(kar(1, 0.4, q))})">${D('M-10 -4.500C-10.500 2 -4 4.500 0 4.500C4 4.500 10.500 2 10 -4.500C9.500 -11 3.500 -12.500 0.800 -17.500C-2.500 -12.500 -9.500 -11 -10 -4.500Z', B.g(['#C99BC8', '#8F5E98', '#5B3766'], 0.8, 0, 0.2, 1))}${K('M0.300 -16C-4 -10 -7 -6 -5.500 2M0.700 -16C0 -10 -0.500 -5 0 4M1 -16C4.500 -10 7 -6 5.500 2', B.r('#4A2A55'), 0.6, 'opacity=".5"')}${K('M5 -9C7.800 -7 8.400 -4.500 7.800 -1.500', B.r('#F3D8EF'), 1.1, 'opacity=".8"')}${D('M-1.600 -15.500C-1.400 -19 0 -21 0.900 -22C2.200 -20 2.600 -17.500 2.200 -15Z', B.r('#A9D07C'))}</g>`;
+  const Y = [[-2, -12, -48, 5.2, 1.3], [2, 14, -46, 5, 1.6], [-4, -29, -41, 5.4, 0.4], [4, 31, -38, 5.2, 0.7], [-2, -25, -25, 4.6, 2.2], [2, 25, -21, 4.4, 2.6]], yp = Y.map((l) => seritYaprak(B, l[0], l[1], l[2], l[3], b, l[4], ton));
+  const bas = (x, h, s, n, d, aci, bi, w) => { const v0 = ara(b, 2.7 + d, 3.6 + d); if (v0 < 0.03) return ''; const H = kar(10, h, ara(b, 3.2 + d, 6.8)) * v0, X = x * kar(0.5, 1, ara(b, 3, 6.5)); return sap(B, egri(X, -H, 0.1), w, w * 0.9, ['#4F9A5C', '#A9D98A']) + sumbulBasak(B, X, -H, s * kar(0.5, 1, v0), n, b, d, aci, 0, bi); };
+  return t.arka + sg + yp.slice(0, 2).join('') + bas(-21, 27, 0.8, 34, 1.1, -14, SUM[1], 1.9) + bas(22, 23, 0.74, 32, 1.4, 15, SUM[1], 1.8) + bas(0, 40, 1.08, 50, 0, 0, SUM[0], 2.7) + yp.slice(2).join('') + t.on;
+}
+
+/* ---------- Ortanca: dikilen dal, dişli iri yapraklar, yeşilden pembeye ve maviye dönen toplar ---------- */
+const ORT = [['#F2DCFF', '#D3A8F5', '#B07FE2', '#8458C0'], ['#FFE3F1', '#FFB3D9', '#F285BC', '#CE5C98'], ['#DCEBFF', '#A9C8FF', '#7AA2F2', '#4F78CF']];
+function ortancaTop(B, x, y, R, b, d, bi, n, id) { // yarım küre üstünde dört yapraklı çiçekçikler
+  const g = ara(b, 4.1 + d, 7.6), c = ara(b, 4.9 + d * 0.5, 6.3 + d * 0.5), o = ara(b, 5.6 + d * 0.5, 8.1), ys = ['#E3F2B4', '#BADB8E', '#8FBE72', '#669A5C'], r = R * kar(0.3, 1, g), q = rast(n), T = ['', '', '', ''], gz = [''], w = kar(1.5, 3.5, o) * (R / 19); if (g < 0.02) return '';
+  for (let i = 0; i < n; i++) { const a = i * 2.39996 + d, u = Math.sqrt((i + 0.5) / n), X = Math.cos(a) * u * r, Y = Math.sin(a) * u * r * 0.86, v = (X * 0.6 - Y * 0.8) / r + (q() - 0.5) * 0.95, k = v > 0.42 ? 0 : v > -0.05 ? 1 : v > -0.5 ? 2 : 3, e = kar(0.7, 2.5, o) * (R / 19) * kar(1.04, 0.86, u), dn = q() * 1.571; T[k] += [0, 1, 2, 3].map((j) => nk(X + Math.cos(dn + j * 1.571) * e, Y + Math.sin(dn + j * 1.571) * e * 0.92)).join(''); gz[0] += nk(X, Y); }
+  const rk = (i) => gecis(ys[i], bi[i], c, bi[0]), al = D(yuv(0, 0, r * 0.99, r * 0.87), B.g([rk(1), rk(2), rk(3)], 0.8, 0, 0.2, 1));
+  return kay(x, y, al + [3, 2, 1, 0].map((i) => (T[i] ? `<defs><path id="${B.k}${id}${i}" d="${T[i]}" fill="none" stroke-linecap="round" stroke-width="${y1(w * 10) / 10}"/></defs><use href="#${B.k}${id}${i}" x="-0.4" y="0.9" stroke="${B.r(karis(rk(Math.min(3, i + 1)), '#3A2A66', 0.16))}"/><use href="#${B.k}${id}${i}" stroke="${B.r(rk(i))}"/>` : '')).join('') + (o > 0.3 ? K(gz[0], B.r(karis(bi[3], '#FFFFFF', 0.2)), 1.5 * o) + K(gz[0], B.r('#FFF6D0'), 0.8 * o) : ''));
+}
+export function ortanca(B, b) {
+  const t = yatak(B, b), dal = [[0, -66, 0, 0.2], [-29, -46, 0.4, 1.9], [30, -43, 0.7, 2.3]], ton = ['#9FD67F', '#5CAF5C', '#38884F', '#236347']; let sp = '', yA = '', yO = '', cc = '';
+  dal.forEach(([x, y, gec, d], n) => {
+    const g = ara(b, d, d + 4.6), v0 = ara(b, d, d + 0.9); if (v0 < 0.03) return;
+    const p0 = n ? [n === 1 ? -0.8 : 0.8, -9] : [0.4, -14], X = x * kar(0.35, 1, g), Yy = p0[1] + (y - p0[1]) * kar(0.12, 1, g) * v0, p = [p0, [p0[0] + (X - p0[0]) * 0.25, p0[1] + (Yy - p0[1]) * 0.35], [p0[0] + (X - p0[0]) * 0.85, p0[1] + (Yy - p0[1]) * 0.66], [X, Yy]];
+    sp += sap(B, p, kar(0.9, 1.9, g), kar(0.7, 1.3, g), ['#4B8F52', '#9CD07E']);
+    // Karşılıklı yaprak çiftleri; en üstteki çift topun altına yayılır
+    (n ? [[0.45, 19], [0.86, 24]] : [[0.12, 21], [0.46, 26], [0.86, 27]]).forEach(([k, r], j) => { const v = ara(b, d + 0.2 + k * 2, d + 2.6 + k * 2); if (v < 0.03) return; const [X0, Y0] = bez(p, k), sark = kar(-1.25, [0.1, -0.12, 0.18][j] + (n ? 0.12 : 0), v); for (const s of [-1, 1]) { const ic = n && (n === 1 ? s > 0 : s < 0), yy = yaprak(B, X0, Y0, r * v * (ic ? 0.74 : 1), s > 0 ? sark : Math.PI - sark, { en: 0.33, bk: 0.2, dis: 0.09, n: 5, damar: 3, ton, kat: ic ? 0.25 : 0 }); if (j === 0 || ic) yA += yy; else yO += yy; } });
+    const uv = ara(b, d + 0.3, d + 1.2) * (1 - ara(b, 4.2 + gec, 5.2 + gec)); if (uv > 0.05) yO += [-2.1, -1.05, -1.57].map((a) => yaprak(B, X, Yy + 1, 10 * uv, a, { en: 0.32, damar: 0, n: 4, ton })).join('');
+    cc += ortancaTop(B, X, Yy - [15, 11, 10.500][n] * ara(b, 4.1 + gec, 7), [20.500, 16.500, 15.500][n], b, gec * 0.8, ORT[n], [58, 40, 38][n], 'o' + n);
+  });
+  return t.arka + yA + dikilen(B, b, ['#6E5A3E', '#A98E62', '#87704C'], 24) + sp + yO + cc + t.on;
 }

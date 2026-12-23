@@ -1,7 +1,7 @@
 // Bahçedeki türlerin evre adları ve çizimleri: bitkiCiz(tur, bakım) o türün o andaki resmini verir.
 import { boya, kis, lale } from './bahceBitki.js';
-import { papatya, lavanta, aycicegi, gelincik, gul, nergis } from './bahceCicek.js';
-import { kiraz } from './bahceAgac.js';
+import { papatya, lavanta, aycicegi, gelincik, gul, nergis, sumbul, ortanca } from './bahceCicek.js';
+import { kiraz, limon, zeytin, nar, cam } from './bahceAgac.js';
 
 // Evre adı resimde görüneni söyler (kullanıcı kuralı, 23 Aralık); ağaçların son evresi "Erişkin ağaç"
 export const EVRE_ADI = {
@@ -12,9 +12,15 @@ export const EVRE_ADI = {
   gelincik: ['Tohum', 'Filizlendi', 'İlk yapraklar', 'Yapraklandı', 'Eğik tomurcuk', 'Sapı uzadı', 'Kırmızı uç verdi', 'Açılıyor', 'Çiçek açtı'],
   gul: ['Dikilen dal', 'Sürgün verdi', 'İlk yapraklar', 'Yapraklandı', 'Dallandı', 'Tomurcuklandı', 'Pembe uç verdi', 'Açılıyor', 'Çiçek açtı'],
   nergis: ['Soğan', 'Toprağı yardı', 'İlk yapraklar', 'Yapraklandı', 'Küçük tomurcuk', 'Sapı uzadı', 'Tomurcuk sarardı', 'Açılıyor', 'Çiçek açtı'],
+  sumbul: ['Soğan', 'Toprağı yardı', 'İlk yapraklar', 'Yapraklandı', 'Küçük başak', 'Sapı uzadı', 'Başak mavileşti', 'Açılıyor', 'Çiçek açtı'],
+  ortanca: ['Dikilen dal', 'Sürgün verdi', 'İlk yapraklar', 'Yapraklandı', 'Dallandı', 'Yeşil tomurcuk', 'Renk aldı', 'Açılıyor', 'Çiçek açtı'],
   kiraz: ['Çekirdek', 'Çimlendi', 'Fide', 'Küçük fidan', 'Fidan', 'Genç ağaç', 'Tomurcuklandı', 'Çiçekleniyor', 'Erişkin ağaç'],
+  limon: ['Çekirdek', 'Çimlendi', 'Fide', 'Küçük fidan', 'Fidan', 'Genç ağaç', 'Beyaz çiçekli', 'Yeşil limonlu', 'Erişkin ağaç'],
+  zeytin: ['Çekirdek', 'Çimlendi', 'Fide', 'Küçük fidan', 'Fidan', 'Genç ağaç', 'Çiçeklendi', 'Yeşil zeytinli', 'Erişkin ağaç'],
+  nar: ['Nar taneleri', 'Çimlendi', 'Fide', 'Küçük fidan', 'Fidan', 'Genç ağaç', 'Kırmızı çiçekli', 'Küçük narlı', 'Erişkin ağaç'],
+  cam: ['Kozalak', 'Çimlendi', 'Fide', 'Küçük fidan', 'Fidan', 'Genç ağaç', 'Sıklaştı', 'Yeşil kozalaklı', 'Erişkin ağaç'],
 };
-const CIZ = { lale, papatya, lavanta, aycicegi, gelincik, gul, nergis, kiraz };
+const CIZ = { lale, papatya, lavanta, aycicegi, gelincik, gul, nergis, sumbul, ortanca, kiraz, limon, zeytin, nar, cam };
 /** @param {string} tur @param {number} b bakım, 0–8 (ara değer olur) */
 export function bitkiCiz(tur, b, isik = 'gunduz', yatak = true) { const B = boya(isik); B.yatak = yatak; return B.sar(CIZ[tur](B, kis(b, 0, 8))); }
 export const cizilen = (tur) => tur in CIZ;
