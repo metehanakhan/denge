@@ -1266,7 +1266,7 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 /* Bilgi katmanının renkleri: resmin üstünde, temadan bağımsız. Yazı hep koyu plakada (hk-p) ya da renkli şekilde (hk-on);
    kontrast ≥ 4,5 (tools/hikaye-tasma.mjs). */
 .hk-svg text { font-family: inherit; }
-.hk-p { fill: #0e1424; fill-opacity: .86; stroke: #fff; stroke-opacity: .13; } .hk-z { fill: #fff; fill-opacity: .13; } .hk-u { fill: #8f9ab6; }
+.hk-ekran { fill: #11182c; } .hk-p { fill: #0e1424; fill-opacity: .86; stroke: #fff; stroke-opacity: .13; } .hk-z { fill: #fff; fill-opacity: .13; } .hk-u { fill: #8f9ab6; }
 .hk-n { fill: #fff; } .hk-koyu, .hk-on, .hk-on .hk-birim, .hk-on-kagit { fill: #121a2e; } .hk-saat { fill: #0b1020; }
 .hk-v, .hk-y { fill: #ffcf5c; } .hk-i { fill: #6fe0a0; } .hk-m { fill: #ff9a7a; } .hk-s { fill: #82c6ff; } .hk-pr { fill: #cbb0ff; } .hk-k { fill: #f0b27a; } .hk-gece { fill: #a9b4ff; }
 .hk-yog-yesil { fill: #8bc86a; } .hk-yog-sari { fill: #e3d35b; } .hk-yog-turuncu { fill: #fca243; }

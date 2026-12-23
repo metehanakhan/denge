@@ -109,13 +109,25 @@ function buyukSayi(ust, alt = '', { renk = 'v', x = null, y = null, boy = 34, sa
   return `<g ${B(g)}>${plaka(X, Y, w, h, 18)}${sayiYazi(X + w / 2, Y + 14 + b * 0.72, ust, { sinif: tRenk(renk), boy: b })}${alt ? soluk(X + w / 2, Y + h - 13, alt, { boy: sigdir(alt, 13.5, w - 18) }) : ''}</g>`;
 }
 /** Uygulama ekranından bir parça: sahnenin üstünde duran kart. satirlar: [[ad, değer, renk?, tik?]] */
-function arayuz(baslik, satirlar, { dugme = '', y = null, x = 34, w = 284, ust = '', sol = '', ek = null } = {}) {
+function arayuz(baslik, satirlar, { dugme = '', y = null, x = 34, w = 284, ust = '', arama = false, ek = null, ekran = false } = {}) {
   const sh = 36, h = (baslik ? 40 : 12) + satirlar.length * (sh + 6) + (dugme ? 48 : 6), y0 = y ?? ALT - h;
   const s0 = y0 + (baslik ? 40 : 12);
-  return `<g ${B(0.05)}>${plaka(x, y0, w, h, 20)}${baslik ? `${sol}${yazi(x + (sol ? 42 : 18), y0 + 27, baslik, { boy: 16, agirlik: 800, hiza: 'start' })}${ust ? soluk(x + w - 18, y0 + 27, ust, { hiza: 'end', boy: 13.5, agirlik: 700 }) : ''}` : ''}</g>
+  const sol = arama ? `<circle class="hk-cn" cx="${x + 23}" cy="${y0 + 20}" r="6" fill="none" stroke-width="2.6"/><path class="hk-cn" d="M${x + 27.5} ${y0 + 24.5} l5 5" stroke-width="2.6" stroke-linecap="round"/>` : '';
+  return `<g ${B(0.05)}>${ekran ? '' : plaka(x, y0, w, h, 20)}${baslik ? `${sol}${yazi(x + (sol ? 42 : 18), y0 + 27, baslik, { boy: 16, agirlik: 800, hiza: 'start' })}${ust ? soluk(x + w - 18, y0 + 27, ust, { hiza: 'end', boy: 13.5, agirlik: 700 }) : ''}` : ''}</g>
     ${satirlar.map(([a, d, r, t], i) => { const yy = s0 + i * (sh + 6), da = d ? sayiGen(d, 14.5) + 12 : 0, on = r === 'sec';
       return `<g ${B(0.15 + i * 0.12)}>${kutu(x + 10, yy, w - 20, sh, 12, on ? 'hk-v' : 'hk-z')}${t === true ? isaretTik(x + 30, yy + sh / 2, 9) : t === false ? `${oval(x + 30, yy + sh / 2, 8.5, 'hk-cs', ' fill="none" stroke-width="2" stroke-dasharray="3.5 3"')}` : ''}${yazi(x + (t != null ? 48 : 24), yy + 23, a, { sinif: on ? 'hk-on' : 'hk-yazi', boy: sigdir(a, 14.5, w - 48 - (t != null ? 24 : 0) - da), agirlik: 700, hiza: 'start' })}${d ? yazi(x + w - 24, yy + 23, d, { sinif: on ? 'hk-on' : r ? tRenk(r) : 'hk-soluk', boy: sigdir(d, 14.5, 120), agirlik: 700, hiza: 'end' }) : ''}</g>`; }).join('')}
     ${ek ? ek(s0, x, w) : ''}${dugme ? `<g ${B(0.55)}>${kutu(x + 10, y0 + h - 46, w - 20, 36, 18, 'hk-v')}${yazi(x + w / 2, y0 + h - 23, dugme, { sinif: 'hk-on', boy: sigdir(dugme, 15, w - 50), agirlik: 800 })}</g>` : ''}`;
+}
+/** Büyük telefonun ekranı: çerçeve sahnede, içindeki arayüz burada. İçerik kısaysa (y0: üst kenarı) üstü soluk satırlarla dolar. */
+const TELEFON = ['telefon', 'telefon-mutfak', 'telefon-saglik'];
+const ekranYeri = (sahne) => { const a = nokta(sahne, 'a'), b = nokta(sahne, 'b'); return { x: a[0], y: a[1], w: b[0] - a[0] }; };
+function ekranZemin(sahne, y0) {
+  const { x, y, w } = ekranYeri(sahne), bos = []; for (let k = y0 - 38; k > y + 24; k -= 38) bos.push(k);
+  return `<path class="hk-ekran" d="M${x} ${BOY + 40} V${y + 28} a28 28 0 0 1 28 -28 H${x + w - 28} a28 28 0 0 1 28 28 V${BOY + 40} Z"/>${kutu(EN / 2 - 22, y + 9, 44, 7, 3.5, 'hk-z')}${bos.map((k, i) => kutu(x + 10, k, i % 2 ? (w - 20) * 0.62 : w - 20, 30, 12, 'hk-z', ` opacity="${f1(0.5 - i * 0.12)}"`)).join('')}`;
+}
+function telefonda(sahne, baslik, satirlar, o = {}, ek = '') {
+  const { x, w } = ekranYeri(sahne), h = (baslik ? 40 : 12) + satirlar.length * 42 + (o.dugme ? 48 : 6);
+  return T(sahne, `${ekranZemin(sahne, ALT - h)}${arayuz(baslik, satirlar, { ...o, x, w, ekran: true })}${ek}`);
 }
 const dokunus = (x, y, g = 0.8) => `<g ${B(g)}>${oval(x, y, 17, 'hk-cn', ' fill="none" stroke-width="2.5" opacity=".85"')}${oval(x, y, 10, 'hk-n', ' opacity=".45"')}</g>`;
 /** Yatay çubuk satırları: [{ ad, deger, oran, renk, golge }] */
@@ -215,7 +227,7 @@ export function butceCubugu(parca, adet, hedef) {
   return T('yag-olcu', altPanel(112, (y) => `${sayiYazi(x0, y + 34, `${sayi(parca * adet)} kcal`, { sinif: 'hk-t-v', boy: 26, hiza: 'start' })}${yazi(x0 + W, y + 31, `bütçenin %${yuzde}`, { boy: 15, agirlik: 800, hiza: 'end' })}${kutu(x0, y + 50, W, 26, 9, 'hk-z')}
     ${Array.from({ length: adet }, (_, i) => `<rect ${B(0.25 + i * 0.2, 'hk-v')} x="${f1(x0 + i * w)}" y="${f1(y + 50)}" width="${f1(Math.max(5, w - 2))}" height="26" rx="7"/>`).join('')}${soluk(x0, y + 98, `${adet} yemek kaşığı yağ`, { hiza: 'start' })}${soluk(x0 + W, y + 98, `bütçen ${sayi(hedef)} kcal`, { hiza: 'end' })}`));
 }
-export const kayitListesi = (baslik, satirlar) => T('telefon-mutfak', arayuz(baslik, satirlar.map(([a, k]) => [a, `${sayi(k)} kcal`]), { ust: `${sayi(satirlar.reduce((t, [, k]) => t + k, 0))} kcal`, dugme: '+ yemek ekle' }));
+export const kayitListesi = (baslik, satirlar) => telefonda('telefon-mutfak', baslik, satirlar.map(([a, k]) => [a, `${sayi(k)} kcal`]), { ust: `${sayi(satirlar.reduce((t, [, k]) => t + k, 0))} kcal`, dugme: '+ yemek ekle' });
 export const mutfakTartisi = (gram) => T('mutfak-tartisi', cagri(nokta('mutfak-tartisi', 'ekran'), EN / 2, 258, `${gram} g`, 'göz değil, tartı', { renk: 'i', boy: 22 }));
 export const kavanozlar = () => uclu('kavanozlar', ['a', 'b', 'c'], [{ ust: 'nohut' }, { ust: 'fasulye' }, { ust: 'mercimek' }], { boy: 15 });
 export const hazirlikKaplari = () => uclu('hazirlik-kap', ['a', 'b', 'c'], [{ ust: 'tavuk', alt: 'marine' }, { ust: 'yumurta', alt: '6–8 tane' }, { ust: 'sebze', alt: 'doğranmış' }], { boy: 16 });
@@ -418,7 +430,7 @@ export const kontrolListesi = (satirlar) => { const [x0, y0] = nokta('pano', 'a'
 export const donemSeridi = (parcalar) => { const top = parcalar.reduce((t, p) => t + p[1], 0), W = IC - 32;
   return T('bank', altPanel(112, (y) => { let x = SOL + 16, yk = y + 24, d = `M${x} ${yk}`; const ic = parcalar.map(([ad, h, r], i) => { const w = (h / top) * W, s = `<g ${B(0.1 + i * 0.2)}>${kutu(x + 1, y + 66, w - 2, 32, 10, RENK[r])}${yazi(x + w / 2, y + 87, ad, { sinif: 'hk-on', boy: 15, agirlik: 800 })}</g>`; yk += i === 1 ? 0 : 14; x += w; d += ` L${f1(x)} ${yk}`; return s; }).join('');
     return `${cizgi(d, 'n', { uz: 330 })}${soluk(SOL + IC - 16, y + 24, 'kilon', { hiza: 'end' })}${ic}`; })); };
-export const anahtarDugme = (ad, acik = false, alt = '', { sahne = 'bank' } = {}) => T(sahne, altPanel(80, (y) => `${yazi(SOL + 20, y + 35, ad, { boy: 19, agirlik: 800, hiza: 'start' })}${soluk(SOL + 20, y + 57, alt, { hiza: 'start', boy: 13.5 })}<g ${B(0.3)}>${kutu(SOL + IC - 82, y + 22, 64, 36, 18, acik ? 'hk-i' : 'hk-u')}${oval(SOL + IC - (acik ? 36 : 64), y + 40, 14, 'hk-n')}</g>`));
+export const anahtarDugme = (ad, acik = false, alt = '', { sahne = 'bank' } = {}) => T(sahne, (TELEFON.includes(sahne) ? ekranZemin(sahne, ALT - 86) : '') + altPanel(80, (y) => `${yazi(SOL + 20, y + 35, ad, { boy: 19, agirlik: 800, hiza: 'start' })}${soluk(SOL + 20, y + 57, alt, { hiza: 'start', boy: 13.5 })}<g ${B(0.3)}>${kutu(SOL + IC - 82, y + 22, 64, 36, 18, acik ? 'hk-i' : 'hk-u')}${oval(SOL + IC - (acik ? 36 : 64), y + 40, 14, 'hk-n')}</g>`));
 export function hedefDegisim(eski, yeni) {
   return T('hedef', `${siraEtiket([{ x: 88, ust: `${sayi(eski ?? yeni)} kcal`, alt: 'bu hafta' }, { x: 264, ust: `${sayi(yeni)} kcal`, alt: 'gelecek hafta', renk: 'v' }], { boy: 19 })}<g ${B(0.5)}>${oval(EN / 2, ALT - 25, 14, 'hk-v')}<path class="hk-cz" d="M${EN / 2 - 6} ${ALT - 25} h12 m-5 -5 l5 5 l-5 5" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g>`);
 }
@@ -542,7 +554,7 @@ export function kolBandi(buyuk = null, kucuk = null) {
 }
 export function bilekNabiz() { const [x, y] = nokta('nabiz', 'bilek'); return T('nabiz', `<g ${B(0.2)}>${oval(x, y, 13, 'hk-cm', ' fill="none" stroke-width="3"')}${oval(x, y, 22, 'hk-cm', ' fill="none" stroke-width="2" opacity=".55"')}</g>${cagri([x, y], 278, 256, '30 sn × 2', 'atışları say', { renk: 'm', boy: 20 })}${cip(72, 262, 'iki parmak', '', { boy: 16, g: 0.6 })}`); }
 /** Kan tahlili: [[ad, değer|null]] */
-export const tahlilKagidi = (l) => T('tahlil', altPanel(86, (y) => l.slice(0, 4).map(([ad, d], i) => { const x = SOL + 12 + (i % 2) * 155, yy = y + 12 + Math.floor(i / 2) * 34; return `<g ${B(0.15 + i * 0.12)}>${kutu(x, yy, 149, 28, 9, 'hk-z')}${yazi(x + 11, yy + 19, ad, { boy: sigdir(ad, 13.5, d != null ? 88 : 104), agirlik: 700, hiza: 'start' })}${d != null ? yazi(x + 139, yy + 19.5, d, { sinif: 'hk-t-i', boy: 14.5, agirlik: 800, hiza: 'end' }) : oval(x + 134, yy + 14, 6.5, 'hk-cs', ' fill="none" stroke-width="2" stroke-dasharray="3 3"')}</g>`; }).join('')));
+export const tahlilKagidi = (l) => T('tahlil', altPanel(86, (y) => l.slice(0, 4).map(([ad, d], i) => { const x = SOL + 12 + (i % 2) * 155, yy = y + 12 + Math.floor(i / 2) * 34; return `<g ${B(0.15 + i * 0.12)}>${kutu(x, yy, 149, 28, 9, 'hk-z')}${yazi(x + 11, yy + 19, ad, { boy: sigdir(ad, 13.5, d != null ? 88 : 104), agirlik: 700, hiza: 'start' })}${d != null ? yazi(x + 139, yy + 19.5, d, { sinif: 'hk-yazi', boy: 14.5, agirlik: 800, hiza: 'end' }) : oval(x + 134, yy + 14, 6.5, 'hk-cs', ' fill="none" stroke-width="2" stroke-dasharray="3 3"')}</g>`; }).join('')));
 /** Tahlil ayları: 12 ay, işaretli aylar dolu; [[ay, ad]] */
 export function aylarSeridi(l, { sahne = 'doktor' } = {}) {
   const X = (a) => SOL + 22 + a * 25.8, son = Math.max(...l.map(([a]) => a)), ad = l.map(([a, t]) => [Math.min(11, son > 11 ? (a / son) * 11 : a), t]);
@@ -568,8 +580,8 @@ export const ekipman = () => T('ekipman', `${cip(188, 196, 'sandalye', '', { boy
 /** Telefon ayar ekranından bir parça: satirlar açılacak anahtarlar; secim: seçenek listesi (ilk satır seçili) */
 export function ayarlar(satirlar = ['Bildirimler'], { secim = false, sahne = 'telefon' } = {}) {
   const l = secim || satirlar.length >= 3 ? satirlar.map((a, i) => [a, !secim || i === 0]) : [['Depolama', null], ...satirlar.map((a) => [a, true]), ['Mobil veri', null]];
-  const x = 44, w = 264, sh = 38, h = 44 + l.length * (sh + 6) + 8, y0 = ALT - h, hed = l.findIndex(([, v]) => v), yy = (i) => y0 + 42 + i * (sh + 6);
-  return T(sahne, `<g ${B(0.05)}>${plaka(x, y0, w, h, 20)}${yazi(x + 18, y0 + 28, 'Ayarlar › Kiloa', { boy: 15.5, agirlik: 800, hiza: 'start' })}</g>${l.map(([a, v], i) => `<g ${B(0.15 + i * 0.12)}${v == null ? ' opacity=".55"' : ''}>${kutu(x + 10, yy(i), w - 20, sh, 12, 'hk-z')}${secim ? `${oval(x + 30, yy(i) + 19, 8, v ? 'hk-ci' : 'hk-cs', ' fill="none" stroke-width="2.5"')}${v ? oval(x + 30, yy(i) + 19, 4, 'hk-i') : ''}` : ''}${yazi(x + (secim ? 48 : 24), yy(i) + 24, a, { sinif: v ? 'hk-yazi' : 'hk-soluk', boy: 15, agirlik: v ? 750 : 600, hiza: 'start' })}${secim ? '' : v ? `${kutu(x + w - 62, yy(i) + 9, 36, 20, 10, 'hk-i')}${oval(x + w - 36, yy(i) + 19, 7.5, 'hk-n')}` : `<path class="hk-cs" d="M${x + w - 32} ${yy(i) + 13} l6 6 l-6 6" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`}</g>`).join('')}${secim ? '' : dokunus(x + w - 40, yy(hed) + 22)}`);
+  const tel = TELEFON.includes(sahne), { x, w } = tel ? ekranYeri(sahne) : { x: 44, w: 264 }, sh = 38, h = 44 + l.length * (sh + 6) + 8, y0 = ALT - h, hed = l.findIndex(([, v]) => v), yy = (i) => y0 + 42 + i * (sh + 6);
+  return T(sahne, `${tel ? ekranZemin(sahne, y0) : ''}<g ${B(0.05)}>${tel ? '' : plaka(x, y0, w, h, 20)}${yazi(x + 18, y0 + 28, 'Ayarlar › Kiloa', { boy: 15.5, agirlik: 800, hiza: 'start' })}</g>${l.map(([a, v], i) => `<g ${B(0.15 + i * 0.12)}${v == null ? ' opacity=".55"' : ''}>${kutu(x + 10, yy(i), w - 20, sh, 12, 'hk-z')}${secim ? `${oval(x + 30, yy(i) + 19, 8, v ? 'hk-ci' : 'hk-cs', ' fill="none" stroke-width="2.5"')}${v ? oval(x + 30, yy(i) + 19, 4, 'hk-i') : ''}` : ''}${yazi(x + (secim ? 48 : 24), yy(i) + 24, a, { sinif: v ? 'hk-yazi' : 'hk-soluk', boy: 15, agirlik: v ? 750 : 600, hiza: 'start' })}${secim ? '' : v ? `${kutu(x + w - 62, yy(i) + 9, 36, 20, 10, 'hk-i')}${oval(x + w - 36, yy(i) + 19, 7.5, 'hk-n')}` : `<path class="hk-cs" d="M${x + w - 32} ${yy(i) + 13} l6 6 l-6 6" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`}</g>`).join('')}${secim ? '' : dokunus(x + w - 40, yy(hed) + 22)}`);
 }
 /** Saat → köprü → Health Connect → Kiloa; ok sayısı = adım sayısı, numara yok */
 export function zincir(adlar = ['Huawei Health', 'Health Sync', 'Health Connect', 'Kiloa']) {
@@ -580,27 +592,27 @@ export const saatTelefon = (adimS) => { const s = nokta('saat-telefon', 'saat'),
 export function akilliSaat(buyuk, kucuk) { const [x0, y0] = nokta('akilli-saat', 'a'), [x1, y1] = nokta('akilli-saat', 'b'), cx = (x0 + x1) / 2, cy = (y0 + y1) / 2 + 8;
   return T('akilli-saat', `<g ${B(0.2)}>${kutu(x0 + 14, cy - 58, x1 - x0 - 28, 116, 26, 'hk-saat')}<path class="hk-gece" d="M${cx - 4} ${cy - 46} a13 13 0 1 0 12 19 a12 12 0 0 1 -12 -19Z"/>${sayiYazi(cx, cy + 16, buyuk, { sinif: 'hk-t-pr', boy: 34 })}${soluk(cx, cy + 40, kucuk, { boy: 14.5 })}</g>`); }
 const EKRAN = {
-  liste: (o) => ['telefon-mutfak', arayuz('Kahvaltı', o.satirlar.map(([a, d]) => [a, `${d} kcal`]), { dugme: '+ ekle' })],
-  ogunler: () => ['telefon', arayuz('Öğünler', [['Kahvaltı', 'yazıldı', null, true], ['Öğle', 'yazıldı', null, true], ['Akşam', 'yazıldı', null, true]], { dugme: 'Günü tamamla' })],
-  adim: (o) => ['telefon-saglik', arayuz('Sağlık uygulaman', [['Bugünkü adım', o.sayi1 || '—', 'i']], { dugme: 'Kiloa’ya yaz' })],
-  oneri: (o) => ['telefon-mutfak', arayuz('Akşam için', o.satirlar.map(([a, d]) => [a, `${d} kcal`]), { ust: 'bütçene göre' })],
+  liste: (o) => telefonda('telefon-mutfak', 'Kahvaltı', o.satirlar.map(([a, d]) => [a, `${d} kcal`]), { dugme: '+ ekle' }),
+  ogunler: () => telefonda('telefon', 'Öğünler', [['Kahvaltı', 'yazıldı', null, true], ['Öğle', 'yazıldı', null, true], ['Akşam', 'yazıldı', null, true]], { dugme: 'Günü tamamla' }),
+  adim: (o) => telefonda('telefon-saglik', 'Sağlık uygulaman', [['Bugünkü adım', o.sayi1 || '—', 'i']], { dugme: 'Kiloa’ya yaz' }),
+  oneri: (o) => telefonda('telefon-mutfak', 'Akşam için', o.satirlar.map(([a, d]) => [a, `${d} kcal`]), { ust: 'bütçene göre' }),
   hafta: () => ['hafta-sonu', arayuz('Hafta sonu', [['Cumartesi', 'menemen, lahmacun', null, true], ['Pazar', 'mangal', null, true]])],
   form: () => ['tahlil', arayuz('Kan tahlili', [['Açlık şekeri', 'yaz'], ['HbA1c', 'yaz'], ['LDL', 'yaz']])],
-  bildirim: () => ['telefon', arayuz('', [['Tartı zamanı', '08:00', 'v'], ['Öğünü yaz', '13:00', 'v'], ['Su zamanı', '16:00', 'v']])],
-  gecikme: () => ['telefon-mutfak', arayuz('', [['Tartı zamanı', '08:00'], ['40 dakika sonra geldi', '08:40', 'm']])],
+  bildirim: () => telefonda('telefon', '', [['Tartı zamanı', '08:00', 'v'], ['Öğünü yaz', '13:00', 'v'], ['Su zamanı', '16:00', 'v']]),
+  gecikme: () => telefonda('telefon-mutfak', '', [['Tartı zamanı', '08:00'], ['40 dakika sonra geldi', '08:40', 'm']]),
   barkod: () => { const [x, y] = nokta('barkod', 'k'); return ['barkod', `<path ${B(0.1, 'hk-cv')} d="M${x - 40} ${y - 18} v-12 h12 M${x + 28} ${y - 30} h12 v12 M${x + 40} ${y + 26} v12 h-12 M${x - 28} ${y + 38} h-12 v-12" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path ${B(0.4, 'hk-cm')} d="M${x - 36} ${y + 4} h72" stroke-width="3" stroke-linecap="round"/>${cip(nokta('barkod', 't')[0], 266, 'kalorisi geldi', '', { boy: 16, isaret: 'tik', g: 0.7 })}`]; },
   magaza: () => ['saat-telefon', arayuz('Health Sync', [['Saatinin köprüsü', 'deneme süresi']], { dugme: 'Aç' })],
 };
-export function telefonEkran(tur, o = {}) { const [s, ic] = EKRAN[tur]({ satirlar: [], ...o }); return T(s, ic); }
-export const dugmeMock = (ad) => { const h = 40 + 42 + 54, y = ALT - h; return T('telefon', `${arayuz('Bugün', [['Üç öğün', 'yazıldı', null, true]], { dugme: ad })}${dokunus(EN / 2 + 86, y + h - 22)}`); };
+export function telefonEkran(tur, o = {}) { const r = EKRAN[tur]({ satirlar: [], ...o }); return Array.isArray(r) ? T(...r) : r; }
+export const dugmeMock = (ad) => telefonda('telefon', 'Bugün', [['Üç öğün', 'yazıldı', null, true]], { dugme: ad }, dokunus(EN / 2 + 72, ALT - 28));
 export const gorevSatiri = (ad, { sahne = 'hosgeldin' } = {}) => T(sahne, arayuz('Bugünün görevi', [[ad, 'tamam', 'i', true]]));
-export const aramaKutusu = (sorgu, sonuclar, sec = 0) => T('telefon-mutfak', arayuz(sorgu, sonuclar.slice(0, 3).map((s, i) => [s, i === sec ? 'en yakın' : '', i === sec ? 'sec' : null]), { sol: `<circle class="hk-cn" cx="58" cy="${ALT - 166 + 20}" r="6.5" fill="none" stroke-width="2.6"/><path class="hk-cn" d="M63 ${ALT - 166 + 25} l5 5" stroke-width="2.6" stroke-linecap="round"/>` }));
-export const ogunListesi = (dolu = [], { vurgu = null } = {}) => T('telefon-mutfak', arayuz('Bugünkü kaydın', [['kahvalti', 'Kahvaltı'], ['ogle', 'Öğle'], ['aksam', 'Akşam']].map(([id, a]) => { const d = dolu.includes(id); return [a, d ? 'yazıldı' : 'yaz', vurgu === id ? 'sec' : null, d]; })));
+export const aramaKutusu = (sorgu, sonuclar, sec = 0) => telefonda('telefon-mutfak', sorgu, sonuclar.slice(0, 3).map((s, i) => [s, i === sec ? 'en yakın' : '', i === sec ? 'sec' : null]), { arama: true });
+export const ogunListesi = (dolu = [], { vurgu = null } = {}) => telefonda('telefon-mutfak', 'Bugünkü kaydın', [['kahvalti', 'Kahvaltı'], ['ogle', 'Öğle'], ['aksam', 'Akşam']].map(([id, a]) => { const d = dolu.includes(id); return [a, d ? 'yazıldı' : 'yaz', vurgu === id ? 'sec' : null, d]; }));
 export const tabakTelefon = () => T('tabak-telefon', cip(EN / 2, 262, 'Çatalı bırak, telefonu al', '', { boy: 17 }));
-export const hareketEkle = (dk, kcal) => T('telefon-saglik', arayuz('Hareket ekle', [[`Yürüyüş, ${dk} dk`, `≈ ${sayi(kcal)} kcal`, 'i']], { dugme: 'Kaydet' }));
+export const hareketEkle = (dk, kcal) => telefonda('telefon-saglik', 'Hareket ekle', [[`Yürüyüş, ${dk} dk`, `≈ ${sayi(kcal)} kcal`, 'i']], { dugme: 'Kaydet' });
 export const sesListe = (satirlar) => { const x = 128, w = 212; return T('mikrofon', `<g ${B(0.1)}><path class="hk-cv" d="M104 96 a34 34 0 0 1 0 50 M116 84 a52 52 0 0 1 0 74" fill="none" stroke-width="4" stroke-linecap="round"/></g>${arayuz('Duyduğum', satirlar, { x, w, y: 118 })}`); };
 export const kocGorev = (gorev) => T('hosgeldin', arayuz('Bugünün görevi', [[gorev, '', null, false]]));
-export function tamamlandi() { return T('telefon', arayuz('Bugün', [['Günü tamamla', 'tamam', 'i', true]])); }
+export function tamamlandi() { return telefonda('telefon', 'Bugün', [['Günü tamamla', 'tamam', 'i', true]]); }
 /** Bekçi bandı: formülün 0,6–1,5 katı; hesaplanan bandın dışında */
 export function bantDisi(oran = null) {
   const ornek = oran == null, o = ornek ? 0.45 : oran, x0 = SOL + 16, W = IC - 32, x = (v) => x0 + ((kistir(v, 0.2, 2) - 0.2) / 1.8) * W;

@@ -91,30 +91,30 @@ def _(c):
     i, _g = insan(c, lambda i: dur(i, {'L': YAN, 'R': YAN})); n = lambda a: i.nokta(a); zb = n('Neck').z + (.004 if c == 'e' else .012); bel = n('Spine1').z - .01; kar = n('Spine').z - .02; kal = n('L Thigh').z - .035; oda('#4F6F9A', arka=.85, zemin='B98B5E')
     L = [('boyun', zb, .10), ('bel', bel, .20)] + ([('kalca', kal, .22)] if c == 'k' else [('karin', kar - .02, .21)])
     for ad, z, g in L: _h, r = beden_halka(i, z, gen=g); isaret(**{ad: (r, -.02, z)})
-    isaret(tepe=(0, 0, i.en_alt()[:, 2].max()), taban=(0, 0, 0)); saksi((-.95, .35, 0), 2.7, '#EFE6D6'); kamera((.10, 0, 1.12), 3.1, 0, 3, 60, 3, isik_r=1.6, duvar_y=.85)
+    isaret(tepe=(0, 0, i.en_alt()[:, 2].max()), taban=(0, 0, 0)); saksi((-.95, .35, 0), 2.7, '#EFE6D6'); kamera((.10, 0, 1.34 if c == 'e' else 1.27), 3.2, 0, 3, 60, 3, isik_r=1.6, duvar_y=.85)
 
 @sahne('insan-boy', kisi=True)
 def _(c):
     i, _g = insan(c, lambda i: dur(i, {'L': YAN, 'R': YAN})); oda('#3E7A72', arka=.60, zemin='B98B5E'); bel = i.nokta('Spine1').z - .01; _h, r = beden_halka(i, bel, gen=.2); tz = float(i.en_alt()[:, 2].max()); kutu((-.46, .585, .95), (.11, .018, 1.9), ahsap('E0B982', (14, 14, 1.2)), .004)
     for k in range(38): w = .055 if k % 10 == 0 else .040 if k % 5 == 0 else .024; kutu((-.515 + w / 2 + .004, .574, .05 * k + .02), (w, .002, .0045), m_('#3A2A1C'), 0)
-    isaret(tepe=(-.40, .57, tz), taban=(-.40, .57, 0), bel=(r, -.02, bel)); kamera((-.02, 0, .90), 4.1, 0, 3, 62, 4, isik_r=1.7, duvar_y=.60)
+    isaret(tepe=(-.40, .57, tz), taban=(-.40, .57, 0), bel=(r, -.02, bel)); kamera((-.02, 0, 1.08), 4.75, 0, 3, 62, 4, isik_r=1.7, duvar_y=.60)
 
 @sahne('foto-poz', kisi=True)
 def _(c):
     for x, a in ((-.62, 0), (0, 90), (.62, 180)): insan(c, lambda i: dur(i, {'L': {'yon': (2, 6), 'yan': (.18, .12)}, 'R': {'yon': (2, 6), 'yan': (.18, .12)}}), (x, 0, 0), a)
-    oda('#B9A5C9', arka=.85, zemin='C9A57C'); isaret(on=(-.62, -.1, 0), yan=(0, -.1, 0), arka=(.62, -.1, 0)); kamera((0, 0, .93), 4.0, 0, 4, 60, 4, isik_r=1.8, duvar_y=.85)
+    oda('#B9A5C9', arka=.85, zemin='C9A57C'); isaret(on=(-.62, -.1, 0), yan=(0, -.1, 0), arka=(.62, -.1, 0)); kamera((0, 0, 1.11), 4.62, 0, 4, 60, 4, isik_r=1.8, duvar_y=.85)
 
 @sahne('foto-hizala', kisi=True)
 def _(c):
-    insan(c, lambda i: dur(i, {'L': {'yon': (2, 6), 'yan': (.18, .12)}, 'R': {'yon': (2, 6), 'yan': (.18, .12)}})); oda('#D9A28A', arka=.75, zemin='B98B5E'); saksi((-.85, .35, 0), 2.6, '#EFE6D6'); isaret(tepe=(0, 0, 1.82 if c == 'e' else 1.72), taban=(0, 0, 0), sol=(-.36, 0, .9), sag=(.36, 0, .9)); kamera((0, 0, .93), 3.7, 0, 3, 60, 4, isik_r=1.7, duvar_y=.75)
+    insan(c, lambda i: dur(i, {'L': {'yon': (2, 6), 'yan': (.18, .12)}, 'R': {'yon': (2, 6), 'yan': (.18, .12)}})); oda('#D9A28A', arka=.75, zemin='B98B5E'); saksi((-.85, .35, 0), 2.6, '#EFE6D6'); isaret(tepe=(0, 0, 1.82 if c == 'e' else 1.72), taban=(0, 0, 0), sol=(-.36, 0, .9), sag=(.36, 0, .9)); kamera((0, 0, 1.10), 4.55, 0, 3, 60, 4, isik_r=1.7, duvar_y=.75)
 
 @sahne('insan-enerji', kisi=True)
 def _(c):
-    kl = {'hedef': (.215, -.10, 1.0 if c == 'e' else .97), 'dirsek': (1, .5, .1), 'el': ((-.75, -.5, -.4), (-.5, .85, 0)), 'kavra': 14}; i, _g = insan(c, lambda i: dur(i, {'L': {**kl}, 'R': {**kl, 'hedef': (-kl['hedef'][0],) + kl['hedef'][1:]}}, x=.05), (-.40, 0, 0), 8); oda('#D98A4A', arka=.80, zemin='B98B5E'); saksi((-1.15, .35, 0), 2.4, '#EFE6D6'); isaret(o=(.45, 0, 1.1)); kamera((0, 0, 1.18), 2.75, 0, 3, 60, 3, isik_r=1.5, duvar_y=.80)
+    kl = {'hedef': (.215, -.10, 1.0 if c == 'e' else .97), 'dirsek': (1, .5, .1), 'el': ((-.75, -.5, -.4), (-.5, .85, 0)), 'kavra': 14}; i, _g = insan(c, lambda i: dur(i, {'L': {**kl}, 'R': {**kl, 'hedef': (-kl['hedef'][0],) + kl['hedef'][1:]}}, x=.05), (-.40, 0, 0), 8); oda('#D98A4A', arka=.80, zemin='B98B5E'); saksi((-1.15, .35, 0), 2.4, '#EFE6D6'); isaret(o=(.45, 0, 1.1)); kamera((0, 0, 1.41 if c == 'e' else 1.33), 2.75, 0, 3, 60, 3, isik_r=1.5, duvar_y=.80)
 
 @sahne('kas', kisi=True)
 def _(c):
-    om = 1.44 if c == 'e' else 1.36; kl = lambda s: {'hedef': (s * (.36 if c == 'e' else .33), -.10, om + .24), 'dirsek': (1, -.05, -.05), 'el': ((-.35, .1, .9), (-.8, .3, 0)), 'kavra': 80}; i, _g = insan(c, lambda i: dur(i, {'L': kl(1), 'R': kl(-1)}, x=.04)); oda('#3F5E8C', arka=.80, zemin='B98B5E'); isaret(kol=tuple(i.nokta('L UpperArm').lerp(i.nokta('L Forearm'), .5)), bas=(0, 0, 1.8)); kamera((0, 0, 1.36), 2.35, 0, 2, 60, 3, isik_r=1.35, duvar_y=.80)
+    om = 1.44 if c == 'e' else 1.36; kl = lambda s: {'hedef': (s * (.36 if c == 'e' else .33), -.10, om + .24), 'dirsek': (1, -.05, -.05), 'el': ((-.35, .1, .9), (-.8, .3, 0)), 'kavra': 80}; i, _g = insan(c, lambda i: dur(i, {'L': kl(1), 'R': kl(-1)}, x=.04)); oda('#3F5E8C', arka=.80, zemin='B98B5E'); isaret(kol=tuple(i.nokta('L UpperArm').lerp(i.nokta('L Forearm'), .5)), bas=(0, 0, 1.8)); kamera((0, 0, 1.43 if c == 'e' else 1.35), 2.45, 0, 2, 60, 3, isik_r=1.35, duvar_y=.80)
 
 @sahne('ic-bacak', kisi=True)
 def _(c):

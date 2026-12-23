@@ -261,7 +261,7 @@ def kavanoz(konum, fn=None, n=260, r=.036, h=.10, kapak='#C7A06A', tohum=1, olce
 def saklama(konum, en=.15, boy=.11, h=.05, aci=0, renk='#F4EFE6'):
     """Saklama kabı."""
     n = 200; D0 = dis_dik(en, boy, .022, n); H = []
-    for s, z in ((.86, .001), (.93, .006), (1.0, h), (.975, h), (.91, .008), (.86, .005)): H.append([(x * s, y * s, z) for x, y in D0])
+    for s, z in ((.86, .001), (.93, .006), (1.0, h), (.975, h), (.91, .008), (.86, .005)): H.append([(x * s, y * s, z) for x, y in D0[::-1]])
     o = halkalar('sk', [[(0, 0, .001)]] + H + [[(0, 0, .005)]], seramik(renk)); return grup([o], konum, aci)
 
 

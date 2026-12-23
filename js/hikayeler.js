@@ -385,7 +385,7 @@ function gorev(b) {
     gizli: adimlar([['Salatanın yağını yaz', `Salata hafiftir, üstündeki kaşık değil: ~${YAG_KASIK()} kcal.`, C.kasik(`~${YAG_KASIK()} kcal`)], ['Çaydaki şekeri yaz', `Bir küp şeker ~${kup} kcal; çay sayacına işaretle.`, C.cay(2, `${2 * kup} kcal`, '2 küp şeker')],
       ['Ekmeği yaz', `Bir dilim ekmek ~${EKMEK()} kcal. Pişirme yağı ev yemeklerine zaten dahil.`, C.ekmek(2, `${2 * EKMEK()} kcal, 2 dilim`)]], E.yemek()),
     sivi: adimlar([['Bugün bunlar masada yok', 'Kola, meyve suyu ve şekerli çaya bir gün ara.', C.icecekSec([['Kola', `${KOLA()} kcal`], ['Meyve suyu', `${besin('meyve-suyu', 200, 'k')} kcal`], ['Şekerli çay', `${besin('cay-sekerli', 100, 'k')} kcal`]], { cizik: true })],
-      ['Bardağın boş kalmasın', 'Su, soda, ayran, sade çay ya da kahve; zero içecek de olur.', C.icecekSec([['Su', ''], ['Soda', ''], ['Ayran', ''], ['Sade kahve', '']], { sahne: 'icecek-yerine' })], ['Gün sonunda kendisi işaretlenir', '“Günü tamamla” deyince kayıtlarına bakılır.', C.gorevSatiri('Şekerli içecek yok')]]),
+      ['Bardağın boş kalmasın', 'Su, soda, ayran, sade çay ya da kahve; zero içecek de olur.', C.icecekSec([['Su', ''], ['Soda', ''], ['Ayran', ''], ['Kahve', '']], { sahne: 'icecek-yerine' })], ['Gün sonunda kendisi işaretlenir', '“Günü tamamla” deyince kayıtlarına bakılır.', C.gorevSatiri('Şekerli içecek yok')]]),
     cayseker: adimlar([['Her bardağı işaretle', 'Bugün ekranındaki çay sayacına her bardağı ve şekerini işaretle.', C.cay(2)],
       ['İki küpten bire', 'Ortalamanın yarısını hedefle. Geçmiş yoksa iki bardağa en fazla bir küp.', C.cay(1)], [`Ayda ~${ondalik(ayKg)} kg`, `8 çay × 2 şeker ≈ ${sayi(Math.round(gunluk / 10) * 10)} kcal; yarıya indirmek ayda ~${ondalik(ayKg)} kg yağ eder.`, C.denklem([`−${sayi(yarim)} kcal`, 'her gün'], '×', ['30 gün', 'bir ay'], [`≈${ondalik(ayKg)} kg`, 'yağ'], { renk: 'i', sahne: 'seker-yigin' })]]),
     ekmek: adimlar([['Sayıyı baştan söyle', 'Kaç dilim yiyeceğine öğünden önce karar ver.', C.ekmek(2, '2 dilim')], ['Sepeti masadan kaldır', 'Dilimlerini tabağına al; sepet göz önündeyken el gider.', C.ekmekSepeti(3, 3 * EKMEK())],
@@ -424,7 +424,7 @@ function saglikNasil(b) {
       ['Saatin varsa gece o çalışır', 'Saat yatışı yanlış algıladıysa düzeltip kaydet; senin girdiğin geçerli olur.', C.akilliSaat(u ? `${ondalik(u.saat)} sa` : '7 sa', u ? 'son gece' : 'örnek'), 'Örneğin kanepede uyuklamayı uyku sanabilir.'],
       ['Kısa uyku iştahı artırabilir', '6 saatin altındaki uyku ertesi gün iştahını artırabilir.', C.uykuCubuklari(b.uykular, { bant: [7, 9] })]]),
     tahlil: adimlar([['Aile hekiminden iste', 'Açlık şekeri, HbA1c, kolesterol, trigliserit ve ALT.', C.tahlilKagidi([['Açlık şekeri', td(tahlil.aclikSeker)], ['HbA1c', td(tahlil.hba1c)], ['LDL', td(tahlil.ldl)], ['ALT', td(tahlil.alt)]])],
-      ['Başlangıçta ve 3 ayda bir', 'Kilo verdikçe değerlerin nasıl düzeldiğini rakamla görürsün.', C.aylarSeridi([[0, 'başlangıç'], [3, '3. ay'], [6, '6. ay']], { sahne: 'takvim' })],
+      ['Başlangıçta ve 3 ayda bir', 'Kilo verdikçe değerlerin nasıl düzeldiğini rakamla görürsün.', C.aylarSeridi([[0, 'ilk'], [3, '3. ay'], [6, '6. ay']], { sahne: 'takvim' })],
       ['Kâğıttakini buraya taşı', 'Kâğıttaki değerleri gir. Boş bıraktıkların kaydedilmez.', C.telefonEkran('form')]]),
     form: adimlar([['Ayda bir, 5 dakika', 'Tartı yavaşladığında seni bu rakamlar tutar. Yapamadıklarını boş bırak.', C.kronometre(5, 'ayda bir'), 'Daha çok kalkıyor, daha hızlı yürüyor, daha rahat merdiven çıkıyorsun.'],
       ['Otur-kalk ve merdiven', nasil('oturKalk'), C.hareketFotolari([[hareketYolu('otur-kalk', 'webp'), '30 sn otur, kalk'], [hareketYolu('basamak', 'webp'), 'merdiven']]), `Kat: ${nasil('kat').toLocaleLowerCase('tr')}`],
@@ -477,6 +477,21 @@ function bolgeNedenCizim(r, b) {
   const l = b.olcumler.map((o) => o[r.id]).filter((v) => v > 0);
   return C.olcuDegisim(l, { duz: r.id === 'bilek' });
 }
+// Kart başlıkları bölgenin kendi püf noktasını söyler: [yer, duruş, hata, neden]; anlatım metni content.js'teki ölçüm tarifi
+const OLCU_BASLIK = {
+  boyun: ['Boynun en ince yeri', 'Baş dik, gözler karşıda', 'Boğma, yukarı kaçırma', 'Küçük ölçü, büyük ipucu'],
+  omuz: ['Omuzun en geniş yeri', 'Omuzlarını düşür, gevşe', 'Omuz silkme, şerit kayar', 'Kasın yerinde mi, omuz söyler'],
+  gogus: ['Önde meme ucu, arkada kürek altı', 'Nefesin doğal aksın', 'Göğsünü şişirme', 'Sırtın da inceliyor mu?'],
+  kol: ['Omuzla dirseğin tam ortası', 'Kolun sarkık, kasın gevşek', 'Pazu gösterisi yok', 'Antrenmanın izi burada'],
+  onkol: ['Ön kolun en kalın yeri', 'Avuç içi öne baksın', 'Dirseğe de bileğe de kaçma', 'Yavaş değişir, kası anlatır'],
+  bilek: ['Kemik çıkıntısının hemen önü', 'Elin gevşek, bileğin düz', 'Kola doğru kayma', 'Bir kez ölç, yeter'],
+  bel: ['Kaburgayla kalçanın tam ortası', 'Karnını olduğu gibi bırak', 'Göbeğin altına inme', 'Tek ölçü seçeceksen bu'],
+  karin: ['Tam göbek deliğinin üstü', 'Karnın rahat, kasın gevşek', 'Arkaya da bak, eğilmesin', 'Göbek hizası ne anlatır?'],
+  kalca: ['Kalçanın en çıkıntılı yeri', 'Ayakların bitişik olsun', 'Kemik hizası fazla yukarıda', 'Belinin ölçü arkadaşı'],
+  uyluk: ['Kasığın 2–3 cm altı', 'Yükü iki bacağına paylaştır', 'Dizine doğru inme', 'Alt bedenin aynası'],
+  baldir: ['Baldırın en dolgun yeri', 'İki ayağına eşit bas', 'Diz altı erken durak', 'En sabırlı bölge'],
+  icBacak: ['Kitaptan yere dümdüz', 'Çıplak ayak, sırt duvarda', 'Ayakkabı ölçüyü şaşırtır', 'Paçan yere sürtmesin'],
+};
 function bolgeHikayesi(r, b, { eylem = true } = {}) {
   if (r.id === 'pantolonBel') return pantolonBeliKartlari(r, b, { eylem });
   const res = (hal, alt) => (r.giyim ? C.mezura(r.ad.toLocaleLowerCase('tr')) : C.resim(yakin(b.cins, r.id, hal), alt));
@@ -484,12 +499,13 @@ function bolgeHikayesi(r, b, { eylem = true } = {}) {
   const ilk = !r.giyim && bedenKlipVar(r.id, b.cins)
     ? bedenKlipHtml(r.id, { etiket: `${r.ad} nasıl ölçülür`, sinif: 'hk-klip', yedek: yakin(b.cins, r.id, 'dogru') })
     : !r.giyim && KLIPLI.includes(r.id) ? klipHtml(b.cins, r.id, { etiket: `${r.ad} nasıl ölçülür`, sinif: 'hk-klip' }) : res('dogru', `${r.ad} doğru ölçüm`);
-  const k = [{ gorsel: ilk, baslik: `${r.ad}: doğru yer`, metin: r.adimlar[1] || r.adimlar[0] }];
-  k.push({ gorsel: res('dogru', `${r.ad} duruş`), baslik: 'Duruş ve mezura', metin: r.adimlar[0], ...(r.adimlar[2] ? { kucuk: r.adimlar[2] } : {}) });
-  if (r.adimlar[3]) k.push({ gorsel: res('dogru', `${r.ad} ölçüm`), baslik: 'Son adım', metin: r.adimlar[3] });
-  k.push({ gorsel: res('yanlis', `${r.ad} yanlış ölçüm`), baslik: 'Sık yapılan hata', metin: r.hata });
+  const bas = OLCU_BASLIK[r.id];
+  const k = [{ gorsel: ilk, baslik: bas[0], metin: r.adimlar[1] || r.adimlar[0] }];
+  k.push({ gorsel: res('dogru', `${r.ad} duruş`), baslik: bas[1], metin: r.adimlar[0], ...(r.adimlar[2] ? { kucuk: r.adimlar[2] } : {}) });
+  if (r.adimlar[3]) k.push({ gorsel: res('dogru', `${r.ad} ölçüm`), baslik: 'Nefesini ver, sonra oku', metin: r.adimlar[3] });
+  k.push({ gorsel: res('yanlis', `${r.ad} yanlış ölçüm`), seviye: 'dikkat', ust: 'Sık hata', baslik: bas[2], metin: r.hata });
   if (r.id === 'bel' && !r.giyim) k.push({ gorsel: res('yanlis2', 'Karın içe çekilmiş'), baslik: 'Nefesini tutma', metin: 'Karnı içe çekmek ölçüyü olduğundan küçük gösterir. Normal nefes ver, sonra ölç.' });
-  k.push({ gorsel: bolgeNedenCizim(r, b), baslik: 'Neden önemli?', metin: r.neden || r.onem, ...(eylem ? { eylem: E.olcu(`${r.ad} ölç`, r.id) } : {}) });
+  k.push({ gorsel: bolgeNedenCizim(r, b), baslik: bas[3], metin: r.neden || r.onem, ...(eylem ? { eylem: E.olcu(`${r.ad} ölç`, r.id) } : {}) });
   // İç bacak (giyim ölçüsü, manken yok): her kartın kendi çizimi (doğru yer, duruş, hata, neden)
   if (r.id === 'icBacak') k.forEach((c, i) => { c.gorsel = C.icBacakCizim(i); });
   return k.slice(0, 5);
@@ -636,11 +652,11 @@ function rehberler() {
     ] },
     'rehber-bildirim': { ad: 'Hatırlatıcılar', kartlar: [
       { gorsel: C.telefonEkran('bildirim'), baslik: 'Günde üç küçük dokunuş', metin: 'Sabah tartı, öğün kaydı ve su için günde en fazla 3 kısa hatırlatma.' },
-      { gorsel: C.ayarlar(['Bildirimler']), baslik: 'Tek anahtar yeter', metin: 'Ayarlarda Kiloa için bildirimleri aç, gerisi bizde.', eylem: y('Bildirim ayarlarını aç', 'bildirim') },
+      { gorsel: C.ayarlar(['Bildirimler']), baslik: 'Tek anahtar yeter', metin: 'Ayarlarda Kiloa için bildirimleri aç, gerisi bizde.', eylem: y('Ayarları aç', 'bildirim') },
     ] },
     'rehber-kamera': { ad: 'Barkod okuyucu', kartlar: [
       { gorsel: C.telefonEkran('barkod'), baslik: 'Kamerayı barkoda tut', metin: 'Paketli ürünün barkodunu okutunca kalorisi kendiliğinden gelir. Bunun için kamera izni gerekir.' },
-      { gorsel: C.ayarlar(['Kamera'], { sahne: 'barkod' }), baslik: 'Kamera iznini aç', metin: 'Ayarlar › İzinler › Kamera: “Uygulamayı kullanırken izin ver”.', eylem: y('Uygulama ayarlarını aç', 'kamera') },
+      { gorsel: C.ayarlar(['Kamera'], { sahne: 'barkod' }), baslik: 'Kamera iznini aç', metin: 'Ayarlar › İzinler › Kamera: “Uygulamayı kullanırken izin ver”.', eylem: y('Ayarları aç', 'kamera') },
     ] },
     // Z1a sesle yazma (APK): mikrofona ilk dokunuşta. Son kartın "İzin ver" düğmesini js/ses.js ekler (sonEylem).
     'rehber-mikrofon': { ad: 'Sesle yaz', kartlar: [

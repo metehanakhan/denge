@@ -3,12 +3,18 @@ from esya import *
 
 
 def _telefon(duvar, masa, onde, **k):
-    """Ekranı tam karşıdan görünen büyük telefon; ekran köşeleri a, b."""
-    studyo(duvar, masa, arka=.55); telefon((0, 0, .158), 0, 0, boy=.30); kutu((0, .030, .012), (.10, .05, .024), ahsap('8A5A34', (1.2, 14, 14)), .005); onde(); w, h = .30 * .485 / 2, .15; isaret(a=(-w + .004, -.0086, .158 + h - .004), b=(w - .004, -.0086, .158 - h + .004)); kamera((0, 0, .160), .76, 0, 0, 58, 3.6, isik_r=.5)
+    """Ekranı tam karşıdan görünen büyük telefon: gövdesi kartın altından taşar, eşyalar arkadaki masada durur.
+    Ekranın üst köşeleri a, b; ekran içeriğini uygulama çizer."""
+    onceki = set(bpy.data.objects); studyo(duvar, masa, arka=.42)
+    for o in set(bpy.data.objects) - onceki:
+        if o.name != 'duvar': o.location.y += .42 + .035
+    boy = .30; en = boy * .485; gw = en * 352 / 236; gh = gw * 728 / 800; cz = .055; ust = cz + gh / 2 - gh * 58 / 320
+    telefon((0, 0, ust - boy / 2), 0, 0, boy=boy); onde()
+    w = en / 2 - .0035; isaret(a=(-w, -.0086, ust - .0035), b=(w, -.0086, ust - .0035)); kamera((0, 0, cz), gw * 85 / 36, 0, 2, 85, 1.6, isik_r=.42)
 
-sahne('telefon')(lambda: _telefon('#2C6B66', 'ahsap', lambda: (saksi((-.20, .10, 0), .85), ince_belli((.155, .02, 0), olcek=1.2), kup_seker((.13, -.06, 0), 20))))
-sahne('telefon-mutfak')(lambda: _telefon('#C2694A', 'ahsap', lambda: (kase((.165, .03, 0), .058, .042, '#5B8FB9'), [elma((.150, .03, .030), r=.030), elma((.185, .045, .030), ('#7FA83A', '#C9B23A'), .028)], zeytinyagi((-.165, .06, 0)))))
-sahne('telefon-saglik')(lambda: _telefon('#34507E', 'tas', lambda: (akilli_saat((.145, -.02, .034), -24, 68, 1.25), bardak((-.155, .03, 0), 'su', .052))))
+sahne('telefon')(lambda: _telefon('#2C6B66', 'ahsap', lambda: (saksi((-.135, .15, 0), .62), ince_belli((.118, .085, 0), olcek=1.0), kup_seker((.098, .05, 0), 20))))
+sahne('telefon-mutfak')(lambda: _telefon('#C2694A', 'ahsap', lambda: (kase((.130, .10, 0), .050, .036, '#5B8FB9'), [elma((.112, .10, .026), r=.026), elma((.146, .11, .026), ('#7FA83A', '#C9B23A'), .024)], zeytinyagi((-.118, .10, 0)))))
+sahne('telefon-saglik')(lambda: _telefon('#34507E', 'tas', lambda: (akilli_saat((.112, .06, .030), -24, 68, 1.1), bardak((-.112, .08, 0), 'su', .036))))
 
 @sahne('barkod')
 def _():
