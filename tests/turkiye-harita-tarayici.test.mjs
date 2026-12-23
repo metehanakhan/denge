@@ -1,0 +1,51 @@
+// Türkiye turunun gezilen haritası ve ilin hikâyesi, gerçek dokunma olaylarıyla (js/turkiyeGezinti.js, js/turkiyeHikaye.js). Chrome yoksa atlanır.
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { tarayiciAc, bekle } from '../tools/tarayici.mjs';
+import { profilYukle } from '../tools/profiller.mjs';
+const atla = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].filter(Boolean).some((x) => existsSync(x)) ? false : 'Chrome yok';
+let t, js; before(async () => { if (atla) return; t = await tarayiciAc({ genislik: 412, yukseklik: 780, olcek: 1 }); js = t.js; }); after(async () => { await t?.kapat(); });
+const dok = (type, l = []) => t.cdp('Input.dispatchTouchEvent', { type, touchPoints: l.map(([x, y], id) => ({ x, y, id })) });
+const cek = async (a, b, n = 8) => { await dok('touchStart', a); for (let i = 1; i <= n; i++) { await dok('touchMove', a.map((p, j) => [p[0] + ((b[j][0] - p[0]) * i) / n, p[1] + ((b[j][1] - p[1]) * i) / n])); await bekle(16); } await bekle(120); await dok('touchEnd'); await bekle(500); };
+const pin = (k) => js(`const r = document.querySelector('.tt-pin[data-durak="${k}"] span')?.getBoundingClientRect(); return r ? [r.left + r.width / 2, r.top + r.height / 2] : null;`);
+const nokta = () => js("const r = document.querySelector('.tt-gezinti .tt-sen').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2];");
+const olcek = () => js("const s = document.querySelector('.tt-g-zemin.on .tt-h'); return s.viewBox.baseVal.width / s.getBoundingClientRect().width;");
+const dokun = async (p) => { await dok('touchStart', [p]); await bekle(40); await dok('touchEnd'); await bekle(700); };
+const ac = async (ek = '') => { await t.git('/?k=1#/daha'); await profilYukle(js, 'demo', 'koyu');
+  await js(`const { store, anahtar } = await import('/js/store.js'); const r = await import('/js/turkiyeRota.js'); store.guncelle((s) => { delete s.turkiye; s.gunler[anahtar()].adim = 1369; r.yolaCik(s, 'agri', anahtar()); s.turkiye.bekleyen = []; ${ek} }); return 1;`);
+  await t.git(`/?k=${Math.random()}#/daha`); await bekle(500); await js("for (const b of document.querySelectorAll('.sayfa [data-kapat]')) b.click(); await (await import('/js/turkiyeEkran.js')).turkiyeAc(); return 1;"); await bekle(900); };
+
+test('harita her yöne kayar, iki parmakla yakınlaşır, yerine döner; ekran kaymaz, adım gelince bakılan yer korunur', { skip: atla, timeout: 90000 }, async () => {
+  await ac(); const a = await nokta(), u0 = await olcek();
+  assert.equal(await js("return document.querySelector('[data-yerim]').disabled"), true);
+  const kutu = await js("const r = document.querySelector('[data-alan]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2];");
+  assert.ok(Math.abs(a[0] - kutu[0]) < 20 && Math.abs(a[1] - kutu[1]) < 70, `açılışta bulunulan yer ortada: ${a} / ${kutu}`);
+  await cek([[120, 300]], [[260, 370]]); const b = await nokta(); // savrulma yok: sonda bekleniyor
+  assert.ok(b[0] - a[0] > 110 && b[0] - a[0] < 150 && b[1] - a[1] > 50, `${a} > ${b}`);
+  assert.equal(await js("return document.querySelector('.tt-kaydir').scrollTop"), 0); assert.equal(await js("return document.querySelector('[data-yerim]').disabled"), false);
+  assert.equal(await js("return !!document.querySelector('.tt-hk')"), false, 'kaydırma resmi açmaz');
+  await js("const { store, anahtar } = await import('/js/store.js'); store.guncelle((s) => { s.gunler[anahtar()].adim = 2500; }); return 1;"); await bekle(300);
+  const c = await nokta(); assert.ok(Math.hypot(c[0] - b[0], c[1] - b[1]) < 14, 'adım gelince harita başa dönmez');
+  await cek([[170, 300], [240, 340]], [[100, 250], [310, 390]]); assert.ok((await olcek()) < u0 * 0.62, 'iki parmakla yakınlaşma');
+  const kara = () => js("const r = document.querySelector('[data-alan]').getBoundingClientRect(); let n = 0; for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) n += document.elementsFromPoint(r.left + (r.width * i) / 12, r.top + (r.height * j) / 12).some((e) => e.dataset?.il); return n / 121;");
+  for (const [p, q] of [[[340, 420], [60, 160]], [[60, 160], [340, 420]]]) { for (let i = 0; i < 7; i++) await cek([p], [q], 5); assert.ok((await kara()) > 0.12, `köşeye kadar kaydırınca da ülke ekranda kalır: ${await kara()}`); }
+  await js("document.querySelector('[data-yerim]').click(); return 1;"); await bekle(900);
+  const e = await nokta(); assert.ok(Math.hypot(e[0] - a[0], e[1] - a[1]) < 14 && Math.abs((await olcek()) - u0) < 0.05, 'yerine dönüş');
+});
+test('resme dokununca ilin hikâyesi açılır: varılmayan il de; damga vurulmaz; geri tuşu kapatır', { skip: atla, timeout: 90000 }, async () => {
+  await ac(); const once = await js("return JSON.stringify((await import('/js/store.js')).store.get().turkiye)");
+  await dokun(await pin(25)); assert.equal(await js("return document.querySelector('.tt-hk h2').textContent"), 'Erzurum');
+  assert.match(await js("return document.querySelector('.tt-hk-s.acik .bir').textContent"), /km kaldı/);
+  await dokun([340, 400]); assert.equal(await js("return document.querySelector('.tt-hk h2').textContent"), 'Ardahan', 'son resimden sonra yoldaki sıradaki il');
+  await dokun([60, 400]); assert.equal(await js("return document.querySelector('.tt-hk h2').textContent"), 'Erzurum');
+  assert.equal(await js("return JSON.stringify((await import('/js/store.js')).store.get().turkiye)"), once);
+  await js('history.back(); return 1;'); await bekle(600); assert.equal(await js("return !!document.querySelector('.tt-hk')"), false); assert.equal(await js("return !!document.querySelector('.tt-gezinti')"), true);
+});
+test('birden çok yeri olan ilde yerler sırayla geçer; sayfa sayısı kadar çubuk', { skip: atla, timeout: 90000 }, async () => {
+  await ac(); await js("await (await import('/js/turkiyeHikaye.js')).hikayeAc(34); return 1;"); await bekle(1500);
+  const n = await js("return document.querySelectorAll('.tt-hk-serit i').length"); assert.ok(n > 10, `${n}`);
+  const l = []; for (let i = 0; i < 3; i++) { l.push(await js("return document.querySelector('.tt-hk-s.acik h1').textContent")); await dokun([340, 400]); }
+  assert.equal(new Set(l).size, 3, l.join(', ')); assert.equal(await js("return document.querySelector('.tt-hk h2').textContent"), 'İstanbul');
+  assert.equal(await js("const y = document.querySelector('.tt-hk-s.acik .tt-hk-yazi').getBoundingClientRect(); return y.left >= 0 && y.right <= innerWidth && y.bottom <= innerHeight"), true);
+});

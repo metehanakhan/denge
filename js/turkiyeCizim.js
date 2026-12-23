@@ -137,12 +137,14 @@ export function sahneIci(d, { sagda = false } = {}) { // sagda: güneş sağda (
   return `${o}${R(-10, 500, 400, 340, lg(D, [[0, T.alt, 0], [0.3, T.alt, 0.88], [0.55, T.alt, 1], [1, T.alt, 1]]))}<defs>${D.join('')}</defs>`;
 }
 // kesit: 'tam' (varış), 'kart' (yatay kutu), 'yuvarlak' (haritadaki resim), 'dikey' (yol kartı)
-const KESIT = { tam: '0 0 380 824', yuvarlak: '82 296 216 216', dikey: '40 210 300 380' };
+const KESIT = { tam: '0 0 380 824', hikaye: '24 12 332 720', yuvarlak: '82 296 216 216', dikey: '40 210 300 380' };
 // Yatay kart: üst 50 birim sakin gökyüzü kalır (yazı orada); boylu yapılarda kesit yukarıdan başlar
 const KART_UST = { kopru: 318, tuz: 318, sur: 300, gol: 300, ev: 300, amfi: 300, ada: 300, ttas: 298, denizkale: 296, anit: 294, peri: 290, tas: 288, bas: 282, sutun: 282, kapi: 278, kubbe: 270, vapur: 270, kaya: 265, medrese: 263, maden: 262, traverten: 262, kilise: 260, kale: 259, minare: 258, turbe: 245, saat: 240, manastir: 240, kanyon: 240, kule: 226, zirve: 212, selale: 205, cami: 204 };
 const kartKesit = (d) => `0 ${d.plaka === 50 ? 172 : ozel(d)?.ust ?? KART_UST[d.tur] ?? 276} 380 188`;
-export const sahne = (d, kesit = 'tam', sinif = '') => `<svg class="tt-sahne ${sinif}" viewBox="${kesit === 'kart' ? kartKesit(d) : KESIT[kesit]}" preserveAspectRatio="xMidY${kesit === 'kart' ? 'Min' : 'Mid'} slice" aria-hidden="true" focusable="false">${sahneIci(d, { sagda: kesit === 'kart' })}</svg>`;
-export const sahneKesit = (d, x, y, w, h, kesit = 'yuvarlak') => `<svg x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(h)}" viewBox="${KESIT[kesit]}" preserveAspectRatio="xMidYMid slice">${sahneIci(d)}</svg>`;
+// Haritadaki küçük yuvarlak: yapının kendisi kadraja sığsın diye çizim kendi karesini verebilir (daire: [x, y, en])
+const kesitKutusu = (d, kesit) => { const q = kesit === 'yuvarlak' && ozel(d)?.daire; return q ? `${q[0]} ${q[1]} ${q[2]} ${q[2]}` : KESIT[kesit]; };
+export const sahne = (d, kesit = 'tam', sinif = '') => `<svg class="tt-sahne ${sinif}" viewBox="${kesit === 'kart' ? kartKesit(d) : kesitKutusu(d, kesit)}" preserveAspectRatio="xMidY${kesit === 'kart' ? 'Min' : 'Mid'} slice" aria-hidden="true" focusable="false">${sahneIci(d, { sagda: kesit === 'kart' })}</svg>`;
+export const sahneKesit = (d, x, y, w, h, kesit = 'yuvarlak') => `<svg x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(h)}" viewBox="${kesitKutusu(d, kesit)}" preserveAspectRatio="xMidYMid slice">${sahneIci(d)}</svg>`;
 export const altRenk = (d) => (d.tur === 'magara' && !ozel(d) ? '#170F2E' : isik(d).alt);
 
 // ---------- Pasaport damgası: tek renk mürekkep; biçim (yuvarlak, altıgen, kutu, oval) ve küçük simge ile göre

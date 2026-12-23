@@ -59,6 +59,18 @@ test('Türkiye turu: yol bitince fazlası yeni yola yazılır; aynı il ikinci k
   R.yolaCik(s, 'marmara', '2026-12-11'); assert.equal(Math.round(R.turDurumu(s, '2026-12-11').km), 0); assert.ok(!R.bitenYollar(s).has('karadeniz'));
   assert.equal(R.gecilenIller(s).size, 8 + 2 + 1);
 });
+test('Türkiye turu: yarıda yol değişince bugünün adımları yeni yola sayılır; dünküler eski yolda kalır', () => {
+  const s = durum({ '2026-12-10': kmAdim(5), '2026-12-11': 1369 }); R.yolaCik(s, 'kapadokya', '2026-12-10'); R.yolaCik(s, 'agri', '2026-12-11');
+  const d = R.turDurumu(s, '2026-12-11'); assert.ok(Math.abs(d.km - d.bugunKm) < 1e-6 && d.km > 1, `${d.km}`); assert.equal(d.sonraki.k, 29);
+  R.yolaCik(s, 'van', '2026-12-11'); assert.ok(Math.abs(R.turDurumu(s, '2026-12-11').km - d.km) < 1e-6);
+});
+test('Türkiye turu: hikâye sayfaları; varılmayan il açılır ama damgasız görünür', async () => {
+  const { hikayeSayfalari } = await import('../js/turkiyeHikaye.js'), s = durum({ '2026-12-11': 1369 }); R.yolaCik(s, 'agri', '2026-12-11');
+  const once = JSON.stringify(s.turkiye);
+  for (const k of [...Object.keys(IL), 'tuz']) { const l = hikayeSayfalari(s, k, '2026-12-11'); assert.ok(l.length && l.every((p) => p.ad && p.durum && p.d), k); assert.equal(l[0].geldin, k === '24', k); }
+  assert.match(hikayeSayfalari(s, '29', '2026-12-11')[0].durum, /^Gümüşhane'ye ~\d+ km kaldı$/); assert.equal(hikayeSayfalari(s, '24', '2026-12-11')[0].durum, '11.12.2026 tarihinde geldin');
+  assert.ok(hikayeSayfalari(s, '34', '2026-12-11').length > 10); assert.equal(JSON.stringify(s.turkiye), once);
+});
 test('Türkiye turu: yedekten dönüşte tur korunur, tüm veriyi silince gider', () => {
   store.guncelle((s) => { s.profil.kurulum = true; s.gunler['2026-12-10'] = { adim: 5000 }; R.yolaCik(s, 'ege', '2026-12-10'); });
   const y = store.disaAktar(); store.sifirla(); assert.equal(store.get().turkiye, undefined);
@@ -72,7 +84,10 @@ test('Türkiye turu: her durağın manzarası ve damgası çizilir', () => {
 });
 test('Türkiye turu: yerine göre çizilen duraklar ortak yapı çizimini kullanmaz; denizi olmayan ilde deniz yok', () => {
   const govde = (d) => sahne(d).replace(/tt[a-z]\d+/g, '');
-  for (const d of [66, 31, 27, 44].map((k) => IL[k])) { assert.notEqual(govde(d), govde({ ...d, plaka: undefined }), d.ad); assert.doesNotMatch(sahne(d), /M-10 424H390V500H-10Z/, `${d.ad}: deniz çizilmiş`); }
+  for (const d of [66, 31, 27, 44].map((k) => IL[k])) assert.doesNotMatch(sahne(d), /M-10 424H390V500H-10Z/, `${d.ad}: deniz çizilmiş`);
+  const hepsi = [...Object.values(IL), R.EK.tuz]; // 81 il ve Tuz Gölü: hepsinin kendi çizimi var, hiçbiri ötekine eş değil
+  for (const d of hepsi) assert.notEqual(govde(d), govde({ ...d, plaka: undefined, tur: 'kale' }), d.ad);
+  assert.equal(new Set(hepsi.map(govde)).size, 82);
 });
 test('pasaport: 81 il ve Tuz Gölü birer sayfada, birer kez; sayfada en çok altı yer', async () => {
   const { SAYFALAR, damgaSayfasi, sayfaSvg } = await import('../js/turkiyePasaport.js');

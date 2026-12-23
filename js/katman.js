@@ -9,7 +9,7 @@ export const stilEkle = (ad) => (stiller[ad] ??= new Promise((ok) => {
 
 // ---------- Tam ekran katman: geri tuşu, odak, Esc
 const acikKatlar = [];
-export function kat({ ad, sinif = '', ic, sag = '', onKapat, baslik = ad }) {
+export function kat({ ad, sinif = '', ic, sag = '', onKapat, baslik = ad, sonme = 230 }) {
   const once = document.activeElement, el = document.createElement('section');
   el.className = `tt-kat ${sinif}`; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', ad);
   el.innerHTML = `<header class="tt-bas"><button type="button" class="tt-dg" data-tt-geri aria-label="Geri">${ikon('sol')}</button><h2>${esc(baslik)}</h2>${sag || '<span></span>'}</header>${ic}`;
@@ -22,7 +22,7 @@ export function kat({ ad, sinif = '', ic, sag = '', onKapat, baslik = ad }) {
     if (bitti) return; bitti = true;
     birak(gecmisten === true); document.removeEventListener('keydown', tus, true);
     acikKatlar.splice(acikKatlar.indexOf(kayit), 1);
-    el.classList.add('kapaniyor'); setTimeout(() => el.remove(), azHareket() ? 0 : 230);
+    el.classList.add('kapaniyor'); setTimeout(() => el.remove(), azHareket() ? 0 : sonme);
     ustteki?.el.removeAttribute('inert');
     if (!acikKatlar.length && !document.querySelector('.sayfa-arka')) document.body.classList.remove('kilitli');
     onKapat?.(); once?.focus?.({ preventScroll: true });
