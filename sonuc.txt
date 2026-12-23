@@ -1,0 +1,16 @@
+✗ [4 sn] ağ kapalıyken ilk açılış {"apk":true,"surum":"1.20.2","gorus":"width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content","ag":true,"W":393,"H":825,"dolu":182}
+profil yükleniyor
+  profil: 797 ms
+profil yüklendi
+  bos1: 10 ms
+  rota: 813 ms
+  bos2: 56 ms
+  tur: 88 ms
+EKRAN KARTI Mozilla/5.0 (Linux; Android 15; sdk_gphone64_x86_64 Build/AE3A.240806.043; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0.6367.219 Mobile Safari/537.36 | 2.75 | Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+KARE bugun-1 {"sn":"2 1 0 0 0 0 1 1 2 0 0 0 2 0 0 0 1 0 2 0 5 6 6 1","bosluk":[[4983,1240],[4350,8306],[3534,12823],[2133,16357]],"uzun":[[10254,2613],[15131,1287],[9078,1174],[6695,818]]}
+ARTI 1 {"kare":50,"ilk":[71,4738,6621,6988,7005],"enUzun":4667,"tam":"1"}
+KARE bugun-2 {"sn":"3 2 1 0 0 1 0 5 4 5 0 0 1 1","bosluk":[[2950,2763],[2700,9930],[1600,5713],[1283,12630]],"uzun":[[4257,1487],[8202,555],[1074,484],[418,237]]}
+ARTI 2 {"kare":4,"ilk":[1638,2055,7221,7605],"enUzun":5166,"tam":"1"}
+KARE bugun-3 {"sn":"2 3 1 1 0 0 5 5 3 5 3 0 1 2","bosluk":[[3017,3053],[1833,10437],[1400,12270],[750,8437]],"uzun":[[4972,1208],[8410,834],[1211,498],[2132,443]]}
+ARTI 3 {"kare":13,"ilk":[64,264,4931,6648,6664],"enUzun":4667,"tam":"1"}
+hata 0
