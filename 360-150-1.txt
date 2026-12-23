@@ -1,0 +1,9 @@
+(bekliyor) beden-urune-bak-hizli [kutudan-tasan] button.cip "Metin yapıştır" 191–347 / 181–332 dikey 234–251 / 220–266 24px button.cip
+(bekliyor) beden-urune-bak [kutudan-tasan] button.cip "Metin yapıştır" 191–347 / 181–332 dikey 233–251 / 220–266 24px button.cip
+(bekliyor) beden-bul-3 [kutudan-tasan] dd < div.bb-olcu "124,5 cm" 37–150 / 24–123 dikey 1126–1143 / 1083–1162 24px div.bb-olcu
+(bekliyor) beden-bul-3 [kutudan-tasan] dt < div.bb-olcu.tahmini "Pantolon beli" 250–358 / 237–336 dikey 1097–1110 / 1083–1162 18px div.bb-olcu.tahmini
+(bekliyor) beden-bul-3 [kutudan-tasan] dd < div.bb-olcu.tahmini "≈108,5 cm" 250–383 / 237–336 dikey 1126–1143 / 1083–1162 24px div.bb-olcu.tahmini
+(bekliyor) tahlil [kirpilan] small < div.g-deger "değer hedefte" 208–387 / 24–336 dikey 264–284 / 146–480 27px
+(bekliyor) beden-bul-tahmini-pantolon [kutudan-tasan] b < button.bm-marka "4XL (42)" 38–255 / 24–175 dikey 4397–4436 / 4342–4580 54px div.bt-kutu
+(bekliyor) beden-bul-tahmini-pantolon [kutudan-tasan] span < small. "arada" 136–187 / 24–175 dikey 4457–4471 / 4342–4580 20px div.bt-kutu
+(bekliyor) beden-bul-tahmini-pantolon [kutudan-tasan] span.bm-marka-ad "Türkiye genel" 199–344 / 185–336 dikey 5528–5544 / 5508–5751 23px div.bt-kutu
