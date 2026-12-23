@@ -25,20 +25,23 @@ final class Sina: XCTestCase {
   func nokta(_ x: Double, _ y: Double) { ev.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)).tap() }
   func ac(_ yol: String) { XCUIDevice.shared.system.open(URL(string: adres + yol)!); _ = safari.wait(for: .runningForeground, timeout: 10); bekle(3) }
 
-  func testAkis() throws {
+  func testAkis() throws { akis("koyu") }
+  func testAkisAcik() throws { akis("acik") }
+  func akis(_ tema: String) {
     continueAfterFailure = true
-    ac("tools/iphone/tohum.html"); _ = safari.buttons["Önce kayıtlarını kopyala"].firstMatch.waitForExistence(timeout: 150); bekle(8); dokun(safari, ["Önce kayıtlarını kopyala"], 20); bekle(2); cek("safari-kopyalandi")
+    ac("tools/iphone/tohum.html?tema=\(tema)"); _ = safari.buttons["Önce kayıtlarını kopyala"].firstMatch.waitForExistence(timeout: 150); bekle(8); dokun(safari, ["Önce kayıtlarını kopyala"], 20); bekle(2); cek("safari-kopyalandi")
     ekle(resim: true); cek("ana-ekran", ev)
     let simge = ev.icons["Kiloa"].firstMatch
     guard simge.waitForExistence(timeout: 10) else { XCTFail("simge yok"); return }
     simge.tap(); for i in 0..<3 { cek("acilis-\(i)"); usleep(250_000) }
-    bekle(14); cek("uygulama-karsilama", ev)
+    bekle(24); cek("uygulama-karsilama", ev)
     // Ana ekrandaki uygulamanın içi öğe olarak okunamıyor: yere göre dokunulur
-    nokta(0.5, 0.905); bekle(5); cek("uygulama-kayit-getir")
-    nokta(0.5, yapistirY); bekle(2); cek("uygulama-yapistir-izin")
-    nokta(0.5, yapistirY - 0.035); bekle(16); cek("uygulama-bugun")
+    nokta(0.5, 0.905); bekle(9); cek("uygulama-kayit-getir")
+    nokta(0.5, yapistirY); bekle(9); cek("uygulama-yapistir-izin")
+    nokta(0.5, 0.60); bekle(16); cek("uygulama-bugun")
     for (i, x) in [0.3, 0.7, 0.88].enumerated() { nokta(x, 0.93); bekle(4); cek("uygulama-sekme-\(i)") }
     nokta(0.5, 0.92); bekle(3); cek("uygulama-hizli-ekle")
+    nokta(0.5, 0.1); bekle(3); nokta(0.3, 0.93); bekle(12); cek("uygulama-ogunler-son")
   }
   let yapistirY = 0.838
   // Sanal telefon yavaş: her düğme, bir sonraki ekran gelene kadar yeniden denenir
@@ -73,16 +76,12 @@ final class Sina: XCTestCase {
     nokta(0.87, 0.115); bekle(4); cek("uygulama-ics-sonra", ev)
     let takvim = XCUIApplication(bundleIdentifier: "com.apple.mobilecal"); takvim.launch(); bekle(8); cek("takvim-uygulamasi", takvim)
   }
-  // Alttaki boşluk: aynı sayfa altı ayrı kurulumla
-  func testOlcuA() throws { olcu([2]) }
-  func testOlcuB() throws { olcu([6]) }
-  func olcu(_ l: [Int]) {
+  // Alttaki boş şerit: tek kurulumda sırayla çözümler (ac.html ?x=boy), sonra arkaya atılıp dönülür
+  func testBoy() throws {
     continueAfterFailure = true; on = "c"
-    ac("tools/iphone/ac.html?x=olcu&d=\(l[0])"); _ = safari.links["Durağan"].waitForExistence(timeout: 150); bekle(4)
-    for d in l {
-      if d != l[0] { ac("tools/iphone/ac.html?x=olcu&d=\(d)"); bekle(5) }
-      ekle(); if simgeyeDokun("D\(d)") { bekle(16); cek("D\(d)") }
-      safari.activate(); bekle(2)
-    }
+    ac("tools/iphone/ac.html?x=boy"); bekle(30); ac("tools/iphone/ac.html?x=boy&k=2"); bekle(8); ekle()
+    guard simgeyeDokun("Deneme") else { cek("simge-yok"); return }
+    for i in 0..<9 { bekle(6); cek("boy-\(i)") }
+    XCUIDevice.shared.press(.home); bekle(3); _ = simgeyeDokun("Deneme"); bekle(5); cek("boy-donus")
   }
 }
