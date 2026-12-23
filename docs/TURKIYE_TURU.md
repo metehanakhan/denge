@@ -1,0 +1,15 @@
+# Türkiye turu (1.20.3'ten sonraki kurgu)
+
+## Akış
+- İlk açılış: tanıtım (`js/turkiyeTanitim.js`, dört ekran, bir kez; kaldığı ekran `s.turTanitim`, 4: görüldü), sonra başlangıç ili (`js/turkiyeSecim.js`).
+- Kayıt ve hesap: `js/turkiyeTur.js` (`s.turkiye`, sürüm 2). Her günün km'si sayıldığı gün yazılır. 1.20.3'ün tur kaydı taşınmaz, yalnız tur sıfırlanır; öteki veriler aynen kalır.
+- Harita ve gezgin: `js/turkiyeHarita.js`, `js/turkiyeGezinti.js`, `js/turkiyeGezgin.js` (kadına kadın, ötekilere erkek).
+- Günün sözü ve varışa az kala davet: `js/turkiyeSoz.js`, `js/turkiyeDavet.js`. Adım sayılı görev cümlesi yazılmaz.
+- 81 il bitince: `js/turkiyeKutlama.js` (kutlama, madalya, paylaşım kartı). Yazıların hepsi `SOZ` içindedir. Madalya `tur-81` rozetidir; bitmeden hiçbir listede adı geçmez.
+- Paylaşma: `js/paylas.js`; APK'da `native/android/paylas/PaylasPlugin.java` (WebView'da Web Share ve blob indirme yok).
+
+## Birleştirirken bakılacak yer
+`js/turkiyeEkran.js` içindeki `adimKaynagi()` ve `adimYolu()` adım izni ve sayımının ekranlarına bağlanır: `saatEkran.saatBaglaAc`, `sayfalar.adimAc`, `saglikbag` (`hcBagli`, `hcDestek`, `hcSenkron`), `telefonAdim` (`telDestek`, `telSenkron`), `s.telAdim.acik`. Bunların adı değişirse yalnız bu iki işlev değişir.
+
+## Denemek
+`node tools/turkiye-kurgu-cekim.mjs --sec=<sahne>` ekran görüntüsü, `--kutlama=k --saniye=…` kutlamanın kareleri, `--kutlama-olc=4` akıcılık. Testler: `tests/turkiye*.test.mjs`.
