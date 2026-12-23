@@ -1,7 +1,11 @@
 // Türkiye turu: yerine göre tek tek çizilmiş duraklar (kendi çizimimiz, SVG). Ortak yapı çizimleri js/turkiyeCizim.js içinde;
 // burada plakası olan durak o ilin gerçek yerini gösterir. Alanlar: ust = yatay kartın kesit başlangıcı, yakin = ön zeminin yüksekliği,
-// uzaksiz / ortasiz = arkadaki sırtları ya da orta zemini çizme, simge = pasaport damgasının şekli, ciz(T, D, g) = manzara.
-export function durakKur({ kimlik, lg, rg, n1, R, C, P, rastgele, sirt, cam, orman, kemer, mazgal, pencere, kubbe, minare, ev, sutun }) {
+// uzaksiz / ortasiz = arkadaki sırtları ya da orta zemini çizme, simge = pasaport damgasının şekli, renk = ışığın bu yere özel renkleri (mağara gibi), ciz(T, D, g) = manzara.
+import { duraklar1 } from './turkiyeDurak1.js';
+import { duraklar2 } from './turkiyeDurak2.js';
+import { duraklar3 } from './turkiyeDurak3.js';
+export function durakKur(F) {
+  const { kimlik, lg, rg, n1, R, C, P, rastgele, sirt, cam, orman, kemer, mazgal, pencere, kubbe, minare, ev, sutun } = F;
   const cizgi = (d, renk, w = 1.5, op = 1, e = '') => `<path d="${d}" fill="none" stroke="${renk}" stroke-width="${w}" opacity="${op}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
   // Taş ya da kerpiç dizisi: tek yolda sıra ve derz çizgileri
   const derz = (x, y, w, h, a, renk, op = 0.35, k = 0.8, oran = 2) => { let d = ''; const n = Math.round(h / a), b = a * oran; for (let i = 0; i <= n; i++) { const yy = y + (h * i) / n; if (i) d += `M${n1(x)} ${n1(yy)}h${n1(w)}`; if (i < n) for (let xx = x + (i % 2 ? b / 2 : b); xx < x + w - 1; xx += b) d += `M${n1(xx)} ${n1(yy)}v${n1(h / n)}`; } return `<path d="${d}" fill="none" stroke="${renk}" stroke-width="${k}" opacity="${op}"/>`; };
@@ -14,7 +18,11 @@ export function durakKur({ kimlik, lg, rg, n1, R, C, P, rastgele, sirt, cam, orm
   // Açık (sol) ve gölgeli (sağ) yüzü olan taş gövde, sıra derzleriyle
   const govde = (x, y, w, h, T, a = 5) => R(x - w / 2, y - h, w, h, T.tas[0]) + R(x + w * 0.12, y - h, w * 0.38, h, T.tas[1], 0, 'opacity=".5"') + derz(x - w / 2, y - h, w, h, a, T.tas[1], 0.45, 0.7);
 
+  const f = { ...F, cizgi, derz, golge, agac, cali, kisi, lamba, govde };
   return {
+    ...duraklar1(f),
+    ...duraklar2(f),
+    ...duraklar3(f),
     // Yozgat Saat Kulesi: kesme taş, kare, kat kat silmeli kule; üstte dolanan balkon ve çan biçimli ahşap külah
     66: { ust: 184, ciz: (T, D) => {
       const x = 190, y = 486, K = 25, tas = { tas: ['#F6DDA6', '#B98B5A'] };

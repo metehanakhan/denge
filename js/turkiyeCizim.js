@@ -101,14 +101,15 @@ const YAPI = {
 };
 function atliKizak(x, y, T) { return `<g transform="translate(${x} ${y})"><path d="M-6 -12q2 -14 16 -12l12 -1q8 -10 12 -16l6 3q2 10 -6 18l-2 8v12h-4v-11l-16 1v10h-4v-12Z" fill="#5B3A44"/><path d="M-60 0h46q10 0 12 -9M-54 -12h30l4 12h-36Z" fill="#B0483E" stroke="#6B2E34" stroke-width="2"/><path d="M-22 -10L-4 -14" stroke="#6B2E34" stroke-width="1.500"/><circle cx="-40" cy="-22" r="5" fill="#F0C9A8"/><path d="M-48 -12q2 -9 8 -9t9 9Z" fill="#35517F"/></g>`; }
 // Yerine göre tek tek çizilmiş duraklar (js/turkiyeDurak.js): plakası burada olan il ortak yapı çizimini kullanmaz
-const DURAK = durakKur({ kimlik, lg, rg, n1, R, C, P, rastgele, sirt, cam, orman, kemer, mazgal, pencere, kubbe, minare, ev, sutun });
+const DURAK = durakKur({ kimlik, lg, rg, n1, R, C, P, rastgele, sirt, cam, orman, kemer, mazgal, pencere, kubbe, minare, ev, sutun, karZirve, yelkenli, baca });
 const ozel = (d) => DURAK[d.plaka ?? (d.tur === 'tuz' ? 'tuz' : '')];
 // Suyun kıyısında duran yapılar (arka planda deniz ya da göl)
 const SULU = { kule: 1, saat: 1, kilise: 0, ev: 0, sur: 1, minare: 0 };
 
+const isik = (d) => ({ ...(ISIK[d.isik] || ISIK.aksam), ...ozel(d)?.renk });
 /** Bir durağın manzarası: 380 × 824 birim; ufuk 400. Döner: svg içeriği (defs dahil). */
 export function sahneIci(d, { sagda = false } = {}) { // sagda: güneş sağda (kartta sol üstte yazı var)
-  const T = ISIK[d.isik] || ISIK.aksam, D = [], r = rastgele((d.plaka || 99) * 7 + 3), oz = ozel(d), tur = oz ? 'ozel' : d.plaka === 28 || d.plaka === 32 ? 'adacik' : d.tur;
+  const T = isik(d), D = [], r = rastgele((d.plaka || 99) * 7 + 3), oz = ozel(d), tur = oz ? 'ozel' : d.plaka === 28 || d.plaka === 32 ? 'adacik' : d.tur;
   if (tur === 'magara') return `<g>${YAPI.magara(T)}</g>${R(-10, 500, 400, 330, `url(#m${++sira})`)}<defs>${D.join('')}<linearGradient id="m${sira}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7E4450" stop-opacity="0"/><stop offset=".35" stop-color="#241334"/><stop offset="1" stop-color="#170F2E"/></linearGradient></defs>`;
   const yari = r() < 0.5, sol = yari && !sagda, gx = sol ? 96 + r() * 30 : 262 + r() * 30, gy = T.ay ? 190 : 330 + r() * 26;
   let o = R(-10, -10, 400, 850, lg(D, T.gok.map((c, i) => [[0, 0.16, 0.3, 0.42, 0.54][i], c])));
@@ -140,7 +141,7 @@ const KART_UST = { kopru: 318, tuz: 318, sur: 300, gol: 300, ev: 300, amfi: 300,
 const kartKesit = (d) => `0 ${d.plaka === 50 ? 172 : ozel(d)?.ust ?? KART_UST[d.tur] ?? 276} 380 188`;
 export const sahne = (d, kesit = 'tam', sinif = '') => `<svg class="tt-sahne ${sinif}" viewBox="${kesit === 'kart' ? kartKesit(d) : KESIT[kesit]}" preserveAspectRatio="xMidY${kesit === 'kart' ? 'Min' : 'Mid'} slice" aria-hidden="true" focusable="false">${sahneIci(d, { sagda: kesit === 'kart' })}</svg>`;
 export const sahneKesit = (d, x, y, w, h, kesit = 'yuvarlak') => `<svg x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(h)}" viewBox="${KESIT[kesit]}" preserveAspectRatio="xMidYMid slice">${sahneIci(d)}</svg>`;
-export const altRenk = (d) => (d.tur === 'magara' ? '#170F2E' : (ISIK[d.isik] || ISIK.aksam).alt);
+export const altRenk = (d) => (d.tur === 'magara' && !ozel(d) ? '#170F2E' : isik(d).alt);
 
 // ---------- Pasaport damgası: tek renk mürekkep; biçim (yuvarlak, altıgen, kutu, oval) ve küçük simge ile göre
 const G = (s) => s;
