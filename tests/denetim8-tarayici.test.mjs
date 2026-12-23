@@ -196,10 +196,10 @@ test('C22 (Ö TUR 1): zaman seçicide "İlk · Bugün · Hedef" ve kilolar; Hede
   for (let i = 0; i < 50 && !/Hedefteki/.test(et); i++) { await bekle(100); et = await js(`const r = document.querySelector('[data-m3-rozet]'); return r && !r.hidden ? r.textContent : ''`); }
   assert.match(et, /Hedefteki sen, 88 kg/);
 });
-// 119/olcum: özet "2/11 ölçü" ve doluluk çubuğu; ara noktalı tarih kalktı (tarih her satırda ve bölge panelinde)
-test('C23: Ölçülerim özeti "2/11 ölçü"', { skip: atla }, async () => {
+// 119/olcum: özet "2/11" ve doluluk çubuğu; ara noktalı tarih kalktı (tarih her satırda ve bölge panelinde)
+test('C23: Ölçülerim özeti "2/11"', { skip: atla }, async () => {
   await olcumAc('yeni');
-  assert.match(await js(`return document.querySelector('[data-olculer] summary .sag').textContent.trim()`), /^2\/11 ölçü$/);
+  assert.match(await js(`return document.querySelector('[data-olculer] summary .sag').textContent.trim()`), /^2\/11$/);
   assert.ok(await js(`return !!document.querySelector('[data-olculer] summary .os-cubuk i')`), 'doluluk çubuğu');
 });
 // Ö TUR 1 (bulgu 6): tek ana gösterge bel / boy oranı; yağ oranı (hesaptaki tek sayı, C24) ve kütleler "Ayrıntı"da

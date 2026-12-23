@@ -37,10 +37,12 @@ export const SAATLER = [8, 13, 20];
 export const BUTCE_PROFILLERI = { demo: SEKMELER, 'yolculuk-15': ['bugun'], 'tarti-30': ['bugun'] };
 const TUM_SEKME_PROFILLERI = ['demo', 'yeni', 'yolculuk-15'];
 
+// Gün, araç başlarken bir kez alınır: koşu gece yarısını geçerse profil bir gün, ölçüm ertesi gün olmasın (22 Aralık bulutta oldu).
+const BUGUN = (() => { const d = new Date(); return [d.getFullYear(), d.getMonth(), d.getDate()]; })();
 // Sayfa içi sahte Date: bugünün tarihinde, verilen saatten başlayıp gerçek zamanla akar (new Date(), Date.now()).
 // Argümanlı new Date(...) ve Date.UTC / Date.parse değişmez.
 export const saatBetigi = (saat) => `(() => {
-  const Gercek = Date, h = new Gercek(); h.setHours(${Number(saat)}, 0, 0, 0);
+  const Gercek = Date, h = new Gercek(${BUGUN.join(', ')}, ${Number(saat)});
   const fark = h.getTime() - Gercek.now();
   class SahteDate extends Gercek {
     constructor(...a) { if (a.length) super(...a); else super(Gercek.now() + fark); }
@@ -175,7 +177,9 @@ if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/').replace(/
         await profilYukle(t.js, profil);
         const sekmeler = bayrak('sekme') || TUM_SEKME_PROFILLERI.includes(profil) ? SEKME : SEKME.filter((x) => BUTCE_PROFILLERI[profil]?.includes(x));
         for (const sekme of sekmeler) {
-          const r = await sekmeOlc(t, sekme);
+          let r = await sekmeOlc(t, sekme);
+          // Aşım varsa ekran oturduktan sonra bir kez daha ölçülür: gelip geçen bildirim ya da yükleme yazısı ekranın sözü değil
+          if (denetle(r, { profil, genislik: g, sekme, saat }).length) { await bekle(4000); r = await t.js(`return (${sayfaOlcumu.toString()})()`); }
           (tablo[`${saatYaz(saat)} ${profil} ${g} px`] ??= {})[sekme] = `${r.kelime}${r.ipucu.length ? ` (${r.ipucu.length} ipucu)` : ''}`;
           asimlar.push(...denetle(r, { profil, genislik: g, sekme, saat }));
           if (AYRINTI) {
