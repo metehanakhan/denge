@@ -86,7 +86,7 @@ export function tarifAc(duzenle = null, { tarih = null, ogun = null } = {}) {
         <div class="pl-kutular">
           ${veriKutu({ simge: 'tencere', ad: 'Tencerenin tamamı', deger: sayi(h.toplam.k), birim: 'kcal', sinif: 'genis', alt: `${sayi(h.toplamG)} g${h.yaklasik ? ' (çiğ ağırlık)' : ''}, ${t.porsiyon} porsiyon` })}
           ${veriKutu({ simge: 'grafik', ad: '100 g', deger: sayi(h.yuzGram.k), birim: 'kcal', alt: `Protein ${ondalik(h.yuzGram.p)} g` })}
-          ${veriKutu({ simge: 'oruc', ad: 'Yağ ve salçadan', deger: sayi(h.yagKcal), birim: 'kcal', oran: pay / 100, alt: `Toplamın %${pay}'i` })}
+          ${veriKutu({ simge: 'oruc', glif: 'su', ad: 'Yağ ve salçadan', deger: sayi(h.yagKcal), birim: 'kcal', oran: pay / 100, alt: `Toplamın %${pay}'i` })}
           ${veriKutu({ simge: 'su', ad: 'Sodyum', deger: sayi(h.porsiyonDeger.s), birim: 'mg', sinif: 'genis', oran: h.porsiyonDeger.s / 2000, alt: `porsiyonda, günlük hedefin %${sayi((h.porsiyonDeger.s / 2000) * 100)}'i` })}
         </div>
         ${pay >= 40 ? `<div class="pl-sapma oz-oneri rk" style="${renkStili('ampul')}">${simgeGlif('ampul', 32)}<h3>Hafifletme fikri</h3><p>Kalorinin %${pay}'i yağdan. Yarıya indirirsen porsiyon ~${sayi(h.yagKcal / 2 / t.porsiyon)} kcal hafifler.</p></div>` : ''}`;

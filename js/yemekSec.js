@@ -263,7 +263,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
   let sorgu = '';
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Yemek ekle',
-    sinif: 'tam-boy yemek-sayfa',
+    sinif: 'tam-boy yemek-sayfa as as-yemek ye-ana',
     onKapat: () => document.body.classList.remove('sepet-acik'),
     icerik: `
       <div class="ye-ust">
