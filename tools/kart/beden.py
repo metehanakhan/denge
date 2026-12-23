@@ -17,7 +17,7 @@ YAN = {'yon': (4, 10), 'yan': (.34, .30)}
 def _(c):
     e = c == 'e'; i, _g = insan(c, lambda i: otur(i, .46, {'L': {'hedef': (.045, -.165 if e else -.150, 1.02 if e else .97), 'dirsek': (.85, .1, -.7), 'el': ((-1, -.02, .22), (0, 1, 0)), 'kavra': 8}, 'R': {'hedef': (-.24, -.50, .775), 'dirsek': (.8, .3, -.4), 'el': ((-.1, -1, 0), (0, 0, -1)), 'kavra': 10}}, govde=(-2, -2, 0, 2, 4, 6)))
     oda('#C8785A', arka=1.35, zemin='B98B5E'); kutu((0, -.66, .72), (1.7, .72, .035), ahsap('A8743F', (1.2, 14, 14)), .008); uret.sandalye(.03, .46); tabak((.04, -.60, .738), .125); al('borek-kalem', (.36, -.66, .742), .062); tabak((.36, -.66, .7375), .11); tabak((-.40, -.68, .7375), .10); al('kurabiye-un', (-.40, -.68, .745), .055); ince_belli((.22, -.46, .738), olcek=1.2); ince_belli((-.17, -.78, .738), olcek=1.2); saksi((-.95, .85, 0), 2.8, '#EFE6D6'); saksi((1.05, 1.0, 0), 2.3, '#5B8FB9', tohum=5)
-    isaret(bas=(0, -.1, 1.45), agiz=(.10, -.12, 1.28 if e else 1.20)); kamera((.08, -.25, 1.08), 2.35, 12, 8, 62, 2.4, isik_r=1.35, duvar_y=1.35)
+    isaret(bas=(0, -.1, 1.45), agiz=(.10, -.12, 1.28 if e else 1.20)); kamera((.31, -.20, 1.15), 2.40, 12, 8, 62, 2.4, isik_r=1.35, duvar_y=1.35)
 
 
 def _el(c, el, kavra, fn, tuval, uzak=.62, basp=None):
@@ -47,7 +47,7 @@ def _(c):
     i, _g = insan(c, pz); kutu((0, 0, -.06), (14, 14, .1), mal('ot', hx('#8DB36A'), hx('#6E9A52'), 1.2, puruz=.95, kab=[('gurultu', 60, 1)]), 0); kutu((0, 0, -.008), (1.7, 14, .012), mal('yol', hx('#E3CDA8'), hx('#D3B98E'), 5, puruz=.9, kab=[('gurultu', 90, .6)]), .004)
     for x, y, b, t in ((-1.5, 1.3, 2.4, 1), (1.7, 2.3, 2.9, 2), (-2.5, 3.0, 3.1, 3), (2.7, .9, 2.2, 4), (-.4, 4.6, 3.0, 5), (1.0, 4.9, 2.6, 6), (-1.6, -.1, .0, 7)): b and agac((x, y, 0), b, ('#6BA35C', '#7FB05E', '#5E9A66')[t % 3], tohum=t)
     [tepe((x, 9.5, -.3), 5.5, 2.6, k, None, 60, .05, t) for x, k, t in ((-4, '#7FA98C', 1), (3.4, '#94B89A', 2))]; kutu((-11, 10, 5), (60, .1, 24), parlayan('#A9D8EC', .85), 0, (0, 0, rad(48))); [kutu((x, .6, .22), (.05, .05, .45), m_('#F4EFE6'), .01) for x in ()]
-    ISIK['pencere'] = False; ISIK['poz'] = .12; isaret(bas=(0, -.2, 1.55)); kamera((.02, -.05, .96), 3.7, 48, 5, 58, 2.6, isik_r=1.7); g = lamba((-4, -3, 6), (0, 0, .8), 4.2, 0, (1, .88, .70), 'SUN'); g.data.angle = .02
+    ISIK['pencere'] = False; ISIK['poz'] = .12; isaret(bas=(0, -.2, 1.55)); kamera((.02, -.05, 1.11), 4.35, 48, 5, 58, 2.6, isik_r=1.7); g = lamba((-4, -3, 6), (0, 0, .8), 4.2, 0, (1, .88, .70), 'SUN'); g.data.angle = .02
 
 
 @sahne('uyku', kisi=True)
@@ -83,7 +83,7 @@ def _(c):
 
 @sahne('dinlen', kisi=True)
 def _(c):
-    kl = lambda s: {'hedef': (s * .11, -.36, .60), 'dirsek': (.7, .3, -.4), 'el': ((-.25, -1, -.05), (0, 0, -1)), 'kavra': 8}; i, _g = insan(c, lambda i: otur(i, .46, {'L': kl(1), 'R': kl(-1)}, govde=(-6, -4, -2, 0, 2, 2))); oda('#8FB0A2', arka=1.0); uret.sandalye(.03, .46); saat((.62, .985, 1.62), .15, 8, 0); saksi((-.85, .55, 0), 3.0, '#EFE6D6'); kutu((.72, .30, .27), (.42, .38, .54), ahsap('B07B4A', (14, 1.2, 14)), .01); bardak((.72, .22, .54), 'su', .055); isaret(saat=(.62, .98, 1.62)); kamera((.10, -.05, .88), 3.3, 18, 7, 60, 3, isik_r=1.6, duvar_y=1.0)
+    kl = lambda s: {'hedef': (s * .11, -.36, .60), 'dirsek': (.7, .3, -.4), 'el': ((-.25, -1, -.05), (0, 0, -1)), 'kavra': 8}; i, _g = insan(c, lambda i: otur(i, .46, {'L': kl(1), 'R': kl(-1)}, govde=(-6, -4, -2, 0, 2, 2))); oda('#8FB0A2', arka=1.0); uret.sandalye(.03, .46); saat((.62, .985, 1.62), .15, 8, 0); saksi((-.85, .55, 0), 3.0, '#EFE6D6'); kutu((.72, .30, .27), (.42, .38, .54), ahsap('B07B4A', (14, 1.2, 14)), .01); bardak((.72, .22, .54), 'su', .055); isaret(saat=(.62, .98, 1.62)); kamera((.10, -.05, .97), 3.55, 18, 7, 60, 3, isik_r=1.6, duvar_y=1.0)
 
 
 @sahne('insan-olcu', kisi=True)

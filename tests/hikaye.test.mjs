@@ -80,7 +80,7 @@ test('kapsam: her bilgi kartı, her terim, "Nasıl?"ı olan her görev ve her ö
     assert.ok(k, 'bölge ' + r.id);
     if (!r.giyim) assert.ok(k.kartlar.filter((c) => c.gorsel.includes(`yakin/e-${r.id}-`)).length >= 2, r.id + ': 3B manken yakın çekimleri');
   }
-  assert.ok(l['olcu-bel'].kartlar.some((c) => c.baslik === 'Nefesini tutma'));
+  assert.ok(l['olcu-bel'].kartlar.some((c) => c.baslik === 'Göbeğini saklama, nefes ver'));
   for (const id of ['olcum-genel', 'kurulum-hesap', 'hosgeldin', 'neden-plato', 'neden-yagsiz', 'neden-sicrama']) assert.ok(l[id], id);
   assert.ok(l['olcum-genel'].kartlar.every((c) => c.gorsel.includes('<img')), 'Doğru ölçü için: mankenin kendisi');
 });
