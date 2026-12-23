@@ -70,6 +70,10 @@ test('Türkiye turu: ekler doğru', () => {
 test('Türkiye turu: her durağın manzarası ve damgası çizilir', () => {
   for (const [k, d] of [...Object.entries(IL), ['tuz', R.EK.tuz]]) for (const s of [sahne(d), damga(k, d), damga(k, d, { tarih: '23.12.2026' })]) { assert.ok(s.length > 200, d.ad); assert.doesNotMatch(s, /NaN|undefined/, d.ad); }
 });
+test('Türkiye turu: yerine göre çizilen duraklar ortak yapı çizimini kullanmaz; denizi olmayan ilde deniz yok', () => {
+  const govde = (d) => sahne(d).replace(/tt[a-z]\d+/g, '');
+  for (const d of [66, 31, 27, 44].map((k) => IL[k])) { assert.notEqual(govde(d), govde({ ...d, plaka: undefined }), d.ad); assert.doesNotMatch(sahne(d), /M-10 424H390V500H-10Z/, `${d.ad}: deniz çizilmiş`); }
+});
 test('pasaport: 81 il ve Tuz Gölü birer sayfada, birer kez; sayfada en çok altı yer', async () => {
   const { SAYFALAR, damgaSayfasi, sayfaSvg } = await import('../js/turkiyePasaport.js');
   const l = SAYFALAR.flatMap((s) => s.d || []); assert.equal(l.length, 82); assert.equal(new Set(l).size, 82);
