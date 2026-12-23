@@ -115,7 +115,8 @@ export async function kutlamaAc({ bitince = () => {}, ozet = bitisOzeti(store.ge
   }
   let bitti = false, bas = performance.now(), kay = 0;
   if (sakin) { let n = 0; const dur = [10.9, 23]; ciz(dur[0]); k.el.addEventListener('click', (e) => { if (!e.target.closest('button') && !n) { n = 1; ciz(dur[1]); } }); }
-  else { let once = 0, agir = 0; const kare = (z) => { if (bitti || !k.el.isConnected) return; if (once && z - once < 400) { agir = agir * 0.9 + (z - once) * 0.1; if (agir > 27 && O > 0.75) { boyutla(Math.max(0.75, O * 0.7)); agir = 12; } } once = z; ciz((z - bas) / 1000 + kay); requestAnimationFrame(kare); }; // yavaş telefonda tuvalin inceliği düşer, akıcılık kalır requestAnimationFrame((z) => { bas = z; kare(z); }); k.el.addEventListener('click', (e) => { if (e.target.closest('button')) return; const t = (performance.now() - bas) / 1000 + kay, h = BOLUM.find((x) => x > t + 0.05) ?? (t < SON ? SON : 0); if (h) kay += h - t; }); }
+  // Yavaş telefonda tuvalin inceliği düşer, akıcılık kalır
+  else { let once = 0, agir = 0; const kare = (z) => { if (bitti || !k.el.isConnected) return; if (once && z - once < 400) { agir = agir * 0.9 + (z - once) * 0.1; if (agir > 27 && O > 0.75) { boyutla(Math.max(0.75, O * 0.7)); agir = 12; } } once = z; ciz((z - bas) / 1000 + kay); requestAnimationFrame(kare); }; requestAnimationFrame((z) => { bas = z; kare(z); }); k.el.addEventListener('click', (e) => { if (e.target.closest('button')) return; const t = (performance.now() - bas) / 1000 + kay, h = BOLUM.find((x) => x > t + 0.05) ?? (t < SON ? SON : 0); if (h) kay += h - t; }); }
   $('[data-bitir]').addEventListener('click', () => k.kapat()); $('[data-paylas]').addEventListener('click', () => kartPaylas(ozet));
   return Object.assign(k, { ciz });
 }
