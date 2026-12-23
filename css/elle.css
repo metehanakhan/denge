@@ -57,7 +57,7 @@
 .eg-alan i.simdi em { position: absolute; left: 50%; top: 9px; width: 34px; height: 30px; margin-left: -17px; border-radius: 12px; background: repeating-linear-gradient(180deg, transparent 0 8px, rgb(255 255 255 / .95) 8px 11px) 0 0 / 100% 22px no-repeat; }
 .eg-alan u { position: absolute; left: 0; right: 0; bottom: calc(var(--v) * 100%); border-top: 2px dashed rgb(var(--k-metin) / .4); text-decoration: none; pointer-events: none; }
 .eg-alan u span { position: absolute; left: 0; bottom: 4px; font-size: .75rem; font-weight: 600; color: var(--metin-guclu); font-variant-numeric: tabular-nums; }
-.eg-gunler { display: grid; grid-template-columns: repeat(6, 1fr) 2.1fr; gap: 7px; margin-top: 8px; text-align: center; font-size: .75rem; color: var(--metin-2); } .eg-gunler b { font-weight: 700; color: var(--metin-guclu); }
+.eg-gunler { display: grid; grid-template-columns: repeat(6, 1fr) 2.1fr; gap: 7px; margin-top: 8px; text-align: center; font-size: min(.75rem, 4.2vw / var(--yb)); color: var(--metin-2); } .eg-gunler b { font-weight: 700; color: var(--metin-guclu); }
 .eg-hizli { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
 .eg-hap { min-height: 48px; padding: 0 4px; border: 0; border-radius: 18px; background: color-mix(in srgb, var(--k2) 24%, rgb(var(--k-metin) / .06)); color: var(--metin-guclu); font: inherit; font-size: min(.9375rem, 4.2vw / var(--yb)); font-weight: 650; font-variant-numeric: tabular-nums; }
 .eg-hap:active, .eg-hap[aria-pressed="true"] { background: var(--metin-guclu); color: var(--yuzey-dolu); }

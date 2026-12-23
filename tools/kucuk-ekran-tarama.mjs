@@ -7,6 +7,7 @@
 // Her yazı parçası (kayan alanın içindekiler dahil, bütün sayfa) için:
 //   ekran-disi   yazı ekranın yanından çıkıyor             kirpilan     yazının bir kısmı kutusunun kenarında kesiliyor
 //   kutudan-tasan yazı zeminli kutusunun dışına çıkıyor    kisalan-sayi rakam "…" ile kesiliyor
+//   cizim-ustunde yazı, küçük çizimdeki yazıya biniyor
 //   sayfa-yatay  sayfa yana kayıyor                        ust-uste     iki yazı üst üste (tools/ust-uste.mjs OLC)
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -61,6 +62,7 @@ export const tasmaOlc = (secici = '') => `(() => {
   if (document.scrollingElement.scrollWidth > EN + 1) sorun.push({ tur: 'sayfa-yatay', oge: 'sayfa', yazi: '', olcu: document.scrollingElement.scrollWidth + ' > ' + EN });
   const gor = (e) => { if (e.checkVisibility && !e.checkVisibility()) return false; for (let a = e; a && a !== document.documentElement; a = a.parentElement) { const s = getComputedStyle(a); if (s.visibility === 'hidden' || s.display === 'none' || +s.opacity < .05) return false; } return true; };
   const zeminli = (s) => { const al = /rgba?\\(([^)]+)\\)/.exec(s.backgroundColor)?.[1].split(/[ ,/]+/).map(Number); const dolu = s.backgroundColor.startsWith('color(') ? !/\\/ 0\\)/.test(s.backgroundColor) : al && (al.length < 4 || al[3] > .02); return dolu || s.backgroundImage !== 'none' || (parseFloat(s.borderTopWidth) > 0 && parseFloat(s.borderLeftWidth) > 0) || s.boxShadow !== 'none'; };
+  const htmlYazi = [], cizimYazi = [];
   const y = document.createTreeWalker(kok, NodeFilter.SHOW_TEXT);
   for (let n; (n = y.nextNode());) {
     const e = n.parentElement; if (!n.data.trim() || !e || e.closest('.gizli-metin, .sr-only, script, style, option, title, desc, .mb-top, .eg-cark-ic, .ct-rakam, .mb-durum-yazi, .tt-h text') || !gor(e)) continue;
@@ -68,6 +70,7 @@ export const tasmaOlc = (secici = '') => `(() => {
     const svg = e.closest('svg');
     const b = svg ? e.getBoundingClientRect() : { left: Math.min(...q.map((r) => r.left)), right: Math.max(...q.map((r) => r.right)), top: Math.min(...q.map((r) => r.top)), bottom: Math.max(...q.map((r) => r.bottom)) };
     if (b.right - b.left < 2) continue;
+    if (!svg) htmlYazi.push([e, n.data, q]); else if (svg.getBoundingClientRect().width < 90) cizimYazi.push([e, n.data, b]);
     const fs = parseFloat(getComputedStyle(e).fontSize), pay = Math.max(0, Math.min(...q.map((r) => r.height)) - fs) / 2 + fs * .14; // satır kutusundaki boşluk ve harfin üst alt payı
     const ust = b.top + pay, alt = b.bottom - pay, o = (r) => [Math.round(b.left), Math.round(b.right)].join('–') + ' / ' + [Math.round(r.left), Math.round(r.right)].join('–') + ' dikey ' + [Math.round(ust), Math.round(alt)].join('–') + ' / ' + [Math.round(r.top), Math.round(r.bottom)].join('–') + ' ' + fs.toFixed(0) + 'px';
     let kayX = false, kayY = false, kutu = false, son = false;
@@ -88,6 +91,8 @@ export const tasmaOlc = (secici = '') => `(() => {
     }
     if (!son && !kayX && (b.right > EN + 1 || b.left < -1)) ekle('ekran-disi', e, n.data, o({ left: 0, right: EN, top: 0, bottom: 0 }));
   }
+  // Çizimin içindeki yazı (yüzde halkası) komşu yazının üstünde: çizim yazısı ayarla büyümez, yanındaki büyür
+  for (const [e, yazi, b] of cizimYazi) for (const [e2, yazi2, q] of htmlYazi) if (!e2.contains(e) && q.some((r) => Math.min(r.right, b.right) - Math.max(r.left, b.left) > 1.5 && Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top) > 6)) ekle('cizim-ustunde', e2, yazi2 + ' ile ' + yazi, '');
   for (const e of kok.querySelectorAll('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), textarea')) if (e.value && gor(e) && e.getBoundingClientRect().width > 2 && e.scrollWidth > e.clientWidth + 2 && e.tagName === 'INPUT') ekle('kirpilan', e, e.value, e.scrollWidth + ' > ' + e.clientWidth);
   return sorun;
 })()`;
