@@ -142,7 +142,7 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
     const d = besinDeger(besin, n * porsiyonG);
     return `
       <p class="td-kcal"><b>${sayi(d.k)}</b><span>kcal</span></p>
-      <div class="tr-makro">${[['Protein', d.p, 'protein', 4], ['Karb.', d.c, 'ekmek', 4], ['Yağ', d.f, 'oruc', 9]].map(([ad, v, sm, kat], i) => veriKutu({ simge: sm, ad, deger: ondalik(v), birim: 'g', oran: d.k ? (v * kat) / d.k : 0, sinif: i ? '' : 'genis' })).join('')}</div>
+      <div class="tr-makro">${[['Protein', d.p, 'protein', 4], ['Karb.', d.c, 'ekmek', 4], ['Yağ', d.f, 'oruc', 9, 'su']].map(([ad, v, sm, kat, glif], i) => veriKutu({ simge: sm, glif, ad, deger: ondalik(v), birim: 'g', oran: d.k ? (v * kat) / d.k : 0, sinif: i ? '' : 'genis' })).join('')}</div>
       <p class="ba-alt ikincil kucuk">Lif ${ondalik(d.l)} g, sodyum ${sayi(d.s)} mg${besin.yk ? '. Yaklaşık değer: zincirin kendi tablosu değil, benzer tariflerin ortalaması' : `. ${kaynakNotu(besin.id)}`}</p>`;
   };
   const malzemeler = () => {

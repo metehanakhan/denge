@@ -7617,3 +7617,4 @@ button.rk { font: inherit; text-align: left; cursor: pointer; transition: transf
 /* Yemek ekle: büyük yazıda kategori adı bölünmez, menü adı kesilmez */
 .ye-ana .kt-izgara { container-type: inline-size; } .ye-ana .kt-kutu b { font-size: min(.9375rem, 4.2cqi); overflow-wrap: break-word; } .ye-ana .mn-yazi > b { white-space: normal; overflow: visible; text-overflow: clip; }
 .as-foto .foto-surgu .surgu-cizgi::after { content: none; } .as-foto .bolumlu .cip:not([aria-pressed="true"]) { background: none; } .ft-kare[aria-pressed="true"] { outline: 0; } .ft-kare[aria-pressed="true"]::after { content: ''; position: absolute; inset: 0; border: 3px solid var(--metin-guclu); border-radius: 18px; pointer-events: none; }
+@media (max-width: 380px) { .sg-kalp { right: -44px; bottom: -48px; opacity: .4; } }
