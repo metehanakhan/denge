@@ -1,0 +1,17 @@
+porsiyon [ust-uste]  ""9" ile "<I.>""  12x6 @325
+porsiyon [ust-uste]  ""g" ile "<I.>""  6x4 @332
+porsiyon [ust-uste]  ""25,5" ile "<I.>""  41x19 @325
+porsiyon [ust-uste]  ""4,3" ile "<I.>""  29x8 @325
+(bekliyor) beden [kutudan-tasan] b < button.bm-marka "3XL (40)" 38–177 / 24–135 dikey 2839–2865 / 2796–3036 36px div.bt-kutu
+(bekliyor) beden [kutudan-tasan] span < small. "arada" 106–140 / 24–135 dikey 2881–2890 / 2796–3036 13px div.bt-kutu
+(bekliyor) beden-urune-bak-hizli [kutudan-tasan] button.cip "Metin yapıştır" 151–255 / 141–252 dikey 216–228 / 200–246 16px button.cip
+(bekliyor) beden-urune-bak [kutudan-tasan] button.cip "Metin yapıştır" 151–255 / 141–252 dikey 215–227 / 199–245 16px button.cip
+(bekliyor) beden-bul-3 [kutudan-tasan] dd < div.bb-olcu "124,5 cm" 37–112 / 24–96 dikey 851–862 / 819–878 16px div.bb-olcu
+(bekliyor) beden-bul-3 [kutudan-tasan] dt < div.bb-olcu.tahmini "Pantolon beli" 197–268 / 184–256 dikey 831–839 / 819–878 12px div.bb-olcu.tahmini
+(bekliyor) beden-bul-3 [kutudan-tasan] dd < div.bb-olcu.tahmini "≈108,5 cm" 197–285 / 184–256 dikey 851–862 / 819–878 16px div.bb-olcu.tahmini
+(bekliyor) tansiyon [kirpilan] small < div.g-deger "mmHg" 231–285 / 24–256 dikey 204–216 / 124–390 18px
+turkiye [ust-uste]  ""0/5" ile "<svg.ikon>""  6x12 @493
+turkiye-sehir [ust-uste]  ""0/5" ile "<svg.ikon>""  6x12 @493
+hikayem [ust-uste]  ""0/5" ile "<svg.ikon>""  6x12 @493
+ozel-yemek [kirpilan] input.girdi "1 porsiyon" 97 > 90
+bilgi-karti [ust-uste]  ""0/5" ile "<svg.ikon>""  6x12 @493
