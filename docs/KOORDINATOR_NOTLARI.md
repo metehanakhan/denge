@@ -2979,7 +2979,6 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - `.github/workflows/widget.yml` yalnız `claude/widget-**` dallarında koşar: önce ve sonra çekimi, 14 dokunma denemesi, bütün boylarda ve büyük yazı tipinde (1,15 ve 1,3) otomatik taşma ölçümü.
 - Denenmedi: imzalı tam APK (yayın işi derler) ve Samsung One UI başlatıcısı.
 
-
 ## Ayarlar ve saat bağlama (22 Aralık, dal `claude/ayarlar-saat`) (ONAYLANDI: "Girsin", tasarımı görmeden seçme yetkisi verdi; görseller sabah gösterilecek)
 
 - Kullanıcı isteği: ayarlar görsel olarak baştan; saat bağlama adımları, izinler ve yönlendirmeler; saat yoksa telefonun kendi adımı; Huawei saatinden uyku dahil her şey.
@@ -2991,6 +2990,7 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Çekim: `node tools/saat-cekim.mjs <klasör>` (21 hâl, sahte eklenti). Görüntüler: `docs/tasarim/onay/ayarlar-saat/`.
 - Simgeler (kullanıcı: Başlangıç programı ve göze batanlar değişsin, seçim serbest): `js/simgeler.js` sonunda 12 yeni ad; eski adlar duruyor. Kutuda tek başına düz dikey ya da yatay çizgi degradeyle boyanmaz, dolu şekil kullan. Görsel: `docs/tasarim/onay/ayarlar-saat/5-simgeler-once-sonra.jpg`.
 - **Denenmedi:** gerçek telefon, gerçek saat, Health Sync aktarımı, telefonun adım sayacı. Apple Watch bağlanmaz; ekranda böyle yazar.
+
 
 ## Mebran anlatsın (22 Aralık, dal `claude/mebran-anlat`) (ONAY BEKLİYOR; push yok)
 
@@ -3008,15 +3008,14 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Görünür kelime sınırları yükselmedi. Yeni metin: "Bugün tamam", "Kalan kalori" ve "Barkod" kısayolu.
 - Denenmedi: gerçek telefon. Görüntüler 320, 360 ve 412 px ve %130 yazıda tarayıcıda.
 
-## Ayarlar ve saat bağlama (22 Aralık, dal `claude/ayarlar-saat`) (ONAYLANDI: "Girsin", tasarımı görmeden seçme yetkisi verdi; görseller sabah gösterilecek)
+## Elle giriş ekranları (22 Aralık, dal `claude/elle-giris`) (ONAYLANDI: kullanıcı "Bekle, girsin", ilk üç ekrana "Ooo manuel girişler harika olmuş" dedi)
 
-- Kullanıcı isteği: ayarlar görsel olarak baştan; saat bağlama adımları, izinler ve yönlendirmeler; saat yoksa telefonun kendi adımı; Huawei saatinden uyku dahil her şey.
-- Ayarlar: sahne ve araç kutuları `claude/ekran-kalite`'den; bu dal saat kartını (kadranda gerçek adım ve uyku), "Günlük hedeflerin" kutularını, hatırlatmaların gün çizgisini, tema önizlemesini ve yedek kutusunu ekledi. Hiçbir satır kaldırılmadı.
-- Akış `js/saatEkran.js`, marka verisi ve kaynakları `js/saatMarka.js`. "rehber-saat" kartlarının yerine geçti; eski düğmeler aynı kimlikle akışı açar. Yazma izni akışta istenmez, "Bağlantı ayarları"nda açılır.
-- Telefonun adımı: Android 14+ Health Connect kendisi sayar (yalnız adım izni). Eskide `native/android/adim/TelefonAdimPlugin.java` (Recording API, play-services-fitness 21.2.0, Fiziksel aktivite izni). Health Connect o gün adım veriyorsa onunki geçer; toplanmaz.
-- Düzelen kusurlar: öğle uykusu geceyle birleşip aradaki saatler de uyku sayılıyordu; aynı geceyi ya da antrenmanı iki uygulama yazınca iki kez sayılıyordu.
-- Gizlilik sayfası okunan dokuz türü ve telefonun sayacını yazıyor (eskiden yalnız adım ve ağırlık yazıyordu).
-- Çekim: `node tools/saat-cekim.mjs <klasör>` (21 hâl, sahte eklenti). Görüntüler: `docs/tasarim/onay/ayarlar-saat/`.
-- Simgeler (kullanıcı: Başlangıç programı ve göze batanlar değişsin, seçim serbest): `js/simgeler.js` sonunda 12 yeni ad; eski adlar duruyor. Kutuda tek başına düz dikey ya da yatay çizgi degradeyle boyanmaz, dolu şekil kullan. Görsel: `docs/tasarim/onay/ayarlar-saat/5-simgeler-once-sonra.jpg`.
-- **Denenmedi:** gerçek telefon, gerçek saat, Health Sync aktarımı, telefonun adım sayacı. Apple Watch bağlanmaz; ekranda böyle yazar.
-
+- Kullanıcı isteği: saatini ya da Apple Sağlık'ı bağlayamayan elle girsin; her verinin ekranı ayrı ve öteki yeni ekranlar kadar şık olsun.
+- `js/elleGiris.js`: kilo, adım, uyku, su, hareket. `js/elleSaglik.js`: nabız, tansiyon, vücut yağı. `js/elleGir.js`: hepsini açan kutular; dışarıdan `elleAc('uyku')` ya da `elleGirAc()`. Stil `css/elle.css`, hepsi ilk açılışta yüklenir (ilk yükleme büyümez).
+- Kayıt biçimleri değişmedi. Elle girilen değer saatten geleni ezer.
+- Vücut yağı elle seçilmez, ölçülerden hesaplanır (kullanıcı, 23 Aralık): `calc.js` `vucutYagi`, Ölçüm ekranıyla aynı sayı; eksik ölçü istenir, hamilelikte hesap yok. Tartıdan kendiliğinden gelen yüzdeye dokunulmaz.
+- Tansiyon aletin ekranı gibi üç çark (kullanıcı sıvı sütunlarını beğenmedi); altta altı sınıflı ince ölçek.
+- Nabız ve tansiyonda önceki ölçüm yalnız soluk görünür; seçilmeden kaydedilmez. Şüpheli değer bir kez sorulur.
+- Kalp hızı değişkenliği ve gece oksijeni bilerek yok: ilki elle ölçülemez, ikincisi gece ortalamasıdır; gündüz parmak ölçümü yanlış uyarı çıkarırdı.
+- Eski formlar kalktı (`js/sayfalar.js`, `js/saglikEkran.js`); `tartiAc`, `adimAc`, `hareketAc` aynı adla sürüyor. Bugün'de su sayısına dokununca miktar yazılır.
+- Test: `tests/elle-giris-tarayici.test.mjs` (10 deneme). Görüntüler: `docs/tasarim/onay/elle-giris/`. **Denenmedi:** gerçek telefon ve gerçek iPhone.

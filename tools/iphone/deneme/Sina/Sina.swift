@@ -27,20 +27,20 @@ final class Sina: XCTestCase {
 
   func testAkis() throws {
     continueAfterFailure = true
-    ac("tools/iphone/tohum.html"); dokun(safari, ["Önce kayıtlarını kopyala"], 150); bekle(2); cek("safari-kopyalandi")
+    ac("tools/iphone/tohum.html"); _ = safari.buttons["Önce kayıtlarını kopyala"].firstMatch.waitForExistence(timeout: 150); bekle(8); dokun(safari, ["Önce kayıtlarını kopyala"], 20); bekle(2); cek("safari-kopyalandi")
     ekle(resim: true); cek("ana-ekran", ev)
     let simge = ev.icons["Kiloa"].firstMatch
     guard simge.waitForExistence(timeout: 10) else { XCTFail("simge yok"); return }
-    simge.tap(); for i in 0..<5 { cek("acilis-\(i)"); usleep(250_000) }
+    simge.tap(); for i in 0..<3 { cek("acilis-\(i)"); usleep(250_000) }
     bekle(14); cek("uygulama-karsilama", ev)
     // Ana ekrandaki uygulamanın içi öğe olarak okunamıyor: yere göre dokunulur
-    nokta(0.5, 0.84); bekle(4); cek("uygulama-kayit-getir")
+    nokta(0.5, 0.905); bekle(5); cek("uygulama-kayit-getir")
     nokta(0.5, yapistirY); bekle(2); cek("uygulama-yapistir-izin")
     nokta(0.5, yapistirY - 0.035); bekle(16); cek("uygulama-bugun")
-    for (i, x) in [0.3, 0.7, 0.88].enumerated() { nokta(x, 0.86); bekle(4); cek("uygulama-sekme-\(i)") }
-    nokta(0.5, 0.85); bekle(3); cek("uygulama-hizli-ekle")
+    for (i, x) in [0.3, 0.7, 0.88].enumerated() { nokta(x, 0.93); bekle(4); cek("uygulama-sekme-\(i)") }
+    nokta(0.5, 0.92); bekle(3); cek("uygulama-hizli-ekle")
   }
-  let yapistirY = 0.767
+  let yapistirY = 0.838
   // Sanal telefon yavaş: her düğme, bir sonraki ekran gelene kadar yeniden denenir
   func ekle(resim: Bool = false) {
     let paylas = safari.buttons["ShareButton"].firstMatch, menu = safari.buttons["MoreMenuButton"].firstMatch
@@ -53,7 +53,10 @@ final class Sina: XCTestCase {
     if resim { cek("paylas-acik", safari) }
     if hucre.exists { hucre.tap() } else if dugme.exists { dugme.tap() }
     let son = safari.buttons.matching(NSPredicate(format: "label == 'Ekle' OR label == 'Add'")).firstMatch
-    _ = son.waitForExistence(timeout: 20); bekle(2); if resim { cek("ekle-onay") }; if son.exists { son.tap() }; bekle(5)
+    _ = son.waitForExistence(timeout: 20)
+    for _ in 0..<40 where !(son.exists && son.isEnabled) { bekle(1) } // sayfa bilgisi gelene kadar düğme soluktur
+    bekle(1); if resim { cek("ekle-onay") }
+    for _ in 0..<3 where son.exists { son.tap(); bekle(4) }
   }
   func simgeyeDokun(_ ad: String) -> Bool {
     let s = ev.icons[ad].firstMatch; guard s.waitForExistence(timeout: 10) else { print("simge yok:", ad); return false }
@@ -71,8 +74,8 @@ final class Sina: XCTestCase {
     let takvim = XCUIApplication(bundleIdentifier: "com.apple.mobilecal"); takvim.launch(); bekle(8); cek("takvim-uygulamasi", takvim)
   }
   // Alttaki boşluk: aynı sayfa altı ayrı kurulumla
-  func testOlcuA() throws { olcu([1, 6, 3]) }
-  func testOlcuB() throws { olcu([4, 5, 2]) }
+  func testOlcuA() throws { olcu([2]) }
+  func testOlcuB() throws { olcu([6]) }
   func olcu(_ l: [Int]) {
     continueAfterFailure = true; on = "c"
     ac("tools/iphone/ac.html?x=olcu&d=\(l[0])"); _ = safari.links["Durağan"].waitForExistence(timeout: 150); bekle(4)

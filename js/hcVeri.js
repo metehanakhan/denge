@@ -202,7 +202,6 @@ export function yagBirlestir(s, ornekler) {
     const d = Math.round(deger * 10) / 10;
     if (!(d >= 3 && d <= 70)) continue;
     const i = l.findIndex((x) => x.t === t);
-    if (i >= 0 && l[i].kaynak !== 'hc') continue; // elle girilen gün önceliklidir
     const kayit = { t, yuzde: d, kaynak: 'hc', kaynakAd: kaynakAdi(kaynak) };
     if (i >= 0) { if (l[i].yuzde !== d) { l[i] = kayit; n++; } } else { l.push(kayit); n++; }
   }

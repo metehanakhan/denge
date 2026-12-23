@@ -255,7 +255,7 @@ test('C27 (Ö TUR 1): yeni kullanıcıda boş "Ekle" kutusu yok; "Nabız, tansiy
   assert.equal(r.bos, 0);
   assert.match(r.satir, /^Nabız, tansiyon ve uyku ekle/);
   await js(`document.querySelector('[data-saglik-sec]').click(); await new Promise((r) => setTimeout(r, 500));`);
-  assert.deepEqual(await js(`return [...document.querySelectorAll('.sayfa [data-sec]')].map((b) => b.dataset.sec)`), ['nabiz', 'tansiyon', 'uyku']);
+  assert.deepEqual(await js(`return [...document.querySelectorAll('.sayfa [data-elle]')].map((b) => b.dataset.elle)`), ['nabiz', 'tansiyon', 'uyku']);
 });
 // Piksel ölçümleri ürünün yazı tipiyle (Onest) anlamlı; yüklenmemişse (CI'da yedek yazı tipi ~%17 geniş) test atlanır ve nedeni yazılır.
 const onestDurumu = () => js(`return document.fonts.check('400 16px Onest') && document.fonts.check('600 16px Onest') ? '' : [...document.fonts].map((f) => f.family + ':' + f.status).join(', ') || 'yazı tipi yok';`);

@@ -1,11 +1,10 @@
 // Apple Sağlık → Kiloa (web sürümü, iPhone). Web sayfası Sağlık verisini okuyamaz (HealthKit yalnız iPhone uygulamalarına açık);
 // yol: "Kiloa" kestirmesi adım, uyku ve kiloyu metin olarak panoya koyar, kullanıcı burada Yapıştır'a dokunur.
 // Hiçbir şey sunucuya gitmez. Kestirmenin üreteci: tools/iphone/kestirme-uret.py. Saf kısım (coz, geceler) testli.
-import { store, anahtar, gunOku } from './store.js';
+import { store, anahtar } from './store.js';
 import { hcBirlestir } from './saglikbag.js';
 import { uykuBirlestir } from './hcVeri.js';
-import { sayfaAc, bildir, sayi, ondalikSabit, ikon, gecmisOtursun } from './ui.js';
-import { simgeKutusu, SIMGELER } from './simgeler.js';
+import { sayfaAc, bildir, sayi, ondalikSabit, gecmisOtursun } from './ui.js';
 import { stilYukle, adimlar } from './iphone.js';
 
 // Kestirmenin iCloud bağlantısı. Yalnız iPhone'u olan biri üretebilir (docs/IPHONE.md); boşken ayar satırı görünmez.
@@ -90,32 +89,27 @@ export function ornekMetin(bugun = new Date()) { // görüntü ve deneme için
   return m + `K|${g(2, 8)}|${g(2, 8)}|82,4 kg|Sağlık\n`;
 }
 
-// Elle giriş ekranları (yenileri ayrı işte hazırlanıyor; işlev adı değişirse yalnız burası)
-const ELLE = {
-  adim: () => import('./sayfalar.js').then((m) => m.adimAc()),
-  uyku: () => import('./saglikEkran.js').then((m) => m.saglikAc('uyku')),
-  kilo: () => import('./sayfalar.js').then((m) => m.tartiAc()),
-};
+const NEDEN = 'Web sürümü Apple Sağlık’ı okuyamıyor. Oradaki sayıyı buraya yazabilirsin.';
+// Kestirme bağlantısı hazır değilken ekran, bütün verilerin elle giriş kutularıdır (js/elleGir.js)
+async function elleAc() {
+  await (await import('./elleGir.js')).elleGirAc({ baslik: 'Apple Sağlık' });
+  [...document.querySelectorAll('[data-eg-merkez]')].at(-1)?.insertAdjacentHTML('beforebegin', `<p class="ip-neden">${NEDEN}</p>`);
+}
 export async function appleSaglikAc({ metin = null } = {}) {
   await stilYukle();
+  if (!KESTIRME.url && !metin) { await elleAc(); return; }
   const { sayfa, kapat } = sayfaAc({ baslik: 'Apple Sağlık', sinif: 'ip-sayfa', icerik: '<div class="yigin" data-ip-ic></div>' });
   const ic = sayfa.querySelector('[data-ip-ic]');
   let veri = null;
   // Web'den Apple Sağlık okunamaz: elle giriş önde, kestirmeyle yapıştırma (bağlantısı hazırsa) ikinci yol
   const giris = () => {
-    const s = store.get(), g = gunOku(anahtar()), u = s.saglikVeri?.uyku?.at(-1), k = s.tarti.at(-1);
-    const satir = (id, simge, ad, deger) => `<button class="liste-ogesi" data-ip-elle="${id}">${simgeKutusu(simge, 40)}<span class="esnek"><b>${ad}</b><span>${deger}</span></span>${ikon('sag', 'k')}</button>`;
-    ic.innerHTML = `<p class="ip-neden">Web sürümü Apple Sağlık’ı okuyamıyor. Oradaki sayıyı buraya yazabilirsin.</p>
-      <div class="kart ip-elle"><div class="liste">
-        ${satir('adim', 'adim', 'Adım', g?.adim ? `Bugün ${sayi(g.adim)}` : 'Bugün yazılmadı')}
-        ${satir('uyku', SIMGELER.uyku ? 'uyku' : 'oruc', 'Uyku', u?.t === anahtar() ? `Bu gece ${ondalikSabit(u.saat)} saat` : 'Bu gece yazılmadı')}
-        ${satir('kilo', 'kilo', 'Kilo', k ? `Son tartı ${ondalikSabit(k.kg)} kg` : 'Tartı yok')}
-      </div></div>
-      ${KESTIRME.url ? `<p class="bolum-baslik">Kestirmeyle toplu al</p>
+    ic.innerHTML = `<p class="ip-neden">${NEDEN}</p>
+      <button class="dugme tam" data-ip-elle>Elle gir</button>
+      <p class="bolum-baslik">Kestirmeyle toplu al</p>
       ${adimlar([['ekle', '<b>Kiloa kestirmesini</b> bir kez ekle'], ['onay', 'Verini getir, sorunca <b>Her Zaman İzin Ver</b>’e dokun'], ['kopya', 'Kiloa’ya dön ve yapıştır']])}
       <a class="dugme ikincil-d tam" href="${KESTIRME.url}" target="_blank" rel="noopener">Kestirmeyi ekle</a>
       <a class="dugme ikincil-d tam" href="shortcuts://run-shortcut?name=${encodeURIComponent(KESTIRME.ad)}">Verimi getir</a>
-      <button class="dugme tam" data-ip-yapistir>Yapıştır</button>` : ''}`;
+      <button class="dugme ikincil-d tam" data-ip-yapistir>Yapıştır</button>`;
   };
   const goster = (m) => {
     const v = coz(m), g = geceler(v.uyku);
@@ -129,11 +123,9 @@ export async function appleSaglikAc({ metin = null } = {}) {
       <p class="ip-dip">${[v.adim.length && `${v.adim.length} gün adım`, g.length && `${g.length} gece uyku`, v.kilo.length && `${v.kilo.length} tartı`].filter(Boolean).join(', ')}. Elle yazdıkların değişmez.</p>
       <button class="dugme tam" data-ip-aktar>Kiloa’ya ekle</button>`;
   };
-  giris();
-  if (metin) goster(metin);
+  if (metin) goster(metin); else giris();
   sayfa.addEventListener('click', async (e) => {
-    const elle = e.target.closest('[data-ip-elle]')?.dataset.ipElle;
-    if (elle) { kapat(); await gecmisOtursun(); ELLE[elle](); return; }
+    if (e.target.closest('[data-ip-elle]')) { kapat(); await gecmisOtursun(); elleAc(); return; }
     if (e.target.closest('[data-ip-yapistir]')) { const m = await navigator.clipboard.readText().catch(() => null); if (m == null) bildir('Yapıştırma izni verilmedi'); else goster(m); }
     if (e.target.closest('[data-ip-aktar]') && veri) { let n = 0; store.guncelle((s) => { n = aktar(s, veri); }); kapat(); bildir(n ? 'Sağlık verin eklendi' : 'Yeni veri yok, hepsi güncel'); }
   });
