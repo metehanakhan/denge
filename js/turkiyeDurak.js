@@ -9,6 +9,7 @@ import { duraklar4 } from './turkiyeDurak4.js';
 import { duraklar5 } from './turkiyeDurak5.js';
 import { duraklar6 } from './turkiyeDurak6.js';
 import { duraklar7 } from './turkiyeDurak7.js';
+import { duraklar8 } from './turkiyeDurak8.js';
 export function durakKur(F) {
   const { kimlik, lg, rg, n1, R, C, P, rastgele, sirt, cam, orman, kemer, mazgal, pencere, kubbe, minare, ev, sutun } = F;
   const cizgi = (d, renk, w = 1.5, op = 1, e = '') => `<path d="${d}" fill="none" stroke="${renk}" stroke-width="${w}" opacity="${op}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
@@ -42,6 +43,7 @@ export function durakKur(F) {
     ...duraklar5(f),
     ...duraklar6(f),
     ...duraklar7(f),
+    ...duraklar8(f),
     // Yozgat Saat Kulesi: kesme taş, kare, kat kat silmeli kule; üstte dolanan balkon ve çan biçimli ahşap külah
     66: { ust: 184, ciz: (T, D) => {
       const x = 190, y = 486, K = 25, tas = { tas: ['#F6DDA6', '#B98B5A'] };
