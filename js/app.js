@@ -33,7 +33,7 @@ const ROTALAR = {
   ogunler: { ad: 'Öğünler', ikon: 'ogun', yukle: () => import('./views/ogunler.js'), tarihli: true },
   vucut: { ad: 'Ölçüm', ikon: 'serit', yukle: () => import('./views/vucut.js') },
   ilerleme: { ad: 'İlerleme', ikon: 'ilerleme', yukle: () => import('./views/ilerleme.js') },
-  daha: { ad: 'Daha', ikon: 'daha', yukle: () => import('./views/daha.js'), uzunAd: 'Araçlar ve ayarlar' },
+  daha: { ad: 'Araçlar', ikon: 'daha', yukle: () => import('./views/daha.js'), uzunAd: 'Araçlar ve ayarlar' },
 };
 const KURULUM = { yukle: () => import('./views/kurulum.js') };
 function gorunumYukle(r) {
