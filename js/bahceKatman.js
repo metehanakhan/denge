@@ -1,6 +1,6 @@
 // Bahçe sahnesi katman katman: durağan zemin tek resim, her bitki ve konuk kendi katmanında. Salınma yalnız transform ile olur, sahne
 // yeniden boyanmaz; büyüyen bitki yalnız kendi katmanında yeniden çizilir. Yerler sahnenin yüzdesidir: ekran boyu değişince çizim değişmez.
-import { bitkiCiz, bitkiSvg } from './bahceTur.js';
+import { bitkiCiz, bitkiSvg, kesit } from './bahceTur.js';
 import { zemin, bulutSvg, konukSvg, YERLER, KONUK_YERI, KONUK_KESIT, BULUTLAR, ATESLER, isiktakiler, gokRengi } from './bahceCizim.js';
 import { azHareket } from './ui.js';
 
@@ -40,6 +40,38 @@ export function resimleriDoldur(kok, bekle = 0) {
 }
 /** Durağan küçük bahçe (hikâye, biten bahçeler): zemin ve bitkiler ortak resimlerden */
 export const kucukBahce = ({ bitkiler, konuklar = [], isik = 'gunduz' }) => `<div class="bh-tuval" style="background:${gokRengi(isik)}">${resim('zemin', isik)}${sirali(bitkiler).map((b) => `<span class="bh-yer" style="${bitkiYeri(b.i)};--b:${b.i * 0.09}s">${resim('yerde', b.tur, b.bakim ?? 8, isik)}</span>`).join('')}${isiktakiler(konuklar, isik).map((q) => `<span class="bh-konuk-y" style="${konukYeri(q)}">${resim('konuk', q, isik)}</span>`).join('')}</div>`;
+/* ---------- Raf resimleri: bahçe dururken boş anlarda birer birer tuvale dökülür; Bitkilerim açılırken yalnız hazır görüntüler konur ---------- */
+const tuvaller = new Map(), kuyruk = []; let calisiyor = false, sakin = 0, acik = 0;
+const sure = (ms) => new Promise((ok) => setTimeout(ok, ms)), bosta = () => new Promise((ok) => (globalThis.requestIdleCallback ? requestIdleCallback(() => ok(), { timeout: 600 }) : setTimeout(ok, 30)));
+/** Ekranda hareket var: kuyruk bu kadar ms durur */
+export const mesgul = (ms) => { sakin = Math.max(sakin, performance.now() + ms); };
+/** Bahçe açıkken çalışır; kapanınca kalan resimler bir sonraki açılışı bekler */
+export const rafCalis = (a) => { acik += a ? 1 : -1; yuru(); };
+async function yuru() {
+  if (calisiyor || !acik) return; calisiyor = true;
+  while (kuyruk.length && acik) {
+    const kalan = sakin - performance.now(); if (kalan > 0) { await sure(kalan); continue; }
+    await bosta(); const { c, k, x, y, w, h } = kuyruk.shift(), a = k.split('|'), i = new Image(); let t0 = performance.now(), g = 0;
+    i.src = resimAdresi(k, () => URET[a[0]](...a.slice(1))); g = performance.now() - t0; await i.decode().catch(() => {}); await bosta();
+    t0 = performance.now(); if (i.naturalWidth) c.getContext('2d').drawImage(i, x * c.width, y * c.height, w * c.width, h * c.height);
+    await sure(Math.min(90, Math.max(12, (g + performance.now() - t0) * 2)));
+  }
+  calisiyor = false;
+}
+function tuval(ad, en, boy, parcalar) {
+  let c = tuvaller.get(ad); if (c) return c;
+  const o = Math.min(devicePixelRatio || 1, 3); c = document.createElement('canvas'); c.setAttribute('aria-hidden', 'true'); c.width = Math.round(en * o); c.height = Math.round(boy * o);
+  tuvaller.set(ad, c); kuyruk.push(...parcalar.map((q) => ({ c, ...q }))); yuru(); return c;
+}
+const TAM = { x: 0, y: 0, w: 1, h: 1 };
+export const bitkiTuvali = (tur) => { const [, , w, h] = kesit(tur, 8).split(' ').map(Number); return tuval(`bitki|${tur}`, (104 * w) / h, 104, [{ k: `bitki|${tur}|8`, ...TAM }]); };
+export const konukTuvali = (id) => { const [, , w, h] = KONUK_KESIT[id]; return tuval(`konuk|${id}`, (62 * w) / h, 62, [{ k: `konuk|${id}|gunduz`, ...TAM }]); };
+/** Biten bahçe: sahnenin 176 × 218 kutuda görünen parçası */
+export function bahceTuvali(ad, turler, isik) {
+  const E = 176, B = 218, o = 197 / EN, x0 = (197 - E) / 2 / o, y0 = BOY - (B + 21) / o, p = (k, x, y, w, h) => ({ k, x: ((x - x0) * o) / E, y: ((y - y0) * o) / B, w: (w * o) / E, h: (h * o) / B });
+  return tuval(`bahce|${ad}|${isik}`, E, B, [p(`zemin|${isik}`, 0, 0, EN, BOY), ...sirali(turler.map((tur, i) => ({ tur, i }))).map(({ tur, i }) => { const [x, y, s] = YERLER[i], [a, b, w, h] = CEVRE; return p(`yerde|${tur}|8|${isik}`, x + a * s, y + b * s, w * s, h * s); }),
+    ...isiktakiler(['kelebek', 'kus', 'kedi'], isik).map((q) => { const [x, y, s] = KONUK_YERI[q], [a, b, w, h] = KONUK_KESIT[q]; return p(`konuk|${q}|${isik}`, x + a * s, y + b * s, w * s, h * s); })]);
+}
 const sirali = (l) => [...l].sort((a, b) => YERLER[a.i][1] - YERLER[b.i][1]);
 const konukYeri = (q) => { const [x, y, s] = KONUK_YERI[q], [a, b, w, h] = KONUK_KESIT[q]; return yer(x + a * s, y + b * s, w * s, h * s); };
 
@@ -50,21 +82,21 @@ export function canliBahce(kutu, isik) {
   const tuval = kutu.firstElementChild, bk = tuval.querySelector('.bh-bitkiler-k'), kk = tuval.querySelector('.bh-konuklar-k'), el = new Map(), hal = new Map(), suren = new Map(), sonra = new Map(); // sonra: henüz belirmeyen bitkinin yeni bakımı
   let konukAn = '', kurulus = 0;
   const sigdir = () => { const r = kutu.getBoundingClientRect(); if (!r.width) return; const dar = r.height > r.width * (BOY / EN), o = dar ? r.width / EN : Math.max(r.width / EN, r.height / BOY); tuval.style.width = `${EN * o}px`; tuval.style.height = `${BOY * o}px`; };
-  const koyma = (i, b, m) => { hal.get(i).b = b; el.get(i).firstElementChild.innerHTML = m; }, ciz = (i, b) => koyma(i, b, bitkiCiz(hal.get(i).tur, b, isik, 'on'));
+  const ciz = (i, b) => { const h = hal.get(i); h.b = b; el.get(i).firstElementChild.innerHTML = bitkiCiz(h.tur, b, isik, 'on'); };
   const yerAc = (b) => {
-    const d = document.createElement('div'); d.className = 'bh-yer'; d.dataset.bitki = b.i; d.style.cssText = `${bitkiYeri(b.i)};--g:${(b.i % 5) * -0.9}s`;
-    d.innerHTML = `${svgKabuk('bh-bitki', CEVRE.join(' '))}<span class="bh-dokun"></span>`; bk.append(d); el.set(b.i, d); hal.set(b.i, { tur: b.tur, b: -1 });
+    const d = document.createElement('div'); d.className = 'bh-yer'; d.dataset.bitki = b.i; d.style.cssText = `${bitkiYeri(b.i)};--g:${(b.i % 5) * -0.9}s;--s:${(YERLER.length - b.i) * 0.035}s`;
+    d.innerHTML = `${svgKabuk('bh-bitki', CEVRE.join(' '))}<span class="bh-dokun"></span>`; return d;
   };
-  /** Bitkiler arkadan öne, karede bir bölümü; açılış hareketi beklemez */
+  /** Bitkiler karelere bölünerek kurulur, sahneye tek karede konur, arkadan öne belirir; açılış hareketi beklemez */
   function kur(bitkiler, bitti) {
     for (const x of suren.values()) x(); el.clear(); hal.clear(); bk.textContent = '';
-    sonra.clear(); const no = ++kurulus; let m = '', v = 0;
-    sirayla(sirali(bitkiler).flatMap((b) => [() => { v = sonra.get(b.i) ?? b.bakim; m = bitkiCiz(b.tur, v, isik, 'on'); }, () => { yerAc(b); const y = sonra.get(b.i) ?? v; if (y === v) koyma(b.i, v, m); else ciz(b.i, y); }]), () => kutu.isConnected && no === kurulus, bitti);
+    sonra.clear(); const no = ++kurulus; let m = '', v = 0, d; const top = document.createDocumentFragment(); mesgul(1400);
+    sirayla(sirali(bitkiler).flatMap((b) => [() => { v = sonra.get(b.i) ?? b.bakim; m = bitkiCiz(b.tur, v, isik, 'on'); }, () => { d = yerAc(b); d.firstElementChild.innerHTML = m; }, () => { top.append(d); el.set(b.i, d); hal.set(b.i, { tur: b.tur, b: v }); }]), () => kutu.isConnected && no === kurulus, () => { bk.append(top); for (const [i, y] of sonra) koy(i, y); bitti?.(); });
   }
   /** Bitki yerinde büyür: ara değerler çizilir. Yavaş telefonda kare azaltılır, çok yavaşsa son hâline geçilir. */
   function buyut(i, b, ms = 1500) {
     const h = hal.get(i); if (!h) sonra.set(i, b); if (!h || h.b === b) return Promise.resolve();
-    suren.get(i)?.(); if (azHareket()) { ciz(i, b); return Promise.resolve(); }
+    suren.get(i)?.(); if (azHareket()) { ciz(i, b); return Promise.resolve(); } mesgul(ms + 400);
     return new Promise((ok) => {
       const b0 = h.b; let t0 = 0, son = 0, pay = 0, dur = false; suren.set(i, () => { dur = true; ok(); });
       const kare = (t) => {
@@ -86,7 +118,7 @@ export function buyukBitki(svg, tur, isik, her) {
   const ciz = (v) => { b = v; svg.innerHTML = bitkiCiz(tur, v, isik, true); her?.(v); };
   return { get b() { return b; }, ciz, git(hedef, ms) {
     const n = ++no; if (azHareket() || b < 0) { ciz(hedef); return; }
-    const b0 = b, sure = ms ?? Math.min(3400, 700 + Math.abs(hedef - b0) * 420); let t0 = 0, son = 0, pay = 0;
+    const b0 = b, sure = ms ?? Math.min(3400, 700 + Math.abs(hedef - b0) * 420); mesgul(sure + 300); let t0 = 0, son = 0, pay = 0;
     const kare = (t) => { if (n !== no || !svg.isConnected) return; t0 ||= t; const u = Math.min(1, (t - t0) / sure); if (u === 1 || t - son >= pay) { const a = performance.now(); ciz(b0 + (hedef - b0) * (u < 0.5 ? 2 * u * u : 1 - (2 - 2 * u) ** 2 / 2)); pay = Math.max(24, (performance.now() - a) * 4); son = t; } if (u < 1) requestAnimationFrame(kare); };
     requestAnimationFrame(kare);
   } };

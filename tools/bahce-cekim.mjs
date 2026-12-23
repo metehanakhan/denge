@@ -30,8 +30,8 @@ const E = [
   { id: 'evreler', veri: VERI(28), saat: 11, adim: [AC, tik('.bh-sirada'), 'return true;'], cek: [[412, 'koyu'], [412, 'acik'], [360, 'koyu']] },
   { id: 'evreler-nar', veri: VERI(28, 190), saat: 22, adim: [AC, tik('[data-bitkiler]'), tik('[data-tur="nar"]'), 'return true;'], cek: [[412, 'koyu'], [360, 'acik']] },
   { id: 'evreler-geri', veri: VERI(28, 190), saat: 11, adim: [AC, tik('[data-bitkiler]'), tik('[data-tur="gelincik"]'), 'return true;', tik('.bh-evreler button', 5)], cek: [[412, 'acik']] },
-  { id: 'bitkiler', veri: VERI(24, 178), saat: 11, adim: [AC, tik('[data-bitkiler]')], cek: [[412, 'koyu'], [412, 'acik'], [360, 'koyu']] },
-  { id: 'bitkiler-alt', veri: VERI(24, 178), saat: 11, adim: [AC, tik('[data-bitkiler]'), `document.querySelector('.bh-bitkiler .tt-kaydir').scrollTop = 9999; return true;`], cek: [[412, 'acik'], [360, 'koyu']] },
+  { id: 'bitkiler', veri: VERI(24, 178), saat: 11, adim: [AC, tik('[data-bitkiler]'), 'return true;'], cek: [[412, 'koyu'], [412, 'acik'], [360, 'koyu']] },
+  { id: 'bitkiler-alt', veri: VERI(24, 178), saat: 11, adim: [AC, tik('[data-bitkiler]'), `document.querySelector('.bh-bitkiler .tt-kaydir').scrollTop = 9999; return true;`, 'return true;', 'return true;'], cek: [[412, 'acik'], [360, 'koyu']] },
   { id: 'hikaye-bahce', veri: VERI(28), saat: 11, adim: [`const m = await import('/js/hikayemEkran.js'); await m.hikayemAc(); return true;`, ...Array(8).fill(`const k = document.querySelector('.hy-kat .hy-bahce'); if (!k.classList.contains('acik')) document.querySelector('.hy-sayfalar').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); return true;`)], kisa: 700, cek: [[412, 'koyu']] },
   { id: 'bugun-sonu', yol: 'bugun', saat: 13, adim: [`document.documentElement.scrollTop = 99999; for (const x of document.querySelectorAll('main, .icerik, #kok')) x.scrollTop = 99999; return true;`], cek: [[412, 'koyu'], [412, 'acik'], [360, 'acik']] },
 ];

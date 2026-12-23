@@ -34,3 +34,10 @@ test('evre sayfası bugünkü evreye kadar açılır; ulaşılmayan evre gölge,
 test('ayın sahnesi resim olarak da çizilir: on iki ay', { skip: atla, timeout: 90000 }, async () => {
   assert.deepEqual(await js("const { resimAdresi } = await import('/js/bahceKatman.js'), { aySahnesi } = await import('/js/hikayemCizim.js'), kotu = []; for (let ay = 0; ay < 12; ay++) { const i = new Image(); i.src = resimAdresi('deneme|' + ay, () => aySahnesi(ay, { kesit: '60 260 300 380' })); await i.decode().catch(() => kotu.push(ay)); if (!i.naturalWidth && !kotu.includes(ay)) kotu.push(ay); } return kotu;"), []);
 });
+test('Bitkilerim: bütün tür, konuk ve biten bahçe resimleri boş kalmadan dolar, sahne açıkken de rafta da', { skip: atla, timeout: 90000 }, async () => {
+  await kur(100, 999); await js("await (await import('/js/bahceEkran.js')).bahceAc(); return 1;"); await bekle(1200); await bas('.bh-kat [data-bitkiler]');
+  const BOS = "return [...document.querySelectorAll('.bh-bitkiler canvas')].map((c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v));";
+  let l = []; for (let i = 0; i < 40 && (l.length < 20 || l.includes(false)); i++) { await bekle(300); l = await js(BOS); }
+  assert.equal(l.length, 14 + 5 + 1); assert.equal(l.includes(false), false, `${l}`);
+  assert.equal(await js("const e = document.querySelector('.bh-bitkiler .tt-kaydir'); return e.scrollWidth <= e.clientWidth"), true); assert.equal(t.hatalar.length, 0, t.hatalar[0]);
+});
