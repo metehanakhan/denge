@@ -89,7 +89,7 @@ const YAPRAK = '<div class="tt-golge-yer"><div class="tt-golge-serit"></div></di
 
 /**
  * Defteri yere kurar. bekleyen: sırayla kendiliğinden vurulacak duraklar; vuruldu(k) her damgadan sonra, bitti() hepsinden sonra,
- * degisti(n) sayfa yerine oturunca. Döner: { cevir(yön), git(n), hazirla(n), sayfa(), mesgul(), kapat() }
+ * degisti(n) sayfa yerine oturunca. Döner: { cevir(yön), git(n), hazirla(n), sayfa(), mesgul(), hareketli() (parmak da basılı olabilir), kapat() }
  */
 export function defterKur(yer, { damgalar = {}, bekleyen = [], ad = '', toplamKm = 0, doku = MUREKKEP_DOKU, vuruldu = () => {}, bitti = () => {}, degisti = () => {} } = {}) {
   const sakin = azHareket(), gizli = new Set(bekleyen.map(String)), son = SAYFALAR.length - 1;
@@ -280,5 +280,5 @@ export function defterKur(yer, { damgalar = {}, bekleyen = [], ad = '', toplamKm
     if (!kapandi) bitti();
   }
   otur(); vur();
-  return { cevir, git, hazirla: async (i) => { if (!mesgul && !kapandi && !sayfa.has(i)) { clearTimeout(komsuNo); sayfaKur(i); await kare(); } }, sayfa: () => n, mesgul: () => mesgul || vuruyor, kapat: () => { kapandi = true; clearTimeout(komsuNo); clearTimeout(surNo); clearTimeout(adNo); } };
+  return { cevir, git, hazirla: async (i) => { if (!mesgul && !kapandi && !sayfa.has(i)) { clearTimeout(komsuNo); sayfaKur(i); await kare(); } }, sayfa: () => n, mesgul: () => mesgul || vuruyor, hareketli: () => mesgul || vuruyor || !!sur, kapat: () => { kapandi = true; clearTimeout(komsuNo); clearTimeout(surNo); clearTimeout(adNo); } };
 }

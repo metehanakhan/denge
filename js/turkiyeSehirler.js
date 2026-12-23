@@ -4,7 +4,7 @@ import { esc, ikon, azHareket } from './ui.js';
 import { kat } from './katman.js';
 import { IL, BOLGELER } from './turkiyeIller.js';
 import { durak } from './turkiyeRota.js';
-import { sahneAdresi } from './turkiyeCizim.js';
+import { sahneAdresi, gokZemini } from './turkiyeCizim.js';
 import { GEZI_IL, GEZI_YER } from './turkiyeGeziYer.js';
 import { SAYFALAR, ilSayfasi, damgaSayfasi } from './turkiyePasaport.js';
 
@@ -28,18 +28,27 @@ export function bul(il, q) {
 
 const kart = (il, damgalar, sayfaDa) => {
   const d = ilDurumu(il, damgalar), y = d.damga ? `${d.damga}/${d.yer} damga` : `${d.yer} yer`;
-  return `<button type="button" class="tt-il${d.damga ? '' : ' kapali'}" data-il="${il}" aria-label="${esc(`${IL[il].ad}, ${y}, ${d.sayfa} sayfa`)}"><img alt="" decoding="async"><span><b>${esc(IL[il].ad)}</b><small><em data-alt="${y}">${y}</em>${sayfaDa ? `<em>${d.sayfa} sayfa</em>` : ''}</small></span></button>`;
+  return `<button type="button" class="tt-il${d.damga ? '' : ' kapali'}" data-il="${il}" aria-label="${esc(`${IL[il].ad}, ${y}, ${d.sayfa} sayfa`)}"><i class="tt-il-resim" style="background:${gokZemini(durak(il))}"></i><span><b>${esc(IL[il].ad)}</b><small><em data-alt="${y}">${y}</em>${sayfaDa ? `<em>${d.sayfa} sayfa</em>` : ''}</small></span></button>`;
 };
+// Kutuya resmini koyar. Resim çözülmeden eklenmez: o ana kadar ilin gökyüzü durur, sonra resim yumuşakça belirir
+const resimYap = (il, kesit) => { const i = new Image(); i.alt = ''; i.draggable = false; i.src = sahneAdresi(durak(il), kesit); i.hazir = i.decode().catch(() => {}).then(() => { i.oldu = true; }); return i; };
+// Şehirler ekranının ilk görünen kutuları: resimleri defter açıkken boş anlarda hazırlanır ve saklanır, ekran resimleriyle açılır
+const ILK = SIRA.slice(0, 14), hazirlar = new Map();
+const hazirKoy = (b) => { const i = hazirlar.get(b.dataset.il); if (!i?.oldu) return false; i.className = 'geldi hazir'; b.firstChild.append(i); return true; };
+/** Boş anda bir resim hazırlar; bekle() doğruyken (defter hareket ediyor) durur. Döner: durduran işlev */
+export function ilkleriHazirla(bekle) {
+  let no = 0, bitti = false;
+  const bir = () => { if (bitti) return; const il = ILK.find((p) => !hazirlar.has(p)); if (il == null) return; if (bekle()) { no = setTimeout(bir, 200); return; } const i = resimYap(il, 'kart'); hazirlar.set(il, i); i.hazir.then(() => { no = setTimeout(bir, 40); }); };
+  no = setTimeout(bir, 500);
+  return () => { bitti = true; clearTimeout(no); };
+}
 // Görünen kutuların resmi sırayla, boş anlarda konur. bekle(): defter hareket ediyorsa sıra durur
 function resimci(kok, kesit, bekle = () => false, ilk = 24) {
-  const sira = []; let no = 0;
-  const bir = () => {
-    no = 0; if (!sira.length) return;
-    if (!bekle()) { const b = sira.shift(), i = b.querySelector('img'); i.onload = () => i.classList.add('geldi'); i.src = sahneAdresi(durak(b.dataset.il), kesit); }
-    no = setTimeout(bir, bekle() ? 150 : 24);
-  };
-  const goz = new IntersectionObserver((l) => { for (const e of l) if (e.isIntersecting) { goz.unobserve(e.target); sira.push(e.target); } if (sira.length) { no ||= setTimeout(bir, ilk); ilk = 24; } }, { root: kok, rootMargin: '160px' });
-  return { izle: (l) => { for (const b of l) goz.observe(b); }, kapat: () => { goz.disconnect(); clearTimeout(no); sira.length = 0; } };
+  const sira = []; let no = 0, bitti = false;
+  const koy = (b) => { const i = resimYap(b.dataset.il, kesit); i.hazir.then(() => { if (bitti) return; b.firstChild.append(i); requestAnimationFrame(() => requestAnimationFrame(() => i.classList.add('geldi'))); }); };
+  const bir = () => { no = 0; if (!sira.length) return; const dur = bekle(); if (!dur) koy(sira.shift()); no = setTimeout(bir, dur ? 150 : 24); };
+  const goz = new IntersectionObserver((l) => { for (const e of l) if (e.isIntersecting) { goz.unobserve(e.target); if (!e.target.firstChild.firstChild) sira.push(e.target); } if (sira.length) { no ||= setTimeout(bir, ilk); ilk = 24; } }, { root: kok, rootMargin: '160px' });
+  return { izle: (l) => { for (const b of l) goz.observe(b); }, kapat: () => { bitti = true; goz.disconnect(); clearTimeout(no); sira.length = 0; } };
 }
 /** Defterin altındaki şerit. yer: boş kutu; sec(il): kutuya dokununca. Döner: { goster(il), kapat() } */
 export function seritKur(yer, { damgalar, sec, mesgul }) {
@@ -65,6 +74,7 @@ export function sehirlerAc({ damgalar, simdi = null, sec }) {
     ${BOLGELER.map((b) => `<section class="tt-il-bolum" data-b="${b.id}" aria-label="${esc(b.ad)}"><div class="tt-bolum-bas"><h3 class="tt-ara">${esc(b.ad)}</h3><small></small></div><div class="tt-il-izgara">${SIRA.filter((p) => b.iller.includes(+p)).map((p) => kart(p, damgalar, true)).join('')}</div></section>`).join('')}
     <p class="tt-bulunamadi" role="status" data-yok hidden></p></div></div>`, onKapat: () => r.kapat() });
   const $ = (s) => k.el.querySelector(s), kay = $('[data-kay]'), ara = $('[data-ara]'), r = resimci(kay, 'kart', undefined, 300);
+  for (const il of ILK) hazirKoy($(`[data-il="${il}"]`));
   r.izle(k.el.querySelectorAll('.tt-il')); if (simdi) $(`[data-il="${simdi}"]`)?.setAttribute('aria-current', 'page');
   const yenile = () => {
     const q = sade(ara.value); let toplam = 0;

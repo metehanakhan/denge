@@ -123,7 +123,7 @@ if (arg.includes('--gezinme')) {
   const S = await yeri('[data-surgu]'), so = async () => js(`const g = document.querySelector('[data-surgu]'); return (14 + (g.value / g.max) * (g.offsetWidth - 28)) / g.offsetWidth;`);
   await cek(S, await so(), 0.62, 0.5, 0.5, 40); await kare(30); await not();
   await bas('[data-son]'); await kare(40); await not(); await bas('[data-ilk]'); await kare(40); await not();
-  await bas('.tt-serit-yer [data-il="16"]'); await kare(45); await not(); await bas('.tt-bolum-bas [data-tumu]'); await bekle(1500); await kare(26); await bas('.tt-sehirler [data-il="34"]'); await kare(60); await not();
+  await bas('.tt-serit-yer [data-il="16"]'); await kare(45); await not(); await bas('.tt-bolum-bas [data-tumu]'); await kare(26); await bas('.tt-sehirler [data-il="34"]'); await kare(60); await not();
   console.log(`gezinme: ${k} kare; sayfalar: ${iz.join(' > ')}`);
 }
 console.log(`${n} görüntü, konsol hatası: ${t.hatalar.length}${t.hatalar.length ? '\n  ' + [...new Set(t.hatalar)].slice(0, 6).join('\n  ') : ''}`);

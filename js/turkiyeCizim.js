@@ -148,6 +148,8 @@ export const sahne = (d, kesit = 'tam', sinif = '') => `<svg class="tt-sahne ${s
 export function sahneAdresi(d, kesit = 'tam') { const q = kesit === 'kart' ? kartKesit(d) : kesitKutusu(d, kesit), [, , w, h] = q.split(' '); return `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${q}" width="${w}" height="${h}">${sahneIci(d, { sagda: kesit === 'kart' })}</svg>`)}`; }
 export const sahneKesit = (d, x, y, w, h, kesit = 'yuvarlak') => `<svg x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(h)}" viewBox="${kesitKutusu(d, kesit)}" preserveAspectRatio="xMidYMid slice">${sahneIci(d)}</svg>`;
 export const altRenk = (d) => (d.tur === 'magara' && !ozel(d) ? '#170F2E' : isik(d).alt);
+/** Sahnenin gökyüzü, CSS zemini olarak: resim gelene kadar kutu boş durmaz */
+export const gokZemini = (d) => `linear-gradient(180deg,${isik(d).gok.map((x) => (Array.isArray(x) ? `${x[1]} ${x[0] * 100}%` : x)).join(',')})`;
 
 // ---------- Pasaport damgası: tek renk mürekkep; biçim (yuvarlak, altıgen, kutu, oval) ve küçük simge ile göre
 const G = (s) => s;
