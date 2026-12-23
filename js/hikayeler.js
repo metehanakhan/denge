@@ -428,7 +428,7 @@ function saglikNasil(b) {
       ['Kâğıttakini buraya taşı', 'Kâğıttaki değerleri gir. Boş bıraktıkların kaydedilmez.', C.telefonEkran('form')]]),
     form: adimlar([['Ayda bir, 5 dakika', 'Tartı yavaşladığında seni bu rakamlar tutar. Yapamadıklarını boş bırak.', C.kronometre(5, 'ayda bir'), 'Daha çok kalkıyor, daha hızlı yürüyor, daha rahat merdiven çıkıyorsun.'],
       ['Sandalye ve merdiven testi', nasil('oturKalk'), C.hareketFotolari([[hareketYolu('otur-kalk', 'webp'), '30 sn otur, kalk'], [hareketYolu('basamak', 'webp'), 'merdiven']]), `Kat: ${nasil('kat').toLocaleLowerCase('tr')}`],
-      ['Tempo, pantolon, kemer deliği', nasil('yuruyusDk'), C.kemer(), 'Rahat giydiğin pantolon bedenini ve kemeri kaçıncı delikten taktığını yaz; delik içe doğru arttıkça incelirsin.']]),
+      ['Yol, pantolon, kemer deliği', nasil('yuruyusDk'), C.kemer(), 'Rahat giydiğin pantolon bedenini ve kemeri kaçıncı delikten taktığını yaz; delik içe doğru arttıkça incelirsin.']]),
   };
 }
 
@@ -799,12 +799,12 @@ function disaridaRehberi(b) {
   const v = disaridaVerisi();
   const cizgi = `Tartı ${sayi(v.tartiSicrama)} kg artarsa çizgi yalnız ${ondalik(v.cizgi)} kg kıpırdar.`;
   return [
-    { gorsel: C.ikiSecenek('doner-iki', ['pilav', 'et'], [['pilav üstü', Math.round(v.doner), 'm'], ['et ve salata', Math.round(v.etSalata), 'i']]), baslik: 'Et kalsın, pilavın yeri salatanın',
+    { gorsel: C.ikiSecenek('doner-iki', ['pilav', 'et'], [['pilav üstü', Math.round(v.doner), 'm'], ['et ve salata', Math.round(v.etSalata), 'i']]), baslik: 'Et kalsın, yarısı salata olsun',
       metin: `Pilav üstü döner ${sayi(v.doner)} kcal. Pilavsız bir porsiyon et ve bir kase salata ${sayi(v.etSalata)} kcal.` },
     b.kayit
       ? { gorsel: C.ikiSecenek('baklava-iki', ['cok', 'tek'], [[`${v.baklavaAdet} dilim`, Math.round(v.baklavaPorsiyon), 'm'], ['1 dilim', Math.round(v.baklavaDilim), 'i']]), baslik: 'Tatlının da yeri var',
         metin: `Tatlıyı yemeğin sonunda, keyifle ye. Bir dilim baklava ${sayi(v.baklavaDilim)} kcal; yazarken dilim sayısını seçmen yeter.` }
-      : { gorsel: C.ikiSecenek('baklava-iki', ['cok', 'tek'], [[`${v.baklavaAdet} dilim`, Math.round(v.baklavaPorsiyon), 'm'], ['1 dilim', Math.round(v.baklavaDilim), 'i']]), baslik: 'Tek dilim, tam keyif',
+      : { gorsel: C.ikiSecenek('baklava-iki', ['cok', 'tek'], [[`${v.baklavaAdet} dilim`, Math.round(v.baklavaPorsiyon), 'm'], ['1 dilim', Math.round(v.baklavaDilim), 'i']]), baslik: 'Tek dilim tadım, tam keyif',
         metin: `${v.baklavaAdet} dilim baklava ${sayi(v.baklavaPorsiyon)} kcal, tek dilim ${sayi(v.baklavaDilim)} kcal. Tadına bakmak keyfi korur; paylaşmak da olur.` },
     b.kayit
       ? { gorsel: C.cubuklar([['Tartı', v.tartiSicrama, 's'], ['Çizgi', v.cizgi, 'v']], ' kg', { sahne: 'tarti' }), baslik: 'Ertesi sabah tartı oynayabilir',
