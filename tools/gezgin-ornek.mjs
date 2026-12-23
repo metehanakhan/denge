@@ -12,12 +12,12 @@ const sec = process.argv.find((x) => x.startsWith('--sahne='))?.slice(8).split('
 for (const ad of sec) {
   const [cins, tema, d, i] = SAHNE[ad];
   await boyut(412, 915, 2, true); await git('/?hazirla#/daha'); await profilYukle(js, 'demo', tema);
-  await js(`const { store, anahtar, gunEkle } = await import('/js/store.js'); const r = await import('/js/turkiyeRota.js'), b = anahtar(); store.guncelle((s) => { delete s.turkiye; r.yolaCik(s, 'agri', b); r.varislariIsle(s, b); s.turkiye.bekleyen = []; }); return 1;`);
+  await js(`const { store, anahtar, gunEkle } = await import('/js/store.js'); const r = await import('/js/turkiyeRota.js'), b = anahtar(); store.guncelle((s) => { delete s.turkiye; for (const g of Object.values(s.gunler)) g.adim = 0; r.yolaCik(s, 'agri', b); r.varislariIsle(s, b); s.turkiye.bekleyen = []; }); return 1;`);
   await bekle(200); await git(`/?h=${Math.random()}#/daha`); await bekle(1800); await js("for (const b of document.querySelectorAll('.sayfa [data-kapat]')) b.click(); return 1;"); await bekle(400);
   await js(`const { yer } = await import('/js/turkiyeHarita.js'), { IL } = await import('/js/turkiyeIller.js'), { kusUcusu } = await import('/js/turkiyeRota.js'); const d = ${JSON.stringify(d)}; let km = 0; const duraklar = d.map((k, i) => { if (i) km += kusUcusu(IL[d[i - 1]], IL[k]); return { k, km }; });
     const yol = { id: 'ornek${ad}', ad: 'Türkiye turu', d, duraklar, km, odak: [d[${i}], d[${i + 1}]] }; window.__o = { bas: duraklar[${i}].km, son: duraklar[${i + 1}].km, km: duraklar[${i}].km };
     window.__durum = () => ({ yol, km: __o.km, sonraki: duraklar.find((q) => q.km > __o.km + 1), gecilen: new Set(d.slice(0, ${i + 1})), etiket: 'Örnek', gezgin: '${cins}' });
-    const m = await import('/js/turkiyeEkran.js'); await m.turkiyeAc(); return 1;`);
+    const m = await import('/js/turkiyeEkran.js'); await m.turkiyeAc(); for (let i = 0; i < 12 && !window.__harita; i++) { document.querySelector('.tt-varis [data-tt-geri]')?.click(); await new Promise((r) => setTimeout(r, 150)); } return 1;`);
   await bekle(3500); await cek(`${ad}-once`);
   const olc = process.argv.find((x) => x.startsWith('--olc='))?.slice(6);
   if (olc) { // gerçek saatle, işlemci yavaşlatılmış: yürüyüş sırasında kare araları
