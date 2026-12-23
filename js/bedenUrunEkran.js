@@ -229,7 +229,7 @@ export function urunBakAc({ tur = 'ust', marka = null, baglam }) {
   kok.addEventListener('toggle', (e) => { if (e.target.matches?.('[data-ub-ince]')) d.ince = e.target.open; }, true);
   kok.addEventListener('input', (e) => {
     const el = e.target;
-    if (el.matches('[data-ms-ara]')) { markaSuz(el); return; }
+    if (el.matches('[data-msc-ara]')) { markaSuz(el); return; }
     if (el.matches('[data-ub-a]')) d.a = el.value;
     else if (el.matches('[data-ub-b]')) d.b = el.value;
     else if (el.matches('[data-ub-paca]')) d.paca = el.value;

@@ -45,7 +45,7 @@ def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
     sekil = {}
     if tur in ('karin', 'gogus', 'kalca'):
         sekil = {tur: {'duz': -1, 'dar': -1, 'orta': 0, 'siskin': .65 if cins == 'k' else 1, 'genis': 1}[p[2]]}  # kadında karın abartılmasın
-    b = M.kur(cins, sev, **sekil, **({'kol': 28, 'geri': 34, 'onkol': 0} if tur == 'karin' else {'bacak': -2.0} if tur == 'icbacak' else {'elpay': 5.0, 'dirsek': -2.0} if tur in ('kalca', 'pbel') else {'elpay': 6.0} if tur == 'kalip' and p[2] == 'rahat' else {}))
+    b = M.kur(cins, sev, **sekil, **({'kol': 28, 'geri': 34, 'onkol': 0} if tur == 'karin' else {'bacak': -2.0} if tur == 'icbacak' else {'elpay': 5.0, 'dirsek': -2.0} if tur in ('kalca', 'pbel') else {'elpay': 6.0} if tur == 'kalip' and p[2] == 'rahat' or tur == 'tur' and p[2] in ('gomlek', 'dis', 'takim') else {}))
     kil = G.ten(b)
     gv = G.govde_nesne(b, kil)
     if tur in ('kalip', 'tur', 'esya', 'pbel', 'icbacak') or cins == 'k':
@@ -127,6 +127,19 @@ def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
     ust = [o for o in bpy.data.objects if o.name.startswith('tisort') and not o.hide_render]
     if ust and tur != 'esya':
         G.ortuleni_sil(gv, ust, kolpay=.012 if tur == 'kalip' and p[2] != 'dar' and cins == 'k' and sev >= 11 else .032)
+    if tur == 'tur' and p[-1] in ('gomlek', 'dis', 'takim'):  # uzun kolun içindeki kol teni manşetten taşmasın
+        import bmesh
+        bm = bmesh.new()
+        bm.from_mesh(gv.data)
+        kol = bm.verts.layers.float['kol']
+        sil = []
+        for t, y in (('L', 1), ('R', -1)):
+            q, r = (V(G.bl(np.array(b['kemik'][k][0]))) for k in (f'lowerarm01.{t}', f'wrist.{t}'))
+            d = (r - q).normalized()
+            sil += [v for v in bm.verts if v[kol] > .4 and v.co.x * y > 0 and (v.co - q).dot(d) < (r - q).length * .86 - .012]
+        bmesh.ops.delete(bm, geom=sil, context='VERTS')
+        bm.to_mesh(gv.data)
+        bm.free()
     if p[-1] == 'dis' and ust:  # dolgulu montun altında gövde teni hiç kalmaz
         import bmesh
         Z = [(ust[0].matrix_world @ v.co).z for v in ust[0].data.vertices]
@@ -182,7 +195,7 @@ def ustluk(G, b, gv, H, cins):
 
 def _gomlek(G, b, gv, H, renk, pan, kalip='normal', etek=.012, **k):
     m = G.kumas('gomlek', renk, 'dokuma')
-    o, h = G.tisort(b, gv, m, None, kalip, dict(uzun=.93, etek=etek, ko=.30, yaka=.55, egil=2.0, **k))
+    o, h = G.tisort(b, gv, m, None, kalip, dict(uzun=.87, etek=etek, ko=.30, yaka=.55, egil=2.0, **k))
     G.altina_sok(pan, o)
     G.gomlek_yaka(h[0], m, H)
     zu = min(p.z for p, _ in h[0]) - .002
@@ -227,7 +240,7 @@ def t_pantolon(G, b, gv, H, kz, kot, ip, mt):
 def t_dis(G, b, gv, H, kz, kot, ip, mt):
     pan, *_ = G.pantolon(b, gv, kot(), 'jean')
     m = G.kumas('mont', '#1E7C74', 'dolgu')
-    o, h = G.tisort(b, gv, m, None, 'normal', dict(uzun=.90, etek=.030, ge=.13, su=.7, ko=.62, yaka=1.6, egil=6), kare=14, bas=G.dolgu_bas())
+    o, h = G.tisort(b, gv, m, None, 'normal', dict(uzun=.85, etek=.030, ge=.13, su=.7, ko=.62, yaka=1.6, egil=6), kare=14, bas=G.dolgu_bas())
     G.altina_sok(pan, o)
     n = len(h[0])
     from mathutils import Vector as V
@@ -260,7 +273,7 @@ def t_takim(G, b, gv, H, kz, kot, ip, mt):
     else:
         G.yaka_bandi(hg[0], ic)
     m = G.kumas('ck', renk, 'dokuma', '#66728C')
-    o, h = G.tisort(b, gv, m, None, 'normal', dict(uzun=.92, etek=-.004, ge=.055, su=.45, ko=.34, yaka=.9, egil=8), kare=14)
+    o, h = G.tisort(b, gv, m, None, 'normal', dict(uzun=.88, etek=-.004, ge=.055, su=.45, ko=.34, yaka=.9, egil=8), kare=14)
     za = min(v.co.z for v in o.data.vertices)
     omz = b['eklem'][b['iskelet']['bones']['upperarm01.L']['head']][1] / 100
     dz = kz + .115 * H  # tek düğme

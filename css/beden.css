@@ -134,24 +134,24 @@ img.bm-giysi { flex: none; width: 48px; height: 48px; padding: 4px; border: 0; b
 .ub-sahne > img { width: 100%; height: 216px; object-fit: contain; filter: drop-shadow(0 12px 14px rgb(6 10 40 / .3)); }
 .ub-sahne .bdn-soz b { font-size: min(4rem, 15vw / var(--yb)); }
 /* ---------- Marka seçici (Bu ürüne bak, Bedenimi bul) ---------- */
-.ms { display: grid; gap: 10px; min-width: 0; }
-.ms-bas { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
-.ms-bas h3 { margin: 0; font-size: min(1.125rem, 5vw / var(--yb)); font-weight: 700; letter-spacing: -.015em; color: var(--metin-guclu); }
-.ms-bas .metin-dugme { min-height: 44px; margin: 0; padding: 0; white-space: nowrap; font-size: min(.9375rem, 4vw / var(--yb)); font-weight: 620; }
-.ms-bas .metin-dugme i { margin-left: 4px; font-style: normal; font-variant-numeric: tabular-nums; opacity: .7; }
-.ms-ara { position: relative; display: block; }
-.ms-ara .ikon { position: absolute; left: 14px; top: 50%; translate: 0 -50%; color: var(--metin-2); pointer-events: none; }
-.ms-ara .girdi { width: 100%; min-height: 48px; padding-left: 44px; border-radius: 16px; }
-.ms-izgara { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.ms-hucre { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; min-height: 56px; margin: 0; padding: 8px 14px; border: 0; border-radius: 16px; background: var(--kart); box-shadow: inset 0 0 0 1px var(--cizgi); color: var(--metin-guclu); font: inherit; text-align: left; cursor: pointer; transition: background var(--s-orta) var(--egri), box-shadow var(--s-orta) var(--egri); }
-.ms-hucre[hidden] { display: none; }
-.ms-hucre span { min-width: 0; font-size: min(.9375rem, 3.9vw / var(--yb)); font-weight: 560; line-height: 1.2; letter-spacing: -.01em; overflow-wrap: anywhere; }
-.ms-hucre b { flex: none; font-size: min(1rem, 4.2vw / var(--yb)); font-weight: 720; letter-spacing: -.02em; color: var(--metin-2); }
-.ms-hucre .ikon { flex: none; }
-.ms-hucre[aria-pressed="true"] { background: #2F4FC9; box-shadow: none; color: #FFFFFF; }
-.ms-hucre[aria-pressed="true"] :is(b, .ikon) { color: #FFFFFF; }
-.ms-hucre:focus-visible { outline: 3px solid #8FA6FF; outline-offset: 2px; }
-.ms-yok { margin: 4px 0; color: var(--metin-2); }
+.msc { display: grid; gap: 10px; min-width: 0; }
+.msc-bas { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.msc-bas h3 { margin: 0; font-size: min(1.125rem, 5vw / var(--yb)); font-weight: 700; letter-spacing: -.015em; color: var(--metin-guclu); }
+.msc-bas .metin-dugme { min-height: 44px; margin: 0; padding: 0; white-space: nowrap; font-size: min(.9375rem, 4vw / var(--yb)); font-weight: 620; }
+.msc-bas .metin-dugme i { margin-left: 4px; font-style: normal; font-variant-numeric: tabular-nums; opacity: .7; }
+.msc-ara { position: relative; display: block; }
+.msc-ara .ikon { position: absolute; left: 14px; top: 50%; translate: 0 -50%; color: var(--metin-2); pointer-events: none; }
+.msc-ara .girdi { width: 100%; min-height: 48px; padding-left: 44px; border-radius: 16px; }
+.msc-izgara { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.msc-hucre { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; min-height: 56px; margin: 0; padding: 8px 14px; border: 0; border-radius: 16px; background: var(--kart); box-shadow: inset 0 0 0 1px var(--cizgi); color: var(--metin-guclu); font: inherit; text-align: left; cursor: pointer; transition: background var(--s-orta) var(--egri), box-shadow var(--s-orta) var(--egri); }
+.msc-hucre[hidden] { display: none; }
+.msc-hucre span { min-width: 0; font-size: min(.9375rem, 3.9vw / var(--yb)); font-weight: 560; line-height: 1.2; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.msc-hucre b { flex: none; font-size: min(1rem, 4.2vw / var(--yb)); font-weight: 720; letter-spacing: -.02em; color: var(--metin-2); }
+.msc-hucre .ikon { flex: none; }
+.msc-hucre[aria-pressed="true"] { background: #2F4FC9; box-shadow: none; color: #FFFFFF; }
+.msc-hucre[aria-pressed="true"] :is(b, .ikon) { color: #FFFFFF; }
+.msc-hucre:focus-visible { outline: 3px solid #8FA6FF; outline-offset: 2px; }
+.msc-yok { margin: 4px 0; color: var(--metin-2); }
 .ub-ince.kart { padding: 0 16px; }
 .ub-ince > summary { display: flex; align-items: center; gap: 10px; min-height: 60px; cursor: pointer; list-style: none; }
 .ub-ince > summary::-webkit-details-marker { display: none; }

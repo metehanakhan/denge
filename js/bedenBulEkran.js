@@ -116,7 +116,7 @@ export function bedenBulAc({ sonra, tur = 'ust' } = {}) {
     kok.querySelectorAll('.bb-sahne img').forEach((g, i) => g.classList.toggle('gorun', i === sira));
     kok.querySelector('.bb-bilmiyorum')?.setAttribute('aria-pressed', String(!dugme.matches('[role="radio"]')));
   };
-  kok.addEventListener('input', (e) => { if (e.target.matches('[data-ms-ara]')) markaSuz(e.target); });
+  kok.addEventListener('input', (e) => { if (e.target.matches('[data-msc-ara]')) markaSuz(e.target); });
   kok.addEventListener('click', (e) => {
     const x = (s) => e.target.closest(s);
     const adim = bulAdimlari()[d.adim], gt = adim?.startsWith('giyilen-') ? adim.slice(8) : null;

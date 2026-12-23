@@ -93,7 +93,7 @@ export const TAKMA_AD = {
   Mavi: ['mavi', 'mavi jeans'],
   İpekyol: ['ipekyol', 'ipek yol'], Lacoste: ['lacoste', 'lakost', 'lakoste'], 'Calvin Klein': ['calvin klein', 'calvin', 'kelvin klayn', 'kalvin klein'],
   'Pierre Cardin': ['pierre cardin', 'piyer kardin', 'cardin', 'pier cardin'], Cacharel: ['cacharel', 'kasarel'], 'Under Armour': ['under armour', 'under armor', 'andir armor'],
-  'New Balance': ['new balance', 'nev balans', 'niu balans'], 'The North Face': ['north face', 'nort feys', 'northface'], 'Marks & Spencer': ['marks spencer', 'marks and spencer', 'marks ve spencer', 'marks'],
+  'New Balance': ['new balance', 'nev balans', 'niu balans'], 'The North Face': ['north face', 'nort feys', 'northface'], 'Marks & Spencer': ['marks spencer', 'marks and spencer', 'marks ve spencer'],
   Wrangler: ['wrangler', 'rangler'], Lee: ['lee', 'lee jeans'], GAP: ['gap'], Guess: ['guess'],
   'Türkiye genel': ['turkiye genel', 'turk standardi', 'turkiye standardi', 'genel tablo', 'turk tablosu'],
   'EN 13402 (Avrupa standardı)': ['en 13402', 'en13402', 'avrupa standardi', 'avrupa standart'],
