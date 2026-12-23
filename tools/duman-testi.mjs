@@ -484,6 +484,7 @@ await adim('Adım (R3): HC 8.x\'ten 6.842 adım gelince Bugün\'de 6.842, kaynak
     const sabah = new Date(); sabah.setHours(0, 0, 0, 0);
     // Saatler şimdiye göre (gece yarısı da çalışsın): gelecek saatler grafikte gizlenir
     const H = new Date().getHours(), saatler = [H - 2, H - 1, H].filter((h) => h >= 0), degerler = [1200, 2642, 3000].slice(-saatler.length);
+    degerler[0] += 6842 - degerler.reduce((t, x) => t + x, 0); // gece yarısından sonraki iki saatte de toplam 6.842
     const saatlik = saatler.map((h, i) => { const d = new Date(sabah); d.setHours(h); return { startDate: d.toISOString(), value: degerler[i] }; });
     const Health = {
       getPluginVersion: async () => ({ version: '8.14.1' }),
@@ -494,7 +495,8 @@ await adim('Adım (R3): HC 8.x\'ten 6.842 adım gelince Bugün\'de 6.842, kaynak
     const { store, anahtar } = await import('/js/store.js');
     store.guncelle((s) => { s.hc = { ...(s.hc || {}), bagli: true }; s.profil.saat = 'huawei'; const g = s.gunler[anahtar()]; if (g) { delete g.adim; delete g.adimKaynak; } });
     await (await import('/js/saglikbag.js')).hcSenkron();
-    await new Promise((r) => setTimeout(r, 400));
+    // Kutu yeniden çizilene kadar (yüklü makinede 400 ms yetmiyordu), en çok 5 sn
+    for (let i = 0; i < 50 && !/6\\.842/.test(document.querySelector('[data-adim-kutu]')?.textContent || ''); i++) await new Promise((r) => setTimeout(r, 100));
     const k = document.querySelector('[data-adim-kutu]');
     return { metin: k?.textContent.replace(/\s+/g, ' ').trim(), saatlik: store.get().gunler[anahtar()]?.adimSaatlik?.slice(saatler[0], H + 1), beklenen: degerler };`);
   dogrula(/6\.842 ?(\/ [\d.]+ )?adım/.test(sonuc.metin || '') && /Saatinden, \d\d:\d\d/.test(sonuc.metin), 'adım kutusu: ' + sonuc.metin);
