@@ -1,5 +1,5 @@
 // İstanbul'un gezi yerleri 2: çarşı ve Haliç (Süleymaniye, Kapalıçarşı, İstiklal Caddesi). Kendi çizimimiz, SVG.
-export function istanbul2({ lg, n1, R, C, P, rastgele, cizgi, E, kem, sivri, golge, isilti, yan, alem, kub, min, penc, ara, dis, derz, agac, servi, kisi, marti, deniz, vapur, lamba }) {
+export const yerler = ({ lg, n1, R, C, P, rastgele, cizgi, E, kem, sivri, golge, isilti, yan, alem, kub, min, penc, ara, dis, derz, agac, servi, kisi, marti, deniz, vapur, lamba }) => {
   return {
     // Süleymaniye Camii: tepenin üstünde dört minareli siluet, altında kat kat evler, önde Haliç ve vapur
     'suleymaniye': { ust: 236, yakin: 760, uzaksiz: 1, ortasiz: 1, simge: 'M0-34V-31Q14-29 16-20H-16Q-14-29 0-31ZM-22-18H22V-9H-22ZM-28-30L-26.500-40L-25-30V-9H-28ZM25-30L26.500-40L28-30V-9H25ZM-38-22L-36.500-30L-35-22V-9H-38ZM35-22L36.500-30L38-22V-9H35ZM-42-6Q0-10 42-6V-2H-42ZM-38 3Q-30-1-22 3T-6 3T10 3T26 3T38 3V6Q30 2 22 6T6 6T-10 6T-26 6T-38 6Z', ciz: (T, D, gx) => {
@@ -103,4 +103,4 @@ export function istanbul2({ lg, n1, R, C, P, rastgele, cizgi, E, kem, sivri, gol
       return o + kisi(92, 520, 42, '#2F6FB0') + kisi(112, 516, 39, '#E8B04A') + kisi(290, 522, 42, '#C8402B') + kisi(314, 512, 30, '#3FA39A') + marti(150, 176, 8, '#FFE9D0') + marti(232, 158, 6, '#FFE9D0');
     } },
   };
-}
+};

@@ -1,6 +1,7 @@
 // Türkiye turunun çizimleri (hepsi kendi çizimimiz, SVG): durak manzaraları, damgalar ve küçük manzara kesitleri.
 // Bir il = yapı (tur) + ışık (isik); aynı manzara tam ekranda (varış), kartta ve haritadaki yuvarlakta kesit olarak kullanılır.
 import { durakKur } from './turkiyeDurak.js';
+import { GEZI_CIZIM, fircaVer } from './turkiyeGezi.js';
 let sira = 0;
 const kimlik = (o) => `tt${o}${++sira}`;
 const lg = (d, st, [x1, y1, x2, y2] = [0, 0, 0, 1]) => { const i = kimlik('g'); d.push(`<linearGradient id="${i}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${st.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join('')}</linearGradient>`); return `url(#${i})`; };
@@ -102,14 +103,15 @@ const YAPI = {
 function atliKizak(x, y, T) { return `<g transform="translate(${x} ${y})"><path d="M-6 -12q2 -14 16 -12l12 -1q8 -10 12 -16l6 3q2 10 -6 18l-2 8v12h-4v-11l-16 1v10h-4v-12Z" fill="#5B3A44"/><path d="M-60 0h46q10 0 12 -9M-54 -12h30l4 12h-36Z" fill="#B0483E" stroke="#6B2E34" stroke-width="2"/><path d="M-22 -10L-4 -14" stroke="#6B2E34" stroke-width="1.500"/><circle cx="-40" cy="-22" r="5" fill="#F0C9A8"/><path d="M-48 -12q2 -9 8 -9t9 9Z" fill="#35517F"/></g>`; }
 // Yerine göre tek tek çizilmiş duraklar (js/turkiyeDurak.js): plakası burada olan il ortak yapı çizimini kullanmaz
 const DURAK = durakKur({ kimlik, lg, rg, n1, R, C, P, rastgele, sirt, cam, orman, kemer, mazgal, pencere, kubbe, minare, ev, sutun, karZirve, yelkenli, baca });
-const ozel = (d) => DURAK[d.plaka ?? (d.tur === 'tuz' ? 'tuz' : '')];
+fircaVer({ lg, rg, n1, R, C, P, rastgele, sirt, cam, orman });
+const ozel = (d) => (d.gezi ? GEZI_CIZIM[d.gezi] : DURAK[d.plaka ?? (d.tur === 'tuz' ? 'tuz' : '')]); // gezi: ilin içindeki yer (js/turkiyeGezi.js)
 // Suyun kıyısında duran yapılar (arka planda deniz ya da göl)
 const SULU = { kule: 1, saat: 1, kilise: 0, ev: 0, sur: 1, minare: 0 };
 
 const isik = (d) => ({ ...(ISIK[d.isik] || ISIK.aksam), ...ozel(d)?.renk });
 /** Bir durağın manzarası: 380 × 824 birim; ufuk 400. Döner: svg içeriği (defs dahil). */
 export function sahneIci(d, { sagda = false } = {}) { // sagda: güneş sağda (kartta sol üstte yazı var)
-  const T = isik(d), D = [], r = rastgele((d.plaka || 99) * 7 + 3), oz = ozel(d), tur = oz ? 'ozel' : d.plaka === 28 || d.plaka === 32 ? 'adacik' : d.tur;
+  const T = isik(d), D = [], r = rastgele((d.plaka || d.tohum || 99) * 7 + 3), oz = ozel(d), tur = oz ? 'ozel' : d.plaka === 28 || d.plaka === 32 ? 'adacik' : d.tur;
   if (tur === 'magara') return `<g>${YAPI.magara(T)}</g>${R(-10, 500, 400, 330, `url(#m${++sira})`)}<defs>${D.join('')}<linearGradient id="m${sira}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7E4450" stop-opacity="0"/><stop offset=".35" stop-color="#241334"/><stop offset="1" stop-color="#170F2E"/></linearGradient></defs>`;
   const yari = r() < 0.5, sol = yari && !sagda, gx = sol ? 96 + r() * 30 : 262 + r() * 30, gy = T.ay ? 190 : 330 + r() * 26;
   let o = R(-10, -10, 400, 850, lg(D, T.gok.map((c, i) => [[0, 0.16, 0.3, 0.42, 0.54][i], c])));
@@ -118,7 +120,7 @@ export function sahneIci(d, { sagda = false } = {}) { // sagda: güneş sağda (
   const bulut = (x, y, s, op) => `<g opacity="${op}" fill="#fff"><ellipse cx="${x}" cy="${y}" rx="${34 * s}" ry="${9 * s}"/><ellipse cx="${x - 12 * s}" cy="${y - 7 * s}" rx="${15 * s}" ry="${11 * s}"/><ellipse cx="${x + 9 * s}" cy="${y - 9 * s}" rx="${18 * s}" ry="${14 * s}"/></g>`;
   if (T.bulut) o += bulut(sol ? 292 : 84, 170, 1.15, 0.85) + bulut(sol ? 60 : 316, 246, 0.8, 0.7) + bulut(sol ? 214 : 170, 96, 0.66, 0.55);
   if (T.kar) for (let i = 0; i < 46; i++) o += C(r() * 380, r() * 480, 0.8 + r() * 1.7, '#fff', `opacity="${n1(0.4 + r() * 0.5)}"`);
-  if (tur !== 'manastir' && !oz?.uzaksiz) o += P(sirt(396, 13, (d.plaka || 9) + 3, 52), T.uzak[0], 'opacity=".85"') + P(sirt(414, 12, (d.plaka || 9) + 8, 44), T.uzak[1], 'opacity=".9"');
+  if (tur !== 'manastir' && !oz?.uzaksiz) o += P(sirt(396, 13, (d.plaka || d.tohum || 9) + 3, 52), T.uzak[0], 'opacity=".85"') + P(sirt(414, 12, (d.plaka || d.tohum || 9) + 8, 44), T.uzak[1], 'opacity=".9"');
   if (d.plaka === 50) o += `<g opacity=".8">${karZirve(80, 412, 170, 74, T, 0)}</g>`;
   if (d.plaka === 4 || d.plaka === 36) o += karZirve(sol ? 280 : 96, 440, 230, 130, T);
   if (T.duman) o += [340, 392, 424].map((y, i) => `<ellipse cx="${[90, 280, 160][i]}" cy="${y}" rx="${[170, 160, 210][i]}" ry="${[13, 11, 12][i]}" fill="#fff" opacity="${[0.4, 0.5, 0.42][i]}"/>`).join('');
@@ -126,12 +128,12 @@ export function sahneIci(d, { sagda = false } = {}) { // sagda: güneş sağda (
   if (deniz && !['ada', 'adacik'].includes(tur)) o += P('M-10 424H390V500H-10Z', lg(D, [[0, T.su[0]], [1, T.su[1]]])) + R(-10, 424, 400, 1.6, '#fff', 0, 'opacity=".5"') + [[gx - 30, 434, 60], [gx - 20, 443, 40], [30, 440, 44], [300, 448, 50]].map(([x, y, w]) => R(x, y, w, 2, T.gun, 1, 'opacity=".55"')).join('');
   if (['denizkale', 'vapur'].includes(tur)) o += P('M-10 436H390V560H-10Z', lg(D, [[0, T.su[0]], [1, T.su[1]]])) + [[gx - 34, 446, 68], [gx - 22, 456, 44], [40, 470, 60], [280, 484, 70], [120, 492, 90]].map(([x, y, w]) => R(x, y, w, 2, T.gun, 1, 'opacity=".5"')).join('');
   if (d.plaka === 50) o += balon(D, 92, 268, 58, ['#FFF3DC', '#FF6B4A', '#FFC145']) + balon(D, 268, 172, 78, ['#FFE6B8', '#3F8F8B', '#FF8A5C']) + balon(D, 196, 318, 27, ['#FFD98C', '#8B4FA8', '#FF8F6B'], 0.95) + balon(D, 350, 268, 30, ['#FFF3DC', '#E2557A', '#5B5BD6'], 0.97) + balon(D, 46, 168, 24, ['#FFEBC4', '#5B8FE0', '#FFC145'], 0.9) + balon(D, 150, 176, 16, ['#FFE2B0', '#FF6B4A', '#7C4DA8'], 0.8);
-  if (!['gol', 'tuz', 'ada', 'adacik', 'denizkale', 'vapur', 'manastir', 'selale', 'kanyon', 'traverten'].includes(tur) && !oz?.ortasiz) o += P(sirt(deniz ? 456 : 436, 6, (d.plaka || 9) + 21, 58), lg(D, [[0, T.orta[0]], [0.2, T.orta[1]]]));
-  if (['kale', 'kopru', 'sutun', 'kubbe', 'medrese', 'turbe', 'minare', 'anit', 'amfi', 'kapi'].includes(tur)) o += orman(452, 15, 36, T.agac, (d.plaka || 9) + 2, [-10, 390], [60, 320]);
+  if (!['gol', 'tuz', 'ada', 'adacik', 'denizkale', 'vapur', 'manastir', 'selale', 'kanyon', 'traverten'].includes(tur) && !oz?.ortasiz) o += P(sirt(deniz ? 456 : 436, 6, (d.plaka || d.tohum || 9) + 21, 58), lg(D, [[0, T.orta[0]], [0.2, T.orta[1]]]));
+  if (['kale', 'kopru', 'sutun', 'kubbe', 'medrese', 'turbe', 'minare', 'anit', 'amfi', 'kapi'].includes(tur)) o += orman(452, 15, 36, T.agac, (d.plaka || d.tohum || 9) + 2, [-10, 390], [60, 320]);
   if (tur === 'kopru') o += P('M-10 452H390V500H-10Z', lg(D, [[0, T.su[0]], [1, T.su[1]]])) + [[60, 470, 60], [170, 476, 60], [280, 472, 50]].map(([x, y, w]) => R(x, y, w, 2, '#fff', 1, 'opacity=".5"')).join('');
-  o += oz ? oz.ciz(T, D, gx, sagda) : YAPI[tur](T);
-  if (tur !== 'tuz') o += P(sirt(oz ? oz.yakin ?? 498 : ['peri', 'gol', 'selale', 'kanyon', 'manastir', 'traverten'].includes(tur) ? 506 : 488, 7, (d.plaka || 9) + 33, 60), lg(D, [[0, T.on[0]], [0.22, T.on[1]], [0.6, T.on[2]], [1, T.on[2]]]));
-  if (['kale', 'anit', 'sutun', 'kopru', 'medrese', 'kubbe', 'zirve', 'bas'].includes(tur)) o += orman(512, 4, 60, [T.on[1], T.on[1]], (d.plaka || 9) + 5, [-14, 70]) + orman(514, 4, 66, [T.on[1], T.on[1]], (d.plaka || 9) + 6, [312, 396]);
+  o += oz ? oz.ciz(T, D, gx, sagda) : (YAPI[tur]?.(T) ?? '');
+  if (tur !== 'tuz') o += P(sirt(oz ? oz.yakin ?? 498 : ['peri', 'gol', 'selale', 'kanyon', 'manastir', 'traverten'].includes(tur) ? 506 : 488, 7, (d.plaka || d.tohum || 9) + 33, 60), lg(D, [[0, T.on[0]], [0.22, T.on[1]], [0.6, T.on[2]], [1, T.on[2]]]));
+  if (['kale', 'anit', 'sutun', 'kopru', 'medrese', 'kubbe', 'zirve', 'bas'].includes(tur)) o += orman(512, 4, 60, [T.on[1], T.on[1]], (d.plaka || d.tohum || 9) + 5, [-14, 70]) + orman(514, 4, 66, [T.on[1], T.on[1]], (d.plaka || d.tohum || 9) + 6, [312, 396]);
   return `${o}${R(-10, 500, 400, 340, lg(D, [[0, T.alt, 0], [0.3, T.alt, 0.88], [0.55, T.alt, 1], [1, T.alt, 1]]))}<defs>${D.join('')}</defs>`;
 }
 // kesit: 'tam' (varış), 'kart' (yatay kutu), 'yuvarlak' (haritadaki resim), 'dikey' (yol kartı)

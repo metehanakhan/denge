@@ -1,7 +1,6 @@
 // İstanbul'un gezi yerleri 1: Tarihî Yarımada (Ayasofya, Sultanahmet, Topkapı, Yerebatan). Kendi çizimimiz, SVG.
 // Alanlar js/turkiyeDurak.js'teki duraklarla aynıdır: ust, yakin, uzaksiz, ortasiz, renk, simge, ciz(T, D, gx).
-export function istanbul1({ lg, n1, R, C, P, rastgele, sirt, orman, cizgi, E, kem, sivri, golge, isilti, yan, alem, kub, min, penc, ara, dis, derz, agac, servi, kisi, marti, lamba }) {
-  const lale = (x, y, s, c) => cizgi(`M${n1(x)} ${n1(y)}V${n1(y - s)}`, '#2F7E55', s * 0.12) + P(`M${n1(x - s * 0.24)} ${n1(y - s * 1.45)}Q${n1(x - s * 0.32)} ${n1(y - s * 0.92)} ${n1(x)} ${n1(y - s * 0.9)}Q${n1(x + s * 0.32)} ${n1(y - s * 0.92)} ${n1(x + s * 0.24)} ${n1(y - s * 1.45)}L${n1(x + s * 0.1)} ${n1(y - s * 1.22)}L${n1(x)} ${n1(y - s * 1.52)}L${n1(x - s * 0.1)} ${n1(y - s * 1.22)}Z`, c);
+export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, orman, cizgi, E, kem, sivri, golge, isilti, yan, alem, kub, min, penc, ara, dis, derz, agac, servi, kisi, marti, lamba, lale }) => {
   return {
     // Ayasofya: gül rengi sıvalı ağır gövde, iri payandalar, büyük kemer ve basık kurşun kubbe; biri tuğla dört minare
     'ayasofya': { ust: 250, yakin: 516, uzaksiz: 1, renk: { on: ['#4E7F6E', '#2B4F5C', '#141A38'], alt: '#141A38' }, simge: 'M0-41V-38Q17-36 20-25H-20Q-17-36 0-38ZM-24-23H24V-12H32V6H6V-1A6 6 0 0 0-6-1V6H-32V-12H-24ZM-40-26L-38-34L-36-26V6H-40ZM36-26L38-34L40-26V6H36Z', ciz: (T, D) => {
@@ -107,4 +106,4 @@ export function istanbul1({ lg, n1, R, C, P, rastgele, sirt, orman, cizgi, E, ke
       return o + kisi(50, 514, 34, '#C8402B') + kisi(70, 508, 33, '#3FA39A') + kisi(116, 474, 21, '#E8B04A') + kisi(139, 458, 15, '#2F6FB0');
     } },
   };
-}
+};

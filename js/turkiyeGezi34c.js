@@ -1,8 +1,5 @@
 // İstanbul'un gezi yerleri 3: Boğaz ve Adalar (Kız Kulesi, Dolmabahçe, Ortaköy, Rumeli Hisarı, Büyükada). Kendi çizimimiz, SVG.
-export function istanbul3({ lg, n1, R, C, P, rastgele, sirt, cam, orman, cizgi, E, kem, sivri, golge, isilti, yan, alem, kub, min, penc, ara, dis, derz, agac, servi, kisi, marti, deniz, vapur, bulut, lamba }) {
-  const yelken = (x, y, s) => P(`M${n1(x - s * 0.5)} ${y}H${n1(x + s * 0.5)}L${n1(x + s * 0.34)} ${n1(y + s * 0.18)}H${n1(x - s * 0.34)}Z`, '#FFF8EC') + P(`M${n1(x - s * 0.04)} ${n1(y - s * 0.95)}Q${n1(x - s * 0.36)} ${n1(y - s * 0.4)} ${n1(x - s * 0.46)} ${n1(y - s * 0.06)}H${n1(x - s * 0.04)}Z`, '#fff') + P(`M${n1(x + s * 0.04)} ${n1(y - s * 0.8)}Q${n1(x + s * 0.34)} ${n1(y - s * 0.4)} ${n1(x + s * 0.4)} ${n1(y - s * 0.06)}H${n1(x + s * 0.04)}Z`, '#FFE3CF');
-  // Asma köprü: iki ayak, ana halat, dikmeler; (x1, x2) ayaklar, y yol, t tepe
-  const kopru = (x1, x2, y, t, renk, { isik = '', k = 1 } = {}) => { const a = x2 - x1, hal = (x) => (x < x1 ? y - 4 - (y - 4 - t) * Math.max(0, 1 - (x1 - x) / (a * 0.42)) : x > x2 ? y - 4 - (y - 4 - t) * Math.max(0, 1 - (x - x2) / (a * 0.42)) : t + (y - 6 - t) * (1 - ((2 * (x - x1)) / a - 1) ** 2)); let d = '', dk = '', il = ''; for (let x = -14; x <= 394; x += 6) { d += `${d ? 'L' : 'M'}${x} ${n1(hal(x))}`; if (hal(x) < y - 5) dk += `M${x} ${n1(hal(x))}V${y}`; if (isik && x % 12 === 4) il += C(x, hal(x), 1.2, isik); } return cizgi(dk, renk, 0.6 * k, 0.6) + cizgi(d, renk, 1.8 * k) + R(-14, y, 410, 3.6 * k, renk) + R(-14, y, 410, 1, '#fff', 0, 'opacity=".4"') + [x1, x2].map((x) => R(x - 5 * k, t - 4, 3 * k, y - t + 44, renk) + R(x + 2 * k, t - 4, 3 * k, y - t + 44, renk) + [0, 0.4, 0.8].map((q) => R(x - 5 * k, t - 2 + (y - t) * q, 10 * k, 3 * k, renk)).join('')).join('') + il; };
+export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, cam, orman, cizgi, E, kem, sivri, golge, isilti, yan, alem, kub, min, penc, ara, dis, derz, agac, servi, kisi, marti, deniz, vapur, bulut, lamba, yelken, kopru }) => {
   return {
     // Kız Kulesi: denizin ortasında küçük adacık; kare gövde, balkon, camlı köşk ve kurşun külah
     'kizkulesi': { ust: 262, yakin: 760, uzaksiz: 1, ortasiz: 1, simge: 'M-0.8-44H0.8V-38Q7-33 8-28H-8Q-7-33-0.8-38ZM-7-26H7V-18H-7ZM-11-16H11V-13H-11ZM-8-11H8V-2H26V2H-26V-2H-8ZM-38 5Q-30 1-22 5T-6 5T10 5T26 5T38 5V8Q30 4 22 8T6 8T-10 8T-26 8T-38 8Z', ciz: (T, D, gx) => {
@@ -58,9 +55,9 @@ export function istanbul3({ lg, n1, R, C, P, rastgele, sirt, cam, orman, cizgi, 
       return o + marti(76, 322, 9) + marti(98, 308, 6) + marti(282, 330, 8) + marti(266, 540, 7);
     } },
     // Ortaköy: su kıyısında ince uzun pencereli, tek kubbeli Büyük Mecidiye Camii; arkada ışıklı Boğaz köprüsü
-    'ortakoy': { ust: 262, yakin: 760, uzaksiz: 1, ortasiz: 1, renk: { ay: 0 }, simge: 'M-13-34L-11.500-42L-10-34V-10H-13ZM17-34L18.500-42L20-34V-10H17ZM3.500-30Q13-28 13.500-20H-6.500Q-6-28 3.500-30ZM-8-18H15V6H-8ZM-42-12Q-26-14-22-32Q-18-14-14-14V-11H-42ZM-24-30H-20V6H-24ZM20-14Q30-16 42-24V-21Q34-14 20-11ZM-36 3H-28V6H-36Z', ciz: (T, D) => {
+    'ortakoy': { ust: 262, yakin: 760, uzaksiz: 1, ortasiz: 1, simge: 'M-13-34L-11.500-42L-10-34V-10H-13ZM17-34L18.500-42L20-34V-10H17ZM3.500-30Q13-28 13.500-20H-6.500Q-6-28 3.500-30ZM-8-18H15V6H-8ZM-42-12Q-26-14-22-32Q-18-14-14-14V-11H-42ZM-24-30H-20V6H-24ZM20-14Q30-16 42-24V-21Q34-14 20-11ZM-36 3H-28V6H-36Z', ciz: (T, D) => {
       const S = yan(D, ['#FFF3DE', '#F2D2B4', '#A87A92']), K = lg(D, [[0, '#B4B7DC'], [0.45, '#8285B8'], [1, '#474A84']], [0, 0, 1, 0]), gl = '#9A6E8E', Q = { cam: '#FFC765', cer: '#FFF9EC' };
-      let o = isilti(D, 300, 196, 110, '#FFF3D0', 0.55) + C(300, 196, 23, '#FFF7E0') + C(292, 190, 4, '#E9D8C0', 'opacity=".6"') + C(306, 203, 5.500, '#E9D8C0', 'opacity=".5"');
+      let o = '';
       // karşı yaka
       o += P('M-10 436V412Q40 396 96 404T210 400T320 392Q360 390 390 398V436Z', '#3A3F7C') + P('M-10 436V424Q60 412 130 418T280 412T390 416V436Z', '#2B3069'); const r = rastgele(21); for (let i = 0; i < 70; i++) o += C(r() * 380, 412 + r() * 20, 0.6 + r() * 0.8, ['#FFD98A', '#FFF3D0', '#FFB36B'][i % 3], `opacity="${n1(0.5 + r() * 0.5)}"`);
       o += kopru(62, 372, 386, 286, '#8C93D0', { isik: '#FF9FD0', k: 1.15 }) + ara(-6, 386, 40).map((x) => C(x, 385, 0.9, '#FFE9A8')).join('');
@@ -135,4 +132,4 @@ export function istanbul3({ lg, n1, R, C, P, rastgele, sirt, cam, orman, cizgi, 
       return o + marti(196, 530, 9) + marti(176, 520, 6) + marti(84, 330, 8) + marti(232, 318, 7);
     } },
   };
-}
+};
