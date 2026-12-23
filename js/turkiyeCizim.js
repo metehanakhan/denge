@@ -101,14 +101,15 @@ const YAPI = {
 };
 function atliKizak(x, y, T) { return `<g transform="translate(${x} ${y})"><path d="M-6 -12q2 -14 16 -12l12 -1q8 -10 12 -16l6 3q2 10 -6 18l-2 8v12h-4v-11l-16 1v10h-4v-12Z" fill="#5B3A44"/><path d="M-60 0h46q10 0 12 -9M-54 -12h30l4 12h-36Z" fill="#B0483E" stroke="#6B2E34" stroke-width="2"/><path d="M-22 -10L-4 -14" stroke="#6B2E34" stroke-width="1.500"/><circle cx="-40" cy="-22" r="5" fill="#F0C9A8"/><path d="M-48 -12q2 -9 8 -9t9 9Z" fill="#35517F"/></g>`; }
 // Yerine göre tek tek çizilmiş duraklar (js/turkiyeDurak.js): plakası burada olan il ortak yapı çizimini kullanmaz
-const DURAK = durakKur({ kimlik, lg, rg, n1, R, C, P, rastgele, sirt, cam, orman, kemer, mazgal, pencere, kubbe, minare, ev, sutun });
+const DURAK = durakKur({ kimlik, lg, rg, n1, R, C, P, rastgele, sirt, cam, orman, kemer, mazgal, pencere, kubbe, minare, ev, sutun, karZirve, yelkenli, baca });
 const ozel = (d) => DURAK[d.plaka ?? (d.tur === 'tuz' ? 'tuz' : '')];
 // Suyun kıyısında duran yapılar (arka planda deniz ya da göl)
 const SULU = { kule: 1, saat: 1, kilise: 0, ev: 0, sur: 1, minare: 0 };
 
+const isik = (d) => ({ ...(ISIK[d.isik] || ISIK.aksam), ...ozel(d)?.renk });
 /** Bir durağın manzarası: 380 × 824 birim; ufuk 400. Döner: svg içeriği (defs dahil). */
 export function sahneIci(d, { sagda = false } = {}) { // sagda: güneş sağda (kartta sol üstte yazı var)
-  const T = ISIK[d.isik] || ISIK.aksam, D = [], r = rastgele((d.plaka || 99) * 7 + 3), oz = ozel(d), tur = oz ? 'ozel' : d.plaka === 28 || d.plaka === 32 ? 'adacik' : d.tur;
+  const T = isik(d), D = [], r = rastgele((d.plaka || 99) * 7 + 3), oz = ozel(d), tur = oz ? 'ozel' : d.plaka === 28 || d.plaka === 32 ? 'adacik' : d.tur;
   if (tur === 'magara') return `<g>${YAPI.magara(T)}</g>${R(-10, 500, 400, 330, `url(#m${++sira})`)}<defs>${D.join('')}<linearGradient id="m${sira}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7E4450" stop-opacity="0"/><stop offset=".35" stop-color="#241334"/><stop offset="1" stop-color="#170F2E"/></linearGradient></defs>`;
   const yari = r() < 0.5, sol = yari && !sagda, gx = sol ? 96 + r() * 30 : 262 + r() * 30, gy = T.ay ? 190 : 330 + r() * 26;
   let o = R(-10, -10, 400, 850, lg(D, T.gok.map((c, i) => [[0, 0.16, 0.3, 0.42, 0.54][i], c])));
@@ -124,11 +125,11 @@ export function sahneIci(d, { sagda = false } = {}) { // sagda: güneş sağda (
   const deniz = SULU[tur] || [10, 52, 59, 72, 74, 57].includes(d.plaka);
   if (deniz && !['ada', 'adacik'].includes(tur)) o += P('M-10 424H390V500H-10Z', lg(D, [[0, T.su[0]], [1, T.su[1]]])) + R(-10, 424, 400, 1.6, '#fff', 0, 'opacity=".5"') + [[gx - 30, 434, 60], [gx - 20, 443, 40], [30, 440, 44], [300, 448, 50]].map(([x, y, w]) => R(x, y, w, 2, T.gun, 1, 'opacity=".55"')).join('');
   if (['denizkale', 'vapur'].includes(tur)) o += P('M-10 436H390V560H-10Z', lg(D, [[0, T.su[0]], [1, T.su[1]]])) + [[gx - 34, 446, 68], [gx - 22, 456, 44], [40, 470, 60], [280, 484, 70], [120, 492, 90]].map(([x, y, w]) => R(x, y, w, 2, T.gun, 1, 'opacity=".5"')).join('');
-  if (d.plaka === 50) o += balon(D, 92, 268, 58, ['#FFF3DC', '#FF6B4A', '#FFC145']) + balon(D, 268, 172, 78, ['#FFE6B8', '#3F8F8B', '#FF8A5C']) + balon(D, 196, 318, 27, ['#FFD98C', '#8B4FA8', '#FF8F6B'], 0.95) + balon(D, 330, 318, 34, ['#FFF3DC', '#E2557A', '#5B5BD6'], 0.97) + balon(D, 46, 168, 24, ['#FFEBC4', '#5B8FE0', '#FFC145'], 0.9) + balon(D, 150, 176, 16, ['#FFE2B0', '#FF6B4A', '#7C4DA8'], 0.8);
+  if (d.plaka === 50) o += balon(D, 92, 268, 58, ['#FFF3DC', '#FF6B4A', '#FFC145']) + balon(D, 268, 172, 78, ['#FFE6B8', '#3F8F8B', '#FF8A5C']) + balon(D, 196, 318, 27, ['#FFD98C', '#8B4FA8', '#FF8F6B'], 0.95) + balon(D, 350, 268, 30, ['#FFF3DC', '#E2557A', '#5B5BD6'], 0.97) + balon(D, 46, 168, 24, ['#FFEBC4', '#5B8FE0', '#FFC145'], 0.9) + balon(D, 150, 176, 16, ['#FFE2B0', '#FF6B4A', '#7C4DA8'], 0.8);
   if (!['gol', 'tuz', 'ada', 'adacik', 'denizkale', 'vapur', 'manastir', 'selale', 'kanyon', 'traverten'].includes(tur) && !oz?.ortasiz) o += P(sirt(deniz ? 456 : 436, 6, (d.plaka || 9) + 21, 58), lg(D, [[0, T.orta[0]], [0.2, T.orta[1]]]));
   if (['kale', 'kopru', 'sutun', 'kubbe', 'medrese', 'turbe', 'minare', 'anit', 'amfi', 'kapi'].includes(tur)) o += orman(452, 15, 36, T.agac, (d.plaka || 9) + 2, [-10, 390], [60, 320]);
   if (tur === 'kopru') o += P('M-10 452H390V500H-10Z', lg(D, [[0, T.su[0]], [1, T.su[1]]])) + [[60, 470, 60], [170, 476, 60], [280, 472, 50]].map(([x, y, w]) => R(x, y, w, 2, '#fff', 1, 'opacity=".5"')).join('');
-  o += oz ? oz.ciz(T, D, gx) : YAPI[tur](T);
+  o += oz ? oz.ciz(T, D, gx, sagda) : YAPI[tur](T);
   if (tur !== 'tuz') o += P(sirt(oz ? oz.yakin ?? 498 : ['peri', 'gol', 'selale', 'kanyon', 'manastir', 'traverten'].includes(tur) ? 506 : 488, 7, (d.plaka || 9) + 33, 60), lg(D, [[0, T.on[0]], [0.22, T.on[1]], [0.6, T.on[2]], [1, T.on[2]]]));
   if (['kale', 'anit', 'sutun', 'kopru', 'medrese', 'kubbe', 'zirve', 'bas'].includes(tur)) o += orman(512, 4, 60, [T.on[1], T.on[1]], (d.plaka || 9) + 5, [-14, 70]) + orman(514, 4, 66, [T.on[1], T.on[1]], (d.plaka || 9) + 6, [312, 396]);
   return `${o}${R(-10, 500, 400, 340, lg(D, [[0, T.alt, 0], [0.3, T.alt, 0.88], [0.55, T.alt, 1], [1, T.alt, 1]]))}<defs>${D.join('')}</defs>`;
@@ -140,7 +141,7 @@ const KART_UST = { kopru: 318, tuz: 318, sur: 300, gol: 300, ev: 300, amfi: 300,
 const kartKesit = (d) => `0 ${d.plaka === 50 ? 172 : ozel(d)?.ust ?? KART_UST[d.tur] ?? 276} 380 188`;
 export const sahne = (d, kesit = 'tam', sinif = '') => `<svg class="tt-sahne ${sinif}" viewBox="${kesit === 'kart' ? kartKesit(d) : KESIT[kesit]}" preserveAspectRatio="xMidY${kesit === 'kart' ? 'Min' : 'Mid'} slice" aria-hidden="true" focusable="false">${sahneIci(d, { sagda: kesit === 'kart' })}</svg>`;
 export const sahneKesit = (d, x, y, w, h, kesit = 'yuvarlak') => `<svg x="${n1(x)}" y="${n1(y)}" width="${n1(w)}" height="${n1(h)}" viewBox="${KESIT[kesit]}" preserveAspectRatio="xMidYMid slice">${sahneIci(d)}</svg>`;
-export const altRenk = (d) => (d.tur === 'magara' ? '#170F2E' : (ISIK[d.isik] || ISIK.aksam).alt);
+export const altRenk = (d) => (d.tur === 'magara' && !ozel(d) ? '#170F2E' : isik(d).alt);
 
 // ---------- Pasaport damgası: tek renk mürekkep; biçim (yuvarlak, altıgen, kutu, oval) ve küçük simge ile göre
 const G = (s) => s;
