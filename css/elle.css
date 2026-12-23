@@ -51,7 +51,7 @@
 /* Adım: yedi sütun, sonuncusu çekilir */
 .eg-sutunlar { --v: 0; touch-action: none; cursor: ns-resize; outline: 0; border-radius: 24px; }
 .eg-sutunlar:focus-visible { box-shadow: 0 0 0 2px var(--metin-guclu); }
-.eg-alan { position: relative; display: grid; grid-template-columns: repeat(6, 1fr) 2.1fr; gap: 7px; align-items: end; height: clamp(180px, 31dvh, 280px); }
+.eg-alan { position: relative; display: grid; grid-template-columns: repeat(6, 1fr) 2.1fr; gap: 7px; align-items: end; height: clamp(min(180px, 180px - (var(--yb) - 1) * 60px), 31dvh - (var(--yb) - 1) * 150px, 280px); }
 .eg-alan i { height: max(8px, calc(var(--v) * 100%)); border-radius: 12px 12px 5px 5px; background: color-mix(in srgb, var(--k2) 48%, transparent); }
 .eg-alan i.simdi { position: relative; border-radius: 22px 22px 6px 6px; min-height: 48px; background: linear-gradient(180deg, var(--k1), var(--k2)); box-shadow: 0 16px 34px -14px color-mix(in srgb, var(--k2) 80%, transparent); }
 .eg-alan i.simdi em { position: absolute; left: 50%; top: 9px; width: 34px; height: 30px; margin-left: -17px; border-radius: 12px; background: repeating-linear-gradient(180deg, transparent 0 8px, rgb(255 255 255 / .95) 8px 11px) 0 0 / 100% 22px no-repeat; }
