@@ -57,7 +57,14 @@ test('Mebran açılışı: + suyu yazar ve su yükselir, − geri alır; hedef d
 });
 
 test('sayfa iki parmakla yakınlaşmaz (ana ekran, alt sayfa, Mebran); kural kalkınca yakınlaşır (deneme gerçek)', { skip: atla, timeout: 90000 }, async () => {
-  const kistir = async () => { await cdp('Input.synthesizePinchGesture', { x: 197, y: 420, scaleFactor: 2.2, relativeSpeed: 1200, gestureSourceType: 'touch' }); await bekle(250); return js('return Math.round(visualViewport.scale * 100) / 100;'); };
+  // Gerçek iki parmak: Input.synthesizePinchGesture başsız Chrome'da sade sayfayı bile yakınlaştırmıyor
+  const kistir = async () => {
+    const p = (d) => [{ x: 197, y: 420 - d, id: 0 }, { x: 197, y: 420 + d, id: 1 }];
+    await cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: p(40) });
+    for (let d = 45; d <= 200; d += 8) { await cdp('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: p(d) }); await bekle(16); }
+    await cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await bekle(300);
+    return js('return Math.round(visualViewport.scale * 100) / 100;');
+  };
   await ac('bugun'); assert.equal(await kistir(), 1, 'Bugün');
   await js("(await import('/js/sayfalar.js')).suAc?.((await import('/js/store.js')).anahtar());"); await bekle(600); assert.equal(await kistir(), 1, 'alt sayfa');
   await ac('bugun'); await js(SOHBET); assert.equal(await kistir(), 1, 'Mebran');
