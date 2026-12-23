@@ -18,12 +18,14 @@ export const MARKALAR = [
       { baslik: 'Saatini eşitle', metin: 'Huawei Health’te ana ekranı aşağı çek, dünkü uykun görünsün.', dugme: 'Huawei Health’i aç', hedef: 'huaweiHealth' },
       { baslik: 'Health Connect’i aç', metin: 'Huawei Health’te Ben › Gizlilik yönetimi › Veri paylaşımı ve yetkilendirme. Health Connect’i aç.', dugme: 'Huawei Health’i aç', hedef: 'huaweiHealth', yoksa: 'Listede Health Connect yok' }, IZIN],
     yollar: [
-      { id: 'healthsync', ad: 'Health Sync ile', alt: 'Kendiliğinden gelir. İlk hafta deneme, sonra ücretli.', zincir: ['Huawei Health', 'Health Sync'],
+      // Ücretsizler önde (kullanıcı: ücretli uygulama istemiyor); ücretli yol en sonda ve etiketli
+      { id: 'dosya', ad: 'Huawei’den dosya al', alt: 'Ücretsiz. Uykun, adımın ve nabzın dosyayla gelir; Huawei’nin hazırlaması birkaç gün sürer.' },
+      { id: 'telefon', ad: 'Telefonunun adımı', alt: 'Ücretsiz. Yalnız adım, telefon yanındayken.' },
+      { id: 'elle', ad: 'Elle gir', alt: 'Ücretsiz. Uykunu ve adımını yazarsın.' },
+      { id: 'healthsync', ad: 'Health Sync ile', alt: 'Ayrı bir uygulama. İlk hafta deneme, sonra para ister.', ucretli: true, zincir: ['Huawei Health', 'Health Sync'],
         adimlar: [
           { baslik: 'Health Sync’i kur', metin: 'Huawei verisini telefonuna o taşır. İlk hafta deneme, sonra ücretli.', dugme: 'Health Sync’i aç', hedef: 'healthSync' },
           { baslik: 'Huawei’den Health Connect’e', metin: 'Kaynak Huawei Health, hedef Health Connect olsun. Adım, uyku ve nabzı aç.', not: 'Hedefte Google Fit yerine Health Connect’i seç; Google Fit kapanıyor.', dugme: 'Health Sync’i aç', hedef: 'healthSync' }, IZIN] },
-      { id: 'dosya', ad: 'Huawei’den dosya al', alt: 'Huawei verini dosya olarak gönderir, birkaç gün sürer.' },
-      { id: 'elle', ad: 'Elle gir', alt: 'Uykunu ve adımını yazarsın.' },
     ],
     gelmezse: [['Huawei Health’i aç', 'Ana ekranı aşağı çek, saatin eşitlensin.', 'huaweiHealth'], ['Pil kısıtını kaldır', 'Huawei Health (varsa Health Sync) “Kısıtlanmamış” olsun.', 'pil']] },
   { id: 'samsung', ad: 'Samsung', alt: 'Galaxy Watch', uygulama: 'Samsung Health', gelir: ['adim', 'uyku', 'kalp', 'egzersiz'], kaynak: ['Samsung Health'], zincir: ['Samsung Health'],
@@ -43,7 +45,7 @@ export const MARKALAR = [
     gelmezse: [['Zepp’i aç', 'Ana ekranı aşağı çekip saati eşitle.', 'amazfit']] },
   { id: 'apple', ad: 'Apple Watch', uygulama: 'Apple Sağlık', gelir: ['adim', 'uyku', 'kalp', 'egzersiz', 'nabiz', 'hrv', 'spo2'], kaynak: ['Apple Watch', 'iPhone', 'Apple Sağlık'], zincir: ['Apple Sağlık'], adimlar: [] },
   { id: 'diger', ad: 'Başka saat', alt: 'Oppo, OnePlus, Oura', uygulama: 'Saatinin uygulaması', gelir: ['adim'], kaynak: [], zincir: ['Saatinin uygulaması'],
-    adimlar: [{ baslik: 'Saatinin uygulamasında aç', metin: 'Ayarlarında Health Connect’i ya da veri paylaşımını ara, aç.', not: 'OHealth, Oura, Withings ve Polar’da var. Yoksa Health Sync aracı olabilir.', dugme: 'Health Sync’e bak', hedef: 'healthSync' }, IZIN],
+    adimlar: [{ baslik: 'Saatinin uygulamasında aç', metin: 'Ayarlarında Health Connect’i ya da veri paylaşımını ara, aç.', not: 'OHealth, Oura, Withings ve Polar’da var. Yoksa Health Sync aracı olabilir, ücretli.', dugme: 'Health Sync’e bak', hedef: 'healthSync' }, IZIN],
     gelmezse: [['Saatini eşitle', 'Kendi uygulamasını açıp verinin orada göründüğüne bak.', null]] },
 ];
 /** Seçili yol: Huawei'de doğrudan (varsayılan) ya da Health Sync. Dönen marka nesnesinde adimlar ve zincir o yolunkidir. */

@@ -21,7 +21,7 @@ export const ANLATIM = {
     { b: 'Sağ altta Ben’e dokun', a: '', uyg: 'Huawei Health', tur: 'sekme', l: ['Sağlık', 'Egzersiz', 'Cihazlar', 'Ben'], h: 3 },
     { b: 'Gizlilik yönetimi’ne gir', a: 'Görmüyorsan önce Ayarlar’a bak.', uyg: 'Ben', tur: 'liste', l: ['', 'Gizlilik yönetimi', ''], h: 1 },
     { b: 'Veri paylaşımı ve yetkilendirme’ye gir', a: '', uyg: 'Gizlilik yönetimi', tur: 'liste', l: ['', 'Veri paylaşımı ve yetkilendirme', ''], h: 1 },
-    { b: 'Health Connect’i aç', a: 'Bütün verilere izin ver. Listede yoksa Huawei onu telefonuna açmamıştır, başka yoldan alırız.', uyg: 'Veri paylaşımı', tur: 'anahtar', l: ['', 'Health Connect', ''], h: 1, eylem: { ad: 'Listede yok', yol: 'healthsync', soluk: true } },
+    { b: 'Health Connect’i aç', a: 'Bütün verilere izin ver. Listede yoksa Huawei onu telefonuna açmamıştır, başka yoldan alırız.', uyg: 'Veri paylaşımı', tur: 'anahtar', l: ['', 'Health Connect', ''], h: 1, eylem: { ad: 'Listede yok', yol: 'yollar', soluk: true } },
     izin,
   ],
   'huawei:healthsync': () => [
@@ -81,7 +81,7 @@ const kart = (k, i, n) => `<article class="ny-kart" aria-label="${i + 1} / ${n}"
   ${k.eylem && i < n - 1 ? `<button type="button" class="dugme ${k.eylem.soluk ? 'hayalet' : 'ikincil-d'}" data-ny-eylem="${i}">${esc(k.eylem.ad)}</button>` : ''}
 </article>`;
 
-/** yolSec(id): anlatımdan başka yola geçiş ('healthsync', 'dosya', 'kestirme'); açan ekran verir */
+/** yolSec(id): anlatımdan başka yola geçiş ('yollar': öteki yolların listesi, 'dosya', 'kestirme'); açan ekran verir */
 export function nasilAc(m, { yolSec = () => {}, baslangic = 0 } = {}) {
   stil();
   const l = anlatimKartlari(m), n = l.length;

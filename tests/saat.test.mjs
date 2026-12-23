@@ -129,7 +129,8 @@ test('markalar: her yolun her adımının hedefi var, son adım izin; Health Syn
     for (const [, , h] of m.gelmezse) assert.ok(h === null || H.includes(h), m.id);
     for (const g of m.gelir) assert.ok(TUR_KISA[g], g);
   }
-  const hw = JSON.stringify(marka('huawei'));
+  const hw = JSON.stringify(marka('huawei').yollar.at(-1)); // ücretli yol en sonda ve etiketli
+  assert.equal(marka('huawei').yollar.at(-1).id, 'healthsync'); assert.equal(marka('huawei').yollar.at(-1).ucretli, true);
   assert.match(hw, /deneme/); assert.match(hw, /ücretli/); assert.ok(!/ücretsiz/i.test(hw));
   // Apple Watch kendiliğinden bağlanır gibi gösterilmez: verinin iPhone'da durduğu ve oradan alındığı yazar
   assert.match(oku('js/saatEkran.js'), /Verisi iPhone’undaki Apple Sağlık’ta/);

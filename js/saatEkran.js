@@ -39,7 +39,7 @@ const nasilDugmesi = (m) => `<button type="button" class="sb-nasil" data-nasil>$
 // Doğrudan yol olmadıysa: öteki yollar, her biri kendi bedeliyle
 const YOL_SIMGE = { dogrudan: 'saglikUyg', healthsync: 'esitle', dosya: 'yedek', kestirme: 'hiz', telefon: 'telefon', elle: 'el' };
 const yolHtml = (baslik, alt, yollar, m) => `<h3 class="sb-soru">${esc(baslik)}</h3>${alt ? `<p class="sb-not sol">${esc(alt)}</p>` : ''}
-  <div class="sb-yollar">${yollar.map((y) => `<button type="button" data-yol="${y.id}">${simgeKutusu(YOL_SIMGE[y.id], 44)}<span class="esnek"><b>${esc(y.ad)}</b><span>${esc(y.alt)}</span></span>${ikon('sag', 'k')}</button>`).join('')}</div>
+  <div class="sb-yollar">${yollar.map((y) => `<button type="button" data-yol="${y.id}">${simgeKutusu(YOL_SIMGE[y.id], 44)}<span class="esnek"><b>${esc(y.ad)}${y.ucretli ? '<em class="sb-ucret">Ücretli</em>' : ''}</b><span>${esc(y.alt)}</span></span>${ikon('sag', 'k')}</button>`).join('')}</div>
   <div class="sb-dip">${m?.id === 'apple' ? nasilDugmesi(m) : m?.adimlar.length ? '<button class="metin-dugme sb-ayrinti" data-geri>Adımlara dön</button>' : ''}<button class="metin-dugme sb-ayrinti" data-degistir>Başka saat seç</button></div>`;
 
 const adimHtml = (m, n, yuklu) => `${zincir(m, n)}
@@ -113,7 +113,7 @@ export function saatBaglaAc({ secili = null, sec = false, nasil: ilkAnlatim = fa
   const { sayfa } = sayfaAc({ baslik: 'Saatini bağla', sinif: 'tam-boy as as-hc as-saat', icerik: '<div class="yigin" data-sb aria-live="polite"></div>', onKapat: () => { document.removeEventListener('visibilitychange', donus); } });
   const kok = sayfa.querySelector('[data-sb]');
   const ciz = () => {
-    kok.innerHTML = d.ekran === 'sec' ? secHtml() : d.ekran === 'apple' ? yolHtml('Apple Watch’unu bağla', 'Verisi iPhone’undaki Apple Sağlık’ta. Kiloa’ya oradan alınır.', appleYollar(), d.m) : d.ekran === 'yollar' ? yolHtml('Başka yoldan al', '', d.m?.yollar || [], d.m) : d.ekran === 'web' ? yolHtml(`${d.m.ad} verini buraya al`, 'Kendiliğinden gelmesi için Kiloa’nın Android uygulaması gerekir.', webYollar(d.m), { ...d.m, adimlar: [] }) : d.ekran === 'sorun' ? sorunHtml(d.sorun) : d.ekran === 'canli' ? canliSayfa(store.get(), d.m, d.sdk) : adimHtml(d.m, d.n, d.yuklu);
+    kok.innerHTML = d.ekran === 'sec' ? secHtml() : d.ekran === 'apple' ? yolHtml('Apple Watch’unu bağla', 'Verisi iPhone’undaki Apple Sağlık’ta. Kiloa’ya oradan alınır.', appleYollar(), d.m) : d.ekran === 'yollar' ? yolHtml('Başka yoldan al', '', (d.m?.yollar || []).filter((y) => y.id !== 'telefon' || hcDestek() || telDestek()), d.m) : d.ekran === 'web' ? yolHtml(`${d.m.ad} verini buraya al`, 'Kendiliğinden gelmesi için Kiloa’nın Android uygulaması gerekir.', webYollar(d.m), { ...d.m, adimlar: [] }) : d.ekran === 'sorun' ? sorunHtml(d.sorun) : d.ekran === 'canli' ? canliSayfa(store.get(), d.m, d.sdk) : adimHtml(d.m, d.n, d.yuklu);
     kok.querySelector('.sb-adim.simdi')?.scrollIntoView?.({ block: 'nearest' });
   };
   // Resimli anlatım: o saat ilk seçildiğinde bir kez kendiliğinden, sonra yalnız "Nasıl yapılır?" ile
@@ -123,6 +123,7 @@ export function saatBaglaAc({ secili = null, sec = false, nasil: ilkAnlatim = fa
     import('./nasilYap.js').then((m) => m.nasilAc(d.m, { yolSec: (id) => yolAc(id) }));
   };
   const yolAc = (id) => {
+    if (id === 'yollar') return git('yollar');
     if (id === 'elle') return import('./elleGir.js').then((m) => m.elleGirAc());
     if (id === 'telefon') return is(null, () => telefonYolu());
     if (id === 'dosya') return import('./dosyaAl.js').then((m) => m.dosyaAlAc(d.m?.id === 'apple' ? 'apple' : 'huawei'));

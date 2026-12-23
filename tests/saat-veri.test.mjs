@@ -124,7 +124,7 @@ test('Huawei: önce ücretsiz doğrudan yol, listede yoksa öteki yollar; her t�
   const m = marka('huawei');
   assert.match(m.adimlar[1].metin, /Health Connect/); assert.ok(m.adimlar[1].yoksa);
   assert.ok(!JSON.stringify(m.adimlar).includes('Health Sync'), 'ilk yolda ücretli uygulama yok');
-  assert.deepEqual(m.yollar.map((x) => x.id), ['healthsync', 'dosya', 'elle']);
+  assert.deepEqual(m.yollar.map((x) => x.id), ['dosya', 'telefon', 'elle', 'healthsync'], 'ücretsizler önde');
   assert.equal(markaYolu(m, 'healthsync').adimlar[0].hedef, 'healthSync'); assert.equal(markaYolu(m, 'dosya'), m);
   for (const x of sb.HC_OKU) assert.ok(TUR_KISA[x.id] && SIMGELER[TUR_SIMGE[x.id]], x.id);
   for (const x of MARKALAR) for (const g of x.gelir) assert.ok(sb.HC_OKU.some((y) => y.id === g), `${x.id}: ${g}`);

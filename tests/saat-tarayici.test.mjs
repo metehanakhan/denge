@@ -22,7 +22,7 @@ test('Ayarlar saat kartından Huawei: önce doğrudan yol, listede yoksa Health 
     await bas('[data-iste="tansiyon"]'); await bas('[data-izin]'); await new Promise((r) => setTimeout(r, 400));
     return { ilk, iki, yollar, ac: window.__ac, istek: window.__istek, son: ${YAZI}, hc: store.get().hc.bagli, saat: store.get().profil.saat };`);
   assert.match(r.ilk, /Play Store’da aç/);
-  assert.match(r.iki, /Listede Health Connect yok/); assert.match(r.yollar, /Health Sync ile[\s\S]*ücretli[\s\S]*dosya[\s\S]*Elle gir/);
+  assert.match(r.iki, /Listede Health Connect yok/); assert.match(r.yollar, /dosya al[\s\S]*birkaç gün[\s\S]*Elle gir[\s\S]*Health Sync ile\s*Ücretli/);
   assert.equal(r.ac[0].veri, 'market://details?id=nl.appyhapps.healthsync');
   assert.ok(r.istek.read.includes('sleep') && !r.istek.read.includes('bloodPressure'));
   assert.deepEqual(r.istek.write, []);
