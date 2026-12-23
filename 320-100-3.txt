@@ -1,0 +1,4 @@
+beden [kutudan-tasan] b < button.bm-marka "3XL (40)" 38–177 / 24–155 dikey 2762–2788 / 2719–2905 36px div.bt-kutu
+beden [kutudan-tasan] span < small. "arada" 130–165 / 24–155 dikey 3910–3919 / 3807–3938 13px div.bt-kutu
+beden-bul-3 [kutudan-tasan] dd < div.bb-olcu "124,5 cm" 37–112 / 24–109 dikey 837–849 / 805–864 16px div.bb-olcu
+beden-bul-3 [kutudan-tasan] dd < div.bb-olcu.tahmini "≈108,5 cm" 224–312 / 211–296 dikey 837–849 / 805–864 16px div.bb-olcu.tahmini
