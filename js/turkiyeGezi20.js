@@ -1,4 +1,4 @@
-// Denizli gezi yerleri (Hierapolis, Laodikeia, Kaklık Mağarası). Kendi çizimimiz, SVG.
+// Denizli gezi yerleri (Hierapolis, Laodikya, Kaklık Mağarası). Kendi çizimimiz, SVG.
 export const yerler = ({ lg, n1, R, C, P, rastgele, cizgi, E, kem, golge, isilti, yan, ara, derz, servi, kisi, marti }) => {
   // Mermer sütun: kaide, yivli gövde, yapraklı başlık. k: 1 tam, daha azı kırık
   const sutun = (x, y, h, w, dol, [a, b, c], k = 1) => {
@@ -39,7 +39,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, cizgi, E, kem, golge, isilti
     for (let i = 0; i < 14; i++) { const a = (r() - 0.5) * 2.4, k = 1 + Math.floor(r() * n), x = 190 + Math.sin(a) * rx(k), y = cy(k) + Math.cos(a) * ry(k); o += cizgi(`M${n1(x)} ${n1(y)}q-1 -4 -3 -5m3 5q0 -5 1 -7m-1 7q2 -4 4 -4`, '#9AA85E', 1.1, 0.9); }
     return o + kisi(180, 475, 13, '#2F6FB0') + kisi(190, 477, 13, '#C8402B') + kisi(152, 437, 9, '#F2C14E') + marti(110, 304, 6) + marti(286, 300, 7);
   } },
-  // Laodikeia: taş döşeli Suriye Caddesi, iki yanında sütunlar, sonunda Tapınak A'nın sütunlu cephesi; ufukta Pamukkale'nin ak yamacı
+  // Laodikya: taş döşeli Suriye Caddesi, iki yanında sütunlar, sonunda Tapınak A'nın sütunlu cephesi; ufukta Pamukkale'nin ak yamacı
   'laodikeia': { ust: 292, yakin: 760, uzaksiz: 1, ortasiz: 1, ciz: (T, D) => {
     const S = ['#FFFFFF', '#EFE3D2', '#B7A093'], M = yan(D, S), U = yan(D, ['#FFFBF0', '#E6D6C2', '#A8918A']), r = rastgele(263), vy = 440;
     // ufuk: ova, tepeler, uzakta traverten yamacı

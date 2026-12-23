@@ -1,4 +1,4 @@
-// Aydın gezi yerleri (Afrodisias, Güvercinada, Miletos, Priene). Kendi çizimimiz, SVG.
+// Aydın gezi yerleri (Afrodisias, Güvercinada, Milet, Priene). Kendi çizimimiz, SVG.
 export const yerler = ({ lg, rg, n1, R, C, P, rastgele, sirt, cizgi, E, kem, golge, isilti, yan, ara, agac, servi, kisi, marti, deniz, yelken, lamba }) => {
   const top = (l, f, e = '') => P(l.map(([x, y, q]) => `M${n1(x - q)} ${n1(y)}a${n1(q)} ${n1(q)} 0 1 0 ${n1(2 * q)} 0a${n1(q)} ${n1(q)} 0 1 0 ${n1(-2 * q)} 0Z`).join(''), f, e);
   const cok = (l) => `M${l.map(([a, b]) => `${n1(a)} ${n1(b)}`).join('L')}Z`, hat = (l) => `M${l.map(([a, b]) => `${n1(a)} ${n1(b)}`).join('L')}`;
@@ -58,7 +58,7 @@ let ot = ''; for (let i = 0; i < 70; i++) { const x = r() * 390 - 5, y = 452 + r
       const in1 = (X, Y, z, c, m = 1.75) => { const [x, y] = k(X, Y, z); return kisi(x, y, m * k.ol(X, Y, z), c, '#3A3460'); }; o += in1(-0.5, -1.6, 0.1, '#C8402B') + in1(0.6, -1.7, 0.1, '#FFF6E6', 1.65) + in1(3.8, -5.6, 0, '#2F6FB0') + in1(-5.4, -4.2, 0, '#E8B04A') + in1(0, 5, Z, '#3FA39A', 1.7);
       return o + marti(74, 318, 7, '#7A6A9A', 0.8) + marti(90, 308, 5, '#7A6A9A', 0.8) + marti(318, 302, 6, '#7A6A9A', 0.8);
     } },
-    // Miletos: büyük Roma tiyatrosu ovadan; iki yanda tonozlu geçitli taş kanatlar, içte gölgeli ve güneşli oturma dilimleri, tepede Bizans kalesi
+    // Milet: büyük Roma tiyatrosu ovadan; iki yanda tonozlu geçitli taş kanatlar, içte gölgeli ve güneşli oturma dilimleri, tepede Bizans kalesi
     'miletos': { ust: 282, yakin: 760, uzaksiz: 1, ortasiz: 1, ciz: (T, D, gx) => {
       const r = rastgele(15), k0 = kamera({ x: -13, y: -92, z: 34, tx: -13, ty: 0, f: 284, cy: 362, cx: 150 }), V = 1.22, k = Object.assign((x, y, z) => k0(x, y, z * V), { yer: k0.yer, ol: k0.ol }), kc = '#7A5648', RD = Math.PI / 180, nk = (q, a, z) => k(Math.cos(a * RD) * q, Math.sin(a * RD) * q, z), yay = (q, a0, a1, z, n = 26) => ara(a0, a1, n).map((a) => nk(q, a, z));
       // ardında Beşparmak (Latmos) dağları, Menderes ovası ve ırmağın parıltısı
