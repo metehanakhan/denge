@@ -73,8 +73,8 @@ jobs:
       - name: Web dosyalarını hazırla
         run: |
           mkdir www
-          cp -r index.html privacypolicy.html manifest.webmanifest sw.js css js icons img www/
-          mkdir -p www/medya && cp -r medya/hareket www/medya/  # evde spor klipleri ve görselleri
+          cp -r index.html privacypolicy.html manifest.webmanifest sw.js css js icons img fonts www/
+          mkdir -p www/medya && cp -r medya/hareket medya/beden www/medya/  # evde spor ve gövde ölçüsü klipleri (tests/yayin-toplama-tarayici.test.mjs)
           rm -rf www/icons/*/android  # mipmap'ler android_hazirla.py ile res/ altına kurulur
           # Güncelleme denetimi bu deponun Releases sayfasını okur.
           sed -i "s#KULLANICI_ADI/denge#${{ github.repository }}#" www/js/surum.js
