@@ -1,3 +1,1 @@
-# GitHub'daki "Denetim" iş akışının çekim adımı bu komutları sırayla koşar (satır başına bir komut)
-node tools/1203-son-cekim.mjs
-node tools/hamile-tarama.mjs --hepsi
+node tools/turkiye-kurgu-cekim.mjs --kutlama=e --saniye=2.6,3.9,4.7,5.8,7.4,9.6,10.8,12.4,13.6,15,17.2,18.6,19.6,22
