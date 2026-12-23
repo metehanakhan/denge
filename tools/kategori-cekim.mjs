@@ -37,8 +37,10 @@ const YERLER = {
     await js(`${sonSayfa}.querySelector('[data-tur="urun"]')?.click(); return 1;`); await bekle(300);
     await js(`${sonSayfa}.querySelector('[data-kat-ac="atistirmalik"]').click(); return 1;`); await bekle(900);
     await js(`const s = ${sonSayfa}; s.querySelector('[data-alt="biskuvi"]').click(); return 1;`); await bekle(300);
-    await js(`const s = ${sonSayfa}; const r = s.querySelector('[data-sirala]'); r.value = 'protein'; r.dispatchEvent(new Event('change', { bubbles: true }));
-      const m = s.querySelector('[data-marka]'); m.value = 'Eti'; m.dispatchEvent(new Event('change', { bubbles: true })); return 1;`);
+    for (const [sec, id] of [['sira', 'protein'], ['marka', 'Eti']]) {
+      await js(`${sonSayfa}.querySelector('[data-sec="${sec}"]').click(); return 1;`); await bekle(500);
+      await js(`document.querySelector('.kt-secenekler [data-id="${id}"]').click(); return 1;`); await bekle(500);
+    }
     await bekle(400);
   },
   async koleksiyon(js) { await js(`${sonSayfa}.querySelector('[data-koleksiyon="k-200"]').click(); return 1;`); await bekle(900); },
