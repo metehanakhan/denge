@@ -5,6 +5,7 @@
 // takılan: 25 ms'den uzun kare arası (60 kare/sn'de en az bir kare atlanır); uzun: 50 ms'den uzun; kayıp: atlanan karelerin süresi.
 import { writeFile, mkdir, mkdtemp } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
+import { readdirSync, existsSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { tarayiciAc, bekle, KOK } from './tarayici.mjs';
@@ -15,7 +16,7 @@ const hizlar = (process.argv.find((a) => a.startsWith('--hiz='))?.slice(6) || '4
 const yaz = (x) => { console.log(x); satir.push(x); };
 const arg = (ad) => process.argv.find((x) => x.startsWith(`--${ad}=`))?.slice(ad.length + 3), once = arg('once'), tur = +(arg('tur') || 1);
 const surumler = [['yeni', KOK]], hatalar = [], toplam = {};
-if (once) { const d = await mkdtemp(join(tmpdir(), 'once-')); const g = (...a) => execFileSync('git', a, { cwd: KOK, maxBuffer: 1 << 30 }); g('fetch', '-q', '--depth=1', 'origin', once); execFileSync('tar', ['x', '-C', d], { input: g('archive', once), maxBuffer: 1 << 30 }); surumler.unshift(['once', d]); }
+if (once) { const d = await mkdtemp(join(tmpdir(), 'once-')), g = (...a) => execFileSync('git', a, { cwd: KOK, maxBuffer: 1 << 28 }); g('fetch', '-q', '--depth=1', 'origin', once); execFileSync('tar', ['x', '-C', d], { input: g('archive', once, 'js', 'css', 'index.html', 'sw.js') }); for (const x of readdirSync(KOK)) if (!existsSync(join(d, x)) && x !== '.git') symlinkSync(join(KOK, x), join(d, x)); surumler.unshift(['once', d]); } // büyük dosyalar aynı: bağlanır
 async function kos(surum, kok) {
 const t = await tarayiciAc({ genislik: 412, yukseklik: 915, olcek: 2, kok }), { js, git, cdp } = t;
 const dok = (type, l = []) => cdp('Input.dispatchTouchEvent', { type, touchPoints: l.map(([x, y], id) => ({ x, y, id })) });
