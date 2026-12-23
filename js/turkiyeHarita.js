@@ -7,6 +7,7 @@ import { esc } from './ui.js';
 
 const n0 = Math.round;
 export const yer = (k) => { const i = IL[k]; if (i) return [i.x, i.y]; const d = durak(k); return nokta(d.boylam, d.enlem); };
+export const U_RESIM = 3.6; // bundan yakında (harita birimi / px) yolun dışındaki illerin resimleri de görünür
 const KISA = { 3: 'Afyon', 46: 'K. Maraş', 63: 'Ş. Urfa', 24: 'Erzincan' };
 
 // Yolun eğrisi: duraklardan geçen yumuşak çizgi; her noktada yolun başından km
@@ -65,9 +66,10 @@ export function zeminAyarla(el, u, kal = 5) { // çizgi kalınlıkları css'te e
  *   adlar?: 'hepsi'|'sigan'|'', sus?: boolean, kal?: number, etiket: string }} o
  * gorunen: gezilen haritada (js/turkiyeGezinti.js) ekranda görünen pencere; çizim ondan geniştir, resimler önce buraya sığdırılır.
  * bolum: { ust, adlar } döner; zemin (iller) olmadan yol ile süs ve ayrıca il adları (gezilen haritada zemin durur, yalnız bunlar yenilenir).
+ * yazi: kullanıcının yazı boyu (1 = olağan); adlar buna göre büyür ve yer tutar.
  * yerlesim: verilirse durak resimleri çizilmez, yerleri bu listeye yazılır (gezilen haritada resimler düğmedir). engel: ekranda dolu kutular.
  */
-export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new Set(), yol = null, km = 0, iller = null, adlar = 'sigan', sus = true, kal = 5, etiket = '', sinif = '', sonraki = null, gorunen = null, yerlesim = null, engel = [], bolum = false }) {
+export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new Set(), yol = null, km = 0, iller = null, adlar = 'sigan', sus = true, kal = 5, etiket = '', sinif = '', sonraki = null, gorunen = null, yerlesim = null, engel = [], bolum = false, yazi = 1 }) {
   const u = pw / en; // bir ekran pikseli kaç harita birimi
   const hepsi = Object.values(IL).filter((i) => (!iller || iller.includes(i.plaka)) && i.x > px - 420 && i.x < px + pw + 420 && i.y > py - 320 && i.y < py + ph + 320);
   const acik = hepsi.filter((i) => gecilen.has(i.plaka)), kapali = hepsi.filter((i) => !gecilen.has(i.plaka)), k = 3.4 * u, D = [];
@@ -83,7 +85,7 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
     kutular.push([simdi[0] - 16 * u, simdi[1] - 16 * u, 32 * u, 32 * u], ...engel);
     const sirali = [sonraki, yol.duraklar.at(-1).k, yol.duraklar[0].k, ...yol.duraklar.map((d) => d.k)].filter((x, i, l) => x != null && l.indexOf(x) === i);
     for (const kk of sirali) {
-      const [x, y] = yer(kk), ad = durakAdi(kk, yol), rr = kk === yol.duraklar.at(-1).k ? r * 1.2 : r, yaz = (h) => Math.max(rr * 2, ad.length * h * u);
+      const [x, y] = yer(kk), ad = durakAdi(kk, yol), rr = kk === yol.duraklar.at(-1).k ? r * 1.2 : r, yaz = (h) => Math.max(rr * 2, ad.length * h * u * yazi);
       let yeri = null;
       const G = gorunen && x > gorunen[0] && x < gorunen[0] + gorunen[2] && y > gorunen[1] && y < gorunen[1] + gorunen[3] ? gorunen : [px, py, pw, ph];
       for (const [m, yw] of (gorunen ? [8.2, 7] : [7]).flatMap((h) => [1, 1.35, 1.75].map((m) => [m, yaz(h)]))) { for (const [ax, ay] of [[0, -1], [0, 1], [1, -0.35], [-1, -0.35], [0.8, 0.8], [-0.8, 0.8], [0.8, -0.9], [-0.8, -0.9]]) {
@@ -99,20 +101,30 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
     }
     if (yerlesim) {
       yerlesim.push(...resim.map((q) => ({ k: q.k, x: q.x, y: q.y, dx: (q.cx - q.x) / u, dy: (q.cy - q.y) / u, r: q.r / u, ustte: q.ustte, ad: q.ad, gecti: yol.duraklar.find((d) => d.k === q.k).km <= km + 1e-6 })));
-      // Yakınlaşınca yolun dışındaki illerin resimleri de açılır: ilin genişliği resme yetiyorsa ve boş yer varsa
-      const yolda = new Set(yol.duraklar.map((d) => d.k));
-      for (const i of hepsi) {
-        if (yolda.has(i.plaka) || i.en / u < 74) continue;
-        const rr = 17 * u, w = Math.max(rr * 2, i.ad.length * 6.4 * u), b = [i.ax - w / 2, i.ay - rr - 2 * u, w, rr * 2 + 19 * u];
-        if (kutular.some((q) => q[0] < b[0] + b[2] && q[0] + q[2] > b[0] && q[1] < b[1] + b[3] && q[1] + q[3] > b[1]) || !uzak(i.ax, i.ay, rr * 1.2)) continue;
-        kutular.push(b); yerlesim.push({ k: i.plaka, x: i.ax, y: i.ay, dx: 0, dy: 0, r: 17, ad: i.ad, gecti: gecilen.has(i.plaka), diger: true });
+      // Yolun dışındaki iller: belli bir yakınlıkta hepsinin resmi açılır (kimi yalnız adla kalmasın). Geniş ilde büyük, dar ilde küçük;
+      // sığmazsa ilin içinde biraz kayar. Ekrandaki yere bakılmaz: harita kayınca aynı ilin resmi değişmez.
+      const yolda = new Set(yol.duraklar.map((d) => d.k)), boylar = u < 1.95 ? [24, 17, 12] : u < 2.5 ? [17, 12] : [14, 11];
+      if (u <= U_RESIM) for (const i of [...hepsi].sort((a, b) => a.en - b.en)) {
+        if (yolda.has(i.plaka)) continue;
+        let yeri = null;
+        for (const px0 of boylar) {
+          const kucuk = px0 < 17, ad = kucuk || i.ad.length > 11 ? KISA[i.plaka] || i.ad : i.ad, rr = px0 * u, w = Math.max(rr * 2 + 6 * u, ad.length * (kucuk ? 5.7 : 6.4) * u * yazi), boy = (kucuk ? 13 : 15) * u * yazi + 4 * u;
+          if (px0 === 24 && i.en / u < 120) continue;
+          for (const [dx, dy] of [[0, 0], [0, -0.12], [0, 0.12], [-0.16, 0], [0.16, 0], [-0.14, -0.12], [0.14, -0.12], [-0.14, 0.12], [0.14, 0.12], [0, -0.22], [0, 0.22], [-0.3, 0], [0.3, 0], [-0.26, 0.2], [0.26, -0.2]]) {
+            const x = i.ax + dx * i.en, y = i.ay + dy * i.en, k = [x - w / 2, y - rr - 2 * u, w, rr * 2 + 2 * u + boy];
+            if (kutular.some((q) => q[0] < k[0] + k[2] && q[0] + q[2] > k[0] && q[1] < k[1] + k[3] && q[1] + q[3] > k[1]) || !uzak(x, y, rr * 1.15)) continue;
+            yeri = { k: i.plaka, x, y, dx: 0, dy: 0, r: px0, ad, gecti: gecilen.has(i.plaka), diger: true, kucuk }; kutular.push(k); break;
+          }
+          if (yeri) break;
+        }
+        if (yeri) yerlesim.push(yeri);
       }
     }
   }
   let adYazi = '';
   const adKutu = [], bizde = (x, y) => { if (!iller) return true; let en = null, m = 1e9; for (const i of Object.values(IL)) { const q = Math.hypot(i.ax - x, i.ay - y) / Math.max(60, i.en); if (q < m) { m = q; en = i; } } return iller.includes(en.plaka); };
   if (adlar) {
-    const f = (adlar === 'hepsi' ? 9.6 : gorunen ? 9.4 : 8.6) * u, resimli = new Set([...resim, ...(yerlesim || [])].map((q) => q.k));
+    const f = (adlar === 'hepsi' ? 9.6 : gorunen ? 9.6 * yazi : 8.6) * u, resimli = new Set([...resim, ...(yerlesim || [])].map((q) => q.k));
     for (const i of hepsi) {
       if (resimli.has(i.plaka)) continue;
       let ad = i.ad, w = ad.length * f * 0.56, y = i.ay + yukari(i.ax, i.ay);
