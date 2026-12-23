@@ -1,10 +1,12 @@
 // Türkiye turu: yerine göre tek tek çizilmiş duraklar (kendi çizimimiz, SVG). Ortak yapı çizimleri js/turkiyeCizim.js içinde;
 // burada plakası olan durak o ilin gerçek yerini gösterir. Alanlar: ust = yatay kartın kesit başlangıcı, yakin = ön zeminin yüksekliği,
 // uzaksiz / ortasiz = arkadaki sırtları ya da orta zemini çizme, simge = pasaport damgasının şekli, renk = ışığın bu yere özel renkleri (mağara gibi), ciz(T, D, g, kart) = manzara (g: güneşin yeri; kart: yatay kart kesiti).
+import { fircalar } from './turkiyeFirca.js';
 import { duraklar1 } from './turkiyeDurak1.js';
 import { duraklar2 } from './turkiyeDurak2.js';
 import { duraklar3 } from './turkiyeDurak3.js';
 import { duraklar4 } from './turkiyeDurak4.js';
+import { duraklar5 } from './turkiyeDurak5.js';
 export function durakKur(F) {
   const { kimlik, lg, rg, n1, R, C, P, rastgele, sirt, cam, orman, kemer, mazgal, pencere, kubbe, minare, ev, sutun } = F;
   const cizgi = (d, renk, w = 1.5, op = 1, e = '') => `<path d="${d}" fill="none" stroke="${renk}" stroke-width="${w}" opacity="${op}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
@@ -29,11 +31,13 @@ export function durakKur(F) {
   const govde = (x, y, w, h, T, a = 5) => R(x - w / 2, y - h, w, h, T.tas[0]) + R(x + w * 0.12, y - h, w * 0.38, h, T.tas[1], 0, 'opacity=".5"') + derz(x - w / 2, y - h, w, h, a, T.tas[1], 0.45, 0.7);
 
   const f = { ...F, cizgi, derz, golge, agac, cali, kisi, lamba, govde };
+  Object.assign(f, fircalar(f));
   return {
     ...duraklar1(f),
     ...duraklar2(f),
     ...duraklar3(f),
     ...duraklar4(f),
+    ...duraklar5(f),
     // Yozgat Saat Kulesi: kesme taş, kare, kat kat silmeli kule; üstte dolanan balkon ve çan biçimli ahşap külah
     66: { ust: 184, ciz: (T, D) => {
       const x = 190, y = 486, K = 25, tas = { tas: ['#F6DDA6', '#B98B5A'] };
