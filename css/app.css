@@ -6005,7 +6005,7 @@ img.resim-yok:is([src*='img/yemek/'], [src*='img/tarif/'], [src*='img/urun/'], [
 .kutu-ikili .kutu-bas { min-height: 32px; }
 .kutu-ikili .kutu-halka { width: auto; height: 20px; margin: 0 0 0 auto; overflow: visible; }
 .kutu-ikili .kutu-halka circle { display: none; }
-.kutu-ikili .kutu-halka .kh-yazi { font-size: 38px; font-weight: 700; text-anchor: end; }
+.kutu-ikili .kutu-halka .kh-yazi { font-size: 38px; font-weight: 700; text-anchor: end; } .kutu-ikili .kutu-halka .kh-yazi[data-uzun] { font-size: 29px; }
 .kutu-ikili .kutu-deger { margin-top: 14px; font-size: 2rem; font-weight: 650; letter-spacing: -.035em; }
 .kutu-ikili .kutu-deger .birim { font-size: .8125rem; font-weight: 600; letter-spacing: 0; }
 .kutu-adim .kutu-alt { order: 3; margin-top: 2px !important; padding-top: 0 !important; min-height: 0 !important; }

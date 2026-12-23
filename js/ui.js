@@ -401,7 +401,7 @@ export function mezura({ deger = 0, hedef, yazi = true, birim = 'kcal', once = n
 export function halkaSvg(oran, { r = 26, k = 6, sinif = '', yazi = '' } = {}) {
   const c = 2 * Math.PI * r, o = Math.max(0, Math.min(1, oran || 0)), b = (r + k) * 2;
   return `<svg class="kutu-halka ${sinif}" width="${b}" height="${b}" viewBox="0 0 ${b} ${b}" aria-hidden="true"><circle cx="${b / 2}" cy="${b / 2}" r="${r}" class="kh-iz" stroke-width="${k}" fill="none"/>
-    <circle cx="${b / 2}" cy="${b / 2}" r="${r}" class="kh-dolu" stroke-width="${k}" fill="none" stroke-linecap="round" stroke-dasharray="${(c * o).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${b / 2} ${b / 2})"/>${yazi ? `<text class="kh-yazi" x="${b / 2}" y="${b / 2}" text-anchor="middle" dominant-baseline="central">${esc(yazi)}</text>` : ''}</svg>`;
+    <circle cx="${b / 2}" cy="${b / 2}" r="${r}" class="kh-dolu" stroke-width="${k}" fill="none" stroke-linecap="round" stroke-dasharray="${(c * o).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${b / 2} ${b / 2})"/>${yazi ? `<text class="kh-yazi"${yazi.length > 4 ? ' data-uzun' : ''} x="${b / 2}" y="${b / 2}" text-anchor="middle" dominant-baseline="central">${esc(yazi)}</text>` : ''}</svg>`;
 }
 
 // Bir öğün eklenince: şerit önceki değerden ilerlesin ve her 100 kcal çentiğinde hafif titreşim (en fazla 5).
