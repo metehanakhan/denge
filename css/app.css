@@ -7360,3 +7360,4 @@ button.rk { font: inherit; text-align: left; cursor: pointer; transition: transf
 @media (max-width: 380px) { .ye-ana .kt-kutu b { font-size: .8125rem; } .ye-ana .uclu .dugme { padding: 12px; font-size: .8125rem; } }
 @media (forced-colors: active) { .ye-ana :is(.kt-kutu, .mn-kart, .fav-cip, .ye-tek-ac, .uclu .dugme) { border: 1px solid; } }
 .unutulan-kart .ikili > .dugme small { opacity: 1; } @media (max-width: 380px) { .deger-sayfa .g-tablo { font-size: .9375rem; } .deger-sayfa .g-tablo td { padding-inline: 8px; white-space: nowrap; } .deger-sayfa .g-tablo th { padding-inline: 8px; } }
+.yemek-sayfa.as :is(.ye-ust, .kt-ust) { --yuzey-dolu: var(--ye-bas); } .ye-ana .fav-cip .fc-yazi b { color: var(--metin-guclu); } @media (max-width: 380px) { .ye-ana .ye-tek-ac { padding-inline: 14px; font-size: .9375rem; } .ye-ana .mn-deger b { font-size: 1.625rem; } }
