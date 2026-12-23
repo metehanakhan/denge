@@ -21,10 +21,10 @@ const ws = new WebSocket(hedef.webSocketDebuggerUrl); await new Promise((r) => w
 let no = 0; const bekleyen = new Map(), hatalar = [];
 ws.addEventListener('message', (e) => { const m = JSON.parse(e.data); if (m.id) bekleyen.get(m.id)?.(m); else if (m.method === 'Runtime.exceptionThrown') hatalar.push(m.params.exceptionDetails.exception?.description?.split('\n')[0] || m.params.exceptionDetails.text); });
 const cdp = (method, params = {}) => new Promise((r) => { const id = ++no; bekleyen.set(id, r); ws.send(JSON.stringify({ id, method, params })); });
-const gunluk = () => adb('logcat', '-d', '-t', '6000').split('\n').filter((l) => /FATAL|AndroidRuntime|Health|TelefonAdim|Capacitor.*(rror|xception)|lowmemory|Killing.*denge/.test(l)).slice(-60).join('\n');
+const gunluk = () => adb('logcat', '-d', '-t', '6000').split('\n').filter((l) => /FATAL|AndroidRuntime|HealthConnect|TelefonAdim|Capacitor.*(rror|xception)|lowmemory|Killing.*denge/.test(l)).slice(-60).join('\n');
 const bitir = (neden) => { console.log('HATA:', neden); cokus(); try { console.log(gunluk()); } catch (e) { console.log('adb cevap vermiyor:', e.message.slice(0, 200)); } process.exit(1); };
 ws.addEventListener('close', () => bitir('sayfa kapandı (uygulama düştü ya da yeniden açıldı)'));
-const js = async (k) => { const m = await Promise.race([cdp('Runtime.evaluate', { expression: `(async () => { ${k} })()`, awaitPromise: true, returnByValue: true }), bekle(60000).then(() => bitir('cevap yok: ' + k.slice(0, 120)))]); if (m.result?.exceptionDetails) throw new Error(m.result.exceptionDetails.exception?.description || 'hata'); return m.result?.result?.value; };
+const js = async (k) => { let sure; const m = await Promise.race([cdp('Runtime.evaluate', { expression: `(async () => { ${k} })()`, awaitPromise: true, returnByValue: true }), new Promise(() => { sure = setTimeout(() => bitir('cevap yok: ' + k.slice(0, 120)), 60000); })]); clearTimeout(sure); if (m.result?.exceptionDetails) throw new Error(m.result.exceptionDetails.exception?.description || 'hata'); return m.result?.result?.value; };
 const cek = async (ad) => { await bekle(900); writeFileSync(join(C, `${ad}.png`), ex('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 5e7 })); };
 await cdp('Runtime.enable');
 console.log('WebView:', await js('return navigator.userAgent.match(/Chrome\\/[\\d.]+/)[0] + ", " + innerWidth + " px"'));

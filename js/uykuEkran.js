@@ -27,6 +27,9 @@ export function uykuOzeti(l) {
   return { ort: ort(l.map((x) => x.saat)), gece: l.length, ...(yl.length >= 3 ? { yatis: saatNokta(yo + 720), kalkis: saatNokta(ort(kl)), oynama: Math.round(ort(yl.map((x) => Math.abs(x - yo)))) } : {}) };
 }
 
+/** Saf: son yedi gecenin özeti, o gece dahil; en az beş geceyle. Kutu, Mebran ve dönem kartı aynı ortalamayı yazar */
+export const haftaOzeti = (l, t) => { const o = uykuOzeti(l.filter((x) => { const f = gunFarki(x.t, t); return f >= 0 && f < 7; })); return o?.gece >= 5 ? o : null; };
+
 const evreHtml = (u) => {
   const l = evreSureleri(u);
   return l.length ? `<div class="uy-evreler">${evreHalka(u)}<dl>${l.map((x) => `<div class="uy-${x.k}"><dt>${x.ad}</dt><dd><b>${dkYaz(x.dk)}</b>${x.oran != null ? `<em>%${x.oran}</em>` : '<em></em>'}</dd></div>`).join('')}</dl></div>` : '';
@@ -42,11 +45,11 @@ function geceHtml(l, i, bugun) {
 }
 function mebranHtml(s, l, bugun) {
   const u = l.find((x) => x.t === bugun); if (!u) return '';
-  const once = uykuOzeti(l.filter((x) => x !== u && gunFarki(x.t, u.t) <= 7)), o = once?.gece >= 4 ? once : null, m = mebranGece(s, l, o, bugun); // ortalama Sağlık'taki kutuyla aynı
+  const o = haftaOzeti(l, u.t), m = mebranGece(s, l, o, bugun);
   const ust = Math.max(10, Math.ceil(u.saat)), y = (x) => `${((x / ust) * 100).toFixed(1)}%`;
   const satir = (ad, x, c = '') => `<div${c}><span>${ad}</span><b>${sureYaz(x)}</b><i><u style="width:${y(x)}"></u></i></div>`;
   return `<section class="uy-mebran"><div class="um-bas"><span class="mbr-kure" aria-hidden="true"><i></i><i></i></span><p><span>${esc(ASISTAN_ADI)}</span><b>${esc(m.baslik)}</b></p></div>
-    <div class="um-ol"><span class="um-hedef" style="left:${y(UYKU_BANDI.alt)}"><em>Hedef ${UYKU_BANDI.alt} sa</em></span>${satir('Bu gece', u.saat)}${o ? satir('Ortalaman', o.ort, ' class="o"') : ''}</div>
+    <div class="um-ol"><span class="um-hedef" style="left:${y(UYKU_BANDI.alt)}"><em>Hedef ${UYKU_BANDI.alt} sa</em></span>${satir('Bu gece', u.saat)}${o ? satir('7 gecelik ortalaman', o.ort, ' class="o"') : ''}</div>
     <div class="um-oneri">${simgeGlif(m.simge, 22)}<span>${esc(m.oneri)}</span></div></section>`;
 }
 // Sütunun içi evrelerin payıdır (alttan yukarı derin, hafif, REM); evresi ölçülmeyen gece tek renk
@@ -59,7 +62,7 @@ function donemHtml(l, bugun, n, secili) {
   const yb = duzen.map((x) => yer(x.yatis)), yk = duzen.map((x) => yer(x.yatis) + (((dkOku(x.kalkis) - dkOku(x.yatis) + 1440) % 1440) || 1440));
   const a = Math.floor(Math.min(...yb, 1e4) / 120) * 120, b = Math.ceil(Math.max(...yk, 0) / 120) * 120, adim = b - a > 840 ? 240 : 180;
   const ters = (v) => b + a - v, cz = []; for (let x = a; x <= b; x += adim) cz.push(ters(x));
-  return `<section class="uy-kutu"><div class="uy-bas"><h3>${o ? `Ortalama ${sureYaz(o.ort)}` : 'Bu dönemde kayıt yok'}</h3><div class="uy-donem" role="group" aria-label="Dönem">${[[7, '7 gece'], [30, '30 gece']].map(([x, ad]) => `<button type="button" data-uy-donem="${x}" aria-pressed="${x === n}">${ad}</button>`).join('')}</div></div>
+  return `<section class="uy-kutu"><div class="uy-bas"><h3>${o ? `Ortalaman ${sureYaz(o.ort)}` : 'Bu dönemde kayıt yok'}</h3><div class="uy-donem" role="group" aria-label="Dönem">${[[7, '7 gece'], [30, '30 gece']].map(([x, ad]) => `<button type="button" data-uy-donem="${x}" aria-pressed="${x === n}">${ad}</button>`).join('')}</div></div>
       ${o && o.gece < n ? `<p class="uy-alt">${o.gece} gecenin kaydı var.</p>` : ''}
       ${d.length ? gunGrafik({ gunler: tl, bugun, deger: (t) => m.get(t)?.saat ?? null, eks: e, yazE: (v) => (v ? `${v} sa` : ''), yaz: (t) => sureYaz(m.get(t).saat), hedef: { y: UYKU_BANDI.alt, ad: `${UYKU_BANDI.alt} sa` }, secili, ad: `Son ${n} gecenin uyku süresi`, yukseklik: 170, dolgu: (t) => evreDolgu(m.get(t)) }) : ''}</section>
     ${duzen.length >= 2 ? `<section class="uy-kutu duzen"><div class="uy-bas"><h3>Yatış ve kalkış</h3></div>${o.yatis ? `<p class="uy-alt">Çoğunlukla ${o.yatis} ile ${o.kalkis} arası${o.oynama >= 45 ? `, yatışın ${dkYaz(o.oynama)} oynuyor` : ''}.</p>` : ''}

@@ -34,10 +34,10 @@ test('saatten gelen her ölçü kendi kutusunda, günüyle', () => {
   assert.ok(!/undefined|NaN/.test(h));
   assert.match(kisaHtml.toString(), /data-saglik-git/);
 });
-test('haftalık ortalama farkı en az dört geceyle söylenir', () => {
+test('yedi gece ortalaması bu gece dahil, en az beş geceyle söylenir; kutu, Mebran ve dönem kartı aynı hesap', () => {
   const l = (n) => Array.from({ length: n }, (_, i) => ({ t: gunEkle(b, i - n + 1), saat: i === n - 1 ? 6 : 7.5 }));
   assert.ok(!/ortalamandan/.test(html(kur((s) => { s.saglikVeri = { uyku: l(4) }; }))), '3 önceki gece yetmez');
-  assert.match(html(kur((s) => { s.saglikVeri = { uyku: l(5) }; })), /ortalamandan 1 sa 30 dk az/);
+  assert.match(html(kur((s) => { s.saglikVeri = { uyku: l(5) }; })), /7 gecelik ortalamandan 1 sa 12 dk az/);
 });
 test('uyku özeti: gece yarısını aşan yatışlar doğru ortalanır, süreyle yazılan gece saatsiz sayılır', () => {
   const o = uykuOzeti([{ saat: 7, yatis: '23:50', kalkis: '06:50' }, { saat: 7, yatis: '00:10', kalkis: '07:10' }, { saat: 7, yatis: '00:00', kalkis: '07:00' }, { saat: 5 }]);
