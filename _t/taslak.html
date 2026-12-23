@@ -1,0 +1,30 @@
+<!doctype html><html lang="tr" data-tema="acik"><meta charset="utf-8"><link rel="stylesheet" href="/css/app.css">
+<style>
+body{margin:0;background:#cfd8d4;overflow:auto}#w{display:flex;gap:18px;padding:18px;width:max-content}
+.tel{width:360px;height:640px;border-radius:30px;overflow:hidden;position:relative;font-family:Onest}
+.a{background:linear-gradient(180deg,#DDF3E7 0,#fff 46%);color:#14201B;--m2:#5E6B66;--iz:rgb(20 32 27/.13);--g1:#8FE3B8;--g2:#17885A;--zem:#fff;--al:.2}
+.k{background:linear-gradient(180deg,#173A31 0,#121826 50%);color:#F4F7FF;--m2:#A9B3C6;--iz:rgb(255 255 255/.16);--g1:#2C8F66;--g2:#7BF0B4;--zem:#121826;--al:.22}
+.bas{padding:22px 24px 0;font-weight:700;font-size:26px;letter-spacing:-.02em}
+.say{font-size:76px;font-weight:650;letter-spacing:-.055em;line-height:1;font-variant-numeric:tabular-nums}
+.alt{color:var(--m2);font-size:16px}.alt b{color:inherit;font-weight:650}
+.ku{display:flex;justify-content:space-between;padding:0 24px;margin-top:18px}.ku div{font-size:13px;color:var(--m2)}.ku b{display:block;font-size:20px;font-weight:650;letter-spacing:-.02em}
+.k .ku b,.k b{color:#fff}.a .ku b,.a .alt b{color:#14201B}
+svg text{font-family:Onest;font-weight:600}
+</style><div id="w"></div><script type="module">
+const catmull=(P,n=120)=>{const q=[P[0],...P,P.at(-1)],o=[];for(let i=1;i<q.length-2;i++)for(let k=0;k<n/(P.length-1);k++){const t=k/(n/(P.length-1)),[a,b,c,d]=[q[i-1],q[i],q[i+1],q[i+2]];o.push([0,1].map(j=>.5*((2*b[j])+(-a[j]+c[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*t*t+(-a[j]+3*b[j]-3*c[j]+d[j])*t**3)))}o.push(P.at(-1));return o};
+const boy=p=>{const l=[0];for(let i=1;i<p.length;i++)l.push(l[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));return l};
+const kes=(p,l,u)=>{const i=l.findIndex(x=>x>=u);if(i<=0)return p.slice(0,1);const k=(u-l[i-1])/(l[i]-l[i-1]);return[...p.slice(0,i),[0,1].map(j=>p[i-1][j]+(p[i][j]-p[i-1][j])*k)]};
+const d=p=>'M'+p.map(a=>a.map(v=>v.toFixed(1)).join(' ')).join('L');let no=0;
+function yol(P,W,H,oran,{G=.84,alan=true,et='8.500',ex=0,ey=-20,solma=true}={}){const p=catmull(P),l=boy(p),L=l.at(-1),g=L*G,u=oran<=1?g*oran:Math.min(L,g+(L-g)*Math.min(1,(oran-1)/.6)),f=kes(p,l,u),s=f.at(-1),h=kes(p,l,g).at(-1),i=++no,tam=oran>=1;
+return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block"><defs><linearGradient id="c${i}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${Math.max(40,s[0])}" y2="0"><stop offset="0" stop-color="var(--g1)" stop-opacity="${solma?0:1}"/><stop offset=".3" stop-color="var(--g1)"/><stop offset="1" stop-color="var(--g2)"/></linearGradient><linearGradient id="a${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--g2)" stop-opacity="var(--al)"/><stop offset="1" stop-color="var(--g2)" stop-opacity="0"/></linearGradient></defs>
+${alan?`<path d="${d(f)}L${s[0]} ${H}L${p[0][0]} ${H}Z" fill="url(#a${i})"/>`:''}<path d="${d(p)}" fill="none" stroke="var(--iz)" stroke-width="3" stroke-linecap="round"/><path d="${d(f)}" fill="none" stroke="url(#c${i})" stroke-width="5" stroke-linecap="round"/>
+<circle cx="${h[0]}" cy="${h[1]}" r="${tam?11:7}" fill="${tam?'var(--g2)':'var(--zem)'}" stroke="${tam?'var(--zem)':'var(--iz)'}" stroke-width="3"/>${tam?`<path d="M${h[0]-4.5} ${h[1]+.5}l3 3 6-6.5" fill="none" stroke="var(--zem)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`:''}<text x="${h[0]+ex}" y="${h[1]+ey}" text-anchor="middle" font-size="13" fill="var(--m2)">${et}</text>
+${tam&&u<g+16?'':`<circle cx="${s[0]}" cy="${s[1]}" r="16" fill="var(--g2)" opacity=".16"/><circle cx="${s[0]}" cy="${s[1]}" r="7.5" fill="var(--g2)" stroke="var(--zem)" stroke-width="3"/>`}</svg>`}
+const ku=`<div class="ku"><div><b>9,3 km</b>mesafe</div><div><b>2 sa 3 dk</b>yürüyüş</div><div><b>494</b>kcal</div></div>`;
+const A=(n,o,m)=>`<div class="bas">Adım</div><div style="padding:26px 24px 0"><div class="say">${n}</div><div class="alt" style="margin-top:8px">${m}</div></div><div style="margin-top:-6px">${yol([[0,150],[80,112],[165,124],[262,62],[312,44],[360,34]],360,176,o)}</div>${ku}`;
+const B=(n,o,m)=>`<div class="bas">Adım</div><div style="position:relative;margin-top:22px">${yol([[30,214],[34,150],[70,80],[180,34],[290,80],[326,150],[330,214]],360,230,o,{G:.93,alan:false,ex:-34,ey:4,solma:false})}<div style="position:absolute;inset:92px 0 0;text-align:center"><div class="say" style="font-size:66px">${n}</div><div class="alt" style="margin-top:8px">${m}</div></div></div>${ku}`;
+const C=(n,o,m)=>`<div class="bas">Adım</div><div style="position:relative;margin-top:6px">${yol([[60,286],[180,270],[300,238],[262,190],[196,150],[262,110],[318,84],[290,46],[262,22]],360,290,o,{G:.86,alan:false,ex:-34,ey:4})}<div style="position:absolute;left:24px;top:20px"><div class="say" style="font-size:60px">${n}</div><div class="alt" style="margin-top:8px;max-width:150px">${m}</div></div></div>${ku}`;
+const v=[['7.345',.864,'Hedefe <b>1.155 adım</b>'],['12.345',1.45,'Hedefini <b>3.845 adım</b> geçtin']];
+document.querySelector('#w').innerHTML=[A,B,C].flatMap(f=>[['a',v[0]],['a',v[1]],['k',v[0]]].map(([t,x])=>`<div class="tel ${t}">${f(...x)}</div>`)).join('');
+document.fonts.ready.then(()=>document.body.dataset.hazir=1);
+</script></html>

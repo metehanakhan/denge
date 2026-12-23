@@ -1,0 +1,11 @@
+import { tarayiciAc, bekle } from '../tools/tarayici.mjs'; import { profilYukle } from '../tools/profiller.mjs'; import { tasmaOlc } from '../tools/kucuk-ekran-tarama.mjs'; import { writeFileSync } from 'node:fs';
+const c = process.argv[2], t = await tarayiciAc({ genislik: 360, yukseklik: 780, olcek: 2 }), js = t.js;
+const cek = async (ad) => { await bekle(900); const r = await t.cdp('Page.captureScreenshot', { format: 'png' }); writeFileSync(`${c}/${ad}.png`, Buffer.from(r.data, 'base64')); console.log(ad, JSON.stringify((await js('return ' + tasmaOlc('.sayfa, #icerik'))).map((s) => `${s.tur} ${s.yazi}`))); };
+await t.git('/#/daha'); await profilYukle(js, 'demo', 'acik');
+await js(`(await import('/js/yemekSec.js')).hizliKaloriKaydet({ tarih: (await import('/js/store.js')).anahtar(), ogun: 'ogle', k: 420, ad: 'Simitçi', p: 12 }); return 1;`);
+await t.git('/?k=2#/ogunler'); await bekle(700); await js(`[...document.querySelectorAll('[data-kayit]')].find((x) => /Simitçi/.test(x.textContent)).click(); return 1;`); await cek('kayit');
+await js(`document.querySelector('.sayfa [data-duzelt]').click(); return 1;`); await bekle(600); await cek('duzelt');
+await t.git('/?k=3#/bugun'); await js(`const [G, F, B, { anahtar }] = await Promise.all([import('/js/yemekGorsel.js'), import('/js/foods.js'), import('/js/besinAyrinti.js'), import('/js/store.js')]); B.besinAyrintiAc(F.FOODS.find((x) => G.AYRINTILI.has(x.id)), { tarih: anahtar(), ogun: 'ogle' }); await new Promise((r) => setTimeout(r, 900)); document.querySelector('.besin-ayrinti [data-favori]').click(); document.querySelector('.besin-ayrinti [data-favori]').scrollIntoView({ block: 'center' }); return 1;`); await cek('yildiz');
+const b64 = await js(`const P = await import('/js/paylas.js'); const b = await P.ozetGorseli({ aralik: '16-22 Aralık', trend: -0.6, kayit: 6, bel: -3.2, yalin: true }); return await new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result.split(',')[1]); f.readAsDataURL(b); });`); writeFileSync(`${c}/ortak.png`, Buffer.from(b64, 'base64'));
+await t.git('/?k=5#/daha'); await bekle(900); await js(`const g = document.querySelector('[data-ds-ara]'); g.value = 'oruc'; g.dispatchEvent(new Event('input', { bubbles: true })); g.scrollIntoView({ block: 'start' }); return 1;`); await cek('ara');
+await t.kapat(); process.exit(0);

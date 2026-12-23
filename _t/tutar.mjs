@@ -1,0 +1,1 @@
+import { spawnSync } from 'node:child_process'; const r = spawnSync('node', ['--test', 'tests/kucuk-tutarsizlik-tarayici.test.mjs'], { encoding: 'utf8' }); console.log(r.stdout.split('\n').filter((l) => /^(not ok|ok|# (pass|fail))|error:|actual|expected|  \+|Error/.test(l)).join('\n').slice(0, 6000));

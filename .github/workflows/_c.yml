@@ -1,0 +1,17 @@
+name: Çekim (geçici)
+on: { push: { branches: ['claude/kucuk-ekran-tara'] } }
+permissions: { contents: write }
+concurrency: { group: kucuk-ekran-tara-tutgor, cancel-in-progress: true }
+jobs:
+  cek:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: mkdir -p "$RUNNER_TEMP/c"; node _t/tutgor.mjs "$RUNNER_TEMP/c" 2>&1 | tee "$RUNNER_TEMP/c/sonuc.txt"
+        env: { TZ: Europe/Istanbul }
+      - run: |
+          cd "$RUNNER_TEMP/c" && git init -q -b c && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com" && git add -A && git commit -q -m "Çekim ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/cekim/kucuk-ekran-tutgor"
