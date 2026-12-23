@@ -9,6 +9,8 @@
 //  yol: { il, hedef (0: gidilecek il kalmadı), uz, km, yer: [gezi yeri], sec: 1 (kullanıcı seçti), bekle: 1 (il damgası ilk 3 km'de), t }
 //  iz: [[il, il], [il]] gezilen iller, sırasıyla; başka ile geçince yeni parça başlar. yarim: { il: yol } geçişte yarım kalan yollar
 //  geri: { il, km } yanlış geçiş geri alınabilir (3 km yürünene kadar). damga/gezi: { il ya da yer: gün }. yeni: pasaportta basılacak damgalar
+//  cakilan: [il] haritada kazığının çakılışı gösterilen iller; gorulen: { n, il, km } gezginin en son görüldüğü yer
+//  silinen: [damga] pasaporttan silinen ama bu turda gezilmiş sayılan yerler (eski.sifir: kaçıncı bitişte silindiği)
 //  haber: { k, t, g, n } son damga haberi. varis: { k, t, ara } bir kez açılacak varış ekranı. eski: bitmiş turun damgaları
 // Damga bir kez vurulur, adım sonradan düzeltilse de geri alınmaz.
 import { IL } from './turkiyeIller.js';
@@ -78,6 +80,10 @@ export function onar(s, bugun) {
   if (!nesne(T.haber) || !varMi(T.haber.k)) T.haber = null;
   if (!nesne(T.varis) || !IL[T.varis.k]) T.varis = null;
   T.top = Array.isArray(T.top) && T.top.length === 2 ? T.top.map((x) => Math.max(0, sayi(x))) : [0, 0];
+  T.cakilan = (Array.isArray(T.cakilan) ? T.cakilan : []).map(Number).filter((p) => T.damga[p]);
+  if (T.silinen !== undefined) { T.silinen = (Array.isArray(T.silinen) ? T.silinen : []).map(String).filter(varMi); if (!T.silinen.length) delete T.silinen; }
+  if (nesne(T.eski)) T.eski = { damga: gunlu(T.eski.damga, (k) => IL[k]), gezi: gunlu(T.eski.gezi, (k) => GEZI_YER[k] || k === 'tuz'), bitti: TARIH.test(T.eski.bitti) ? T.eski.bitti : '', tur: Math.max(0, Math.floor(sayi(T.eski.tur))), sifir: Math.max(0, Math.floor(sayi(T.eski.sifir))) }; else delete T.eski;
+  if (!nesne(T.gorulen) || !IL[T.gorulen.il] || !(sayi(T.gorulen.km) >= 0)) delete T.gorulen;
   const yolOnar = (y) => {
     if (!nesne(y) || !IL[y.il]) return null;
     const yer = (Array.isArray(y.yer) ? y.yer : []).filter((k) => GEZI_YER[k]?.il === +y.il || (k === 'tuz' && +y.il === 68)), q = { ...y, il: +y.il, hedef: IL[y.hedef] ? +y.hedef : 0, km: Math.max(0, sayi(y.km)), yer };
@@ -150,7 +156,7 @@ export function basla(s, il, bugun, { gun = {}, kapali = '' } = {}) {
   il = +il; if (!IL[il]) return false;
   const eski = nesne(s.turkiye) && s.turkiye.v === SURUM ? s.turkiye.eski : undefined;
   // yollar: 1.20.3 ve öncesi bu alanı bekler (yedek eski sürümde açılırsa hata vermesin)
-  s.turkiye = { v: SURUM, bas: bugun, t0: bugun, gun, kapali, iz: [[il]], yarim: {}, geri: null, damga: {}, gezi: {}, yeni: [], haber: null, varis: null, top: [0, 0], yollar: [], ...(eski ? { eski } : {}) };
+  s.turkiye = { v: SURUM, bas: bugun, t0: bugun, gun, kapali, iz: [[il]], yarim: {}, geri: null, damga: {}, gezi: {}, yeni: [], cakilan: [], haber: null, varis: null, top: [0, 0], yollar: [], ...(eski ? { eski } : {}) };
   const T = s.turkiye; damgala(T, il, bugun, bugun); T.haber = null; T.yol = yeniYol(T, il, 0, bugun);
   isle(s, bugun); return true;
 }
@@ -197,9 +203,20 @@ export function geriAl(s, bugun) {
 /** 81 il bitince yeni tur: eski damgalar pasaportta kalır, iller yeniden gezilir; eski turda sayılan adım yeniden sayılmaz */
 export function yenidenBasla(s, il, bugun) {
   const T = tur(s); if (!T?.bitti || !IL[il]) return false;
-  const { gun, kapali } = T;
-  T.eski = { damga: { ...T.eski?.damga, ...T.damga }, gezi: { ...T.eski?.gezi, ...T.gezi }, bitti: T.bitti, tur: (T.eski?.tur || 0) + 1 };
+  const { gun, kapali } = T, kal = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => !T.silinen?.includes(k)));
+  T.eski = { damga: { ...T.eski?.damga, ...kal(T.damga) }, gezi: { ...T.eski?.gezi, ...kal(T.gezi) }, bitti: T.bitti, tur: (T.eski?.tur || 0) + 1, sifir: T.eski?.sifir || 0 };
   return basla(s, il, bugun, { gun, kapali });
+}
+
+/** 81 il kaç kez bitirildi */
+export const bitisSayisi = (T) => (T ? (T.eski?.tur || 0) + (T.bitti ? 1 : 0) : 0);
+/** Pasaportu boşaltma düğmesi yalnız 81 ili bitirene görünür; kullanınca bir sonraki bitişe kadar gizlenir */
+export const sifirlanabilir = (s) => { const T = tur(s); return bitisSayisi(T) > (T?.eski?.sifir || 0) && Object.keys(damgalar(s)).length > 0; };
+/** Pasaporttaki bütün damgaları siler. Süren turun yolu, gezilen illeri, kazıkları ve adımları kalır */
+export function damgaSifirla(s) {
+  if (!sifirlanabilir(s)) return false;
+  const T = s.turkiye; T.silinen = [...Object.keys(T.damga), ...Object.keys(T.gezi)];
+  T.eski = { damga: {}, gezi: {}, bitti: T.eski?.bitti || '', tur: T.eski?.tur || 0, sifir: bitisSayisi(T) }; T.yeni = []; T.haber = null; return true;
 }
 
 // ---------- Ekranların okuduğu durum
@@ -217,12 +234,21 @@ export function turDurumu(s, bugun) {
   const baska = ayrim(T), basKm = top; if (y.hedef) duraklar.push({ k: y.hedef, km: top + Math.max(1, y.uz) });
   const yol = { id: `${T.iz.length}-${duraklar.map((d) => d.k).join('-')}-${y.uz}`, d: duraklar.map((d) => d.k), duraklar, km: duraklar.at(-1).km, odak: [y.il, ...(y.hedef ? [y.hedef] : []), ...(y.sec ? [] : baska)], eski: [...T.iz.slice(0, -1), parca.slice(0, Math.max(0, parca.length - 5))].filter((l) => l.length > 1) };
   return { il: y.il, hedef: y.hedef, yol, km: basKm + km, yolKm: km, uz: y.uz, oran: y.uz ? km / y.uz : 1, kalan, kalanAdim: Math.ceil(kalan / b), gun: y.hedef && hiz ? Math.max(1, Math.ceil(kalan / hiz)) : null,
-    bitti: !!T.bitti, onceki: { k: y.il }, sonraki: y.hedef ? { k: y.hedef } : null, ayrim: baska, secildi: !!y.sec, bekle: !!y.bekle, geri: T.geri?.il || 0,
+    bitti: !!T.bitti, tur: (T.eski?.tur || 0) + 1, onceki: { k: y.il }, sonraki: y.hedef ? { k: y.hedef } : null, ayrim: baska, secildi: !!y.sec, bekle: !!y.bekle, geri: T.geri?.il || 0,
     toplamKm: T.top[0], toplamAdim: T.top[1], bugunAdim, bugunKm: bugunAdim * b, gecilen: Object.keys(T.damga), haber: T.haber && T.haber.g >= dun(bugun) ? T.haber : null, varis: T.varis, adimBoyu: b };
 }
+/** Kullanıcının haritada en son gördüğü yer, bugünkü yolun km'siyle; aynı parçada değilse ya da geride kaldıysa null */
+export function gorulenKm(T, d) {
+  const g = T?.gorulen, q = g && g.n === T.iz.length && d.yol.duraklar.find((x) => x.k === g.il);
+  return q && q.km + g.km < d.km ? q.km + g.km : null;
+}
+/** Kazığı haritada henüz çakılmamış iller */
+export const yeniKazik = (T) => Object.keys(T?.damga || {}).map(Number).filter((p) => IL[p] && !T.cakilan?.includes(p));
+export const goruldu = (s) => { const T = tur(s); if (T) T.gorulen = { n: T.iz.length, il: T.yol.il, km: Math.min(T.yol.uz, T.yol.km) }, T.cakilan = Object.keys(T.damga).map(Number); };
 const dun = (t) => { const d = new Date(`${t}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); };
 /** Pasaporttaki bütün damgalar (biten turunkiler de) */
-export const damgalar = (s) => { const T = tur(s); return T ? { ...T.eski?.gezi, ...T.eski?.damga, ...T.gezi, ...T.damga } : {}; };
+export const damgalar = (s) => { const T = tur(s); if (!T) return {};
+  const bu = { ...T.gezi, ...T.damga }; for (const k of T.silinen || []) delete bu[k]; return { ...T.eski?.gezi, ...T.eski?.damga, ...bu }; };
 export const gecilenIller = (s) => gezilenler(tur(s));
 /** Bir ilin gezi yerleri: { ana, toplam, acik, yerler: [{ id, tarih, kalan (km; 0: bu yolda değil) }], sonraki }; sayılara ilin ana yeri de girer */
 export function sehirDurumu(s, il) {

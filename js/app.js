@@ -301,8 +301,8 @@ const NELER_YENI_GECIKME = 1500;
 const nelerYeniPlanla = () => setTimeout(async () => {
   const k = yerel() ? await import('./kisayol.js').catch(() => null) : null;
   await import('./surumNotlari.js').then((m) => m.nelerYeniKontrol({ kisayolGeldi: !!k?.kisayolGeldi?.() })).catch(() => {});
-  // Türkiye turu: yeni bir ile varıldıysa damga ilk açılışta, başka pencere yokken ve yalnız Bugün'de
-  if (store.get().turkiye?.yollar?.length && !k?.kisayolGeldi?.() && !acikKatmanVar() && (location.hash.slice(2) || 'bugun') === 'bugun') import('./turkiyeEkran.js').then((m) => m.varisKontrol()).catch(() => {});
+  // Türkiye turu: yeni bir ile varıldıysa varış bir kez, başka pencere yokken ve yalnız Bugün'de
+  if (store.get().turkiye && !k?.kisayolGeldi?.() && !acikKatmanVar() && (location.hash.slice(2) || 'bugun') === 'bugun') import('./turkiyeEkran.js').then((m) => m.varisKontrol()).catch(() => {});
 }, NELER_YENI_GECIKME);
 if (yerel()) import('./kisayol.js').then((m) => m.kisayolBaslat()).catch(() => {}).finally(nelerYeniPlanla);
 else nelerYeniPlanla();

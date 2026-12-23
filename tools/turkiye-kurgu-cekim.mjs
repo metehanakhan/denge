@@ -1,0 +1,52 @@
+#!/usr/bin/env node
+// Türkiye turunun ekranları: başlangıç, yol, yol ayrımı, varış, başka ile geçiş, bitiş, pasaport; iki tema, küçük telefon, büyük yazı.
+//   node tools/turkiye-kurgu-cekim.mjs [--boy=412x915,360x640] [--tema=acik,koyu] [--yazi=1] [--sec=ad,ad]
+//   node tools/turkiye-kurgu-cekim.mjs --video=k|e  → haritada yürüyüş, durma, kazık çakma (kare kare, ekran saati elle ilerler)
+import { writeFile, mkdir } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tarayiciAc, bekle, KOK } from './tarayici.mjs';
+import { profilYukle } from './profiller.mjs';
+const arg = (ad, y) => process.argv.find((x) => x.startsWith(`--${ad}=`))?.slice(ad.length + 3) ?? y;
+const K0 = join(KOK, 'docs', 'tasarim', 'onay', 'turkiye-harita', 'kurgu'); await mkdir(K0, { recursive: true });
+const t = await tarayiciAc({ genislik: 412, yukseklik: 915, olcek: 2 }), { js, git, boyut, cdp } = t;
+const cek = async (ad, tam = false) => writeFile(join(K0, `${ad}.jpg`), Buffer.from((await cdp('Page.captureScreenshot', { format: 'jpeg', quality: 86, captureBeyondViewport: tam })).data, 'base64'));
+const ORTAK = `const { store, anahtar, gunEkle } = await import('/js/store.js'), Z = await import('/js/turkiyeTur.js'), E = await import('/js/turkiyeEkran.js'), b = anahtar();
+  const bos = (s) => { delete s.turkiye; for (const g of Object.values(s.gunler)) g.adim = 0; }; const gun = (s, i) => (s.gunler[gunEkle(b, i)] ??= { ogun: { kahvalti: [], ogle: [], aksam: [], ara: [] }, su: 0, hareket: [], adim: 0 });
+  const yuru = (s, il, l, sec) => { bos(s); const n = l.length - 1; Z.basla(s, il, gunEkle(b, -n)); l.forEach((a, i) => { const g = gunEkle(b, i - n); gun(s, i - n).adim = a; Z.isle(s, g); sec?.(s, i, g); }); };
+  const gor = (s) => { Z.goruldu(s); s.turkiye.varis = null; s.turkiye.yeni = []; }; const bitir = (s) => { yuru(s, 34, [9000]); const T = s.turkiye, { IL } = await0; for (const p of Object.keys(IL)) { T.damga[p] ??= gunEkle(b, -((p * 7) % 300) - 1); } T.iz = [[34, Number(35)]]; T.yol = { il: 35, hedef: 0, uz: 0, km: 0, yer: [], t: b }; T.bitti = b; T.top = [9450, 13400000]; T.varis = { k: 35, t: b, son: 1 }; };
+  const await0 = await import('/js/turkiyeIller.js'); const d = (x) => document.querySelector(x), bekle = (ms) => new Promise((r) => setTimeout(r, ms));`;
+const SAHNE = {
+  'basla-bos': `store.guncelle(bos); await E.turkiyeAc();`,
+  'basla-secili': `store.guncelle(bos); await E.turkiyeAc(); await bekle(300); const a = d('[data-ara]'); a.value = 'muş'; a.dispatchEvent(new Event('input')); await bekle(100); d('.yk-bulunan [data-il="49"]').click();`,
+  'basla-arama': `store.guncelle(bos); await E.turkiyeAc(); await bekle(300); const a = d('[data-ara]'); a.value = 'iz'; a.dispatchEvent(new Event('input'));`,
+  'yol-ilk': `store.guncelle((s) => { yuru(s, 49, [3200]); s.turkiye.varis = null; }); await E.turkiyeAc(); await bekle(5200);`,
+  'yol-haber': `store.guncelle((s) => { yuru(s, 24, [7000, 7000, 5240]); s.turkiye.varis = null; Z.goruldu(s); }); await E.turkiyeAc();`,
+  'yol-uzun': `store.guncelle((s) => { yuru(s, 34, Array(90).fill(11000)); gor(s); }); await E.turkiyeAc();`,
+  'ayrim': `store.guncelle((s) => { yuru(s, 24, [5240]); gor(s); }); await E.turkiyeAc(); await bekle(900); d('[data-ayrim]').click();`,
+  'ayrim-secili': `store.guncelle((s) => { yuru(s, 24, [5240]); gor(s); }); await E.turkiyeAc(); await bekle(900); d('[data-ayrim]').click(); await bekle(500); [...document.querySelectorAll('[data-yon]')].at(-1).click();`,
+  'ayrim-istanbul': `store.guncelle((s) => { yuru(s, 34, [5240]); gor(s); }); await E.turkiyeAc(); await bekle(900); d('[data-ayrim]').click();`,
+  'varis': `store.guncelle((s) => { yuru(s, 24, Array(20).fill(12000)); }); await E.turkiyeAc();`,
+  'varis-coklu': `store.guncelle((s) => { yuru(s, 34, Array(60).fill(16000)); }); await E.turkiyeAc();`,
+  'gec': `store.guncelle((s) => { yuru(s, 34, [9000, 9000]); gor(s); }); await E.turkiyeAc(); await bekle(900); d('[data-gec]').click();`,
+  'gec-secili': `store.guncelle((s) => { yuru(s, 34, [9000, 9000]); gor(s); }); await E.turkiyeAc(); await bekle(900); d('[data-gec]').click(); await bekle(500); d('.yk [data-il="65"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })); const a = d('[data-ara]'); a.value = 'van'; a.dispatchEvent(new Event('input')); d('.yk-bulunan [data-il="65"]').click();`,
+  'gecti': `store.guncelle((s) => { yuru(s, 34, [9000, 9000]); gor(s); Z.gec(s, 65, b); Z.goruldu(s); }); await E.turkiyeAc();`,
+  'bitti': `store.guncelle(bitir); await E.turkiyeAc();`,
+  'bitti-harita': `store.guncelle((s) => { bitir(s); s.turkiye.varis = null; Z.goruldu(s); }); await E.turkiyeAc();`,
+  'pasaport-bitiren': `store.guncelle((s) => { bitir(s); s.turkiye.varis = null; Z.goruldu(s); }); await E.turkiyeAc(); await bekle(900); d('.tt-bas [data-pasaport]').click(); await bekle(2500); d('.tt-pasaport .tt-kaydir').scrollTop = 9999;`,
+};
+const ac = async (boy, tema, yazi) => { const [g, y] = boy.split('x').map(Number); await boyut(g, y, 2, true); await git('/?hazirla#/daha'); await profilYukle(js, 'demo', tema); await git(`/?h=${Math.random()}#/daha`); await bekle(1500); await js(`document.documentElement.style.fontSize = '${16 * yazi}px'; for (const b of document.querySelectorAll('.sayfa [data-kapat]')) b.click(); return 1;`); await bekle(300); };
+const video = arg('video', '');
+if (video) {
+  await ac('412x915', arg('tema', 'acik'), 1);
+  // Erzincan'dan yola çıkmış, yarı yolda görülmüş; bugün Tunceli'ye varıp biraz ilerlemiş (erkek: Muş'tan Bitlis'e)
+  const [a, hedef] = video === 'k' ? [24, 62] : [49, 13];
+  await js(`${ORTAK} store.guncelle((s) => { s.profil.cinsiyet = '${video}'; bos(s); Z.basla(s, ${a}, gunEkle(b, -3)); Z.yonSec(s, ${hedef}, gunEkle(b, -3)); Z.goruldu(s); s.turkiye.yeni = []; }); window.__adim = () => store.guncelle((s) => { const T = s.turkiye, k = Math.ceil((T.yol.uz + 1.2) / Z.adimBoyu(s.profil)); for (let i = -2; i <= 0; i++) gun(s, i).adim = Math.ceil(k / 3); Z.isle(s, b); s.turkiye.varis = null; }); await E.turkiyeAc(); await bekle(3500); return JSON.stringify(store.get().turkiye.yol);`);
+  await js(`let simdi = performance.now(); performance.now = () => simdi; const q = new Map(); let n = 1e6; window.requestAnimationFrame = (f) => { q.set(++n, f); return n; }; window.cancelAnimationFrame = (i) => q.delete(i); window.__ileri = (ms) => { simdi += ms; const l = [...q.values()]; q.clear(); for (const f of l) f(simdi); for (const a of document.getAnimations()) { if (a.playState === 'running') a.pause(); a.currentTime = (a.currentTime || 0) + ms; const s = a.effect?.getComputedTiming(); if (s && a.currentTime >= s.endTime) a.finish(); } }; window.__adim(); return 1;`);
+  for (let k = 0; k < 420; k++) { await js(`__ileri(${1000 / 30}); await new Promise((r) => setTimeout(r, ${k < 50 ? 34 : 0})); return 1;`); await cek(`v-${video}-${String(k).padStart(3, '0')}`); }
+} else for (const boy of arg('boy', '412x915').split(',')) for (const tema of arg('tema', 'acik').split(',')) for (const [ad, kod] of Object.entries(SAHNE)) {
+  if (arg('sec', '') && !arg('sec', '').split(',').includes(ad)) continue;
+  const yazi = +arg('yazi', 1); await ac(boy, tema, yazi);
+  const h = await js(`${ORTAK} try { ${kod} return ''; } catch (e) { return String(e?.stack || e); }`); if (h) console.log('SAHNE', ad, h); await bekle(1900); await cek(`${ad}-${boy.split('x')[0]}-${tema}${yazi > 1 ? '-buyuk' : ''}`);
+  const uz = await js("const k = [...document.querySelectorAll('.tt-kat')].at(-1); if (!k) return 'kat yok'; const g = innerWidth; return [...k.querySelectorAll('button, p, h1, b, small, em')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && !e.closest('.tt-gezinti, .tt-serit-yer, .tt-sahanlik, .tt-secenekler') && (r.right > g + 1 || r.left < -1 || e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).display !== 'inline'); }).slice(0, 4).map((e) => (e.className || e.tagName) + ':' + e.textContent.slice(0, 30)).join(' | ');"); if (uz) console.log('TAŞMA', ad, boy, tema, uz);
+}
+console.log('hata', [...new Set(t.hatalar)].slice(0, 8).join('\n')); await t.kapat();

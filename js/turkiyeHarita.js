@@ -47,6 +47,10 @@ const agac = (x, y, s) => `<g transform="translate(${n0(x)} ${n0(y)}) scale(${s.
 
 // Bulunulan yerin işareti (çapı 48 birim)
 export const SEN = `<circle class="hale" r="24"/><circle class="hale" r="16"/><circle r="11.500" fill="#fff"/><circle r="8.800" fill="#1FA866"/><g fill="#fff"><ellipse cx="-2.100" cy="-1.400" rx="1.600" ry="2.600" transform="rotate(-8)"/><circle cx="-2.400" cy="2.800" r="1.200"/><ellipse cx="2.100" cy=".4" rx="1.600" ry="2.600" transform="rotate(8)"/><circle cx="2.100" cy="4.400" r="1.200"/></g>`;
+// Tahta kazık: ile varınca gezgin çakar, o ilin kalıcı işaretidir. Tabanı (0, 0), boyu 18 birim; haritada bulunulan noktanın sağ önünde durur
+export const KAZIK_YERI = [11, 7];
+export const KAZIK = '<ellipse cx="1.500" cy=".6" rx="6.500" ry="2" fill="#0B1020" fill-opacity=".28"/><path d="M-2.900 0V-15.600Q-2.900-17 0-17T2.900-15.600V0Q0 1.500-2.900 0Z" fill="#C88C4D"/><path d="M-2.900 0V-15.600L-1-15V.7Q-2.200.5-2.900 0Z" fill="#E3B57A"/><path d="M1.300.7V-15L2.900-15.600V0Q2.200.5 1.300.7Z" fill="#9C6433"/><ellipse cy="-15.700" rx="2.900" ry="1.300" fill="#F3D6A6"/><ellipse cy="-15.700" rx="1.300" ry=".55" fill="none" stroke="#B87F45" stroke-width=".5"/><path d="M-2.900-12.600Q0-11.300 2.900-12.600V-9.900Q0-8.600-2.900-9.900Z" fill="#E8482F"/><path d="M2.900-12.400L6.600-11.200L5.600-9.900L6.200-8.300L2.900-9.900Z" fill="#C93A24"/>';
+const kazikSvg = (x, y, s) => `<g class="tt-kazik" transform="translate(${n0(x)} ${n0(y)}) scale(${s.toFixed(2)})">${KAZIK}</g>`;
 /* Zemin: kıyı parıltısı, gölge, illerin yanı ve yüzü; geçilen iller biraz yukarıda durur. Kalınlıklar yakınlığa (u) bağlıdır: gezilen
    haritada zemin bir kez kurulur, zeminAyarla yalnız kalınlıkları ve kaymaları değiştirir (yollar yeniden okunmaz). */
 const KIYI = [20, 12, 6], kenar = (l) => Object.entries(Object.groupBy ? Object.groupBy(l, (i) => i.b) : l.reduce((m, i) => { (m[i.b] ??= []).push(i); return m; }, {})).map(([b, q]) => `<path class="yan b-${b}" d="${q.map((i) => i.d).join('')}"/>`).join('');
@@ -69,9 +73,10 @@ export function zeminAyarla(el, u, kal = 5) { // çizgi kalınlıkları css'te e
  * gorunen: gezilen haritada (js/turkiyeGezinti.js) ekranda görünen pencere; çizim ondan geniştir, resimler önce buraya sığdırılır.
  * bolum: { ust, adlar } döner; zemin (iller) olmadan yol ile süs ve ayrıca il adları (gezilen haritada zemin durur, yalnız bunlar yenilenir).
  * yazi: kullanıcının yazı boyu (1 = olağan); adlar buna göre büyür ve yer tutar.
+ * sen: bulunulan yerdeki işaretin kutusu (px; gezgin uzundur), resimler ve adlar onun altına girmez.
  * yerlesim: verilirse durak resimleri çizilmez, yerleri bu listeye yazılır (gezilen haritada resimler düğmedir). engel: ekranda dolu kutular.
  */
-export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new Set(), yol = null, km = 0, iller = null, adlar = 'sigan', sus = true, kal = 5, etiket = '', sinif = '', sonraki = null, gorunen = null, yerlesim = null, engel = [], bolum = false, yazi = 1 }) {
+export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new Set(), yol = null, km = 0, iller = null, adlar = 'sigan', sus = true, kal = 5, etiket = '', sinif = '', sonraki = null, kazik = null, kalanBas = 0, gorunen = null, yerlesim = null, engel = [], sen = [-16, -16, 32, 32], bolum = false, yazi = 1 }) {
   const u = pw / en; // bir ekran pikseli kaç harita birimi
   const hepsi = Object.values(IL).filter((i) => (!iller || iller.includes(i.plaka)) && i.x > px - 420 && i.x < px + pw + 420 && i.y > py - 320 && i.y < py + ph + 320);
   const acik = hepsi.filter((i) => gecilen.has(i.plaka)), kapali = hepsi.filter((i) => !gecilen.has(i.plaka)), k = 3.4 * u, D = [];
@@ -84,7 +89,7 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
   const kutular = [], resim = [];
   if (yol) {
     const simdi = kmYeri(yol, km), r = 19 * u;
-    kutular.push([simdi[0] - 16 * u, simdi[1] - 16 * u, 32 * u, 32 * u], ...engel);
+    kutular.push([simdi[0] + sen[0] * u, simdi[1] + sen[1] * u, sen[2] * u, sen[3] * u], ...engel);
     const sirali = [sonraki, yol.duraklar.at(-1).k, yol.duraklar[0].k, ...yol.duraklar.map((d) => d.k)].filter((x, i, l) => x != null && l.indexOf(x) === i);
     for (const kk of sirali) {
       const [x, y] = yer(kk), ad = durakAdi(kk, yol); let rr = kk === yol.duraklar.at(-1).k ? r * 1.2 : r; const yaz = (h) => Math.max(rr * 2, ad.length * h * u * yazi);
@@ -159,13 +164,11 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
   }
   if (!bolum) o += adYazi;
   if (yol) {
-    // Daha önce gezilen yollar ve başka ile geçmeden önceki parçalar: ince, düz çizgi
-    for (const l of yol.eski || []) { const e = egri({ id: `e${l.join('-')}`, duraklar: l.map((k, i) => ({ k, km: i })) }); o += `<path class="tt-yol-eski" d="${cizgi(e)}" stroke-width="${(3 * u).toFixed(1)}"/>`; }
-    const sim = kmYeri(yol, km), e = egri(yol), gec = [...e.filter((q) => q[2] < km), sim], kal2 = [sim, ...e.filter((q) => q[2] > km)];
+    // Geçilen yol çizilmez: gidilen illeri kazıklar gösterir, önde noktalı yol kalır
+    const sim = kmYeri(yol, km), e = egri(yol), b2 = Math.max(km, kalanBas), kal2 = [kmYeri(yol, b2), ...e.filter((q) => q[2] > b2)];
     o += `<path class="tt-yol-kalan" d="${cizgi(kal2)}" stroke-width="${(3 * u).toFixed(1)}" stroke-dasharray="${(0.1 * u).toFixed(1)} ${(8 * u).toFixed(1)}"/>`;
-    if (km > 0) o += `<path class="tt-yol-isilti" d="${cizgi(gec)}" stroke-width="${(15 * u).toFixed(1)}"/><path class="tt-yol-kenar" d="${cizgi(gec)}" stroke-width="${(9 * u).toFixed(1)}"/><path class="tt-yol-ic" d="${cizgi(gec)}" stroke-width="${(5 * u).toFixed(1)}"/>`;
     if (!yerlesim) o += resim.map((q) => `<path class="tt-bag" d="M${n0(q.x)} ${n0(q.y)}L${n0(q.cx)} ${n0(q.cy)}" stroke-width="${(1.4 * u).toFixed(1)}"/>`).join('');
-    o += yol.duraklar.map((d) => { const [x, y] = yer(d.k), g = d.km <= km + 1e-6; return `<circle class="tt-nokta-dis" cx="${n0(x)}" cy="${n0(y)}" r="${(5.5 * u).toFixed(1)}"/><circle class="tt-nokta${g ? ' gecti' : ''}" cx="${n0(x)}" cy="${n0(y)}" r="${(3.1 * u).toFixed(1)}"/>`; }).join('');
+    o += yol.duraklar.map((d) => { const [x, y] = yer(d.k); if (kazik?.has(d.k)) return kazikSvg(x + KAZIK_YERI[0] * u, y + KAZIK_YERI[1] * u, u * (u > U_RESIM ? 0.8 : 1)); const g = d.km <= km + 1e-6; return `<circle class="tt-nokta-dis" cx="${n0(x)}" cy="${n0(y)}" r="${(5.5 * u).toFixed(1)}"/><circle class="tt-nokta${g ? ' gecti' : ''}" cx="${n0(x)}" cy="${n0(y)}" r="${(3.1 * u).toFixed(1)}"/>`; }).join('');
     if (!yerlesim) for (const q of resim) {
       const g = yol.duraklar.find((d) => d.k === q.k).km <= km + 1e-6, id = `ttk${q.k}-${yol.id}`;
       D.push(`<clipPath id="${id}"><circle cx="${n0(q.cx)}" cy="${n0(q.cy)}" r="${n0(q.r)}"/></clipPath>`);

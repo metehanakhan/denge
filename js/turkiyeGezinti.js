@@ -5,8 +5,9 @@
 import { ikon, azHareket, titret } from './ui.js';
 import { durak } from './turkiyeRota.js';
 import { sahne } from './turkiyeCizim.js';
-import { haritaSvg, yolPenceresi, kmYeri, zeminIc, zeminAyarla, SEN } from './turkiyeHarita.js';
+import { haritaSvg, yolPenceresi, kmYeri, zeminIc, zeminAyarla, yer, SEN, KAZIK, KAZIK_YERI } from './turkiyeHarita.js';
 import { HARITA, IL } from './turkiyeIller.js';
+import { gezginKur, gezginHazirla, yuruyus } from './turkiyeGezgin.js';
 
 const iller = Object.values(IL);
 const PAY = 0.5, U_EN_YAKIN = 1.5, ESIK = 7, CIFT = 260, KAL = 5, SOL = 200, SUZUL = 290;
@@ -48,7 +49,7 @@ const YERIM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
  * @param {{ durum: () => { yol: object, km: number, sonraki: object|null, gecilen: Set<number>, etiket: string }, onResim: (k: number|string, kutu: {left:number,top:number,width:number,height:number}|null) => void, onBasla?: (k: string) => void }} o
  * onBasla: parmak resme değince (resmin büyüğü önceden hazırlansın)
  */
-export function gezintiKur(kutu, { durum, onResim, onBasla }) {
+export function gezintiKur(kutu, { durum, onResim, onBasla, basKm = null, yeniKazik = [] }) {
   kutu.classList.add('tt-gezinti');
   kutu.innerHTML = `<div class="tt-g-alan" tabindex="0" role="group" data-alan><div class="tt-g-dunya"></div>${'<div class="tt-g-zemin"><svg class="tt-h" aria-hidden="true"><g></g><g></g></svg><svg class="tt-h tt-g-ad" aria-hidden="true"></svg></div>'.repeat(2)}<div class="tt-g-pinler" data-pinler></div></div>
     <div class="tt-g-dugmeler"><button type="button" data-yerim aria-label="Bulunduğun yere dön" disabled>${YERIM}</button><span><button type="button" data-yakin aria-label="Yakınlaştır">${ikon('arti')}</button><button type="button" data-uzak aria-label="Uzaklaştır">${ikon('eksi')}</button></span></div>`;
@@ -56,8 +57,20 @@ export function gezintiKur(kutu, { durum, onResim, onBasla }) {
   const zemin = [...kutu.querySelectorAll('.tt-g-zemin')].map((el) => ({ el, kara: el.firstChild.firstChild, ust: el.firstChild.lastChild, ad: el.lastChild, v: null })); // v: çizildiği görünüm
   let on = null, gecilenler = '', pv = null, soluyor = 0, adGizli = false, kirli = false, evi = null, cizNo = 0, kurulan = 0, pinYolu = '';
   let yazi = 1, W = 0, H = 0, v = null, d = null, kare = 0, bekci = 0, anim = 0, bitti = false;
-  hareketli = () => !bitti && (!!anim || parmak.size > 0);
+  hareketli = () => !bitti && (!!anim || !!yuruyen || parmak.size > 0);
   const pin = new Map(), sen = { el: Object.assign(document.createElement('i'), { className: 'tt-g-sen', innerHTML: `<svg class="tt-h" viewBox="-24 -24 48 48" aria-hidden="true"><g class="tt-sen">${SEN}</g></svg>` }) }; pinler.append(sen.el);
+  // Gezgin (js/turkiyeGezgin.js): dururken sakince bekler, yeni gidilen yolu yürüyerek alır. Yürürken yol onun arkasından küçük bir tuvale boyanır
+  let gezgin = null, gezginCins = '', yuruyen = null, bekleyis = 0, yolIzi = null, izKutu = null, tutulan = basKm, gizliKazik = new Set(yeniKazik); const kaziklar = []; // tutulan: yürüyüş başlayana kadar haritada gösterilen eski km. izKutu: yürünen yolun üstüne resim konmaz (varınca resimler yer değiştirmesin)
+  const gosterilenKm = () => (yuruyen?.km0 ?? tutulan ?? d.km);
+  function gezginAyarla() {
+    if (!d.gezgin || d.gezgin === gezginCins) return; gezginCins = d.gezgin; const g = gezginKur(d.gezgin, { sakin: azHareket() });
+    g.hazir.then(() => { if (bitti || gezginCins !== d.gezgin) return; gezgin = g; sen.el.replaceChildren(g.el); sen.el.classList.add('kisi'); beklet(); }).catch(() => { gezginCins = ''; }); // resim gelmezse eski işaret kalır
+  }
+  function beklet() { // birkaç nefeslik bekleme; sonra durur ki ekran boşuna çalışmasın
+    cancelAnimationFrame(bekleyis); if (!gezgin || azHareket()) return; const t0 = performance.now();
+    const f = (t) => { if (bitti || yuruyen) return; const son = t - t0 > 3600 * 4; gezgin.bekle(son ? t0 : t, t0); if (!son) bekleyis = requestAnimationFrame(f); }; bekleyis = requestAnimationFrame(f);
+  }
+  const senYaz = () => { sen.el.style.transform = `translate3d(${((sen.q.x - pv.x) / pv.u + W / 2).toFixed(2)}px,${((sen.q.y - pv.y) / pv.u + H / 2).toFixed(2)}px,0)`; };
   // Baştaki görünüm: yakınlık yolun boyuna göre, ortada bulunulan yer (alt kenar yumuşakça bittiği için biraz yukarıda)
   const yolYeri = () => { const u = yolPenceresi(d.yol, W, H)[2] / W, [x, y] = kmYeri(d.yol, d.km); return { x, y: y + 14 * u, u }; };
   const uEnUzak = () => Math.max((HARITA.w + 120) / W, (HARITA.h + 60) / H, yolYeri().u); // bütün Türkiye
@@ -103,7 +116,7 @@ export function gezintiKur(kutu, { durum, onResim, onBasla }) {
     kirli = false;
     const en = W * (1 + 2 * PAY), boy = H * (1 + 2 * PAY), l = [], u = v.u, bas = !on || hemen, z = zemin.find((q) => q !== on);
     const gorunen = [v.x - (W * u) / 2, v.y - (H * u) / 2, W * u, H * u], vb = [v.x - (en * u) / 2, v.y - (boy * u) / 2, en * u, boy * u];
-    const { ust, adlar } = haritaSvg({ bolum: true, pencere: vb, en, gecilen: d.gecilen, yol: d.yol, km: d.km, sonraki: d.sonraki?.k, gorunen, yerlesim: l, yazi, engel: [[gorunen[0] + gorunen[2] - 60 * u, gorunen[1] + gorunen[3] - 168 * u, 60 * u, 168 * u]] });
+    const { ust, adlar } = haritaSvg({ bolum: true, pencere: vb, en, gecilen: d.gecilen, yol: d.yol, km: gosterilenKm(), kalanBas: yuruyen ? d.km : 0, kazik: new Set([...d.gecilen].filter((p) => !gizliKazik.has(p))), sonraki: d.sonraki?.k, gorunen, yerlesim: l, yazi, sen: gezginCins ? [-27, -92, 54, 104] : undefined, engel: [...(izKutu?.yol === d.yol.id && Math.abs(izKutu.u - u) < 0.3 ? izKutu.l : []), [gorunen[0] + gorunen[2] - 60 * u, gorunen[1] + gorunen[3] - 168 * u, 60 * u, 168 * u]] });
     z.v = { ...v }; const st = z.el.style;
     st.transition = 'none'; st.opacity = bas ? 1 : 0; st.zIndex = 2; st.width = `${en}px`; st.height = `${boy}px`; st.left = `${(W - en) / 2}px`; st.top = `${(H - boy) / 2}px`;
     for (const e of z.el.children) e.setAttribute('viewBox', vb.map((x) => x.toFixed(1)).join(' '));
@@ -146,7 +159,7 @@ export function gezintiKur(kutu, { durum, onResim, onBasla }) {
       const ad = `tt-pin${q.gecti ? ' gecti' : ''}${q.diger ? ' diger' : ''}${q.kucuk ? ' kucuk' : ''}${q.ustte ? ' ustte' : ''}`; if (p.el.className !== ad) p.el.className = ad;
       const im = [q.ad, q.gecti, q.r.toFixed(1), q.dx.toFixed(1), q.dy.toFixed(1)].join();
       if (p.im !== im) {
-        if (q.gecti && !p.el.querySelector('b')) p.el.lastChild.insertAdjacentHTML('beforeend', `<b>${ikon('tamam')}</b>`);
+        if (q.gecti && q.diger && !p.el.querySelector('b')) p.el.lastChild.insertAdjacentHTML('beforeend', `<b><svg viewBox="-8 -20 18 24" aria-hidden="true">${KAZIK}</svg></b>`);
         if (!yeni && !bas && p.r && p.r !== q.r && !azHareket() && gorunur(q)) p.el.lastChild.firstChild.animate([{ transform: `scale(${(p.r / q.r).toFixed(3)})` }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.2, .85, .25, 1)' }); // yakınlaşınca resim büyür, birden değişmez
         p.im = im; p.r = q.r; const em = p.el.querySelector('em'); em.textContent = q.ad; em.dataset.ad = q.ad; p.el.setAttribute('aria-label', `${q.ad}, ${q.gecti ? 'geldin' : 'henüz gelmedin'}, resmi aç`);
         const s = p.el.style;
@@ -158,7 +171,7 @@ export function gezintiKur(kutu, { durum, onResim, onBasla }) {
     const uz = (q) => (q.diger ? 1e6 : 0) + Math.hypot(q.x - v.x, q.y - v.y);
     for (const q of yeniResim.sort((a, b) => uz(b) - uz(a))) resimIste(pin.get(String(q.k)).el.querySelector('img'), q.k);
     for (const id of kalan) { const p = pin.get(id); pinYaz(p); p.q0 = p.q; p.q = null; p.im = ''; if (bas || azHareket() || !gorunur(p.q0 || {})) p.el.remove(); else p.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SOL * 0.7, fill: 'forwards' }).finished.then((a) => { a.cancel(); if (!p.q) p.el.remove(); }).catch(() => {}); }
-    const [x, y] = kmYeri(d.yol, d.km); sen.q = { x, y };
+    if (!yuruyen?.t0) { const [x, y] = kmYeri(d.yol, gosterilenKm()); sen.q = { x, y }; }
   }
   const pinYaz = (p) => { p.el.style.transform = `translate3d(${((p.q.x - v.x) / v.u + W / 2).toFixed(2)}px,${((p.q.y - v.y) / v.u + H / 2).toFixed(2)}px,0)`; };
   function uygula() {
@@ -166,7 +179,7 @@ export function gezintiKur(kutu, { durum, onResim, onBasla }) {
     if (bitti || !on) return;
     cevir(dunya, ORTA, DU); for (const z of zemin) if (z.v && (z === on || soluyor)) cevir(z.el, z.v, z.v.u);
     // Yalnız kayarken resimler tek parça taşınır; yakınlık değişirken boyları sabit kalsın diye tek tek
-    if (!pv || Math.abs(pv.u - v.u) > 1e-9) { pv = { ...v }; pinler.style.transform = ''; for (const p of pin.values()) if (p.q) pinYaz(p); pinYaz(sen); }
+    if (!pv || Math.abs(pv.u - v.u) > 1e-9) { pv = { ...v }; pinler.style.transform = ''; for (const p of pin.values()) if (p.q) pinYaz(p); senYaz(); yolIzi?.yaz(); for (const p of kaziklar) kazikYaz(p); }
     else pinler.style.transform = `translate3d(${((pv.x - v.x) / v.u).toFixed(2)}px,${((pv.y - v.y) / v.u).toFixed(2)}px,0)`;
     if (Math.abs(Math.log(v.u / on.v.u)) > 0.1) adlariGoster(false);
     const e = ev(), uzakta = Math.hypot(e.x - v.x, e.y - v.y) / v.u > 26 || Math.abs(Math.log(e.u / v.u)) > 0.12;
@@ -175,7 +188,7 @@ export function gezintiKur(kutu, { durum, onResim, onBasla }) {
   }
   const ayni = () => on && !kirli && on.v.x === v.x && on.v.y === v.y && on.v.u === v.u;
   // Hareket durunca (parmak basılı beklerken de) ayrıntı gelir
-  const durunca = () => { if (bitti || anim) return; if (ayni()) adlariGoster(true); else ciz(); };
+  const durunca = () => { if (bitti || anim || yuruyen?.takip) return; if (ayni()) adlariGoster(true); else ciz(); };
   function git(q) { v = q; if (!kare) kare = requestAnimationFrame(uygula); clearTimeout(bekci); bekci = setTimeout(durunca, 170); }
   const dur = () => { cancelAnimationFrame(anim); anim = 0; };
   // Tek canlandırma: her karede v'yi yazar, bitince ayrıntı gelir
@@ -186,6 +199,91 @@ export function gezintiKur(kutu, { durum, onResim, onBasla }) {
     const a = { ...v }, b = duzelt(hedef);
     if (azHareket()) { dur(); v = b; ciz({ hemen: true }); return; }
     oynat((t) => { const k = Math.min(1, t / sure), e = 1 - (1 - k) ** 3, u = a.u * (b.u / a.u) ** e, m = Math.abs(b.u - a.u) < 1e-6 ? e : (u - a.u) / (b.u - a.u); return [k < 1 ? { u, x: a.x + (b.x - a.x) * m, y: a.y + (b.y - a.y) * m } : b, k >= 1]; }); varis = b;
+  }
+  // Yürüyüşün iki tuvali: önde kalan noktalı yol (gezgin geçtikçe silinir) ve arkasında beliren kısa şeritler (durunca kaybolur)
+  function izTuvali(xs, ys, u) {
+    const PAY_ = 12, x0 = Math.min(...xs) / u - PAY_, y0 = Math.min(...ys) / u - PAY_, en = (Math.max(...xs) - Math.min(...xs)) / u + 2 * PAY_, boy = (Math.max(...ys) - Math.min(...ys)) / u + 2 * PAY_, kat = Math.min(2, devicePixelRatio || 1), acik = document.documentElement.dataset.tema === 'acik';
+    const [n, r] = [0, 1].map(() => { const c = document.createElement('canvas'); c.className = 'tt-g-iz'; c.width = Math.ceil(en * kat); c.height = Math.ceil(boy * kat); c.style.cssText = `width:${en}px;height:${boy}px`; const t = c.getContext('2d'); t.scale(kat, kat); t.translate(-x0, -y0); t.lineCap = t.lineJoin = 'round'; return { c, t }; });
+    const ciz = (t, l, renk, kal) => { t.strokeStyle = renk; t.lineWidth = kal; t.beginPath(); l.forEach(([x, y], i) => (i ? t.lineTo(x, y) : t.moveTo(x, y))); t.stroke(); };
+    const yaz = () => { for (const { c } of [n, r]) c.style.transform = `translate3d(${((x0 * u - pv.x) / pv.u + W / 2).toFixed(2)}px,${((y0 * u - pv.y) / pv.u + H / 2).toFixed(2)}px,0) scale(${(u / pv.u).toFixed(4)})`; };
+    let son = null, serit = [], s = 0; // s: şeridin başından beri gidilen px; 10 px şerit, 9 px boşluk
+    return { yaz, ekle: () => pinler.prepend(n.c, r.c), sil: () => { n.c.remove(); r.c.remove(); },
+      yol(l) { n.t.setLineDash([0.1, 8]); ciz(n.t, l, acik ? 'rgb(42 33 24 / .58)' : 'rgb(255 255 255 / .78)', 3); n.t.setLineDash([]); n.t.globalCompositeOperation = 'destination-out'; },
+      basla(q) { son = q; serit = []; s = 12; r.c.getAnimations().forEach((a) => a.cancel()); r.t.clearRect(x0, y0, en, boy); },
+      ilerle(q) {
+        const m = Math.hypot(q[0] - son[0], q[1] - son[1]); if (m < 0.6) return;
+        ciz(n.t, [son, q], '#000', 10); s += m; if (s >= 19) { s -= 19; serit = []; }
+        if (s < 10) { serit.push(q); if (serit.length > 1) { ciz(r.t, serit, 'rgb(16 24 44 / .34)', 6.4); ciz(r.t, serit, '#fff', 4); } }
+        son = q;
+      },
+      sondur() { return r.c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 620, easing: 'ease-out', fill: 'forwards' }); } };
+  }
+  const kazikEl = (k) => { const [x, y] = yer(k), el = document.createElement('i'); el.className = 'tt-g-kazik'; el.innerHTML = `<span><svg viewBox="-8 -26 18 30" aria-hidden="true">${KAZIK}</svg></span>`; const p = { el, q: { x: x + KAZIK_YERI[0] * v.u, y: y + KAZIK_YERI[1] * v.u, k } }; kaziklar.push(p); pinler.append(el); kazikYaz(p); return p; };
+  const kazikYaz = (p) => { const [x, y] = yer(p.q.k); p.el.style.transform = `translate3d(${((x - pv.x) / pv.u + W / 2 + KAZIK_YERI[0]).toFixed(2)}px,${((y - pv.y) / pv.u + H / 2 + KAZIK_YERI[1]).toFixed(2)}px,0)`; };
+  const kareler = (f) => new Promise((ok) => { const g = (t) => { if (bitti || !yuruyen || f(t) === false) ok(); else requestAnimationFrame(g); }; requestAnimationFrame(g); });
+  /**
+   * Son görülen yerden (kmBas) bugünkü yere yürüyüş; yeni varılan ilde gezgin kazığını çakar (yeni: kazığı henüz görülmemiş iller).
+   * Harita gezgini izler; parmak değince izlemeyi bırakır, gezgin yoluna devam eder.
+   */
+  async function yuru(kmBas, yeni = []) {
+    try { return await yolaKoyul(kmBas ?? d.km, new Set(yeni)); } finally {
+      if (!yuruyen && !bitti) { tutulan = null; kirli = true; if (!anim && !parmak.size) ciz(); setTimeout(izleriSil, SOL + 500); }
+    }
+  }
+  function izleriSil() { if (yuruyen) return; for (const p of kaziklar.splice(0)) p.el.remove(); yolIzi?.sil(); yolIzi = null; }
+  async function yolaKoyul(kmBas, yeni) {
+    if (!d?.gezgin || azHareket() || yuruyen) return false;
+    const dugum = d.yol.duraklar.filter((x) => yeni.has(x.k) && x.km <= d.km + 1e-6), yol = d.km - kmBas >= 0.5;
+    if (!yol && !dugum.length) return false;
+    try { await gezginHazirla(d.gezgin); if (!gezgin) { gezginAyarla(); await new Promise((r) => setTimeout(r, 60)); } await gezgin.yurumeyeHazir(); } catch { return false; }
+    if (bitti || parmak.size || yuruyen) return false;
+    izleriSil();
+    const N = 160, son = d.km, km = (o) => kmBas + (son - kmBas) * o, l = Array.from({ length: N + 1 }, (_, i) => [...kmYeri(d.yol, km(i / N)).slice(0, 2), km(i / N)]);
+    const xs = l.map((q) => q[0]), ys = l.map((q) => q[1]), kutuEn = Math.max(...xs) - Math.min(...xs), kutuBoy = Math.max(...ys) - Math.min(...ys);
+    const u = sinirla(Math.max(kutuEn / (W - 150), kutuBoy / (H - 210)), U_EN_YAKIN, yolYeri().u);
+    // Kazık çakılacak il: yolda varılan sonuncusu, ya da yürüyüş başlarken yanında durulan
+    const cakKm = dugum.at(-1)?.km, cakUz = cakKm == null ? 0 : Math.hypot(...[0, 1].map((i) => (kmYeri(d.yol, cakKm)[i] - l[0][i]) / u)), basta = cakKm != null && cakKm <= kmBas + 0.5 && cakUz < 16, cakar = basta || cakKm > kmBas + 0.5;
+    const parca = (a, b, enCok) => { const p = l.filter((q) => q[2] >= a - 1e-6 && q[2] <= b + 1e-6).map(([x, y]) => [x / u, y / u]); return p.length > 1 && Math.hypot(p[0][0] - p.at(-1)[0], p[0][1] - p.at(-1)[1]) > 3 ? { ...yuruyus(p, { enCok }), km0: a, km1: b } : null; };
+    const ilk = !yol || basta ? null : parca(kmBas, cakar ? cakKm : son, 7000), sonra = yol && cakar ? parca(cakar && !basta ? cakKm : kmBas, son, 4500) : null, basOran = ilk ? ilk.bas : 0;
+    const km0 = ilk ? ilk.km0 + (ilk.km1 - ilk.km0) * basOran : kmBas, bas = ilk ? ilk.basi.map((x) => x * u) : l[0].slice(0, 2);
+    const orta0 = { x: (Math.max(...xs) + Math.min(...xs)) / 2, y: (Math.max(...ys) + Math.min(...ys)) / 2 - 26 * u }, kam = (x, y) => ({ u, x: orta0.x + (x - orta0.x) * 0.55, y: orta0.y + (y - 26 * u - orta0.y) * 0.55 });
+    izKutu = { yol: d.yol.id, u, l: l.filter((q, i) => i % 8 === 0 && q[2] >= km0).map(([x, y]) => [x - 20 * u, y - 88 * u, 40 * u, 96 * u]) };
+    gizliKazik = new Set(yeni); yuruyen = { km0, takip: true, t0: 0 }; sen.q = { x: bas[0], y: bas[1] }; cancelAnimationFrame(bekleyis);
+    // Önce harita yürüyüşün yerine süzülür ve ayrıntısı çizilir, sonra gezgin yola çıkar
+    const a = { ...v }, b = kam(...bas), t1 = performance.now(), gel = Math.hypot(a.x - b.x, a.y - b.y) / u + Math.abs(Math.log(a.u / u)) * 200 > 6 ? 620 : 0;
+    await kareler((t) => { const k = gel ? Math.min(1, (t - t1) / gel) : 1, e = k * k * (3 - 2 * k), uu = a.u * (b.u / a.u) ** e, m = Math.abs(b.u - a.u) < 1e-6 ? e : (uu - a.u) / (b.u - a.u); if (yuruyen.takip) { v = { u: uu, x: a.x + (b.x - a.x) * m, y: a.y + (b.y - a.y) * m }; uygula(); } gezgin.bekle(t, t1); return k < 1; });
+    if (bitti || !yuruyen) return false;
+    if (yol) { yolIzi = izTuvali(xs, ys, u); yolIzi.yol(l.filter((q) => q[2] >= km0).map(([x, y]) => [x / u, y / u])); yolIzi.yaz(); yolIzi.ekle(); }
+    for (const x of dugum) if (x.km < km0 - 0.5 || (!cakar && x.km <= kmBas)) kazikEl(x.k); // yürüyüşten önce kalan yeni iller
+    ciz(); const t2 = performance.now(); await kareler((t) => { gezgin.bekle(t, t1); return !(t - t2 > 1500 || (on?.v.u === v.u && on.v.x === v.x && !kurulan && !soluyor)); });
+    if (bitti || !yuruyen) return false;
+    let kamera = { ...v }, onceki = 0; yuruyen.t0 = 1;
+    const izle = (t) => { // kamera gezgini gecikmeli izler
+      const e = 1 - Math.exp(-Math.min(60, onceki ? t - onceki : 0) / 320), h = kam(sen.q.x, sen.q.y); onceki = t; kamera = { u, x: kamera.x + (h.x - kamera.x) * e, y: kamera.y + (h.y - kamera.y) * e };
+      if (yuruyen.takip) { v = kamera; uygula(); } senYaz(); // parmak haritayı aldıysa yalnız gezgin ilerler
+    };
+    const yurut = async (plan) => {
+      const t0 = performance.now() + 240, bekleyenler = dugum.filter((x) => x.km > plan.km0 + (plan.km1 - plan.km0) * plan.bas + 0.5 && x.km < plan.km1 - 0.5); yolIzi.basla([...plan.basi]);
+      await kareler((t) => {
+        const q = plan.an(t - t0); sen.q = { x: q.x * u, y: q.y * u }; if (t < t0) gezgin.bekle(t, t1); else gezgin.yurut(q, t);
+        yolIzi.ilerle([q.x, q.y]); const suan = plan.km0 + (plan.km1 - plan.km0) * q.oran; while (bekleyenler.length && bekleyenler[0].km <= suan) cakili(kazikEl(bekleyenler.shift().k)); // yol üstünde geçilen iller
+        izle(t); return !q.bitti;
+      });
+      if (yuruyen && !bitti) yolIzi.sondur();
+    };
+    const cakili = (p) => p.el.firstChild.firstChild.animate([{ transform: 'translateY(-7px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.3, 1.4, .5, 1)' });
+    if (ilk) await yurut(ilk);
+    if (cakar && yuruyen && !bitti) {
+      const p = kazikEl(dugum.at(-1).k), ic = p.el.firstChild.firstChild, t0 = performance.now() + (ilk ? 160 : 0), BOYLAR = [[0.36, -7], [0.54, -4.4], [0.72, -2.2], [2, 0]]; ic.style.opacity = 0;
+      await kareler((t) => {
+        if (t < t0) { gezgin.bekle(t, t1); izle(t); return true; }
+        const o = gezgin.cak(t, t0); ic.style.opacity = Math.min(1, Math.max(0, (o - 0.12) / 0.08)); ic.style.transform = `translateY(${BOYLAR.find((x) => o < x[0])[1]}px)`; izle(t); return o < 1;
+      });
+      ic.style.opacity = 1; ic.style.transform = 'none';
+    } else if (yuruyen && !bitti) { const t0 = performance.now(); await kareler((t) => { izle(t); return gezgin.selamla(t, t0); }); }
+    if (sonra && yuruyen && !bitti) await yurut(sonra);
+    if (bitti || !yuruyen) return false;
+    yuruyen = null; gizliKazik = new Set(); beklet(); return true;
   }
   // Süzülme: varılacak yer baştan bellidir (sınırın içinde), harita oraya yavaşlayarak gider ve bir saniyeden önce tam orada durur;
   // sonda sıçrama olmaz, yeni yerin adları ve resimleri beklemeden gelir
@@ -201,7 +299,7 @@ export function gezintiKur(kutu, { durum, onResim, onBasla }) {
   // ---------- Parmak
   const parmak = new Map();
   let isit = 0, bas = null, ham = null, alanYeri = null, surukle = false, iz = [], yut = false, sonDokunus = 0, dokunus = 0;
-  const yer = (e) => { const r = parmak.size && alanYeri ? alanYeri : (alanYeri = alan.getBoundingClientRect()); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const parmakYeri = (e) => { const r = parmak.size && alanYeri ? alanYeri : (alanYeri = alan.getBoundingClientRect()); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   const orta = () => { const l = [...parmak.values()]; return l.length > 1 ? { x: (l[0].x + l[1].x) / 2, y: (l[0].y + l[1].y) / 2, m: Math.max(24, Math.hypot(l[0].x - l[1].x, l[0].y - l[1].y)) } : { ...l[0], m: 0 }; };
   const yenidenBas = () => { bas = { ...orta(), v: { ...(ham || v) } }; iz = []; };
   alan.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -209,14 +307,15 @@ export function gezintiKur(kutu, { durum, onResim, onBasla }) {
     if (e.pointerType === 'mouse' && e.button) return;
     if (parmak.size >= 2) return;
     const o = e.target.closest('[data-durak]'); clearTimeout(isit); if (o && !parmak.size) isit = setTimeout(() => { if (!surukle && !bitti) onBasla?.(o.dataset.durak); }, 50); // sürükleme başlamadıysa büyük resim hazırlanır
-    const oynuyordu = !!anim; dur(); if (!parmak.size) ham = null; parmak.set(e.pointerId, yer(e));
+    if (yuruyen) yuruyen.takip = false;
+    const oynuyordu = !!anim; dur(); if (!parmak.size) ham = null; parmak.set(e.pointerId, parmakYeri(e));
     if (parmak.size === 1) { surukle = oynuyordu; yut = oynuyordu; }
     else { surukle = true; for (const id of parmak.keys()) try { alan.setPointerCapture(id); } catch { /* parmak kalkmış */ } }
     yenidenBas();
   });
   alan.addEventListener('pointermove', (e) => {
     if (!parmak.has(e.pointerId)) return;
-    parmak.set(e.pointerId, yer(e)); const o = orta();
+    parmak.set(e.pointerId, parmakYeri(e)); const o = orta();
     if (!surukle) { if (Math.hypot(o.x - bas.x, o.y - bas.y) < ESIK) return; surukle = true; bas.x = o.x; bas.y = o.y; try { alan.setPointerCapture(e.pointerId); } catch { /* parmak kalkmış */ } }
     yut = true; if (e.pointerType === 'mouse') alan.classList.add('suruluyor'); // imleç devralınır: dokunmada sınıf değişmez, biçimler yeniden hesaplanmaz
     ham = yakinlas(bas.v, o.m && bas.m ? (bas.v.u * bas.m) / o.m : bas.v.u, bas.x, bas.y, o.x, o.y, 2.5); git(lastik(ham));
@@ -240,12 +339,12 @@ export function gezintiKur(kutu, { durum, onResim, onBasla }) {
     const p = e.target.closest('[data-durak]');
     if (p) { titret(6); onResim(p.dataset.durak, p.querySelector('span').getBoundingClientRect()); return; }
     if (!e.detail) return;
-    const q = yer(e), t = performance.now();
+    const q = parmakYeri(e), t = performance.now();
     if (t - sonDokunus < CIFT + 40) { clearTimeout(dokunus); sonDokunus = 0; uc(yakinlas(v, v.u / 1.9, q.x, q.y), 300); return; }
     sonDokunus = t; const il = ilBul(v.x + (q.x - W / 2) * v.u, v.y + (q.y - H / 2) * v.u);
     if (il) dokunus = setTimeout(() => { if (!bitti) onResim(il, { left: e.clientX - 18, top: e.clientY - 18, width: 36, height: 36 }); }, CIFT);
   });
-  alan.addEventListener('wheel', (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); dur(); const q = yer(e); git(duzelt(yakinlas(v, v.u * Math.exp(sinirla(e.deltaY, -60, 60) * 0.009), q.x, q.y))); }, { passive: false });
+  alan.addEventListener('wheel', (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); dur(); const q = parmakYeri(e); git(duzelt(yakinlas(v, v.u * Math.exp(sinirla(e.deltaY, -60, 60) * 0.009), q.x, q.y))); }, { passive: false });
   alan.addEventListener('keydown', (e) => {
     const k = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (k) { e.preventDefault(); uc({ u: v.u, x: v.x + k[0] * W * 0.3 * v.u, y: v.y + k[1] * H * 0.3 * v.u }, 220); }
@@ -260,13 +359,16 @@ export function gezintiKur(kutu, { durum, onResim, onBasla }) {
 
   function olc() { yazi = sinirla(parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1, 1, 1.5); const r = alan.getBoundingClientRect(); if (!r.width || !r.height) return false; const degisti = Math.abs(r.width - W) > 1 || Math.abs(r.height - H) > 1; W = r.width; H = r.height; return degisti; }
   /** Yeni adım, yeni yol ya da yeni boy: yol değiştiyse baştaki görünüme döner, yoksa bakılan yer korunur */
-  function guncelle() {
-    const once = d?.yol.id, basta = !v || yerim.disabled; d = durum(); evi = null; kirli = true; alan.setAttribute('aria-label', `${d.etiket} Oklarla gez, artı ve eksiyle yakınlaş.`);
+  function guncelle(eskiKm = null, yeni = []) {
+    if (yeni.length) gizliKazik = new Set(yeni);
+    if (eskiKm != null) tutulan = eskiKm; // ardından yuru(eskiKm) çağrılacak
+    const once = d?.yol.id, basta = !v || yerim.disabled; d = durum(); gezginAyarla(); evi = null; kirli = true; alan.setAttribute('aria-label', `${d.etiket} Oklarla gez, artı ve eksiyle yakınlaş.`);
     olc(); if (!W) return;
+    if (yuruyen) { if (once === d.yol.id) return; yuruyen = null; izleriSil(); } // yürüyüş sürerken harita elden alınmaz; yol değiştiyse yürüyüş biter
     if (on && once === d.yol.id && (parmak.size || anim)) { bekci ||= setTimeout(durunca, 400); return; } // hareket sürerken harita elden alınmaz, durunca yenilenir
     dur(); if (basta || once !== d.yol.id) v = ev(); v = duzelt(v); ciz({ hemen: !on || once !== d.yol.id });
   }
   const goz = new ResizeObserver(() => { if (olc() && d) { evi = null; v = !v || yerim.disabled ? ev() : v; v = duzelt(v); gecilenler = '-'; ciz({ hemen: true }); } });
   goz.observe(alan); guncelle(); for (const i of iller) sirala(i.plaka, false);
-  return { guncelle, yerineDon: () => uc(ev()), gorunum: () => ({ ...v, W, H }), resimKutusu: (k) => { const p = pin.get(String(k)); return p?.q ? p.el.querySelector('span').getBoundingClientRect() : null; }, kapat: () => { bitti = true; goz.disconnect(); dur(); cancelAnimationFrame(kare); clearTimeout(bekci); clearTimeout(dokunus); clearTimeout(soluyor); } };
+  return { guncelle, yuru, yerineDon: () => uc(ev()), gorunum: () => ({ ...v, W, H }), resimKutusu: (k) => { const p = pin.get(String(k)); return p?.q ? p.el.querySelector('span').getBoundingClientRect() : null; }, kapat: () => { bitti = true; goz.disconnect(); dur(); cancelAnimationFrame(kare); clearTimeout(bekci); clearTimeout(dokunus); clearTimeout(soluyor); } };
 }

@@ -54,6 +54,8 @@ const DOSYALAR = [
   './js/turkiyeGeziDamga.js',
   './js/turkiyeKomsu.js',
   './js/turkiyeTur.js',
+  './js/turkiyeSecim.js',
+  './js/turkiyeGezgin.js',
   './js/turkiyeGeziEkran.js',
   './js/paylas.js',
   './js/guvenliAlan.js',
@@ -344,7 +346,7 @@ self.addEventListener('fetch', (e) => {
   }
   // Paketli ürünlerin ortak tür görselleri (img/urun/tur/) da aynı kalıcı önbellekte; önceden indirilmez, ilk görüldüğünde girer
   if (!kartIndi) e.waitUntil(kartIndi = kartlariIndir().catch(() => { kartIndi = null; })); // ağ yoksa sonraki istekte yeniden
-  if (url.pathname.includes('/img/kart/') || url.pathname.includes('/img/yemek/') || url.pathname.includes('/img/tarif/') || url.pathname.includes('/img/urun/') || url.pathname.includes('/img/uretim/') || url.pathname.includes('/img/kategori/')) {
+  if (url.pathname.includes('/img/kart/') || url.pathname.includes('/img/yemek/') || url.pathname.includes('/img/tarif/') || url.pathname.includes('/img/urun/') || url.pathname.includes('/img/uretim/') || url.pathname.includes('/img/kategori/') || url.pathname.includes('/img/gezgin/')) {
     e.respondWith(caches.open(YEMEK).then(async (c) => {
       const v = await c.match(e.request, { ignoreSearch: true });
       const ag = fetch(e.request).then((r) => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => v);
