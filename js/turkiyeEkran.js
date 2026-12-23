@@ -54,7 +54,7 @@ function haberKutusu(h) {
 const adimKaynagi = () => (hcBagli() || store.get().telAdim?.acik ? 'bagli' : hcDestek() || telDestek() ? 'baglanir' : '');
 function sozKutusu(d) {
   const z = turSozu(d, { gunNo: Math.floor(Date.parse(`${anahtar()}T12:00:00Z`) / 864e5), kaynak: adimKaynagi() }); if (!z) return '';
-  return `<div class="yk-soz ${z.tur}"><p><b>${esc(z.bas)}</b><small>${esc(z.alt)}</small></p>${z.dugmeler.length ? `<div>${z.dugmeler.map(([e, y], i) => `<button type="button" class="${i ? 'ikinci' : ''}" data-adim-yol="${e}">${esc(y)}</button>`).join('')}</div>` : ''}</div>`;
+  return `<div class="yk-soz${z.tur === 'yakin' ? ' yk-davet' : ''}"><p><b>${esc(z.bas)}</b><small>${esc(z.alt)}</small></p>${z.dugmeler.length ? `<div>${z.dugmeler.map(([e, y], i) => `<button type="button" class="${i ? 'ikinci' : ''}" data-adim-yol="${e}">${esc(y)}</button>`).join('')}</div>` : ''}</div>`;
 }
 async function adimYolu(e) {
   if (e === 'bagla') return (await import('./saatEkran.js')).saatBaglaAc();
