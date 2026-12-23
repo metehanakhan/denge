@@ -1,5 +1,6 @@
 package io.github.denge.saglik;
 
+import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ContentResolver;
 import android.content.ContentValues;
@@ -39,6 +40,11 @@ public class PaylasPlugin extends Plugin {
         return (a == null ? "kiloa.png" : a).replaceAll("[^A-Za-z0-9._-]", "-");
     }
 
+    private String tur(PluginCall call) {
+        return ad(call).endsWith(".jpg") ? "image/jpeg" : "image/png";
+    }
+
+    /** hedef: "instagram" ise ve kuruluysa resim doğrudan ona verilir; değilse telefonun paylaşma penceresi açılır */
     @PluginMethod
     public void paylas(PluginCall call) {
         try {
@@ -51,10 +57,20 @@ public class PaylasPlugin extends Plugin {
             try (OutputStream o = new FileOutputStream(f)) { o.write(b); }
             Uri u = FileProvider.getUriForFile(c, c.getPackageName() + ".fileprovider", f);
             Intent i = new Intent(Intent.ACTION_SEND);
-            i.setType("image/png");
+            i.setType(tur(call));
             i.putExtra(Intent.EXTRA_STREAM, u);
             i.setClipData(ClipData.newRawUri("", u));
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            if ("instagram".equals(call.getString("hedef", ""))) {
+                try {
+                    i.setPackage("com.instagram.android");
+                    getActivity().startActivity(i);
+                    call.resolve();
+                    return;
+                } catch (ActivityNotFoundException e) {
+                    i.setPackage(null);
+                }
+            }
             Intent secici = Intent.createChooser(i, call.getString("baslik", "Kiloa"));
             secici.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             getActivity().startActivity(secici);
@@ -75,7 +91,7 @@ public class PaylasPlugin extends Plugin {
             if (b.length == 0) { call.reject("veri yok"); return; }
             ContentValues d = new ContentValues();
             d.put(MediaStore.Images.Media.DISPLAY_NAME, ad(call));
-            d.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+            d.put(MediaStore.Images.Media.MIME_TYPE, tur(call));
             d.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Kiloa");
             u = cr.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, d);
             if (u == null) { call.reject("kaydedilemedi"); return; }

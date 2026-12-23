@@ -99,12 +99,12 @@ export async function gorselKaydet(blob, ad) {
   if (p) try { await p.kaydet({ veri: await taban64(blob), ad }); bildir('Galeriye kaydedildi'); return 'kaydedildi'; } catch { bildir('Kaydedilemedi, Paylaş ile galeriye gönderebilirsin'); return 'yok'; }
   return indir(blob, ad);
 }
-// Görseli paylaş (telefonun paylaşma penceresi) ya da indir
-export async function gorselPaylas(blob, ad, baslik) {
+// Görseli paylaş (telefonun paylaşma penceresi) ya da indir. hedef 'instagram': APK'da kuruluysa doğrudan ona, değilse pencereye
+export async function gorselPaylas(blob, ad, baslik, hedef = '') {
   if (!blob) { bildir('Görsel hazırlanamadı'); return 'yok'; }
   const p = eklenti('Paylas');
-  if (p) try { await p.paylas({ veri: await taban64(blob), ad, baslik }); return 'paylasildi'; } catch { return gorselKaydet(blob, ad); }
-  const dosya = new File([blob], ad, { type: 'image/png' });
+  if (p) try { await p.paylas({ veri: await taban64(blob), ad, baslik, hedef }); return 'paylasildi'; } catch { return gorselKaydet(blob, ad); }
+  const dosya = new File([blob], ad, { type: blob.type || 'image/png' });
   try {
     if (navigator.canShare?.({ files: [dosya] })) { await navigator.share({ files: [dosya], title: baslik }); return 'paylasildi'; }
   } catch (e) { if (e?.name === 'AbortError') return 'vazgecildi'; }

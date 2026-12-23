@@ -1,12 +1,12 @@
 // 81 il bitince bir kez açılan kutlama; sonra pasaporttan yeniden izlenir. Bütün yazılar SOZ'dadır (finaldeki duyuru da).
 // Sahne zamandan çizilir: ciz(sn). Dokununca sıradaki bölüme geçer. Harita ve gök DOM'da (yalnız transform/opacity), gerisi tek tuvalde.
 import { store } from './store.js';
-import { sayi, azHareket, esc, tarihYaz } from './ui.js';
+import { sayi, azHareket, esc, tarihYaz, ikon } from './ui.js';
 import { kat, stilEkle } from './katman.js';
 import { IL } from './turkiyeIller.js';
 import { haritaSvg, butunTurkiye } from './turkiyeHarita.js';
 import { rastgele } from './turkiyeCizim.js';
-import { tur, bitisOzeti, bitisSayisi } from './turkiyeTur.js';
+import { tur, bitisOzeti, bitisSayisi, bitisYolu } from './turkiyeTur.js';
 import { gezginCinsi } from './turkiyeGezgin.js';
 
 export const SOZ = {
@@ -14,7 +14,7 @@ export const SOZ = {
   madalya: ['81 ilin hepsi senin', 'Bu madalya artık hep seninle.'],
   final: ["Çok yakında Dünya'ya açılıyoruz.", 'Yeni güncellemeler yolda.'],
   paylas: 'Paylaş', bitir: 'Kapat', gec: 'Dokun, ilerle',
-  kart: ["Türkiye'yi baştan sona", 'yürüdüm'], izle: 'Kutlamayı izle', cevir: 'Madalyanın arkasını çevir',
+  poster: ['Türkiye’yi', 'adım adım yürüdüm.'], instagram: "Instagram'da paylaş", izle: 'Kutlamayı izle', cevir: 'Madalyanın arkasını çevir',
 };
 const stilYukle = () => Promise.all([stilEkle('turkiye'), stilEkle('turkiyeGezinti')]);
 const BOLUM = [3.2, 6.2, 11.9, 16.4, 19], SON = 21.6;
@@ -135,45 +135,51 @@ export async function madalyaAc() {
   return k;
 }
 
-// ---------- Paylaşım kartı: Instagram hikâyesi (1080 × 1920; üstte ve altta 250 pikselde yazı ve yüz yok, orayı Instagram kapatır) ve gönderisi (1080 × 1350)
-export const BOYLAR = { hikaye: ['Hikâye', 1080, 1920], gonderi: ['Gönderi', 1080, 1350] };
-const BOLGE = { mar: '#FF7A5C', kar: '#2FC586', ic: '#F7B23A', ege: '#4BA6F0', akd: '#EC68B0', dog: '#9A86F8', gun: '#2BBDC1' };
-export async function kartGorseli(o, boy = 'gonderi', c = gezginCinsi(store.get())) {
-  await Promise.all(['600 80px Unbounded', '800 90px Onest', '600 40px Onest'].map((f) => document.fonts?.load(f, 'ığşİĞŞ81'))).catch(() => {});
-  const [md, kisi, tb] = await Promise.all(['img/kutlama/madalya.webp', `img/kutlama/${c}-kart.webp`, 'img/gezgin/tabela0.webp'].map(resim)), t = document.createElement('canvas'), W = t.width = BOYLAR[boy][1], H = t.height = BOYLAR[boy][2], g = t.getContext('2d'), rs = rastgele(7), uzun = boy === 'hikaye';
-  let z = g.createLinearGradient(0, 0, 0, H); z.addColorStop(0, '#050823'); z.addColorStop(0.5, '#15164E'); z.addColorStop(0.78, '#4A2F7C'); z.addColorStop(1, '#2A2462'); g.fillStyle = z; g.fillRect(0, 0, W, H);
-  for (let i = 0; i < 170; i++) { g.globalAlpha = 0.25 + rs() * 0.6; g.fillStyle = '#fff'; g.beginPath(); g.arc(rs() * W, rs() * H * 0.66, 0.8 + rs() * 1.9, 0, 6.3); g.fill(); }
-  const isik = (x, y, r, renk) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, renk); q.addColorStop(1, 'rgba(255,190,80,0)'); g.globalAlpha = 1; g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); };
-  const fisek = (x, y, q, r) => { isik(x, y, q * 1.2, 'rgba(255,214,140,.22)'); g.lineCap = 'round'; for (let j = 0; j < 84; j++) { const a = (j / 84) * 6.283 * 3, m = [1, 0.7, 0.42][j % 3] * q; g.strokeStyle = RENK[r][1]; g.globalAlpha = 0.9; g.lineWidth = 3.6; g.beginPath(); g.moveTo(x + Math.cos(a) * m * 0.72, y + Math.sin(a) * m * 0.72); g.lineTo(x + Math.cos(a) * m, y + Math.sin(a) * m); g.stroke(); g.fillStyle = RENK[r][0]; g.globalAlpha = 1; g.beginPath(); g.arc(x + Math.cos(a) * m, y + Math.sin(a) * m, 3.8, 0, 6.3); g.fill(); } };
-  // Yerleşim: [harita üstü, madalya x, madalya eni, gezgin x, gezgin boyu, ayak y, başlık y]
-  const [hy, mx, me, kx, kb, ay, by] = uzun ? [806, 540, 540, 540, 496, 1232, 1340] : [470, 372, 500, 800, 540, 872, 982];
-  for (const f of uzun ? [[170, 430, 150, 0], [912, 350, 165, 2], [140, 760, 110, 4], [948, 720, 120, 3]] : [[108, 176, 96, 4], [708, 150, 118, 2], [970, 250, 100, 0]]) fisek(...f);
-  // Harita: 81 il dolu, altı kalın; her ilde tabela
-  const k = 1016 / 3576, yol = Object.values(IL).map((i) => [new Path2D(i.d), i]); g.save(); g.translate(32, hy); g.scale(k, k); g.lineJoin = 'round';
-  g.globalAlpha = 0.5; g.strokeStyle = '#8FB4FF'; g.lineWidth = 70; g.save(); g.globalAlpha = 0.12; for (const [p] of yol) g.stroke(p); g.restore(); g.globalAlpha = 1; g.save(); g.translate(0, 46); g.fillStyle = '#0A0D33'; for (const [p] of yol) g.fill(p); g.restore();
-  for (const [p, i] of yol) { g.fillStyle = BOLGE[i.b]; g.fill(p); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 6; g.stroke(p); }
-  g.restore(); if (tb) for (const [, i] of yol) { const x = 32 + i.x * k, y = hy + i.y * k; g.drawImage(tb, x - 11.3, y - 44, 26.7, 46.7); }
-  isik(mx, me * 1.02, me * 0.95, 'rgba(255,206,110,.6)'); if (md) g.drawImage(md, mx - me / 2, 0, me, me * 1.5);
-  if (kisi) { g.globalAlpha = 0.45; g.fillStyle = '#070A2A'; g.beginPath(); g.ellipse(kx, ay - 6, kb * 0.2, kb * 0.034, 0, 0, 6.3); g.fill(); g.globalAlpha = 1; const e = kb * (kisi.width / kisi.height); g.drawImage(kisi, kx - e / 2, ay - kb, e, kb); }
-  // Yazılar: çok büyük sayılar kutusuna sığana kadar küçülür
-  const yaz = (s, y, px, renk, yz, en = 960) => { g.fillStyle = renk; let q = px; do { g.font = yz.replace('#', q); q -= 2; } while (g.measureText(s).width > en && q > 24); g.fillText(s, W / 2, y); }; g.textAlign = 'center'; g.globalAlpha = 1;
-  SOZ.kart.forEach((y, i) => yaz(y, by + i * 72, 58, '#fff', '600 #px Unbounded, Onest, sans-serif')); yaz(`${sayi(o[0])} adım`, by + (uzun ? 182 : 178), 88, '#FFD98A', '800 #px Onest, sans-serif');
-  yaz(`${sayi(o[1])} km  •  ${sayi(o[2])} gün  •  ${sayi(o[3])} yer`, by + (uzun ? 240 : 236), 42, '#fff', '600 #px Onest, sans-serif'); yaz('Kiloa', uzun ? 1662 : H - 40, 34, '#D9D4FF', '600 #px Unbounded, Onest, sans-serif');
-  return new Promise((ok) => { t.toBlob(ok, 'image/png'); });
+// ---------- Poster: koyu kabartma Türkiye, yürünen yol altın çizgi. Zemin hazır resimdir (tools/poster), yol ve yazılar cihazda çizilir
+// [ad, en, boy, çizim katı, zeminin üstten kesilen payı, yazı satırları]; ölçüler 1080 enine göre. Hikâyede üst ve alt 250 pikseli Instagram kapatır
+export const BOYLAR = {
+  hikaye: ['Hikâye', 1080, 1920, 1, 0, [372, 456, 74, 1268, 1322, 1442, 1480, 1580]],
+  gonderi: ['Gönderi', 1080, 1350, 1, 300, [136, 214, 68, 900, 950, 1058, 1095, 1192]],
+  duvar: ['50 × 70', 2160, 3024, 2, 190, [180, 264, 74, 1066, 1120, 1240, 1278, 1362]],
+};
+const POSTER = { zemin: 'img/kutlama/poster.webp', x: 40, y: 588.87, k: 1000 / 3576 };
+// Yol köşesiz: il merkezlerinden geçen yumuşak eğri
+const egri = (n) => { const p = new Path2D(), a = [n[0], ...n, n.at(-1)], u = 0.1; p.moveTo(...n[0]); for (let i = 1; i < a.length - 2; i++) p.bezierCurveTo(a[i][0] + (a[i + 1][0] - a[i - 1][0]) * u, a[i][1] + (a[i + 1][1] - a[i - 1][1]) * u, a[i + 1][0] - (a[i + 2][0] - a[i][0]) * u, a[i + 1][1] - (a[i + 2][1] - a[i][1]) * u, ...a[i + 1]); return p; };
+export async function kartGorseli(o, boy = 'gonderi', iz = bitisYolu(store.get())) {
+  await Promise.all([300, 400, 500, 600].map((q) => document.fonts?.load(`${q} 80px Onest`, 'aığşİĞŞ81'))).catch(() => {});
+  const [zemin, simge] = await Promise.all([resim(POSTER.zemin), resim('icons/icon-512.png')]); if (!zemin) return null;
+  const [, W, H, K, ust, [b1, b2, bp, ay, aa, ry, ra, iy]] = BOYLAR[boy], t = document.createElement('canvas'); t.width = W; t.height = H; const g = t.getContext('2d'); if (!g) return null; g.scale(K, K);
+  const z = zemin.width / 1080, h = H / K; g.imageSmoothingQuality = 'high'; g.drawImage(zemin, 0, ust * z, 1080 * z, h * z, 0, 0, 1080, h);
+  // Altın yol: altında gölgesi, çevresinde sıcak ışığı
+  const yollar = iz.map((l) => l.map((p) => [POSTER.x + IL[p].x * POSTER.k, POSTER.y - ust + IL[p].y * POSTER.k])), al = g.createLinearGradient(40, 0, 1040, 0); al.addColorStop(0, '#FFE9B0'); al.addColorStop(0.5, '#F6C766'); al.addColorStop(1, '#DDA243'); g.lineJoin = g.lineCap = 'round';
+  for (const n of yollar) {
+    if (n.length < 2) { g.fillStyle = al; g.beginPath(); g.arc(...n[0], 3.4, 0, 6.3); g.fill(); continue; }
+    const p = egri(n), ciz = (renk, kal, sy, bul, dx = 0) => { g.save(); g.shadowColor = renk; g.shadowBlur = bul * K; g.shadowOffsetX = dx * K; g.shadowOffsetY = sy * K; g.strokeStyle = al; g.lineWidth = kal; g.stroke(p); g.restore(); };
+    ciz('rgba(0,0,0,.8)', 2.4, 2.4, 3, 2); ciz('rgba(255,178,64,.55)', 2.4, 0, 12); g.strokeStyle = al; g.lineWidth = 2.6; g.stroke(p);
+  }
+  // Kumlu doku: koyu geçişlerde basamak görünmesin
+  const d = document.createElement('canvas'); d.width = d.height = 256; const q = d.getContext('2d'), v = q.createImageData(256, 256), rs = rastgele(5); for (let i = 0; i < v.data.length; i += 4) { v.data[i] = v.data[i + 1] = v.data[i + 2] = rs() < 0.5 ? 0 : 255; v.data[i + 3] = rs() * 9; } q.putImageData(v, 0, 0); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = g.createPattern(d, 'repeat'); g.fillRect(0, 0, W, H); g.restore();
+  // Yazılar: uzun sayı kutusuna sığana kadar küçülür; ar: harf arası
+  const yaz = (s, x, y, px, kalin, renk, ar = 0, en = 960) => { g.fillStyle = renk; g.textAlign = 'left'; const hr = [...s]; let b = px, w; do { g.font = `${kalin} ${b}px Onest, sans-serif`; w = ar ? hr.reduce((t, c) => t + g.measureText(c).width + (ar * b) / px, 0) - (ar * b) / px : g.measureText(s).width; b -= 1; } while (w > en && b > 16); b += 1; let k = x - w / 2; if (!ar) g.fillText(s, k, y); else for (const c of hr) { g.fillText(c, k, y); k += g.measureText(c).width + (ar * b) / px; } return w; };
+  const AK = '#F3ECE0', SOLUK = '#A29C95'; SOZ.poster.forEach((s, i) => yaz(s, 540, [b1, b2][i], bp, 300, AK));
+  yaz(sayi(o[0]), 540, ay, 158, 600, '#DEB26A', -5, 920); yaz('ADIM', 540, aa, 26, 500, SOLUK, 12);
+  [[210, sayi(o[1]), 'KİLOMETRE'], [540, sayi(o[2]), 'GÜN'], [870, tarihYaz(o[4]), 'VARIŞ']].forEach(([x, a, b]) => { yaz(a, x, ry, 42, 400, AK, 0, 300); yaz(b, x, ra, 19, 500, SOLUK, 5); }); g.fillStyle = '#4A443E'; for (const x of [375, 705]) g.fillRect(x, ry - 38, 1, 78);
+  g.font = '600 48px Onest, sans-serif'; const e = 62, w = g.measureText('Kiloa').width, x0 = 540 - (e * 1.28 + w) / 2; if (simge) g.drawImage(simge, x0, iy, e, e); g.fillStyle = AK; g.fillText('Kiloa', x0 + e * 1.28, iy + e * 0.775);
+  return new Promise((ok) => { t.toBlob(ok, boy === 'duvar' ? 'image/jpeg' : 'image/png', 0.95); });
 }
-/** Paylaşmadan önceki bakış: boy seçilir, sonra telefonun paylaşma penceresi ya da kaydetme. Hiçbir şey kendiliğinden gitmez */
+/** Paylaşmadan önceki bakış: boy seçilir, sonra Instagram (kurulu değilse telefonun paylaşma penceresi) ya da kaydetme. Hiçbir şey kendiliğinden gitmez */
 export async function kartPaylas(o) {
-  const cins = gezginCinsi(store.get()), hazir = {}; let boy = 'hikaye', kapandi = false;
-  const k = kat({ ad: 'Paylaşım kartı', baslik: '', sinif: 'kt pk', onKapat: () => { kapandi = true; for (const h of Object.values(hazir)) h.then((x) => x && URL.revokeObjectURL(x.u)).catch(() => {}); }, ic: `<div class="kt-gok" style="opacity:1"></div><div class="pk-on"><img alt="81 il paylaşım kartı" hidden></div>
-    <div class="pk-boy" role="group" aria-label="Kartın boyu">${Object.entries(BOYLAR).map(([a, [y]]) => `<button type="button" data-boy="${a}" aria-pressed="${a === boy}">${y}</button>`).join('')}</div>
-    <div class="pk-alt"><button type="button" class="tt-dugme" data-gonder>${SOZ.paylas}</button><button type="button" class="kt-paylas" data-kaydet>Kaydet</button></div>` });
-  const al = (b) => (hazir[b] ??= kartGorseli(o, b, cins).then((x) => (x ? { b: x, u: URL.createObjectURL(x) } : null))), im = k.el.querySelector('.pk-on img');
+  const hazir = {}; let boy = 'hikaye', kapandi = false;
+  const k = kat({ ad: 'Poster', baslik: '', sinif: 'kt pk', onKapat: () => { kapandi = true; for (const h of Object.values(hazir)) h.then((x) => x && URL.revokeObjectURL(x.u)).catch(() => {}); }, ic: `<div class="kt-gok" style="opacity:1"></div><div class="pk-on"><img alt="81 il posteri" hidden></div>
+    <div class="pk-boy" role="group" aria-label="Posterin boyu">${Object.entries(BOYLAR).map(([a, [y]]) => `<button type="button" data-boy="${a}" aria-pressed="${a === boy}">${y}</button>`).join('')}</div>
+    <div class="pk-alt"><button type="button" class="tt-dugme" data-gonder>${ikon('paylas')}<span>${SOZ.instagram}</span></button><button type="button" class="kt-paylas" data-kaydet>Kaydet</button></div>` });
+  const al = (b) => (hazir[b] ??= kartGorseli(o, b).then((x) => { if (!x) delete hazir[b]; return x ? { b: x, u: URL.createObjectURL(x) } : null; })), im = k.el.querySelector('.pk-on img');
   const goster = async () => { const b = boy, x = await al(b).catch(() => null); if (kapandi || b !== boy || !x) return; im.src = x.u; im.hidden = false; im.style.aspectRatio = `${BOYLAR[b][1]} / ${BOYLAR[b][2]}`; };
   let mesgul = false;
   k.el.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-boy]'); if (b) { boy = b.dataset.boy; k.el.querySelectorAll('[data-boy]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); goster(); return; }
     const gonder = !!e.target.closest('[data-gonder]'); if ((!gonder && !e.target.closest('[data-kaydet]')) || mesgul) return; mesgul = true;
-    try { const [m, x] = await Promise.all([import('./paylas.js'), al(boy).catch(() => null)]), ad = `kiloa-81-il-${boy}.png`; await (gonder ? m.gorselPaylas(x?.b, ad, '81 il') : m.gorselKaydet(x?.b, ad)); } finally { mesgul = false; }
+    try { const [m, x] = await Promise.all([import('./paylas.js'), al(boy).catch(() => null)]), ad = `kiloa-81-il-${boy}.${boy === 'duvar' ? 'jpg' : 'png'}`; await (gonder ? m.gorselPaylas(x?.b, ad, '81 il', 'instagram') : m.gorselKaydet(x?.b, ad)); } finally { mesgul = false; }
   });
   goster(); return k;
 }

@@ -69,6 +69,7 @@ function yeniYol(T, il, km, t, sec = 0) {
 // Birkaç gündür süren turda saatin geçici geri alınması bundan ayrılır: orada başlangıçtan sonra sayılmış günler vardır
 const saatIleriydi = (T, bugun) => T.t0 > ertesi(bugun) && !Object.keys(nesne(T.gun) ? T.gun : {}).some((t) => t > T.t0);
 const ozetMi = (o) => Array.isArray(o) && o.length === 5 && o.slice(0, 4).every(Number.isFinite) && TARIH.test(o[4]);
+const izTemiz = (iz) => (Array.isArray(iz) ? iz : []).map((l) => (Array.isArray(l) ? l.map(Number).filter((p) => IL[p]) : [])).filter((l) => l.length);
 /** Bozuk ya da eksik kaydı onarır; kurtarılamayan tur silinir (başlangıç yeniden seçilir). Döner: değişti mi */
 export function onar(s, bugun) {
   const T = s.turkiye;
@@ -81,7 +82,7 @@ export function onar(s, bugun) {
   if (saatIleriydi(T, bugun)) T.t0 = bugun; // tur saat ileriyken başladı, saat düzeldi: adımlar bugünden sayılır
   T.gun = Object.fromEntries(Object.entries(nesne(T.gun) ? T.gun : {}).filter(([t, g]) => TARIH.test(t) && Array.isArray(g) && g.length === 3 && g.every((x) => Number.isFinite(x) && x >= 0)));
   if (!TARIH.test(T.kapali)) T.kapali = '';
-  T.iz = (Array.isArray(T.iz) ? T.iz : []).map((l) => (Array.isArray(l) ? l.map(Number).filter((p) => IL[p]) : [])).filter((l) => l.length);
+  T.iz = izTemiz(T.iz);
   T.yeni = (Array.isArray(T.yeni) ? T.yeni : []).map(String).filter(varMi);
   if (!nesne(T.haber) || !varMi(T.haber.k)) T.haber = null;
   if (!nesne(T.varis) || !IL[T.varis.k]) T.varis = null;
@@ -90,7 +91,7 @@ export function onar(s, bugun) {
   if (T.ozet !== undefined && !(T.bitti && ozetMi(T.ozet))) delete T.ozet;
   T.cakilan = (Array.isArray(T.cakilan) ? T.cakilan : []).map(Number).filter((p) => T.damga[p]);
   if (T.silinen !== undefined) { T.silinen = (Array.isArray(T.silinen) ? T.silinen : []).map(String).filter(varMi); if (!T.silinen.length) delete T.silinen; }
-  if (nesne(T.eski)) T.eski = { damga: gunlu(T.eski.damga, (k) => IL[k]), gezi: gunlu(T.eski.gezi, (k) => GEZI_YER[k] || k === 'tuz'), bitti: TARIH.test(T.eski.bitti) ? T.eski.bitti : '', tur: Math.max(0, Math.floor(sayi(T.eski.tur))), sifir: Math.max(0, Math.floor(sayi(T.eski.sifir))), ...(ozetMi(T.eski.ozet) ? { ozet: T.eski.ozet } : {}) }; else delete T.eski;
+  if (nesne(T.eski)) T.eski = { damga: gunlu(T.eski.damga, (k) => IL[k]), gezi: gunlu(T.eski.gezi, (k) => GEZI_YER[k] || k === 'tuz'), bitti: TARIH.test(T.eski.bitti) ? T.eski.bitti : '', tur: Math.max(0, Math.floor(sayi(T.eski.tur))), sifir: Math.max(0, Math.floor(sayi(T.eski.sifir))), ...(ozetMi(T.eski.ozet) ? { ozet: T.eski.ozet, iz: izTemiz(T.eski.iz) } : {}) }; else delete T.eski;
   if (!nesne(T.gorulen) || !IL[T.gorulen.il] || !(sayi(T.gorulen.km) >= 0)) delete T.gorulen;
   const yolOnar = (y) => {
     if (!nesne(y) || !IL[y.il]) return null;
@@ -215,7 +216,7 @@ export function geriAl(s, bugun) {
 export function yenidenBasla(s, il, bugun) {
   const T = tur(s); if (!T?.bitti || !IL[il]) return false;
   const { gun, kapali } = T, kal = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => !T.silinen?.includes(k)));
-  T.eski = { damga: { ...T.eski?.damga, ...kal(T.damga) }, gezi: { ...T.eski?.gezi, ...kal(T.gezi) }, bitti: T.bitti, tur: (T.eski?.tur || 0) + 1, sifir: T.eski?.sifir || 0, ozet: bitisOzeti(s) };
+  T.eski = { damga: { ...T.eski?.damga, ...kal(T.damga) }, gezi: { ...T.eski?.gezi, ...kal(T.gezi) }, bitti: T.bitti, tur: (T.eski?.tur || 0) + 1, sifir: T.eski?.sifir || 0, ozet: bitisOzeti(s), iz: T.iz };
   return basla(s, il, bugun, { gun, kapali });
 }
 
@@ -223,6 +224,8 @@ export function yenidenBasla(s, il, bugun) {
 export const bitisSayisi = (T) => (T ? (T.eski?.tur || 0) + (T.bitti ? 1 : 0) : 0);
 /** Son bitişin rakamları: [adım, km, gün, gezilen yer, bittiği gün]; bitirmemişse null. Yeni tur başlasa da kalır */
 export const bitisOzeti = (s) => { const T = tur(s); return T?.bitti ? T.ozet || ozetle(T) : T?.eski?.ozet || null; };
+/** Son bitirilen turda yürünen yol: il plakası listeleri (yolunu değiştirdiyse birden çok parça) */
+export const bitisYolu = (s) => { const T = tur(s); return (T?.bitti ? T.iz : T?.eski?.iz) || []; };
 function ozetle(T) { return [Math.round(T.top[1]), Math.round(T.top[0]), Math.max(1, Math.round((Date.parse(T.bitti) - Date.parse(T.t0)) / 864e5) + 1), Object.keys(T.damga).length + Object.keys(T.gezi).filter((k) => GEZI_YER[k]).length, T.bitti]; }
 /** Pasaportu boşaltma düğmesi yalnız 81 ili bitirene görünür; kullanınca bir sonraki bitişe kadar gizlenir */
 export const sifirlanabilir = (s) => { const T = tur(s); return bitisSayisi(T) > (T?.eski?.sifir || 0) && Object.keys(damgalar(s)).length > 0; };
@@ -230,7 +233,7 @@ export const sifirlanabilir = (s) => { const T = tur(s); return bitisSayisi(T) >
 export function damgaSifirla(s) {
   if (!sifirlanabilir(s)) return false;
   const T = s.turkiye; T.silinen = [...Object.keys(T.damga), ...Object.keys(T.gezi)];
-  T.eski = { damga: {}, gezi: {}, bitti: T.eski?.bitti || '', tur: T.eski?.tur || 0, sifir: bitisSayisi(T), ...(T.eski?.ozet ? { ozet: T.eski.ozet } : {}) }; T.yeni = []; T.haber = null; return true;
+  T.eski = { damga: {}, gezi: {}, bitti: T.eski?.bitti || '', tur: T.eski?.tur || 0, sifir: bitisSayisi(T), ...(T.eski?.ozet ? { ozet: T.eski.ozet, iz: T.eski.iz } : {}) }; T.yeni = []; T.haber = null; return true;
 }
 
 // ---------- Ekranların okuduğu durum
