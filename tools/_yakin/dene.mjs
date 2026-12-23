@@ -20,6 +20,7 @@ const X = Math.round(o[0] / 2), Y = Math.round(o[1] * .45), p = (d) => [{ x: X, 
   try { await cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: p(40) }); for (let d = 46; d <= 200; d += 10) { await cdp('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: p(d) }); await bekle(16); } await cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); } catch (e) { console.log('kistirma', e.message); }
   await bekle(900); const s = await js('return Math.round(visualViewport.scale * 100) / 100;'); ek(yer); console.log(`SONUC ${ad} ${yer} ${s}`); return s;
 };
+console.log('SONUC', ad, 'yazı boyu 16 px harf satırı', await js("const e = document.createElement('span'); e.textContent = 'Kiloa deneme'; e.style.cssText = 'position:fixed;font:16px sans-serif;white-space:nowrap'; document.body.append(e); const g = Math.round(e.getBoundingClientRect().width); e.remove(); return g;"));
 ek('ilk-once'); await kistir('ilk');
 if (process.env.KISA) process.exit(0);
 try {
