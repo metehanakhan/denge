@@ -7359,3 +7359,4 @@ button.rk { font: inherit; text-align: left; cursor: pointer; transition: transf
 .kt-sayfa.as .kt-kart { border: 0; background: rgb(var(--k-metin) / .08); box-shadow: none; } :root[data-tema="acik"] .kt-sayfa.as .kt-kart { background: #FFFFFF; box-shadow: 0 3px 14px rgb(120 40 20 / .1); }
 @media (max-width: 380px) { .ye-ana .kt-kutu b { font-size: .8125rem; } .ye-ana .uclu .dugme { padding: 12px; font-size: .8125rem; } }
 @media (forced-colors: active) { .ye-ana :is(.kt-kutu, .mn-kart, .fav-cip, .ye-tek-ac, .uclu .dugme) { border: 1px solid; } }
+.unutulan-kart .ikili > .dugme small { opacity: 1; } @media (max-width: 380px) { .deger-sayfa .g-tablo { font-size: .9375rem; } .deger-sayfa .g-tablo td { padding-inline: 8px; white-space: nowrap; } .deger-sayfa .g-tablo th { padding-inline: 8px; } }
