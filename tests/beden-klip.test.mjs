@@ -76,7 +76,7 @@ test('pantolon beli kartları (§5): 5 kart, 2. kart video, 4. kart dikkat seviy
   for (const k of kartlar) assert.ok(!/·/.test(k.metin + (k.kucuk || '')), 'orta nokta yok');
 });
 
-test('F2 (d): render kartları yuvarlak köşeli kutuda kırpılır (overflow hidden, aynı yarıçap)', async () => {
+test('F2 (d): render kartları görsel alanını kenardan kenara doldurur, pencerenin köşesinde kırpılır', async () => {
   const kartlar = await kartlarIle([]);
   for (const i of [0, 2, 3, 4]) assert.match(kartlar[i].gorsel, /^<figure class="hk-medya"><img /, `kart ${i + 1}`);
   assert.match(kartlar[0].gorsel, /pantolon-beli-gece-durus\.jpg/);
@@ -85,8 +85,9 @@ test('F2 (d): render kartları yuvarlak köşeli kutuda kırpılır (overflow hi
   const css = oku('css/app.css');
   const kural = css.match(/\.hk-medya \{[^}]*\}/)[0];
   assert.match(kural, /overflow: hidden/);
-  assert.match(kural, /border-radius: var\(--r-3\)/);
-  assert.match(css, /\.hk-medya img \{[^}]*border-radius: inherit/);
+  assert.match(kural, /inset: 0/);
+  assert.match(css, /\.hk-medya img[^{]*\{[^}]*object-fit: cover/);
+  assert.match(css, /\.hk-pencere \{[^}]*overflow: hidden/);
 });
 
 test('F2 (c): 5. kartta çizgi film mezura yok; W çipi motordan (bedenOner + tr-e-jean), elle yuvarlama yok', async () => {

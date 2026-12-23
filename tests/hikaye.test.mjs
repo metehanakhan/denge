@@ -192,7 +192,7 @@ test('Denetim 8 B: BKİ skalası, enerji yığını, kuvvet gün sayısı ve at�
   assert.equal(k.baslik, `${haftaPlani(1).gun} günle başlar, ${gerek}. haftadan ${haftaPlani(8).gun} gün`);
   assert.equal(k.baslik, '2 günle başlar, 3. haftadan 3 gün');
   assert.match(k.gorsel, /1–2\. hafta[^]*3–8\. hafta/);
-  assert.match(k.gorsel, />2 gün<[^]*>3 gün</);
+  assert.match(k.gorsel, />2(?:<tspan[^>]*>)? ?gün<[^]*>3(?:<tspan[^>]*>)? ?gün</);
   assert.ok(!/haftada 3 gün/i.test(k.baslik + k.metin), 'hikâye 1. haftaya 3 gün demez');
   assert.equal(antrenmanHaftasi(), antrenmanHaftasi(), 'seyir bugünkü haftadan bağımsız');
   const tum = Object.values(l).flatMap((x) => x.kartlar);

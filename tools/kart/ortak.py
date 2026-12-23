@@ -316,4 +316,5 @@ def main():
             import traceback; traceback.print_exc(); print('HATA', t, flush=True); continue
         png = os.path.join(tempfile.gettempdir(), f'kart-{t}-{os.getpid()}.png'); t1 = time.time()
         if ISARET: import json; os.makedirs(os.path.join(K, 'nokta'), exist_ok=True); json.dump(noktalar(), open(os.path.join(K, 'nokta', t + '.json'), 'w'))
+        if '--nokta' in a: continue  # yalnız işaretli yerler; çekim yok
         cek(png, round(EN * olc), round(BOY * olc), orn); print(t, *paketle(png, os.path.join(cikti, t + '.webp')), 'KB q', f'kurma {t1 - t0:.0f} çekim {time.time() - t1:.0f} sn', flush=True); os.remove(png)

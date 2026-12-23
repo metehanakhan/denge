@@ -183,8 +183,6 @@ export function el(tip = 'avuc-ici') {
   const [s, ust, alt] = { 'avuc-ici': ['el-avuc', '100–120 g', 'et, tavuk, balık'], yumruk: ['el-yumruk', '1 bardak', 'pilav, makarna'], avuc: ['el-dolu', '30 g', 'kuruyemiş'], basparmak: ['el-basparmak', '1 kaşık', 'yağ, fıstık ezmesi'] }[tip];
   return T(s, buyukSayi(`≈ ${ust}`, alt, { boy: 26 }));
 }
-/** Küçük el resmi (porsiyon seçici ve "El ölçüsü" sayfası) */
-export const elResmi = (tip) => sahneYolu({ 'avuc-ici': 'el-avuc', yumruk: 'el-yumruk', avuc: 'el-dolu', basparmak: 'el-basparmak' }[tip] || 'el-avuc');
 export const kasik = (metin = '') => T('yag-kasik', buyukSayi(metin, '1 yemek kaşığı', { boy: 32 }));
 export function tencere() { const n = nokta('yag-tencere', 'tencere'); return T('yag-tencere', cagri([n[0] - 62, n[1] - 84], 84, 258, 'Kaç kaşık?', 'göz kararı', { renk: 'v' })); }
 export const yagOlcu = () => uclu('yag-olcu', ['sise', 'kasik'], [{ ust: 'şişeden', alt: 'ne kadar, belli değil', renk: 'm', isaret: 'carpi' }, { ust: 'kaşıkla', alt: '1 kaşık, 1 satır', renk: 'i', isaret: 'tik' }], { boy: 17 });
@@ -529,16 +527,13 @@ export function giysiCizim(id, n = 0) {
   const o = (a) => nokta('foto-hizala', a), gm = (a) => nokta('gomlek-olcu', a);
   if (id === 'omuzGenisligi' && n) { const a = gm('omuzS'), b = gm('omuzD'); return T('gomlek-olcu', `${mezuraYolu([[a[0] + 6, a[1] + 14], [b[0] - 6, b[1] + 14]])}${cip(EN / 2, 262, 'dikişten dikişe', '', { boy: 17, g: 0.5 })}`); }
   if (id === 'omuzGenisligi') { const a = nokta('foto-poz', 'arka'); return T('foto-poz', `${mezuraYolu(giysiYol('arkaOmuz', a))}${cip(EN / 2, 262, 'sırttan, omuz ucundan omuz ucuna', '', { boy: 15.5, g: 0.5 })}`); }
-  if (id === 'kolBoyu') return T('foto-hizala', `${mezuraYolu(giysiYol('kol', o('tepe')))}${cip(n ? 92 : 292, n ? 214 : 160, n ? 'dirsek hafif bükük' : 'omuz, dirsek, bilek', '', { boy: 14.5, g: 0.5, enCok: 168, isaret: n ? 'tik' : '' })}`);
+  if (id === 'kolBoyu') return T('foto-hizala', `${mezuraYolu(giysiYol('kol', o('tepe')))}${n ? cip(92, 214, 'dirsek hafif bükük', '', { boy: 14.5, g: 0.5, enCok: 168, isaret: 'tik' }) : cip(288, 150, 'omuzdan bileğe', 'dirsek üstünden', { boy: 14.5, g: 0.5, enCok: 126 })}`);
   if (n) { const k = giysiYol('kemer', o('tepe')), d = giysiYol('dogalBel', o('tepe')); return T('foto-hizala', `<g ${B(0.2)}><path class="hk-cs" d="M${d[0].join(' ')} L${d[1].join(' ')}" stroke-width="4" stroke-dasharray="6 5" stroke-linecap="round"/></g>${mezuraYolu(k, 0.4)}${cip(290, d[0][1] - 40, 'doğal bel', '', { boy: 14.5, isaret: 'carpi', g: 0.3 })}${cip(290, k[0][1] + 12, 'kemer hizası', '', { boy: 14.5, isaret: 'tik', g: 0.6 })}`); }
-  return T('foto-poz', `${mezuraYolu(giysiYol('disBacak', nokta('foto-poz', 'yan')))}${cip(EN / 2, 78, 'kemer hizasından yere', '', { boy: 16, g: 0.5 })}`);
+  return T('foto-poz', `${mezuraYolu(giysiYol('disBacak', nokta('foto-poz', 'yan')))}${cip(266, 232, 'kemerden yere', '', { boy: 16, g: 0.5 })}`);
 }
 // Ölçü çizgilerinin sahnedeki yeri (kadın / erkek çekiminde ayrı); sayılar tablo biriminde
-const GIYSI_YOL = {
-  e: { arkaOmuz: [[248, 104], [288, 104]], kol: [[204, 104], [215, 146], [219, 184]], kemer: [[160, 166], [194, 166]], dogalBel: [[158, 146], [196, 146]], disBacak: [[182, 164], [182, 296]] },
-  k: { arkaOmuz: [[250, 110], [287, 110]], kol: [[198, 112], [207, 150], [211, 186]], kemer: [[158, 170], [192, 170]], dogalBel: [[161, 148], [190, 148]], disBacak: [[180, 168], [180, 296]] },
-};
-const giysiYol = (ad) => GIYSI_YOL[store.get()?.profil?.cinsiyet === 'k' ? 'k' : 'e'][ad];
+const giysiYol = (ad) => { const p = (l) => l.map(([s, n]) => nokta(s, n)), F = 'foto-hizala', D = 'foto-poz';
+  return p({ arkaOmuz: [[D, 'oR'], [D, 'oL']], kol: [[F, 'omuz'], [F, 'dirsek'], [F, 'bilek']], kemer: [[F, 'kemer1'], [F, 'kemer2']], dogalBel: [[F, 'bel1'], [F, 'bel2']], disBacak: [[D, 'kemer'], [D, 'yer']] }[ad]); };
 export function icBacakCizim(n = 0) {
   const a = nokta('ic-bacak', 'ust'), b = nokta('ic-bacak', 'taban');
   if (n === 0) return T('ic-bacak', `${mezuraYolu([[a[0], a[1] + 6], [b[0], b[1]]])}${cagri([a[0] + 4, a[1] + 8], 284, 92, 'kitabın üstü', '', { boy: 15.5, g: 0.5 })}${cagri([b[0] + 4, b[1] - 6], 284, 262, 'yer, dik', '', { boy: 15.5, g: 0.7 })}`);

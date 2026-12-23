@@ -8,7 +8,7 @@ import { ramazanOgunu } from './mod.js';
 const koruKoc = (k) => (k ? Object.fromEntries(['saat', 'neden', 'aclik', 'nedenGec', 'takasYok'].filter((x) => k[x] != null).map((x) => [x, k[x]])) : {});
 import { besinDeger, yogunluk, tuzlu } from './calc.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, sade, bildir, titret, bosDurum, azHareket, alanHatasi } from './ui.js';
-import { elOlculeri, EL, EL_SVG } from './ayristir.js';
+import { elOlculeri, EL } from './ayristir.js';
 import { eklenti } from './surum.js';
 import { aracSimgesi } from './simgeler.js';
 import { ayristir } from './ayristir.js';
@@ -735,7 +735,7 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
   function ciz() {
     const cip = (p, i) => `<button class="cip" data-por="${i}" aria-pressed="${i === secili}">${esc(p.ad === 'gram' ? 'Gram' : p.ad)}</button>`;
     porKutu.innerHTML = porlar.map((p, i) => (p.el ? '' : cip(p, i))).join('');
-    if (elKutu) elKutu.innerHTML = porlar.map((p, i) => (p.el ? `<button class="el-kart" data-por="${i}" aria-pressed="${i === secili}"><svg class="el-cizim" viewBox="0 0 24 24" aria-hidden="true">${EL_SVG[p.el]}</svg><b>${esc(EL[p.el].ad)}</b><span>≈ ${sayi(p.g)} g</span></button>` : '')).join('');
+    if (elKutu) elKutu.innerHTML = porlar.map((p, i) => (p.el ? `<button class="el-kart" data-por="${i}" aria-pressed="${i === secili}">${elFoto(p.el)}<b>${esc(EL[p.el].ad)}</b><span>≈ ${sayi(p.g)} g</span></button>` : '')).join('');
     const pAd = porlar[secili].ad.replace(/^1\s+/, '');
     // "100 g" gibi sayıyla başlayan porsiyonda "Kaç 100 g? 1 100 g = 100 g" okunmuyordu
     sayfa.querySelector('[data-miktar-etiket]').textContent = gramModu() ? 'Miktar (gram)' : /^\d/.test(pAd) ? `Kaç tane ${pAd}?` : `Kaç ${pAd}? 1 ${pAd} = ${sayi(porlar[secili].g)} g`;
@@ -1149,6 +1149,9 @@ export function barkodAc({ tarih, ogun, elleAra = null }) {
   }
 }
 
+// El ölçüsünün resmi: bilgi kartlarındaki el sahneleri (img/kart), kişinin cinsiyetine göre
+const EL_SAHNE = { avucici: 'el-avuc', yumruk: 'el-yumruk', avuc: 'el-dolu', basparmak: 'el-basparmak' };
+const elFoto = (id) => `<img class="el-foto" src="img/kart/${EL_SAHNE[id]}-${store.get().profil?.cinsiyet === 'k' ? 'k' : 'e'}.webp" alt="" width="800" height="728" decoding="async">`;
 // Tartısız porsiyon rehberi.
 export function elRehberiAc(eller = []) {
   sayfaAc({
@@ -1156,7 +1159,7 @@ export function elRehberiAc(eller = []) {
     icerik: `
       <p class="ikincil">Mutfak tartısı gerekmez: elin her zaman yanında ve bedenine göre. Bu besin için: ${eller.map((x) => `<b>${esc(EL[x.el].ad)}</b> ≈ ${sayi(x.g)} g`).join(', ') || '—'}.</p>
       <div class="el-rehber">${Object.entries(EL).map(([id, e]) => `
-        <div class="el-oge"><svg class="el-cizim" viewBox="0 0 24 24" aria-hidden="true">${EL_SVG[id]}</svg>
+        <div class="el-oge">${elFoto(id)}
           <div><b>${e.ad}</b> <span class="rozet notr">${e.ornek}</span><p class="ikincil kucuk">${e.tarif}</p><p class="kucuk">${e.ne}</p></div></div>`).join('')}</div>
       <button class="dugme tam" data-kapat>Anladım</button>`,
   });

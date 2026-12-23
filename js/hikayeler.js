@@ -133,7 +133,7 @@ function bilgi(b) {
     kalori: [
       v(C.etiket([['Enerji', `${sayi(besin('beyaz-ekmek', 100, 'k'))} kcal`], ['Protein', `${besin('beyaz-ekmek', 100, 'p')} g`], ['Karbonhidrat', `${besin('beyaz-ekmek', 100, 'c')} g`], ['Yağ', `${besin('beyaz-ekmek', 100, 'f')} g`]], { alt0: '100 g ekmek' }), 'Kalori, yemeğin yakıtıdır', 'Vücudun yediğinle çalışır; kalori (kcal) bu yakıtın birimi. Paketin arkasında “Enerji” satırında yazar.'),
       b.kayit ? v(C.terazi(), 'Terazinin iki kefesi', 'Bir kefede yediklerin, öbüründe vücudunun gün boyu harcadığı enerji var.')
-        : v(C.terazi(), 'Harcadığın ağır basınca kilo verirsin', 'Harcadığından biraz az yersen vücudun kalanını yağ deposundan tamamlar.'),
+        : v(C.terazi(), 'Harcadığın ağır basınca kilo verirsin', 'Harcadığından biraz az yersen vücudun eksiği yağ deposundan tamamlar.'),
       b.kayit ? v(C.sayiKart(`≈${sayi(b.tdee)} kcal`, KAYIT.harcama, { sahne: 'hafta-sonu' }), `Günlük harcaman ≈${sayi(b.tdee)} kcal`, KAYIT.cumle, { kucuk: 'Hamileliğin dördüncü ayından sonra ve emzirirken ihtiyacın bunun üstündedir; ne kadar yiyeceğini doktorunla belirle.' })
         : v(C.halka(b.hedef / b.tdee, 'v', `${b.ogrenme ? '≈' : ''}${sayi(b.hedef)} kcal`, b.ogrenme ? '2. haftadan' : 'günlük hedefin'), b.ogrenme ? `2. haftadan bütçen: ≈${sayi(b.hedef)} kcal` : `Senin günlük bütçen: ${sayi(b.hedef)} kcal`, `Günde yaklaşık ${sayi(b.tdee)} kcal harcıyorsun. Aradaki ~${sayi(b.acik)} kcal, haftada ~${kg(b.haftalikKg)} kg yağ eder.`, { kucuk: 'Hedef, tartı trendine göre kendini ayarlar.' }),
       v(C.kayitListesi('Kahvaltı', [['Menemen', besin('menemen', por('menemen'), 'k')], ['1 simit', besin('simit', por('simit'), 'k')]]), 'Sen yaz, toplamayı Kiloa yapar', b.kayit ? 'Ne yediğini seç; kalorisi ve proteini anında önünde.' : b.ogrenme ? 'Ne yediğini seç; kalorisi ve proteini anında önünde. Hedef 2. haftada başlar.' : 'Ne yediğini seç; kalorisi, proteini ve kalan bütçen anında önünde.', { eylem: E.yemek() }),
@@ -146,7 +146,7 @@ function bilgi(b) {
     ],
     disarida: [
       v(C.menuKarti(['Izgara', 'Haşlama', 'Fırında'], ['Kızartma', 'Kremalı sos']), 'Menüde önce ızgaraya bak', 'Izgara, haşlama ya da fırın iste; kızartma ve kremalı sosu geç. Pilav yerine salata da olur.'),
-      v(C.ekmekSepeti(3, 3 * EKMEK()), 'O sepet yemekten önce gelir', `Sohbet ederken biten 3 dilim ekmek ~${sayi(3 * EKMEK())} kcal eder. İstemiyorsan baştan geri gönder.`),
+      v(C.ekmekSepeti(3, 3 * EKMEK()), 'O sepet yemekten önce gelir', `Sohbet ederken biten 3 dilim ~${sayi(3 * EKMEK())} kcal eder. İstemiyorsan baştan geri gönder.`),
       v(C.ikiPorsiyon(1.5), 'Restoran tabağı evdekinden büyüktür', 'Yemeği listede bul, miktarı bir tık artır. Az yazmaktansa biraz fazla yazmak gerçeğe daha yakın.', { eylem: E.yemek('Yemeği yaz') }),
     ],
     'kotu-gun': [
@@ -178,7 +178,7 @@ function bilgi(b) {
     ],
     yag: [
       v(C.kasik(`${YAG_KASIK()} kcal`), `Bir kaşık yağ ≈ ${YAG_KASIK()} kcal`, 'Zeytinyağı iyidir ama çok yoğundur: tek gramı 9 kcal taşır.'),
-      v(C.tencere(), 'Tencereye giren yağ görünmez', 'Ev yemeğinin kalorisinin çoğu yağdan gelir. Göz kararı dökünce bütçe sessizce şişer.'),
+      v(C.tencere(), 'Tencereye giren yağ görünmez', 'Ev yemeğinin kalorisinin çoğu yağdan gelir. Göz kararı dökünce sayı sessizce büyür.'),
       v(C.yagOlcu(), 'Şişeyi bırak, kaşığı al', 'Yağı kaşıkla ölç. Tek küçük alışkanlık, mutfaktaki en kolay kazanç.', { eylem: E.yemek() }),
     ],
     yuruyus: [
@@ -260,7 +260,7 @@ function sozluk(b) {
     ],
     karbonhidrat: [
       v(C.porsiyonlar([{ ad: '1 dilim ekmek', deger: `${EKMEK()} kcal` }, { ad: '1 kase pilav', deger: `${besin('pirinc-pilavi', 200, 'k')} kcal` }, { ad: '1 patates', deger: `${besin('patates-haslanmis', 150, 'k')} kcal` }], { sahne: 'karb-uclu' }), 'Vücudun hızlı yakıtı', 'Ekmek, pilav, makarna, patates, meyve ve şeker bu gruptan.'),
-      v(C.ikiTabak(), 'Yasak yok, seçim var', 'Tam tahıl ve sebze seni uzun süre tutar. Şeker ve beyaz un çabuk acıktırır; onları azalt.'),
+      v(C.ikiTabak(), 'Yavaş sindirilen uzun tutar', 'Tam tahıl ve sebze seni uzun süre tutar. Şeker ve beyaz un çabuk acıktırır; onları azalt.'),
     ],
     yag: [
       v(C.makro([['yağ', 9, 'v'], ['protein', 4, 'pr'], ['karbonhidrat', 4, 'k']]), 'En yoğun yakıt: yağ', '1 g yağ 9 kcal taşır; protein ve karbonhidrat 4 kcal.'),
@@ -415,7 +415,7 @@ function saglikNasil(b) {
   const td = (v) => (v != null && v !== '' ? ondalik(+v) : null);
   return {
     nabiz: adimlar([['Sabah, yataktan kalkmadan', 'Gözünü açar açmaz, daha doğrulmadan ölç.', C.yatakUyanis()],
-      ['30 saniye say, 2 ile çarp', 'İki parmağını bileğine ya da boynuna koy, atışları 30 saniye say, 2 ile çarp.', C.bilekNabiz()],
+      ['30 saniye say, 2 ile çarp', 'Bileğinden ya da boynundan, iki parmağınla hisset. Atışları 30 saniye say, 2 ile çarp.', C.bilekNabiz()],
       ['Düşen nabız iyi haber', 'Kilo verdikçe ve yürüdükçe genelde düşer; kondisyonunun iyileştiğini gösterir.', C.degerCizgisi(b.nabizlar, { birim: 'atım', alt: 'son ölçümlerin' })]]),
     tansiyon: adimlar([['Sabah, kahvaltıdan önce', 'Otur, sırtını yasla, 5 dakika dinlen; sonra ölç.', C.oturDinlen(5), tansiyonSikligi()],
       ['Kol kalp hizasında', 'Ayakların yerde olsun; ölçerken konuşma.', C.kolBandi(ts?.buyuk ?? null, ts?.kucuk ?? null)],
@@ -554,7 +554,7 @@ function harcamaNasil(b) {
 // ---------- Hoş geldin (ilk açılış): ne (koç) → senin sayın → nasıl (yaz, tartıl) → güven
 function hosgeldin(b) {
   return [
-    { gorsel: C.kocGorev('Yediğini yaz'), baslik: 'Kiloa’ya hoş geldin', metin: 'Yasak listesi yok, diyet listesi yok. Her gün küçük bir görev ve yanında bir koç var.' },
+    { gorsel: C.kocGorev('Yediğini yaz'), baslik: 'Kiloa’ya hoş geldin', metin: 'Sevdiğin yemekler sofrada kalır. Her gün küçük bir görev ve yanında bir koç var.' },
     b.kayit ? { gorsel: C.sayiKart(`≈${sayi(b.tdee)} kcal`, KAYIT.harcama), baslik: 'Burada sadece kayıt', metin: 'Bugün ekranı ne kadar yediğini gösterir. Bu dönemde kilo vermeye yönelik hedef yok.' }
     : b.ogrenme
       ? { gorsel: C.sayiKart(`≈${sayi(b.hedef)} kcal`, '2. haftadan günlük hedefin'), baslik: 'İlk hafta sadece yaz', metin: 'Bugün ekranı ne kadar yediğini gösterir. Günlük hedefin 2. haftada başlar.' }

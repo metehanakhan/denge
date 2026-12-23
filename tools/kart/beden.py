@@ -101,12 +101,14 @@ def _(c):
 
 @sahne('foto-poz', kisi=True)
 def _(c):
-    for x, a in ((-.62, 0), (0, 90), (.62, 180)): insan(c, lambda i: dur(i, {'L': {'yon': (2, 6), 'yan': (.18, .12)}, 'R': {'yon': (2, 6), 'yan': (.18, .12)}}), (x, 0, 0), a)
-    oda('#B9A5C9', arka=.85, zemin='C9A57C'); isaret(on=(-.62, -.1, 0), yan=(0, -.1, 0), arka=(.62, -.1, 0)); kamera((0, 0, 1.11), 4.62, 0, 4, 60, 4, isik_r=1.8, duvar_y=.85)
+    for x, a in ((-.62, 0), (0, 90), (.62, 180)): i, _g = insan(c, lambda i: dur(i, {'L': {'yon': (2, 6), 'yan': (.18, .12)}, 'R': {'yon': (2, 6), 'yan': (.18, .12)}}), (x, 0, 0), a)
+    oda('#B9A5C9', arka=.85, zemin='C9A57C'); isaret(on=(-.62, -.1, 0), yan=(0, -.1, 0), arka=(.62, -.1, 0), **{'o' + s: (.62 - i.nokta(s + ' UpperArm').x * 1.18, -.1, i.nokta(s + ' UpperArm').z + .035) for s in 'LR'}, kemer=(-.01, -.16, i.nokta('Spine').z - .075), yer=(-.01, -.16, 0)); kamera((0, 0, 1.11), 4.62, 0, 4, 60, 4, isik_r=1.8, duvar_y=.85)
 
 @sahne('foto-hizala', kisi=True)
 def _(c):
-    insan(c, lambda i: dur(i, {'L': {'yon': (2, 6), 'yan': (.18, .12)}, 'R': {'yon': (2, 6), 'yan': (.18, .12)}})); oda('#D9A28A', arka=.75, zemin='B98B5E'); saksi((-.85, .35, 0), 2.6, '#EFE6D6'); isaret(tepe=(0, 0, 1.82 if c == 'e' else 1.72), taban=(0, 0, 0), sol=(-.36, 0, .9), sag=(.36, 0, .9)); kamera((0, 0, 1.10), 4.55, 0, 3, 60, 4, isik_r=1.7, duvar_y=.75)
+    i, _g = insan(c, lambda i: dur(i, {'L': {'yon': (2, 6), 'yan': (.18, .12)}, 'R': {'yon': (2, 6), 'yan': (.18, .12)}})); P = i.en_alt(); n = lambda a: i.nokta(a)
+    en = lambda z: float(abs(P[(abs(P[:, 2] - z) < .035) & (abs(P[:, 0]) < .20)][:, 0]).max()); bz, kz = n('Spine1').z - .01, n('Spine').z - .075
+    isaret(omuz=tuple(n('L UpperArm') + V((.035, -.08, .045))), dirsek=tuple(n('L Forearm') + V((.02, -.08, 0))), bilek=tuple(n('L Hand') + V((.012, -.08, 0))), **{a + s: (k * en(z), -.08, z) for a, z in (('bel', bz), ('kemer', kz)) for s, k in (('1', -1), ('2', 1))}); oda('#D9A28A', arka=.75, zemin='B98B5E'); saksi((-.85, .35, 0), 2.6, '#EFE6D6'); isaret(tepe=(0, 0, 1.82 if c == 'e' else 1.72), taban=(0, 0, 0), sol=(-.36, 0, .9), sag=(.36, 0, .9)); kamera((0, 0, 1.10), 4.55, 0, 3, 60, 4, isik_r=1.7, duvar_y=.75)
 
 @sahne('insan-enerji', kisi=True)
 def _(c):

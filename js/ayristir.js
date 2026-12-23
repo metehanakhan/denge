@@ -414,14 +414,6 @@ export const EL = {
   basparmak: { ad: 'Başparmak', ne: 'Yağ, tereyağı, fıstık ezmesi, bal, peynir', tarif: 'Başparmağının tamamı kadar; yaklaşık bir yemek kaşığı.', ornek: '≈ 1 yemek kaşığı' },
 };
 
-// Basit çizimler (24×24, çizgi). Çizim yalnızca hatırlatıcı; ölçü elinin kendisi.
-export const EL_SVG = {
-  avucici: '<path d="M6 21v-8.5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2V21"/><path d="M8 10.5V5.5a1.2 1.2 0 0 1 2.4 0v5M10.4 10.5V4a1.2 1.2 0 0 1 2.4 0v6.5M12.8 10.5V4.8a1.2 1.2 0 0 1 2.4 0v5.7M15.2 10.6V7a1.2 1.2 0 0 1 2.4 0v5.5" opacity=".45"/><path d="M6 14.5 3.8 12a1.3 1.3 0 0 1 2-1.7l2.2 2.4" opacity=".45"/>',
-  yumruk: '<rect x="5" y="7" width="14" height="12" rx="4"/><path d="M8.5 7v3.5M12 7v3.5M15.5 7v3.5M5 13.5h4.5a2 2 0 0 0 2-2"/>',
-  avuc: '<path d="M3.5 12h17a8.5 8.5 0 0 1-17 0Z"/><circle cx="9" cy="10" r="1.3"/><circle cx="12.5" cy="9.2" r="1.3"/><circle cx="15.5" cy="10.2" r="1.3"/>',
-  basparmak: '<path d="M10 21V8.5a2.5 2.5 0 0 1 5 0V21"/><path d="M10.8 6.5h3.4" opacity=".55"/><path d="M10 15h5" opacity=".35"/>',
-};
-
 const has = (ad, re) => re.test(sade(ad));
 
 // Besine uygun el ölçüleri: [{ tur, etiket, g }]

@@ -161,12 +161,20 @@ test('çeşitlilik: aynı çizim iskeleti en çok 3 konuda (sayılar ve yazılar
   assert.deepEqual(cok, []);
 });
 
-test('renk: yeni konu renkleri tanımlı ve açık temada koyulaştırılmış (kontrast)', async () => {
+test('renk: bilgi katmanının renkleri tanımlı, iki temada aynı ve koyu plakada okunur (kontrast)', async () => {
   const { readFileSync } = await import('node:fs');
   const css = readFileSync(new URL('../css/app.css', import.meta.url), 'utf8');
-  for (const s of ['.hk-pr', '.hk-gece', '.hk-kagit', '.hk-t-pr', '.hk-t-s', '.hk-t-m', '.hk-t-i', '.hk-cgece', '.hk-sd']) assert.ok(css.includes(s + ' {') || css.includes(s + ' ,') || css.includes(s + ','), s);
-  for (const s of ['.hk-t-pr { fill: #5B2BBF', '.hk-t-s { fill: #1F55B0', '.hk-t-m { fill: #9A3208', '.hk-pr { fill: #7C4DEB']) assert.ok(css.includes(s), 'açık tema ' + s);
-  assert.match(css, /text\.hk-on \.hk-birim[^{]*\{ fill: inherit; \}/, 'renkli zeminde birim sayıyla aynı renk');
+  for (const s of ['.hk-pr', '.hk-gece', '.hk-kagit', '.hk-t-pr', '.hk-t-s', '.hk-t-m', '.hk-t-i', '.hk-cgece', '.hk-ekran']) assert.ok(css.includes(s + ' {') || css.includes(s + ' ,') || css.includes(s + ','), s);
+  // Yazılar resmin üstünde koyu plakada durur: açık temada ayrı renk yok; plaka %86 opak, arkası bembeyaz olsa bile ≥ 4,5
+  assert.ok(!/data-tema="acik"\][^{]*\.hk-(t-|pr|p |z )/.test(css), 'bilgi katmanı temaya göre renk değiştirmez');
+  const L = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const [, pr, op] = css.match(/\.hk-p \{ fill: (#\w{6}); fill-opacity: (\.\d+)/), zemin = hex(pr).map((v) => v * +op + 255 * (1 - op));
+  for (const s of ['.hk-yazi', '.hk-soluk', '.hk-t-v', '.hk-t-i', '.hk-t-m', '.hk-t-s', '.hk-t-pr']) {
+    const renk = css.match(new RegExp(`${s.replace(/[.]/g, '\\.')}(?:, [.\\w-]+)? \\{ fill: (#\\w{3,6})`))[1], c = renk.length === 4 ? [255, 255, 255] : hex(renk);
+    const k = (L(c) + 0.05) / (L(zemin) + 0.05); assert.ok(k >= 4.5, `${s}: ${k.toFixed(1)}`);
+  }
+  assert.match(css, /\.hk-on \.hk-birim[^{]*\{ fill: #121a2e; \}/, 'renkli zeminde birim sayıyla aynı renk');
 });
 
 // Çelişen veri düzeltmesi (Aralık 2026): küp şeker 2,8 g (TR paketleri 360/kg), yemek kaşığı sıvı yağ 13,5 g (USDA FDC).
