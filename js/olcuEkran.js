@@ -6,6 +6,8 @@ import { sil, geriKoy, nabizBandi } from './saglik.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, tarihYaz, bildir } from './ui.js';
 import { gunGrafik, grafikSec, sonGunler, eksen, saatGrafik, seriGez, saatYaz } from './saglikGrafik.js';
 import { seriOku } from './hcVeri.js';
+import { simgeGlif } from './simgeler.js';
+import { nabizGunKartlari, olcuKartlari, hareketAnlari, uykuAnlari, tempoSiniri, zirve } from './olcuEk.js';
 import { stil } from './saatEkran.js';
 
 const y1 = (x) => ondalik(x);
@@ -22,7 +24,7 @@ function hareketGunleri(s) { // gün gün toplam dakika
 // al(s): [{ t, deger } ya da { t, min, max, ort }]; elle: elle giriş türü
 export const OLCU = {
   kalp: { ad: 'Nabız', renk: 'nabiz', birim: 'atım', al: (s) => s.hcGunluk?.kalp, tur: 'aralik', eks: [40, 160, 40], yaz: (x) => (x.min ? `${x.min}–${x.max}` : `${x.ort}`), ozet: (l) => [['Ortalama', `${sayi(ort(l, 'ort'))}`], ...(l.some((x) => x.min) ? [['En düşük', `${Math.min(...l.filter((x) => x.min).map((x) => x.min))}`], ['En yüksek', `${Math.max(...l.filter((x) => x.max).map((x) => x.max))}`]] : [])], ne: 'Gün içindeki en düşük ve en yüksek nabzın. Yürürken ve merdivende yükselmesi olağandır.' },
-  nabiz: { ad: 'Dinlenme nabzı', renk: 'nabiz', birim: 'atım', al: (s) => s.saglikVeri?.nabiz, tur: 'nokta', enAz: 20, kisisel: true, yaz: (x) => sayi(x.deger), ne: 'Dinlenirkenki nabzın. Düzenli yürüdükçe ve kilo verdikçe genelde yavaş yavaş düşer.', elle: 'nabiz', nasil: 'saglik-nabiz', liste: 'nabiz' },
+  nabiz: { ad: 'Dinlenme nabzı', renk: 'nabiz', birim: 'atım', al: (s) => s.saglikVeri?.nabiz, tur: 'nokta', enAz: 20, kisisel: true, yaz: (x) => sayi(x.deger), ne: 'Düzenli yürüdükçe ve kilo verdikçe genelde yavaşça düşer.', elle: 'nabiz', nasil: 'saglik-nabiz', liste: 'nabiz' },
   spo2: { ad: 'Kandaki oksijen', renk: 'oksijen', birim: '%', on: true, al: (s) => s.hcGosterge?.spo2, tur: 'nokta', eks: [90, 100, 5], yaz: (x) => y1(x.deger), ne: 'Gecenin ortalaması. %95 ve üstü olağandır; birkaç gece üst üste %92’nin altındaysa bir doktora danış.' },
   hrv: { ad: 'Kalp hızı değişkenliği', renk: 'nabiz', birim: 'ms', al: (s) => s.hcGosterge?.hrv, tur: 'nokta', enAz: 30, kisisel: true, yaz: (x) => sayi(x.deger), ne: 'Kişiden kişiye çok değişir. Yalnız kendi ortalamanla karşılaştır; yorgun ve uykusuz günde düşebilir.' },
   solunum: { ad: 'Solunum', renk: 'oksijen', birim: 'nefes/dk', al: (s) => s.hcGunluk?.solunum, tur: 'nokta', enAz: 8, yaz: (x) => y1(x.deger), ne: 'Uykudaki solunum sayın. Kendi ortalamana yakın kalması beklenir.' },
@@ -77,11 +79,12 @@ export function olcuAc(id) {
       const g = gunLer(s); if (!g.includes(t)) t = g.at(-1);
       const l1 = kalpSerisi(s, t), q = l1.find((x) => x[0] === an) || l1.at(-1), e = olcuOlcek('kalp', l, [t]).eks || { alt: 40, ust: 160, cizgi: [40, 80, 120, 160] }, v = l1.map((x) => x[1]), i = g.indexOf(t), dn = (s.saglikVeri?.nabiz || []).find((x) => x.t === t);
       const gk = l.find((x) => x.t === t), en = gk?.min ? [gk.min, gk.max, gk.ort] : [Math.min(...v), Math.max(...v), Math.round(v.reduce((a, x) => a + x, 0) / v.length)];
+      const ek = nabizGunKartlari(s, l1, t, en[2]), tl7 = sonGunler(bugun, 7), o7 = olcuOlcek('kalp', l, tl7);
       an = q[0]; seri = { l: l1, eks: e };
       kok.innerHTML = `<section class="ol-bas"><div class="uy-gez"><button type="button" class="ikon-dugme" data-ol-gez="-1" aria-label="Önceki gün" ${i ? '' : 'disabled'}>${ikon('sol', 'k')}</button><b>${gunSoz(t, bugun)}</b><button type="button" class="ikon-dugme" data-ol-gez="1" aria-label="Sonraki gün" ${i < g.length - 1 ? '' : 'disabled'}>${ikon('sag', 'k')}</button></div>
-          <p class="ol-an" data-ol-an>${saatYaz(q[0])}</p><p class="ol-deger" data-g-deger>${q[1]}<small>atım</small></p>${donemler}${saatGrafik({ l: l1, eks: e, secili: q[0], ad: 'Günün nabzı' })}</section>
+          <p class="ol-an" data-ol-an>${saatYaz(q[0])}</p><p class="ol-deger" data-g-deger>${q[1]}<small>atım</small></p>${donemler}${saatGrafik({ l: l1, eks: e, secili: q[0], ad: 'Günün nabzı', sinir: tempoSiniri(s, t), zirve: zirve(l1, []), serit: [...uykuAnlari(s, t).map(([bas, son]) => ({ bas, son, tur: 'uyku', simge: simgeGlif('uyku', 13) })), ...hareketAnlari(s, t).map((x) => ({ ...x, tur: 'spor', simge: simgeGlif(x.tip === 'yuruyus' ? 'adim' : 'spor', 13) }))] })}</section>
         <div class="ol-ozet"><div><span>Aralık</span><b>${en[0]}–${en[1]}</b></div><div><span>Ortalama</span><b>${en[2]}</b></div>${dn ? `<div><span>Dinlenme</span><b>${dn.deger}</b></div>` : ''}</div>
-        <p class="ol-ne">Saatinin ölçtüğü anlar. Ölçüm olmayan saat boş kalır.</p>${gk ? kaynak1(s, gk) : ''}`;
+        ${ek.mebran}${ek.tempo}${l.length > 1 ? `<section class="uy-kutu"><div class="uy-bas"><h3>Son 7 gün</h3></div>${gunGrafik({ tur: 'aralik', gunler: tl7, bugun, deger: o7.deger, eks: o7.eks, yaz: (g) => olcuDegeri('kalp', l.find((x) => x.t === g)), secili: t, ad: 'Son 7 günün nabız aralığı', yukseklik: 120 })}</section>` : ''}${gk ? kaynak1(s, gk) : ''}`;
       return;
     }
     // Son kayıt 7 günden eskiyse 30 güne geçilir: boş grafik açılmasın
@@ -94,13 +97,14 @@ export function olcuAc(id) {
         ${d.length ? gunGrafik({ tur: o.tur, gunler: tl, bugun, deger, eks: e, yazE: (v) => `${o.on ? '%' : ''}${ondalik(v)}`, yaz: (g) => `${olcuDegeri(id, m.get(g))} ${o.on ? '' : o.birim}`, secili: x.t, ad: `${o.ad}, son ${donem} gün`, yukseklik: 190 }) : `<p class="uy-alt">Son ${donem} günde kayıt yok.</p>`}</section>
       ${ozet.length ? `<div class="ol-ozet">${ozet.map(([a, b]) => `<div><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>` : ''}
       ${o.kisisel && bant ? `<p class="ol-bant">Olağan aralığın ${sayi(bant[0])}–${sayi(bant[1])} ${o.birim}</p>` : ''}
+      ${olcuKartlari(s, id, o, l, bugun)}
       <p class="ol-ne">${esc(o.ne)}</p>${kaynak1(s, x)}
       ${eylem}
       ${o.oturum ? `<div class="sg-gecmis tekli"><h3 class="pl-baslik">Son hareketlerin</h3><div class="liste">${oturumlar(s, bugun).slice(-8).reverse().map((y) => `<button type="button" class="liste-ogesi" data-ol-oturum="${esc(y.x.id || '')}" data-gun-t="${y.t}"><span class="esnek"><b>${esc((y.x.ad || 'Hareket').replace(/ \(.*/, ''))}, ${sayi(y.x.dk)} dk</b><span>${gunSoz(y.t, bugun)}, ${esc(y.x.kaynakAd || (y.x.kaynak === 'hc' ? 'saatinden' : 'elle girdin'))}</span></span>${ikon('kalem', 'k')}</button>`).join('')}</div></div>` : ''}
       ${o.liste ? `<div class="sg-gecmis"><h3 class="pl-baslik">Kayıtların</h3><div class="liste">${(s.saglikVeri[o.liste] || []).map((y, i) => [y, i]).reverse().slice(0, 4).map(([y, i]) => `<div class="liste-ogesi"><span class="esnek"><b>${esc(olcuDegeri(id, y))} ${o.on ? '' : o.birim}</b><span>${gunSoz(y.t, bugun)}, ${esc(kaynagi(s, id, y))}</span></span><button class="ikon-dugme" data-sil="${i}" aria-label="Sil">${ikon('sil', 'k')}</button></div>`).join('')}</div></div>` : ''}`;
   };
   ciz();
-  grafikSec(kok, (g) => { t = g; ciz(); });
+  grafikSec(kok, (g) => { if (donem === 1 && !kalpSerisi(store.get(), g)) donem = 7; t = g; an = null; ciz(); });
   seriGez(kok, () => seri, (q) => { an = q[0]; kok.querySelector('[data-ol-an]').textContent = saatYaz(q[0]); kok.querySelector('[data-g-deger]').firstChild.data = q[1]; });
   sayfa.addEventListener('click', (e) => {
     const b = e.target.closest('[data-ol-donem]'), x = e.target.closest('[data-sil]');
