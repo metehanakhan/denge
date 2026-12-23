@@ -2184,7 +2184,7 @@ html.olcum-acik body { height: 100vh; height: 100dvh; min-height: 0; overflow: h
 .om-anahtar { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px 0 8px; border-radius: var(--r-tam); border: var(--kart-cerceve); background: var(--kart-zemin); box-shadow: var(--kart-golge); font-weight: 600; font-size: .9375rem; }
 .om-anahtar .anahtar-dugme { width: 44px; height: 26px; }
 /* Kaydet her telefonda görünür: içerik uzarsa altta sabit durur, içerik arkasından kayar */
-.om-sabit { position: sticky; bottom: 0; z-index: 3; margin-bottom: calc(-16px - var(--alt-guvenli)); padding: 14px 0 calc(16px + var(--alt-guvenli)); background: linear-gradient(transparent, var(--zemin) 14px); }
+.om-sabit { position: sticky; bottom: calc(-16px - var(--alt-guvenli)); z-index: 3; margin-bottom: calc(-16px - var(--alt-guvenli)); padding: 14px 0 calc(16px + var(--alt-guvenli)); background: linear-gradient(transparent, var(--zemin) 14px); }
 .om-cetvel[data-cet="1"] .ct-deger b { font-size: min(5.5rem, 21vw); }
 /* Kısa ekran: görsel, sayı ve aralar küçülür; hepsi kaydırmadan sığar */
 @media (max-height: 840px) {
