@@ -101,9 +101,8 @@ export function sekilAdimi(s, d) {
   return `<h3 class="bb-baslik">Vücudun nasıl?</h3>
     <p class="ikincil kucuk bb-not">Aynı boy ve kilodaki insanlara göre. Emin değilsen “Bilmiyorum” de.</p>${sorular}`;
 }
-// Profil satırı: "Boy 180 cm · Kilo 85,0 kg · 35 yaş, profilinden" (ara nokta yalnız görsel ayraç; kilo bir ondalık)
-const AYRAC = '<span class="oo-ayrac" aria-hidden="true">·</span>';
-export const profilSatiri = (p) => [`Boy ${esc(ondalik(p.boy))} cm`, `Kilo ${esc(ondalikSabit(p.kilo))} kg`, `${esc(p.yas)} yaş, profilinden`].map((x) => `<span>${x}</span>`).join(` ${AYRAC} `);
+// Profil satırı: "Boy 180 cm  Kilo 85,0 kg  35 yaş, profilinden" (arada boşluk; kilo bir ondalık)
+export const profilSatiri = (p) => [`Boy ${esc(ondalik(p.boy))} cm`, `Kilo ${esc(ondalikSabit(p.kilo))} kg`, `${esc(p.yas)} yaş, profilinden`].map((x) => `<span>${x}</span>`).join(' ');
 export const TAHMIN_UYARI = 'Bunlar tahmin; mezurayla ölçersen kesinleşir.';
 // Bütün ölçüler mezurayla girilmişse tahmin kullanılmaz; sonuç yine gösterilir
 export const OLCULU_NOT = 'Ölçülerinin hepsi mezurayla girilmiş; tahmine gerek kalmadı.';
