@@ -30,19 +30,13 @@ function adimKutu(s, bugun, tl) {
   if (!tl.some((t) => g[t]?.adim > 0)) return '';
   return kutu({ e: 'adim', renk: 'adim', simge: 'adim', ad: 'Adım', deger: sayi(a), alt: esc(a ? adimKaynagi(bugun, s) || '' : 'bugün henüz yok'), grafik: mini({ gunler: tl, bugun, deger: (t) => g[t]?.adim || null, hedef: h }) });
 }
-const TEMBEL = { kalp: 'nabizAtim', nabiz: 'kalp', spo2: 'oksijen', hrv: 'nabizAralik', solunum: 'nefes', mesafe: 'yol', aktifKalori: 'alev', kat: 'merdiven', vo2: 'kondisyon', yag: 'vucutYag' };
+const TEMBEL = { kalp: 'nabizAtim', nabiz: 'kalp', spo2: 'oksijen', hrv: 'nabizAralik', solunum: 'nefes', mesafe: 'yol', aktifKalori: 'alev', kat: 'merdiven', vo2: 'kondisyon', yag: 'vucutYag', hareket: 'spor' };
 function olcuKutu(s, id, bugun, tl) {
   const o = OLCU[id], l = (o.al(s) || []).filter((x) => x.t <= bugun), x = l.at(-1);
   if (!x || gunFarki(x.t, bugun) > 60) return '';
   const m = new Map(l.map((y) => [y.t, y])), taze = gunFarki(x.t, bugun) <= 6;
   return kutu({ e: id, renk: o.renk, simge: TEMBEL[id], ad: o.ad.replace(', tartıdan', ''), deger: esc(olcuDegeri(id, x)), birim: o.on ? '' : o.birim, alt: gunSoz(x.t, bugun),
     grafik: taze ? mini({ tur: o.tur, gunler: tl, bugun, deger: (t) => { const y = m.get(t); return !y ? null : o.tur === 'aralik' ? (y.min ? { alt: y.min, ust: y.max } : { alt: y.ort - 1, ust: y.ort + 1 }) : y.deger; }, alt: o.tur === 'sutun' ? 0 : null }) : '' });
-}
-function egzersizKutu(s, bugun, tl) {
-  const g = s.gunler || {}, dk = (t) => (g[t]?.hareket || []).filter((x) => x.kaynak === 'hc').reduce((a, x) => a + (x.dk || 0), 0), son = [...tl].reverse().find((t) => dk(t));
-  if (!son) return '';
-  const h = g[son].hareket.filter((x) => x.kaynak === 'hc').at(-1);
-  return kutu({ e: 'adim', renk: 'spor', simge: 'spor', ad: 'Egzersiz', deger: sayi(dk(son)), birim: 'dk', alt: `${esc(h.ad.replace(/ \(.*/, ''))}, ${gunSoz(son, bugun).toLocaleLowerCase('tr')}`, grafik: mini({ gunler: tl, bugun, deger: (t) => dk(t) || null }) });
 }
 /** Saatin durumu tek satır: ne geliyor, gelmiyorsa ne; dokununca bağlama sayfası */
 export function saatSatiri(s) {
@@ -58,7 +52,7 @@ export function saatSatiri(s) {
 export function panoHtml(s, { tansiyonDurumu, tahlilAlt = '' }) {
   const bugun = anahtar(), tl = sonGunler(bugun, 7), v = veri(s), tn = v.tansiyon?.at(-1), th = v.tahlil?.at(-1), fz = formZamani(s);
   const tnl = new Map((v.tansiyon || []).map((x) => [x.t, x]));
-  const kutular = [adimKutu(s, bugun, tl), ...['kalp', 'nabiz', 'spo2', 'hrv'].map((id) => olcuKutu(s, id, bugun, tl)), egzersizKutu(s, bugun, tl), ...['mesafe', 'aktifKalori', 'kat', 'solunum', 'vo2', 'yag'].map((id) => olcuKutu(s, id, bugun, tl))].filter(Boolean);
+  const kutular = [adimKutu(s, bugun, tl), ...['kalp', 'nabiz', 'spo2', 'hrv'].map((id) => olcuKutu(s, id, bugun, tl)), olcuKutu(s, 'hareket', bugun, tl), ...['mesafe', 'aktifKalori', 'kat', 'solunum', 'vo2', 'yag'].map((id) => olcuKutu(s, id, bugun, tl))].filter(Boolean);
   const bitmis = [
     kutu({ e: 'tansiyon', renk: 'tansiyon', simge: 'tansiyonAlet', ad: 'Tansiyon', deger: tn ? `${tn.buyuk}/${tn.kucuk}` : '<span class="sp-ekle">Ekle</span>', alt: tn ? '' : 'Haftada bir, sabah', uyari: tn ? tansiyonDurumu(tn) : '',
       grafik: tn && gunFarki(tn.t, bugun) <= 6 && tl.filter((t) => tnl.has(t)).length > 1 ? mini({ tur: 'aralik', gunler: tl, bugun, deger: (t) => { const x = tnl.get(t); return x ? { alt: x.kucuk, ust: x.buyuk } : null; }, alt: 40, ust: Math.max(160, tn.buyuk) }) : '' }),

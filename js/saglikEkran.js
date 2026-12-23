@@ -1,7 +1,7 @@
 // Ölçüm > Sağlık: tansiyon, dinlenme nabzı, uyku, kan tahlili, aylık form testi. Her birinde giriş, geçmiş ve trend.
 import { store, anahtar } from './store.js';
-import { veri, tansiyonSinif, tansiyonUyari, TAHLIL, tahlilDegerlendir, FORM, kaydet, sil, apneDurumu } from './saglik.js';
-import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, tarihYaz, tarihAlani, onayla } from './ui.js';
+import { veri, tansiyonSinif, tansiyonUyari, TAHLIL, tahlilDegerlendir, FORM, kaydet, sil, geriKoy, apneDurumu } from './saglik.js';
+import { sayfaAc, ikon, esc, sayi, ondalik, okuSayi, bildir, tarihYaz, tarihAlani } from './ui.js';
 import { tansiyonGrafigi, tansiyonSinifi, grafikYerlestir, grafikBagla, RENK, degerlerBag, grafikBasi, durumYaziRengi } from './charts.js';
 import { gunEkle } from './store.js';
 import { spo2Dusuk } from './hcVeri.js';
@@ -124,7 +124,9 @@ function saglikSayfasi({ baslik, icerik, ciz = () => {}, ekle, tur }) {
   sayfa.addEventListener('click', (e) => {
     if (e.target.closest('[data-saglik-ekle]')) { ekle(yenile); return; }
     const x = e.target.closest('[data-sil]');
-    if (x && tur) { sil(tur, +x.dataset.sil); yenile(); }
+    if (x && tur) { const eski = sil(tur, +x.dataset.sil); yenile(); bildir('Kayıt silindi', { geriAl: () => { geriKoy(tur, eski); if (govde.isConnected) yenile(); } }); return; }
+    const d = e.target.closest('[data-duzelt]');
+    if (d) ekle(yenile, +d.dataset.duzelt);
   });
   return { sayfa, kapat, yenile };
 }
@@ -255,15 +257,16 @@ function tahlilAc() {
       return `${durumBasi({ baslik: 'Son tahlil', deger: `${girilen.length - takip}/${girilen.length}`, birim: 'değer hedefte',
         durum: takip ? 'Takipte' : 'İyi', durumRenk: takip ? 'ust' : 'aralik', aciklama: tarihYaz(th.t, true) }, `<div class="sg-tupler" aria-hidden="true">${girilen.map((k) => `<i class="${tahlilSinifi(k, th[k], p.cinsiyet)?.renk || ''}"></i>`).join('')}</div>`)}
         ${tahlilTablosu(p.cinsiyet)}
-        ${eylemSatiri('tahlil', false, { nasil: 'Nasıl yaptırılır?' })}`;
+        ${eylemSatiri('tahlil', false, { nasil: 'Nasıl yaptırılır?' })}
+        <div class="sg-gecmis"><h3 class="pl-baslik">Tahlillerin</h3><div class="liste">${l.map((x, i) => [x, i]).reverse().slice(0, 8).map(([x, i]) => `<div class="liste-ogesi"><span class="esnek"><b>${tarihYaz(x.t)}</b><span>${Object.keys(TAHLIL).filter((k) => x[k] != null).length} değer</span></span><button type="button" class="ikon-dugme" data-duzelt="${i}" aria-label="Düzelt">${ikon('kalem', 'k')}</button><button type="button" class="ikon-dugme" data-sil="${i}" aria-label="Sil">${ikon('sil', 'k')}</button></div>`).join('')}</div></div>`;
     },
-    ekle: (yenile) => ekleSayfasi({
-      baslik: 'Tahlil ekle', yenile,
+    ekle: (yenile, no = null) => { const eski = no == null ? null : veri().tahlil?.[no]; return ekleSayfasi({
+      baslik: eski ? 'Tahlili düzelt' : 'Tahlil ekle', yenile,
       icerik: `
-        <div class="alan"><label>Tahlil tarihi</label>${tarihAlani({ deger: anahtar(), max: anahtar(), etiket: 'Tahlil tarihi' })}</div>
+        <div class="alan"><label>Tahlil tarihi</label>${tarihAlani({ deger: eski?.t || anahtar(), max: anahtar(), etiket: 'Tahlil tarihi' })}</div>
         ${Object.entries(TAHLIL).map(([k, t]) => `
           <div class="tahlil-satir"><label for="th-${k}"><b>${t.ad}</b></label>
-            <div class="girdi-birim"><input id="th-${k}" class="girdi" inputmode="decimal" data-th="${k}" aria-label="${esc(t.ad)}, ${t.birim}"><span>${t.birim}</span></div><div data-deg="${k}"></div></div>`).join('')}`,
+            <div class="girdi-birim"><input id="th-${k}" class="girdi" inputmode="decimal" data-th="${k}" aria-label="${esc(t.ad)}, ${t.birim}" value="${eski?.[k] != null ? ondalik(eski[k]) : ''}"><span>${t.birim}</span></div><div data-deg="${k}">${eski?.[k] != null ? tahlilSeridi(k, eski[k], p.cinsiyet) : ''}</div></div>`).join('')}`,
       bagla: (sayfa) => sayfa.addEventListener('input', (e) => {
         const k = e.target.dataset.th;
         if (k) sayfa.querySelector(`[data-deg="${k}"]`).innerHTML = tahlilSeridi(k, okuSayi(e.target.value), p.cinsiyet);
@@ -273,10 +276,11 @@ function tahlilAc() {
         let n = 0;
         sayfa.querySelectorAll('[data-th]').forEach((x) => { const v = okuSayi(x.value); if (v > 0) { kayit[x.dataset.th] = v; n++; } });
         if (!n) { bildir('En az bir değer gir'); return null; }
+        if (eski) sil('tahlil', no);
         kaydet('tahlil', kayit);
-        return 'Tahlil kaydedildi';
+        return eski ? 'Tahlil düzeltildi' : 'Tahlil kaydedildi';
       },
-    }),
+    }); },
   });
 }
 

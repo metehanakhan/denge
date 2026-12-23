@@ -158,12 +158,21 @@ export function kaydet(tur, kayit) {
     l.sort((a, b) => (a.t + (a.zaman || '')).localeCompare(b.t + (b.zaman || '')));
   });
 }
+const silNo = (tur, x) => `${tur}-${x.t}${tur === 'tansiyon' ? `-${x.zaman || ''}` : ''}`;
+/** Silinen kaydı döndürür; geriKoy(tur, kayit) aynen yerine koyar */
 export function sil(tur, i) {
+  let x = null;
   store.guncelle((s) => {
-    const x = s.saglikVeri?.[tur]?.splice(i, 1)[0];
+    x = s.saglikVeri?.[tur]?.splice(i, 1)[0] || null;
     // Saatten gelen kayıt: silindiği tutulur, yoksa sonraki eşitleme geri getirir
-    if (x?.kaynak === 'hc') { s.hc ??= {}; (s.hc.silinen ??= {})[`${tur}-${x.t}${tur === 'tansiyon' ? `-${x.zaman || ''}` : ''}`] = true; }
+    if (x?.kaynak === 'hc') { s.hc ??= {}; (s.hc.silinen ??= {})[silNo(tur, x)] = true; }
   });
+  return x;
+}
+export function geriKoy(tur, x) {
+  if (!x) return;
+  store.guncelle((s) => { if (s.hc?.silinen) delete s.hc.silinen[silNo(tur, x)]; });
+  kaydet(tur, x);
 }
 
 // Uyku apnesi (SIRADA 2; STOP-Bang mantığı, tanı değil): boyun ≥ 43 cm (erkek) / ≥ 41 cm (kadın) ve BKİ ≥ 30 ise

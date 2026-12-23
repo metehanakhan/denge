@@ -1,7 +1,7 @@
 // Uyku ekranı (24 Aralık, baştan): gecenin kendisi (evreler ve gerçek saatler), Mebran'ın yorumu, son 7 ya da 30 gece ve
 // yatış kalkış düzeni. Kayıt yokken de açılır; saatten gelmiyorsa nedenini ve yolunu söyler. Veri: js/hcVeri.js, js/saglik.js.
 import { store, anahtar, gunEkle, gunFarki } from './store.js';
-import { veri, sil, UYKU_BANDI, UYKU_KISA } from './saglik.js';
+import { veri, sil, geriKoy, UYKU_BANDI, UYKU_KISA } from './saglik.js';
 import { sayfaAc, ikon, esc, bildir, tarihYaz } from './ui.js';
 import { gunGrafik, grafikSec, sonGunler, eksen, geceCizimi, evreSureleri } from './saglikGrafik.js';
 import { uykuYorum } from './mebraSaat.js';
@@ -84,9 +84,9 @@ export function uykuEkranAc() {
     else if ((b = el('[data-uy-donem]'))) { donem = +b.dataset.uyDonem; ciz(); }
     else if ((b = el('[data-uy-duzelt]'))) elle(b.dataset.uyDuzelt);
     else if ((b = el('[data-uy-sil]'))) {
-      const i = (veri().uyku || []).findIndex((x) => x.t === b.dataset.uySil), eski = structuredClone(veri().uyku[i]);
-      sil('uyku', i); t = null; ciz();
-      bildir('Gece silindi', { geriAl: () => { store.guncelle((s) => { delete s.hc?.silinen?.[`uyku-${eski.t}`]; s.saglikVeri.uyku = [...s.saglikVeri.uyku, eski].sort((x, y) => x.t.localeCompare(y.t)); }); if (kok.isConnected) { t = eski.t; ciz(); } } });
+      const eski = sil('uyku', (veri().uyku || []).findIndex((x) => x.t === b.dataset.uySil));
+      t = null; ciz();
+      bildir('Gece silindi', { geriAl: () => { geriKoy('uyku', eski); if (kok.isConnected) { t = eski.t; ciz(); } } });
     } else if (el('[data-uy-ekle]')) elle(geceler(store.get(), bugun).some((x) => x.t === bugun) ? gunEkle(bugun, -1) : bugun);
     else if (el('[data-uy-saat]')) { kapat(); setTimeout(() => import('./saatEkran.js').then((m) => m.saatBaglaAc()), 260); }
   });

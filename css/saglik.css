@@ -65,7 +65,7 @@
 /* ---------- Sağlık panosu (js/saglikPano.js) ---------- */
 .sp { display: grid; gap: 12px; } .sp-pano { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 :is(.sp-kutu, .ol, .uy) { --c: #6C63F0; --c1: #B8B4FF; }
-.sp-adim, .sp-spor { --c: #20A866; --c1: #6EEAA8; } .sp-nabiz, .ol.as-nabiz { --c: #E8453F; --c1: #FF9A9A; } .sp-oksijen, .ol.as-oksijen { --c: #2F7FEA; --c1: #7CC4FF; } .sp-yol, .ol.as-yol { --c: #5470F0; --c1: #9DB8FF; }
+.sp-adim, .sp-spor, .ol.as-spor { --c: #20A866; --c1: #6EEAA8; } .sp-nabiz, .ol.as-nabiz { --c: #E8453F; --c1: #FF9A9A; } .sp-oksijen, .ol.as-oksijen { --c: #2F7FEA; --c1: #7CC4FF; } .sp-yol, .ol.as-yol { --c: #5470F0; --c1: #9DB8FF; }
 .sp-alev, .ol.as-alev { --c: #F07A12; --c1: #FFB25E; } .sp-kat, .ol.as-kat { --c: #D98A00; --c1: #FFD36E; } .sp-kondisyon, .ol.as-kondisyon { --c: #56B82A; --c1: #B6EE7E; } .sp-yag, .ol.as-yag { --c: #EE8A1C; --c1: #FFC46B; }
 .sp-tansiyon { --c: #7B55F0; --c1: #C9A8FF; } .sp-tahlil { --c: #E2504F; --c1: #FF9A9A; } .sp-form { --c: #14A99A; --c1: #6FE3D0; }
 .sp-kutu { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 148px; padding: 14px 16px; border: 0; border-radius: var(--r-3); background: linear-gradient(180deg, color-mix(in srgb, var(--c) 46%, #141A2C), color-mix(in srgb, var(--c) 16%, #141A2C)); color: #F2F4F8; font: inherit; text-align: left; }
@@ -138,3 +138,4 @@ button.sp-kutu:active { transform: scale(.98); }
 /* ---------- Bugün'deki Sağlık kısayolu ---------- */
 .sp-kisa { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 2px 14px; width: 100%; min-height: 84px; padding: 14px 16px; border: 0; border-radius: var(--r-3); background: linear-gradient(100deg, color-mix(in srgb, #6C63F0 52%, #141A2C), color-mix(in srgb, #E8453F 38%, #141A2C)); color: #F2F4F8; font: inherit; text-align: left; } :root[data-tema="acik"] .sp-kisa { background: linear-gradient(100deg, #DAD7FF, #FFDEDC); color: #14201B; }
 .sp-kisa .esnek { display: grid; gap: 4px; min-width: 0; } .sp-kisa b { font-size: 1.0625rem; font-weight: 690; } .sp-kisa .sp-iki { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: .9375rem; } .sp-kisa .sp-iki span { white-space: nowrap; } .sp-kisa .sp-iki strong { font-weight: 720; }
+.uy-eylem.tek { grid-template-columns: 1fr; } button.liste-ogesi { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
