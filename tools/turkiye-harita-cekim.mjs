@@ -33,7 +33,7 @@ for (const [en, tema] of [[412, 'koyu'], [412, 'acik'], [360, 'acik'], [360, 'ko
   await js("document.querySelector('[data-yerim]').click(); return 1;"); await bekle(900); await cek(`4-yerine-dondu-${en}-${tema}`);
   await kistir(en / 2, 330, 130, 24); await bekle(700); await cek(`5-butun-ulke-${en}-${tema}`);
   await js("document.querySelector('[data-yerim]').click(); return 1;"); await bekle(900);
-  await dokun(await pinYeri(25)); await bekle(1300); await cek(`6-hikaye-erzurum-${en}-${tema}`);
+  const er = await pinYeri(25); if (!er) { console.log(`Erzurum'un resmi sığmadı: ${en} ${tema}`); continue; } await dokun(er); await bekle(1300); await cek(`6-hikaye-erzurum-${en}-${tema}`);
 }
 await ac(412, 'koyu', 'kapadokya', 60); await cek('7-kapadokya-412-koyu'); await dokun(await pinYeri(34)); await bekle(2500); await cek('8-istanbul-1-412-koyu');
 for (let i = 2; i <= 4; i++) { await dokun([330, 450]); await bekle(1200); await cek(`8-istanbul-${i}-412-koyu`); }
