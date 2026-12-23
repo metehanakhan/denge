@@ -79,7 +79,7 @@ export async function yonlendir(hedef, { konu = null } = {}) {
   if (konu && DENETIM[konu]) bekleyen = konu;
   const ac = eklenti('AyarAc');
   if (!ac) {
-    bildir(`APK sürümünde açılır: ${h.ad}`);
+    bildir(`Android uygulamasında açılır: ${h.ad}`);
     return { ok: true, web: true };
   }
   try {

@@ -134,7 +134,7 @@ export function render(kok) {
         // Saat kartı (22 Aralık): kadranda bugünün adımı ve son gecenin uykusu; bağlı değilken akışın kapısı
         const destek = hcDestek(), bagli = hcBagli() || !!s.telAdim?.acik, telefon = s.saatKur?.yol === 'telefon' || (!hcBagli() && !!s.telAdim?.acik);
         const son = s.hc?.sonSenk || s.telAdim?.son, v = bagli ? kadranVerisi(s, anahtar(), adimHedefi().hedef) : null;
-        const durum = bagli ? `<span class="ay-durum">${tikSvg} Bağlı</span>` : destek ? '<span class="ay-durum kapali">Bağlı değil</span>' : `<span class="ay-durum kapali">${iphoneWeb() ? 'Elle yaz' : 'Yalnız APK’da'}</span>`;
+        const durum = bagli ? `<span class="ay-durum">${tikSvg} Bağlı</span>` : destek ? '<span class="ay-durum kapali">Bağlı değil</span>' : `<span class="ay-durum kapali">${iphoneWeb() ? 'Elle yaz' : 'Yalnız Android’de'}</span>`;
         return `<section class="ds-grup" data-ds-grup="saat"><button class="ds-satir ay-saat${bagli ? ' bagli' : ''}" data-e="hc">
           <span class="ay-saat-yazi"><b>${telefon ? 'Telefonunun adımı' : bagli ? 'Saatin' : iphoneWeb() ? 'Apple Sağlık' : 'Saatini bağla'}</b>
             <span>${bagli ? (son ? `Son eşitleme ${esitlemeSaati(son)}` : 'İlk veri bekleniyor') : 'Uyku, adım, nabız'}</span>${durum}<span class="gizli-metin">Health Connect, akıllı saat, tartı</span></span>
@@ -177,7 +177,7 @@ export function render(kok) {
         ${satir('profil', 'profil', 'Profil ve hedefler', AKTIVITE.find((a) => a.v === p.aktivite)?.ad || '')}
         ${satir('program', 'baslangic', 'Başlangıç programı', programOzet(s))}`)}
       ${grup('Hatırlatmalar', `
-        ${satir('ortak', 'ortak', 'Hesap verme ortağı', s.profil.ortak?.acik ? `Haftalık özet${s.profil.ortak.ad ? ': ' + esc(s.profil.ortak.ad) : ''}` : '', s.profil.ortak?.acik ? 'Açık' : 'Kapalı')}`, '', karo('hatirlatma', 'zil', 'Hatırlatmalar', bildirimDestegi() ? `${acikHatirlatma}<small>/ ${HATIRLATMALAR.length} açık</small>` : iphoneWeb() ? 'Takvim’inden gelir' : 'Yalnız APK’da', '', gunCizgisi(hatirlatmaAyarlari()), 'ay-genis ay-hat'))}
+        ${satir('ortak', 'ortak', 'Hesap verme ortağı', s.profil.ortak?.acik ? `Haftalık özet${s.profil.ortak.ad ? ': ' + esc(s.profil.ortak.ad) : ''}` : '', s.profil.ortak?.acik ? 'Açık' : 'Kapalı')}`, '', karo('hatirlatma', 'zil', 'Hatırlatmalar', bildirimDestegi() ? `${acikHatirlatma}<small>/ ${HATIRLATMALAR.length} açık</small>` : iphoneWeb() ? 'Takvim’inden gelir' : 'Android uygulamasında', '', gunCizgisi(hatirlatmaAyarlari()), 'ay-genis ay-hat'))}
       <section class="ds-grup" data-ds-grup="gorunum"><p class="ds-baslik">Görünüm</p><div class="kart ds-kart"><div class="liste">
         <div class="ds-satir ay-temalar" role="radiogroup" aria-label="Tema"><span class="gizli-metin">Tema</span>${TEMALAR.map((x) => `<button type="button" role="radio" aria-checked="${x.id === tema}" data-tema-sec="${x.id}"><span class="ay-tel ${x.id}" aria-hidden="true"><i></i><i></i><i></i></span>${x.ad}</button>`).join('')}</div>
         <button class="liste-ogesi ds-satir" data-e="gorunum"><img class="ay-simge" src="${simgeYolu(p.simge, 'android-yuvarlak.png')}" alt="" width="36" height="36"><span class="esnek"><b>Uygulama simgesi</b></span><span class="ds-deger">${SIMGELER.find((x) => x.id === simgeId(p.simge)).ad}</span>${ikon('sag', 'k')}</button>
@@ -725,7 +725,7 @@ function hakkindaAc() {
         <button class="liste-ogesi" data-foto-kaynak><span class="esnek"><b>Fotoğraf kaynakları</b></span>${ikon('sag', 'k')}</button>
         <details class="ic-ayrinti hk-kaynak"><summary><span class="esnek">Hesap kaynakları (${HESAP_KAYNAKLARI.length})</span>${ikon('sag', 'k')}</summary>
           <ul>${HESAP_KAYNAKLARI.map(([ne, kaynak]) => `<li><b>${ne}</b><span>${kaynak}</span></li>`).join('')}</ul></details>
-        ${ayrinti('<p>Web ve APK sürümleri ayrı veri tutar; aynı telefonda birlikte kullanma. Geçerken eski sürümde <b>Yedek al</b>, yenisinde <b>Yedekten geri yükle</b>.</p>', 'Web’den APK’ya geçiş')}`,
+        ${ayrinti('<p>Web sürümü ile Android uygulaması ayrı veri tutar; aynı telefonda birlikte kullanma. Geçerken eski sürümde <b>Yedek al</b>, yenisinde <b>Yedekten geri yükle</b>.</p>', 'Web’den Android uygulamasına geçiş')}`,
       'Kiloa tıbbi bir cihaz değildir; tanı ve tedavi için sağlık profesyoneline başvur.')}
       ${demoAcik() ? `<div class="kart duz"><p class="bolum-baslik">Tasarım incelemesi (gizli)</p>
         <p class="ikincil kucuk">Tüm kayıtların yerine 45 günlük örnek veri ya da ilk gün durumu yüklenir. Önce yedek al.</p>
@@ -774,7 +774,7 @@ async function guncellemeDenetle() {
     baslik: `Yeni sürüm: ${son.surum}`,
     icerik: `<p class="ikincil">Yüklü sürüm ${SURUM}. Verilerin korunur; yine de önce yedek al.</p>
       ${son.not ? `<div class="kart duz"><p class="kucuk" style="white-space:pre-line">${esc(son.not.slice(0, 800))}</p></div>` : ''}
-      <button class="dugme tam" data-indir>${ikon('indir', 'k')} APK'yı indir</button>
+      <button class="dugme tam" data-indir>${ikon('indir', 'k')} Uygulamayı indir</button>
       <p class="ikincil kucuk">İnince dosyaya dokun, “Güncelle”yi seç.</p>`,
   });
   sayfa.querySelector('[data-indir]').onclick = () => { kapat(); location.href = son.apk || son.sayfa; };
@@ -794,7 +794,7 @@ export async function hatirlatmaAc() {
     sinif: 'tam-boy as as-hatirlatma',
     icerik: `
       <div class="ht-gun" data-ht-gun aria-hidden="true"></div>
-      ${!destek ? '<p class="ikincil kucuk ht-apk">Bildirimler yalnız APK sürümünde gelir.</p>' : ''}
+      ${!destek ? '<p class="ikincil kucuk ht-apk">Bildirimler Android uygulamasında gelir.</p>' : ''}
       ${destek && d.izin !== 'granted' ? kocKarti({ seviye: 'bilgi', simge: 'hatirlatma', ust: 'Bildirim', baslik: 'Bildirim izni kapalı', kompakt: true, metin: 'Kaydettiğinde Android izin isteyecek.', eylemler: [{ ad: 'Nasıl açılır?', attr: 'data-hikaye="rehber-bildirim"' }] }) : ''}
       ${destek ? `<p class="ikincil kucuk">Bildirimler geç geliyorsa: <button class="hikaye-bag" data-hikaye="rehber-pil">pil tasarrufu ayarı</button></p>` : ''}
       ${destek && d.kesin === 'denied' ? kocKarti({ seviye: 'bilgi', simge: 'saat', ust: 'Bildirim', baslik: 'Tam zamanlı alarmlar kapalı', kompakt: true, metin: 'Hatırlatmalar birkaç dakika gecikebilir.', eylemler: [{ ad: 'Ayarı aç', attr: 'data-kesin' }] }) : ''}
@@ -868,7 +868,7 @@ export async function hatirlatmaAc() {
       if (!izin) { bildir('Bildirim izni verilmedi'); import('../hikaye.js').then((m) => m.hikayeAcId('rehber-bildirim', { baslangic: 1 })); return; }
       await planla();
       bildir('Hatırlatmalar kuruldu');
-    } else bildir('Kaydedildi; APK sürümünde çalışacak');
+    } else bildir('Kaydedildi; Android uygulamasında çalışacak');
   });
 }
 
@@ -908,7 +908,7 @@ function gorunumAc() {
         <span class="gr-ornek gr-${x.id}" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>${x.ad}</b>${x.id === 'sistem' ? '<small>Telefonun ayarına uyar</small>' : ''}</button>`).join('')}</div>
       <p class="bolum-baslik">Uygulama simgesi</p>
       <div class="simge-secim" role="radiogroup" aria-label="Uygulama simgesi" data-simgeler>${simgeSecimHtml()}</div>
-      <p class="ikincil kucuk">${yerel() ? 'Kısayol kaybolursa uygulama çekmecesinden yeniden ekle.' : 'Ana ekran simgesi yalnız APK’da değişir.'}</p>`,
+      <p class="ikincil kucuk">${yerel() ? 'Kısayol kaybolursa uygulama çekmecesinden yeniden ekle.' : 'Ana ekran simgesi yalnız Android uygulamasında değişir.'}</p>`,
   });
   sayfa.addEventListener('click', async (e) => {
     const sm = e.target.closest('[data-simge]');

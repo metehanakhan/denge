@@ -15,7 +15,7 @@ export const eklenti = (ad) => (yerel() ? window.Capacitor?.Plugins?.[ad] || nul
 export const iphoneWeb = () => !yerel() && /iPhone|iPad|iPod/.test(globalThis.navigator?.userAgent || '');
 
 export function platform() {
-  if (yerel()) return { id: 'apk', ad: 'APK (Android uygulaması)' };
+  if (yerel()) return { id: 'apk', ad: 'Android uygulaması' };
   const kurulu = window.matchMedia?.('(display-mode: standalone)').matches;
   return kurulu ? { id: 'web', ad: 'Web (ana ekrana eklenmiş)' } : { id: 'web', ad: 'Web (tarayıcıda)' };
 }
