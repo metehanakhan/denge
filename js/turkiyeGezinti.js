@@ -147,7 +147,7 @@ export function gezintiKur(kutu, { durum, onResim, onBasla }) {
       if (yeni && !bas && !azHareket()) p.el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SOL, easing: 'ease-out' });
     }
     // Önce yolun resimleri, sonra ekranın ortasına yakın olanlar hazırlanır (son istenen öne geçer)
-    const uz = (q) => (q.diger ? 1e6 : 0) + Math.hypot(q.x - v.x, q.y - v.y);
+    l = l.filter((q) => !q.diger || (Math.abs(q.x - v.x) < W * v.u * 0.8 && Math.abs(q.y - v.y) < H * v.u * 0.8)); const uz = (q) => (q.diger ? 1e6 : 0) + Math.hypot(q.x - v.x, q.y - v.y);
     for (const q of yeniResim.sort((a, b) => uz(b) - uz(a))) resimIste(pin.get(String(q.k)).el.querySelector('img'), q.k);
     for (const id of kalan) { const p = pin.get(id); pinYaz(p); p.q = null; p.im = ''; if (bas || azHareket()) p.el.remove(); else p.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: SOL * 0.7, fill: 'forwards' }).finished.then((a) => { a.cancel(); if (!p.q) p.el.remove(); }).catch(() => {}); }
     const [x, y] = kmYeri(d.yol, d.km); sen.q = { x, y };
