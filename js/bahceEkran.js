@@ -10,11 +10,11 @@ import { canliBahce, buyukBitki, bitkiTuvali, konukTuvali, bahceTuvali, mesgul, 
 const gunAdi = (t) => { const [y, a, g] = t.split('-').map(Number); return `${g} ${AYLAR[a - 1]}${y === new Date().getFullYear() ? '' : ` ${y}`}`; };
 const SOZ = { ogun: 'Öğün yaz', su: 'Su ekle', adim: 'Adım yaz', uyku: 'Uyku yaz' };
 
-function altIc(d) {
+function altIc(d, ilk) {
   const b = d.simdiki, n = d.acan;
   const buyuk = !d.toplam ? '<h1 class="karsilama">Bahçen hazır</h1>' : d.sira || n ? `<p class="tt-buyuk"><b>${sayi(d.sira * YATAK + n)}</b>bitkin büyüdü</p>` : `<h1 class="karsilama">${esc(b.ad)} büyüyor</h1>`;
   return `${buyuk}
-    ${b ? `<button type="button" class="bh-sirada" data-evreler="${b.tur}" aria-label="${esc(b.ad)}, ${esc(evreAdi(b.tur, b.bakim))}, ${b.bakim}/${BOY} bakım. Büyüme evreleri"><span class="bh-kucuk">${hazirResim('bitki', b.tur, b.bakim, 'gunduz', '1')}</span><span class="esnek"><span class="bh-adlar"><b>${esc(b.ad)}</b><em>${esc(evreAdi(b.tur, b.bakim))}</em></span><span class="bh-damla">${Array.from({ length: BOY }, (_, i) => `<i${i < b.bakim ? ' class="dolu"' : ''}></i>`).join('')}</span></span></button>` : ''}
+    ${b ? `<button type="button" class="bh-sirada" data-evreler="${b.tur}" aria-label="${esc(b.ad)}, ${esc(evreAdi(b.tur, b.bakim))}, ${b.bakim}/${BOY} bakım. Büyüme evreleri"><span class="bh-kucuk">${(ilk ? resim : hazirResim)('bitki', b.tur, b.bakim, 'gunduz', '1')}</span><span class="esnek"><span class="bh-adlar"><b>${esc(b.ad)}</b><em>${esc(evreAdi(b.tur, b.bakim))}</em></span><span class="bh-damla">${Array.from({ length: BOY }, (_, i) => `<i${i < b.bakim ? ' class="dolu"' : ''}></i>`).join('')}</span></span></button>` : ''}
     <div class="bh-bakim">${BAKIM.map((x) => { const yazili = d.bugun.includes(x.id); return `<button type="button" data-bakim="${x.id}" class="bh-b-${x.id}${yazili ? ' var' : ''}" aria-label="${SOZ[x.id]}${yazili ? ', bugün yazdın' : ''}"><span>${ikon(x.id === 'su' ? 'damla' : x.id === 'uyku' ? 'ay' : x.id)}${yazili ? `<i>${ikon('tamam')}</i>` : ''}</span>${x.ad}</button>`; }).join('')}</div>`;
 }
 const etiket = (d) => `${d.bahce.ad}. ${d.acan} bitki büyüdü.${d.simdiki ? ` ${d.simdiki.ad} büyüyor: ${evreAdi(d.simdiki.tur, d.simdiki.bakim)}.` : ''}${d.konuklar.length ? ` Konuklar: ${KONUK.filter((k) => d.konuklar.includes(k.id)).map((k) => k.ad.toLocaleLowerCase('tr')).join(', ')}.` : ''}`;
@@ -25,10 +25,10 @@ export async function bahceAc() {
   const s0 = store.get(), son = bahceDurumu(s0, anahtar()), once = Math.min(s0.bahce?.gorulen ?? 0, son.toplam);
   let d = once < son.toplam && !azHareket() ? bahceDurumu(s0, anahtar(), Math.max(once, son.sira * BOY * YATAK)) : son;
   const k = kat({ ad: 'Bahçem', baslik: '', sinif: `bh-kat bh-${isik}`, sakin: 320, sag: `<button type="button" class="tt-dg" data-bitkiler aria-label="Bitkilerim">${CICEK}</button>`,
-    ic: `<div class="bh-yer-kutu" data-sahne role="img" style="background:${gokRengi(isik)}"></div><div class="bh-alt" data-alt>${altIc(d)}</div>`, onKapat: () => { rafCalis(false); birak(); removeEventListener('resize', sigdir); } });
+    ic: `<div class="bh-yer-kutu" data-sahne role="img" style="background:${gokRengi(isik)}"></div><div class="bh-alt" data-alt>${altIc(d, true)}</div>`, onKapat: () => { rafCalis(false); birak(); removeEventListener('resize', sigdir); } });
   const yer = k.el.querySelector('[data-sahne]'), alt = k.el.querySelector('[data-alt]'), can = canliBahce(yer, isik), sigdir = () => can.sigdir();
   const yaz = () => { alt.innerHTML = altIc(d); yer.setAttribute('aria-label', etiket(d)); can.konukla(d.konuklar); };
-  yer.setAttribute('aria-label', etiket(d)); mesgul(1400); rafCalis(true);
+  yer.setAttribute('aria-label', etiket(d)); mesgul(1400); rafCalis(true); resimleriDoldur(alt, 200);
   // Yeni bakımlar: damlalar düşer, büyüyen bitki yerinde bir sonraki evresine uzar
   const buyut = () => {
     const y = bahceDurumu(store.get(), anahtar()), o = d; if (y.toplam === o.toplam) { d = y; yaz(); return; }

@@ -9,7 +9,7 @@
 .bh-zemin, .bh-tuval > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
 .bh-bitkiler-k, .bh-konuklar-k { position: absolute; inset: 0; pointer-events: none; }
 .bh-yer, .bh-konuk-y, .bh-bulut { position: absolute; display: block; } .bh-yer > :is(svg, img), .bh-konuk-y > *, .bh-bulut > svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.bh-tuval img:not([src]) { visibility: hidden; }
+:is(.bh-tuval, .bh-kucuk) img:not([src]) { visibility: hidden; }
 .bh-dokun { position: absolute; left: 24%; top: 54%; width: 52%; height: 45%; pointer-events: auto; cursor: pointer; } .bh-bitki * { pointer-events: visiblePainted; }
 .bh-alt { position: relative; z-index: 2; display: grid; gap: 14px; margin-top: -26px; padding: 22px 16px calc(18px + var(--alt-guvenli)); border-radius: 28px 28px 0 0; background: inherit; background: #12242A; }
 :root[data-tema="acik"] .bh-alt { background: #FBF6EA; }
@@ -33,7 +33,7 @@
 @keyframes bhGel { from { opacity: 0; transform: translate(-50%, -88%) scale(.94); } }
 
 /* Hareket: yalnız transform ve opaklık; bitkiler hafif salınır, bulutlar kayar. Üstte başka ekran varken durur. */
-.bh-yer-kutu .bh-yer { animation: bhBelir .34s var(--egri) both; } @keyframes bhBelir { from { opacity: 0; transform: translateY(10px); } }
+.bh-yer-kutu .bh-yer { animation: bhBelir .34s var(--egri) var(--s, 0s) both; } @keyframes bhBelir { from { opacity: 0; transform: translateY(10px); } }
 .bh-bitki { transform-origin: 50% 90.5%; animation: bhSalin 5.5s ease-in-out var(--g, 0s) infinite alternate; will-change: transform; }
 @keyframes bhSalin { from { transform: rotate(-1.3deg); } to { transform: rotate(1.3deg); } }
 .bh-kat[inert] * { animation-play-state: paused; }

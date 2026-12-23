@@ -26,7 +26,7 @@ for (const hiz of hizlar) for (const [surum, kok] of surumler) {
   for (let n = 0; n < tekrar; n++) {
   const t = await tarayiciAc({ genislik: 412, yukseklik: 915, olcek: 2, kok }), birak = await saatSabitle(t, 12);
   await hazirla(t, VERI(28, 191, 191));
-  const basla = async () => {   await t.js("window.__o = { l: [], on: false }; let s = 0; const f = (z) => { if (__o.on) __o.l.push(z - s); s = z; requestAnimationFrame(f); }; requestAnimationFrame(f); return 1;"); await t.cdp('Emulation.setCPUThrottlingRate', { rate: hiz }); await bekle(500); };
+  const basla = async () => { await t.js("await import('/js/kesif.js'); return 1;");   await t.js("window.__o = { l: [], on: false }; let s = 0; const f = (z) => { if (__o.on) __o.l.push(z - s); s = z; requestAnimationFrame(f); }; requestAnimationFrame(f); return 1;"); await t.cdp('Emulation.setCPUThrottlingRate', { rate: hiz }); await bekle(500); };
   await basla();
   const olc = async (ad, f, ms) => { await t.js('__o.l = []; __o.on = true; return 1;'); await f(); await bekle(ms); const r = await t.js('__o.on = false; const l = __o.l.slice(1); return [l.length, l.filter((x) => x > 25).length, l.filter((x) => x > 50).length, Math.round(Math.max(...l)), Math.round(l.reduce((a, x) => a + Math.max(0, x - 17), 0))];'); (ol.get(ad) || ol.set(ad, []).get(ad)).push(r); };
   await olc('Bahçem açılışı', () => t.js(AC), 1800);

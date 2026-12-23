@@ -84,14 +84,14 @@ export function canliBahce(kutu, isik) {
   const sigdir = () => { const r = kutu.getBoundingClientRect(); if (!r.width) return; const dar = r.height > r.width * (BOY / EN), o = dar ? r.width / EN : Math.max(r.width / EN, r.height / BOY); tuval.style.width = `${EN * o}px`; tuval.style.height = `${BOY * o}px`; };
   const ciz = (i, b) => { const h = hal.get(i); h.b = b; el.get(i).firstElementChild.innerHTML = bitkiCiz(h.tur, b, isik, 'on'); };
   const yerAc = (b) => {
-    const d = document.createElement('div'); d.className = 'bh-yer'; d.dataset.bitki = b.i; d.style.cssText = `${bitkiYeri(b.i)};--g:${(b.i % 5) * -0.9}s`;
+    const d = document.createElement('div'); d.className = 'bh-yer'; d.dataset.bitki = b.i; d.style.cssText = `${bitkiYeri(b.i)};--g:${(b.i % 5) * -0.9}s;--s:${(YERLER.length - b.i) * 0.035}s`;
     d.innerHTML = `${svgKabuk('bh-bitki', CEVRE.join(' '))}<span class="bh-dokun"></span>`; return d;
   };
-  /** Bitkiler arkadan öne: çizim, kurma ve yerine koyma ayrı karelerde; açılış hareketi beklemez */
+  /** Bitkiler karelere bölünerek kurulur, sahneye tek karede konur, arkadan öne belirir; açılış hareketi beklemez */
   function kur(bitkiler, bitti) {
     for (const x of suren.values()) x(); el.clear(); hal.clear(); bk.textContent = '';
-    sonra.clear(); const no = ++kurulus; let m = '', v = 0, d; mesgul(1400);
-    sirayla(sirali(bitkiler).flatMap((b) => [() => { v = sonra.get(b.i) ?? b.bakim; m = bitkiCiz(b.tur, v, isik, 'on'); }, () => { d = yerAc(b); d.firstElementChild.innerHTML = m; }, () => { bk.append(d); el.set(b.i, d); hal.set(b.i, { tur: b.tur, b: v }); const y = sonra.get(b.i) ?? v; if (y !== v) ciz(b.i, y); }]), () => kutu.isConnected && no === kurulus, bitti);
+    sonra.clear(); const no = ++kurulus; let m = '', v = 0, d; const top = document.createDocumentFragment(); mesgul(1400);
+    sirayla(sirali(bitkiler).flatMap((b) => [() => { v = sonra.get(b.i) ?? b.bakim; m = bitkiCiz(b.tur, v, isik, 'on'); }, () => { d = yerAc(b); d.firstElementChild.innerHTML = m; }, () => { top.append(d); el.set(b.i, d); hal.set(b.i, { tur: b.tur, b: v }); }]), () => kutu.isConnected && no === kurulus, () => { bk.append(top); for (const [i, y] of sonra) koy(i, y); bitti?.(); });
   }
   /** Bitki yerinde büyür: ara değerler çizilir. Yavaş telefonda kare azaltılır, çok yavaşsa son hâline geçilir. */
   function buyut(i, b, ms = 1500) {
