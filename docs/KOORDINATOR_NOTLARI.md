@@ -3053,6 +3053,7 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Mebran açılışı: `js/mebraCanli.js` `vakit`, `acilisSozu`, `acilisKutulari` (saf işlevler), çizim `js/mebraEkran.js` `karsilamaCiz`. Su kutusunda su yazının yanındaki bardağa dolar; yazının üstüne hiç gelmez. `karsilamaKartlari` kalktı. Acil ve kriz uyarılarına dokunulmadı.
 - Keşfet alanları: `js/kesif.js`. Resimler kopya değil, `turkiyeCizim.js`, `bahceCizim.js`, `hikayemCizim.js`'ten gelir; o dosyalar değişmedi. Artı menüsündeki düğme de aynı özeti kullanır.
 - Yakınlaştırma üç yerde kapalı: `css/app.css` (`html { touch-action }`), `js/guvenliAlan.js` (yalnız APK), `tools/android_hazirla.py` (MainActivity). Haritanın kendi yakınlaştırması ve telefonun yazı boyutu etkilenmez.
-- Bugün'deki adım kutusu artık yalnız göstergedeki payı yazar ("hedefine +37"); eskiden aynı hareket iki ayrı sayıyla görünüyordu.
+- Hareket kalorileri: hesap değişmedi, üç yazı üç ayrı şeyi söylüyor. Adım kutusu "yürüyüşten 64 kcal", artı menüsü yürüyüş ve egzersiz birlikte "Toplam 137 kcal", gösterge "hedefin, +37 hareket payı" (`calc.js` `hareketEki`: egzersizin ve hareket düzeyinin üstündeki yürüyüşün yarısı).
+- Mebran topu (`js/mebraTop.js` `kaymaHedefi`): köşede düğme varsa her yazı boyutunda yukarıda boş yere kayar, yoksa köşesinde durur; eskiden yalnız büyük yazıda kayıyordu. Test: `tests/mebra-yer-tarayici.test.mjs`.
 - Kelime bütçesi: keşfet alanları ayrı ölçülür (en çok 12); Bugün'ün geri kalanının sınırı 118, değişmedi.
 - Yeni araçlar: `tools/ust-uste.mjs` (yazı üst üste biniyor mu, çubuğun altında boşluk var mı), `tools/acilis1203-cekim.mjs`. Test: `tests/alt-bar-acilis-tarayici.test.mjs`. Görüntüler: `docs/tasarim/onay/1203-acilis/`. **Denenmedi:** gerçek telefon.
