@@ -74,6 +74,7 @@ function yolAc() {
   let w = innerWidth; const boyut = () => { if (innerWidth !== w) { w = innerWidth; yenile(); } };
   const birakStore = store.dinle(() => { isle(); yenile(); if (bekleyenler().length && ustteMi(k)) setTimeout(() => varisAkisi({ sonra: yenile }), 500); });
   cizimBekle([turDurumu(store.get(), anahtar()).onceki.k], 20000).then((tamam) => { if (tamam && k.el.isConnected) yenile(); });
+  pasaportIsit();
   addEventListener('resize', boyut); const birak = () => { birakStore(); removeEventListener('resize', boyut); harita.kapat(); };
   k.el.addEventListener('click', async (e) => {
     if (e.target.closest('[data-pasaport]')) pasaportAc({ onYol: yenile });
@@ -96,6 +97,7 @@ function durakAc(k, d) {
 function varisAkisi({ sonra, once } = {}) {
   const T = store.get().turkiye, liste = bekleyenler(), k = T.bekleyen?.at(-1) ?? liste.at(-1);
   if (!k) { sonra?.(); return; }
+  pasaportIsit();
   if (GEZI_YER[k]) return yerVarisi(k, liste, sonra);
   const s = store.get(), yol = yolBul(T.yollar.at(-1).id), dr = yol.duraklar.find((q) => String(q.k) === k), x = durak(k), ad = durakAdi(dr?.k ?? k, yol), sy = sayac(s);
   const adim = Math.round(((dr?.km || 0) / Math.max(sy.km, 0.001)) * sy.adim), bas = !dr?.km;
@@ -118,6 +120,8 @@ function yerVarisi(k, liste, sonra) {
 export const adimSozu = (a) => (a >= 1e6 ? `${ondalik(Math.round(a / 1e5) / 10)} milyon adımla` : a >= 1e4 ? `${sayi(Math.round(a / 1000))} bin adımla` : `${sayi(a)} adımla`);
 
 // ---------- Pasaport
+// Defterin kodu ve dokusu tur açıkken boş anda hazırlanır: pasaport dokununca beklemeden açılır
+const pasaportIsit = () => { const f = () => { import('./turkiyePasaport.js').then((m) => m.dokuHazirla()).catch(() => {}); import('./turkiyeSehirler.js').catch(() => {}); }; setTimeout(() => (globalThis.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : f()), 1200); };
 async function pasaportAc({ bekleyen = [], onKapat, onYol, rotalara = false } = {}) {
   const [{ defterKur, dokuHazirla, ilSayfasi, SAYFALAR }, { seritKur, sehirlerAc }] = await Promise.all([import('./turkiyePasaport.js'), import('./turkiyeSehirler.js')]);
   const doku = await Promise.race([dokuHazirla(), new Promise((ok) => { setTimeout(ok, 900); })]);

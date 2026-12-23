@@ -130,7 +130,7 @@
 .tt-pager .tt-dg:disabled { opacity: .34; }
 .tt-sayfa-adi { display: flex; align-items: baseline; justify-content: center; gap: 5px; min-width: 0; min-height: 44px; padding: 7px 0 0; border: 0; border-radius: 22px; background: none; color: inherit; font: inherit; white-space: nowrap; }
 .tt-sayfa-adi b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 1.3125rem; font-weight: 750; line-height: 1.3; font-variant-numeric: tabular-nums; } .tt-sayfa-adi i { flex: none; font-style: normal; font-size: 1rem; font-weight: 550; color: var(--metin-2); }
-.tt-sayfa-adi:is(.sehir, .kapakta) b { font-size: clamp(.875rem, 4.400vw, 1.125rem); } .tt-sayfa-adi.kapakta i { font-size: clamp(.8125rem, 4vw, 1rem); } .tt-sayfa-adi.sehir i { display: none; }
+.tt-sayfa-adi:is(.sehir, .kapakta) b { font-size: clamp(.875rem, 4.400vw, 1.125rem); } .tt-sayfa-adi.kapakta i { font-size: clamp(.8125rem, 4vw, 1rem); } .tt-sayfa-adi.sehir { align-items: center; padding: 0; } .tt-sayfa-adi.sehir i { display: none; }
 .tt-kat.tt-pasaport, .tt-kat.tt-sehirler { --tt-altin: #E9B95C; --tt-iz: rgb(255 255 255 / .22); --tt-topuz: #F4F6FB; }
 :root[data-tema="acik"] .tt-kat.tt-pasaport, :root[data-tema="acik"] .tt-kat.tt-sehirler { --tt-altin: #8E2136; --tt-iz: rgb(80 40 30 / .22); --tt-topuz: #8E2136; }
 .tt-kat input.tt-surgu { --o: 0; -webkit-appearance: none; appearance: none; display: block; width: min(84vw, 336px); height: 44px; margin: 4px auto 0; background: linear-gradient(90deg, var(--tt-altin) calc(var(--o) * 100%), var(--tt-iz) 0) center / 100% 3px no-repeat; touch-action: none; cursor: pointer; }

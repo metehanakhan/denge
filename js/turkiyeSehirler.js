@@ -31,14 +31,14 @@ const kart = (il, damgalar, sayfaDa) => {
   return `<button type="button" class="tt-il${d.damga ? '' : ' kapali'}" data-il="${il}" aria-label="${esc(`${IL[il].ad}, ${y}, ${d.sayfa} sayfa`)}"><img alt="" decoding="async"><span><b>${esc(IL[il].ad)}</b><small><em data-alt="${y}">${y}</em>${sayfaDa ? `<em>${d.sayfa} sayfa</em>` : ''}</small></span></button>`;
 };
 // Görünen kutuların resmi sırayla, boş anlarda konur. bekle(): defter hareket ediyorsa sıra durur
-function resimci(kok, kesit, bekle = () => false) {
+function resimci(kok, kesit, bekle = () => false, ilk = 24) {
   const sira = []; let no = 0;
   const bir = () => {
     no = 0; if (!sira.length) return;
     if (!bekle()) { const b = sira.shift(), i = b.querySelector('img'); i.onload = () => i.classList.add('geldi'); i.src = sahneAdresi(durak(b.dataset.il), kesit); }
     no = setTimeout(bir, bekle() ? 150 : 24);
   };
-  const goz = new IntersectionObserver((l) => { for (const e of l) if (e.isIntersecting) { goz.unobserve(e.target); sira.push(e.target); } if (sira.length) no ||= setTimeout(bir, 24); }, { root: kok, rootMargin: '160px' });
+  const goz = new IntersectionObserver((l) => { for (const e of l) if (e.isIntersecting) { goz.unobserve(e.target); sira.push(e.target); } if (sira.length) { no ||= setTimeout(bir, ilk); ilk = 24; } }, { root: kok, rootMargin: '160px' });
   return { izle: (l) => { for (const b of l) goz.observe(b); }, kapat: () => { goz.disconnect(); clearTimeout(no); sira.length = 0; } };
 }
 /** Defterin altındaki şerit. yer: boş kutu; sec(il): kutuya dokununca. Döner: { goster(il), kapat() } */
@@ -64,7 +64,7 @@ export function sehirlerAc({ damgalar, simdi = null, sec }) {
     <div class="tt-secenekler">${[['hepsi', 'Tümü'], ['gezdim', 'Gezdiklerim'], ...BOLGELER.map((b) => [b.id, b.ad])].map(([id, ad]) => `<button type="button" data-suz="${id}" aria-pressed="${id === suz}">${esc(ad)}</button>`).join('')}</div>
     ${BOLGELER.map((b) => `<section class="tt-il-bolum" data-b="${b.id}" aria-label="${esc(b.ad)}"><div class="tt-bolum-bas"><h3 class="tt-ara">${esc(b.ad)}</h3><small></small></div><div class="tt-il-izgara">${SIRA.filter((p) => b.iller.includes(+p)).map((p) => kart(p, damgalar, true)).join('')}</div></section>`).join('')}
     <p class="tt-bulunamadi" role="status" data-yok hidden></p></div></div>`, onKapat: () => r.kapat() });
-  const $ = (s) => k.el.querySelector(s), kay = $('[data-kay]'), ara = $('[data-ara]'), r = resimci(kay, 'kart');
+  const $ = (s) => k.el.querySelector(s), kay = $('[data-kay]'), ara = $('[data-ara]'), r = resimci(kay, 'kart', undefined, 300);
   r.izle(k.el.querySelectorAll('.tt-il')); if (simdi) $(`[data-il="${simdi}"]`)?.setAttribute('aria-current', 'page');
   const yenile = () => {
     const q = sade(ara.value); let toplam = 0;
