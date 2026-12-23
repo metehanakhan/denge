@@ -38,7 +38,7 @@ function olcuKutu(s, id, bugun, tl) {
   if (!x || gunFarki(x.t, bugun) > 60) return '';
   const m = new Map(l.map((y) => [y.t, y])), taze = gunFarki(x.t, bugun) <= 6;
   return kutu({ e: id, renk: o.renk, simge: TEMBEL[id], ad: o.ad.replace(', tartıdan', ''), deger: esc(olcuDegeri(id, x)), birim: o.on ? '' : o.birim, alt: gunSoz(x.t, bugun),
-    grafik: taze ? mini({ tur: o.tur, gunler: tl, bugun, ...olcuOlcek(id, l, tl), yazE: (v) => `${o.on ? '%' : ''}${sayi(v)}` }) : '' });
+    grafik: taze ? mini({ tur: o.tur, gunler: tl, bugun, ...olcuOlcek(id, l, tl), ...(o.tur === 'sutun' ? { eks: null } : {}), yazE: sayi }) : '' });
 }
 /** Saatin durumu tek satır: ne geliyor, gelmiyorsa ne; dokununca bağlama sayfası */
 export function saatSatiri(s) {

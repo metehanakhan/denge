@@ -78,3 +78,12 @@ test('Mebran köşesi: gecenin durumuna göre öneri; aynı durumda iki gece üs
   assert.match(dene(Array.from({ length: 25 }, (_, i) => gece(24 - i, { saat: 5.2 }))).oneri, /hekim/);
   for (const x of [{ saat: 6.4 }, {}, { yatis: '01:30' }]) { const a = mebranGece({ profil: {}, saglikVeri: { uyku: [gece(0, x)] } }, [gece(0, x)], null, b), d = gunEkle(b, -1), c = mebranGece({ profil: {}, saglikVeri: { uyku: [gece(1, x)] } }, [gece(1, x)], null, d); assert.notEqual(a.oneri, c.oneri); }
 });
+test('ölçek değeri abartmaz: dinlenme nabzı en az 40 atımlık, oksijen 90–100, nabız 40–160 eksende; toplamlar sıfırdan', async () => {
+  const { olcuOlcek } = await import('../js/olcuEkran.js'), tl = sonGunler(b, 7), l = (d) => d.map((x, i) => ({ t: tl[i], ...(typeof x === 'object' ? x : { deger: x }) }));
+  const n = olcuOlcek('nabiz', l([66, 65, 67, 64, 66, 65, 64]), tl); assert.ok(n.eks.ust - n.eks.alt >= 40 && n.eks.alt <= 64 && n.eks.ust >= 67); assert.ok(n.bant, 'kendi olağan aralığı');
+  assert.deepEqual([olcuOlcek('spo2', l([96, 97]), tl).eks.alt, olcuOlcek('spo2', l([96, 97]), tl).eks.ust], [90, 100]); assert.equal(olcuOlcek('spo2', l([88]), tl).eks.alt, 85);
+  assert.deepEqual(olcuOlcek('kalp', l([{ min: 56, max: 121, ort: 74 }]), tl).eks.cizgi, [40, 80, 120, 160]); assert.equal(olcuOlcek('kalp', l([{ min: 52, max: 178, ort: 80 }]), tl).eks.ust, 200);
+  assert.equal(olcuOlcek('kat', l([4, 9]), tl).eks.alt, 0);
+  const h = gunGrafik({ tur: 'nokta', gunler: tl, bugun: b, deger: (t) => ({ [tl[0]]: 60, [tl[1]]: 62, [tl[4]]: 61, [tl[5]]: 63 }[t] ?? null), eks: n.eks, yaz: () => '' });
+  assert.equal((h.match(/<path d="([^"]*)"/)[1].match(/M/g) || []).length, 2, 'kayıtsız gün çizgiyle doldurulmaz');
+});

@@ -49,14 +49,14 @@ export function geceCizimi(u, { kucuk = false, gez = false } = {}) {
   const saatler = [], adim = 120;
   for (let d = Math.ceil((bas + 1) / 60) * 60; d < bas + sure; d += 60) saatler.push([((d - bas) / sure) * 100, d]);
   const yaz = saatler.filter(([p, d]) => d % adim === 0 && p > 21 && p < 79);
-  const eksen = `<div class="hg-saat"><b>${saatOku(bas)}</b>${yaz.map(([p, d]) => `<span style="left:${p.toFixed(1)}%">${saatOku(d)}</span>`).join('')}<b>${saatOku(bas + sure)}</b></div>`;
+  const eksen = `<div class="hg-saat"><b>${saatOku(bas)}</b>${yaz.map(([p, d]) => `<span${p < 32 || p > 60 ? ' class="yan"' : ''} style="left:${p.toFixed(1)}%">${saatOku(d)}</span>`).join('')}<b>${saatOku(bas + sure)}</b></div>`;
   const ad = `${saatOku(bas)} ile ${saatOku(bas + sure)} arası uyku${ham.length ? `; ${evreSureleri(u).map((x) => `${x.ad} ${Math.round(x.dk)} dakika`).join(', ')}` : ''}`;
   if (!ham.length) return `<div class="hip tek${kucuk ? ' kucuk' : ''}" role="img" aria-label="${esc(ad)}"><div class="hg-tek"></div>${eksen}</div>`;
   const l = yerlestir(ham, G, o.enAz), bolum = []; // ölçülmeyen aralık çizimi böler
   for (const p of l) { if (p.k === 'x' || !(p.k in KAT)) bolum.push([]); else (bolum.at(-1) || (bolum.push([]), bolum.at(-1))).push(p); }
   const d = bolum.filter((b) => b.length).map((b) => hipnoYol(b, o)).join('');
   return `<div class="hip${kucuk ? ' kucuk' : ''}" role="img" aria-label="${esc(ad)}"><div class="hg-ad" aria-hidden="true">${['u', 'r', 'h', 'd'].map((k) => `<span>${EVRE[k]}</span>`).join('')}</div>
-    <div class="hg-cizim"${gez ? ' data-hg-gez' : ''}><svg viewBox="0 0 ${G} ${B}" aria-hidden="true"><defs><linearGradient id="hip${no}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${B}">${['u', 'r', 'h', 'd'].map((k, i) => `<stop offset="${(i * 25 + 6)}%" class="hs-${k}"/><stop offset="${(i * 25 + 19)}%" class="hs-${k} alt"/>`).join('')}</linearGradient></defs>
+    <div class="hg-cizim"${gez ? ' data-hg-gez' : ''}><svg viewBox="0 0 ${G} ${B}" aria-hidden="true"><defs><linearGradient id="hg${no}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${B}">${['u', 'r', 'h', 'd'].map((k, i) => `<stop offset="${(i * 25 + 6)}%" class="hs-${k}"/><stop offset="${(i * 25 + 19)}%" class="hs-${k} alt"/>`).join('')}</linearGradient></defs>
       ${[0, 1, 2, 3].map((i) => `<path class="hg-kat" d="M0 ${n1((i + .5) * kat)}H${G}"/>`).join('')}${kucuk ? '' : saatler.map(([p]) => `<path class="hg-saatc" d="M${n1((p / 100) * G)} 0V${B}"/>`).join('')}
       <g class="hg-govde"><path class="hg-hale" d="${d}" stroke="url(#hg${no})" fill="url(#hg${no})"/><path d="${d}" fill="url(#hg${no})"/></g>${gez ? `<path class="hg-im" d="M0 -6V${B + 4}"/>` : ''}</svg>${gez ? '<span class="hg-tut" aria-hidden="true"></span>' : ''}</div>${eksen}</div>`;
 }

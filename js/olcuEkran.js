@@ -22,7 +22,7 @@ export const OLCU = {
   nabiz: { ad: 'Dinlenme nabzı', renk: 'nabiz', birim: 'atım', al: (s) => s.saglikVeri?.nabiz, tur: 'nokta', enAz: 40, kisisel: true, yaz: (x) => sayi(x.deger), ne: 'Dinlenirkenki nabzın. Düzenli yürüdükçe ve kilo verdikçe genelde yavaş yavaş düşer.', elle: 'nabiz', nasil: 'saglik-nabiz', liste: 'nabiz' },
   spo2: { ad: 'Kandaki oksijen', renk: 'oksijen', birim: '%', on: true, al: (s) => s.hcGosterge?.spo2, tur: 'nokta', eks: [90, 100, 5], yaz: (x) => y1(x.deger), bant: [95, 100], ne: 'Gecenin ortalaması. %95 ve üstü olağandır; birkaç gece üst üste %92’nin altındaysa bir doktora danış.' },
   hrv: { ad: 'Kalp hızı değişkenliği', renk: 'nabiz', birim: 'ms', al: (s) => s.hcGosterge?.hrv, tur: 'nokta', enAz: 60, kisisel: true, yaz: (x) => sayi(x.deger), ne: 'Kişiden kişiye çok değişir. Yalnız kendi ortalamanla karşılaştır; yorgun ve uykusuz günde düşebilir.' },
-  solunum: { ad: 'Solunum', renk: 'oksijen', birim: 'nefes/dk', al: (s) => s.hcGunluk?.solunum, tur: 'nokta', enAz: 12, yaz: (x) => y1(x.deger), ne: 'Uykudaki solunum sayın. Kendi ortalamana yakın kalması beklenir.' },
+  solunum: { ad: 'Solunum', renk: 'oksijen', birim: 'nefes/dk', al: (s) => s.hcGunluk?.solunum, tur: 'nokta', enAz: 10, yaz: (x) => y1(x.deger), ne: 'Uykudaki solunum sayın. Kendi ortalamana yakın kalması beklenir.' },
   hareket: { ad: 'Hareket', renk: 'spor', birim: 'dk', al: hareketGunleri, tur: 'sutun', yaz: (x) => sayi(x.deger), ne: 'Saatinden gelen ve senin yazdığın hareketler. Yanlış olanı aç, düzelt ya da sil.', topla: 'dk', elle: 'hareket', oturum: true },
   mesafe: { ad: 'Mesafe', renk: 'yol', birim: 'km', al: (s) => s.hcGunluk?.mesafe?.map((x) => ({ ...x, deger: x.deger / 1000 })), tur: 'sutun', yaz: (x) => y1(x.deger), ne: 'Gün boyunca aldığın yol.', topla: 'km' },
   aktifKalori: { ad: 'Hareket kalorisi', renk: 'alev', birim: 'kcal', al: (s) => s.hcGunluk?.aktifKalori, tur: 'sutun', yaz: (x) => sayi(x.deger), ne: 'Saatinin tahmini. Günlük kalori hedefine eklenmez, çünkü saatler çoğu zaman fazla yazar.' },
@@ -42,7 +42,11 @@ export function olcuOlcek(id, l, tl) {
     let [a, u, k] = o.eks; while (Math.min(...hep) < a && a - k >= 0) a -= k; while (Math.max(...hep) > u && id !== 'spo2') u += k;
     eks = { alt: a, ust: u, adim: k, cizgi: Array.from({ length: Math.round((u - a) / k) + 1 }, (_, i) => a + i * k) };
   }
-  else { const a = Math.min(...hep), u = Math.max(...hep), orta = (a + u) / 2, y = Math.max(o.enAz / 2, (u - a) / 2 + o.enAz / 10); eks = eksen([], { alt: Math.max(0, Math.round((orta - y) / 5) * 5), ust: orta + y }); }
+  else { // ortada kişinin değerleri, iki eşit aralıklı üç çizgi
+    const a = Math.min(...hep), u = Math.max(...hep), y = Math.max(o.enAz, (u - a) * 1.25), k = [2, 5, 10, 20, 25, 30, 40, 50, 75, 100].find((x) => x >= y / 2) || Math.ceil(y / 2), alt = Math.max(0, Math.min(Math.floor(a / 5) * 5, Math.round(((a + u) / 2 - k) / 5) * 5));
+    eks = { alt, ust: alt + 2 * k, adim: k, cizgi: [alt, alt + k, alt + 2 * k] };
+    if (u > eks.ust) { eks.ust += k; eks.cizgi.push(eks.ust); }
+  }
   return { eks, bant, deger };
 }
 const ort = (l, k = 'deger') => l.reduce((a, x) => a + x[k], 0) / (l.length || 1);

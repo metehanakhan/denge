@@ -1,4 +1,4 @@
-# Sağlık verisini sanal Android 14 telefonda gerçek Health Connect ile dener (yalnız sağlık dalları). Yayın yapmaz.
+# Sağlık verisini sanal Android 15 telefonda gerçek Health Connect ile dener (yalnız sağlık dalları). Yayın yapmaz.
 # Deneme APK'sı hata ayıklama derlemesidir; yalnız burada, uydurma kayıt yazabilsin diye yazma izinleri eklenir.
 name: Sağlık (öykünücü)
 on:
@@ -49,11 +49,11 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          S="$ANDROID_HOME/cmdline-tools/latest/bin"; I="system-images;android-34;google_apis;x86_64"
+          S="$ANDROID_HOME/cmdline-tools/latest/bin"; I="system-images;android-35;google_apis;x86_64"
           export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
           "$S/sdkmanager" --install emulator platform-tools "$I" </dev/null >/dev/null
           echo no | "$S/avdmanager" create avd -n sg -k "$I" --force >/dev/null
-          nohup "$ANDROID_HOME/emulator/emulator" -avd sg -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -skin 1080x2340 -timezone Europe/Istanbul -memory 4096 -cores 3 > "$RUNNER_TEMP/emu.txt" 2>&1 &
+          nohup "$ANDROID_HOME/emulator/emulator" -avd sg -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect -skin 1080x2340 -timezone Europe/Istanbul -memory 4096 -cores 2 > "$RUNNER_TEMP/emu.txt" 2>&1 &
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           A="$ANDROID_HOME/platform-tools/adb"
           timeout 90 "$A" wait-for-device && timeout 300 bash -c 'until [ "$('"$ANDROID_HOME"'/platform-tools/adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done' || { cat "$RUNNER_TEMP/emu.txt"; exit 1; }

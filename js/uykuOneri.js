@@ -12,7 +12,7 @@ const dkYaz = (d) => { const s = Math.floor(d / 60), k = Math.round(d % 60); ret
 export const UYANMA_COK = { kez: 4, dk: 30 };
 const GEC = 45; // 00.45 ve sonrası geç yatış
 const ONERI = {
-  uyanma: [['konum', 'Yatak odanı serin, karanlık ve sessiz tut'], ['bardak', 'Öğleden sonra çay ve kahveyi bırak'], ['bugun', 'Akşam yemeğini hafif ve erken ye']],
+  uyanma: [['uyku', 'Yatak odanı serin, karanlık ve sessiz tut'], ['bardak', 'Öğleden sonra çay ve kahveyi bırak'], ['bugun', 'Akşam yemeğini hafif ve erken ye']],
   gec: [['telefon', 'Yatmadan yarım saat önce telefonu bırak'], ['ampul', 'Yatmadan bir saat önce ışıkları kıs'], ['uyku', 'Bu akşam yatışını yarım saat öne al']],
   duzensiz: [['takvimOnay', 'Her sabah aynı saatte kalk, hafta sonu da'], ['uyku', 'Uykun gelince yat, kalkış saatini değiştirme']],
   kisa: [['telefon', 'Yatmadan yarım saat önce telefonu bırak'], ['bardak', 'Öğleden sonra çay ve kahveyi bırak'], ['takvimOnay', 'Yarın geç kalkma, düzenin bozulmasın']],
