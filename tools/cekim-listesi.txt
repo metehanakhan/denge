@@ -1,26 +1,9 @@
-git fetch -q --depth 1 origin e6d8ef238568a19c6a43e26fc529d5d9862b0993
-git worktree add -q ../surum-a e6d8ef238568a19c6a43e26fc529d5d9862b0993
-git fetch -q --depth 1 origin 3e328a9aa6da27a8dc5d20689e3b97f09febb3c9
-git worktree add -q ../surum-b 3e328a9aa6da27a8dc5d20689e3b97f09febb3c9
-mkdir -p docs/tasarim/onay/pasaport-akicilik
-node ../surum-a/tools/pasaport-akicilik.mjs --hiz=4
-cp ../surum-a/docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-a1.txt
-node ../surum-b/tools/pasaport-akicilik.mjs --hiz=4
-cp ../surum-b/docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-b1.txt
-node tools/pasaport-akicilik.mjs --hiz=4
-cp docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-c1.txt
-node ../surum-a/tools/pasaport-akicilik.mjs --hiz=4
-cp ../surum-a/docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-a2.txt
-node ../surum-b/tools/pasaport-akicilik.mjs --hiz=4
-cp ../surum-b/docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-b2.txt
-node tools/pasaport-akicilik.mjs --hiz=4
-cp docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-c2.txt
-node ../surum-a/tools/pasaport-akicilik.mjs --hiz=4
-cp ../surum-a/docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-a3.txt
-node ../surum-b/tools/pasaport-akicilik.mjs --hiz=4
-cp ../surum-b/docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-b3.txt
-node tools/pasaport-akicilik.mjs --hiz=4
-cp docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-c3.txt
-node tools/pasaport-akicilik.mjs
-node tools/turkiye-cekim.mjs sehirler sehirler-gezdim
-node tools/turkiye-cekim.mjs --gezinme yok
+# GitHub'daki "Denetim" iş akışının çekim adımı bu komutları sırayla koşar (satır başına bir komut)
+node tools/1202-gorsel-cekim.mjs
+node tools/kolaylik-hepsi.mjs sonra ekranlar yemek kayit ayarlar icsayfa kurulum grafik yenilik
+node tools/ilerleme1202-cekim.mjs
+node tools/ayar1202-cekim.mjs
+node tools/1202-hatirlatma-cekim.mjs
+node tools/1202-program-cekim.mjs
+node tools/menu-tarif-cekim.mjs
+node tools/besin-kaynak-cekim.mjs
