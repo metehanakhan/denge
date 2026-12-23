@@ -88,3 +88,9 @@ test('Türkiye turu: harita her yolda, her bölgede ve bütün ülkede çizilir;
   for (const b of BOLGELER) { const s = H.haritaSvg({ pencere: H.bolgePenceresi(b.iller, 46), en: 396, gecilen: new Set(), iller: b.iller, adlar: 'hepsi', kal: 6, etiket: b.ad }); assert.ok(!/NaN|undefined/.test(s), b.id); assert.ok((s.match(/tt-il-ad/g) || []).length >= b.iller.length - 1, `${b.ad}: ${(s.match(/tt-il-ad/g) || []).length}/${b.iller.length}`); }
   const s = H.haritaSvg({ pencere: H.butunTurkiye, en: 412, gecilen: new Set([34]), adlar: '', sus: true, kal: 4, etiket: 'Türkiye' }); assert.ok(!/NaN|undefined/.test(s));
 });
+
+test('atıf uygulamanın içinde: kaynaklar sayfası il sınırlarının sahibini, lisansını ve değişikliği yazar', async () => {
+  const { readFileSync } = await import('node:fs');
+  const k = readFileSync(new URL('../js/yemekGorsel.js', import.meta.url), 'utf8').split('export async function fotoKaynaklariAc')[1].split('\n}\n')[0];
+  for (const x of ['https://github.com/alpers/Turkey-Maps-GeoJSON', "'Apache License 2.0')}, değiştirildi"]) assert.ok(k.includes(x), x);
+});
