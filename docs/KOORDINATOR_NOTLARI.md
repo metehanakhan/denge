@@ -2994,3 +2994,11 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Kalktı: kendiliğinden çıkan ipuçları ve tanıtım balonları. Bilgiyi Mebran verir: karttaki yüz düğmesi (`js/ui.js` `anlatDugmesi`, `ANLATIM` eşlemesi), Yardım'da "ekranı gezdirsin"; turu telefonun geri tuşu kapatır.
 - Görünür kelime sınırları yükselmedi. Yeni metin: "Bugün tamam", "Kalan kalori" ve "Barkod" kısayolu.
 - Denenmedi: gerçek telefon. Görüntüler 320, 360 ve 412 px ve %130 yazıda tarayıcıda.
+## Mebran: topun yeri ve evde spor bilgisi (23 Aralık, dal `claude/asistan-ek`) (ONAY BEKLİYOR)
+
+- Top, yazının üstünde durmaz: açılış turunun durakları ekrandaki yazılardan boş yerlere konur (`js/mebraTop.js`
+  `bosYer`); sohbette büyük top konuşma alanına sığmadığında (kaydırma, klavye, büyük yazı) başlıktaki küçük yerine
+  geçer. %130 yazıda 320, 360 ve 412 px'te denendi. Köşedeki duruş yeri değişmedi.
+- `js/mebraSpor.js`: hareketin nasıl yapıldığı, hangi kası çalıştırdığı, ağrıda ne yapılacağı ve hazır antrenman
+  önerisi. Bütün adlar `js/antrenmanKutuphane.js`'ten okunur; dosya yokken bu katman susar, eski cevaplar gelir.
+- Model eğitiminin varsayılanları yayındaki modelle aynı yapıldı (`egit.py`: AGIRLIK 2, BOYUT 160).

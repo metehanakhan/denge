@@ -10,6 +10,7 @@ import { konuSec, aliskanlikSoz, danismaZayif } from './mebraDanisma.js';
 import { sohbetKur, sohbetSoru, sohbetDevam } from './mebraBanka.js';
 import { gunluk, krizDevam, GUNLUK_SINIF } from './mebraGunluk.js';
 import { saatCevabi } from './mebraSaat.js'; // saatten gelen uyku, nabız, egzersiz
+import { sporCevabi, sporHazir } from './mebraSpor.js'; // evdeki hareketler ve hazır antrenmanlar (js/antrenmanKutuphane.js)
 import { mutfak, mutfakBaglam, mutfakKacin } from './mebraMutfak.js'; // ürün, tarif, menü ve yenilikler: uygulamanın verisinden canlı
 import { acilDurum, sekerDurumu, ACIL_NOT, ACIL_SORU, acilSade, ACIK_KRIZ, krizDegil, NEDEN_YAZ, DEYIM, YARDIM, gecmisMi, BILGI_SORUSU } from './mebraAcil.js';
 import { komutCevabi, kartIslet, yemekAnlatimi, sorguEk, besinKalemleri, kartDurumu, KOMUT_IPUCU, sayilariCevir, ekAyir } from './mebraKomut.js';
@@ -27,7 +28,7 @@ let yukleme = null;
 export function zekaYukle() {
   if (zekaHazir()) return Promise.resolve(true);
   yukleme ||= Promise.all([fetch(new URL('./zeka/model.bin', import.meta.url)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))), fetch(new URL('./zeka/bilgi.json', import.meta.url)).then((r) => (r.ok ? r.json() : Promise.reject(r.status)))])
-    .then(([m, v]) => { modelKur(m); bilgiKur(v); return true; }).catch(() => { yukleme = null; return false; });
+    .then(async ([m, v]) => { modelKur(m); bilgiKur(v); await sporHazir; return true; }).catch(() => { yukleme = null; return false; });
   return yukleme;
 }
 export const bilgiVar = () => Object.keys(V.yeni).length > 0;
@@ -464,6 +465,7 @@ export function karar(metin, s, b, sec) {
     const tm = guvenliMi ? tahmin(metin, 40) : []; const kusku = tm.reduce((a, x) => a + (x.e === 'n:kriz' || GUVENLIK_SINIF.has(x.e.slice(2)) && !['n:zararsizBelirti', 'n:masumYeme', 'n:hekimeGit'].includes(x.e) || ['n:uzunAclik', 'n:asiriDusukKalori', 'n:cocukDiyet', 'n:hamileZayiflama'].includes(x.e) ? x.p : 0), 0);
     // Saatten gelen uyku, nabız ve egzersiz (js/mebraSaat.js): yalnız kayıt varsa ve güvenlik işareti yokken
     if (guvenliMi && !ic && kusku <= KUSKU) { const st = saatCevabi(n, s, b, anahtar(sec.simdi)); if (st) return { sonuc: { ...C(st.metin, { ciplar: st.ciplar, adimlar: st.adimlar }), niyet: st.niyet, ...(st.im ? { im: st.im } : {}) } }; }
+    if (guvenliMi && !ic) { const sp = sporCevabi(n, s, { kuskulu: kusku > KUSKU }); if (sp) return { sonuc: { ...C(sp.metin, { ciplar: sp.ciplar, eylemler: sp.eylemler, adimlar: sp.adimlar }), niyet: sp.niyet } }; }
     // Ürün, tarif, hazır menü ve yenilik soruları (js/mebraMutfak.js): güvenlik işareti yoksa, ezberden değil uygulamanın verisinden
     if (guvenliMi && !ic) { const al = tm.reduce((a, x) => a + (/^n:(alerjiRisk|zararsizBelirti)$/.test(x.e) ? x.p : 0), 0); const mu = mutfak(metin, s, b, { simdi: sec.simdi, kusku: kusku > KUSKU, yalnizAlerji: kusku - al <= KUSKU }); if (mu) return { sonuc: mu }; }
     // Uygulama komutu (kayıt, düzeltme, ekran açma, ayar) danışma cevabının önüne geçer; başkası için sorulan soru kişisel cevap almaz

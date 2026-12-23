@@ -792,7 +792,34 @@ export function mebraTopuKur(gorunur, { rota = '' } = {}) {
   bekciZamanla(); // her çizimde: top DOM'da, köşede ve görünür mü
 }
 
-// Açılış turu: top ortada belirir, etrafa bakar, Bugün'deki kartları her açılışta başka bir sırayla ve yayla
+// Turda durulacak yer: top yazının ve sayının üstünde durmaz (büyük yazıda kalori sayısını kapatıyordu).
+// yazilar: ekrandaki yazıların kutuları; adaylar sırayla denenir, top + 4 px pay hiçbirine değmiyorsa seçilir.
+const arala = (v, a, b) => Math.max(a, Math.min(b, v));
+export const topDegerMi = (h, yazilar, pay = 4) => {
+  const o = BOY / 2, y = o * h.s + pay, cx = h.x + o, cy = h.y + o;
+  return yazilar.some((r) => Math.hypot(cx - arala(cx, r.left, r.right), cy - arala(cy, r.top, r.bottom)) < y);
+};
+export const bosYer = (adaylar, yazilar) => adaylar.find((h) => !topDegerMi(h, yazilar)) || null;
+function yaziKutulari() {
+  const l = [], w = document.createTreeWalker(document.querySelector('#icerik') || document.body, NodeFilter.SHOW_TEXT), a = document.createRange();
+  while (w.nextNode()) {
+    if (!w.currentNode.data.trim()) continue;
+    a.selectNodeContents(w.currentNode);
+    for (const r of a.getClientRects()) if (r.width > 2 && r.bottom > 0 && r.top < innerHeight) l.push(r);
+  }
+  return l;
+}
+// Başlangıç: ortaya en yakın boş yer; sığmazsa top küçülür
+function turBaslangici(W, H, yazilar) {
+  for (const s of [1.9, 1.5, 1.2, 1]) {
+    const l = [], o = BOY / 2, pay = o * s + 6;
+    for (let y = pay + 40; y < H - 90 - pay; y += 14) for (let x = pay; x <= W - pay; x += 14) l.push({ x: x - o, y: y - o, s, u: Math.hypot(x - W / 2, y - o - H * 0.4) });
+    const h = bosYer(l.sort((a, b) => a.u - b.u), yazilar); if (h) return h;
+  }
+  return null;
+}
+
+// Açılış turu: top ortaya yakın boş bir yerde belirir, etrafa bakar, Bugün'deki kartları her açılışta başka bir sırayla ve yayla
 // gezer (bazen küçük bir gösteri), sonra köşeye yayla oturur. Dokunma ya da kaydırma turu keser (top köşeye gider).
 async function acilisTuru() {
   // 119: bekçi turu kurtarırsa (bitiş gelmedi, ekran gizlendi) zincir sessizce biter; top zaten köşededir
@@ -803,15 +830,17 @@ async function turZinciri(n) {
   const W = document.documentElement.clientWidth, H = innerHeight;
   const kartlar = [...document.querySelectorAll('#icerik .kart')].map((k) => ({ k, r: k.getBoundingClientRect() }))
     .filter(({ r }) => r.height > 40 && r.top > 40 && r.bottom < H - 60).slice(0, 6);
-  yerlestir(W / 2 - BOY / 2, H * 0.4, 0); yuz('bos');
+  const yazilar = yaziKutulari(), bas = turBaslangici(W, H, yazilar) || { ...kose(), s: 1 };
+  yerlestir(bas.x, bas.y, 0); yuz('bos');
   await bekle(250); dur(n);
-  await git([{ x: W / 2 - BOY / 2, y: H * 0.4, s: 1.9, e: EGRI.buyu }], 620); dur(n);
+  await git([{ x: bas.x, y: bas.y, s: bas.s, e: EGRI.buyu }], 620); dur(n);
   if (!turKes) { bak(-6, 0); await bekle(380); bak(6, 0); await bekle(380); bak(0, -5); kirp(); await bekle(300); dur(n); }
   const sira = kartlar.map((_, i) => i).sort(() => Math.random() - 0.5).slice(0, 4);
   for (const i of sira) {
     if (turKes) break;
     const { k, r } = kartlar[i];
-    const h = { x: Math.max(8, Math.min(W - BOY - 8, r.left + r.width * rast(0.2, 0.8) - BOY / 2)), y: r.top + r.height / 2 - BOY / 2 + rast(-12, 12), s: 1 + Math.random() * 0.25 };
+    const h = bosYer(Array.from({ length: 60 }, (_, j) => ({ x: arala(r.left + r.width * rast(0.08, 0.92) - BOY / 2, 8, W - BOY - 8), y: r.top + r.height * rast(0.1, 0.9) - BOY / 2, s: j < 30 ? 1 + Math.random() * 0.25 : 0.8 })), yazilar);
+    if (!h) continue; // kartta yazısız yer yok: uğramaz
     bak(Math.sign(h.x - konum.x) * 5, Math.sign(h.y - konum.y) * 4);
     const ara = { x: (konum.x + h.x) / 2 + rast(-50, 50), y: Math.min(konum.y, h.y) - 30 - Math.random() * 40, s: h.s * 0.92, o: 0.5 };
     await git(Math.random() < 0.5 ? [ara, h] : [h], rast(480, 700)); dur(n);

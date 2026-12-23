@@ -114,7 +114,7 @@ def hazirla(tut=2,tohum=1):
     tr+=[(norm(q),ix[e]) for e,l in list(EK) for q in l if norm(q) not in gor]
     # Güvenlik (acil belirti, kriz) ve komut cümleleri ikinci kez, başka bozulmayla girer: sohbet sınıfları çoğalınca paylarını kaybetmesinler
     gv={('' if x['e'][:2] in('k-','s-') else 'n:')+x['e'] for f in glob.glob(KOK+'niyet/guvenlik*.jsonl')+glob.glob(KOK+'niyet/komut*.jsonl') for x in oku(f)}
-    AG=int(os.environ.get('AGIRLIK','1')); tr+=[(q,c) for q,c in list(tr) if E[c] in gv]*AG
+    AG=int(os.environ.get('AGIRLIK','2')); tr+=[(q,c) for q,c in list(tr) if E[c] in gv]*AG
     es=[]
     for x in oku(KOK+'dogrulama-eski.jsonl'):
         t=x['e'].split(':',1)
@@ -145,7 +145,7 @@ def egit(E,tr,kova=32768,d=96,gizli=0,ep=14,kopya=6,lr=.006,ng=(3,4,5),ls=.05,p=
     return m,s
 
 import struct,torch.nn.functional as F
-KOVA,D,NG,EP,P=32768,int(os.environ.get("BOYUT","128")),(3,4,5),20,.65
+KOVA,D,NG,EP,P=32768,int(os.environ.get("BOYUT","160")),(3,4,5),20,.65
 def nicele(W,bit):
     q=2**(bit-1)-1; s=W.abs().amax(1).clamp_min(1e-9)/q; return torch.round(W/s[:,None]).clamp(-q,q).to(torch.int8),s
 def yaz(m,E,T,yol,bit=4,surum=''):

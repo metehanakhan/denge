@@ -177,6 +177,10 @@ const EKRAN = {
   adimYaz: { ad: 'Adım yaz', ac: async () => (await import('./sayfalar.js')).adimAc() },
   antrenman: { ad: 'Antrenmanı başlat', ac: async () => (await import('./antrenmanEkran.js')).antrenmanAc() },
   hareketKartlari: { ad: 'Hareket kartları', ac: async () => (await import('./antrenmanEkran.js')).hareketKartlariAc((await import('./antrenman.js')).antrenmanHaftasi() || 1) },
+  // Evde spor (js/sporEkran.js): düğmeler yalnız js/mebraSpor.js listeyi okuyabildiyse çıkar
+  evdeSpor: { ad: 'Evde sporu aç', ac: async () => (await import('./sporEkran.js')).sporAc() },
+  hazirAntrenman: { ad: 'Antrenmanı aç', ac: async (e) => (await import('./sporEkran.js')).hazirAntrenmanAc(e.id) },
+  hareketDetay: { ad: 'Hareketi izle', ac: async (e) => { const h = (await import('./antrenmanKutuphane.js')).hareketBul(e.id); (await import('./antrenmanEkran.js')).hareketDetayAc({ hedef: h.tur === 'sure' ? 30 : 10, ...h }); } },
   saglik: { ad: 'Sağlık bölümü', ac: () => git('vucut?bolum=saglik') },
   beden: { ad: 'Beden bölümü', ac: () => git('vucut?bolum=beden') },
   saglikForm: { ad: 'Sağlık kaydı', ac: async (e) => (await import('./saglikEkran.js')).saglikAc(e.ne) },
