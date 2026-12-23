@@ -1,0 +1,25 @@
+
+İşlemci 4 kat yavaş
+hareket                            kare  takılan     uzun  en uzun kayıp ms  uzun iş
+sürükle ve süzül                    306        4        0       50       99        1
+   Layerize 883/305 (5), Paint 627/938 (6), UpdateLayoutTree 359/318 (37), Commit 250/341 (3), FunctionCall 164/630 (40), RasterTask 122/150 (11), PrePaint 119/322 (3), Layout 88/309 (4), EventDispatch 71/72 (22), FireAnimationFrame 71/503 (1), UpdateLayer 66/13442 (1), TimerFire 45/22 (41), FireIdleCallback 30/2 (30), HitTest 27/21 (2), IntersectionObserverController::computeIntersections 8/610 (1), MinorGC 5/1 (5)
+uzun sürükle (bırakmadan)           204        2        1       67       66        0
+   Layerize 605/205 (6), Paint 520/621 (9), UpdateLayoutTree 272/208 (32), Commit 192/208 (4), FunctionCall 104/494 (31), PrePaint 77/209 (1), Layout 60/207 (1), EventDispatch 50/84 (1), UpdateLayer 47/8494 (1), FireAnimationFrame 45/324 (1), TimerFire 33/5 (32), HitTest 9/7 (2), RasterTask 9/36 (1), IntersectionObserverController::computeIntersections 8/410 (1), EvaluateScript 1/1 (1), ImageDecodeTask 0/11 (0)
+iki parmakla yakınlaş                83        7        1       67      165        1
+   Layerize 288/83 (6), UpdateLayoutTree 249/105 (30), RasterTask 215/91 (13), Paint 208/320 (8), Commit 109/83 (26), FunctionCall 87/244 (17), PrePaint 41/88 (4), FireAnimationFrame 39/126 (2), EventDispatch 38/65 (2), TimerFire 32/7 (22), Layout 24/83 (7), UpdateLayer 22/3578 (1), HitTest 11/7 (3), ImageDecodeTask 9/37 (3), Decode LazyPixelRef 9/10 (3), Decode Image 8/10 (3)
+iki parmakla uzaklaş                 88        6        0       50      131        1
+   Layerize 280/89 (6), UpdateLayoutTree 265/114 (36), Paint 163/199 (12), RasterTask 125/109 (26), FunctionCall 104/254 (30), Commit 91/121 (4), TimerFire 47/4 (30), EventDispatch 42/61 (2), PrePaint 35/94 (4), FireAnimationFrame 25/133 (1), UpdateLayer 24/3968 (1), Layout 21/89 (6), HitTest 9/7 (2), IntersectionObserverController::computeIntersections 5/178 (3), ParseHTML 3/4 (2), ImageDecodeTask 2/59 (1)
+bulunduğun yere dön                  60        4        1       67       99        1
+   Paint 188/276 (15), Layerize 177/61 (6), RasterTask 129/109 (13), UpdateLayoutTree 101/62 (42), Commit 53/61 (3), PrePaint 28/61 (4), FunctionCall 28/96 (15), Layout 25/61 (8), TimerFire 19/3 (17), FireAnimationFrame 16/90 (2), UpdateLayer 14/2090 (1), EvaluateScript 5/2 (5), IntersectionObserverController::computeIntersections 4/122 (3), EventDispatch 3/8 (3), ParseHTML 2/4 (1), HitTest 2/1 (2)
+artı, artı, eksi                     98       12        3       83      329        4
+   UpdateLayoutTree 440/99 (44), RasterTask 362/260 (11), Layerize 323/99 (7), Paint 182/338 (9), Commit 93/99 (4), FunctionCall 89/196 (18), FireAnimationFrame 52/167 (2), PrePaint 49/99 (5), TimerFire 48/7 (21), Layout 45/67 (9), UpdateLayer 24/4729 (3), ParseHTML 6/24 (2), EvaluateScript 6/4 (2), EventDispatch 5/12 (2), PaintImage 4/120 (1), HitTest 3/2 (2)
+hikâye açılışı                       80        5        3      100      199        2
+   Layerize 220/82 (5), Paint 210/279 (10), UpdateLayoutTree 199/94 (43), RasterTask 115/184 (47), EventDispatch 101/60 (80), Commit 72/82 (2), Layout 34/91 (5), PrePaint 32/99 (1), FireIdleCallback 30/2 (17), FunctionCall 25/129 (4), UpdateLayer 23/3898 (1), PaintImage 13/9 (6), FireAnimationFrame 10/82 (1), IntersectionObserverController::computeIntersections 4/163 (1), HitTest 4/9 (1), TimerFire 2/4 (1)
+ilden ile geçiş                     176        9        1       67      180        1
+   Layerize 490/180 (5), Paint 395/578 (8), UpdateLayoutTree 343/188 (41), Commit 150/177 (3), FunctionCall 128/267 (32), EventDispatch 100/81 (33), RasterTask 79/108 (3), PrePaint 72/218 (4), FireIdleCallback 52/6 (23), Layout 52/185 (2), UpdateLayer 48/8872 (1), V8.GC_MC_BACKGROUND_MARKING 20/10 (5), FireAnimationFrame 17/176 (1), MajorGC 15/1 (15), V8.GC_MARK_COMPACTOR 15/1 (15), PaintImage 12/6 (5)
+aşağı çek, kapat                     63        2        1       67       66        0
+   Layerize 195/64 (5), Paint 156/210 (3), UpdateLayoutTree 101/70 (29), Commit 62/76 (2), RasterTask 61/84 (49), PrePaint 35/68 (3), FunctionCall 23/106 (5), EventDispatch 16/22 (5), Layout 16/64 (1), UpdateLayer 15/3159 (1), FireAnimationFrame 11/73 (1), TimerFire 3/2 (2), EvaluateScript 1/1 (1), IntersectionObserverController::computeIntersections 1/128 (0), HitTest 0/5 (0), ImageDecodeTask 0/25 (0)
+İstanbul: yerden yere               231       12        2       67      296        1
+   Layerize 654/236 (5), Paint 585/758 (13), UpdateLayoutTree 458/250 (39), Commit 212/232 (4), FunctionCall 191/349 (43), EventDispatch 142/107 (44), RasterTask 138/142 (5), FireIdleCallback 103/8 (30), PrePaint 92/287 (3), Layout 68/243 (2), UpdateLayer 64/11572 (1), PaintImage 29/8 (9), FireAnimationFrame 28/232 (1), V8.GC_MC_BACKGROUND_MARKING 19/7 (9), MajorGC 14/1 (14), V8.GC_MARK_COMPACTOR 14/1 (14)
+TOPLAM                             1389       63       13      100     1630       12
+konsol hatası: 0
