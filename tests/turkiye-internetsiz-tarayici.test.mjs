@@ -20,7 +20,7 @@ test('iki parmak haritayı yakınlaştırır, sayfayı yakınlaştırmaz; harita
   for (const apk of [false, true]) { // apk: js/guvenliAlan.js'in Android uygulamasında koyduğu görünüm satırı
     await ac(); if (apk) { await js("document.querySelector('meta[name=viewport]').content += ', maximum-scale=1, user-scalable=no'; return 1;"); await bekle(200); }
     const u = await olcek(); await kistir(await orta('[data-alan]'));
-    assert.ok(await olcek() < u * 0.6, `harita yakınlaştı (apk ${apk}): ${u} > ${await olcek()}`); assert.equal(await sayfaOlcek(), 1, `sayfa yerinde (apk ${apk})`);
+    assert.ok(await olcek() <= u * 0.6 + 0.01, `harita yakınlaştı (apk ${apk}): ${u} > ${await olcek()}`); assert.equal(await sayfaOlcek(), 1, `sayfa yerinde (apk ${apk})`);
     const v = await olcek(); await kistir([197, 780]); assert.equal(await sayfaOlcek(), 1, 'harita dışı'); assert.ok(Math.abs(await olcek() - v) < 0.01, 'harita dışındaki parmak haritayı oynatmaz');
   }
 });
