@@ -7,7 +7,7 @@ on:
     paths: ['tools/saglik-cihaz.mjs', 'native/android/adim/**', 'tools/adim-deneme/**', '.github/workflows/saglik-cihaz.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: saglik-cihaz-${{ github.ref }}
   cancel-in-progress: true
@@ -69,3 +69,8 @@ jobs:
         with:
           name: saglik-cihaz
           path: docs/tasarim/onay/2412-cihaz
+      - name: Görüntüleri çekim dalına yaz
+        if: ${{ !cancelled() }}
+        run: |
+          cd docs/tasarim/onay/2412-cihaz && git init -q -b cekim && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Çekim: $GITHUB_SHA" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" HEAD:refs/heads/cekim/saglik-cihaz
