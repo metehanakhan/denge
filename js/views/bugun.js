@@ -465,10 +465,11 @@ export function render(kok) {
       <div class="bugun-ust">${k(2, donusKart)}${k(2, unutulanKart)}${k(3, modKarti(tarih))}${k(8, koc.yedek)}</div>
       <div class="bugun-sol">${k(1, kaloriKart)}${k(1, gorevSatiri(tarih))}
         ${k(1, planBugunKarti(tarih))}
-        ${k(1, planSatiri(tarih))}${k(1, doktorKartiYeri(p, tarih))}${k(1, koc.haftaBaslangic)}${k(1, koc.programBitis)}<div class="bk kutu-ikili" style="--sira:1">${adimKutusu(tarih)}${suKart}</div>${bugunMu ? k(1, mebranSeridi(mebranOnerisi({ saat: new Date().getHours(), ogunSay, kalan, ogrenme, suEksikBardak: Math.max(0, Math.ceil((suHedef - t.su) / bardak)) }))) : ''}${k(1, proteinKart)}${k(1, kiloKart)}</div>
+        ${k(1, planSatiri(tarih))}${k(1, doktorKartiYeri(p, tarih))}${k(1, koc.haftaBaslangic)}${k(1, koc.programBitis)}<div class="bk kutu-ikili" style="--sira:1">${adimKutusu(tarih)}${suKart}</div>${bugunMu ? '<div class="bk sp-kisa-yer" style="--sira:1" data-saglik-kisa></div>' : ''}${bugunMu ? k(1, mebranSeridi(mebranOnerisi({ saat: new Date().getHours(), ogunSay, kalan, ogrenme, suEksikBardak: Math.max(0, Math.ceil((suHedef - t.su) / bardak)) }))) : ''}${k(1, proteinKart)}${k(1, kiloKart)}</div>
       <div class="bugun-sag">${k(4, ogunKart)}${k(4, koc.kontrol)}${k(4, kural?.guvenlik ? kural.html : '')}${k(4, koc.erken)}${k(4, koc.uyku)}${k(5, egerKarti(tarih))}${k(9, sayacKart)}</div>
       ${bugunMu ? '<nav class="bk kesif" style="--sira:7" data-kesif-yer aria-label="Keşfet"></nav>' : ''}
     </div>`;
+  if (bugunMu) import('../saglikPano.js').then((m) => { const y = kok.querySelector('[data-saglik-kisa]'); if (y) y.innerHTML = m.kisaHtml(store.get()); }).catch(() => {});
   if (bugunMu) import('../kesif.js').then((m) => m.doldur(kok.querySelector('[data-kesif-yer]'))).catch(() => {});
   gorevKuculBaslat(kok);
   doktorKartiDoldur(kok, p);
@@ -518,6 +519,7 @@ export function render(kok) {
     if (e.target.closest('[data-adim-hc]')) { store.guncelle((d) => { hcAdimKullan(d, tarih); }); return; }
     if (e.target.closest('[data-adim-gir]')) { import('../sayfalar.js').then((m) => m.adimAc(tarih)); return; }
     if (e.target.closest('[data-adim-detay]') && !e.target.closest('button')) { import('../adimEkran.js').then((m) => m.adimDetayAc(tarih)); return; }
+    if (e.target.closest('[data-saglik-git]')) { location.hash = '#/vucut?bolum=saglik'; return; }
     const ks = e.target.closest('[data-kesif]');
     if (ks) { import('../kesif.js').then((m) => m.ac(ks.dataset.kesif)); return; }
     if (kocTiklama(e, tarih) || modTiklama(e)) return;

@@ -33,6 +33,23 @@ export function tansiyonUyari(s = store.get()) {
 
 export const nabizSinif = (n) => (n > 100 ? { ad: 'Yüksek', renk: 'uyari' } : n < 50 ? { ad: 'Düşük', renk: 'uyari' } : { ad: 'Normal', renk: 'iyi' });
 
+// Dinlenik nabız: kişinin son 30 kaydının 25.–75. yüzdelik aralığı. İnceleme 1, madde 5: en az 14 farklı gün veri
+// (yoksa 60–80) ve bant en az ±3 atım/dk (genişlik ≥ 6; dar çıkarsa aralığın ortasından 6'ya açılır). "62–64" gibi dar
+// bantta noktaların çoğu dışarıda kalıp renk sürekli değişiyordu.
+export const NABIZ_BANT = { enAzGun: 14, enAzGenislik: 6 };
+export function nabizBandi(l = veri().nabiz || []) {
+  const kayit = l.slice(-30);
+  if (new Set(kayit.map((x) => x.t)).size < NABIZ_BANT.enAzGun) return { alt: 60, ust: 80, kisisel: false };
+  const son = kayit.map((x) => x.deger).sort((a, b) => a - b);
+  const q = (o) => son[Math.min(son.length - 1, Math.max(0, Math.round(o * (son.length - 1))))];
+  let alt = q(0.25), ust = q(0.75);
+  if (ust - alt < NABIZ_BANT.enAzGenislik) {
+    alt = Math.floor((alt + ust) / 2 - NABIZ_BANT.enAzGenislik / 2);
+    ust = alt + NABIZ_BANT.enAzGenislik;
+  }
+  return { alt, ust, kisisel: true };
+}
+
 // ---------- Kan tahlili ----------
 // siniflar: [üst sınır (hariç), ad, renk]; son eleman sınırsız.
 export const TAHLIL = {
