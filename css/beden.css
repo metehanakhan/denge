@@ -17,8 +17,7 @@
 .bdn-sahne { position: relative; display: grid; grid-template-columns: minmax(0, 45%) minmax(0, 1fr); align-items: center; gap: 6px; min-height: 360px; color: var(--sahne-yazi); }
 .bdn-manken { position: relative; align-self: stretch; min-height: 360px; overflow-x: visible; overflow-y: clip; }
 .bdn-manken img { position: absolute; left: 43%; top: 50%; width: auto; height: 100%; max-width: none; transform: translate(-50%, -50%); filter: drop-shadow(0 16px 18px rgb(6 10 40 / .34)); }
-.bdn-manken.alt { -webkit-mask-image: linear-gradient(180deg, transparent, #000 16%); mask-image: linear-gradient(180deg, transparent, #000 16%); }
-.bdn-manken.alt img { height: 128%; top: auto; bottom: -3%; transform: translateX(-50%); }
+.bdn-manken.alt img { height: 128%; top: auto; bottom: -3%; transform: translateX(-50%); -webkit-mask-image: linear-gradient(180deg, transparent 20%, #000 36%); mask-image: linear-gradient(180deg, transparent 20%, #000 36%); }
 .bdn-yazi { position: relative; z-index: 1; min-width: 0; display: grid; justify-items: start; align-content: center; gap: 4px; }
 .bdn-yazi p { margin: 0; }
 .bdn-tur { font-size: .9375rem; font-weight: 600; color: var(--sahne-soluk); }

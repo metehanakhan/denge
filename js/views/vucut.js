@@ -67,7 +67,7 @@ function giyimKartiAc(id, { sirali = false, liste = null } = {}) {
   const ilk = gecmis[0];
   const bugun = anahtar();
   const sira = dizi.findIndex((x) => x.id === id);
-  const alan = (n, gizli = false) => `<div class="alan"${gizli ? ' data-ucuncu hidden' : ''}><label>${n + 1}. ölçüm</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" enterkeyhint="${n ? 'done' : 'next'}" data-cm="${n}" placeholder="${sonDeger ? ondalik(sonDeger.y) : 'ör. 100'}"><span>cm</span></div></div>`;
+  const alan = (n, gizli = false) => `<div class="alan"${gizli ? ' data-ucuncu hidden' : ''}><label>${n + 1}. ölçüm</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" enterkeyhint="${n ? 'done' : 'next'}" data-cm="${n}" placeholder="${sonDeger ? ondalik(sonDeger.y) : id === 'icBacak' ? 'ör. 80' : 'ör. 90'}"><span>cm</span></div></div>`;
 
   const { sayfa, kapat } = sayfaAc({
     baslik: sirali ? `${r.ad}, ${sira + 1}/${dizi.length}` : r.ad,
