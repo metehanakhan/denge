@@ -21,7 +21,7 @@ import { planVar, gunlukIlerleme, yogunDurumu, yogunKapat } from '../plan.js'; /
 
 import { HATIRLATMALAR, OGRENME, ayarlar as hatirlatmaAyarlari, etkinAyarlar, ogrenilenSaatler, elleMi, saatKaydi, ogrenmeyeDon, izinDurumu, izinIste, kesinAlarmAyari, planla, bildirimDestegi } from '../bildirim.js';
 import { hcDestek, hcBagli } from '../saglikbag.js';
-import { SURUM, DEPO, depoAyarli, yerel, eklenti, platform, sonSurum, surumKarsilastir } from '../surum.js';
+import { SURUM, DEPO, depoAyarli, yerel, eklenti, platform, iphoneWeb, sonSurum, surumKarsilastir } from '../surum.js';
 export { SURUM };
 
 let yuklemeIstegi = null;
@@ -90,7 +90,7 @@ export function render(kok) {
   // Büyük ayar kutusu (22 Aralık): kutunun kendisi ayarın bugünkü hâlini gösterir (su seviyesi, adım sütunları, günün saatleri)
   const karo = (eylem, simge, baslik, deger, alt, cizim = '', sinif = '', ek = '') => `<button class="ds-satir ds-karo ${sinif}" data-e="${eylem}" style="--r:${CIZIMLER[simge].r2}"${ek}><span class="ay-ust">${simgeKutusu(simge, 32)}<b>${baslik}</b></span><span class="ay-deger">${deger}</span>${alt ? `<span class="ay-alt">${alt}</span>` : ''}${cizim}</button>`;
   const grup = (ad, ic, ek = '', ust = '') => `<section class="ds-grup"${ek}><p class="ds-baslik">${ad}</p>${ust}<div class="kart ds-kart"><div class="liste">${ic}</div></div></section>`;
-  const yuklu = window.matchMedia('(display-mode: standalone)').matches;
+  const yuklu = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; // iPhone ana ekranı ikincisini kullanır
   const harf = ((p.ad || 'D').trim().charAt(0) || 'D').toLocaleUpperCase('tr');
   const tercih = s.mebra?.tercih || {};
   const tercihSay = (tercih.sev || []).length + (tercih.sevme || []).length;
@@ -134,9 +134,9 @@ export function render(kok) {
         // Saat kartı (22 Aralık): kadranda bugünün adımı ve son gecenin uykusu; bağlı değilken akışın kapısı
         const destek = hcDestek(), bagli = hcBagli() || !!s.telAdim?.acik, telefon = s.saatKur?.yol === 'telefon' || (!hcBagli() && !!s.telAdim?.acik);
         const son = s.hc?.sonSenk || s.telAdim?.son, v = bagli ? kadranVerisi(s, anahtar(), adimHedefi().hedef) : null;
-        const durum = bagli ? `<span class="ay-durum">${tikSvg} Bağlı</span>` : destek ? '<span class="ay-durum kapali">Bağlı değil</span>' : '<span class="ay-durum kapali">Yalnız APK’da</span>';
+        const durum = bagli ? `<span class="ay-durum">${tikSvg} Bağlı</span>` : destek ? '<span class="ay-durum kapali">Bağlı değil</span>' : `<span class="ay-durum kapali">${iphoneWeb() ? 'Elle yaz' : 'Yalnız APK’da'}</span>`;
         return `<section class="ds-grup" data-ds-grup="saat"><button class="ds-satir ay-saat${bagli ? ' bagli' : ''}" data-e="hc">
-          <span class="ay-saat-yazi"><b>${telefon ? 'Telefonunun adımı' : bagli ? 'Saatin' : 'Saatini bağla'}</b>
+          <span class="ay-saat-yazi"><b>${telefon ? 'Telefonunun adımı' : bagli ? 'Saatin' : iphoneWeb() ? 'Apple Sağlık' : 'Saatini bağla'}</b>
             <span>${bagli ? (son ? `Son eşitleme ${esitlemeSaati(son)}` : 'İlk veri bekleniyor') : 'Uyku, adım, nabız'}</span>${durum}<span class="gizli-metin">Health Connect, akıllı saat, tartı</span></span>
           ${saatCiz(v, { boy: 168, telefon })}</button></section>`;
       })()}
@@ -177,7 +177,7 @@ export function render(kok) {
         ${satir('profil', 'profil', 'Profil ve hedefler', AKTIVITE.find((a) => a.v === p.aktivite)?.ad || '')}
         ${satir('program', 'baslangic', 'Başlangıç programı', programOzet(s))}`)}
       ${grup('Hatırlatmalar', `
-        ${satir('ortak', 'ortak', 'Hesap verme ortağı', s.profil.ortak?.acik ? `Haftalık özet${s.profil.ortak.ad ? ': ' + esc(s.profil.ortak.ad) : ''}` : '', s.profil.ortak?.acik ? 'Açık' : 'Kapalı')}`, '', karo('hatirlatma', 'zil', 'Hatırlatmalar', bildirimDestegi() ? `${acikHatirlatma}<small>/ ${HATIRLATMALAR.length} açık</small>` : 'Yalnız APK’da', '', gunCizgisi(hatirlatmaAyarlari()), 'ay-genis ay-hat'))}
+        ${satir('ortak', 'ortak', 'Hesap verme ortağı', s.profil.ortak?.acik ? `Haftalık özet${s.profil.ortak.ad ? ': ' + esc(s.profil.ortak.ad) : ''}` : '', s.profil.ortak?.acik ? 'Açık' : 'Kapalı')}`, '', karo('hatirlatma', 'zil', 'Hatırlatmalar', bildirimDestegi() ? `${acikHatirlatma}<small>/ ${HATIRLATMALAR.length} açık</small>` : iphoneWeb() ? 'Takvim’inden gelir' : 'Yalnız APK’da', '', gunCizgisi(hatirlatmaAyarlari()), 'ay-genis ay-hat'))}
       <section class="ds-grup" data-ds-grup="gorunum"><p class="ds-baslik">Görünüm</p><div class="kart ds-kart"><div class="liste">
         <div class="ds-satir ay-temalar" role="radiogroup" aria-label="Tema"><span class="gizli-metin">Tema</span>${TEMALAR.map((x) => `<button type="button" role="radio" aria-checked="${x.id === tema}" data-tema-sec="${x.id}"><span class="ay-tel ${x.id}" aria-hidden="true"><i></i><i></i><i></i></span>${x.ad}</button>`).join('')}</div>
         <button class="liste-ogesi ds-satir" data-e="gorunum"><img class="ay-simge" src="${simgeYolu(p.simge, 'android-yuvarlak.png')}" alt="" width="36" height="36"><span class="esnek"><b>Uygulama simgesi</b></span><span class="ds-deger">${SIMGELER.find((x) => x.id === simgeId(p.simge)).ad}</span>${ikon('sag', 'k')}</button>

@@ -812,7 +812,7 @@ const GOREV_SIMGE = {
 };
 export function gorevSimgesi(g) {
   const tur = (x) => (x?.startsWith('kart:') ? 'kartlar' : x?.startsWith('tanis:') ? 'yardim' : GOREV_SIMGE[x]);
-  return tur(g?.eylem) || tur(g?.kontrol) || 'program';
+  return tur(g?.eylem) || tur(g?.kontrol) || 'baslangic';
 }
 
 // Günün madalyası (22 Aralık, kullanıcı: "hepsi bitince"yi baştan): altın tırtıklı kenar, lacivert mine, ortada ayın günü;
