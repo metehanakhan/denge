@@ -325,25 +325,14 @@ test('C41: Hakkında sürümü tek kaynaktan (js/surum.js SURUM); kodda başka s
 });
 
 // ---------- Alt sayfalar ----------
-// Ö TUR 1: Hareketler sayfası açılır kartlar; görsel gerçekçi manken (iki poz üst üste), adımlar ve ağrı alternatifi
-test('C42 (Ö TUR 1): Hareketler açılır kartlar; özette küçük görsel, ad ve tekrar; içinde iki pozlu görsel üstte', () => {
+// 1.20.2 spor anlatımı (kullanıcı, 22 Aralık: "evde antrenör"): kartların yerine görselli satırlar ve hareket sayfası
+test('C42/C43 (spor anlatımı): hareketler görselli satır; dokununca adımlar, kaslar, sık hatalar ve ağrı seçeneği olan sayfa', () => {
   const h = islev('js/antrenmanEkran.js', 'hareketKartlariAc');
-  assert.match(h, /<details class="hr-kart" data-hareket-karti\$\{i === 0 \? ' open' : ''\}>\s*<summary><img class="hr-kucuk"/);
-  assert.match(h, /<div class="hr-ic">\s*\$\{cizim\(h\.id, 'hr-buyuk'\)\}/);
-  assert.match(kural('.hr-kart > summary::-webkit-details-marker'), /display:\s*none/);
-  assert.match(kural('.hr-kart[open] .hr-ok'), /rotate\(-90deg\)/);
-  // Kullanıcı (7 Aralık): iki poz soldurulunca "iç içe geçmiş" görünüyordu; ilk kare + 7 karelik film şeridi (steps)
-  assert.match(oku('js/antrenmanEkran.js'), /<img class="hr-a" src="\$\{hareketYolu\(id, 'a'\)\}"[^>]*>\s*<span class="hr-film" style="background-image:url\('\$\{hareketYolu\(id\)\}'\)"/);
-  assert.match(kural('.hr-film'), /animation:\s*hr-film [\d.]+s step-end infinite/);
-  assert.match(kural('.hr-film'), /background-size:\s*700% 100%/);
-  assert.match(kural('.hr-foto .hr-a'), /visibility:\s*hidden/, 'ilk kare şeridin altından sızmaz');
-});
-
-test('C43: "Nasıl yapılır?" satırında tarayıcının ▶ işareti yok, uygulamanın ok simgesi var', () => {
-  assert.match(oku('js/antrenmanEkran.js'), /<summary><span>Nasıl yapılır\? Ağrı varsa<\/span>\$\{ikon\('sag', 'k tk-ok'\)\}<\/summary>/);
-  assert.match(kural('.teknik-kutu summary'), /list-style:\s*none/);
-  assert.match(kural('.teknik-kutu summary::-webkit-details-marker'), /display:\s*none/);
-  assert.match(kural('.teknik-kutu[open] .tk-ok'), /rotate\(-90deg\)/);
+  assert.match(h, /<button type="button" class="sp-satir" data-hareket-karti="\$\{h\.id\}"><img src="\$\{klipYolu\(`\$\{h\.id\}-b`, 'webp'\)\}"/);
+  assert.match(h, /return hareketDetayAc\(/);
+  const d = oku('js/antrenmanEkran.js');
+  for (const b of ['Adım adım', 'Çalışan kaslar', 'Sık yapılan hatalar', 'Ağrın olursa']) assert.ok(d.includes(`<h4>${b}</h4>`), b);
+  assert.match(kural('.an-kare video'), /object-fit:\s*cover/);
 });
 
 test('C44: haftanın özetinde "Kayıt 7/7 gün" altında 7 nokta', () => {

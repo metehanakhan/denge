@@ -2,7 +2,7 @@
 // Yeni sürüm yayınlarken SURUM'u artır.
 // Manken şeritleri (img/manken/*.webp, ~250 KB) önceden indirilmez: yalnızca gereken 2 varyant, ilk görüntülemede
 // aşağıdaki fetch işleyicisiyle önbelleğe girer (çevrimdışıyken de açılır). Yemek fotoğrafları (img/yemek/) da öyle:
-// zeminler önceden, her yemeğin fotoğrafı ilk açılışta. Ev kuvvet programının hareket görselleri (img/hareket/) de öyle.
+// zeminler önceden, her yemeğin fotoğrafı ilk açılışta. Spor klipleri (medya/hareket/) de öyle: ilk izlemede iner, sonra internetsiz.
 const SURUM = 'denge-v1.20.2';
 const DOSYALAR = [
   './',
@@ -77,6 +77,11 @@ const DOSYALAR = [
   './js/tarifEkran.js',
   './js/antrenman.js',
   './js/antrenmanEkran.js',
+  './js/antrenmanOturum.js',
+  './js/hareketOynat.js', './js/hareketYer.js',
+  './js/hareketAnlatim.js',
+  './js/antrenmanKutuphane.js',
+  './js/sporEkran.js',
   './js/saglik.js',
   './js/saglikEkran.js',
   './js/foto.js',
@@ -217,6 +222,7 @@ self.addEventListener('activate', (e) => {
       .then((anahtarlar) => Promise.all(anahtarlar.filter((k) => k.startsWith('denge-') && k !== SURUM).map((k) => caches.delete(k))))
       // 1202/gorsel: çıkarılan ürün fotoğrafları (img/urun/<barkod>.webp, secim/) telefondaki kalıcı önbellekte de kalmasın
       .then(() => caches.open(YEMEK)).then((c) => c.keys().then((l) => Promise.all(l.filter((r) => /\/img\/urun\/(?!tur\/)/.test(r.url)).map((r) => c.delete(r))))).catch(() => {})
+      .then(() => caches.open(MEDYA)).then((c) => c.keys().then((l) => Promise.all(l.filter((r) => r.url.includes('/medya/hareket/') && new URL(r.url).search !== HAREKET).map((r) => c.delete(r))))).catch(() => {})
       .then(() => self.clients.claim()),
   );
 });
@@ -225,6 +231,8 @@ self.addEventListener('activate', (e) => {
 // Sıra 17: gövde ölçülerinin klipleri de (medya/beden/<ölçü>-<tema>…, toplam ~6 MB) DOSYALAR'da değil; ilk yükü
 // şişirmez, her bölgenin klibi o bölge ilk açıldığında iner ve sonra internetsiz oynar.
 const MEDYA = 'kiloa-medya-1';
+// Spor klipleri değişince artar (js/hareketOynat.js MEDYA_SURUM ile aynı): telefondaki eskiler silinir, yenisi ilk izlemede iner
+const HAREKET = '?v=1';
 // 1.16.3: yemek fotoğrafları da kalıcı önbellekte (js/yemekOnbellek.js); önce önbellek, arka planda yenilenir (aynı adla
 // değişen fotoğraf bir sonraki açılışta gelir). Sürüm güncellemesinde silinmez.
 const YEMEK = 'kiloa-yemek-1';

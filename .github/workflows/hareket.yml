@@ -1,0 +1,71 @@
+# Ev antrenmanı kliplerini üretir (Blender bpy, işlemci). Yalnız claude/spor-** dallarında, is.json değişince. Yayın yapmaz;
+# sonuç cekim/<dal>-klip dalına yazılır (her koşuda baştan), kod dallarına ve main'e dokunmaz.
+name: Hareket klipleri
+
+on:
+  push:
+    branches: ['claude/spor-**']
+    paths: ['tools/hareket/is.json']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hareket-${{ github.sha }}
+
+jobs:
+  matris:
+    runs-on: ubuntu-latest
+    outputs:
+      matris: ${{ steps.m.outputs.matris }}
+      ekle: ${{ steps.m.outputs.ekle }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: tools/hareket }
+      - id: m
+        run: python3 tools/hareket/matris.py >> "$GITHUB_OUTPUT"
+  kare:
+    needs: matris
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.matris.outputs.matris) }}
+    name: ${{ matrix.ad }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: tools/hareket }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - run: |
+          pip install -q bpy==5.3.1 pillow
+          sudo apt-get install -y -q libxi6 libxkbcommon0 libsm6 libgl1 libxrender1 >/dev/null || true
+          tools/hareket/indir.sh "$HOME/rocketbox"
+          ROCKETBOX="$HOME/rocketbox" python3 tools/hareket/uret.py ${{ matrix.arg }} kare > cikti.txt 2>&1 || (tail -40 cikti.txt; exit 1)
+          grep -E "ÖZET|TEKİL|SIĞDIR" cikti.txt; ls kare | wc -l
+      - uses: actions/upload-artifact@v4
+        with: { name: '${{ matrix.ad }}', path: kare, retention-days: 7 }
+  yaz:
+    needs: [matris, kare]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: tools/hareket }
+      - uses: actions/download-artifact@v4
+        with: { path: yeni }
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          sudo apt-get install -y -q ffmpeg python3-pil >/dev/null
+          K=""; for r in ${{ needs.matris.outputs.ekle }}; do gh run download "$r" -R "$GITHUB_REPOSITORY" -D "eski/$r"; K="$K eski/$r"; done
+          mkdir -p cikti; python3 tools/hareket/paketle.py cikti yeni $K > ozet.txt || echo "EKSİK VAR" >> ozet.txt
+          cat ozet.txt; mv ozet.txt cikti/; du -sh cikti
+          D="cekim/${GITHUB_REF_NAME#claude/}-klip"; U="https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY"
+          cd cikti && git init -q -b cekim
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Hareket klipleri: $GITHUB_SHA"
+          git push -q -f "$U" "HEAD:refs/heads/$D"

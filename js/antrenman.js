@@ -5,7 +5,7 @@
 import { store, anahtar, gunEkle, gunFarki } from './store.js';
 import { programAdimHedefi } from './calc.js';
 
-// Hareket görselleri: img/hareket/<cins>-<id>-<a|b>.webp (tools/manken/hareket.py; 3B manken, iki poz).
+// Hareket klipleri ve görselleri: medya/hareket/<cins>-<id>… (tools/hareket/; js/hareketOynat.js klipYolu).
 
 export const HAREKETLER_K = {
   'duvar-sinav': { ad: 'Duvar şınavı', tur: 'tekrar', kas: 'Göğüs, omuz, kol',
@@ -29,7 +29,7 @@ export const HAREKETLER_K = {
   'basamak': { ad: 'Basamak çıkma', tur: 'tekrar', kas: 'Bacak, kalça, kondisyon', ciftTaraf: true,
     teknik: ['Merdivenin ilk basamağının önünde dur; tırabzana tutun.', 'Bir ayakla basamağa çık, diğerini yanına getir, aynı sırayla in.', 'Her bacakla ayrı say; düzenli ve kontrollü yap.'],
     agri: { diz: 'Dizinde ağrı varsa daha alçak bir basamak kullan ya da yerinde dizlerini sırayla kaldırarak yürü.' } },
-  'superman': { ad: 'Yüzüstü süperman', tur: 'tekrar', kas: 'Sırt, kalça',
+  'superman': { ad: 'Yüzüstü süperman', tur: 'tekrar', kas: 'Bel, kalça',
     teknik: ['Yüzüstü yat, kollar öne uzanmış, alnın havlunun üstünde.', 'Sağ kol ve sol bacağı birlikte birkaç santim kaldır, 2 saniye tut.', 'İndir ve diğer çaprazla tekrarla.'],
     agri: { bel: 'Belinde ağrı varsa yalnızca kolları ya da yalnızca bacakları kaldır; ya da dört ayak üstünde kuş-köpek hareketi yap.' } },
 };
@@ -85,7 +85,13 @@ export function haftaninAntrenmani(a = anahtar(), s = store.get()) {
   return (s.antrenman?.gecmis || []).filter((x) => x.t >= blokBas && x.t <= a).length;
 }
 
-export const antrenmanYapildi = (a, s = store.get()) => (s.antrenman?.gecmis || []).some((x) => x.t === a);
+// Hazır antrenmanlar (antrenmanKutuphane.js) ayrı listede: antrenman.ek [{ t, id, sure, kuvvet?, hareketler }]. Programın
+// geçmişi ve haftalık sayısı değişmez; kuvvet türünde ve en az 15 dk ise o günün kuvvet görevi tamam sayılır.
+export const EK_KUVVET_DK = 15;
+export const antrenmanYapildi = (a, s = store.get()) => (s.antrenman?.gecmis || []).some((x) => x.t === a) || (s.antrenman?.ek || []).some((x) => x.t === a && x.kuvvet && x.sure >= EK_KUVVET_DK);
+export function ekAntrenmanKaydet(kayit) {
+  store.guncelle((s) => { s.antrenman ??= { baslangic: null, gecmis: [] }; s.antrenman.ek = [...(s.antrenman.ek || []), kayit]; });
+}
 
 export function antrenmanKaydet(kayit) {
   store.guncelle((s) => {

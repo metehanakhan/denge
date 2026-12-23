@@ -85,3 +85,20 @@ Paketli marka ürünlerinin 100 g/ml başına besin değerleri, içindekiler ve 
 ## Çıkarılan görseller (22 Aralık 2026)
 
 Market ve marka sitelerinden alınmış ürün fotoğrafları yeniden yayın izni olmadığı için, Open Food Facts ambalaj fotoğrafları (CC BY-SA 3.0) ise tek tip görünüm kararıyla uygulamadan çıkarıldı. Bu fotoğrafları indiren ya da seçen araçlar (`tools/urun-gorsel-market.py`, `tools/urun-secim.py`, `tools/urun-gorsel-bul.py --uygula`) artık kararı yazıp durur.
+
+## Spor hareketlerinin antrenörleri: Microsoft Rocketbox (MIT)
+
+`medya/hareket/` altındaki klipler ve durağan kareler Microsoft Rocketbox karakterleriyle (`Sports_Female_02`, `Sports_Male_04`) Blender'da üretildi. Hareketler, kas çizimi, oda, sandalye, lastik ve step bizim yazdığımız kodla kurulur (`tools/hareket/uret.py`).
+
+- **Kaynak:** Microsoft Rocketbox Avatar Library, https://github.com/microsoft/Microsoft-Rocketbox
+- **Lisans:** MIT. Ticari kullanım, değiştirme ve uygulama içinde dağıtma serbest; telif ve izin yazısı korunur: "Copyright (c) 2020 Microsoft"
+- Karakter dosyaları depoya girmez; `tools/hareket/indir.sh` kaynağından çeker. Üretim aracı Blender (GPL) yalnız araçtır, çıktıları lisansından etkilenmez.
+
+## Kas haritası: BodyParts3D (CC BY 4.0)
+
+Antrenman ekranındaki kas haritaları (`medya/hareket/*-harita.webp`) BodyParts3D'nin kas modellerinden üretildi.
+
+- **Atıf:** BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International.
+- **Lisans sayfası:** https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html (22 Aralık 2026'da okundu). Ticari kullanım, değiştirme ve dağıtma serbest; atıf gerekir.
+- **Yaptığımız değişiklikler:** ağlar sadeleştirildi, kadın ve erkek antrenörün bedenine oturtuldu, yeniden renklendirildi (`tools/hareket/anatomi.py`, `harita.py`).
+- Dosyalar GitHub'daki bir kopyadan çekilir (`tools/hareket/anatomi_indir.sh`). O kopyada eski lisans yazısı (CC BY-SA 2.1 Japonya) durur; hak sahibinin güncel sayfası CC BY 4.0 der. Model dosyaları depoya girmez.
