@@ -63,7 +63,12 @@ const SAHNE = {
 };
 const ac = async (boy, tema, yazi) => { const [g, y] = boy.split('x').map(Number); await boyut(g, y, 2, true); await git('/?hazirla#/daha'); await profilYukle(js, 'demo', tema); await git(`/?h=${Math.random()}#/daha`); await bekle(1500); await js(`document.documentElement.style.fontSize = '${16 * yazi}px'; for (const b of document.querySelectorAll('.sayfa [data-kapat]')) b.click(); return 1;`); await bekle(300); };
 const video = arg('video', '');
-if (arg('kutlama', '')) { // --kutlama=k|e [--saniye=1,5,…]: kutlama; saniye verilmezse 30 kare/sn bütün film
+if (arg('kutlama-olc', '')) { // kutlamanın akıcılığı: işlemci 4 kat yavaş, gerçek zamanda
+  await ac('412x915', 'acik', 1); await cdp('Emulation.setCPUThrottlingRate', { rate: +arg('kutlama-olc', 4) });
+  console.log(await js(`${ORTAK} ${BIT('k')} const f = []; let son = 0, dur = false; const say = (t) => { if (son) f.push([t, t - son]); son = t; if (!dur) requestAnimationFrame(say); }; const t0 = performance.now(); await (await import('/js/turkiyeKutlama.js')).kutlamaAc(); const t1 = performance.now(); requestAnimationFrame(say); await bekle(24000); dur = true;
+    const b0 = f[0][0], dl = (n, m) => { const x = f.filter(([t]) => (t - b0) / 1000 >= n && (t - b0) / 1000 < m).map((y) => y[1]).sort((a, b) => a - b); return n + '-' + m + ' sn: orta ' + x[x.length >> 1]?.toFixed(1) + ', yüzde 95 ' + x[Math.floor(x.length * 0.95)]?.toFixed(1) + ', en uzun ' + x.at(-1)?.toFixed(1) + ' ms, ' + x.length + ' kare'; };
+    return 'açılış ' + (t1 - t0).toFixed(0) + ' ms | ' + [[0, 3], [3, 6], [6, 12], [12, 16.5], [16.5, 19], [19, 24]].map((x) => dl(...x)).join(' | ');`));
+} else if (arg('kutlama', '')) { // --kutlama=k|e [--saniye=1,5,…]: kutlama; saniye verilmezse 30 kare/sn bütün film
   const boy = arg('boy', '412x915'), [gn, yk] = boy.split('x').map(Number); await ac(boy, arg('tema', 'acik'), 1); await boyut(gn, yk, 2, true);
   console.log(await js(`${ORTAK} try { store.guncelle((s) => { s.profil.cinsiyet = '${arg('kutlama', '')}'; bitir(s); s.turkiye.t0 = gunEkle(b, -912); for (const p of Object.values((await0b.GEZI_IL))) for (const y of p.yerler) s.turkiye.gezi[y] = b; s.turkiye.varis = null; }); await E.stilYukle(); const q = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; window.__k = await (await import('/js/turkiyeKutlama.js')).kutlamaAc(); window.requestAnimationFrame = q; window.__k.el.classList.add('acik'); return 'ok'; } catch (e) { return String(e?.stack || e); }`));
   await bekle(900); const sn = arg('saniye', ''), l = sn ? sn.split(',').map(Number) : Array.from({ length: Math.round(23.6 * 30) }, (_, i) => i / 30).slice(+arg('bas', 0), +arg('bit', 9999)), b0 = sn ? 0 : +arg('bas', 0);
