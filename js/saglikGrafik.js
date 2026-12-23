@@ -31,11 +31,11 @@ export function yumusak(p) {
 const gunParcalari = (l, y) => { const o = []; let once = -2; l.forEach((d, i) => { if (!Number.isFinite(d)) return; if (once !== i - 1) o.push([]); o.at(-1).push([((i + 0.5) / l.length) * 100, y(d)]); once = i; }); return o; };
 let sira = 0;
 // parca: [[x, y]] listeleri (100'lük alan). Tek başına kalan ölçüm çizgi olmaz, noktası durur
-function cizgiHtml(parca, { duz = false, sinif = 'sgr-yol' } = {}) {
+function cizgiHtml(parca, { duz = false, sinif = 'sgr-yol', renk = null } = {}) { // renk: [[yükseklik %, sınıf]] çizginin yüksekliğe göre rengi
   const l = parca.filter((x) => x.length > 1); if (!l.length) return '';
   const no = ++sira, yollar = l.map((x) => (duz ? `M${x.map(([a, b]) => `${a.toFixed(2)} ${b.toFixed(2)}`).join('L')}` : yumusak(x)));
-  return `<svg class="${sinif}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sg${no}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sgr-d1"/><stop offset="1" class="sgr-d2"/></linearGradient></defs>
-    ${l.map((x, i) => `<path class="sgr-dolgu" fill="url(#sg${no})" d="${yollar[i]}L${x.at(-1)[0].toFixed(2)} 100L${x[0][0].toFixed(2)} 100Z"/>`).join('')}<path class="sgr-hat" d="${yollar.join('')}"/></svg>`;
+  return `<svg class="${sinif}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sg${no}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sgr-d1"/><stop offset="1" class="sgr-d2"/></linearGradient>${renk ? `<linearGradient id="sh${no}" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="0">${renk.map(([y, c]) => `<stop offset="${kis(y, 0, 100).toFixed(1)}%" class="${c}"/>`).join('')}</linearGradient>` : ''}</defs>
+    ${l.map((x, i) => `<path class="sgr-dolgu" fill="url(#sg${no})" d="${yollar[i]}L${x.at(-1)[0].toFixed(2)} 100L${x[0][0].toFixed(2)} 100Z"/>`).join('')}<path class="sgr-hat"${renk ? ` style="stroke:url(#sh${no})"` : ''} d="${yollar.join('')}"/></svg>`;
 }
 /**
  * tur: 'sutun' (sıfırdan toplam), 'aralik' (günün en düşüğü ve en yükseği, ort verilirse ortasında çizgi), 'nokta' (günde tek ölçüm:
@@ -90,12 +90,19 @@ export function seriParcalari(l) {
 }
 const SAATLER = ['00', '06', '12', '18', '24'];
 /** Günün gerçek ölçümleri: ince çizgi, altında solan dolgu, sürüklenen imleç (seriGez). Ölçüm olmayan saat boştur */
-export function saatGrafik({ l, eks, secili = null, ad = '', yukseklik = 200 }) {
+export function saatGrafik({ l, eks, secili = null, ad = '', yukseklik = 200, sinir = null, zirve = null, serit = [] }) { // sinir: tempo sınırları (çizgi rengi); serit: [{ bas, son, tur, simge, ad }]
   const y = (v) => kis(((v - eks.alt) / (eks.ust - eks.alt)) * 100, 0, 100), x = (d) => (d / 1440) * 100, p = seriParcalari(l), im = l.find((q) => q[0] === secili);
+  const g = 7, renk = sinir ? [[y(sinir[0]) - g, 'tp-s'], [y(sinir[0]) + g, 'tp-h'], [Math.max(y(sinir[0]) + g, y(sinir[1]) - g), 'tp-h'], [y(sinir[1]) + g, 'tp-o'], [Math.max(y(sinir[1]) + g, y(sinir[2]) - g), 'tp-o'], [y(sinir[2]) + g, 'tp-y']] : null;
   return `<div class="sgr saatli" style="--y:${yukseklik}px"><div class="sgr-alan" data-sgr-seri tabindex="0" role="slider" aria-label="${esc(ad)}" aria-valuemin="0" aria-valuemax="1440" aria-valuenow="${secili ?? 0}" aria-valuetext="${im ? `${saatYaz(im[0])}, ${im[1]}` : ''}">${eks.cizgi.map((v) => `<span class="sgr-cizgi" style="bottom:${y(v).toFixed(2)}%"><em>${v}</em></span>`).join('')}
-    ${cizgiHtml(p.map((q) => q.map(([d, v]) => [x(d), 100 - y(v)])), { duz: true })}${p.filter((q) => q.length === 1).map(([[d, v]]) => `<span class="sgr-tek" style="left:${x(d).toFixed(2)}%;bottom:${y(v).toFixed(2)}%"></span>`).join('')}
+    ${cizgiHtml(p.map((q) => q.map(([d, v]) => [x(d), 100 - y(v)])), { duz: true, renk })}${zirve ? `<span class="sgr-zirve${x(zirve.an) > 72 ? ' sag' : x(zirve.an) < 20 ? ' sol' : ''}" style="left:${x(zirve.an).toFixed(2)}%;bottom:${y(zirve.v).toFixed(2)}%"><b>${zirve.v}</b><em>${saatYaz(zirve.an)}</em></span>` : ''}${p.filter((q) => q.length === 1).map(([[d, v]]) => `<span class="sgr-tek" style="left:${x(d).toFixed(2)}%;bottom:${y(v).toFixed(2)}%"></span>`).join('')}
     ${im ? `<span class="sgr-imlec" style="left:${x(im[0]).toFixed(2)}%"><b style="bottom:${y(im[1]).toFixed(2)}%"></b></span>` : ''}</div>
+    ${serit.length ? `<div class="sgr-serit" aria-hidden="true">${serit.map((q) => `<i class="${q.tur}" style="left:${x(q.bas).toFixed(2)}%;width:${Math.max(1.5, x(q.son) - x(q.bas)).toFixed(2)}%"><span>${q.simge}</span></i>`).join('')}</div>` : ''}
     <div class="sgr-saatler" aria-hidden="true">${SAATLER.map((h) => `<span>${h}</span>`).join('')}</div></div>`;
+}
+/** Haftalık ortalamaların küçük gidişi: v değerler, hafta kaç hafta önce olduğu; ilk ve son nokta işaretli */
+export function gidisCizgi(v, hafta) {
+  const a = Math.min(...v), u = Math.max(...v), pay = Math.max((u - a) * .25, Math.abs(u) * .02, .1), n = hafta[0] || 1, y = (d) => 100 - ((d - a + pay) / (u - a + 2 * pay)) * 100, p = v.map((d, i) => [((n - hafta[i]) / n) * 100, y(d)]);
+  return `<div class="ek-cizgi" aria-hidden="true">${cizgiHtml([p])}${[p[0], p.at(-1)].map((q, i) => `<b class="${i ? 'son' : ''}" style="left:${q[0].toFixed(1)}%;bottom:${(100 - q[1]).toFixed(1)}%"></b>`).join('')}</div>`;
 }
 export const saatYaz = (d) => `${String(Math.floor(d / 60)).padStart(2, '0')}.${String(d % 60).padStart(2, '0')}`;
 /** Gün içi grafikte parmak ve ok tuşları: sec([dakika, değer]) en yakın ölçümle çağrılır; grafik baştan çizilmez */

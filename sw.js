@@ -124,6 +124,7 @@ const DOSYALAR = [
   './js/saglikGrafik.js',
   './js/uykuGrafik.js',
   './js/uykuOneri.js',
+  './js/olcuEk.js',
   './js/saglikPano.js',
   './js/uykuEkran.js',
   './js/olcuEkran.js',

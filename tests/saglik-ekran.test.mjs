@@ -92,7 +92,19 @@ test('gün içi nabız: 5 dakikalık ortalamalar, en çok ölçümü olan kaynak
   const o = (sa, dk, value, sourceId = 'com.huawei.health') => ({ startDate: new Date(`${b}T${String(sa).padStart(2, '0')}:${String(dk).padStart(2, '0')}:00`).toISOString(), value, sourceId });
   const c = hv.seriYaz([o(8, 0, 60), o(8, 3, 64), o(8, 6, 70), o(12, 0, 90), o(8, 1, 200, 'baska.uygulama'), o(9, 0, 999)], b); assert.equal(c, '96:62 70|144:90');
   assert.deepEqual(hv.seriOku(c), [[480, 62], [485, 70], [720, 90]]); assert.deepEqual(seriParcalari(hv.seriOku(c)).map((x) => x.length), [2, 1]);
-  const s = {}; hv.seriBirlestir(s, { [b]: [o(8, 0, 60)], [gunEkle(b, -1)]: [] }, b); assert.equal(s.hcGunluk.kalpSeri[b].s, '96:60'); assert.ok(!s.hcGunluk.kalpSeri[b].tam && s.hcGunluk.kalpSeri[gunEkle(b, -1)].tam);
+  const s = {}; hv.seriBirlestir(s, { [b]: [o(8, 0, 60)], [gunEkle(b, -1)]: [] }, b); assert.equal(s.hcGunluk.kalpSeri[b].s, '96:60'); assert.deepEqual(s.hcGunluk.kalpSeri[b].z, [480, 60]); assert.ok(!s.hcGunluk.kalpSeri[b].tam && s.hcGunluk.kalpSeri[gunEkle(b, -1)].tam);
   assert.deepEqual(hv.seriGunleri(s, sonGunler(b, 7)), [b, gunEkle(b, -2), gunEkle(b, -3)]);
   assert.match(yumusak([[0, 10], [10, 20], [20, 20]]), /^M0 10C[^C]* 10 20C[^C]* 20 20$/); const g = saatGrafik({ l: hv.seriOku(c), eks: { alt: 40, ust: 160, cizgi: [40, 160] }, secili: 720, ad: 'Nabız' }); assert.match(g, /sgr-imlec/); assert.match(g, /12\.00, 90/); assert.ok(!/NaN|undefined/.test(g));
+});
+test('ölçü sayfasının alt kartları: yeterli kayıt yoksa çıkmaz, sayılar ekrandakiyle tutar, tempo dakikası ölçümden', async () => {
+  const E = await import('../js/olcuEk.js'), { OLCU } = await import('../js/olcuEkran.js'), hv = await import('../js/hcVeri.js'), { yuzde } = await import('../js/uykuGrafik.js');
+  const l = (n, f) => Array.from({ length: n }, (_, i) => ({ t: gunEkle(b, i - n + 1), deger: f(n - 1 - i) })), s = { profil: { yas: 40 }, saglikVeri: { nabiz: [], uyku: [] } };
+  assert.ok(!/section/.test(E.olcuKartlari(s, 'nabiz', OLCU.nabiz, l(5, () => 64), b))); assert.equal(E.haftaKiyas(l(9, () => 64), b), null);
+  const h = E.olcuKartlari(s, 'nabiz', OLCU.nabiz, l(40, (g) => (g < 7 ? 64.4 : 66.6)), b); assert.match(h, /geçen haftadan 3 atım düşük/); assert.match(h, /−3 atım[\s\S]*67 atım, şimdi 64 atım/); assert.ok(!/NaN|undefined/.test(h));
+  assert.match(E.olcuKartlari(s, 'nabiz', OLCU.nabiz, l(40, () => 65), b), /aynı düzeyde[\s\S]*Değişmedi/);
+  assert.deepEqual(E.tempo([[0, 60], [10, 80], [20, 100], [30, 140], [200, 60]], [75, 90, 126]), [15, 10, 10, 5], 'ölçümsüz aralık sayılmaz');
+  const z = { ...s, gunler: { [b]: { hareket: [{ saat: '18:50', dk: 45, ad: 'Yürüyüş (tempolu)', tip: 'yuruyus' }, { dk: 30 }] } }, hcGunluk: { kalp: [], kalpSeri: { [b]: { z: [1152, 121] } } } }; assert.match(E.nabizGunKartlari(z, [[1150, 117], [1155, 90]], b, 74).mebran, /En yüksek 121, 19\.12 yürüyüşünde/);
+  assert.deepEqual(E.uykuAnlari({ saglikVeri: { uyku: [{ t: b, yatis: '23:15', kalkis: '06:07' }, { t: gunEkle(b, 1), yatis: '23:30', kalkis: '07:00' }] } }, b), [[0, 367], [1410, 1440]]);
+  assert.equal(E.uykuKiyas(l(20, () => 64), l(20, () => 8).map((x) => ({ t: x.t, saat: 8 })), b), null, 'kısa gece yoksa kıyas yok');
+  assert.equal(yuzde([18, 79, 211, 104]).reduce((a, x) => a + x, 0), 100); assert.deepEqual(hv.seriZirve([{ startDate: `${b}T10:00:00`, value: 90, sourceId: 'a' }, { startDate: `${b}T11:07:00`, value: 121, sourceId: 'a' }, { startDate: `${b}T12:00:00`, value: 190, sourceId: 'z' }], b), [667, 121]);
 });

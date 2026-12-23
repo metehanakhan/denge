@@ -76,10 +76,13 @@ export function hipnoGez(kok, gece, oku) {
   kok.addEventListener('pointermove', (e) => { if (e.target.closest?.('[data-hg-gez]') && (e.pointerType === 'mouse' || e.buttons)) yer(e); });
   for (const t of ['pointerup', 'pointercancel', 'pointerout']) kok.addEventListener(t, (e) => { if (e.target.closest?.('[data-hg-gez]')) birak(); });
 }
+/** Saf: toplamı tam 100 olan yüzdeler (kalan en büyük kesirliye eklenir) */
+export function yuzde(l) { const t = l.reduce((a, x) => a + x, 0) || 1, h = l.map((x) => (x / t) * 100), o = h.map(Math.floor); let k = 100 - o.reduce((a, x) => a + x, 0); for (const i of h.map((x, i) => [x - o[i], i]).sort((a, b) => b[0] - a[0]).map((x) => x[1])) if (k-- > 0) o[i]++; return o; }
 /** Saf: evre satırları; grafikteki sırayla ad, süre, pay ve ince çubuk (uyanma sayısı Uyanık satırında) */
 export function evreSatirlari(u, sureYaz) {
   const l = evreSureleri(u), top = l.reduce((a, x) => a + x.dk, 0) || 1, uyanma = evreParcalari(u.evre?.c).filter((p) => p.k === 'u').length;
-  return l.length ? `<dl class="uy-evreler">${['u', 'r', 'h', 'd', 'x'].map((k) => l.find((x) => x.k === k)).filter(Boolean).map((x) => `<div class="uy-${x.k}"><dt>${x.ad}${x.k === 'u' && uyanma ? `<small>${uyanma} kez</small>` : ''}</dt><dd><b>${sureYaz(x.dk)}</b><em>%${Math.round((x.dk / top) * 100)}</em></dd><i aria-hidden="true"><u style="width:${((x.dk / top) * 100).toFixed(1)}%"></u></i></div>`).join('')}</dl>` : '';
+  const s = ['u', 'r', 'h', 'd', 'x'].map((k) => l.find((x) => x.k === k)).filter(Boolean), pay = yuzde(s.map((x) => x.dk));
+  return l.length ? `<dl class="uy-evreler">${s.map((x, i) => `<div class="uy-${x.k}"><dt>${x.ad}${x.k === 'u' && uyanma ? `<small>${uyanma} kez</small>` : ''}</dt><dd><b>${sureYaz(x.dk)}</b><em>%${pay[i]}</em></dd><i aria-hidden="true"><u style="width:${((x.dk / top) * 100).toFixed(1)}%"></u></i></div>`).join('')}</dl>` : '';
 }
 /** Evre süreleri: [{ k, ad, dk, oran }] (oran: uyku içindeki pay; uyanık ayrı) */
 export function evreSureleri(u) {

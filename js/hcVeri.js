@@ -396,9 +396,15 @@ export function seriYaz(ornekler, t) {
   return c;
 }
 /** gunler: { t: ham ölçümler }. tam: gün bitmişken okundu, yeniden okunmaz */
+/** Saf: günün en yüksek tek ölçümü [dakika, atım] (seriyle aynı uygulamadan; dilim ortalaması zirveyi düşürür) */
+export function seriZirve(ornekler, t) {
+  const n = {}, l = (ornekler || []).filter((x) => !kendiKaydimiz(x) && x.value >= 25 && x.value <= 240 && gunAnahtari(new Date(x.startDate)) === t); for (const x of l) { const k = x.sourceId || x.sourceName || '?'; n[k] = (n[k] || 0) + 1; }
+  const en = Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0], z = l.filter((x) => (x.sourceId || x.sourceName || '?') === en).reduce((a, x) => (!a || x.value > a.value ? x : a), null); if (!z) return null;
+  const d = new Date(z.startDate); return [d.getHours() * 60 + d.getMinutes(), Math.round(z.value)];
+}
 export function seriBirlestir(s, gunler, bugun) {
   let n = 0; const k = ((s.hcGunluk ??= {}).kalpSeri ??= {});
-  for (const [t, l] of Object.entries(gunler)) { const c = seriYaz(l, t), eski = k[t]; if (!c && t !== bugun) { k[t] = { s: eski?.s || '', tam: true }; continue; } if (!c) continue; if (eski?.s !== c) n++; k[t] = { s: c, ...(t < bugun ? { tam: true } : {}) }; }
+  for (const [t, l] of Object.entries(gunler)) { const c = seriYaz(l, t), eski = k[t]; if (!c && t !== bugun) { k[t] = { s: eski?.s || '', tam: true }; continue; } if (!c) continue; if (eski?.s !== c) n++; k[t] = { s: c, z: seriZirve(l, t), ...(t < bugun ? { tam: true } : {}) }; }
   for (const t of Object.keys(k).sort().slice(0, -SERI_GUN)) delete k[t];
   return n;
 }
