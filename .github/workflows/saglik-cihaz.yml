@@ -4,7 +4,7 @@ name: Sağlık (öykünücü)
 on:
   push:
     branches: ['claude/saglik-**']
-    paths: ['tools/saglik-cihaz.mjs', '.github/workflows/saglik-cihaz.yml']
+    paths: ['tools/saglik-cihaz.mjs', 'native/android/adim/**', 'tools/adim-deneme/**', '.github/workflows/saglik-cihaz.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -29,6 +29,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Adım sayımı kuralları
+        run: |
+          mkdir -p /tmp/k && javac -d /tmp/k native/android/adim/AdimSayim.java tools/adim-deneme/AdimSayimDeneme.java
+          java -cp /tmp/k io.github.denge.saglik.AdimSayimDeneme
       - name: Deneme APK'sı
         run: |
           export DENGE_KEYSTORE="$RUNNER_TEMP/denge.keystore" # build.gradle ister; gerçek anahtar kullanılmaz

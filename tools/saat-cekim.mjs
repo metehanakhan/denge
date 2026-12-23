@@ -31,6 +31,7 @@ export const SAHTE = (o = {}) => `
   window.Capacitor = { isNativePlatform: () => true, getPlatform: () => 'android', Plugins: { Health, AyarAc, TelefonAdim, LocalNotifications: { checkPermissions: async () => ({ display: 'granted' }), getPending: async () => ({ notifications: [] }), schedule: async () => ({}), cancel: async () => ({}), addListener: async () => ({ remove() {} }), createChannel: async () => ({}) } } };`;
 const AC = `const { store } = await import('/js/store.js'); store.guncelle((s) => { s.profil.saat = null; delete s.hc; s.saatKur = { nasil: { huawei: true, samsung: true, apple: true } }; delete s.telAdim; delete s.hcGunluk; delete s.hcGosterge; for (const [t, g] of Object.entries(s.gunler)) { if (t < new Date(Date.now() - 6048e5).toISOString().slice(0, 10)) continue; delete g.adim; delete g.adimKaynak; g.hareket = (g.hareket || []).filter((x) => x.kaynak !== 'hc'); } if (s.saglikVeri) { delete s.saglikVeri.uyku; delete s.saglikVeri.nabiz; } });
   const { saatBaglaAc } = await import('/js/saatEkran.js'); saatBaglaAc(); const bas = async (q) => { const x = [...document.querySelectorAll('.sayfa')].at(-1).querySelector(q); if (!x) throw new Error('yok: ' + q); x.click(); await new Promise((r) => setTimeout(r, 450)); }; await new Promise((r) => setTimeout(r, 400));`;
+const ONERI = (rota) => `await bas('[data-kapat]'); await new Promise((r) => setTimeout(r, 500)); store.guncelle((s) => { delete s.telOneri; s.profil.saat = null; for (const g of Object.values(s.gunler)) { g.adim = 0; delete g.adimKaynak; } }); location.hash = '#/${rota}'; await new Promise((r) => setTimeout(r, 1200));`;
 const HUAWEI = `await bas('[data-marka="huawei"]');`, IZIN = `${HUAWEI} await bas('[data-tamam]'); await bas('[data-tamam]');`;
 export const HALLER = [
   ['marka-sec', {}, ''], ['huawei-1', {}, HUAWEI], ['huawei-2-yuklu-degil', { yuklu: false }, `${HUAWEI} await bas('[data-tamam]');`], ['huawei-yollar', {}, `${HUAWEI} await bas('[data-tamam]'); await bas('[data-yollar]');`], ['huawei-healthsync', {}, `${HUAWEI} await bas('[data-tamam]'); await bas('[data-yollar]'); await bas('[data-yol="healthsync"]');`],
@@ -45,6 +46,10 @@ export const HALLER = [
   ['telefon-14', {}, `await bas('[data-telefon]');`], ['telefon-14-bekliyor', { veri: false }, `await bas('[data-telefon]');`], ['telefon-eski', { sdk: 30, hazir: false }, `await bas('[data-telefon]');`],
   ['telefon-izin-red', { sdk: 30, hazir: false, tel: { destek: true, izin: 'denied' } }, `await bas('[data-telefon]');`], ['telefon-yok', { sdk: 28, hazir: false, tel: { destek: false } }, `await bas('[data-telefon]');`],
   ['web', null, HUAWEI],
+  // "Adımını telefonun saysın" önerisi: Bugün, Adım ekranı, kurulumdan sonraki saat sorusu ve başladıktan sonrası
+  ['oneri-bugun', { veri: false }, ONERI('bugun')], ['oneri-adim', { veri: false }, `${ONERI('bugun')} (await import('/js/adimEkran.js')).adimDetayAc(); await new Promise((r) => setTimeout(r, 900));`],
+  ['oneri-saatim-yok', { veri: false }, `${ONERI('bugun')} (await import('/js/tanis.js')).tanisAc('saat'); await new Promise((r) => setTimeout(r, 400)); await bas('[data-tanis-saat="yok"]'); await new Promise((r) => setTimeout(r, 500));`],
+  ['oneri-basladi', { telefonAdimi: true }, `${ONERI('bugun')} (await (await import('/js/telefonAdim.js')).telefonSaysin()); await new Promise((r) => setTimeout(r, 900));`],
   ['baglanti-sayfasi', {}, `${IZIN} await bas('[data-izin]'); await bas('[data-kapat]'); await new Promise((r) => setTimeout(r, 500)); (await import('/js/hcEkran.js')).hcAc(); await new Promise((r) => setTimeout(r, 700));`],
   ['ayarlar-bagli', {}, `${IZIN} await bas('[data-izin]'); await bas('[data-kapat]'); await new Promise((r) => setTimeout(r, 600));`],
 ];

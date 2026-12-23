@@ -145,3 +145,20 @@ test('son değerler: yalnız cihazdan gelen; elle girilen gösterilmez', () => {
   const d = sonDegerler(s);
   assert.deepEqual([d.adim.deger, d.uyku.deger], ['5.000', '7 sa 30 dk']);
 });
+
+test('"Adımını telefonun saysın": seçili saat ve açık veriler silinmez, sayım anı yazılır, öneri bir daha çıkmaz; ret başlatmaz', async () => {
+  const { telOnerilir } = await import('../js/telefonOner.js');
+  temiz(); eklentiler.Health = saglik({ izin: ['steps', 'sleep', 'weight', 'workouts'] }); eklentiler.TelefonAdim = { durum: async () => ({ destek: true, izin: 'granted', sdk: 34 }), baslat: async () => ({ ok: true }), oku: async () => ({ saatler: [] }) };
+  assert.equal(telOnerilir(store.get()), true); assert.equal(telOnerilir(store.get(), T, false), false, 'web ve iPhone: önerilmez');
+  store.guncelle((s) => { s.profil.saat = 'huawei'; s.saatKur = { marka: 'huawei', yol: 'saat' }; });
+  await sb.hcBaglan({ turler: { oku: ['adim', 'uyku'] } });
+  const r = await tel.telefonSaysin(), s = store.get();
+  assert.deepEqual([r.ok, r.yol, s.profil.saat, s.saatKur.marka, s.hc.oku.uyku, !!s.saatKur.telBas], [true, 'hc', 'huawei', 'huawei', true, true]);
+  assert.equal(telOnerilir(s), false);
+  s.gunler[T] = { ...gun(T), adim: 900, adimKaynak: 'hc', adimYer: 'tel' }; assert.match(adimKaynagi(T, s), /^Telefonundan, \d\d[:.]\d\d sonrası$/);
+  temiz(); delete eklentiler.Health; eklentiler.TelefonAdim = { durum: async () => ({ destek: true, izin: 'granted', sdk: 29 }), baslat: async () => ({ ok: true }), oku: async () => ({ saatler: [] }) };
+  const r2 = await tel.telefonSaysin(); assert.deepEqual([r2.ok, r2.yol, store.get().profil.saat, store.get().saatKur.yol], [true, 'tel', 'yok', 'telefon']);
+  temiz(); eklentiler.TelefonAdim = { durum: async () => ({ sdk: 29 }), baslat: async () => ({ ok: false, neden: 'red' }) };
+  assert.equal((await tel.telefonSaysin()).neden, 'red'); assert.ok(!store.get().saatKur?.telBas);
+  store.guncelle((s) => { s.gunler[T] = { ...gun(T), adim: 500, adimKaynak: 'hc' }; }); assert.equal(telOnerilir(store.get()), false, 'adım zaten geliyor');
+});

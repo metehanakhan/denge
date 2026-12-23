@@ -8,7 +8,7 @@ const C = process.argv[2] || 'cihaz', P = 'io.github.denge.saglik', adb = (...a)
 mkdirSync(C, { recursive: true });
 const TUR = ['STEPS', 'SLEEP', 'HEART_RATE', 'DISTANCE', 'FLOORS_CLIMBED', 'RESPIRATORY_RATE', 'VO2_MAX', 'ACTIVE_CALORIES_BURNED', 'OXYGEN_SATURATION', 'RESTING_HEART_RATE'];
 for (const t of [...TUR, 'EXERCISE', 'WEIGHT', 'HEART_RATE_VARIABILITY', 'BODY_FAT', 'BLOOD_PRESSURE']) for (const y of ['READ', 'WRITE']) try { adb('shell', 'pm', 'grant', P, `android.permission.health.${y}_${t}`); } catch { if (y === 'READ') console.log('izin verilemedi:', t); }
-for (const i of ['POST_NOTIFICATIONS']) try { adb('shell', 'pm', 'grant', P, `android.permission.${i}`); } catch { /* yok */ }
+for (const i of ['POST_NOTIFICATIONS', 'ACTIVITY_RECOGNITION']) try { adb('shell', 'pm', 'grant', P, `android.permission.${i}`); } catch { /* yok */ }
 adb('shell', 'monkey', '-p', P, '-c', 'android.intent.category.LAUNCHER', '1'); await bekle(9000);
 const pid = adb('shell', 'pidof', P).trim().split(' ')[0];
 adb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${pid}`);
@@ -18,11 +18,16 @@ const ws = new WebSocket(hedef.webSocketDebuggerUrl); await new Promise((r) => w
 let no = 0; const bekleyen = new Map(), hatalar = [];
 ws.addEventListener('message', (e) => { const m = JSON.parse(e.data); if (m.id) bekleyen.get(m.id)?.(m); else if (m.method === 'Runtime.exceptionThrown') hatalar.push(m.params.exceptionDetails.exception?.description?.split('\n')[0] || m.params.exceptionDetails.text); });
 const cdp = (method, params = {}) => new Promise((r) => { const id = ++no; bekleyen.set(id, r); ws.send(JSON.stringify({ id, method, params })); });
-const js = async (k) => { const m = await cdp('Runtime.evaluate', { expression: `(async () => { ${k} })()`, awaitPromise: true, returnByValue: true }); if (m.result?.exceptionDetails) throw new Error(m.result.exceptionDetails.exception?.description || 'hata'); return m.result?.result?.value; };
+const gunluk = () => adb('logcat', '-d', '-t', '6000').split('\n').filter((l) => /FATAL|AndroidRuntime|Health|TelefonAdim|Capacitor.*(rror|xception)|lowmemory|Killing.*denge/.test(l)).slice(-60).join('\n');
+const bitir = (neden) => { console.log('HATA:', neden); console.log(gunluk()); process.exit(1); };
+ws.addEventListener('close', () => bitir('sayfa kapandı (uygulama düştü ya da yeniden açıldı)'));
+const js = async (k) => { const m = await Promise.race([cdp('Runtime.evaluate', { expression: `(async () => { ${k} })()`, awaitPromise: true, returnByValue: true }), bekle(60000).then(() => bitir('cevap yok: ' + k.slice(0, 120)))]); if (m.result?.exceptionDetails) throw new Error(m.result.exceptionDetails.exception?.description || 'hata'); return m.result?.result?.value; };
 const cek = async (ad) => { await bekle(900); writeFileSync(join(C, `${ad}.png`), ex('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 5e7 })); };
 await cdp('Runtime.enable');
 console.log('WebView:', await js('return navigator.userAgent.match(/Chrome\\/[\\d.]+/)[0] + ", " + innerWidth + " px"'));
-await js(`const { store } = await import('/js/store.js'); const d = await import('/js/demo.js'); store.iceAktar(JSON.stringify(d.demoVeri())); store.guncelle((s) => { s.profil.tema = 'koyu'; s.profil.saat = null; delete s.hc; s.saatKur = { nasil: { huawei: true } }; s.saglikVeri.uyku = []; s.saglikVeri.nabiz = []; for (const g of Object.values(s.gunler)) { g.adim = 0; delete g.adimKaynak; } });`);
+await js(`const { store } = await import('/js/store.js'); const d = await import('/js/demo.js'); store.iceAktar(JSON.stringify(d.demoVeri())); store.guncelle((s) => { s.profil.tema = 'koyu'; s.profil.saat = null; delete s.hc; s.saatKur = { nasil: { huawei: true } }; s.saglikVeri.uyku = []; s.saglikVeri.nabiz = []; for (const g of Object.values(s.gunler)) { g.adim = 0; delete g.adimKaynak; } }); await new Promise((r) => setTimeout(r, 800));`);
+await cdp('Page.enable'); await cdp('Page.reload'); await bekle(7000);
+console.log('Adım sayacı:', JSON.stringify(await js(`return Capacitor.Plugins.TelefonAdim.durum()`)));
 // Uydurma kayıtlar (son iki gün); eklentinin yazamadığı tür olursa adıyla yazılır
 const yazilan = await js(`const H = Capacitor.Plugins.Health, g = (n, h, m = 0) => { const d = new Date(); d.setDate(d.getDate() - n); d.setHours(h, m, 0, 0); return d; }, simdi = Date.now(), son = {};
   const yaz = async (dataType, value, b, e, ek = {}) => { if (+e > simdi) return; try { await H.saveSample({ dataType, value, startDate: b.toISOString(), endDate: e.toISOString(), ...ek }); son[dataType] = 'yazıldı'; } catch (x) { son[dataType] ??= String(x.message || x).slice(0, 120); } };
@@ -32,6 +37,7 @@ console.log('Yazılan:', JSON.stringify(yazilan));
 const sonuc = await js(`const b = await import('/js/saglikbag.js'), { store } = await import('/js/store.js'); const r = await b.hcBaglan({ turler: { oku: b.HC_OKU.map((x) => x.id) } }); await new Promise((r) => setTimeout(r, 3500)); await b.hcSenkron().catch((e) => { throw new Error('eşitleme: ' + e.message); });
   const s = store.get(), D = await import('/js/saatDurum.js'), M = await import('/js/saatMarka.js'); return { r, izin: s.hc?.izin, gelen: s.hc?.gelen, hata: s.hc?.hata, adim: Object.fromEntries(Object.entries(s.gunler).filter(([, g]) => g.adim).map(([t, g]) => [t, [g.adim, g.adimYer, g.adimKaynakAd]])), gunluk: s.hcGunluk, gosterge: s.hcGosterge, uyku: s.saglikVeri.uyku, nabiz: s.saglikVeri.nabiz, durum: D.saatDurum(s, M.marka('huawei')).baslik };`);
 console.log('Sonuç:', JSON.stringify(sonuc, null, 1));
+console.log('Telefonun saysın:', JSON.stringify(await js(`const T = await import('/js/telefonAdim.js'); const r = await T.telBaslat(); const o = await Capacitor.Plugins.TelefonAdim.oku({ gun: 2 }).catch((e) => String(e.message)); T.telKapat(); return { r, o };`)));
 const git = async (h, k = '') => { await js(`location.hash = ${JSON.stringify(h)}; await new Promise((r) => setTimeout(r, 1200)); ${k}`); };
 await git('#/bugun'); await cek('bugun');
 await git('#/bugun', `document.querySelector('.sp-kisa')?.scrollIntoView({ block: 'center' });`); await cek('bugun-kisayol');
@@ -40,7 +46,7 @@ await js(`scrollTo(0, 620);`); await cek('saglik-2');
 for (const t of ['uyku', 'kalp', 'tansiyon']) { await js(`(await import('/js/saglikEkran.js')).saglikAc('${t}'); await new Promise((r) => setTimeout(r, 900));`); await cek(t); await js(`history.back(); await new Promise((r) => setTimeout(r, 700));`); }
 await js(`(await import('/js/saatEkran.js')).saatBaglaAc(); await new Promise((r) => setTimeout(r, 900));`); await cek('saat');
 const tasan = await js(`return document.documentElement.scrollWidth > innerWidth + 1`);
-console.log('Konsol hatası:', JSON.stringify([...new Set(hatalar)])); const gunluk = adb('logcat', '-d', '-t', '4000').split('\n').filter((l) => /FATAL EXCEPTION|AndroidRuntime/.test(l)); console.log('Çökme:', gunluk.length ? gunluk.slice(0, 5).join('\n') : 'yok');
-const olmaz = [!sonuc.r?.ok && 'bağlanmadı', !Object.keys(sonuc.adim).length && 'adım gelmedi', hatalar.length && 'konsol hatası', gunluk.length && 'çökme', tasan && 'yatay taşma'].filter(Boolean);
+console.log('Konsol hatası:', JSON.stringify([...new Set(hatalar)])); const cokme = adb('logcat', '-d', '-t', '6000').split('\n').filter((l) => /FATAL EXCEPTION/.test(l)); console.log('Çökme:', cokme.length ? gunluk() : 'yok');
+const olmaz = [!sonuc.r?.ok && 'bağlanmadı', !Object.keys(sonuc.adim).length && 'adım gelmedi', hatalar.length && 'konsol hatası', cokme.length && 'çökme', tasan && 'yatay taşma'].filter(Boolean);
 if (olmaz.length) { console.log('HATA:', olmaz.join(', ')); process.exit(1); }
 process.exit(0);
