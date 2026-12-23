@@ -9,7 +9,7 @@ import { GEZI_SIMGE } from './turkiyeGeziSimge.js';
 import { geziDamga } from './turkiyeGeziDamga.js';
 import { esc, ikon, azHareket, titret } from './ui.js';
 
-const PW = 340, PH = 460; // sayfa birimi
+const PW = 340, PH = 460, B = 1600; // sayfa birimi; B: kıvrımı kesen kutunun kenarı
 export const tarihYazisi = (t) => (t ? t.split('-').reverse().join('.') : '');
 
 // Sayfalar: 0 kapak, 1 kimlik, sonra bölge bölge ve abece sırasıyla iller. Tuz Gölü damgası Aksaray'ın sayfasında durur
@@ -62,6 +62,28 @@ export function sayfaSvg(n, { damgalar = {}, gizli = new Set(), ad = '', toplamK
   const fon = `<path transform="translate(170 262) scale(4.300)" d="${GEZI_SIMGE[s.fon] || ''}" fill="#701628" opacity=".055"/><text x="170" y="44" text-anchor="middle" class="karsilama" style="font-size:17px" fill="#701628">${esc(s.ad)}</text><text x="170" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#8A6B4C">${esc(s.tema)}</text>`;
   return `<svg viewBox="0 0 ${PW} ${PH}" role="img" aria-label="${esc(`${s.ad}, ${s.tema}. Damgalı: ${vurulan.map(yerAdi).join(', ') || 'yok'}. Bekleyen: ${bos.map(yerAdi).join(', ') || 'yok'}.`)}">${kagit(n)}${fon}<g opacity=".42">${bos.map((k) => yaz(k, '')).join('')}</g><g class="tt-damgali">${vurulan.map((k) => yaz(k, tarihYazisi(damgalar[k]))).join('')}</g>${no}${kagitUst(n)}</svg>`;
 }
+// Sayfaların biçimi. Sayfalar gölge ağacında (shadow root) durur: uygulamanın :has() kuralları yüzünden belgeye eklenen her parça
+// bütün ekranın biçimini yeniden hesaplatıyordu (yavaş telefonda sayfa başına 60 ms). Burada yalnız sayfanın kendisi hesaplanır.
+const BICIM = `
+.tt-sf { position: absolute; inset: 0; border-radius: 4px 14px 14px 4px; overflow: hidden; background: #F7EDD9; }
+.tt-sf > svg { display: block; width: 100%; height: 100%; font-family: Onest, system-ui, sans-serif; }
+text.karsilama { font-family: Unbounded, Onest, system-ui, sans-serif; font-weight: 600; font-size: 19px; letter-spacing: -.01em; }
+.tt-kes, .tt-kiv { position: absolute; left: 0; top: 0; width: ${B}px; height: ${B}px; overflow: hidden; transform-origin: 0 0; will-change: transform; }
+.tt-kes > .tt-sf, .tt-kiv > .tt-sf { inset: auto; left: 0; top: 0; width: var(--dw); height: calc(var(--dw) / .74); transform-origin: 0 0; will-change: transform; }
+.tt-yaprak { position: absolute; inset: 0; visibility: hidden; } .tt-yaprak.acik { visibility: visible; }
+.tt-kes > .tt-bos-sayfa { background: linear-gradient(90deg, rgb(90 58 30 / .3), rgb(90 58 30 / .08) 7%, transparent 20%), linear-gradient(180deg, #FCF5E6, #F2E5CB); }
+.tt-arka-yuz { background: linear-gradient(180deg, #F5EAD4, #EBDCC0); }
+.tt-kiv-isik { position: absolute; left: 0; top: -800px; width: 150px; height: 2400px; transform-origin: 0 800px; background: linear-gradient(90deg, rgb(70 40 20 / .5) 0, rgb(120 80 40 / .22) 9%, rgb(255 255 255 / .8) 24%, rgb(255 255 255 / .15) 46%, rgb(110 70 40 / .16) 74%, transparent); }
+.tt-golge-yer { position: absolute; inset: 0; border-radius: 4px 14px 14px 4px; overflow: hidden; }
+.tt-golge-serit { position: absolute; left: 0; top: -800px; width: 74px; height: 2400px; transform-origin: 0 800px; background: linear-gradient(90deg, rgb(40 20 10 / .46), rgb(40 20 10 / .14) 42%, transparent); }
+.tt-kapak { background: #6E1526; transform-origin: 0 50%; backface-visibility: hidden; will-change: transform, opacity; }
+.tt-damga:not(.bos) { opacity: .93; }
+.tt-damgali { -webkit-mask-image: var(--tt-doku); mask-image: var(--tt-doku); -webkit-mask-size: 180px 180px; mask-size: 180px 180px; }
+.tt-vur { position: absolute; z-index: 32; opacity: .01; will-change: transform, opacity; } .tt-vur > svg { display: block; }
+.tt-vur.indi { animation: ttVur .46s cubic-bezier(.5, 0, .9, .5) both; }
+@keyframes ttVur { 0% { opacity: 0; transform: translateY(-46px) scale(2.5) rotate(-11deg); } 55% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+.tt-vur-halka { position: absolute; z-index: 31; border-radius: 50%; border: 3px solid var(--mur, #C8402B); box-sizing: border-box; opacity: 0; will-change: transform, opacity; } .tt-vur-halka.indi { animation: ttHalka .6s ease-out both; }
+@keyframes ttHalka { from { opacity: .55; transform: scale(.72); } to { opacity: 0; transform: scale(1.36); } }`;
 const UC = (yon) => `<svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${yon < 0 ? 'M17 6l-6 6 6 6M7 6v12' : 'M7 6l6 6-6 6M17 6v12'}"/></svg>`;
 const YAPRAK = '<div class="tt-golge-yer"><div class="tt-golge-serit"></div></div><div class="tt-kiv"><div class="tt-sf tt-arka-yuz"><div class="tt-kiv-isik"></div></div></div>';
 
@@ -74,11 +96,11 @@ export function defterKur(yer, { damgalar = {}, bekleyen = [], ad = '', toplamKm
   let n = bekleyen.length ? Math.max(1, damgaSayfasi(bekleyen[0])) : 0, kapandi = false, mesgul = false, atla = false, vuruyor = false, sur = null, sirada = null;
   yer.style.setProperty('--tt-doku', `url("${doku}")`);
   yer.innerHTML = `<div class="tt-defter" tabindex="0" role="group" aria-roledescription="defter" aria-label="Türkiye Gezi Pasaportu"><div class="tt-defter-arka"></div><div class="tt-defter-yapraklar"></div><div class="tt-sahanlik"><div class="tt-yapraklar"></div></div></div>
-    <div class="tt-pager"><button type="button" class="tt-dg" data-ilk aria-label="İlk sayfa">${UC(-1)}</button><button type="button" class="tt-dg" data-geri aria-label="Önceki sayfa">${ikon('sol')}</button><button type="button" class="tt-sayfa-adi" data-tumu><b data-ad></b></button><button type="button" class="tt-dg" data-ileri aria-label="Sonraki sayfa">${ikon('sag')}</button><button type="button" class="tt-dg" data-son aria-label="Son sayfa">${UC(1)}</button></div>
+    <div class="tt-pager"><button type="button" class="tt-dg" data-ilk aria-label="İlk sayfa">${UC(-1)}</button><button type="button" class="tt-dg" data-geri aria-label="Önceki sayfa">${ikon('sol')}</button><button type="button" class="tt-sayfa-adi" data-tumu><b data-ad>&nbsp;</b><i data-toplam></i></button><button type="button" class="tt-dg" data-ileri aria-label="Sonraki sayfa">${ikon('sag')}</button><button type="button" class="tt-dg" data-son aria-label="Son sayfa">${UC(1)}</button></div>
     <input class="tt-surgu" type="range" tabindex="0" min="0" max="${son}" step="1" aria-label="Sayfa" data-surgu><span class="gizli-metin" aria-live="polite" data-oku></span>`;
-  const $ = (s) => yer.querySelector(s), kutu = $('.tt-defter'), alan = $('.tt-yapraklar'), surgu = $('[data-surgu]'), adi = $('[data-ad]');
+  const $ = (s) => yer.querySelector(s), kutu = $('.tt-defter'), alan = $('.tt-yapraklar').attachShadow({ mode: 'open' }), surgu = $('[data-surgu]'), adi = $('[data-ad]').firstChild, toplam = $('[data-toplam]'), sayiKutu = $('.tt-sayfa-adi'), oku = $('[data-oku]');
+  alan.innerHTML = `<style>${BICIM}</style>`; toplam.textContent = `/ ${son}`;
   const svg = (i) => sayfaSvg(i, { damgalar, gizli, ad, toplamKm });
-  const B = 1600;
 
   // ---------- Sayfalar: öndeki ve komşuları çizilmiş durur (üst üste, öndeki kapatır)
   const sayfa = new Map();
@@ -102,10 +124,11 @@ export function defterKur(yer, { damgalar = {}, bekleyen = [], ad = '', toplamKm
   const BOSLAR = () => (boslar ??= [yaprakYap(true), yaprakYap(true)]);
 
   const ne = (i) => (i ? `Sayfa ${i} / ${son}, ${SAYFALAR[i].ad}${SAYFALAR[i].n > 1 ? `, ${SAYFALAR[i].tema}` : ''}` : `Kapak, ${son} sayfa`);
-  const sayiYaz = (i) => { adi.classList.toggle('kapakta', !i); adi.innerHTML = i ? `${i}<i> / ${son}</i>` : `Kapak<i> / ${son}</i>`; };
+  const sayiYaz = (i) => { sayiKutu.classList.remove('sehir'); sayiKutu.classList.toggle('kapakta', !i); adi.data = i ? String(i) : 'Kapak'; }; // yazı değişir, parça eklenmez
+  const adGoster = (i) => { sayiKutu.classList.add('sehir'); adi.data = SAYFALAR[i].ad; };
   const surguYaz = (i) => { surgu.value = i; surgu.style.setProperty('--o', i / son); surgu.setAttribute('aria-valuetext', ne(i)); };
   function adYaz() {
-    sayiYaz(n); surguYaz(n); $('.tt-sayfa-adi').setAttribute('aria-label', `${ne(n)}. Şehir seç`); $('[data-oku]').textContent = ne(n);
+    sayiYaz(n); surguYaz(n); sayiKutu.setAttribute('aria-label', `${ne(n)}. Şehir seç`); oku.textContent = ne(n);
     $('[data-geri]').disabled = $('[data-ilk]').disabled = n === 0; $('[data-ileri]').disabled = $('[data-son]').disabled = n === son; degisti(n);
   }
   // Sayfa yerine oturdu: öndeki n, kıvrım yok. Komşular sonra, boş anlarda birer birer çizilir
@@ -222,8 +245,8 @@ export function defterKur(yer, { damgalar = {}, bekleyen = [], ad = '', toplamKm
   // ---------- Sürgü: çekerken sayının yerinde şehrin adı yazar ve çizgi parmağı izler; sayfa arkadan yetişir (saniyede en çok yedi çizim)
   let surNo = 0, surZaman = 0, adNo = 0;
   const yetis = () => { surNo = 0; if (kapandi || mesgul || vuruyor) return; const i = +surgu.value; if (i === n) return; surZaman = performance.now(); n = i; const o = sayfaKur(i); for (const p of sayfa.values()) p.e.style.zIndex = p === o ? 4 : 1; for (const [x, p] of sayfa) if (x !== i && sayfa.size > 5) { p.e.remove(); sayfa.delete(x); } };
-  surgu.addEventListener('input', () => { if (vuruyor || mesgul) { surguYaz(n); return; } const i = +surgu.value; surguYaz(i); adi.textContent = SAYFALAR[i].ad; adi.className = 'sehir'; clearTimeout(komsuNo); clearTimeout(adNo); surNo ||= setTimeout(yetis, Math.max(0, 140 - (performance.now() - surZaman))); });
-  surgu.addEventListener('change', () => { clearTimeout(surNo); yetis(); if (!mesgul) { otur(); titret(6); } adi.textContent = SAYFALAR[n].ad; adNo = setTimeout(() => { adi.classList.remove('sehir'); if (!kapandi) sayiYaz(n); }, 900); });
+  surgu.addEventListener('input', () => { if (vuruyor || mesgul) { surguYaz(n); return; } const i = +surgu.value; surguYaz(i); adGoster(i); clearTimeout(komsuNo); clearTimeout(adNo); surNo ||= setTimeout(yetis, Math.max(0, 140 - (performance.now() - surZaman))); });
+  surgu.addEventListener('change', () => { clearTimeout(surNo); yetis(); if (!mesgul) { otur(); titret(6); } adGoster(n); adNo = setTimeout(() => { if (!kapandi) sayiYaz(n); }, 900); });
 
   // ---------- Damgalar kendiliğinden vurulur: sayfa açılır, damga iner, mürekkep halkası, hafif sarsıntı ve titreşim
   const bekle = (ms) => new Promise((r) => { setTimeout(r, ms); });
@@ -242,7 +265,7 @@ export function defterKur(yer, { damgalar = {}, bekleyen = [], ad = '', toplamKm
         const b = olcu.al().W / PW, [x, y, o] = damgaYeri(SAYFALAR[n], k), c = 150 * o * b, yeri = `left:${x * b - c / 2}px;top:${y * b - c / 2}px;width:${c}px;height:${c}px`;
         const el = document.createElement('div'), h = document.createElement('i');
         el.className = 'tt-vur'; el.style.cssText = yeri; el.innerHTML = `<svg viewBox="-75 -75 150 150" width="100%" height="100%" class="tt-damgali" style="font-family:Onest,sans-serif">${damgaCiz(k, tarihYazisi(damgalar[k]))}</svg>`;
-        h.className = 'tt-vur-halka'; h.style.cssText = `${yeri};--mur:${damgaRengi(k)}`; kutu.append(h, el);
+        h.className = 'tt-vur-halka'; h.style.cssText = `${yeri};--mur:${damgaRengi(k)}`; alan.append(h, el);
         await kare(); el.classList.add('indi'); await bekle(400); // önce görünmeden çizilir, sonra iner
         if (kapandi) return;
         titret(38); kutu.classList.add('tt-sars'); h.classList.add('indi');

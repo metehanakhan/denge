@@ -16,7 +16,7 @@ const hareket = async (f, ms) => { await dok('touchStart', f(0)); const t0 = Dat
 const yer = (s) => js(`const r = [...document.querySelectorAll(${JSON.stringify(s)})].at(-1)?.getBoundingClientRect(); return r ? { x: r.left, y: r.top, w: r.width, h: r.height } : null;`);
 const cizik = (r, a, b, ya = 0.7, yb = 0.62) => (o) => [[r.x + r.w * (a + (b - a) * o), r.y + r.h * (ya + (yb - ya) * o)]];
 const dokun = async (s) => { const r = await yer(s); if (!r) return; await dok('touchStart', [[r.x + r.w / 2, r.y + r.h / 2]]); await bekle(40); await dok('touchEnd'); };
-const sayfa = () => js(`return document.querySelector('.tt-pasaport [data-ad]')?.textContent || ''`);
+const sayfa = () => js(`return document.querySelector('.tt-pasaport [data-ad]')?.textContent + (document.querySelector('.tt-pasaport [data-toplam]')?.textContent || '')`);
 
 await git('/?k=1#/daha'); await profilYukle(js, 'demo', 'koyu');
 for (const hiz of process.argv.includes('--yalniz-iz') ? [] : hizlar) {
@@ -46,6 +46,7 @@ for (const hiz of process.argv.includes('--yalniz-iz') ? [] : hizlar) {
   const S = await yer('.tt-pasaport [data-surgu]');
   await olc('sürgüyü baştan sona kaydır', async () => { await hareket((o) => [[S.x + 14 + (S.w - 28) * o * 0.8, S.y + S.h / 2]], 1800); await bekle(800); });
   await olc('şehir seç, deftere dön', async () => { await dokun('.tt-pasaport [data-tumu], .tt-pasaport [data-icindekiler]'); await bekle(1300); await dokun('.tt-kat:last-of-type [data-il="50"], .tt-kat:last-of-type [data-sayfa]'); await bekle(1800); });
+  await olc('pasaportu kapat', async () => { await dokun('.tt-pasaport [data-tt-geri]'); await bekle(900); });
   yaz('TOPLAM'.padEnd(30) + Object.values(T).map((x) => String(x).padStart(9)).join(''));
   await js('history.back(); return 1;'); await bekle(500);
 }

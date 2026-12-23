@@ -123,37 +123,20 @@
 .tt-defter:focus-visible { outline: 3px solid var(--nane); outline-offset: 8px; border-radius: 12px; }
 .tt-defter-arka { position: absolute; inset: -5px -7px -9px -5px; border-radius: 9px 20px 20px 9px; background: linear-gradient(90deg, #4C0F1C, #7A1B2C 12%, #6A1626); box-shadow: 0 22px 44px rgb(0 0 0 / .42), 0 4px 10px rgb(0 0 0 / .3); }
 .tt-defter-yapraklar { position: absolute; inset: 0 -3px -4px 0; border-radius: 4px 15px 15px 4px; background: repeating-linear-gradient(90deg, #EADABF 0 1px, #D8C4A2 1px 2px); }
-.tt-sf { position: absolute; inset: 0; border-radius: 4px 14px 14px 4px; overflow: hidden; background: #F7EDD9; }
-.tt-sf > svg { display: block; width: 100%; height: 100%; font-family: Onest, system-ui, sans-serif; }
-.tt-sf text.karsilama { font-size: 19px; }
 .tt-sahanlik { position: absolute; inset: -60px -60vw; contain: paint; pointer-events: none; } /* kıvrılan yaprak burada kesilir: sayfanın boyunu uzatmaz */
-.tt-yapraklar { position: absolute; left: 60vw; top: 60px; width: var(--dw); height: calc(var(--dw) / .74); perspective: 1500px; }
-.tt-kes, .tt-kiv { position: absolute; left: 0; top: 0; width: 1600px; height: 1600px; overflow: hidden; transform-origin: 0 0; will-change: transform; }
-.tt-kes > .tt-sf, .tt-kiv > .tt-sf { inset: auto; left: 0; top: 0; width: var(--dw); height: calc(var(--dw) / .74); transform-origin: 0 0; will-change: transform; }
-.tt-yaprak { position: absolute; inset: 0; visibility: hidden; } .tt-yaprak.acik { visibility: visible; }
-.tt-bos-sayfa { background: linear-gradient(90deg, rgb(90 58 30 / .3), rgb(90 58 30 / .08) 7%, transparent 20%), linear-gradient(180deg, #FCF5E6, #F2E5CB); }
-.tt-arka-yuz { background: linear-gradient(180deg, #F5EAD4, #EBDCC0); }
-.tt-kiv-isik { position: absolute; left: 0; top: -800px; width: 150px; height: 2400px; transform-origin: 0 800px; background: linear-gradient(90deg, rgb(70 40 20 / .5) 0, rgb(120 80 40 / .22) 9%, rgb(255 255 255 / .8) 24%, rgb(255 255 255 / .15) 46%, rgb(110 70 40 / .16) 74%, transparent); }
-.tt-golge-yer { position: absolute; inset: 0; border-radius: 4px 14px 14px 4px; overflow: hidden; pointer-events: none; }
-.tt-golge-serit { position: absolute; left: 0; top: -800px; width: 74px; height: 2400px; transform-origin: 0 800px; background: linear-gradient(90deg, rgb(40 20 10 / .46), rgb(40 20 10 / .14) 42%, transparent); pointer-events: none; }
-.tt-kapak { background: #6E1526; transform-origin: 0 50%; backface-visibility: hidden; will-change: transform, opacity; }
+.tt-yapraklar { position: absolute; left: 60vw; top: 60px; width: var(--dw); height: calc(var(--dw) / .74); perspective: 1500px; } /* sayfaların biçimi kendi gölge ağacında: js/turkiyePasaport.js, BICIM */
+.tt-kat.tt-ortulu { content-visibility: hidden; } /* pasaportun altında kalan ekran çizilmez */
 .tt-pager { display: grid; grid-template-columns: 44px 44px minmax(0, 1fr) 44px 44px; align-items: center; gap: 8px; width: min(86vw, 344px); margin: 20px auto 0; text-align: center; color: var(--metin-guclu); }
 .tt-pager .tt-dg:disabled { opacity: .34; }
-.tt-sayfa-adi { min-width: 0; min-height: 44px; padding: 0; border: 0; border-radius: 22px; background: none; color: inherit; font: inherit; }
-.tt-sayfa-adi b { display: block; font-size: 1.3125rem; font-weight: 750; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; } .tt-sayfa-adi b.sehir, .tt-sayfa-adi b.kapakta { font-size: clamp(.875rem, 4.400vw, 1.125rem); } .tt-sayfa-adi b.kapakta i { font-size: .9375em; } .tt-sayfa-adi i { font-style: normal; font-size: 1rem; font-weight: 550; color: var(--metin-2); }
+.tt-sayfa-adi { display: flex; align-items: baseline; justify-content: center; gap: 5px; min-width: 0; min-height: 44px; padding: 7px 0 0; border: 0; border-radius: 22px; background: none; color: inherit; font: inherit; white-space: nowrap; }
+.tt-sayfa-adi b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 1.3125rem; font-weight: 750; line-height: 1.3; font-variant-numeric: tabular-nums; } .tt-sayfa-adi i { flex: none; font-style: normal; font-size: 1rem; font-weight: 550; color: var(--metin-2); }
+.tt-sayfa-adi:is(.sehir, .kapakta) b { font-size: clamp(.875rem, 4.400vw, 1.125rem); } .tt-sayfa-adi.kapakta i { font-size: clamp(.8125rem, 4vw, 1rem); } .tt-sayfa-adi.sehir i { display: none; }
 .tt-kat.tt-pasaport, .tt-kat.tt-sehirler { --tt-altin: #E9B95C; --tt-iz: rgb(255 255 255 / .22); --tt-topuz: #F4F6FB; }
 :root[data-tema="acik"] .tt-kat.tt-pasaport, :root[data-tema="acik"] .tt-kat.tt-sehirler { --tt-altin: #8E2136; --tt-iz: rgb(80 40 30 / .22); --tt-topuz: #8E2136; }
 .tt-kat input.tt-surgu { --o: 0; -webkit-appearance: none; appearance: none; display: block; width: min(84vw, 336px); height: 44px; margin: 4px auto 0; background: linear-gradient(90deg, var(--tt-altin) calc(var(--o) * 100%), var(--tt-iz) 0) center / 100% 3px no-repeat; touch-action: none; cursor: pointer; }
 .tt-kat input.tt-surgu::-webkit-slider-runnable-track { height: 44px; background: none; } .tt-kat input.tt-surgu::-moz-range-track { height: 44px; background: none; }
 .tt-kat input.tt-surgu::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: 14px; border: 0; border-radius: 50%; background: var(--tt-topuz); box-shadow: none; } .tt-kat input.tt-surgu::-moz-range-thumb { width: 16px; height: 16px; border: 0; border-radius: 50%; background: var(--tt-topuz); box-shadow: none; }
 .tt-kat input.tt-surgu:focus-visible { outline: 3px solid var(--nane); outline-offset: -8px; border-radius: 18px; }
-.tt-damga:not(.bos) { opacity: .93; }
-.tt-damgali { -webkit-mask-image: var(--tt-doku); mask-image: var(--tt-doku); -webkit-mask-size: 180px 180px; mask-size: 180px 180px; }
-.tt-vur { position: absolute; z-index: 12; pointer-events: none; opacity: .01; will-change: transform, opacity; } .tt-vur > svg { display: block; }
-.tt-vur.indi { animation: ttVur .46s cubic-bezier(.5, 0, .9, .5) both; }
-@keyframes ttVur { 0% { opacity: 0; transform: translateY(-46px) scale(2.5) rotate(-11deg); } 55% { opacity: 1; } 100% { opacity: 1; transform: none; } }
-.tt-vur-halka { position: absolute; z-index: 11; border-radius: 50%; border: 3px solid var(--mur, #C8402B); opacity: 0; pointer-events: none; will-change: transform, opacity; } .tt-vur-halka.indi { animation: ttHalka .6s ease-out both; }
-@keyframes ttHalka { from { opacity: .55; transform: scale(.72); } to { opacity: 0; transform: scale(1.36); } }
 .tt-sars { animation: ttSars .3s linear; }
 @keyframes ttSars { 0%, 100% { transform: none; } 20% { transform: translate(1px, 5px) scale(.992); } 45% { transform: translate(-1px, -2px); } 70% { transform: translate(1px, 1px); } }
 
@@ -201,4 +184,4 @@
 .tt-bulunamadi { margin: 24px 6px; text-align: center; color: var(--metin-2); font-weight: 550; }
 @media (max-height: 700px) { .tt-harita { height: 50vh; height: 50dvh; } .tt-etap { height: 146px; } .tt-varis-yazi .tt-dugme { margin-top: 12px; } }
 @media (min-width: 640px) { .tt-kaydir > * { max-width: 560px; margin-inline: auto; } }
-@media (prefers-reduced-motion: reduce) { .tt-kat, .tt-balon, .tt-varis-yazi > *, .tt-vur, .tt-vur-halka, .tt-sars, .tt-il img { animation: none; transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tt-kat, .tt-balon, .tt-varis-yazi > *, .tt-sars, .tt-il img { animation: none; transition: none; } }
