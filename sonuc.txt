@@ -1,0 +1,60 @@
+✓ [5 sn] ağ kapalıyken ilk açılış {"apk":true,"surum":"1.20.3","gorus":"width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content, maximum-scale=1, user-scalable=no","ag":false,"W":393,"H":825,"dolu":182}
+profil yükleniyor
+  profil: 1228 ms
+profil yüklendi
+  bos1: 161 ms
+  rota: 1919 ms
+  bos2: 315 ms
+  tur: 1733 ms
+  [21 sn] sayfa hazır
+✓ [22 sn] alt barın altından sayfa akmıyor 
+✓ [26 sn] Bugün yakınlaşmaz 
+✓ [29 sn] üç alan ve resimleri 
+✗ [38 sn] harita yakınlaşır, sayfa yakınlaşmaz {"sayfa":1,"once":3.6701432356352317,"sonra":3.6701432356352317}
+✓ [43 sn] ağ kapalı, açılmamış ilin hikâyesi resmiyle gelir (pakette) 
+✗ [58 sn] pasaport: toplam, son ve istenen sayfa {"son":"103","a1":"Kapak","a2":"Kapak"}
+✗ [67 sn] Bahçem 12 yer çizer 
+✓ [73 sn] bilgi kartının resmi ağsız açılır 
+  [82 sn] sayfa hazır
+  [82 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [82 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [82 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [82 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [82 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [83 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [83 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [83 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [83 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [83 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [83 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [83 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [83 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [83 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [83 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [83 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [83 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [95 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [95 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [95 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [95 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [95 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [95 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [95 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [95 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [95 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [95 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [95 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [95 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [95 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [100 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+  [101 sn] dokunma yanıtı: Input.dispatchTouchEvent zaman aşımı
+file:///home/runner/work/denge/denge/tools/_android-dene.mjs:10
+const cdp = (method, params = {}, sure = 90000) => new Promise((r, x) => { const id = ++n; bekleyen.set(id, (m) => (m.error ? x(new Error(method + ' ' + JSON.stringify(m.error))) : r(m.result))); ws.send(JSON.stringify({ id, method, params })); setTimeout(() => x(new Error(method + ' zaman aşımı')), sure); });
+                                                                                                                                                                                                                                                                        ^
+
+Error: Runtime.evaluate zaman aşımı
+    at Timeout._onTimeout (file:///home/runner/work/denge/denge/tools/_android-dene.mjs:10:265)
+    at listOnTimeout (node:internal/timers:585:17)
+    at process.processTimers (node:internal/timers:521:7)
+
+Node.js v22.24.0
