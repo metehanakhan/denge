@@ -41,9 +41,9 @@ async function cek(liste) {
     try {
       await cdp('Network.setBlockedURLs', { urls: o.engel ? ['*turkiyeGezi25*'] : [] });
       await git(`/?h=${++n}#/daha`); await profilYukle(js, 'demo', o.tema || 'koyu');
-      await js(`const { store, anahtar, gun, gunEkle } = await import('/js/store.js'); const Y = await import('/js/turkiyeRota.js'); const R = await import('/js/rozet.js'); const S = await import('/js/surum.js'); const A = await import('/js/mebraAnlar.js');
+      await js(`const { store, anahtar, gun, gunEkle } = await import('/js/store.js'); const Y = await import('/js/turkiyeTur.js'); const R = await import('/js/rozet.js'); const S = await import('/js/surum.js'); const A = await import('/js/mebraAnlar.js');
         store.guncelle((s) => { const a = anahtar(); s.gorulenSurum = S.SURUM; s.mebra = { ilk: '2026-12-01', kutlanan: {} }; s.rozetler = Object.fromEntries(R.ROZETLER.map((r) => [r.id, '2026-11-01'])); gun(a).adim = 4200; gun(a).su = 1;
-          const bas = Object.keys(s.gunler).sort()[0]; s.turkiye = { bas, yollar: [{ id: Y.YOLLAR[0].id, t: bas, km: 0 }], damga: {}, bekleyen: [] }; Y.varislariIsle(s, a); s.turkiye.bekleyen = []; s.turkiye.bekleyenGezi = []; });
+          const bas = Object.keys(s.gunler).sort()[0]; Y.basla(s, 34, bas); Y.isle(s, a); Y.goruldu(s); s.turkiye.varis = null; s.turkiye.yeni = []; });
         store.guncelle((s) => { const k = {}; for (const x of A.kutlamaAdaylari(s, anahtar())) for (const id of [x.id, ...(x.kapsar || [])]) k[id] = { m: anahtar(), t: anahtar() }; s.mebra.kutlanan = k; }); return 1;`);
       await git(`/?c=${++n}#/${o.rota || 'bugun'}`); await bekle(500);
       await js(`${W} ${o.kod || 'await W(5000);'} return 1;`);

@@ -30,7 +30,7 @@ const dokun = async (p) => { await dok('touchStart', [p]); await bekle(40); awai
 await git('/?k=1#/daha'); await profilYukle(js, 'demo', 'koyu');
 for (const hiz of hizlar) {
   await cdp('Emulation.setCPUThrottlingRate', { rate: 1 });
-  await js("const { store, anahtar } = await import('/js/store.js'); const r = await import('/js/turkiyeRota.js'); store.guncelle((s) => { delete s.turkiye; s.gunler[anahtar()].adim = 1369; r.yolaCik(s, 'agri', anahtar()); s.turkiye.bekleyen = []; }); return 1;");
+  await js("const { store, anahtar } = await import('/js/store.js'); const Z = await import('/js/turkiyeTur.js'); store.guncelle((s) => { delete s.turkiye; s.gunler[anahtar()].adim = 1369; Z.basla(s, 6, anahtar()); Z.isle(s, anahtar()); Z.goruldu(s); s.turkiye.varis = null; s.turkiye.yeni = []; }); return 1;");
   await git(`/?k=${Math.random()}#/daha`); await bekle(500);
   await js("for (const b of document.querySelectorAll('.sayfa [data-kapat]')) b.click(); await (await import('/js/turkiyeEkran.js')).turkiyeAc(); for (const b of document.querySelectorAll('.tt-varis [data-tt-geri]')) b.click(); return 1;"); await bekle(2500);
   await js("window.__o = { l: [], g: [], on: false }; let s = 0; const f = (z) => { if (__o.on) __o.l.push(z - s); s = z; requestAnimationFrame(f); }; requestAnimationFrame(f); new PerformanceObserver((q) => { if (__o.on) for (const e of q.getEntries()) __o.g.push(e.duration); }).observe({ type: 'longtask' }); return 1;");
