@@ -86,7 +86,7 @@ test('Her sekme doğru kartları içerir; başka sekmenin kartı görünmez (dem
     BU_HAFTA = /data-tur="bu-hafta"/, ROZET = /data-tur="rozet"/;
   var_('ozet', [KILO_OZET, YOL, BU_HAFTA, ROZET, /class="yol-serit"/]);
   yok('ozet', [KILO, HARCAMA, TARTI, KALORI, DENGE, PROTEIN, CAY, OLCU, NSV, HAREKET]);
-  var_('kilo', [KILO, /g-cizim/, HARCAMA, /data-mebran-anlat="harcama"/, TARTI]);
+  var_('kilo', [KILO, /g-cizim/, HARCAMA, /data-anlat="harcama"/, TARTI]);
   yok('kilo', [KILO_OZET, YOL, BU_HAFTA, ROZET, KALORI, DENGE, PROTEIN, OLCU, NSV, HAREKET]);
   var_('beslenme', [KALORI, /data-kalori-grafik/, DENGE, PROTEIN, CAY]);
   yok('beslenme', [KILO, KILO_OZET, HARCAMA, OLCU, NSV, HAREKET, ROZET]);
@@ -132,8 +132,8 @@ test('Özet kilo kartı Bugün kuralıyla: ilk hafta tartı noktaları, sonra b�
 
 test('Hedefe yolculuk (Y-01): başlangıç → şimdi → hedef şeridi ve tek satır tarih; şelale çubuk yok', () => {
   const h = S.yolculukKarti({ bas: 114, simdi: 108, hedef: 88, tarihMetni: 'Tahmini varış <b>~28 Tem 2027</b>' });
-  assert.match(h, /Başlangıç<b>114,0 kg<\/b>/);
-  assert.match(h, /Şimdi<b>108,0 kg<\/b>/);
+  assert.match(h, /Başlangıç<b>114,0<\/b>/);
+  assert.match(h, /Şimdi<b>108,0<\/b>/);
   assert.match(h, /Hedef<b>88,0 kg<\/b>/);
   assert.match(h, /class="ys-dolu" style="width:23\.1%"/);
   assert.match(h, /class="ys-simdi" style="left:23\.1%"/);

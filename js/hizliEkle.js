@@ -12,7 +12,7 @@ import { simgeGlif, aracSimgesi } from './simgeler.js';
 import { hizliCipleri, DISARIDA, hizliEkleAc as hizliKaloriAc, yemekEkleAc, barkodAc, ogunTahmin } from './yemekSec.js';
 
 // 22 Aralık (kullanıcı: "kısa yol hakkını verelim"): her kısayol kendi renginde bir kutu ve kutunun kendisi canlı bilgi
-// (UFUK dili): su kutusu bugünkü kadar dolu, kiloda son tartıların çizgisi, harekette son yedi günün adımları.
+// (UFUK dili): su kutusu bugünkü kadar dolu, kiloda son tartıların çizgisi, harekette son yedi günün adım tepesi.
 // ton: kutunun rengi; aynı renkte iki kutu yan yana gelmez.
 const SECENEK = [
   { id: 'ogun', ad: 'Yemek', alt: 'Ara ya da yaz', simge: 'ogun', ton: ['#FF9A76', '#F2553A'] },
@@ -38,10 +38,16 @@ export function kisayolBilgisi(tarih, s = store.get()) {
     su: { yazi: `${ondalik(t.su / 1000)}${suH > 0 ? ` / ${ondalik(suH / 1000)}` : ''} L`, resim: `<span class="hz-hap" aria-hidden="true">+${sayi(bardak)} ml</span>`, dol: suH > 0 ? Math.min(1, t.su / suH) : 0 },
     tarti: { yazi: kg && (bugunKg || !kayit) ? `${bugunKg ? '' : 'Son '}${ondalik(kg)} kg` : 'Tartını yaz', resim: kayit ? '' : tartiCizgisi(sonKg.map((x) => x.kg)) },
     egzersiz: { yazi: t.yakilan ? `Bugün ${sayi(t.yakilan)} kcal` : 'Yürüyüş, spor',
-      resim: ust ? `<span class="hz-adim" aria-hidden="true">${adimlar.map((a) => `<i style="--b:${Math.max(.1, a / ust).toFixed(2)}"></i>`).join('')}</span>` : '' },
+      resim: ust ? adimTepesi(adimlar.map((a) => a / ust)) : '' },
     olcu: { yazi: bel ? `Bel ${ondalik(bel)} cm` : 'Bel, karın, kalça', resim: `<span class="hz-mezura" aria-hidden="true">${'<i></i>'.repeat(11)}</span>` },
     beden: { yazi: 'Bedenini bul', resim: '<span class="hz-harf" aria-hidden="true"><i>S</i><i>M</i><i>L</i></span>' },
   };
+}
+// Son yedi günün adımları: kutunun renginde yumuşak bir tepe, bugün ucundaki nokta
+function adimTepesi(o) {
+  const n = o.map((v, i) => [4 + i * 13, 37 - v * 29]);
+  const yol = n.slice(1).reduce((d, [x, y], i) => { const [a, b] = n[i], m = (a + x) / 2; return `${d}C${m} ${b.toFixed(1)} ${m} ${y.toFixed(1)} ${x} ${y.toFixed(1)}`; }, `M${n[0][0]} ${n[0][1].toFixed(1)}`);
+  return `<svg class="hz-tepe" viewBox="0 0 88 42" aria-hidden="true"><path class="dolgu" d="${yol}V42H4Z"/><path d="${yol}"/><circle cx="${n[6][0]}" cy="${n[6][1].toFixed(1)}" r="4"/></svg>`;
 }
 function tartiCizgisi(kg) {
   if (kg.length < 3) return '';

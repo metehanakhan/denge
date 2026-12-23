@@ -31,6 +31,11 @@ const DOSYALAR = [
   './icons/maskable-512.png',
   './icons/favicon-32.png',
   './icons/apple-touch-icon.png',
+  './css/iphone.css',
+  './js/iphone.js',
+  './js/barkodOku.js',
+  './js/iphoneSaglik.js',
+  './js/takvimHatirlat.js',
   './icons/f6/icon.svg',
   './icons/f6/favicon-32.png',
   './icons/f6/android-yuvarlak.png',
@@ -156,6 +161,9 @@ const DOSYALAR = [
   './js/mebraEkran.js',
   './js/mebraTur.js',
   './js/mebraTurAdim.js',
+  './js/mebraAnlat.js',
+  './js/mebraGelis.js', // karta geliş ve dönüş biçimleri
+  './js/mebraAnlatKonu.js', // Mebran anlatsın: düğme, balon ve konu metinleri
   './js/hareket.js',
   './js/mebraTarif.js',
   './js/mebraMenu.js',
@@ -178,7 +186,7 @@ const DOSYALAR = [
   './js/mebraUrun.js', // 17 Aralık: ürün kataloğu (tanıma, değer, karşılaştırma, filtre, takas, ekleme)
   './js/mebraIcerik.js', './js/mebraKatkiSozluk.js', './js/mebraBilgiGunluk.js', './js/mebraSohbet.js', // 120/mebran: ürün içeriği, katkı (E-kodu) ve etiket bilgisi
   './js/mebraSenaryo.js', // 120/mebran: senaryo zincirleri ve birbirine bağlı çipler
-  './js/mebraZeka.js', './js/mebraDiyalog.js', './js/mebraGuvenlik.js', './js/mebraAcik.js', './js/mebraAcil.js', './js/mebraYonet.js', './js/mebraGunluk.js', './js/mebraMutfak.js', './js/mebraDanisma.js', './js/mebraUretec.js', './js/mebraKomut.js', './js/mebraHesap.js', './js/zeka/model.bin', './js/zeka/bilgi.json', // eğitilmiş anlama modeli, bilgi bankası ve sohbetten yönetim
+  './js/mebraZeka.js', './js/mebraDiyalog.js', './js/mebraGuvenlik.js', './js/mebraAcik.js', './js/mebraAcil.js', './js/mebraYonet.js', './js/mebraGunluk.js', './js/mebraMutfak.js', './js/mebraKutu.js', './js/mebraKutuSec.js', './js/mebraDanisma.js', './js/mebraUretec.js', './js/mebraKomut.js', './js/mebraHesap.js', './js/zeka/model.bin', './js/zeka/bilgi.json', // eğitilmiş anlama modeli, bilgi bankası ve sohbetten yönetim
   './js/yemekOnbellek.js',
   './js/bedenSohbet.js',
   './js/rapor.js',
@@ -238,6 +246,12 @@ const YEMEK = 'kiloa-yemek-1';
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return; // Open Food Facts vb. doğrudan ağa
+  // iPhone takvim hatırlatması (js/takvimHatirlat.js): Takvim yalnız gerçek adresten gelen .ics dosyasını açar. Dosyayı sunucu
+  // değil burası üretir; içerik adresin sorgusunda, ağa hiç çıkmaz.
+  if (url.pathname.endsWith('/kiloa-hatirlatma.ics')) {
+    e.respondWith(new Response(url.searchParams.get('v') || '', { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': 'inline; filename="kiloa-hatirlatma.ics"' } }));
+    return;
+  }
   // 3B klipler (R6): ilk açılışta indirilmez; açılınca bir kez tamamı alınıp önbelleğe yazılır, parça (Range) istekleri
   // önbellekten 206 ile karşılanır (206 yanıtı önbelleğe yazılamaz).
   if (url.pathname.includes('/medya/')) {

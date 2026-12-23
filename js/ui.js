@@ -68,9 +68,15 @@ export function ikon(ad, cls = '') {
   return `<svg class="ikon ${cls}" viewBox="0 0 24 24" aria-hidden="true">${yol[ad] || ''}</svg>`;
 }
 
-// "Mebran'a sor" düğmesi (22 Aralık): yalnız anlatılması gereken kartlarda; dokununca Mebran kartı anlatır
-// (js/mebranGiris.js mebranAnlat). konu: mebranGiris.js KONULAR anahtarı, baslik: kartın adı (ekran okuyucu).
-export const anlatDugmesi = (konu, baslik, sinif = '') => `<button type="button" class="mbr-anlat${sinif ? ' ' + sinif : ''}" data-mebran-anlat="${esc(konu)}" aria-label="${esc(baslik)}: Mebran anlatsın"><span class="mbr-kure" aria-hidden="true"><i></i><i></i></span><span aria-hidden="true">Anlat</span></button>`;
+// "Anlat" düğmesi (22 Aralık): yalnız anlatılması gereken kartlarda; dokununca Mebran'ın topu karta gelir ve kişinin
+// verisiyle anlatır (js/mebraAnlat.js; konular docs/tasarim/MEBRAN_ANLAT.md). Karta özel anlatımı olmayan konuda sohbet
+// hazır soruyla açılır (js/mebranGiris.js KONULAR). konu: KONULAR anahtarı, baslik: kartın adı (ekran okuyucu).
+export const ANLATIM = { trend: 'kilo', yolculuk: 'hedef-tarihi', harcama: 'harcama', 'uyku-tarti': 'uyku', 'enerji-dengesi': 'enerji-dengesi', tabak: 'tabak', cesitlilik: 'cesitlilik', 'su-hedefi': 'su', hafta: 'hafta' };
+export const anlatDugmesi = (konu, baslik, sinif = '') => {
+  const id = ANLATIM[konu], kure = '<span class="mbr-kure" aria-hidden="true"><i></i><i></i></span>', ek = sinif ? ' ' + sinif : '';
+  return id ? `<button type="button" class="mb-anlat-d${ek}" data-anlat="${id}" aria-expanded="false" aria-label="${esc(baslik)}: Mebran anlatsın">${kure}</button>`
+    : `<button type="button" class="mb-anlat-d${ek}" data-mebran-anlat="${esc(konu)}" aria-label="${esc(baslik)}: Mebran anlatsın">${kure}</button>`;
+};
 export function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }

@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>Örnek kayıt</title>
+<!-- Yalnız deneme: iPhone simülatöründe Safari'ye uydurma örnek kayıt yazar. Yayında gizli yol değildir; yerel adres dışında çalışmaz. -->
+<script type="module">
+if (['localhost', '127.0.0.1'].includes(location.hostname)) {
+  const { profilKodu } = await import('../profiller.mjs');
+  await new Function(`return (async () => { ${profilKodu('demo', new URLSearchParams(location.search).get('tema') || 'koyu')} })()`)();
+  const { store } = await import('/js/store.js');
+  store.guncelle((s) => { s.gorulenSurum = '9.9.9'; });
+  localStorage.removeItem('kiloa.iphone');
+  location.replace('/#/bugun');
+}
+</script>

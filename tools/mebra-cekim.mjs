@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Mebra (docs/tasarim/MEBRA.md) onay görüntüleri, iki temada: ana sayfadaki top ve ipucu balonu, karşılama, düşünme,
+// Mebra (docs/tasarim/MEBRA.md) onay görüntüleri, iki temada: ana sayfadaki top, karşılama, düşünme,
 // cevap, su bardakları, tarif eklendi, tartı dokunuşu, bugünün adımları, tarif kartı (malzemeler ve hazırlanış),
 // çalışan zamanlayıcı, pişirme adımı. Profil yalnız tools/profiller.mjs'teki yapay "demo". Sorular gerçek arayüzden
 // (yazma alanı + Gönder) sorulur; görüntü akış bittikten sonra alınır. Donmuş kareler için animasyonlar durdurulur.
@@ -26,14 +26,13 @@ const enAlt = `{ const a = document.querySelector('.mb-akis'); a.scrollTop = a.s
 const sonKart = (sec) => `document.querySelectorAll('.mb-akis ${sec}')`;
 // Tur: hareket azaltılmış gibi atlanır (köşeye hemen), yoksa ilk açılış turu biter
 const kose = `{ const T = await import('/js/mebraTop.js'); for (let i = 0; i < 60 && T.T.durum !== 'kose'; i++) ${ms(100)} }`;
-// 118/hareket: köşedeki topu boşta oyunlardan alıkoy (mesgul), oynayanı bitir, ipucu balonunu gizle; blok açık kalır
+// 118/hareket: köşedeki topu boşta oyunlardan alıkoy (mesgul), oynayanı bitir; blok açık kalır
 // 119/mebran-plan: yapay "Deniz" planı (tests/veri/plan-ornek.mjs); gerçek kişi yok
 const planKoy = `{ const P = await import('/tests/veri/plan-ornek.mjs'); const { store } = await import('/js/store.js'); store.guncelle((s) => { s.plan = P.ornekPlan(); }); }`;
-const topSabit = `{ const T = await import('/js/mebraTop.js'); T.T.mesgul = true; for (let i = 0; i < 60 && T.oynuyor(); i++) ${ms(100)} T.ipucuGizle(); T.suzmeDur();`;
+const topSabit = `{ const T = await import('/js/mebraTop.js'); T.T.mesgul = true; for (let i = 0; i < 60 && T.oynuyor(); i++) ${ms(100)} T.suzmeDur();`;
 
 export const EKRANLAR = [
-  { id: 'top-bugun', hazirla: `${kose} ${ms(400)} document.querySelector('.mb-ipucu')?.setAttribute('hidden', ''); document.querySelector('.mb-ipucu')?.classList.remove('gor');` },
-  { id: 'ipucu', hazirla: `${kose} { const T = await import('/js/mebraTop.js'); const { store } = await import('/js/store.js'); store.sessiz((s) => { if (s.mebra) delete s.mebra.ipucu; }); await T.ipucuGoster(); } ${ms(900)}` },
+  { id: 'top-bugun', hazirla: `${kose} ${ms(400)}` },
   { id: 'karsilama', hazirla: `${ac} ${ms(600)}` },
   { id: 'dusunuyor', hazirla: `${ac} ${yaz('Bugün ne yapayım?')} document.querySelector('[data-mb-gonder]').click(); ${dondur(1500)}` },
   { id: 'cevap', hazirla: `${ac} ${sor('Kilom neden durdu?')} ${enAlt}` },
@@ -58,7 +57,6 @@ export const EKRANLAR = [
   { id: 'kutlama', hazirla: `${ac} ${ms(900)}` },
   { id: 'ruh-hali', hazirla: `${ac} ${sor('Ruh hâlimi kaydet')} ${ms(900)} ${enAlt}` },
   { id: 'ruh-kaydi', hazirla: `${ac} ${sor('Ruh hâlimi kaydet')} ${ms(900)} { const c = [...document.querySelectorAll('.mb-cip')].find((x) => x.textContent === 'Keyifsiz'); c?.click(); } ${ms(4500)} ${enAlt}` },
-  { id: 'ipucu-kutlama', hazirla: `${kose} { const T = await import('/js/mebraTop.js'); const { store } = await import('/js/store.js'); store.sessiz((s) => { if (s.mebra) delete s.mebra.ipucu; }); await T.ipucuGoster(); } ${ms(900)}` },
   // 1.17 (ONAY BEKLİYOR): dışarıda yemek; mekân sorusu, seçimler, seçime dokununca onay kartı
   { id: 'disarida-sor', hazirla: `${ac} ${sor('Dışarıdayım')} ${enAlt}` },
   { id: 'disarida', hazirla: `${ac} ${sor('Kebapçıdayım, ne yesem?', 5500)} ${enAlt}` },

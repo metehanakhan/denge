@@ -3002,3 +3002,19 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Kalp hızı değişkenliği ve gece oksijeni bilerek yok: ilki elle ölçülemez, ikincisi gece ortalamasıdır; gündüz parmak ölçümü yanlış uyarı çıkarırdı.
 - Eski formlar kalktı (`js/sayfalar.js`, `js/saglikEkran.js`); `tartiAc`, `adimAc`, `hareketAc` aynı adla sürüyor. Bugün'de su sayısına dokununca miktar yazılır.
 - Test: `tests/elle-giris-tarayici.test.mjs` (10 deneme). Görüntüler: `docs/tasarim/onay/elle-giris/`. **Denenmedi:** gerçek telefon ve gerçek iPhone.
+
+## Mebran anlatsın (22 Aralık, dal `claude/mebran-anlat`) (ONAY BEKLİYOR; push yok)
+
+- Yeni: karttaki küçük yüze dokununca Mebran'ın topu karta gelip balonda anlatır (`js/mebraAnlat.js`, konular
+  `js/mebraAnlatKonu.js`, tasarım `docs/tasarim/MEBRAN_ANLAT.md`). Düğme ekranlara bu dalda konmadı.
+- Kalktı: kendiliğinden konuşan ipucu balonu ve Ayarlar > Asistan'daki anahtarı. Rozet penceresi, sağlık uyarıları ve
+  topun hareketleri duruyor; kutlama anında top sessizce takla atar.
+- Görüntüler: `docs/tasarim/onay/mebran-anlat/` (iki tema, 360 ve 412 px).
+
+## Ekranlar yenilendi, "Ufuk" (22 Aralık, dal `claude/ekran-kalite`) (ONAY BEKLİYOR: Öğünler ve Mebran düğmeleri; gerisi kullanıcıya gösterildi)
+
+- Dil: `docs/tasarim/UFUK.md`. Bugün'ün kalori sayacı eskisiyle aynı (kullanıcı isteği, dokunulmaz). Önce ve sonra: `docs/tasarim/onay/1202-ekranlar/`.
+- Yenilenen: Bugün (adım, su, görev kartı, günün madalyası), Öğünler, İlerleme'nin dört sekmesi, Ölçüm, Araçlar ve 18 alt sayfa, "+" menüsü (`js/hizliEkle.js`), simgeler, takvim yaprağı Bugün simgesi.
+- Kalktı: kendiliğinden çıkan ipuçları ve tanıtım balonları. Bilgiyi Mebran verir: karttaki yüz düğmesi (`js/ui.js` `anlatDugmesi`, `ANLATIM` eşlemesi), Yardım'da "ekranı gezdirsin"; turu telefonun geri tuşu kapatır.
+- Görünür kelime sınırları yükselmedi. Yeni metin: "Bugün tamam", "Kalan kalori" ve "Barkod" kısayolu.
+- Denenmedi: gerçek telefon. Görüntüler 320, 360 ve 412 px ve %130 yazıda tarayıcıda.
