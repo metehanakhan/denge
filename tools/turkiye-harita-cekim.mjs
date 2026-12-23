@@ -42,9 +42,9 @@ await cdp('Emulation.setCPUThrottlingRate', { rate: 1 });
 
 if (process.argv.includes('--kare')) {
   const SAAT = `const P = performance, Z = { t: P.now(), raf: [], zam: [], no: 0 }; window.__z = Z; P.now = () => Z.t;
-    window.requestAnimationFrame = (f) => { Z.raf.push(f); return ++Z.no; };
+    window.requestAnimationFrame = (f) => { Z.raf.push({ f, no: ++Z.no }); return Z.no; }; window.cancelAnimationFrame = (i) => { Z.raf = Z.raf.filter((x) => x.no !== i); if (Z.bu) Z.bu = Z.bu.filter((x) => x.no !== i); };
     const st = window.setTimeout; window.__st = st; window.requestIdleCallback = (f) => window.setTimeout(() => f({ didTimeout: false, timeRemaining: () => 20 }), 1); Object.defineProperty(Event.prototype, 'timeStamp', { get: () => Z.t }); window.setTimeout = (f, ms = 0, ...a) => { Z.zam.push({ s: Z.t + ms, f: () => f(...a), id: ++Z.no }); return Z.no; }; window.clearTimeout = (i) => { Z.zam = Z.zam.filter((x) => x.id !== i); };
-    window.__adim = async (d) => { Z.t += d; for (const x of Z.zam.filter((q) => q.s <= Z.t)) { Z.zam.splice(Z.zam.indexOf(x), 1); x.f(); } const l = Z.raf.splice(0); for (const f of l) f(Z.t); for (const a of document.getAnimations()) { a.__c ??= 0; a.pause(); a.__c += d; const son = a.effect.getComputedTiming().endTime; if (a.__c >= son) a.finish(); else a.currentTime = a.__c; } await new Promise((r) => st(r, 4)); }; return true;`;
+    window.__adim = async (d) => { Z.t += d; for (const x of Z.zam.filter((q) => q.s <= Z.t)) { Z.zam.splice(Z.zam.indexOf(x), 1); x.f(); } Z.bu = Z.raf.splice(0); while (Z.bu.length) Z.bu.shift().f(Z.t); for (const a of document.getAnimations()) { a.__c ??= 0; a.pause(); a.__c += d; const son = a.effect.getComputedTiming().endTime; if (a.__c >= son) a.finish(); else a.currentTime = a.__c; } await new Promise((r) => st(r, 4)); }; return true;`;
   let k = 0;
   for (const tema of ['koyu', 'acik']) {
     await ac(412, tema, 'agri', 0); await boyut(412, 915, 1.5, true); await bekle(500);

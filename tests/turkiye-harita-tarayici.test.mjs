@@ -28,7 +28,7 @@ test('harita her yöne kayar, iki parmakla yakınlaşır, yerine döner; ekran k
   await js("const { store, anahtar } = await import('/js/store.js'); store.guncelle((s) => { s.gunler[anahtar()].adim = 2500; }); return 1;"); await bekle(300);
   const c = await nokta(); assert.ok(Math.hypot(c[0] - b[0], c[1] - b[1]) < 14, 'adım gelince harita başa dönmez');
   await cek([[170, 300], [240, 340]], [[100, 250], [310, 390]]); assert.ok((await olcek()) < u0 * 0.62, 'iki parmakla yakınlaşma');
-  const kara = () => js("const r = document.querySelector('[data-alan]').getBoundingClientRect(); let n = 0; for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) n += document.elementsFromPoint(r.left + (r.width * i) / 12, r.top + (r.height * j) / 12).some((e) => e.dataset?.il); return n / 121;");
+  const kara = () => js("const { ilBul } = await import('/js/turkiyeGezinti.js'); const s = document.querySelector('.tt-g-zemin.on .tt-h'), b = s.viewBox.baseVal, q = s.getBoundingClientRect(), r = document.querySelector('[data-alan]').getBoundingClientRect(); let n = 0; for (let i = 1; i < 12; i++) for (let j = 1; j < 12; j++) n += ilBul(b.x + ((r.left + (r.width * i) / 12 - q.left) * b.width) / q.width, b.y + ((r.top + (r.height * j) / 12 - q.top) * b.height) / q.height) != null; return n / 121;");
   for (const [p, q] of [[[340, 420], [60, 160]], [[60, 160], [340, 420]]]) { for (let i = 0; i < 7; i++) await cek([p], [q], 5); assert.ok((await kara()) > 0.12, `köşeye kadar kaydırınca da ülke ekranda kalır: ${await kara()}`); }
   await js("document.querySelector('[data-yerim]').click(); return 1;"); await bekle(900);
   const e = await nokta(); assert.ok(Math.hypot(e[0] - a[0], e[1] - a[1]) < 14 && Math.abs((await olcek()) - u0) < 0.05, 'yerine dönüş');
@@ -48,4 +48,18 @@ test('birden çok yeri olan ilde yerler sırayla geçer; sayfa sayısı kadar ç
   const l = []; for (let i = 0; i < 3; i++) { l.push(await js("return document.querySelector('.tt-hk-s.acik h1').textContent")); await dokun([340, 400]); }
   assert.equal(new Set(l).size, 3, l.join(', ')); assert.equal(await js("return document.querySelector('.tt-hk h2').textContent"), 'İstanbul');
   assert.equal(await js("const y = document.querySelector('.tt-hk-s.acik .tt-hk-yazi').getBoundingClientRect(); return y.left >= 0 && y.right <= innerWidth && y.bottom <= innerHeight"), true);
+});
+
+test('hikâyede sayfa parmakla gelir, bırakınca geçer; aşağı çekince küçülür ve kapanır; hızlı dokunuşlar sırayı bozmaz', { skip: atla, timeout: 90000 }, async () => {
+  await ac(); await dokun(await pin(25)); await bekle(500);
+  await js("window.__iz = []; const a = document.querySelector('.tt-hk-alan'); for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) a.addEventListener(t, (e) => __iz.push(t.slice(7) + ' ' + Math.round(e.clientX) + ',' + Math.round(e.clientY))); return 1;");
+  const iz = () => js("return __iz.splice(0).join(' | ')"), ad = () => js("return document.querySelector('.tt-hk h2')?.textContent"), kay = () => js("const e = document.querySelector('.tt-hk-s.on'); return [new DOMMatrix(getComputedStyle(e).transform).m41, new DOMMatrix(getComputedStyle(document.querySelector('.tt-hk')).transform).m42];");
+  await dok('touchStart', [[330, 400]]); for (let i = 1; i <= 8; i++) { await dok('touchMove', [[330 - i * 15, 400]]); await bekle(16); }
+  await bekle(60); const x = (await kay())[0]; assert.ok(x < -70, `sayfa parmakla gelir: ${x}; ${await iz()}`); assert.equal(await ad(), 'Erzurum');
+  await dok('touchEnd'); await bekle(700); assert.equal(await ad(), 'Ardahan', await iz());
+  await cek([[60, 400]], [[90, 402]]); assert.equal(await ad(), 'Ardahan', 'az çekince yerine döner'); assert.equal((await kay())[0], 0);
+  for (let i = 0; i < 2; i++) { await dok('touchStart', [[340, 400]]); await dok('touchEnd'); } await bekle(800); const son = await ad(); assert.notEqual(son, 'Ardahan'); assert.equal(await js("return document.querySelectorAll('.tt-hk-s.on').length"), 1);
+  await dok('touchStart', [[200, 300]]); for (let i = 1; i <= 8; i++) { await dok('touchMove', [[200, 300 + i * 22]]); await bekle(16); }
+  await bekle(60); const y = (await kay())[1]; assert.ok(y > 80, `hikâye parmakla iner: ${y}; ${await iz()}`);
+  await dok('touchEnd'); await bekle(600); assert.equal(await js("return !!document.querySelector('.tt-hk')"), false, await iz()); assert.equal(await js("return document.querySelector('.tt-kat').hasAttribute('inert')"), false);
 });
