@@ -28,7 +28,7 @@ export function adimDetayAc(tarih = anahtar()) {
     const simdi = tarih === anahtar() ? new Date().getHours() : null;
     kok.innerHTML = `
       <section class="adim-detay-ust rk" style="${renkStili('adim')}" data-adim-saatlik><i class="ad-yol" style="--o:${Math.min(100, ((g?.adim || 0) / h.hedef) * 100).toFixed(1)}%" aria-hidden="true">${simgeGlif('adim', 30)}</i>
-        <p><b>${sayi(g?.adim || 0)}</b> adım</p>
+        <p><b style="--n:${Math.max(6, sayi(g?.adim || 0).length)}">${sayi(g?.adim || 0)}</b> adım</p>
         <span>Hedefin ${sayi(h.hedef)} adım. ${esc(adimKaynagi(tarih) || '')}</span>
         <strong role="img" aria-label="Hedefin yüzde ${sayi(Math.min(100, ((g?.adim || 0) / h.hedef) * 100))}'i">${(g?.adim || 0) >= h.hedef ? 'Bugünkü hedefi geçtin.' : `Hedefe ${sayi(h.hedef - (g?.adim || 0))} adım kaldı.`}</strong></section>
       ${g?.adimSaatlik ? `<div class="g-kart"><div class="g-bas"><h3 class="g-ad">Bugün saat saat</h3><span class="g-donem">${simdi != null ? `şimdi ${String(simdi).padStart(2, '0')}:00` : ''}</span></div>
@@ -49,7 +49,9 @@ export function adimDetayAc(tarih = anahtar()) {
     grafikBagla(kok);
   };
   const { sayfa } = sayfaAc({ baslik: 'Adım', sinif: 'as as-adim', icerik: '<div class="yigin" data-adim-ic></div>' });
-  const kok = sayfa.querySelector('[data-adim-ic]');
+  const kok = sayfa.querySelector('[data-adim-ic]'), oneri = document.createElement('div');
+  kok.before(oneri);
+  Promise.all([import('./telefonOner.js'), import('./saatEkran.js')]).then(([m, e]) => { if (m.telOnerilir()) e.stil(); m.telKartiKoy(oneri); }).catch(() => {});
   ciz(kok);
   kok.addEventListener('click', (e) => { const d = e.target.closest('[data-adim-donem]'); if (d) { donem = +d.dataset.adimDonem; ciz(kok); } });
   // Türkiye turu: adımların gittiği yol, sayfanın başında (js/turkiyeEkran.js, tembel)

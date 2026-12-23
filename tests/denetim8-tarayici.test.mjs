@@ -249,11 +249,11 @@ test('C26: kalça ölçüsü yokken bel/kalça oranı "—" değil "Kalçanı ö
   assert.equal(new Set(bag).size, bag.length, `tekrar: ${JSON.stringify(bag)}`);
 });
 // Ö TUR 1 (bulgu 7): boş sağlık ölçüleri kutu değil, tek "ekle" satırı; verisi olan kutular kalır
-test('C27 (Ö TUR 1): yeni kullanıcıda boş "Ekle" kutusu yok; "Nabız, tansiyon ve uyku ekle" tek satır ve seçim sayfası', { skip: atla }, async () => {
+test('C27 (Ö TUR 1): yeni kullanıcıda boş "Ekle" kutusu yok; elle ekleme tek satır ve seçim sayfası', { skip: atla }, async () => {
   await profilAc('yeni', 'vucut?bolum=saglik');
   const r = await js(`return { bos: document.querySelectorAll('[data-tur="saglik"] .sk-bos').length, satir: document.querySelector('[data-saglik-sec]')?.innerText.trim() }`);
   assert.equal(r.bos, 0);
-  assert.match(r.satir, /^Nabız, tansiyon ve uyku ekle/);
+  assert.match(r.satir, /^Nabız, tansiyon ya da uyku ekle/);
   await js(`document.querySelector('[data-saglik-sec]').click(); await new Promise((r) => setTimeout(r, 500));`);
   assert.deepEqual(await js(`return [...document.querySelectorAll('.sayfa [data-elle]')].map((b) => b.dataset.elle)`), ['nabiz', 'tansiyon', 'uyku']);
 });

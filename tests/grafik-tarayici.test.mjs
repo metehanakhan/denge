@@ -52,7 +52,16 @@ test('iki grafik: ikincisine dokununca birincisi eski hâline döner; boyut değ
 
 test('uyku ve tansiyon sayfası: dokununca büyük değer o günü gösterir, sayılar küçülmez', { skip: atla, timeout: 90000 }, async () => {
   await git('/?g=4#/bugun'); await bul('.kalori-gosterge');
-  for (const [tur, bas, kural] of [['uyku', '.g-sayfa-bas [data-g-deger]', /^\d+ (sa \d+ ?dk|saat|sa)|Kayıt yok/], ['tansiyon', '.g-tn-bas', /^\d+\/\d+mmHg$/]]) {
+  // Uyku ve ölçü ekranları (24 Aralık): gün gün grafik HTML'dir (js/saglikGrafik.js); dokunulan günün değeri büyük sayıya yazılır
+  await js(`(await import('/js/saglikEkran.js')).saglikAc('uyku'); return 1;`); await bul('.uy [data-sgr] .sgr-alan'); await bekle(500);
+  const u = await js(`const oku = () => document.querySelector('.uy [data-g-deger]'), al = () => document.querySelector('.uy [data-sgr] .sgr-alan'); const once = document.querySelector('.uy-gez b').textContent, r = al().getBoundingClientRect();
+    al().dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.left + 4, clientY: r.top + 20 })); const sonra = document.querySelector('.uy-gez b').textContent, secili = document.querySelectorAll('.uy [data-sgr] .sgr-gun.secili').length;
+    al().focus(); al().dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'ArrowRight' }));
+    return { once, sonra, ok: document.querySelector('.uy-gez b').textContent, secili, yazi: oku().textContent.trim(), px: parseFloat(getComputedStyle(oku()).fontSize), adlar: [...document.querySelectorAll('.uy .sgr-adlar')[0].querySelectorAll('u')].map((x) => x.textContent), olcek: document.querySelectorAll('.uy [data-sgr] .sgr-cizgi em').length };`);
+  assert.notEqual(u.once, u.sonra); assert.notEqual(u.ok, u.sonra, 'ok tuşu sonraki geceye geçer'); assert.ok(u.secili >= 1); assert.match(u.yazi, /^\d+sa( \d+dk)?$/); assert.ok(u.px >= 40, `uyku: ${u.px} px`);
+  assert.equal(u.adlar.length, 7, 'her günün adı yazılı'); assert.equal(u.adlar.at(-1), 'Bugün'); assert.ok(u.olcek >= 3, 'ölçek sayıları yazılı');
+  await js(`history.back(); return 1;`); await bekle(700);
+  for (const [tur, bas, kural] of [['tansiyon', '.g-tn-bas', /^\d+\/\d+mmHg$/]]) {
     await js(`(await import('/js/saglikEkran.js')).saglikAc('${tur}'); return 1;`);
     await bul('.sayfa svg[data-g-etkilesim]'); await bekle(500);
     await olay('.sayfa svg[data-g-etkilesim]', 'pointerdown', 0.05);

@@ -77,3 +77,25 @@
 {"e": "bedenimi-bul#3", "q": ["beden cevaplarımı silmek istiyorum", "beden tahminini kaldır"]}
 {"e": "urune-bak", "q": ["alacağım ürünün bedenini nasıl öğrenirim", "ürün için hangi beden alayım nereden bakılır", "bu ürüne bak nerede"]}
 {"e": "urune-bak#4", "q": ["o markada bedenim yok hangi markaya bakayım", "bana uyan markalar hangileri"]}
+{"e": "saglik-bolumu", "q": ["bugündeki sağlık satırı ne", "sağlık sayfasına bugünden nasıl girerim", "sağlık kutuları nerede"]}
+{"e": "uyku", "q": ["30 gecelik uykuma nasıl bakarım", "eski gecelerimi nasıl görürüm", "uyku evrelerim nerede", "yatış kalkış düzenim nerede yazıyor"]}
+{"e": "uyku#9", "q": ["şekerleme yazıyor uykuda ne", "gündüz uykumu gösteriyor mu"]}
+{"e": "uyku-derin", "q": ["derin uyku ve rem süresi nerede", "gece kaç kez uyandığımı gösterir mi", "uyku evreleri çıkmıyor", "hafif uykum ne kadar nereden bakarım"]}
+{"e": "saat-gosterge", "q": ["oksijenim nerede yazıyor", "vo2 max nerede", "kaç kat çıktığımı gösteriyor mu", "mesafemi nereden görürüm", "solunum sayım nerede", "kalp hızı değişkenliği nerede"]}
+{"e": "saat-gosterge#3", "q": ["saatin yaktığı kalori hedefime eklenir mi", "hareket kalorisi neden eklenmiyor"]}
+{"e": "nabiz", "q": ["gün içi nabzım nerede", "en yüksek nabzımı nereden görürüm", "nabız grafiği nerede"]}
+{"e": "hareket-ekle#1", "q": ["son hareketlerim nerede", "yaptığım sporların listesi", "eski yürüyüşlerimi nerede görürüm"]}
+{"e": "telefon-adimi", "q": ["adımımı telefon sayabilir mi", "saatim yok adımımı nasıl saydırırım", "adımını telefonun saysın kartı ne", "saatsiz adım sayma"]}
+{"e": "telefon-adimi#4", "q": ["telefon ne zamandan beri sayıyor adımı", "telefon sayacı dünü neden göstermiyor"]}
+{"e": "telefon-adimi#5", "q": ["telefon saysın kartını kapattım nasıl açarım", "adım sayma kartı kayboldu"]}
+{"e": "saat-bagla#6", "q": ["saati başka yoldan bağlayabilir miyim", "başka yoldan al ne", "ücretsiz nasıl bağlarım saatimi"]}
+{"e": "saat-huawei", "q": ["huawei saatimi nasıl bağlarım", "huawei health connect açma", "huawei health verisi nasıl gelir"]}
+{"e": "saat-huawei#0", "q": ["annemde health sync yok ne yapacağız", "health sync paralı istemiyorum", "huawei ücretsiz nasıl bağlanır", "health sync almadan huawei verisi"]}
+{"e": "saat-huawei#4", "q": ["health sync olmadan huawei bağlanır mı", "huawei doğrudan bağlanıyor mu"]}
+{"e": "huawei-dosya", "q": ["huaweiden dosya nasıl istenir", "huawei verilerimi zip olarak nasıl alırım", "huawei dosyasını kiloaya nasıl yüklerim", "gizlilik merkezinden veri isteme", "huawei dosyası nereye eklenir"]}
+{"e": "huawei-dosya#2", "q": ["huawei dosyasını her gün mü alacağım", "dosyayla alınca yeni günler gelir mi"]}
+{"e": "huawei-dosya", "q": ["huawei dosyası parola istiyor", "huawei dosyası kaç günde hazır olur"]}
+{"e": "apple-dosya", "q": ["apple sağlık dosyasını nasıl yüklerim", "iphone sağlık verilerimi dışa aktarma", "apple sağlık zip kiloaya ekleme", "iphone sağlık verisi nasıl alınır"]}
+{"e": "saat-apple", "q": ["apple watch bağlanıyor mu", "apple watch verim nasıl gelir", "apple saatimi nasıl eklerim"]}
+{"e": "saat-apple#0", "q": ["kestirmeyle nasıl alırım", "kiloa kestirmesi ne"]}
+{"e": "kan-tahlili#0", "q": ["tahlilimi nasıl düzeltirim", "eski tahlili silmek istiyorum"]}

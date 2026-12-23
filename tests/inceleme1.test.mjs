@@ -119,7 +119,7 @@ test('İnceleme 1/4: yüzde ekseni en çok %100 (SpO2)', async () => {
 });
 
 test('İnceleme 1/5: nabız bandı en az 14 gün veriyle, genişlik ≥ 6 atım/dk; az veride 60–80', async () => {
-  const { nabizBandi, NABIZ_BANT } = await import('../js/saglikEkran.js');
+  const { nabizBandi, NABIZ_BANT } = await import('../js/saglik.js');
   const gun = (i) => `2026-11-${String(1 + i).padStart(2, '0')}`;
   // Çekim aracının verisi: 30 gün, 62–64 civarı → eskiden "62–64"
   const r = (i, k) => Math.sin(i * 1.7 + k) * 0.5 + Math.cos(i * 0.9 + k * 2) * 0.5;

@@ -53,6 +53,13 @@ KULLANILAN_IZINLER = [
     'android.permission.health.READ_RESTING_HEART_RATE',
     'android.permission.health.READ_HEART_RATE_VARIABILITY',
     'android.permission.health.READ_OXYGEN_SATURATION',
+    # 24 Aralık: saatin topladığı öteki veriler (Sağlık ekranı)
+    'android.permission.health.READ_HEART_RATE',
+    'android.permission.health.READ_DISTANCE',
+    'android.permission.health.READ_ACTIVE_CALORIES_BURNED',
+    'android.permission.health.READ_FLOORS_CLIMBED',
+    'android.permission.health.READ_RESPIRATORY_RATE',
+    'android.permission.health.READ_VO2_MAX',
     'android.permission.health.READ_BODY_FAT',
     'android.permission.health.READ_BLOOD_PRESSURE',
     'android.permission.health.READ_HEALTH_DATA_HISTORY',
@@ -64,14 +71,14 @@ KULLANILAN_IZINLER = [
 ]
 # Sağlık eklentisinin kendi manifestiyle gelen ama Denge'nin kullanmadığı izinler.
 KULLANILMAYAN_SAGLIK = [
-    'WRITE_STEPS', 'READ_DISTANCE', 'WRITE_DISTANCE', 'READ_ACTIVE_CALORIES_BURNED', 'WRITE_ACTIVE_CALORIES_BURNED',
+    'WRITE_STEPS', 'WRITE_DISTANCE', 'WRITE_ACTIVE_CALORIES_BURNED',
     'READ_TOTAL_CALORIES_BURNED', 'WRITE_TOTAL_CALORIES_BURNED', 'READ_BASAL_METABOLIC_RATE', 'WRITE_BASAL_METABOLIC_RATE',
-    'READ_HEART_RATE', 'WRITE_HEART_RATE', 'WRITE_SLEEP', 'READ_RESPIRATORY_RATE', 'WRITE_RESPIRATORY_RATE',
+    'WRITE_HEART_RATE', 'WRITE_SLEEP', 'WRITE_RESPIRATORY_RATE',
     'WRITE_OXYGEN_SATURATION', 'WRITE_RESTING_HEART_RATE',
     'WRITE_HEART_RATE_VARIABILITY', 'READ_HYDRATION', 'READ_NUTRITION',
     'WRITE_BLOOD_PRESSURE', 'READ_BLOOD_GLUCOSE', 'WRITE_BLOOD_GLUCOSE', 'READ_BODY_TEMPERATURE',
     'WRITE_BODY_TEMPERATURE', 'READ_BASAL_BODY_TEMPERATURE', 'WRITE_BASAL_BODY_TEMPERATURE', 'READ_HEIGHT', 'WRITE_HEIGHT',
-    'READ_FLOORS_CLIMBED', 'WRITE_FLOORS_CLIMBED', 'WRITE_BODY_FAT', 'READ_VO2_MAX', 'WRITE_VO2_MAX',
+    'WRITE_FLOORS_CLIMBED', 'WRITE_BODY_FAT', 'WRITE_VO2_MAX',
     'WRITE_EXERCISE', 'READ_ELEVATION_GAINED', 'WRITE_ELEVATION_GAINED', 'READ_MINDFULNESS', 'WRITE_MINDFULNESS',
     'READ_HEALTH_DATA_IN_BACKGROUND', 'READ_SPEED', 'WRITE_SPEED', 'READ_POWER', 'WRITE_POWER',
     'READ_LEAN_BODY_MASS', 'WRITE_LEAN_BODY_MASS', 'READ_BONE_MASS', 'WRITE_BONE_MASS',
@@ -609,9 +616,16 @@ ADIM_BAGIMLILIK = 'com.google.android.gms:play-services-fitness:21.2.0'
 def telefon_adimi():
     with open('capacitor.config.json', encoding='utf-8') as f:
         paket = json.load(f)['appId']
-    s = oku(ADIM_KAYNAK)
-    sart(s.startswith(f'package {WIDGET_PAKET};'), 'TelefonAdimPlugin.java: paket satırı beklenen biçimde değil')
-    yaz(os.path.join(JAVA, *paket.split('.'), 'TelefonAdimPlugin.java'), s.replace(f'package {WIDGET_PAKET};', f'package {paket};', 1))
+    # AdimIs: Google Play Hizmetleri olmayan telefonda cihazın adım algılayıcısı (JobScheduler, sürekli hizmet yok)
+    for ad in ('TelefonAdimPlugin.java', 'AdimIs.java', 'AdimSayim.java'):
+        s = oku(os.path.join(os.path.dirname(ADIM_KAYNAK), ad))
+        sart(s.startswith(f'package {WIDGET_PAKET};'), f'{ad}: paket satırı beklenen biçimde değil')
+        yaz(os.path.join(JAVA, *paket.split('.'), ad), s.replace(f'package {WIDGET_PAKET};', f'package {paket};', 1))
+    m = os.path.join(APP, 'src', 'main', 'AndroidManifest.xml')
+    x = oku(m)
+    if '.AdimIs"' not in x:
+        sart('</application>' in x, 'AndroidManifest.xml içinde application bulunamadı')
+        yaz(m, x.replace('</application>', '    <service android:name=".AdimIs" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />\n    </application>', 1))
     p = os.path.join(APP, 'build.gradle')
     g = oku(p)
     if ADIM_BAGIMLILIK in g:

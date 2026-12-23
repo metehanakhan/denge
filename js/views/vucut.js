@@ -324,6 +324,7 @@ export function render(kok) {
   }
   // Bedenim kartı tablolarla birlikte tembel yüklenir (Ölçüm açılışını yavaşlatmasın)
   if (sec === 'beden') { const yer = kok.querySelector('[data-bedenim]'); import('../bedenEkran.js').then((m) => m.bedenSekmesi(yer)).catch(() => {}); }
+  if (sec === 'saglik') import('../saatEkran.js').then((m) => m.stil()).catch(() => {}); // css/saglik.css
   const bolumGec = (id, odakla = false) => {
     if (!BOLUMLER.some((x) => x.id === id) || id === bolum) return;
     bolum = id;
@@ -346,6 +347,9 @@ export function render(kok) {
     const ap = e.target.closest('[data-apne]');
     if (ap) { store.guncelle((x) => { if (ap.dataset.apne === 'kapat') x.profil.apneKapandi = true; else x.profil.apne = ap.dataset.apne; }); return; }
     if (e.target.closest('[data-saglik-sec]')) { saglikSecAc(); return; }
+    const se = e.target.closest('[data-saglik-elle]');
+    if (se) { import('../elleGir.js').then((m) => m.elleAc(se.dataset.saglikElle)); return; }
+    if (e.target.closest('[data-saat-ac]')) { import('../saatEkran.js').then((m) => m.saatBaglaAc()); return; }
     const sa = e.target.closest('[data-saglik-ac]');
     if (sa) { saglikAc(sa.dataset.saglikAc); return; }
     if (e.target.closest('[data-kuvvet-basla]')) { import('../antrenmanEkran.js').then((m) => m.antrenmanAc()); return; }

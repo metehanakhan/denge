@@ -120,7 +120,7 @@ test('birleştirme: gün kaydı yoksa açılır; Health Connect değeri gün iç
 test('kart boş durumu: web\'de hata yok, "telefonda kendiliğinden gelir"; APK\'da izin/okuma sorunu sessiz kalmaz', () => {
   assert.equal(adimBosNotu({ hc: { bagli: true } }, false), 'Telefon uygulamasında kendiliğinden gelir');
   assert.equal(adimBosNotu({}, false), 'Telefon uygulamasında kendiliğinden gelir');
-  assert.equal(adimBosNotu({}, true), 'Health Connect bağlı değil');
+  assert.equal(adimBosNotu({}, true), 'Henüz adım yok');
   assert.equal(adimBosNotu({ hc: { bagli: true, izin: ['weight'] } }, true), 'Adım izni verilmedi');
   assert.equal(adimBosNotu({ hc: { bagli: true, izin: ['steps'], tani: { adim: { hata: 'permission-denied' } } } }, true), 'Adım okunamadı');
   assert.equal(adimBosNotu({ hc: { bagli: true, izin: ['steps'] } }, true), 'Henüz adım gelmedi');

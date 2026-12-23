@@ -40,7 +40,7 @@ K|2026-12-20T08:00:00|2026-12-20T08:00:00|82,4 kg|Tartı
 K|2026-12-19T08:00:00||999|Tartı`, SIMDI);
   assert.deepEqual(v.adim, [{ t: '2026-12-21', deger: 8432 }]);
   assert.equal(v.kilo.length, 1); assert.equal(v.kilo[0].kg, 82.4);
-  assert.deepEqual(S.coz('merhaba'), { adim: [], kilo: [], uyku: [] });
+  assert.ok(Object.values(S.coz('merhaba')).every((l) => Array.isArray(l) && !l.length));
 });
 test('uyku: saat ile telefonun çakışan kayıtları toplanmaz, yatakta geçen süre uyku sayılmaz, uyanılan güne yazılır', () => {
   const v = S.coz(`U|2026-12-20T23:00:00|2026-12-21T07:30:00|Yatakta|iPhone
@@ -63,6 +63,34 @@ test('aktarma: elle girilen kayıt korunur, ikinci kez aktarınca değişen yok'
   assert.equal(s.gunler['2026-12-20'].adim, 5000); assert.equal(s.gunler['2026-12-21'].adim, 8432);
   assert.equal(s.saglikVeri.uyku.at(-1).saat, 7.5); assert.equal(s.tarti.at(-1).kg, 82.4);
   assert.equal(S.aktar(s, v), 0);
+  store.sifirla();
+});
+test('yeni satırlar: nabız, HRV, oksijen, yağ, tansiyon, mesafe, enerji, kat, solunum, VO2; birim ve aralık', () => {
+  const g = '2026-12-21T00:00:00|2026-12-22T00:00:00', a = '2026-12-21T08:00:00|2026-12-21T08:00:00';
+  const v = S.coz(`N|${a}|58 vuru/dk|Apple Watch\nH|${g}|74,6|Apple Watch\nV|${a}|41,2 ms|Apple Watch\nV|${a}|0,052|x\nO|${a}|%97|x\nO|${a}|0,95|x\nO|${a}|12|x\nY|${a}|25,3 %|Tartı\nT|${a}|121/79 mmHg|Ölçer\nT|${a}|79|x
+M|${g}|5,2 km|x\nM|${g}|4,1 km|x\nM|2026-12-20T00:00:00||3 mi|x\nM|2026-12-19T00:00:00||4200|x\nM|2026-12-18T00:00:00||6,5|x\nC|${g}|1.673,6 kJ|x\nC|2026-12-20T00:00:00||420 kcal|x\nR|${g}|12|x\nS|${g}|14,25 sayı/dk|x\nX|${a}|41,27 mL/kg·min|x\nZ|${a}|1|x`, SIMDI);
+  assert.deepEqual([v.dinlenmeNabiz, v.hrv, v.spo2, v.yag].map((l) => l.map((x) => x.value)), [[58], [41.2, 52], [97, 95], [25.3]]);
+  assert.deepEqual(v.dinlenmeNabiz[0], { startDate: new Date(2026, 11, 21, 8).toISOString(), value: 58, sourceId: 'com.apple.health', sourceName: 'Apple Watch' });
+  assert.deepEqual(v.tansiyon.map((x) => [x.systolic, x.diastolic]), [[121, 79]]);
+  assert.deepEqual(v.nabiz, [{ t: '2026-12-21', ort: 75 }]);
+  assert.deepEqual(S.coz(`H|${a}|60|x\nH|${a}|90|x`, SIMDI).nabiz, [{ t: '2026-12-21', min: 60, max: 90, ort: 75 }]);
+  assert.deepEqual(v.mesafe.map((x) => x.deger), [6500, 4200, 4828, 5200]);
+  assert.deepEqual(v.aktifKalori, [{ t: '2026-12-20', deger: 420 }, { t: '2026-12-21', deger: 400 }]);
+  assert.deepEqual([v.kat[0].deger, v.solunum[0].deger, v.vo2[0].deger], [12, 14.3, 41.3]);
+});
+test('egzersiz satırı: Türkçe tür, süre ve kalori; aynı antrenman bir kez', () => {
+  const v = S.coz(`E|2026-12-21T10:00:00|2026-12-21T10:35:00|Koşu;32 dk;250 kcal|Apple Watch\nE|2026-12-21T10:01:00|2026-12-21T10:30:00|Running|Başka\nE|2026-12-20T10:00:00|2026-12-20T11:00:00|Doğa Yürüyüşü|x\nE|2026-12-19T10:00:00||Kapalı Alanda Bisiklet;1:05:00;418,4 kJ|x\nE|2026-12-18T10:00:00||Yoga|x`, SIMDI);
+  assert.deepEqual(v.egzersiz.map((x) => [x.workoutType, x.duration, x.totalEnergyBurned]), [['indoorCycling', 3900, 100], ['walking', 3600, undefined], ['running', 1920, 250]]);
+});
+test('aktarma: yeni türler hcVeri’ye gider, ikinci kez değişen yok; dosyadan gelen gece de kabul edilir', () => {
+  store.sifirla();
+  const s = store.get(), g = new Date(); g.setDate(g.getDate() - 1); g.setHours(8, 0, 0, 0);
+  const a = `${g.toISOString()}|${g.toISOString()}`, v = S.coz(`N|${a}|58|x\nV|${a}|41|x\nO|${a}|97|x\nY|${a}|25,3|x\nT|${a}|121/79|x\nE|${a}|Koşu;30 dk;250 kcal|x`);
+  assert.equal(S.aktar(s, v), 6); assert.equal(S.aktar(s, v), 0);
+  assert.equal(s.saglikVeri.nabiz.at(-1).deger, 58); assert.equal(s.saglikVeri.tansiyon.at(-1).buyuk, 121);
+  assert.equal(Object.values(s.gunler).flatMap((x) => x.hareket).find((x) => x.tip === 'kosu').dk, 30);
+  assert.equal(S.aktar(s, { uyku: [{ startDate: '2026-12-20T20:00:00.000Z', endDate: '2026-12-21T04:00:00.000Z', stages: [], sourceId: 'com.apple.health', sourceName: 'Apple Watch' }] }), 1);
+  assert.equal(s.saglikVeri.uyku.at(-1).saat, 8);
   store.sifirla();
 });
 test('takvim: tekrarlayan, uyarılı, yerel saatli ve biçimi kurallı', () => {

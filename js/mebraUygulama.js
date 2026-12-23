@@ -21,7 +21,7 @@ const TUR = [
 ];
 // Güvenlik modelinin kuşkusunu bastıracak kadar açık uygulama sorusu (açık tehlike sözü olan cümleye uygulanmaz, js/mebraDiyalog.js)
 export const uygKesin = (metin) => { if (!U || !MU) return false; const { uyg, l } = uygAra(metin); return uyg > 0.93 && (l[0]?.s || 0) > 0.5; };
-export const uygTur = (n) => { for (const [t, re] of TUR) if (re.test(n)) return t; return null; };
+export const uygTur = (n0) => { const n = n0.replace(/(^| )(saatim|saati|mezuram|metrem|tartim|health sync|telefonda saat|kayit) yok( |$)/, ' '); for (const [t, re] of TUR) if (re.test(n)) return t; return null; };
 
 const kelimeler = (t) => sadelestirZ(t).split(' ').filter((w) => w && !DOLGU.has(w) && (w.length > 1 || /\d/.test(w)));
 const uzaklik1 = (a, b) => { // bir harf eksik, fazla, değişik ya da yer değiştirmiş mi

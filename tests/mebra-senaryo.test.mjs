@@ -6,6 +6,7 @@
 //  - ürün içeriği alan varsa kullanılır, yoksa "henüz yok" denir; uydurma yok. Katkı cevabı kaynaklı ve sakin.
 //  - kayıt modunda (hamilelik / emzirme) zincir cevaplarında kilo dili ve kalori çipi yok; kriz ve yeme sinyali önce gelir
 // Profil yalnız js/demo.js'teki yapay veriden.
+import './saat-sabit.mjs'; // demo haftanın gününe göre değişir (24 Aralık'ta takvim yüzünden düştü)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 

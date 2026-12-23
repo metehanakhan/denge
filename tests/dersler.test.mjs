@@ -127,8 +127,8 @@ test('değerler foods.js ve tariflerden: bağımsız yeniden hesap ve belgedeki 
 test('ders 13–15 uygulamanın kurallarına bağlı: uyku bandı, trend, kuvvet programı', async () => {
   const uyku = D.ders(13, { kayit: false });
   assert.deepEqual([uyku.veri.alt, uyku.veri.ust], [UYKU_BANDI.alt, UYKU_BANDI.ust]);
-  const ekran = oku('js/saglikEkran.js');
-  assert.ok(ekran.includes(`bant: [${UYKU_BANDI.alt}, ${UYKU_BANDI.ust}]`) && ekran.includes(`alt: ${UYKU_BANDI.alt}, ust: ${UYKU_BANDI.ust}`), 'Sağlık ekranının uyku bandı aynı');
+  const ekran = oku('js/uykuEkran.js');
+  assert.ok(ekran.includes('u.saat < UYKU_BANDI.alt') && ekran.includes('u.saat > UYKU_BANDI.ust') && ekran.includes('hedef: { y: UYKU_BANDI.alt'), 'Uyku ekranının sınırları aynı kaynaktan');
   const { trend } = await import('../js/calc.js');
   const t = trend([{ t: '2026-03-01', kg: 90 }, { t: '2026-03-02', kg: 91 }]);
   assert.equal(D.ders(14, { kayit: false }).veri.cizgi, Math.round((t[1].trend - t[0].trend) * 10) / 10);

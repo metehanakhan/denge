@@ -12,7 +12,7 @@ const dosyalar = ['js/', 'js/views/'].flatMap((d) => readdirSync(K + d).filter((
 const NE_YAPMALI = 'Bunu Mebran bilmiyor. tools/asistan-egitim/veri/uygulama/ altına bir konu ekle (ad, soz, yol, ne, nasil, baslik), sonra uygulama-uret.mjs ve egit-uygulama.py çalıştır: ';
 
 // Başlığı veriden gelen sayfalar (yemeğin, hareketin, rozetin adı…). Yenisini eklerken önce ekranı öğret, sonra buraya yaz.
-const VERIDEN = { 'js/antrenmanEkran.js': 2, 'js/bedenEkran.js': 2, 'js/bedenUrunEkran.js': 1, 'js/besinAyrinti.js': 2, 'js/charts.js': 1, 'js/haftalikEkran.js': 2, 'js/katalogEkran.js': 3, 'js/kocEkran.js': 1, 'js/menuEkran.js': 1, 'js/olcumModu.js': 1, 'js/planEkran.js': 1, 'js/program.js': 1, 'js/rozet.js': 1, 'js/sporEkran.js': 1, 'js/surumNotlari.js': 1, 'js/tur.js': 1, 'js/yemekSec.js': 1, 'js/views/daha.js': 1, 'js/views/ogunler.js': 2, 'js/views/vucut.js': 1 };
+const VERIDEN = { 'js/antrenmanEkran.js': 2, 'js/bedenEkran.js': 2, 'js/bedenUrunEkran.js': 1, 'js/besinAyrinti.js': 2, 'js/charts.js': 1, 'js/dosyaAl.js': 1, 'js/nasilYap.js': 1, 'js/olcuEkran.js': 1, 'js/haftalikEkran.js': 2, 'js/katalogEkran.js': 3, 'js/kocEkran.js': 1, 'js/menuEkran.js': 1, 'js/olcumModu.js': 1, 'js/planEkran.js': 1, 'js/program.js': 1, 'js/rozet.js': 1, 'js/sporEkran.js': 1, 'js/surumNotlari.js': 1, 'js/tur.js': 1, 'js/yemekSec.js': 1, 'js/views/daha.js': 1, 'js/views/ogunler.js': 2, 'js/views/vucut.js': 1 };
 // Ekran içindeki ara başlıklar: ayrı bir ekran ya da özellik değiller
 const ARA = new Set(['Antrenman tamam!', 'Şimdilik mezurayla', 'Protein, öğün başına', 'Çevre ölçüleri (cm)', 'Beslenme (günlük ortalama)', 'Hafifletme fikri', 'Creative Commons fotoğrafları', 'Diğer fotoğraflar', 'Spor görüntüleri', 'Planındaki daha düşük kaloriye yaklaş'].map(n));
 
