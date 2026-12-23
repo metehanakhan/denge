@@ -135,7 +135,7 @@ test('uyku: evreler Health Connect biçiminde çıkar, uykuBirlestir doğru gece
   assert.deepEqual(r.uyku[1], { startDate: new Date(ms('2026-01-11', '14:00')).toISOString(), endDate: new Date(ms('2026-01-11', '14:45')).toISOString(), sourceId: 'com.huawei.health', stages: [] });
   const s = { saglikVeri: {} };
   assert.equal(hv.uykuBirlestir(s, r.uyku), 1);
-  assert.deepEqual(s.saglikVeri.uyku, [{ t: '2026-01-11', yatis: '23:00', kalkis: '07:00', saat: 7.5, kaynak: 'hc', kaynakAd: 'Huawei Health', derin: 20, rem: 22, sekerleme: 45 }]);
+  assert.deepEqual(s.saglikVeri.uyku, [{ t: '2026-01-11', yatis: '23:00', kalkis: '07:00', saat: 7.5, kaynak: 'hc', kaynakAd: 'Huawei Health', derin: 20, rem: 22, evre: { d: 90, r: 100, h: 260, u: 30, c: 'h120 d90 u30 r100 h140' }, sekerleme: 45 }]);
   assert.deepEqual(r.ozet, { gece: 1, gun: 1, ilk: '2026-01-11', son: '2026-01-11' });
 });
 

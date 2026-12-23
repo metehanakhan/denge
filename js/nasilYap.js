@@ -10,7 +10,7 @@ import { stil } from './saatEkran.js';
 const RENK = { huawei: '#E2504F', samsung: '#2F7FEA', xiaomi: '#EE8A1C', google: '#24A563', garmin: '#2F7FEA', amazfit: '#7B55F0', apple: '#E85478', diger: '#20A866' };
 const BASLIK = { huawei: 'Huawei’yi bağla', samsung: 'Samsung’u bağla', xiaomi: 'Xiaomi’yi bağla', google: 'Google Health’i bağla', garmin: 'Garmin’i bağla', amazfit: 'Amazfit’i bağla', apple: 'Apple Watch’u bağla' };
 // Kart: { b: başlık (tek dokunuş), a: açıklama, uyg: ekranın adı, tur, l: satırlar, h: yanan satır, eylem?: { ad, git | yol | adres } }
-const izin = { b: 'Kiloa’da “İzin ver”e dokun', a: 'Açılan pencerede “Tümüne izin ver”i seç.', uyg: 'Health Connect', tur: 'anahtar', l: ['Tümüne izin ver', 'Adım', 'Uyku', 'Nabız'], h: 0 };
+const izin = { b: 'Kiloa’da İzin ver’e dokun', a: 'Açılan pencerede Tümüne izin ver’i seç.', uyg: 'Health Connect', tur: 'anahtar', l: ['Tümüne izin ver', 'Adım', 'Uyku', 'Nabız'], h: 0 };
 // Tek uygulama içi menü yolu: her menü adı bir kart
 const menu = (uyg, git, yol, son) => yol.map((ad, i) => ({ b: `“${ad}”${i === 0 ? ' ile başla' : ' satırına dokun'}`, a: i === yol.length - 1 ? son : i === 0 ? `${uyg} uygulamasında.` : '', uyg, tur: 'liste', l: komsu(ad), h: 1, ...(i === 0 ? { eylem: { ad: 'Uygulamayı aç', git } } : {}) }));
 const komsu = (ad) => ['', ad, ''];
@@ -18,10 +18,10 @@ const komsu = (ad) => ['', ad, ''];
 export const ANLATIM = {
   huawei: () => [
     { b: 'Huawei Health’i aç, ekranı aşağı çek', a: 'Saatin eşitlensin, dünkü uykun görünsün.', uyg: 'Huawei Health', tur: 'cek', l: ['Uyku', 'Adım', 'Nabız'], eylem: { ad: 'Huawei Health’i aç', git: 'huaweiHealth' } },
-    { b: 'Sağ altta “Ben”e dokun', a: '', uyg: 'Huawei Health', tur: 'sekme', l: ['Sağlık', 'Egzersiz', 'Cihazlar', 'Ben'], h: 3 },
-    { b: '“Gizlilik yönetimi”ne gir', a: 'Görmüyorsan önce Ayarlar’a bak.', uyg: 'Ben', tur: 'liste', l: ['', 'Gizlilik yönetimi', ''], h: 1 },
-    { b: '“Veri paylaşımı ve yetkilendirme”', a: '', uyg: 'Gizlilik yönetimi', tur: 'liste', l: ['', 'Veri paylaşımı ve yetkilendirme', ''], h: 1 },
-    { b: '“Health Connect”i aç', a: 'Bütün verilere izin ver. Listede yoksa Huawei onu telefonuna açmamıştır, başka yoldan alırız.', uyg: 'Veri paylaşımı', tur: 'anahtar', l: ['', 'Health Connect', ''], h: 1, eylem: { ad: 'Listede yok', yol: 'healthsync', soluk: true } },
+    { b: 'Sağ altta Ben’e dokun', a: '', uyg: 'Huawei Health', tur: 'sekme', l: ['Sağlık', 'Egzersiz', 'Cihazlar', 'Ben'], h: 3 },
+    { b: 'Gizlilik yönetimi’ne gir', a: 'Görmüyorsan önce Ayarlar’a bak.', uyg: 'Ben', tur: 'liste', l: ['', 'Gizlilik yönetimi', ''], h: 1 },
+    { b: 'Veri paylaşımı ve yetkilendirme’ye gir', a: '', uyg: 'Gizlilik yönetimi', tur: 'liste', l: ['', 'Veri paylaşımı ve yetkilendirme', ''], h: 1 },
+    { b: 'Health Connect’i aç', a: 'Bütün verilere izin ver. Listede yoksa Huawei onu telefonuna açmamıştır, başka yoldan alırız.', uyg: 'Veri paylaşımı', tur: 'anahtar', l: ['', 'Health Connect', ''], h: 1, eylem: { ad: 'Listede yok', yol: 'healthsync', soluk: true } },
     izin,
   ],
   'huawei:healthsync': () => [
@@ -33,9 +33,9 @@ export const ANLATIM = {
     izin,
   ],
   'huawei:dosya': () => [
-    { b: 'Huawei hesabında “Gizlilik merkezi”ne gir', a: 'Huawei Health’te Ben, en üstte adın. Menünün adı biraz farklı olabilir.', uyg: 'HUAWEI ID', tur: 'liste', l: ['', 'Gizlilik merkezi', ''], h: 1, eylem: { ad: 'Huawei Health’i aç', git: 'huaweiHealth' } },
-    { b: '“Verilerini iste”ye dokun', a: '', uyg: 'Gizlilik merkezi', tur: 'liste', l: ['', 'Verilerini iste', ''], h: 1 },
-    { b: 'Yalnız “Sağlık”ı seç', a: 'Dosyaya bir parola koymanı ister, onu unutma.', uyg: 'Verilerini iste', tur: 'anahtar', l: ['Sağlık', 'Galeri', 'Cihazlarım'], h: 0 },
+    { b: 'Huawei hesabında Gizlilik merkezi’ne gir', a: 'Huawei Health’te Ben, en üstte adın. Menünün adı biraz farklı olabilir.', uyg: 'HUAWEI ID', tur: 'liste', l: ['', 'Gizlilik merkezi', ''], h: 1, eylem: { ad: 'Huawei Health’i aç', git: 'huaweiHealth' } },
+    { b: 'Verilerini iste’ye dokun', a: '', uyg: 'Gizlilik merkezi', tur: 'liste', l: ['', 'Verilerini iste', ''], h: 1 },
+    { b: 'Yalnız Sağlık’ı seç', a: 'Dosyaya bir parola koymanı ister, onu unutma.', uyg: 'Verilerini iste', tur: 'anahtar', l: ['Sağlık', 'Galeri', 'Cihazlarım'], h: 0 },
     { b: 'Hazır olunca indir', a: 'Birkaç gün sürebilir. Sonra dosyayı burada seç.', uyg: 'Kiloa', tur: 'dosya', l: ['Huawei dosyası.zip'], eylem: { ad: 'Dosyayı seç', yol: 'dosya' } },
   ],
   samsung: () => menu('Samsung Health', 'samsung', ['Ayarlar', 'Health Connect', 'Uygulama izinleri', 'Samsung Health'], 'Bütün verilere izin ver.').concat(izin),
@@ -43,15 +43,15 @@ export const ANLATIM = {
   google: () => menu('Google Health', 'google', ['Bağlantılar', 'İş ortağı uygulamalar'], 'Eşitlemeyi kur, bütün verilere izin ver.').concat(izin),
   garmin: () => menu('Garmin Connect', 'garmin', ['Menü', 'Ayarlar', 'Bağlı uygulamalar', 'Health Connect'], 'Aç ve bütün verilere izin ver.').concat(izin),
   amazfit: () => menu('Zepp', 'amazfit', ['Profil', 'Üçüncü taraf hesap bağlama', 'Health Connect'], 'Aç ve bütün verilere izin ver.').concat(izin),
-  diger: () => [{ b: 'Saatinin uygulamasında “Health Connect”i ara', a: 'Çoğunda Ayarlar’da ya da “Veri paylaşımı”nda durur.', uyg: 'Saatinin uygulaması', tur: 'liste', l: ['', 'Health Connect', ''], h: 1 }, { b: 'Bütün verileri aç', a: 'En az adım ve uykuyu.', uyg: 'Health Connect', tur: 'anahtar', l: ['Adım', 'Uyku', 'Nabız'], h: -1 }, izin],
+  diger: () => [{ b: 'Saatinin uygulamasında Health Connect’i ara', a: 'Çoğunda Ayarlar’da ya da Veri paylaşımı’nda durur.', uyg: 'Saatinin uygulaması', tur: 'liste', l: ['', 'Health Connect', ''], h: 1 }, { b: 'Bütün verileri aç', a: 'En az adım ve uykuyu.', uyg: 'Health Connect', tur: 'anahtar', l: ['Adım', 'Uyku', 'Nabız'], h: -1 }, izin],
   apple: () => (KESTIRME.url ? [
-    { b: 'Kiloa kestirmesini ekle', a: 'Bir kez. Kestirmeler açılınca “Kestirme Ekle”ye dokun.', uyg: 'Kestirmeler', tur: 'dugme', l: ['Kestirme Ekle'], eylem: { ad: 'Kestirmeyi ekle', adres: KESTIRME.url } },
-    { b: 'Kestirmeyi çalıştır', a: 'Sorunca “Her Zaman İzin Ver”i seç. Verin panoya kopyalanır.', uyg: 'Kestirmeler', tur: 'secim', l: ['Her Zaman İzin Ver', 'Bir Kez İzin Ver'], h: 0 },
-    { b: 'Kiloa’da “Yapıştır”a dokun', a: 'iPhone sorunca “İzin Ver”i seç.', uyg: 'Kiloa', tur: 'dugme', l: ['Yapıştır'], eylem: { ad: 'Verimi al', yol: 'kestirme' } },
+    { b: 'Kiloa kestirmesini ekle', a: 'Bir kez. Kestirmeler açılınca Kestirme Ekle’ye dokun.', uyg: 'Kestirmeler', tur: 'dugme', l: ['Kestirme Ekle'], eylem: { ad: 'Kestirmeyi ekle', adres: KESTIRME.url } },
+    { b: 'Kestirmeyi çalıştır', a: 'Sorunca Her Zaman İzin Ver’i seç. Verin panoya kopyalanır.', uyg: 'Kestirmeler', tur: 'secim', l: ['Her Zaman İzin Ver', 'Bir Kez İzin Ver'], h: 0 },
+    { b: 'Kiloa’da Yapıştır’a dokun', a: 'iPhone sorunca İzin Ver’i seç.', uyg: 'Kiloa', tur: 'dugme', l: ['Yapıştır'], eylem: { ad: 'Verimi al', yol: 'kestirme' } },
   ] : [
     { b: 'iPhone’unda Sağlık’ı aç', a: 'Sağ üstteki resmine dokun.', uyg: 'Sağlık', tur: 'profil', l: ['Uyku', 'Nabız', 'Adım'] },
-    { b: 'En altta “Dışa Aktar”a dokun', a: 'Tam adı “Tüm Sağlık Verilerini Dışa Aktar”. Hazırlanması birkaç dakika sürebilir.', uyg: 'Profil', tur: 'liste', l: ['', '', 'Tüm Sağlık Verilerini Dışa Aktar'], h: 2 },
-    { b: '“Dosyalar’a Kaydet”i seç', a: '', uyg: 'Paylaş', tur: 'liste', l: ['', 'Dosyalar’a Kaydet', ''], h: 1 },
+    { b: 'En altta Dışa Aktar’a dokun', a: 'Tam adı “Tüm Sağlık Verilerini Dışa Aktar”. Hazırlanması birkaç dakika sürebilir.', uyg: 'Profil', tur: 'liste', l: ['', '', 'Tüm Sağlık Verilerini Dışa Aktar'], h: 2 },
+    { b: 'Dosyalar’a Kaydet’i seç', a: '', uyg: 'Paylaş', tur: 'liste', l: ['', 'Dosyalar’a Kaydet', ''], h: 1 },
     { b: 'Dosyayı Kiloa’da seç', a: 'ZIP’i açman gerekmez. Dosya telefonundan çıkmaz.', uyg: 'Kiloa', tur: 'dosya', l: ['dışa aktarılan.zip'], eylem: { ad: 'Dosyayı seç', yol: 'dosya' } },
   ]),
 };
