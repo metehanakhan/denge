@@ -1550,7 +1550,7 @@ const CEVAP = {
 
   // ---------- Uygulama rehberi ----------
   rehberFoto() { return C('Ölçüm sekmesindeki Fotoğraf kartında "Çek" düğmesine dokun; önden ve yandan çekersin. Fotoğraflar yalnız bu telefonda kalır. İki tarih seçip "Karşılaştır" ile farkı görürsün; ayda bir çekmek yeterli.', { eylemler: [E.foto, E.olcum], adimlar: ['Fotoğraf rehberini açtım'] }); },
-  rehberHatirlatma() { return C('Hatırlatmalar Ayarlar\'da: öğün, su, tartı ve ölçü için saat seçebilirsin. Bildirimler uygulamanın APK sürümünde güvenilir çalışır; tarayıcı sürümünde ayarların saklanır.', { eylemler: [E.hatirlatma], adimlar: ['Hatırlatma rehberini açtım'] }); },
+  rehberHatirlatma() { return C('Hatırlatmalar Ayarlar\'da: öğün, su, tartı ve ölçü için saat seçebilirsin. Bildirimler Android uygulamasında güvenilir çalışır; tarayıcı sürümünde ayarların saklanır.', { eylemler: [E.hatirlatma], adimlar: ['Hatırlatma rehberini açtım'] }); },
   rehberYedek() { return C('Verilerin yalnız bu telefonda. Yedek almak için Ayarlar\'da "Yedek al"a dokun; bir dosya oluşur. Yeni telefonda aynı yerden "Yedekten geri yükle" ile her şey geri gelir. Arada bir yedek almak iyi olur.', { eylemler: [E.yedek, E.daha], adimlar: ['Yedek rehberini açtım'] }); },
   rehberTarti(s) {
     if (kayitModu(s.profil)) return C('Tartını ortadaki + düğmesinden "Tartı" ile yazabilirsin. Hamilelikte tartı sıklığını doktorun önerir.', { eylemler: [E.tarti], adimlar: ['Tartı rehberini açtım'] });

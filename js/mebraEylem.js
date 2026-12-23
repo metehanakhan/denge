@@ -456,7 +456,7 @@ export function eylemCevabi(s, e, X = {}) {
       const yaz = (x, id) => `${x.acik ? 'açık' : 'kapalı'}${x.acik ? `, ${id === 'su' ? `${x.bas}–${x.bit}` : x.saat}` : ''}`;
       const satirlar = idler.filter((id) => JSON.stringify(ay[id]) !== JSON.stringify(yeni[id])).map((id) => ({ ad: HAT_AD[id], once: yaz(ay[id], id), sonra: yaz(yeni[id], id) }));
       if (!satirlar.length) return C(e.id ? `${HAT_AD[e.id]} hatırlatması zaten ${yaz(ay[e.id], e.id)}.` : `Hatırlatmaların zaten ${e.acik ? 'açık' : 'kapalı'}.`, { eylemler: [altSayfaEylemi('hatirlatma')], adimlar: ['Hatırlatma ayarlarına baktım'] });
-      return onay({ tur: 'hatirlatma', yeni }, { baslik: 'Hatırlatmalar', satirlar: satirlar.slice(0, 6), not: 'Bildirimler APK sürümünde gelir; web sürümünde ayar saklanır.',
+      return onay({ tur: 'hatirlatma', yeni }, { baslik: 'Hatırlatmalar', satirlar: satirlar.slice(0, 6), not: 'Bildirimler Android uygulamasında gelir; web sürümünde ayar saklanır.',
         metin: e.id ? `${HAT_AD[e.id]} hatırlatmasını ${e.acik ? (e.saat ? `saat ${e.saat} olarak kurayım` : 'açayım') : 'kapatayım'} mı?` : `Bütün hatırlatmaları ${e.acik ? 'açayım' : 'kapatayım'} mı?`, adimlar: ['Hatırlatma ayarlarına baktım', `${satirlar.length} hatırlatma değişecek`] });
     }
     case 'orucBasla': {
