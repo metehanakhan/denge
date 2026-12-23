@@ -92,8 +92,8 @@ test('gün içi nabız: 5 dakikalık ortalamalar, en çok ölçümü olan kaynak
   const o = (sa, dk, value, sourceId = 'com.huawei.health') => ({ startDate: new Date(`${b}T${String(sa).padStart(2, '0')}:${String(dk).padStart(2, '0')}:00`).toISOString(), value, sourceId });
   const c = hv.seriYaz([o(8, 0, 60), o(8, 3, 64), o(8, 6, 70), o(12, 0, 90), o(8, 1, 200, 'baska.uygulama'), o(9, 0, 999)], b); assert.equal(c, '96:62 70|144:90'); assert.equal(hv.seriYaz([o(8, 0, 60), o(8, 3, 100), o(9, 0, 70)], b), '96:100|108:70', 'zirve ortalamada erimez');
   assert.deepEqual(hv.seriOku(c), [[480, 62], [485, 70], [720, 90]]); assert.deepEqual(seriParcalari(hv.seriOku(c)).map((x) => x.length), [2, 1]);
-  const s = {}; hv.seriBirlestir(s, { [b]: [o(8, 0, 60)], [gunEkle(b, -1)]: [] }, b); assert.equal(s.hcGunluk.kalpSeri[b].s, '96:60'); assert.deepEqual(s.hcGunluk.kalpSeri[b].z, [480, 60]); assert.ok(!s.hcGunluk.kalpSeri[b].tam && s.hcGunluk.kalpSeri[gunEkle(b, -1)].tam);
-  assert.deepEqual(hv.seriGunleri(s, sonGunler(b, 7)), [b, gunEkle(b, -2), gunEkle(b, -3)]);
+  const s = {}; hv.seriBirlestir(s, { [b]: [o(8, 0, 60)], [gunEkle(b, -1)]: [], [gunEkle(b, -2)]: [] }, b); assert.equal(s.hcGunluk.kalpSeri[b].s, '96:60'); assert.deepEqual(s.hcGunluk.kalpSeri[b].z, [480, 60]); assert.ok(!s.hcGunluk.kalpSeri[b].tam && !s.hcGunluk.kalpSeri[gunEkle(b, -1)] && s.hcGunluk.kalpSeri[gunEkle(b, -2)].tam);
+  assert.deepEqual(hv.seriGunleri(s, sonGunler(b, 7)), [b, gunEkle(b, -1), gunEkle(b, -3)]);
   assert.match(yumusak([[0, 10], [10, 20], [20, 20]]), /^M0 10C[^C]* 10 20C[^C]* 20 20$/); const g = saatGrafik({ l: hv.seriOku(c), eks: { alt: 40, ust: 160, cizgi: [40, 160] }, secili: 720, ad: 'Nabız' }); assert.match(g, /sgr-imlec/); assert.match(g, /12\.00, 90/); assert.ok(!/NaN|undefined/.test(g));
 });
 test('ölçü sayfasının alt kartları: yeterli kayıt yoksa çıkmaz, sayılar ekrandakiyle tutar, tempo dakikası ölçümden', async () => {
