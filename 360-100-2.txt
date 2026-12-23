@@ -1,0 +1,3 @@
+(bekliyor) beden [kutudan-tasan] b < button.bm-marka "3XL (40)" 38–177 / 24–175 dikey 2599–2625 / 2556–2705 36px div.bt-kutu
+(bekliyor) beden-ara-zara [kutudan-tasan] b < button.bm-marka "3XL (40)" 38–177 / 24–175 dikey 1636–1662 / 1593–1742 36px div.bt-kutu
+(bekliyor) beden-bul-tahmini-ust [kutudan-tasan] b < button.bm-marka "3XL (40)" 38–177 / 24–175 dikey 2599–2625 / 2556–2705 36px div.bt-kutu
