@@ -7665,7 +7665,7 @@ button.rk { font: inherit; text-align: left; cursor: pointer; transition: transf
 .menu-ogesi { min-width: 0; } .alt-menu .menu-ogesi { font-size: min(.6875rem, 4.3vw / var(--yb)); }
 .g-bas { flex-wrap: wrap; row-gap: 6px; }
 .bolumlu:has(> .cip:nth-child(4)):not(.ogun-secici) .cip { font-size: min(var(--y-14), 3.9vw / var(--yb)); padding-inline: 2px; }
-:root .hizli-kcal .cip[data-hazir-k] { font-size: min(1.0625rem, 4.7vw / var(--yb)); }
+:root .sayfa.as.hk-sayfa .hizli-kcal .cip[data-hazir-k] { font-size: min(1.0625rem, 4.7vw / var(--yb)); }
 :root .eg-gunler .cip { font-size: min(.8125rem, 3.7vw / var(--yb)); }
 :root .bardak-segment .su-bardak { font-size: min(var(--y-14), 3.9vw / var(--yb)); }
 .yt-ikili { display: flex; flex-wrap: wrap; } .yt-ikili > .dugme { flex: 1 1 max-content; }
@@ -7679,7 +7679,7 @@ button.rk { font: inherit; text-align: left; cursor: pointer; transition: transf
 .mb-w-bas:has(.mb-w-madalya) > b { flex: 1 1 5em; }
 .pl-kutu-d { grid-template-columns: minmax(0, 1fr); } .pl-kutu-d b { font-size: min(1.0625rem, 4.8vw / var(--yb)); } .pl-kutu-d span { overflow-wrap: break-word; }
 .pl-saat { font-size: min(1rem, 17px / var(--yb)); } .pl-saat small { font-size: min(.75rem, 14px / var(--yb)); } .pl-saat-k { font-size: min(1.0625rem, 18px / var(--yb)); }
-.pl-as-iki { flex-wrap: wrap; } .pl-asama-no b { font-size: min(1.875rem, 33px / var(--yb)); } .pl-as-iki small { white-space: nowrap; }
+.pl-as-iki { flex-wrap: wrap; } .pl-as-iki > .sonraki { margin-left: auto; } .pl-asama-no b { font-size: min(1.875rem, 33px / var(--yb)); } .pl-as-iki small { white-space: nowrap; }
 .pl-yg-yol i { font-size: min(.875rem, 3.6vw / var(--yb)); letter-spacing: -.03em; }
 :root .p30-cip small { font-size: min(.9375rem, 4.4vw / var(--yb)); } :root .p30-cip small.p30-ay { font-size: min(.75rem, 2.9vw / var(--yb)); letter-spacing: -.05em; }
 .kas-cubuk { flex-wrap: wrap; } .kas-cubuk p { flex-basis: min-content; min-width: max-content; }
@@ -7688,8 +7688,11 @@ button.rk { font: inherit; text-align: left; cursor: pointer; transition: transf
 .sp-kart-yazi { overflow-wrap: break-word; }
 .vk-ad { min-width: 0; overflow-wrap: anywhere; hyphens: auto; } .vk-ad .simge-glif { flex: none; }
 .ay-deger small { white-space: nowrap; } .ay-deger { overflow-wrap: anywhere; }
-.saat-24 { font-size: min(1rem, 18px / var(--yb)); } :root .sayfa.as .ht-satir > .saat-24 { font-size: min(1.0625rem, 20px / var(--yb)); }
-.sayfa [data-porad] { padding-inline: 12px 8px; font-size: min(1rem, 4.5vw / var(--yb)); }
+.saat-24 { font-size: min(1rem, 17px / var(--yb)); } :root .sayfa.as .ht-satir > .saat-24 { font-size: min(1.0625rem, 18px / var(--yb)); }
+.sayfa [data-porad] { padding-inline: 12px 8px; font-size: min(1rem, (50vw - 76px) / 6.2 / var(--yb)); }
 :root .mbk-kol { min-width: 0; } :root .mbk-kol small { font-size: min(12px, 3.4vw / var(--yb)); letter-spacing: -.02em; }
 .por-sayfa .por-ozet .buyuk-sayi { display: flex; flex-wrap: wrap; align-items: baseline; } .por-sayfa .por-ust > .ikon-dugme { flex: none; margin-inline: -6px; } @media (max-width: 350px) { .por-sayfa .por-ust { gap: 10px; } }
 .or-sec .cip { font-size: min(.8125rem, 3.7vw / var(--yb)); padding-inline: 0; }
+.kurulum .gn-sec { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kurulum .gn-sec .k-kart { min-width: 0; } .kurulum .gn-sec .k-kart b { min-width: 0; font-size: min(.9375rem, 4.17vw / var(--yb)); } @media (max-height: 700px) { .kurulum .gn-sec .k-kart b { font-size: min(.875rem, 3.9vw / var(--yb)); } }
+.k-uclu > div { min-width: 0; } .k-uclu b { font-size: min(1.25rem, 5.2vw / var(--yb)); } .k-uclu div > span:last-child { overflow-wrap: anywhere; }
+.ye-ana .liste-ogesi .esnek > span { overflow-wrap: anywhere; }
