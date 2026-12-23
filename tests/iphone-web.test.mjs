@@ -111,3 +111,10 @@ test('takvim dosyasını servis çalışanı üretir: ağa istek gitmez, içerik
   assert.equal((await yanit).headers.get('content-type'), 'text/calendar; charset=utf-8');
   assert.equal(await (await yanit).text(), ics);
 });
+test('ana ekrandan açılınca ekranı kısaltan görünüm ayarı kaldırılır, tarayıcıda kalır', () => {
+  const h = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const kod = h.match(/if \(navigator\.standalone\) \{.*\}/)[0], meta = h.match(/name="viewport" content="([^"]+)"/)[1];
+  const kos = (standalone) => { const v = { content: meta }; new Function('navigator', 'document', kod)({ standalone }, { querySelector: () => v }); return v.content; };
+  assert.equal(kos(true), 'width=device-width, initial-scale=1, viewport-fit=cover');
+  assert.equal(kos(undefined), meta);
+});
