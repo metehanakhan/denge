@@ -1,0 +1,49 @@
+360-100 {"W":360,"H":756,"dpr":3,"yb":"","webview":"113"}
+360-100 ADIM {"bugun":[],"detay":[],"elle":[]}
+360-130 {"W":360,"H":756,"dpr":3,"yb":"","webview":"113"}
+360-130 ADIM {"bugun":[],"detay":["kirpilan b < p. \"12.345\" 42–391 / 24–336 dikey 326–400 / 294–529 103px","kirpilan span < section.adim-detay-ust.rk \"Hedefin 8.500 adım. Health Connect\" 42–374 / 24–336 dikey 452–466 / 294–529 20px","kirpilan b < div.veri-kutu.rk \"12.345\" 201–354 / 185–336 dikey 1251–1282 / 1191–1328 44px"],"elle":["kirpilan span < label.eg-sayi \"adım\" 341–399 / 0–360 dikey 255–274 / 136–756 26px"]}
+360-130 bugun temiz
+360-130 ogunler ["kirpilan span.oo-deger \"/ 216 g\" 186–242 / 128–232 dikey 619–629 / 554–649 14px"]
+360-130 vucut temiz
+360-130 daha temiz
+360-130 ilerleme-ozet temiz
+360-130 ilerleme-vucut ["kutudan-tasan b < p.yagsiz \"−1,4 kg\" 236–341 / 222–326 dikey 1551–1571 / 1534–1610 29px p.yagsiz","kutudan-tasan span < p.yagsiz \"Yağsız kütle\" 236–331 / 222–326 dikey 1582–1594 / 1534–1610 17px p.yagsiz","kutudan-tasan small < span.sonraki \"sırada\" 253–302 / 229–326 dikey 1948–1961 / 1892–1957 17px span.sonraki"]
+360-130 planim-asamalar temiz
+360-130 planim-bugun temiz
+360-130 porsiyon ["kirpilan span < span.pm \"Karbonhidrat\" 128–232 / 131–229 dikey 306–318 / 287–391 17px"]
+360-130 elle-gir HATA {"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":78,"scriptId":"1296","exception":{"type":"object","subtype":"error","className":"Synt
+360-130 elle-kiloAc HATA {"exceptionId":2,"text":"Uncaught","lineNumber":0,"columnNumber":78,"scriptId":"1388","exception":{"type":"object","subtype":"error","className":"Synt
+360-130 elle-suAc HATA {"exceptionId":3,"text":"Uncaught","lineNumber":0,"columnNumber":78,"scriptId":"1516","exception":{"type":"object","subtype":"error","className":"Synt
+360-130 yemek-ekle ["kisalan-sayi span < span.fc-yazi \"1 adet (orta), 78 kcal\" 110–277 / 110–244 dikey 505–518 / 499–524 17px","kutudan-tasan button.sz-bilgi \"?\" 315–329 / 308–336 dikey 1875–1894 / 1863–1891 26px button.sz-bilgi","kisalan-sayi span < span.esnek \"1 adet (orta), 50 g\" 86–232 / 86–213 dikey 2142–2154 / 2137–2160 17px"]
+360-130 spor HATA {"exceptionId":4,"text":"Uncaught","lineNumber":0,"columnNumber":78,"scriptId":"1713","exception":{"type":"object","subtype":"error","className":"Synt
+360-130 mebran-acilis HATA {"exceptionId":5,"text":"Uncaught","lineNumber":0,"columnNumber":78,"scriptId":"1823","exception":{"type":"object","subtype":"error","className":"Synt
+360-130 turkiye HATA {"exceptionId":6,"text":"Uncaught","lineNumber":0,"columnNumber":78,"scriptId":"1933","exception":{"type":"object","subtype":"error","className":"Synt
+360-130 haftalik-ozet ["kutudan-tasan b < div.veri-kutu.rk \"13/21\" 201–334 / 185–336 dikey 1921–1953 / 1815–1975 44px div.veri-kutu.rk"]
+360-130 menu-sayfasi temiz
+360-150 {"W":360,"H":756,"dpr":3,"yb":"","webview":"113"}
+360-150 ADIM {"bugun":["kutudan-tasan div.kutu-deger.kutu-adim-deger \"12.345\" 32–175 / 16–174 dikey 278–306 / 206–550 40px section.kutu.kutu-adim"],"detay":["kirpilan b < p. \"12.345\" 42–449 / 24–336 dikey 334–419 / 299–564 119px","kirpilan span < section.adim-detay-ust.rk \"Hedefin 8.500 adım. Health Connect\" 42–426 / 24–336 dikey 479–495 / 299–564 23px","kirpilan b < div.veri-kutu.rk \"8.508\" 40–185 / 24–175 dikey 1313–1350 / 1249–1399 51px"],"elle":["kirpilan span < label.eg-sayi \"adım\" 390–457 / 0–360 dikey 293–315 / 141–756 30px","kirpilan button.eg-hap \"+5.000\" 296–377 / 0–360 dikey 685–701 / 141–756 23px","kirpilan input.eg-girdi \"12.345\" 364 > 360"]}
+320-100 {"W":320,"H":670,"dpr":3.375,"yb":"","webview":"113"}
+320-100 ADIM {"bugun":[],"detay":["kutudan-tasan b < div.veri-kutu.rk \"12.345\" 181–296 / 165–296 dikey 1180–1205 / 1107–1243 34px div.veri-kutu.rk"],"elle":[]}
+320-130 {"W":320,"H":670,"dpr":3.375,"yb":"","webview":"113"}
+320-130 ADIM {"bugun":[],"detay":["kirpilan b < p. \"12.345\" 42–352 / 24–296 dikey 317–383 / 287–540 92px","kirpilan b < div.veri-kutu.rk \"8.508\" 40–165 / 24–155 dikey 1261–1293 / 1202–1338 44px","kirpilan span.vk-ad \"En iyi gün\" 211–302 / 165–296 dikey 1221–1235 / 1202–1338 20px"],"elle":["kirpilan span < label.eg-sayi \"adım\" 341–399 / 0–320 dikey 259–278 / 129–670 26px","kirpilan button.eg-hap \"+5.000\" 267–337 / 0–320 dikey 564–578 / 129–670 20px"]}
+320-130 bugun temiz
+320-130 ogunler ["kutudan-tasan span.oo-deger \"/ 142 g\" 55–104 / 16–107 dikey 601–610 / 537–629 13px div.oo-m","kirpilan span.oo-deger \"/ 216 g\" 168–217 / 115–205 dikey 601–610 / 537–629 13px","kutudan-tasan span.birim \"kcal\" 281–315 / 16–304 dikey 884–897 / 851–1588 18px section.kart.ogun-kart"]
+320-130 vucut temiz
+320-130 daha ["kirpilan small < span.ay-deger \"kcal\" 124–158 / 16–156 dikey 1671–1684 / 1597–1755 18px","kutudan-tasan button.cip \"12:12\" 33–84 / 32–78 dikey 3609–3621 / 3593–3637 17px button.cip"]
+320-130 ilerleme-ozet temiz
+320-130 ilerleme-vucut ["kutudan-tasan b < p.yagsiz \"−1,4 kg\" 196–301 / 182–286 dikey 1659–1680 / 1642–1718 29px p.yagsiz","kutudan-tasan span < p.yagsiz \"Yağsız kütle\" 196–291 / 182–286 dikey 1690–1702 / 1642–1718 17px p.yagsiz"]
+320-130 planim-asamalar ["kutudan-tasan b < button.pl-kutu-d.rk \"Hatırlatmalar\" 38–174 / 24–155 dikey 526–542 / 401–609 22px button.pl-kutu-d.rk","kutudan-tasan span < button.pl-kutu-d.rk \"Seçtiğin adımlar için\" 38–163 / 24–155 dikey 555–590 / 401–609 17px button.pl-kutu-d.rk"]
+320-130 planim-bugun ["kutudan-tasan b < button.pl-kutu-d.rk \"Hatırlatmalar\" 38–174 / 24–155 dikey 526–542 / 401–609 22px button.pl-kutu-d.rk","kutudan-tasan span < button.pl-kutu-d.rk \"Seçtiğin adımlar için\" 38–163 / 24–155 dikey 555–590 / 401–609 17px button.pl-kutu-d.rk"]
+320-130 porsiyon ["kirpilan span < span.pm \"Karbonhidrat\" 108–212 / 117–203 dikey 329–341 / 310–414 17px","kutudan-tasan b < span.pm \"25,5\" 119–188 / 117–203 dikey 368–390 / 310–414 31px span.pm"]
+320-130 elle-gir HATA {"exceptionId":1,"text":"Uncaught","lineNumber":0,"columnNumber":78,"scriptId":"1300","exception":{"type":"object","subtype":"error","className":"Synt
+320-130 elle-kiloAc HATA {"exceptionId":2,"text":"Uncaught","lineNumber":0,"columnNumber":78,"scriptId":"1410","exception":{"type":"object","subtype":"error","className":"Synt
+320-130 elle-suAc HATA {"exceptionId":3,"text":"Uncaught","lineNumber":0,"columnNumber":78,"scriptId":"1521","exception":{"type":"object","subtype":"error","className":"Synt
+320-130 yemek-ekle ["kisalan-sayi span < span.fc-yazi \"1 adet (orta), 78 kcal\" 110–277 / 110–244 dikey 505–517 / 499–524 17px","kisalan-sayi span < span.esnek \"1 adet (orta), 50 g\" 86–232 / 86–173 dikey 1373–1385 / 1367–1391 17px"]
+320-130 spor HATA {"exceptionId":4,"text":"Uncaught","lineNumber":0,"columnNumber":78,"scriptId":"1721","exception":{"type":"object","subtype":"error","className":"Synt
+320-130 mebran-acilis HATA {"exceptionId":5,"text":"Uncaught","lineNumber":0,"columnNumber":78,"scriptId":"1836","exception":{"type":"object","subtype":"error","className":"Synt
+320-130 turkiye HATA {"exceptionId":6,"text":"Uncaught","lineNumber":0,"columnNumber":78,"scriptId":"1946","exception":{"type":"object","subtype":"error","className":"Synt
+320-130 haftalik-ozet ["kirpilan b < div.veri-kutu.rk \"8.508\" 40–165 / 24–155 dikey 1935–1967 / 1852–2012 44px"]
+320-130 menu-sayfasi ["kirpilan b < div.veri-kutu.rk \"2.058\" 181–306 / 165–296 dikey 571–602 / 511–669 44px","kutudan-tasan button.dugme.ikincil-d \"Haftaya koy\" 39–167 / 24–156 dikey 3314–3330 / 3295–3349 22px button.dugme.ikincil-d"]
+360-200 {"W":360,"H":756,"dpr":3,"yb":"","webview":"113"}
+360-200 ADIM {"bugun":["kirpilan div.kutu-deger.kutu-adim-deger \"12.345\" 32–224 / 16–174 dikey 253–291 / 168–588 53px"],"detay":["kirpilan b < p. \"12.345\" 42–595 / 24–336 dikey 370–484 / 330–669 158px","kirpilan span < section.adim-detay-ust.rk \"Hedefin 8.500 adım. Health Connect\" 42–554 / 24–336 dikey 562–584 / 330–669 30px","kirpilan strong < section.adim-detay-ust.rk \"Bugünkü hedefi geçtin.\" 42–417 / 24–336 dikey 613–637 / 330–669 34px","kirpilan span.vk-ad \"Ortalama\" 70–200 / 24–175 dikey 1481–1503 / 1460–1645 30px","kirpilan b < div.veri-kutu.rk \"8.508\" 40–236 / 24–175 dikey 1535–1584 / 1460–1645 68px"],"elle":["kirpilan span < label.eg-sayi \"adım\" 511–600 / 0–360 dikey 409–438 / 212–756 40px","kirpilan p.eg-fark \"9,3 km, 494 kcal\" 194–430 / 0–360 dikey 479–500 / 212–756 30px","kirpilan b < div.eg-gunler \"Bugün\" 309–382 / 0–360 dikey 778–795 / 212–756 24px","kirpilan button.eg-hap \"+5.000\" 370–477 / 0–360 dikey 832–853 / 212–756 30px","kirpilan input.eg-girdi \"12.345\" 490 > 481"]}
+TOPLAM 55
