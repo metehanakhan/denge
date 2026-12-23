@@ -96,8 +96,11 @@ function kaymaHedefi(eski) {
   const k = kaymaBul(taban(true), engelKutulari(false, false), yan ? eski : 0, null);
   return k == null ? { k: 0, sol: false } : { k, sol: true };
 }
+let kaymaZaman = 0;
 async function kaymaGuncelle() {
-  if (T.durum !== 'kose' || aktif || basis || T.mesgul || !document.createTreeWalker) return;
+  if (T.durum !== 'kose' || !document.createTreeWalker) return;
+  // Hareketin ortasında yer değişmez; biter bitmez yeniden bakılır (yoksa top bir sonraki kaydırmaya dek düğmenin üstünde kalırdı)
+  if (aktif || basis || T.mesgul) { clearTimeout(kaymaZaman); kaymaZaman = zamanla(kaymaGuncelle, 350); return; }
   const { k: yeni, sol } = kaymaHedefi(kayma);
   if (yeni === kayma && sol === solda) return;
   const n = nesil; kayma = yeni; solda = sol; T.durum = 'donus'; suzmeDur(); dugmeGuncelle();
@@ -791,6 +794,8 @@ function olustur() {
   // görünürlük, sayfa önbelleği, Capacitor 'resume') top denetlenir. Ekran gizliyken CSS animasyonları durur.
   globalThis.visualViewport?.addEventListener?.('resize', () => bekciZamanla(), { passive: true });
   addEventListener('orientationchange', () => bekciZamanla(300));
+  // Sonradan gelen kart sayfayı uzatırsa topun altına yeni bir düğme gelmiş olabilir
+  const govde = document.querySelector('#icerik'); if (govde && globalThis.ResizeObserver) new ResizeObserver(() => bekciZamanla(320)).observe(govde);
   addEventListener('pageshow', () => bekciZamanla(60));
   document.addEventListener('resume', () => bekciZamanla(60));
   document.addEventListener('visibilitychange', () => {
