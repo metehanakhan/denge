@@ -18,8 +18,9 @@
 .tt-gezgin .yer { left: -21px; top: -9px; width: 42px; height: 18px; border-radius: 50%; background: rgb(31 168 102 / .34); box-shadow: 0 0 0 2px #fff, inset 0 0 0 3px #1FA866; }
 .tt-gezgin .golge { left: -13px; top: -4.500px; width: 34px; height: 10px; border-radius: 50%; background: radial-gradient(closest-side, rgb(6 12 26 / .5), transparent); }
 .tt-g-iz { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
-/* Çakılan kazık: toprağın altında kalan ucu görünmez */
-.tt-g-kazik { position: absolute; left: 0; top: 0; z-index: 3; width: 0; height: 0; } .tt-g-kazik > span { position: absolute; left: -8px; top: -26px; width: 18px; height: 28px; overflow: hidden; } .tt-g-kazik svg { display: block; width: 18px; height: 30px; }
+/* Dikilen yön tabelası: toprağın altında kalan ucu görünmez */
+.tt-g-tabela { position: absolute; left: 0; top: 0; z-index: 3; width: 0; height: 0; } .tt-g-tabela > span { position: absolute; overflow: hidden; } .tt-g-tabela svg { display: block; }
+.tt-tabela text, .tt-g-tabela text { fill: #5A2E12; font-family: Onest, system-ui, sans-serif; font-weight: 780; text-anchor: middle; }
 /* Yalnız transform ve opacity değişir: hareket sırasında ne yerleşim ne boyama olur */
 .tt-pin { position: absolute; left: 0; top: 0; width: 0; height: 0; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; will-change: transform; transition: opacity .16s linear; }
 .tt-g-pinler.seyrek .tt-pin.diger { opacity: 0; }
@@ -38,7 +39,6 @@
 .tt-pin.ustte em { top: calc(0px - var(--r) - 18px); }
 .tt-pin.diger em { font-size: .6875rem; } .tt-pin.kucuk em { top: calc(var(--r) + 3px); font-size: .625rem; } .tt-pin.kucuk em::before { -webkit-text-stroke-width: 2.800px; } .tt-pin.kucuk span { padding: 1.800px; left: calc(0px - var(--r) - 1.800px); top: calc(0px - var(--r) - 1.800px); width: calc(var(--r) * 2 + 3.600px); height: calc(var(--r) * 2 + 3.600px); } .tt-pin.kucuk span::after { inset: 1.800px; }
 :root[data-tema="acik"] .tt-pin em { color: #14201B; } :root[data-tema="acik"] .tt-pin em::before { -webkit-text-stroke-color: #FFFDF6; }
-.tt-pin b { display: none; z-index: 2; left: calc(var(--r) * .7 - 7px); top: calc(var(--r) * .74 - 12px); width: 15px; height: 20px; } .tt-pin.gecti.diger b { display: block; } .tt-pin.kucuk b { width: 12px; height: 16px; } .tt-pin b svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .tt-kat .tt-pin:focus-visible { outline: none; } .tt-pin:focus-visible span { outline: 3px solid var(--nane); outline-offset: 2px; }
 .tt-pin:active span { transform: scale(.93); }
 .tt-g-dugmeler { position: absolute; right: 12px; bottom: 28px; display: grid; gap: 8px; justify-items: end; pointer-events: none; }

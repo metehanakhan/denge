@@ -38,11 +38,11 @@ test('başka ilden devam: damga hemen basılmaz, yarım yol durur, geri dönünc
   assert.equal(await T('.yol.il'), 65); assert.equal(await sayi('.tt-varis'), 0, 'geçişte tam ekran yok'); assert.equal(await js(`${ORTAK} return !!store.get().turkiye.damga[65]`), false); assert.match(await yazi('.yk-geri b'), /Van'a geçtin/);
   await js(`${ORTAK} store.guncelle((s) => { s.gunler[b].adim = 11000; }); return 1;`); await bekle(500); await bas('[data-geri-al]'); assert.equal(await T('.yol.il'), 34); assert.ok(await T('.yol.km') > km + 1, 'arada yürünen eski yola yazılır'); temiz();
 });
-test('gezgin: kadına kadın, erkeğe erkek; cinsiyet değişince değişir; hareketi azaltta yürüyüş yok, kazık yerinde; resmi inmemişken eski işaret', { skip: atla, timeout: 120000 }, async () => {
+test('gezgin: kadına kadın, erkeğe erkek; cinsiyet değişince değişir; hareketi azaltta yürüyüş yok, tabela yerinde; resmi inmemişken eski işaret', { skip: atla, timeout: 120000 }, async () => {
   const resimler = () => js("return performance.getEntriesByType('resource').map((x) => x.name.match(/gezgin\\/(.)-dur/)?.[1]).filter(Boolean).join('')");
   await kur("s.profil.cinsiyet = 'k'; s.gunler[b].adim = 4000; Z.basla(s, 24, b);"); await yukle(); await tur(); await bekle(600); assert.equal(await resimler(), 'k'); assert.equal(await sayi('.tt-g-sen canvas'), 1); await geri();
   await js(`${ORTAK} store.guncelle((s) => { s.profil.cinsiyet = 'e'; }); return 1;`); await tur(); await bekle(600); assert.equal(await resimler(), 'ke');
   await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] }); await kur("s.gunler[b].adim = 4000; Z.basla(s, 24, b); Z.goruldu(s); s.turkiye.cakilan = []; s.gunler[b].adim = 9000;"); await yukle(); await tur(); await bekle(900);
-  assert.equal(await sayi('.tt-g-iz'), 0); assert.equal(await sayi('.tt-g-kazik') + await sayi('.tt-g-zemin.on .tt-kazik'), 1); assert.deepEqual(await T('.cakilan'), [24]); await cdp('Emulation.setEmulatedMedia', { features: [] }); temiz();
+  assert.equal(await sayi('.tt-g-iz'), 0); assert.equal(await sayi('.tt-g-tabela') + await sayi('.tt-g-zemin.on .tt-tabela'), 1); assert.deepEqual(await T('.cakilan'), [24]); await cdp('Emulation.setEmulatedMedia', { features: [] }); temiz();
   await cdp('Network.enable'); await cdp('Network.setCacheDisabled', { cacheDisabled: true }); await cdp('Network.setBlockedURLs', { urls: ['*img/gezgin*'] }); await yukle(); await tur(); await bekle(900); assert.equal(await sayi('.tt-g-sen svg .hale'), 2, 'eski işaret'); await bas('.tt-kat [data-ayrim]', 900); assert.equal(await sayi('.yk-gezgin svg'), 1); await cdp('Network.setBlockedURLs', { urls: [] });
 });

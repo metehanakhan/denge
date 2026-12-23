@@ -69,12 +69,12 @@ test('hikâyede sayfa parmakla gelir, bırakınca geçer; aşağı çekince kü�
   await dok('touchEnd'); await bekle(600); assert.equal(await js("return !!document.querySelector('.tt-hk')"), false, await iz()); assert.equal(await js("return document.querySelector('.tt-kat').hasAttribute('inert')"), false);
 });
 
-test('gezgin yeni gelen adımda yürür, yolu şerit şerit çizilir ve durunca silinir; ile varınca kazık çakılır, bir daha çakılmaz', { skip: atla, timeout: 90000 }, async () => {
-  await ac('s.turkiye.yol.km = s.turkiye.yol.uz - 20; r.goruldu(s);'); await bekle(1200); const kazik = () => js("return [document.querySelectorAll('.tt-g-zemin.on .tt-kazik').length, document.querySelectorAll('.tt-g-kazik').length, document.querySelectorAll('.tt-g-iz').length]"), kisi = () => js("return !!document.querySelector('.tt-g-sen .tt-gezgin canvas')");
-  assert.equal(await kisi(), true); assert.deepEqual(await kazik(), [1, 0, 0]); const a = await nokta();
+test('gezgin yeni gelen adımda yürür, yolu şerit şerit çizilir ve durunca silinir; ile varınca tabela çakılır, bir daha çakılmaz', { skip: atla, timeout: 90000 }, async () => {
+  await ac('s.turkiye.yol.km = s.turkiye.yol.uz - 20; r.goruldu(s);'); await bekle(1200); const tabela = () => js("return [document.querySelectorAll('.tt-g-zemin.on .tt-tabela').length, document.querySelectorAll('.tt-g-tabela').length, document.querySelectorAll('.tt-g-iz').length]"), kisi = () => js("return !!document.querySelector('.tt-g-sen .tt-gezgin canvas')");
+  assert.equal(await kisi(), true); assert.deepEqual(await tabela(), [1, 0, 0]); const a = await nokta();
   await js("const { store, anahtar } = await import('/js/store.js'), r = await import('/js/turkiyeTur.js'); store.guncelle((s) => { s.gunler[anahtar()].adim = 1369 + Math.ceil((s.turkiye.yol.uz - s.turkiye.yol.km + 0.4) / r.adimBoyu(s.profil)); r.isle(s, anahtar()); s.turkiye.varis = null; }); return 1;");
-  let iz = 0, cakilan = 0; for (let i = 0; i < 60 && !(iz && cakilan); i++) { await bekle(150); const k = await kazik(); iz ||= k[2]; cakilan ||= k[1]; } assert.ok(iz, 'yürürken iz'); assert.ok(cakilan, 'kazık çakılıyor');
-  for (let i = 0; i < 60 && ((await kazik())[2] || (await kazik())[1] > 1); i++) await bekle(200); assert.deepEqual(await kazik(), [1, 1, 0], 'iz silindi, iki kazık kaldı'); const b = await nokta(); assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) > 4);
+  let iz = 0, cakilan = 0; for (let i = 0; i < 60 && !(iz && cakilan); i++) { await bekle(150); const k = await tabela(); iz ||= k[2]; cakilan ||= k[1]; } assert.ok(iz, 'yürürken iz'); assert.ok(cakilan, 'tabela çakılıyor');
+  for (let i = 0; i < 60 && ((await tabela())[2] || (await tabela())[1] > 1); i++) await bekle(200); assert.deepEqual(await tabela(), [1, 1, 0], 'iz silindi, iki tabela kaldı'); const b = await nokta(); assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) > 4);
   assert.deepEqual((await js("return (await import('/js/store.js')).store.get().turkiye.cakilan")).sort(), [24, 29]);
-  await js('history.back(); return 1;'); await bekle(500); await js("await (await import('/js/turkiyeEkran.js')).turkiyeAc(); return 1;"); await bekle(1800); assert.deepEqual(await kazik(), [1, 1, 0], 'yeniden açınca çakma yinelenmez');
+  await js('history.back(); return 1;'); await bekle(500); await js("await (await import('/js/turkiyeEkran.js')).turkiyeAc(); return 1;"); await bekle(1800); assert.deepEqual(await tabela(), [1, 1, 0], 'yeniden açınca çakma yinelenmez');
 });

@@ -73,7 +73,7 @@ export function gezginKur(cins, { boy = GEZGIN_BOY, sakin = false } = {}) {
     yurut(a, t) { sag = !a.yon.ayna; ciz({ yuru: true, faz: a.faz, s: a.yon.s, ayna: a.yon.ayna }, t); },
     bekle(t, t0 = 0) { ciz({ yuru: false, k: sakin ? 0 : (((t - t0) / 3600) % 1) * DUR, ayna: !sag, sabit: sakin }, t); },
     selamla(t, t0) { const k = Math.min(0.999, (t - t0) / 1900) * SELAM; ciz({ yuru: false, k, ayna: !sag, selam: true, sabit: k > SELAM - 1 }, t); return k < SELAM - 1.01; },
-    /** Kazık çakma; döner: 0..1 (1: bitti). Kazık sağ önünde durur, gezgin ona döner */
+    /** Tabela dikme; döner: 0..1 (1: bitti). Tabela sağ önünde durur, gezgin ona döner */
     cak(t, t0) { sag = true; const o = Math.min(1, (t - t0) / 2300), k = Math.min(0.999, o) * CAK; ciz({ yuru: false, k, ayna: false, cak: true, sabit: k > CAK - 1 }, t); return o; },
     bak(x) { sag = x; ciz({ yuru: false, k: 0, ayna: !sag }, performance.now() + 1e4); } };
 }
