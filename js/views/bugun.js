@@ -469,7 +469,7 @@ export function render(kok) {
       <div class="bugun-sag">${k(4, ogunKart)}${k(4, koc.kontrol)}${k(4, kural?.guvenlik ? kural.html : '')}${k(4, koc.erken)}${k(4, koc.uyku)}${k(5, egerKarti(tarih))}${k(9, sayacKart)}</div>
       ${bugunMu ? '<nav class="bk kesif" style="--sira:7" data-kesif-yer aria-label="Keşfet"></nav>' : ''}
     </div>`;
-  if (bugunMu) import('../saglikPano.js').then((m) => { const y = kok.querySelector('[data-saglik-kisa]'); if (y) y.innerHTML = m.kisaHtml(store.get()); }).catch(() => {});
+  if (bugunMu) import('../saglikPano.js').then((m) => { const y = kok.querySelector('[data-saglik-kisa]'); if (y) m.kisaDoldur(y); }).catch(() => {});
   if (bugunMu) import('../kesif.js').then((m) => m.doldur(kok.querySelector('[data-kesif-yer]'))).catch(() => {});
   gorevKuculBaslat(kok);
   doktorKartiDoldur(kok, p);

@@ -616,9 +616,16 @@ ADIM_BAGIMLILIK = 'com.google.android.gms:play-services-fitness:21.2.0'
 def telefon_adimi():
     with open('capacitor.config.json', encoding='utf-8') as f:
         paket = json.load(f)['appId']
-    s = oku(ADIM_KAYNAK)
-    sart(s.startswith(f'package {WIDGET_PAKET};'), 'TelefonAdimPlugin.java: paket satırı beklenen biçimde değil')
-    yaz(os.path.join(JAVA, *paket.split('.'), 'TelefonAdimPlugin.java'), s.replace(f'package {WIDGET_PAKET};', f'package {paket};', 1))
+    # AdimIs: Google Play Hizmetleri olmayan telefonda cihazın adım algılayıcısı (JobScheduler, sürekli hizmet yok)
+    for ad in ('TelefonAdimPlugin.java', 'AdimIs.java', 'AdimSayim.java'):
+        s = oku(os.path.join(os.path.dirname(ADIM_KAYNAK), ad))
+        sart(s.startswith(f'package {WIDGET_PAKET};'), f'{ad}: paket satırı beklenen biçimde değil')
+        yaz(os.path.join(JAVA, *paket.split('.'), ad), s.replace(f'package {WIDGET_PAKET};', f'package {paket};', 1))
+    m = os.path.join(APP, 'src', 'main', 'AndroidManifest.xml')
+    x = oku(m)
+    if '.AdimIs"' not in x:
+        sart('</application>' in x, 'AndroidManifest.xml içinde application bulunamadı')
+        yaz(m, x.replace('</application>', '    <service android:name=".AdimIs" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />\n    </application>', 1))
     p = os.path.join(APP, 'build.gradle')
     g = oku(p)
     if ADIM_BAGIMLILIK in g:

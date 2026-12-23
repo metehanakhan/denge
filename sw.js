@@ -120,6 +120,7 @@ const DOSYALAR = [
   './css/saglik.css',
   './js/saatDurum.js',
   './js/yolSecim.js',
+  './js/telefonOner.js',
   './js/saglikGrafik.js',
   './js/saglikPano.js',
   './js/uykuEkran.js',

@@ -1,5 +1,5 @@
 // Verinin geliş yolunu seçme (24 Aralık, kullanıcı: "Onuda güzel ekranla gösterlim düz yazı olmasında"): her yol çizimli bir
-// kart; üstünde kısa adı ve etiketleri (ücreti, ne kadar sürdüğü). İlk kart büyük, ücretli yol her zaman sonda.
+// kart ve kısa ad ("Detay girmeye gerek yok"); etiket yalnız ücretlide ve günlerce beklenende. Ücretli yol sonda.
 // Karta basınca o yolun resimli adımları açılır (js/saatEkran.js yolBas → js/nasilYap.js). Saf HTML.
 import { esc } from './ui.js';
 
@@ -21,6 +21,6 @@ const CIZIM = {
   kestirme: `${telefon(24, 14, '<rect class="yc-1" x="7" y="10" width="28" height="20" rx="7"/><rect class="yc-s" x="7" y="36" width="12" height="12" rx="4"/><rect class="yc-s" x="23" y="36" width="12" height="12" rx="4"/>')}${parmak(58, 40)}
     <path class="yc-n" d="M76 50h18"/><path class="yc-o" d="M89 44l6.5 6-6.5 6"/>${telefon(102, 14, '<rect class="yc-2" x="8" y="40" width="6" height="20" rx="3"/><rect class="yc-2" x="18" y="30" width="6" height="30" rx="3"/><rect class="yc-1" x="28" y="20" width="6" height="40" rx="3"/>')}`,
 };
-/** yollar: [{ id, ad, etiket: ['Ücretsiz', 'Hemen'], ucretli? }] */
+/** yollar: [{ id, ad, etiket?, ucretli? }] */
 export const yolKartlari = (yollar) => `<div class="yc">${yollar.map((y, i) => `<button type="button" class="yc-kart yc-${y.id}${i === 0 ? ' ilk' : ''}" data-yol="${y.id}">
-  <svg viewBox="0 0 160 96" aria-hidden="true">${CIZIM[y.id]}</svg><b>${esc(y.ad)}</b><span class="yc-etiketler">${y.etiket.map((x, j) => `<em${j === 0 ? ` class="${y.ucretli ? 'ucretli' : 'ucretsiz'}"` : ''}>${esc(x)}</em>`).join('')}</span></button>`).join('')}</div>`;
+  <svg viewBox="0 0 160 96" aria-hidden="true">${CIZIM[y.id]}</svg><b>${esc(y.ad)}</b>${y.etiket ? `<em${y.ucretli ? ' class="ucretli"' : ''}>${esc(y.etiket)}</em>` : ''}</button>`).join('')}</div>`;

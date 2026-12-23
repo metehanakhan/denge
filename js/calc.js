@@ -1321,6 +1321,9 @@ export function hareketGorunumu(bugun = anahtar(), s = store.get()) {
 export function adimKaynagi(tarih = anahtar(), s = store.get()) {
   const g = s.gunler?.[tarih];
   if (!g?.adim) return null;
+  // Telefonun sayacı açıldığı andan sayar: o gün yarımdır ve bu yazılır (önceki günler boştur, 0 değil)
+  const telBas = s.saatKur?.telBas ? new Date(s.saatKur.telBas) : null;
+  if (telBas && anahtar(telBas) === tarih && (g.adimKaynak === 'tel' || (g.adimKaynak === 'hc' && g.adimYer === 'tel'))) return `Telefonundan, ${telBas.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })} sonrası`;
   if (g.adimKaynak === 'tel') return 'Telefonundan';
   if (g.adimKaynak === 'hc') {
     // 1202/ayar: eşitleme bugün değilse gün de yazılır ("dün 05:07"; yalnız saat bugünkü sanılıyordu)

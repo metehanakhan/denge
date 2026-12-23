@@ -11,6 +11,8 @@
 // Apple Watch yalnız iPhone ile eşleşir (support.apple.com/guide/watch/apdde4d6f98e); web sürümü Apple Sağlık'ı okuyamaz:
 // dosyadan (js/appleDosya.js) ya da kestirmeyle (js/iphoneSaglik.js) alınır.
 // gelir: o markadan beklenen türler. Emin olunmayan tür yazılmaz; gelirse zaten görünür. kaynak: verinin üstünde görünen uygulamalar.
+/** Yol kartları (js/yolSecim.js): çizim ve kısa ad; etiket yalnız bilinmesi gerekende (ücret, bekleme) */
+export const TELEFON_YOLU = { id: 'telefon', ad: 'Adımını telefonun saysın' }, ELLE_YOLU = { id: 'elle', ad: 'Elle gir' };
 const IZIN = { baslik: 'Kiloa’ya izin ver', izin: true };
 export const MARKALAR = [
   { id: 'huawei', ad: 'Huawei', uygulama: 'Huawei Health', gelir: ['adim', 'uyku', 'kalp', 'egzersiz'], kaynak: ['Huawei Health', 'Health Sync', 'Google Fit'], zincir: ['Huawei Health'],
@@ -19,10 +21,9 @@ export const MARKALAR = [
       { baslik: 'Health Connect’i aç', metin: 'Huawei Health’te Ben › Gizlilik yönetimi › Veri paylaşımı ve yetkilendirme. Health Connect’i aç.', dugme: 'Huawei Health’i aç', hedef: 'huaweiHealth', yoksa: 'Listede Health Connect yok' }, IZIN],
     yollar: [
       // Ücretsizler önde (kullanıcı: ücretli uygulama istemiyor); ücretli yol en sonda ve etiketli
-      { id: 'dosya', ad: 'Huawei’den dosyayla', etiket: ['Ücretsiz', 'Uyku, adım, nabız', 'Birkaç gün sürer'] },
-      { id: 'telefon', ad: 'Telefonunun sayacı', etiket: ['Ücretsiz', 'Yalnız adım'] },
-      { id: 'elle', ad: 'Elle gir', etiket: ['Ücretsiz', 'Hemen'] },
-      { id: 'healthsync', ad: 'Health Sync ile', etiket: ['Ücretli', 'İlk hafta deneme', 'Kendiliğinden gelir'], ucretli: true, zincir: ['Huawei Health', 'Health Sync'],
+      { id: 'dosya', ad: 'Huawei’den dosyayla', etiket: 'Birkaç gün sürer' },
+      ELLE_YOLU,
+      { id: 'healthsync', ad: 'Health Sync ile', etiket: 'Ücretli', ucretli: true, zincir: ['Huawei Health', 'Health Sync'],
         adimlar: [
           { baslik: 'Health Sync’i kur', metin: 'Huawei verisini telefonuna o taşır. İlk hafta deneme, sonra ücretli.', dugme: 'Health Sync’i aç', hedef: 'healthSync' },
           { baslik: 'Huawei’den Health Connect’e', metin: 'Kaynak Huawei Health, hedef Health Connect olsun. Adım, uyku ve nabzı aç.', not: 'Hedefte Google Fit yerine Health Connect’i seç; Google Fit kapanıyor.', dugme: 'Health Sync’i aç', hedef: 'healthSync' }, IZIN] },

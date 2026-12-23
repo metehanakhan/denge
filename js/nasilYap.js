@@ -9,7 +9,7 @@ import { stil } from './saatEkran.js';
 
 const RENK = { huawei: '#E2504F', samsung: '#2F7FEA', xiaomi: '#EE8A1C', google: '#24A563', garmin: '#2F7FEA', amazfit: '#7B55F0', apple: '#E85478', diger: '#20A866' };
 const BASLIK = { huawei: 'Huawei’yi bağla', samsung: 'Samsung’u bağla', xiaomi: 'Xiaomi’yi bağla', google: 'Google Health’i bağla', garmin: 'Garmin’i bağla', amazfit: 'Amazfit’i bağla', apple: 'Apple Watch’unu bağla' };
-const YOL_BASLIK = { dosya: 'Dosyayla al', healthsync: 'Health Sync ile', telefon: 'Telefonunun sayacı', kestirme: 'Kestirmeyle al' };
+const YOL_BASLIK = { dosya: 'Dosyayla al', healthsync: 'Health Sync ile', telefon: 'Adımını telefonun saysın', kestirme: 'Kestirmeyle al' };
 // Kart: { b: başlık (tek dokunuş), a: açıklama, uyg: ekranın adı, tur, l: satırlar, h: yanan satır, eylem?: { ad, git | yol | adres } }
 const izin = { b: 'Kiloa’da İzin ver’e dokun', a: 'Açılan pencerede Tümüne izin ver’i seç.', uyg: 'Health Connect', tur: 'anahtar', l: ['Tümüne izin ver', 'Adım', 'Uyku', 'Nabız'], h: 0 };
 // Tek uygulama içi menü yolu: her menü adı bir kart
@@ -53,7 +53,7 @@ export const ANLATIM = {
   diger: () => [{ b: 'Saatinin uygulamasında Health Connect’i ara', a: 'Çoğunda Ayarlar’da ya da Veri paylaşımı’nda durur.', uyg: 'Saatinin uygulaması', tur: 'liste', l: ['', 'Health Connect', ''], h: 1 }, { b: 'Bütün verileri aç', a: 'En az adım ve uykuyu.', uyg: 'Health Connect', tur: 'anahtar', l: ['Adım', 'Uyku', 'Nabız'], h: -1 }, izin],
   // Bütün markalarda: telefonun kendi adım sayacı
   telefon: () => [
-    { b: 'Telefonun yanındayken adımını sayar', a: 'Uyku ve nabız gelmez, onları elle yazabilirsin.', uyg: 'Kiloa', tur: 'sayac', l: ['Adım'] },
+    { b: 'Telefonun yanındayken adımını sayar', a: 'Uyku ve nabız için saat gerekir.', uyg: 'Kiloa', tur: 'sayac', l: ['Adım'] },
     { b: 'Sorunca izin ver', a: '', uyg: 'Kiloa', tur: 'secim', l: ['İzin ver', 'İzin verme'], h: 0, eylem: { ad: 'Saymaya başla', yol: 'telefon' } },
   ],
   'apple:kestirme': () => (KESTIRME.url ? ANLATIM.apple() : [

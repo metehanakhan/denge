@@ -37,8 +37,8 @@ export function saatDurum(s, m = null, bugun = anahtar()) {
   const son = { liste, gelen, eksik, izinsiz };
   const adlar = (l) => { const a = l.map((x) => x.ad.toLocaleLowerCase('tr')); return a.length > 1 ? `${a.slice(0, -1).join(', ')} ve ${a.at(-1)}` : a[0] || ''; };
   const ilk = (x) => x.charAt(0).toLocaleUpperCase('tr') + x.slice(1);
-  if (s.saatKur?.yol === 'telefon') return { ...son, tur: 'telefon', baslik: tel || gelen.some((x) => x.id === 'adim') ? 'Adımını telefonun sayıyor' : 'Telefonun sayacı bekleniyor', alt: 'Uyku ve nabız için saat gerekir.', is: null };
   const olcum = gelen.filter((x) => !['kilo', 'yag', 'tansiyon'].includes(x.id)); // tartı ve tansiyon aleti saat değildir
+  if (s.saatKur?.yol === 'telefon' && !olcum.some((x) => x.id !== 'adim')) return { ...son, tur: 'telefon', baslik: tel || gelen.some((x) => x.id === 'adim') ? 'Adımını telefonun sayıyor' : 'Telefonun sayacı bekleniyor', alt: 'Uyku ve nabız için saat gerekir.', is: null };
   if (!olcum.length && tel) return { ...son, tur: 'saatYok', baslik: 'Saatinden veri gelmiyor', alt: 'Gelen adım telefonunun kendi sayacından.', is: izinsiz.some((x) => x.beklenen) ? 'izin' : 'rehber' };
   if (!olcum.length) return { ...son, tur: 'bos', baslik: liste.some((x) => x.hal === 'durdu') ? 'Saatinden veri gelmiyor' : 'İlk veri bekleniyor', alt: liste.some((x) => x.hal === 'durdu') ? 'Saatinin uygulamasını açıp eşitle.' : 'Saatin eşitlenince burada görünür.', is: izinsiz.some((x) => x.beklenen) ? 'izin' : 'rehber' };
   if (eksik.length) return { ...son, tur: 'eksik', baslik: `${ilk(adlar(eksik))} gelmiyor`, alt: eksik.some((x) => x.hal === 'izin') ? 'Kiloa’ya izin vermen yeterli.' : tel ? 'Gelen adım da telefonunun kendi sayacından.' : m?.uygulama ? `${m.uygulama} bunu paylaşmıyor olabilir.` : 'Saatinin uygulaması bunu paylaşmıyor olabilir.', is: eksik.some((x) => x.hal === 'izin') ? 'izin' : 'rehber' };

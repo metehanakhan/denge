@@ -1,7 +1,7 @@
 // Sağlık panosu (24 Aralık, baştan; kullanıcı: "sil baştan uygulamamıza yaraşır görünüm"): Beden sekmesinin Sağlık bölümü.
 // En üstte gecen (kayıt yokken de durur), altında saatten gelen her ölçü kendi renginde kutu: değeri, günü, son 7 günü.
 // En altta kendi ölçtüklerin (tansiyon, tahlil, form testi) ve saatin durumu. Saf HTML; dokunuşlar js/views/vucut.js'te.
-import { anahtar, gunFarki } from './store.js';
+import { store, anahtar, gunFarki } from './store.js';
 import { veri, tansiyonSinif, formZamani } from './saglik.js';
 import { ikon, esc, sayi, tarihYaz } from './ui.js';
 import { simgeKutusu, simgeGlif } from './simgeler.js';
@@ -13,6 +13,7 @@ import { hcDestek, hcBagli } from './saglikbag.js';
 import { saatDurum } from './saatDurum.js';
 import { marka } from './saatMarka.js';
 import { stil } from './saatEkran.js';
+import { telKartiKoy } from './telefonOner.js';
 
 const kutu = ({ e, renk, simge, ad, deger, birim = '', alt = '', grafik = '', genis = false, uyari = '' }) => `<button type="button" class="sp-kutu sp-${renk}${genis ? ' genis' : ''}" data-saglik-ac="${e}">
   <span class="sp-ad">${simgeGlif(simge, 20)}${ad}</span><span class="sp-deger">${deger}${birim ? `<small>${birim}</small>` : ''}</span>${uyari || (alt ? `<span class="sp-alt">${alt}</span>` : '')}${grafik}</button>`;
@@ -72,4 +73,9 @@ export function kisaHtml(s, bugun = anahtar()) {
   const u = geceler(s, bugun).at(-1), n = s.hcGunluk?.kalp?.at(-1), d = s.saglikVeri?.nabiz?.at(-1), taze = (x) => x && gunFarki(x.t, bugun) <= 1;
   const l = [taze(u) && ['Uyku', sureYaz(u.saat)], taze(n) ? ['Nabız', olcuDegeri('kalp', n)] : taze(d) && ['Nabız', `${d.deger}`]].filter(Boolean);
   return `<button type="button" class="sp-kisa" data-saglik-git>${simgeKutusu('saglikUyg', 44)}<span class="esnek"><b>Sağlık</b><span class="sp-iki">${l.length ? l.map(([a, b]) => `<span>${a} <strong>${esc(b)}</strong></span>`).join('') : '<span>Uyku, nabız, tansiyon</span>'}</span></span>${ikon('sag', 'k')}</button>`;
+}
+/** Yeri doldurur; adım kaynağı olmayana önce "Adımını telefonun saysın" kartı (js/telefonOner.js) */
+export function kisaDoldur(yer) {
+  yer.innerHTML = `<div data-tel-yer></div>${kisaHtml(store.get())}`;
+  telKartiKoy(yer.firstElementChild);
 }

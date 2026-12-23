@@ -117,14 +117,15 @@ test('durum: telefonun adımı "saat bağlı" sayılmaz, uyku yokken tamam denme
   assert.equal(saatDurum(s, marka('huawei'), T).tur, 'tam');
   s.saglikVeri.uyku[0].t = GUN(6);
   assert.equal(turHalleri(s, marka('huawei'), T).find((x) => x.id === 'uyku').hal, 'durdu');
-  assert.equal(saatDurum({ ...s, saatKur: { yol: 'telefon' } }, null, T).tur, 'telefon');
+  assert.equal(saatDurum({ ...s, saatKur: { yol: 'telefon' } }, null, T).tur, 'tam', 'saat gelmeye başlayınca saatinki geçer');
+  assert.equal(saatDurum({ ...s, saatKur: { yol: 'telefon' }, hcGunluk: {}, hcGosterge: {}, saglikVeri: {}, gunler: { [T]: { ...s.gunler[T], hareket: [], adimYer: 'tel' } } }, null, T).tur, 'telefon');
 });
 
 test('Huawei: önce ücretsiz doğrudan yol, listede yoksa öteki yollar; her türün adı, gerekçesi ve simgesi var', () => {
   const m = marka('huawei');
   assert.match(m.adimlar[1].metin, /Health Connect/); assert.ok(m.adimlar[1].yoksa);
   assert.ok(!JSON.stringify(m.adimlar).includes('Health Sync'), 'ilk yolda ücretli uygulama yok');
-  assert.deepEqual(m.yollar.map((x) => x.id), ['dosya', 'telefon', 'elle', 'healthsync'], 'ücretsizler önde');
+  assert.deepEqual(m.yollar.map((x) => x.id), ['dosya', 'elle', 'healthsync'], 'ücretsizler önde');
   assert.equal(markaYolu(m, 'healthsync').adimlar[0].hedef, 'healthSync'); assert.equal(markaYolu(m, 'dosya'), m);
   for (const x of sb.HC_OKU) assert.ok(TUR_KISA[x.id] && SIMGELER[TUR_SIMGE[x.id]], x.id);
   for (const x of MARKALAR) for (const g of x.gelir) assert.ok(sb.HC_OKU.some((y) => y.id === g), `${x.id}: ${g}`);
