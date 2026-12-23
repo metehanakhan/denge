@@ -41,17 +41,20 @@ def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
     G.sahne(ornek, int(EN * kat), int(BOY * kat))
     p = ad.split('-')
     tur = p[0]
-    cins, sev = ('e', 5) if tur == 'esya' else (p[1][0], int(p[1][1:] or 5))
+    cins, sev = ('e', 5) if tur == 'esya' else (p[1][0], int(p[1][1:] or 3))
     sekil = {}
     if tur in ('karin', 'gogus', 'kalca'):
         sekil = {tur: {'duz': -1, 'dar': -1, 'orta': 0, 'siskin': .65 if cins == 'k' else 1, 'genis': 1}[p[2]]}  # kadında karın abartılmasın
-    b = M.kur(cins, sev, **sekil, **({'kol': 30, 'geri': 34} if tur == 'karin' else {'bacak': -2.0} if tur == 'icbacak' else {}))
-    kil = G.kil()
+    b = M.kur(cins, sev, **sekil, **({'kol': 28, 'geri': 34, 'onkol': 0} if tur == 'karin' else {'bacak': -2.0} if tur == 'icbacak' else {'elpay': 6.5, 'dirsek': -2.0} if tur in ('kalca', 'pbel') else {'elpay': 8.0} if tur == 'kalip' and p[2] == 'rahat' else {}))
+    kil = G.ten(b)
     gv = G.govde_nesne(b, kil)
     if tur in ('kalip', 'tur', 'esya', 'pbel', 'icbacak') or cins == 'k':
         G.ayrinti_sil(b, gv, gogus=cins == 'k' or tur in ('kalip', 'tur', 'esya'))
     if cins == 'k':
         G.gogus_yumusat(b, gv)
+    if tur != 'esya':
+        G.sac(b, gv)
+        G.ayakkabi(b, gv, {'takim': 'deri', 'gomlek': 'deri', 'elbise': 'babet'}.get(p[2] if tur == 'tur' else '', 'spor'))
     H = b['H'] / 100
     kz = b['kasik'] / 100
     kot = lambda: G.kumas('kot', '#1B2D50', 'denim', '#5E82B4')
@@ -61,7 +64,7 @@ def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
     if tur == 'kalip':
         pan, *_ = G.pantolon(b, gv, kot(), 'jean')
         # Dolgun kadın gövdesinde kasık aşağıda: etek kalça üstünde biter, bol kalıp kumaşı kol altında dolanmaz
-        ek = {'dar': dict(etek=.085), 'normal': dict(etek=.082), 'rahat': dict(etek=.040, ge=.11, su=.75, ko=.38, kb=.74)}[p[2]] if cins == 'k' and sev >= 11 else None
+        ek = {'dar': dict(etek=.085), 'normal': dict(etek=.082), 'rahat': dict(etek=.045, ge=.08, su=.55, ko=.30, kb=.60)}[p[2]] if cins == 'k' and sev >= 11 else None
         o, h = G.tisort(b, gv, G.kumas('mercan', '#E8512F'), None, p[2], ek, **({'kare': 10} if cins == 'k' and p[2] == 'dar' else {}))
         G.yaka_bandi(h[0], G.kumas('riba', '#CB4522'))
         G.altina_sok(pan, o)
@@ -119,7 +122,7 @@ def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
             G.pantolon(b, gv, kot(), 'jean', ip(), mt())
             G.kamera((0, 0, .30 * H), .68 * H, 0, 4)
         for o in bpy.data.objects:
-            if o.name.startswith(('govde', 'goz')):
+            if o.name.startswith(('govde', 'goz', 'kas')):
                 o.hide_render = True
     ust = [o for o in bpy.data.objects if o.name.startswith('tisort') and not o.hide_render]
     if ust and tur != 'esya':
@@ -137,7 +140,7 @@ def _leke(G, ad, b, gv, H, alt, ust, yan, renk='#2A3040'):
     G.kes(bm, (0, 0, ust), (0, 0, 1))
     G.kes(bm, (0, 0, alt), (0, 0, -1))
     if ad == 'ustluk':
-        G.yumusat(bm, 9)
+        G.yumusat(bm, 70)
     bm.normal_update()
     for v in bm.verts:
         v.co += v.normal * (.0045 if ad == 'ustluk' else .0018)
@@ -251,7 +254,7 @@ def t_takim(G, b, gv, H, kz, kot, ip, mt):
             t = min(1, (z - dz) / (yu - dz))
             return .006 + (.062 * H / 1.7) * t ** .85
         t = (dz - z) / (dz - za)
-        return .0015 + .012 * t ** 2.2
+        return .0008 + .0035 * t ** 2.2
     # Ön açıklık
     for q in list(o.modifiers):
         o.modifiers.remove(q)
@@ -310,7 +313,7 @@ def t_takim(G, b, gv, H, kz, kot, ip, mt):
 
 
 def t_elbise(G, b, gv, H, kz, kot, ip, mt):
-    o, h = G.tisort(b, gv, G.kumas('elbise', '#A83C6E', 'dokuma', '#B9527F'), None, 'normal', dict(etek=-.20, ge=.03, su=.30, kucul=0, egil=3))
+    o, h = G.tisort(b, gv, G.kumas('elbise', '#A83C6E', 'dokuma', '#B9527F'), None, 'normal', dict(etek=-.20, ge=.015, su=0, ko=.10, kb=.50, kucul=0, egil=1.6))
     G.yaka_bandi(h[0], G.kumas('riba', '#8E2F5B'), en=.010)
 
 

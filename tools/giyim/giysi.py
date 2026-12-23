@@ -30,16 +30,41 @@ def _nt(ad):
     return m, m.node_tree, m.node_tree.nodes['Principled BSDF']
 
 
-def kil(renk=(.66, .64, .62)):
-    m, nt, b = _nt('kil')
-    lin = tuple(((x + .055) / 1.055) ** 2.4 for x in renk)
-    b.inputs['Base Color'].default_value = (*lin, 1)
-    b.inputs['Roughness'].default_value = .52
-    b.inputs['Specular IOR Level'].default_value = .35
-    b.inputs['Sheen Weight'].default_value = .2
-    b.inputs['Subsurface Weight'].default_value = .12
-    b.inputs['Subsurface Radius'].default_value = (1, .45, .3)
-    b.inputs['Subsurface Scale'].default_value = .006
+def ten(b):
+    """Doğal ten; dudak rengi ağız çevresinde yumuşak elips (gölgelendiricide, ağa bağlı değil)."""
+    m, nt, bs = _nt('ten')
+    N, L = nt.nodes, nt.links
+    k = b['cins'] == 'k'
+    bs.inputs['Roughness'].default_value = .50
+    bs.inputs['Specular IOR Level'].default_value = .32
+    bs.inputs['Subsurface Weight'].default_value = .18
+    bs.inputs['Subsurface Radius'].default_value = (1, .35, .2)
+    bs.inputs['Subsurface Scale'].default_value = .006
+    ag = bl(np.mean([b['eklem'][b['iskelet']['bones'][x]['tail']] for x in ('oris03.L', 'oris03.R')], axis=0))
+    tk = N.new('ShaderNodeTexCoord')
+    mp = N.new('ShaderNodeMapping')
+    mp.vector_type = 'TEXTURE'
+    ag = ag + np.array((0, 0, -.0065))
+    b['agiz'] = ag
+    mp.inputs['Location'].default_value = tuple(ag)
+    mp.inputs['Scale'].default_value = (.0235 if k else .0245, .03, .0088 if k else .0080)
+    L.new(tk.outputs['Object'], mp.inputs['Vector'])
+    gr = N.new('ShaderNodeVectorMath')
+    gr.operation = 'LENGTH'
+    L.new(mp.outputs['Vector'], gr.inputs[0])
+    rm = N.new('ShaderNodeMapRange')
+    rm.interpolation_type = 'SMOOTHSTEP'
+    rm.inputs['From Min'].default_value = .75
+    rm.inputs['From Max'].default_value = 1.12
+    rm.inputs['To Min'].default_value = .85 if k else .45
+    rm.inputs['To Max'].default_value = 0
+    L.new(gr.outputs['Value'], rm.inputs['Value'])
+    mx = N.new('ShaderNodeMix')
+    mx.data_type = 'RGBA'
+    mx.inputs['A'].default_value = (*dog('#CE9778' if k else '#C08A6A'), 1)
+    mx.inputs['B'].default_value = (*dog('#A94C46' if k else '#A5604F'), 1)
+    L.new(rm.outputs['Result'], mx.inputs['Factor'])
+    L.new(mx.outputs['Result'], bs.inputs['Base Color'])
     return m
 
 
@@ -193,8 +218,13 @@ def govde_nesne(b, m):
         bpy.ops.mesh.primitive_uv_sphere_add(radius=r / 100 * .98, location=bl(np.array(c)), segments=24, ring_count=12)
         g = bpy.context.active_object
         g.data.shade_smooth()
-        g.data.materials.append(m)
+        g.data.materials.append(duz('gozak', '#E9E4DE', .25))
         g.name = 'goz'
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=r / 100 * .60, location=bl(np.array(c)) + np.array((0, -r / 100 * .47, 0)), segments=20, ring_count=10)
+        g = bpy.context.active_object
+        g.data.shade_smooth()
+        g.data.materials.append(duz('iris', '#2B1A12', .18))
+        g.name = 'goziris'
     return o
 
 
@@ -363,7 +393,174 @@ def ayrinti_sil(b, gv, gogus=True):
     b['yerler'] = yerler
 
 
-def gogus_yumusat(b, gv, kez=45):
+def sac(b, gv):
+    """Sade saç: kafa derisinden kabarık kabuk. Kadında arkada topuz, erkekte kısa kesim. Kaşlar da burada."""
+    k = b['cins'] == 'k'
+    m = duz('sac', '#3B2A22' if k else '#2C211C', .55)
+    nt = m.node_tree
+    tk, mp, dg, bp = (nt.nodes.new(x) for x in ('ShaderNodeTexCoord', 'ShaderNodeMapping', 'ShaderNodeTexNoise', 'ShaderNodeBump'))
+    mp.inputs['Scale'].default_value = (420, 26, 90) if k else (300, 60, 70)
+    dg.inputs['Detail'].default_value = 4
+    bp.inputs['Strength'].default_value, bp.inputs['Distance'].default_value = .55, .0016
+    nt.links.new(tk.outputs['Object'], mp.inputs['Vector'])
+    nt.links.new(mp.outputs['Vector'], dg.inputs['Vector'])
+    nt.links.new(dg.outputs['Fac'], bp.inputs['Height'])
+    nt.links.new(bp.outputs['Normal'], nt.nodes['Principled BSDF'].inputs['Normal'])
+    g = [V(bl(np.array(c))) for c, _r in b['gozler']]
+    go = (g[0] + g[1]) / 2
+    # Kaşlar: göz üstünde ince, uca doğru incelen yay
+    for c in g:
+        y = 1 if c.x > 0 else -1
+        X = np.linspace(-.40, 1, 14)
+        P = yuzeye(gv, [(c.x + y * .0185 * t, 0, c.z + (.0150 if k else .0135) + .0036 * (1 - (t - .35) ** 2 * 1.7)) for t in X], pay=.0004)
+        P = [V(p) for p in P]
+        if len(P) > 6:
+            KO, F = [], []
+            for i, p in enumerate(P):
+                t = i / (len(P) - 1)
+                w = (.0021 if k else .0032) * (1 - .75 * t ** 2.2) * (.7 + .3 * min(1, t * 6))
+                KO += [p + V((0, 0, w)), p - V((0, 0, w))]
+            for i in range(len(P) - 1):
+                F.append((2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2))
+            q = _nesne('kas', KO, F, m)
+            q.modifiers.new('k', 'SOLIDIFY').thickness = .0012
+    bm = kabuk(gv)
+    bm.normal_update()
+    tepe = max(v.co.z for v in bm.verts)
+    boy = tepe - go.z  # göz hizasından tepeye
+
+    def ic(p):  # saç çizgisi: alında yüksek, şakaktan kulağın üstüne ve enseye iner
+        geri = max(0, min(1, (p.y - go.y) / (boy * 1.45)))
+        if k:
+            return p.z - (go.z + boy * (.53 - 1.05 * geri ** .85))
+        favori = max(0, 1 - abs(geri - .47) / .12) * .30
+        return p.z - (go.z + boy * (.58 - 1.02 * geri ** 1.15 - favori))
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < go.z - boy * .9], context='VERTS')
+    bmesh.ops.delete(bm, geom=[f for f in bm.faces if ic(f.calc_center_median()) < 0 or (abs(f.calc_center_median().x) > boy * .74 and f.calc_center_median().z < go.z + boy * .12)], context='FACES')
+    en_buyuk_parca(bm)
+    for v in bm.verts:  # kenar düz çizgi
+        if v.is_boundary:
+            v.co.z -= max(-.004, min(.004, ic(v.co)))
+    yumusat(bm, 10)
+    bm.normal_update()
+    for v in bm.verts:
+        d = max(0, min(1, ic(v.co) / .035))
+        ust = max(0, v.normal.z)
+        v.co += v.normal * ((.0025 + .0125 * d * (2 - d)) if k else (.0015 + (.004 + .010 * ust) * d * (2 - d)))
+    yumusat(bm, 4)
+    o = _nesnele(bm, 'sac', m)
+    s = o.modifiers.new('k', 'SOLIDIFY')
+    s.thickness = .004
+    s.offset = -1
+    o.data.shade_smooth()
+    if k:
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=48, ring_count=24, location=(0, go.y + boy * 1.30, tepe - boy * .06))
+        t = bpy.context.active_object
+        t.scale = (boy * .40, boy * .38, boy * .36)
+        t.data.shade_smooth()
+        t.data.materials.append(m)
+        t.name = 'topuz'
+    return o
+
+
+AYAKKABI = {  # üst, taban, taban kalınlığı, bilek yüksekliği (m), eğim (öne doğru alçalma)
+    'spor': ('#F1EEE8', '#FFFFFF', .024, .078, .10),
+    'deri': ('#2A2422', '#171413', .016, .070, .16),
+    'babet': ('#7C2A50', '#4A1830', .012, .056, .24),
+}
+
+
+def ayakkabi(b, gv, tur='spor'):
+    """Ayağın dışbükey kabuğundan sade ayakkabı: üst, taban ve sporda bağcık. Ayağın altta kalan teni silinir."""
+    ust, tab, kal, boy, egim = AYAKKABI[tur]
+    mu, mt = duz('ayk', ust, .55 if tur == 'spor' else .35), duz('aykt', tab, .6)
+    tum = kabuk(gv)
+    for y in (1, -1):
+        P = [v.co.copy() for v in tum.verts if v.co.z < .115 and v.co.x * y > 0]
+        P = [p for p in P if abs(p.x) < .30]
+        arka = max(p.y for p in P)
+        kesit = lambda p: boy - egim * max(0, (arka - .055) - p.y)
+        A = [p for p in P if p.z < max(.030, kesit(p)) + .012]
+        bm = bmesh.new()
+        for p in A:
+            bm.verts.new(p)
+        bmesh.ops.convex_hull(bm, input=bm.verts)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
+        o = _nesnele(bm, 'ayk', mu)
+        r = o.modifiers.new('r', 'REMESH')
+        r.mode, r.voxel_size = 'VOXEL', .004
+        bm = kabuk(o)
+        bpy.data.objects.remove(o)
+        yumusat(bm, 6)
+        bm.normal_update()
+        for v in bm.verts:
+            v.co += v.normal * (.0050 if tur == 'spor' else .0035)
+        # Bilek ağzı: eğik düzlem
+        n = V((0, -math.sin(math.atan(egim)), math.cos(math.atan(egim))))
+        kes(bm, (0, arka - .055, boy), n)
+        o = _nesnele(bm, 'ayk', mu)
+        q = o.modifiers.new('k', 'SOLIDIFY')
+        q.thickness, q.offset = .0035, 1
+        o.data.shade_smooth()
+        # Taban: ayak izinin dışbükey çizgisi
+        bm = bmesh.new()
+        iz = [v.co for v in o.data.vertices if v.co.z < .035]
+        c = sum((V((p.x, p.y, 0)) for p in iz), V()) / len(iz)
+        for p in iz:
+            d = (V((p.x, p.y, 0)) - c)
+            bm.verts.new(c + d + d.normalized() * .0035)
+        bmesh.ops.convex_hull(bm, input=bm.verts)
+        K = [v.co.copy() for v in bm.verts]
+        bm.free()
+        # Açıya göre sıralı çevre
+        K = sorted(K, key=lambda p: math.atan2(p.y - c.y, p.x - c.x))
+        H2 = []
+        for p in K:
+            while len(H2) >= 2 and (H2[-1] - H2[-2]).cross(p - H2[-1]).z <= 0:
+                H2.pop()
+            H2.append(p)
+        # Eşit aralıkla örnekle
+        U = [0]
+        for i in range(len(H2)):
+            U.append(U[-1] + (H2[(i + 1) % len(H2)] - H2[i]).length)
+        E = []
+        for i in range(72):
+            u = U[-1] * i / 72
+            j = max(k for k in range(len(U) - 1) if U[k] <= u)
+            E.append(H2[j].lerp(H2[(j + 1) % len(H2)], (u - U[j]) / max(1e-9, U[j + 1] - U[j])))
+        for _ in range(3):
+            E = [(E[i - 1] + E[i] * 2 + E[(i + 1) % 72]) / 4 for i in range(72)]
+        z1, z0 = .010, .010 - kal
+        KO = [V((p.x, p.y, z1)) for p in E] + [V((p.x, p.y, z0)) for p in E]
+        F = [(i, (i + 1) % 72, 72 + (i + 1) % 72, 72 + i) for i in range(72)] + [tuple(range(72))[::-1], tuple(range(72, 144))]
+        t = _nesne('aykt', KO, F, mt)
+        bv = t.modifiers.new('b', 'BEVEL')
+        bv.width, bv.segments, bv.limit_method = min(.0045, kal * .35), 3, 'ANGLE'
+        if tur == 'spor':
+            mb = duz('bagcik', '#C9C5BD', .7)
+            orta = sorted(iz, key=lambda p: p.y)
+            for i in range(4):
+                yy = arka - .125 - i * .020
+                x0 = [p.x for p in iz if abs(p.y - yy) < .012]
+                if not x0:
+                    continue
+                xo = (min(x0) + max(x0)) / 2
+                Q = yuzeye(o, [(xo + dx, yy, 0) for dx in np.linspace(-.016, .016, 7)], yon=(0, 0, -1), pay=.0012)
+                if len(Q) > 3:
+                    egri('bagcik', Q, .0019, mb)
+    tum.free()
+    # Ayakkabının içinde kalan ten
+    bm = bmesh.new()
+    bm.from_mesh(gv.data)
+    arka = max(v.co.y for v in bm.verts if v.co.z < .06)
+    sil = [v for v in bm.verts if v.co.z < min(.055, boy - egim * max(0, (arka - .055) - v.co.y)) - (.018 if tur == 'spor' else .024)]
+    bmesh.ops.delete(bm, geom=sil, context='VERTS')
+    bm.to_mesh(gv.data)
+    bm.free()
+    gv.data.update()
+
+
+def gogus_yumusat(b, gv, kez=16):
     """Kadın gövdesinde göğüs, giysi altında tek yumuşak hacim olsun: yalnız göğüs kuşağı, yer yer sönümlü düzleştirme."""
     H = b['H'] / 100
     z = b['bolge']['gogus']['merkez'][1] / 100
@@ -392,13 +589,13 @@ def carpan(gv):
         vs = [v for v in bm.verts if v[kol] < .5 and not v.is_boundary]
         kom = {v: [e.other_vert(v) for e in v.link_edges] for v in vs}
         if not kolsuz:
-            for _ in range(90 if gv.get('cins') == 'k' else 26):
+            for _ in range(40 if gv.get('cins') == 'k' else 26):
                 y = {v: sum((k.co for k in kom[v]), V()) / len(kom[v]) for v in vs}
                 for v in vs:
                     v.co = v.co.lerp(y[v], .6)
             bm.normal_update()
             for v in vs:
-                v.co += v.normal * (.006 if gv.get('cins') == 'k' else .003)
+                v.co += v.normal * (.004 if gv.get('cins') == 'k' else .003)
         else:
             bmesh.ops.delete(bm, geom=[v for v in bm.verts if v[kol] > .3], context='VERTS')
         me = bpy.data.meshes.new(ad)
@@ -541,6 +738,11 @@ TISORT = {  # gövde payı (yarıçap oranı), kol payı, kol boyu (üst kol ora
     'normal': dict(ge=.05, su=.55, ko=.24, kb=.58, etek=.018, kucul=0, egil=1.2),
     'rahat': dict(ge=.17, su=.95, ko=.66, kb=.88, etek=-.030, kucul=0, egil=2.5),
 }
+KADIN_TISORT = {  # kadın kalıbı: bele oturan, kısa kol, kalçada biten etek
+    'dar': dict(kb=.34, etek=.070, kucul=.02),
+    'normal': dict(ge=.03, su=.16, ko=.14, kb=.42, etek=.052, egil=.9),
+    'rahat': dict(ge=.12, su=.62, ko=.42, kb=.66, etek=.012, egil=1.8),
+}
 
 
 def ust_kesim(b, gv, kb, etek, yaka=1.0, uzun=False):
@@ -565,8 +767,8 @@ def ust_kesim(b, gv, kb, etek, yaka=1.0, uzun=False):
     n0 = K['neck01'][0]
     z = n0.z + (.004 if yaka == 1.0 else .018 * yaka) * H
     if b['cins'] == 'k':
-        z += .010 * H
-    kes(bm, (0, n0.y, z), (0, -.72 if b['cins'] == 'e' else -.42, 1), lambda v: abs(v.co.x) < .13 * H and v[kol] < .4)
+        z += (.011 if b['kasik'] < 74.5 else .005) * H
+    kes(bm, (0, n0.y, z), (0, -.72 if b['cins'] == 'e' else -.61, 1), lambda v: abs(v.co.x) < .13 * H and v[kol] < .4)
     en_buyuk_parca(bm)
     return bm, E, K
 
@@ -622,7 +824,8 @@ def ortuleni_sil(gv, giysiler, pay=.022, uzak=.15, kolpay=.032):
 
 
 def tisort(b, gv, m, m2, kalip='normal', ayar=None, kare=24, bas=None):
-    a = dict(TISORT[kalip], **(ayar or {}))
+    a = dict(TISORT[kalip], **(KADIN_TISORT[kalip] if b['cins'] == 'k' else {}), **{})
+    a.update(ayar or {})
     gv['cins'] = b['cins']
     cg = carpan(gv)
     H = b['H'] / 100
@@ -630,6 +833,13 @@ def tisort(b, gv, m, m2, kalip='normal', ayar=None, kare=24, bas=None):
     bm, E, K = ust_kesim(b, gv, uzun or a['kb'], a['etek'], yaka=a.get('yaka', 1.0), uzun=bool(uzun))
     kol = bm.verts.layers.float['kol']
     bm.normal_update()
+    # Yaka çizgisi düzgün oval olsun (küçültmeyen yumuşatma)
+    yk = max(kenarlar(bm), key=lambda h: sum(v.co.z for v in h) / len(h))
+    for i in range(60):
+        w = .5 if i % 2 == 0 else -.52
+        Q = [(yk[j - 1].co + yk[(j + 1) % len(yk)].co) / 2 - v.co for j, v in enumerate(yk)]
+        for v, q in zip(yk, Q):
+            v.co += q * w
     # Küçük girinti çıkıntılar (göbek, kas) kaybolsun
     nrm = {v: v.normal.copy() for v in bm.verts}
     yumusat(bm, 10 if kalip != 'dar' else 6)

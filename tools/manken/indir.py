@@ -9,6 +9,24 @@ import urllib.request
 KOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kaynak')
 TABAN = 'https://raw.githubusercontent.com/makehumancommunity/makehuman/master/makehuman/data'
 
+KADIN_EK = [
+    'macrodetails/proportions/female-young-averagemuscle-averageweight-idealproportions',
+    'measure/measure-shoulder-dist-decr',
+    'torso/torso-vshape-decr',
+    'neck/neck-scale-horiz-decr',
+    'neck/neck-scale-depth-decr',
+    'neck/neck-scale-vert-incr',
+    'torso/torso-scale-horiz-decr',
+    'hip/hip-scale-horiz-incr',
+    'head/head-fat-decr',
+    'head/head-oval',
+    'chin/chin-width-decr',
+    'head/head-scale-horiz-decr',
+    'breast/female-young-averagemuscle-averageweight-maxcup-averagefirmness',
+    'measure/measure-underbust-circ-decr',
+    'torso/torso-muscle-pectoral-decr',
+]
+
 
 def dosyalar():
     yield 'base.obj', f'{TABAN}/3dobjs/base.obj'
@@ -23,6 +41,9 @@ def dosyalar():
     for b in ('neck', 'bust', 'waist', 'hips', 'upperarm', 'thigh', 'calf', 'wrist'):
         for y in ('incr', 'decr'):
             yield f'measure-{b}-circ-{y}.target', f'{TABAN}/targets/measure/measure-{b}-circ-{y}.target'
+    # Giyinik kadın mankeninin oranı (tools/giyim/manken.py KADIN_EK): boyun, omuz, yüz, göğüs
+    for y in KADIN_EK:
+        yield f"ek/{y.split('/')[-1]}.target", f'{TABAN}/targets/{y}.target'
     yield 'stomach-pregnant-incr.target', f'{TABAN}/targets/stomach/stomach-pregnant-incr.target'
 
 
@@ -32,6 +53,7 @@ def main():
         hedef = os.path.join(KOK, ad)
         if os.path.exists(hedef) and os.path.getsize(hedef) > 0:
             continue
+        os.makedirs(os.path.dirname(hedef), exist_ok=True)
         print('indiriliyor', ad)
         urllib.request.urlretrieve(url, hedef)
     print('tamam:', KOK)

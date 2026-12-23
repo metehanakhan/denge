@@ -8,7 +8,7 @@ import { KALIPLAR, turler, bulunmaEki } from './beden.js';
 import { SEKILLER, BILMIYORUM, sekilSorulari } from './bedenTahmin.js';
 import { MARKA_SIRASI } from './bedenHesap.js';
 import { tumTablolar, favoriler, cins, bedenAyari, bedenim, olculer, profilTahmini, bulKaydet, bulKaldir } from './bedenEkran.js';
-import { sahneHtml, markaSatiri } from './bedenimEkran.js';
+import { sahneHtml, markaSatiri, markaSecici, markaSuz } from './bedenimEkran.js';
 import { kalipYolu, sekilYolu, resim } from './bedenGorsel.js';
 
 const HIS = [['dar', 'Dar'], ['tam', 'Tam'], ['bol', 'Bol']];
@@ -73,10 +73,8 @@ export function giyilenAdimi(s, d, tur) {
   const favs = favoriler(s), sira = (m) => (favs.includes(m) ? favs.indexOf(m) - 50 : (MARKA_SIRASI.indexOf(m) + 1 || 99));
   const adlar = tablolar.map((t) => t.marka).sort((a, b) => sira(a) - sira(b));
   const t = tablolar.find((x) => x.marka === g.marka);
-  const ilk = d.hepsi ? adlar : adlar.slice(0, 9);
-  if (g.marka && !ilk.includes(g.marka)) ilk.push(g.marka);
   return `<section class="bb-giyilen" data-bb-giyilen="${tur}"><h3 class="bb-baslik">${GIYILEN[tur]} söyle</h3>
-    <div class="bb-alan"><p>Markası</p><div class="cip-sira sarili">${ilk.map((m) => `<button type="button" class="cip" data-bb-marka="${esc(m)}" aria-pressed="${m === g.marka}">${esc(m)}</button>`).join('')}${ilk.length < adlar.length ? '<button type="button" class="cip" data-bb-hepsi>Başka</button>' : ''}</div></div>
+    ${markaSecici(adlar.map((marka) => ({ marka, sag: marka === g.marka ? g.beden : '' })), { secili: g.marka, hepsi: d.hepsi, oznitelik: 'data-bb-marka', hepsiOznitelik: 'data-bb-hepsi' })}
     ${t ? `<div class="bb-alan"><p>${esc(bulunmaEki(g.marka))} bedenin</p><div class="cip-sira sarili">${t.bedenler.map((b) => `<button type="button" class="cip" data-bb-beden="${esc(b.ad)}" aria-pressed="${b.ad === g.beden}">${esc(b.ad)}</button>`).join('')}</div></div>` : ''}
     ${t && g.beden ? `<div class="bb-alan"><p>Nasıl oturuyor?</p><div class="bolumlu" role="group" aria-label="Nasıl oturuyor?">${HIS.map(([id, ad]) => `<button type="button" class="cip" data-bb-his="${id}" aria-pressed="${id === (g.his || 'tam')}">${ad}</button>`).join('')}</div></div>` : ''}</section>`;
 }
@@ -118,6 +116,7 @@ export function bedenBulAc({ sonra, tur = 'ust' } = {}) {
     kok.querySelectorAll('.bb-sahne img').forEach((g, i) => g.classList.toggle('gorun', i === sira));
     kok.querySelector('.bb-bilmiyorum')?.setAttribute('aria-pressed', String(!dugme.matches('[role="radio"]')));
   };
+  kok.addEventListener('input', (e) => { if (e.target.matches('[data-ms-ara]')) markaSuz(e.target); });
   kok.addEventListener('click', (e) => {
     const x = (s) => e.target.closest(s);
     const adim = bulAdimlari()[d.adim], gt = adim?.startsWith('giyilen-') ? adim.slice(8) : null;
@@ -126,8 +125,8 @@ export function bedenBulAc({ sonra, tur = 'ust' } = {}) {
       const b = x('[data-bb-sekil]'), soru = b.dataset.bbSekil; d[soru] = b.dataset.deger; titret(8);
       sec(b, SEKILLER[soru].findIndex((k) => k.id === (d[soru] === BILMIYORUM ? 'orta' : d[soru]))); return;
     }
-    if (x('[data-bb-hepsi]')) { d.hepsi = true; ciz(); return; }
-    if (x('[data-bb-marka]')) { const m = x('[data-bb-marka]').dataset.bbMarka; d.giyilen[gt] = d.giyilen[gt]?.marka === m ? null : { marka: m }; titret(8); ciz(); return; }
+    if (x('[data-bb-hepsi]')) { d.hepsi = !d.hepsi; ciz(); return; }
+    if (x('[data-bb-marka]')) { const m = x('[data-bb-marka]').dataset.bbMarka; d.giyilen[gt] = d.giyilen[gt]?.marka === m ? null : { marka: m }; d.hepsi = false; titret(8); ciz(); return; }
     if (x('[data-bb-beden]')) { d.giyilen[gt] = { marka: d.giyilen[gt].marka, his: d.giyilen[gt].his || 'tam', beden: x('[data-bb-beden]').dataset.bbBeden }; titret(8); ciz(); return; }
     if (x('[data-bb-his]')) { d.giyilen[gt] = { ...d.giyilen[gt], his: x('[data-bb-his]').dataset.bbHis }; titret(8); ciz(); return; }
     if (x('[data-bb-tur]')) { d.tur = x('[data-bb-tur]').dataset.bbTur; titret(8); ciz(); return; }

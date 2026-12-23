@@ -72,7 +72,7 @@ test('asistan, bel ve kalça var, pantolon beli yok: kalça tabloları (Nike, Ad
     assert.doesNotMatch(k, /beden-dev yok/);
   }
   // Öbür pantolon ve jean tabloları sonuç yerine "Pantolon belini ölç" der, hiçbiri "yok" demez
-  for (const t of E.tumTablolar(s).filter((x) => x.cins === 'e' && ['pantolon', 'jean'].includes(x.tur) && !['nike-e-pantolon', 'adidas-e-pantolon'].includes(x.id))) {
+  for (const t of E.tumTablolar(s).filter((x) => x.cins === 'e' && ['pantolon', 'jean'].includes(x.tur) && !['adidas-e-pantolon', 'hummel-e-pantolon', 'nb-e-pantolon', 'nike-e-pantolon', 'ua-e-pantolon', 'wrangler-e-jean'].includes(x.id))) {
     const r = E.oner(t, s);
     assert.deepEqual([r.durum, r.eksik], ['olcuYok', ['pantolonBel']], t.id);
   }

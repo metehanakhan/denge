@@ -191,7 +191,7 @@ test('akış: giydiğin beden, kalıp, şekil soruları ve sonuç; mezurayla bil
   assert.match(a1, /data-bb-ileri>Atla/, 'cevapsız geçilir');
   assert.doesNotMatch(a1, /data-bb-geri/);
   const a1b = adim('giyilen-ust', { giyilen: { ust: { marka: 'Nike', beden: 'L' }, pantolon: null } });
-  assert.match(a1b, /aria-pressed="true">Nike</);
+  assert.match(a1b, /data-bb-marka="Nike" aria-pressed="true"/);
   assert.match(a1b, /data-bb-beden="L" aria-pressed="true"/);
   assert.match(a1b, /data-bb-his="tam" aria-pressed="true"/);
   const a2 = adim('kalip');

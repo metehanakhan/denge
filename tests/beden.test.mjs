@@ -385,7 +385,7 @@ test('Denetim 7 (1): pantolon beli yokken doğal bel kullanılmaz; hiçbir panto
   const alt = TABLOLAR.filter((t) => B.ALT_GIYIM.includes(t.tur) && !B.kadinAlt(t));
   assert.ok(alt.length >= 8, 'pantolon ve jean tabloları');
   const kalcaTablolari = alt.filter(KALCA_TABLOSU).map((t) => t.id).sort();
-  assert.deepEqual(kalcaTablolari, ['adidas-e-pantolon', 'nike-e-pantolon'], 'birincil ölçüsü kalça olan tablolar');
+  assert.deepEqual(kalcaTablolari, ['adidas-e-pantolon', 'hummel-e-pantolon', 'nb-e-pantolon', 'nike-e-pantolon', 'ua-e-pantolon', 'wrangler-e-jean'], 'birincil ölçüsü kalça olan tablolar');
   for (const t of alt) {
     // Yalnız bel: hepsi ölçüm çağrısı
     const r = B.bedenOner(t, YENI);

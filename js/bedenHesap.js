@@ -176,7 +176,8 @@ export function tabloOner(tablo, vucut, secenek = {}) {
 
 // ---------- Markaların ortak sonucu ----------
 // Türkiye'de en çok sorulanlar önce (sıralama tercihi; favoriler ekranda bunların da önüne geçer)
-export const MARKA_SIRASI = ['LC Waikiki', 'DeFacto', 'Koton', 'Zara', 'H&M', 'Mavi', 'Bershka', 'Pull&Bear', 'Trendyol Collection', 'Mango', 'U.S. Polo Assn.', "Levi's", 'Nike', 'Adidas', 'Puma', 'Decathlon', 'Jack & Jones', 'Tommy Hilfiger', 'Uniqlo', 'ASOS', 'Massimo Dutti'];
+export const MARKA_SIRASI = ['LC Waikiki', 'DeFacto', 'Koton', 'Zara', 'H&M', 'Mavi', 'Bershka', 'Pull&Bear', 'Trendyol Collection', 'Mango', 'U.S. Polo Assn.', "Levi's", 'Nike', 'Adidas', 'Puma', 'Decathlon', 'Jack & Jones', 'Tommy Hilfiger', 'Uniqlo', 'ASOS', 'Massimo Dutti',
+  'İpekyol', 'Lacoste', 'Calvin Klein', 'Pierre Cardin', 'Cacharel', 'Under Armour', 'New Balance', 'Hummel', 'Lee', 'Wrangler', 'GAP', 'Marks & Spencer', 'The North Face', 'Guess'];
 const markaSirasi = (m) => { const i = MARKA_SIRASI.indexOf(m); return i < 0 ? 99 : i; };
 const AGIRLIK = (t) => (t.dogrulandi || t.ozel ? 1 : 0.3); // yaklaşık tablo tek başına sonucu belirlemesin
 const orta = (l) => { const s = [...l].sort((a, b) => a - b), n = s.length; return n ? (n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2) : null; };
@@ -202,13 +203,17 @@ function dagilim(satirlar, sistem, eminAl) {
   }
   return [...p].map(([ad, v]) => ({ ad, p: v / top })).sort((a, b) => b.p - a.p);
 }
+// "Markaların çoğunda" sözü Türkiye'de en çok giyilen markalardan çıkar: bunlar satırında görünür ama genel bedeni kaydırmaz
+// (yurt dışı kalıpları bir harf büyük; docs/beden/DOGRULUK.md ölçümü bu markalar olmadan yapıldı).
+export const GENELE_KATILMAZ = new Set(['İpekyol', 'Lacoste', 'Calvin Klein', 'Pierre Cardin', 'Cacharel', 'Under Armour', 'New Balance', 'Hummel', 'Lee', 'Wrangler', 'GAP', 'Marks & Spencer', 'The North Face', 'Guess']);
 // secenek: { kalip, kumas, sapma: (tablo) => cm, yas }. Döner: { beden, numara, ikinci, olasilik, derece, dagilim, satirlar, sistem, yaklasik }
 export function genelBeden(tablolar, tur, cins, vucut, secenek = {}) {
   const sec = (t) => ({ kalip: secenek.kalip, kumas: secenek.kumas, yas: secenek.yas ?? null, sapma: secenek.sapma?.(t) || 0 });
   const satirlar = tablolar.filter((t) => t.tur === tur && t.cins === cins && !t.standart).map((t) => ({ t, s: sec(t), r: tabloOner(t, vucut, sec(t)) })).filter((x) => x.r.durum !== 'olcuYok');
   if (!satirlar.length) return null;
-  const sistem = anaSistem(satirlar);
-  const l = dagilim(satirlar, sistem, (x) => x.r.emin);
+  const cok = satirlar.filter((x) => !GENELE_KATILMAZ.has(x.t.marka)), say = cok.length ? cok : satirlar;
+  const sistem = anaSistem(say);
+  const l = dagilim(say, sistem, (x) => x.r.emin);
   // Birçok markanın en büyüğüne sığmasa da öbürlerinde bedeni varsa o söylenir; sığmayan markalar satırlarında görünür
   const olan = l.filter((x) => !/^yok-/.test(x.ad)), olanP = olan.reduce((a, x) => a + x.p, 0);
   // Markaların ortancası: en sık çıkan ad değil. Bazı markaların bedeni bitince büyük kişiye küçük ad çıkmasın (kilo artınca küçülmez)
@@ -221,9 +226,9 @@ export function genelBeden(tablolar, tur, cins, vucut, secenek = {}) {
   if (olanP >= 0.25) for (const x of olan) x.p /= olanP;
   const ana = olanP >= 0.25 ? orta1 : l[0], iki = olan.find((x) => x !== ana && x.p >= 0.12) || null;
   const yok = !ana || /^yok-/.test(ana.ad) ? (ana?.ad === 'yok-kucuk' ? 'kucuk' : 'buyuk') : null;
-  const nm = satirlar.map((x) => x.t.bedenler.map((b) => bedenAdi(b.ad)).find((b) => b.ad === ana?.ad)?.numara).filter(Boolean);
+  const nm = say.map((x) => x.t.bedenler.map((b) => bedenAdi(b.ad)).find((b) => b.ad === ana?.ad)?.numara).filter(Boolean);
   const numara = nm.length ? [...nm].sort((a, b) => nm.filter((x) => x === b).length - nm.filter((x) => x === a).length)[0] : null;
-  return { tur, cins, sistem, beden: yok ? null : ana.ad, yok, numara, ikinci: iki?.ad || null, olasilik: ana?.p || 0, derece: dereceBul(ana?.p || 0), dagilim: olanP >= 0.25 ? olan : l, satirlar, yaklasik: !satirlar.some((x) => x.t.dogrulandi) };
+  return { tur, cins, sistem, beden: yok ? null : ana.ad, yok, numara, ikinci: iki?.ad || null, olasilik: ana?.p || 0, derece: dereceBul(ana?.p || 0), dagilim: olanP >= 0.25 ? olan : l, satirlar, yaklasik: !say.some((x) => x.t.dogrulandi) };
 }
 
 // ---------- Marka satırları: beden + farkın kısa nedeni ----------
