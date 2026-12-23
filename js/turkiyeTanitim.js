@@ -8,16 +8,16 @@ import { sayfaSvg, damgaSayfasi, kapakSvg, SAYFALAR } from './turkiyePasaport.js
 import { gezginCinsi } from './turkiyeGezgin.js';
 
 export const YAZI = [
-  ['Adımların seni gezdirsin', 'Sen her gün yürü, gezginin Türkiye’yi il il dolaşsın.'],
+  ['Adımların seni gezdirsin', 'Sen her gün yürü, gezginin Türkiye\'yi il il dolaşsın.'],
   ['Yolunu sen seç', 'Nereden başlayacağını da her yol ayrımında nereye gideceğini de sen belirle.'],
-  ['Damgaları topla', 'Gezdiğin yerler pasaportuna işlensin, bitirdiğin ile işaretin dikilsin.'],
+  ['Damgaları topla', 'Gezdiğin yerler pasaportuna işlensin, vardığın ile tabelan dikilsin.'],
   ['Yolun sonunda seni bekleyen bir şey var', 'Ne olduğunu yalnız 81 ili yürüyenler biliyor.'],
 ];
 const kisi = (c, poz, x, alt, h, ek = '') => `<image href="img/tanitim/${c}-${poz}.webp" x="${x - h * 0.2874}" y="${alt - h * 0.955}" width="${h * 0.5747}" height="${h}" ${ek}/>`;
 const golge = (x, y, r) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.3}" fill="#0B1020" opacity=".28"/>`;
 const pin = (p, x, y, r, dip) => `<ellipse cx="${x + 3}" cy="${dip + 1}" rx="12" ry="3.600" fill="#0B1020" opacity=".25"/><path d="M${x} ${y + r}V${dip}" stroke="#fff" stroke-width="4" stroke-linecap="round"/><clipPath id="tn${p}"><circle cx="${x}" cy="${y}" r="${r}"/></clipPath><circle cx="${x}" cy="${y + 3}" r="${r + 5}" fill="#0B1020" opacity=".22"/><circle cx="${x}" cy="${y}" r="${r + 4}" fill="#fff"/><image href="${sahneAdresi(IL[p], 'kutu')}" x="${x - r * 1.35}" y="${y - r}" width="${r * 2.7}" height="${r * 2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#tn${p})"/>`;
-const zemin = (x, y, en) => `<div class="tn-zemin">${haritaSvg({ pencere: [x - en / 2, y - en * 0.5, en, en], en: 620, adlar: '', sus: false, kal: 9, etiket: '' })}</div>`;
-const ust = (ic) => `<svg class="tn-ust" viewBox="0 0 412 560" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${ic}</svg>`;
+const zemin = (x, y, en, ek = '') => `<div class="tn-zemin${ek}">${haritaSvg({ pencere: [x - en / 2, y - en * 0.5, en, en], en: 620, adlar: '', sus: false, kal: 9, etiket: '' })}</div>`;
+const ust = (ic) => `<svg class="tn-ust" viewBox="0 0 412 560" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${ic}</svg>`;
 
 const kart = (p, x, y, aci) => `<g transform="translate(${x} ${y}) rotate(${aci})"><rect x="-71" y="-85" width="142" height="180" rx="16" fill="#0B1020" opacity=".2"/><rect x="-71" y="-91" width="142" height="180" rx="16" fill="#fff"/><clipPath id="tk${p}"><rect x="-63" y="-83" width="126" height="126" rx="10"/></clipPath><image href="${sahneAdresi(IL[p], 'kutu')}" x="-85" y="-83" width="170" height="126" preserveAspectRatio="xMidYMid slice" clip-path="url(#tk${p})"/><text y="71" text-anchor="middle" style="font:600 16px Unbounded,sans-serif" fill="#14211C">${IL[p].ad}</text></g>`;
 
@@ -26,7 +26,7 @@ function gece(c) {
   return `<defs><linearGradient id="tg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070A20"/><stop offset=".45" stop-color="#161B49"/><stop offset=".66" stop-color="#34316F"/></linearGradient><radialGradient id="tg2"><stop offset="0" stop-color="#FFE9B8" stop-opacity=".95"/><stop offset=".16" stop-color="#FFCF7D" stop-opacity=".62"/><stop offset=".5" stop-color="#F59E54" stop-opacity=".2"/><stop offset="1" stop-color="#F59E54" stop-opacity="0"/></radialGradient>
     <linearGradient id="tg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD48A" stop-opacity=".95"/><stop offset=".35" stop-color="#C98BA0" stop-opacity=".5"/><stop offset="1" stop-color="#5A5FA8" stop-opacity=".34"/></linearGradient><linearGradient id="tg4" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2A2358"/><stop offset=".5" stop-color="#4B3A7C"/><stop offset="1" stop-color="#241E4E"/></linearGradient>
     <linearGradient id="tt1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2C2F6B"/><stop offset="1" stop-color="#1B2050"/></linearGradient><linearGradient id="tt2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D2257"/><stop offset="1" stop-color="#121640"/></linearGradient><linearGradient id="tt3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141945"/><stop offset="1" stop-color="#0B0F2B"/></linearGradient></defs>
-    <rect width="412" height="560" fill="url(#tg1)"/>${y}
+    <rect x="-300" y="-400" width="1012" height="401" fill="#070A20"/><rect x="-300" width="1012" height="560" fill="url(#tg1)"/>${y}
     <path d="M0 300C40 280 70 292 104 270S170 262 206 282 300 300 340 268 396 276 412 262V560H0Z" fill="#2A2C66"/>
     <circle cx="246" cy="214" r="160" fill="url(#tg2)"/>
     <path d="M0 336C50 318 92 330 140 306 178 286 206 250 246 248 288 250 310 292 352 306 380 316 398 312 412 308V560H0Z" fill="url(#tt1)"/><path d="M140 306C178 286 206 250 246 248 288 250 310 292 352 306" fill="none" stroke="#FFD79A" stroke-opacity=".5" stroke-width="1.500"/>
@@ -39,9 +39,9 @@ function gece(c) {
 const SAHNE = [
   (c) => zemin(1560, 640, 1500) + ust(`${pin(6, 86, 158, 32, 300)}${pin(50, 322, 140, 40, 322)}
     <path d="M-6 512C46 508 104 500 168 498" fill="none" stroke="#fff" stroke-width="9" stroke-dasharray="26 17" stroke-linecap="round"/><path d="M246 484C300 468 344 414 324 332" fill="none" stroke="#14211C" stroke-opacity=".62" stroke-width="6" stroke-dasharray=".1 15" stroke-linecap="round"/>${golge(206, 498, 62)}${kisi(c, 'yuru', 206, 506, 372)}`),
-  (c) => zemin(1500, 760, 900) + ust(`<path d="M196 470C180 410 112 390 92 316" fill="none" stroke="#14211C" stroke-opacity=".62" stroke-width="7" stroke-dasharray=".1 17" stroke-linecap="round"/><path d="M216 470C236 410 300 390 320 316" fill="none" stroke="#14211C" stroke-opacity=".62" stroke-width="7" stroke-dasharray=".1 17" stroke-linecap="round"/>
+  (c) => zemin(1500, 760, 900, ' yuksek') + ust(`<path d="M196 470C180 410 112 390 92 316" fill="none" stroke="#14211C" stroke-opacity=".62" stroke-width="7" stroke-dasharray=".1 17" stroke-linecap="round"/><path d="M216 470C236 410 300 390 320 316" fill="none" stroke="#14211C" stroke-opacity=".62" stroke-width="7" stroke-dasharray=".1 17" stroke-linecap="round"/>
     ${kart(50, 103, 186, -6)}${kart(61, 309, 186, 6)}<image href="img/tanitim/ayrim.webp" x="163" y="226" width="86" height="136"/>${golge(206, 520, 48)}${kisi(c, 'dur', 206, 528, 268)}`),
-  (c) => { const n = damgaSayfasi('50'), d = Object.fromEntries(SAYFALAR[n].d.map((k, i) => [k, `2026-12-${String(3 + i * 4).padStart(2, '0')}`])); return zemin(1560, 640, 1500) + `<div class="tn-pas"><div class="arka">${kapakSvg('tn')}</div><div class="on">${sayfaSvg(n, { damgalar: d })}</div></div>` + ust(`${golge(236, 520, 46)}${kisi(c, 'selam', 230, 528, 250)}${golge(330, 520, 26)}<image href="img/tanitim/nevsehir.webp" x="262" y="358" width="148" height="167"/>`); },
+  (c) => { const n = damgaSayfasi('50'), d = Object.fromEntries(SAYFALAR[n].d.map((k, i) => [k, `2026-12-${String(3 + i * 4).padStart(2, '0')}`])); return zemin(1560, 640, 1500) + `<div class="tn-pas"><div class="arka">${kapakSvg('tn')}</div><div class="on">${sayfaSvg(n, { damgalar: d })}</div></div>` + ust(`${golge(222, 520, 46)}${kisi(c, 'selam', 216, 528, 250)}${golge(314, 521, 26)}<image href="img/tanitim/nevsehir.webp" x="250" y="362" width="142" height="167"/>`); },
   (c) => ust(gece(c)),
 ];
 /** sayfa: açılacak ekran; tekrar: "nasıl çalışır"dan açıldı; bitince(): son düğme */
