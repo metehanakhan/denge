@@ -2,7 +2,7 @@
 import { paketliYukle } from './foods.js';
 import { store, anahtar, gunEkle, aynadanKurtar } from './store.js';
 import { ortak } from './ortak.js';
-import { ikon, esc, tarihYaz, gunAdi, tarihSatiri, bildir, tumSayfalariKapat, temaUygula, canlandir, acikKatmanVar, devamiDuzenle, simgeYolu, simgeUygula, takvimAc } from './ui.js';
+import { ikon, esc, tarihYaz, gunAdi, tarihSatiri, bildir, tumSayfalariKapat, temaUygula, yaziBoyuUygula, canlandir, acikKatmanVar, devamiDuzenle, simgeYolu, simgeUygula, takvimAc } from './ui.js';
 import * as bugun from './views/bugun.js';
 import { programHazirla, kotuGunMu } from './program.js';
 import { platform, yerel, iphoneWeb, hataDinle } from './surum.js';
@@ -18,6 +18,9 @@ const mebraTop = () => (mebraYukle ||= import('./mebraTop.js'));
 
 // 1.15.0 §2.8 yerel hata günlüğü: yakalanmayan hatalar ve reddedilen sözler, kırpılmış, yalnız bu cihazda (js/surum.js)
 hataDinle();
+// Yazı boyutu ayarı ilk çizimden önce ölçülür; ayar uygulama arkadayken değişmiş olabilir
+yaziBoyuUygula();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') yaziBoyuUygula(); });
 // Resim gelmezse (internet yok ve daha önce açılmamış) kırık kutu ve üst üste binen açıklama yerine boş tabak ya da
 // hiçbir şey görünür (css .resim-yok); ekran okuyucu adı kalır. Bağlantı gelince yeniden istenir.
 document.addEventListener('error', (e) => { if (e.target?.tagName === 'IMG') e.target.classList.add('resim-yok'); }, true);
