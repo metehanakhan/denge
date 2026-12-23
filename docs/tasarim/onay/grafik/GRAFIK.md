@@ -93,9 +93,9 @@ Hepsi saf fonksiyon, SVG metni döndürür, `genislik` parametresi alır (Resize
 | Bugün · kilo mini eğrisi | `views/bugun.js` | `miniBolge` (son 30 gün trendi + koridor) |
 | Ölçüm · bölge geçmişi | `views/vucut.js` | `bolgeCizgi` bant yok; satır içi mini (56×22) `miniBolge` bant yok |
 | Ölçüm modu sonuç grafiği | `olcumModu.js` | `bolgeCizgi` bant yok, son balon |
-| Adım ekranı · saatlik | `adimEkran.js` | `inceCubuklar` saatlik + "şimdi" + ilerleme şeridi ("Hedefe 1.460 adım kaldı.") |
-| Adım ekranı · 7 gün | `adimEkran.js` | `hedefKutulari` (referans kart 4) |
-| Adım ekranı · 30 gün | `adimEkran.js` | `inceCubuklar` + hedef kesikli + 7 günlük ortalama çizgisi (beyaz 2 px) |
+| Adım ekranı · saatlik | `adimEkran.js` | 24 Aralık 2026: `adimYolu` (hedefe dolan ince yol) + `adimCubuklari` (en hareketli saat koyu) |
+| Adım ekranı · 7 gün | `adimEkran.js` | `adimCubuklari` + hedef kesikli |
+| Adım ekranı · 30 gün | `adimEkran.js` | `adimCubuklari` + hedef kesikli |
 | Sağlık · üst özet | `saglikEkran.js` | 2×2 küçük durum kartları: nabız, tansiyon, uyku, adım (referans son satırlar). Kart: ad 13 px, değer 22 px + birim, durum satırı (simge + metin, durum renginde), `miniBolge` |
 | Sağlık · tansiyon | `saglikEkran.js` | `aralikKapsul` |
 | Sağlık · nabız, SpO2 | `saglikEkran.js` | `bolgeCizgi` + kişisel bant |
