@@ -13,6 +13,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tarayiciAc, bekle } from './tarayici.mjs';
 import { profilYukle } from './profiller.mjs';
+import { kurulumuGec } from './kurulum-gec.mjs';
 import { YERLER } from './tasma-denetimi.mjs';
 import { OLC as UST_USTE } from './ust-uste.mjs';
 
@@ -54,7 +55,7 @@ export const EK_YERLER = [
 /** secici: yalnız bu öğenin içi ölçülür (yoksa en üstteki sayfa) */
 export const tasmaOlc = (secici = '') => `(() => {
   const EN = innerWidth, sorun = [], gorulen = new Set();
-  const kok = ${secici ? `document.querySelector(${JSON.stringify(secici)})` : ''} ${secici ? '' : `[...document.querySelectorAll('.mb-sohbet.acik, .sayfa, .tt-kat, .hikaye')].filter((e) => { const r = e.getBoundingClientRect(); return r.height && r.width && getComputedStyle(e).visibility !== 'hidden'; }).at(-1) || document.body`};
+  const kok = ${secici ? `document.querySelector(${JSON.stringify(secici)})` : ''} ${secici ? '' : `[...document.querySelectorAll('.kurulum, .mb-sohbet.acik, .sayfa, .tt-kat, .hikaye')].filter((e) => { const r = e.getBoundingClientRect(); return r.height && r.width && getComputedStyle(e).visibility !== 'hidden'; }).at(-1) || document.body`};
   const ad = (e) => { const c = (x) => String(x.getAttribute?.('class') || '').trim().split(/\\s+/).filter(Boolean).slice(0, 2).join('.'); const u = e.parentElement; return e.tagName.toLowerCase() + (c(e) ? '.' + c(e) : '') + (c(e) || !u ? '' : ' < ' + u.tagName.toLowerCase() + '.' + c(u)); };
   const ekle = (tur, e, yazi, olcu) => { const k = tur + ad(e); if (gorulen.has(k)) return; gorulen.add(k); e.setAttribute('data-tasma', ''); sorun.push({ tur, oge: ad(e), yazi: yazi.trim().replace(/\\s+/g, ' ').slice(0, 40), olcu }); };
   if (document.scrollingElement.scrollWidth > EN + 1) sorun.push({ tur: 'sayfa-yatay', oge: 'sayfa', yazi: '', olcu: document.scrollingElement.scrollWidth + ' > ' + EN });
@@ -127,6 +128,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         satir.push(...bul);
         if (CIKTI && (bul.length || HEPSI)) { await js("document.querySelector('[data-tasma]')?.scrollIntoView({ block: 'center' });"); await bekle(250); const { data } = await cdp('Page.captureScreenshot', { format: 'jpeg', quality: 72 }); await writeFile(join(CIKTI, `${w}-${yazi}-${ad}.jpg`), Buffer.from(data, 'base64')); }
       } catch (e) { satir.push({ ad, tur: 'acilmadi', oge: '', yazi: '', olcu: String(e.message).slice(0, 160) }); }
+    }
+    // İlk açılış: kurulumun bütün ekranları (kayıtsız telefon)
+    if (pn === pt && (!sadece.length || sadece.includes('kurulum'))) {
+      await js("const { store } = await import('/js/store.js'); store.sifirla(); localStorage.clear(); await new Promise((r) => setTimeout(r, 200));"); await git(`/?k=${++n}#/`);
+      const olc = (e) => async () => { await bekle(500); const bul = (await js('return ' + TASMA_OLC)).map((s) => ({ ...s, ad: 'kurulum-' + e })); satir.push(...bul); if (CIKTI && (bul.length || HEPSI)) { const { data } = await cdp('Page.captureScreenshot', { format: 'jpeg', quality: 72 }); await writeFile(join(CIKTI, `${w}-${yazi}-kurulum-${e}.jpg`), Buffer.from(data, 'base64')); } };
+      const r = await kurulumuGec({ js, bekle }, { once: Object.fromEntries(['hosgeldin', 'ad', 'cinsiyet', 'yas', 'boy', 'kilo', 'hedef', 'gun', 'saglik', 'hiz', 'plan'].map((e) => [e, olc(e)])) });
+      if (r.ekranlar.length < 11) satir.push({ ad: 'kurulum', tur: 'acilmadi', oge: '', yazi: '', olcu: r.ekranlar.map((x) => x.ekran).join(',') });
+      await olc('ilk-gun')();
     }
     const bekler = (s) => BEKLEYEN.some((x) => x.test(s.ad)), kalan = satir.filter((s) => !bekler(s)); toplam += kalan.length;
     const metin = satir.map((s) => `${bekler(s) ? '(bekliyor) ' : ''}${s.ad} [${s.tur}] ${s.oge} "${s.yazi}" ${s.olcu}`);
