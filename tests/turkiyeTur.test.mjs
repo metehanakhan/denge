@@ -214,3 +214,11 @@ test('Son görülen yer: ilerleyince eski yer döner, geçişten ve geri düşen
   T.gec(s, 65, b); assert.equal(T.gorulenKm(s.turkiye, T.turDurumu(s, b)), null);
   s.turkiye.cakilan = 'x'; s.turkiye.gorulen = { il: 999 }; s.turkiye.silinen = [5, 'yok']; s.turkiye.eski = 'bozuk'; assert.ok(T.onar(s, b)); assert.deepEqual(s.turkiye.cakilan, []); assert.equal(s.turkiye.gorulen, undefined); assert.equal(s.turkiye.silinen, undefined); assert.deepEqual(Object.keys(T.damgalar(s)).includes('24'), true);
 });
+test('Günün sözü: adım yokken çağrı, günden güne değişir; adım varken ve tur bitince susar', async () => {
+  const { turSozu, BOS_SOZ, YAKIN_SOZ } = await import('../js/turkiyeSoz.js'), d = { hedef: 13, kalanAdim: 2000, gunlukAdim: 7000, bugunAdim: 3000, bitti: false };
+  for (const f of YAKIN_SOZ) assert.doesNotMatch(f('Bitlis\'e').join(' '), /\d/, 'görev gibi adım sayısı yok');
+  assert.equal(turSozu({ ...d, kalanAdim: 40000 }), null); assert.equal(turSozu({ ...d, kalanAdim: 14000, gunlukAdim: 7000 }), null);
+  const bos = { ...d, kalanAdim: 40000, bugunAdim: 0 }, s = new Set(); for (let g = 0; g < 10; g++) s.add(turSozu(bos, { gunNo: g }).bas); assert.equal(s.size, BOS_SOZ.length, 'sözler dönüşür');
+  assert.deepEqual(turSozu(bos, { kaynak: 'bagli' }).dugmeler.map((x) => x[0]), ['getir', 'yaz']); assert.deepEqual(turSozu(bos, { kaynak: 'baglanir' }).dugmeler.map((x) => x[0]), ['bagla', 'yaz']); assert.deepEqual(turSozu(bos).dugmeler.map((x) => x[0]), ['yaz']);
+  assert.equal(turSozu({ ...d, bitti: true }), null); assert.equal(turSozu({ ...d, hedef: 0 }), null); assert.equal(turSozu(null), null);
+});
