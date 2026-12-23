@@ -1,0 +1,23 @@
+✓ ağ kapalıyken ilk açılış {"apk":true,"surum":"1.20.3","gorus":"width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content, maximum-scale=1, user-scalable=no","ag":false,"W":394,"H":850,"dolu":182}
+profil yükleniyor
+  profil: Runtime.evaluate zaman aşımı
+TANI profil
+error: closed
+Command failed: adb exec-out screencap -p
+error: closed
+
+adb: device offline
+Command failed: adb devices; adb shell "top -b -n 1 -m 8 | head -16"
+adb: device offline
+
+yığın alınamadı Debugger.enable zaman aşımı
+file:///home/runner/work/denge/denge/tools/_android-dene.mjs:10
+const cdp = (method, params = {}, sure = 90000) => new Promise((r, x) => { const id = ++n; bekleyen.set(id, (m) => (m.error ? x(new Error(method + ' ' + JSON.stringify(m.error))) : r(m.result))); ws.send(JSON.stringify({ id, method, params })); setTimeout(() => x(new Error(method + ' zaman aşımı')), sure); });
+                                                                                                                                                                                                                                                                        ^
+
+Error: Runtime.evaluate zaman aşımı
+    at Timeout._onTimeout (file:///home/runner/work/denge/denge/tools/_android-dene.mjs:10:265)
+    at listOnTimeout (node:internal/timers:585:17)
+    at process.processTimers (node:internal/timers:521:7)
+
+Node.js v22.24.0
