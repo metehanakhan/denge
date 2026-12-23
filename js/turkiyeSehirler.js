@@ -35,11 +35,18 @@ const resimYap = (il, kesit) => { const i = new Image(); i.alt = ''; i.draggable
 // Şehirler ekranının ilk görünen kutuları: resimleri defter açıkken boş anlarda hazırlanır ve saklanır, ekran resimleriyle açılır
 const ILK = SIRA.slice(0, 14), hazirlar = new Map();
 const hazirKoy = (b) => { const i = hazirlar.get(b.dataset.il); if (!i?.oldu) return false; i.className = 'geldi hazir'; b.firstChild.append(i); return true; };
-/** Boş anda bir resim hazırlar; bekle() doğruyken (defter hareket ediyor) durur. Döner: durduran işlev */
+/** Defter bir süre durduktan sonra, tarayıcının boş anlarında birer resim hazırlar; bekle() doğruyken (defter hareket ediyor) durur. Döner: durduran işlev */
 export function ilkleriHazirla(bekle) {
-  let no = 0, bitti = false;
-  const bir = () => { if (bitti) return; const il = ILK.find((p) => !hazirlar.has(p)); if (il == null) return; if (bekle()) { no = setTimeout(bir, 200); return; } const i = resimYap(il, 'kart'); hazirlar.set(il, i); i.hazir.then(() => { no = setTimeout(bir, 40); }); };
-  no = setTimeout(bir, 500);
+  let no = 0, bitti = false, sakin = performance.now();
+  const bosta = globalThis.requestIdleCallback ? (f) => requestIdleCallback(f) : (f) => setTimeout(f, 60);
+  const bir = () => {
+    if (bitti) return;
+    const il = ILK.find((p) => !hazirlar.has(p)); if (il == null) return;
+    if (bekle()) sakin = performance.now();
+    if (performance.now() - sakin < 900) { no = setTimeout(bir, 150); return; }
+    const i = resimYap(il, 'kart'); hazirlar.set(il, i); i.hazir.then(() => { no = setTimeout(() => bosta(bir), 60); });
+  };
+  no = setTimeout(bir, 300);
   return () => { bitti = true; clearTimeout(no); };
 }
 // Görünen kutuların resmi sırayla, boş anlarda konur. bekle(): defter hareket ediyorsa sıra durur

@@ -280,5 +280,5 @@ export function defterKur(yer, { damgalar = {}, bekleyen = [], ad = '', toplamKm
     if (!kapandi) bitti();
   }
   otur(); vur();
-  return { cevir, git, hazirla: async (i) => { if (!mesgul && !kapandi && !sayfa.has(i)) { clearTimeout(komsuNo); sayfaKur(i); await kare(); } }, sayfa: () => n, mesgul: () => mesgul || vuruyor, hareketli: () => mesgul || vuruyor || !!sur, kapat: () => { kapandi = true; clearTimeout(komsuNo); clearTimeout(surNo); clearTimeout(adNo); } };
+  return { cevir, git, hazirla: async (i) => { if (!mesgul && !kapandi && !sayfa.has(i)) { clearTimeout(komsuNo); sayfaKur(i); await kare(); } }, sayfa: () => n, mesgul: () => mesgul || vuruyor, hareketli: () => mesgul || vuruyor || !!sur || !!surNo, kapat: () => { kapandi = true; clearTimeout(komsuNo); clearTimeout(surNo); clearTimeout(adNo); } };
 }

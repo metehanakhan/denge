@@ -1,2 +1,25 @@
+git fetch -q --depth 1 origin e6d8ef238568a19c6a43e26fc529d5d9862b0993
+git worktree add -q ../surum-a e6d8ef238568a19c6a43e26fc529d5d9862b0993
+git fetch -q --depth 1 origin 4230c2a188a38d795779188ab627ff308a3f45de
+git worktree add -q ../surum-b 4230c2a188a38d795779188ab627ff308a3f45de
+mkdir -p docs/tasarim/onay/pasaport-akicilik
+node ../surum-a/tools/pasaport-akicilik.mjs --hiz=4
+cp ../surum-a/docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-a1.txt
+node ../surum-b/tools/pasaport-akicilik.mjs --hiz=4
+cp ../surum-b/docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-b1.txt
+node tools/pasaport-akicilik.mjs --hiz=4
+cp docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-c1.txt
+node ../surum-a/tools/pasaport-akicilik.mjs --hiz=4
+cp ../surum-a/docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-a2.txt
+node ../surum-b/tools/pasaport-akicilik.mjs --hiz=4
+cp ../surum-b/docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-b2.txt
+node tools/pasaport-akicilik.mjs --hiz=4
+cp docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-c2.txt
+node ../surum-a/tools/pasaport-akicilik.mjs --hiz=4
+cp ../surum-a/docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-a3.txt
+node ../surum-b/tools/pasaport-akicilik.mjs --hiz=4
+cp ../surum-b/docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-b3.txt
+node tools/pasaport-akicilik.mjs --hiz=4
+cp docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/deneme-c3.txt
 node tools/pasaport-akicilik.mjs
 node tools/turkiye-cekim.mjs --gezinme yok
