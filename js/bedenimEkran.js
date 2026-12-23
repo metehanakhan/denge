@@ -41,13 +41,15 @@ export function sahneHtml(s, tur, b, { kalip = 'normal', ek = '' } = {}) {
   const g = b.genel;
   const ad = g?.beden;
   const soz = !g ? '<p class="bdn-ne">Önce bir ölçü</p>'
-    : ad ? `<p class="bdn-tur">${TUR_AD[tur]}</p><p class="bdn-soz${ad.length > 3 ? ' uzun' : ''}"><b data-birimsiz="beden harfi">${esc(ad)}</b>${g.numara ? `<span>${esc(g.numara)} beden</span>` : ''}</p>
+    : ad ? `<p class="bdn-tur">${TUR_AD[tur]}</p><p class="bdn-soz${uzunAd(ad) ? ' uzun' : ''}"><b data-birimsiz="beden harfi">${esc(ad)}</b>${g.numara ? `<span>${esc(g.numara)} beden</span>` : ''}</p>
         ${eminSozu(g) ? `<p class="bdn-emin">${eminSozu(g)}</p>` : ''}${merdiven(g)}<p class="bdn-dayanak">${dayanakSozu(b)}</p>`
       : `<p class="bdn-tur">${TUR_AD[tur]}</p><p class="bdn-ne">${g.yok === 'kucuk' ? 'Çoğu markanın en küçüğünden küçüksün' : 'Çoğu markanın en büyüğünden büyüksün'}</p><p class="bdn-dayanak">${dayanakSozu(b)}</p>`;
   return `<div class="bdn-sahne" data-bd-sahne="${tur}">
     <div class="bdn-manken${['pantolon', 'jean'].includes(tur) ? ' alt' : ''}">${resim(turYolu(s, tur, kalip))}</div>
     <div class="bdn-yazi">${soz}${ek}</div></div>`;
 }
+// W harfi geniştir: W42 üç harf ama dört harf kadar yer tutar
+export const uzunAd = (ad) => ad.length > 3 || /^W/.test(ad);
 const kalipCubugu = (kalip) => `<div class="bolumlu bdn-kalip" role="group" aria-label="Kalıp tercihi">${KALIPLAR.map((k) => `<button type="button" class="cip" data-bd-kalip="${k.id}" aria-pressed="${k.id === kalip}">${k.ad}</button>`).join('')}</div>`;
 
 // Marka satırı: ad, farkın nedeni, sağda beden

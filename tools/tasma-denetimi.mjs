@@ -75,7 +75,7 @@ export const YERLER = [
   ['beden-sekmesi', 'vucut', `document.querySelector('[data-olcum-bolum="beden"]')?.click()`],
   // Mezurasız "Bedenimi bul" (BEDEN_BUL.md): akışın altı adımı (üstte ve pantolonda giyilen, kalıp, karın, göğüs, sonuç)
   ...[1, 2, 3, 4, 5, 6].map((n) => [`beden-bul-${n}`, 'daha', ac('/js/bedenEkran.js', `await m.bedenimiBulAc(); await new Promise((r) => setTimeout(r, 400));
-    for (let i = 1; i < ${n}; i++) { document.querySelector('.sayfa-arka:last-of-type [data-bb-ileri]').click(); await new Promise((r) => setTimeout(r, 200)); }`)]),
+    for (let i = 1; i < ${n}; i++) { document.querySelector('.sayfa-arka:last-of-type [data-bb-ileri]')?.click(); await new Promise((r) => setTimeout(r, 200)); }`)]),
   ['tarif', 'ogunler', ac('/js/tarifEkran.js', 'm.tarifAc()')],
   ['haftalik-menu', 'daha', ac('/js/haftalikEkran.js', 'm.haftalikMenuAc()')],
   // Sıra 7: mutfak dersi kutusu tarif kartında (lahmacun) ve porsiyon alt sayfasında (kola)

@@ -348,7 +348,7 @@ export function asistanHtml(s, secTur, ara = '', { tercihAcik = false } = {}) {
       </section>
       ${satirlar.length ? `<section class="bm-tum" data-tum-markalar><p class="bolum-baslik">Tüm markalarda bedenim, ${tl}${hepsiTahmini ? ' <span class="rozet bb-tahmini" data-tahmini-rozet>Tahmini</span>' : ''}</p>
         <div class="beden-tablo">
-        ${satirlar.map((x) => { const r = sonuclar.get(x); return `<div class="bt-kutu${r.durum === 'yok' ? ' yok' : String(r.beden || '').length > 4 ? ' uzun' : ''}${favs.includes(x.marka) ? ' favori' : ''}">
+        ${satirlar.map((x) => { const r = sonuclar.get(x); return `<div class="bt-kutu${r.durum === 'yok' ? ' yok' : bedenYaz(r).length > 4 ? ' uzun' : ''}${favs.includes(x.marka) ? ' favori' : ''}">
           <button type="button" class="bm-marka" data-marka-ac="${esc(x.marka)}"><span class="bm-marka-ad">${esc(x.marka)}</span><b>${esc(bedenYaz(r))}</b>
           <small>${[r.aralik ? `${ondalik(r.aralik[0])}–${ondalik(r.aralik[1])}` : r.durum === 'yok' ? 'sığmıyor' : '', r.durum === 'arada' ? 'arada' : '', r.tahmini && !hepsiTahmini ? 'tahmini' : '', x.dogrulandi ? '' : 'yaklaşık'].filter(Boolean).map((y) => `<span>${y}</span>`).join('')}</small></button>
           <button class="ikon-dugme yildiz-dugme" data-favori="${esc(x.marka)}" aria-pressed="${favs.includes(x.marka)}" aria-label="${esc(x.marka)} favori">${ikon('yildiz', 'k')}</button></div>`; }).join('')}

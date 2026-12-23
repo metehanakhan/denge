@@ -54,7 +54,7 @@ const YERLER = [
   ['magaza', 'daha', ac('/js/bedenEkran.js', 'm.magazaAc()')],
   // "Bedenimi bul": hamilelikte giriş yok, tahmin yapılmaz; akış doğrudan açılsa da sonuç adımı yalnız "mezurayla" der
   ['beden-bul-sonuc', 'daha', ac('/js/bedenEkran.js', `await m.bedenimiBulAc(); await new Promise((r) => setTimeout(r, 400));
-    for (let i = 1; i < 3; i++) { document.querySelector('.sayfa-arka:last-of-type [data-bb-ileri]').click(); await new Promise((r) => setTimeout(r, 200)); }`)],
+    for (let i = 0; i < 8 && document.querySelector('.sayfa-arka:last-of-type [data-bb-ileri]'); i++) { document.querySelector('.sayfa-arka:last-of-type [data-bb-ileri]').click(); await new Promise((r) => setTimeout(r, 200)); }`)],
 ];
 const GUNLER = [3, 8, 9, 30];
 

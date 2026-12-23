@@ -1604,4 +1604,9 @@ export function trafikIsigi({ yag, doymus, seker, tuz }, { icecek = false, porsi
    kullanılmaz (ilaç prospektüsleri; DSÖ 2025 GLP-1 kılavuzu).
    P2-5 lif en az 25 g: EFSA NDA Panel, EFSA Journal 2010;8:1462 (yetişkinde 25 g/gün yeterli alım); DSÖ 2023
    Carbohydrate intake for adults (doğal kaynaklı lif ≥ 25 g/gün). 1.000 kcal başına 14 g: IOM DRI 2005.
+ - Beden tahmini (js/bedenTahmin.js, js/bedenEmin.js, js/bedenHesap.js; ayrıntı ve doğruluk docs/beden/DOGRULUK.md):
+   erkek göğüs, karın, kalça: Johnson RW. Fitting percentage of body fat to simple body measurements, J Stat Educ 1996;4(1)
+   (250 sivil erkek); kadın kalça ve karın: CDC NHANES 2017-2020 ve 2021-2023 vücut ölçüleri (7417 kadın); kadın doğal bel:
+   Gordon CC ve ark. 1988 Anthropometric Survey of US Army Personnel (ANSUR I), Natick/TR-89/044; boyun, iç bacak, kadın göğüs:
+   Gordon CC ve ark. 2012 ANSUR II, NATICK/TR-15/007; kadın deneme: Heinz G ve ark. J Stat Educ 2003;11(2).
 */

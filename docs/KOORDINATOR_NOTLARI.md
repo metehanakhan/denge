@@ -3063,3 +3063,10 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Mebran topu (`js/mebraTop.js` `kaymaHedefi`): köşede düğme varsa her yazı boyutunda yukarıda boş yere kayar, yoksa köşesinde durur; eskiden yalnız büyük yazıda kayıyordu. Test: `tests/mebra-yer-tarayici.test.mjs`.
 - Kelime bütçesi: keşfet alanları ayrı ölçülür (en çok 12); Bugün'ün geri kalanının sınırı 118, değişmedi.
 - Yeni araçlar: `tools/ust-uste.mjs` (yazı üst üste biniyor mu, çubuğun altında boşluk var mı), `tools/acilis1203-cekim.mjs`. Test: `tests/alt-bar-acilis-tarayici.test.mjs`. Görüntüler: `docs/tasarim/onay/1203-acilis/`. **Denenmedi:** gerçek telefon.
+
+## Beden baştan: "Bedenim" (24 Aralık, dal `claude/beden-ekrani`) (ONAY BEKLİYOR; sonraki sürüm)
+- **Tek menü:** artıdaki "Bu ürüne bak" yerine **Bedenim** (js/bedenimEkran.js); Beden sekmesiyle aynı içerik. Buradan Bedenimi bul, Bu ürüne bak, Mağazadayım, asistan, bütün markalar, giyim ölçüleri.
+- **Tek hesap:** js/bedenHesap.js. Bütün ekranlar aynı bedeni söyler; `bedenHesapla(girdi)` profile bakmaz, başkası için de sorulur (Mebran). Ölçüm ekranındaki ölçüler doğrudan kullanılır; ölçüden sonra 2 kilodan çok değiştiyse bugüne taşınır; yalnız eksik ölçü tahmin edilir. Ekranda yüzde yok (kullanıcı, 24 Aralık).
+- **Doğruluk** (kadın ve erkek yan yana): docs/beden/DOGRULUK.md. Tablolar: docs/beden/KAYNAK_TABLOLAR.md.
+- **Görseller:** img/giyim/ (giyinik manken, kadın ve erkek, üç yapı, üç kalıp); üretim tools/giyim/uret.py, paketle.py. Stiller css/beden.css.
+- Görüntüler: docs/tasarim/onay/bedenim/ (`node tools/bedenim-cekim.mjs`).
