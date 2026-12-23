@@ -230,7 +230,7 @@ export function render(kok) {
   // Ö TUR 1 (bulgu 5): ana eylem ilk ekranda, kartın başında tek satır; sıradaki ölçü günü aynı satırda.
   // Alt satır: ilk ölçüden beri toplam incelme (varsa), yoksa süre.
   const toplamIncelme = kayitSay >= 2 && ilkKayit ? BOLGELER.reduce((a, r) => a + (son[r.id] != null && ilk[r.id] != null && ['bel', 'karin', 'kalca', 'gogus', 'uyluk', 'kol', 'boyun'].includes(r.id) ? ilk[r.id] - son[r.id] : 0), 0) : 0;
-  const ogBaslik = gunFark == null ? 'İlk ölçü günün' : kalanGun === 0 ? 'Bugün ölçü günü' : vakit ? 'Ölçü günü geldi' : kalanGun ? `Ölçü günü ${kalanGun} gün sonra` : 'Ölçü günü';
+  const ogBaslik = gunFark == null ? 'İlk ölçü günün' : kalanGun === 0 ? 'Bugün ölçü günü' : vakit ? 'Ölçü günü geldi' : kalanGun ? `${kalanGun} gün sonra ölç` : 'Ölçü günü';
   const ogAlt = vakit ? '4 ölçü, 5 dakika' : '';
   // Ufuk (22 Aralık): manken kartın içinde değil, ekranın sahnesinde ayakta durur. Tek büyük söz toplam incelme; yoksa (ve kayıt
   // modunda) ölçü günü. Geri sayım halkası ve gün sözün altında sakin satır; Ölç sağda. Zaman durakları mankenin altında.
@@ -275,7 +275,7 @@ export function render(kok) {
   }).join('')}</svg>` : '';
   const liste = `
     <details class="kart olculer-kart ayrinti-kart" data-olculer${olculerAcik ? ' open' : ''}>
-      <summary class="kart-bas">${simgeKutusu('olcu', 32)}<h2>Ölçülerim</h2><span class="sag os-ozet"><span class="os-cubuk" aria-hidden="true"><i style="width:${Math.round((doluSay / BOLGELER.length) * 100)}%"></i></span><span class="ikincil kucuk">${doluSay}/${BOLGELER.length} ölçü</span></span>${ikon('sag', 'k ayrinti-ok')}${degisimSutun}</summary>
+      <summary class="kart-bas">${simgeKutusu('olcu', 32)}<h2>Ölçülerim</h2><span class="sag os-ozet"><span class="os-cubuk" aria-hidden="true"><i style="width:${Math.round((doluSay / BOLGELER.length) * 100)}%"></i></span><span class="ikincil kucuk">${doluSay}/${BOLGELER.length}</span></span>${ikon('sag', 'k ayrinti-ok')}${degisimSutun}</summary>
       <div class="liste">${BOLGELER.map(olcuSatir).join('')}</div>
     </details>`;
 
