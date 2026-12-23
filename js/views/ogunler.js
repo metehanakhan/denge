@@ -472,7 +472,7 @@ export function cipFotolari(kalemler = []) {
 function sablonAdiAc(tarih, ogun) {
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Şablon olarak kaydet', sinif: 'as as-yemek',
-    icerik: `<div class="mk-sahne rk" style="${renkStili('yildiz')}">${cipFotolari(gunOku(tarih)?.ogun?.[ogun]) || simgeGlif('yildiz', 72)}</div>
+    icerik: `<div class="kp-sahne rk" style="${renkStili('yildiz')}">${cipFotolari(gunOku(tarih)?.ogun?.[ogun]) || simgeGlif('yildiz', 72)}</div>
       <p class="ikincil">Şablonlarım'dan tek dokunuşla yeniden eklersin.</p>
       <div class="alan"><label>Ad</label><input class="girdi" data-ad value="${esc(VARSAYILAN_AD[ogun])}" maxlength="40"></div>
       <p class="ikincil kucuk">${esc(ozetle(gunOku(tarih)?.ogun?.[ogun] || []))}</p>

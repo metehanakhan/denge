@@ -166,7 +166,7 @@ test('hızlı kalori: çipler 300 / 500 / 800 kcal ve "Dışarıda yemek"; çipl
 test('metin: şablon alt sayfası açıklaması ve Şablonlarım boş durumu ≤ 60 karakter', async () => {
   const { readFileSync } = await import('node:fs');
   const oku = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
-  const aciklama = /baslik: 'Şablon olarak kaydet',[^`]*`<div class="mk-sahne[^\n]*\n\s*<p class="ikincil">([^<]+)<\/p>/.exec(oku('js/views/ogunler.js'))?.[1];
+  const aciklama = /baslik: 'Şablon olarak kaydet',[^`]*`<div class="kp-sahne[^\n]*\n\s*<p class="ikincil">([^<]+)<\/p>/.exec(oku('js/views/ogunler.js'))?.[1];
   const bos = /bosDurum\(\{ cizim: 'tabak', metin: '([^']*Şablon olarak kaydet[^']*)' \}\)/.exec(oku('js/yemekSec.js'))?.[1];
   for (const m of [aciklama, bos]) assert.ok(m && m.length <= 60, `${m?.length} karakter: ${m}`);
 });

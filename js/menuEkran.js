@@ -145,7 +145,7 @@ function gunSecAc(menu, tarih) {
     baslik: 'Hangi güne?', sinif: 'as as-menu',
     icerik: `<div class="gs-izgara">${gunler.map((a) => {
       const dolu = p?.bas === bas && Object.values(p.gunler?.[a] || {}).some((l) => l?.length);
-      return `<button class="gs-gun rk" style="${renkStili(dolu ? 'haftalik' : 'hakkinda')}" data-gun="${a}"><b>${a === bugun ? 'Bugün' : a === gunEkle(bugun, 1) ? 'Yarın' : gunAdi(a)}</b><span>${tarihYaz(a, true)}${dolu ? ', dolu, yerine geçer' : ''}</span></button>`;
+      return `<button class="gs-gunk rk" style="${renkStili(dolu ? 'haftalik' : 'hakkinda')}" data-gun="${a}"><b>${a === bugun ? 'Bugün' : a === gunEkle(bugun, 1) ? 'Yarın' : gunAdi(a)}</b><span>${tarihYaz(a, true)}${dolu ? ', dolu, yerine geçer' : ''}</span></button>`;
     }).join('')}</div>`,
   });
   sayfa.addEventListener('click', (e) => {

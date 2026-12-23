@@ -23,6 +23,11 @@ const PL = `const v = await import('/js/views/plan.js');`;
 const bolum = (b, ek = '') => ({ plan: true, ac: `${PL} v.planimAc({ bolum: '${b}' }); ${ek}` });
 const tikla = (q) => `${ms(500)} document.querySelector('${q}')?.click();`;
 export const SAHNELER = [
+  { ad: 'sekme-ogunler', profil: 'demo', ac: `location.hash = '#/ogunler'; ${ms(900)}` },
+  { ad: 'sekme-ilerleme', profil: 'demo', ac: `location.hash = '#/ilerleme'; ${ms(1100)}` },
+  { ad: 'sekme-olcum', profil: 'demo', ac: `location.hash = '#/vucut'; ${ms(1100)}` },
+  { ad: 'sekme-daha', profil: 'demo', ac: `location.hash = '#/daha'; ${ms(900)}` },
+  { ad: 'sekme-bugun', profil: 'demo', ac: `location.hash = '#/bugun'; ${ms(900)}` },
   { ad: 'kp-ogun-menu', profil: 'demo', ac: `location.hash = '#/ogunler'; ${ms(900)} document.querySelector('[data-menu="kahvalti"]').click();` },
   { ad: 'kp-sablon-kaydet', profil: 'demo', ac: `location.hash = '#/ogunler'; ${ms(900)} document.querySelector('[data-menu="kahvalti"]').click(); ${tikla('[data-k="sablon"]')}` },
   { ad: 'kp-sablonlar', profil: 'demo', ac: `location.hash = '#/ogunler'; ${ms(900)} document.querySelector('[data-menu="kahvalti"]').click(); ${tikla('[data-k="sablonlar"]')}` },
