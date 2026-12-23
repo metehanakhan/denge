@@ -2,7 +2,7 @@ git fetch -q --depth 1 origin aef36b5a96dccb75d3a43445e6c7740b0b654ac1
 git worktree add -q ../surum-a aef36b5a96dccb75d3a43445e6c7740b0b654ac1
 mkdir -p docs/tasarim/onay/pasaport-akicilik
 cp tools/pasaport-akicilik.mjs ../surum-a/tools/pasaport-akicilik.mjs
-node ../surum-a/tools/pasaport-akicilik.mjs --yalniz-iz --iz
+node ../surum-a/tools/pasaport-akicilik.mjs --hiz=4 --iz
 cp ../surum-a/docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/iz-a.txt
-node tools/pasaport-akicilik.mjs --yalniz-iz --iz
+node tools/pasaport-akicilik.mjs --hiz=4 --iz
 cp docs/tasarim/onay/pasaport-akicilik/olcum.txt docs/tasarim/onay/pasaport-akicilik/iz-c.txt
