@@ -21,6 +21,7 @@ const X = Math.round(o[0] / 2), Y = Math.round(o[1] * .45), p = (d) => [{ x: X, 
   await bekle(900); const s = await js('return Math.round(visualViewport.scale * 100) / 100;'); ek(yer); console.log(`SONUC ${ad} ${yer} ${s}`); return s;
 };
 ek('ilk-once'); await kistir('ilk');
+if (process.env.KISA) process.exit(0);
 try {
 await profilYukle(js, 'demo', 'koyu'); await js("location.hash = '#/bugun'; setTimeout(() => location.reload(), 50);"); await bekle(9000);
 await js("document.querySelector('.hk-kapat')?.click(); for (const b of document.querySelectorAll('.sayfa [data-kapat]')) b.click();"); await bekle(700); ek('acik');
