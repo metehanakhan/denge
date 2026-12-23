@@ -1,0 +1,3 @@
+ilerleme-beslenme [cizim-ustunde] b < p.dn-soz "948 ile 24" 
+(bekliyor) beden-bul-3 [kutudan-tasan] dd < div.bb-olcu.tahmini "≈108,5 cm" 250–339 / 237–336 dikey 763–774 / 731–790 16px div.bb-olcu.tahmini
+(bekliyor) beden-bul-tahmini-pantolon [kutudan-tasan] b < button.bm-marka "4XL (42)" 38–177 / 24–175 dikey 3060–3086 / 3017–3150 36px div.bt-kutu
