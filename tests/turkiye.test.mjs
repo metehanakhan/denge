@@ -119,3 +119,12 @@ test('akıcılık: body:has(...) yok; harita ve hikâyede yalnız transform ve o
   for (const f of readdirSync('css').filter((x) => x.endsWith('.css'))) assert.ok(!/(^|[\s,{}])(body|html|:root)[^\s,{}]*:has\(/m.test(readFileSync(`css/${f}`, 'utf8').replace(/\/\*[^]*?\*\//g, '')), f);
   const g = readFileSync('css/turkiyeGezinti.css', 'utf8'); assert.ok(!/clip-path|transition: (left|top|width|height)/.test(g), 'yalnız transform ve opacity');
 });
+test('gezilen harita: yakınlaşınca neredeyse her ilin resmi görünür, üst üste binmez, harita kayınca değişmez', async () => {
+  const { haritaSvg, U_RESIM } = await import('../js/turkiyeHarita.js'), yol = R.YOLLAR.find((y) => y.id === 'agri');
+  const dizi = (u, yazi = 1, gorunen = [-300, -300, 4200, 2200]) => { const l = []; haritaSvg({ bolum: true, pencere: [-300, -300, 4200, 2200], en: 4200 / u, yol, km: 1, sonraki: 29, gorunen, yerlesim: l, yazi }); return l; };
+  for (const [u, en] of [[1.5, 79], [2.2, 76], [3, 70], [U_RESIM, 62]]) assert.ok(dizi(u).length >= en, `${u}: ${dizi(u).length}`);
+  assert.ok(dizi(U_RESIM + 0.1).every((q) => !q.diger), 'uzakta yalnız yolun resimleri');
+  for (const yazi of [1, 1.3]) for (const u of [1.6, 2.4, 3.2]) { const l = dizi(u, yazi); l.forEach((a, i) => l.slice(i + 1).forEach((b) => { const x = (a.x - b.x) / u + (a.dx - b.dx), y = (a.y - b.y) / u + (a.dy - b.dy); assert.ok(Math.hypot(x, y) > a.r + b.r, `${a.ad} / ${b.ad}`); })); }
+  const boy = (l) => Object.fromEntries(l.filter((q) => q.diger).map((q) => [q.k, `${q.r} ${Math.round(q.x)} ${Math.round(q.y)}`]));
+  assert.deepEqual(boy(dizi(2.2, 1, [200, 600, 900, 700])), boy(dizi(2.2, 1, [260, 640, 900, 700])));
+});

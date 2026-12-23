@@ -43,7 +43,7 @@
 :root[data-tema="acik"] .tt-h .tt-gol { fill: #35A9DC; } :root[data-tema="acik"] .tt-h .tt-gol.tuz { fill: #FFFFFF; }
 :root[data-tema="acik"] .tt-h .tt-dag .a { fill: #A9927C; } :root[data-tema="acik"] .tt-h .tt-dag .b { fill: #7D6858; } :root[data-tema="acik"] .tt-h .tt-dag .k { fill: #FFFFFF; }
 :root[data-tema="acik"] .tt-h .tt-agac .a { fill: #1F8A5B; } :root[data-tema="acik"] .tt-h .tt-agac .b { fill: #146543; }
-:root[data-tema="acik"] .tt-h .tt-il-ad { fill: #2A2118; fill-opacity: .84; } :root[data-tema="acik"] .tt-h .tt-il-ad.gecti { fill: #14101A; fill-opacity: 1; }
+:root[data-tema="acik"] .tt-h .tt-il-ad { fill: #1F1810; fill-opacity: 1; } :root[data-tema="acik"] .tt-h .tt-il-ad.gecti { fill: #14101A; fill-opacity: 1; }
 :root[data-tema="acik"] .tt-h .tt-yol-kalan { stroke: #2A2118; stroke-opacity: .58; } :root[data-tema="acik"] .tt-h .tt-bag { stroke: #2A2118; }
 :root[data-tema="acik"] .tt-h .tt-resim .cerceve { fill: #FFFFFF; } :root[data-tema="acik"] .tt-h .tt-resim .perde { fill: #FFFFFF; fill-opacity: .2; }
 :root[data-tema="acik"] .tt-h .tt-durak-ad { fill: #14201B; stroke: #FFFDF6; }
