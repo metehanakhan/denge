@@ -11,7 +11,9 @@ for (const t of [...TUR, 'EXERCISE', 'WEIGHT', 'HEART_RATE_VARIABILITY', 'BODY_F
 for (const i of ['POST_NOTIFICATIONS', 'ACTIVITY_RECOGNITION']) try { adb('shell', 'pm', 'grant', P, `android.permission.${i}`); } catch { /* yok */ }
 adb('shell', 'echo "_ --disable-gpu --disable-webgl" > /data/local/tmp/webview-command-line'); adb('shell', 'am', 'set-debug-app', '--persistent', P); // öykünücünün çizim katmanı WebGL'de (Mebran'ın topu) düşüyor
 adb('shell', 'monkey', '-p', P, '-c', 'android.intent.category.LAUNCHER', '1'); await bekle(9000);
-const pid = adb('shell', 'pidof', P).trim().split(' ')[0];
+const cokus = () => { for (const a of [['-b', 'crash', '-t', '120'], ['-t', '1500']]) try { console.log(adb('logcat', '-d', ...a).split('\n').filter((l) => a[0] === '-b' || /denge|FATAL|chromium|webview|Zygote|lmkd|lowmemory|tombstone/i.test(l)).slice(-90).join('\n')); } catch (e) { console.log('günlük yok:', e.message.slice(0, 150)); } };
+let pid = ''; for (let i = 0; i < 3 && !pid; i++) { try { pid = adb('shell', 'pidof', P).trim().split(' ')[0]; } catch { cokus(); adb('shell', 'monkey', '-p', P, '-c', 'android.intent.category.LAUNCHER', '1'); await bekle(9000); } }
+if (!pid) { console.log('HATA: uygulama açık kalmıyor'); process.exit(1); }
 adb('forward', 'tcp:9333', `localabstract:webview_devtools_remote_${pid}`);
 let hedef = null;
 for (let i = 0; i < 20 && !hedef; i++) { try { hedef = (await (await fetch('http://127.0.0.1:9333/json/list')).json()).find((t) => t.type === 'page'); } catch { /* daha açılmadı */ } if (!hedef) await bekle(1000); }
@@ -20,7 +22,7 @@ let no = 0; const bekleyen = new Map(), hatalar = [];
 ws.addEventListener('message', (e) => { const m = JSON.parse(e.data); if (m.id) bekleyen.get(m.id)?.(m); else if (m.method === 'Runtime.exceptionThrown') hatalar.push(m.params.exceptionDetails.exception?.description?.split('\n')[0] || m.params.exceptionDetails.text); });
 const cdp = (method, params = {}) => new Promise((r) => { const id = ++no; bekleyen.set(id, r); ws.send(JSON.stringify({ id, method, params })); });
 const gunluk = () => adb('logcat', '-d', '-t', '6000').split('\n').filter((l) => /FATAL|AndroidRuntime|Health|TelefonAdim|Capacitor.*(rror|xception)|lowmemory|Killing.*denge/.test(l)).slice(-60).join('\n');
-const bitir = (neden) => { console.log('HATA:', neden); try { console.log(gunluk()); } catch (e) { console.log('adb cevap vermiyor:', e.message.slice(0, 200)); } process.exit(1); };
+const bitir = (neden) => { console.log('HATA:', neden); cokus(); try { console.log(gunluk()); } catch (e) { console.log('adb cevap vermiyor:', e.message.slice(0, 200)); } process.exit(1); };
 ws.addEventListener('close', () => bitir('sayfa kapandı (uygulama düştü ya da yeniden açıldı)'));
 const js = async (k) => { const m = await Promise.race([cdp('Runtime.evaluate', { expression: `(async () => { ${k} })()`, awaitPromise: true, returnByValue: true }), bekle(60000).then(() => bitir('cevap yok: ' + k.slice(0, 120)))]); if (m.result?.exceptionDetails) throw new Error(m.result.exceptionDetails.exception?.description || 'hata'); return m.result?.result?.value; };
 const cek = async (ad) => { await bekle(900); writeFileSync(join(C, `${ad}.png`), ex('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 5e7 })); };
