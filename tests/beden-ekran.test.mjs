@@ -148,7 +148,7 @@ test('bütün ekranlar aynı bedeni söyler: Bedenim, marka ayrıntısı, ürün
     assert.ok(UE.hizliHtml(s, { tip: 'ust', marka: m.marka }).includes(`<b data-birimsiz="beden harfi">${m.beden}</b>`), m.marka);
   }
   const nike = E.bedenim('ust', s).satirlar.find((x) => x.marka === 'Nike');
-  assert.match(E.magazaIcerik(s), new RegExp(`<h3>Nike</h3>[^]*?<span>Üst</span><b>${nike.beden}</b>`));
+  assert.match(E.magazaIcerik(s), new RegExp(`Nike</h3>[^]*?<span>Üst</span><b>${nike.beden}</b>`));
 });
 
 test('Mağazadayım: tahminle bütün türler dolu; ölçü ve tahmin yoksa tek ölçüm düğmesi', () => {

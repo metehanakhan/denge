@@ -105,7 +105,7 @@ export const buyukGun = (adim) => `const { store, anahtar, gun } = await import(
     const bas = Object.keys(s.gunler).sort()[0]; s.turkiye = { bas, yollar: [{ id: Y.YOLLAR[0].id, t: bas, km: 0 }], damga: {}, bekleyen: [] }; Y.varislariIsle(s, a); s.turkiye.bekleyen = []; s.turkiye.bekleyenGezi = []; }); return 1;`;
 
 // Baştan tasarlanan ekranlar (23 Aralık 2026): bulunan taşma yazılır ama denetimi düşürmez. O işler birleşince bu satırlar silinir.
-export const BEKLEYEN = [/^(beden|magaza)/, /^(tansiyon|nabiz|uyku|tahlil|form|hc|saat-bagla)$/];
+export const BEKLEYEN = [/^(tansiyon|nabiz|uyku|tahlil|form|hc|saat-bagla)$/];
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const arg = (ad, v) => { const i = process.argv.indexOf('--' + ad); return i < 0 ? v : process.argv[i + 1]; };

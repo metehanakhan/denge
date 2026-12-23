@@ -335,7 +335,8 @@ export function olcuYasi(tarihler, tur, bugun, cins = 'e') {
 
 // Bu ürün türünde bedeni olan markalar (en ortada olan önce)
 export function alternatifler(tablolar, tur, olcu, cins, haric = null) {
-  return tablolar.filter((t) => t.tur === tur && t.cins === cins && t.marka !== haric)
+  // Standart tablolar (EN 13402, Türkiye genel) mağaza değildir: "şu markalarda var" listesine girmez
+  return tablolar.filter((t) => t.tur === tur && t.cins === cins && t.marka !== haric && !t.standart)
     .map((t) => ({ t, o: bedenOner(t, olcu) }))
     .filter((x) => x.o.durum === 'tamam' || x.o.durum === 'arada')
     .sort((a, b) => Math.abs((a.o.deger - (a.o.aralik[0] + a.o.aralik[1]) / 2)) - Math.abs((b.o.deger - (b.o.aralik[0] + b.o.aralik[1]) / 2)));

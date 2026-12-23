@@ -344,7 +344,7 @@ export function asistanHtml(s, secTur, ara = '', { tercihAcik = false } = {}) {
       </section>
       ${satirlar.length ? `<section class="bm-tum" data-tum-markalar><p class="bolum-baslik">Tüm markalarda bedenim, ${tl}${hepsiTahmini ? ' <span class="rozet bb-tahmini" data-tahmini-rozet>Tahmini</span>' : ''}</p>
         <div class="beden-tablo">
-        ${satirlar.map((x) => { const r = sonuclar.get(x); return `<div class="bt-kutu${r.durum === 'yok' ? ' yok' : ''}${favs.includes(x.marka) ? ' favori' : ''}">
+        ${satirlar.map((x) => { const r = sonuclar.get(x); return `<div class="bt-kutu${r.durum === 'yok' ? ' yok' : String(r.beden || '').length > 4 ? ' uzun' : ''}${favs.includes(x.marka) ? ' favori' : ''}">
           <button type="button" class="bm-marka" data-marka-ac="${esc(x.marka)}"><span class="bm-marka-ad">${esc(x.marka)}</span><b>${esc(bedenYaz(r))}</b>
           <small>${[r.aralik ? `${ondalik(r.aralik[0])}–${ondalik(r.aralik[1])}` : r.durum === 'yok' ? 'sığmıyor' : '', r.durum === 'arada' ? 'arada' : '', r.tahmini && !hepsiTahmini ? 'tahmini' : '', x.dogrulandi ? '' : 'yaklaşık'].filter(Boolean).map((y) => `<span>${y}</span>`).join('')}</small></button>
           <button class="ikon-dugme yildiz-dugme" data-favori="${esc(x.marka)}" aria-pressed="${favs.includes(x.marka)}" aria-label="${esc(x.marka)} favori">${ikon('yildiz', 'k')}</button></div>`; }).join('')}
@@ -658,7 +658,7 @@ export function magazaIcerik(s = store.get()) {
   const marka = (ad) => {
     const l = turListe.map((t) => [t, satirlar[t].find((m) => m.marka === ad)]).filter(([, m]) => m);
     if (!l.length) return '';
-    return `<section class="magaza-marka mg-etiket"><h3>${monogram(ad)}${esc(ad)}${l.every(([, m]) => m.yaklasik) ? ' <small>yaklaşık</small>' : ''}</h3><div class="magaza-izgara">${l.map(([t, m]) => `<div class="magaza-hucre${m.yok ? ' yok' : ''}"><span>${turBul(t).kisa}</span><b>${m.yok ? 'Yok' : esc(m.beden)}</b>${m.ikinci ? `<small>ya da ${esc(m.ikinci)}</small>` : ''}</div>`).join('')}</div></section>`;
+    return `<section class="magaza-marka mg-etiket"><h3>${monogram(ad)}${esc(ad)}${l.every(([, m]) => m.yaklasik) ? ' <small>yaklaşık</small>' : ''}</h3><div class="magaza-izgara">${l.map(([t, m]) => `<div class="magaza-hucre${m.yok ? ' yok' : String(m.beden).length > 4 ? ' uzun' : ''}"><span>${turBul(t).kisa}</span><b>${m.yok ? 'Yok' : esc(m.beden)}</b>${m.ikinci ? `<small>ya da ${esc(m.ikinci)}</small>` : ''}</div>`).join('')}</div></section>`;
   };
   const govde = adlar.map(marka).join('');
   if (!govde) return `<div class="mg-bos">${simgeKutusu('olcu', 64)}<p>Önce göğüs ve bel ölçünü al.</p><button type="button" class="dugme" data-olcu-al="gogus">Göğsünü ölç</button></div>`;
