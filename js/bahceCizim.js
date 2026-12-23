@@ -1,5 +1,6 @@
 // Bahçenin çizimleri (kendi çizimimiz, SVG): 14 bitkinin dört evresi, konuklar ve günün ışığına göre sahne.
-import { bitkiCiz, cizilen, boya, D } from './bahceBitki.js';
+import { boya, D } from './bahceBitki.js';
+import { bitkiCiz, cizilen } from './bahceTur.js';
 import { bulut, arkaCam, ev, cit, cimen, yol, tepeler, HAYVAN, CIT_UST } from './bahceSahne.js';
 const n1 = (x) => Math.round(x * 10) / 10;
 const P = (d, f, e = '') => `<path d="${d}" fill="${f}" ${e}/>`;
