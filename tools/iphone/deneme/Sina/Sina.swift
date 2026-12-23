@@ -32,15 +32,15 @@ final class Sina: XCTestCase {
     let simge = ev.icons["Kiloa"].firstMatch
     guard simge.waitForExistence(timeout: 10) else { XCTFail("simge yok"); return }
     simge.tap(); for i in 0..<3 { cek("acilis-\(i)"); usleep(250_000) }
-    bekle(14); cek("uygulama-karsilama", ev)
+    bekle(24); cek("uygulama-karsilama", ev)
     // Ana ekrandaki uygulamanın içi öğe olarak okunamıyor: yere göre dokunulur
-    nokta(0.5, 0.84); bekle(5); cek("uygulama-kayit-getir")
-    nokta(0.5, yapistirY); bekle(4); cek("uygulama-yapistir-izin")
+    nokta(0.5, 0.905); bekle(9); cek("uygulama-kayit-getir")
+    nokta(0.5, yapistirY); bekle(9); cek("uygulama-yapistir-izin")
     nokta(0.5, 0.60); bekle(16); cek("uygulama-bugun")
-    for (i, x) in [0.3, 0.7, 0.88].enumerated() { nokta(x, 0.86); bekle(4); cek("uygulama-sekme-\(i)") }
-    nokta(0.5, 0.85); bekle(3); cek("uygulama-hizli-ekle")
+    for (i, x) in [0.3, 0.7, 0.88].enumerated() { nokta(x, 0.93); bekle(4); cek("uygulama-sekme-\(i)") }
+    nokta(0.5, 0.92); bekle(3); cek("uygulama-hizli-ekle")
   }
-  let yapistirY = 0.767
+  let yapistirY = 0.838
   // Sanal telefon yavaş: her düğme, bir sonraki ekran gelene kadar yeniden denenir
   func ekle(resim: Bool = false) {
     let paylas = safari.buttons["ShareButton"].firstMatch, menu = safari.buttons["MoreMenuButton"].firstMatch

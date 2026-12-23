@@ -19,7 +19,7 @@ jobs:
       matrix:
         include:
           - { telefon: 'iPhone 17', tema: dark, test: testAkis }
-          - { telefon: 'iPhone 17', tema: dark, test: testBoy }
+          - { telefon: 'iPhone 17', tema: dark, test: testTakvim }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "/*\n!/medya\n!/docs\n!/native\n!/tests", sparse-checkout-cone-mode: false }
