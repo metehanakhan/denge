@@ -64,12 +64,12 @@ export function duraklar2({ kimlik, lg, rg, n1, R, C, P, rastgele, sirt, orman, 
       return o + kisi(180, 490, 23, '#2F6FB0') + kisi(192, 488, 21, '#fff') + kisi(208, 498, 25, '#C8402B');
     } },
     // Selimiye Camii: tek büyük kubbe, onu saran sekiz ağırlık kulesi, dört köşede üçer şerefeli ince minareler
-    22: { ust: 188, yakin: 502, ciz: (T, D) => {
+    22: { ust: 146, yakin: 502, ciz: (T, D) => {
       const y = 478, a = '#FFF2DF', b = '#B7899A', kur = lg(D, [[0, '#A9B8DC'], [0.6, '#7C8CBC'], [1, '#5C679C']], [0, 0, 1, 0.4]);
       const min = (x, yy, h, w) => { const g = yy - h * 0.86; return R(x - w * 0.75, yy - h * 0.2, w * 1.5, h * 0.2, a) + R(x + w * 0.1, yy - h * 0.2, w * 0.65, h * 0.2, b, 0, 'opacity=".5"') + R(x - w / 2, g, w, h * 0.86, a) + R(x + w * 0.08, g, w * 0.42, h * 0.86, b, 0, 'opacity=".55"') + cizgi(`M${n1(x - w * 0.2)} ${g}V${n1(yy - h * 0.2)}`, b, 0.7, 0.5) + [0.44, 0.6, 0.76].map((k) => P(`M${n1(x - w * 0.55)} ${n1(yy - h * k + 5)}L${n1(x - w)} ${n1(yy - h * k)}H${n1(x + w)}L${n1(x + w * 0.55)} ${n1(yy - h * k + 5)}Z`, '#E4C4B8') + R(x - w, yy - h * k - 4, w * 2, 4, a, 0.6) + R(x + w * 0.2, yy - h * k - 4, w * 0.8, 4, b, 0, 'opacity=".45"')).join('') + P(`M${n1(x - w * 0.62)} ${n1(g)}L${x} ${n1(yy - h)}L${n1(x + w * 0.62)} ${n1(g)}Z`, '#6F7DB0') + P(`M${x} ${n1(yy - h)}L${n1(x + w * 0.62)} ${n1(g)}H${x}Z`, '#434A80') + R(x - 0.6, yy - h - 9, 1.2, 10, '#FFE3A6') + C(x, yy - h - 5, 1.5, '#FFE3A6'); };
       const kub = (x, yy, r, f = kur) => P(`M${n1(x - r)} ${yy}C${n1(x - r)} ${n1(yy - r * 0.98)} ${n1(x - r * 0.42)} ${n1(yy - r * 1.12)} ${x} ${n1(yy - r * 1.14)}C${n1(x + r * 0.42)} ${n1(yy - r * 1.12)} ${n1(x + r)} ${n1(yy - r * 0.98)} ${n1(x + r)} ${yy}Z`, f);
       let o = orman(446, 16, 30, T.agac, 22) + golge(190, y + 4, 168, 8, 0.25);
-      o += min(80, y - 12, 236, 9) + min(300, y - 12, 236, 9);
+      o += min(86, y - 10, 268, 8) + min(294, y - 10, 268, 8) + `<g transform="translate(0 ${n1(y * 0.13)}) scale(1 .87)">`;
       // gövde: yan galeriler, yarım kubbeler, kemerler
       o += R(92, y - 60, 196, 64, a) + R(232, y - 60, 56, 64, b, 0, 'opacity=".4"') + R(88, y - 64, 204, 5, '#fff', 1);
       o += R(112, y - 104, 156, 44, a) + R(224, y - 104, 44, 44, b, 0, 'opacity=".42"') + [[126, 18], [254, 18]].map(([x, r]) => kub(x, y - 64, r)).join('') + P(`M142 ${y - 60}V${y - 88}Q190 ${y - 142} 238 ${y - 88}V${y - 60}Z`, '#FBE3D0') + cizgi(`M142 ${y - 62}V${y - 88}Q190 ${y - 142} 238 ${y - 88}V${y - 62}`, b, 2, 0.6);
@@ -79,11 +79,11 @@ export function duraklar2({ kimlik, lg, rg, n1, R, C, P, rastgele, sirt, orman, 
       for (const x of [112, 137, 243, 268]) o += R(x - 6, y - 134, 12, 34, a) + R(x + 1, y - 134, 5, 34, b, 0, 'opacity=".55"') + P(`M${x - 7} ${y - 134}Q${x - 5} ${y - 146} ${x} ${y - 150}Q${x + 5} ${y - 146} ${x + 7} ${y - 134}Z`, '#7C8CBC') + R(x - 0.5, y - 155, 1, 6, '#FFE3A6');
       // ön cephe: revak
       o += R(84, y - 30, 212, 34, '#FFF9EE') + R(236, y - 30, 60, 34, b, 0, 'opacity=".35"') + Array.from({ length: 9 }, (_, i) => { const x = 101 + i * 22.2; return kub(x, y - 30, 9.6) + P(kemer(x, y + 4, 15, 26), i === 4 ? '#5A3A50' : '#8E6C8E') + cizgi(kemer(x, y + 4, 15, 26), i % 2 ? '#C8736A' : '#fff', 1.6); }).join('') + R(82, y - 32, 216, 3, '#fff');
-      o += min(58, y + 4, 262, 11) + min(322, y + 4, 262, 11);
+      o += '</g>' + min(66, y + 4, 298, 10) + min(314, y + 4, 298, 10);
       // bahçe: yol, laleler
       o += P(`M-10 ${y + 6}Q190 ${y - 2} 390 ${y + 6}V520H-10Z`, lg(D, [[0, '#8FBF9A'], [1, '#4E8780']])) + P(`M170 ${y + 4}H210L244 520H136Z`, '#F3DCCB') + cizgi(`M165 ${y + 12}H215M158 ${y + 21}H222`, '#B7899A', 1, 0.5);
       for (let i = 0; i < 11; i++) for (const s of [0, 1]) { const x = s ? 236 + i * 13.4 : 144 - i * 13.4, q = 500 + (i % 3) * 5; o += lale(n1(x), q, 9 + (i % 2), ['#E2443E', '#F6C04A', '#E2557A', '#fff'][(i + s) % 4]); }
-      return o + kisi(184, y + 14, 19, '#C8402B') + kisi(197, y + 18, 21, '#2F6FB0') + [[128, 300], [142, 290], [250, 268]].map(([x, q], i) => cizgi(`M${x - 6 + i} ${q - 2}Q${x - 2} ${q - 4} ${x} ${q}Q${x + 2} ${q - 4} ${x + 6 - i} ${q - 2}`, '#fff', 1.6)).join('');
+      return o + kisi(184, y + 14, 19, '#C8402B') + kisi(197, y + 18, 21, '#2F6FB0') + [[132, 262], [146, 250], [244, 230]].map(([x, q], i) => cizgi(`M${x - 6 + i} ${q - 2}Q${x - 2} ${q - 4} ${x} ${q}Q${x + 2} ${q - 4} ${x + 6 - i} ${q - 2}`, '#fff', 1.6)).join('');
     } },
     // Çifte Minareli Medrese: oymalı taç kapı, külahsız iki yivli tuğla minare, arkada Palandöken, her yer kar
     25: { ust: 206, yakin: 500, ciz: (T, D) => {
