@@ -294,7 +294,7 @@ const ILLER = {
     ['Adalar ve Karadeniz', 'sile', ['buyukada', 'sile', 'agva']],
   ] },
   35: { dosya: ['35', '35b'], ana: 'Saat Kulesi', kisa: 'Saat Kulesi', yer: [
-    ['efes', 'Efes', 'gunduz', "Kütüphanenin cephesi 1970-1978'de yeniden dikildi.", ['kemer', 2, -4]],
+    ['efes', 'Efes Harabeleri', 'gunduz', "Kütüphanenin cephesi 1970-1978'de yeniden dikildi.", ['r', 2, -4]],
     ['bergama', 'Bergama', 'aksam', 'Tiyatronun 80 sırası var, 10.000 kişi alırdı.', ['o', 0, 5]],
     ['sirince', 'Şirince', 'sis', "Köy, Şirince adını 1926'da aldı.", ['pul', 1, -6]],
     ['ayasuluk', 'St. Jean ve Ayasuluk', 'safak', 'Bazilikayı Justinianus yaptırdı, altı kubbesi vardı.', ['h', 4, 4], 'Ayasuluk'],
