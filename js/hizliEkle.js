@@ -23,6 +23,8 @@ const SECENEK = [
   // Beden cilası: kayıt değil araç; tek dokunuşla "Bu ürüne bak" (ürüne göre beden). Hamilelik ve emzirmede de açık
   // (asistanda kilo ve hedef dili yok; hamile-tarama denetler).
   { id: 'beden', ad: 'Bu ürüne bak', alt: 'Bedenini bul', simge: 'aski', ton: ['#CDB0FF', '#8A5CF0'] },
+  // 23 Aralık: Türkiye turuna geçiş; sahnesi ve canlı bilgisi js/kesif.js'ten (tembel)
+  { id: 'tur', ad: 'Türkiye turu', simge: 'konum', ton: ['#FFB0D8', '#C23C9A'] },
 ];
 const OGUN_TABAGI = { kahvalti: 'klasik-hafif', ogle: 'ton-salata', aksam: 'firin-somon', ara: 'elmali-yogurt' };
 
@@ -41,6 +43,7 @@ export function kisayolBilgisi(tarih, s = store.get()) {
       resim: ust ? adimTepesi(adimlar.map((a) => a / ust)) : '' },
     olcu: { yazi: bel ? `Bel ${ondalik(bel)} cm` : 'Bel, karın, kalça', resim: `<span class="hz-mezura" aria-hidden="true">${'<i></i>'.repeat(11)}</span>` },
     beden: { yazi: 'Bedenini bul', resim: '<span class="hz-harf" aria-hidden="true"><i>S</i><i>M</i><i>L</i></span>' },
+    tur: { yazi: 'Yürüdükçe 81 ili gez', resim: '<span class="hz-sahne" aria-hidden="true"></span>' },
   };
 }
 // Son yedi günün adımları: kutunun renginde yumuşak bir tepe, bugün ucundaki nokta
@@ -63,10 +66,11 @@ export function hizliEkleAc() {
     baslik: 'Ne eklemek istersin?',
     sinif: 'hizli-sayfa',
     icerik: `<div class="hz-izgara">${SECENEK.map(kutu).join('')}</div>
-      <section class="hz-kcal" style="--i:6"><p class="hizli-baslik">Yalnız kalorisini yaz</p>
+      <section class="hz-kcal" style="--i:7"><p class="hizli-baslik">Yalnız kalorisini yaz</p>
       <div class="cip-sira hizli-kcal" role="group" aria-label="Hızlı kalori">${hizliCipleri()}</div></section>
       ${tarih === anahtar() ? `<div class="cip-sira hizli-plan"><button class="cip" data-disarida aria-pressed="${disaridaSecili(tarih) && !yalnizRehber(tarih)}">${simgeGlif('ogun', 24)}<span>${DISARIDA_CIP}</span><i aria-hidden="true">${ikon('tamam', 'k')}</i></button></div>` : ''}`,
   });
+  import('./kesif.js').then((m) => { const t = sayfa.querySelector('.hz-tur'); if (t) m.turKutusu(t); }).catch(() => {});
   let bekliyor = false; // su dolarken ikinci dokunuş sayılmaz
   sayfa.addEventListener('click', async (e) => {
     if (bekliyor) return;
@@ -93,6 +97,7 @@ export function hizliEkleAc() {
     else if (ne === 'olcu') { const m = await import('./views/vucut.js'); m.bolgeAc(m.TEMEL_BOLGELER[0], { sirali: true, liste: m.TEMEL_BOLGELER }); }
     else if (ne === 'egzersiz') (await import('./sayfalar.js')).hareketAc(tarih);
     else if (ne === 'beden') (await import('./bedenEkran.js')).urunBakAc('ust');
+    else if (ne === 'tur') (await import('./turkiyeEkran.js')).turkiyeAc();
   });
 }
 

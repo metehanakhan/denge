@@ -467,7 +467,8 @@ export function render(kok) {
         ${k(1, planBugunKarti(tarih))}
         ${k(1, planSatiri(tarih))}${k(1, doktorKartiYeri(p, tarih))}${k(1, koc.haftaBaslangic)}${k(1, koc.programBitis)}<div class="bk kutu-ikili" style="--sira:1">${adimKutusu(tarih)}${suKart}</div>${bugunMu ? k(1, mebranSeridi(mebranOnerisi({ saat: new Date().getHours(), ogunSay, kalan, ogrenme, suEksikBardak: Math.max(0, Math.ceil((suHedef - t.su) / bardak)) }))) : ''}${k(1, proteinKart)}${k(1, kiloKart)}</div>
       <div class="bugun-sag">${k(4, ogunKart)}${k(4, koc.kontrol)}${k(4, kural?.guvenlik ? kural.html : '')}${k(4, koc.erken)}${k(4, koc.uyku)}${k(5, egerKarti(tarih))}${k(9, sayacKart)}</div>
-    </div>${bugunMu ? '<nav class="kesif" data-kesif-yer aria-label="Keşfet"></nav>' : ''}`;
+      ${bugunMu ? '<nav class="bk kesif" style="--sira:7" data-kesif-yer aria-label="Keşfet"></nav>' : ''}
+    </div>`;
   if (bugunMu) import('../kesif.js').then((m) => m.doldur(kok.querySelector('[data-kesif-yer]'))).catch(() => {});
   gorevKuculBaslat(kok);
   doktorKartiDoldur(kok, p);

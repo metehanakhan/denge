@@ -14,6 +14,11 @@ const L = [
   ['bugun-koyu', { saat: 9, rota: 'bugun', kod: 'scrollTo(0, 560); await new Promise((r) => setTimeout(r, 500));' }],
   ['bugun-acik', { saat: 9, rota: 'bugun', tema: 'acik', kod: 'scrollTo(0, 560); await new Promise((r) => setTimeout(r, 500));' }],
   ['bugun-son', { saat: 9, rota: 'bugun', kod: 'scrollTo(0, 99999); await new Promise((r) => setTimeout(r, 900));' }],
+  ['kesif', { saat: 9, rota: 'bugun', tur: 1, kod: "document.querySelector('.kesif').scrollIntoView({ block: 'center' }); await new Promise((r) => setTimeout(r, 700));" }],
+  ['kesif-acik', { saat: 14, rota: 'bugun', tur: 1, tema: 'acik', kod: "document.querySelector('.kesif').scrollIntoView({ block: 'center' }); await new Promise((r) => setTimeout(r, 700));" }],
+  ['kesif-yeni-130', { saat: 20, rota: 'bugun', yazi: 130, kod: "document.querySelector('.kesif').scrollIntoView({ block: 'center' }); await new Promise((r) => setTimeout(r, 700));" }],
+  ['arti', { saat: 9, rota: 'bugun', tur: 1, kod: "(await import('/js/hizliEkle.js')).hizliEkleAc(); await new Promise((r) => setTimeout(r, 1800));" }],
+  ['arti-acik', { saat: 9, rota: 'bugun', tur: 1, tema: 'acik', kod: "(await import('/js/hizliEkle.js')).hizliEkleAc(); await new Promise((r) => setTimeout(r, 1800));" }],
   ['ogunler', { saat: 13, rota: 'ogunler', kod: 'scrollTo(0, 500); await new Promise((r) => setTimeout(r, 500));' }],
   ['sabah-rozet', { saat: 9, rozet: 1, kod: AC }],
   ['sabah-rozet-acik', { saat: 9, rozet: 1, tema: 'acik', kod: AC }],
@@ -44,10 +49,10 @@ for (const [ad, o] of L) {
       document.addEventListener('DOMContentLoaded', () => { const k = document.documentElement.style; k.setProperty('--yedek-ust', '45px'); k.setProperty('--yedek-alt', '20px'); ${o.yazi ? `k.fontSize = '${o.yazi}%';` : ''} }); })();` })).identifier;
     await boyut(o.g || 394, o.y || 875, 2, true);
     await git(`/?h=${++n}#/daha`); await profilYukle(js, 'demo', o.tema || 'koyu');
-    await js(`const { store, anahtar, gun } = await import('/js/store.js'); store.guncelle((s) => { const a = anahtar(); const g = gun(a);
+    await js(`const { store, anahtar, gun } = await import('/js/store.js'); const Y = await import('/js/turkiyeRota.js'); store.guncelle((s) => { const a = anahtar(); const g = gun(a);
       s.mebra = { ${o.ilk ? '' : "ilk: '2026-12-01',"} kutlanan: {} }; s.rozetler = ${o.rozet ? "{ 'adim-yuzbin': a }" : '{}'};
       if (!${!!o.dolu}) { g.ogun = { kahvalti: [], ogle: [], aksam: [], ara: [] }; g.su = 0; g.tamam = false; }
-      ${o.ruh ? "g.ruh = { d: 'iyi', saat: 20 };" : ''} s.tanitim = true; });
+      ${o.tur ? "const bas = Object.keys(s.gunler).sort()[0]; s.turkiye = { bas, yollar: [{ id: Y.YOLLAR[0].id, t: bas, km: 0 }], damga: {}, bekleyen: [] }; Y.varislariIsle(s, a); s.turkiye.bekleyen = [];" : ''} ${o.ruh ? "g.ruh = { d: 'iyi', saat: 20 };" : ''} s.tanitim = true; });
       if (!${!!o.rozet}) { const A = await import('/js/mebraAnlar.js'); store.guncelle((s) => { const k = {}; for (const x of A.kutlamaAdaylari(s, anahtar())) for (const id of [x.id, ...(x.kapsar || [])]) k[id] = { m: anahtar(), t: anahtar() }; s.mebra.kutlanan = k; }); }
       else { const A = await import('/js/mebraAnlar.js'); store.guncelle((s) => { const k = {}; for (const x of A.kutlamaAdaylari(s, anahtar())) for (const id of [x.id, ...(x.kapsar || [])]) if (id !== 'adim-yuzbin') k[id] = { m: anahtar(), t: anahtar() }; s.mebra.kutlanan = k; }); }`);
     await git(`/?c=${++n}#/${o.rota || 'bugun'}`); await bekle(500);
