@@ -60,7 +60,9 @@ def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
     tam = lambda aci=-14: G.kamera((0, 0, .5 * H), 1.07 * H, aci, 4)
     if tur == 'kalip':
         pan, *_ = G.pantolon(b, gv, kot(), 'jean')
-        o, h = G.tisort(b, gv, G.kumas('mercan', '#E8512F'), None, p[2])
+        # Dolgun kadın gövdesinde kasık aşağıda: etek kalça üstünde biter, bol kalıp kumaşı kol altında dolanmaz
+        ek = {'dar': dict(etek=.085), 'normal': dict(etek=.062), 'rahat': dict(etek=.030, ge=.11, su=.75, ko=.38, kb=.74)}[p[2]] if cins == 'k' and sev >= 11 else None
+        o, h = G.tisort(b, gv, G.kumas('mercan', '#E8512F'), None, p[2], ek, **({'kare': 10} if cins == 'k' and p[2] == 'dar' else {}))
         G.yaka_bandi(h[0], G.kumas('riba', '#CB4522'))
         G.altina_sok(pan, o)
         tam()

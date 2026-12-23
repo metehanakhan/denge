@@ -194,3 +194,5 @@ img.bm-giysi { flex: none; width: 48px; height: 48px; padding: 4px; border: 0; b
 :root .bt-kutu .bm-marka-ad { padding-right: 26px; font-size: min(.9375rem, 3.9vw / var(--yb)); }
 :root .as-beden .beden-k .beden-dev { font-size: min(4.5rem, 17vw / var(--yb)); }
 :root .as-beden .beden-k .beden-dev:is(.uzun, .yok) { font-size: min(2.25rem, 8.5vw / var(--yb)); }
+.ub-ince [data-ub-sekme] { padding-inline: 8px; font-size: min(.9375rem, 3.6vw / var(--yb)); }
+.bdn-yazi { padding-right: 4px; }
