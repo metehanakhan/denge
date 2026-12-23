@@ -129,7 +129,7 @@ export function sahneIci(d, { sagda = false } = {}) { // sagda: güneş sağda (
   if (!['gol', 'tuz', 'ada', 'adacik', 'denizkale', 'vapur', 'manastir', 'selale', 'kanyon', 'traverten'].includes(tur) && !oz?.ortasiz) o += P(sirt(deniz ? 456 : 436, 6, (d.plaka || 9) + 21, 58), lg(D, [[0, T.orta[0]], [0.2, T.orta[1]]]));
   if (['kale', 'kopru', 'sutun', 'kubbe', 'medrese', 'turbe', 'minare', 'anit', 'amfi', 'kapi'].includes(tur)) o += orman(452, 15, 36, T.agac, (d.plaka || 9) + 2, [-10, 390], [60, 320]);
   if (tur === 'kopru') o += P('M-10 452H390V500H-10Z', lg(D, [[0, T.su[0]], [1, T.su[1]]])) + [[60, 470, 60], [170, 476, 60], [280, 472, 50]].map(([x, y, w]) => R(x, y, w, 2, '#fff', 1, 'opacity=".5"')).join('');
-  o += oz ? oz.ciz(T, D, gx) : YAPI[tur](T);
+  o += oz ? oz.ciz(T, D, gx, sagda) : YAPI[tur](T);
   if (tur !== 'tuz') o += P(sirt(oz ? oz.yakin ?? 498 : ['peri', 'gol', 'selale', 'kanyon', 'manastir', 'traverten'].includes(tur) ? 506 : 488, 7, (d.plaka || 9) + 33, 60), lg(D, [[0, T.on[0]], [0.22, T.on[1]], [0.6, T.on[2]], [1, T.on[2]]]));
   if (['kale', 'anit', 'sutun', 'kopru', 'medrese', 'kubbe', 'zirve', 'bas'].includes(tur)) o += orman(512, 4, 60, [T.on[1], T.on[1]], (d.plaka || 9) + 5, [-14, 70]) + orman(514, 4, 66, [T.on[1], T.on[1]], (d.plaka || 9) + 6, [312, 396]);
   return `${o}${R(-10, 500, 400, 340, lg(D, [[0, T.alt, 0], [0.3, T.alt, 0.88], [0.55, T.alt, 1], [1, T.alt, 1]]))}<defs>${D.join('')}</defs>`;

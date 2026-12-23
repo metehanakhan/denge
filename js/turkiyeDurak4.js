@@ -45,7 +45,7 @@ export function duraklar4({ lg, rg, n1, R, C, P, rastgele, sirt, orman, kemer, c
       return o + lamba(140, y + 4, 34, T) + lamba(244, y + 4, 34, T) + [[164, 20, '#C8402B'], [172, 19, '#FFF1DA'], [214, 20, '#2F6FB0'], [226, 14, '#F3C13A'], [116, 19, '#3FA39A'], [280, 20, '#6B3F7E']].map(([q, s, c]) => kisi(q, y + 6, s, c)).join('') + `<g transform="translate(86 ${y + 8})">${P('M-6 0Q-7 -7 -2 -8L0 -12L1 -10H3L4 -12L5.500 -8Q6 -5 4 -4V0Z', '#2B1636')}${cizgi('M-5 -1Q-11 -2 -10 -8', '#2B1636', 1.8)}</g>`;
     } },
     // Anıtkabir: önde 8, yanlarda 14 kare sütun; 42 basamak, iki yanda kabartmalar, ortada hitabet kürsüsü
-    6: { ust: 282, yakin: 516, ortasiz: 1, ciz: (T, D) => {
+    6: { ust: 288, yakin: 516, ortasiz: 1, ciz: (T, D, g, kart) => {
       const x = 190, ty = 438, a = '#FFE3B8', b = '#C98E72', k = '#8A4E56', sag = lg(D, [[0, '#FFEFCF'], [1, '#E9BE92']]);
       let o = P('M-10 452Q190 430 390 452V520H-10Z', lg(D, [[0, '#A4506A'], [1, '#5B2A52']])) + orman(454, 9, 44, T.agac, 6, [-12, 54]) + orman(454, 9, 44, T.agac, 9, [328, 392]);
       // meydanın iki yanındaki kuleler ve revaklar
@@ -66,8 +66,8 @@ export function duraklar4({ lg, rg, n1, R, C, P, rastgele, sirt, orman, kemer, c
       for (const e of [-1, 1]) { const q0 = e < 0 ? 58 : 256; o += R(q0, ty + 8, 66, 27, '#F0C598') + R(q0, ty + 8, 66, 27, 'none', 0, `stroke="#FFF1D6" stroke-width="1.6"`); for (let i = 0; i < 8; i++) { const px = q0 + 6 + i * 7.6, h = 13 + (i % 3) * 3; o += C(px, ty + 34 - h, 2.1, b) + P(`M${n1(px - 2.6)} ${ty + 34}L${n1(px - 1.8)} ${ty + 36.5 - h}H${n1(px + 1.8)}L${n1(px + 3)} ${ty + 34}Z`, b) + (i % 3 === 1 ? cizgi(`M${n1(px + 1.6)} ${ty + 38 - h}l4 -5`, b, 1.6) : ''); } }
       // tören meydanı: halı desenli traverten döşeme
       o += P(`M52 ${by}H328L420 524H-40Z`, lg(D, [[0, '#E9B892'], [1, '#8E4E64']])); for (let j = 0; j < 4; j++) { const y0 = by + j * j * 2.6 + j * 3, h = 4 + j * 2.6; for (let i = 0; i < 7; i++) { const s = 1 + j * 0.17, w = 34 * s, px = x + (i - 3) * 39 * s; o += P(`M${n1(px - w / 2)} ${n1(y0 + h / 2)}L${n1(px)} ${n1(y0)}L${n1(px + w / 2)} ${n1(y0 + h / 2)}L${n1(px)} ${n1(y0 + h)}Z`, (i + j) % 2 ? '#7A3448' : '#FFE6C2', 'opacity=".55"') + P(`M${n1(px - w / 4)} ${n1(y0 + h / 2)}L${n1(px)} ${n1(y0 + h * 0.25)}L${n1(px + w / 4)} ${n1(y0 + h / 2)}L${n1(px)} ${n1(y0 + h * 0.75)}Z`, (i + j) % 2 ? '#FFE6C2' : '#7A3448', 'opacity=".55"'); } }
-      // bayrak direği
-      o += R(351, 262, 2.6, 250, lg(D, [[0, '#F6E6D8'], [1, '#8A6A7A']], [0, 0, 1, 0])) + C(352.3, 260, 3, '#E8B04A') + P('M350.500 268Q334 260 320 268T290 268V306Q306 300 320 306T350.500 306Z', '#E2333A') + P('M350.500 268Q334 260 320 268T290 268V306Q306 300 320 306T350.500 306Z', lg(D, [[0, '#8E1F38', 0], [0.3, '#8E1F38', 0.34], [0.5, '#8E1F38', 0], [0.8, '#8E1F38', 0.3], [1, '#8E1F38', 0]], [0, 0, 1, 0])) + C(329, 287, 9, '#fff') + C(326.6, 287, 7.3, '#E2333A') + P('M316.500 287l3.100 1.900l-.7 -3.600l2.700 -2.400l-3.700 -.4l-1.400 -3.400l-1.600 3.300l-3.700 .4l2.800 2.500l-.9 3.600Z', '#fff');
+      // bayrak direği: solda, ay direk yanında; yatay kartta yazıya yer kalsın diye çizilmez
+      if (!kart) o += R(27, 252, 2.6, 258, lg(D, [[0, '#F6E6D8'], [1, '#8A6A7A']], [0, 0, 1, 0])) + C(28.3, 250, 3, '#E8B04A') + P('M29.600 258Q46 250 60 258T90 258V297Q74 291 60 297T29.600 297Z', '#E2333A') + P('M29.600 258Q46 250 60 258T90 258V297Q74 291 60 297T29.600 297Z', lg(D, [[0, '#8E1F38', 0.2], [0.24, '#8E1F38', 0], [0.5, '#8E1F38', 0.32], [0.72, '#8E1F38', 0], [1, '#8E1F38', 0.26]], [0, 0, 1, 0])) + C(50.5, 276.5, 9, '#fff') + C(52.8, 276.5, 7.2, '#E2333A') + P(Array.from({ length: 10 }, (_, i) => { const u = Math.PI + (i * Math.PI) / 5, q = i % 2 ? 1.75 : 4.5; return `${i ? 'L' : 'M'}${n1(64 + Math.cos(u) * q)} ${n1(276.5 + Math.sin(u) * q)}`; }).join('') + 'Z', '#fff');
       return o + [[150, 17, '#2B2A4A'], [158, 17, '#FFF1DA'], [228, 17, '#C8402B'], [236, 13, '#F3C13A'], [106, 18, '#3FA39A'], [286, 18, '#2F6FB0']].map(([q, s, c]) => kisi(q, 500, s, c)).join('');
     } },
     // Kapadokya: tüf katmanları, oyma evleriyle peri bacaları, arkada Uçhisar Kalesi (balonlar js/turkiyeCizim.js içinde)
@@ -93,7 +93,7 @@ export function duraklar4({ lg, rg, n1, R, C, P, rastgele, sirt, orman, kemer, c
       o += P('M-10 470Q60 456 140 464T280 460T390 466V520H-10Z', lg(D, [[0, '#D98276'], [0.5, '#9A4668'], [1, '#5B2A52']]));
       // Üç Güzeller gibi yan yana üçlü ve oyma evli büyük bacalar
       o += baca(126, 486, 40, 104, 8) + baca(158, 490, 36, 88, 11) + baca(186, 488, 30, 66, 14);
-      o += baca(34, 504, 82, 134, 9) + kapi(28, 503, 12, 23) + pen(46, 482, 6, 10, 1) + pen(24, 456, 6, 10) + pen(40, 440, 5, 8, 1) + pen(30, 418, 4.4, 7) + cizgi('M50 504L58 494L52 486', '#FFE9C4', 1.6, 0.8);
+      o += baca(34, 504, 82, 134, 9) + kapi(28, 503, 12, 23) + pen(46, 482, 6, 10, 1) + pen(24, 456, 6, 10) + pen(40, 440, 5, 8, 1) + pen(30, 418, 4.4, 7);
       o += baca(256, 502, 72, 116, 12) + kapi(250, 501, 11, 21) + pen(268, 486, 5.600, 9, 1) + pen(246, 462, 5.6, 9) + pen(262, 446, 5, 8, 1) + baca(300, 498, 44, 82, 21) + pen(298, 472, 4.8, 8);
       o += baca(354, 508, 92, 148, 15) + kapi(346, 507, 13, 25) + pen(366, 488, 6.4, 10.5, 1) + pen(342, 462, 6, 10) + pen(362, 446, 5.6, 9.5) + pen(350, 420, 5, 8, 1) + [[338, 404], [345, 404], [352, 404]].map(([x, y]) => R(x, y, 3, 3, '#3F1838')).join('');
       // bağ, patika, atlı ve gezginler, güvercinler
