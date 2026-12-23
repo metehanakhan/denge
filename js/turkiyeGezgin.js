@@ -4,7 +4,7 @@
 const EN = 124, BOY = 216, KARE = 24, DUR = 32;             // resimdeki kare (2 kat yoğunlukta)
 const YON = [-90, -62, -34, 12, 40, 65, 90];                // satırlar: gövdenin yönü (−90 sırtı dönük, 0 sağa, 90 yüzü bize)
 const BIRIM = 178, ADIM = 70, YER = 11, BAKIS = 0.5;        // modelin ölçüleri: kare boyu, iki adımın boyu, tabanın alttan yeri, yere bakış eğikliği
-const TEMPO = 1000, KALKIS = 520, DURUS = 640, GECIS = 170; // ms: iki adım, hızlanma, yavaşlama, duruşlar arası geçiş
+const TEMPO = 1000, KALKIS = 520, DURUS = 640, GECIS = 140; // ms: iki adım, hızlanma, yavaşlama, duruşlar arası geçiş
 export const GEZGIN_BOY = 98, GEZGIN_EN = (98 * EN) / BOY;
 
 const resimler = new Map();
