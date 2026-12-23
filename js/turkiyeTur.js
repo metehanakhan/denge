@@ -4,6 +4,7 @@
 // Kurgu: başlangıç ilini kullanıcı seçer. Bir ile varınca komşu, gezilmemiş 2-3 il seçenek olur; seçilmezse yol ilkine gider, adım beklemez.
 // Yolun üçte birine kadar yön değişir. İlin gezi yerleri o yola yayılır. İki il arası, merkezleri arasındaki kuş uçuşu km'dir.
 //
+// eski.ozet: son bitişin rakamları [adım, km, gün, yer, tarih] (kutlama ve madalya)
 // Kayıt: s.turkiye = { v: 2, t0, gun, kapali, yol, iz, yarim, geri, damga, gezi, yeni, haber, varis, bitti, eski, top }
 //  t0: turun başladığı gün. gun: { gün: [görülen adım, sayılan adım, km] }: her günün km'si sayıldığı an yazılır, boy değişse de geçmiş oynamaz.
 //  yol: { il, hedef (0: gidilecek il kalmadı), uz, km, yer: [gezi yeri], sec: 1 (kullanıcı seçti), bekle: 1 (il damgası ilk 3 km'de), t }
@@ -82,7 +83,7 @@ export function onar(s, bugun) {
   T.top = Array.isArray(T.top) && T.top.length === 2 ? T.top.map((x) => Math.max(0, sayi(x))) : [0, 0];
   T.cakilan = (Array.isArray(T.cakilan) ? T.cakilan : []).map(Number).filter((p) => T.damga[p]);
   if (T.silinen !== undefined) { T.silinen = (Array.isArray(T.silinen) ? T.silinen : []).map(String).filter(varMi); if (!T.silinen.length) delete T.silinen; }
-  if (nesne(T.eski)) T.eski = { damga: gunlu(T.eski.damga, (k) => IL[k]), gezi: gunlu(T.eski.gezi, (k) => GEZI_YER[k] || k === 'tuz'), bitti: TARIH.test(T.eski.bitti) ? T.eski.bitti : '', tur: Math.max(0, Math.floor(sayi(T.eski.tur))), sifir: Math.max(0, Math.floor(sayi(T.eski.sifir))) }; else delete T.eski;
+  if (nesne(T.eski)) T.eski = { damga: gunlu(T.eski.damga, (k) => IL[k]), gezi: gunlu(T.eski.gezi, (k) => GEZI_YER[k] || k === 'tuz'), bitti: TARIH.test(T.eski.bitti) ? T.eski.bitti : '', tur: Math.max(0, Math.floor(sayi(T.eski.tur))), sifir: Math.max(0, Math.floor(sayi(T.eski.sifir))), ...(Array.isArray(T.eski.ozet) && T.eski.ozet.length === 5 && T.eski.ozet.slice(0, 4).every(Number.isFinite) && TARIH.test(T.eski.ozet[4]) ? { ozet: T.eski.ozet } : {}) }; else delete T.eski;
   if (!nesne(T.gorulen) || !IL[T.gorulen.il] || !(sayi(T.gorulen.km) >= 0)) delete T.gorulen;
   const yolOnar = (y) => {
     if (!nesne(y) || !IL[y.il]) return null;
@@ -204,19 +205,21 @@ export function geriAl(s, bugun) {
 export function yenidenBasla(s, il, bugun) {
   const T = tur(s); if (!T?.bitti || !IL[il]) return false;
   const { gun, kapali } = T, kal = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => !T.silinen?.includes(k)));
-  T.eski = { damga: { ...T.eski?.damga, ...kal(T.damga) }, gezi: { ...T.eski?.gezi, ...kal(T.gezi) }, bitti: T.bitti, tur: (T.eski?.tur || 0) + 1, sifir: T.eski?.sifir || 0 };
+  T.eski = { damga: { ...T.eski?.damga, ...kal(T.damga) }, gezi: { ...T.eski?.gezi, ...kal(T.gezi) }, bitti: T.bitti, tur: (T.eski?.tur || 0) + 1, sifir: T.eski?.sifir || 0, ozet: bitisOzeti(s) };
   return basla(s, il, bugun, { gun, kapali });
 }
 
 /** 81 il kaç kez bitirildi */
 export const bitisSayisi = (T) => (T ? (T.eski?.tur || 0) + (T.bitti ? 1 : 0) : 0);
+/** Son bitişin rakamları: [adım, km, gün, gezilen yer, bittiği gün]; bitirmemişse null. Yeni tur başlasa da kalır */
+export const bitisOzeti = (s) => { const T = tur(s); if (!T?.bitti) return T?.eski?.ozet || null; return [T.top[1], Math.round(T.top[0]), Math.max(1, Math.round((Date.parse(T.bitti) - Date.parse(T.t0)) / 864e5) + 1), Object.keys(T.damga).length + Object.keys(T.gezi).filter((k) => GEZI_YER[k]).length, T.bitti]; };
 /** Pasaportu boşaltma düğmesi yalnız 81 ili bitirene görünür; kullanınca bir sonraki bitişe kadar gizlenir */
 export const sifirlanabilir = (s) => { const T = tur(s); return bitisSayisi(T) > (T?.eski?.sifir || 0) && Object.keys(damgalar(s)).length > 0; };
 /** Pasaporttaki bütün damgaları siler. Süren turun yolu, gezilen illeri, tabelaları ve adımları kalır */
 export function damgaSifirla(s) {
   if (!sifirlanabilir(s)) return false;
   const T = s.turkiye; T.silinen = [...Object.keys(T.damga), ...Object.keys(T.gezi)];
-  T.eski = { damga: {}, gezi: {}, bitti: T.eski?.bitti || '', tur: T.eski?.tur || 0, sifir: bitisSayisi(T) }; T.yeni = []; T.haber = null; return true;
+  T.eski = { damga: {}, gezi: {}, bitti: T.eski?.bitti || '', tur: T.eski?.tur || 0, sifir: bitisSayisi(T), ...(T.eski?.ozet ? { ozet: T.eski.ozet } : {}) }; T.yeni = []; T.haber = null; return true;
 }
 
 // ---------- Ekranların okuduğu durum

@@ -53,7 +53,7 @@ const kiloya = (hedef) => () => { const { bas, kayip } = tablo().kilo; const h =
 const hedefYolu = (pay) => (bas) => { const h = etkinHedefKilo(store.get().profil); return bas && h && bas - h >= 2 ? (bas - h) * pay : 0; };
 
 // Beş aile; her ailenin madalyası ayrı biçim ve renkte (görseller img/rozet/<id>.webp, çizimi tools/rozet-ciz)
-export const AILELER = [['kayit', 'Kayıt'], ['kilo', 'Kilo'], ['beden', 'Ölçü'], ['hareket', 'Hareket'], ['beslenme', 'Beslenme']];
+export const AILELER = [['kayit', 'Kayıt'], ['kilo', 'Kilo'], ['beden', 'Ölçü'], ['hareket', 'Hareket'], ['beslenme', 'Beslenme'], ['ozel', 'Özel']];
 // ilerleme(): { oran 0–1, metin }. kalici: koşulu sonradan değişebilen rozet (hedef değişir), kazanıldıysa rafta kalır
 export const ROZETLER = [
   { id: 'ilk-tam-gun', aile: 'kayit', ad: 'İlk tam gün', aciklama: 'Bir günün tüm öğünlerini yazdın.', ikon: 'tamam',
@@ -84,6 +84,8 @@ export const ROZETLER = [
   { id: 'protein-7', aile: 'beslenme', ad: '7 gün protein', aciklama: 'Yedi günde protein hedefini tutturdun. Kasın için en iyi destek bu.', ikon: 'yildiz', kalici: true, ilerleme: sayac((t) => t.protein, 7, 'gün') },
   { id: 'tarif-5', aile: 'beslenme', ad: '5 farklı tarif', aciklama: 'Beş farklı tarifi pişirip yazdın.', ikon: 'kitap', ilerleme: sayac((t) => t.tarif.size, 5, 'tarif') },
   { id: 'denge-hafta', aile: 'beslenme', ad: 'Dengeli hafta', aciklama: 'Bir haftanın beş gününde kalori hedefinin çevresinde kaldın.', ikon: 'yildiz', kalici: true, ilerleme: sayac((t) => t.dengeHafta, 5, 'gün') },
+  // gizem: kazanılana kadar hiçbir listede adı geçmez, vitrinde yalnız bir soru işareti durur; penceresi ve kutlaması js/turkiyeKutlama.js
+  { id: 'tur-81', aile: 'ozel', ad: '81 il', aciklama: "Türkiye'yi baştan sona yürüdün.", ikon: 'yildiz', kalici: true, gizem: true, ilerleme: () => { const t = store.get().turkiye; return { oran: t?.bitti || t?.eski?.tur > 0 ? 1 : 0, metin: '' }; } },
 ];
 // Hamilelik ve emzirmede (kayıt modu) kilo, ölçü ve kalori hedefli rozetler gösterilmez ve kazanılmaz
 const gizli = (r, s) => kayitModu(s.profil) && (r.aile === 'kilo' || r.aile === 'beden' || r.id === 'denge-hafta');
@@ -94,7 +96,7 @@ export function rozetDurumu() {
     return ROZETLER.filter((r) => !gizli(r, s)).map((r) => {
       const i = r.ilerleme(); const tarih = s.rozetler?.[r.id] || null; const kazanildi = i.oran >= 1 || !!(r.kalici && tarih);
       return { ...r, ...i, kazanildi, tarih };
-    });
+    }).filter((r) => r.kazanildi || !r.gizem);
   } finally { T = null; }
 }
 
@@ -109,7 +111,7 @@ export function rozetKontrol() {
 
 // Açık bir pencere ya da tanıtım turu yoksa kutla.
 export function rozetKutla() {
-  const yeni = rozetKontrol();
+  const yeni = rozetKontrol().filter((r) => !r.gizem); // özel madalyanın kendi kutlaması var
   if (!yeni.length) return;
   const goster = () => {
     if (document.querySelector('.sayfa-arka, .tur-kok')) { setTimeout(goster, 1500); return; }
@@ -135,10 +137,12 @@ export function tebrikNedeni(ids = []) {
   return r ? `${r.ad} rozeti${ids.length > 1 ? `, +${ids.length - 1} rozet` : ''}` : '';
 }
 // Denetim 8 / C11: Bugün'deki tebrik satırı o gün kazanılan rozeti açar (aynı gün kazanılan diğerleri "Ayrıca")
+const ozelAc = () => import('./turkiyeKutlama.js').then((m) => m.madalyaAc()).catch(() => {});
 export function rozetAc(id) {
   const s = store.get();
   const r = ROZETLER.find((x) => x.id === id);
   if (!r) return;
+  if (r.gizem) { ozelAc(); return; }
   const gun = s.rozetler?.[id];
   sayfaAc({ baslik: 'Rozet', sinif: 'as as-rozet rozet-tek', icerik: kutlamaIcerik(r, ROZETLER.filter((x) => x.id !== id && gun && s.rozetler?.[x.id] === gun)) });
 }
@@ -156,6 +160,7 @@ const rozetOge = (r, kisa = false) => `
 export function rozetDokun(e) {
   const x = e.target.closest('[data-rozet]'); if (!x) return false;
   const r = rozetDurumu().find((y) => y.id === x.dataset.rozet); if (!r) return false;
+  if (r.gizem) { ozelAc(); return true; }
   sayfaAc({ baslik: r.kazanildi ? 'Rozet' : 'Sıradaki rozet', sinif: `as as-rozet rozet-tek${r.kazanildi ? '' : ' bekleyen'}`, icerik: kutlamaIcerik(r, [], { kilitli: !r.kazanildi }) }); return true;
 }
 export function rozetRafi({ son: sonSayi = 2 } = {}) {
@@ -169,9 +174,10 @@ export function rozetRafi({ son: sonSayi = 2 } = {}) {
       <div class="rozet-raf kisa">${[...son, ...yakin].map((r) => rozetOge(r, true)).join('')}</div>
     </section>`;
 }
+const GIZLI = '<section class="rozet-dolap" data-aile="ozel"><h3 class="rozet-aile">Özel</h3><div class="rozet-raf"><div class="rozet-oge rozet-gizli"><span class="rozet-daire" aria-hidden="true">?</span><b>Gizli rozet</b><span class="rozet-alt">Kazanan görür</span></div></div></section>';
 export function rozetlerAc() {
   const l = rozetDurumu();
   sayfaAc({ baslik: `Rozetler, ${l.filter((r) => r.kazanildi).length}/${l.length}`, sinif: 'tam-boy as as-rozet rozet-vitrin',
-    icerik: `${AILELER.map(([id, ad]) => { const x = l.filter((r) => r.aile === id); return x.length ? `<section class="rozet-dolap" data-aile="${id}"><h3 class="rozet-aile">${ad}<span>${x.filter((r) => r.kazanildi).length}/${x.length}</span></h3><div class="rozet-raf">${x.map((r) => rozetOge(r)).join('')}</div></section>` : ''; }).join('')}<button class="dugme tam" style="margin-top:var(--b-4)" data-kapat>Kapat</button>`,
+    icerik: `${AILELER.map(([id, ad]) => { const x = l.filter((r) => r.aile === id); return x.length ? `<section class="rozet-dolap" data-aile="${id}"><h3 class="rozet-aile">${ad}<span>${x.filter((r) => r.kazanildi).length}/${x.length}</span></h3><div class="rozet-raf">${x.map((r) => rozetOge(r)).join('')}</div></section>` : id === 'ozel' ? GIZLI : ''; }).join('')}<button class="dugme tam" style="margin-top:var(--b-4)" data-kapat>Kapat</button>`,
     onAc: (kok) => kok.addEventListener('click', rozetDokun) });
 }

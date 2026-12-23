@@ -6,7 +6,7 @@ import { IL, BOLGELER } from './turkiyeIller.js';
 import { durak, varisSozu, yonelme, ayrilma } from './turkiyeRota.js';
 import { sahne, sahneAdresi, altRenk } from './turkiyeCizim.js';
 import { GEZI_IL, GEZI_YER } from './turkiyeGeziYer.js';
-import { tur, isle, degisti, basla, yonSec, gec, geriAl, yenidenBasla, turDurumu, damgalar as damgaListesi, gecilenIller, sehirDurumu, gorulenKm, goruldu, yeniTabela, sifirlanabilir, damgaSifirla, adimYaz, kmAdim } from './turkiyeTur.js';
+import { tur, isle, degisti, basla, yonSec, gec, geriAl, yenidenBasla, turDurumu, damgalar as damgaListesi, gecilenIller, sehirDurumu, gorulenKm, goruldu, yeniTabela, sifirlanabilir, damgaSifirla, bitisOzeti, adimYaz, kmAdim } from './turkiyeTur.js';
 import { geziKutusu, sehirAc, cizimBekle } from './turkiyeGeziEkran.js';
 import { haritaSvg, bolgePenceresi, butunTurkiye } from './turkiyeHarita.js';
 import { gezintiKur } from './turkiyeGezinti.js';
@@ -122,9 +122,11 @@ function durakAc(d, yolAyrimi) {
 }
 
 // ---------- Varış: yeni ile varınca bir kez. Uzun aradan sonra birkaç il birden geçildiyse yalnız sonuncusu açılır, ötekiler tek satırda anılır
+const kutla = (sonra) => import('./turkiyeKutlama.js').then((m) => m.kutlamaAc({ bitince: () => sonra?.() })).catch(() => { sonra?.(); });
 function varisAc({ sonra, ustunde = false } = {}) {
   const v = tur(store.get())?.varis; if (!v) return null;
   store.sessiz((s) => { if (tur(s)) s.turkiye.varis = null; });
+  if (v.son) { kutla(ustunde ? sonra : yolAc); return true; } // 81 il bitti: varış ekranının yerine kutlama
   const s = store.get(), d = durum(), il = +v.k, x = IL[il], ara = [...new Set((v.ara || []).map(Number))].filter((p) => IL[p] && p !== il), secim = !v.son && d.il === il && d.ayrim.length > 0;
   const bir = v.son ? `${adimYaz(d.toplamAdim)} adımda bütün Türkiye` : v.once && IL[v.once] ? `${ayrilma(IL[v.once].ad)} ${adimYaz(kmAdim(s, v.adim))} adımda geldin` : x.yer;
   const iki = ara.length ? `Yolda ${ara.length > 3 ? `${ara.slice(-3).map((p) => IL[p].ad).join(', ')} ve ${ara.length - 3} ilin daha damgasını aldın` : `${ara.map((p) => IL[p].ad).join(', ').replace(/, ([^,]*)$/, ' ve $1')} ${ara.length > 1 ? 'damgalarını' : 'damgasını'} da aldın`}` : v.son ? 'Pasaportunun bütün illeri damgalı.' : x.cumle || x.yer;
@@ -153,7 +155,7 @@ async function pasaportAc({ onKapat } = {}) {
   const doku = await Promise.race([dokuHazirla(), new Promise((ok) => { setTimeout(ok, 900); })]);
   const s = store.get(), T = tur(s), damgalar = damgaListesi(s), bekleyen = T.yeni.filter((k) => damgalar[k]);
   let defter = null, serit = null, bekleyenSec = 0, ortNo = 0, hazirlikDur = () => {}; const alttaki = [...document.querySelectorAll('.tt-kat:not(.kapaniyor)')].at(-1);
-  const k = kat({ ad: 'Pasaportum', sinif: 'tt-pasaport', ic: `<div class="tt-kaydir"><div class="tt-defter-yer" data-defter></div><div class="tt-alt" style="margin-top:8px"><div class="tt-bolum-bas"><p class="tt-ara">Şehirler</p><button type="button" data-tumu>Tümü</button></div><div class="tt-serit-yer" data-serit></div>${sifirlanabilir(s) ? '<button type="button" class="yk-gecis" data-sifirla>Damgaları sıfırla</button>' : ''}</div></div>`, sakin: 480, onKapat: () => { clearTimeout(bekleyenSec); clearTimeout(ortNo); clearTimeout(seritNo); hazirlikDur(); alttaki?.classList.remove('tt-ortulu'); defter?.kapat(); serit?.kapat(); onKapat?.(); } });
+  const k = kat({ ad: 'Pasaportum', sinif: 'tt-pasaport', ic: `<div class="tt-kaydir"><div class="tt-defter-yer" data-defter></div><div class="tt-alt" style="margin-top:8px"><div class="tt-bolum-bas"><p class="tt-ara">Şehirler</p><button type="button" data-tumu>Tümü</button></div><div class="tt-serit-yer" data-serit></div>${bitisOzeti(s) ? '<button type="button" class="yk-gecis" data-madalya>Madalyan</button>' : ''}${sifirlanabilir(s) ? '<button type="button" class="yk-gecis" data-sifirla>Damgaları sıfırla</button>' : ''}</div></div>`, sakin: 480, onKapat: () => { clearTimeout(bekleyenSec); clearTimeout(ortNo); clearTimeout(seritNo); hazirlikDur(); alttaki?.classList.remove('tt-ortulu'); defter?.kapat(); serit?.kapat(); onKapat?.(); } });
   ortNo = setTimeout(() => alttaki?.classList.add('tt-ortulu'), 620); // açılış hareketi bitince alttaki harita çizimden çıkar
   const seritAc = () => { if (!k.el.isConnected || !defter) return; if (defter.mesgul() && !bekleyen.length) { seritNo = setTimeout(seritAc, 200); return; } const y = k.el.querySelector('[data-serit]'); serit = seritKur(y, { damgalar, sec, mesgul: () => defter.hareketli() }); hazirlikDur = ilkleriHazirla(() => defter.hareketli()); y.classList.add('geldi'); serit.goster(SAYFALAR[defter.sayfa()].il || null); };
   let seritNo = setTimeout(seritAc, azHareket() ? 0 : 340); // 81 kutu, defter açıldıktan sonra kurulur
@@ -161,6 +163,7 @@ async function pasaportAc({ onKapat } = {}) {
   const sec = async (il, h = ilSayfasi(il), gec = 0) => { k.el.querySelector('.tt-kaydir').scrollTo({ top: 0, behavior: azHareket() || gec ? 'auto' : 'smooth' }); await defter.hazirla(h); clearTimeout(bekleyenSec); bekleyenSec = setTimeout(() => defter.git(h), azHareket() ? 0 : gec); };
   defter = defterKur(k.el.querySelector('[data-defter]'), { damgalar, bekleyen, doku: doku || undefined, ad: s.profil?.ad || '', toplamKm: T.top[0], degisti: (n) => serit?.goster(SAYFALAR[n].il || null), vuruldu: (x) => store.sessiz((q) => { if (tur(q)) q.turkiye.yeni = q.turkiye.yeni.filter((y) => y !== String(x)); }) });
   k.el.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-madalya]') && !defter.mesgul()) { import('./turkiyeKutlama.js').then((m) => m.madalyaAc()).catch(() => {}); return; }
     if (e.target.closest('[data-sifirla]') && !defter.mesgul()) { // yalnız 81 ili bitirende görünür
       if (!await onayla('Pasaportundaki bütün damgalar silinir. Süren turun, tabelaların ve adımların kalır.', { baslik: 'Damgaları sıfırlayalım mı?', evet: 'Damgaları sıfırla', tehlike: true })) return;
       store.sessiz((q) => { damgaSifirla(q); }); k.kapat(); setTimeout(() => pasaportAc({ onKapat }), 260); return;

@@ -1,33 +1,39 @@
 // 81 il bitince bir kez açılan kutlama; sonra pasaporttan yeniden izlenir. Bütün yazılar SOZ'dadır (finaldeki duyuru da).
 // Sahne zamandan çizilir: ciz(sn). Dokununca sıradaki bölüme geçer. Harita ve gök DOM'da (yalnız transform/opacity), gerisi tek tuvalde.
-import { store, anahtar, gunFarki } from './store.js';
-import { sayi, azHareket } from './ui.js';
-import { kat } from './katman.js';
+import { store } from './store.js';
+import { sayi, azHareket, esc, tarihYaz } from './ui.js';
+import { kat, stilEkle } from './katman.js';
 import { IL } from './turkiyeIller.js';
 import { haritaSvg, butunTurkiye } from './turkiyeHarita.js';
 import { rastgele } from './turkiyeCizim.js';
-import { turDurumu, gezilenYer } from './turkiyeTur.js';
+import { tur, bitisOzeti, bitisSayisi } from './turkiyeTur.js';
 import { gezginCinsi } from './turkiyeGezgin.js';
 
 export const SOZ = {
   acilis: ["Türkiye'yi baştan sona yürüdün", ''],
   madalya: ['81 ilin hepsi senin', 'Bu madalya artık hep seninle.'],
   final: ["Çok yakında Dünya'ya açılıyoruz.", 'Yeni güncellemeler yolda.'],
-  paylas: 'Paylaş', bitir: 'Haritaya dön', gec: 'Dokun, ilerle',
+  paylas: 'Paylaş', bitir: 'Kapat', gec: 'Dokun, ilerle',
+  kart: ["Türkiye'yi baştan sona", 'yürüdüm'], izle: 'Kutlamayı izle', cevir: 'Madalyanın arkasını çevir',
 };
+const stilYukle = () => Promise.all([stilEkle('turkiye'), stilEkle('turkiyeGezinti')]);
 const BOLUM = [3.2, 6.2, 11.9, 16.4, 19], SON = 21.6;
 const sk = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x * x * (3 - 2 * x); }, yay = (a, b, t) => { const x = Math.min(1, Math.max(0, (t - a) / (b - a))); return x === 0 ? 0 : 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2; }, ara = (a, b, k) => a + (b - a) * k;
 const RENK = [['#FFE7A8', '#FFC247'], ['#FFF6E0', '#FFD98A'], ['#FFC9A8', '#FF8A5B'], ['#FFE0E6', '#F2849E'], ['#E6FFE9', '#7FD8A0']];
 const resim = (y) => new Promise((ok) => { const i = new Image(); i.onload = () => (i.decode ? i.decode().then(() => ok(i), () => ok(i)) : ok(i)); i.onerror = () => ok(null); i.src = y; });
 
-export async function kutlamaAc({ bitince = () => {}, paylas = null } = {}) {
-  const s = store.get(), d = turDurumu(s, anahtar()), c = gezginCinsi(s), sakin = azHareket();
+const rakamlar = (o) => [[o[0], 'adım'], [o[1], 'km'], [o[2], 'gün'], [o[3], 'yer']];
+/** Kutlamayı açar; tur hiç bitmediyse açmaz ve null döner */
+export async function kutlamaAc({ bitince = () => {}, ozet = bitisOzeti(store.get()) } = {}) {
+  if (!ozet) return null; await stilYukle();
+  const s = store.get(), c = gezginCinsi(s), sakin = azHareket();
   const [{ KARA }, ...r] = await Promise.all([import('./dunyaKara.js'), ...[`${c}-sevinc`, `${c}-canta`, `${c}-biner`, 'madalya-don', 'madalya', 'ucak-yer', 'ucak-hava'].map((x) => resim(`img/kutlama/${x}.webp`)), resim('img/gezgin/tabela0.webp')]);
   const [sevinc, canta, biner, donus, madalya, ucakYer, ucakHava, tabela] = r;
-  const gun = Math.max(1, gunFarki(s.turkiye?.t0 || anahtar(), s.turkiye?.bitti || anahtar()) + 1), RAKAM = [[d.toplamAdim, 'adım'], [Math.round(d.toplamKm), 'km'], [gun, 'gün'], [gezilenYer(s) + 81, 'yer']];
+  if (!sevinc || !madalya) throw new Error('kutlama resmi yok');
+  const RAKAM = rakamlar(ozet);
   const k = kat({ ad: 'Tur bitti', baslik: '', sinif: 'kt', onKapat: () => { bitti = true; bitince(); }, ic: `<div class="kt-gok"></div><div class="kt-harita">${haritaSvg({ pencere: butunTurkiye, en: 412, gecilen: new Set(Object.keys(IL).map(Number)), adlar: '', sus: false, kal: 6 })}</div><canvas class="kt-tuval"></canvas>
     <div class="kt-yazi" aria-live="polite"><h1 class="karsilama"></h1><p></p></div><div class="kt-rakam">${RAKAM.map(([, a]) => `<span><b></b><small>${a}</small></span>`).join('')}</div>
-    <div class="kt-son"><button type="button" class="tt-dugme" data-bitir>${SOZ.bitir}</button>${paylas ? `<button type="button" class="kt-paylas" data-paylas>${SOZ.paylas}</button>` : ''}</div><p class="kt-gec" aria-hidden="true">${SOZ.gec}</p>` });
+    <div class="kt-son"><button type="button" class="tt-dugme" data-bitir>${SOZ.bitir}</button><button type="button" class="kt-paylas" data-paylas>${SOZ.paylas}</button></div><p class="kt-gec" aria-hidden="true">${SOZ.gec}</p>` });
   const $ = (x) => k.el.querySelector(x), tuval = $('canvas'), g = tuval.getContext('2d'), har = $('.kt-harita'), gok = $('.kt-gok'), yazi = $('.kt-yazi'), rak = $('.kt-rakam'), son = $('.kt-son');
   const W = k.el.clientWidth || innerWidth, H = k.el.clientHeight || innerHeight, O = Math.min(2, devicePixelRatio || 1); tuval.width = W * O; tuval.height = H * O;
   const mh = (W / 412) * 412 * (butunTurkiye[3] / butunTurkiye[2]), hy = H * 0.36, hs = W / butunTurkiye[2], yerde = Math.min(H * 0.8, H - 196), boy = Math.min(330, yerde - H * 0.36);
@@ -102,6 +108,35 @@ export async function kutlamaAc({ bitince = () => {}, paylas = null } = {}) {
   let bitti = false, bas = performance.now(), kay = 0;
   if (sakin) { let n = 0; const dur = [10.9, 23]; ciz(dur[0]); k.el.addEventListener('click', (e) => { if (!e.target.closest('button') && !n) { n = 1; ciz(dur[1]); } }); }
   else { const kare = (z) => { if (bitti || !k.el.isConnected) return; ciz((z - bas) / 1000 + kay); requestAnimationFrame(kare); }; requestAnimationFrame((z) => { bas = z; kare(z); }); k.el.addEventListener('click', (e) => { if (e.target.closest('button')) return; const t = (performance.now() - bas) / 1000 + kay, h = BOLUM.find((x) => x > t + 0.05) ?? (t < SON ? SON : 0); if (h) kay += h - t; }); }
-  $('[data-bitir]').addEventListener('click', () => k.kapat()); $('[data-paylas]')?.addEventListener('click', () => paylas());
+  $('[data-bitir]').addEventListener('click', () => k.kapat()); $('[data-paylas]').addEventListener('click', () => kartPaylas(ozet));
   return Object.assign(k, { ciz });
 }
+
+// ---------- Madalya: ön yüzü harita, arkası bitiş günü. Rozetlerden ve pasaporttan açılır
+export async function madalyaAc() {
+  const s = store.get(), o = bitisOzeti(s); if (!o) return null; await stilYukle(); const n = bitisSayisi(tur(s)), gun = s.rozetler?.['tur-81'] && n < 2 ? s.rozetler['tur-81'] : o[4];
+  const k = kat({ ad: '81 il madalyası', baslik: '', sinif: 'kt mdl', ic: `<div class="kt-gok" style="opacity:1"></div><div class="tt-kaydir"><button type="button" class="mdl-cevir" aria-label="${SOZ.cevir}" aria-pressed="false"><span class="mdl-ic"><img class="on" src="img/kutlama/madalya.webp" alt="" width="560" height="840"><span class="arka"><img src="img/kutlama/madalya-arka.webp" alt="" width="420" height="460"><b>${esc(tarihYaz(gun))}</b></span></span></button>
+    <div class="mdl-yazi"><h1 class="karsilama">${SOZ.madalya[0]}</h1><p>${esc(n > 1 ? `Türkiye'yi ${n} kez baştan sona yürüdün` : `${tarihYaz(gun)} günü bitirdin`)}</p></div>
+    <div class="kt-rakam">${rakamlar(o).map(([x, a]) => `<span><b>${sayi(x)}</b><small>${a}</small></span>`).join('')}</div><div class="kt-son"><button type="button" class="tt-dugme" data-izle>${SOZ.izle}</button><button type="button" class="kt-paylas" data-paylas>${SOZ.paylas}</button></div></div>` });
+  k.el.addEventListener('click', (e) => {
+    const c = e.target.closest('.mdl-cevir'); if (c) c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true'));
+    else if (e.target.closest('[data-izle]')) kutlamaAc({ ozet: o }).catch(() => {});
+    else if (e.target.closest('[data-paylas]')) kartPaylas(o);
+  });
+  return k;
+}
+
+// ---------- Paylaşım kartı: 1080 × 1350, uygulamanın ortak paylaşma yolundan gider; yalnız kullanıcı dokununca
+export async function kartGorseli(o) {
+  await Promise.all(['600 80px Unbounded', '700 60px Onest', '600 34px Onest'].map((f) => document.fonts?.load(f, 'ığşİĞŞ81'))).catch(() => {});
+  const md = await resim('img/kutlama/madalya.webp'), t = document.createElement('canvas'), W = t.width = 1080, H = t.height = 1350, g = t.getContext('2d'), rs = rastgele(7);
+  let z = g.createLinearGradient(0, 0, 0, H); z.addColorStop(0, '#050823'); z.addColorStop(0.6, '#14164C'); z.addColorStop(1, '#33307E'); g.fillStyle = z; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 130; i++) { g.globalAlpha = 0.25 + rs() * 0.6; g.fillStyle = '#fff'; g.beginPath(); g.arc(rs() * W, rs() * 980, 0.8 + rs() * 1.8, 0, 6.3); g.fill(); } g.globalAlpha = 1;
+  for (const [x, y, q, r] of [[190, 250, 150, 0], [900, 190, 170, 2], [150, 640, 110, 4], [945, 600, 130, 1]]) for (let j = 0; j < 72; j++) { const a = (j / 24) * 6.283, m = [1, 0.68, 0.38][j % 3] * q; g.strokeStyle = RENK[r][1]; g.globalAlpha = 0.85; g.lineWidth = 3.4; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + Math.cos(a) * m * 0.76, y + Math.sin(a) * m * 0.76); g.lineTo(x + Math.cos(a) * m, y + Math.sin(a) * m); g.stroke(); g.fillStyle = RENK[r][0]; g.globalAlpha = 1; g.beginPath(); g.arc(x + Math.cos(a) * m, y + Math.sin(a) * m, 3.4, 0, 6.3); g.fill(); }
+  z = g.createRadialGradient(W / 2, 520, 60, W / 2, 520, 470); z.addColorStop(0, 'rgba(255,206,110,.55)'); z.addColorStop(1, 'rgba(255,190,80,0)'); g.fillStyle = z; g.fillRect(0, 0, W, 1000); if (md) g.drawImage(md, W / 2 - 280, -32, 560, 840);
+  g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '600 62px Unbounded, Onest, sans-serif'; SOZ.kart.forEach((y, i) => g.fillText(y, W / 2, 905 + i * 78));
+  const r = rakamlar(o), en = [330, 230, 190, 190], ara = 16; let x = (W - en.reduce((a, b) => a + b, 0) - ara * 3) / 2;
+  r.forEach(([n, a], i) => { g.fillStyle = 'rgba(8,10,44,.6)'; g.strokeStyle = 'rgba(255,214,130,.45)'; g.lineWidth = 2; g.beginPath(); g.roundRect ? g.roundRect(x, 1042, en[i], 150, 34) : g.rect(x, 1042, en[i], 150); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.font = '700 54px Onest, sans-serif'; g.fillText(sayi(n), x + en[i] / 2, 1116, en[i] - 28); g.fillStyle = '#FFE1A6'; g.font = '600 32px Onest, sans-serif'; g.fillText(a, x + en[i] / 2, 1164); x += en[i] + ara; });
+  g.fillStyle = '#fff'; g.font = '600 40px Unbounded, Onest, sans-serif'; g.fillText('Kiloa', W / 2, 1285); return new Promise((ok) => { t.toBlob(ok, 'image/png'); });
+}
+const kartPaylas = async (o) => { const [m, b] = await Promise.all([import('./paylas.js'), kartGorseli(o)]); return m.gorselPaylas(b, 'kiloa-81-il.png', '81 il'); };
