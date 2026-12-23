@@ -1975,7 +1975,7 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 .oo-sag { text-align: right; }
 .oo-sag b { display: block; font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .oo-sag > span { font-size: .8125rem; color: var(--metin-2); }
-.oo-sag.ogrenme > .oo-soluk { color: var(--soluk); } /* Sıra 2 / T5: öğrenme haftasında da oo-ikili: "3 öğün · Hedef 2. haftada (≈N)" tek satır, sağda */
+.oo-sag.ogrenme > .oo-soluk { color: var(--soluk); } /* Sıra 2 / T5: öğrenme haftasında da oo-ikili: "3 öğün" ve "Hedef 2. haftada (≈N)" tek satır, sağda */
 /* C20: "992 yenen · 1.960 hedef" tek satır */
 .oo-sag.oo-ikili { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; margin-left: auto; font-size: .8125rem; color: var(--metin-2); }
 .oo-sag.oo-ikili b { display: inline; font-size: 1.0625rem; color: var(--metin); }
@@ -7343,3 +7343,8 @@ button.mb-kars-ad { border: 0; background: none; padding: 0; text-align: left; f
 .mbk-spor[hidden] { display: none; } .mbk-spor-ust { display: grid; place-items: center; height: 168px; border-radius: var(--r-1); background: var(--mb-balon); overflow: hidden; } .mbk-spor-ust:empty { display: none; } .mbk-spor-ust img { width: 100%; height: 100%; object-fit: contain; } .mbk-spor-bas b { display: block; font-size: 20px; line-height: 1.2; font-weight: 750; letter-spacing: -.01em; color: var(--metin-guclu); } .mbk-spor-bas small { display: block; margin-top: 3px; font-size: 13.5px; line-height: 1.35; color: var(--metin-2); }
 .mbk-spor-adim { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: adim; } .mbk-spor-adim li { position: relative; min-height: 26px; padding-left: 38px; font-size: 15px; line-height: 1.45; color: var(--metin); counter-increment: adim; } .mbk-spor-adim li::before { content: counter(adim); position: absolute; left: 0; top: -1px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, var(--nane) 22%, transparent); font-size: 13.5px; font-weight: 750; color: var(--metin-guclu); }
 .mbk-spor .mbk-hrk { gap: 12px; padding: 4px 12px 4px 4px; } .mbk-spor .mbk-hrk img { width: 52px; height: 52px; border-radius: 14px; object-fit: cover; }
+/* Kilo sahnesi: büyük yazıda haftalık değişim rozeti kenar boşluğunu aşmaz; sığmazsa alta iner */
+.gok .sh-soz { flex-wrap: wrap; } .gok .sh-soz :is(b > small, b + small) { font-size: min(1.125rem, 4.5vw); } .gok .sh-soz .rozet { font-size: min(var(--y-12), 3.4vw); }
+@media (max-width: 379px) { .gok .sh-soz b { font-size: min(2.625rem, 12vw); } }
+/* Öğünler özeti: yenen ve hedef arasında işaret yok, boşluk ayırır */
+.ogun-ozet .oo-sag.oo-ikili { gap: 14px; }

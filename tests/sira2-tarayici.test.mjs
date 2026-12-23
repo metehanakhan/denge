@@ -167,14 +167,14 @@ test('T4: Araçlar yolculuk sahnesi alt satırı; etiket ve değer kendi içinde
 const UC_OGUN = `const { store, anahtar } = await import('/js/store.js');
   store.guncelle((s) => { const g = (s.gunler[anahtar()] ??= {}); const o = (ad, k) => [{ id: 't5-' + ad, ad: 'Örnek öğün', k, p: 20, c: 50, f: 15 }];
     g.ogun = { kahvalti: o('k', 420), ogle: o('o', 610), aksam: o('a', 680), ara: [] }; g.tamam = false; });`;
-test('T5 (E3): Öğünler öğrenme haftası "3 öğün · Hedef 2. haftada (≈N)" sağ blokta tek satır, sağa yaslı (360/390/412)', { skip: atla, timeout: 120000 }, async () => {
+test('T5 (E3): Öğünler öğrenme haftası "3 öğün" ve "Hedef 2. haftada (≈N)" sağ blokta tek satır, sağa yaslı (360/390/412)', { skip: atla, timeout: 120000 }, async () => {
   for (const tema of ['koyu', 'acik']) for (const g of [360, 390, 412]) {
     await rotaAc('yeni', 'ogunler', tema, g, UC_OGUN);
     const r = await js(`${SATIR} const b = document.querySelector('.oo-sag.ogrenme'); if (!b) return null; const k = b.closest('.kart, section'); const kr = k.getBoundingClientRect(), br = b.getBoundingClientRect();
       const pr = parseFloat(getComputedStyle(k).paddingRight);
       return { metin: b.textContent.replace(/\s+/g, ' ').trim(), satir: satir(b), sagBosluk: Math.round(kr.right - pr - br.right), sol: br.left >= kr.left };`);
     assert.ok(r, `${tema} ${g}: öğrenme sağ bloğu yok`);
-    assert.match(r.metin, /^3\söğün\s*·\s*Hedef\s2\.\shaftada\s\(≈\s?[\d.]+\)$/u);
+    assert.match(r.metin, /^3\söğün\sHedef\s2\.\shaftada\s\(≈\s?[\d.]+\)$/u);
     assert.equal(r.satir, 1, `${tema} ${g}: tek satır`);
     assert.ok(Math.abs(r.sagBosluk) <= 1, `${tema} ${g}: sağa yaslı (boşluk ${r.sagBosluk})`);
   }
