@@ -9,7 +9,7 @@ import { adimHedefi, adimKaynagi } from './calc.js';
 import { mini, sonGunler } from './saglikGrafik.js';
 import { geceCizimi } from './uykuGrafik.js';
 import { geceler, geceAdi, uykuOzeti, sureYaz, buyukSure } from './uykuEkran.js';
-import { OLCU, olcuDegeri, gunSoz } from './olcuEkran.js';
+import { olcuOlcek, OLCU, olcuDegeri, gunSoz } from './olcuEkran.js';
 import { hcDestek, hcBagli } from './saglikbag.js';
 import { saatDurum } from './saatDurum.js';
 import { marka } from './saatMarka.js';
@@ -38,7 +38,7 @@ function olcuKutu(s, id, bugun, tl) {
   if (!x || gunFarki(x.t, bugun) > 60) return '';
   const m = new Map(l.map((y) => [y.t, y])), taze = gunFarki(x.t, bugun) <= 6;
   return kutu({ e: id, renk: o.renk, simge: TEMBEL[id], ad: o.ad.replace(', tartıdan', ''), deger: esc(olcuDegeri(id, x)), birim: o.on ? '' : o.birim, alt: gunSoz(x.t, bugun),
-    grafik: taze ? mini({ tur: o.tur, gunler: tl, bugun, deger: (t) => { const y = m.get(t); return !y ? null : o.tur === 'aralik' ? (y.min ? { alt: y.min, ust: y.max } : { alt: y.ort - 1, ust: y.ort + 1 }) : y.deger; }, alt: o.tur === 'sutun' ? 0 : null }) : '' });
+    grafik: taze ? mini({ tur: o.tur, gunler: tl, bugun, ...olcuOlcek(id, l, tl), yazE: (v) => `${o.on ? '%' : ''}${sayi(v)}` }) : '' });
 }
 /** Saatin durumu tek satır: ne geliyor, gelmiyorsa ne; dokununca bağlama sayfası */
 export function saatSatiri(s) {
@@ -57,7 +57,7 @@ export function panoHtml(s, { tansiyonDurumu, tahlilAlt = '', tansiyonCizim = ()
   const kutular = [adimKutu(s, bugun, tl), ...['kalp', 'nabiz', 'spo2', 'hrv'].map((id) => olcuKutu(s, id, bugun, tl)), olcuKutu(s, 'hareket', bugun, tl), ...['mesafe', 'aktifKalori', 'kat', 'solunum', 'vo2', 'yag'].map((id) => olcuKutu(s, id, bugun, tl))].filter(Boolean);
   const bitmis = [
     kutu({ e: 'tansiyon', renk: 'tansiyon', simge: 'tansiyonAlet', ad: 'Tansiyon', deger: tn ? `${tn.buyuk}/${tn.kucuk}` : '<span class="sp-ekle">Ekle</span>', alt: tn ? '' : 'Haftada bir, sabah', uyari: tn ? tansiyonDurumu(tn) : '',
-      grafik: tn && gunFarki(tn.t, bugun) <= 6 && tl.filter((t) => tnl.has(t)).length > 1 ? mini({ tur: 'aralik', gunler: tl, bugun, deger: (t) => { const x = tnl.get(t); return x ? { alt: x.kucuk, ust: x.buyuk } : null; }, alt: 40, ust: Math.max(160, tn.buyuk) }) : tn ? tansiyonCizim(tn.buyuk, tn.kucuk) : '' }),
+      grafik: tn && gunFarki(tn.t, bugun) <= 6 && tl.filter((t) => tnl.has(t)).length > 1 ? mini({ tur: 'aralik', gunler: tl, bugun, deger: (t) => { const x = tnl.get(t); return x ? { alt: x.kucuk, ust: x.buyuk } : null; }, eks: { alt: 40, ust: Math.max(180, tn.buyuk) } }) : tn ? tansiyonCizim(tn.buyuk, tn.kucuk) : '' }),
     kutu({ e: 'tahlil', renk: 'tahlil', simge: 'seker', ad: 'Kan tahlili', deger: th ? tarihYaz(th.t, true) : '<span class="sp-ekle">Ekle</span>', alt: th ? esc(tahlilAlt) : 'Üç ayda bir', grafik: tahlilCizim }),
   ];
   // Form testi: sayılan gün kutunun altında dolar (30 günde bir)

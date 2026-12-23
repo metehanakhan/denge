@@ -56,7 +56,7 @@ test('evreler: süre, pay ve sıra; ölçülmemişse yazılmaz', () => {
   const y = yerlestir(evreParcalari('h100 u1 d99'), 200, 5); assert.equal(y[1].x1 - y[1].x0, 5, 'kısa uyanma görünür'); assert.ok(Math.abs(y[2].x1 - 200) < 1e-6 && y.every((p, i) => !i || p.x0 === y[i - 1].x1), 'kesintisiz, toplam değişmez');
   assert.equal((hipnoYol(y, { kat: 40, en: 20, bag: 3, r: 6 }).match(/M/g) || []).length, 1, 'tek parça çizgi');
   const o = geceCizimi({ yatis: '23:00', kalkis: '01:00', evre: { d: 40, r: 0, h: 40, u: 0, x: 40, c: 'h40 x40 d40' } }); assert.equal((o.match(/class="hg-hale" d="([^"]*)"/)[1].match(/M/g) || []).length, 2, 'ölçülmeyen aralık çizilmez');
-  const e2 = geceCizimi({ yatis: '23:00', kalkis: '06:00', saat: 7 }); assert.ok(/hg tek/.test(e2) && !/REM|Derin/.test(e2), 'evresi olmayan gecede evre uydurulmaz');
+  const e2 = geceCizimi({ yatis: '23:00', kalkis: '06:00', saat: 7 }); assert.ok(/hip tek/.test(e2) && !/REM|Derin/.test(e2), 'evresi olmayan gecede evre uydurulmaz');
 });
 test('grafik her zaman gün adını ve ölçeği yazar; boş gün boş kalır', () => {
   const tl = sonGunler(b, 7), h = gunGrafik({ gunler: tl, bugun: b, deger: (t) => (t === b ? 4000 : null), eks: eksen([4000], { alt: 0 }), yaz: () => '4.000', secili: b, ad: 'Adım' });
@@ -69,4 +69,12 @@ test('hareket günleri elle ve saatten gelenleri toplar; silinen saat kaydı ger
   assert.deepEqual(OLCU.hareket.al(s).map((x) => x.deger), [35]);
   const x = sil('uyku', 0); assert.equal(store.get().hc.silinen[`uyku-${b}`], true); assert.equal(store.get().saglikVeri.uyku.length, 0);
   geriKoy('uyku', x); assert.ok(!store.get().hc.silinen[`uyku-${b}`]); assert.equal(store.get().saglikVeri.uyku[0].saat, 7);
+});
+test('Mebran köşesi: gecenin durumuna göre öneri; aynı durumda iki gece üst üste aynı öneri gelmez; uzun süren azlıkta hekim', async () => {
+  const { mebranGece } = await import('../js/uykuOneri.js');
+  const gece = (n, x) => ({ t: gunEkle(b, -n), saat: 7.5, yatis: '23:00', kalkis: '06:30', ...x }), dene = (l, o = null) => { const s = { profil: {}, saglikVeri: { uyku: l } }; return mebranGece(s, l, o, b); };
+  assert.equal(dene([gece(0, { evre: { u: 12, c: 'h9 u3 d40 u2 h30 u3 r20 u4 h9' } })]).durum, 'uyanma'); assert.equal(dene([gece(0, { yatis: '01:30', kalkis: '09:00' })]).durum, 'gec');
+  assert.equal(dene([gece(0)], { oynama: 60 }).durum, 'duzensiz'); assert.equal(dene([gece(0, { saat: 6.4 })]).durum, 'kisa'); assert.equal(dene([gece(0)]).durum, 'iyi'); assert.equal(dene([gece(1)]), null);
+  assert.match(dene(Array.from({ length: 25 }, (_, i) => gece(24 - i, { saat: 5.2 }))).oneri, /hekim/);
+  for (const x of [{ saat: 6.4 }, {}, { yatis: '01:30' }]) { const a = mebranGece({ profil: {}, saglikVeri: { uyku: [gece(0, x)] } }, [gece(0, x)], null, b), d = gunEkle(b, -1), c = mebranGece({ profil: {}, saglikVeri: { uyku: [gece(1, x)] } }, [gece(1, x)], null, d); assert.notEqual(a.oneri, c.oneri); }
 });

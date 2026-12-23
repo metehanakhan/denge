@@ -5,8 +5,7 @@ import { veri, sil, geriKoy, UYKU_BANDI, UYKU_KISA } from './saglik.js';
 import { sayfaAc, ikon, esc, bildir, tarihYaz } from './ui.js';
 import { gunGrafik, grafikSec, sonGunler, eksen } from './saglikGrafik.js';
 import { geceCizimi, evreSureleri, evreHalka, hipnoGez } from './uykuGrafik.js';
-import { uykuDurumu } from './mebraSaat.js';
-import { kayitModu } from './calc.js';
+import { mebranGece } from './uykuOneri.js';
 import { ASISTAN_ADI } from './asistanAd.js';
 import { simgeGlif } from './simgeler.js';
 import { stil } from './saatEkran.js';
@@ -41,25 +40,17 @@ function geceHtml(l, i, bugun) {
     ${geceCizimi(u, { gez: true })}${evreHtml(u)}
     <div class="uy-dip"><span>${esc(kaynakYaz(u))}</span><button type="button" data-uy-duzelt="${u.t}">Düzelt</button><button type="button" data-uy-sil="${u.t}">Sil</button></div></section>`;
 }
-/** Saf: Mebran'ın köşesi { baslik, oneri, simge, ort } (yalnız bu gecenin kaydıyla). Ortalama kutudakiyle aynı: önceki yedi günde en az dört gece */
-export function mebranGece(s, l, bugun) {
-  const d = uykuDurumu(s, bugun), u = d.son; if (!u) return null;
-  const once = uykuOzeti(l.filter((x) => x !== u && gunFarki(x.t, u.t) <= 7)), o = once?.gece >= 4 ? once : null, eksik = Math.round((UYKU_BANDI.alt - u.saat) * 60);
-  const yat = (erken) => saatNokta(dkOku(o.yatis.replace('.', ':')) - erken);
-  const baslik = d.tur === 'cok' ? 'Her zamankinden uzun uyudun' : d.tur === 'az' ? 'Bu gece az uyudun' : eksik > 0 ? `Hedefine ${dkYaz(eksik)} kaldı` : u.saat > UYKU_BANDI.ust ? 'Uzun bir geceydi' : 'Hedefine ulaştın';
-  if (u.saat > 10) return { baslik, o, simge: 'kalp', oneri: 'Sık sık bu kadar uyuyup yorgun kalkıyorsan hekimine danış' };
-  if (eksik > 0 && kayitModu(s.profil)) return { baslik, o, simge: 'uyku', oneri: 'Fırsat bulursan gün içinde biraz dinlen' };
-  if (!o?.yatis) return { baslik, o, simge: 'uyku', oneri: eksik > 0 ? 'Bu akşam yarım saat erken yatmayı dene' : 'Aynı saatte yatıp kalkmayı sürdür' };
-  return { baslik, o, simge: 'uyku', oneri: eksik > 0 ? `Bu akşam ${yat(Math.min(45, Math.max(15, Math.ceil(eksik / 15) * 15)))} gibi yatmayı dene` : `Bu akşam da ${yat(0)} gibi yatmayı dene` };
-}
 function mebranHtml(s, l, bugun) {
-  const m = mebranGece(s, l, bugun); if (!m) return '';
-  const u = l.find((x) => x.t === bugun), ust = Math.max(10, Math.ceil(u.saat)), y = (x) => `${((x / ust) * 100).toFixed(1)}%`;
+  const u = l.find((x) => x.t === bugun); if (!u) return '';
+  const once = uykuOzeti(l.filter((x) => x !== u && gunFarki(x.t, u.t) <= 7)), o = once?.gece >= 4 ? once : null, m = mebranGece(s, l, o, bugun); // ortalama Sağlık'taki kutuyla aynı
+  const ust = Math.max(10, Math.ceil(u.saat)), y = (x) => `${((x / ust) * 100).toFixed(1)}%`;
   const satir = (ad, x, c = '') => `<div${c}><span>${ad}</span><b>${sureYaz(x)}</b><i><u style="width:${y(x)}"></u></i></div>`;
   return `<section class="uy-mebran"><div class="um-bas"><span class="mbr-kure" aria-hidden="true"><i></i><i></i></span><p><span>${esc(ASISTAN_ADI)}</span><b>${esc(m.baslik)}</b></p></div>
-    <div class="um-ol"><span class="um-hedef" style="left:${y(UYKU_BANDI.alt)}"><em>Hedef ${UYKU_BANDI.alt} sa</em></span>${satir('Bu gece', u.saat)}${m.o ? satir('Ortalaman', m.o.ort, ' class="o"') : ''}</div>
+    <div class="um-ol"><span class="um-hedef" style="left:${y(UYKU_BANDI.alt)}"><em>Hedef ${UYKU_BANDI.alt} sa</em></span>${satir('Bu gece', u.saat)}${o ? satir('Ortalaman', o.ort, ' class="o"') : ''}</div>
     <div class="um-oneri">${simgeGlif(m.simge, 22)}<span>${esc(m.oneri)}</span></div></section>`;
 }
+// Sütunun içi evrelerin payıdır (alttan yukarı derin, hafif, REM); evresi ölçülmeyen gece tek renk
+const evreDolgu = (u) => { const l = evreSureleri(u).filter((x) => 'dhr'.includes(x.k) && x.dk > 0), top = l.reduce((a, x) => a + x.dk, 0); if (!top) return ''; let b = 0; return `linear-gradient(to top, ${['d', 'h', 'r'].map((k) => l.find((x) => x.k === k)).filter(Boolean).map((x) => { const a = b; b += (x.dk / top) * 100; return `var(--ev-${x.k}) ${a.toFixed(1)}% ${b.toFixed(1)}%`; }).join(', ')})`; };
 function donemHtml(l, bugun, n, secili) {
   const tl = sonGunler(bugun, n), m = new Map(l.map((x) => [x.t, x])), d = tl.map((t) => m.get(t)).filter(Boolean), o = uykuOzeti(d);
   const e = eksen(d.map((x) => x.saat), { alt: 0, ust: 9 });
@@ -70,7 +61,7 @@ function donemHtml(l, bugun, n, secili) {
   const ters = (v) => b + a - v, cz = []; for (let x = a; x <= b; x += adim) cz.push(ters(x));
   return `<section class="uy-kutu"><div class="uy-bas"><h3>${o ? `Ortalama ${sureYaz(o.ort)}` : 'Bu dönemde kayıt yok'}</h3><div class="uy-donem" role="group" aria-label="Dönem">${[[7, '7 gece'], [30, '30 gece']].map(([x, ad]) => `<button type="button" data-uy-donem="${x}" aria-pressed="${x === n}">${ad}</button>`).join('')}</div></div>
       ${o && o.gece < n ? `<p class="uy-alt">${o.gece} gecenin kaydı var.</p>` : ''}
-      ${d.length ? gunGrafik({ gunler: tl, bugun, deger: (t) => m.get(t)?.saat ?? null, eks: e, yazE: (v) => (v ? `${v} sa` : ''), yaz: (t) => sureYaz(m.get(t).saat), hedef: { y: UYKU_BANDI.alt, ad: `${UYKU_BANDI.alt} sa` }, secili, ad: `Son ${n} gecenin uyku süresi`, yukseklik: 170 }) : ''}</section>
+      ${d.length ? gunGrafik({ gunler: tl, bugun, deger: (t) => m.get(t)?.saat ?? null, eks: e, yazE: (v) => (v ? `${v} sa` : ''), yaz: (t) => sureYaz(m.get(t).saat), hedef: { y: UYKU_BANDI.alt, ad: `${UYKU_BANDI.alt} sa` }, secili, ad: `Son ${n} gecenin uyku süresi`, yukseklik: 170, dolgu: (t) => evreDolgu(m.get(t)) }) : ''}</section>
     ${duzen.length >= 2 ? `<section class="uy-kutu duzen"><div class="uy-bas"><h3>Yatış ve kalkış</h3></div>${o.yatis ? `<p class="uy-alt">Çoğunlukla ${o.yatis} ile ${o.kalkis} arası${o.oynama >= 45 ? `, yatışın ${dkYaz(o.oynama)} oynuyor` : ''}.</p>` : ''}
       ${gunGrafik({ tur: 'aralik', gunler: tl, bugun, deger: (t) => { const x = m.get(t); if (!x?.yatis || !x.kalkis) return null; const y = yer(x.yatis); return { alt: ters(y + (((dkOku(x.kalkis) - dkOku(x.yatis) + 1440) % 1440) || 1440)), ust: ters(y) }; }, eks: { alt: a, ust: b, cizgi: cz }, yazE: (v) => saatNokta(ters(v) + 1080), yaz: (t) => `${m.get(t).yatis.replace(':', '.')} ile ${m.get(t).kalkis.replace(':', '.')} arası`, secili, ad: 'Yatış ve kalkış saatlerin', yukseklik: 190 })}</section>` : ''}`;
 }
