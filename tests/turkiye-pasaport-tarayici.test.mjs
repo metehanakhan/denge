@@ -24,7 +24,7 @@ test('pasaport: iki yöne çevrilir; ilk, son ve sürgüyle istenen sayfaya gidi
 });
 test('şehirler ekranı resimleriyle açılır, boş kutu görünmez; seçilen şehrin sayfası açılır', { skip: atla, timeout: 90000 }, async () => {
   await ac(); await bas('[data-pasaport]'); await bekle(4000); await bas('.tt-bolum-bas [data-tumu]');
-  const l = await js("const k = document.querySelector('.tt-sehirler'); return [...k.querySelectorAll('.tt-il')].filter((x) => x.getBoundingClientRect().top < innerHeight).map((x) => [x.dataset.il, !!x.querySelector('img.geldi')?.complete, x.firstChild.style.background.includes('gradient')]);");
+  const l = await js("const k = document.querySelector('.tt-sehirler'); return [...k.querySelectorAll('.tt-il')].filter((x) => x.getBoundingClientRect().top < innerHeight).map((x) => [x.dataset.il, !!x.querySelector('canvas.hazir')?.oldu, x.firstChild.style.background.includes('gradient')]);");
   assert.ok(l.length >= 10, `${l.length}`); assert.deepEqual(l.filter((x) => !x[1] || !x[2]), [], 'ilk ekranda resmi hazır olmayan kutu');
   await bekle(700); await js("const a = document.querySelector('[data-ara]'); a.value = 'murat köprü'; a.dispatchEvent(new Event('input', { bubbles: true })); return 1;");
   assert.deepEqual(await js("return [...document.querySelectorAll('.tt-sehirler .tt-il')].filter((x) => !x.hidden).map((x) => x.dataset.il)"), ['49']);

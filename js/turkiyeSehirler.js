@@ -34,7 +34,16 @@ const kart = (il, damgalar, sayfaDa) => {
 const resimYap = (il, kesit) => { const i = new Image(); i.alt = ''; i.draggable = false; i.src = sahneAdresi(durak(il), kesit); i.hazir = i.decode().catch(() => {}).then(() => { i.oldu = true; }); return i; };
 // Şehirler ekranının ilk görünen kutuları: resimleri defter açıkken boş anlarda hazırlanır ve saklanır, ekran resimleriyle açılır
 const ILK = SIRA.slice(0, 14), hazirlar = new Map();
-const hazirKoy = (b) => { const i = hazirlar.get(b.dataset.il); if (!i?.oldu) return false; i.className = 'geldi hazir'; b.firstChild.append(i); return true; };
+const hazirKoy = (b) => { const c = hazirlar.get(b.dataset.il); if (c?.oldu) b.firstChild.append(c); };
+// Çizim ekran boyunda bir tuvale dökülür: ekran açılırken 14 çizim birden boyanmaz, hazır görüntü konur
+const tuvaleDok = (il) => {
+  const i = resimYap(il, 'kart'), c = document.createElement('canvas'); c.className = 'geldi hazir'; hazirlar.set(il, c);
+  return i.hazir.then(() => {
+    if (!i.naturalWidth) return;
+    c.width = Math.round((Math.min(innerWidth, 560) / 2) * Math.min(devicePixelRatio || 1, 3)); c.height = Math.round((c.width * i.naturalHeight) / i.naturalWidth);
+    c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); c.oldu = true;
+  }).catch(() => {});
+};
 /** Defter bir süre durduktan sonra, tarayıcının boş anlarında birer resim hazırlar; bekle() doğruyken (defter hareket ediyor) durur. Döner: durduran işlev */
 export function ilkleriHazirla(bekle) {
   let no = 0, bitti = false, sakin = performance.now();
@@ -44,7 +53,7 @@ export function ilkleriHazirla(bekle) {
     const il = ILK.find((p) => !hazirlar.has(p)); if (il == null) return;
     if (bekle()) sakin = performance.now();
     if (performance.now() - sakin < 900) { no = setTimeout(bir, 150); return; }
-    const i = resimYap(il, 'kart'); hazirlar.set(il, i); i.hazir.then(() => { no = setTimeout(() => bosta(bir), 60); });
+    tuvaleDok(il).then(() => { no = setTimeout(() => bosta(bir), 60); });
   };
   no = setTimeout(bir, 300);
   return () => { bitti = true; clearTimeout(no); };
