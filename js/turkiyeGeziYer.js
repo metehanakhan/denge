@@ -178,7 +178,7 @@ const ILLER = {
   23: { dosya: ['23'], ana: 'Harput Kalesi', kisa: 'Harput Kalesi', yer: [
     ['hazargolu', 'Hazar Gölü', 'gunduz', "Dicle'nin kaynağı göl 22 kilometre, dibinde batık kent var.", ['o', 5, -5]],
     ['harputulucami', 'Harput Ulu Cami', 'safak', "1156'da yapıldı, minaresi 7 derece doğuya yatık.", ['kemer', 3, 4]],
-    ['keban', 'Keban Barajı', 'sis', '210 metre yüksek, 1965-1974 arasında yapıldı.', ['r', 2, -4]],
+    ['keban', 'Keban Barajı', 'sis', '1965-1974 arasında Fırat üzerine kuruldu.', ['r', 2, -4]],
   ], sayfa: [
     ['Elazığ', 'harputulucami', ['23', 'hazargolu', 'harputulucami', 'keban']],
   ] },
