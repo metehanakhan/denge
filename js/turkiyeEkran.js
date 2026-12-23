@@ -141,8 +141,8 @@ async function pasaportAc({ bekleyen = [], onKapat, onYol, rotalara = false } = 
 // Pasaportun içindekileri: uzun defterde istenen sayfaya tek dokunuşla
 function icindekilerAc(liste, n, git) {
   const son = liste[n], satir = liste.map((s, i) => ({ s, i })).filter(({ s }) => !s.no || s.no === 1);
-  const k = kat({ ad: 'Sayfalar', ic: `<div class="tt-kaydir"><div class="tt-alt tt-icindekiler">${satir.map(({ s, i }) => `<button type="button" class="${s.tur}" data-sayfa="${i}"${s.ad === son.ad ? ' aria-current="page"' : ''}><span>${esc(s.ad)}</span>${s.n > 1 ? `<small>${s.n} sayfa</small>` : ''}</button>`).join('')}</div></div>` });
-  k.el.addEventListener('click', (e) => { const b = e.target.closest('[data-sayfa]'); if (b) { git(+b.dataset.sayfa); k.kapat(); } });
+  const k = kat({ ad: `Sayfalar (${liste.length - 1})`, ic: `<div class="tt-kaydir"><div class="tt-alt tt-icindekiler">${satir.map(({ s, i }) => `<button type="button" class="${s.tur}" data-sayfa="${i}"${s.ad === son.ad && s.tur === son.tur ? ' aria-current="page"' : ''}><span>${esc(s.ad)}</span>${i ? `<small>${s.n > 1 ? `${i}-${i + s.n - 1}` : i}</small>` : ''}</button>`).join('')}</div></div>` });
+  k.el.addEventListener('click', (e) => { const b = e.target.closest('[data-sayfa]'); if (b) { k.kapat(); setTimeout(() => git(+b.dataset.sayfa), azHareket() ? 0 : 260); } });
 }
 
 // ---------- Bölgeler

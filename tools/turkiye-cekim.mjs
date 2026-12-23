@@ -29,6 +29,7 @@ const EKRANLAR = [
   { id: 'gezi-varis', veri: TUR(26, { gezi: 2 }), adim: [AC], cek: [[412, 'koyu'], [360, 'koyu']] },
   { id: 'gezi-yer', veri: TUR(26), adim: [AC, tik('[data-sehir]'), tik('[data-yer="japonbahcesi"]')], cek: [[412, 'koyu'], [360, 'acik']] },
   { id: 'gezi-pasaport', veri: TUR(26, { gezi: 1 }), adim: [AC, tik('[data-pasaporta]'), 'await new Promise((r) => setTimeout(r, 3200)); return true;'], cek: [[412, 'koyu'], [412, 'acik'], [360, 'acik']] },
+  { id: 'pasaport-surgu', veri: TUR(268, { ek: COK }), adim: [AC, tik('[data-pasaport]'), `const g = document.querySelector('[data-surgu]'); g.value = 9; g.dispatchEvent(new Event('input', { bubbles: true })); return true;`], cek: [[412, 'koyu'], [412, 'acik'], [360, 'koyu'], [360, 'acik']] },
   { id: 'gezi-icindekiler', veri: TUR(268), adim: [AC, tik('[data-pasaport]'), tik('[data-icindekiler]')], cek: [[412, 'koyu'], [360, 'acik']] },
   { id: 'gezi-bolge', veri: TUR(268), adim: [AC, tik('[data-bolgeler]'), tik('[data-bolge="mar"]')], cek: [[412, 'koyu'], [360, 'acik']] },
   { id: 'giris', veri: 'const { store } = await import("/js/store.js"); store.guncelle((s) => { delete s.turkiye; }); return true;', adim: [AC] },
@@ -72,15 +73,17 @@ for (const e of EKRANLAR.filter((x) => !secili.length || secili.includes(x.id)))
   const tasma = await js(`return [...document.querySelectorAll('.tt-kat:last-of-type *')].filter((x) => !x.closest('svg, .tt-defter-yer, .tt-rotalar') && (x.getBoundingClientRect().right > innerWidth + 1 || (x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).overflowX !== 'visible'))).slice(0, 5).map((x) => x.className || x.tagName)`);
   process.stdout.write(`  ${e.id} ${g} ${tema}${tasma?.length ? ' TAŞMA ' + tasma.join(', ') : ''}\n`);
 }
+// Saati elimize alır: her __adim(ms) çağrısı bir kare ilerletir
+const SAAT = `const P = performance, Z = { t: P.now(), raf: [], zam: [], no: 0 }; window.__z = Z; P.now = () => Z.t;
+    window.requestAnimationFrame = (f) => { Z.raf.push(f); return ++Z.no; };
+    const st = window.setTimeout; window.__st = st; window.setTimeout = (f, ms = 0, ...a) => { Z.zam.push({ s: Z.t + ms, f: () => f(...a), id: ++Z.no }); return Z.no; }; window.clearTimeout = (i) => { Z.zam = Z.zam.filter((x) => x.id !== i); };
+    window.__adim = async (d) => { Z.t += d; for (const x of Z.zam.filter((q) => q.s <= Z.t)) { Z.zam.splice(Z.zam.indexOf(x), 1); x.f(); } const l = Z.raf.splice(0); for (const f of l) f(Z.t); for (const a of document.getAnimations()) { a.__c ??= 0; a.pause(); a.__c += d; const son = a.effect.getComputedTiming().endTime; if (a.__c >= son) a.finish(); else a.currentTime = a.__c; } await new Promise((r) => st(r, 4)); }; return true;`;
 // Hareket: kendi saatimizle kare kare (30 kare/sn); sonra ffmpeg ile birleştirilir
 if (kareler) {
   await boyut(412, 915, 1.5, true);
   await git('/?hazirla#/daha'); await profilYukle(js, 'demo', 'koyu'); await js(TUR(640, { bekleyen: true })); await bekle(300);
   await git('/?kare#/daha'); await bekle(600); await js(AC); await bekle(1500);
-  await js(`const P = performance, Z = { t: P.now(), raf: [], zam: [], no: 0 }; window.__z = Z; P.now = () => Z.t;
-    window.requestAnimationFrame = (f) => { Z.raf.push(f); return ++Z.no; };
-    const st = window.setTimeout; window.__st = st; window.setTimeout = (f, ms = 0, ...a) => { Z.zam.push({ s: Z.t + ms, f: () => f(...a), id: ++Z.no }); return Z.no; }; window.clearTimeout = (i) => { Z.zam = Z.zam.filter((x) => x.id !== i); };
-    window.__adim = async (d) => { Z.t += d; for (const x of Z.zam.filter((q) => q.s <= Z.t)) { Z.zam.splice(Z.zam.indexOf(x), 1); x.f(); } const l = Z.raf.splice(0); for (const f of l) f(Z.t); for (const a of document.getAnimations()) { a.__c ??= 0; a.pause(); a.__c += d; const son = a.effect.getComputedTiming().endTime; if (a.__c >= son) a.finish(); else a.currentTime = a.__c; } await new Promise((r) => st(r, 4)); }; return true;`);
+  await js(SAAT);
   let k = 0;
   const kare = async (adet) => { for (let i = 0; i < adet; i++) { await js('await window.__adim(33.4); return true;'); const { data } = await cdp('Page.captureScreenshot', { format: 'jpeg', quality: 82 }); await writeFile(join(CIKTI, 'kare', `${String(k++).padStart(4, '0')}.jpg`), Buffer.from(data, 'base64')); } };
   await kare(24);
@@ -94,6 +97,28 @@ if (kareler) {
   await surukle(0.94, 0.1, 0.24, 0.4, 24); await kare(20);
   await surukle(0.08, 0.9, 0.7, 0.6, 26); await kare(26);
   console.log(`${k} kare`);
+}
+// Pasaportta gezinme (--gezinme): dokunmatikle iki yöne çevirme, sürgü, ilk ve son sayfa, sayfa seçme → gezinme/*.jpg (30 kare/sn)
+if (arg.includes('--gezinme')) {
+  await mkdir(join(CIKTI, 'gezinme'), { recursive: true });
+  await boyut(412, 915, 1.5, true); await git('/?hazirla#/daha'); await profilYukle(js, 'demo', arg.includes('--acik') ? 'acik' : 'koyu'); await js(TUR(268, { ek: COK })); await bekle(300);
+  await git('/?gezinme#/daha'); await bekle(600); await js(AC); await bekle(1500); await js(tik('[data-pasaport]')); await bekle(1200);
+  await js(`const d = document.createElement('i'); d.id = '__p'; d.style.cssText = 'position:fixed;z-index:9999;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgb(255 255 255/.45);border:2px solid #fff;box-shadow:0 2px 10px rgb(0 0 0/.4);pointer-events:none;opacity:0'; document.body.append(d); return true;`);
+  await js(SAAT);
+  let k = 0; const kare = async (a) => { for (let i = 0; i < a; i++) { await js('await window.__adim(33.4); return true;'); const { data } = await cdp('Page.captureScreenshot', { format: 'jpeg', quality: 80 }); await writeFile(join(CIKTI, 'gezinme', `${String(k++).padStart(4, '0')}.jpg`), Buffer.from(data, 'base64')); } };
+  const parmak = (x, y, o) => js(`const d = document.getElementById('__p'); d.style.opacity = ${o}; d.style.left = '${x}px'; d.style.top = '${y}px'; return true;`), dok = (type, x, y) => cdp('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  const yeri = (s) => js(`const r = [...document.querySelectorAll(${JSON.stringify(s)})].at(-1).getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height };`), sayfa = () => js(`return document.querySelector('[data-ad]').textContent`);
+  const cek = async (r, a, b, ya, yb, ad) => { const X = (o) => r.x + r.w * (a + (b - a) * o), Y = (o) => r.y + r.h * (ya + (yb - ya) * o); await parmak(X(0), Y(0), 1); await dok('touchStart', X(0), Y(0)); for (let i = 1; i <= ad; i++) { const o = i / ad, e = o < 0.5 ? 2 * o * o : 1 - (2 - 2 * o) ** 2 / 2; await dok('touchMove', X(e), Y(e)); await parmak(X(e), Y(e), 1); await kare(1); } await dok('touchEnd'); await parmak(X(1), Y(1), 0); };
+  const bas = async (s) => { const r = await yeri(s), x = r.x + r.w / 2, y = r.y + r.h / 2; await parmak(x, y, 1); await kare(4); await js(tik(s, -1)); await kare(3); await parmak(x, y, 0); };
+  const D = await yeri('.tt-defter'), iz = [await sayfa()], not = async () => iz.push(await sayfa());
+  await kare(12); await cek(D, 0.9, 0.15, 0.7, 0.6, 20); await kare(18); await not();
+  for (let i = 0; i < 2; i++) { await cek(D, 0.88, 0.12, 0.75, 0.62, 16); await kare(17); await not(); }
+  await cek(D, 0.12, 0.9, 0.7, 0.62, 22); await kare(20); await not();
+  const S = await yeri('[data-surgu]'), so = async () => js(`const g = document.querySelector('[data-surgu]'); return (14 + (g.value / g.max) * (g.offsetWidth - 28)) / g.offsetWidth;`);
+  await cek(S, await so(), 0.62, 0.5, 0.5, 40); await kare(30); await not();
+  await bas('[data-son]'); await kare(40); await not(); await bas('[data-ilk]'); await kare(40); await not();
+  await bas('[data-icindekiler]'); await kare(22); await bas('.tt-icindekiler .sehir'); await kare(55); await not();
+  console.log(`gezinme: ${k} kare; sayfalar: ${iz.join(' > ')}`);
 }
 console.log(`${n} görüntü, konsol hatası: ${t.hatalar.length}${t.hatalar.length ? '\n  ' + [...new Set(t.hatalar)].slice(0, 6).join('\n  ') : ''}`);
 await t.kapat();

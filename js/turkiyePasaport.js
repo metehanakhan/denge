@@ -68,15 +68,22 @@ export function sayfaSvg(n, { damgalar = {}, gizli = new Set(), ad = '', toplamK
   const s = liste[n];
   if (!s) return '';
   if (s.tur === 'kapak') return kapakSvg();
-  const alt = (t) => `<text x="${PW / 2}" y="${PH - 15}" text-anchor="middle" font-size="11.500" font-weight="650" fill="#8A6B4C">${esc(t)}</text>`;
+  const alt = (t) => `<text x="${PW / 2}" y="${PH - 15}" text-anchor="middle" font-size="11.500" font-weight="650" fill="#8A6B4C">${esc(t)}</text><text x="${PW - 24}" y="${PH - 15}" text-anchor="end" font-size="11.500" font-weight="700" fill="#8A6B4C">${n}</text>`;
   if (s.tur === 'kimlik') {
     const il = Object.keys(damgalar).filter((k) => IL[k]).length, yer = Object.keys(damgalar).filter((k) => GEZI_YER[k]).length, satir = (y, a, b) => `<text x="36" y="${y}" font-size="12" font-weight="600" fill="#8A6B4C">${a}</text><text x="36" y="${y + 24}" font-size="21" font-weight="700" fill="#3A2118">${esc(b)}</text><path d="M36 ${y + 36}H${PW - 36}" stroke="#C9A77E" stroke-width="1" stroke-dasharray="1.500 3"/>`;
     const kisa = ad.length > 20 ? `${ad.slice(0, 19)}…` : ad;
-    return `<svg viewBox="0 0 ${PW} ${PH}" role="img" aria-label="${esc(`Türkiye Gezi Pasaportu. ${ad ? ad + '. ' : ''}${il} il damgalandı.`)}">${kagit(n)}<text x="36" y="66" class="karsilama" font-size="19" fill="#701628">Türkiye</text><text x="36" y="94" class="karsilama" font-size="19" fill="#701628">Gezi Pasaportu</text>${satir(152, 'Gezgin', kisa || 'Sen')}${satir(228, yer ? 'Damgalanan il ve gezilen yer' : 'Damgalanan il', yer ? `${il} / 81 il, ${yer} yer` : `${il} / 81`)}${satir(304, 'Yürünen yol', `${Math.floor(toplamKm).toLocaleString('tr-TR')} km`)}<g opacity=".14">${ayYildiz(248, 392, 34, '#701628')}</g>${kagitUst(n)}</svg>`;
+    return `<svg viewBox="0 0 ${PW} ${PH}" role="img" aria-label="${esc(`Türkiye Gezi Pasaportu. ${ad ? ad + '. ' : ''}${il} il damgalandı.`)}">${kagit(n)}<text x="36" y="66" class="karsilama" font-size="19" fill="#701628">Türkiye</text><text x="36" y="94" class="karsilama" font-size="19" fill="#701628">Gezi Pasaportu</text>${satir(152, 'Gezgin', kisa || 'Sen')}${satir(228, yer ? 'Damgalanan il ve gezilen yer' : 'Damgalanan il', yer ? `${il} / 81 il, ${yer} yer` : `${il} / 81`)}${satir(304, 'Yürünen yol', `${Math.floor(toplamKm).toLocaleString('tr-TR')} km`)}<g opacity=".14">${ayYildiz(248, 392, 34, '#701628')}</g>${alt('')}${kagitUst(n)}</svg>`;
   }
   const vurulan = s.d.filter((k) => damgalar[k] && !gizli.has(k)), yaz = (k, t) => { const [x, y, o] = damgaYeri(s, k); return `<g transform="translate(${x} ${y}) scale(${o})">${damgaCiz(k, s, t)}</g>`; }, sehir = s.tur === 'sehir';
   const fon = sehir ? `<path transform="translate(170 262) scale(4.300)" d="${GEZI_SIMGE[s.fon] || ''}" fill="#701628" opacity=".055"/><text x="170" y="44" text-anchor="middle" class="karsilama" style="font-size:17px" fill="#701628">${esc(s.ad)}</text><text x="170" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#8A6B4C">${esc(s.n > 1 ? s.tema : 'Gezi yerleri')}</text>` : '';
-  return `<svg viewBox="0 0 ${PW} ${PH}" role="img" aria-label="${esc(`${sehir ? `${s.ad}, ${s.tema}` : s.ad}. Damgalı: ${vurulan.map((k) => yerAdi(k, s)).join(', ') || 'yok'}. Bekleyen: ${s.d.filter((k) => !vurulan.includes(k)).map((k) => yerAdi(k, s)).join(', ') || 'yok'}.`)}">${kagit(n)}${fon}<g opacity=".42">${s.d.filter((k) => !vurulan.includes(k)).map((k) => yaz(k, '')).join('')}</g><g class="tt-damgali">${vurulan.map((k) => yaz(k, tarihYazisi(damgalar[k]))).join('')}</g>${alt(sehir ? (s.n > 1 ? `${s.ad} ${s.no}/${s.n}` : s.ad) : s.n > 1 ? `${s.ad} ${s.no}` : s.ad)}${kagitUst(n)}</svg>`;
+  return `<svg viewBox="0 0 ${PW} ${PH}" role="img" aria-label="${esc(`${sehir ? `${s.ad}, ${s.tema}` : s.ad}. Damgalı: ${vurulan.map((k) => yerAdi(k, s)).join(', ') || 'yok'}. Bekleyen: ${s.d.filter((k) => !vurulan.includes(k)).map((k) => yerAdi(k, s)).join(', ') || 'yok'}.`)}">${kagit(n)}${fon}<g opacity=".42">${s.d.filter((k) => !vurulan.includes(k)).map((k) => yaz(k, '')).join('')}</g><g class="tt-damgali">${vurulan.map((k) => yaz(k, tarihYazisi(damgalar[k]))).join('')}</g>${alt(sehir ? '' : s.ad)}${kagitUst(n)}</svg>`;
+}
+// Sürgü: her bölümün kendi rengi, haritadaki bölge renkleriyle aynı
+const BOLGE_RENK = { mar: '#FF6B4C', kar: '#22B877', ic: '#F5A623', ege: '#3E9DEB', akd: '#E85BA6', dog: '#8A74F5', gun: '#1FB0B4' };
+function seritRengi(l) {
+  const d = []; let i = 0;
+  while (i < l.length) { let j = i; while (j < l.length && l[j].b === l[i].b) j++; const y = (x) => `${((x / l.length) * 100).toFixed(2)}%`; d.push(`${BOLGE_RENK[l[i].b] || '#A5324A'} ${y(i)} ${y(j)}`); i = j; }
+  return `linear-gradient(90deg,${d.join(',')})`;
 }
 const DOKU = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><filter id="n" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".55" numOctaves="2" seed="7" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -7 4.9"/></filter><rect width="180" height="180" filter="url(#n)"/></svg>')}")`;
 
@@ -89,12 +96,20 @@ export function defterKur(yer, { damgalar = {}, bekleyen = [], ad = '', toplamKm
   let n = baslangic ?? (bekleyen.length ? Math.max(1, damgaSayfasi(bekleyen[0], liste)) : 0), hareket = null, kapandi = false;
   yer.style.setProperty('--tt-doku', DOKU);
   yer.innerHTML = `<div class="tt-defter" tabindex="0" role="group" aria-roledescription="defter" aria-label="Türkiye Gezi Pasaportu"><div class="tt-defter-arka"></div><div class="tt-defter-yapraklar"></div><div class="tt-sf" data-alt></div><div class="tt-golge-yer"><div class="tt-golge-serit" data-golge hidden></div></div><div class="tt-kes" data-kes hidden><div class="tt-sf" data-ust></div></div><div class="tt-kiv" data-kiv hidden><div class="tt-sf tt-arka-yuz" data-arka><div class="tt-kiv-isik" data-isik></div></div></div><div class="tt-sf tt-kapak" data-kapak hidden></div></div>
-    <div class="tt-pager"><button type="button" class="tt-dg" data-geri aria-label="Önceki sayfa">${ikon('sol')}</button><button type="button" class="tt-sayfa-adi" data-icindekiler><span data-ad aria-live="polite"></span></button><button type="button" class="tt-dg" data-ileri aria-label="Sonraki sayfa">${ikon('sag')}</button></div>`;
+    <div class="tt-pager"><button type="button" class="tt-dg" data-geri aria-label="Önceki sayfa">${ikon('sol')}</button><button type="button" class="tt-sayfa-adi" data-icindekiler><b data-ad></b><small data-bolum></small></button><button type="button" class="tt-dg" data-ileri aria-label="Sonraki sayfa">${ikon('sag')}</button></div>
+    <div class="tt-surgu"><button type="button" data-ilk>İlk</button><input type="range" min="0" max="${son}" step="1" aria-label="Sayfa" data-surgu style="--renk:${seritRengi(liste)}"><button type="button" data-son>Son</button></div><span class="gizli-metin" aria-live="polite" data-oku></span>`;
   const $ = (s) => yer.querySelector(s), kutu = $('.tt-defter'), alt = $('[data-alt]'), ust = $('[data-ust]'), kes = $('[data-kes]'), kiv = $('[data-kiv]'), arka = $('[data-arka]'), isik = $('[data-isik]'), golge = $('[data-golge]'), kapak = $('[data-kapak]');
   const svg = (i) => sayfaSvg(i, { damgalar, gizli, ad, toplamKm, liste });
   const olcu = () => { const r = kutu.getBoundingClientRect(); return { W: kutu.offsetWidth, H: kutu.offsetHeight, r }; };
   const B = 1600;
-  const adYaz = () => { const s = liste[n]; $('[data-ad]').innerHTML = s.no ? `${esc(s.ad)}${s.n > 1 ? ` <small>${s.no}/${s.n}</small>` : ''}` : esc(s.ad); $('[data-geri]').disabled = n === 0; $('[data-ileri]').disabled = n === son; degisti(n); };
+  // Kapak sayılmaz: "7 / 24" kitabın kendi sayfa numarasıdır. Bölüm adı sayfada yazar; altta yalnız sürgü çekilirken görünür.
+  const bolumAdi = (i) => (liste[i].tema && liste[i].n > 1 ? `${liste[i].ad}, ${liste[i].tema}` : liste[i].ad);
+  const adYaz = () => {
+    $('[data-ad]').innerHTML = n ? `${n}<i> / ${son}</i>` : `Kapak<i>, ${son} sayfa</i>`; $('[data-bolum]').textContent = bolumAdi(n);
+    $('[data-icindekiler]').setAttribute('aria-label', `${n ? `Sayfa ${n} / ${son}, ${bolumAdi(n)}` : `Kapak, ${son} sayfa`}. Sayfa seç`); $('[data-oku]').textContent = n ? `Sayfa ${n} / ${son}, ${bolumAdi(n)}` : 'Kapak';
+    const g = $('[data-surgu]'); g.value = n; g.setAttribute('aria-valuetext', n ? `Sayfa ${n}, ${bolumAdi(n)}` : 'Kapak');
+    $('[data-geri]').disabled = $('[data-ilk]').disabled = n === 0; $('[data-ileri]').disabled = $('[data-son]').disabled = n === son; degisti(n);
+  };
   function dur() { // kıvrım yok: tek sayfa
     alt.innerHTML = svg(n); alt.classList.toggle('tt-kapak', n === 0);
     for (const e of [kes, kiv, golge, kapak]) e.hidden = true;
@@ -116,9 +131,9 @@ export function defterKur(yer, { damgalar = {}, bekleyen = [], ad = '', toplamKm
     golge.style.opacity = Math.min(1, dx / 60) * Math.max(0.15, Math.min(1, (px + W) / (W * 0.9)));
   }
   function kapakCevir(o) { const a = -178 * o; kapak.style.transform = `rotateY(${a}deg)`; kapak.style.opacity = o > 0.49 ? 0 : 1; golge.style.opacity = 0; }
-  // yon: +1 ileri (sayfa n kalkar, altında n+1), -1 geri (sayfa n-1 soldan gelir, altında n)
-  function hazirla(yon) {
-    const ustNo = yon > 0 ? n : n - 1, altNo = yon > 0 ? n + 1 : n, kapakMi = ustNo === 0;
+  // yon: +1 ileri (sayfa n kalkar, altında hedef), -1 geri (hedef sayfa soldan gelir, altında n)
+  function hazirla(yon, hedef = n + yon) {
+    const ustNo = yon > 0 ? n : hedef, altNo = yon > 0 ? hedef : n, kapakMi = ustNo === 0;
     alt.innerHTML = svg(altNo); alt.classList.toggle('tt-kapak', altNo === 0);
     if (kapakMi) { kapak.innerHTML = svg(0); kapak.hidden = false; kapakCevir(yon > 0 ? 0 : 1); }
     else { ust.innerHTML = svg(ustNo); kes.hidden = kiv.hidden = golge.hidden = false; }
@@ -128,26 +143,35 @@ export function defterKur(yer, { damgalar = {}, bekleyen = [], ad = '', toplamKm
   function akit(bas, hedef, sure, ciz) {
     return new Promise((ok) => {
       const t0 = performance.now(); clearTimeout(hareket?.id);
-      const adim = (t) => { if (kapandi) return ok(); const o = Math.min(1, (t - t0) / sure), e = egri(o); ciz(bas + (hedef - bas) * e, e); if (o < 1) requestAnimationFrame(adim); else ok(); };
+      const adim = (t) => { if (kapandi) return ok(); const o = atla ? 1 : Math.min(1, (t - t0) / sure), e = egri(o); ciz(bas + (hedef - bas) * e, e); if (o < 1) requestAnimationFrame(adim); else ok(); };
       requestAnimationFrame(adim);
     });
   }
-  let mesgul = false;
-  async function cevir(yon) {
-    if (mesgul || kapandi || (yon > 0 ? n >= son : n <= 0)) return;
-    mesgul = true;
-    if (sakin) { n += yon; dur(); mesgul = false; return; }
-    const { W, H } = olcu(), kp = hazirla(yon), y0 = H * 0.86;
-    if (kp) await akit(yon > 0 ? 0 : 1, yon > 0 ? 1 : 0, 620, kapakCevir);
-    else { const f = (px, e) => kivir(px, y0 - Math.sin(Math.min(1, (W - px) / (2 * W)) * Math.PI) * H * 0.16, y0, W, H); f(yon > 0 ? W - 1 : -W); await akit(yon > 0 ? W : -W, yon > 0 ? -W : W, 620, f); }
+  let mesgul = false, atla = false; // atla: yaprak dönerken yeni dokunuş gelirse dönüş hemen biter, hızlı çeviren beklemez
+  async function cevir(yon, hedef = n + yon, sure = 620) {
+    if (mesgul || kapandi || hedef < 0 || hedef > son || hedef === n) return;
+    mesgul = true; atla = false;
+    if (sakin) { n = hedef; dur(); mesgul = false; return; }
+    const { W, H } = olcu(), kp = hazirla(yon, hedef), y0 = H * 0.86;
+    if (kp) await akit(yon > 0 ? 0 : 1, yon > 0 ? 1 : 0, sure, kapakCevir);
+    else { const f = (px, e) => kivir(px, y0 - Math.sin(Math.min(1, (W - px) / (2 * W)) * Math.PI) * H * 0.16, y0, W, H); f(yon > 0 ? W - 1 : -W); await akit(yon > 0 ? W : -W, yon > 0 ? -W : W, sure, f); }
     if (kapandi) return;
-    n += yon; dur(); titret(8); mesgul = false;
+    n = hedef; dur(); titret(8); mesgul = false;
   }
-  // Parmakla
+  // Uzak sayfaya: yapraklar arka arkaya döner (en çok üç yaprak), son yaprak istenen sayfada durur
+  async function git(i) {
+    const hedef = Math.max(0, Math.min(son, i)), fark = hedef - n, yon = Math.sign(fark);
+    if (!fark || mesgul || vuruyor || kapandi) return;
+    if (Math.abs(fark) > 2 && !sakin) { const bas = n; for (const o of [0.34, 0.67]) { await cevir(yon, bas + yon * Math.max(1, Math.round(Math.abs(fark) * o)), 230); if (n === hedef || kapandi) return; } }
+    await cevir(yon, hedef, Math.abs(fark) > 2 ? 420 : 620);
+  }
+  // Parmakla: sağdan sola ileri, soldan sağa geri
   let sur = null;
   const ekranYeri = (e) => { const { r, W, H } = olcu(); return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H, W, H }; };
-  kutu.addEventListener('pointerdown', (e) => { if (mesgul || e.button > 0 || vuruyor) return; const q = ekranYeri(e); sur = { ...q, x0: q.x, y0: q.y, yon: 0, t: performance.now(), id: e.pointerId }; });
+  let sirada = null;
+  kutu.addEventListener('pointerdown', (e) => { if (e.button > 0 || vuruyor) return; const q = ekranYeri(e), d = { ...q, x0: q.x, y0: q.y, yon: 0, t: performance.now(), id: e.pointerId }; if (mesgul) { atla = true; sirada = d; } else sur = d; });
   kutu.addEventListener('pointermove', (e) => {
+    if (!sur && sirada && !mesgul) { sur = sirada; sirada = null; }
     if (!sur || e.pointerId !== sur.id) return;
     const q = ekranYeri(e), dx = q.x - sur.x0, dy = q.y - sur.y0;
     if (!sur.yon) {
@@ -165,12 +189,13 @@ export function defterKur(yer, { damgalar = {}, bekleyen = [], ad = '', toplamKm
     else { sur.px = yon > 0 ? W - 1 - sur.o * W * 1.72 : -W + sur.o * W * 1.86; sur.py = sur.y0 + dy * 0.9; kivir(sur.px, sur.py, Math.max(H * 0.12, Math.min(H * 0.9, sur.y0)), W, H); }
   });
   const birak = async (e) => {
+    if (sirada?.id === e.pointerId) { if (!sur && !mesgul) sur = sirada; sirada = null; }
     if (!sur || e.pointerId !== sur.id) return;
     const s = sur; sur = null;
     if (!s.yon) { if (e.type === 'pointerup' && performance.now() - s.t < 350) { if (s.x > s.W * 0.66) cevir(1); else if (s.x < s.W * 0.34) cevir(-1); } return; }
     if (sakin) { n += s.yon; dur(); return; }
     const hizli = performance.now() - s.t < 260 && Math.abs(s.dx) > 34, tamam = e.type === 'pointerup' && (hizli || s.o > 0.36);
-    mesgul = true;
+    mesgul = true; atla = false;
     if (s.kapak) { const b = s.yon > 0 ? s.o * 0.9 : 1 - s.o * 0.9, h = (s.yon > 0) === tamam ? 1 : 0; await akit(b, h, 380, kapakCevir); }
     else { const { W, H } = s, y0 = Math.max(H * 0.12, Math.min(H * 0.9, s.y0)), h = (s.yon > 0) === tamam ? -W : W; await akit(s.px, h, tamam ? 420 : 360, (px, e2) => kivir(px, s.py + (y0 - s.py) * e2, y0, W, H)); }
     if (kapandi) return;
@@ -182,6 +207,11 @@ export function defterKur(yer, { damgalar = {}, bekleyen = [], ad = '', toplamKm
   $('[data-geri]').addEventListener('click', () => { if (!vuruyor) cevir(-1); });
   $('[data-ileri]').addEventListener('click', () => { if (!vuruyor) cevir(1); });
   $('[data-icindekiler]').addEventListener('click', () => { if (!vuruyor && !mesgul) icindekiler?.(liste, n); });
+  $('[data-ilk]').addEventListener('click', () => git(0)); $('[data-son]').addEventListener('click', () => git(son));
+  // Sürgü: parmak kaydıkça sayfalar hemen değişir (kare başına en çok bir çizim)
+  const surgu = $('[data-surgu]'); let kare = 0;
+  surgu.addEventListener('input', () => { if (vuruyor || mesgul) { surgu.value = n; return; } yer.classList.add('tt-suruluyor'); if (!kare) kare = requestAnimationFrame(() => { kare = 0; if (kapandi || mesgul || +surgu.value === n) return; n = +surgu.value; dur(); titret(4); }); });
+  for (const o of ['change', 'pointerup', 'blur']) surgu.addEventListener(o, () => setTimeout(() => yer.classList.remove('tt-suruluyor'), 700));
 
   // Damgalar kendiliğinden vurulur: sayfa açılır, damga iner, mürekkep halkası, hafif sarsıntı ve titreşim
   const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -217,6 +247,6 @@ export function defterKur(yer, { damgalar = {}, bekleyen = [], ad = '', toplamKm
     if (!kapandi) bitti();
   }
   dur(); vur();
-  return { cevir, git: (i) => { n = Math.max(0, Math.min(son, i)); dur(); }, sayfa: () => n, mesgul: () => mesgul || vuruyor, kapat: () => { kapandi = true; } };
+  return { cevir, git, sayfa: () => n, mesgul: () => mesgul || vuruyor, kapat: () => { kapandi = true; } };
 }
 export const ekDurak = EK;

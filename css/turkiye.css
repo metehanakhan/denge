@@ -133,8 +133,18 @@
 .tt-golge-yer { position: absolute; inset: 0; border-radius: 4px 14px 14px 4px; overflow: hidden; pointer-events: none; }
 .tt-golge-serit { position: absolute; left: 0; top: -800px; width: 74px; height: 2400px; transform-origin: 0 800px; background: linear-gradient(90deg, rgb(40 20 10 / .46), rgb(40 20 10 / .14) 42%, transparent); pointer-events: none; }
 .tt-kapak { background: #6E1526; transform-origin: 0 50%; backface-visibility: hidden; will-change: transform; border-radius: 6px 16px 16px 6px; }
-.tt-pager { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; width: min(86vw, 344px); margin: 8px auto 0; text-align: center; font-weight: 650; color: var(--metin-guclu); } .tt-pager small { font-weight: 550; color: var(--metin-2); }
-.tt-pager .tt-dg:disabled { opacity: .3; }
+.tt-pager { display: grid; grid-template-columns: 48px minmax(0, 1fr) 48px; align-items: center; gap: 10px; width: min(86vw, 344px); margin: 16px auto 0; text-align: center; color: var(--metin-guclu); }
+.tt-pager .tt-dg { width: 48px; height: 48px; } .tt-pager .tt-dg:disabled, .tt-surgu button:disabled { opacity: .32; }
+.tt-sayfa-adi { position: relative; justify-self: center; min-width: 9.5rem; max-width: 100%; min-height: 48px; padding: 6px 20px; border: 0; border-radius: 24px; background: var(--tt-dugme); color: inherit; font: inherit; }
+.tt-sayfa-adi b { display: block; font-size: 1.3125rem; font-weight: 750; line-height: 1.2; font-variant-numeric: tabular-nums; } .tt-sayfa-adi i { font-style: normal; font-size: 1rem; font-weight: 600; color: var(--metin-2); }
+.tt-sayfa-adi small { position: absolute; z-index: 3; left: 50%; bottom: calc(100% + 14px); padding: 9px 16px; border-radius: 18px; background: #701628; color: #fff; font-size: 1rem; font-weight: 700; white-space: nowrap; max-width: 82vw; overflow: hidden; text-overflow: ellipsis; opacity: 0; transform: translate(-50%, 6px); transition: opacity .16s, transform .16s; pointer-events: none; }
+.tt-suruluyor .tt-sayfa-adi small { opacity: 1; transform: translate(-50%, 0); }
+.tt-surgu { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px; width: min(90vw, 360px); margin: 6px auto 0; }
+.tt-surgu button { min-width: 48px; min-height: 44px; padding: 0 8px; border: 0; border-radius: 14px; background: none; color: var(--metin-guclu); font: inherit; font-size: 1rem; font-weight: 700; }
+.tt-surgu input { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 0; background: none; touch-action: none; }
+.tt-surgu input::-webkit-slider-runnable-track { height: 8px; border-radius: 9px; background: var(--renk); } .tt-surgu input::-moz-range-track { height: 8px; border-radius: 9px; background: var(--renk); }
+.tt-surgu input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -10px; border: 4px solid #fff; border-radius: 50%; background: #701628; box-shadow: 0 2px 8px rgb(0 0 0 / .35); } .tt-surgu input::-moz-range-thumb { width: 20px; height: 20px; border: 4px solid #fff; border-radius: 50%; background: #701628; box-shadow: 0 2px 8px rgb(0 0 0 / .35); }
+.tt-surgu input:focus-visible { outline: 3px solid var(--nane); outline-offset: -4px; border-radius: 14px; }
 .tt-damga:not(.bos) { opacity: .93; }
 .tt-damgali { -webkit-mask-image: var(--tt-doku); mask-image: var(--tt-doku); -webkit-mask-size: 180px 180px; mask-size: 180px 180px; }
 .tt-vur { position: absolute; z-index: 5; pointer-events: none; transform-origin: 50% 50%; animation: ttVur .46s cubic-bezier(.5, 0, .9, .5) both; }
@@ -164,7 +174,6 @@
 .tt-yer:active, .tt-gezi-kutu:active { transform: scale(.985); }
 .tt-iller li:has(> button) { padding: 0; } .tt-iller li > button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 6px 12px 6px 8px; border: 0; border-radius: 16px; background: none; color: inherit; font: inherit; text-align: left; }
 .tt-iller li > button > span:last-child { min-width: 0; line-height: 1.2; } .tt-iller li small { display: block; font-size: .8125rem; font-weight: 600; color: var(--metin-2); }
-.tt-sayfa-adi { min-width: 0; min-height: 44px; padding: 4px 8px; border: 0; border-radius: 14px; background: none; color: inherit; font: inherit; font-weight: 650; }
 .tt-icindekiler { gap: 8px; margin-top: 10px; } .tt-icindekiler button { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 18px; border: 0; border-radius: 16px; background: var(--tt-kutu); color: var(--metin-guclu); font: inherit; font-weight: 650; text-align: left; }
 .tt-icindekiler .sehir { margin-left: 20px; } .tt-icindekiler small { font-size: .875rem; font-weight: 550; color: var(--metin-2); white-space: nowrap; } .tt-icindekiler [aria-current] { box-shadow: inset 0 0 0 2px var(--nane); }
 @media (max-height: 700px) { .tt-harita { height: 50vh; height: 50dvh; } .tt-etap { height: 146px; } .tt-varis-yazi .tt-dugme { margin-top: 12px; } }

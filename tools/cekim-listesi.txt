@@ -1,2 +1,3 @@
 # GitHub'daki "Denetim" iş akışının çekim adımı bu komutları sırayla koşar (satır başına bir komut)
-node tools/turkiye-cekim.mjs gezi-yol gezi-sehir gezi-sehir-orta gezi-varis gezi-yer gezi-pasaport gezi-icindekiler gezi-bolge yol pasaport-kimlik bolge
+node tools/turkiye-cekim.mjs gezi-yol gezi-sehir gezi-sehir-orta gezi-varis gezi-yer gezi-pasaport gezi-icindekiler gezi-bolge pasaport-surgu pasaport-kapak pasaport-kimlik pasaport-sayfa bolge
+node tools/turkiye-cekim.mjs yok --gezinme
