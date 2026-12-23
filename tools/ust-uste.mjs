@@ -24,6 +24,9 @@ export const OLC = `return (() => {
   const gor = (e) => { for (let a = e; a && a !== document.documentElement; a = a.parentElement) { const s = getComputedStyle(a); if (s.visibility === 'hidden' || s.display === 'none' || +s.opacity < .15) return false; } return true; };
   const kirp = (e, r) => { let k = { l: r.left, t: r.top, r: r.right, b: r.bottom }; for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const s = getComputedStyle(a); if (s.overflowX === 'visible' && s.overflowY === 'visible') continue; const q = a.getBoundingClientRect(); k = { l: Math.max(k.l, q.left), t: Math.max(k.t, q.top), r: Math.min(k.r, q.right), b: Math.min(k.b, q.bottom) }; } return k; };
   const sabit = (e) => { for (let a = e; a && a !== document.body; a = a.parentElement) { const p = getComputedStyle(a).position; if (p === 'fixed' || p === 'sticky') return a; } return null; };
+  // İkisi de o noktada gerçekten görünüyor mu: aralarında dolu zeminli başka bir katman yoksa
+  const dolu = (e) => { const m = /rgba?\\(([^)]+)\\)/.exec(getComputedStyle(e).backgroundColor)?.[1].split(/[ ,/]+/).map(Number); return m && (m.length < 4 || m[3] > .85); };
+  const birlikte = (a, b, x, y) => { const s = document.elementsFromPoint(x, y), i = s.findIndex((e) => e === a || a.contains(e)), j = s.findIndex((e) => e === b || b.contains(e)); if (i < 0 || j < 0) return false; const [u, d, alt] = i < j ? [i, j, b] : [j, i, a]; return !s.slice(u, d).some((e) => dolu(e) && !e.contains(alt)); };
   const DISI = '.gizli-metin, .sr-only, .alt-menu, .yan-menu, .mb-top, .mb-top-dugme, .bildirim, script, style';
   const l = [];
   const y = document.createTreeWalker(kok, NodeFilter.SHOW_TEXT);
@@ -41,7 +44,7 @@ export const OLC = `return (() => {
   for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) {
     const a = l[i], b = l[j]; if (a.e === b.e || a.s !== b.s || (a.tur === 'simge' && b.tur === 'simge') || a.e.contains(b.e) || b.e.contains(a.e)) continue;
     const x = Math.min(a.r, b.r) - Math.max(a.l, b.l), z = Math.min(a.b, b.b) - Math.max(a.t, b.t);
-    if (x > 4 && z > 4) sorun.push({ tur: 'ust-uste', ayrinti: '"' + a.ad + '" ile "' + b.ad + '" ' + Math.round(x) + 'x' + Math.round(z) + ' @' + Math.round(a.t) });
+    if (x > 4 && z > 4 && birlikte(a.e, b.e, (Math.max(a.l, b.l) + Math.min(a.r, b.r)) / 2, (Math.max(a.t, b.t) + Math.min(a.b, b.b)) / 2)) sorun.push({ tur: 'ust-uste', ayrinti: '"' + a.ad + '" ile "' + b.ad + '" ' + Math.round(x) + 'x' + Math.round(z) + ' @' + Math.round(a.t) });
   }
   const bar = document.querySelector('.alt-menu');
   if (kok === document.body && bar && getComputedStyle(bar).display !== 'none') {

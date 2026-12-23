@@ -38,19 +38,23 @@ const L = [
   ['soru', { saat: 9, kod: AC + "document.querySelector('[data-kutu=kahvalti]').click(); await W(9000);" }],
 ];
 const sec = process.argv.slice(2);
+// Üç tarayıcı yan yana: her biri listenin üçte birini çeker
+const secili = L.filter(([ad]) => !sec.length || sec.includes(ad));
+await Promise.all([0, 1, 2].map((p) => cek(secili.filter((_, i) => i % 3 === p))));
+async function cek(liste) {
+if (!liste.length) return;
 const t = await tarayiciAc({ genislik: 394, yukseklik: 875, olcek: 2 });
 const { js, git, boyut, goruntu, cdp, kapat } = t;
 let betik = null, n = 0;
-for (const [ad, o] of L) {
-  if (sec.length && !sec.includes(ad)) continue;
+for (const [ad, o] of liste) {
   try {
     if (betik) await cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier: betik });
     betik = (await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `(() => { const G = Date, fark = new G(2026, 11, 23, ${o.saat}, 5, 0).getTime() - G.now(); class S extends G { constructor(...a) { if (a.length) super(...a); else super(G.now() + fark); } static now() { return G.now() + fark; } } globalThis.Date = S;
       document.addEventListener('DOMContentLoaded', () => { const k = document.documentElement.style; k.setProperty('--yedek-ust', '45px'); k.setProperty('--yedek-alt', '20px'); ${o.yazi ? `k.fontSize = '${o.yazi}%';` : ''} }); })();` })).identifier;
     await boyut(o.g || 394, o.y || 875, 2, true);
     await git(`/?h=${++n}#/daha`); await profilYukle(js, 'demo', o.tema || 'koyu');
-    await js(`const { store, anahtar, gun } = await import('/js/store.js'); const Y = await import('/js/turkiyeRota.js'); store.guncelle((s) => { const a = anahtar(); const g = gun(a);
-      s.mebra = { ${o.ilk ? '' : "ilk: '2026-12-01',"} kutlanan: {} }; s.rozetler = ${o.rozet ? "{ 'adim-yuzbin': a }" : '{}'};
+    await js(`const { store, anahtar, gun } = await import('/js/store.js'); const Y = await import('/js/turkiyeRota.js'); const R = await import('/js/rozet.js'); store.guncelle((s) => { const a = anahtar(); const g = gun(a);
+      s.mebra = { ${o.ilk ? '' : "ilk: '2026-12-01',"} kutlanan: {} }; s.rozetler = Object.fromEntries(R.ROZETLER.map((r) => [r.id, '2026-11-01'])); ${o.rozet ? "s.rozetler['adim-yuzbin'] = a;" : ''}
       if (!${!!o.dolu}) { g.ogun = { kahvalti: [], ogle: [], aksam: [], ara: [] }; g.su = 0; g.tamam = false; }
       ${o.tur ? "const bas = Object.keys(s.gunler).sort()[0]; s.turkiye = { bas, yollar: [{ id: Y.YOLLAR[0].id, t: bas, km: 0 }], damga: {}, bekleyen: [] }; Y.varislariIsle(s, a); s.turkiye.bekleyen = [];" : ''} ${o.ruh ? "g.ruh = { d: 'iyi', saat: 20 };" : ''} s.tanitim = true; });
       if (!${!!o.rozet}) { const A = await import('/js/mebraAnlar.js'); store.guncelle((s) => { const k = {}; for (const x of A.kutlamaAdaylari(s, anahtar())) for (const id of [x.id, ...(x.kapsar || [])]) k[id] = { m: anahtar(), t: anahtar() }; s.mebra.kutlanan = k; }); }
@@ -63,3 +67,4 @@ for (const [ad, o] of L) {
 }
 if (t.hatalar.length) console.log('Konsol hatası:', [...new Set(t.hatalar)].slice(0, 8).join(' | '));
 await kapat();
+}
