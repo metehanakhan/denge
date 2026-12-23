@@ -1,0 +1,35 @@
+{
+ "yenilik-simdi": {
+  "kelime": 39,
+  "boy": 640,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 2,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "yenilik-dolu": {
+  "kelime": 38,
+  "boy": 640,
+  "gorunen": 640,
+  "tasma": false,
+  "dugme": 2,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ },
+ "yenilik-hakkinda": {
+  "kelime": 143,
+  "boy": 861,
+  "gorunen": 515,
+  "tasma": false,
+  "dugme": 4,
+  "kucuk": [],
+  "yazi": [],
+  "kontrast": [],
+  "kesik": []
+ }
+}
