@@ -166,7 +166,7 @@
 :root[data-tema="acik"] .tt-kat.tt-sehirler { --tt-zemin: linear-gradient(180deg, #F3C9A8 0, #F7E3CF 42%, #EFF3F1 78%); }
 .tt-bolum-bas { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-inline: 6px; } .tt-bolum-bas .tt-ara { padding: 0; }
 .tt-bolum-bas button { min-height: 44px; margin: -8px -10px -8px 0; padding: 0 10px; border: 0; border-radius: 14px; background: none; color: var(--metin-2); font: inherit; font-size: .9375rem; font-weight: 700; } .tt-bolum-bas small { font-size: .875rem; font-weight: 550; color: var(--metin-2); }
-.tt-serit-yer { position: relative; display: flex; gap: 10px; margin-inline: -16px; padding: 4px 16px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; } .tt-serit-yer::-webkit-scrollbar { display: none; }
+.tt-serit-yer { min-height: 140px; opacity: 0; transition: opacity .2s; position: relative; display: flex; gap: 10px; margin-inline: -16px; padding: 4px 16px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; } .tt-serit-yer.geldi { opacity: 1; } .tt-serit-yer::-webkit-scrollbar { display: none; }
 .tt-il { position: relative; flex: none; display: block; padding: 0; border: 0; border-radius: 20px; overflow: hidden; text-align: left; color: #fff; background: #1A1440; font: inherit; }
 .tt-serit-yer .tt-il { width: 116px; height: 132px; }
 .tt-il img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .2s; } .tt-il img.geldi { opacity: 1; } .tt-il.kapali img.geldi { opacity: .42; }
