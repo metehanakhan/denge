@@ -1,5 +1,5 @@
 // Bugün: kahraman rakam + mezura (kalori, protein), su bardakları, öğün satırları, koç kartları, kilo, hareket.
-import { simgeKutusu } from '../simgeler.js';
+import { simgeKutusu, simgeGlif } from '../simgeler.js';
 import { store, anahtar, OGUNLER, gunOku, gunFarki } from '../store.js';
 import { SAYAC, sayacDegeri, sebzeMeyve, adimHedefi, adimKaynagi, eskiEsitleme, esnekFark, kiloKoridoru } from '../calc.js';
 import { plan, hareketEki, gunHedefi, gunToplam, ogunToplam, suHedefi, trend, haftalikHiz, adimKcal, seriDurumu } from '../calc.js';
@@ -9,7 +9,7 @@ import { YETERLILIK, tamamlanmis, kontrolSecimi, kontrolKarari } from '../calc.j
 import { planGunu } from '../calc.js'; // Sıra 6: Bugünün planı satırı
 import { aksamAyrilan } from '../calc.js'; // Y6: "+" menüsünde dışarıda yemek seçilince göstergenin altında tek satır
 import { ortak } from '../ortak.js';
-import { ikon, esc, sayi, ondalik, iki, isaretli, mezura, mezuraTitresim, bildir, halkaSvg, sayfaAc, gunKisa, ondalikSabit } from '../ui.js';
+import { ikon, esc, sayi, ondalik, iki, isaretli, mezura, mezuraTitresim, bildir, halkaSvg, sayfaAc, gunKisa, ondalikSabit, renkStili } from '../ui.js';
 import { miniBolge, tartiNoktalari, kiloMetinleri, kiloCipi, grafikYerlestir } from '../charts.js';
 import { kiloOzeti } from '../calc.js';
 import { tartiAc, hareketAc, adimAc, suEkle, suAyarAc, yedekAl, yedekGecikmesi, YEDEK_ERTELE } from '../sayfalar.js';
@@ -411,9 +411,9 @@ export function render(kok) {
     <section class="kart genis unutulan-kart">
       <div class="kart-bas">${simgeKutusu('takvimOnay', 32)}<h2>Dünü hatırlıyor musun?</h2></div>
       <p class="ikincil">Tahmin bile boş günden iyidir.</p>
-      <div class="secenekler" style="margin-top:var(--b-3)">
-        ${sablonlar().length ? `<button class="secenek" data-dun="sablon">${ikon('yildiz')}<div><b>Şablonlardan doldur</b><span>${sablonlar().length} şablonun var</span></div></button>` : ''}
-        <button class="secenek" data-dun="yaz">${ikon('ogun')}<div><b>Hatırlıyorum, yazayım</b><span>Dünün öğünlerine git</span></div></button>
+      <div class="mk-izgara" style="margin-top:var(--b-3)">
+        ${sablonlar().length ? `<button type="button" class="mk-kutu rk" style="${renkStili('yildiz')}" data-dun="sablon">${simgeGlif('yildiz', 34)}<b>Şablonlardan doldur</b><span>${sablonlar().length} şablonun var</span></button>` : ''}
+        <button type="button" class="mk-kutu rk" style="${renkStili('ogun')}" data-dun="yaz">${simgeGlif('ogun', 34)}<b>Hatırlıyorum, yazayım</b><span>Dünün öğünlerine git</span></button>
       </div>
       <p class="bolum-baslik" style="margin-top:var(--b-4)">Tahmini gir</p>
       <div class="ikili">
@@ -601,10 +601,10 @@ function dunuDoldur(secim, dun, pl) {
   if (secim === 'yaz') { ortak.gun = dun; ortak.git('ogunler'); return; }
   if (secim === 'bos') { store.guncelle(() => { gunAl(dun).bosBirak = true; }); return; }
   if (secim === 'sablon') {
-    import('../ui.js').then(({ sayfaAc }) => {
-      const { sayfa, kapat } = sayfaAc({
-        baslik: 'Dünü şablonlardan doldur',
-        icerik: `<div class="liste">${sablonlar().map((t) => `<button class="liste-ogesi" data-t="${t.id}"><span class="esnek"><b>${esc(t.ad)}</b><span>${esc(ozetle(t.kalemler))}</span></span>${ikon('arti', 'k')}</button>`).join('')}</div>
+    import('./ogunler.js').then(({ cipFotolari }) => {
+      const { sayfa } = sayfaAc({
+        baslik: 'Dünü şablonlardan doldur', sinif: 'as as-yemek',
+        icerik: `<div class="yigin">${sablonlar().map((t) => `<button type="button" class="mk-sablon rk" style="${renkStili('yildiz')}" data-t="${t.id}">${cipFotolari(t.kalemler)}<b>${esc(t.ad)}</b><span>${esc(ozetle(t.kalemler))}</span><i class="mk-arti" aria-hidden="true">${ikon('arti', 'k')}</i></button>`).join('')}</div>
           <button class="dugme tam" data-kapat>Bitti</button>`,
       });
       sayfa.addEventListener('click', (e) => {

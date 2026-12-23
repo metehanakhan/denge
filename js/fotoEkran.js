@@ -249,8 +249,9 @@ export async function olcuGunuFotoOner() {
   const meta = await metaListe().catch(() => null);
   if (!meta || !fotoZamani(meta)) return false;
   const { sayfa, kapat } = sayfaAc({
-    baslik: 'Son adım: fotoğraf',
-    icerik: `<div class="oneri">${ikon('kamera')}<div><b>${meta.length ? 'İki hafta oldu' : 'Başlangıç fotoğrafı'}</b><p>Ön, yan ve arkadan çek; yalnız bu telefonda saklanır.</p></div></div>
+    baslik: 'Son adım: fotoğraf', sinif: 'as as-foto',
+    icerik: `<div class="mk-durus" aria-hidden="true">${['yan', 'on', 'arka'].map((x) => `<span class="rk" style="${renkStili('kamera')}">${SILUET[x]}</span>`).join('')}</div>
+      <p class="mk-soz">${meta.length ? 'İki hafta oldu' : 'Başlangıç fotoğrafı'}</p><p class="ikincil">Ön, yan ve arkadan çek; yalnız bu telefonda saklanır.</p>
       <div class="ikili-eylem"><button class="dugme hayalet" data-sonra>Sonra</button><button class="dugme" data-cek>${ikon('kamera', 'k')} Fotoğraf çek</button></div>`,
   });
   sayfa.addEventListener('click', (e) => {

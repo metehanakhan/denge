@@ -6,7 +6,7 @@
 import { store, anahtar } from './store.js';
 import { TUM_BOLGELER } from './content.js';
 import { sonOlcumler, belBoy, yagDurumu, kayitModu } from './calc.js';
-import { ikon, esc, ondalik, ondalikSabit, iki, isaretli, sayfaAc, bildir, titret, tarihYaz, onayla, takvimAc, tarihEtiket } from './ui.js';
+import { ikon, esc, ondalik, ondalikSabit, iki, isaretli, sayfaAc, bildir, titret, tarihYaz, onayla, takvimAc, tarihEtiket, renkStili } from './ui.js';
 import { bolgeCizgi, grafikYerlestir } from './charts.js';
 import { cetvel, cetvelBagla } from './cetvel.js';
 import { mankenVeri, klipYolu, KLIPLI, yakinYol, seviyeBki, karisim, bedenKlipVar, bedenMedya } from './manken.js';
@@ -431,9 +431,11 @@ function etiketYerlestir(medya) {
 
 // Geçmiş: liste ve silme (bölge kartındaki eski "Geçmiş" bölümü)
 function gecmisDuzenle(r, sonra) {
-  const ciz = () => [...gecmisi(r.id)].reverse().map((g) => `<div class="liste-ogesi"><span class="esnek"><b>${ondalik(g.y)} cm</b><span>${tarihYaz(g.t)}</span></span>
+  // Kutunun dolusu ölçünün kendisi: en geniş ölçü tam, en dar ölçü alçak durur (fark göze görünsün diye alt sınırdan başlar)
+  const oran = (y) => { const l = gecmisi(r.id).map((x) => x.y), a = Math.min(...l), u = Math.max(...l); return u > a ? Math.round(30 + 62 * (y - a) / (u - a)) : 60; };
+  const ciz = () => [...gecmisi(r.id)].reverse().map((g) => `<div class="mk-olcu rk" style="${renkStili('olcu')}"><i class="pg-dolu" style="--o:${oran(g.y)}%" aria-hidden="true"></i><b>${ondalik(g.y)}<small> cm</small></b><span>${tarihYaz(g.t)}</span>
     <button type="button" class="ikon-dugme" data-sil="${g.t}" aria-label="${tarihYaz(g.t)} ölçüsünü sil">${ikon('sil', 'k')}</button></div>`).join('') || '<div class="bos-durum">Ölçü kalmadı.</div>';
-  const { sayfa, kapat } = sayfaAc({ baslik: `${r.ad}: geçmiş`, icerik: '<div class="liste" data-l></div>', onKapat: sonra });
+  const { sayfa, kapat } = sayfaAc({ baslik: `${r.ad}: geçmiş`, sinif: 'as as-olcu', icerik: '<div class="mk-izgara" data-l></div>', onKapat: sonra });
   const l = sayfa.querySelector('[data-l]');
   l.innerHTML = ciz();
   l.addEventListener('click', (e) => {

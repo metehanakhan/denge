@@ -82,7 +82,7 @@ export function tarifAc(duzenle = null, { tarih = null, ogun = null } = {}) {
         <section class="tr-sonuc rk" style="${renkStili('tencere')}">${tencereCizimi(t.malzemeler)}
           <p>${esc(t.ad || 'Tarif')}, 1 porsiyon ≈ ${sayi(h.porsiyonG)} g${h.yaklasik ? ' (yaklaşık)' : ''}</p>
           <b class="tr-kcal">${sayi(h.porsiyonDeger.k)}<small> kcal</small></b></section>
-        <div class="tr-makro" role="group" aria-label="Porsiyondaki değerler">${[['p', 'Protein', 'protein', 4], ['c', 'Karbonhidrat', 'ekmek', 4], ['f', 'Yağ', 'oruc', 9], ['l', 'Lif', 'yaprak', 2]].map(([k, ad, sm, kat]) => veriKutu({ simge: sm, ad, deger: ondalik(h.porsiyonDeger[k]), birim: 'g', oran: h.porsiyonDeger.k ? (h.porsiyonDeger[k] * kat) / h.porsiyonDeger.k : 0 })).join('')}</div>
+        <div class="tr-makro" role="group" aria-label="Porsiyondaki değerler">${[['p', 'Protein', 'protein', 4], ['c', 'Karbonhidrat', 'ekmek', 4], ['f', 'Yağ', 'oruc', 9, 'su'], ['l', 'Lif', 'yaprak', 2]].map(([k, ad, sm, kat, glif]) => veriKutu({ simge: sm, glif, ad, deger: ondalik(h.porsiyonDeger[k]), birim: 'g', oran: h.porsiyonDeger.k ? (h.porsiyonDeger[k] * kat) / h.porsiyonDeger.k : 0 })).join('')}</div>
         <div class="pl-kutular">
           ${veriKutu({ simge: 'tencere', ad: 'Tencerenin tamamı', deger: sayi(h.toplam.k), birim: 'kcal', sinif: 'genis', alt: `${sayi(h.toplamG)} g${h.yaklasik ? ' (çiğ ağırlık)' : ''}, ${t.porsiyon} porsiyon` })}
           ${veriKutu({ simge: 'grafik', ad: '100 g', deger: sayi(h.yuzGram.k), birim: 'kcal', alt: `Protein ${ondalik(h.yuzGram.p)} g` })}

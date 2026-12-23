@@ -246,8 +246,8 @@ export async function bilgiKartiAc(id, a = anahtar()) {
   const h = await hikayeAcId(id, { onBitir: isaretle }).catch(() => null);
   if (h) return;
   sayfaAc({
-    baslik: 'Bilgi kartı',
-    icerik: `<div class="kart bilgi-kart"><h3>${esc(k.baslik)}</h3><p>${esc(k.metin)}</p></div>
+    baslik: 'Bilgi kartı', sinif: 'as as-kart',
+    icerik: `<div class="mk-bilgi"><h3>${esc(k.baslik)}</h3><p>${esc(k.metin)}</p></div>
       <button class="dugme tam" data-kapat>${ikon('tamam', 'k')} Okudum</button>`,
   });
   isaretle();
@@ -876,8 +876,8 @@ export function gorevTiklama(e, a, eylemler) {
     (g.nasil ? hikayeAcId('gorev-' + g.id, { sonEylem, ilkNot: not }) : Promise.resolve(null)).catch(() => null).then((h) => {
       if (h) return;
       const { sayfa, kapat } = sayfaAc({
-        baslik: gorevMetni(g, a),
-        icerik: `${not ? `<p class="gorev-amac"><b>Bugünün amacı:</b> ${esc(gg.not)}</p>` : ''}${g.nasil ? `<p>${esc(g.nasil)}</p>` : ''}${g.eylem ? '<button class="dugme tam" data-git>Hadi başla</button>' : ''}`,
+        baslik: gorevMetni(g, a), sinif: 'as as-program',
+        icerik: `${not ? `<p class="gorev-amac mk-amac rk" style="${renkStili('program')}"><b>Bugünün amacı:</b> ${esc(gg.not)}</p>` : ''}${g.nasil ? `<p>${esc(g.nasil)}</p>` : ''}${g.eylem ? '<button class="dugme tam" data-git>Hadi başla</button>' : ''}`,
       });
       sayfa.querySelector('[data-git]')?.addEventListener('click', () => { kapat(); setTimeout(() => calistir(g, a, eylemler), 250); });
     });

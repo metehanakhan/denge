@@ -218,7 +218,7 @@ export function tarifDetayAc(id, { tarih = anahtar(), ogun = null, sec = null } 
       </figure>` : ''}
       <div class="td-ust">
         <p class="td-kcal"><b>${sayi(t.deger.k)}</b><span>kcal</span><span class="ikincil">${sure(t)}, ${t.porsiyon} porsiyon</span></p>
-        <div class="tr-makro">${[['Protein', t.deger.p, 'protein', 4], ['Karb.', t.deger.c, 'ekmek', 4], ['Yağ', t.deger.f, 'oruc', 9], ['Lif', t.deger.l, 'yaprak', 2]].map(([ad, v, sm, kat]) => veriKutu({ simge: sm, ad, deger: ondalik(v), birim: 'g', oran: t.deger.k ? (v * kat) / t.deger.k : 0 })).join('')}</div>
+        <div class="tr-makro">${[['Protein', t.deger.p, 'protein', 4], ['Karb.', t.deger.c, 'ekmek', 4], ['Yağ', t.deger.f, 'oruc', 9, 'su'], ['Lif', t.deger.l, 'yaprak', 2]].map(([ad, v, sm, kat, glif]) => veriKutu({ simge: sm, glif, ad, deger: ondalik(v), birim: 'g', oran: t.deger.k ? (v * kat) / t.deger.k : 0 })).join('')}</div>
         ${t.etiket.length ? `<p class="td-etiketler">${t.etiket.map((x) => `<span>${etiketAd(x)}</span>`).join('')}</p>` : ''}
       </div>
       ${alerjenSatiri(t.icerik)}

@@ -1,5 +1,5 @@
 // Öğünler: günün kayıtları, öğün bütçeleri, haftalık bütçe, hazır menüler ve kalan kaloriye göre öneriler.
-import { simgeKutusu } from '../simgeler.js';
+import { simgeKutusu, simgeGlif } from '../simgeler.js';
 import { store, anahtar, OGUNLER, gunOku, gunEkle, gun, uid, ramazanMi, kalemleriCikar, ogunBelirtme } from '../store.js';
 import { sodyumHedefi, plan, gunToplam, ogunToplam, gunHedefi, ogunButceleri, haftalikButce } from '../calc.js';
 import { disaridaGunu } from '../calc.js'; // Y6: dışarıda yemek günü (akşam payı, protein ağırlıklı öneri, ertesi gün dili)
@@ -7,7 +7,7 @@ import { yemekOnerileri } from '../oneri.js';
 import { menuListesi } from '../menuler.js';
 import { yemekGorseli, kalemGorseli, tarifGorseli, gorselParcalari } from '../yemekGorsel.js';
 import { ortak } from '../ortak.js';
-import { ikon, esc, sayi, ondalik, mezura, tarihYaz, sayfaAc, bildir, titret, takvimAc, GUN_KISA, azHareket } from '../ui.js';
+import { ikon, esc, sayi, ondalik, mezura, tarihYaz, sayfaAc, bildir, titret, takvimAc, GUN_KISA, azHareket, renkStili, veriKutu } from '../ui.js';
 import { yemekEkleAc, porsiyonAc, besinBul, ogunTahmin, hizliEkleAc, katIkonu } from '../yemekSec.js';
 import { ogunKopyala } from '../sayfalar.js';
 import { yazilanOgunSayisi, gostergeHedefi, sadeceKayit, soluHedefYazisi } from '../program.js';
@@ -405,9 +405,9 @@ export const menuListesiAc = (tarih, secenek) => import('../menuEkran.js').then(
 // Kaynağı silinmiş yemek ya da hızlı kalori kaydı için basit pencere.
 function kayitPenceresi(tarih, ogun, kayit) {
   const { sayfa, kapat } = sayfaAc({
-    baslik: kayit.ad,
-    icerik: `<div class="kart duz"><div class="buyuk-sayi">${sayi(kayit.k)}<span class="birim">kcal</span></div>
-      <p class="ikincil">Protein ${ondalik(kayit.p)} g, Karbonhidrat ${ondalik(kayit.c)} g, Yağ ${ondalik(kayit.f)} g</p></div>
+    baslik: kayit.ad, sinif: 'as as-yemek',
+    icerik: `<p class="mk-dev">${sayi(kayit.k)}<small> kcal</small></p>
+      <div class="mk-izgara">${[['protein', 'Protein', kayit.p, 4], ['ekmek', 'Karbonhidrat', kayit.c, 4], ['oruc', 'Yağ', kayit.f, 9, 'su']].map(([simge, ad, g, x, glif]) => veriKutu({ simge, glif, ad, deger: ondalik(g || 0), birim: 'g', oran: kayit.k ? (g || 0) * x / kayit.k : 0, sinif: ad === 'Protein' ? 'genis' : '' })).join('')}</div>
       <button class="dugme tehlike tam" data-sil>${ikon('sil', 'k')} Sil</button>`,
   });
   sayfa.querySelector('[data-sil]').onclick = async () => {
@@ -422,18 +422,18 @@ function ogunMenu(tarih, ogunId, { sablonOner = false } = {}) {
   const o = OGUNLER.find((x) => x.id === ogunId);
   const dun = gunEkle(tarih, -1);
   if (sablonOner) ipucuKapat('sablonOner');
-  const sablonSatiri = (gunOku(tarih)?.ogun?.[ogunId] || []).length ? `<button class="secenek${sablonOner ? ' oneri-secenek' : ''}" data-k="sablon">${ikon('yildiz')}<div><b>${sablonOner ? sablonYazisi(o.ad) : 'Şablon olarak kaydet'}</b><span>“${VARSAYILAN_AD[ogunId]}” gibi; sonra tek dokunuşla eklersin</span></div></button>` : '';
+  const sablonSatiri = (gunOku(tarih)?.ogun?.[ogunId] || []).length ? `<button type="button" class="mk-kutu rk${sablonOner ? ' genis oneri-secenek' : ''}" style="${renkStili('yildiz')}" data-k="sablon">${cipFotolari(gunOku(tarih).ogun[ogunId]) || simgeGlif('yildiz', 34)}<b>${sablonOner ? sablonYazisi(o.ad) : 'Şablon olarak kaydet'}</b><span>“${VARSAYILAN_AD[ogunId]}” gibi; sonra tek dokunuşla eklersin</span></button>` : '';
   const { sayfa, kapat } = sayfaAc({
-    baslik: o.ad,
-    icerik: `<div class="secenekler">
+    baslik: o.ad, sinif: 'as as-yemek',
+    icerik: `<div class="mk-izgara">
       ${sablonOner ? sablonSatiri : ''}
-      <button class="secenek" data-k="dun">${ikon('kopya')}<div><b>Dünkü ${ogunBelirtme(ogunId)} kopyala</b><span>${tarihYaz(dun)}</span></div></button>
-      <button class="secenek" data-k="tarih">${ikon('kopya')}<div><b>Başka bir günden kopyala</b><span>Tarih seç</span></div></button>
+      <button type="button" class="mk-kutu rk" style="${renkStili('tencere')}" data-k="dun">${cipFotolari(gunOku(dun)?.ogun?.[ogunId]) || simgeGlif('tencere', 34)}<b>Dünkü ${ogunBelirtme(ogunId)} kopyala</b><span>${tarihYaz(dun)}</span></button>
+      <button type="button" class="mk-kutu rk" style="${renkStili('takvimOnay')}" data-k="tarih">${simgeGlif('takvimOnay', 34)}<b>Başka bir günden kopyala</b><span>Tarih seç</span></button>
       ${sablonOner ? '' : sablonSatiri}
-      ${sablonlar(ogunId).length ? `<button class="secenek" data-k="sablonlar">${ikon('kitap')}<div><b>Şablonlarım</b><span>${sablonlar(ogunId).length} şablon, düzenle, sil</span></div></button>` : ''}
-      <button class="secenek" data-k="hizli">${ikon('alev')}<div><b>Hızlı kalori ekle</b><span>Tahmini değerle</span></div></button>
-      <button class="secenek" data-k="temizle">${ikon('sil')}<div><b>Öğünü temizle</b><span>Tüm kalemleri sil</span></div></button>
-    </div>`,
+      ${sablonlar(ogunId).length ? `<button type="button" class="mk-kutu rk" style="${renkStili('kartlar')}" data-k="sablonlar">${cipFotolari(sablonlar(ogunId)[0].kalemler) || simgeGlif('kartlar', 34)}<b>Şablonlarım</b><span>${sablonlar(ogunId).length} şablon, düzenle, sil</span></button>` : ''}
+      <button type="button" class="mk-kutu rk" style="${renkStili('alev')}" data-k="hizli">${simgeGlif('alev', 34)}<b>Hızlı kalori ekle</b><span>Tahmini değerle</span></button>
+    </div>
+    <button type="button" class="dugme tehlike tam mk-temizle" data-k="temizle">${ikon('sil', 'k')}<span><b>Öğünü temizle</b><small>Tüm kalemleri sil</small></span></button>`,
   });
   sayfa.addEventListener('click', (e) => {
     const k = e.target.closest('[data-k]')?.dataset.k;
@@ -464,15 +464,16 @@ function hizliCipler(tarih, ogun) {
       <button class="hizli-cip sablon" data-sablon-ekle="${x.id}" data-ogun="${ogun}">${cipFotolari(x.kalemler)}<b>${ikon('yildiz', 'k')} ${esc(x.ad)}</b><span>${esc(kisaOzet(x.kalemler))}</span><small>${sayi(kalemToplam(x.kalemler))} kcal</small></button>`).join('')}</div>`;
 }
 // 119/ogunler: "Dünkü" ve şablon çipinde öğünün ilk üç fotoğraflı kalemi üst üste (süs; içerik yazıda)
-function cipFotolari(kalemler = []) {
+export function cipFotolari(kalemler = []) {
   const u = [...new Set(kalemler.map((x) => x.fid && fotoK(x.fid)).filter(Boolean))].slice(0, 3);
   return u.length ? `<span class="hc-fotolar" aria-hidden="true">${u.map((x) => `<span class="kf">${fotoImg(x)}</span>`).join('')}</span>` : '';
 }
 
 function sablonAdiAc(tarih, ogun) {
   const { sayfa, kapat } = sayfaAc({
-    baslik: 'Şablon olarak kaydet',
-    icerik: `<p class="ikincil">Şablonlarım'dan tek dokunuşla yeniden eklersin.</p>
+    baslik: 'Şablon olarak kaydet', sinif: 'as as-yemek',
+    icerik: `<div class="mk-sahne rk" style="${renkStili('yildiz')}">${cipFotolari(gunOku(tarih)?.ogun?.[ogun]) || simgeGlif('yildiz', 72)}</div>
+      <p class="ikincil">Şablonlarım'dan tek dokunuşla yeniden eklersin.</p>
       <div class="alan"><label>Ad</label><input class="girdi" data-ad value="${esc(VARSAYILAN_AD[ogun])}" maxlength="40"></div>
       <p class="ikincil kucuk">${esc(ozetle(gunOku(tarih)?.ogun?.[ogun] || []))}</p>
       <button class="dugme tam" data-kaydet>Kaydet</button>`,
@@ -485,9 +486,9 @@ function sablonAdiAc(tarih, ogun) {
 }
 
 function sablonlarAc(ogun) {
-  const ciz = () => sablonlar(ogun).map((t) => `<div class="liste-ogesi"><span class="esnek"><b>${esc(t.ad)}</b><span>${esc(ozetle(t.kalemler))}, ${sayi(kalemToplam(t.kalemler))} kcal</span></span>
-    <button class="ikon-dugme" data-sil="${t.id}" aria-label="Sil">${ikon('sil', 'k')}</button></div>`).join('') || '<div class="bos-durum">Şablon kalmadı.</div>';
-  const { sayfa } = sayfaAc({ baslik: 'Şablonlarım', icerik: '<div class="liste" data-l></div>' });
+  const ciz = () => sablonlar(ogun).map((t) => `<div class="mk-sablon rk" style="${renkStili('yildiz')}">${cipFotolari(t.kalemler)}<b>${esc(t.ad)}</b><span>${esc(ozetle(t.kalemler))}</span><strong>${sayi(kalemToplam(t.kalemler))}<small> kcal</small></strong>
+    <button type="button" class="ikon-dugme" data-sil="${t.id}" aria-label="Sil">${ikon('sil', 'k')}</button></div>`).join('') || '<div class="bos-durum">Şablon kalmadı.</div>';
+  const { sayfa } = sayfaAc({ baslik: 'Şablonlarım', sinif: 'as as-yemek', icerik: '<div class="yigin" data-l></div>' });
   const l = sayfa.querySelector('[data-l]');
   l.innerHTML = ciz();
   l.addEventListener('click', (e) => { const x = e.target.closest('[data-sil]'); if (!x) return;

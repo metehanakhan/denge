@@ -752,9 +752,9 @@ export function gecisKontrol() {
     kopru = h ? kopruMetni({ simdiki: r.beden, hedef: h }, { kisa: true }) : '';
   } catch { kopru = ''; }
   sayfaAc({
-    baslik: 'Bir beden küçüldün!',
+    baslik: 'Bir beden küçüldün!', sinif: 'as as-beden',
     icerik: `<div class="rozet-kutlama"><div class="rozet-buyuk" style="--rz:url('../img/rozet/beden-1.webp')">${ikon('aski', 'b')}<img src="./img/rozet/beden-1.webp" alt="" width="168" height="168" onerror="this.remove()"><span class="rozet-parla"></span></div>
-      ${inenler.map((x) => `<h3>${esc(x.marka)}: ${esc(x.once)} yerine ${esc(x.sonra)}</h3>`).join('')}
+      ${inenler.map((x) => `<h3 class="mk-beden">${esc(x.marka)}: <s>${esc(x.once)}</s> <span class="gizli-metin">yerine</span> <b>${esc(x.sonra)}</b></h3>`).join('')}
       <p class="ikincil" ${kopru ? 'data-takvim-kopru' : ''}>${kopru ? `Sonraki beden: ${esc(kopru)}` : KUTLAMA_METNI}</p>
       ${rozet.length ? `<p><span class="rozet">Yeni rozet: ${rozet.map((x) => esc(x.ad)).join(', ')}</span></p>` : ''}</div>
       <button class="dugme tam" data-kapat>Harika</button>`,

@@ -143,12 +143,12 @@ export function saglikSecAc() {
   const v = veri();
   const secenek = [
     ['nabiz', 'kalp', 'Dinlenik nabız', 'Sabah, kalkmadan', !v.nabiz?.length],
-    ['tansiyon', 'kalp', 'Tansiyon', 'Haftada bir, sabah', !v.tansiyon?.length],
-    ['uyku', 'ay', 'Uyku', 'Yatış ve kalkış saati', !v.uyku?.length],
+    ['tansiyon', 'tansiyon', 'Tansiyon', 'Haftada bir, sabah', !v.tansiyon?.length],
+    ['uyku', 'oruc', 'Uyku', 'Yatış ve kalkış saati', !v.uyku?.length],
   ].filter((x) => x[4]);
   const { sayfa, kapat } = sayfaAc({
-    baslik: 'Sağlık verisi ekle',
-    icerik: `<div class="liste">${secenek.map(([e, ik, ad, alt]) => `<button class="liste-ogesi" data-sec="${e}">${ikon(ik)}<span class="esnek"><b>${ad}</b><span>${alt}</span></span>${ikon('sag', 'k')}</button>`).join('')}</div>
+    baslik: 'Sağlık verisi ekle', sinif: 'as as-nabiz',
+    icerik: `<div class="mk-izgara">${secenek.map(([e, ik, ad, alt]) => `<button type="button" class="mk-kutu rk" style="${renkStili(e === 'uyku' ? 'hesap' : ik)}" data-sec="${e}">${simgeGlif(ik, 40)}<b>${ad}</b><span>${alt}</span></button>`).join('')}</div>
       <button class="dugme hayalet tam" data-hc>${ikon('saat', 'k')} Saatini bağla (Health Connect)</button>`,
   });
   sayfa.addEventListener('click', (e) => {
