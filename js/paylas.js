@@ -82,7 +82,7 @@ export async function ozetGorseli(ozet) {
   if (gizli) kutu(90, R.kutu1, ozet.adim != null ? sayi(ozet.adim) : '—', ozet.adim != null ? 'adım' : '', 'günlük ortalama');
   else kutu(90, R.kutu1, `${ozet.kayit}/7`, 'gün', 'kayıt tuttun');
   if (!ozet.yalin) kutu(90 + (W - 180 - 30) / 2 + 30, R.kutu2, sayi(ozet.hedef), 'kcal', 'yeni günlük hedef');
-  else if (ozet.bel != null) kutu(90 + (W - 180 - 30) / 2 + 30, R.kutu2, `${ozet.bel > 0 ? '+' : ozet.bel < 0 ? '−' : ''}${ondalik(Math.abs(ozet.bel))}`, 'cm', 'bel, başlangıçtan');
+  else if (ozet.bel != null) kutu(90 + (W - 180 - 30) / 2 + 30, R.kutu1, `${ozet.bel > 0 ? '+' : ozet.bel < 0 ? '−' : ''}${ondalik(Math.abs(ozet.bel))}`, 'cm', 'bel, başlangıçtan');
   c.fillStyle = R.cizgi; c.fillRect(90, 1180, W - 180, 2);
   yaz(!gizli && !ozet.yalin && ozet.bel != null ? `Belim başlangıçtan ${ozet.bel > 0 ? '+' : ozet.bel < 0 ? '−' : ''}${ondalik(Math.abs(ozet.bel))} cm.` : 'Yavaş ama düzenli. Gelecek hafta da birlikte.', 90, 1250, { boy: 36, renk: R.soluk });
   return new Promise((ok) => tuval.toBlob((b) => ok(b), 'image/png'));
