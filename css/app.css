@@ -1836,7 +1836,9 @@ body.kurulumda #icerik { padding: 0 calc(20px + var(--sag-guvenli)) 0 calc(20px 
 /* Tarih satırı ile seri ve avatar üstte, selamlama altta tam genişlikte (İ-05: tek satır, ad 360 px'te de görünür) */
 .ust-bar.bugun-bas { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--b-2); align-items: center; }
 .ust-bar.bugun-bas .bb-sol { display: contents; }
-.ust-bar.bugun-bas .bb-tarih { grid-column: 1; grid-row: 1; min-width: 0; }
+.ust-bar.bugun-bas .bb-tarih { grid-column: 1; grid-row: 1; min-width: 0; container-type: inline-size; }
+/* Büyük yazıda seri kutusu genişler: uzun tarih sığmıyorsa kısası yazılır, › kutunun altına girmez */
+@container (max-width: 11rem) { .bb-tarih .tarih-uzun { display: none; } .bb-tarih .tarih-kisa { display: inline; } }
 .ust-bar.bugun-bas .bb-sag { grid-column: 2; grid-row: 1; padding-top: 0; }
 .ust-bar.bugun-bas h1.karsilama { grid-column: 1 / -1; grid-row: 2; min-width: 0; }
 .bb-sag { display: flex; align-items: center; gap: 10px; padding-top: 4px; }

@@ -84,12 +84,13 @@ function buyukYazi() {
 function engelKutulari(genis, sayilar) {
   const alt = document.querySelector('.alt-menu')?.getBoundingClientRect?.().top || innerHeight;
   const l = [...document.querySelectorAll('#icerik :is(button, a[href], input, select, [role="button"])')].map((e) => e.getBoundingClientRect()).filter((r) => r.width >= 20 && r.width <= (genis ? Infinity : 220) && r.height >= 20 && r.height <= 76); // kart boyu düğmeler ve su çubuğunun ince bölmeleri sayılmaz
-  return [...l, ...(sayilar ? yaziKutulari((t) => /\d/.test(t)) : [])].filter((r) => r.top < alt - 4 && r.bottom > 0);
+  return [...l, ...(sayilar ? yaziKutulari((t) => /\d/.test(t)) : [])].filter((r) => r.top < alt - 16 && r.bottom > 0); // çoğu alt barın arkasında olan sayılmaz
 }
 function kaymaHedefi(eski) {
   kayma = 0; const t = kose(); kayma = eski;
-  const b = buyukYazi();
-  for (const [genis, sayilar] of b ? [[true, true], [false, true], [true, false], [false, false]] : [[true, false], [false, false]]) { const k = kaymaBul(t, engelKutulari(genis, sayilar), eski, null); if (k != null) return k; }
+  if (!buyukYazi() && kaymaBul(t, engelKutulari(true, false), 0, null) === 0) return 0; // köşede düğme yoksa yerinde durur
+  // Kayacaksa önce sayıları da açıkta bırakan yer aranır; yoksa yalnız düğmeler
+  for (const [genis, sayilar] of [[true, true], [false, true], [true, false], [false, false]]) { const k = kaymaBul(t, engelKutulari(genis, sayilar), eski, null); if (k != null) return k; }
   return 0;
 }
 async function kaymaGuncelle() {
