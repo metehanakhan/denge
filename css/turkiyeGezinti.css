@@ -14,7 +14,7 @@
 .tt-g-pinler { position: absolute; inset: 0; z-index: 3; pointer-events: none; will-change: transform; }
 .tt-g-sen { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; } .tt-g-sen svg { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; }
 /* Yalnız transform ve opacity değişir: hareket sırasında ne yerleşim ne boyama olur */
-.tt-pin { position: absolute; left: 0; top: 0; width: 0; height: 0; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; will-change: transform; transition: opacity .16s linear; }
+.tt-pin { position: absolute; left: 0; top: 0; width: 0; height: 0; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; transition: opacity .16s linear; }
 .tt-g-pinler.seyrek .tt-pin.diger { opacity: 0; }
 .tt-pin > i { position: absolute; left: 0; top: 0; transition: transform .26s var(--egri); } .tt-pin .ic > * { position: absolute; }
 .tt-pin .bag { top: -.7px; width: 1px; height: 1.4px; background: #fff; opacity: .42; transform-origin: 0 50%; transform: var(--bag); }
