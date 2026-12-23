@@ -1,0 +1,13 @@
+✗ [5 sn] ağ kapalıyken ilk açılış {"apk":true,"surum":"1.20.2","gorus":"width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content","ag":false,"W":393,"H":825,"dolu":182}
+profil yükleniyor
+  profil: 983 ms
+profil yüklendi
+  bos1: 1655 ms
+  rota: 1492 ms
+  bos2: 396 ms
+  tur: 1215 ms
+  [24 sn] sayfa hazır
+  [41 sn] sayfa hazır
+  [58 sn] sayfa hazır
+  [76 sn] sayfa hazır
+hata 0
