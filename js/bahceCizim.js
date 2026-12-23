@@ -1,4 +1,5 @@
 // Bahçenin çizimleri (kendi çizimimiz, SVG): 14 bitkinin dört evresi, konuklar ve günün ışığına göre sahne.
+import { bitkiCiz, cizilen } from './bahceBitki.js';
 const n1 = (x) => Math.round(x * 10) / 10;
 const P = (d, f, e = '') => `<path d="${d}" fill="${f}" ${e}/>`;
 const C = (x, y, r, f, e = '') => `<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(r)}" fill="${f}" ${e}/>`;
@@ -34,7 +35,9 @@ const T = {
   cam: { f: () => sap('M0 0V-12', 4, '#8A5A3E') + P('M-14 -8L0 -40L14 -8Z', '#3E9A6A') + P('M0 -40L14 -8H0Z', '#2A7550'), t: () => sap('M0 0V-14', 6, '#8A5A3E') + P('M-22 -12L0 -52L22 -12ZM-16 -36L0 -76L16 -36Z', '#3E9A6A') + P('M0 -52L22 -12H0ZM0 -76L16 -36H0Z', '#2A7550'), a: () => sap('M0 0V-16', 8, '#8A5A3E') + [[-14, 32, 44], [-42, 26, 40], [-70, 19, 40]].map(([y, w, h]) => P(`M${-w} ${y}Q0 ${y + 7} ${w} ${y}L0 ${y - h}Z`, '#3E9A6A') + P(`M0 ${y + 3.4}Q${w * 0.5} ${y + 3.4} ${w} ${y}L0 ${y - h}Z`, '#2A7550')).join('') + nokta([[-16, -20], [12, -26], [-8, -48], [10, -54], [-2, -76]], (x, y) => E(x, y, 3, 4.6, '#A5673C')) },
 };
 export const AGACLAR = new Set(['kiraz', 'limon', 'zeytin', 'nar', 'cam']);
+const EVRE_BAKIM = [0, 1, 3, 5, 8];
 export function bitki(tur, evre) {
+  if (cizilen(tur)) return evre > 0 ? bitkiCiz(tur, EVRE_BAKIM[evre], 'gunduz', false) : '';
   const b = T[tur];
   if (!b || evre <= 0) return '';
   if (evre === 1) return filiz();
@@ -79,6 +82,7 @@ export function bahceSvg({ bitkiler, konuklar = [], isik = 'gunduz', buyuyen = -
   const sirali = [...bitkiler].sort((a, b) => YERLER[a.i][1] - YERLER[b.i][1]);
   for (const b of sirali) {
     const [x, y, s] = YERLER[b.i], ag = AGACLAR.has(b.tur);
+    if (cizilen(b.tur)) { o += `<g data-bitki="${b.i}" class="bh-yer"><g transform="translate(${x} ${y}) scale(${s})"><g class="bh-bitki${b.i === buyuyen || buyuyenler.has(b.i) ? ' buyudu' : ''}" style="--g:${(b.i % 5) * -0.9}s;--b:${b.i * 0.09}s">${bitkiCiz(b.tur, b.bakim ?? EVRE_BAKIM[b.evre], isik)}</g></g></g>`; continue; }
     o += `<g data-bitki="${b.i}" class="bh-yer"><g transform="translate(${x} ${y}) scale(${s})">${E(0, 1, 34, 10, '#1C2A20', 0, 'opacity=".16"') + E(0, 0, 30, 8.6, Q.yer) + E(-4, -2, 22, 4.6, '#fff', 0, 'opacity=".12"')}${b.evre ? `<g class="bh-bitki${b.i === buyuyen || buyuyenler.has(b.i) ? ' buyudu' : ''}" style="--g:${(b.i % 5) * -0.9}s;--b:${b.i * 0.09}s"><g transform="translate(0 -2) scale(${ag ? 0.94 : 1})">${bitki(b.tur, b.evre)}</g></g>` : C(-6, -3, 2, '#E9D3B0', 'opacity=".8"') + C(5, -2, 2, '#E9D3B0', 'opacity=".8"')}</g></g>`;
   }
   o += konuklar.map((q) => { const [x, y, s] = KONUK_YERI[q]; return `<g transform="translate(${x} ${y}) scale(${s})">${KONUKLAR[q]}</g>`; }).join('');
