@@ -46,7 +46,7 @@ export function duraklar7({ lg, rg, n1, R, C, P, rastgele, sirt, orman, kemer, p
       o += [84, 128, 176, 222, 264, 306].map((x) => cizgi(`M${x} ${n1(426 - 8 * Math.exp(-(((x - 198) / 90) ** 2)))}v-16`, '#4A2244', 1.3) + C(x, n1(409 - 8 * Math.exp(-(((x - 198) / 90) ** 2))), 2, '#FFE9B0') + C(x, n1(409 - 8 * Math.exp(-(((x - 198) / 90) ** 2))), 6, '#FFE9B0', 'opacity=".25"')).join('') + [[142, '#C8402B'], [150, '#2F6FB0'], [206, '#FFF1DA'], [250, '#F3C13A'], [104, '#3FA39A']].map(([x, c2]) => kisi(x, n1(425 - 8 * Math.exp(-(((x - 198) / 90) ** 2))), 13, c2)).join('');
       return o + tekne(90, 502, 0.8, '#C8553D') + saz(-4, 518, 40, 9, '#5B2A52', 4) + saz(344, 518, 44, 10, '#5B2A52', 7) + marti(120, 352, 6) + marti(140, 340, 4.5);
     } },
-    // Murat Köprüsü: hafif kambur, sivri kemerli uzun köprü; Muş Ovası'nda kırmızı laleler, karlı dağlar
+    // Muratpaşa Köprüsü: hafif kambur, sivri kemerli uzun köprü; Muş Ovası'nda kırmızı laleler, karlı dağlar
     49: { ust: 270, yakin: 518, ortasiz: 1, ciz: (T, D, g) => {
       const r = rastgele(49);
       let o = karZirve(60, 428, 240, 92, T, 0) + karZirve(200, 428, 260, 74, T, 0) + karZirve(330, 428, 260, 102, T, 0) + P('M-10 424Q190 414 390 424V530H-10Z', lg(D, [[0, '#B9CC9A'], [0.5, '#7FA58E'], [1, '#547F86']])) + [[16, 440, 40], [34, 442, 32], [350, 440, 44], [368, 442, 34]].map(([x, y, s]) => kavak(x, y, s, ['#8FC49A', '#4E8780'])).join('');

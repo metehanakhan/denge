@@ -140,7 +140,7 @@ export function sahneIci(d, { sagda = false } = {}) { // sagda: güneş sağda (
 const KESIT = { tam: '0 0 380 824', hikaye: '24 12 332 720', yuvarlak: '82 296 216 216', dikey: '40 210 300 380' };
 // Yatay kart: üst 50 birim sakin gökyüzü kalır (yazı orada); boylu yapılarda kesit yukarıdan başlar
 const KART_UST = { kopru: 318, tuz: 318, sur: 300, gol: 300, ev: 300, amfi: 300, ada: 300, ttas: 298, denizkale: 296, anit: 294, peri: 290, tas: 288, bas: 282, sutun: 282, kapi: 278, kubbe: 270, vapur: 270, kaya: 265, medrese: 263, maden: 262, traverten: 262, kilise: 260, kale: 259, minare: 258, turbe: 245, saat: 240, manastir: 240, kanyon: 240, kule: 226, zirve: 212, selale: 205, cami: 204 };
-const kartKesit = (d) => `0 ${d.plaka === 50 ? 172 : ozel(d)?.ust ?? KART_UST[d.tur] ?? 276} 380 188`;
+const kartKesit = (d) => `0 ${ozel(d)?.ust ?? KART_UST[d.tur] ?? 276} 380 188`;
 // Haritadaki küçük yuvarlak: yapının kendisi kadraja sığsın diye çizim kendi karesini verebilir (daire: [x, y, en])
 const kesitKutusu = (d, kesit) => { const q = kesit === 'yuvarlak' && ozel(d)?.daire; return q ? `${q[0]} ${q[1]} ${q[2]} ${q[2]}` : KESIT[kesit]; };
 export const sahne = (d, kesit = 'tam', sinif = '') => `<svg class="tt-sahne ${sinif}" viewBox="${kesit === 'kart' ? kartKesit(d) : kesitKutusu(d, kesit)}" preserveAspectRatio="xMidY${kesit === 'kart' ? 'Min' : 'Mid'} slice" aria-hidden="true" focusable="false">${sahneIci(d, { sagda: kesit === 'kart' })}</svg>`;
@@ -185,7 +185,7 @@ const SIMGE = {
   kapi: G('M-34 6V-20H-20Q-18-38 0-38T20-20H34V6H13V-16Q11-28 0-28T-13-16V6ZM-7 6H7V3H-7Z'),
   at: G('M-24 2L-20-14Q-24-28-8-28H4Q12-32 16-42L20-38Q30-34 32-28L27-25L20-28Q20-18 14-12L18 2H12L8-10H-10L-15 2ZM-28 4H24V7H-28Z'),
   vapur: G('M-36-10H36L28 4H-28ZM-22-19H20V-12H-22ZM-12-27H8V-21H-12ZM-3-40H4V-29H-3ZM-26-34H-24V-12H-26ZM24-34H26V-12H24Z'),
-  maden: G('M-5-36A7 7 0 1 1-5-35.900ZM-14-26L-10-26L-2 6H-6L-8-2H-20L-22 6H-26L-18-26ZM-17-14H-11L-10-8H-18ZM6-10L20-20L34-10V6H6Z'),
+  maden: G('M-36 6V-9A10 10 0 0 1-16-9V6H-20V-9A6 6 0 0 0-32-9V6ZM-12 6V-15L18-34H23L35 6ZM-4-4V6H6V-4ZM19-27L22-27L30 0H24Z'),
 };
 const BICIM = {
   c: ['<circle r="50" stroke-width="3"/><circle r="45" stroke-width="1.1"/>', 25, 74],
