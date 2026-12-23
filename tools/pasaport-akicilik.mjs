@@ -58,12 +58,13 @@ if (process.argv.includes('--iz')) {
   const D = await yer('.tt-defter'), isler = { cek: async () => { for (let i = 0; i < 2; i++) { await hareket(cizik(D, 0.9, 0.15), 260); await bekle(800); } }, surgu: async () => { const S = await yer('.tt-pasaport [data-surgu]'); await hareket((o) => [[S.x + 14 + (S.w - 28) * o * 0.8, S.y + S.h / 2]], 900); await bekle(600); } };
   for (const [ad, f] of Object.entries(isler)) {
     const olay = []; let bitti; const son = new Promise((ok) => { bitti = ok; }); t.olaylarDinle('Tracing.dataCollected', (x) => olay.push(...(x.value || x.params?.value || []))); t.olaylarDinle('Tracing.tracingComplete', () => bitti());
-    await cdp('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'toplevel', 'disabled-by-default-devtools.timeline.invalidationTracking'] } }); await f(); await cdp('Tracing.end'); await Promise.race([son, bekle(15000)]);
+    await cdp('Tracing.start', { transferMode: 'ReportEvents', traceConfig: { includedCategories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'toplevel', 'disabled-by-default-devtools.timeline.invalidationTracking', 'disabled-by-default-devtools.timeline.stack'] } }); await f(); await cdp('Tracing.end'); await Promise.race([son, bekle(15000)]);
     const adlar = new Map(olay.filter((e) => e.name === 'thread_name').map((e) => [`${e.pid}:${e.tid}`, e.args.name])), kol = new Map();
     for (const e of olay) if (e.ph === 'X' && e.dur) { const k = `${e.pid}:${e.tid}`; if (!kol.has(k)) kol.set(k, []); kol.get(k).push(e); }
     yaz(`\nİZ ${ad} (${olay.length} olay)`);
     const say = {}; for (const e of olay) if (/InvalidationTracking/.test(e.name)) { const d = e.args?.data || {}, a = [e.name.replace('InvalidationTracking', ''), d.nodeName, d.reason, d.changedAttribute || d.changedClass || d.changedId || d.changedPseudo || d.extraData || '', d.selectorPart || (d.invalidationSet || '').slice(0, 90) || ''].join(' ¦ '); say[a] = (say[a] || 0) + 1; }
-    for (const [a, v] of Object.entries(say).sort((x, y) => /BODY|HTML/.test(y[0]) - /BODY|HTML/.test(x[0]) || y[1] - x[1]).slice(0, 34)) yaz(`   ${v} × ${a}`);
+    for (const [a, v] of Object.entries(say).sort((x, y) => /BODY|HTML/.test(y[0]) - /BODY|HTML/.test(x[0]) || y[1] - x[1]).slice(0, 6)) yaz(`   ${v} × ${a}`);
+    for (const e of olay.filter((x) => x.name === 'ScheduleStyleInvalidationTracking' && /BODY/.test(x.args?.data?.nodeName)).slice(0, 6)) yaz(`   yığın: ${(e.args.data.stackTrace || []).slice(0, 5).map((f) => `${f.functionName}@${(f.url || '').split('/').pop()}:${f.lineNumber}:${f.columnNumber}`).join(' < ') || 'yok'}`);
     for (const [k, l] of kol) {
       l.sort((a, b) => a.ts - b.ts || b.dur - a.dur); const yigin = [], top = {}, ust = [];
       for (const e of l) { while (yigin.length && yigin.at(-1).ts + yigin.at(-1).dur <= e.ts) yigin.pop(); e.oz = e.dur; e.ic = {}; if (yigin.length) yigin.at(-1).oz -= e.dur; else ust.push(e); e.kok = yigin[0] || e; yigin.push(e); }
