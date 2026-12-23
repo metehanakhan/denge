@@ -1,0 +1,150 @@
+{
+ "kok": ".",
+ "cpu": 4,
+ "tekrar": 2,
+ "sahneler": [
+  {
+   "ad": "sekme: Bugün → Öğünler",
+   "ltSay": 1,
+   "ltTop": 67,
+   "ltEn": 67,
+   "stilYer": 9,
+   "dusenOran": 0.02,
+   "kare": 52,
+   "cls": 0.0382
+  },
+  {
+   "ad": "sekme: Öğünler → İlerleme",
+   "ltSay": 1,
+   "ltTop": 68,
+   "ltEn": 68,
+   "stilYer": 4,
+   "dusenOran": 0.02,
+   "kare": 53,
+   "cls": 0.0195
+  },
+  {
+   "ad": "sekme: İlerleme → Ölçüm",
+   "ltSay": 0,
+   "ltTop": 0,
+   "ltEn": 0,
+   "stilYer": 7,
+   "dusenOran": 0.02,
+   "kare": 53,
+   "cls": 0
+  },
+  {
+   "ad": "sekme: Ölçüm → Bugün",
+   "ltSay": 2,
+   "ltTop": 113,
+   "ltEn": 58,
+   "stilYer": 50,
+   "dusenOran": 0.1,
+   "kare": 50,
+   "cls": 0.0586
+  },
+  {
+   "ad": "İlerleme: Kilo sekmesi (grafik çizimi)",
+   "ltSay": 1,
+   "ltTop": 73,
+   "ltEn": 73,
+   "stilYer": 4,
+   "dusenOran": 0.01,
+   "kare": 86,
+   "cls": 0
+  },
+  {
+   "ad": "alt sayfa açılış",
+   "ltSay": 0,
+   "ltTop": 0,
+   "ltEn": 0,
+   "stilYer": 0,
+   "dusenOran": 0.07,
+   "kare": 54,
+   "cls": 0
+  },
+  {
+   "ad": "alt sayfa kapanış",
+   "ltSay": 0,
+   "ltTop": 0,
+   "ltEn": 0,
+   "stilYer": 0,
+   "dusenOran": 0.17,
+   "kare": 47,
+   "cls": 0
+  },
+  {
+   "ad": "kart açılır (ayrıntı)",
+   "ltSay": 1,
+   "ltTop": 57,
+   "ltEn": 57,
+   "stilYer": 9,
+   "dusenOran": 0,
+   "kare": 55,
+   "cls": 0
+  },
+  {
+   "ad": "Bugün kaydırma (1,2 sn)",
+   "ltSay": 0,
+   "ltTop": 0,
+   "ltEn": 0,
+   "stilYer": 0,
+   "dusenOran": 0,
+   "kare": 91,
+   "cls": 0
+  },
+  {
+   "ad": "yemek ekleme (Öğünler, satır + toplamlar)",
+   "ltSay": 0,
+   "ltTop": 0,
+   "ltEn": 0,
+   "stilYer": 4,
+   "dusenOran": 0.02,
+   "kare": 56,
+   "cls": 0.2446,
+   "ilk": 57
+  },
+  {
+   "ad": "yemek ekleme (listeden +, seçici açık)",
+   "ltSay": 1,
+   "ltTop": 53,
+   "ltEn": 53,
+   "stilYer": 4,
+   "dusenOran": 0.27,
+   "kare": 45,
+   "cls": 0.1084,
+   "ilk": 64
+  },
+  {
+   "ad": "su ekleme (Bugün)",
+   "ltSay": 0,
+   "ltTop": 0,
+   "ltEn": 0,
+   "stilYer": 3,
+   "dusenOran": 0.04,
+   "kare": 56,
+   "cls": 0,
+   "ilk": 55
+  },
+  {
+   "ad": "Mebran sohbet açılış",
+   "ltSay": 1,
+   "ltTop": 313,
+   "ltEn": 313,
+   "stilYer": 8,
+   "dusenOran": 0.04,
+   "kare": 84,
+   "cls": 0
+  },
+  {
+   "ad": "Mebran sohbet kapanış",
+   "ltSay": 0,
+   "ltTop": 0,
+   "ltEn": 0,
+   "stilYer": 0,
+   "dusenOran": 0.01,
+   "kare": 72,
+   "cls": 0
+  }
+ ]
+}
