@@ -1,20 +1,55 @@
 // Türkiye turu: yerine göre tek tek çizilmiş duraklar (kendi çizimimiz, SVG). Ortak yapı çizimleri js/turkiyeCizim.js içinde;
 // burada plakası olan durak o ilin gerçek yerini gösterir. Alanlar: ust = yatay kartın kesit başlangıcı, yakin = ön zeminin yüksekliği,
-// uzaksiz / ortasiz = arkadaki sırtları ya da orta zemini çizme, simge = pasaport damgasının şekli, ciz(T, D, g) = manzara.
-export function durakKur({ kimlik, lg, rg, n1, R, C, P, rastgele, sirt, cam, orman, kemer, mazgal, pencere, kubbe, minare, ev, sutun }) {
+// uzaksiz / ortasiz = arkadaki sırtları ya da orta zemini çizme, simge = pasaport damgasının şekli, renk = ışığın bu yere özel renkleri (mağara gibi), ciz(T, D, g, kart) = manzara (g: güneşin yeri; kart: yatay kart kesiti).
+import { fircalar } from './turkiyeFirca.js';
+import { duraklar1 } from './turkiyeDurak1.js';
+import { duraklar2 } from './turkiyeDurak2.js';
+import { duraklar3 } from './turkiyeDurak3.js';
+import { duraklar4 } from './turkiyeDurak4.js';
+import { duraklar5 } from './turkiyeDurak5.js';
+import { duraklar6 } from './turkiyeDurak6.js';
+import { duraklar7 } from './turkiyeDurak7.js';
+import { duraklar8 } from './turkiyeDurak8.js';
+import { duraklar9 } from './turkiyeDurak9.js';
+// Haritadaki küçük yuvarlağın karesi [x, y, en]: yapının tanınan yeri kadraja girsin (yazılmayan durak ortak kareyi kullanır)
+const DAIRE = { 1: [140, 290, 235], 17: [116, 262, 240], 30: [90, 236, 276], 38: [66, 268, 262], 64: [18, 326, 190], 75: [96, 318, 236], 76: [56, 268, 240], 5: [80, 262, 230], 11: [130, 330, 180], 21: [170, 300, 205], 23: [150, 262, 226], 24: [0, 262, 230], 25: [80, 275, 225], 28: [100, 345, 170], 29: [84, 318, 196], 34: [60, 250, 260], 36: [110, 320, 200], 37: [82, 262, 230], 39: [85, 300, 220],
+  41: [70, 262, 240], 42: [85, 262, 235], 48: [140, 295, 220], 52: [95, 330, 185], 53: [85, 205, 220], 56: [82, 250, 250], 57: [40, 305, 200], 60: [40, 210, 300], 62: [85, 285, 215], 65: [82, 270, 230], 66: [70, 262, 240], 50: [0, 322, 196], 61: [64, 262, 268], 67: [112, 298, 226], 71: [80, 350, 170], 72: [20, 285, 225], 77: [60, 330, 185], 79: [82, 270, 225] };
+
+export function durakKur(F) {
+  const { kimlik, lg, rg, n1, R, C, P, rastgele, sirt, cam, orman, kemer, mazgal, pencere, kubbe, minare, ev, sutun } = F;
   const cizgi = (d, renk, w = 1.5, op = 1, e = '') => `<path d="${d}" fill="none" stroke="${renk}" stroke-width="${w}" opacity="${op}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
   // Taş ya da kerpiç dizisi: tek yolda sıra ve derz çizgileri
   const derz = (x, y, w, h, a, renk, op = 0.35, k = 0.8, oran = 2) => { let d = ''; const n = Math.round(h / a), b = a * oran; for (let i = 0; i <= n; i++) { const yy = y + (h * i) / n; if (i) d += `M${n1(x)} ${n1(yy)}h${n1(w)}`; if (i < n) for (let xx = x + (i % 2 ? b / 2 : b); xx < x + w - 1; xx += b) d += `M${n1(xx)} ${n1(yy)}v${n1(h / n)}`; } return `<path d="${d}" fill="none" stroke="${renk}" stroke-width="${k}" opacity="${op}"/>`; };
   const golge = (x, y, rx, ry = 6, op = 0.3) => `<ellipse cx="${n1(x)}" cy="${n1(y)}" rx="${n1(rx)}" ry="${ry}" fill="#1B1233" opacity="${op}"/>`;
-  // Yuvarlak taçlı ağaç: gövde, koyu alt, açık üst; meyve ya da çiçek isteğe bağlı
-  const agac = (x, y, s, [a, b], meyve = '', t = 1) => { const r = rastgele(t * 13 + 5); let o = golge(x, y + 1, s * 0.4, 3, 0.22) + P(`M${n1(x - s * 0.045)} ${n1(y)}L${n1(x - s * 0.025)} ${n1(y - s * 0.4)}H${n1(x + s * 0.03)}L${n1(x + s * 0.05)} ${n1(y)}Z`, '#5A3B35'); const p = [[0, 0.62, 0.3], [-0.2, 0.52, 0.22], [0.2, 0.52, 0.22], [-0.1, 0.78, 0.2], [0.12, 0.76, 0.19]]; o += p.map(([k, m, q]) => C(x + k * s, y - m * s, q * s, b)).join('') + p.map(([k, m, q]) => C(x + (k - 0.045) * s, y - (m + 0.05) * s, q * s * 0.78, a)).join(''); if (meyve) for (let i = 0; i < 13; i++) { const u = r() * 6.28, v = Math.sqrt(r()) * 0.36; o += C(x + Math.cos(u) * v * s, y - s * 0.64 + Math.sin(u) * v * 0.8 * s, s * 0.028 + 0.7, meyve); } return o; };
+  // Yapraklı ağaç: çatallı gövde, küme küme taç (gölge, orta ton, ışık), kenarda yaprak dokusu; meyve ya da çiçek isteğe bağlı
+  const agac = (x, y, s, [a, b], meyve = '', t = 1) => {
+    const r = rastgele(t * 13 + 5), kume = [[0, 0.58, 0.27], [-0.25, 0.5, 0.18], [0.25, 0.51, 0.18], [-0.2, 0.68, 0.19], [0.2, 0.69, 0.18], [-0.06, 0.82, 0.18], [0.1, 0.84, 0.15], [-0.34, 0.6, 0.12], [0.35, 0.61, 0.12]].map(([k, m, q]) => [x + (k + (r() - 0.5) * 0.05) * s, y - (m + (r() - 0.5) * 0.04) * s, q * s * (0.94 + r() * 0.14)]);
+    const g = `M${n1(x - s * 0.055)} ${n1(y)}Q${n1(x - s * 0.03)} ${n1(y - s * 0.12)} ${n1(x - s * 0.03)} ${n1(y - s * 0.24)}L${n1(x - s * 0.17)} ${n1(y - s * 0.44)}L${n1(x - s * 0.13)} ${n1(y - s * 0.45)}L${n1(x)} ${n1(y - s * 0.3)}L${n1(x + s * 0.13)} ${n1(y - s * 0.47)}L${n1(x + s * 0.17)} ${n1(y - s * 0.46)}L${n1(x + s * 0.035)} ${n1(y - s * 0.24)}Q${n1(x + s * 0.03)} ${n1(y - s * 0.12)} ${n1(x + s * 0.065)} ${n1(y)}Z`;
+    // yaprak dokusu: kümelerin kenarında ve yüzünde küçük oval benekler, üç tonda birer yol
+    const benek = ['', '', '']; for (const [cx, cy, q] of kume) for (let i = 0; i < 15; i++) { const u = r() * 6.283, v = i < 8 ? 0.94 + r() * 0.12 : Math.sqrt(r()) * 0.85, px = cx + Math.cos(u) * v * q, py = cy + Math.sin(u) * v * q, e = s * (0.016 + r() * 0.014), k = i < 8 ? (py > cy ? 0 : 1) : r() < 0.55 ? 2 : 0; benek[k] += `M${n1(px - e)} ${n1(py)}q${n1(e)} ${n1(-e * 1.5)} ${n1(e * 2)} 0q${n1(-e)} ${n1(e * 1.5)} ${n1(-e * 2)} 0Z`; }
+    let o = golge(x + s * 0.05, y + 1, s * 0.4, 3, 0.24) + P(g, '#6B4639') + P(`M${n1(x + s * 0.008)} ${n1(y)}Q${n1(x + s * 0.02)} ${n1(y - s * 0.14)} ${n1(x + s * 0.004)} ${n1(y - s * 0.27)}L${n1(x + s * 0.13)} ${n1(y - s * 0.47)}L${n1(x + s * 0.17)} ${n1(y - s * 0.46)}L${n1(x + s * 0.035)} ${n1(y - s * 0.24)}Q${n1(x + s * 0.03)} ${n1(y - s * 0.12)} ${n1(x + s * 0.065)} ${n1(y)}Z`, '#33203A', 'opacity=".4"');
+    o += kume.map(([p, q, k]) => C(p + s * 0.015, q + s * 0.02, k, b)).join('') + P(benek[0], b) + kume.map(([p, q, k]) => C(p - k * 0.14, q - k * 0.16, k * 0.8, a)).join('') + P(benek[1], a) + P(benek[2], '#fff', 'opacity=".2"') + kume.slice(3, 7).map(([p, q, k]) => C(p - k * 0.3, q - k * 0.34, k * 0.42, '#fff', 'opacity=".13"')).join('');
+    if (meyve) for (let i = 0; i < 15; i++) { const u = r() * 6.28, v = Math.sqrt(r()) * 0.36; o += C(x + Math.cos(u) * v * s, y - s * 0.64 + Math.sin(u) * v * 0.76 * s, s * 0.024 + 0.7, meyve); }
+    return o;
+  };
   const cali = (x, y, s, [a, b], cicek = '', t = 1) => { const r = rastgele(t * 7 + 1); let o = [[-0.34, 0.2, 0.26], [0.32, 0.2, 0.26], [0, 0.3, 0.34]].map(([k, m, q]) => C(x + k * s, y - m * s, q * s, b)).join('') + [[-0.32, 0.26, 0.18], [0.24, 0.28, 0.18], [-0.04, 0.4, 0.22]].map(([k, m, q]) => C(x + k * s, y - m * s, q * s, a)).join(''); if (cicek) for (let i = 0; i < 9; i++) o += C(x + (r() - 0.5) * s, y - s * (0.12 + r() * 0.42), s * 0.045 + 0.6, cicek); return o; };
   const kisi = (x, y, s, renk = '#C8402B') => golge(x, y, s * 0.24, 1.6, 0.35) + P(`M${n1(x - s * 0.13)} ${n1(y)}L${n1(x - s * 0.1)} ${n1(y - s * 0.44)}H${n1(x + s * 0.1)}L${n1(x + s * 0.15)} ${n1(y)}H${n1(x + s * 0.05)}L${n1(x)} ${n1(y - s * 0.3)}L${n1(x - s * 0.04)} ${n1(y)}Z`, '#2B2A4A') + P(`M${n1(x - s * 0.15)} ${n1(y - s * 0.4)}Q${n1(x - s * 0.17)} ${n1(y - s * 0.76)} ${n1(x)} ${n1(y - s * 0.78)}Q${n1(x + s * 0.17)} ${n1(y - s * 0.76)} ${n1(x + s * 0.15)} ${n1(y - s * 0.4)}Z`, renk) + C(x, y - s * 0.89, s * 0.11, '#F2C7A2');
   const lamba = (x, y, h, T) => R(x - 0.9, y - h, 1.8, h, '#2F2B45') + R(x - 3, y - 2, 6, 2.4, '#2F2B45', 1) + C(x, y - h - 3, 8, T.isik, 'opacity=".28"') + C(x, y - h - 3, 3.2, T.isik) + R(x - 3.4, y - h - 7.4, 6.8, 1.8, '#2F2B45', 1);
   // Açık (sol) ve gölgeli (sağ) yüzü olan taş gövde, sıra derzleriyle
   const govde = (x, y, w, h, T, a = 5) => R(x - w / 2, y - h, w, h, T.tas[0]) + R(x + w * 0.12, y - h, w * 0.38, h, T.tas[1], 0, 'opacity=".5"') + derz(x - w / 2, y - h, w, h, a, T.tas[1], 0.45, 0.7);
 
-  return {
+  const f = { ...F, cizgi, derz, golge, agac, cali, kisi, lamba, govde };
+  Object.assign(f, fircalar(f));
+  const D = {
+    ...duraklar1(f),
+    ...duraklar2(f),
+    ...duraklar3(f),
+    ...duraklar4(f),
+    ...duraklar5(f),
+    ...duraklar6(f),
+    ...duraklar7(f),
+    ...duraklar8(f),
+    ...duraklar9(f),
     // Yozgat Saat Kulesi: kesme taş, kare, kat kat silmeli kule; üstte dolanan balkon ve çan biçimli ahşap külah
     66: { ust: 184, ciz: (T, D) => {
       const x = 190, y = 486, K = 25, tas = { tas: ['#F6DDA6', '#B98B5A'] };
@@ -108,4 +143,6 @@ export function durakKur({ kimlik, lg, rg, n1, R, C, P, rastgele, sirt, cam, orm
       return o + agac(38, 494, 92, ['#79BB62', '#357D4B'], '#FFA53A', 3) + agac(362, 492, 84, ['#79BB62', '#357D4B'], '#FFA53A', 6) + agac(78, 482, 48, ['#86C46A', '#3F8A52'], '#FFB04A', 9) + kisi(176, 500, 17, '#2F6FB0') + kisi(200, 498, 16, '#E2553F');
     } },
   };
+  for (const [k, q] of Object.entries(DAIRE)) if (D[k]) D[k].daire = q;
+  return D;
 }

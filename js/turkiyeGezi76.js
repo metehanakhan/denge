@@ -1,0 +1,80 @@
+// Iğdır gezi yerleri (Gökkuşağı Tepeleri, Harmandöven Kervansarayı). Kendi çizimimiz, SVG.
+export const yerler = ({ lg, rg, n1, R, C, P, rastgele, sirt, cizgi, E, kem, sivri, golge, isilti, yan, derz, dis, ara, kisi, marti }) => {
+  const cok = (l) => `M${l.map(([a, b]) => `${n1(a)} ${n1(b)}`).join('L')}Z`;
+  // Yağmurun yardığı katmanlı tepe: tepeden eteğe inen sırt/oyuk çizgileri arasında renk kuşakları.
+  // ust: sırt çizgisi noktaları, [b0, b1]: eteğin sol ve sağ ucu, alt: etek yüksekliği, bant: [renk, kalınlık], eg: katman eğimi
+  const egri = (l, bas = 'M') => { let d = `${bas}${n1(l[0][0])} ${n1(l[0][1])}`; for (let i = 1; i < l.length - 1; i++) d += `Q${n1(l[i][0])} ${n1(l[i][1])} ${n1((l[i][0] + l[i + 1][0]) / 2)} ${n1((l[i][1] + l[i + 1][1]) / 2)}`; const z = l[l.length - 1]; return `${d}L${n1(z[0])} ${n1(z[1])}`; };
+  const katman = (ust, [b0, b1], alt, bant, eg, n, t, koyu, op = 0.34) => {
+    const r = rastgele(t), L = [], s = n * 4; const uy = (k) => { const q = k * (ust.length - 1), i = Math.min(ust.length - 2, Math.floor(q)), f = q - i; return [ust[i][0] + (ust[i + 1][0] - ust[i][0]) * f, ust[i][1] + (ust[i + 1][1] - ust[i][1]) * f]; };
+    const oyuk = Array.from({ length: n }, () => [0.4 + r() * 0.9, (r() - 0.5) * 9]);
+    for (let j = 0; j <= s; j++) { const k = Math.max(0, Math.min(1, (j + (j && j < s ? (r() - 0.5) * 0.6 : 0)) / s)), [x, y] = uy(k), m = j % 4, [z, e] = oyuk[Math.min(n - 1, j >> 2)], c = m === 2 ? 1 : m === 0 ? -1 : 0.25; L.push({ x, y: y + (m === 0 ? 3 * z : 0), X: b0 + (b1 - b0) * k + e * 0.5, Y: alt + (m === 0 ? -4 : m === 2 ? 5 : 2), c: c * (2 + z * 3.4), e }); }
+    const yer = (p, v) => { const q = v * v * 0.45 + v * 0.55; return [p.x + (p.X - p.x) * q + p.e * 2.4 * v * (1 - v), p.y + (p.Y - p.y) * v]; };
+    const nk = (p, y) => yer(p, Math.max(0, Math.min(1, (y + eg * (p.X - 190) + p.c + 3 * Math.sin(p.X * 0.05 + y * 0.03) - p.y) / (p.Y - p.y))));
+    let y = Math.min(...ust.map((p) => p[1])) - 60, i = 0; const tam = `${egri(L.map((p) => [p.x, p.y]))}${egri([...L].reverse().map((p) => [p.X, p.Y]), 'L')}Z`; let o = P(tam, bant[0][0]);
+    // her katman kendinden aşağısını boyar: araya boşluk girmez
+    const taban = `L${n1(L[s].X)} ${n1(alt)}H${n1(L[0].X)}`; while (y < alt + 60) { const [c, h] = bant[i++ % bant.length], a = L.map((p) => nk(p, y)); if (a.some((p, m) => p[1] > L[m].y + 0.3) && a.some((p, m) => p[1] < L[m].Y - 0.6)) o += P(`${egri(a)}${taban}Z`, c); y += h; }
+    // sırtların gölgeli sağ yüzü, oyuk dibi, ışık alan sol yüzü
+    const boy = (p, q, f) => cok([...[0, 0.25, 0.5, 0.75, 1].map((v) => { const a = yer(p, v), b = yer(q, v); const k = 1 - (1 - f) * Math.min(1, 0.15 + v * 1.1) * (0.75 + 0.25 * Math.sin(v * 9 + p.x)); return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; }), ...[1, 0.75, 0.5, 0.25, 0].map((v) => yer(q, v))]);
+    let g = '', g2 = '', w = ''; for (let j = 2; j < s; j += 4) { g += boy(L[j], L[j + 2], 0.2); g2 += boy(L[j], L[j + 2], 0.72); w += boy(L[j - 1], L[j], 0.3); }
+    let rn = ''; for (let k = 0; k < n * 9; k++) { const p = L[Math.floor(r() * s)], v = 0.15 + r() * 0.6, a = yer(p, v), b = yer(p, v + 0.08 + r() * 0.12), dx = (r() - 0.5) * 9; rn += `M${n1(a[0] + dx)} ${n1(a[1])}L${n1(b[0] + dx * 1.2)} ${n1(b[1])}`; }
+    return o + P(g, koyu, `opacity="${n1(op * 45) / 100}"`) + P(g2, koyu, `opacity="${op}"`) + P(w, '#FFF6DC', 'opacity=".2"') + cizgi(rn, koyu, 0.8, 0.28);
+  };
+  return {
+    // Gökkuşağı Tepeleri: yağmurun yardığı çıplak killi tepelerde kızıl, yeşil, gri, sarı ve kahverengi katmanlar
+    'gokkusagitepeleri': { ust: 270, yakin: 760, uzaksiz: 1, ortasiz: 1, ciz: (T, D, gx) => {
+      const r = rastgele(76);
+      let o = P(sirt(356, 14, 12, 52), '#A9C2CE') + P(sirt(378, 10, 27, 44), '#C9B9A8');
+      const B1 = [['#D9A084', 16], ['#E6CDA4', 8], ['#C98672', 14], ['#B4BC9E', 11], ['#E9DCC4', 7], ['#CE8E74', 14]], B2 = [['#C4553C', 17], ['#EDBE72', 8], ['#A8463A', 14], ['#F2E2B8', 6], ['#7FA586', 19], ['#C9CFAE', 7], ['#D9774E', 15], ['#B3AEB4', 13], ['#8A5546', 12]], B3 = [['#B5432F', 17], ['#F0BE62', 9], ['#6E9C7E', 19], ['#E6E4C4', 7], ['#D0664A', 16], ['#9C97A4', 14], ['#F2D79A', 8], ['#8A4C3C', 15]];
+      o += katman([[-20, 372], [40, 344], [96, 332], [150, 350], [210, 338], [270, 324], [330, 342], [400, 360]], [-30, 410], 424, B1, 0.1, 8, 5, '#5E3E5A', 0.2);
+      // orta tepeler
+      o += katman([[196, 372], [236, 336], [262, 312], [282, 306], [306, 322], [342, 344], [380, 350]], [150, 430], 462, B2, -0.14, 6, 9, '#3E1E3E', 0.3);
+      o += katman([[-24, 366], [18, 336], [56, 318], [78, 322], [112, 350], [146, 382]], [-50, 206], 468, B2.slice(3).concat(B2.slice(0, 3)), 0.17, 5, 21, '#3E1E3E', 0.3);
+      // aradaki kuru dere ve ön tepe
+      o += P('M-10 470Q90 450 190 456Q300 452 390 466V560H-10Z', lg(D, [[0, '#E9CFA0'], [1, '#C48E6A']])) + katman([[96, 448], [138, 412], [172, 392], [196, 388], [226, 402], [262, 432], [296, 462]], [54, 344], 508, B3, 0.07, 6, 33, '#3E1E3E', 0.32);
+      // etekte dağılan renkli toprak
+      o += P('M-10 850V494Q50 482 110 500Q190 520 270 502Q330 488 390 498V850Z', lg(D, [[0, '#D9A070'], [0.08, '#B06A52'], [0.24, '#5E3E42'], [1, '#0A1E2C']])) + P('M-10 512Q60 498 120 516Q190 536 262 518Q330 502 390 514V524Q330 512 262 528Q190 546 120 526Q60 508 -10 522Z', '#7FA08A', 'opacity=".75"') + P('M-10 534Q70 518 130 538Q190 556 250 542Q320 524 390 536V545Q320 534 250 552Q190 566 130 548Q70 528 -10 544Z', '#E9C27A', 'opacity=".6"');
+      // patika: ön tepenin sırtına çıkan yol
+      o += P('M150 640Q200 580 168 548Q150 528 186 512Q214 500 236 486Q250 474 238 462Q222 448 214 432Q208 418 200 404L203 403Q212 416 219 430Q228 446 245 460Q260 474 246 490Q226 506 204 516Q180 530 200 548Q236 580 204 640Z', '#FFEBC8', 'opacity=".92"');
+      let t1 = '', t2 = ''; for (let i = 0; i < 70; i++) { const x = r() * 380, y = 500 + r() * 60, z = 1 + r() * 2.6; t1 += `M${n1(x - z)} ${n1(y)}l${n1(z * 0.5)} ${n1(-z)}h${n1(z)}l${n1(z * 0.6)} ${n1(z)}Z`; if (i % 2) t2 += `M${n1(x - z)} ${n1(y)}l${n1(z * 0.5)} ${n1(-z)}h${n1(z * 0.6)}l${n1(-z * 0.3)} ${n1(z)}Z`; } o += P(t1, '#5E3A40') + P(t2, '#F2D2A0');
+      // geven öbekleri
+      const gev = (x, y, w) => golge(x, y, w * 0.6, w * 0.1, 0.3) + P(`M${n1(x - w / 2)} ${y}Q${n1(x - w * 0.5)} ${n1(y - w * 0.5)} ${x} ${n1(y - w * 0.52)}Q${n1(x + w * 0.5)} ${n1(y - w * 0.5)} ${n1(x + w / 2)} ${y}Z`, '#5E7E5A') + cizgi(Array.from({ length: 15 }, (_, i) => { const a = Math.PI * (0.06 + (i / 14) * 0.88); return `M${n1(x - Math.cos(a) * w * 0.2)} ${n1(y - Math.sin(a) * w * 0.18)}L${n1(x - Math.cos(a) * w * 0.56)} ${n1(y - Math.sin(a) * w * 0.6)}`; }).join(''), '#B9CC8A', 1, 0.9) + [-0.2, 0.05, 0.24].map((k) => C(x + k * w, y - w * 0.46, 1.6, '#E57AA8')).join('');
+      o += gev(40, 512, 30) + gev(330, 520, 34) + gev(84, 536, 24) + gev(296, 500, 18) + gev(366, 502, 20);
+      // gezginler: sırtta manzaraya bakanlar, patikada yürüyenler, fotoğraf çeken
+      o += kisi(200, 402, 15, '#fff') + kisi(208, 405, 15, '#2F6FB0') + kisi(217, 430, 17, '#F2C04E') + kisi(242, 470, 20, '#3FA39A') + kisi(231, 498, 24, '#C8402B') + P('M225 489Q223 480 228 479V492Z', '#2B2A4A') + kisi(180, 540, 31, '#2F6FB0') + P('M172 528Q170 516 176 516V532Z', '#E8B04A') + cizgi('M186 521L193 518M179 521L189 517', '#F2C7A2', 2.4) + R(189, 512.5, 8, 5.5, '#22202E', 1) + C(196.5, 515.2, 2.2, '#4A4A60');
+      return o + marti(150, 312, 6, '#4A3A4E') + marti(166, 304, 5, '#4A3A4E');
+    } },
+    // Harmandöven Kervansarayı: yıldızlı gecede avlusuz taş han; sivri kemerli taç kapıda yıldız bordür, yan duvarda yarım yuvarlak beş payanda; önünde deve kervanı
+    'harmandoven': { ust: 288, yakin: 760, uzaksiz: 1, ortasiz: 1, ciz: (T, D, gx) => {
+      const r = rastgele(67);
+      // ay ışığında uzak dağ ve ova
+      let o = P('M-10 408L40 380L84 352L120 330L142 322L166 332L210 362L262 384L320 372L350 366L390 384V450H-10Z', '#4A4F92') + P('M84 352L120 330L142 322L166 332L196 352L184 350L174 356L164 346L152 354L142 344L130 356L118 346L106 358L98 350ZM320 372L350 366L372 375L358 374L348 378L338 373Z', '#C9CBEA') + P('M142 322L166 332L210 362L262 384L240 390H176Q160 350 142 322Z', '#2F3678', 'opacity=".55"') + P(sirt(410, 8, 12, 50), '#363D80') + P(sirt(430, 5, 31, 60), lg(D, [[0, '#33407A'], [0.2, '#262F64'], [1, '#141A44']]));
+      const isikli = ['#F2D3A4', '#C99C80', '#7E6484'], tb = (x) => 466 - (x - 208) * 0.115, tt = (x) => 366 + (x - 208) * 0.16;
+      // toprak dam: ortadaki yüksek orta nef, ışık bacaları
+      o += P('M66 368Q134 352 208 367L370 392V398L208 376H66Z', '#4A4470') + P('M96 362Q134 346 172 361L352 388L340 392L172 368H96Z', '#6A628E') + cizgi('M96 362Q134 346 172 361L352 388', '#B7AECB', 1.200, 0.7) + [[214, 366], [262, 374], [306, 381]].map(([x, y]) => P(`M${x - 5} ${y}l1 -7h8l1 7Z`, '#8E7E96') + R(x - 2.500, y - 6, 5, 3.500, '#FFC96B')).join('');
+      // yan duvar: geriye kaçan taş sıraları
+      o += P(cok([[206, 368], [206, 468], [372, tb(372)], [372, tt(372)]]), lg(D, [[0, '#A8869A'], [0.5, '#7A648E'], [1, '#544B80']], [0, 0, 1, 0]));
+      let dz = ''; for (let i = 1; i < 13; i++) { const k = i / 13; dz += `M208 ${n1(tt(208) + (tb(208) - tt(208)) * k)}L372 ${n1(tt(372) + (tb(372) - tt(372)) * k)}`; for (let q = 0; q < 14; q++) { const x = 210 + q * 12 + (i % 2) * 6, y1 = tt(x) + (tb(x) - tt(x)) * k, h = (tb(x) - tt(x)) / 13; if (x < 370) dz += `M${n1(x)} ${n1(y1)}v${n1(-h)}`; } } o += cizgi(dz, '#33305E', 0.7, 0.45) + P(cok([[206, 366], [206, 371], [372, tt(372) + 3.500], [372, tt(372) - 1]]), '#C9B4C4');
+      // beş yarım yuvarlak payanda
+      o += [340, 313, 285, 256, 226].map((x, i) => { const w = 6.500 + i * 0.95, y0 = tt(x) + 9 - i * 0.6, y1 = tb(x) + 2; let z = ''; for (let k = 1; k < 12; k++) { const y = y0 + ((y1 - y0) * k) / 12; z += `M${n1(x - w)} ${n1(y)}q${n1(w)} ${n1(w * 0.36)} ${n1(2 * w)} 0`; } return P(`M${n1(x + w)} ${n1(y1)}L${n1(x + w + 15)} ${n1(y1 - 1)}L${n1(x + w)} ${n1(y0 + 12)}Z`, '#2B2A58', 'opacity=".4"') + P(`M${n1(x - w)} ${n1(y0)}V${n1(y1)}Q${n1(x)} ${n1(y1 + w * 0.5)} ${n1(x + w)} ${n1(y1)}V${n1(y0)}Z`, yan(D, ['#D8B7A4', '#A08298', '#544878'])) + cizgi(z, '#33305E', 0.7, 0.5) + P(`M${n1(x - w - 0.8)} ${n1(y0 + 0.5)}Q${n1(x - w * 0.6)} ${n1(y0 - 7)} ${n1(x)} ${n1(y0 - 8.500)}Q${n1(x + w * 0.6)} ${n1(y0 - 7)} ${n1(x + w + 0.8)} ${n1(y0 + 0.5)}Q${n1(x)} ${n1(y0 + w * 0.5)} ${n1(x - w - 0.8)} ${n1(y0 + 0.5)}Z`, yan(D, ['#EBCBB0', '#B090A0', '#6A5A88'])); }).join('');
+      // ön cephe
+      o += R(62, 366, 146, 102, lg(D, [[0, '#B08C94'], [0.4, '#E0B48E'], [1, '#F2CB94']])) + derz(62, 366, 146, 102, 8, '#7A5A70', 0.45, 0.8, 1.9) + P(Array.from({ length: 26 }, () => { const i = Math.floor(r() * 12), j = Math.floor(r() * 9); return `M${n1(62 + (i % 1) + j * 15.200 + (i % 2) * 7.600)} ${n1(366 + i * 7.850)}h13v7.500h-13Z`; }).join(''), '#8E6478', 'opacity=".28"') + R(59, 362, 152, 6, '#F6DDB4') + R(59, 367, 152, 1.800, '#7A5A70', 0, 'opacity=".6"') + R(60, 462, 150, 6, '#A8807E') + P('M190 368H208V468H198Z', '#4A3A68', 'opacity=".3"');
+      // taç kapı: sivri kemer, yıldızlı bordür, ışınsal taşlı alınlık, demir kapı aralığı
+      const x = 134, y = 468; o += P(sivri(x, y, 72, 98), '#FFE9C2') + P(sivri(x, y, 68, 95), '#C48E76') + P(sivri(x, y, 50, 82), '#FFE9C2');
+      const kol = (cx, cy, a) => { let q = ''; for (let i = 0; i < 16; i++) { const z = i % 2 ? a * 0.48 : a, t = (i * Math.PI) / 8; q += `${i ? 'L' : 'M'}${n1(cx + Math.cos(t) * z)} ${n1(cy + Math.sin(t) * z)}`; } return `${q}Z`; };
+      let yl = '', yb = ''; const yol = []; for (let i = 0; i < 7; i++) yol.push([x - 29.500, y - 7 - i * 9], [x + 29.500, y - 7 - i * 9]); yol.push([x - 27.500, y - 70], [x + 27.500, y - 70], [x - 21, y - 78], [x + 21, y - 78], [x - 12, y - 84], [x + 12, y - 84], [x, y - 88.500]); yol.forEach(([a, b]) => { yl += kol(a, b, 4); yb += `M${n1(a - 1.100)} ${n1(b)}a1.100 1.100 0 1 0 2.200 0a1.100 1.100 0 1 0 -2.200 0Z`; }); o += P(yl, '#FFF3D4') + P(yb, '#7A4A62');
+      o += P(sivri(x, y, 46, 78), '#A8706A') + P(`M${x - 23} ${y - 46}Q${x - 21} ${y - 66} ${x} ${y - 78}Q${x + 21} ${y - 66} ${x + 23} ${y - 46}Z`, '#EBC090') + cizgi(ara(0.08, 0.92, 9).map((k) => { const a = Math.PI * k; return `M${n1(x - Math.cos(a) * 6)} ${n1(y - 46 - Math.sin(a) * 6)}L${n1(x - Math.cos(a) * 23)} ${n1(y - 46 - Math.sin(a) * 27 + (1 - Math.sin(a)) * 3)}`; }).join('') + `M${x - 6} ${y - 46}a6 6 0 0 1 12 0`, '#8E5A62', 1.200, 0.85) + R(x - 24, y - 47, 48, 4.500, '#FFE9C2');
+      o += isilti(D, x, y - 18, 58, '#FFC25A', 0.75) + R(x - 16, y - 42, 32, 42, '#7A3E3A') + R(x - 13.500, y - 40, 27, 40, lg(D, [[0, '#FF9E3E'], [0.6, '#FFD98A'], [1, '#FFEFC0']])) + P(kem(x, y, 13, 31), '#B5562E', 'opacity=".5"') + P(kem(x, y, 7, 22), '#7A3230', 'opacity=".6"') + P(`M${x - 13.500} ${y - 40}h5v40h-5ZM${x + 13.500} ${y - 40}h-5v40h5Z`, '#5A2C38') + cizgi(`M${x - 11} ${y - 34}v28M${x + 11} ${y - 34}v28`, '#C98A5A', 1, 0.8, 'stroke-dasharray=".1 4"');
+      // dar pencereler, duvardaki fenerler
+      o += [80, 188].map((a) => R(a - 3, 398, 6, 17, '#F6DDB4') + R(a - 1.700, 400, 3.400, 14, '#FFC96B') + isilti(D, a, 432, 26, '#FFC25A', 0.6) + cizgi(`M${a} 424v4`, '#2B2348', 1.200) + P(`M${a - 3} 428h6l1 7h-8Z`, '#FFE7A8') + P(`M${a - 4} 428h8l-4 -4Z`, '#2B2348') + R(a - 4, 435, 8, 1.500, '#2B2348')).join('');
+      // yer: taş döşeli önü, ışık yolu
+      o += P('M-10 462Q60 466 134 467L210 469L390 445V850H-10Z', lg(D, [[0, '#4E4A7C'], [0.1, '#34346A'], [0.3, '#1D2250'], [1, '#080B20']])) + P('M120 468H148L212 560H74Z', lg(D, [[0, '#FFCF7E', 0.75], [1, '#FFCF7E', 0]])) + cizgi('M70 474H198M52 484H214M34 496H232M12 510H252M96 468L30 520M112 468L82 520M156 468L190 520M172 468L238 520M134 468V520', '#8A7CA8', 0.9, 0.35);
+      let t1 = '', t2 = ''; for (let i = 0; i < 60; i++) { const a = r() * 380, b = 474 + r() * 70, z = 1 + r() * 2.600; t1 += `M${n1(a - z)} ${n1(b)}q${n1(z)} ${n1(-z * 1.600)} ${n1(z * 2)} 0Z`; if (i % 2) t2 += `M${n1(a)} ${n1(b)}l-1.500 ${n1(-3 - z)}M${n1(a)} ${n1(b)}l1.500 ${n1(-3.500 - z)}`; } o += P(t1, '#5E5890') + cizgi(t2, '#7A8AB0', 0.9, 0.7);
+      // deve kervanı
+      const deve = (a, b, s, [q, k], h1, h2, on) => { const bac = (m, e) => `M${m - 3.200} -28L${m - 2.400 + e} -14L${m - 1.800 + e * 0.4} -2H${m - 2.800 + e * 0.4}V0H${m + 2.800 + e * 0.4}V-2L${m + 1.900 + e * 0.4} -14L${m + 3.400} -28Z`; return golge(a, b, 34 * s, 4 * s, 0.4) + `<g transform="translate(${a} ${b}) scale(${s})">` + P(bac(-15, 5) + bac(15, 5), k) + P('M-24 -34C-26 -43 -18 -46 -11 -46C-7 -60 7 -60 11 -46C16 -46 20 -44 22 -42C28 -32 34 -34 36 -50L38 -60Q40 -66 46 -65L54 -61Q56 -58 52 -56L45 -55Q43 -50 42 -44C40 -28 30 -22 22 -24C10 -20 -10 -20 -18 -26Q-24 -28 -24 -34Z', q) + P('M-24 -34C-20 -28 -8 -26 6 -27C22 -28 32 -28 38 -40L42 -44C40 -28 30 -22 22 -24C10 -20 -10 -20 -18 -26Q-24 -28 -24 -34Z', k, 'opacity=".75"') + P(bac(-19, -4) + bac(19, -5), q) + cizgi('M-24 -38Q-29 -30 -26 -22', k, 1.800) + P('M39 -62l-3 -5l5 2Z', k) + C(46, -61.500, 1.100, '#1B1233') + cizgi('M51 -57.500L46 -57M44 -66L45 -55M45 -60L52 -61', h1, 1.200) + P('M-13 -50Q0 -64 13 -50L16 -30H-16Z', h1) + P('M-13.700 -46H13.700L14.400 -41H-14.400ZM-15.300 -34H15.300L15.800 -31H-15.800Z', h2) + P('M-16 -30l2 5l2 -5l2 5l2 -5l2 5l2 -5l2 5l2 -5l2 5l2 -5l2 5l2 -5l2 5l2 -5l2 5l2 -5Z', h2) + P('M-20 -44Q-22 -30 -12 -29Q-3 -30 -5 -45Q-12 -48 -20 -44Z', on) + P('M5 -45Q3 -30 12 -29Q22 -30 20 -44Q12 -48 5 -45Z', on) + cizgi('M-20 -39H-5M5 -39H20', '#5A3450', 1.300, 0.8) + cizgi('M34 -40l1 5M37 -46l5 3', '#FFD25A', 1.600) + C(35.200, -33.500, 1.800, '#FFD25A') + '</g>'; };
+      const K = ['#C89A70', '#7A5668']; o += deve(300, 506, 0.92, K, '#B5432F', '#F0BE62', '#D9C0A0') + deve(228, 516, 1, ['#B98A66', '#6A4A60'], '#2F7F8C', '#F6DFA8', '#C9A47E') + cizgi('M262 471Q258 494 246 484M198 460Q190 480 180 476', '#E9D2A8', 1, 0.8);
+      o += deve(148, 526, 1.08, K, '#7E3E78', '#FFC96B', '#D9C0A0');
+      // kervancı fenerle önde, bekleyenler, ateş
+      return o + kisi(118, 474, 21, '#C8402B') + kisi(150, 473, 20, '#E8B04A') + kisi(334, 512, 34, '#E9DCC4', '#4A3A68') + kisi(56, 486, 24, '#3FA39A');
+    } },
+  };
+};
