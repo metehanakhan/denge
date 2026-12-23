@@ -50,7 +50,7 @@ export function suAyarAc() {
         <div class="bardak-segment" role="group" aria-label="Bardak boyu">${BARDAKLAR.map((m) => `<button class="cip su-bardak" data-bardak="${m}" aria-pressed="${(p.bardak || 250) === m}">${bardakCizimi(m)}<span>${m} ml</span></button>`).join('')}</div></div>
       <div class="alan"><label>Günlük hedef</label>
         <div class="girdi-birim"><input class="girdi" inputmode="numeric" data-hedef value="${p.suHedef || ''}" placeholder="Otomatik: ${sayi(suHedefi({ ...p, suHedef: null }))}"><span>ml</span></div>
-        <span class="ikincil kucuk">Böbrek ya da kalp hastalığında hedefi doktorunla <span class="as-son">belirle. ${anlatDugmesi('su-hedefi', 'Su hedefi')}</span></span></div>
+        <span class="ikincil kucuk as-not"><span>Böbrek ya da kalp hastalığında hedefi doktorunla belirle.</span>${anlatDugmesi('su-hedefi', 'Su hedefi')}</span></div>
       <button class="dugme tam" data-kaydet>Kaydet</button>`,
   });
   let bardak = p.bardak || 250;

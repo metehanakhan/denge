@@ -90,7 +90,7 @@ function taniBolumu(t, yorum) {
   return `
     <div class="oneri ${yorum.iyi ? 'basari' : ''}">${ikon(yorum.iyi ? 'tamam' : 'bilgi')}<div><b>${yorum.iyi ? 'Sonuç' : 'Bakılacak yer'}</b><p>${esc(yorum.metin)}</p></div></div>
     <div class="liste">
-      ${satirT('Uygulama', `${esc(t.uygulama)}, ${apk ? 'APK' : 'Web'}`)}
+      ${satirT('Uygulama', `${esc(t.uygulama)}, ${apk ? 'Android' : 'Web'}`)}
       ${satirT('Sağlık eklentisi', null, apk ? `Sürüm ${esc(t.eklentiSurum || '?')}` : 'Web sürümünde yok', iyiRozet(apk))}
       ${apk ? satirT('Health Connect', null, t.hc?.hazir ? 'Telefonda hazır' : /update/i.test(t.hc?.neden || '') ? 'Güncellenmeli (Play Store)' : 'Yok ya da kapalı', iyiRozet(t.hc?.hazir, 'hazır', 'sorun')) : ''}
       ${apk ? satirT('Bağlantı', null, t.bagli ? `Bağlı, Kiloa'da adım okuma ${t.adimAcik ? 'açık' : 'kapalı'}` : 'Bağlı değil', iyiRozet(t.bagli && t.adimAcik, 'bağlı', t.bagli ? 'kapalı' : 'yok')) : ''}
@@ -134,7 +134,7 @@ export async function hcAc({ adimTani = false } = {}) {
           <div class="ikili-eylem"><button class="dugme hayalet" data-kes>Bağlantıyı kes</button><button class="dugme" data-senk>${ikon('yenile', 'k')} Şimdi eşitle</button></div>`
         : `<button class="dugme tam" data-baglan>${ikon('saat', 'k')} Saatini bağla</button>`}
       <p class="ikincil">Saatin ve tartının verileri Health Connect’ten gelir, telefonunda kalır. ${soruBag('oncelik', 'Hangi değer geçerli, ne zaman eşitlenir?')}</p>
-      ${!destek ? '<p class="ikincil kucuk">Bağlanmak için Android uygulamasını (APK) kur.</p>' : bagli ? '' : '<p class="ikincil kucuk">İzin ekranında istemediğin türü kapatabilirsin. Android 14’ten eski telefonda önce Play Store’dan “Health Connect”i kur.</p>'}
+      ${!destek ? '<p class="ikincil kucuk">Bağlanmak için Android uygulamasını kur.</p>' : bagli ? '' : '<p class="ikincil kucuk">İzin ekranında istemediğin türü kapatabilirsin. Android 14’ten eski telefonda önce Play Store’dan “Health Connect”i kur.</p>'}
       ${bagli ? `<div><button class="satir arasi metin-dugme hc-tani-ac" data-tani aria-expanded="${taniAcik}"><b>Hangi veri geliyor?</b>${ikon(taniAcik ? 'eksi' : 'arti', 'k')}</button>
         ${taniAcik ? `<p class="ikincil kucuk">Son 7 günde gelen kayıtlar</p><div class="liste">${okuListe.filter((x) => s.hc?.oku?.[x.id] !== false).map((x) => taniSatiri(x, s)).join('')}</div>` : ''}</div>` : ''}
       <div class="adim-tani"><button class="satir arasi metin-dugme hc-tani-ac" data-adim-tani aria-expanded="${adimTaniAcik}"><b>Adım tanılama</b>${ikon(adimTaniAcik ? 'eksi' : 'arti', 'k')}</button>

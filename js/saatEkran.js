@@ -43,7 +43,7 @@ const izinHtml = () => `<p>Yalnız bunları okur. Veriler telefonunda kalır.</p
   <button class="dugme tam" data-izin>İzin ver</button>`;
 
 const SORUN = {
-  apk: { baslik: 'Telefon uygulaması gerekir', metin: 'Saat verisi yalnız Kiloa’nın Android uygulamasına (APK) gelir. Bu sürümde adımı elle yazabilirsin.', dugmeler: [['Elle gir', 'data-elle-gir']] },
+  apk: { baslik: 'Telefon uygulaması gerekir', metin: 'Saat verisi yalnız Kiloa’nın Android uygulamasına gelir. Bu sürümde adımı elle yazabilirsin.', dugmeler: [['Elle gir', 'data-elle-gir']] },
   yok: { baslik: 'Health Connect kurulu değil', metin: 'Saat verisini telefonda o tutar. Play Store’dan kur, sonra buraya dön.', dugmeler: [['Play Store’da aç', 'data-git="hcYukle"'], ['Kurdum', 'data-izin']] },
   guncelle: { baslik: 'Health Connect eski', metin: 'Play Store’dan güncelle, sonra buraya dön.', dugmeler: [['Play Store’da aç', 'data-git="hcYukle"'], ['Güncelledim', 'data-izin']] },
   red: { baslik: 'İzin verilmedi', metin: 'Sorun değil, elle yazmaya devam edebilirsin. Fikrin değişirse izin penceresinde en az Adım’ı aç.', dugmeler: [['Yeniden sor', 'data-izin'], ['Elle gir', 'data-elle-gir']] },
