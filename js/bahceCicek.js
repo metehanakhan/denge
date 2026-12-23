@@ -84,7 +84,7 @@ export function lavanta(B, b) {
   const mor = ara(b, 5.1, 6.4), S = Array.from({ length: 13 }, (_, i) => { const u = (((i * 4) % 13) + 0.5) / 13 * 2 - 1; return { u, h: kar(80, 58, Math.abs(u)) + (q() - 0.5) * 16, g: q() * 0.7 }; }).sort((x, y) => y.h - x.h);
   for (const { u, h, g } of S) {
     const v = ara(b, 3.7 + g * 0.6, 7), v0 = ara(b, 4 + g * 0.5, 4.9 + g * 0.4); if (v0 < 0.04) continue;
-    const H = h * kar(0.35, 1, v) * kar(0.45, 1, v0), x = u * 43 * kar(0.4, 1, v), p = [[u * 5, -1], [u * 9, -H * 0.4], [x * 0.75, -H * 0.76], [x, -H]], on = g < 0.4 ? 1 : 0, bu = 24 * kar(0.45, 1, ara(b, 4.6, 7.4)) * v0, yn = Math.atan2(p[3][1] - p[2][1], p[3][0] - p[2][0]), c = Math.cos(yn), s = Math.sin(yn);
+    const H = h * kar(0.35, 1, v) * kar(0.45, 1, v0), x = u * 39 * kar(0.4, 1, v), p = [[u * 5, -1], [u * 9, -H * 0.4], [x * 0.75, -H * 0.76], [x, -H]], on = g < 0.4 ? 1 : 0, bu = 24 * kar(0.45, 1, ara(b, 4.6, 7.4)) * v0, yn = Math.atan2(p[3][1] - p[2][1], p[3][0] - p[2][0]), c = Math.cos(yn), s = Math.sin(yn);
     sp[on] += `M${y1(p[0][0])} ${y1(p[0][1])}C${p.slice(1).map((w) => `${y1(w[0])} ${y1(w[1])}`).join(' ')}`;
     for (let j = 0; j < 7; j++) { const r = j / 6, e = kar(3.9, 1.9, r) * kar(0.6, 1, ara(b, 4.8, 7)), m = j === 0 ? -5 : 0, X = x + c * (bu * r + m), Y = -H + s * (bu * r + m), yol = [-0.95, 0, 0.95].map((k) => { const a = yn + k * 1.05; return yaprakD(X - s * k * 0.8, Y + c * k * 0.8, e * 1.75, a, 0.5); });
       const isik = (u * 0.5 + r * 0.4 + (on ? 0.25 : -0.1)); yol.forEach((d, k) => { M[kis(Math.round(1.6 - isik * 1.2 - (k - 1) * 0.8), 0, 3)] += d; });
@@ -162,7 +162,7 @@ export function gul(B, b) {
   let sp = '', cc = '';
   dal.forEach(([x, y, gec, d, tip], n) => {
     const g = ara(b, d, d + 4), v0 = ara(b, d, d + 0.8); if (v0 < 0.03) return;
-    const p0 = tip === 0 ? [0.6, -15] : tip === 1 ? [n === 1 ? -1 : 1, -11] : [1.6, -33], X = x * kar(0.4, 1, g), Yy = p0[1] + (y - p0[1]) * kar(0.14, 1, g) * v0, p = [p0, [p0[0] + (X - p0[0]) * 0.2, p0[1] + (Yy - p0[1]) * 0.36], [p0[0] + (X - p0[0]) * 0.85, p0[1] + (Yy - p0[1]) * 0.66], [X, Yy]], gr = ara(b, d + 0.8, d + 2.4);
+    const p0 = tip === 0 ? [0.6, -15] : tip === 1 ? [n === 1 ? -1 : 1, -11] : [1.6, -33], X = p0[0] + (x - p0[0]) * kar(tip === 1 ? 0.1 : 0.4, 1, g), Yy = p0[1] + (y - p0[1]) * kar(0.16, 1, g) * v0, p = [p0, [p0[0] + (X - p0[0]) * 0.2, p0[1] + (Yy - p0[1]) * 0.36], [p0[0] + (X - p0[0]) * 0.85, p0[1] + (Yy - p0[1]) * 0.66], [X, Yy]], gr = ara(b, d + 0.8, d + 2.4);
     if (tip === 2 && b < 3.8) return;
     sp += sap(B, p, kar(1, 1.7, g), kar(0.7, 1, g), [karis('#8E3F3E', '#3B804C', gr), karis('#D98273', '#86C46F', gr)]);
     if (g > 0.3) sp += D(omurga(p, 6).slice(1, 6).map((q, i) => { const s = i % 2 ? 1 : -1; return `M${y1(q.x + s * 1)} ${y1(q.y - 1.2)}l${y1(s * 2.6)} -0.500l${y1(-s * 2.6)} 2.600Z`; }).join(''), B.r('#A8584C'), op(ara(g, 0.3, 0.6)));
@@ -239,7 +239,7 @@ export function ortanca(B, b) {
   const t = yatak(B, b), dal = [[0, -66, 0, 0.2], [-29, -46, 0.4, 1.9], [30, -43, 0.7, 2.3]], ton = ['#9FD67F', '#5CAF5C', '#38884F', '#236347']; let sp = '', yA = '', yO = '', cc = '';
   dal.forEach(([x, y, gec, d], n) => {
     const g = ara(b, d, d + 4.6), v0 = ara(b, d, d + 0.9); if (v0 < 0.03) return;
-    const p0 = n ? [n === 1 ? -0.8 : 0.8, -9] : [0.4, -14], X = x * kar(0.35, 1, g), Yy = p0[1] + (y - p0[1]) * kar(0.12, 1, g) * v0, p = [p0, [p0[0] + (X - p0[0]) * 0.25, p0[1] + (Yy - p0[1]) * 0.35], [p0[0] + (X - p0[0]) * 0.85, p0[1] + (Yy - p0[1]) * 0.66], [X, Yy]];
+    const p0 = n ? [n === 1 ? -0.8 : 0.8, -9] : [0.4, -14], X = p0[0] + (x - p0[0]) * kar(n ? 0.1 : 0.35, 1, g), Yy = p0[1] + (y - p0[1]) * kar(0.16, 1, g) * v0, p = [p0, [p0[0] + (X - p0[0]) * 0.25, p0[1] + (Yy - p0[1]) * 0.35], [p0[0] + (X - p0[0]) * 0.85, p0[1] + (Yy - p0[1]) * 0.66], [X, Yy]];
     sp += sap(B, p, kar(0.9, 1.9, g), kar(0.7, 1.3, g), ['#4B8F52', '#9CD07E']);
     // Karşılıklı yaprak çiftleri; en üstteki çift topun altına yayılır
     (n ? [[0.45, 19], [0.86, 24]] : [[0.12, 21], [0.46, 26], [0.86, 27]]).forEach(([k, r], j) => { const v = ara(b, d + 0.2 + k * 2, d + 2.6 + k * 2); if (v < 0.03) return; const [X0, Y0] = bez(p, k), sark = kar(-1.25, [0.1, -0.12, 0.18][j] + (n ? 0.12 : 0), v); for (const s of [-1, 1]) { const ic = n && (n === 1 ? s > 0 : s < 0), yy = yaprak(B, X0, Y0, r * v * (ic ? 0.74 : 1), s > 0 ? sark : Math.PI - sark, { en: 0.33, bk: 0.2, dis: 0.09, n: 5, damar: 3, ton, kat: ic ? 0.25 : 0 }); if (j === 0 || ic) yA += yy; else yO += yy; } });
