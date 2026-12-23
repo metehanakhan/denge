@@ -1,5 +1,5 @@
 /* Adımlarınla Türkiye turu (js/turkiye*.js). Tembel yüklenir: turkiyeEkran.js bu dosyayı ilk açılışta ekler. Dil: docs/tasarim/UFUK.md */
-.tt-kat { position: fixed; inset: 0; z-index: 140; display: flex; flex-direction: column; overflow: hidden; color: var(--metin); background: var(--tt-zemin); opacity: 0; transform: translateY(18px); transition: opacity var(--s-orta) var(--egri), transform var(--s-orta) var(--egri); }
+.tt-kat { font-variant-numeric: proportional-nums; position: fixed; inset: 0; z-index: 140; display: flex; flex-direction: column; overflow: hidden; color: var(--metin); background: var(--tt-zemin); opacity: 0; transform: translateY(18px); transition: opacity var(--s-orta) var(--egri), transform var(--s-orta) var(--egri); }
 .tt-kat { --tt-zemin: linear-gradient(180deg, #0B2B57 0, #0D1F40 38%, #0E1322 62%); --tt-alt: #0E1322; --tt-dugme: rgb(255 255 255 / .13); --tt-kutu: rgb(255 255 255 / .07); }
 :root[data-tema="acik"] .tt-kat { --tt-zemin: linear-gradient(180deg, #45BEDB 0, #8ADBE6 30%, #EFF3F1 62%); --tt-alt: #EFF3F1; --tt-dugme: rgb(255 255 255 / .82); --tt-kutu: #FFFFFF; }
 .tt-kat ~ .sayfa-arka { z-index: 160; } /* turun üstünde açılan onay ve adım sayfası */
@@ -13,6 +13,8 @@
 .tt-dg:focus-visible, .tt-kat button:focus-visible { outline: 3px solid var(--nane); outline-offset: 2px; }
 
 /* Harita */
+.tt-turkiye .tt-h, .tt-kart .tt-h, .tt-bolge .tt-h, .tt-bolge-harita .tt-h { overflow: visible; }
+.tt-bolge-harita { margin: 4px 0 0; padding: 6px 8px 14px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; } .tt-bolge-harita::-webkit-scrollbar { display: none; }
 .tt-h { display: block; width: 100%; height: 100%; font-family: Onest, system-ui, sans-serif; }
 .tt-h .b-mar { --b: #FF6B4C; } .tt-h .b-kar { --b: #22B877; } .tt-h .b-ic { --b: #F5A623; } .tt-h .b-ege { --b: #3E9DEB; } .tt-h .b-akd { --b: #E85BA6; } .tt-h .b-dog { --b: #8A74F5; } .tt-h .b-gun { --b: #1FB0B4; }
 .tt-h .yuz { fill: color-mix(in srgb, var(--b) 40%, #17213F); stroke: #0B1226; stroke-linejoin: round; }
@@ -33,9 +35,9 @@
 .tt-h .tt-resim .cerceve { fill: #A8B1C6; } .tt-h .tt-resim.gecti .cerceve { fill: #FFFFFF; } .tt-h .tt-resim .perde { fill: #0E1322; opacity: .34; }
 .tt-h .tt-durak-ad { font-weight: 700; fill: #FFFFFF; stroke: #10182C; stroke-linejoin: round; paint-order: stroke; }
 .tt-h .tt-sen .hale { fill: #5BE49B; opacity: .24; }
-:root[data-tema="acik"] .tt-h .yuz { fill: color-mix(in srgb, var(--b) 46%, #FFF6E4); stroke: #FFFFFF; }
+:root[data-tema="acik"] .tt-h .yuz { fill: color-mix(in srgb, var(--b) 60%, #FFF3D8); stroke: #FFFFFF; }
 :root[data-tema="acik"] .tt-h .yan { fill: color-mix(in srgb, var(--b) 62%, #6B5A4C); stroke: color-mix(in srgb, var(--b) 62%, #6B5A4C); }
-:root[data-tema="acik"] .tt-h .yuz.gecti { fill: color-mix(in srgb, var(--b) 92%, #3A1030); stroke: #FFFFFF; }
+:root[data-tema="acik"] .tt-h .yuz.gecti { fill: color-mix(in srgb, var(--b) 84%, #5A1036); stroke: #FFFFFF; }
 :root[data-tema="acik"] .tt-h .tt-kiyi { stroke: #FFFFFF; } :root[data-tema="acik"] .tt-h .k0 { opacity: .16; } :root[data-tema="acik"] .tt-h .k1 { opacity: .2; } :root[data-tema="acik"] .tt-h .k2 { opacity: .3; }
 :root[data-tema="acik"] .tt-h .tt-golge { fill: #0B4A63; opacity: .24; }
 :root[data-tema="acik"] .tt-h .tt-gol { fill: #35A9DC; } :root[data-tema="acik"] .tt-h .tt-gol.tuz { fill: #FFFFFF; }
@@ -54,7 +56,7 @@
 .tt-buyuk b { margin-right: 6px; font-size: 3.75rem; font-weight: var(--sayi-agirlik); letter-spacing: -.035em; color: var(--metin-guclu); }
 .tt-etap { position: relative; display: block; width: 100%; height: 168px; padding: 0; border: 0; border-radius: var(--r-4); overflow: hidden; text-align: left; color: #fff; background: #1A1440; }
 .tt-etap .tt-sahne { position: absolute; inset: 0; width: 100%; height: 100%; }
-.tt-etap::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgb(20 14 48 / .66) 0, rgb(20 14 48 / .1) 42%, rgb(10 20 30 / .1) 58%, rgb(10 16 28 / .78) 100%), linear-gradient(90deg, transparent calc(var(--o) * 100% - 20px), rgb(14 19 34 / .42) calc(var(--o) * 100% + 50px)); }
+.tt-etap::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgb(20 14 48 / .58) 0, rgb(20 14 48 / .06) 40%, rgb(10 20 30 / .1) 58%, rgb(10 16 28 / .78) 100%), linear-gradient(90deg, transparent calc(var(--o) * 100% - 20px), rgb(14 19 34 / .26) calc(var(--o) * 100% + 50px)); }
 .tt-etap-ust { position: absolute; z-index: 2; inset: 16px 20px auto; display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; justify-content: space-between; }
 .tt-etap-ust b { font-size: 1.1875rem; font-weight: 700; } .tt-etap-ust span { font-size: .9375rem; font-weight: 600; }
 .tt-serit { position: absolute; z-index: 2; inset: auto 26px 20px; height: 20px; }
@@ -78,7 +80,7 @@
 :root[data-tema="acik"] .tt-bolge { background: linear-gradient(170deg, color-mix(in srgb, var(--b) 40%, #FFFFFF), color-mix(in srgb, var(--b) 13%, #FFFFFF)); }
 .tt-bolge:first-child { grid-column: 1 / -1; }
 .tt-bolge.b-mar { --b: #FF6B4C; } .tt-bolge.b-kar { --b: #22B877; } .tt-bolge.b-ic { --b: #F5A623; } .tt-bolge.b-ege { --b: #3E9DEB; } .tt-bolge.b-akd { --b: #E85BA6; } .tt-bolge.b-dog { --b: #8A74F5; } .tt-bolge.b-gun { --b: #1FB0B4; }
-.tt-bolge b { position: relative; z-index: 1; font-size: 1.0625rem; font-weight: 700; } .tt-bolge .s { position: absolute; z-index: 1; left: 16px; bottom: 12px; font-size: 1.5rem; font-weight: 700; } .tt-bolge .s small { font-size: .875rem; font-weight: 600; opacity: .8; }
+.tt-bolge b { position: absolute; z-index: 1; top: 14px; left: 16px; font-size: 1.0625rem; font-weight: 700; } .tt-bolge .s { position: absolute; z-index: 1; left: 16px; bottom: 12px; font-size: 1.5rem; font-weight: 700; } .tt-bolge .s small { font-size: .875rem; font-weight: 600; opacity: .8; }
 .tt-bolge .tt-h { position: absolute; right: 10px; bottom: 10px; width: 56%; height: 62%; } .tt-bolge:first-child .tt-h { width: 46%; height: 84%; }
 .tt-iller { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
 .tt-iller li { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px 6px 8px; border-radius: 16px; background: var(--tt-kutu); font-weight: 600; color: var(--metin-2); }
@@ -100,7 +102,8 @@
 
 /* Yola çıkış ve yol kartları */
 .tt-giris h1 { margin: 0; font-size: clamp(1.375rem, 7vw, 1.8125rem); line-height: 1.2; letter-spacing: -.02em; color: var(--metin-guclu); }
-.tt-giris p { margin: 0; color: var(--metin-2); font-weight: 500; }
+.tt-giris .tt-kaydir { display: flex; flex-direction: column; justify-content: space-evenly; } .tt-giris .tt-rota { width: 156px; height: 206px; }
+.tt-giris p { margin: 0; } .tt-giris h1 + p { font-size: 1.0625rem; color: var(--metin-2); font-weight: 500; }
 .tt-rotalar { display: flex; gap: 12px; margin-inline: -16px; padding: 4px 16px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; } .tt-rotalar::-webkit-scrollbar { display: none; }
 .tt-rota { position: relative; flex: none; width: 138px; height: 176px; padding: 0; border: 0; border-radius: var(--r-3); overflow: hidden; scroll-snap-align: center; text-align: left; color: #fff; background: #1A1440; }
 .tt-rota .tt-sahne { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -125,6 +128,7 @@
 .tt-kes > .tt-sf, .tt-kiv > .tt-sf { inset: auto; left: 0; top: 0; width: var(--dw); height: calc(var(--dw) / .74); transform-origin: 0 0; will-change: transform; }
 .tt-arka-yuz { background: linear-gradient(180deg, #F5EAD4, #EBDCC0); }
 .tt-kiv-isik { position: absolute; left: 0; top: -800px; width: 150px; height: 2400px; transform-origin: 0 800px; background: linear-gradient(90deg, rgb(70 40 20 / .5) 0, rgb(120 80 40 / .22) 9%, rgb(255 255 255 / .8) 24%, rgb(255 255 255 / .15) 46%, rgb(110 70 40 / .16) 74%, transparent); }
+.tt-golge-yer { position: absolute; inset: 0; border-radius: 4px 14px 14px 4px; overflow: hidden; pointer-events: none; }
 .tt-golge-serit { position: absolute; left: 0; top: -800px; width: 74px; height: 2400px; transform-origin: 0 800px; background: linear-gradient(90deg, rgb(40 20 10 / .46), rgb(40 20 10 / .14) 42%, transparent); pointer-events: none; }
 .tt-kapak { background: #6E1526; transform-origin: 0 50%; backface-visibility: hidden; will-change: transform; border-radius: 6px 16px 16px 6px; }
 .tt-pager { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; width: min(86vw, 344px); margin: 8px auto 0; text-align: center; font-weight: 650; color: var(--metin-guclu); } .tt-pager small { font-weight: 550; color: var(--metin-2); }

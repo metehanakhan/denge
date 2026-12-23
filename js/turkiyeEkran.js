@@ -162,9 +162,9 @@ function bolgelerAc() {
   k.el.addEventListener('click', (e) => { const b = e.target.closest('[data-bolge]'); if (b) bolgeAc(b.dataset.bolge); });
 }
 function bolgeAc(id) {
-  const b = BOLGELER.find((x) => x.id === id), g = gecilenIller(store.get()), p = bolgePenceresi(b.iller, 46), en = Math.min(innerWidth, 560) - 16;
+  const b = BOLGELER.find((x) => x.id === id), g = gecilenIller(store.get()), p = bolgePenceresi(b.iller, 46), sig = Math.min(innerWidth, 560) - 16, boy = Math.max((sig * p[3]) / p[2], Math.min(250, innerHeight * 0.32)), en = Math.round((boy * p[2]) / p[3]); // enli bölge (Karadeniz) yana kayar
   const liste = [...b.iller].sort((x, y) => g.has(y) - g.has(x) || IL[x].ad.localeCompare(IL[y].ad, 'tr'));
-  kat({ ad: b.ad, ic: `<div class="tt-kaydir"><div style="margin:4px 8px 0;height:${Math.round(Math.min((en * p[3]) / p[2] + 18, innerHeight * 0.5))}px">${haritaSvg({ pencere: p, en, gecilen: g, iller: b.iller, adlar: 'hepsi', kal: 6, etiket: `${b.ad} haritası` })}</div>
+  kat({ ad: b.ad, ic: `<div class="tt-kaydir"><div class="tt-bolge-harita" tabindex="0" role="group" aria-label="${esc(b.ad)} haritası"><div style="width:${en}px;height:${Math.round(boy)}px">${haritaSvg({ pencere: p, en, gecilen: g, iller: b.iller, adlar: 'hepsi', kal: 6, etiket: `${b.ad} haritası` })}</div></div>
     <div class="tt-alt" style="margin-top:20px"><p class="tt-buyuk"><b>${b.iller.filter((x) => g.has(x)).length}</b>/${b.iller.length} il</p><ul class="tt-iller tt-h b-${b.id}" style="height:auto">${liste.map((x) => `<li class="b-${b.id}${g.has(x) ? ' gecti' : ''}"><span class="no">${String(x).padStart(2, '0')}</span>${esc(IL[x].ad)}</li>`).join('')}</ul></div></div>` });
 }
 

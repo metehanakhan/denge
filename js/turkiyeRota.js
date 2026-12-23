@@ -14,15 +14,15 @@ export const durak = (k) => EK[k] || IL[k] || null;
 
 export const YOLLAR = [
   { id: 'kapadokya', ad: 'Kapadokya yolu', son: 'Kapadokya', d: [34, 41, 54, 81, 14, 6, 'tuz', 68, 50] },
-  { id: 'karadeniz', ad: 'Karadeniz', d: [67, 74, 37, 57, 55, 52, 28, 61, 53, 8] },
-  { id: 'ege', ad: 'Ege kıyısı', d: [17, 10, 45, 35, 9, 48] },
-  { id: 'akdeniz', ad: 'Likya ve Akdeniz', d: [48, 7, 33, 1, 80, 31] },
-  { id: 'marmara', ad: 'Trakya ve Marmara', d: [22, 39, 59, 34, 41, 77, 16, 11] },
-  { id: 'goller', ad: 'Göller yolu', d: [26, 43, 64, 20, 15, 32, 3, 42, 70] },
-  { id: 'hitit', ad: 'Hitit yolu', d: [78, 18, 71, 40, 66, 19, 5, 60, 58, 38, 51] },
-  { id: 'mezopotamya', ad: 'Mezopotamya', d: [46, 27, 79, 63, 2, 21, 47, 72, 56, 73] },
-  { id: 'van', ad: 'Van Gölü yolu', d: [44, 23, 62, 12, 49, 13, 65, 30] },
-  { id: 'agri', ad: 'Ağrı Dağı yolu', d: [24, 29, 69, 25, 75, 36, 76, 4] },
+  { id: 'karadeniz', ad: 'Karadeniz', kapak: 61, d: [67, 74, 37, 57, 55, 52, 28, 61, 53, 8] },
+  { id: 'ege', ad: 'Ege kıyısı', kapak: 35, d: [17, 10, 45, 35, 9, 48] },
+  { id: 'akdeniz', ad: 'Likya ve Akdeniz', kapak: 33, d: [48, 7, 33, 1, 80, 31] },
+  { id: 'marmara', ad: 'Trakya ve Marmara', kapak: 22, d: [22, 39, 59, 34, 41, 77, 16, 11] },
+  { id: 'goller', ad: 'Göller yolu', kapak: 32, d: [26, 43, 64, 20, 15, 32, 3, 42, 70] },
+  { id: 'hitit', ad: 'Hitit yolu', kapak: 5, d: [78, 18, 71, 40, 66, 19, 5, 60, 58, 38, 51] },
+  { id: 'mezopotamya', ad: 'Mezopotamya', kapak: 63, d: [46, 27, 79, 63, 2, 21, 47, 72, 56, 73] },
+  { id: 'van', ad: 'Van Gölü yolu', kapak: 65, d: [44, 23, 62, 12, 49, 13, 65, 30] },
+  { id: 'agri', ad: 'Ağrı Dağı yolu', kapak: 76, d: [24, 29, 69, 25, 75, 36, 76, 4] },
 ];
 const R = 6371, rad = (x) => (x * Math.PI) / 180;
 export function kusUcusu(a, b) {
