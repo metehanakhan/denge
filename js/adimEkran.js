@@ -49,7 +49,9 @@ export function adimDetayAc(tarih = anahtar()) {
     else yer('[data-adim-donem-g]', (w) => inceCubuklar({ degerler: gl.map((x) => x.adim ?? NaN), hedef: h.hedef, ortalama7: true, etiketler: [tarihYaz(gl[0].t, true), tarihYaz(gl[Math.floor(gl.length / 2)].t, true), gl.at(-1).t === anahtar() ? 'Bugün' : tarihYaz(gl.at(-1).t, true)], birim: 'adım', genislik: w, yukseklik: 160, etiket: `Son 30 günün adımı, ortalama ${sayi(oz.ortalama)} adım`, noktaEtiket: (i) => gunEtiketi(gl[i].t) }));
     grafikBagla(kok);
   };
-  const { sayfa } = sayfaAc({ baslik: 'Adım', icerik: '<div class="yigin" data-adim-ic></div>' });
+  const { sayfa } = sayfaAc({ baslik: 'Adım', icerik: '<div data-turkiye-yer hidden></div><div class="yigin" data-adim-ic></div>' });
+  // Türkiye turu: adımların gittiği yol (js/turkiyeEkran.js, tembel)
+  import('./turkiyeEkran.js').then(async (m) => { const y = sayfa.querySelector('[data-turkiye-yer]'); y.innerHTML = await m.davetHtml(); y.hidden = false; y.addEventListener('click', (e) => { if (e.target.closest('[data-turkiye]')) m.turkiyeAc(); }); }).catch(() => {});
   const kok = sayfa.querySelector('[data-adim-ic]');
   ciz(kok);
   kok.addEventListener('click', (e) => { const d = e.target.closest('[data-adim-donem]'); if (d) { donem = +d.dataset.adimDonem; ciz(kok); } });

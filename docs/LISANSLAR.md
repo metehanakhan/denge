@@ -85,3 +85,13 @@ Paketli marka ürünlerinin 100 g/ml başına besin değerleri, içindekiler ve 
 ## Çıkarılan görseller (22 Aralık 2026)
 
 Market ve marka sitelerinden alınmış ürün fotoğrafları yeniden yayın izni olmadığı için, Open Food Facts ambalaj fotoğrafları (CC BY-SA 3.0) ise tek tip görünüm kararıyla uygulamadan çıkarıldı. Bu fotoğrafları indiren ya da seçen araçlar (`tools/urun-gorsel-market.py`, `tools/urun-secim.py`, `tools/urun-gorsel-bul.py --uygula`) artık kararı yazıp durur.
+
+## Türkiye turu: il sınırları (Apache License 2.0)
+
+Türkiye turu haritasındaki 81 ilin sınırları `js/turkiyeIller.js` içindedir.
+
+- **Kaynak:** alpers/Turkey-Maps-GeoJSON, https://github.com/alpers/Turkey-Maps-GeoJSON. **Lisans:** Apache License 2.0, metin: `docs/turkiye/IL-SINIRLARI-APACHE-2.0.txt`.
+- **Değişiklik:** koordinatlar ölçeklendi ve yuvarlandı, çok küçük adacıklar çıkarıldı.
+- **Yer adları:** goturkiye.com ve ktb.gov.tr'deki "gezilecek yerler" listeleri; Dünya Mirası yılları whc.unesco.org. Ekrana yalnız kaynağı görülen cümle yazılır, ötekilerde yalnız yerin adı durur.
+- **Mesafeler:** il merkezleri arasında kuş uçuşu (`js/turkiyeRota.js`), karayolu uzunluğu değildir.
+- **Çizimler:** manzaralar, damgalar, harita süsleri ve pasaport kendi çizimimiz.

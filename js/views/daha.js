@@ -139,6 +139,7 @@ export function render(kok) {
         ${kutu('yemeklerim', 'ogun', 'Yemeklerim', s.ozel.length)}
         ${kutu('kartlar', 'kartlar', 'Bilgi kartları')}
         ${kutu('beden', 'aski', 'Beden asistanı')}
+        ${kutu('turkiye', 'gezi', 'Türkiye turu')}
         ${kutu('magaza', 'canta', 'Mağazadayım')}
         ${kutu('eger', 'eger', 'Eğer–o zaman planlarım', (s.egerPlanlari || []).length)}
       </div>${yogunDurumu(anahtar(), s).acik ? `<div class="kart ds-kart"><div class="liste">${satir('yogun-kapat', 'hiz', 'Yoğun modu kapat', 'Normal sınırlara dön')}</div></div>` : ''}</section>
@@ -218,6 +219,7 @@ export function render(kok) {
       else if (x === 'gorunum') gorunumAc();
       else if (x === 'widget') import('../widgetKopru.js').then((m) => m.widgetAyarAc()); // 120/widget (yalnız APK)
       else if (x === 'beden') import('../bedenEkran.js').then((m) => m.bedenAsistaniAc());
+      else if (x === 'turkiye') import('../turkiyeEkran.js').then((m) => m.turkiyeAc());
       else if (x === 'magaza') import('../bedenEkran.js').then((m) => m.magazaAc());
       else if (x === 'modlar') import('../modEkran.js').then((m) => m.modlarAc());
       else if (x === 'eger') import('../kocEkran.js').then((m) => m.egerPlanlariAc());

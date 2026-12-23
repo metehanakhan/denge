@@ -1,4 +1,4 @@
-// Adımlarınla Türkiye turu: 81 il (bu dosyayı elle değil, tools/turkiye-iller.md'deki yolla değiştir).
+// Adımlarınla Türkiye turu: 81 il (üretilmiş veri; kaynaklar docs/LISANSLAR.md'de).
 // Sınırlar: alpers/Turkey-Maps-GeoJSON, Apache-2.0 (docs/LISANSLAR.md); 0,2 birime yuvarlandı, küçük adacıklar atıldı.
 // Her il: ad, bölge, sahnenin yapısı, ışığı, bilinen yeri, iki yer daha, kaynağı görülmüş tek cümle ('' = yok),
 //   merkez x, y, adın yeri x, y, adın sığdığı en, boylam, enlem, sınır yolu. Yerler: goturkiye.com ve ktb.gov.tr; yıllar: whc.unesco.org.

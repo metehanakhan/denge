@@ -6,6 +6,7 @@
 
 export const SIMGELER = {
   // ---- Referans (svg5/) ----
+  gezi: { r1: '#6EEAA8', r2: '#1C8FC4', govde: '<path d="M3 7.600 8.400 5l7.200 2.600L21 5v11.400L15.600 19l-7.200-2.600L3 19z"/>', detay: '<path d="M12.200 7.200c2 0 3.500 1.500 3.500 3.400 0 2.300-2.300 4-3.500 5.400-1.200-1.400-3.500-3.100-3.500-5.400 0-1.900 1.500-3.400 3.500-3.400z"/>' },
   profil: { r1: '#FF9A76', r2: '#F2553A', govde: '<circle cx="12" cy="7.6" r="4.6"/><path d="M12 14c4.6 0 8.3 2.5 8.3 5.4 0 1-.8 1.6-1.8 1.6h-13c-1 0-1.8-.6-1.8-1.6C3.7 16.5 7.4 14 12 14z"/>' },
   hesap: { r1: '#B89CFF', r2: '#7B55F0', govde: '<rect x="5" y="2.5" width="14" height="19" rx="3.5"/>', detay: '<rect x="8" y="5.5" width="8" height="4" rx="1.2"/><circle cx="9" cy="13.2" r="1.2"/><circle cx="12" cy="13.2" r="1.2"/><circle cx="15" cy="13.2" r="1.2"/><circle cx="9" cy="17.2" r="1.2"/><circle cx="12" cy="17.2" r="1.2"/><circle cx="15" cy="17.2" r="1.2"/>' },
   modlar: { r1: '#FFD36E', r2: '#F2A20C', govde: '<circle cx="9.5" cy="7.5" r="3"/><circle cx="15" cy="16.5" r="3"/>', detay: '<circle cx="9.5" cy="7.5" r="1.1"/><circle cx="15" cy="16.5" r="1.1"/>', cizgi: '<path d="M4 7.5h2.5M12.5 7.5H20M4 16.5h8M18 16.5h2"/>' },
