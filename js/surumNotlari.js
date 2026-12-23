@@ -52,7 +52,7 @@ export const SURUM_NOTLARI = {
     { simge: 'takvimOnay', baslik: 'Kayıt takvimi', metin: 'Son 12 haftan tek bakışta.' },
   ],
   '1.20.3': [
-    { simge: 'konum', baslik: 'Gezilen Türkiye haritası', metin: 'Yakınlaş, bir ile dokun, hikâyesini izle.' },
+    { simge: 'konum', baslik: 'Gezilen Türkiye haritası', metin: 'İle dokun, hikâyesini izle.' },
     { simge: 'yildiz', baslik: 'Yeni pasaport', metin: 'Sayfaları çevir, şehrini bul.' },
     { simge: 'kartlar', baslik: 'Yeni bilgi kartları', metin: 'Çizimler ve anlatımlar yenilendi.' },
     { kure: true, baslik: 'Mebran’ın yeni açılışı', metin: 'Suyunu oradan da ekle.' },

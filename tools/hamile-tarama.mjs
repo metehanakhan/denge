@@ -50,7 +50,9 @@ const YERLER = [
   // Beden asistanı sohbeti: hamilelikte karşılama ve kiloya/takvime dönük sorular sabit kural metnine döner
   ['beden-sohbet', 'daha', ac('/js/bedenEkran.js', `const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
     await m.bedenSohbetiAc(); await bekle(1800);
-    for (const q of ['Ne zaman küçülürüm?', '10 kilo verince bedenim ne olur?', "Zara'da bedenim ne?", 'Mezuram yok, bedenimi bul', 'Mağazadayım', 'Hedefim M beden gömlek', 'Ruh hâlimi kaydet']) { const g = document.querySelector('[data-mb-soru]'); g.value = q; g.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('[data-mb-gonder]').click(); await bekle(4500); }`)],
+    for (const q of ['Ne zaman küçülürüm?', '10 kilo verince bedenim ne olur?', "Zara'da bedenim ne?", 'Mezuram yok, bedenimi bul', 'Mağazadayım', 'Hedefim M beden gömlek', 'Ruh hâlimi kaydet']) { if (!document.querySelector('[data-mb-soru]')) { await m.bedenSohbetiAc(); await bekle(1800); } const g = document.querySelector('[data-mb-soru]'); // "Mağazadayım" kendi ekranını açar, sohbet kapanır: yeniden aç
+       g.value = q; g.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('[data-mb-gonder]').click(); await bekle(4500); }`)],
+  ['magaza', 'daha', ac('/js/bedenEkran.js', 'm.magazaAc()')],
   // "Bedenimi bul": hamilelikte giriş yok, tahmin yapılmaz; akış doğrudan açılsa da sonuç adımı yalnız "mezurayla" der
   ['beden-bul-sonuc', 'daha', ac('/js/bedenEkran.js', `await m.bedenimiBulAc(); await new Promise((r) => setTimeout(r, 400));
     for (let i = 1; i < 3; i++) { document.querySelector('.sayfa-arka:last-of-type [data-bb-ileri]').click(); await new Promise((r) => setTimeout(r, 200)); }`)],

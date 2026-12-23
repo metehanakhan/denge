@@ -63,9 +63,10 @@ export const KAYMA_UST = 520;
 /** taban: kaymasız köşe; engeller: düğme ve sayı kutuları. Şimdiki yer hâlâ boşsa korunur (titremesin); yer yoksa `yok` */
 export function kaymaBul(taban, engeller, simdiki = 0, yok = 0, ust = KAYMA_UST) {
   ust = Math.min(ust, taban.y - 64); // ekranın üstüne, başlığa çıkmaz
-  const bos = (k, pay = 2) => !topDegerMi({ ...taban, y: taban.y - k }, engeller, pay);
-  if (bos(0)) return 0; if (simdiki && simdiki <= ust && bos(simdiki, -2)) return simdiki;
-  for (const pay of [2, -2]) for (let k = 4; k <= ust; k += 4) if (bos(k, pay)) return k; // dar yerde kıl payı sığana razı
+  const bos = (k, pay) => !topDegerMi({ ...taban, y: taban.y - k }, engeller, pay);
+  if (bos(0, 8)) return 0; if (simdiki && simdiki <= ust && bos(simdiki, 4)) return simdiki;
+  // Önce yakında, parıltısı da düğmeye değmeyen yer (8 px pay); yoksa sığan yer; dar yerde kıl payına razı
+  for (const [pay, en] of [[8, 120], [2, ust], [-2, ust]]) for (let k = 0; k <= Math.min(en, ust); k += 4) if (bos(k, pay)) return k;
   return yok;
 }
 let yaziOlc = null, yaziOge = null;
@@ -89,7 +90,7 @@ function buyukYazi() {
 function engelKutulari(genis, sayilar) {
   const alt = document.querySelector('.alt-menu')?.getBoundingClientRect?.().top || innerHeight;
   const l = [...document.querySelectorAll('#icerik :is(button, a[href], input, select, [role="button"])')].map((e) => e.getBoundingClientRect()).filter((r) => r.width >= 20 && (r.width <= 220 || (genis && r.top + r.height / 2 < alt)) && r.height >= 20 && r.height <= 76); // kart boyu düğmeler ve su çubuğunun ince bölmeleri sayılmaz
-  return [...l, ...(sayilar ? yaziKutulari((t) => /\d/.test(t)) : [])].filter((r) => r.top < alt - 16 && r.bottom > 0); // çoğu alt barın arkasında olan sayılmaz
+  return [...l, ...(sayilar ? yaziKutulari((t) => /\d/.test(t)) : [])].filter((r) => r.top < alt - 4 && r.bottom > 0); // alt barın kenarından ucu görünen düğme de sayılır
 }
 // Kayacaksa önce sayıları da açıkta bırakan yer aranır, yoksa yalnız düğmeler; önce sağ kenar, sonra sol
 function kaymaHedefi(eski) {

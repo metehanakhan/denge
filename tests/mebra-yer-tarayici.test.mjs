@@ -62,3 +62,16 @@ test('kaydırınca duran top hiçbir düğmeyi kapatmaz: beş ekran, beş kaydı
   }
   assert.deepEqual(kotu, []); assert.ok(kaydi > 0, 'en az bir yerde top gerçekten kaydı');
 });
+
+test('alt barın kenarından yarısı görünen artıya da değmez (Su kutusu, 23 Aralık görüntüsü)', { skip: atla, timeout: 120000 }, async () => {
+  await t.boyut(394, 875, 1); const kotu = [];
+  await git('/?y=1#/bugun');
+  const l = await js(`${T} const k = document.documentElement.style; k.setProperty('--yedek-ust', '45px'); k.setProperty('--yedek-alt', '20px'); for (let i = 0; i < 140 && T.T.durum !== 'kose'; i++) await W(100); const c = [];
+    const arti = document.querySelector('#icerik .su-dugmeler button:last-child');
+    for (const gorunen of [6, 12, 20, 28, 36]) { const a = document.querySelector('.alt-menu').getBoundingClientRect().top; scrollBy(0, arti.getBoundingClientRect().top - (a - gorunen)); await W(1500); for (let i = 0; i < 60 && (T.T.durum !== 'kose' || T.T.mesgul || T.oynuyor()); i++) await W(100); await W(800);
+      const m = document.querySelector('.mb-top').getBoundingClientRect(), x = m.x + m.width / 2, y = m.y + m.height / 2;
+      const r = arti.getBoundingClientRect(), bosluk = Math.hypot(x - Math.max(r.left, Math.min(r.right, x)), y - Math.max(r.top, Math.min(r.bottom, y))) - m.width / 2;
+      c.push({ gorunen, gercek: Math.round(a - r.top), bosluk: Math.round(bosluk * 10) / 10, ad: arti.getAttribute('aria-label') || arti.outerHTML.slice(0, 80) }); } return c;`);
+  for (const x of l) { assert.ok(Math.abs(x.gercek - x.gorunen) < 3, 'kaydırma: ' + JSON.stringify(x)); if (x.bosluk < 3.5) kotu.push(x); }
+  assert.deepEqual(kotu, [], JSON.stringify(l));
+});
