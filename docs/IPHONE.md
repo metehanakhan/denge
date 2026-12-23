@@ -29,15 +29,87 @@ Gereken: hesap sahibi Cloudflare hesabı açar; gizlilik metni ("sunucu yok") de
 Sunucusuz yol kuruldu: takvim uyarısı (js/takvimHatirlat.js). Kaydı girince susmaz, dokununca Kiloa açılmaz. iOS 26.5 sanal iPhone'da Takvim'e eklendi (22 Aralık 2026).
 
 ## Apple Sağlık ve Apple Watch
-Web sayfası Sağlık verisini okuyamaz (HealthKit yalnız uygulamalara açık). Bu yüzden Apple Sağlık ekranı elle giriş kutularını açar (js/elleGir.js). İsteğe bağlı ikinci yol, bağlantısı yazılınca kendiliğinden görünür: "Kiloa" kestirmesi son 30 günün adım ve kilosunu, 14 gecenin uykusunu panoya koyar; Kiloa'da Yapıştır.
-İmzasız kestirme iPhone'a eklenemiyor; imza Mac ya da iPhone'da iCloud oturumu istiyor (GitHub'ın Mac'inde denendi: "you must be signed into iCloud"). Bir kişinin bir kez yapacağı:
-1. iPhone'da Kestirmeler > +, adı **Kiloa**.
-2. **Sağlık Örneklerini Bul**: Tür Adım, Başlangıç Tarihi son 30 gün, **Grupla** Gün.
-3. **Her Biri ile Yinele** (Sağlık Örnekleri) içine **Metin**: `A|Başlangıç Tarihi|Bitiş Tarihi|Değer|Kaynak` (adlar Yineleme Öğesi'nin ayrıntıları; tarih biçimi ISO 8601, saat dahil).
-4. Aynısı Tür Uyku, son 14 gün, gruplama yok, harf `U`; Tür Ağırlık, son 30 gün, harf `K`.
-5. **Metin**: üç yinelemenin sonucu alt alta; sonra **Panoya Kopyala**.
-6. Paylaş > iCloud Bağlantısını Kopyala. Bağlantı `js/iphoneSaglik.js` KESTIRME.url alanına yazılır; kestirme bölümü o zaman görünür.
-Türkçe adlar iOS 26.5'in kendi çevirilerinden alındı. Makine biçimi: tools/iphone/kestirme-uret.py (Mac'te iCloud oturumu açıkken `shortcuts sign --mode anyone` ile imzalanır).
+Web sayfası Sağlık verisini okuyamaz (HealthKit yalnız uygulamalara açık). Üç yol var: dışa aktarma dosyası, "Kiloa" kestirmesi, elle giriş (js/elleGir.js). Hiçbirinde veri telefondan çıkmaz.
+
+### Dosyadan alma
+Kestirme ve kurulum istemez, bütün türleri getirir; geçmişi bir kerede almak için en kolay yol. Gerçek bir iPhone dosyasıyla denenmedi, yalnız uydurma veriyle.
+1. iPhone'da Sağlık uygulamasını aç.
+2. Sağ üstteki profil resmine dokun.
+3. En altta **Tüm Sağlık Verilerini Dışa Aktar**'a dokun (adı farklı olabilir), onayla. Hazırlanması birkaç dakika sürebilir.
+4. Paylaş menüsünde **Dosyalar'a Kaydet**'i seç.
+5. Kiloa'da Apple Sağlık ekranından bu dosyayı seç. ZIP'i açmaya gerek yok; açılmışsa içindeki en büyük .xml de olur.
+
+Nasıl okunur (js/appleDosya.js): son 365 gün alınır, dosya belleğe bütün olarak yüklenmez. 1,8 GB'lik uydurma xml (62 MB ZIP) bilgisayarda Node ile 7 saniyede, en çok 170 MB bellekle okundu; telefonda denenmedi.
+Adım, mesafe, aktif enerji ve katta saat ile telefon toplanmaz. Öncelik: Sağlık'a elle yazılan, saat, iPhone, öteki uygulamalar. Öndeki kaynağın kapladığı süre sonrakinin kaydından oranla düşülür, kalan eklenir. Sonuç Sağlık uygulamasının sayısına yakındır, birebir aynı olmayabilir.
+Uykuda gecenin en ayrıntılı tek kaynağı seçilir; kısa gündüz uykusu alınmaz.
+
+### Kestirme
+İkinci yol, bağlantısı yazılınca kendiliğinden görünür: "Kiloa" kestirmesi son günlerin verisini panoya koyar; Kiloa'da Yapıştır.
+İmzasız kestirme iPhone'a eklenemiyor; imza Mac ya da iPhone'da iCloud oturumu istiyor (GitHub'ın Mac'inde denendi: "you must be signed into iCloud"). Bu yüzden bir kişinin onu iPhone'unda bir kez elle kurması gerekir.
+Satır biçimi `HARF|başlangıç|bitiş|değer|kaynak`, ilk satır `KILOA1` (js/iphoneSaglik.js coz()). Harfler: A adım, U uyku, H nabız (gün ortalaması), K kilo, N dinlenme nabzı, V HRV, O oksijen, Y vücut yağı, T tansiyon (`120/80`), E egzersiz (`Koşu;32 dk;250 kcal`), M mesafe, C aktif enerji, R kat, S solunum, X VO2 max.
+Makine biçimi: tools/iphone/kestirme-uret.py (Mac'te iCloud oturumu açıkken `shortcuts sign --mode anyone` ile imzalanır). T ve E'yi üretmez; adım, uyku ve kilo dışındaki tür adları doğrulanmadı, sorun çıkarsa `--temel` ile üret.
+
+### Kestirmeyi bir kez üretecek kişi için
+iPhone gerekir, yaklaşık 40 küçük dokunuş. Kestirme yalnız tarif içerir: bağlantıyı paylaşınca senin sağlık verin gitmez.
+
+**Başla**
+1. **Kestirmeler** uygulamasını aç.
+2. Sağ üstteki **+** işaretine dokun.
+3. Üstteki ada dokun, adını **Kiloa** yap.
+
+**Adım**
+4. Arama kutusuna **Sağlık Örneklerini Bul** yaz, çıkanı ekle.
+5. Tür olarak **Adım**'ı seç (adı farklı olabilir).
+6. **Başlangıç Tarihi** için **son 30 gün** seç.
+7. **Grupla** satırında **Gün**'ü seç.
+8. Arama kutusuna **Her Biri ile Yinele** yaz, ekle. İçinde "Sağlık Örnekleri" yazmalı.
+9. Arama kutusuna **Metin** yaz, ekle; yinelemenin içine, araya sürükle.
+10. Metin kutusuna `A|` yaz.
+11. Klavyenin üstünden **Yineleme Öğesi**'ni ekle.
+12. Eklenen mavi kutuya dokun, **Başlangıç Tarihi**'ni seç.
+13. Aynı yerde tarih biçimini **ISO 8601** yap ve saati dahil et (adı farklı olabilir). Bulamazsan olduğu gibi bırak.
+14. `|` yaz, yine **Yineleme Öğesi** ekle, **Bitiş Tarihi**'ni seç, biçimini aynı yap.
+15. `|` yaz, yine **Yineleme Öğesi** ekle, **Değer**'i seç.
+16. `|` yaz, yine **Yineleme Öğesi** ekle, **Kaynak**'ı seç.
+
+**Uyku, nabız, kilo**
+17. Listenin en altına in, 4–16'yı **Uyku** için yap: son 14 gün, **Grupla** boş, harf `U|`.
+18. En altta 4–16'yı **Nabız** için yap (adı farklı olabilir): son 14 gün, **Grupla** Gün, harf `H|`.
+19. En altta 4–16'yı **Ağırlık** için yap: son 30 gün, **Grupla** boş, harf `K|`.
+
+**Bitir**
+20. En alta bir **Metin** daha ekle; bu, yinelemelerin dışında kalmalı.
+21. İlk satırına `KILOA1` yaz.
+22. Altına, her biri ayrı satıra, dört **Yineleme Sonuçları**'nı ekle.
+23. Arama kutusuna **Panoya Kopyala** yaz, ekle. İçinde son "Metin" yazmalı.
+
+**Dene**
+24. Sağ alttaki oynat düğmesine dokun.
+25. İzin sorarsa hepsine izin ver.
+26. **Notlar**'da boş bir not aç, yapıştır. İlk satır `KILOA1`, altında `A|2026-…` gibi satırlar olmalı.
+27. Notu sil. Bu metin senin sağlık verin, kimseye gönderme.
+
+**İstersen**
+Aynı 4–16 ile bunları da ekleyebilirsin. Adların hepsi farklı olabilir; bulamadığını atla. Her eklediğinin sonucunu 22. adımdaki metne de koy.
+
+| Tür | Harf | Süre | Grupla |
+|---|---|---|---|
+| Dinlenme Nabzı | `N` | 30 gün | boş |
+| Kalp Atış Hızı Değişkenliği | `V` | 30 gün | boş |
+| Kandaki Oksijen | `O` | 14 gün | Gün |
+| Vücut Yağı Yüzdesi | `Y` | 30 gün | boş |
+| Yürüme + Koşma Mesafesi | `M` | 30 gün | Gün |
+| Aktif Enerji | `C` | 30 gün | Gün |
+| Çıkılan Kat | `R` | 30 gün | Gün |
+| Solunum Hızı | `S` | 14 gün | Gün |
+| Kardiyo Kondisyon (VO2 max) | `X` | 90 gün | boş |
+
+**Gönder**
+28. Kestirmenin sayfasında **Paylaş**'a dokun.
+29. **iCloud Bağlantısını Kopyala**'yı seç.
+30. iCloud bağlantısını kopyala, bana gönder.
+
+Gelen bağlantı `js/iphoneSaglik.js` KESTIRME.url alanına yazılır; kestirme bölümü o zaman görünür. Sağlık Örneklerini Bul, Her Biri ile Yinele, Metin, Panoya Kopyala ve uyku evrelerinin adları iOS 26.5'in kendi çevirilerinden; "adı farklı olabilir" denenler doğrulanmadı.
 
 ## Kendi iPhone uygulamamız
 Apple Developer Program (yılda 99 dolar, https://developer.apple.com/programs/whats-included/), Mac ya da GitHub'ın Mac'inde derleme, App Store incelemesi ve gizlilik metni gerekir. Kullandığımız Capacitor ve sağlık eklentisi iPhone'u destekliyor. Bildirim, Apple Watch verisi, widget ve titreşim ancak böyle tam olur.

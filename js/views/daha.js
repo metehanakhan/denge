@@ -226,7 +226,7 @@ export function render(kok) {
       else if (x === 'csv') import('../raporEkran.js').then((m) => m.csvAc());
       else if (x === 'gorunum') gorunumAc();
       else if (x === 'widget') import('../widgetKopru.js').then((m) => m.widgetAyarAc()); // 120/widget (yalnız APK)
-      else if (x === 'beden') import('../bedenEkran.js').then((m) => m.bedenAsistaniAc());
+      else if (x === 'beden') import('../bedenEkran.js').then((m) => m.bedenimAc());
       else if (x === 'magaza') import('../bedenEkran.js').then((m) => m.magazaAc());
       else if (x === 'modlar') import('../modEkran.js').then((m) => m.modlarAc());
       else if (x === 'eger') import('../kocEkran.js').then((m) => m.egerPlanlariAc());

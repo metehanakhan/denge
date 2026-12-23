@@ -4,10 +4,10 @@ import { store } from './store.js';
 import { sayfaAc, ikon, esc, bildir, sayi, ayrinti } from './ui.js';
 import { simgeKutusu } from './simgeler.js';
 import { eskiEsitleme } from './calc.js';
-import { TUR_SIMGE, marka } from './saatMarka.js';
-import { canliHtml, saatBaglaAc } from './saatEkran.js';
+import { TUR_SIMGE, marka, markaYolu } from './saatMarka.js';
+import { canliHtml, saatBaglaAc, stil } from './saatEkran.js';
 import { telKapat, telSenkron } from './telefonAdim.js';
-import { hcDestek, hcBagli, hcBaglan, hcKes, hcSenkron, hcTurleri, hcTurAc, hcAyarlariAc, HC_OKU, HC_YAZ } from './saglikbag.js';
+import { hcDestek, hcBagli, hcBaglan, hcKes, hcSenkron, hcTurleri, hcTurAc, hcAyarlariAc, turAcik, HC_OKU, HC_YAZ } from './saglikbag.js';
 
 const zamanYaz = (iso) => {
   if (!iso) return '—';
@@ -31,14 +31,14 @@ export function esitlemeKisa(iso, simdi = new Date()) {
 }
 // Saf: satırın sağındaki bilgi. izinli: false = izin yok, null = bilinmiyor. Yazılan türlerin saati tutulmuyor.
 export function turDurumu(hc, yon, id, izinli = null, simdi = new Date()) {
-  if (!hc?.bagli || hc[yon]?.[id] === false) return {};
+  if (!hc?.bagli || !turAcik({ hc }, yon, id)) return {};
   const t = yon === 'oku' ? hc.tani?.[id] : null;
   if (izinli === false || t?.izinYok) return { rozet: 'izin yok' };
   if (t?.hata) return { rozet: 'hata' };
   return t ? { saat: esitlemeKisa(hc.sonSenk, simdi) } : {};
 }
 function turSatiri(x, yon, s, izinli) {
-  const acik = s.hc?.[yon]?.[x.id] !== false;
+  const acik = turAcik(s, yon, x.id);
   const d = turDurumu(s.hc, yon, x.id, izinli);
   return `<label class="liste-ogesi hc-tur">${simgeKutusu(TUR_SIMGE[x.id], 32)}<span class="esnek"><b>${esc(x.ad)}</b></span>
     ${d.rozet ? `<span class="rozet uyari">${d.rozet}</span>` : d.saat ? `<span class="hc-saat"><span class="sr-only">son eşitleme </span>${esc(d.saat)}</span>` : ''}
@@ -98,7 +98,7 @@ function taniBolumu(t, yorum) {
       ${t.gecmisIzin ? satirT('30 günden eski veri izni', null, t.gecmisIzin === 'desteklenmiyor' ? 'Bu Health Connect sürümünde yok' : t.gecmisIzin === 'var' ? 'Verildi' : 'Verilmedi (adım için gerekmez)') : ''}
       ${apk ? satirT('Son eşitleme', zamanYaz(t.sonSenk)) : ''}
       ${b ? satirT('Bugün, gece yarısından beri', sy(b.toplanmis), `Health Connect'in saydığı (aynı adımı bir kez). Ham kayıtlar: ${sy(b.ham)} adım, ${sayi(b.kayit)} kayıt${b.kaynaklar.length ? `: ${b.kaynaklar.map((k) => `${esc(k.ad)} ${sy(k.adim)}`).join(', ')}` : ''}`) : ''}
-      ${t.gunler.map((g, i) => satirT(gunAd(g.t, i), sy(g.kiloa), `Kiloa'da${g.kaynak ? ` (${{ hc: 'Health Connect', telefon: 'telefonun sayacı' }[g.kaynak] || 'elle'})` : ''}${apk ? `, Health Connect ${sy(g.hcSimdi ?? g.hc)}` : ''}`)).join('')}
+      ${t.gunler.map((g, i) => satirT(gunAd(g.t, i), sy(g.kiloa), `Kiloa'da${g.kaynak ? ` (${{ hc: g.ad || 'Health Connect', telefon: 'telefonun sayacı' }[g.kaynak] || 'elle'})` : ''}${apk ? `, Health Connect ${sy(g.hcSimdi ?? g.hc)}` : ''}`)).join('')}
       ${apk ? satirT('Son hata', null, t.hatalar[0] ? esc(t.hatalar[0].hata) : t.sonHata ? `${esc(t.sonHata.hata)} (${zamanYaz(t.sonHata.zaman)})` : 'Yok', iyiRozet(!t.hatalar.length && !t.sonHata, 'yok', 'var')) : ''}
     </div>
     <p class="ikincil kucuk">Hiçbir şey telefonundan kendiliğinden gönderilmez.</p>
@@ -106,6 +106,7 @@ function taniBolumu(t, yorum) {
 }
 
 export async function hcAc({ adimTani = false } = {}) {
+  stil();
   const destek = hcDestek();
   const { sayfa, kapat } = sayfaAc({ baslik: 'Saat ve sağlık', sinif: 'tam-boy as as-hc as-saat', icerik: '<div class="yigin" data-hc></div>' });
   const kok = sayfa.querySelector('[data-hc]');
@@ -136,7 +137,7 @@ export async function hcAc({ adimTani = false } = {}) {
       <p class="ikincil">Saatin ve tartının verileri Health Connect’ten gelir, telefonunda kalır. ${soruBag('oncelik', 'Hangi değer geçerli, ne zaman eşitlenir?')}</p>
       ${!destek ? '<p class="ikincil kucuk">Bağlanmak için Android uygulamasını kur.</p>' : bagli ? '' : '<p class="ikincil kucuk">İzin ekranında istemediğin türü kapatabilirsin. Android 14’ten eski telefonda önce Play Store’dan “Health Connect”i kur.</p>'}
       ${bagli ? `<div><button class="satir arasi metin-dugme hc-tani-ac" data-tani aria-expanded="${taniAcik}"><b>Hangi veri geliyor?</b>${ikon(taniAcik ? 'eksi' : 'arti', 'k')}</button>
-        ${taniAcik ? `<p class="ikincil kucuk">Son 7 günde gelen kayıtlar</p><div class="liste">${okuListe.filter((x) => s.hc?.oku?.[x.id] !== false).map((x) => taniSatiri(x, s)).join('')}</div>` : ''}</div>` : ''}
+        ${taniAcik ? `<p class="ikincil kucuk">Son 7 günde gelen kayıtlar</p><div class="liste">${okuListe.filter((x) => turAcik(s, 'oku', x.id)).map((x) => taniSatiri(x, s)).join('')}</div>` : ''}</div>` : ''}
       <div class="adim-tani"><button class="satir arasi metin-dugme hc-tani-ac" data-adim-tani aria-expanded="${adimTaniAcik}"><b>Adım tanılama</b>${ikon(adimTaniAcik ? 'eksi' : 'arti', 'k')}</button>
         ${adimTaniAcik ? `<div class="yigin adim-tani-ic">${taniBolumu(taniSonuc, taniYorum)}</div>` : ''}</div>
       <div><p class="bolum-baslik">Okunanlar ${soruBag('oku', 'Okunanlar ne işe yarar?')}</p><div class="liste">${okuListe.map((x) => turSatiri(x, 'oku', s, izinli(x, 'oku'))).join('')}</div></div>
@@ -156,6 +157,8 @@ export async function hcAc({ adimTani = false } = {}) {
   sayfa.addEventListener('click', async (e) => {
     if (e.target.closest('[data-baglan]')) { kapat(); setTimeout(() => saatBaglaAc(), 260); return; }
     if (e.target.closest('[data-baska]')) { kapat(); setTimeout(() => saatBaglaAc({ sec: true }), 260); return; }
+    if (e.target.closest('[data-eksik-izin]')) { const r = await hcBaglan(); if (!r.ok) bildir('İzin verilmedi'); await ciz(); return; } // yalnız eksik izinler sorulur
+    if (e.target.closest('[data-nasil]')) { const s = store.get(), m = markaYolu(marka(s.saatKur?.marka || s.profil.saat), s.saatKur?.yolId); if (m) import('./nasilYap.js').then((x) => x.nasilAc(m, { yolSec: () => { kapat(); setTimeout(() => saatBaglaAc({ sec: true }), 260); } })); return; }
     if (e.target.closest('[data-senk]')) {
       const b = e.target.closest('[data-senk]');
       b.disabled = true;

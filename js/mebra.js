@@ -2175,7 +2175,8 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
     let e0 = null; const eskiAnla = () => (e0 ||= anla(metin, baglam, s));
     const sx = secici(baglam, saat);
     const k = DY.karar(metin, s, baglam, { simdi, ham, eskiAnla, X: { ...sx, saat, simdi, ic }, kayitCumlesi });
-    if (k?.devret && !ic) { const r = cevapla(k.devret, s, baglam, { simdi, ic: true }); if (k.on && !r.w?.acil && r.niyet !== 'kriz') r.metin = birimBag(k.on) + r.metin; return k.yoksa && !r.w ? { ...r, ...k.yoksa, w: undefined, eylemler: [] } : r; } // js/mebraYonet.js: aynı iş, bilinen söyleyişle
+    if (k?.devret && k.tam) return cevapla(k.devret, s, { ...baglam, kn: null, uyg: null }, { simdi }); // devam sorusunun tam hâli baştan işlenir (js/mebraBen.js)
+    if (k?.devret && !ic) { const r = cevapla(k.devret, s, baglam, { simdi, ic: true }); if (k.on && !r.w?.acil && r.niyet !== 'kriz') r.metin = birimBag(k.on) + r.metin + (k.son ? birimBag(k.son) : ''); if (k.ben && r.baglam) r.baglam.ben = k.ben; return k.yoksa && !r.w ? { ...r, ...k.yoksa, w: undefined, eylemler: [] } : r; } // js/mebraYonet.js: aynı iş, bilinen söyleyişle
     if (k?.sonuc) { hazir = { ...k.sonuc, son: sx.son, kul: sx.kul }; a = { niyet: hazir.niyet, motor: 'zeka', puan: 0, v: eskiAnla().v }; } else a = k?.anla || eskiAnla();
   } else a = anla(metin, baglam, s);
   // Uzun aradan sonra: "Seni görmeyeli N gün oldu" (gündelik ve güvenlik niyetlerinde değil)
@@ -2230,6 +2231,9 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
     ...(DY.zekaHazir() ? { gkEkle: sonuc.gkEkle || null, gkSpor: sonuc.gkSpor || null, gkHasta: hastaBul(DY.sadeN(metin)) || (sonuc.niyet === 'bilgi' ? baglam.gkHasta : null) || null, sonCevap: String(m || '').slice(0, 400), krizSon: sonuc.niyet === 'kriz' ? { yakin: /^Anlattıkların ciddi/.test(m), model: !!sonuc.model, tur: 0 } : !sonuc.krizBitti && baglam.krizSon && (baglam.krizSon.tur || 0) < 2 ? { ...baglam.krizSon, tur: (baglam.krizSon.tur || 0) + 1 } : null } : {}),
     // Son hazırlanan menü/liste/program ya da danışma konusu: devam cümlesi için iki tur daha durur; eski tarif önerisi de aynı listeye girer
     dn: sonuc.dn || (sonuc.w?.tip === 'tarif' && sonuc.gosterilen?.length ? { tip: 'tarifler', kler: sonuc.gosterilen.slice(0, 6), ks: {}, ogun: sonuc.w.ogun || 'ana' } : baglam.dn && (baglam.dn.yas || 0) < 2 && !sonuc.w?.acil ? { ...baglam.dn, yas: (baglam.dn.yas || 0) + 1 } : null), dnSon: sonuc.dnSon || null,
+    kn: DY.zekaHazir() ? DY.konuIzi(sonuc, baglam, metin, s) : null, ben: sonuc.ben || null, // devam sorusunun konusu; "neymiş haftam", "bir tane daha"
+    hediye: sonuc.hediye !== undefined ? sonuc.hediye : baglam.hediye && (baglam.hediye.yas || 0) < 2 ? { ...baglam.hediye, yas: (baglam.hediye.yas || 0) + 1 } : null, // başkası için beden; yalnız sohbette durur
+    uyg: sonuc.uyg ? { id: sonuc.uyg, gor: sonuc.uygGor || null, yas: 0 } : baglam.uyg && baglam.uyg.yas < 1 ? { ...baglam.uyg, yas: baglam.uyg.yas + 1 } : null, // son sorulan ekran: "peki nasıl silerim"
     uykuSoz: sonuc.uykuSoz || baglam.uykuSoz || null, // gecenin yorumu selamda günde bir kez
     esp: sonuc.im ? [...(baglam.esp || []), sonuc.im].slice(-24) : baglam.esp || [], espAra: sonuc.im ? 0 : (baglam.espAra ?? 2) + 1, hassas: ['kriz', 'yemeSinyali', 'moral'].includes(sonuc.niyet) || (nE && ESP.hassasMi(nE)) ? 3 : Math.max(0, (baglam.hassas || 0) - 1), // mizah (js/mebraEspri.js)
     rutin: sonuc.rutin ?? null, plan: sonuc.planBag || null, guvenlikGun: ['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? bugun : baglam.guvenlikGun || null,

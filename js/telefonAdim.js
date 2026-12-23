@@ -4,7 +4,7 @@
 // ikisi hiçbir zaman toplanmaz (çift sayım olmaz). Kayıt telefonda kalır; sayım açıldığı andan başlar.
 import { store, anahtar, gun } from './store.js';
 import { eklenti } from './surum.js';
-import { sureli, hcBaslat } from './saglikbag.js';
+import { sureli, hcBaslat, hcBaglan, hcDestek, HC_OKU, HC_YAZ, turAcik } from './saglikbag.js';
 
 const T = () => eklenti('TelefonAdim');
 export const telDestek = () => !!T();
@@ -68,9 +68,29 @@ export async function telBaslat() {
   hcBaslat();
   return { ok: true };
 }
+/** "Adımını telefonun saysın": Android 14 ve üstünde Health Connect'in kendi sayacı, eskide ya da o olmazsa bu modül.
+ *  Seçili saat ve açık veriler silinmez: saatten adım gelen gün onunki geçer (js/saglikbag.js hcBirlestir), toplanmaz.
+ *  Döner: { ok, yol: 'hc' | 'tel', neden?, kez?, oku? } */
+export async function telefonSaysin({ sayac = false } = {}) {
+  if (!hcDestek() && !telDestek()) return { ok: false, neden: 'apk', yol: 'tel' };
+  const oldu = () => store.guncelle((s) => {
+    const saatten = ['uyku', 'nabiz'].some((k) => s.saglikVeri?.[k]?.some((x) => x.kaynak === 'hc' && x.t >= anahtar(new Date(Date.now() - 3 * 864e5)))) || s.hcGunluk?.kalp?.length;
+    s.saatKur = { ...(s.saatKur || {}), telBas: new Date().toISOString(), ...(saatten ? {} : { yol: 'telefon' }) };
+    if (!s.profil.saat) s.profil.saat = 'yok';
+  });
+  if (!sayac && hcDestek() && await telSdk() >= 34) {
+    const s0 = store.get(), acik = (y, l) => (s0.hc?.bagli ? l.filter((x) => turAcik(s0, y, x.id)).map((x) => x.id) : []), oku = [...new Set([...acik('oku', HC_OKU), 'adim'])];
+    const r = await hcBaglan({ turler: { oku, yaz: acik('yaz', HC_YAZ) } });
+    if (r.ok) oldu();
+    if (r.ok || r.neden === 'red' || !telDestek()) return { ...r, yol: 'hc', oku };
+  }
+  const r = await telBaslat();
+  if (r.ok) oldu();
+  return { ...r, yol: 'tel' };
+}
 export function telKapat() {
   T()?.durdur?.().catch(() => {});
-  store.guncelle((s) => { s.telAdim = { ...(s.telAdim || {}), acik: false }; });
+  store.guncelle((s) => { s.telAdim = { ...(s.telAdim || {}), acik: false }; if (s.saatKur) delete s.saatKur.telBas; });
 }
 /** Android sürümü (bilinmiyorsa 0) */
 export async function telSdk() { return (await T()?.durum?.().catch(() => null))?.sdk || (await eklenti('AyarAc')?.bilgi?.().catch(() => null))?.sdk || 0; }

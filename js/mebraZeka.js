@@ -36,7 +36,7 @@ export function parcalar(n, kova, ng) {
 }
 
 // ---------- Yükleme ----------
-export function modelKur(veri) {
+export function modelOku(veri) {
   const u = veri instanceof ArrayBuffer ? new Uint8Array(veri) : new Uint8Array(veri.buffer, veri.byteOffset, veri.byteLength);
   if (String.fromCharCode(...u.slice(0, 4)) !== 'KZK1') throw new Error('model biçimi tanınmadı');
   const a = u.slice().buffer; // hizalı kopya
@@ -47,24 +47,25 @@ export function modelKur(veri) {
   const os = f(b.kova), cs = f(b.k), bias = f(b.k);
   const C = new Int8Array(a, y, b.k * b.d); y += b.k * b.d; y += (4 - (y % 4)) % 4;
   const Q = b.bit === 4 ? new Uint8Array(a, y, (b.kova * b.d) / 2) : new Int8Array(a, y, b.kova * b.d);
-  M = { ...b, os, cs, b: bias, C, Q };
-  return M;
+  return { ...b, os, cs, b: bias, C, Q };
 }
+export const modelKur = (veri) => { M = modelOku(veri); return M; };
 export const modelVar = () => !!M;
 export const modelBilgi = () => (M ? { surum: M.surum, sinif: M.k, kova: M.kova, boyut: M.d } : null);
 export function modelBirak() { M = null; }
 
 // ---------- Tahmin: [{ e: etiket, p: olasılık }], en olası önde ----------
-export function tahmin(metin, n = 5) {
-  if (!M) return [];
+// m verilirse o model kullanılır (js/zeka/uygulama.bin ikinci, ayrı modeldir)
+export function tahmin(metin, n = 5, m = M) {
+  if (!m) return [];
   const t = sadelestirZ(metin);
   if (!t) return [];
-  const { d, k, Q, os, C, cs, T } = M;
-  const f = parcalar(t, M.kova, M.ng);
+  const { d, k, Q, os, C, cs, T } = m;
+  const f = parcalar(t, m.kova, m.ng);
   const h = new Float32Array(d);
   for (const i of f) {
     const s = os[i];
-    if (M.bit === 4) { const o = (i * d) / 2; for (let j = 0; j < d; j += 2) { const v = Q[o + j / 2]; h[j] += ((v & 15) - 8) * s; h[j + 1] += ((v >> 4) - 8) * s; } }
+    if (m.bit === 4) { const o = (i * d) / 2; for (let j = 0; j < d; j += 2) { const v = Q[o + j / 2]; h[j] += ((v & 15) - 8) * s; h[j + 1] += ((v >> 4) - 8) * s; } }
     else { const o = i * d; for (let j = 0; j < d; j++) h[j] += Q[o + j] * s; }
   }
   const kk = 1 / Math.sqrt(f.length);
@@ -73,9 +74,9 @@ export function tahmin(metin, n = 5) {
   const ss = 1 / Math.sqrt(v / d + 1e-5); for (let j = 0; j < d; j++) h[j] *= ss;
   const z = new Float32Array(k);
   let en = -Infinity;
-  for (let c = 0; c < k; c++) { let x = 0; const o = c * d; for (let j = 0; j < d; j++) x += C[o + j] * h[j]; z[c] = (x * cs[c] + M.b[c]) / T; if (z[c] > en) en = z[c]; }
+  for (let c = 0; c < k; c++) { let x = 0; const o = c * d; for (let j = 0; j < d; j++) x += C[o + j] * h[j]; z[c] = (x * cs[c] + m.b[c]) / T; if (z[c] > en) en = z[c]; }
   let top = 0; for (let c = 0; c < k; c++) { z[c] = Math.exp(z[c] - en); top += z[c]; }
   const l = [];
-  for (let c = 0; c < k; c++) { const p = z[c] / top; if (l.length < n || p > l[l.length - 1].p) { l.push({ e: M.etiket[c], p }); l.sort((x, y) => y.p - x.p); if (l.length > n) l.pop(); } }
+  for (let c = 0; c < k; c++) { const p = z[c] / top; if (l.length < n || p > l[l.length - 1].p) { l.push({ e: m.etiket[c], p }); l.sort((x, y) => y.p - x.p); if (l.length > n) l.pop(); } }
   return l;
 }

@@ -9,6 +9,7 @@ const DOSYALAR = [
   './index.html',
   './manifest.webmanifest',
   './css/app.css',
+  './css/beden.css',
   './css/turkiye.css',
   './css/turkiyeGezinti.css',
   './css/bahce.css',
@@ -117,6 +118,19 @@ const DOSYALAR = [
   './js/adimTani.js',
   './js/saatEkran.js',
   './css/elle.css',
+  './css/saglik.css',
+  './js/saatDurum.js',
+  './js/yolSecim.js',
+  './js/telefonOner.js',
+  './js/saglikGrafik.js',
+  './js/saglikPano.js',
+  './js/uykuEkran.js',
+  './js/olcuEkran.js',
+  './js/nasilYap.js',
+  './js/dosyaAl.js',
+  './js/appleVeri.js',
+  './js/appleDosya.js',
+  './js/huaweiDosya.js',
   './js/elleCizim.js',
   './js/elleGir.js',
   './js/elleGiris.js',
@@ -198,6 +212,10 @@ const DOSYALAR = [
   './js/bedenUrun.js',
   './js/bedenUrunEkran.js',
   './js/bedenTahmin.js',
+  './js/bedenEmin.js',
+  './js/bedenHesap.js',
+  './js/bedenGorsel.js',
+  './js/bedenimEkran.js',
   './js/bedenBulEkran.js',
   './js/asistanAd.js',
   './js/mebra.js',
@@ -237,7 +255,7 @@ const DOSYALAR = [
   './js/mebraUrun.js', // 17 Aralık: ürün kataloğu (tanıma, değer, karşılaştırma, filtre, takas, ekleme)
   './js/mebraIcerik.js', './js/mebraKatkiSozluk.js', './js/mebraBilgiGunluk.js', './js/mebraSohbet.js', // 120/mebran: ürün içeriği, katkı (E-kodu) ve etiket bilgisi
   './js/mebraSenaryo.js', // 120/mebran: senaryo zincirleri ve birbirine bağlı çipler
-  './js/mebraZeka.js', './js/mebraDiyalog.js', './js/mebraBanka.js', './js/mebraSpor.js', './js/mebraEspri.js', './js/mebraGuvenlik.js', './js/mebraAcik.js', './js/mebraAcil.js', './js/mebraYonet.js', './js/mebraGunluk.js', './js/mebraMutfak.js', './js/mebraKutu.js', './js/mebraKutuSec.js', './js/mebraKutuGorsel.js', './js/mebraIcecek.js', './js/mebraOgut.js', './js/mebraSaat.js', './js/mebraDanisma.js', './js/mebraUretec.js', './js/mebraKomut.js', './js/mebraHesap.js', './js/zeka/model.bin', './js/zeka/bilgi.json', // eğitilmiş anlama modeli, bilgi bankası ve sohbetten yönetim
+  './js/mebraZeka.js', './js/mebraDiyalog.js', './js/mebraUygulama.js', './js/mebraBen.js', './js/mebraHediye.js', './js/mebraBanka.js', './js/mebraSpor.js', './js/mebraEspri.js', './js/mebraGuvenlik.js', './js/mebraAcik.js', './js/mebraAcil.js', './js/mebraYonet.js', './js/mebraGunluk.js', './js/mebraMutfak.js', './js/mebraKutu.js', './js/mebraKutuSec.js', './js/mebraKutuGorsel.js', './js/mebraIcecek.js', './js/mebraOgut.js', './js/mebraSaat.js', './js/mebraDanisma.js', './js/mebraUretec.js', './js/mebraKomut.js', './js/mebraHesap.js', './js/zeka/model.bin', './js/zeka/bilgi.json', './js/zeka/uygulama.bin', './js/zeka/uygulama.json', // eğitilmiş anlama modeli, bilgi bankası ve sohbetten yönetim
   './js/yemekOnbellek.js',
   './js/bedenSohbet.js',
   './js/rapor.js',
@@ -343,7 +361,7 @@ self.addEventListener('fetch', (e) => {
   }
   // Paketli ürünlerin ortak tür görselleri (img/urun/tur/) da aynı kalıcı önbellekte; önceden indirilmez, ilk görüldüğünde girer
   if (!kartIndi) e.waitUntil(kartIndi = kartlariIndir().catch(() => { kartIndi = null; })); // ağ yoksa sonraki istekte yeniden
-  if (url.pathname.includes('/img/kart/') || url.pathname.includes('/img/yemek/') || url.pathname.includes('/img/tarif/') || url.pathname.includes('/img/urun/') || url.pathname.includes('/img/uretim/') || url.pathname.includes('/img/kategori/')) {
+  if (url.pathname.includes('/img/kart/') || url.pathname.includes('/img/yemek/') || url.pathname.includes('/img/tarif/') || url.pathname.includes('/img/urun/') || url.pathname.includes('/img/uretim/') || url.pathname.includes('/img/kategori/') || url.pathname.includes('/img/giyim/')) {
     e.respondWith(caches.open(YEMEK).then(async (c) => {
       const v = await c.match(e.request, { ignoreSearch: true });
       const ag = fetch(e.request).then((r) => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => v);

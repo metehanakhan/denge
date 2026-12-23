@@ -1,5 +1,5 @@
 // Beden tabloları — VÜCUT ölçüsü (giysi ölçüsü değil), santimetre.
-// Yapı: { id, marka, cins: 'e'|'k', tur: ust|gomlek|dis|pantolon|jean|takim, kaynak, tarih, dogrulandi, not, bedenler: [{ ad, gogus: [alt, üst], ... }] }
+// Yapı: { id, marka, cins: 'e'|'k', tur: ust|gomlek|dis|pantolon|jean|takim|elbise, kaynak, tarih, dogrulandi, not, bedenler: [{ ad, gogus: [alt, üst], ... }] }
 // Aralık tek değerse ([92, 92]) tablo nominaldir; motor komşu bedenlerin orta noktasını sınır alır.
 // İnç → cm dönüşümü burada, veride yapılır (1 in = 2,54 cm); orijinal inç değerleri `inc` alanında.
 // Kaynaklar docs/beden/KAYNAK_TABLOLAR.md; "dogrulandi: false" olanlar ekranda "yaklaşık" etiketiyle gösterilir.
@@ -8,6 +8,7 @@
 // (alt giyimde "bel" sütunu pantolon belidir). Böylece "bir alt bedene kalan" tişörtte kalça, pantolonda göğüs yazmaz.
 
 export const KONTROL_TARIHI = '2026-11-30';
+export const KONTROL_TARIHI_24A = '2026-12-23'; // resmî sayfadan yeniden okunan H&M, Adidas, DeFacto, Jack & Jones; yeni Tommy Hilfiger ve Mango
 export const KONTROL_TARIHI_7A = '2026-12-07'; // kadın tabloları, yeni markalar, resmî kaynakla yenilenen tablolar
 const r = (alt, ust = alt) => [alt, ust];
 // Jean boyu (L) formülü: iç bacak ÷ 2,54, en yakın çift (PANTOLON_REHBERI §2). Tablo sınırları bu formülden üretilir:
@@ -92,20 +93,21 @@ const MAVI_E = sutunlu(['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'], {
 const MAVI_K = sutunlu(['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL'], {
   gogus: [76, 80, 86, 90, 96, 102, 108], bel: [58, 62, 68, 72, 78, 84, 90], kalca: [84, 88, 94, 98, 104, 110, 116],
 });
-// H&M resmî (www2.hm.com en_us beden rehberi, 2023 arşiv kopyası); iki numaralı satırlar harf bedende birleştirildi
+// H&M resmî (hm.com beden rehberi, 23 Aralık 2026); sayfa her harfe iki numaranın tek değerini yazar (M: 92 ve 96), sınır komşu
+// değerlerin ortasıdır. Erkek 3XL bugünkü sayfada yok, 2023 arşivinden
 const HM_E = sutunlu(['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'], {
   boyun: [[34, 35], [36, 37], [38, 39], [40, 41], [42, 43], [44, 45], [46, 47]],
   gogus: [[78, 86], [86, 94], [94, 102], [102, 110], [110, 118], [118, 126], [126, 134]],
-  bel: [[66, 74], [74, 82], [82, 90], [90, 98.5], [98.5, 107.5], [107.5, 116.5], [116.5, 125.5]],
+  bel: [[66, 74], [74, 82], [82, 90], [90, 98], [98, 106], [106, 114], [114, 123]],
 });
 const HM_E_ALT = sutunlu(['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'], {
-  bel: [[66, 74], [74, 82], [82, 90], [90, 98.5], [98.5, 107.5], [107.5, 116.5], [116.5, 125.5]],
+  bel: [[66, 74], [74, 82], [82, 90], [90, 98], [98, 106], [106, 114], [114, 123]],
   kalca: [[85.5, 91.5], [91.5, 97.5], [97.5, 103.5], [103.5, 109.5], [109.5, 115.5], [115.5, 121.5], [121.5, 127.5]],
 });
-const HM_K = sutunlu(['XXS', 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'], {
-  gogus: [[74, 78], [78, 82], [82, 90], [90, 98], [98, 107], [107, 119], [119, 131], [131, 143], [143, 155]],
-  bel: [[58, 62], [62, 66], [66, 74], [74, 82.5], [82.5, 93], [93, 105], [105, 117.5], [117.5, 131.5], [131.5, 145.5]],
-  kalca: [[82, 86], [86, 90], [90, 97.5], [97.5, 103.5], [103.5, 110.5], [110.5, 120.5], [120.5, 131], [131, 143], [143, 155]],
+const HM_K = sutunlu(['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL'], {
+  gogus: [[74, 82], [82, 90], [90, 98], [98, 107], [107, 119], [119, 131], [131, 143], [143, 155]],
+  bel: [[58, 66], [66, 74], [74, 82], [82, 91], [91, 103], [103, 115], [115, 127], [127, 139]],
+  kalca: [[82, 90], [90, 98], [98, 106], [106, 114.5], [114.5, 124.5], [124.5, 134.5], [134.5, 144.5], [144.5, 154.5]],
 });
 // Nike kadın resmî (inç)
 const NIKE_K = incSutunlu(['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '1X', '2X', '3X', '4X'], {
@@ -113,7 +115,7 @@ const NIKE_K = incSutunlu(['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '1X', '2X', 
   bel: [[21.25, 23.5], [23.5, 26], [26, 29], [29, 31.5], [31.5, 34.5], [34.5, 38.5], [38.5, 42.5], [43, 45.5], [45.5, 49], [49, 53], [53, 57]],
   kalca: [[30.5, 33], [33, 35.5], [35.5, 38.5], [38.5, 41], [41, 44], [44, 47], [47, 50], [51, 54], [54, 57], [57, 61], [61, 65]],
 });
-// Adidas (bayi kopyaları)
+// Adidas resmî (adidas.co.uk)
 const ADIDAS_K = sutunlu(['2XS', 'XS', 'S', 'M', 'L', 'XL', 'XXL'], {
   gogus: [[73, 76], [77, 82], [83, 88], [89, 94], [95, 101], [102, 109], [110, 118]],
   bel: [[57, 60], [61, 66], [67, 72], [73, 78], [79, 85], [86, 94], [95, 104]],
@@ -193,16 +195,20 @@ const LEVIS_K_JEAN = sutunlu([23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35
 const LEVIS_K_UST = sutunlu(['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL'], {
   gogus: [79, 84, 89, 94, 100, 108, 115], bel: [62, 66, 71, 76, 83, 90, 99],
 });
-// DeFacto (markanın Trendyol mağazasındaki tablo görseli)
+// DeFacto: erkek üst markanın Trendyol mağazasındaki görselden; kadın ve erkek alt resmî (defacto.com.tr/statik/beden-rehberi)
 const DEFACTO_E = sutunlu(harfNo(['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'], [28, 30, 32, 34, 36, 38, 40, 42, 44]), {
   gogus: [[87, 89], [93, 95], [99, 101], [105, 107], [112, 114], [120, 122], [128, 130], [136, 138], [144, 147]],
   bel: [[78, 80], [82, 84], [88, 90], [92, 94], [98, 100], [104, 106], [110, 112], [116, 118], [122, 124]],
   kalca: [94, 98, 102, 106, 112, 117, 121, 125, 129],
 });
 const DEFACTO_K = sutunlu(harfNo(['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'], [32, 34, 36, 38, 40, 42, 44, 46, 48, 50]), {
-  gogus: [[76, 78], [80, 82], [84, 86], [88, 90], [93, 95], [99, 101], [106, 108], [113, 115], [120, 122], [127, 129]],
-  bel: [[58, 60], [62, 64], [66, 68], [70, 72], [75, 77], [81, 83], [88, 90], [95, 97], [102, 104], [109, 111]],
-  kalca: [86, 90, 94, 98, 103, 109, 116, 123, 130, 137],
+  gogus: [[76, 78], [80, 82], [84, 86], [88, 90], [92, 94], [97, 99], [105, 107], [113, 115], [121, 123], [129, 131]],
+  bel: [[58, 60], [62, 64], [66, 68], [70, 72], [74, 76], [79, 81], [87, 89], [95, 97], [103, 105], [111, 113]],
+  kalca: [86, 90, 94, 98, 102, 106, 112, 118, 124, 130],
+});
+// Erkek alt giyim: rehber yalnız bel veriyor, numara başına tek değer
+const DEFACTO_E_ALT = sutunlu(harfNo(['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'], [28, 30, 32, 34, 36, 38, 40, 42, 44]), {
+  bel: [82, 86, 90, 94, 98, 102, 106, 110, 114],
 });
 // Trendyol Collection resmî (trendyol-milla.com ürün sayfalarındaki tablo görselleri; "çıplak beden ölçüsü")
 const TY_E_UST = sutunlu(['XXS', 'XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'], {
@@ -276,10 +282,22 @@ const TR_K = sutunlu(harfNo(['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4X
   gogus: [76, 80, 84, 88, 92, 96, 102, 108, 114], bel: [60, 64, 68, 72, 76, 80, 86, 92, 98], kalca: [86, 90, 94, 98, 102, 106, 112, 118, 124],
 });
 
-const Y = KONTROL_TARIHI_7A;
+// Tommy Hilfiger resmî (tr.tommy.com/tommy-hilfiger-erkek-beden-tablosu)
+const TH_E = sutunlu(['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'], {
+  boyun: [[37, 38], [38, 39], [40, 41], [42, 43], [44, 45], [45, 46], [46, 47]],
+  gogus: [[88, 92], [93, 97], [98, 102], [103, 108], [109, 114], [115, 120], [121, 126]],
+});
+const TH_E_ALT = [[74, 76, 84, 86], [77, 81, 87, 91], [82, 86, 92, 97], [86, 90, 97, 102], [91, 96, 103, 108], [97, 101, 109, 113], [102, 106, 114, 118]];
+const thAlt = (adlar) => sutunlu(adlar, { bel: TH_E_ALT.map(([a, b]) => [a, b]), kalca: TH_E_ALT.map(([, , a, b]) => [a, b]) });
+// Mango (mangooutlet.com beden rehberi: markanın kendi outlet sayfası, asıl sitesi otomatik erişime kapalı)
+const MANGO_K = sutunlu(['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL'], {
+  gogus: [78, 82, 86, 92, 98, 104, 110], bel: [59, 62, 66, 72, 78, 85, 92], kalca: [86, 90, 94, 100, 106, 112, 118],
+});
+
+const Y = KONTROL_TARIHI_7A, YA = KONTROL_TARIHI_24A;
 const KALCAYA_GORE = { pantolon: { birincil: ['kalca'] } };
 
-export const TABLOLAR = [
+const TEMEL = [
   // ---------- Zara ----------
   {
     id: 'zara-e-ust', marka: 'Zara', cins: 'e', tur: 'ust', dogrulandi: false, tarih: KONTROL_TARIHI,
@@ -330,12 +348,12 @@ export const TABLOLAR = [
   }, ZARA_K),
   // ---------- H&M (resmî sayfanın 2023 arşiv kopyası; güncel sayfa otomatik erişime kapalı) ----------
   ...turlere('hm-e', ['ust', 'gomlek', 'dis', 'takim'], {
-    marka: 'H&M', cins: 'e', dogrulandi: false, tarih: Y, kaynak: 'https://www2.hm.com/en_us/customer-service/sizeguide/men.html',
-    not: 'H&M erkek resmî tablosu (üst, gömlek, ceket, blazer), 2023 arşiv kopyası; iki numaralı satırlar harf bedende birleştirildi. 4XL tabloda yok. Ürün sayfasındaki tabloya da bak.',
+    marka: 'H&M', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://www.hm.com/xk/customer-service/sizeguide/men/',
+    not: 'H&M erkek resmî tablosu (üst, gömlek, ceket, blazer); iki numaralı satırlar harf bedende birleştirildi. 3XL bugünkü sayfada yok, 2023 kopyasından. Ürün sayfasındaki tabloya da bak.',
   }, HM_E),
   ...turlere('hm-e', ['pantolon'], {
-    marka: 'H&M', cins: 'e', dogrulandi: false, tarih: Y, kaynak: 'https://www2.hm.com/en_us/customer-service/sizeguide/men.html',
-    not: 'H&M erkek pantolon (resmî, 2023 arşiv kopyası); kalça = alçak kalça. İç boy ≈ 81–85 cm.',
+    marka: 'H&M', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://www.hm.com/xk/customer-service/sizeguide/men/',
+    not: 'H&M erkek pantolon (resmî); kalça = alçak kalça. 3XL 2023 kopyasından. İç boy ≈ 81–85 cm.',
   }, HM_E_ALT),
   {
     id: 'hm-e-jean', marka: 'H&M', cins: 'e', tur: 'jean', dogrulandi: false, tarih: KONTROL_TARIHI,
@@ -347,8 +365,8 @@ export const TABLOLAR = [
     ].map(([ad, a, b]) => ({ ad, bel: r(a, b) })),
   },
   ...turlere('hm-k', ['ust', 'gomlek', 'dis', 'takim', 'pantolon'], {
-    marka: 'H&M', cins: 'k', dogrulandi: false, tarih: Y, kaynak: 'https://www2.hm.com/en_us/customer-service/sizeguide/ladies.html',
-    not: 'H&M kadın resmî tablosu (üst, bluz, ceket, elbise, alt giyim), 2023 arşiv kopyası; iki numaralı satırlar harf bedende birleştirildi. Alt giyimde iç boy 78 cm.',
+    marka: 'H&M', cins: 'k', dogrulandi: true, tarih: YA, kaynak: 'https://www.hm.com/xk/customer-service/sizeguide/ladies/',
+    not: 'H&M kadın resmî tablosu (üst, bluz, ceket, elbise, alt giyim); iki numaralı satırlar harf bedende birleştirildi. Alt giyimde iç boy 78 cm.',
   }, HM_K),
   // ---------- Nike (resmî, inç) ----------
   {
@@ -387,11 +405,11 @@ export const TABLOLAR = [
     marka: 'Nike', cins: 'k', dogrulandi: true, tarih: Y, kaynak: 'https://www.nike.com/size-fit/womens-tops-alpha',
     not: 'Nike kadın (üst ve alt aynı bel/kalça). Üstte göğse, altta kalçaya göre seç. Büyük beden 1X–4X aynı sayfada; 0X XL/XXL ile çakıştığı için alınmadı.',
   }, NIKE_K, KALCAYA_GORE),
-  // ---------- Adidas (yaklaşık; adidas resmî siteleri otomatik erişime kapalı) ----------
+  // ---------- Adidas (resmî; adidas.co.uk ve adidas.com/us beden sayfaları) ----------
   {
-    id: 'adidas-e-ust', marka: 'Adidas', cins: 'e', tur: 'ust', dogrulandi: false, tarih: KONTROL_TARIHI,
-    kaynak: 'http://www.sport-conrad.com/en/brands/adidas/size-chart/',
-    not: 'Adidas AB tablosunun bayi kopyası. Adidas kuralı: göğüs ve bel farklı beden gösterirse üstte göğse göre seç.',
+    id: 'adidas-e-ust', marka: 'Adidas', cins: 'e', tur: 'ust', dogrulandi: true, tarih: YA,
+    kaynak: 'https://www.adidas.co.uk/help/size_charts/men-shirts_tops',
+    not: 'Adidas kuralı: göğüs ve bel farklı beden gösterirse üstte göğse göre seç.',
     bedenler: [
       { ad: 'XS', gogus: r(83, 86), bel: r(71, 74) }, { ad: 'S', gogus: r(87, 92), bel: r(75, 80) }, { ad: 'M', gogus: r(93, 100), bel: r(81, 88) },
       { ad: 'L', gogus: r(101, 108), bel: r(89, 96) }, { ad: 'XL', gogus: r(109, 118), bel: r(97, 106) }, { ad: '2XL', gogus: r(119, 130), bel: r(107, 119) },
@@ -399,8 +417,8 @@ export const TABLOLAR = [
     ],
   },
   {
-    id: 'adidas-e-pantolon', marka: 'Adidas', cins: 'e', tur: 'pantolon', dogrulandi: false, tarih: KONTROL_TARIHI,
-    kaynak: 'http://www.sport-conrad.com/en/brands/adidas/size-chart/', birincil: ['kalca'],
+    id: 'adidas-e-pantolon', marka: 'Adidas', cins: 'e', tur: 'pantolon', dogrulandi: true, tarih: YA,
+    kaynak: 'https://www.adidas.com/us/help/size_charts/men-pants_shorts', birincil: ['kalca'],
     not: 'Adidas kuralı: bel ve kalça farklı beden gösterirse altta kalçaya göre seç. İç boy ≈ 81–83 cm.',
     bedenler: [
       { ad: 'XS', bel: r(71, 74), kalca: r(82, 85) }, { ad: 'S', bel: r(75, 80), kalca: r(86, 91) }, { ad: 'M', bel: r(81, 88), kalca: r(92, 99) },
@@ -409,17 +427,17 @@ export const TABLOLAR = [
     ],
   },
   {
-    id: 'adidas-e-dis', marka: 'Adidas', cins: 'e', tur: 'dis', dogrulandi: false, tarih: Y,
-    kaynak: 'https://www.bergfreunde.eu/adidas-size-chart/',
-    not: 'Bayi kopyası ("Outerwear – Men"; tişörtten monta tüm üst giyim). Göğüs aralıkları sport-conrad üst tablosundan biraz farklı.',
-    bedenler: sutunlu(['3XS', 'XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'], {
-      gogus: [[74, 78], [78, 83], [83, 86], [88, 94], [95, 102], [103, 111], [112, 121], [122, 132], [133, 144], [143, 154]],
-      bel: [[64, 67], [68, 70], [71, 74], [75, 80], [81, 88], [89, 96], [97, 106], [107, 119], [120, 132], [133, 140]],
+    id: 'adidas-e-dis', marka: 'Adidas', cins: 'e', tur: 'dis', dogrulandi: true, tarih: YA,
+    kaynak: 'https://www.adidas.co.uk/help/size_charts/men-shirts_tops',
+    not: 'Adidas üst ve mont için tek tablo kullanıyor. Uzun boylular için "Tall" serisi var.',
+    bedenler: sutunlu(['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'], {
+      gogus: [[83, 86], [87, 92], [93, 100], [101, 108], [109, 118], [119, 130], [131, 142]],
+      bel: [[71, 74], [75, 80], [81, 88], [89, 96], [97, 106], [107, 119], [120, 132]],
     }),
   },
   ...turlere('adidas-k', ['ust', 'dis', 'pantolon'], {
-    marka: 'Adidas', cins: 'k', dogrulandi: false, tarih: Y, kaynak: 'http://www.sport-conrad.com/en/brands/adidas/size-chart/',
-    not: 'Adidas AB kadın tablosunun bayi kopyası (bergfreunde.eu ile aynı); üst, mont ve tayt/pantolon. Altta kalçaya göre seç. İç boy ≈ 78–80 cm.',
+    marka: 'Adidas', cins: 'k', dogrulandi: true, tarih: YA, kaynak: 'https://www.adidas.co.uk/help/size_charts/women-shirts_tops',
+    not: 'Adidas kadın; 1X–4X büyük beden serisi ayrı. Üst, mont ve tayt/pantolon. Altta kalçaya göre seç. İç boy ≈ 78–80 cm.',
   }, ADIDAS_K, KALCAYA_GORE),
   // ---------- ASOS (resmî) ----------
   {
@@ -548,13 +566,21 @@ export const TABLOLAR = [
     }),
   },
   // ---------- DeFacto (markanın Trendyol mağazası; defacto.com.tr otomatik erişime kapalı) ----------
-  ...turlere('defacto-e', ['ust', 'dis', 'pantolon'], {
+  ...turlere('defacto-e', ['ust', 'dis'], {
     marka: 'DeFacto', cins: 'e', dogrulandi: false, tarih: Y, kaynak: 'https://www.trendyol.com/defacto/100-pamuk-regular-fit-flanel-gomlek-f9043ax26sp-p-1089066075',
     not: 'DeFacto\'nun kendi Trendyol mağazasındaki genel erkek tablosu (looksize ile aynı); numara TR alt giyim numarası. Yaka ve iç boy yok. defacto.com.tr ile doğrulanmalı.',
   }, DEFACTO_E),
+  ...turlere('defacto-e', ['pantolon'], {
+    marka: 'DeFacto', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://www.defacto.com.tr/statik/beden-rehberi',
+    not: 'DeFacto erkek alt giyim (resmî rehber): yalnız bel; numara TR alt giyim numarası.',
+  }, DEFACTO_E_ALT),
+  ...turlere('defacto-e', ['jean'], {
+    marka: 'DeFacto', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://www.defacto.com.tr/statik/beden-rehberi',
+    not: 'DeFacto erkek jean (resmî rehber): yalnız bel. İç boy verilmemiş.',
+  }, sutunlu([27, 28, 29, 30, 32, 34, 36, 38, 40, 42, 44, 46].map((w) => `W${w}`), { bel: [80, 82, 84, 86, 90, 94, 98, 102, 106, 110, 114, 118] })),
   ...turlere('defacto-k', ['ust', 'dis', 'pantolon'], {
-    marka: 'DeFacto', cins: 'k', dogrulandi: false, tarih: Y, kaynak: 'https://www.trendyol.com/defacto/100-pamuk-regular-fit-flanel-gomlek-f9043ax26sp-p-1089066075',
-    not: 'DeFacto\'nun kendi Trendyol mağazasındaki genel kadın tablosu (TR 32–50; looksize ile aynı). defacto.com.tr ile doğrulanmalı.',
+    marka: 'DeFacto', cins: 'k', dogrulandi: true, tarih: YA, kaynak: 'https://www.defacto.com.tr/statik/beden-rehberi',
+    not: 'DeFacto kadın (resmî rehber, TR 32–50).',
   }, DEFACTO_K),
   // ---------- Trendyol Collection (resmî) ----------
   ...turlere('trendyol-e', ['ust', 'gomlek', 'dis'], {
@@ -611,8 +637,8 @@ export const TABLOLAR = [
     not: 'Jack & Jones "body measurements" (üst ve mont aynı); 3XL–8XL Plus serisi jackjones.com.tr tablosundan.',
   }, JJ_E_UST),
   {
-    id: 'jj-e-gomlek', marka: 'Jack & Jones', cins: 'e', tur: 'gomlek', dogrulandi: false, tarih: Y,
-    kaynak: 'https://www.jackjones.com/en-gb/content/size-guide',
+    id: 'jj-e-gomlek', marka: 'Jack & Jones', cins: 'e', tur: 'gomlek', dogrulandi: true, tarih: YA,
+    kaynak: 'https://www.jackjones.com/en-gr/content/size-guide',
     not: 'Yaka, sayfadaki gömlek dönüşüm tablosundan (AB yaka numarası, cm); göğüs üst tablosundan.',
     bedenler: sutunlu(['XS', 'S', 'M', 'L', 'XL', 'XXL'], { boyun: [39, 40, 41, 42, 44, 46], gogus: [92, 96, 100, 104, 112, 120] }),
   },
@@ -703,8 +729,12 @@ export const TABLOLAR = [
     bedenler: LEVIS_K_UST,
   },
   // ---------- Bershka, Massimo Dutti, Pull&Bear (yaklaşık; Inditex tabloları yalnız ürün sayfasında) ----------
-  ...turlere('bershka-e', ['ust', 'gomlek', 'dis', 'pantolon'], {
+  ...turlere('bershka-e', ['ust', 'gomlek', 'dis'], {
     marka: 'Bershka', cins: 'e', dogrulandi: false, tarih: Y, kaynak: 'https://www.looksize.com/brand-size-chart/bershka',
+    not: 'Üçüncü taraf derlemesi (nominal; en büyük XL). Erkek jean tablosu kaynakta hatalı (iki W aynı bel), alınmadı.',
+  }, BERSHKA_E),
+  ...turlere('bershka-e', ['pantolon'], {
+    marka: 'Bershka', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://www.bershka.com/tr/',
     not: 'Üçüncü taraf derlemesi (nominal; en büyük XL). Erkek jean tablosu kaynakta hatalı (iki W aynı bel), alınmadı.',
   }, BERSHKA_E),
   ...turlere('bershka-k', ['ust', 'gomlek', 'dis'], {
@@ -808,4 +838,31 @@ export const TABLOLAR = [
     marka: 'Türkiye genel', cins: 'k', dogrulandi: false, tarih: Y, standart: true, kaynak: 'https://www.sorubak.com/blog/?p=82115',
     not: 'Yerli markaların çoğunun kullandığı genel kadın tablosu (yaklaşık; harf ↔ TR numara 32–48). Marka tablosu her zaman önce gelir.',
   }, TR_K),
+  // ---------- Tommy Hilfiger (resmî, Türkiye) ----------
+  ...turlere('tommy-e', ['ust', 'dis', 'gomlek'], {
+    marka: 'Tommy Hilfiger', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://tr.tommy.com/tommy-hilfiger-erkek-beden-tablosu',
+    not: 'Tommy Hilfiger Türkiye erkek tablosu; XLT–5XLT büyük beden serisi ayrı.',
+  }, TH_E),
+  ...turlere('tommy-e', ['pantolon'], {
+    marka: 'Tommy Hilfiger', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://tr.tommy.com/tommy-hilfiger-erkek-beden-tablosu',
+    not: 'Tommy Hilfiger Türkiye erkek alt giyim (parantezde W numarası).',
+  }, thAlt(harfNo(['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL'], ['W28', 'W29-30', 'W31-32', 'W33-34', 'W35-36', 'W38', 'W40']))),
+  ...turlere('tommy-e', ['takim'], {
+    marka: 'Tommy Hilfiger', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://tr.tommy.com/tommy-hilfiger-erkek-beden-tablosu',
+    not: 'Tommy Hilfiger Türkiye erkek takım ceketi.',
+  }, sutunlu(['44', '46', '48', '50', '52', '54', '56', '58'], { gogus: [[88, 92], [93, 95], [96, 98], [99, 102], [103, 106], [107, 111], [112, 116], [117, 121]], bel: [[76, 78], [79, 81], [82, 84], [85, 88], [89, 92], [93, 97], [98, 102], [103, 107]] })),
+  // ---------- Mango kadın (outlet sayfası) ----------
+  ...turlere('mango-k', ['ust', 'gomlek', 'dis', 'pantolon'], {
+    marka: 'Mango', cins: 'k', dogrulandi: false, tarih: YA, kaynak: 'https://www.mangooutlet.com/lt/en/size-guide',
+    not: 'Mango kadın tablosu markanın outlet sayfasından; asıl sitede ürün sayfasındaki tabloya da bak.',
+  }, MANGO_K),
 ];
+// Kadın elbisesi: markanın vücut tablosunun üç ölçüsü birden (göğüs, bel, kalça). LC Waikiki, H&M ve Mango elbisede aynı tabloyu
+// kullandığını yazıyor; öbür markalarda üst ve alt tabloları birleştirilir ve "yaklaşık" sayılır.
+const ELBISE_AYNI = ['LC Waikiki', 'H&M'];
+const ELBISE = TEMEL.filter((t) => t.cins === 'k' && t.tur === 'ust' && !t.standart).map((ust) => {
+  const alt = TEMEL.find((t) => t.cins === 'k' && t.tur === 'pantolon' && t.marka === ust.marka);
+  const bedenler = !alt ? [] : ust.bedenler.map((b) => ({ ad: b.ad, gogus: b.gogus, bel: b.bel, kalca: alt.bedenler.find((x) => x.ad.replace(/^2XL/, 'XXL') === b.ad.replace(/^2XL/, 'XXL'))?.kalca })).filter((b) => b.gogus && b.bel && b.kalca);
+  return bedenler.length < 4 ? null : { ...ust, id: ust.id.replace(/-ust$/, '-elbise'), tur: 'elbise', birincil: undefined, bedenler, dogrulandi: ust.dogrulandi && ELBISE_AYNI.includes(ust.marka), not: ELBISE_AYNI.includes(ust.marka) ? ust.not : 'Markanın üst ve alt giyim tabloları birleştirildi; elbise sayfasındaki tabloya da bak.' };
+}).filter(Boolean);
+export const TABLOLAR = [...TEMEL, ...ELBISE];

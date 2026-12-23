@@ -49,7 +49,9 @@ export function adimDetayAc(tarih = anahtar()) {
     grafikBagla(kok);
   };
   const { sayfa } = sayfaAc({ baslik: 'Adım', sinif: 'as as-adim', icerik: '<div class="yigin" data-adim-ic></div>' });
-  const kok = sayfa.querySelector('[data-adim-ic]');
+  const kok = sayfa.querySelector('[data-adim-ic]'), oneri = document.createElement('div');
+  kok.before(oneri);
+  Promise.all([import('./telefonOner.js'), import('./saatEkran.js')]).then(([m, e]) => { if (m.telOnerilir()) e.stil(); m.telKartiKoy(oneri); }).catch(() => {});
   ciz(kok);
   kok.addEventListener('click', (e) => { const d = e.target.closest('[data-adim-donem]'); if (d) { donem = +d.dataset.adimDonem; ciz(kok); } });
   // Türkiye turu: adımların gittiği yol, sayfanın başında (js/turkiyeEkran.js, tembel)

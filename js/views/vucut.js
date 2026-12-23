@@ -1,4 +1,5 @@
 // Vücut: ölçülere göre şekil alan manken, bölgeye dokununca "nasıl ölçülür" kartı, geçmiş ve türetilmiş göstergeler.
+import { olcumYolu, resim } from '../bedenGorsel.js';
 import { simgeKutusu } from '../simgeler.js';
 import { klipYolu as sporGorsel } from '../hareketOynat.js';
 import { store, anahtar, gunEkle } from '../store.js';
@@ -44,24 +45,9 @@ export function ortalama(degerler) {
   const l = degerler.filter((v) => v >= 10 && v <= 250);
   return l.length ? Math.round((l.reduce((a, b) => a + b, 0) / l.length) * 10) / 10 : null;
 }
-// Giyim ölçüleri (pantolon beli, iç bacak) için fotoğraf yerine çizim.
-const GIYIM_SEKIL = {
-  'pantolon-bel': `<svg viewBox="0 0 240 170" class="giyim-sekil" role="img" aria-label="Bel göbek hizasında, pantolon beli daha aşağıda, kalça kemikleri hizasında">
-    <path d="M78 8 C70 40 62 62 66 92 C70 120 72 140 74 166 L166 166 C168 140 170 120 174 92 C178 62 170 40 162 8 Z" class="s-govde"/>
-    <path d="M66 92 C90 104 150 104 174 92" class="s-karin"/>
-    <line x1="52" y1="64" x2="188" y2="64" class="s-kesik"/><text x="194" y="68" class="s-yazi">bel</text>
-    <path d="M58 116 C100 126 140 126 182 116" class="s-serit"/><text x="120" y="142" text-anchor="middle" class="s-yazi vurgu">pantolon beli</text>
-    <circle cx="120" cy="78" r="2.5" class="s-nokta"/><text x="8" y="82" class="s-yazi">göbek</text>
-  </svg>`,
-  'ic-bacak': `<svg viewBox="0 0 240 170" class="giyim-sekil" role="img" aria-label="Bacak arasından yere kadar dik ölçüm">
-    <path d="M84 6 L156 6 L160 56 L150 166 L128 166 L121 64 L119 64 L112 166 L90 166 L80 56 Z" class="s-govde"/>
-    <rect x="104" y="52" width="32" height="8" rx="2" class="s-kitap"/>
-    <line x1="120" y1="64" x2="120" y2="166" class="s-serit"/>
-    <path d="M114 72 L120 64 L126 72 M114 158 L120 166 L126 158" class="s-serit"/>
-    <line x1="40" y1="166" x2="200" y2="166" class="s-zemin"/>
-    <text x="132" y="118" class="s-yazi vurgu">iç bacak</text><text x="144" y="58" class="s-yazi">kitap</text>
-  </svg>`,
-};
+// Giyim ölçüleri (pantolon beli, iç bacak): giyinik manken ve mezura (img/giyim)
+const GIYIM_ALT = { pantolonBel: 'Mezura pantolonun kemer yerinden, yere paralel geçiyor', icBacak: 'Kitap bacak arasına yaslı, mezura oradan yere iniyor' };
+const giyimSekli = (s, id) => resim(olcumYolu(s, id), `gy-resim ${id}`).replace('alt=""', `alt="${GIYIM_ALT[id] || ''}"`);
 
 // Bölgeye dokununca (R6, OLCUM.md): tam ekran ölçüm modu (öğren → ölç → sonuç). Giyim ölçüleri eski kartta kalır.
 export function bolgeAc(id, { sirali = false, liste = null } = {}) {
@@ -86,7 +72,7 @@ function giyimKartiAc(id, { sirali = false, liste = null } = {}) {
   const { sayfa, kapat } = sayfaAc({
     baslik: sirali ? `${r.ad}, ${sira + 1}/${dizi.length}` : r.ad,
     sinif: 'bolge-sayfa',
-    icerik: `${r.giyim ? `<figure class="yakin giyim-yakin">${GIYIM_SEKIL[r.sekil]}</figure>` : `
+    icerik: `${r.giyim ? `<figure class="giyim-yakin">${giyimSekli(s, id)}</figure>` : `
       <figure class="yakin" data-yakin>
         <img src="${yakinYol(cins, id, 'dogru')}" alt="${esc(r.ad)} ölçümünün doğru hâli: mezura ${esc(r.adimlar[1] || r.adimlar[0]).toLocaleLowerCase('tr')}" width="720" height="540" decoding="async">
         <span class="yakin-rozet dogru">${ikon('tamam', 'k')} Doğru</span>
@@ -319,7 +305,7 @@ export function render(kok) {
   const sec = bolumSec();
   const icerik = {
     olculer: () => `${mankenKart}${liste}${gosterge}${fotoKarti()}`,
-    beden: () => `${bedenKartiYer()}${giyimKarti()}`,
+    beden: () => `${bedenKartiYer()}${giyimKarti(s)}`,
     saglik: () => `${saglikKarti()}${kuvvetKarti()}`,
   }[sec]();
   kok.innerHTML = `${bolumCubugu(sec)}
@@ -337,7 +323,8 @@ export function render(kok) {
     });
   }
   // Bedenim kartı tablolarla birlikte tembel yüklenir (Ölçüm açılışını yavaşlatmasın)
-  if (sec === 'beden') import('../bedenEkran.js').then((m) => m.bedenKartiDoldur(kok)).catch(() => {});
+  if (sec === 'beden') { const yer = kok.querySelector('[data-bedenim]'); import('../bedenEkran.js').then((m) => m.bedenSekmesi(yer)).catch(() => {}); }
+  if (sec === 'saglik') import('../saatEkran.js').then((m) => m.stil()).catch(() => {}); // css/saglik.css
   const bolumGec = (id, odakla = false) => {
     if (!BOLUMLER.some((x) => x.id === id) || id === bolum) return;
     bolum = id;
@@ -360,6 +347,9 @@ export function render(kok) {
     const ap = e.target.closest('[data-apne]');
     if (ap) { store.guncelle((x) => { if (ap.dataset.apne === 'kapat') x.profil.apneKapandi = true; else x.profil.apne = ap.dataset.apne; }); return; }
     if (e.target.closest('[data-saglik-sec]')) { saglikSecAc(); return; }
+    const se = e.target.closest('[data-saglik-elle]');
+    if (se) { import('../elleGir.js').then((m) => m.elleAc(se.dataset.saglikElle)); return; }
+    if (e.target.closest('[data-saat-ac]')) { import('../saatEkran.js').then((m) => m.saatBaglaAc()); return; }
     const sa = e.target.closest('[data-saglik-ac]');
     if (sa) { saglikAc(sa.dataset.saglikAc); return; }
     if (e.target.closest('[data-kuvvet-basla]')) { import('../antrenmanEkran.js').then((m) => m.antrenmanAc()); return; }
@@ -442,21 +432,15 @@ function bolgeUfku(g, yon, etiket) {
   const yol = monotonYol(n), y = n.at(-1)[1];
   return `<div class="md-egri ${yon}" role="img" aria-label="${etiket}"><svg viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"><path class="alan" d="${yol}L100 ${y.toFixed(1)}V80H0Z"/><path class="cizgi" d="${yol}"/></svg><i style="top:${((y / 80) * 100).toFixed(1)}%"></i></div>`;
 }
-// Beden bölümü: giyim ölçüleri (pantolon beli, iç bacak); beden asistanı bunları kullanır. Her ölçü bir kutu: pantolonun
-// çizimi, ölçülen yer mezura renginde
-const PANTOLON = '<path d="M39 12H81C84 40 87 74 89 112H69L60 50 51 112H31C33 74 36 40 39 12Z"/><path d="M38.2 21H81.8M60 21V34C60 39 57 41 53 41"/>';
-const GIYIM_CIZIM = {
-  pantolonBel: `${PANTOLON}<path class="serit" d="M33 14.5C40 25 80 25 87 14.5"/><path class="serit arka" d="M33 14.5C40 5 80 5 87 14.5"/>`,
-  icBacak: `${PANTOLON}<path class="serit" d="M60 57V110M55 57h10M55 110h10"/>`,
-};
-function giyimKarti() {
+// Beden bölümü: giyim ölçüleri (pantolon beli, iç bacak); her ölçü bir kutu, ölçülen yer mankenin üstünde
+function giyimKarti(s) {
   const { son, ilk, tarih } = sonOlcumler();
   return `<section class="kart giyim-kart" data-giyim>
     <div class="kart-bas">${simgeKutusu('olcu', 32)}<h2>Giyim ölçüleri</h2></div>
     <div class="giyim-kutular">${GIYIM_BOLGELERI.map((r) => {
     const v = son[r.id], fark = v != null && ilk[r.id] != null ? Math.round((v - ilk[r.id]) * 10) / 10 : 0;
     return `<button type="button" class="giyim-kutu${v == null ? ' bos' : ''}" data-bolge="${r.id}">
-        <svg viewBox="0 0 120 120" aria-hidden="true">${GIYIM_CIZIM[r.id] || PANTOLON}</svg>
+        <span class="gy-cerceve ${r.id}" aria-hidden="true">${resim(olcumYolu(s, r.id), '', 'lazy')}</span>
         <b class="gy-ad">${r.ad}</b>
         ${v != null ? `<span class="gy-deger"><b>${ondalik(v)}<small>cm</small></b>${fark ? `<span class="os-fark ${fark < 0 ? 'iyi' : 'artti'}">${isaretli(fark)}<small>cm</small></span>` : ''}</span><span class="gy-gun">${tarihYaz(tarih[r.id], true)}</span>`
       : '<span class="gy-gun">Ölçülmedi</span><span class="olc-cip">Ölç</span>'}
@@ -514,12 +498,5 @@ function kuvvetKarti() {
     </section>`;
 }
 
-// Bedenim kartı yer tutucusu (içerik bedenEkran.js'ten gelir; yükseklik sabit, ekran zıplamaz).
-// Ö TUR 1 (bulgu 9): tek kart; en çok kullanılan 3 marka, başlıkta "Tümü" (beden asistanı), altta iki eşit eylem: "Asistana sor" (sohbet, BEDEN_SOHBET.md §2) ve "Mağazadayım"
-function bedenKartiYer() {
-  return `<section class="beden-kart gok" data-gok="olcum" data-beden-kart>
-    <div class="kart-bas">${simgeKutusu('aski', 32)}<h2>Bedenim</h2><button type="button" class="metin-dugme sag" data-beden-ac>Tümü</button></div>
-    <div data-beden-ozet><div class="iskelet-satir"></div><div class="iskelet-satir kisa"></div></div>
-    <div class="bs-kart-eylem"><button class="dugme ikincil-d" data-sohbet-ac>${ikon('sohbet', 'k')} Asistana sor</button><button class="dugme ikincil-d" data-magaza>${ikon('barkod', 'k')} Mağazadayım</button></div>
-  </section>`;
-}
+// Bedenim yer tutucusu (içerik js/bedenimEkran.js'ten gelir; yükseklik sabit, ekran zıplamaz)
+const bedenKartiYer = () => '<div class="bdn-yer" data-bedenim><section class="gok bdn iskelet" data-gok="olcum" data-beden-kart></section></div>';

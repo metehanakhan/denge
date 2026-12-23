@@ -218,6 +218,23 @@ const EKRAN = {
   sorun: { ad: 'Sorun bildir', ac: alt('sorun') }, guncelle: { ad: 'Güncellemeleri denetle', ac: async () => (await alt('guncelle')()) || alt('hakkinda')() },
   yukle: { ad: 'Ana ekrana ekle', ac: alt('yukle') }, ayarlar: { ad: 'Ayarlar', ac: () => git('daha') },
   yaptim: { ad: 'Tarifi aç', ac: async (e) => (await import('./haftalikEkran.js')).tarifDetayAc(e.id) },
+  // Uygulama bilgisinin (js/mebraUygulama.js) açtığı öbür ekranlar
+  bolum: { ad: 'Ekranı aç', ac: (e) => git(e.rota) },
+  saatBagla: { ad: 'Saatini bağla', ac: async () => (await import('./saatEkran.js')).saatBaglaAc() },
+  elleGir: { ad: 'Elle gir', ac: async () => (await import('./elleGir.js')).elleGirAc() },
+  tartiYaz: { ad: 'Tartı ekle', ac: async () => (await import('./sayfalar.js')).tartiAc() },
+  yagYaz: { ad: 'Vücut yağını yaz', ac: async () => (await import('./elleGir.js')).elleAc('yag') },
+  hareketEkle: { ad: 'Hareket ekle', ac: async () => (await import('./sayfalar.js')).hareketAc() },
+  suYaz: { ad: 'Suyu yaz', ac: async () => (await import('./sayfalar.js')).suAc(anahtar()) },
+  suAyar: { ad: 'Su ayarları', ac: async () => (await import('./sayfalar.js')).suAyarAc() },
+  artiMenu: { ad: 'Artı menüsünü aç', ac: async () => (await import('./hizliEkle.js')).hizliEkleAc() },
+  disarida: { ad: 'Dışarıda yiyeceğim', ac: async () => (await import('./hizliEkle.js')).disaridaSec() },
+  tercih: { ad: 'Beslenme tercihi', ac: async () => (await import('./menuEkran.js')).tercihSayfasiAc() },
+  gunuTamamla: { ad: 'Günün özeti', ac: async () => (await import('./program.js')).gunuTamamlaAc(anahtar()) },
+  kayitTakvimi: { ad: 'Kayıt takvimi', ac: async () => (await import('./kayitTakvim.js')).takvimAc() },
+  planBolum: { ad: 'Planım', ac: (e) => plana(e.bolum)() },
+  turkiye: { ad: 'Türkiye turunu aç', ac: async () => (await import('./turkiyeEkran.js')).turkiyeAc() },
+  bahce: { ad: 'Bahçemi aç', ac: async () => (await import('./bahceEkran.js')).bahceAc() },
   sesli: { ad: 'Cevapları sesli oku', sohbet: true }, sesliKapat: { ad: 'Sesli okumayı kapat', sohbet: true }, sohbetAra: { ad: 'Sohbette ara', sohbet: true }, temizle: { ad: 'Sohbeti temizle', sohbet: true },
 };
 export const sohbetIci = (is) => !!EKRAN[is]?.sohbet;

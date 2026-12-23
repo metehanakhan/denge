@@ -17,6 +17,7 @@ import { profilYukle } from './profiller.mjs';
 import { kurulumuGec } from './kurulum-gec.mjs';
 import { YERLER } from './tasma-denetimi.mjs';
 import { OLC as UST_USTE } from './ust-uste.mjs';
+import { SAAT_VERI } from './saat-ornek.mjs';
 
 const W = 'const W = (ms) => new Promise((r) => setTimeout(r, ms));';
 const m = (yol, kod) => `${W} const m = await import('${yol}'); const a = (await import('/js/store.js')).anahtar(); ${kod}`;
@@ -46,13 +47,19 @@ export const EK_YERLER = [
   ['takvim', 'bugun', m('/js/ui.js', 'm.takvimAc({ deger: a }); await W(400);')], ['csv', 'daha', m('/js/raporEkran.js', 'm.csvAc(); await W(400);')],
   ['su-ayar', 'daha', m('/js/sayfalar.js', 'm.suAyarAc(); await W(400);')], ['yag-ayrinti', 'vucut', m('/js/views/vucut.js', 'm.yagAyrintisiAc(); await W(500);')],
   ['magaza', 'daha', m('/js/bedenEkran.js', 'm.magazaAc(); await W(500);')], ['saat-bagla', 'daha', m('/js/saatEkran.js', 'm.saatBaglaAc(); await W(600);')],
+  // Sağlık panosu, uyku ve ölçü ekranları saat verisiyle; yol kartları ve resimli anlatım
+  ['saglik-pano', 'vucut?bolum=saglik', `${W} ${SAAT_VERI} await W(400);`],
+  ...['uyku', 'kalp', 'spo2', 'hrv', 'hareket', 'mesafe'].map((x) => [`saat-${x}`, 'vucut?bolum=saglik', `${W} ${SAAT_VERI} (await import('/js/saglikEkran.js')).saglikAc('${x}'); await W(500);`]),
+  ['saat-yol-huawei', 'daha', m('/js/saatEkran.js', "m.saatBaglaAc({ secili: 'huawei' }); await W(600);")], ['saat-yol-apple', 'daha', m('/js/saatEkran.js', "m.saatBaglaAc({ secili: 'apple' }); await W(600);")],
+  ['tel-oneri', 'daha', m('/js/telefonOner.js', "(await import('/js/saatEkran.js')).stil(); const s = (await import('/js/ui.js')).sayfaAc({ baslik: 'Adım', icerik: m.telKarti() }); await W(500);")],
+  ...['huawei', 'huawei:dosya', 'huawei:healthsync', 'apple', 'apple:kestirme', 'diger:telefon'].map((x) => [`nasil-${x.replace(':', '-')}`, 'daha', m('/js/nasilYap.js', `const [id, yolId] = '${x}'.split(':'); m.nasilAc({ id, yolId }); await W(500);`)]),
   ['bilgi-karti', 'bugun', m('/js/hikaye.js', "m.hikayeAcId('kalori'); await W(1500);")], ['bilgi-karti-adim', 'bugun', m('/js/hikaye.js', "m.hikayeAcId('adim'); await W(1500);")],
   ['mebran-acilis', 'bugun', MB],
   ...['Bugün kaç kalori aldım?', 'Kaç adım attım?', 'Bu hafta nasıl geçti?', 'Kahvaltıda ne yiyeyim?'].map((q, i) => [`mebran-soru-${i + 1}`, 'bugun', `${MB} const g = document.querySelector('[data-mb-soru]'); g.value = ${JSON.stringify(q)}; g.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('[data-mb-gonder]').click(); await W(4500);`]),
 ];
 
 // Sayfada çalışır: bütün yazı parçaları. Kaydırma gerekmez, yalnız yerleşim ölçülür. Bilerek kırpılanlar sayılmaz: dönen seçim çarkı ve kayan cetvel,
-// Mebran'ın sırayla dönen durum sözü, sürüklenen harita
+// Mebran'ın sırayla dönen durum sözü, sürüklenen harita, anlatımdaki çizilmiş telefonun aşağı doğru solan satırları
 /** secici: yalnız bu öğenin içi ölçülür (yoksa en üstteki sayfa) */
 export const tasmaOlc = (secici = '') => `(() => {
   const EN = innerWidth, sorun = [], gorulen = new Set();
@@ -65,7 +72,7 @@ export const tasmaOlc = (secici = '') => `(() => {
   const htmlYazi = [], cizimYazi = [];
   const y = document.createTreeWalker(kok, NodeFilter.SHOW_TEXT);
   for (let n; (n = y.nextNode());) {
-    const e = n.parentElement; if (!n.data.trim() || !e || e.closest('.gizli-metin, .sr-only, script, style, option, title, desc, .mb-top, .eg-cark-ic, .ct-rakam, .krs-rakam, .mb-durum-yazi, .tt-h text') || !gor(e)) continue;
+    const e = n.parentElement; if (!n.data.trim() || !e || e.closest('.gizli-metin, .sr-only, script, style, option, title, desc, .mb-top, .eg-cark-ic, .ct-rakam, .krs-rakam, .mb-durum-yazi, .tt-h text, .ny-ekran .ny-satir:not(.yan), .ny-ekran .ny-karolar') || !gor(e)) continue;
     const rg = document.createRange(); rg.selectNodeContents(n); const q = [...rg.getClientRects()].filter((r) => r.width > 1 && r.height > 1); if (!q.length) continue;
     const svg = e.closest('svg');
     const b = svg ? e.getBoundingClientRect() : { left: Math.min(...q.map((r) => r.left)), right: Math.max(...q.map((r) => r.right)), top: Math.min(...q.map((r) => r.top)), bottom: Math.max(...q.map((r) => r.bottom)) };
@@ -105,7 +112,7 @@ export const buyukGun = (adim) => `const { store, anahtar, gun } = await import(
     const bas = Object.keys(s.gunler).sort()[0]; s.turkiye = { bas, yollar: [{ id: Y.YOLLAR[0].id, t: bas, km: 0 }], damga: {}, bekleyen: [] }; Y.varislariIsle(s, a); s.turkiye.bekleyen = []; s.turkiye.bekleyenGezi = []; }); return 1;`;
 
 // Baştan tasarlanan ekranlar (23 Aralık 2026): bulunan taşma yazılır ama denetimi düşürmez. O işler birleşince bu satırlar silinir.
-export const BEKLEYEN = [/^(beden|magaza)/, /^(tansiyon|nabiz|uyku|tahlil|form|hc|saat-bagla)$/];
+export const BEKLEYEN = [/^(beden|magaza)/];
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const arg = (ad, v) => { const i = process.argv.indexOf('--' + ad); return i < 0 ? v : process.argv[i + 1]; };

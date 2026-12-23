@@ -98,7 +98,16 @@ export function tanisAc(id) {
     if (sa) {
       const v = sa.dataset.tanisSaat;
       tanisKaydet('saat', (s) => { s.profil.saat = v; });
-      if (v === 'yok') { bitir('Adımlarını telefonun sayar ya da elle girersin.'); return; }
+      if (v === 'yok') {
+        const T = await import('./telefonOner.js');
+        // iPhone ve web telefonun sayacını okuyamaz: vaat edilmez
+        if (!T.telOnerilir()) { bitir(T.telSayiyor() ? null : 'Adımını elle girebilirsin.'); return; }
+        (await import('./saatEkran.js')).stil();
+        yer.innerHTML = `<div class="yigin">${T.telKarti()}<button type="button" class="metin-dugme" data-kapat>Şimdi değil</button></div>`;
+        yer.querySelector('[data-tel-gec]').remove();
+        yer.querySelector('[data-yol]').onclick = () => { kapat(); setTimeout(() => T.telBaslatAc(), 260); };
+        return;
+      }
       yer.innerHTML = govde('saat', { secili: v });
       return;
     }

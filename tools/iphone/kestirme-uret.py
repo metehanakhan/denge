@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Kiloa kestirmesi: iPhone'un Sağlık verisini (adım, uyku, kilo) metin olarak panoya koyar; Kiloa "Yapıştır" ile alır.
-Biçim (js/iphoneSaglik.js okur): ilk satır KILOA1, sonra her satır TÜR|başlangıç|bitiş|değer|kaynak
-  A = adım (güne gruplu toplam), U = uyku parçası (evre adıyla), K = kilo.
-Kullanım: python3 tools/iphone/kestirme-uret.py Kiloa.shortcut  (imzasız çıkar; imza yalnız macOS: shortcuts sign --mode anyone)"""
+"""Kiloa kestirmesi: iPhone'un Sağlık verisini metin olarak panoya koyar; Kiloa "Yapıştır" ile alır.
+Biçim (js/iphoneSaglik.js coz() okur): ilk satır KILOA1, sonra her satır HARF|başlangıç|bitiş|değer|kaynak. Harfler: TURLER.
+T (tansiyon) ve E (egzersiz) satırını Kiloa okur ama kestirme üretmez: Sağlık Örneklerini Bul'un tansiyonu tek satırda verdiği,
+egzersiz için ayrı bir bul eylemi olduğu doğrulanmadı. Onlar dışa aktarma dosyasından (js/appleDosya.js) gelir.
+Kullanım: python3 tools/iphone/kestirme-uret.py [--temel] Kiloa.shortcut  (imzasız çıkar; imza yalnız macOS: shortcuts sign --mode anyone)
+--temel: yalnız adı iOS'tan doğrulanmış türler (adım, uyku, kilo). Bir tür adı yanlışsa kestirme orada durabilir; o zaman bununla üret."""
 import plistlib, sys, uuid
 
 def kimlik(ad): return str(uuid.uuid5(uuid.NAMESPACE_URL, 'kiloa-kestirme/' + ad)).upper()
@@ -52,16 +54,35 @@ def topla(kod, tur, gun, grup=None):
         eylem('text.combine', UUID=satirlar, WFTextSeparator='New Lines', text=ek(cikti('Repeat Results', kimlik('sonuc-' + kod)))),
     ], cikti('Combined Text', satirlar)
 
-def kestirme(gun=30):
-    ad, adim = topla('A', 'Steps', gun, 'Day')
-    uy, uyku = topla('U', 'Sleep', 14)
-    ki, kilo = topla('K', 'Weight', gun)
+# (harf, tür adı, gün, gruplama). İlk üçü iOS 26.5'in kendi çevirilerinde görüldü (turkce-adlar.py).
+TEMEL = [('A', 'Steps', 30, 'Day'), ('U', 'Sleep', 14, None), ('K', 'Weight', 30, None)]
+# Aşağıdakilerin adı Kestirmeler'de doğrulanmadı; Sağlık uygulamasının İngilizce adlarıdır.
+EK = [
+    ('H', 'Heart Rate', 14, 'Day'),                    # doğrulanmadı; güne gruplanınca günün ortalamasını verdiği varsayıldı
+    ('N', 'Resting Heart Rate', 30, None),             # doğrulanmadı
+    ('V', 'Heart Rate Variability', 30, None),         # doğrulanmadı
+    ('O', 'Blood Oxygen', 14, 'Day'),                  # doğrulanmadı; "Oxygen Saturation" da olabilir
+    ('Y', 'Body Fat Percentage', 30, None),            # doğrulanmadı
+    ('M', 'Walking + Running Distance', 30, 'Day'),    # doğrulanmadı
+    ('C', 'Active Energy', 30, 'Day'),                 # doğrulanmadı; "Active Calories" da olabilir
+    ('R', 'Flights Climbed', 30, 'Day'),               # doğrulanmadı
+    ('S', 'Respiratory Rate', 14, 'Day'),              # doğrulanmadı
+    ('X', 'Cardio Fitness', 90, None),                 # doğrulanmadı; "VO2 Max" da olabilir. Seyrek ölçülür, süresi uzun
+]
+TURLER = TEMEL + EK
+
+def kestirme(turler=TURLER):
+    eylemler, parcalar = [], ['KILOA1']
+    for t in turler:
+        e, sonuc = topla(*t)
+        eylemler += e
+        parcalar += ['\n', sonuc]
     son = kimlik('son')
     return {
         'WFWorkflowActions': [
-            eylem('comment', WFCommentActionText='Kiloa: son günlerin adım, uyku ve kilosunu panoya kopyalar. Hiçbir yere göndermez. Sonra Kiloa’yı aç ve Yapıştır’a dokun.'),
-            *ad, *uy, *ki,
-            eylem('gettext', UUID=son, WFTextActionText=metin(['KILOA1\n', adim, '\n', uyku, '\n', kilo])),
+            eylem('comment', WFCommentActionText='Kiloa: son günlerin sağlık verisini panoya kopyalar. Hiçbir yere göndermez. Sonra Kiloa’yı aç ve Yapıştır’a dokun.'),
+            *eylemler,
+            eylem('gettext', UUID=son, WFTextActionText=metin(parcalar)),
             eylem('setclipboard', WFInput=ek(cikti('Text', son)), WFLocalOnly=True),
             eylem('notification', WFNotificationActionTitle='Kiloa', WFNotificationActionBody='Verin hazır. Kiloa’yı aç ve Yapıştır’a dokun.', WFNotificationActionSound=False),
         ],
@@ -73,4 +94,5 @@ def kestirme(gun=30):
     }
 
 if __name__ == '__main__':
-    with open(sys.argv[1], 'wb') as f: plistlib.dump(kestirme(), f, fmt=plistlib.FMT_BINARY)
+    yer = [a for a in sys.argv[1:] if a != '--temel']
+    with open(yer[0], 'wb') as f: plistlib.dump(kestirme(TEMEL if '--temel' in sys.argv else TURLER), f, fmt=plistlib.FMT_BINARY)

@@ -1,0 +1,71 @@
+# Sağlık verisini sanal Android 14 telefonda gerçek Health Connect ile dener (yalnız sağlık dalları). Yayın yapmaz.
+# Deneme APK'sı hata ayıklama derlemesidir; yalnız burada, uydurma kayıt yazabilsin diye yazma izinleri eklenir.
+name: Sağlık (öykünücü)
+on:
+  push:
+    branches: ['claude/saglik-**']
+    paths: ['tools/saglik-cihaz.mjs', 'native/android/adim/**', 'tools/adim-deneme/**', '.github/workflows/saglik-cihaz.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: saglik-cihaz-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  cihaz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TZ: Europe/Istanbul
+      ANDROID_KEYSTORE_PASS: denemelik
+      ANDROID_KEY_ALIAS: deneme
+      ANDROID_KEY_PASS: denemelik
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Adım sayımı kuralları
+        run: |
+          mkdir -p /tmp/k && javac -d /tmp/k native/android/adim/AdimSayim.java tools/adim-deneme/AdimSayimDeneme.java
+          java -cp /tmp/k io.github.denge.saglik.AdimSayimDeneme
+      - name: Deneme APK'sı
+        run: |
+          export DENGE_KEYSTORE="$RUNNER_TEMP/denge.keystore" # build.gradle ister; gerçek anahtar kullanılmaz
+          keytool -genkeypair -noprompt -keystore "$DENGE_KEYSTORE" -storepass denemelik -keypass denemelik -alias deneme -keyalg RSA -keysize 2048 -validity 2 -dname "CN=deneme"
+          npm ci --no-audit --no-fund
+          mkdir www && cp -r index.html privacypolicy.html manifest.webmanifest sw.js css js icons img fonts www/
+          mkdir -p www/medya && cp -r medya/hareket medya/beden www/medya/ && rm -rf www/icons/*/android
+          npx cap add android && npx cap sync android
+          python3 tools/android_hazirla.py --surum "$(grep -oP 'denge-v\K[0-9.]+' sw.js | head -1)" --kod 1
+          M=android/app/src/main/AndroidManifest.xml
+          for i in STEPS SLEEP HEART_RATE DISTANCE FLOORS_CLIMBED RESPIRATORY_RATE VO2_MAX ACTIVE_CALORIES_BURNED OXYGEN_SATURATION RESTING_HEART_RATE; do sed -i "/permission.health.WRITE_$i\"/d; s#</manifest>#<uses-permission android:name=\"android.permission.health.WRITE_$i\"/></manifest>#" $M; done
+          cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon -q && find app/build -name '*.apk'
+      - name: Öykünücü
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          S="$ANDROID_HOME/cmdline-tools/latest/bin"; I="system-images;android-34;google_apis;x86_64"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          "$S/sdkmanager" --install emulator platform-tools "$I" </dev/null >/dev/null
+          echo no | "$S/avdmanager" create avd -n sg -k "$I" --force >/dev/null
+          nohup "$ANDROID_HOME/emulator/emulator" -avd sg -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -skin 1080x2340 -timezone Europe/Istanbul -memory 4096 -cores 3 > "$RUNNER_TEMP/emu.txt" 2>&1 &
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          A="$ANDROID_HOME/platform-tools/adb"
+          timeout 90 "$A" wait-for-device && timeout 300 bash -c 'until [ "$('"$ANDROID_HOME"'/platform-tools/adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done' || { cat "$RUNNER_TEMP/emu.txt"; exit 1; }
+      - name: Dene
+        timeout-minutes: 7
+        run: |
+          trap 'tail -25 "$RUNNER_TEMP/emu.txt"' ERR
+          adb shell wm density 480; adb shell input keyevent 82
+          adb install -r "$(find android/app/build -name '*.apk' | head -1)"
+          node tools/saglik-cihaz.mjs docs/tasarim/onay/2412-cihaz
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: saglik-cihaz
+          path: docs/tasarim/onay/2412-cihaz

@@ -359,7 +359,7 @@ await adim('Bölge grafikleri: İlerleme, Adım, Sağlık, Ölçüm; aria-label 
   await js(`const { store } = await import('/js/store.js'); const d = await import('/js/demo.js'); const v = d.demoVeri(); v.profil.tema = 'koyu'; store.iceAktar(JSON.stringify(v));`);
   await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   const denetle = async (ad, kok = 'document') => {
-    const r = await js(`const k = ${kok}; const l = [...k.querySelectorAll('svg.g-svg, svg.g-mini')]; return { n: l.length, etiketsiz: l.filter((x) => x.classList.contains('g-svg') && !(x.getAttribute('aria-label') || '').trim()).length,
+    const r = await js(`const k = ${kok}; const l = [...k.querySelectorAll('svg.g-svg, svg.g-mini, .sgm, [data-sgr]')]; return { n: l.length, etiketsiz: l.filter((x) => x.classList.contains('g-svg') && !(x.getAttribute('aria-label') || '').trim()).length,
       tasan: l.filter((x) => { const b = x.getBoundingClientRect(); return b.width && (b.right > innerWidth + 1 || b.left < -1); }).length, nan: l.filter((x) => /NaN/.test(x.outerHTML)).length, yatay: document.documentElement.scrollWidth > innerWidth + 1 }`);
     dogrula(r.n > 0, `${ad}: grafik yok`); dogrula(!r.etiketsiz, `${ad}: aria-label boş (${r.etiketsiz})`); dogrula(!r.tasan && !r.yatay, `${ad}: yatay taşma`); dogrula(!r.nan, `${ad}: NaN`);
     return r.n;
@@ -400,7 +400,7 @@ await adim('Bölge grafikleri: İlerleme, Adım, Sağlık, Ölçüm; aria-label 
   dogrula(await js(`return document.querySelector('[data-g-donem="1A"]').getAttribute('aria-pressed') === 'true'`), 'dönem seçici');
   await git('/?g=2#/vucut?bolum=saglik'); await bekle(900);
   await denetle('Ölçüm');
-  dogrula(await js(`return document.querySelectorAll('.g-durumlar .g-kucuk').length === 4`), 'Sağlık 2×2 durum kartları');
+  dogrula(await js(`return ['uyku', 'adim', 'nabiz', 'tansiyon', 'tahlil', 'form'].every((x) => document.querySelector('.sp-pano [data-saglik-ac="' + x + '"]'))`), 'Sağlık panosunun kutuları');
   await js(`(await import('/js/saglikEkran.js')).saglikAc('tansiyon')`); await bekle(700);
   await denetle('Tansiyon', "document.querySelector('.sayfa')");
   // Y-06 (K3): tansiyon Ekle → Kaydet → Ekle alt sayfası kapanır, ana sayfa yenilenir (üst durum ve geçmiş yeni ölçümle)

@@ -1,0 +1,66 @@
+// Sağlık panosu, Uyku ve ölçü ekranlarının saf parçaları (24 Aralık). Veriler uydurma.
+import './saat-sabit.mjs';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+const depo = new Map();
+globalThis.localStorage ??= { getItem: (k) => depo.get(k) ?? null, setItem: (k, v) => depo.set(k, String(v)), removeItem: (k) => depo.delete(k) };
+globalThis.window = globalThis; globalThis.addEventListener ??= () => {}; globalThis.dispatchEvent ??= () => {}; globalThis.CustomEvent ??= class {};
+const { store, anahtar, gunEkle } = await import('../js/store.js');
+const { uykuOzeti, geceler, sureYaz, geceAdi } = await import('../js/uykuEkran.js');
+const { eksen, gunGrafik, geceCizimi, evreSureleri, evreParcalari, sonGunler, mini } = await import('../js/saglikGrafik.js');
+const { panoHtml, kisaHtml } = await import('../js/saglikPano.js');
+const { OLCU } = await import('../js/olcuEkran.js');
+const { sil, geriKoy } = await import('../js/saglik.js');
+const b = anahtar(), kur = (f = () => {}) => { store.sifirla(); store.guncelle((s) => { Object.assign(s.profil, { kurulum: true, cinsiyet: 'e', yas: 40, boy: 180, kilo: 100, hedefKilo: 85, aktivite: 1.375, hiz: 0.5 }); f(s); }); return store.get(); };
+const html = (s) => panoHtml(s, { tansiyonDurumu: () => '' });
+
+test('kayıt yokken de Uyku kutusu durur ve ne yapılacağını söyler; olmayan ölçü kutusu çizilmez', () => {
+  const h = html(kur());
+  assert.match(h, /sp-uyku[\s\S]*data-saglik-elle="uyku"[\s\S]*data-saat-ac/);
+  for (const x of ['kalp', 'spo2', 'hrv', 'mesafe', 'kat', 'vo2', 'hareket']) assert.ok(!h.includes(`data-saglik-ac="${x}"`), x);
+  for (const x of ['tansiyon', 'tahlil', 'form']) assert.ok(h.includes(`data-saglik-ac="${x}"`), x);
+  assert.ok(!/undefined|NaN|null/.test(h));
+});
+test('saatten gelen her ölçü kendi kutusunda, günüyle', () => {
+  const s = kur((s) => {
+    s.hcGunluk = { kalp: [{ t: b, min: 55, max: 130, ort: 76 }], mesafe: [{ t: b, deger: 4200 }], aktifKalori: [{ t: b, deger: 240 }], kat: [{ t: b, deger: 5 }], solunum: [{ t: b, deger: 14.2 }], vo2: [{ t: gunEkle(b, -1), deger: 38.5 }], kaynak: {} };
+    s.hcGosterge = { spo2: [{ t: b, deger: 96.5 }], hrv: [{ t: b, deger: 41 }] };
+    s.saglikVeri = { uyku: [{ t: b, yatis: '23:30', kalkis: '07:00', saat: 7.5, kaynak: 'hc' }] };
+    (s.gunler[b] ??= { ogun: { kahvalti: [], ogle: [], aksam: [], ara: [] }, su: 0, hareket: [], adim: 0 }).hareket = [{ id: 'hc-1', tip: 'yuruyus', ad: 'Yürüyüş (tempolu)', dk: 30, kcal: 100, kaynak: 'hc' }];
+  }), h = html(s);
+  for (const x of ['uyku', 'kalp', 'mesafe', 'aktifKalori', 'kat', 'solunum', 'vo2', 'spo2', 'hrv', 'hareket']) assert.ok(h.includes(`data-saglik-ac="${x}"`), x);
+  assert.match(h, /55–130/); assert.match(h, /%96,5/); assert.match(h, /4,2/); assert.match(h, /23\.30/);
+  assert.ok(!/undefined|NaN/.test(h));
+  assert.match(kisaHtml.toString(), /data-saglik-git/);
+});
+test('haftalık ortalama farkı en az dört geceyle söylenir', () => {
+  const l = (n) => Array.from({ length: n }, (_, i) => ({ t: gunEkle(b, i - n + 1), saat: i === n - 1 ? 6 : 7.5 }));
+  assert.ok(!/ortalamandan/.test(html(kur((s) => { s.saglikVeri = { uyku: l(4) }; }))), '3 önceki gece yetmez');
+  assert.match(html(kur((s) => { s.saglikVeri = { uyku: l(5) }; })), /ortalamandan 1 sa 30 dk az/);
+});
+test('uyku özeti: gece yarısını aşan yatışlar doğru ortalanır, süreyle yazılan gece saatsiz sayılır', () => {
+  const o = uykuOzeti([{ saat: 7, yatis: '23:50', kalkis: '06:50' }, { saat: 7, yatis: '00:10', kalkis: '07:10' }, { saat: 7, yatis: '00:00', kalkis: '07:00' }, { saat: 5 }]);
+  assert.deepEqual([o.gece, o.ort, o.yatis, o.kalkis], [4, 6.5, '00.00', '07.00']); assert.ok(o.oynama < 10);
+  assert.equal(uykuOzeti([]), null); assert.equal(sureYaz(7.5), '7 sa 30 dk'); assert.equal(geceAdi(b, b), 'Bu gece');
+  assert.equal(geceler({ saglikVeri: { uyku: [{ t: b, saat: 0 }, { t: b, saat: 7 }] } }, b).length, 1);
+  assert.equal(geceCizimi({ t: b, saat: 7 }), '', 'saati olmayan gece çizilmez');
+});
+test('evreler: süre, pay ve sıra; ölçülmemişse yazılmaz', () => {
+  assert.deepEqual(evreParcalari('h30 d60 r30').map((x) => [x.k, x.bas, x.dk]), [['h', 0, 30], ['d', 30, 60], ['r', 90, 30]]);
+  const e = evreSureleri({ saat: 2, evre: { d: 60, r: 30, h: 30, u: 5, c: 'h30 u5 d60 r30' } });
+  assert.deepEqual(e.map((x) => [x.ad, x.dk, x.oran]), [['Derin', 60, 50], ['REM', 30, 25], ['Hafif', 30, 25], ['Uyanık', 5, null]]);
+  assert.deepEqual(evreSureleri({ saat: 7, derin: 0, rem: 0 }), []);
+  assert.match(geceCizimi({ yatis: '23:00', kalkis: '01:05', evre: { c: 'h30 u5 d60 r30' } }), /gc-d[\s\S]*23\.00[\s\S]*01\.05/);
+});
+test('grafik her zaman gün adını ve ölçeği yazar; boş gün boş kalır', () => {
+  const tl = sonGunler(b, 7), h = gunGrafik({ gunler: tl, bugun: b, deger: (t) => (t === b ? 4000 : null), eks: eksen([4000], { alt: 0 }), yaz: () => '4.000', secili: b, ad: 'Adım' });
+  assert.equal((h.match(/sgr-gun bos/g) || []).length, 6); assert.match(h, /<u>Bugün<\/u>/); assert.ok((h.match(/sgr-cizgi/g) || []).length >= 3);
+  assert.equal(mini({ gunler: tl, bugun: b, deger: () => null }), '');
+  for (const l of [[55, 131], [96.4, 96.4], [0.4], [12000]]) { const e = eksen(l); assert.ok(e.cizgi.length >= 2 && e.cizgi.length <= 5 && e.alt <= Math.min(...l) && e.ust >= Math.max(...l), JSON.stringify(e)); }
+});
+test('hareket günleri elle ve saatten gelenleri toplar; silinen saat kaydı geri alınınca eşitlemeye yeniden açılır', () => {
+  const s = kur((s) => { s.gunler[b] = { ogun: { kahvalti: [], ogle: [], aksam: [], ara: [] }, su: 0, adim: 0, hareket: [{ id: '1', dk: 20 }, { id: 'hc-2', dk: 15, kaynak: 'hc' }] }; s.saglikVeri = { uyku: [{ t: b, saat: 7, kaynak: 'hc' }] }; });
+  assert.deepEqual(OLCU.hareket.al(s).map((x) => x.deger), [35]);
+  const x = sil('uyku', 0); assert.equal(store.get().hc.silinen[`uyku-${b}`], true); assert.equal(store.get().saglikVeri.uyku.length, 0);
+  geriKoy('uyku', x); assert.ok(!store.get().hc.silinen[`uyku-${b}`]); assert.equal(store.get().saglikVeri.uyku[0].saat, 7);
+});

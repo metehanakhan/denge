@@ -30,6 +30,7 @@ import java.util.concurrent.TimeUnit;
  * Telefonun kendi adım sayacı (22 Aralık 2026). Saati olmayanlar ve Health Connect'in telefon adımını saymadığı Android
  * sürümleri için: Google Play Hizmetleri'nin hesapsız "Recording API"si (LocalRecordingClient). Kayıt telefonda kalır,
  * en çok 10 gün tutulur, sayım abonelikle başlar. Belge: developer.android.com/health-and-fitness/recording-api
+ * Play Hizmetleri yoksa ya da başlatamazsa cihazın adım algılayıcısı (AdimIs). İkisi aynı anda çalışmaz.
  * Tek izin: Fiziksel aktivite (Android 10+). Her hata "reject" olur; uygulamanın geri kalanı etkilenmez.
  */
 @CapacitorPlugin(name = "TelefonAdim", permissions = { @Permission(alias = "adim", strings = { Manifest.permission.ACTIVITY_RECOGNITION }) })
@@ -53,7 +54,9 @@ public class TelefonAdimPlugin extends Plugin {
     @PluginMethod
     public void durum(PluginCall call) {
         JSObject r = new JSObject();
-        r.put("destek", destek(getContext()));
+        boolean play = destek(getContext()) && !AdimIs.acik(getContext());
+        r.put("destek", play || AdimIs.algilayici(getContext()) != null);
+        r.put("yontem", play ? "play" : "algilayici");
         r.put("izin", izin());
         r.put("sdk", Build.VERSION.SDK_INT);
         call.resolve(r);
@@ -62,7 +65,7 @@ public class TelefonAdimPlugin extends Plugin {
     /** İzni ister (gerekirse) ve sayımı başlatır. Sonuç: { ok, neden? } neden: destek | red | hata */
     @PluginMethod
     public void baslat(PluginCall call) {
-        if (!destek(getContext())) { sonuc(call, false, "destek"); return; }
+        if (!destek(getContext()) && AdimIs.algilayici(getContext()) == null) { sonuc(call, false, "destek"); return; }
         if (!"granted".equals(izin())) { requestPermissionForAlias("adim", call, "izinSonucu"); return; }
         abone(call);
     }
@@ -74,10 +77,19 @@ public class TelefonAdimPlugin extends Plugin {
     }
 
     private void abone(PluginCall call) {
+        if (!destek(getContext()) || AdimIs.acik(getContext())) { algila(call); return; } // algılayıcıyla başlayan öyle sürer
         try {
             FitnessLocal.getLocalRecordingClient(getContext()).subscribe(LocalDataType.TYPE_STEP_COUNT_DELTA)
                 .addOnSuccessListener(x -> sonuc(call, true, null))
-                .addOnFailureListener(e -> sonuc(call, false, "hata"));
+                .addOnFailureListener(e -> algila(call));
+        } catch (RuntimeException e) {
+            algila(call);
+        }
+    }
+    private void algila(PluginCall call) {
+        if (AdimIs.algilayici(getContext()) == null) { sonuc(call, false, "destek"); return; }
+        try {
+            AdimIs.ac(getContext(), x -> sonuc(call, true, null)); // ilk değer yürüyünce gelebilir; iş yine kurulur
         } catch (RuntimeException e) {
             sonuc(call, false, "hata");
         }
@@ -94,6 +106,16 @@ public class TelefonAdimPlugin extends Plugin {
     @PluginMethod
     public void oku(PluginCall call) {
         if (!"granted".equals(izin())) { call.reject("izin yok", "red"); return; }
+        if (AdimIs.acik(getContext())) {
+            AdimIs.oku(getContext(), x -> {
+                JSArray l = new JSArray();
+                AdimIs.sayim(getContext()).saatler.forEach((s, n) -> { JSObject o = new JSObject(); o.put("bas", s * AdimSayim.SAAT); o.put("adim", n); l.put(o); });
+                JSObject r = new JSObject();
+                r.put("saatler", l);
+                call.resolve(r);
+            });
+            return;
+        }
         int gun = Math.max(1, Math.min(EN_COK_GUN, call.getInt("gun", EN_COK_GUN)));
         long bas = LocalDate.now().minusDays(gun - 1L).atStartOfDay(ZoneId.systemDefault()).toEpochSecond();
         long son = System.currentTimeMillis() / 1000L;
@@ -128,6 +150,8 @@ public class TelefonAdimPlugin extends Plugin {
 
     @PluginMethod
     public void durdur(PluginCall call) {
+        AdimIs.kapat(getContext());
+        if (!destek(getContext())) { call.resolve(); return; }
         try {
             FitnessLocal.getLocalRecordingClient(getContext()).unsubscribe(LocalDataType.TYPE_STEP_COUNT_DELTA)
                 .addOnCompleteListener(x -> call.resolve());

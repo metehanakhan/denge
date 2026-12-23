@@ -6,7 +6,7 @@
 import { store, anahtar } from './store.js';
 import { eklenti, SURUM } from './surum.js';
 import { HC_OKU, gunBasi, adimOku, sureli, hcHataKaydi } from './saglikbag.js';
-import { kaynakAdi } from './hcVeri.js';
+import { adimKaynaklari } from './hcVeri.js';
 
 const tr = (n) => (n == null ? '—' : Math.round(n).toLocaleString('tr-TR'));
 
@@ -16,11 +16,11 @@ export async function adimTaniTopla(h = eklenti('Health'), s = store.get(), simd
   const t = {
     zaman: simdi.toISOString(), uygulama: SURUM, platform: h ? 'apk' : 'web', eklentiSurum: null, hc: null,
     bagli: !!s.hc?.bagli, adimAcik: s.hc?.oku?.adim !== false, izin: null, gecmisIzin: null, sonSenk: s.hc?.sonSenk || null,
-    bugun: null, gunler: [], hatalar: [], sonHata: s.hc?.sonHata || null,
+    saatBekleniyor: s.saatKur?.yol !== 'telefon' && !!s.profil?.saat && s.profil.saat !== 'yok', bugun: null, gunler: [], hatalar: [], sonHata: s.hc?.sonHata || null,
   };
   for (let i = 0; i < 3; i++) {
     const k = anahtar(gunBasi(simdi, i)), g = s.gunler?.[k];
-    t.gunler.push({ t: k, kiloa: g?.adim || 0, kaynak: g?.adim ? ({ hc: 'hc', tel: 'telefon' }[g.adimKaynak] || 'elle') : null, hc: g?.adimHc ?? null });
+    t.gunler.push({ t: k, kiloa: g?.adim || 0, kaynak: g?.adim ? ({ hc: 'hc', tel: 'telefon' }[g.adimKaynak] || 'elle') : null, hc: g?.adimHc ?? null, ...(g?.adimKaynakAd ? { ad: g.adimKaynakAd } : {}) });
   }
   if (!h) return t;
   const hata = (adim, e) => t.hatalar.push({ adim, ...hcHataKaydi(e) });
@@ -52,12 +52,10 @@ export async function adimTaniTopla(h = eklenti('Health'), s = store.get(), simd
   // Ham kayıtlar: hangi uygulama Health Connect'e bugün ne yazmış (çift sayım ya da hiç yazmayan kaynak burada görünür)
   try {
     const { samples } = await sureli(h.readSamples({ dataType: 'steps', startDate: gunBasi(simdi).toISOString(), endDate: simdi.toISOString(), limit: 5000 }), undefined, 'ham adım');
-    const kay = {};
-    let top = 0;
-    for (const x of samples || []) { const ad = kaynakAdi(x.sourceName || x.sourceId); kay[ad] = (kay[ad] || 0) + (x.value || 0); top += x.value || 0; }
-    t.bugun.ham = Math.round(top);
+    t.bugun.kaynaklar = adimKaynaklari(samples)[bugunT]?.kaynaklar || [];
+    t.bugun.ham = t.bugun.kaynaklar.reduce((a, x) => a + x.adim, 0);
     t.bugun.kayit = (samples || []).length;
-    t.bugun.kaynaklar = Object.entries(kay).map(([ad, adim]) => ({ ad, adim: Math.round(adim) })).sort((a, b) => b.adim - a.adim);
+    t.bugun.enCok = Math.max(t.bugun.toplanmis || 0, t.bugun.kaynaklar[0]?.adim || 0); // Kiloa'nın kullandığı sayı (js/hcVeri.js adimBirlestir)
     if (v < 8) { t.bugun.toplanmis = t.bugun.kaynaklar[0]?.adim ?? 0; t.gunler[0].hcSimdi = t.bugun.toplanmis; } // 7.x: çok olan kaynak
   } catch (e) { hata('Ham adım kayıtları', e); }
   return t;
@@ -68,7 +66,7 @@ export function adimTaniYorum(t) {
   const u = (metin) => ({ iyi: false, metin });
   if (t.platform === 'web') return u('Web sürümünde Health Connect\'e erişilemez. Adımı "Elle gir" ile yaz ya da Android uygulamasını kur; orada kendiliğinden gelir.');
   if (!t.hc?.hazir) return u(/update/i.test(t.hc?.neden || '') ? 'Health Connect güncellenmeli. Play Store\'da "Health Connect"i güncelle, sonra Kiloa\'yı yeniden aç.' : 'Bu telefonda Health Connect yok ya da kapalı. Play Store\'dan "Health Connect"i kur.');
-  if (!t.bagli) return u('Health Connect bağlı değil. Bu sayfada "Health Connect\'e bağlan"a dokun.');
+  if (!t.bagli) return u('Health Connect bağlı değil. Bu sayfada "Saatini bağla"ya dokun.');
   const adimIzin = t.izin?.find((x) => x.id === 'adim');
   if (adimIzin && !adimIzin.var) return u('Kiloa\'nın adım okuma izni yok. Health Connect › Uygulama izinleri › Kiloa › Adımlar\'ı aç.');
   if (!t.adimAcik) return u('Adım okuma Kiloa\'da kapalı. Bu sayfada Okunanlar › Adım\'ı aç.');
@@ -77,8 +75,10 @@ export function adimTaniYorum(t) {
   if (b && b.ham === 0 && b.kayit === 0) return u('Health Connect\'e bugün hiç adım yazılmamış. Adımı sayan uygulama (Huawei Health ise Health Sync, Samsung Health, Google Fit) Health Connect\'e yazmıyor; onun ayarında Health Connect\'e yazmayı aç.');
   const bugun = t.gunler[0];
   if (bugun.kaynak === 'elle' && b?.toplanmis > 0 && b.toplanmis !== bugun.kiloa) return u(`Bugün elle girdiğin ${tr(bugun.kiloa)} adım gösteriliyor; Health Connect ${tr(b.toplanmis)} diyor. Bugün kartında "Onu kullan"a dokunabilirsin.`);
-  if (b?.toplanmis > bugun.kiloa) return u(`Health Connect'te daha yeni sayı var (${tr(b.toplanmis)}). "Şimdi eşitle"ye dokun.`);
-  if (b?.kaynaklar.length > 1 && b.ham > (b.toplanmis || 0) * 1.3) return { iyi: true, metin: `İki uygulama aynı adımı yazıyor (ham toplam ${tr(b.ham)}). Health Connect bunu bir kez sayar; Kiloa doğru sayıyı (${tr(b.toplanmis)}) gösteriyor.` };
+  const enCok = b ? b.enCok ?? b.toplanmis : 0;
+  if (enCok > bugun.kiloa) return u(`Health Connect'te daha yeni sayı var (${tr(enCok)}). "Şimdi eşitle"ye dokun.`);
+  if (b?.kaynaklar.length && b.kaynaklar.every((x) => x.yer === 'tel') && t.saatBekleniyor) return u('Gelen adım saatinden değil, telefonunun kendi sayacından. Saatin Health Connect\'e henüz yazmıyor; "Başka saat bağla"dan adımları yeniden izle.');
+  if (b?.kaynaklar.length > 1 && b.ham > (b.toplanmis || 0) * 1.3) return { iyi: true, metin: `İki uygulama aynı adımı yazıyor (ham toplam ${tr(b.ham)}). İkisi toplanmaz; Kiloa ${tr(bugun.kiloa)} gösteriyor.` };
   return { iyi: true, metin: 'Her şey yolunda: Health Connect ile Kiloa aynı sayıyı gösteriyor.' };
 }
 

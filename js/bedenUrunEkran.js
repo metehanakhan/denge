@@ -2,8 +2,10 @@
 // referans kıyafet ekleme. Hesaplar js/bedenUrun.js'te (saf). Beden asistanından (bedenEkran.js) tembel yüklenir.
 // "Ekran görüntüsü" sekmesi bu fazda yok (ML Kit için yeni Capacitor eklentisi gerekir, Z1c); boş ya da "yakında"
 // sekmesi de konmaz.
+// 24 Aralık 2026: önce öneri. Tür ve marka seçilir seçilmez bedenin yazar (bilinen ya da tahmin edilen ölçünle); sayı girmek ve
+// tablo yapıştırmak "Ürünün kendi ölçüsüyle bak" altında, isteyene.
 // baglam(): { vucut, tahmini, kalip, esnek } işlevi beden asistanından gelir (vücut ölçüleri, türün kalıp ve kumaş tercihi);
-// böylece bu modül bedenEkran.js'i içe aktarmaz (döngü yok).
+// tür başına kalıp ve kumaş buradan okunur.
 import { store } from './store.js';
 import { sayfaAc, ikon, esc, ondalik, bildir, titret } from './ui.js';
 import { kocKarti } from './kocKarti.js';
@@ -11,6 +13,9 @@ import { KALIPLAR } from './beden.js';
 import {
   UB_TURLER, ubGrup, IKI_ALAN, ikiSayiSonuc, metinSonuc, REF_ALANLAR, referanslar, referansEkle,
 } from './bedenUrun.js';
+import { bedenim, favoriler } from './bedenEkran.js';
+import { turCipleri, markaSatiri, eminSozu } from './bedenimEkran.js';
+import { turYolu, esyaYolu, resim } from './bedenGorsel.js';
 import { kalipBul, kalipRozetleri, METIN } from './pantolonKalip.js';
 
 const OLCU_BASLIK = { gogus: 'Göğüs', bel: 'Bel', kalca: 'Kalça', boy: 'Boy', icBacak: 'İç bacak', disBacak: 'Dış bacak', uyluk: 'Uyluk', paca: 'Paça', onAg: 'Ön ağ', omuz: 'Omuz', kol: 'Kol', boyun: 'Yaka' };
@@ -128,11 +133,24 @@ export function ubSonuc(s, d, baglam) {
 }
 const ikiSonucUret = (d, ortak) => ikiSayiSonuc({ ...ortak, a: d.a, b: d.b, paca: d.paca, enMi: d.enMi });
 
-// Tür düğmelerinde düz serilmiş giysi çizgisi (bedenEkran.GIYSI_SVG ile aynı; bu modül onu içe aktarmaz)
-const GIYSI = {
-  ust: '<svg class="ub-tur-cizim" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 3.5 4 6l1.9 3.6 2.1-1V20.5h8V8.6l2.1 1L20 6l-4.6-2.5c-.6 1.3-1.9 2.1-3.4 2.1s-2.8-.8-3.4-2.1Z"/></svg>',
-  pantolon: '<svg class="ub-tur-cizim" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10l1.2 17h-4.4L12 10.2 10.2 20.5H5.8Z"/><path d="M7 6.5h10"/></svg>',
-};
+const GIYSI = Object.fromEntries(['ust', 'pantolon'].map((t) => [t, `<img class="ub-tur-resim" src="${esyaYolu(t)}" alt="" width="28" height="28" decoding="async">`]));
+// ---------- Hızlı öneri: tür + marka → beden (saf) ----------
+export function hizliHtml(s, d) {
+  const b = bedenim(d.tip, s);
+  const l = b.satirlar, m = l.find((x) => x.marka === d.marka) || null;
+  const ilk = d.hepsi ? l : l.slice(0, 8);
+  const cipler = m && !ilk.includes(m) ? [...ilk, m] : ilk;
+  const g = b.genel;
+  const sonuc = m ? (m.yok
+    ? `<p class="bdn-tur">${esc(m.marka)}</p><p class="bdn-ne">Bedenin yok</p><p class="bdn-dayanak">${esc(m.neden)}</p>`
+    : `<p class="bdn-tur">${esc(m.marka)}</p><p class="bdn-soz${m.beden.length > 3 ? ' uzun' : ''}"><b data-birimsiz="beden harfi">${esc(m.beden)}</b></p><p class="bdn-emin">${m.ikinci ? `${esc(m.ikinci)} de olabilir` : 'Büyük olasılıkla'}</p>${m.neden || m.yaklasik ? `<p class="bdn-dayanak">${[m.neden, m.yaklasik ? 'Tablosu yaklaşık' : ''].filter(Boolean).map(esc).join('. ')}</p>` : ''}`)
+    : g?.beden ? `<p class="bdn-tur">Markaların çoğunda</p><p class="bdn-soz${g.beden.length > 3 ? ' uzun' : ''}"><b data-birimsiz="beden harfi">${esc(g.beden)}</b></p><p class="bdn-emin">${eminSozu(g)}</p>` : '<p class="bdn-ne">Önce bir ölçü</p><p class="bdn-dayanak">Bedenim sayfasından ölçünü al.</p>';
+  const uyan = m?.yok ? l.filter((x) => !x.yok && x !== m).slice(0, 3) : [];
+  return `${turCipleri(s, d.tip, 'data-ub-tip')}
+    ${l.length ? `<div class="ub-alan"><p>Hangi marka?</p><div class="cip-sira sarili">${cipler.map((x) => `<button type="button" class="cip" data-ub-marka="${esc(x.marka)}" aria-pressed="${x === m}">${esc(x.marka)}</button>`).join('')}${cipler.length < l.length ? '<button type="button" class="cip" data-ub-hepsi>Başka</button>' : ''}</div></div>` : ''}
+    <div class="ub-sahne" data-ub-hizli="${esc(m?.marka || '')}" aria-live="polite">${['ust', 'jean'].includes(d.tip) ? resim(esyaYolu(d.tip)) : resim(turYolu(s, d.tip))}<div class="bdn-yazi">${sonuc}</div></div>
+    ${uyan.length ? `<section class="kart duz bdn-markalar"><div class="kart-bas"><h2>Sana uyan markalar</h2></div>${uyan.map(markaSatiri).join('')}</section>` : ''}`;
+}
 function sekmelerHtml(d) {
   const sekme = (id, ad) => `<button type="button" class="cip" role="tab" id="ub-sekme-${id}" aria-controls="ub-panel" data-ub-sekme="${id}" aria-selected="${d.sekme === id}" aria-pressed="${d.sekme === id}">${ad}</button>`;
   return `<div class="bolumlu kucuk-b ub-sekmeler" role="tablist" aria-label="Ölçüyü nasıl gireceksin">${sekme('iki', '2 sayı')}${sekme('metin', 'Metin yapıştır')}</div>`;
@@ -164,15 +182,18 @@ function metinPanel(d) {
 }
 // Tüm sayfa (saf: durum → HTML; testlenir). Sonuç kısmı ayrıca yerleşir (girişte odak kaybolmasın).
 export function urunBakHtml(s, d) {
-  return `<div class="bolumlu ub-turler" role="group" aria-label="Ne alıyorsun?" data-ub-turler>${UB_TURLER.map((t) => `<button type="button" class="cip" data-ub-tur="${t.id}" aria-pressed="${t.id === d.grup}">${GIYSI[t.id] || ''}${t.ad}</button>`).join('')}</div>
+  return `<div class="yigin" data-ub-ust>${d.tip ? hizliHtml(s, d) : ''}</div>
+    <details class="kart duz ub-ince" data-ub-ince ${d.ince ? 'open' : ''}><summary><span><b>Ürünün kendi ölçüsüyle bak</b><small>İki sayı yaz ya da tablosunu yapıştır</small></span>${ikon('sag', 'k')}</summary>
+    <div class="yigin"><div class="bolumlu ub-turler" role="group" aria-label="Ne alıyorsun?" data-ub-turler>${UB_TURLER.map((t) => `<button type="button" class="cip" data-ub-tur="${t.id}" aria-pressed="${t.id === d.grup}">${GIYSI[t.id] || ''}${t.ad}</button>`).join('')}</div>
     ${sekmelerHtml(d)}
     <div class="yigin" id="ub-panel" role="tabpanel" aria-labelledby="ub-sekme-${d.sekme}">${d.sekme === 'metin' ? metinPanel(d) : ikiPanel(d)}</div>
     ${refCipleri(s, d)}
-    <div data-ub-sonuc aria-live="polite"></div>`;
+    <div data-ub-sonuc aria-live="polite"></div></div></details>`;
 }
 
-export function urunBakAc({ tur = 'ust', baglam }) {
-  const d = { sekme: 'iki', grup: ubGrup(tur), a: '', b: '', paca: '', enMi: null, metin: '', yarim: {}, ref: null };
+export function urunBakAc({ tur = 'ust', marka = null, baglam }) {
+  const s0 = store.get(), ilkMarka = (tip) => { const l = bedenim(tip, s0).satirlar; return (favoriler(s0).map((f) => l.find((x) => x.marka === f)).find(Boolean) || l[0])?.marka || null; };
+  const d = { tip: tur, marka: marka || ilkMarka(tur), hepsi: false, ince: false, sekme: 'iki', grup: ubGrup(tur), a: '', b: '', paca: '', enMi: null, metin: '', yarim: {}, ref: null };
   const { sayfa } = sayfaAc({ baslik: 'Bu ürüne bak', sinif: 'tam-boy beden-sayfa ub-sayfa as as-urun', icerik: '<div class="yigin" data-ub></div>' });
   const kok = sayfa.querySelector('[data-ub]');
   // Yalnız sonuç, hata yazıları ve en/çevre çipleri güncellenir (girdiler yeniden çizilmez)
@@ -206,6 +227,8 @@ export function urunBakAc({ tur = 'ust', baglam }) {
     }
   };
   const ciz = () => { kok.innerHTML = urunBakHtml(store.get(), d); onceki = null; guncelle(); };
+  const ustCiz = () => { const kay = kok.querySelector('.bdn-turler')?.scrollLeft || 0; kok.querySelector('[data-ub-ust]').innerHTML = hizliHtml(store.get(), d); kok.querySelector('.bdn-turler').scrollLeft = kay; };
+  kok.addEventListener('toggle', (e) => { if (e.target.matches?.('[data-ub-ince]')) d.ince = e.target.open; }, true);
   kok.addEventListener('input', (e) => {
     const el = e.target;
     if (el.matches('[data-ub-a]')) d.a = el.value;
@@ -217,6 +240,15 @@ export function urunBakAc({ tur = 'ust', baglam }) {
   });
   kok.addEventListener('click', (e) => {
     const x = (sec) => e.target.closest(sec);
+    if (x('[data-ub-tip]')) {
+      const eski = d.grup; d.tip = x('[data-ub-tip]').dataset.ubTip; d.grup = ubGrup(d.tip); d.hepsi = false; titret(6);
+      if (!bedenim(d.tip).satirlar.some((m) => m.marka === d.marka)) d.marka = ilkMarka(d.tip);
+      if (eski !== d.grup) { Object.assign(d, { a: '', b: '', paca: '', enMi: null, yarim: {}, ref: null }); ciz(); } else ustCiz();
+      return;
+    }
+    if (x('[data-ub-marka]')) { d.marka = x('[data-ub-marka]').dataset.ubMarka; titret(6); ustCiz(); return; }
+    if (x('[data-bd-marka]')) { d.marka = x('[data-bd-marka]').dataset.bdMarka; titret(6); ustCiz(); return; }
+    if (x('[data-ub-hepsi]')) { d.hepsi = true; ustCiz(); return; }
     if (x('[data-ub-sekme]')) { d.sekme = x('[data-ub-sekme]').dataset.ubSekme; ciz(); return; }
     if (x('[data-ub-tur]')) { const g = x('[data-ub-tur]').dataset.ubTur; if (g !== d.grup) { Object.assign(d, { grup: g, a: '', b: '', paca: '', enMi: null, yarim: {}, ref: null }); ciz(); } return; }
     if (x('[data-ub-en]')) { d.enMi = x('[data-ub-en]').dataset.ubEn === '1'; guncelle(); return; }

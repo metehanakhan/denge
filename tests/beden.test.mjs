@@ -28,11 +28,11 @@ test('KAYNAK_TABLOLAR örneği: göğüs 125 cm → Zara yok, H&M 3XL (XXL ile a
   assert.ok(koton.notlar.some((n) => /bel/i.test(n)), `bel notu: ${koton.notlar}`);
 });
 
-test('bir alt bedene kalan: H&M XXL\'e bel 3,5 cm (göğüs zaten XXL aralığında)', () => {
+test('bir alt bedene kalan: H&M XXL\'e bel 6 cm (göğüs zaten XXL aralığında)', () => {
   const t = tablo('hm-e-ust');
   const r = B.bedenOner(t, KISI);
-  // 3XL'den XXL'e: göğüs 125 XXL'in üst sınırı 126'nın altında, kalan yok; bel 120 − 116,5 = 3,5 cm
-  assert.deepEqual(B.birAltBeden(t, KISI, r.i), { beden: 'XXL', kalan: [{ m: 'bel', cm: 3.5 }] });
+  // 3XL'den XXL'e: göğüs 125 XXL'in üst sınırı 126'nın altında, kalan yok; bel 120 − 114 = 6 cm
+  assert.deepEqual(B.birAltBeden(t, KISI, r.i), { beden: 'XXL', kalan: [{ m: 'bel', cm: 6 }] });
   assert.equal(B.birAltBeden(t, KISI, 0), null, 'en küçük bedenin altı yok');
 });
 
@@ -119,10 +119,9 @@ test('ölçü yaşı: 30 günden eski ölçüde güven düşer', () => {
   assert.equal(B.olcuYasi({ bel: '2026-10-01' }, 'jean', '2026-11-30'), null, 'jean: yalnız bel varsa yaş yok');
   assert.equal(B.bedenOner(tablo('nike-e-ust'), KISI, { yas: 60 }).guven, 'orta');
   assert.equal(B.bedenOner(tablo('nike-e-ust'), KISI, { yas: 5 }).guven, 'yuksek');
-  // H&M "yaklaşık" (arşiv kopyası). KISI'nin göğsü resmî tabloda XXL/3XL sınırında ("arada" güveni ayrıca düşürür);
-  // güven yaşa göre sınansın diye sınırdan uzak 116 cm (XL 110–118)
-  assert.equal(B.bedenOner(tablo('hm-e-ust'), { gogus: 116 }, { yas: 60 }).guven, 'dusuk', 'yaklaşık tablo + eski ölçü');
-  assert.equal(B.bedenOner(tablo('hm-e-ust'), { gogus: 116 }, { yas: 3 }).guven, 'orta', 'yaklaşık tablo + taze ölçü');
+  // Zara "yaklaşık" tablo; 106 cm XL'in (104–108) ortası, sınırdan uzak
+  assert.equal(B.bedenOner(tablo('zara-e-ust'), { gogus: 106 }, { yas: 60 }).guven, 'dusuk', 'yaklaşık tablo + eski ölçü');
+  assert.equal(B.bedenOner(tablo('zara-e-ust'), { gogus: 106 }, { yas: 3 }).guven, 'orta', 'yaklaşık tablo + taze ölçü');
 });
 
 test('beden geçmişi ve alternatif markalar', () => {
@@ -148,7 +147,7 @@ test('tablolar: bütünlük (kaynak, tarih, sıralı aralıklar, geçerli tür)'
     assert.match(t.tarih, /^\d{4}-\d\d-\d\d$/);
     assert.equal(typeof t.dogrulandi, 'boolean');
     assert.ok(t.bedenler.length >= 4, t.id);
-    for (const m of t.birincil || B.turBul(t.tur).birincil) {
+    for (const m of B.birincilOlculer(t)) {
       const sut = B.tabloSutunu(t, m);
       const a = sut && B.araliklar(t, sut);
       if (!a) continue;
@@ -379,13 +378,14 @@ test('F0: jean/pantolonda bir alt bedene kalan yalnız pantolon beliyle (vücut 
 // ---------- Denetim 7 (Z6-F1, 1.14.1) ----------
 // Yapay yeni kullanıcı: yalnız doğal bel ve boyun girilmiş (kimsenin gerçek ölçüsü değil)
 const YENI = { bel: 124, boyun: 42, boy: 176 };
-const KALCA_TABLOSU = (t) => (t.birincil || B.turBul(t.tur).birincil).every((m) => m !== 'pantolonBel');
+const KALCA_TABLOSU = (t) => (B.birincilOlculer(t)).every((m) => m !== 'pantolonBel');
 
 test('Denetim 7 (1): pantolon beli yokken doğal bel kullanılmaz; hiçbir pantolon ya da jean tablosu "yok" demez', () => {
-  const alt = TABLOLAR.filter((t) => B.ALT_GIYIM.includes(t.tur));
+  // Kadın alt giyiminde tablonun beli doğal beldir (aşağıdaki ayrı test); burada erkek
+  const alt = TABLOLAR.filter((t) => B.ALT_GIYIM.includes(t.tur) && !B.kadinAlt(t));
   assert.ok(alt.length >= 8, 'pantolon ve jean tabloları');
   const kalcaTablolari = alt.filter(KALCA_TABLOSU).map((t) => t.id).sort();
-  assert.deepEqual(kalcaTablolari, ['adidas-e-pantolon', 'adidas-k-pantolon', 'nike-e-pantolon', 'nike-k-pantolon'], 'birincil ölçüsü kalça olan tablolar');
+  assert.deepEqual(kalcaTablolari, ['adidas-e-pantolon', 'nike-e-pantolon'], 'birincil ölçüsü kalça olan tablolar');
   for (const t of alt) {
     // Yalnız bel: hepsi ölçüm çağrısı
     const r = B.bedenOner(t, YENI);
@@ -456,6 +456,16 @@ test('Z6-F5 ayrılma eki aynı okunuştan: bulunma ekinin "n" almış hâli (XL\
   assert.equal(`${B.ayrilmaEki('XL')} ${B.yonelmeEki('L')} 1,5 cm kaldı`, "XL'den L'e 1,5 cm kaldı");
 });
 
+test('kadın pantolonu doğal bel ve kalçayla: göbek hizasındaki pantolon beli tablonun beliyle kıyaslanmaz', () => {
+  const t = tablo('lcw-k-pantolon'); // M (38): bel 74, kalça 98
+  const kisi = { bel: 74, pantolonBel: 81, karin: 81, kalca: 98 };
+  assert.equal(B.bedenOner(t, kisi).beden, 'M (38)', 'pantolon beli 81 cm XL demez');
+  assert.equal(B.bedenOner(t, { kalca: 98 }).beden, 'M (38)', 'yalnız kalça yeter');
+  assert.deepEqual(B.bedenOner(t, { pantolonBel: 81 }), { durum: 'olcuYok', eksik: ['kalca', 'bel'] });
+  assert.equal(B.tabloSutunu(t, 'pantolonBel'), null);
+  assert.equal(B.tabloSutunu(tablo('mavi-e-pantolon'), 'pantolonBel'), 'bel', 'erkekte pantolon beli');
+});
+
 // ---------- Marka genişletmesi (7 Aralık): kadın tabloları ve yeni markalar ----------
 test('7 Aralık tabloları tutarlı: birincil sütun var, aralıklar artan, kaynak ve tarih dolu, kadın altında kalça', () => {
   const yeni = TABLOLAR.filter((t) => t.tarih === KONTROL_TARIHI_7A);
@@ -474,7 +484,7 @@ test('7 Aralık tabloları tutarlı: birincil sütun var, aralıklar artan, kayn
     const adlar = t.bedenler.map((b) => b.ad);
     assert.equal(new Set(adlar).size, adlar.length, `${t.id}: beden adları tekil`);
     // En az bir birincil ölçü her bedende dolu; alt giyimde pantolon beli (kalça tabloları hariç) şart
-    const birincil = t.birincil || B.turBul(t.tur).birincil;
+    const birincil = B.birincilOlculer(t);
     const dolu = (m) => t.bedenler.every((b) => b[B.tabloSutunu(t, m)]);
     assert.ok(birincil.some(dolu), `${t.id}: birincil ölçü sütunu (${birincil.join(', ')})`);
     if (birincil.includes('pantolonBel')) assert.ok(dolu('pantolonBel'), `${t.id}: pantolon beli sütunu`);
