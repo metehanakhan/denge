@@ -15,14 +15,17 @@ export const SIRA = [...new Set(SAYFALAR.filter((s) => s.il).map((s) => s.il))];
 export const ilDurumu = (il, damgalar) => ({ damga: YERLER[il].filter((k) => damgalar[k]).length, yer: YERLER[il].length, sayfa: SAYFA[il] });
 export const sade = (x) => x.toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, (c) => ({ ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' })[c]).trim();
 
-// Aramada bulunan başka adlar (Muş'taki köprü kaynaklarda Murat Köprüsü diye de geçer)
-const BASKA_AD = { 49: ['Murat Köprüsü'] };
+// Aramada bulunan başka adlar: yerlerin eski yazımları ve halk arasındaki adları (Muş'taki köprü kaynaklarda Murat Köprüsü diye de geçer)
+const BASKA_AD = {
+  49: ['Murat Köprüsü'], phaselis: ['Phaselis'], olympos: ['Olympos'], miletos: ['Miletos'], laodikeia: ['Laodikeia'], smyrna: ['Smyrna Agorası'], ayasuluk: ['St. Jean ve Ayasuluk', 'St Jean', 'Saint Jean', 'Selçuk Kalesi'],
+  pierreloti: ['Pierre Loti Tepesi', 'Piyerloti'], saintpierre: ['St. Pierre', 'St Pierre', 'Sen Piyer', 'Senpiyer', 'Aziz Petrus'], kaunos: ['Kral Mezarları', 'Dalyan'],
+};
 const uyar = (ad, q) => { const a = sade(ad); return a.startsWith(q) || (q.length > 1 && a.includes(q)); };
 /** Aranan söz bir ilin adında ya da oradaki bir yerde geçiyor mu? Döner: { sayfa, yer } ya da null (yer: adı eşleşen yer, il adı eşleştiyse boş) */
 export function bul(il, q) {
   if (uyar(IL[il].ad, q)) return { sayfa: ilSayfasi(il), yer: '' };
   if (q.length < 2) return null;
-  const k = YERLER[il].find((x) => (GEZI_YER[x] ? uyar(GEZI_YER[x].ad, q) : x === il && [GEZI_IL[il].ana, ...(BASKA_AD[il] || [])].some((ad) => uyar(ad, q))) || (x === 'tuz' && uyar('Tuz Gölü', q)));
+  const k = YERLER[il].find((x) => ((GEZI_YER[x] || x === il) && [GEZI_YER[x]?.ad || GEZI_IL[il].ana, ...(BASKA_AD[x] || [])].some((ad) => uyar(ad, q))) || (x === 'tuz' && uyar('Tuz Gölü', q)));
   return k ? { sayfa: damgaSayfasi(k), yer: GEZI_YER[k]?.ad ?? (k === 'tuz' ? 'Tuz Gölü' : GEZI_IL[il].ana) } : null;
 }
 

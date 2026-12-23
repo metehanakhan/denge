@@ -1,4 +1,4 @@
-// Antalya gezi yerleri 1: kent, Kemer ve Pamfilya (Kaleiçi, Düden, Phaselis, Olympos, Perge, Side). Kendi çizimimiz, SVG.
+// Antalya gezi yerleri 1: kent, Kemer ve Pamfilya (Kaleiçi, Düden, Faselis, Olimpos, Perge, Side). Kendi çizimimiz, SVG.
 let sayac = 0;
 export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, orman, cizgi, E, kem, golge, isilti, yan, alem, kub, penc, ara, dis, derz, agac, servi, kisi, marti, deniz, lamba }) => {
   const DALGA = 'M-38 3Q-30-1-22 3T-6 3T10 3T26 3T38 3V6Q30 2 22 6T6 6T-10 6T-26 6T-38 6Z';
@@ -72,7 +72,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, orman, cizgi, E, kem, 
     o += `<g transform="translate(98 548)">` + E(4, 5, 66, 4, '#fff', 'opacity=".55"') + P('M-58 -15H64Q58 0 46 5H-46Q-56 -2 -58 -15Z', '#FFFDF6') + P('M-57 -9H61L57 -3H-54Z', '#2F7FC0') + R(-46, -28, 84, 13, '#FFF6E4') + cizgi('M-42 -22H34', '#4E86A8', 6, 1, 'stroke-dasharray="7 4"') + R(-50, -31, 92, 3, '#FFFDF6') + cizgi('M-44 -31V-46M-16 -31V-46M12 -31V-46M36 -31V-46', '#C9B9A8', 1.200) + P('M-50 -46H42L38 -51H-46Z', '#E2553E') + P('M-30 -46H-12L-14 -51H-28ZM6 -46H24L22 -51H8Z', '#FFF6E4') + [-36, -26, -8, 2, 20, 28].map((a, i) => C(a, -40, 2.300, '#F2C7A2') + P(`M${a - 3.500} -31Q${a - 3.500} -38 ${a} -38Q${a + 3.500} -38 ${a + 3.500} -31Z`, ['#C8402B', '#2F6FB0', '#E8B04A', '#7A4DB0', '#3FA39A', '#FFF1D8'][i])).join('') + '</g>';
     return o + marti(120, 340, 8) + marti(140, 326, 6) + marti(292, 452, 7) + marti(88, 460, 6);
   } },
-  // Phaselis: Tahtalı Dağı'nın eteğinde çamlı burun ve koylar; önde kente su taşıyan kemerler
+  // Faselis: Tahtalı Dağı'nın eteğinde çamlı burun ve koylar; önde kente su taşıyan kemerler
   'phaselis': { ust: 304, yakin: 760, uzaksiz: 1, ortasiz: 1, ciz: (T, D, gx) => {
     const r = rastgele(22), yes = ['#6E9C86', '#3C6672', '#A3C4A0'], S = yan(D, ['#FFEBD2', '#EAC6B0', '#A67C92']), g = '#7A5670';
     // Tahtalı ve sıra dağlar
@@ -97,7 +97,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, orman, cizgi, E, kem, 
     o += [[24, 520, 40], [362, 528, 34], [150, 534, 24]].map(([a, b, z], i) => agac(a, b, z, ['#6E9C7E', '#3C6660', '#9CC09A'], i + 3, '#F27FA8')).join('') + kisi(198, 518, 25, '#C8402B') + kisi(212, 519, 24, '#FFF1D8') + kisi(276, 512, 21, '#2F7F8E') + kisi(60, 530, 27, '#E8B04A');
     return o + marti(120, 372, 7) + marti(138, 362, 5) + marti(86, 392, 5);
   } },
-  // Olympos: Yanartaş'ın çıplak kayalığında hiç sönmeyen alevler; arkada yıkık şapel, aşağıda ay ışığında Çıralı kıyısı
+  // Olimpos: Yanartaş'ın çıplak kayalığında hiç sönmeyen alevler; arkada yıkık şapel, aşağıda ay ışığında Çıralı kıyısı
   'olympos': { ust: 316, yakin: 760, uzaksiz: 1, ortasiz: 1, ciz: (T, D, gx) => {
     const r = rastgele(66), ca = ['#1B2450', '#131A3E'];
     let o = P('M-10 400L36 368L74 380L118 346L160 372L204 352L250 380L300 340L346 366L390 350V460H-10Z', '#343C7C') + P('M118 346L160 372L150 400L128 380ZM300 340L346 366L330 396L306 370Z', '#4C559C', 'opacity=".5"');

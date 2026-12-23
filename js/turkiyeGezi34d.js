@@ -1,4 +1,4 @@
-// İstanbul'un gezi yerleri 4: çarşı, Haliç ve surlar (Mısır Çarşısı, Galata Köprüsü, Pierre Loti, Balat, Kariye, İstanbul Surları). Kendi çizimimiz, SVG.
+// İstanbul'un gezi yerleri 4: çarşı, Haliç ve surlar (Mısır Çarşısı, Galata Köprüsü, Piyer Loti, Balat, Kariye, İstanbul Surları). Kendi çizimimiz, SVG.
 export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, cizgi, E, kem, sivri, golge, isilti, yan, alem, kub, min, penc, ara, dis, derz, agac, servi, kisi, marti, deniz, vapur, lamba, kusak }) => {
   const guvercin = (x, y, e = 1) => `<g transform="translate(${x} ${y}) scale(${e} 1)">` + P('M-4 -2Q-2 -5 2 -4L4 -6.500L5.500 -5.500L7 -5L5 -4Q4 0 0 0Q-3 0 -7 -1Z', '#7D86A6') + cizgi('M0 0v1.6M1.6 0v1.6', '#D96A5A', 0.7) + '</g>';
   return {
@@ -43,7 +43,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, cizgi, E, kem, sivri, 
       o += [26, 230, 326].map((x) => P(`M${x - 5} ${y - 13}h10l-1.4 10h-7.200Z`, '#E2503E') + cizgi(`M${x - 5} ${y - 13}q5 -7 10 0`, '#4A3350', 0.9)).join('');
       return o + marti(96, 412, 9) + marti(118, 400, 6) + marti(296, 392, 9) + marti(276, 404, 6) + marti(170, 446, 8) + marti(330, 560, 8);
     } },
-    // Pierre Loti: tepedeki çay bahçesinden kıvrılan Haliç; teleferik kabinleri, serviler
+    // Piyer Loti: tepedeki çay bahçesinden kıvrılan Haliç; teleferik kabinleri, serviler
     'pierreloti': { ust: 292, yakin: 760, uzaksiz: 1, ortasiz: 1, ciz: (T, D, gx) => {
       const r = rastgele(88), su = lg(D, [[0, '#FFD9A0'], [0.35, '#F29B74'], [1, '#6E3A78']]);
       // kentin iki yakası, Haliç kıvrılarak geliyor

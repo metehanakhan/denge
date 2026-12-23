@@ -51,8 +51,8 @@ const ILLER = {
   7: { dosya: ['7', '7b'], ana: 'Aspendos', kisa: 'Aspendos', yer: [
     ['kaleici', 'Kaleiçi', 'aksam', 'Hıdırlık Kulesi 14 metre, 2. yüzyıldan kalma.', ['kemer', 0, -5]],
     ['duden', 'Düden Şelalesi', 'gunduz', "Düden Çayı 40 metreden Akdeniz'e dökülür.", ['c', 5, 6], 'Düden'],
-    ['phaselis', 'Phaselis', 'safak', 'Üç limanlı kent, ana caddesi 125 metre.', ['o', 1, -4]],
-    ['olympos', 'Olympos', 'gece', "Yanartaş'ın alevleri en az 2.500 yıldır sönmüyor.", ['yildiz', 4, 5]],
+    ['phaselis', 'Faselis', 'safak', 'Üç limanlı kent, ana caddesi 125 metre.', ['o', 1, -4]],
+    ['olympos', 'Olimpos', 'gece', "Yanartaş'ın alevleri en az 2.500 yıldır sönmüyor.", ['yildiz', 4, 5]],
     ['perge', 'Perge', 'gunduz', 'Ana caddesinin ortasından su kanalı geçer.', ['r', 2, 4]],
     ['side', 'Side', 'aksam', 'Apollon Tapınağı yaklaşık 150 yılında yapıldı.', ['yonca', 6, -6]],
     ['manavgatselalesi', 'Manavgat Şelalesi', 'sis', 'Yaklaşık 5 metre yükseklikten geniş bir alana dökülür.', ['h', 1, 5], 'Manavgat'],
@@ -75,7 +75,7 @@ const ILLER = {
   ] },
   9: { dosya: ['9'], ana: 'Apollon Tapınağı', kisa: 'Didim', yer: [
     ['afrodisias', 'Afrodisias', 'safak', "Tetrapylon kapısı 1991'de yeniden ayağa kaldırıldı.", ['yildiz', 3, -4]],
-    ['miletos', 'Miletos', 'gunduz', 'Tiyatro Roma döneminde yaklaşık 15.000 kişilikti.', ['o', 4, 5]],
+    ['miletos', 'Milet', 'gunduz', 'Tiyatro Roma döneminde yaklaşık 15.000 kişilikti.', ['o', 4, 5]],
     ['guvercinada', 'Güvercinada', 'aksam', 'Adayı karaya 350 metrelik bir yol bağlar.', ['pul', 5, -6]],
     ['priene', 'Priene', 'sis', "Athena Tapınağı'nın beş sütunu yeniden dikildi.", ['kemer', 1, 4]],
   ], sayfa: [
@@ -158,7 +158,7 @@ const ILLER = {
     ['frontinuskapisi', 'Frontinus Kapısı', 'safak', 'Üç kemerli kapıyı 1. yüzyılda vali Frontinus yaptırdı.', ['r', 6, -4]],
     ['karahayit', 'Karahayıt Kırmızı Su', 'gunduz', 'Kırmızı renkli termal suyun sıcaklığı 58 derecedir.', ['c', 0, 5], 'Karahayıt'],
     ['kaklikmagarasi', 'Kaklık Mağarası', 'sis', 'Basamak travertenleri için Mağara Pamukkale denir.', ['o', 5, -3]],
-    ['laodikeia', 'Laodikeia', 'gunduz', 'Sütunlu Suriye Caddesi 900 metre uzunluktaydı.', ['r', 2, 4]],
+    ['laodikeia', 'Laodikya', 'gunduz', 'Sütunlu Suriye Caddesi 900 metre uzunluktaydı.', ['r', 2, 4]],
   ], sayfa: [
     ['Pamukkale ve Hierapolis', 'antikhavuz', ['20', 'hierapolistiyatro', 'antikhavuz', 'frontinuskapisi']],
     ['Denizli çevresi', 'laodikeia', ['karahayit', 'kaklikmagarasi', 'laodikeia']],
@@ -267,7 +267,7 @@ const ILLER = {
     ['istiklal', 'İstiklal Caddesi', 'aksam', "Tramvay 1990'dan beri Tünel ile Taksim arasında.", ['r', 0, -5], 'İstiklal'],
     ['taksim', 'Taksim Meydanı', 'aksam', "Cumhuriyet Anıtı 1928'den beri meydanda.", ['c', 2, 6], 'Taksim'],
     ['balat', 'Balat', 'gunduz', 'Dar yokuşlarda yan yana renkli evler.', ['pul', 3, -4]],
-    ['pierreloti', 'Pierre Loti Tepesi', 'aksam', "Adını İstanbul'u sık sık gezen Fransız yazardan alır.", ['o', 4, 5], 'Pierre Loti'],
+    ['pierreloti', 'Piyer Loti Tepesi', 'aksam', "Adını İstanbul'u sık sık gezen Fransız yazardan alır.", ['o', 4, 5], 'Piyer Loti'],
     ['eyupsultan', 'Eyüp Sultan Camii', 'safak', "Bugünkü yapı III. Selim döneminde, 1800'de tamamlandı.", ['kemer', 1, -5], 'Eyüp Sultan'],
     ['miniaturk', 'Miniatürk', 'gunduz', "2003'te açıldı, maketler 1/25 ölçekli.", ['r', 4, 5]],
     ['kariye', 'Kariye Camii', 'safak', 'Mozaikleriyle tanınan Bizans yapısı.', ['yildiz', 6, -4], 'Kariye'],
@@ -297,8 +297,8 @@ const ILLER = {
     ['efes', 'Efes Harabeleri', 'gunduz', "Kütüphanenin cephesi 1970-1978'de yeniden dikildi.", ['r', 2, -4]],
     ['bergama', 'Bergama', 'aksam', 'Tiyatronun 80 sırası var, 10.000 kişi alırdı.', ['o', 0, 5]],
     ['sirince', 'Şirince', 'sis', "Köy, Şirince adını 1926'da aldı.", ['pul', 1, -6]],
-    ['ayasuluk', 'St. Jean ve Ayasuluk', 'safak', 'Bazilikayı Justinianus yaptırdı, altı kubbesi vardı.', ['h', 4, 4], 'Ayasuluk'],
-    ['smyrna', 'Smyrna Agorası', 'gunduz', "178'deki depremden sonra yeniden yapıldı.", ['r', 5, -3]],
+    ['ayasuluk', 'Ayasuluk Kalesi', 'safak', "Önündeki St. Jean Bazilikası'nı Justinianus yaptırdı.", ['h', 4, 4], 'Ayasuluk'],
+    ['smyrna', 'İzmir Agorası', 'gunduz', "178'deki depremden sonra yeniden yapıldı.", ['r', 5, -3]],
     ['asansor', 'Tarihi Asansör', 'gece', "1907'de yapıldı, yanındaki merdiven 155 basamak.", ['kemer', 0, 6]],
     ['kemeralti', 'Kemeraltı', 'gunduz', 'Kızlarağası Hanı burada, iki katlı ve avlulu.', ['yonca', 6, -5]],
     ['kordon', 'Kordon', 'aksam', 'Körfez boyunca 3,2 kilometrelik kıyı yolu.', ['c', 2, 4]],
