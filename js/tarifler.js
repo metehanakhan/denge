@@ -231,7 +231,7 @@ const HAM = [
     adimlar: ['Sebzeleri doğra, nohut ve mısırı ekle.', 'Suyu süzülmüş ton balığını üzerine koy; limon ve yağla tatlandır.'] },
   { id: 'firin-tavuk', ad: 'Fırında tavuk ve sebze', tur: 'ana', sure: 50, porsiyon: 4, etiket: ['protein', 'tencere', 'misafir'],
     malzemeler: [m('tavuk-but-cig', 600, '4 but (derisiz)'), m('patates-cig', 400, '3 patates'), m('havuc', 140, '2 havuç'), m('sogan', 110, '1 soğan'), m('kabak', 200, '1 kabak'), m('zeytinyagi', 20, '1,5 yemek kaşığı')],
-    adimlar: ['Derisi alınmış butları baharat, yoğurt ya da salçayla marine et.', 'İri doğranmış sebzeleri yağla tepsiye yay, butları üstüne koy.', '200 °C fırında 45 dakika pişir.'] },
+    adimlar: ['Derisi alınmış butları baharatla marine et.', 'İri doğranmış sebzeleri yağla tepsiye yay, butları üstüne koy.', '200 °C fırında 45 dakika pişir.'] },
   { id: 'nohut-yemegi', ad: 'Nohut yemeği (etsiz)', tur: 'ana', sure: 40, porsiyon: 5, etiket: ['tencere', 'ise'],
     malzemeler: [m('nohut-cig', 300, '1,5 su bardağı (akşamdan ıslatılmış)'), m('sogan', 110, '1 soğan'), m('domates-salcasi', 20, '1 yemek kaşığı'), m('domates', 240, '2 domates'), m('zeytinyagi', 13.5, '1 yemek kaşığı')],
     adimlar: ['Islatılmış nohudu düdüklüde 20 dakika haşla (pazar hazırlığında yapılabilir).', 'Soğanı yağda soldur, salça ve domatesi ekle.', 'Nohudu ve haşlama suyunu ekleyip 15 dakika pişir.'] },

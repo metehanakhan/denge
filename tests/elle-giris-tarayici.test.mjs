@@ -16,7 +16,9 @@ const ac = async (tur, once = '', arg = '') => { await t.git(`/?s=${++n}#/bugun`
 const yaz = (sec, v) => t.js(`const g = document.querySelector('.sayfa ${sec}'); g.value = ${JSON.stringify(v)}; g.dispatchEvent(new Event('input', { bubbles: true })); return 1`);
 const bas = async (sec) => { await t.js(`const x = document.querySelector('.sayfa ${sec}'); if (!x) throw new Error('yok: ${sec.replace(/'/g, '')}'); x.click(); return 1`); await bekle(320); };
 const al = (ifade) => t.js(`${S} const s = store.get(); return ${ifade}`);
-const kutu = (sec) => t.js(`const r = document.querySelector('.sayfa ${sec}').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]`);
+// Yavaş makinede pencere hâlâ kayarken ölçmesin: yer art arda üç ölçümde aynı kalınca döner
+const kutu = (sec) => t.js(`const e = document.querySelector('.sayfa ${sec}'), ol = () => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; };
+  let o = ol(), ayni = 0; for (let i = 0; i < 60 && ayni < 3; i++) { await new Promise((c) => setTimeout(c, 50)); const y = ol(); ayni = y.every((v, k) => Math.abs(v - o[k]) < 0.5) ? ayni + 1 : 0; o = y; } return o`);
 const surukle = async (x1, y1, x2, y2) => {
   const o = (type, x, y) => t.cdp('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
   await o('mousePressed', x1, y1);
