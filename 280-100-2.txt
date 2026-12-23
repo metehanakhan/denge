@@ -1,0 +1,9 @@
+(bekliyor) beden [kutudan-tasan] b < button.bm-marka "3XL (40)" 38–177 / 24–135 dikey 2839–2865 / 2796–3036 36px div.bt-kutu
+(bekliyor) beden [kutudan-tasan] span < small. "arada" 106–140 / 24–135 dikey 2881–2890 / 2796–3036 13px div.bt-kutu
+(bekliyor) beden-ara-zara [kutudan-tasan] b < button.bm-marka "3XL (40)" 38–177 / 24–135 dikey 1795–1821 / 1752–1991 36px div.bt-kutu
+(bekliyor) beden-ara-zara [kutudan-tasan] span < small. "arada" 106–140 / 24–135 dikey 1836–1846 / 1752–1991 13px div.bt-kutu
+(bekliyor) beden-urune-bak-metin [kutudan-tasan] button.cip "Metin yapıştır" 151–255 / 141–252 dikey 215–226 / 198–244 16px button.cip
+(bekliyor) tansiyon [kirpilan] small < div.g-deger "mmHg" 231–285 / 24–256 dikey 204–216 / 124–390 18px
+(bekliyor) beden-bul-tahmini-ust [kutudan-tasan] b < button.bm-marka "3XL (40)" 38–177 / 24–135 dikey 2839–2865 / 2796–3036 36px div.bt-kutu
+(bekliyor) beden-bul-tahmini-ust [kutudan-tasan] span < small. "arada" 106–140 / 24–135 dikey 2881–2890 / 2796–3036 13px div.bt-kutu
+(bekliyor) magaza [kutudan-tasan] b < div.magaza-hucre "W40" 163–261 / 24–256 dikey 268–300 / 125–349 44px section.magaza-marka.mg-etiket
