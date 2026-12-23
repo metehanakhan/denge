@@ -1,6 +1,3 @@
-# 1.20.3 birleştirmesi: kaydırma akıcılığı (canlı 4de19e4d ile bu dal) ve hamile taraması
-git fetch -q --depth 1 origin 4de19e4d81a9610220bc760607cbb566ad099bde
-git worktree add -q ../eski 4de19e4d81a9610220bc760607cbb566ad099bde
-mkdir -p docs/tasarim/onay/1203-olcum
-node tools/akicilik-olcum.mjs --kok ../eski --json docs/tasarim/onay/1203-olcum/eski.json --tekrar 2 --cpu 4
-node tools/akicilik-olcum.mjs --json docs/tasarim/onay/1203-olcum/yeni.json --tekrar 2 --cpu 4
+# GitHub'daki "Denetim" iş akışının çekim adımı bu komutları sırayla koşar (satır başına bir komut)
+node tools/1203-son-cekim.mjs
+node tools/hamile-tarama.mjs --hepsi
