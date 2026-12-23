@@ -80,45 +80,8 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
       if (yeri) resim.push(yeri);
     }
   }
+  let adYazi = '';
   const adKutu = [], bizde = (x, y) => { if (!iller) return true; let en = null, m = 1e9; for (const i of Object.values(IL)) { const q = Math.hypot(i.ax - x, i.ay - y) / Math.max(60, i.en); if (q < m) { m = q; en = i; } } return iller.includes(en.plaka); };
-  if (sus) {
-    const bos = (x, y, m) => ![...kutular, ...adKutu].some((q) => x > q[0] - m && x < q[0] + q[2] + m && y > q[1] - m && y < q[1] + q[3] + m);
-    o += GOL.map(([a, b, rx, ry, e, t]) => { const [x, y] = nokta(a, b); return icinde([x, y], 60) && bizde(x, y) ? `<ellipse class="tt-gol${t ? ' tuz' : ''}" cx="${n0(x)}" cy="${n0(y)}" rx="${rx}" ry="${ry}" transform="rotate(${e} ${n0(x)} ${n0(y)})"/>` : ''; }).join('');
-    const r = rastgele(11), sekil = [], uzakta = u > 6.5, kk = uzakta ? 0.62 : 1;
-    for (const [a, b, s0] of DAG) { if (uzakta && s0 < 1.1) continue; const s = s0 * kk; const [x, y] = nokta(a, b); if (icinde([x, y]) && uzak(x, y, 13 * u) && bos(x, y, 6 * u) && bizde(x, y)) for (const [dx, dy, q] of [[-9, 3, 0.7], [9, 2, 0.62], [0, 5, 1]]) sekil.push([x + dx * u * s, y + dy * u * s, () => dag(x + dx * u * s, y + dy * u * s + yukari(x, y), u * s * q)]); }
-    for (const [a, b] of AGAC) for (let j = 0; j < (uzakta ? 1 : 3); j++) { const [x, y] = nokta(a + (r() - 0.5) * 0.34, b + (r() - 0.5) * 0.16); if (icinde([x, y]) && uzak(x, y, 11 * u) && bos(x, y, 5 * u) && bizde(x, y)) sekil.push([x, y, () => agac(x, y + yukari(x, y), u * kk * (0.8 + r() * 0.35))]); }
-    o += sekil.sort((a, b) => a[1] - b[1]).map((q) => q[2]()).join('');
-    const bl = nokta(34.95, 39.0); if (!iller && icinde(bl) && bos(bl[0], bl[1], 10 * u) && u < 7) o += `<g transform="translate(${n0(bl[0])} ${n0(bl[1])}) scale(${u.toFixed(2)})">${balon(D, 0, 0, 12, ['#FFF3DC', '#FF6B4A', '#FFC145'])}</g>`;
-  }
-  o += adYazi;
-  if (yol) {
-    const simdi = kmYeri(yol, km), r = 19 * u;
-    kutular.push([simdi[0] - 16 * u, simdi[1] - 16 * u, 32 * u, 32 * u]);
-    const sirali = [sonraki, yol.duraklar.at(-1).k, yol.duraklar[0].k, ...yol.duraklar.map((d) => d.k)].filter((x, i, l) => x != null && l.indexOf(x) === i);
-    for (const kk of sirali) {
-      const [x, y] = yer(kk), ad = durakAdi(kk, yol), rr = kk === yol.duraklar.at(-1).k ? r * 1.2 : r, yw = Math.max(rr * 2, ad.length * 7 * u);
-      let yeri = null;
-      for (const m of [1, 1.35, 1.75]) { for (const [ax, ay] of [[0, -1], [0, 1], [1, -0.35], [-1, -0.35], [0.8, 0.8], [-0.8, 0.8], [0.8, -0.9], [-0.8, -0.9]]) {
-        const cx = x + ax * (rr + 21 * u) * m, cy = y + ay * (rr + 21 * u) * m, ustte = ay <= 0;
-        const b = [cx - yw / 2, cy - rr - (ustte ? 17 * u : 3 * u), yw, rr * 2 + 20 * u];
-        if (b[0] < px + 4 * u || b[0] + b[2] > px + pw - 4 * u || b[1] < py + 4 * u || b[1] + b[3] > py + ph * 0.94) continue;
-        if (kutular.some((q) => q[0] < b[0] + b[2] && q[0] + q[2] > b[0] && q[1] < b[1] + b[3] && q[1] + q[3] > b[1])) continue;
-        if (yolNokta.some((q) => q[0] > cx - rr * 1.08 && q[0] < cx + rr * 1.08 && q[1] > cy - rr * 1.08 && q[1] < cy + rr * 1.08)) continue;
-        if (yol.duraklar.some((d) => { const [dx, dy] = yer(d.k); return d.k !== kk && dx > b[0] - 5 * u && dx < b[0] + b[2] + 5 * u && dy > b[1] - 5 * u && dy < b[1] + b[3] + 5 * u; })) continue;
-        yeri = { k: kk, x, y, cx, cy, r: rr, ustte, ad }; kutular.push(b); break;
-      } if (yeri) break; }
-      if (yeri) resim.push(yeri);
-    }
-  }
-  if (sus) {
-    const bos = (x, y, m) => !kutular.some((q) => x > q[0] - m && x < q[0] + q[2] + m && y > q[1] - m && y < q[1] + q[3] + m);
-    o += GOL.map(([a, b, rx, ry, e, t]) => { const [x, y] = nokta(a, b); return icinde([x, y], 60) ? `<ellipse class="tt-gol${t ? ' tuz' : ''}" cx="${n0(x)}" cy="${n0(y)}" rx="${rx}" ry="${ry}" transform="rotate(${e} ${n0(x)} ${n0(y)})"/>` : ''; }).join('');
-    const r = rastgele(11), sekil = [];
-    for (const [a, b, s] of DAG) { const [x, y] = nokta(a, b); if (icinde([x, y]) && uzak(x, y, 13 * u) && bos(x, y, 6 * u) && (!iller || hepsi.some((i) => Math.hypot(i.x - x, i.y - y) < 160))) for (const [dx, dy, q] of [[-9, 3, 0.7], [9, 2, 0.62], [0, 5, 1]]) sekil.push([x + dx * u * s, y + dy * u * s, () => dag(x + dx * u * s, y + dy * u * s + yukari(x, y), u * s * q)]); }
-    for (const [a, b] of AGAC) for (let j = 0; j < 3; j++) { const [x, y] = nokta(a + (r() - 0.5) * 0.34, b + (r() - 0.5) * 0.16); if (icinde([x, y]) && uzak(x, y, 11 * u) && bos(x, y, 5 * u) && (!iller || hepsi.some((i) => Math.hypot(i.x - x, i.y - y) < 150))) sekil.push([x, y, () => agac(x, y + yukari(x, y), u * (0.8 + r() * 0.35))]); }
-    o += sekil.sort((a, b) => a[1] - b[1]).map((q) => q[2]()).join('');
-    const bl = nokta(34.95, 39.0); if (!iller && icinde(bl) && bos(bl[0], bl[1], 10 * u) && u < 7) o += `<g transform="translate(${n0(bl[0])} ${n0(bl[1])}) scale(${u.toFixed(2)})">${balon(D, 0, 0, 12, ['#FFF3DC', '#FF6B4A', '#FFC145'])}</g>`;
-  }
   if (adlar) {
     const f = (adlar === 'hepsi' ? 9.6 : 8.6) * u, resimli = new Set(resim.map((q) => q.k));
     for (const i of hepsi) {
@@ -130,9 +93,20 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
       const cak = (yy) => kutular.some((q) => q[0] < i.ax + w / 2 && q[0] + q[2] > i.ax - w / 2 && q[1] < yy + f * 0.4 && q[1] + q[3] > yy - f * 0.8) || yolNokta.some((q) => Math.abs(q[0] - i.ax) < w / 2 + 3 * u && Math.abs(q[1] - yy + f * 0.3) < f * 0.62);
       const yy = [0, 1.3, -1.3, 2.3, -2.3].map((q) => y + q * f + f * 0.32).find((q) => !cak(q) && Math.abs(q - y) < i.en * 0.42 + f);
       if (yy == null || i.ax - w / 2 < px || i.ax + w / 2 > px + pw) continue;
-      o += `<text class="tt-il-ad${gecilen.has(i.plaka) ? ' gecti' : ''}" x="${n0(i.ax)}" y="${n0(yy)}" font-size="${(sig ? f : Math.max(f * 0.72, (f * i.en * 1.5) / w)).toFixed(1)}">${esc(ad)}</text>`;
+      adKutu.push([i.ax - w / 2, yy - f * 0.8, w, f * 1.1]);
+      adYazi += `<text class="tt-il-ad${gecilen.has(i.plaka) ? ' gecti' : ''}" x="${n0(i.ax)}" y="${n0(yy)}" font-size="${(sig ? f : Math.max(f * 0.72, (f * i.en * 1.5) / w)).toFixed(1)}">${esc(ad)}</text>`;
     }
   }
+  if (sus) {
+    const bos = (x, y, m) => ![...kutular, ...adKutu].some((q) => x > q[0] - m && x < q[0] + q[2] + m && y > q[1] - m && y < q[1] + q[3] + m);
+    o += GOL.map(([a, b, rx, ry, e, t]) => { const [x, y] = nokta(a, b); return icinde([x, y], 60) && bizde(x, y) ? `<ellipse class="tt-gol${t ? ' tuz' : ''}" cx="${n0(x)}" cy="${n0(y)}" rx="${rx}" ry="${ry}" transform="rotate(${e} ${n0(x)} ${n0(y)})"/>` : ''; }).join('');
+    const r = rastgele(11), sekil = [], uzakta = u > 6.5, kk = uzakta ? 0.62 : 1;
+    for (const [a, b, s0] of DAG) { if (uzakta && s0 < 1.1) continue; const s = s0 * kk; const [x, y] = nokta(a, b); if (icinde([x, y]) && uzak(x, y, 13 * u) && bos(x, y, 6 * u) && bizde(x, y)) for (const [dx, dy, q] of [[-9, 3, 0.7], [9, 2, 0.62], [0, 5, 1]]) sekil.push([x + dx * u * s, y + dy * u * s, () => dag(x + dx * u * s, y + dy * u * s + yukari(x, y), u * s * q)]); }
+    for (const [a, b] of AGAC) for (let j = 0; j < (uzakta ? 1 : 3); j++) { const [x, y] = nokta(a + (r() - 0.5) * 0.34, b + (r() - 0.5) * 0.16); if (icinde([x, y]) && uzak(x, y, 11 * u) && bos(x, y, 5 * u) && bizde(x, y)) sekil.push([x, y, () => agac(x, y + yukari(x, y), u * kk * (0.8 + r() * 0.35))]); }
+    o += sekil.sort((a, b) => a[1] - b[1]).map((q) => q[2]()).join('');
+    const bl = nokta(34.95, 39.0); if (!iller && icinde(bl) && bos(bl[0], bl[1], 10 * u) && u < 7) o += `<g transform="translate(${n0(bl[0])} ${n0(bl[1])}) scale(${u.toFixed(2)})">${balon(D, 0, 0, 12, ['#FFF3DC', '#FF6B4A', '#FFC145'])}</g>`;
+  }
+  o += adYazi;
   if (yol) {
     const sim = kmYeri(yol, km), e = egri(yol), gec = [...e.filter((q) => q[2] < km), sim], kal2 = [sim, ...e.filter((q) => q[2] > km)];
     o += `<path class="tt-yol-kalan" d="${cizgi(kal2)}" stroke-width="${(3 * u).toFixed(1)}" stroke-dasharray="${(0.1 * u).toFixed(1)} ${(8 * u).toFixed(1)}"/>`;

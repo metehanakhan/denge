@@ -61,7 +61,7 @@ export const YERLER = [[62, 486, 1.02], [150, 498, 1.06], [236, 490, 1.03], [322
 const KONUK_YERI = { kelebek: [206, 366, 1.1], ari: [104, 344, 1], kus: [292, 262, 0.95], kirpi: [196, 540, 1.05], kedi: [352, 554, 0.98] };
 let no = 0;
 /** @param {{ bitkiler: {tur:string,evre:number,i:number}[], konuklar?: string[], isik?: string, buyuyen?: number }} o */
-export function bahceSvg({ bitkiler, konuklar = [], isik = 'gunduz', buyuyen = -1, sinif = '', kesit = '0 0 380 600' }) {
+export function bahceSvg({ bitkiler, konuklar = [], isik = 'gunduz', buyuyen = -1, sinif = '', kesit = '0 0 380 600', oran = 'slice', buyuyenler = new Set() }) {
   const Q = ISIK[isik] || ISIK.gunduz, k = `bh${++no}`, g = (id, st) => `<linearGradient id="${k}${id}" x1="0" y1="0" x2="0" y2="1">${st.map((c, i) => `<stop offset="${i / (st.length - 1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
   let o = `<defs>${g('g', Q.gok)}${g('c', Q.cim)}${g('t', Q.tepe)}<radialGradient id="${k}s"><stop offset="0" stop-color="${Q.gunes}" stop-opacity=".9"/><stop offset="1" stop-color="${Q.gunes}" stop-opacity="0"/></radialGradient></defs><rect x="-10" y="-10" width="400" height="330" fill="url(#${k}g)"/>`;
   if (Q.gece) for (let i = 0; i < 38; i++) o += C((i * 83) % 380, (i * 47) % 190, 0.6 + (i % 3) * 0.4, '#fff', `opacity="${0.3 + (i % 5) * 0.13}"`);
@@ -79,11 +79,12 @@ export function bahceSvg({ bitkiler, konuklar = [], isik = 'gunduz', buyuyen = -
   const sirali = [...bitkiler].sort((a, b) => YERLER[a.i][1] - YERLER[b.i][1]);
   for (const b of sirali) {
     const [x, y, s] = YERLER[b.i], ag = AGACLAR.has(b.tur);
-    o += `<g data-bitki="${b.i}" class="bh-yer"><g transform="translate(${x} ${y}) scale(${s})">${E(0, 1, 34, 10, '#1C2A20', 0, 'opacity=".16"') + E(0, 0, 30, 8.6, Q.yer) + E(-4, -2, 22, 4.6, '#fff', 0, 'opacity=".12"')}${b.evre ? `<g class="bh-bitki${b.i === buyuyen ? ' buyudu' : ''}" style="--g:${(b.i % 5) * -0.9}s"><g transform="translate(0 -2) scale(${ag ? 0.94 : 1})">${bitki(b.tur, b.evre)}</g></g>` : C(-6, -3, 2, '#E9D3B0', 'opacity=".8"') + C(5, -2, 2, '#E9D3B0', 'opacity=".8"')}</g></g>`;
+    o += `<g data-bitki="${b.i}" class="bh-yer"><g transform="translate(${x} ${y}) scale(${s})">${E(0, 1, 34, 10, '#1C2A20', 0, 'opacity=".16"') + E(0, 0, 30, 8.6, Q.yer) + E(-4, -2, 22, 4.6, '#fff', 0, 'opacity=".12"')}${b.evre ? `<g class="bh-bitki${b.i === buyuyen || buyuyenler.has(b.i) ? ' buyudu' : ''}" style="--g:${(b.i % 5) * -0.9}s;--b:${b.i * 0.09}s"><g transform="translate(0 -2) scale(${ag ? 0.94 : 1})">${bitki(b.tur, b.evre)}</g></g>` : C(-6, -3, 2, '#E9D3B0', 'opacity=".8"') + C(5, -2, 2, '#E9D3B0', 'opacity=".8"')}</g></g>`;
   }
   o += konuklar.map((q) => { const [x, y, s] = KONUK_YERI[q]; return `<g transform="translate(${x} ${y}) scale(${s})">${KONUKLAR[q]}</g>`; }).join('');
   if (Q.gece) o += [[70, 380], [180, 350], [300, 430], [120, 520], [260, 540], [344, 340]].map(([x, y], i) => `<circle class="bh-ates" cx="${x}" cy="${y}" r="2.400" fill="#FFF2A0" style="--g:${-i * 0.7}s"/>`).join('');
-  return `<svg class="bh-sahne ${sinif}" viewBox="${kesit}" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">${o}</svg>`;
+  return `<svg class="bh-sahne ${sinif}" viewBox="${kesit}" preserveAspectRatio="xMidYMax ${oran}" aria-hidden="true" focusable="false">${o}</svg>`;
 }
 export const konukSvg = (id) => `<svg viewBox="-30 -58 60 64" aria-hidden="true">${KONUKLAR[id]}</svg>`;
 export const bitkiSvg = (tur, evre = 4) => `<svg viewBox="-52 -136 104 142" aria-hidden="true">${bitki(tur, evre)}</svg>`;
+export const gokRengi = (isik) => (ISIK[isik] || ISIK.gunduz).gok[0];

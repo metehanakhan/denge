@@ -1,2 +1,3 @@
 # GEÇİCİ (claude/turkiye-turu): bitince claude/ekran-kalite hâline döner
 node tools/turkiye-cekim.mjs --kare
+node tools/bahce-cekim.mjs

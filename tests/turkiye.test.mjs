@@ -78,3 +78,13 @@ test('pasaport: 81 il ve Tuz Gölü birer sayfada, birer kez; sayfada en çok al
   const n = damgaSayfasi('34'); assert.match(sayfaSvg(n, { damgalar: { 34: '2026-12-23' } }), /23\.12\.2026/); assert.doesNotMatch(sayfaSvg(n, { damgalar: { 34: '2026-12-23' }, gizli: new Set(['34']) }), /23\.12\.2026/);
   assert.doesNotMatch(sayfaSvg(0), /<text/, 'kapakta yazı yok: yalnız ay yıldız');
 });
+
+test('Türkiye turu: harita her yolda, her bölgede ve bütün ülkede çizilir; il adları yazılır', async () => {
+  const H = await import('../js/turkiyeHarita.js');
+  for (const y of R.YOLLAR) for (const [en, boy] of [[412, 480], [360, 370]]) {
+    const s = H.haritaSvg({ pencere: H.yolPenceresi(y, en, boy), en, gecilen: new Set([y.d[0]]), yol: y, km: y.km / 2, sonraki: y.duraklar.find((d) => d.km > y.km / 2).k, etiket: y.ad });
+    assert.ok(!/NaN|undefined/.test(s), y.id); assert.match(s, /class="tt-il-ad/); assert.match(s, /class="tt-durak-ad/);
+  }
+  for (const b of BOLGELER) { const s = H.haritaSvg({ pencere: H.bolgePenceresi(b.iller, 46), en: 396, gecilen: new Set(), iller: b.iller, adlar: 'hepsi', kal: 6, etiket: b.ad }); assert.ok(!/NaN|undefined/.test(s), b.id); assert.ok((s.match(/tt-il-ad/g) || []).length >= b.iller.length - 1, `${b.ad}: ${(s.match(/tt-il-ad/g) || []).length}/${b.iller.length}`); }
+  const s = H.haritaSvg({ pencere: H.butunTurkiye, en: 412, gecilen: new Set([34]), adlar: '', sus: true, kal: 4, etiket: 'Türkiye' }); assert.ok(!/NaN|undefined/.test(s));
+});

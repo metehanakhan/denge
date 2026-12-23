@@ -1,50 +1,14 @@
 // Adımlarınla Türkiye turu: ekranlar. Yol (harita), Bölgeler, bölge, varış, pasaport, yola çıkış. Hesap: turkiyeRota.js.
 import { store, anahtar } from './store.js';
-import { esc, ikon, sayi, ondalik, katmanEkle, azHareket, onayla } from './ui.js';
+import { esc, sayi, ondalik, ikon, azHareket, onayla } from './ui.js';
+import { kat, stilEkle, ustteMi } from './katman.js';
 import { IL, BOLGELER } from './turkiyeIller.js';
 import { YOLLAR, turDurumu, varislariIsle, yolaCik, degisti, gecilenIller, bitenYollar, durak, durakAdi, yolBul, varisSozu, yonelme, sayac } from './turkiyeRota.js';
 import { sahne, altRenk } from './turkiyeCizim.js';
 import { haritaSvg, yolPenceresi, bolgePenceresi, butunTurkiye } from './turkiyeHarita.js';
 
 const PASAPORT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M13.600 7.300a3.700 3.700 0 1 0 0 6a3 3 0 1 1 0-6zM9 17.500h6"/></svg>';
-let stil = null;
-export const stilYukle = () => (stil ??= new Promise((ok) => {
-  const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'css/turkiye.css' });
-  l.onload = l.onerror = () => ok(); document.head.append(l); setTimeout(ok, 2500);
-}));
-
-// ---------- Tam ekran katman: geri tuşu, odak, Esc
-const acikKatlar = [];
-function kat({ ad, sinif = '', ic, sag = '', onKapat, baslik = ad }) {
-  const once = document.activeElement, el = document.createElement('section');
-  el.className = `tt-kat ${sinif}`; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', ad);
-  el.innerHTML = `<header class="tt-bas"><button type="button" class="tt-dg" data-tt-geri aria-label="Geri">${ikon('sol')}</button><h2>${esc(baslik)}</h2>${sag || '<span></span>'}</header>${ic}`;
-  const ustteki = acikKatlar.at(-1);
-  ustteki?.el.setAttribute('inert', '');
-  document.body.append(el); document.body.classList.add('kilitli');
-  let bitti = false;
-  const birak = katmanEkle((t) => kapat(t === true));
-  function kapat(gecmisten = false) {
-    if (bitti) return; bitti = true;
-    birak(gecmisten === true); document.removeEventListener('keydown', tus, true);
-    acikKatlar.splice(acikKatlar.indexOf(kayit), 1);
-    el.classList.add('kapaniyor'); setTimeout(() => el.remove(), azHareket() ? 0 : 230);
-    ustteki?.el.removeAttribute('inert');
-    if (!acikKatlar.length && !document.querySelector('.sayfa-arka')) document.body.classList.remove('kilitli');
-    onKapat?.(); once?.focus?.({ preventScroll: true });
-  }
-  const tus = (e) => {
-    if (acikKatlar.at(-1) !== kayit || document.querySelector('.sayfa-arka.acik .onay-sayfa')) return;
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); kapat(); }
-    if (e.key === 'Tab') { const l = [...el.querySelectorAll('button:not(:disabled), [tabindex="0"]')].filter((x) => x.offsetParent); if (!l.length) return; const i = l.indexOf(document.activeElement); if (e.shiftKey ? i <= 0 : i === l.length - 1) { e.preventDefault(); l.at(e.shiftKey ? -1 : 0).focus(); } }
-  };
-  document.addEventListener('keydown', tus, true);
-  const kayit = { el, kapat }; acikKatlar.push(kayit);
-  el.querySelector('[data-tt-geri]').addEventListener('click', () => kapat());
-  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('acik')));
-  el.querySelector('[data-tt-geri]').focus({ preventScroll: true });
-  return { el, kapat };
-}
+export const stilYukle = () => stilEkle('turkiye');
 const rotaKarti = (y, { secili = null, biten = new Set() } = {}) => `<button type="button" class="tt-rota" data-rota="${y.id}"${secili != null ? ` aria-pressed="${secili === y.id}"` : ''}>${sahne(durak(y.kapak ?? y.d.at(-1)), 'dikey')}${biten.has(y.id) ? `<i class="bitti" role="img" aria-label="Bitti">${ikon('tamam')}</i>` : ''}<span>${esc(y.ad)}<small>${sayi(y.km)} km</small></span></button>`;
 const kmYaz = (x) => (x >= 10 ? sayi(Math.floor(x)) : ondalik(Math.floor(x * 10) / 10));
 
@@ -97,7 +61,7 @@ function yolAc() {
   const k = kat({ ad: 'Türkiye turu', sinif: 'tt-yolun', sag: `<button type="button" class="tt-dg" data-pasaport aria-label="Pasaportum">${PASAPORT}</button>`, ic: `<div class="tt-kaydir" data-ic>${yolIc()}</div>`, onKapat: () => birak() });
   const yenile = () => { const y = k.el.querySelector('[data-ic]'), t = y.scrollTop; y.innerHTML = yolIc(); y.scrollTop = t; };
   let w = innerWidth; const boyut = () => { if (innerWidth !== w) { w = innerWidth; yenile(); } };
-  const birakStore = store.dinle(() => { isle(); yenile(); if (store.get().turkiye?.bekleyen?.length && acikKatlar.at(-1)?.el === k.el) setTimeout(() => varisAkisi({ sonra: yenile }), 500); });
+  const birakStore = store.dinle(() => { isle(); yenile(); if (store.get().turkiye?.bekleyen?.length && ustteMi(k)) setTimeout(() => varisAkisi({ sonra: yenile }), 500); });
   addEventListener('resize', boyut); const birak = () => { birakStore(); removeEventListener('resize', boyut); };
   k.el.addEventListener('click', async (e) => {
     if (e.target.closest('[data-pasaport]')) pasaportAc({ onYol: yenile });

@@ -31,8 +31,9 @@ export function bakimGunleri(s) {
   return l;
 }
 export const evre = (n) => EVRE.findLastIndex((e) => n >= e);
-export function bahceDurumu(s, bugun) {
-  const gunler = bakimGunleri(s), sayilan = gunler.reduce((a, g) => a + g.n, 0), toplam = Math.max(sayilan, +s.bahce?.enCok || 0);
+// `bakim` verilirse bahçenin o andaki hâli (açılışta büyümeyi göstermek için)
+export function bahceDurumu(s, bugun, bakim = null) {
+  const gunler = bakimGunleri(s), sayilan = gunler.reduce((a, g) => a + g.n, 0), toplam = bakim ?? Math.max(sayilan, +s.bahce?.enCok || 0);
   const tam = BOY * YATAK, sira = Math.floor(toplam / tam), kalan = toplam - sira * tam, tur = BAHCELER[sira % BAHCELER.length];
   // n. bitkinin açtığı gün: birikimli bakımın eşiği geçtiği gün
   const gunu = (esik) => { let a = toplam - sayilan; for (const g of gunler) { a += g.n; if (a >= esik) return g.t; } return null; };
@@ -44,3 +45,10 @@ export function bahceDurumu(s, bugun) {
 export const KONUK = [{ id: 'kelebek', ad: 'Kelebek', n: 1 }, { id: 'ari', ad: 'Arı', n: 3 }, { id: 'kus', ad: 'Serçe', n: 5 }, { id: 'kirpi', ad: 'Kirpi', n: 7 }, { id: 'kedi', ad: 'Kedi', n: 10 }];
 export const konuklar = (acan) => KONUK.filter((k) => acan >= k.n).map((k) => k.id);
 export function enCokYaz(s) { const n = bakimGunleri(s).reduce((a, g) => a + g.n, 0); s.bahce ??= {}; if (n > (s.bahce.enCok || 0)) s.bahce.enCok = n; return s.bahce.enCok || 0; }
+// Bugüne dek açan bitkiler, türe göre (bitkiler sayfası)
+export function koleksiyon(d) {
+  const say = Object.fromEntries(Object.keys(BITKILER).map((k) => [k, 0]));
+  for (let i = 0; i < d.sira; i++) for (const b of BAHCELER[i % BAHCELER.length].d) say[b] += 1;
+  for (const b of d.bitkiler) if (b.evre === 4) say[b.tur] += 1;
+  return say;
+}
