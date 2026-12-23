@@ -64,7 +64,7 @@ test('gezi yerleri: yarım bırakılan yolda varılmayan il açılmaz', () => {
   assert.ok(H.geziYerleri(s).every((q) => q.il !== 34)); assert.equal(H.geziYerleri({ gunler: {} }).length, 0); assert.equal(H.geziDegisti({ gunler: {} }), false);
 });
 test('gezi yerleri: ekler doğru', () => {
-  for (const [a, b] of [['Ayasofya', "Ayasofya'dasın"], ['Topkapı Sarayı', "Topkapı Sarayı'ndasın"], ['Galata Köprüsü', "Galata Köprüsü'ndesin"], ['Kapalıçarşı', "Kapalıçarşı'dasın"], ['Efes Harabeleri', "Efes Harabeleri'ndesin"], ['Balat', "Balat'tasın"], ['Ulu Cami', "Ulu Cami'desin"]]) assert.equal(H.yerdesin(a), b);
+  for (const [a, b] of [['Ayasofya', "Ayasofya'dasın"], ['Topkapı Sarayı', "Topkapı Sarayı'ndasın"], ['Galata Köprüsü', "Galata Köprüsü'ndesin"], ['Kapalıçarşı', "Kapalıçarşı'dasın"], ['Efes Harabeleri', "Efes Harabeleri'ndesin"], ['Olimpos', "Olimpos'tasın"], ['Laodikya', "Laodikya'dasın"], ['İzmir Agorası', "İzmir Agorası'ndasın"], ['Balat', "Balat'tasın"], ['Ulu Cami', "Ulu Cami'desin"]]) assert.equal(H.yerdesin(a), b);
 });
 test('pasaport: ilin bütün sayfaları art arda; il damgası ve gezi yerleri aynı ilin sayfasına vurulur; sayfa numarası doğru', () => {
   const L = P.SAYFALAR, damgalar = { 34: '2026-12-10', ayasofya: '2026-12-11' };
@@ -82,6 +82,10 @@ test('pasaport şehirleri: 81 kutu defterin sırasında; damga sayısı doğru; 
   assert.deepEqual(S.bul('34', 'istan'), { sayfa: P.ilSayfasi(34), yer: '' }); assert.deepEqual(S.bul('34', 'ayasof'), { sayfa: P.damgaSayfasi('ayasofya'), yer: 'Ayasofya' }); assert.equal(S.bul('6', 'ayasof'), null);
   // Kısa adıyla yazan da bulur; kimlik eskisiyle aynı kalır ki kazanılmış damga silinmesin
   for (const q of ['efes', 'efes harabeleri']) assert.equal(S.bul('35', q).yer, 'Efes Harabeleri'); assert.equal(GEZI_YER.efes.ad, 'Efes Harabeleri');
+  // Türkçe söylenişiyle yazılan yerler eski yazımıyla da bulunur; kimlikler değişmez
+  for (const [il, id, ad, ...eski] of [['7', 'phaselis', 'Faselis', 'phaselis'], ['7', 'olympos', 'Olimpos', 'olympos'], ['9', 'miletos', 'Milet', 'miletos'], ['20', 'laodikeia', 'Laodikya', 'laodikeia'], ['35', 'smyrna', 'İzmir Agorası', 'smyrna'], ['35', 'ayasuluk', 'Ayasuluk Kalesi', 'st. jean', 'selcuk kalesi'], ['34', 'pierreloti', 'Piyer Loti Tepesi', 'pierre loti'], ['31', 'saintpierre', 'Saint Pierre Kilisesi', 'sen piyer', 'aziz petrus'], ['48', 'kaunos', 'Kaunos Kaya Mezarları', 'kral mezar']]) {
+    assert.equal(GEZI_YER[id].ad, ad); assert.equal(GEZI_YER[id].il, +il); if (il !== '35') for (const q of [S.sade(ad), ...eski]) assert.deepEqual(S.bul(il, q), { sayfa: P.damgaSayfasi(id), yer: ad }, q); else for (const q of eski) assert.equal(S.bul(il, q).yer, ad, q);
+  }
   for (const q of ['muratpasa', 'murat koprusu']) assert.deepEqual(S.bul('49', q), { sayfa: P.damgaSayfasi('49'), yer: 'Muratpaşa Köprüsü' }); assert.equal(S.bul('68', 'tuz gol').yer, 'Tuz Gölü');
 });
 

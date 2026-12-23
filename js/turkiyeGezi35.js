@@ -1,4 +1,4 @@
-// İzmir gezi yerleri 1 (Efes Harabeleri, Bergama, Şirince, Ayasuluk, Smyrna Agorası, Asansör). Kendi çizimimiz, SVG.
+// İzmir gezi yerleri 1 (Efes Harabeleri, Bergama, Şirince, Ayasuluk, İzmir Agorası, Asansör). Kendi çizimimiz, SVG.
 export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, orman, cizgi, E, kem, golge, isilti, yan, alem, kub, penc, ara, dis, derz, agac, servi, kisi, marti, deniz, vapur, lamba }) => {
   // Çok sayıda daire tek yolda; hafif ağaç (üç ton, üç yol)
   const top = (l, f, e = '') => P(l.map(([x, y, q]) => `M${n1(x - q)} ${n1(y)}a${n1(q)} ${n1(q)} 0 1 0 ${n1(2 * q)} 0a${n1(q)} ${n1(q)} 0 1 0 ${n1(-2 * q)} 0Z`).join(''), f, e);
@@ -193,7 +193,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, orman, cizgi, E, kem, 
       o += R(30, 486, 32, 3, '#A9705A') + R(44, 489, 3, 14, '#6E4A3A') + [[36, '#5E3A72'], [43, '#D9A441'], [50, '#9A3A3A']].map(([x, c]) => R(x, 477, 4, 9, c, 1) + R(x + 1, 473, 2, 4, c)).join('') + kisi(22, 503, 24, '#C8402B') + kisi(72, 503, 24, '#2F6FB0') + [[288, '#C4694C'], [306, '#7A8E9A'], [326, '#C4694C']].map(([x, c]) => P(`M${x - 7} 506L${x - 5} 494H${x + 5}L${x + 7} 506Z`, c) + [[-4, -16], [3, -17], [0, -20]].map(([a, b]) => C(x + a, 508 + b, 3.600, '#D9556A') + C(x + a - 1, 507 + b, 1.500, '#FFB0B8')).join('')).join('');
       return o + kisi(212, 514, 23, '#E8B04A') + kisi(224, 516, 24, '#FFF6E6') + kisi(214, 490, 13, '#3FA39A') + agac(376, 512, 88, yes[1], 8) + marti(80, 318, 6) + marti(296, 306, 6);
     } },
-    // St. Jean ve Ayasuluk: tepede kuleli kale, önünde bazilikanın yeniden ayağa kaldırılan iki katlı sütun dizisi ve dört sütunlu mezar yeri; leylekler
+    // Ayasuluk Kalesi: tepede kuleli kale, önünde bazilikanın yeniden ayağa kaldırılan iki katlı sütun dizisi ve dört sütunlu mezar yeri; leylekler
     'ayasuluk': { ust: 284, yakin: 760, uzaksiz: 1, ortasiz: 1, ciz: (T, D, gx) => {
       const S = yan(D, ['#FFEFD8', '#EFCDB6', '#B48C9A']), M = yan(D, ['#FFFDF6', '#F3E2DC', '#B9A2B8']), MG = yan(D, ['#E4E6F0', '#BFC4DA', '#8488AE']), g = '#7E5A72', tu = '#C9705E', r = rastgele(83), yes = ['#8DBF9C', '#4E8A82', '#B4D8B4'];
       let o = P(sirt(392, 14, 12, 58), '#C3A9CE') + P(sirt(414, 10, 4, 46), '#9A92C0');
@@ -226,7 +226,7 @@ export const yerler = ({ lg, n1, R, C, P, rastgele, sirt, orman, cizgi, E, kem, 
       const ge = []; for (let i = 0; i < 34; i++) { const x = r() * 380, y = 500 + r() * 46; if (x > 150 && x < 252) continue; ge.push([x, y, 1.500 + (y - 500) / 34]); } o += cizgi(ge.map(([x, y]) => `M${n1(x)} ${n1(y)}v7`).join(''), '#3F6A62', 1) + top(ge, '#E8523E') + top(ge.map(([x, y, q]) => [x - q * 0.3, y - q * 0.3, q * 0.4]), '#FFB09A');
       return o + kisi(190, 508, 23, '#C8402B') + kisi(202, 509, 22, '#FFF6E6') + kisi(110, 470, 17, '#2F6FB0') + kisi(256, 498, 20, '#3FA39A') + kisi(212, 530, 30, '#E8B04A');
     } },
-    // Smyrna Agorası: üstte dikili Batı Stoa sütunları ve arkada kent, altta bodrum katın uzayan kemer dizileri
+    // İzmir Agorası: üstte dikili Batı Stoa sütunları ve arkada kent, altta bodrum katın uzayan kemer dizileri
     'smyrna': { ust: 316, yakin: 760, uzaksiz: 1, ortasiz: 1, ciz: (T, D) => {
       const S = yan(D, ['#FFFAEE', '#F2E2CA', '#C7A88E']), W = lg(D, [[0, '#EBD6B4'], [1, '#B99676']]), g = '#7C5C4A', r = rastgele(64), yes = ['#7DBA68', '#3F8350', '#A8D585'];
       // Kadifekale sırtı ve kent
