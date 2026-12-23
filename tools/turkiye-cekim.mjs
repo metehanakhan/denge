@@ -41,6 +41,7 @@ const EKRANLAR = [
   { id: 'adim-sayfasi', veri: TUR(268), adim: [`const m = await import('/js/adimEkran.js'); m.adimDetayAc(); return true;`], cek: [[412, 'koyu'], [412, 'acik']] },
 ];
 // --durak=66,31: o durakların varış ekranı (varis-<plaka>) ve yolda sıradaki durakken kartı (kart-<plaka>)
+globalThis.window ??= { addEventListener() {} }; globalThis.addEventListener ??= () => {}; globalThis.localStorage ??= { getItem: () => null, setItem() {} };
 const { YOLLAR } = await import('../js/turkiyeRota.js');
 for (const k of (arg.find((x) => x.startsWith('--durak='))?.slice(8).split(',') || [])) {
   const y = YOLLAR.find((q) => q.duraklar.findIndex((d) => String(d.k) === k) > 0) || YOLLAR.find((q) => q.d.some((d) => String(d) === k)), i = y.duraklar.findIndex((d) => String(d.k) === k);
