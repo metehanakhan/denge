@@ -169,6 +169,10 @@ export async function kesinAlarmAyari() {
   await LN()?.changeExactNotificationSetting?.().catch(() => {});
 }
 
+// Eklenti (8.3) kesin alarm istenip izin yoksa kişiyi sormadan Android'in "Alarmlar ve hatırlatıcılar" sayfasına götürür.
+// İzin yoksa bildirim birkaç dakika kayabilen türden planlanır; sayfa yalnız Hatırlatmalar'daki düğmeyle açılır.
+const kesinMi = async (ln) => (await ln.checkExactNotificationSetting?.().catch(() => null))?.exact_alarm === 'granted';
+
 export async function planla() {
   const ln = LN();
   if (!ln || !store.get().profil.kurulum) return;
@@ -179,9 +183,10 @@ export async function planla() {
   if (bizim.length) await ln.cancel({ notifications: bizim }).catch(() => {});
   const plan = bildirimPlani();
   if (!plan.length) return;
+  const kesin = await kesinMi(ln);
   await ln.schedule({
     notifications: plan.map((b) => ({
-      id: b.id, title: b.baslik, body: b.metin, schedule: { at: b.zaman, allowWhileIdle: true },
+      id: b.id, title: b.baslik, body: b.metin, schedule: { at: b.zaman, allowWhileIdle: true }, isExactNotification: kesin,
       smallIcon: 'ic_stat_denge', iconColor: '#FF7A59', extra: { rota: b.rota },
     })),
   }).catch((e) => console.warn('Bildirim planlanamadı', e));
@@ -214,7 +219,7 @@ export async function zamanlayiciBildirimi(saniye, metin) {
     try {
       const izin = await ln.checkPermissions().catch(() => ({ display: 'denied' }));
       if (izin.display !== 'granted' && !(await izinIste())) return () => {};
-      await ln.schedule({ notifications: [{ id, title: baslik, body: metin, schedule: { at: new Date(Date.now() + saniye * 1000), allowWhileIdle: true }, smallIcon: 'ic_stat_denge', iconColor: '#FF7A59' }] });
+      await ln.schedule({ notifications: [{ id, title: baslik, body: metin, schedule: { at: new Date(Date.now() + saniye * 1000), allowWhileIdle: true }, isExactNotification: await kesinMi(ln), smallIcon: 'ic_stat_denge', iconColor: '#FF7A59' }] });
     } catch { return () => {}; }
     return () => { ln.cancel({ notifications: [{ id }] }).catch(() => {}); };
   }
