@@ -77,7 +77,7 @@ export const SAHNELER = [
   { ad: 'hafta-ozeti', ac: ac('program', 'haftaOzetiAc(undefined, { isaretle: false })') },
   { ad: 'bu-hafta', ac: `const m = await import('/js/program.js'); const { anahtar } = await import('/js/store.js'); m.haftaPlaniAc(anahtar(), {});` },
   { ad: 'gun-ozeti', ac: ac('program', 'gunuTamamlaAc()') },
-  { ad: 'program-bitis', profil: 'y9-28', ac: "const { store, anahtar } = await import('/js/store.js'); store.guncelle((s) => { (s.gunler[anahtar()] ??= {}).tamam = true; }); await new Promise((r) => setTimeout(r, 900)); document.querySelector('[data-program-bitis]').scrollIntoView({ block: 'center' });" },
+  { ad: 'program-bitis', profil: 'y9-29', ac: "const { store, anahtar } = await import('/js/store.js');  await new Promise((r) => setTimeout(r, 900)); document.querySelector('[data-program-bitis]')?.scrollIntoView({ block: 'center' });" },
   { ad: 'ek-yemek-ekle', profil: 'demo', ac: "const Y = await import('/js/yemekSec.js'); const { anahtar } = await import('/js/store.js'); Y.yemekEkleAc({ tarih: anahtar(), ogun: 'aksam' });" },
   { ad: 'ek-yedek', profil: 'demo', ac: "(await import('/js/sayfalar.js')).yedekAl(); await new Promise((r) => setTimeout(r, 700)); const d = document.querySelector('.ps-kutu'); if (d) d.open = true;" },
   { ad: 'adim', profil: 'demo', ac: ac('adimEkran', 'adimDetayAc()') },

@@ -1,7 +1,7 @@
 # GEÇİCİ: eski kalan ekranlar
 git fetch -q --depth 1 origin 8969f3e508415c767ee46a3bc8c24a36e7a48a13
 git checkout FETCH_HEAD -- js css
-node tools/eski-kalan-cekim.mjs once --tema gece --sadece kp-*,saglik-sec,ek-yemek-ekle,ek-yedek
+node tools/eski-kalan-cekim.mjs once --tema gece --sadece kp-*,saglik-sec,ek-yemek-ekle,ek-yedek,program-bitis
 git checkout HEAD -- js css
-node tools/eski-kalan-cekim.mjs sonra --sadece kp-*,saglik-sec,saglik-nabiz,ek-besin,tarif-ayrinti
-node tools/eski-kalan-cekim.mjs sonra --en 360 --tema gece --sadece kp-*,ek-porsiyon,ek-kendi
+node tools/eski-kalan-cekim.mjs sonra --sadece kp-*,saglik-sec,saglik-nabiz,ek-foto-kaynak,ek-besin,ek-kategori,ek-yemek-ekle,program-bitis,tarif-adim4
+node tools/eski-kalan-cekim.mjs sonra --en 360 --tema gece --sadece kp-*,ek-yemek-ekle,ek-kategori
