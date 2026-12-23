@@ -79,8 +79,9 @@ test('Bugün: Türkiye turu, Bahçem ve ayın hikâyesi adı ve canlı bilgisiyl
     assert.deepEqual(r.map((x) => x.x), ['turkiye', 'bahce', 'hikaye']); assert.equal(r[0].ad, 'Türkiye turu'); assert.equal(r[1].ad, 'Bahçem'); assert.match(r[2].ad, /hikâyen$/);
     for (const x of r) assert.ok(x.canli && x.sigar && x.isaret, `%${yazi} ${JSON.stringify(x)}`);
     assert.equal(await js("return document.querySelectorAll('#icerik [data-kesif=turkiye]').length;"), 1);
+    assert.deepEqual(await js("const l = [...document.querySelectorAll('.kesif .ks img')]; await Promise.all(l.map((i) => i.decode().catch(() => {}))); return l.map((i) => i.naturalWidth > 0);"), [true, true], 'Bahçem ve ay sahnesi çizilir');
   }
-  for (const [ad, sec] of [['turkiye', '.tt-harita, .tt-sahne'], ['bahce', '.bh-sahne'], ['hikaye', '.hy-sahne']]) {
+  for (const [ad, sec] of [['turkiye', '.tt-harita, .tt-sahne'], ['bahce', '.bh-yer-kutu, .bh-sahne'], ['hikaye', '.hy-sahne']]) {
     await ac('bugun');
     assert.ok(await js(`for (let i = 0; i < 40 && !document.querySelector('[data-kesif=${ad}]'); i++) await new Promise((c) => setTimeout(c, 100)); document.querySelector('[data-kesif=${ad}]').click();
       for (let i = 0; i < 40; i++) { await new Promise((c) => setTimeout(c, 100)); if ([...document.querySelectorAll('${sec}')].some((e) => !e.closest('.kesif'))) return true; } return false;`), ad);
