@@ -9,13 +9,12 @@ import urllib.request
 KOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kaynak')
 TABAN = 'https://raw.githubusercontent.com/makehumancommunity/makehuman/master/makehuman/data'
 
-KADIN_EK = [
+EK_HEDEF = [
     'macrodetails/proportions/female-young-averagemuscle-averageweight-idealproportions',
     'measure/measure-shoulder-dist-decr',
     'torso/torso-vshape-decr',
     'neck/neck-scale-horiz-decr',
     'neck/neck-scale-depth-decr',
-    'neck/neck-scale-vert-incr',
     'torso/torso-scale-horiz-decr',
     'hip/hip-scale-horiz-incr',
     'head/head-fat-decr',
@@ -25,6 +24,28 @@ KADIN_EK = [
     'breast/female-young-averagemuscle-averageweight-maxcup-averagefirmness',
     'measure/measure-underbust-circ-decr',
     'torso/torso-muscle-pectoral-decr',
+    'eyes/l-eye-scale-incr',
+    'eyes/r-eye-scale-incr',
+    'eyes/l-eye-height2-incr',
+    'eyes/r-eye-height2-incr',
+    'eyes/l-eye-corner2-up',
+    'eyes/r-eye-corner2-up',
+    'mouth/mouth-angles-up',
+    'mouth/mouth-scale-horiz-incr',
+    'nose/nose-scale-horiz-decr',
+    'nose/nose-hump-decr',
+    'cheek/l-cheek-volume-incr',
+    'cheek/r-cheek-volume-incr',
+    'chin/chin-jaw-drop-decr',
+    'eyebrows/eyebrows-trans-up',
+    'mouth/mouth-upperlip-volume-incr',
+    'mouth/mouth-lowerlip-volume-incr',
+    'nose/nose-width2-decr',
+    'nose/nose-width3-decr',
+    'nose/nose-scale-vert-decr',
+    'chin/chin-height-decr',
+    'cheek/l-cheek-bones-decr',
+    'cheek/r-cheek-bones-decr',
 ]
 
 
@@ -41,8 +62,8 @@ def dosyalar():
     for b in ('neck', 'bust', 'waist', 'hips', 'upperarm', 'thigh', 'calf', 'wrist'):
         for y in ('incr', 'decr'):
             yield f'measure-{b}-circ-{y}.target', f'{TABAN}/targets/measure/measure-{b}-circ-{y}.target'
-    # Giyinik kadın mankeninin oranı (tools/giyim/manken.py KADIN_EK): boyun, omuz, yüz, göğüs
-    for y in KADIN_EK:
+    # Giyinik mankenlerin oranı ve yüzü (tools/giyim/manken.py KADIN_EK, YUZ): boyun, omuz, yüz, göğüs
+    for y in EK_HEDEF:
         yield f"ek/{y.split('/')[-1]}.target", f'{TABAN}/targets/{y}.target'
     yield 'stomach-pregnant-incr.target', f'{TABAN}/targets/stomach/stomach-pregnant-incr.target'
 

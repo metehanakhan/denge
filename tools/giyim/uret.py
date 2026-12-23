@@ -45,7 +45,7 @@ def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
     sekil = {}
     if tur in ('karin', 'gogus', 'kalca'):
         sekil = {tur: {'duz': -1, 'dar': -1, 'orta': 0, 'siskin': .65 if cins == 'k' else 1, 'genis': 1}[p[2]]}  # kadında karın abartılmasın
-    b = M.kur(cins, sev, **sekil, **({'kol': 28, 'geri': 34, 'onkol': 0} if tur == 'karin' else {'bacak': -2.0} if tur == 'icbacak' else {'elpay': 6.5, 'dirsek': -2.0} if tur in ('kalca', 'pbel') else {'elpay': 8.0} if tur == 'kalip' and p[2] == 'rahat' else {}))
+    b = M.kur(cins, sev, **sekil, **({'kol': 28, 'geri': 34, 'onkol': 0} if tur == 'karin' else {'bacak': -2.0} if tur == 'icbacak' else {'elpay': 5.0, 'dirsek': -2.0} if tur in ('kalca', 'pbel') else {'elpay': 6.0} if tur == 'kalip' and p[2] == 'rahat' else {}))
     kil = G.ten(b)
     gv = G.govde_nesne(b, kil)
     if tur in ('kalip', 'tur', 'esya', 'pbel', 'icbacak') or cins == 'k':
@@ -127,6 +127,15 @@ def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
     ust = [o for o in bpy.data.objects if o.name.startswith('tisort') and not o.hide_render]
     if ust and tur != 'esya':
         G.ortuleni_sil(gv, ust, kolpay=.012 if tur == 'kalip' and p[2] != 'dar' and cins == 'k' and sev >= 11 else .032)
+    if p[-1] == 'dis' and ust:  # dolgulu montun altında gövde teni hiç kalmaz
+        import bmesh
+        Z = [(ust[0].matrix_world @ v.co).z for v in ust[0].data.vertices]
+        bm = bmesh.new()
+        bm.from_mesh(gv.data)
+        kol = bm.verts.layers.float['kol']
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v[kol] < .6 and min(Z) + .05 < v.co.z < max(Z) - .09], context='VERTS')
+        bm.to_mesh(gv.data)
+        bm.free()
     os.makedirs(cikti, exist_ok=True)
     G.cek(os.path.join(cikti, ad + '.png'))
 
@@ -140,12 +149,20 @@ def _leke(G, ad, b, gv, H, alt, ust, yan, renk='#2A3040'):
     G.kes(bm, (0, 0, ust), (0, 0, 1))
     G.kes(bm, (0, 0, alt), (0, 0, -1))
     if ad == 'ustluk':
-        G.yumusat(bm, 70)
+        G.yumusat(bm, 34)
     bm.normal_update()
     for v in bm.verts:
         v.co += v.normal * (.0045 if ad == 'ustluk' else .0018)
     o = G._nesnele(bm, ad, G.kumas(ad, renk, 'orme'))
     G.bitir(o, .0016)
+    if ad == 'ustluk':  # yumuşatılan üstlüğün altından ten çıkmasın
+        bm = bmesh.new()
+        bm.from_mesh(gv.data)
+        kol = bm.verts.layers.float['kol']
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v[kol] < .30 and alt + .024 < v.co.z < ust - .022], context='VERTS')
+        bm.to_mesh(gv.data)
+        bm.free()
+        gv.data.update()
     return o
 
 

@@ -103,25 +103,37 @@ def matris_uygula(M, s, eklem_ad, p):
 # Ölçülen çevreler (göğüs, bel, kalça) seviyeden gelir; bunlar oranı ve hattı verir.
 KADIN_EK = {
     'female-young-averagemuscle-averageweight-idealproportions': .85, 'measure-shoulder-dist-decr': .55, 'torso-vshape-decr': .25,
-    'neck-scale-horiz-decr': .8, 'neck-scale-depth-decr': .6, 'neck-scale-vert-incr': .2,
-    'torso-scale-horiz-decr': .35, 'hip-scale-horiz-incr': .25, 'head-fat-decr': .25, 'head-oval': .45, 'chin-width-decr': .5, 'head-scale-horiz-decr': .15,
+    'neck-scale-horiz-decr': .8, 'neck-scale-depth-decr': .6, 
+    'torso-scale-horiz-decr': .35, 'hip-scale-horiz-incr': .25, 'head-fat-decr': .1, 'head-oval': .30, 'chin-width-decr': .5, 'head-scale-horiz-decr': .15,
     'female-young-averagemuscle-averageweight-maxcup-averagefirmness': .32, 'measure-underbust-circ-decr': .35, 'torso-muscle-pectoral-decr': .5,
 }
 
 
-def kadin_govde(g, kilo, olcu, karin, seviye):
-    ince = 1.05 - .045 * max(0, seviye - 3)  # dolgun gövdede bel hattı daha yumuşak
-    olcu = dict(olcu, bel=olcu['bel'] - ince, boyun=min(olcu.get('boyun', 0), 0) - .4) if 'boyun' in G.OLCU_HEDEF else dict(olcu, bel=olcu['bel'] - ince)
-    v = g.sekil('k', kilo, olcu, karin * .5, ham=True)
-    for ad, a in KADIN_EK.items():
-        g._ekle(v, f'ek/{ad}.target', a)
+# Yüz: yumuşak, sıcak bakışlı (gülümseme, daha açık göz, yumuşak çene). İki cins ortak, üstüne kendi farkı.
+YUZ = {
+    'l-eye-scale-incr': .95, 'r-eye-scale-incr': .95, 'l-eye-height2-incr': .38, 'r-eye-height2-incr': .38, 'l-eye-corner2-up': .3, 'r-eye-corner2-up': .3,
+    'mouth-angles-up': .75, 'mouth-scale-horiz-incr': .25, 'nose-scale-horiz-decr': .35, 'nose-hump-decr': .4, 'l-cheek-volume-incr': .35, 'r-cheek-volume-incr': .35,
+    'chin-jaw-drop-decr': .35, 'eyebrows-trans-up': .3,
+}
+YUZ_K = {'mouth-upperlip-volume-incr': .45, 'mouth-lowerlip-volume-incr': .45, 'nose-width2-decr': .5, 'nose-width3-decr': .5, 'nose-scale-vert-decr': .2, 'chin-height-decr': .3, 'l-cheek-bones-decr': .2, 'r-cheek-bones-decr': .2}
+
+
+def ekli_govde(g, cins, kilo, olcu, karin, seviye):
+    if cins == 'k':
+        ince = 1.05 - .045 * max(0, seviye - 3)  # dolgun gövdede bel hattı daha yumuşak
+        olcu = dict(olcu, bel=olcu['bel'] - ince, boyun=min(olcu.get('boyun', 0), 0) - .4)
+        karin *= .5
+    v = g.sekil(cins, kilo, olcu, karin, ham=True)
+    for l in (KADIN_EK if cins == 'k' else {}, YUZ, YUZ_K if cins == 'k' else {}):
+        for ad, a in l.items():
+            g._ekle(v, f'ek/{ad}.target', a * (.6 if cins == 'e' and '-eye-' in ad else 1))
     zemin = v[g.eklem_kose['joint-ground']].mean(axis=0)[1]
     tepe = v[g.govde_kose, 1].max()
     v[:, 1] -= zemin
-    return v * (G.BOY['k'] / (tepe - zemin))
+    return v * (G.BOY[cins] / (tepe - zemin))
 
 
-def kur(cins, seviye, karin=0.0, gogus=0.0, kalca=0.0, kol=24.0, bacak=4.0, dirsek=6.0, geri=0.0, onkol=16.0, avuc=0.0, parmak=1.0, basparmak=34.0, elpay=4.2):
+def kur(cins, seviye, karin=0.0, gogus=0.0, kalca=0.0, kol=24.0, bacak=4.0, dirsek=6.0, geri=0.0, onkol=16.0, avuc=0.0, parmak=1.0, basparmak=34.0, elpay=2.7):
     """seviye: 0..15 (BKİ 20..42). karin, gogus, kalca: şekil kaydırması (-1, 0, 1). Döner: sözlük (v, W, eklem, bilgi)."""
     geo = json.load(open(os.path.join(MANKEN, 'cikti', 'geo.json'), encoding='utf-8'))
     x = next(q for q in geo['varyantlar'] if q['id'] == f'{cins}{seviye:02d}')
@@ -137,10 +149,7 @@ def kur(cins, seviye, karin=0.0, gogus=0.0, kalca=0.0, kol=24.0, bacak=4.0, dirs
         olcu['kalca'] = olcu['kalca'] + .85 * kalca * kk
         olcu['uyluk'] = olcu['uyluk'] + 0.45 * kalca * kk
     g = govde()
-    if cins == 'k':
-        v = kadin_govde(g, x['kilo'], olcu, ek_karin, seviye)
-    else:
-        v = g.sekil(cins, x['kilo'], olcu, ek_karin)
+    v = ekli_govde(g, cins, x['kilo'], olcu, ek_karin, seviye)
     if karin < 0:  # düz karın: ön karın duvarı hafifçe içeri
         p = v[g.govde_kose]
         pel = g.eklem(v, 'joint-pelvis')
@@ -186,9 +195,9 @@ def kur(cins, seviye, karin=0.0, gogus=0.0, kalca=0.0, kol=24.0, bacak=4.0, dirs
         q = v2[govdede & (v2[:, 1] > o1[1] - 2) & (v2[:, 1] < o0[1] + 6)]
         fark = (o0[0] + o1[0]) / 2 - (q[:, 0].max() + elpay)
         yatik = np.degrees(np.arctan2(o1[0] - o0[0], o0[1] - o1[1]))
-        if abs(fark) < .5 and abs(yatik - 1) < 2:
+        if abs(fark) < .5 and abs(yatik + 4) < 2:
             break
-        bilek = float(np.clip(bilek - .8 * (yatik - 1), -25, 25))
+        bilek = float(np.clip(bilek - .8 * (yatik + 4), -25, 25))
         d = fark * 1.6
         onkol += d
         if onkol < 2:
