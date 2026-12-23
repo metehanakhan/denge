@@ -7344,3 +7344,4 @@ button.rk { font: inherit; text-align: left; cursor: pointer; transition: transf
 @media (forced-colors: active) { .mk-kutu, .mk-sablon, .mk-olcu, .deger-sayfa .g-tablo tr { border: 1px solid; } }
 .mk-kutu.genis ~ .mk-kutu:last-child:nth-child(even) { grid-column: 1 / -1; min-height: 124px; } .mk-kutu.genis ~ .mk-kutu:last-child:nth-child(odd) { grid-column: auto; min-height: 148px; }
 .oneri { border: 0; border-radius: var(--r-3); background: rgb(var(--k-metin) / .07); } .sayfa.as .oneri { background: color-mix(in srgb, var(--k2) 20%, rgb(var(--k-metin) / .05)); }
+.sayfa.as :is(.metin-dugme, .cip) { min-height: 44px; }
