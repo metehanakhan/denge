@@ -7688,8 +7688,8 @@ button.rk { font: inherit; text-align: left; cursor: pointer; transition: transf
 .sp-kart-yazi { overflow-wrap: break-word; }
 .vk-ad { min-width: 0; overflow-wrap: anywhere; hyphens: auto; } .vk-ad .simge-glif { flex: none; }
 .ay-deger small { white-space: nowrap; } .ay-deger { overflow-wrap: anywhere; }
-.saat-24 { font-size: min(1rem, 17px / var(--yb)); } :root .sayfa.as .ht-satir > .saat-24 { font-size: min(1.0625rem, 18px / var(--yb)); }
-.sayfa [data-porad] { padding-inline: 12px 8px; font-size: min(1rem, (50vw - 76px) / 6.2 / var(--yb)); }
+.saat-24 { font-size: min(1rem, 17px / var(--yb)); } :root .sayfa.as .ht-satir > .saat-24 { width: 4.75rem; font-size: min(1.0625rem, 18px / var(--yb)); }
+:root .sayfa.as.oy-sayfa .girdi[data-porad] { padding-inline: 14px 8px; font-size: min(1.1875rem, (50vw - 76px) / 5.4 / var(--yb)); }
 :root .mbk-kol { min-width: 0; } :root .mbk-kol small { font-size: min(12px, 3.4vw / var(--yb)); letter-spacing: -.02em; }
 .por-sayfa .por-ozet .buyuk-sayi { display: flex; flex-wrap: wrap; align-items: baseline; } .por-sayfa .por-ust > .ikon-dugme { flex: none; margin-inline: -6px; } @media (max-width: 350px) { .por-sayfa .por-ust { gap: 10px; } }
 .or-sec .cip { font-size: min(.8125rem, 3.7vw / var(--yb)); padding-inline: 0; }

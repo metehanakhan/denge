@@ -151,7 +151,7 @@
 .eg-olcek { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; height: 14px; align-items: center; } .eg-olcek i { height: 6px; border-radius: 9px; opacity: .38; transition: height 160ms, opacity 160ms; background: #2FBF7A; } .eg-olcek i:nth-child(2) { background: #5BD08A; } .eg-olcek i:nth-child(3) { background: #F2B63C; } .eg-olcek i:nth-child(4) { background: #FF9466; } .eg-olcek i:nth-child(5) { background: #F26B45; } .eg-olcek i:nth-child(6) { background: #E2453A; } .eg-olcek i.yan { height: 14px; opacity: 1; }
 .eg-sinif { min-height: 22px; margin: -6px 0 -2px; text-align: center; font-weight: 650; } .eg-sinif[data-renk="iyi"] { color: var(--iyi); } .eg-sinif[data-renk="uyari"] { color: var(--uyari); } .eg-sinif[data-renk="guvenlik"] { color: var(--yuksek-metin); }
 :root[data-tema="acik"] .eg-sinif[data-renk="iyi"] { color: #1B7F4B; }
-.eg-iki.tek { grid-template-columns: 1fr; } .eg-iki.tek label { grid-template-columns: 1fr auto; align-items: center; } .eg .eg-iki.tek .girdi { width: 4.2em; text-align: right; font-size: min(1.375rem, 6.1vw / var(--yb)); }
+.eg-iki.tek { grid-template-columns: 1fr; } .eg-iki.tek label { grid-template-columns: 1fr auto; align-items: center; } .eg .eg-iki.tek .girdi { width: 5.8rem; text-align: right; font-size: min(1.375rem, 6.1vw / var(--yb)); }
 /* Vücut yağı: hesaplanan halka, altında ölçüler */
 .eg-halka { position: relative; width: 196px; margin: 0 auto; } .eg-halka svg { display: block; width: 100%; } .eg-halka circle { fill: none; stroke-width: 26; stroke-linecap: round; stroke: url(#eg-yag-r); } .eg-halka .iz { stroke: rgb(var(--k-metin) / .1); }
 .eg-halka [data-eg-halka] { transition: stroke-dasharray 220ms var(--egri); } .eg-halka.bos [data-eg-halka] { stroke: none; }
