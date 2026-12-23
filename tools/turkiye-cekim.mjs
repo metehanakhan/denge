@@ -40,6 +40,14 @@ const EKRANLAR = [
   { id: 'pasaport-sayfa', veri: TUR(268, { ek: COK }), adim: [AC, tik('[data-pasaport]'), tik('.tt-pasaport [data-ileri]'), tik('.tt-pasaport [data-ileri]')], cek: [[412, 'koyu'], [412, 'acik'], [360, 'acik']] },
   { id: 'adim-sayfasi', veri: TUR(268), adim: [`const m = await import('/js/adimEkran.js'); m.adimDetayAc(); return true;`], cek: [[412, 'koyu'], [412, 'acik']] },
 ];
+// --durak=66,31: o durakların varış ekranı (varis-<plaka>) ve yolda sıradaki durakken kartı (kart-<plaka>)
+const { YOLLAR } = await import('../js/turkiyeRota.js');
+for (const k of (arg.find((x) => x.startsWith('--durak='))?.slice(8).split(',') || [])) {
+  const y = YOLLAR.find((q) => q.duraklar.findIndex((d) => String(d.k) === k) > 0) || YOLLAR.find((q) => q.d.some((d) => String(d) === k)), i = y.duraklar.findIndex((d) => String(d.k) === k);
+  EKRANLAR.push({ id: `varis-${k}`, veri: TUR(y.duraklar[i].km + 3, { bekleyen: true, id: y.id }), adim: [AC], cek: [[412, 'koyu']] });
+  if (i > 0) EKRANLAR.push({ id: `kart-${k}`, veri: TUR(Math.round((y.duraklar[i - 1].km + 2 * y.duraklar[i].km) / 3), { id: y.id }), adim: [AC], cek: [[360, 'acik']] });
+  secili.push(`varis-${k}`, `kart-${k}`);
+}
 const YUK = { 360: 740, 412: 915 };
 let n = 0;
 for (const e of EKRANLAR.filter((x) => !secili.length || secili.includes(x.id))) for (const [g, tema] of BUYUK ? [[360, 'acik']] : e.cek || [[412, 'koyu'], [412, 'acik']]) {

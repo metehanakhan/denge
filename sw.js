@@ -23,6 +23,7 @@ const DOSYALAR = [
   './js/turkiyeIller.js',
   './js/turkiyeRota.js',
   './js/turkiyeCizim.js',
+  './js/turkiyeDurak.js',
   './js/turkiyeHarita.js',
   './js/turkiyePasaport.js',
   './js/turkiyeEkran.js',
