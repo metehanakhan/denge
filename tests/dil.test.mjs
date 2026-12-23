@@ -95,3 +95,9 @@ test('dil: ara nokta istisnası dar; izinli parça dışındaki "·" yakalanır 
   assert.equal(araNoktaKalir('<span class="oo-ayrac" aria-hidden="true">·</span><span>hedef · bugün</span>'), true);
   assert.equal(araNoktaKalir('`Bugünün görevi · ${x}`'), true, 'başka biçim izinli değil');
 });
+// İç içe şablon dizgelerini yukarıdaki ayrıştırıcı görmez (hazır menü kartında kalmıştı); yorumlar atılır, kalan satırda "·" aranır
+test('dil: yorum dışında hiçbir js satırında ara nokta yok (iç içe şablonlar dahil)', () => {
+  const kotu = [];
+  for (const f of jsDosyalari()) if (!/urunDetay\.js$/.test(f)) oku(f).replace(/\/\*[\s\S]*?\*\//g, (x) => x.replace(/[^\n]/g, '')).split('\n').forEach((l, i) => { if (/·/.test(l.replace(/(^|\s)\/\/.*$/, ''))) kotu.push(`${f}:${i + 1}`); });
+  assert.deepEqual(kotu, []);
+});

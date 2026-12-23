@@ -3106,14 +3106,14 @@ html.olcum-acik body { height: 100vh; height: 100dvh; min-height: 0; overflow: h
 /* Sonuç: profil satırı, tür × marka tablosu, tahmini ölçüler */
 .bb-profil { margin: 0; font-size: var(--y-14); font-weight: 600; color: var(--metin); font-variant-numeric: tabular-nums; }
 .bb-tablo { display: grid; padding: var(--b-1) var(--b-3); gap: 0; }
-.bb-satir { display: grid; grid-template-columns: 4.6rem repeat(3, minmax(0, 1fr)); align-items: start; gap: var(--b-2); min-height: 56px; padding: var(--b-2) 0; border-bottom: 1px solid rgb(var(--k-cizgi) / .45); }
+.bb-satir { display: grid; grid-template-columns: 4.8rem repeat(3, minmax(0, 1fr)); align-items: start; gap: var(--b-2); min-height: 56px; padding: var(--b-2) 0; border-bottom: 1px solid rgb(var(--k-cizgi) / .45); }
 .bb-satir:last-child { border-bottom: 0; }
 .bb-tur { align-self: center; font-size: var(--y-14); font-weight: 700; color: var(--metin-guclu); line-height: 1.2; }
 .bb-hucre { display: grid; min-width: 0; line-height: 1.15; }
 .bb-marka { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-size: var(--y-12); color: var(--metin-2); }
 .bb-hucre b { font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; color: var(--vurgu-yazi); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bb-hucre.yok b { color: var(--soluk); font-size: var(--y-16); }
-.bb-ek { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--metin-2); }
+.bb-ek { overflow-wrap: break-word; font-size: 11px; line-height: 1.25; color: var(--metin-2); } /* dar ekranda kesilmez, alt satıra iner */
 /* Standart (boy ve kilodan) beden, mezura ölçüsüne göre bedenden büyükse (bedenEkran.olcuFarki): hücrede ikincil satır,
    asistan kartında tek satır; mezura simgesi vurgu renginde (bilgi, uyarı değil) */
 .bb-standart { color: var(--soluk); }
@@ -3121,8 +3121,8 @@ html.olcum-acik body { height: 100vh; height: 100dvh; min-height: 0; overflow: h
 .bm-fark { display: flex; gap: var(--b-2); align-items: flex-start; margin: 0; color: var(--metin); }
 .bm-fark .ikon { flex: none; margin-top: 2px; }
 .bb-olculer { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--b-2); margin: 0; }
-.bb-olcu { display: grid; gap: 2px; min-width: 0; padding: var(--b-2) var(--b-3); border-radius: var(--r-2); background: rgb(var(--k-metin) / .035); border: 1px solid rgb(var(--k-cizgi) / .5); }
-.bb-olcu dt { font-size: var(--y-12); color: var(--metin-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bb-olcu { display: grid; align-content: space-between; gap: 2px; min-width: 0; padding: var(--b-2) var(--b-3); border-radius: var(--r-2); background: rgb(var(--k-metin) / .035); border: 1px solid rgb(var(--k-cizgi) / .5); }
+.bb-olcu dt { font-size: var(--y-12); line-height: 1.25; color: var(--metin-2); overflow-wrap: break-word; }
 .bb-olcu dd { margin: 0; font-weight: 700; color: var(--metin-guclu); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bb-olcu.tahmini { border-style: dashed; }
 .bb-eylem { display: flex; gap: var(--b-3); }
@@ -3410,7 +3410,7 @@ body.mebra-acik { overflow: hidden; }
 .mb-w-deger { font-size: 13px; color: var(--metin-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .mb-w-alt { font-size: 12.5px; color: var(--metin-2); line-height: 1.4; }
 /* Yan yana parçalar ("332 kcal  51 g protein"): arada boşluk, işaret yok; parça ortasından bölünmez */
-.mb-yanyana > span, .bb-profil > span { display: inline-block; } .mb-yanyana > span:not(:last-child), .bb-profil > span:not(:last-child) { margin-inline-end: 9px; }
+.mb-yanyana > span, .bb-profil > span, .mn-deger > span { display: inline-block; } .mb-yanyana > span:not(:last-child), .bb-profil > span:not(:last-child), .mn-deger > span:not(:last-child) { margin-inline-end: 9px; }
 .mb-w-not { margin: 0; font-size: 14px; line-height: 1.5; }
 .mb-w-not b { color: var(--vurgu-yazi); font-variant-numeric: tabular-nums; }
 .mb-w-ana, .mb-w-ikinci, .mb-tarif-ekle { border: 0; border-radius: 12px; min-height: 44px; padding: 0 16px; font-size: 14px; font-weight: 700; cursor: pointer; transition: background .25s, color .25s, transform .15s; }
