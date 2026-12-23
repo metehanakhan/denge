@@ -1,0 +1,34 @@
+✓ [6 sn] ağ kapalıyken ilk açılış {"apk":true,"surum":"1.20.3","gorus":"width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content, maximum-scale=1, user-scalable=no","ag":false,"W":393,"H":825,"dolu":182}
+profil yükleniyor
+  profil: 483 ms
+profil yüklendi
+  bos1: 16 ms
+  rota: 110 ms
+  bos2: 17 ms
+  tur: 316 ms
+EKRAN KARTI Mozilla/5.0 (Linux; Android 15; sdk_gphone64_x86_64 Build/AE3A.240806.043; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/124.0.6367.219 Mobile Safari/537.36 | 2.75 | Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+  [19 sn] sayfa hazır
+✓ arti-1
+  [38 sn] sayfa hazır
+✓ arti-2
+  [55 sn] sayfa hazır
+✓ efes-1
+  [81 sn] sayfa hazır
+✓ efes-sade
+  [106 sn] sayfa hazır
+✓ s-bugun
+  [123 sn] sayfa hazır
+✓ s-ogunler
+  [140 sn] sayfa hazır
+✓ s-ilerleme
+  [157 sn] sayfa hazır
+✓ s-vucut
+  [174 sn] sayfa hazır
+✓ s-daha
+  [190 sn] sayfa hazır
+✓ s-tur
+  [206 sn] sayfa hazır
+✓ s-bahce
+  [232 sn] sayfa hazır
+✓ s-kart
+hata 0
