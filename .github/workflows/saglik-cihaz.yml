@@ -17,6 +17,9 @@ jobs:
     timeout-minutes: 30
     env:
       TZ: Europe/Istanbul
+      ANDROID_KEYSTORE_PASS: denemelik
+      ANDROID_KEY_ALIAS: deneme
+      ANDROID_KEY_PASS: denemelik
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,6 +31,8 @@ jobs:
           java-version: 21
       - name: Deneme APK'sı
         run: |
+          export DENGE_KEYSTORE="$RUNNER_TEMP/denge.keystore" # build.gradle ister; gerçek anahtar kullanılmaz
+          keytool -genkeypair -noprompt -keystore "$DENGE_KEYSTORE" -storepass denemelik -keypass denemelik -alias deneme -keyalg RSA -keysize 2048 -validity 2 -dname "CN=deneme"
           npm ci --no-audit --no-fund
           mkdir www && cp -r index.html privacypolicy.html manifest.webmanifest sw.js css js icons img fonts www/
           mkdir -p www/medya && cp -r medya/hareket medya/beden www/medya/ && rm -rf www/icons/*/android

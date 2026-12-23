@@ -105,7 +105,7 @@ export function nasilAc(m, { yolSec = () => {}, baslangic = 0 } = {}) {
       ${m.yolId === 'dosya' ? '<button type="button" class="ny-hazir" data-ny-hazir>Dosyam hazır</button>' : ''}<p class="ny-not">Ekranlar temsilidir.</p>
       <div class="eylem-alt ny-alt"><span class="ny-noktalar" aria-hidden="true">${l.map(() => '<i></i>').join('')}</span><button type="button" class="dugme" data-ny-ileri>Devam</button></div>`,
   });
-  sayfa.style.setProperty('--ny', RENK[m.id] || RENK.diger);
+  sayfa.style.setProperty('--ny', m.yolId === 'telefon' ? RENK.diger : RENK[m.id] || RENK.diger);
   const serit = sayfa.querySelector('.ny-serit'), nokta = [...sayfa.querySelectorAll('.ny-noktalar i')], ileri = sayfa.querySelector('[data-ny-ileri]');
   let i = 0;
   const isle = () => { nokta.forEach((x, j) => x.classList.toggle('simdi', j === i)); ileri.textContent = i < n - 1 ? 'Devam' : l[i].eylem?.ad || 'Anladım'; };
