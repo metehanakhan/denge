@@ -3045,3 +3045,14 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Ana ekrana ekleme anlatımı ve kayıt taşıma `js/iphone.js`, hatırlatmaların takvime eklenmesi `js/takvimHatirlat.js` (dosyayı `sw.js` üretir), Apple Sağlık ekranı `js/iphoneSaglik.js` (elle giriş kutuları), kendi barkod okuyucumuz `js/barkodOku.js`, açılış görselleri `icons/acilis/`.
 - Bilgiler, sınırlar ve gerçek iPhone denetim listesi: `docs/IPHONE.md`. Sanal iPhone denemesi: `.github/workflows/iphone.yml` (`tools/iphone` değişince koşar).
 - Sunucu, hesap ve kapalıyken gelen bildirim yok; önerisi belgede. **Denenmedi:** gerçek iPhone, kamerayla barkod.
+
+## Alt bar, Mebran'ın açılışı, keşfet alanları (23 Aralık, dal `claude/alt-bar-mebran-acilis`) (ONAY BEKLİYOR; sonraki sürüm)
+
+- Kullanıcı telefonunda 1.20.2'yi açınca yazdı: sayfa alt barın altından akıyor, Mebran'ın ilk ekranı baştan değişsin, sayfa iki parmakla yakınlaşmasın, Bugün'ün sonundaki üç resim ayrı alan olsun, artı menüsüne Türkiye turu gelsin.
+- Alt bar: ekranın dibine yapışık, dolu zeminli, hareket çubuğunun payı içinde. Yükseklik tek yerde: `css/app.css` `--alt-menu-y`; sayfa alt boşluğu ve Mebran topu bundan hesaplanır.
+- Mebran açılışı: `js/mebraCanli.js` `vakit`, `acilisSozu`, `acilisKutulari` (saf işlevler), çizim `js/mebraEkran.js` `karsilamaCiz`. Su kutusunda su yazının yanındaki bardağa dolar; yazının üstüne hiç gelmez. `karsilamaKartlari` kalktı. Acil ve kriz uyarılarına dokunulmadı.
+- Keşfet alanları: `js/kesif.js`. Resimler kopya değil, `turkiyeCizim.js`, `bahceCizim.js`, `hikayemCizim.js`'ten gelir; o dosyalar değişmedi. Artı menüsündeki düğme de aynı özeti kullanır.
+- Yakınlaştırma üç yerde kapalı: `css/app.css` (`html { touch-action }`), `js/guvenliAlan.js` (yalnız APK), `tools/android_hazirla.py` (MainActivity). Haritanın kendi yakınlaştırması ve telefonun yazı boyutu etkilenmez.
+- Bugün'deki adım kutusu artık yalnız göstergedeki payı yazar ("hedefine +37"); eskiden aynı hareket iki ayrı sayıyla görünüyordu.
+- Kelime bütçesi: keşfet alanları ayrı ölçülür (en çok 12); Bugün'ün geri kalanının sınırı 118, değişmedi.
+- Yeni araçlar: `tools/ust-uste.mjs` (yazı üst üste biniyor mu, çubuğun altında boşluk var mı), `tools/acilis1203-cekim.mjs`. Test: `tests/alt-bar-acilis-tarayici.test.mjs`. Görüntüler: `docs/tasarim/onay/1203-acilis/`. **Denenmedi:** gerçek telefon.
