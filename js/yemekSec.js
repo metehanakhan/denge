@@ -359,7 +359,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
         return;
       }
       if (sekme === 'son') { besinler = s.son.map(besinBul).filter(Boolean); bos = 'Eklediğin yemekler burada görünecek. Aramayı ya da kategorileri kullan.'; }
-      else if (sekme === 'favori') { besinler = s.favori.map(besinBul).filter(Boolean); bos = 'Porsiyon ekranındaki yıldıza dokunarak favori ekle.'; }
+      else if (sekme === 'favori') { besinler = s.favori.map(besinBul).filter(Boolean); bos = 'Yemeğin sayfasındaki yıldıza dokunarak favori ekle.'; }
       else if (sekme === 'sik') { besinler = sikYenenler(s.gunler, tarih).map(besinBul).filter(Boolean); bos = 'Son 30 günde iki kez ve daha çok yediklerin burada görünecek.'; }
       else if (sekme === 'benim') besinler = s.ozel;
       else besinler = FOODS.filter((b) => b.kat === sekme);
@@ -868,20 +868,40 @@ export function hizliCipleri({ k = null, ad = '' } = {}) {
     <button class="cip" data-hazir-ad aria-pressed="${ad === DISARIDA}">${DISARIDA}</button>`;
 }
 
-export function hizliEkleAc({ tarih, ogun = ogunTahmin(), k: k0 = null, ad: ad0 = '' }) {
+// Var olan hızlı kaydı düzeltir: kimliği, saati ve koç notları kalır; öğün değiştiyse yeni öğününe taşınır. Dönen: { yeni, geriAl } ya da null
+export function hizliKaloriDuzelt(kayit, { tarih, ogun, k, ad = '', p = 0, c = 0, f = 0 }) {
+  const kcal = Math.round(k || 0);
+  if (!(kcal > 0 && kcal < 10000)) return null;
+  const eskiOgun = OGUNLER.find((o) => gun(tarih).ogun[o.id].some((x) => x.id === kayit.id))?.id;
+  if (!eskiOgun) return null;
+  const sira = gun(tarih).ogun[eskiOgun].findIndex((x) => x.id === kayit.id), eski = { ...gun(tarih).ogun[eskiOgun][sira] };
+  const yeni = { ...eski, ad: String(ad).trim() || 'Hızlı kalori', k: kcal, p, c, f };
+  const yaz = (x, cikan, giren) => store.guncelle(() => {
+    const o = gun(tarih).ogun;
+    o[cikan] = o[cikan].filter((y) => y.id !== x.id);
+    if (giren === eskiOgun) o[giren].splice(sira, 0, x); else o[giren].push(x);
+  });
+  yaz(yeni, eskiOgun, ogun);
+  return { yeni, geriAl: () => yaz(eski, ogun, eskiOgun) };
+}
+
+// kayit verilirse aynı sayfa o kaydı düzeltir
+export function hizliEkleAc({ tarih, ogun = ogunTahmin(), k: k0 = null, ad: ad0 = '', kayit: eski = null }) {
+  if (eski) { k0 = eski.k; ad0 = eski.ad === 'Hızlı kalori' ? '' : eski.ad; }
+  const makro = (x) => (eski?.[x] ? ` value="${ondalik(eski[x])}"` : '');
   const { sayfa, kapat } = sayfaAc({
-    baslik: 'Hızlı kalori ekle', sinif: 'as as-yemek hk-sayfa',
+    baslik: eski ? 'Kaydı düzelt' : 'Hızlı kalori ekle', sinif: 'as as-yemek hk-sayfa',
     icerik: `
       <div class="cip-sira hizli-kcal" data-hazir role="group" aria-label="Hazır değerler">${hizliCipleri({ k: k0, ad: ad0 })}</div>
       <div class="alan"><label>Kalori</label><div class="girdi-birim"><input class="girdi" inputmode="numeric" data-k placeholder="0" value="${k0 || ''}"><span>kcal</span></div></div>
       <div class="alan"><label>Açıklama (isteğe bağlı)</label><input class="girdi" data-ad placeholder="Ör. düğün yemeği" maxlength="50" value="${esc(ad0)}"></div>
       <div class="form-izgara" style="grid-template-columns:repeat(3,1fr)">
-        <div class="alan"><label>Protein</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-p placeholder="—"><span>g</span></div></div>
-        <div class="alan"><label>Karbonhidrat</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-c placeholder="—"><span>g</span></div></div>
-        <div class="alan"><label>Yağ</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-f placeholder="—"><span>g</span></div></div>
+        <div class="alan"><label>Protein</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-p placeholder="—"${makro('p')}><span>g</span></div></div>
+        <div class="alan"><label>Karbonhidrat</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-c placeholder="—"${makro('c')}><span>g</span></div></div>
+        <div class="alan"><label>Yağ</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" data-f placeholder="—"${makro('f')}><span>g</span></div></div>
       </div>
       <div class="bolumlu ogun-secici" role="group" aria-label="Öğün">${OGUNLER.map((o) => `<button class="cip" data-ogun="${o.id}" aria-pressed="${o.id === ogun}">${o.ad}</button>`).join('')}</div>
-      <div class="eylem-alt"><button class="dugme tam" data-kaydet>${ekleYazisi(ogun)}</button></div>`,
+      <div class="eylem-alt"><button class="dugme tam" data-kaydet>${eski ? 'Kaydet' : ekleYazisi(ogun)}</button></div>`,
   });
   const kGirdi = sayfa.querySelector('[data-k]');
   const adGirdi = sayfa.querySelector('[data-ad]');
@@ -895,7 +915,7 @@ export function hizliEkleAc({ tarih, ogun = ogunTahmin(), k: k0 = null, ad: ad0 
     const o = e.target.closest('[data-ogun]');
     if (o) {
       ogun = o.dataset.ogun; sayfa.querySelectorAll('[data-ogun]').forEach((x) => x.setAttribute('aria-pressed', x === o));
-      sayfa.querySelector('[data-kaydet]').textContent = ekleYazisi(ogun);
+      if (!eski) sayfa.querySelector('[data-kaydet]').textContent = ekleYazisi(ogun);
       return;
     }
     const hk = e.target.closest('[data-hazir-k]');
@@ -908,10 +928,12 @@ export function hizliEkleAc({ tarih, ogun = ogunTahmin(), k: k0 = null, ad: ad0 
     }
     if (!e.target.closest('[data-kaydet]')) return;
     const v = (k) => okuSayi(sayfa.querySelector(`[data-${k}]`).value) || 0;
-    const kayit = hizliKaloriKaydet({ tarih, ogun, k: v('k'), ad: sayfa.querySelector('[data-ad]').value, p: v('p'), c: v('c'), f: v('f') });
+    const giris = { tarih, ogun, k: v('k'), ad: sayfa.querySelector('[data-ad]').value, p: v('p'), c: v('c'), f: v('f') };
+    const duzeltme = eski ? hizliKaloriDuzelt(eski, giris) : null, kayit = eski ? duzeltme?.yeni : hizliKaloriKaydet(giris);
     if (!kayit) { alanHatasi(kGirdi, '1 ile 9.999 arasında bir kalori yaz.'); return; }
     titret(15);
-    bildir(`${ogunYonelme(ogun)} eklendi: ${kayit.ad}, ${sayi(kayit.k)} kcal`, { geriAl: () => kalemleriCikar([kayit.id], tarih) });
+    if (eski) bildir('Güncellendi', { geriAl: duzeltme.geriAl });
+    else bildir(`${ogunYonelme(ogun)} eklendi: ${kayit.ad}, ${sayi(kayit.k)} kcal`, { geriAl: () => kalemleriCikar([kayit.id], tarih) });
     kapat();
   });
   // Hazır çiple gelindiyse klavye açılmaz: öğün ve "Ekle" görünür kalsın

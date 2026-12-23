@@ -10,7 +10,7 @@ import { anlatDugmesi, ikon, esc, sayi, ondalik, iki, okuSayi, sayfaAc, bildir, 
 import { ASISTAN_ADI, adEki, kure, sorDugmesi } from '../mebranGiris.js'; // 118/tema: Asistan bölümü
 import { ozelYemekAc } from '../yemekSec.js';
 import { sofraBos, suAyarAc, yedekAl, yedekDurumu, yedekDosyasiOku, yedektenGeriYukle, tumVerileriSil } from '../sayfalar.js';
-import { programAc, programGunu, PROGRAM_GUN } from '../program.js';
+import { programAc, programGunu, PROGRAM_GUN, bilgiKartiIsaretle } from '../program.js';
 import { soruAc } from '../tur.js';
 import { SOZLUK } from '../content.js';
 import { SAGLIK_SORULARI, saglikSecimleri, doktorNotlari } from './kurulum.js';
@@ -267,17 +267,20 @@ export function render(kok) {
   // 118/tema: arama; başlık ve açıklamada geçen satırlar kalır, boş grup gizlenir. Sonuç yoksa soru asistana gider.
   kok.oninput = (e) => {
     if (!e.target.matches('[data-ds-ara]')) return;
-    const q = e.target.value.trim().toLocaleLowerCase('tr');
+    // "oruc" da "oruç"u bulur
+    const sade = (x) => x.toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, (h) => 'cgiosuaiu'['çğıöşüâîû'.indexOf(h)]);
+    const q = sade(e.target.value.trim());
     let bulunan = 0;
     kok.querySelectorAll('.ds-grup').forEach((g) => {
       let n = 0;
-      g.querySelectorAll('.ds-satir').forEach((r) => { const v = !q || r.textContent.toLocaleLowerCase('tr').includes(q); r.hidden = !v; n += v; });
+      g.querySelectorAll('.ds-satir').forEach((r) => { const v = !q || sade(r.textContent).includes(q); r.hidden = !v; n += v; });
       const ust = g.querySelector('.ds-asistan-ust');
       if (ust) ust.hidden = !!q && !n;
       g.hidden = !n;
       bulunan += n;
     });
-    kok.querySelectorAll('[data-oruc-kart], [data-oruc-kayit], .ds-uyari').forEach((k) => { k.hidden = !!q; });
+    // Satır olmayan iki kart: oruç ve "Tüm verileri sil"
+    kok.querySelectorAll('[data-oruc-kart], [data-oruc-kayit], .ds-uyari').forEach((k) => { const v = !q || sade(k.textContent).includes(q); k.hidden = !v; bulunan += v; });
     const bos = kok.querySelector('[data-ds-ara-bos]');
     bos.hidden = !q || bulunan > 0;
     bos.querySelector('[data-mebran-sor]').dataset.mebranSor = e.target.value.trim().slice(0, 80);
@@ -639,7 +642,7 @@ function kartlarAc() {
     const d = e.target.closest('.konu-kutu');
     if (!d) return;
     e.stopPropagation();
-    hikayeAcId(d.dataset.hikaye, { onBitir: () => { d.classList.add('okundu'); d.setAttribute('aria-label', `${d.innerText.trim()}, okundu`); } });
+    hikayeAcId(d.dataset.hikaye, { onBitir: () => { bilgiKartiIsaretle(d.dataset.hikaye); d.classList.add('okundu'); d.setAttribute('aria-label', `${d.innerText.trim()}, okundu`); } });
   });
 }
 
@@ -783,6 +786,7 @@ async function guncellemeDenetle() {
 // ---------- Hatırlatmalar ----------
 const HT_SIMGE = { tarti: 'kilo', ogle: 'ogun', aksam: 'oruc', haftalik: 'haftalik', olcu: 'olcu', su: 'su' };
 export async function hatirlatmaAc() {
+  if (iphoneWeb()) { (await import('../takvimHatirlat.js')).takvimHatirlatAc(); return; } // iPhone'da Takvim'le; Mebran'dan açılınca da
   const destek = bildirimDestegi();
   const d = destek ? await izinDurumu() : { destek: false };
   const ay = hatirlatmaAyarlari();

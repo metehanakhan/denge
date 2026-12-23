@@ -408,8 +408,11 @@ function kayitPenceresi(tarih, ogun, kayit) {
     baslik: kayit.ad, sinif: 'as as-yemek',
     icerik: `<p class="mk-dev">${sayi(kayit.k)}<small> kcal</small></p>
       <div class="mk-izgara">${[['protein', 'Protein', kayit.p, 4], ['ekmek', 'Karbonhidrat', kayit.c, 4], ['oruc', 'Yağ', kayit.f, 9, 'su']].map(([simge, ad, g, x, glif]) => veriKutu({ simge, glif, ad, deger: ondalik(g || 0), birim: 'g', oran: kayit.k ? (g || 0) * x / kayit.k : 0, sinif: ad === 'Protein' ? 'genis' : '' })).join('')}</div>
+      ${kayit.por === 'hızlı' && !kayit.tahmini ? '<button class="dugme tam" data-duzelt>Düzelt</button>' : ''}
       <button class="dugme tehlike tam" data-sil>${ikon('sil', 'k')} Sil</button>`,
   });
+  // Hızlı kalori kaydı yemek listesinde yok; kendi sayfasında düzeltilir
+  sayfa.querySelector('[data-duzelt]')?.addEventListener('click', async () => { const { hizliEkleAc } = await import('../yemekSec.js'); kapat(); setTimeout(() => hizliEkleAc({ tarih, ogun, kayit }), 240); });
   sayfa.querySelector('[data-sil]').onclick = async () => {
     const { kayitSil } = await import('../yemekSec.js');
     kayitSil(tarih, kayit);
