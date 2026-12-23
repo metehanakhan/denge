@@ -43,3 +43,5 @@
 .iphone .girdi.mini, .iphone .mb-sg-form input, .iphone .kt-sec .girdi { font-size: 16px; }
 /* Uygulamada düğme ve görsele uzun basınca Safari'nin bağlantı önizlemesi çıkmasın */
 .iphone-kurulu a, .iphone-kurulu img { -webkit-touch-callout: none; }
+.ip-kur { padding: 14px 18px 16px; border-radius: var(--r-3); background: rgb(var(--k-metin) / .07); } :root[data-tema="acik"] .ip-kur { background: #FFFFFF; box-shadow: 0 2px 12px rgb(20 40 30 / .09); }
+.ip-kur h3 { margin: 0 0 6px; font-size: 1.125rem; font-weight: 680; } .ip-kur ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; line-height: 1.45; } .ip-kur code { font-size: .8125rem; overflow-wrap: anywhere; user-select: all; }

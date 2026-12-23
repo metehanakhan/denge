@@ -125,7 +125,7 @@ test('uyku: evreler, saat ile telefonun çakışması; biçim hcVeri’ye uyar',
   assert.equal(typeof r.uyku[0].startDate, 'string');
   const s = {};
   assert.equal(hv.uykuBirlestir(s, r.uyku), 2);
-  assert.deepEqual(s.saglikVeri.uyku[0], { t: '2026-12-21', yatis: '23:30', kalkis: '07:00', saat: 7, kaynak: 'hc', kaynakAd: 'Apple Watch', derin: 14, rem: 50 });
+  assert.deepEqual(s.saglikVeri.uyku[0], { t: '2026-12-21', yatis: '23:30', kalkis: '07:00', saat: 7, kaynak: 'hc', kaynakAd: 'Apple Watch', derin: 14, rem: 50, evre: { d: 60, r: 210, h: 150, u: 30, c: 'h150 d60 u30 r210' } });
   assert.equal(s.saglikVeri.uyku[1].yatis, '23:10');
   assert.deepEqual(r.ozet, { gece: 2, gun: 2, ilk: '2026-12-21', son: '2026-12-22' });
 });

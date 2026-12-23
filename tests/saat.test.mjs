@@ -121,18 +121,18 @@ test('egzersiz: aynı antrenmanı iki uygulama yazınca bir kez; aynı uygulaman
   assert.deepEqual(s.gunler[T].hareket.map((x) => x.id).sort(), ['hc-a', 'hc-c']);
 });
 
-test('markalar: her adımın hedefi var, son adım izin; Health Sync ücretsiz denmez; Apple Watch bağlanır gibi gösterilmez', () => {
+test('markalar: her yolun her adımının hedefi var, son adım izin; Health Sync ücretsiz denmez; Apple Watch bağlanır gibi gösterilmez', () => {
   const H = hedefler();
   for (const m of MARKALAR) {
     if (m.id === 'apple') { assert.equal(m.adimlar.length, 0); continue; }
-    assert.equal(m.adimlar.at(-1).izin, true, m.id);
-    for (const a of m.adimlar) if (!a.izin) assert.ok(H.includes(a.hedef) && a.dugme && a.metin.length <= 110, `${m.id}: ${a.baslik}`);
+    for (const l of [m.adimlar, ...(m.yollar || []).filter((y) => y.adimlar).map((y) => y.adimlar)]) { assert.equal(l.at(-1).izin, true, m.id); for (const a of l) if (!a.izin) assert.ok(H.includes(a.hedef) && a.dugme && a.metin.length <= 110, `${m.id}: ${a.baslik}`); }
     for (const [, , h] of m.gelmezse) assert.ok(h === null || H.includes(h), m.id);
     for (const g of m.gelir) assert.ok(TUR_KISA[g], g);
   }
   const hw = JSON.stringify(marka('huawei'));
   assert.match(hw, /deneme/); assert.match(hw, /ücretli/); assert.ok(!/ücretsiz/i.test(hw));
-  assert.match(oku('js/saatEkran.js'), /Apple Watch henüz bağlanmıyor/);
+  // Apple Watch kendiliğinden bağlanır gibi gösterilmez: verinin iPhone'da durduğu ve oradan alındığı yazar
+  assert.match(oku('js/saatEkran.js'), /Verisi iPhone’undaki Apple Sağlık’ta/);
   for (const h of ['hcAyar', 'hcYukle', 'uygulama']) assert.ok(H.includes(h), h);
 });
 

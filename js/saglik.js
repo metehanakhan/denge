@@ -142,7 +142,11 @@ export function kaydet(tur, kayit) {
   });
 }
 export function sil(tur, i) {
-  store.guncelle((s) => { s.saglikVeri?.[tur]?.splice(i, 1); });
+  store.guncelle((s) => {
+    const x = s.saglikVeri?.[tur]?.splice(i, 1)[0];
+    // Saatten gelen kayıt: silindiği tutulur, yoksa sonraki eşitleme geri getirir
+    if (x?.kaynak === 'hc') { s.hc ??= {}; (s.hc.silinen ??= {})[`${tur}-${x.t}${tur === 'tansiyon' ? `-${x.zaman || ''}` : ''}`] = true; }
+  });
 }
 
 // Uyku apnesi (SIRADA 2; STOP-Bang mantığı, tanı değil): boyun ≥ 43 cm (erkek) / ≥ 41 cm (kadın) ve BKİ ≥ 30 ise

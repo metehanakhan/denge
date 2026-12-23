@@ -1327,7 +1327,8 @@ export function adimKaynagi(tarih = anahtar(), s = store.get()) {
     const senk = s.hc?.sonSenk ? new Date(s.hc.sonSenk) : null, fark = senk ? gunFarki(anahtar(senk), tarih) : 0;
     const gunu = fark === 1 ? 'dün ' : fark > 1 ? `${senk.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })} ` : '';
     const saat = senk ? gunu + senk.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : null;
-    const yer = s.saatKur?.yol === 'telefon' ? 'Telefonundan' : s.profil.saat && s.profil.saat !== 'yok' ? 'Saatinden' : 'Health Connect';
+    // Kaynağı bilinen günde yalnız o söylenir: telefonun sayacı "Saatinden" görünüyordu
+    const yer = g.adimYer === 'tel' ? 'Telefonundan' : g.adimYer === 'saat' ? 'Saatinden' : g.adimKaynakAd ? g.adimKaynakAd : s.saatKur?.yol === 'telefon' ? 'Telefonundan' : s.profil.saat && s.profil.saat !== 'yok' ? 'Saatinden' : 'Health Connect';
     return saat && tarih === anahtar() ? `${yer}, ${saat}` : yer;
   }
   return 'Elle girildi';

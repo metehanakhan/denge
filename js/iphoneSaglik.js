@@ -4,14 +4,14 @@
 import { store, anahtar } from './store.js';
 import { hcBirlestir } from './saglikbag.js';
 import * as hv from './hcVeri.js';
-import { KAYNAK, tarihCoz, sayiCoz, evreCoz, geceler, metreye, yuzdeye, egzersizTuru, egzersizTekle, egzersizKimligi } from './appleVeri.js';
-import { sayfaAc, bildir, sayi, ondalikSabit, gecmisOtursun } from './ui.js';
+import { KAYNAK, tarihCoz, sayiCoz, evreCoz, geceler, metreye, yuzdeye, egzersizTuru, egzersizTekle, egzersizKimligi, KESTIRME } from './appleVeri.js';
+import { sayfaAc, bildir, sayi, ondalikSabit } from './ui.js';
 import { stilYukle, adimlar } from './iphone.js';
 
 export { tarihCoz, sayiCoz, evreCoz, geceler };
 
-// Kestirmenin iCloud bağlantısı. Yalnız iPhone'u olan biri üretebilir (docs/IPHONE.md); boşken ayar satırı görünmez.
-export const KESTIRME = { ad: 'Kiloa', url: null };
+export { KESTIRME };
+const KAYNAK_AD = 'Apple Sağlık';
 
 // Kestirme satırı: HARF|başlangıç|bitiş|değer|kaynak
 //   A adım, M mesafe, C aktif enerji, R kat (güne gruplu toplam); H nabız, S solunum, X VO2 max (günün ortalaması)
@@ -78,14 +78,15 @@ export function coz(metin, simdi = new Date()) {
 // veri: coz() ya da appleDosyaOku() çıktısı. Elle girilen kayıt her zaman önceliklidir (hcBirlestir, hcVeri). Döner: değişen kayıt sayısı
 export function aktar(s, veri) {
   const uyku = veri.uyku?.[0]?.startDate ? veri.uyku : geceler(veri.uyku || []); // dosyadan gelen uyku zaten gece gece
-  let n = hcBirlestir(s, veri.adim || [], veri.kilo || []) + hv.uykuBirlestir(s, uyku);
+  const kaynakAd = veri.kaynakAd || KAYNAK_AD; // adım ve gün gün veriler hangi uygulamadan (dosyada Huawei, burada Apple)
+  let n = hcBirlestir(s, (veri.adim || []).map((x) => ({ kaynakAd, ...x })), veri.kilo || []) + hv.uykuBirlestir(s, uyku);
   if (veri.egzersiz?.length) n += hv.egzersizBirlestir(s, veri.egzersiz);
   if (veri.dinlenmeNabiz?.length) n += hv.nabizBirlestir(s, veri.dinlenmeNabiz);
   if (veri.hrv?.length || veri.spo2?.length) n += hv.gostergeBirlestir(s, { hrv: veri.hrv, spo2: veri.spo2 });
   if (veri.yag?.length) n += hv.yagBirlestir(s, veri.yag);
   if (veri.tansiyon?.length) n += hv.tansiyonBirlestir(s, veri.tansiyon);
   for (const [id, ad] of [['kalp', 'nabiz'], ['mesafe', 'mesafe'], ['aktifKalori', 'aktifKalori'], ['kat', 'kat'], ['solunum', 'solunum'], ['vo2', 'vo2']])
-    if (veri[ad]?.length) n += hv.gunlukBirlestir?.(s, id, veri[ad]) || 0;
+    if (veri[ad]?.length) n += hv.gunlukBirlestir(s, id, veri[ad], kaynakAd);
   return n;
 }
 
@@ -96,27 +97,26 @@ export function ornekMetin(bugun = new Date()) { // görüntü ve deneme için
   return m + `K|${g(2, 8)}|${g(2, 8)}|82,4 kg|Sağlık\n`;
 }
 
-const NEDEN = 'Web sürümü Apple Sağlık’ı okuyamıyor. Oradaki sayıyı buraya yazabilirsin.';
-// Kestirme bağlantısı hazır değilken ekran, bütün verilerin elle giriş kutularıdır (js/elleGir.js)
-async function elleAc() {
-  await (await import('./elleGir.js')).elleGirAc({ baslik: 'Apple Sağlık' });
-  [...document.querySelectorAll('[data-eg-merkez]')].at(-1)?.insertAdjacentHTML('beforebegin', `<p class="ip-neden">${NEDEN}</p>`);
-}
+// Kestirmeyi kişi kendisi kuracaksa (bağlantı yokken): yalnız uyku ve adım, gereken en az dokunuş. Tam tarif: docs/IPHONE.md
+const KUR = [
+  ['Yeni kestirme', ['<b>Kestirmeler</b>’de <b>+</b>’ya dokun, adını <b>Kiloa</b> yap']],
+  ['Uyku', ['<b>Sağlık Örneklerini Bul</b>’u ekle. Tür <b>Uyku</b>, süre <b>son 14 gün</b>', '<b>Her Biri ile Yinele</b>’yi ekle', 'İçine <b>Metin</b> koy ve şunu yaz: <code>U|Başlangıç Tarihi|Bitiş Tarihi|Değer|Kaynak</code>', 'Çizgilerin arasına <b>Yineleme Öğesi</b>’ni koyup o ayrıntıyı seç']],
+  ['Adım', ['Aynısını tür <b>Adım</b>, <b>son 30 gün</b>, <b>Grupla: Gün</b> ve <code>A|</code> ile yap']],
+  ['Bitir', ['En alta <b>Metin</b> ekle, iki <b>Yineleme Sonucu</b>’nu alt alta koy', '<b>Panoya Kopyala</b>’yı ekle, bir kez çalıştır ve izin ver']],
+];
 export async function appleSaglikAc({ metin = null } = {}) {
   await stilYukle();
-  if (!KESTIRME.url && !metin) { await elleAc(); return; }
   const { sayfa, kapat } = sayfaAc({ baslik: 'Apple Sağlık', sinif: 'ip-sayfa', icerik: '<div class="yigin" data-ip-ic></div>' });
   const ic = sayfa.querySelector('[data-ip-ic]');
   let veri = null;
-  // Web'den Apple Sağlık okunamaz: elle giriş önde, kestirmeyle yapıştırma (bağlantısı hazırsa) ikinci yol
+  const getir = `<a class="dugme ikincil-d tam" href="shortcuts://run-shortcut?name=${encodeURIComponent(KESTIRME.ad)}">Verimi getir</a>
+      <button class="dugme tam" data-ip-yapistir>Yapıştır</button>`;
   const giris = () => {
-    ic.innerHTML = `<p class="ip-neden">${NEDEN}</p>
-      <button class="dugme tam" data-ip-elle>Elle gir</button>
-      <p class="bolum-baslik">Kestirmeyle toplu al</p>
-      ${adimlar([['ekle', '<b>Kiloa kestirmesini</b> bir kez ekle'], ['onay', 'Verini getir, sorunca <b>Her Zaman İzin Ver</b>’e dokun'], ['kopya', 'Kiloa’ya dön ve yapıştır']])}
-      <a class="dugme ikincil-d tam" href="${KESTIRME.url}" target="_blank" rel="noopener">Kestirmeyi ekle</a>
-      <a class="dugme ikincil-d tam" href="shortcuts://run-shortcut?name=${encodeURIComponent(KESTIRME.ad)}">Verimi getir</a>
-      <button class="dugme ikincil-d tam" data-ip-yapistir>Yapıştır</button>`;
+    ic.innerHTML = KESTIRME.url ? `${adimlar([['ekle', '<b>Kiloa kestirmesini</b> bir kez ekle'], ['onay', 'Verini getir, sorunca <b>Her Zaman İzin Ver</b>’e dokun'], ['kopya', 'Kiloa’ya dön ve yapıştır']])}
+      <a class="dugme ikincil-d tam" href="${KESTIRME.url}" target="_blank" rel="noopener">Kestirmeyi ekle</a>${getir}`
+      : `<p class="ip-neden">Kestirmeyi bir kez kurarsın, sonra her gün iki dokunuş yeter.</p>
+      ${KUR.map(([ad, l]) => `<section class="ip-kur"><h3>${ad}</h3><ol>${l.map((x) => `<li>${x}</li>`).join('')}</ol></section>`).join('')}
+      <a class="dugme ikincil-d tam" href="shortcuts://create-shortcut">Kestirmeler’i aç</a>${getir}`;
   };
   const goster = (m) => {
     const v = coz(m), g = geceler(v.uyku);
@@ -132,7 +132,6 @@ export async function appleSaglikAc({ metin = null } = {}) {
   };
   if (metin) goster(metin); else giris();
   sayfa.addEventListener('click', async (e) => {
-    if (e.target.closest('[data-ip-elle]')) { kapat(); await gecmisOtursun(); elleAc(); return; }
     if (e.target.closest('[data-ip-yapistir]')) { const m = await navigator.clipboard.readText().catch(() => null); if (m == null) bildir('Yapıştırma izni verilmedi'); else goster(m); }
     if (e.target.closest('[data-ip-aktar]') && veri) { let n = 0; store.guncelle((s) => { n = aktar(s, veri); }); kapat(); bildir(n ? 'Sağlık verin eklendi' : 'Yeni veri yok, hepsi güncel'); }
   });

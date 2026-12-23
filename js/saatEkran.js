@@ -1,17 +1,25 @@
 // "Saatini bağla" (22 Aralık, kullanıcı: "Saat bağlama adımlarını anlatmak, gerekli izinleri ve yönlendirmeleri sağlamak
 // lazım"): saatini seç → adımlar → izin → canlı kontrol. İzin verilmezse, Health Connect yoksa ya da eskiyse ve veri
-// gelmezse ne yapılacağı aynı sayfadadır. "Saatim yok" telefonun kendi adımına götürür. Veri: js/saatMarka.js.
+// gelmezse ne yapılacağı aynı sayfadadır. "Saatim yok" telefonun kendi adımına götürür. Veri: js/saatMarka.js; tür tür
+// durum (saatten mi telefondan mı, ne eksik): js/saatDurum.js; resimli "Nasıl yapılır?": js/nasilYap.js.
 import { store, anahtar, gunFarki } from './store.js';
 import { sayfaAc, ikon, esc, bildir, tarihYaz } from './ui.js';
 import { simgeKutusu, simgeGlif } from './simgeler.js';
 import { tikSvg } from './kocKarti.js';
 import { adimHedefi } from './calc.js';
 import { saatCiz, kadranVerisi } from './saatCizim.js';
-import { MARKALAR, marka, TUR_KISA, TUR_SIMGE, sonDegerler } from './saatMarka.js';
-import { HC_OKU, hcDestek, hcBagli, hcBaglan, hcSenkron, hcIzinBak } from './saglikbag.js';
+import { MARKALAR, marka, markaYolu, TUR_KISA, TUR_SIMGE } from './saatMarka.js';
+import { saatDurum, SIRA } from './saatDurum.js';
+import { HC_OKU, turAcik, hcDestek, hcBagli, hcBaglan, hcSenkron, hcIzinBak } from './saglikbag.js';
 import { telDestek, telBaslat, telSenkron, telSdk } from './telefonAdim.js';
 import { yonlendir, yukluMu } from './yonlendir.js';
+import { KESTIRME } from './appleVeri.js';
 
+// Stil ayrı dosyada (css/saglik.css): Sağlık, Uyku ve anlatım ekranlarıyla ortak, ilk açılışta yüklenir
+export function stil() {
+  if (document.querySelector('link[data-saglik]')) return;
+  const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href: 'css/saglik.css' }); l.dataset.saglik = ''; document.head.append(l);
+}
 const kur = (yeni) => store.guncelle((s) => { s.saatKur = { ...(s.saatKur || {}), ...yeni }; });
 export const gunYaz = (t) => { const f = gunFarki(t, anahtar()); return f === 0 ? 'bugün' : f === 1 ? 'dün' : tarihYaz(t, true); };
 
@@ -27,23 +35,30 @@ const secHtml = () => `
   <button class="sb-telefon" data-telefon>${saatCiz(null, { boy: 92, telefon: true })}<span class="esnek"><b>Saatim yok</b><span>Adımımı telefonum saysın</span></span>${ikon('sag', 'k')}</button>
   <button class="metin-dugme sb-ayrinti" data-hc-ac>Bağlantı ayarları</button>`;
 
+const nasilDugmesi = (m) => `<button type="button" class="sb-nasil" data-nasil>${ikon('bilgi', 'k')} Nasıl yapılır?</button>`;
+// Doğrudan yol olmadıysa: öteki yollar, her biri kendi bedeliyle
+const YOL_SIMGE = { dogrudan: 'saglikUyg', healthsync: 'esitle', dosya: 'yedek', kestirme: 'hiz', telefon: 'telefon', elle: 'el' };
+const yolHtml = (baslik, alt, yollar, m) => `<h3 class="sb-soru">${esc(baslik)}</h3>${alt ? `<p class="sb-not sol">${esc(alt)}</p>` : ''}
+  <div class="sb-yollar">${yollar.map((y) => `<button type="button" data-yol="${y.id}">${simgeKutusu(YOL_SIMGE[y.id], 44)}<span class="esnek"><b>${esc(y.ad)}</b><span>${esc(y.alt)}</span></span>${ikon('sag', 'k')}</button>`).join('')}</div>
+  <div class="sb-dip">${m?.id === 'apple' ? nasilDugmesi(m) : m?.adimlar.length ? '<button class="metin-dugme sb-ayrinti" data-geri>Adımlara dön</button>' : ''}<button class="metin-dugme sb-ayrinti" data-degistir>Başka saat seç</button></div>`;
+
 const adimHtml = (m, n, yuklu) => `${zincir(m, n)}
   <div class="sb-adimlar">${m.adimlar.map((a, i) => {
     if (i < n) return `<button class="sb-adim bitti" data-adima="${i}"><i>${tikSvg}</i><b>${esc(a.baslik)}</b></button>`;
     if (i > n) return `<div class="sb-adim bekler"><i>${i + 1}</i><b>${esc(a.baslik)}</b></div>`;
     if (a.izin) return `<div class="sb-adim simdi"><i>${i + 1}</i><b>${esc(a.baslik)}</b>${izinHtml()}</div>`;
     return `<div class="sb-adim simdi"><i>${i + 1}</i><b>${esc(a.baslik)}</b><p>${esc(a.metin)}</p>${a.not ? `<p class="kucuk">${esc(a.not)}</p>` : ''}
-      <div class="sb-eylem"><button class="dugme ikincil-d" data-git="${a.hedef}">${yuklu === false ? 'Play Store’da aç' : esc(a.dugme)}</button><button class="dugme" data-tamam>Tamam</button></div></div>`;
+      <div class="sb-eylem"><button class="dugme ikincil-d" data-git="${a.hedef}">${yuklu === false ? 'Play Store’da aç' : esc(a.dugme)}</button><button class="dugme" data-tamam>Tamam</button></div>${a.yoksa ? `<button type="button" class="sb-yoksa" data-yollar>${esc(a.yoksa)}${ikon('sag', 'k')}</button>` : ''}</div>`;
   }).join('')}</div>
-  <button class="metin-dugme sb-ayrinti" data-degistir>Başka saat seç</button>`;
+  <div class="sb-dip">${nasilDugmesi(m)}<button class="metin-dugme sb-ayrinti" data-degistir>Başka saat seç</button></div>`;
 
 // Neyin neden okunduğu tür tür; istenmeyen kapatılır. Yazma izni istenmez (Bağlantı ayarları'nda açılır).
 const izinHtml = () => `<p>Yalnız bunları okur. Veriler telefonunda kalır.</p>
-  <div class="sb-turler">${['adim', 'uyku', 'egzersiz', 'nabiz', 'hrv', 'spo2', 'kilo', 'yag', 'tansiyon'].map((id) => HC_OKU.find((x) => x.id === id)).map((x) => `<label>${simgeKutusu(TUR_SIMGE[x.id], 32)}<span class="esnek"><b>${esc(x.ad)}</b><span>${TUR_KISA[x.id]}</span></span><span class="anahtar-dugme"><input type="checkbox" data-iste="${x.id}" checked><span></span></span></label>`).join('')}</div>
+  <div class="sb-turler">${SIRA.map((id) => HC_OKU.find((x) => x.id === id)).map((x) => `<label>${simgeKutusu(TUR_SIMGE[x.id], 32)}<span class="esnek"><b>${esc(x.ad)}</b><span>${TUR_KISA[x.id]}</span></span><span class="anahtar-dugme"><input type="checkbox" data-iste="${x.id}" checked><span></span></span></label>`).join('')}</div>
   <button class="dugme tam" data-izin>İzin ver</button>`;
 
 const SORUN = {
-  apk: { baslik: 'Telefon uygulaması gerekir', metin: 'Saat verisi yalnız Kiloa’nın Android uygulamasına gelir. Bu sürümde adımı elle yazabilirsin.', dugmeler: [['Elle gir', 'data-elle-gir']] },
+  apk: { baslik: 'Telefon uygulaması gerekir', metin: 'Saat verisi kendiliğinden yalnız Kiloa’nın Android uygulamasına gelir. Burada elle yazabilirsin.', dugmeler: [['Elle gir', 'data-elle-gir']] },
   yok: { baslik: 'Health Connect kurulu değil', metin: 'Saat verisini telefonda o tutar. Play Store’dan kur, sonra buraya dön.', dugmeler: [['Play Store’da aç', 'data-git="hcYukle"'], ['Kurdum', 'data-izin']] },
   guncelle: { baslik: 'Health Connect eski', metin: 'Play Store’dan güncelle, sonra buraya dön.', dugmeler: [['Play Store’da aç', 'data-git="hcYukle"'], ['Güncelledim', 'data-izin']] },
   red: { baslik: 'İzin verilmedi', metin: 'Sorun değil, elle yazmaya devam edebilirsin. Fikrin değişirse izin penceresinde en az Adım’ı aç.', dugmeler: [['Yeniden sor', 'data-izin'], ['Elle gir', 'data-elle-gir']] },
@@ -56,41 +71,65 @@ const sorunHtml = (k) => { const x = SORUN[k]; return `<div class="sb-sorun">${s
   ${x.dugmeler.map(([ad, attr], i) => `<button class="dugme tam${i ? ' hayalet' : ''}" ${attr}>${ad}</button>`).join('')}</div>
   ${k === 'apk' ? '' : '<button class="metin-dugme sb-ayrinti" data-degistir>Başka saat seç</button>'}`; };
 
-const appleHtml = () => `<div class="sb-sorun">${simgeKutusu('saat', 64)}<h3>Apple Watch henüz bağlanmıyor</h3>
-  <p>Apple Watch yalnız iPhone ile çalışır, verisi Apple Sağlık’ta durur. Kiloa’nın iPhone uygulaması olmadığı için oradan okuyamıyor.</p>
-  <button class="dugme tam" data-telefon>Adımı bu telefon saysın</button>
-  <button type="button" class="dugme hayalet tam" data-elle-gir>Elle gir</button></div>
-  <button class="metin-dugme sb-ayrinti" data-degistir>Başka saat seç</button>`;
+// Apple Watch: verisi iPhone'daki Apple Sağlık'ta. Web sayfası orayı okuyamaz; üç yol var, üçü de iPhone'un içinde biter.
+const appleYollar = () => [
+  ...(KESTIRME.url ? [{ id: 'kestirme', ad: 'Tek dokunuşla al', alt: 'Kiloa kestirmesini bir kez ekle, sonra her gün iki dokunuş.' }] : []),
+  { id: 'dosya', ad: 'Apple Sağlık dosyasını al', alt: 'Uyku, nabız, adım, egzersiz; geçmişinle birlikte.' },
+  ...(KESTIRME.url ? [] : [{ id: 'kestirme', ad: 'Kestirme kur', alt: 'Bir kez kurması uğraştırır, sonra her gün iki dokunuş.' }]),
+  ...(hcDestek() || telDestek() ? [{ id: 'telefon', ad: 'Adımı bu telefon saysın', alt: 'Android telefonun kendi sayacı.' }] : []),
+  { id: 'elle', ad: 'Elle gir', alt: 'Uykunu ve adımını yazarsın.' },
+];
+const webYollar = (m) => [...(m.yollar || []).filter((y) => y.id === 'dosya'), { id: 'elle', ad: 'Elle gir', alt: 'Uykunu, adımını ve nabzını yazarsın.' }];
 
-/** Bağlandıktan sonra: kadranda gerçek veri, tür tür ne geldi; hiçbiri gelmediyse sıradaki iş */
+const HAL = { telefon: 'telefonunun sayacı', gelmedi: 'gelmiyor', izin: 'izin yok', hata: 'okunamadı' };
+const neZaman = (x) => (x.gece && gunYaz(x.t) === 'bugün' ? 'bu gece' : gunYaz(x.t));
+/** Bağlandıktan sonra: kadranda gerçek veri; tür tür ne geldi, nereden, ne zaman; gelmeyen de adıyla durur */
 export function canliHtml(s, m) {
-  const d = sonDegerler(s), telefon = s.saatKur?.yol === 'telefon';
-  const izinli = HC_OKU.filter((x) => s.hc?.oku?.[x.id] !== false && (!s.hc?.izin?.length || [].concat(x.tur).every((t) => s.hc.izin.includes(t))));
-  const beklenen = telefon ? HC_OKU.filter((x) => x.id === 'adim') : izinli.filter((x) => d[x.id] || (m?.gelir || ['adim']).includes(x.id));
-  const gelen = beklenen.filter((x) => d[x.id]);
-  return { gelen: gelen.length, html: `<div class="sb-canli">${saatCiz(kadranVerisi(s, anahtar(), adimHedefi().hedef), { boy: 190, telefon })}
-      <h3>${gelen.length ? 'Veriler geliyor' : 'Bağlandı, ilk veri bekleniyor'}</h3></div>
-    <div class="sb-gelen">${beklenen.map((x) => `<div class="${d[x.id] ? 'var' : ''}">${simgeKutusu(TUR_SIMGE[x.id], 32)}<span class="esnek"><b>${esc(x.ad)}</b><span>${d[x.id] ? `${d[x.id].ne ? `${esc(d[x.id].ne)}, ` : ''}${d[x.id].gece && gunYaz(d[x.id].t) === 'bugün' ? 'bu gece' : gunYaz(d[x.id].t)}` : 'bekleniyor'}</span></span>${d[x.id] ? `<b class="sb-deger">${esc(d[x.id].deger)}</b>` : ''}</div>`).join('')}</div>` };
+  const o = saatDurum(s, m), telefon = o.tur === 'telefon';
+  const goster = o.liste.filter((x) => ['geliyor', 'telefon', 'durdu'].includes(x.hal) || (x.beklenen && x.hal !== 'kapali'));
+  const alt = (x) => (x.hal === 'geliyor' ? [x.ne && esc(x.ne), neZaman(x)].filter(Boolean).join(', ') : x.hal === 'durdu' ? `son kayıt ${neZaman(x)}` : HAL[x.hal]);
+  const ek = o.izinsiz.filter((x) => !x.beklenen).length;
+  return { gelen: o.gelen.length + (o.liste.some((x) => x.hal === 'telefon') ? 1 : 0), durum: o, html: `<div class="sb-canli" data-hal="${o.tur}">${saatCiz(kadranVerisi(s, anahtar(), adimHedefi().hedef), { boy: 168, telefon: telefon || o.tur === 'saatYok' })}
+      <h3>${esc(o.baslik)}</h3>${o.alt ? `<p>${esc(o.alt)}</p>` : ''}</div>
+    ${o.is === 'izin' ? `<button type="button" class="dugme tam" data-eksik-izin>${o.eksik.length || o.tur === 'bos' ? 'İzin ver' : `${ek} veri için daha izin ver`}</button>` : o.is === 'rehber' && m ? `<button type="button" class="dugme tam" data-nasil>Nasıl yapılır?</button>` : ''}
+    <div class="sb-gelen">${goster.map((x) => `<div class="${x.hal === 'geliyor' ? 'var' : x.hal}">${simgeKutusu(TUR_SIMGE[x.id], 32)}<span class="esnek"><b>${esc(x.ad)}</b><span>${alt(x)}</span></span>${x.deger ? `<b class="sb-deger">${esc(x.deger)}</b>` : ''}${x.deger && x.kaynakAd ? `<span class="sb-kaynak">${esc(x.kaynakAd)}</span>` : ''}</div>`).join('')}</div>` };
 }
 const canliSayfa = (s, m, sdk) => {
-  const { gelen, html } = canliHtml(s, m), telefon = s.saatKur?.yol === 'telefon';
-  const yardim = gelen ? [] : telefon ? [] : m?.gelmezse || [];
+  const { gelen, html, durum } = canliHtml(s, m), telefon = durum.tur === 'telefon';
+  const yardim = telefon || durum.tur === 'tam' || durum.is === 'izin' ? [] : m?.gelmezse || [];
   return `${html}
     ${telefon && !gelen ? `<p class="sb-not">Telefon adımı bu andan başlayarak sayar. Biraz yürü, sonra yeniden bak.</p>${!s.telAdim?.acik && telDestek() && sdk ? '<button class="dugme tam hayalet" data-tel-sayac>Gelmezse telefonun sayacını kullan</button>' : ''}` : ''}
-    ${yardim.length ? `<div class="sb-yardim">${yardim.map(([b, t, h]) => `<div><b>${esc(b)}</b><p>${esc(t)}</p>${h ? `<button class="dugme kucuk-d ikincil-d" data-git="${h}">Aç</button>` : ''}</div>`).join('')}</div><button type="button" class="dugme ikincil-d tam" data-elle-gir>Elle gir</button>` : ''}
+    ${yardim.length ? `<div class="sb-yardim">${yardim.map(([b, t, h]) => `<div><b>${esc(b)}</b><p>${esc(t)}</p>${h ? `<button class="dugme kucuk-d ikincil-d" data-git="${h}">Aç</button>` : ''}</div>`).join('')}</div>` : ''}
+    ${telefon || durum.tur === 'tam' ? '' : `<button type="button" class="dugme ikincil-d tam" data-yollar>${m?.yollar ? 'Başka yoldan al' : 'Elle gir'}</button>`}
     <div class="ikili-eylem"><button class="dugme hayalet" data-yeniden>${ikon('yenile', 'k')} Yeniden bak</button><button class="dugme" data-kapat>Bitti</button></div>`;
 };
 
-export function saatBaglaAc({ secili = null, sec = false } = {}) {
+export function saatBaglaAc({ secili = null, sec = false, nasil: ilkAnlatim = false } = {}) {
+  stil();
   const s0 = store.get();
-  const ilk = marka(secili || s0.saatKur?.marka || (s0.profil.saat !== 'yok' ? s0.profil.saat : null));
+  const ilk = markaYolu(marka(secili || s0.saatKur?.marka || (s0.profil.saat !== 'yok' ? s0.profil.saat : null)), s0.saatKur?.yolId);
   const d = { ekran: ilk ? (ilk.id === 'apple' ? 'apple' : 'adim') : 'sec', m: ilk, n: ilk && s0.saatKur?.marka === ilk.id ? Math.min(s0.saatKur.adim || 0, Math.max(0, ilk.adimlar.length - 1)) : 0, sorun: null, yuklu: null, sdk: 0, mesgul: false };
-  if (sec) d.ekran = 'sec'; else if (hcBagli() || s0.telAdim?.acik) d.ekran = 'canli';
+  if (sec) d.ekran = 'sec'; else if (hcBagli() || s0.telAdim?.acik) d.ekran = 'canli'; else if (ilk && ilk.id !== 'apple' && !hcDestek()) d.ekran = 'web';
   const { sayfa } = sayfaAc({ baslik: 'Saatini bağla', sinif: 'tam-boy as as-hc as-saat', icerik: '<div class="yigin" data-sb aria-live="polite"></div>', onKapat: () => { document.removeEventListener('visibilitychange', donus); } });
   const kok = sayfa.querySelector('[data-sb]');
   const ciz = () => {
-    kok.innerHTML = d.ekran === 'sec' ? secHtml() : d.ekran === 'apple' ? appleHtml() : d.ekran === 'sorun' ? sorunHtml(d.sorun) : d.ekran === 'canli' ? canliSayfa(store.get(), d.m, d.sdk) : adimHtml(d.m, d.n, d.yuklu);
+    kok.innerHTML = d.ekran === 'sec' ? secHtml() : d.ekran === 'apple' ? yolHtml('Apple Watch’unu bağla', 'Verisi iPhone’undaki Apple Sağlık’ta. Kiloa’ya oradan alınır.', appleYollar(), d.m) : d.ekran === 'yollar' ? yolHtml('Başka yoldan al', '', d.m?.yollar || [], d.m) : d.ekran === 'web' ? yolHtml(`${d.m.ad} verini buraya al`, 'Kendiliğinden gelmesi için Kiloa’nın Android uygulaması gerekir.', webYollar(d.m), { ...d.m, adimlar: [] }) : d.ekran === 'sorun' ? sorunHtml(d.sorun) : d.ekran === 'canli' ? canliSayfa(store.get(), d.m, d.sdk) : adimHtml(d.m, d.n, d.yuklu);
     kok.querySelector('.sb-adim.simdi')?.scrollIntoView?.({ block: 'nearest' });
+  };
+  // Resimli anlatım: o saat ilk seçildiğinde bir kez kendiliğinden, sonra yalnız "Nasıl yapılır?" ile
+  const nasil = (kendiliginden = false) => {
+    if (!d.m || (kendiliginden && store.get().saatKur?.nasil?.[d.m.id])) return;
+    kur({ nasil: { ...(store.get().saatKur?.nasil || {}), [d.m.id]: true } });
+    import('./nasilYap.js').then((m) => m.nasilAc(d.m, { yolSec: (id) => yolAc(id) }));
+  };
+  const yolAc = (id) => {
+    if (id === 'elle') return import('./elleGir.js').then((m) => m.elleGirAc());
+    if (id === 'telefon') return is(null, () => telefonYolu());
+    if (id === 'dosya') return import('./dosyaAl.js').then((m) => m.dosyaAlAc(d.m?.id === 'apple' ? 'apple' : 'huawei'));
+    if (id === 'kestirme') return import('./iphoneSaglik.js').then((m) => m.appleSaglikAc());
+    d.m = markaYolu(marka(d.m.id), id); d.n = 0;
+    kur({ yolId: id, adim: 0, yol: 'saat' });
+    return git('adim');
   };
   const git = (ekran, ek = {}) => {
     Object.assign(d, { ekran, yuklu: null }, ek); ciz(); sayfa.querySelector('.sayfa-govde').scrollTop = 0;
@@ -135,12 +174,18 @@ export function saatBaglaAc({ secili = null, sec = false } = {}) {
     let b;
     if ((b = el('[data-marka]'))) {
       const m = marka(b.dataset.marka);
-      store.guncelle((s) => { s.profil.saat = m.id; s.saatKur = { marka: m.id, adim: 0, yol: 'saat' }; });
+      store.guncelle((s) => { s.profil.saat = m.id; s.saatKur = { marka: m.id, adim: 0, yol: 'saat', ...(s.saatKur?.nasil ? { nasil: s.saatKur.nasil } : {}) }; });
       d.m = m; d.n = 0;
-      git(m.id === 'apple' ? 'apple' : hcDestek() ? 'adim' : 'sorun', { sorun: 'apk' });
+      git(m.id === 'apple' ? 'apple' : hcDestek() ? 'adim' : 'web');
+      if (m.id === 'apple' || hcDestek()) nasil(true);
     } else if ((b = el('[data-telefon]'))) is(b, () => telefonYolu());
     else if ((b = el('[data-tel-sayac]'))) is(b, () => telefonYolu(true));
     else if (el('[data-degistir]')) git('sec');
+    else if (el('[data-nasil]')) nasil();
+    else if (el('[data-yollar]')) { if (d.m?.yollar) git('yollar'); else yolAc('elle'); }
+    else if ((b = el('[data-yol]'))) yolAc(b.dataset.yol);
+    else if (el('[data-geri]')) git('adim');
+    else if ((b = el('[data-eksik-izin]'))) is(b, async () => { const s = store.get(); d.iste = HC_OKU.filter((x) => turAcik(s, 'oku', x.id)).map((x) => x.id); const y = s.hc?.yaz; await izinAl(); if (y) store.guncelle((z) => { if (z.hc) z.hc.yaz = y; }); });
     else if ((b = el('[data-adima]'))) { d.n = +b.dataset.adima; kur({ adim: d.n }); git('adim'); }
     else if (el('[data-tamam]')) { d.n = Math.min(d.n + 1, d.m.adimlar.length - 1); kur({ adim: d.n }); git('adim'); }
     else if ((b = el('[data-git]'))) yonlendir(b.dataset.git);
@@ -155,6 +200,7 @@ export function saatBaglaAc({ secili = null, sec = false } = {}) {
     else if (el('[data-hc-ac]')) import('./hcEkran.js').then((m) => m.hcAc());
   });
   // Web: saat verisi yok; seçim yine görünür, seçince ne gerektiği yazar
-  if (d.ekran === 'adim' && !hcDestek()) git('sorun', { sorun: 'apk' }); else git(d.ekran);
+  git(d.ekran);
+  if (ilkAnlatim && d.ekran !== 'canli') nasil(true);
   return { sayfa };
 }

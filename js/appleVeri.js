@@ -50,7 +50,8 @@ export function geceler(parcalar) {
     const bas = Math.min(...e.uyku.map((x) => x.bas)), son = Math.max(...e.uyku.map((x) => x.son)), t = gunAnahtari(new Date(son));
     if (gun[t] && gun[t].dk >= e.dk) continue;
     const ev = (ad) => birlesim(e.uyku.filter((x) => x.evre === ad));
-    gun[t] = { t, dk: e.dk, startDate: new Date(bas), endDate: new Date(son), sourceName: e.k[0].kaynak, stages: [{ stage: 'awake', durationMinutes: (son - bas) / 60000 - e.dk }, ...(e.evreli ? [{ stage: 'deep', durationMinutes: ev('derin') }, { stage: 'rem', durationMinutes: ev('rem') }] : [])] };
+    gun[t] = { t, dk: e.dk, startDate: new Date(bas), endDate: new Date(son), sourceName: e.k[0].kaynak, stages: [{ stage: 'awake', durationMinutes: (son - bas) / 60000 - e.dk }, ...(e.evreli ? [{ stage: 'deep', durationMinutes: ev('derin') }, { stage: 'rem', durationMinutes: ev('rem') }] : [])],
+      ...(e.evreli ? { evreler: e.k.filter((x) => ['hafif', 'uyku', 'derin', 'rem', 'uyanik'].includes(x.evre) && x.son > bas && x.bas < son).map((x) => ({ startDate: new Date(x.bas), endDate: new Date(x.son), stage: { derin: 'deep', rem: 'rem', uyanik: 'awake' }[x.evre] || 'light' })) } : {}) };
   }
   return Object.values(gun).sort((a, b) => a.t.localeCompare(b.t));
 }
@@ -79,3 +80,7 @@ export function egzersizTekle(l) {
   return alinan.sort((a, b) => an(a)[0] - an(b)[0]);
 }
 export const egzersizKimligi = (basMs) => 'apple-' + Math.round(basMs / 1000); // dosya ile kestirme aynı antrenmanı iki kez yazmasın
+
+// "Kiloa" kestirmesinin iCloud bağlantısı. Yalnız iPhone'u olan biri üretebilir (docs/IPHONE.md); yazılınca Apple Watch kartında
+// "Tek dokunuşla al" başa geçer, boşken kişi kestirmeyi kendisi kurar.
+export const KESTIRME = { ad: 'Kiloa', url: null };

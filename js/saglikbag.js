@@ -23,6 +23,13 @@ export const HC_OKU = [
   { id: 'spo2', tur: 'oxygenSaturation', surum: 8, ad: 'Oksijen doygunluğu', neden: 'Gece ortalaması; birkaç gece üst üste düşükse doktora danışman için not.' },
   { id: 'yag', tur: 'bodyFat', surum: 8, ad: 'Vücut yağı (tartı)', neden: 'Akıllı tartın ölçüyorsa, mezura yüzdesinden ayrı bir seri olarak.' },
   { id: 'tansiyon', tur: 'bloodPressure', surum: 8, ad: 'Tansiyon', neden: 'Saat ya da cihaz ölçüyorsa Sağlık > Tansiyon\'a eklensin.' },
+  // yeni: 24 Aralık. Eskiden bağlanmış kişide izin verilmemiştir; saat sayfası "Yeni veriler için izin ver" düğmesiyle ister.
+  { id: 'kalp', tur: 'heartRate', surum: 8, ad: 'Nabız', yeni: true, neden: 'Gün içindeki en düşük, ortalama ve en yüksek nabzın Sağlık ekranında görünsün.' },
+  { id: 'mesafe', tur: 'distance', surum: 8, ad: 'Mesafe', yeni: true, neden: 'Saatinin ölçtüğü günlük yol.' },
+  { id: 'aktifKalori', tur: 'calories', surum: 8, ad: 'Hareket kalorisi', yeni: true, neden: 'Yalnız gösterilir, günlük kalori hedefine eklenmez.' },
+  { id: 'kat', tur: 'flightsClimbed', surum: 8, ad: 'Çıkılan kat', yeni: true, neden: 'Merdivende geçen emeğin görünsün.' },
+  { id: 'solunum', tur: 'respiratoryRate', surum: 8, ad: 'Solunum', yeni: true, neden: 'Uykudaki solunum sayın, yalnız gösterge.' },
+  { id: 'vo2', tur: 'vo2Max', surum: 8, ad: 'Kondisyon (VO₂ max)', yeni: true, neden: 'Saatinin kondisyon tahmini.' },
 ];
 export const HC_YAZ = [
   { id: 'kilo', tur: 'weight', surum: 7, ad: 'Kilo', neden: 'Kiloa\'da girdiğin tartı diğer uygulamalarda da görünsün.' },
@@ -50,7 +57,10 @@ export function hcSurum() {
   surumSoz ??= sureli(h.getPluginVersion(), 5000, 'sürüm').then((x) => parseInt(String(x?.version || '7'), 10) || 7).catch(() => 7);
   return surumSoz;
 }
-const acik = (s, yon, id) => s.hc?.[yon]?.[id] !== false; // kullanıcı türü kapatmadıysa açık
+// Kullanıcı türü kapatmadıysa açık. Sonradan eklenen türler, kişi yalnız adımı seçtiyse (telefonum saysın) kendiliğinden açılmaz.
+const YENI = new Set(HC_OKU.filter((x) => x.yeni).map((x) => x.id));
+export const turAcik = (s, yon, id) => { const o = s.hc?.[yon]; return o?.[id] ?? (yon === 'oku' && YENI.has(id) && o ? o.nabiz !== false || o.uyku !== false : true); };
+const acik = turAcik;
 export async function hcTurleri(s = store.get()) {
   const v = await hcSurum();
   const oku = HC_OKU.filter((x) => x.surum <= v && acik(s, 'oku', x.id));
@@ -165,7 +175,7 @@ export function adimBosNotu(s, destek = hcDestek()) {
 // Saf birleştirme (adım ve kilo): adimlar [{ t, deger }], kilolar [{ t, kg, zaman, kaynakAd? }]
 export function hcBirlestir(s, adimlar, kilolar) {
   let degisen = 0;
-  for (const { t, deger } of adimlar) {
+  for (const { t, deger, kaynakAd, yer, kaynaklar, saatlik } of adimlar) {
     const adim = Math.round(deger);
     if (!(adim > 0)) continue;
     const g = (s.gunler[t] ??= { ogun: { kahvalti: [], ogle: [], aksam: [], ara: [] }, su: 0, hareket: [], adim: 0 });
@@ -175,6 +185,9 @@ export function hcBirlestir(s, adimlar, kilolar) {
       g.adim = adim;
       g.adimKaynak = 'hc';
       delete g.adimHc;
+      // Hangi uygulama, saat mi telefon mu: ekranda açıkça yazılır (bilinmiyorsa eskisi kalır)
+      if (kaynakAd) { g.adimKaynakAd = kaynakAd; if (yer) g.adimYer = yer; else delete g.adimYer; if (kaynaklar?.length > 1) g.adimKaynaklar = kaynaklar.slice(0, 4); else delete g.adimKaynaklar; }
+      if (saatlik) g.adimSaatlik = saatlik;
     } else if (g.adimHc !== adim) {
       // Elle girilmiş gün (118/adim kök neden 5): elle girilen geçerli kalır, ama Health Connect'in sayısı yanında
       // tutulur. Eskiden hiç görünmüyordu; sabah elle yazılan sayı akşama dek "eşitleme çalışmıyor" gibi duruyordu.
@@ -314,23 +327,45 @@ async function senkron() {
   // Geçmiş izni varsa ilk eşitlemede son 12 ayın kilo ve adımı (uyarlanabilir harcama ve manken zaman çizelgesi dolu başlar)
   const gecmisAl = v >= 8 && s0.hc?.gecmisIzin && !s0.hc?.gecmisAlindi;
   const uzun = gunOnce(bitis, gecmisAl ? 365 : 30);
-  const kisa = gunOnce(bitis, s0.hc?.sonSenk ? 10 : 30);
+  // Tür başına pencere: o tür daha önce geldiyse son eşitlemeden beri (en az 10 gün), hiç gelmediyse 30 gün. Eskiden ilk
+  // eşitlemeden sonra her tür 10 güne iniyordu: uykuyu sonradan açanın önceki geceleri hiç okunmuyordu.
+  const araGun = s0.hc?.sonSenk ? Math.ceil((bitis - new Date(s0.hc.sonSenk)) / 86400000) + 2 : 30;
+  const pencere = (id) => (s0.hc?.gelen?.[id] ? Math.min(30, Math.max(10, araGun)) : 30);
+  const kisa = (id) => gunOnce(bitis, pencere(id));
   const veri = {}, tani = {};
   for (const x of okunan) if (!izinVar(x)) tani[x.id] = { izinYok: true };
   const tur = (id) => okunan.some((x) => x.id === id && izinVar(x));
   const dene = async (id, fn) => { try { veri[id] = await fn(); } catch (e) { console.warn('HC okunamadı:', id, e); tani[id] = hcHataKaydi(e); } };
 
   if (tur('adim')) await dene('adim', async () => {
-    const r = await adimOku(h, v, bitis, { gunSayisi: gecmisAl ? 365 : 30, kisaBas: kisa });
+    const r = await adimOku(h, v, bitis, { gunSayisi: gecmisAl ? 365 : 30, kisaBas: kisa('adim') });
     if (r.saatlik) veri.adimSaatlik = r.saatlik;
-    // taniOzeti örnek tarihine bakar: gün anahtarının öğlesi
-    return r.adim.map((x) => ({ ...x, startDate: `${x.t}T12:00:00` }));
+    // Ham kayıtlar gün gün okunur (sınır günü kesmesin): hangi uygulama ne yazmış, saat mi telefon mu
+    const hamGun = v < 8 ? 0 : Math.min(10, s0.hc?.gelen?.adim ? Math.max(2, araGun) : 10), ham = [];
+    for (let i = 0; i < hamGun; i++) {
+      try { ham.push(...await oku(h, 'steps', gunBasi(bitis, i), i ? gunBasi(bitis, i - 1) : bitis, 3000)); } catch (e) { console.warn('HC ham adım okunamadı', e); break; }
+    }
+    return hv.adimBirlestir(r.adim, hv.adimKaynaklari(ham)).map((x) => ({ ...x, startDate: `${x.t}T12:00:00` })); // taniOzeti örnek tarihine bakar: gün anahtarının öğlesi
   });
   if (tur('kilo')) await dene('kilo', async () => (await oku(h, 'weight', uzun, bitis)).filter((x) => !hv.kendiKaydimiz(x))
-    .map((x) => ({ t: anahtar(new Date(x.startDate)), kg: x.value, zaman: new Date(x.startDate).getTime(), kaynakAd: hv.kaynakAdi(x.sourceName || x.sourceId), startDate: x.startDate, sourceName: x.sourceName })));
-  if (tur('egzersiz')) await dene('egzersiz', async () => (await sureli(h.queryWorkouts({ startDate: ISO(kisa), endDate: ISO(bitis), limit: 200 }), HC_SURE.asim, 'egzersiz')).workouts || []);
+    .map((x) => ({ t: anahtar(new Date(x.startDate)), kg: x.value, zaman: new Date(x.startDate).getTime(), kaynakAd: hv.kayitKaynagi(x), startDate: x.startDate, sourceName: x.sourceName })));
+  if (tur('egzersiz')) await dene('egzersiz', async () => (await sureli(h.queryWorkouts({ startDate: ISO(kisa('egzersiz')), endDate: ISO(bitis), limit: 200 }), HC_SURE.asim, 'egzersiz')).workouts || []);
   for (const [id, dt] of [['uyku', 'sleep'], ['nabiz', 'restingHeartRate'], ['hrv', 'heartRateVariability'], ['spo2', 'oxygenSaturation'], ['yag', 'bodyFat'], ['tansiyon', 'bloodPressure']]) {
-    if (tur(id)) await dene(id, () => oku(h, dt, id === 'yag' ? uzun : kisa, bitis));
+    if (tur(id)) await dene(id, () => oku(h, dt, id === 'yag' ? uzun : kisa(id), bitis));
+  }
+  // Gün gün saat verileri: toplamı olanlar toplamadan (kaynağı birkaç ham kayıttan), ötekiler örneklerden
+  const kaynak = {};
+  for (const [id, dt] of [['kalp', 'heartRate'], ['mesafe', 'distance'], ['aktifKalori', 'calories']]) {
+    if (tur(id)) await dene(id, async () => {
+      const bas = gunBasi(bitis, pencere(id)), r = await sureli(h.queryAggregated({ dataType: dt, startDate: ISO(bas), endDate: ISO(bitis), bucket: 'day', aggregation: id === 'kalp' ? ['average', 'min', 'max'] : 'sum' }), HC_SURE.asim, dt);
+      const l = hv.dilimGunleri(r.samples), son = l.length ? await oku(h, dt, gunOnce(bitis, 7), bitis, 20).catch(() => []) : [];
+      if (son.length) kaynak[id] = hv.kayitKaynagi(son[0]);
+      if (id === 'kalp' && l.length) veri.kalpSaat = ((await sureli(h.queryAggregated({ dataType: dt, startDate: ISO(gunBasi(bitis)), endDate: ISO(bitis), bucket: 'hour', aggregation: ['average', 'min', 'max'] }), HC_SURE.asim, 'nabız saatlik').catch(() => null))?.samples || []).map((x) => [new Date(x.startDate).getHours(), Math.round(x.values?.min), Math.round(x.values?.max)]).filter((x) => x[1] > 0 && x[2] > 0);
+      return l.map((x) => ({ ...x, startDate: `${x.t}T12:00:00`, ...(kaynak[id] ? { kaynakAd: kaynak[id] } : {}) }));
+    });
+  }
+  for (const [id, dt] of [['kat', 'flightsClimbed'], ['solunum', 'respiratoryRate'], ['vo2', 'vo2Max']]) {
+    if (tur(id)) await dene(id, async () => { const l = await oku(h, dt, kisa(id), bitis); if (l.length) kaynak[id] = hv.kayitKaynagi(l[0]); return l; });
   }
   for (const x of okunan) if (!tani[x.id]) tani[x.id] = hv.taniOzeti(veri[x.id], bitis);
 
@@ -351,6 +386,10 @@ async function senkron() {
     if (veri.hrv || veri.spo2) degisen += hv.gostergeBirlestir(s, { hrv: veri.hrv, spo2: veri.spo2 });
     if (veri.yag) degisen += hv.yagBirlestir(s, veri.yag);
     if (veri.tansiyon) degisen += hv.tansiyonBirlestir(s, veri.tansiyon);
+    for (const id of ['kalp', 'mesafe', 'aktifKalori']) if (veri[id]?.length) degisen += hv.gunlukBirlestir(s, id, veri[id], kaynak[id]);
+    for (const id of ['kat', 'solunum', 'vo2']) if (veri[id]?.length) degisen += hv.gunlukBirlestir(s, id, hv.ornekGunleri(veri[id], id === 'kat'), kaynak[id]);
+    if (veri.kalpSaat?.length) s.hcGunluk.kalpSaat = { t: anahtar(bitis), l: veri.kalpSaat };
+    for (const x of okunan) if (veri[x.id]?.length) (s.hc.gelen ??= {})[x.id] ??= bitis.toISOString();
     s.hc.sonSenk = bitis.toISOString();
     s.hc.tani = tani;
     // Geçmiş bir kez alınır: kilo okuması kapalıysa da adım geldiyse (eskiden her eşitleme 365 gün sorguluyordu)
