@@ -1,3 +1,4 @@
 node tools/bedenim-cekim.mjs --genislik 390 --tema gece
 node tools/bedenim-cekim.mjs --genislik 360 --tema gun
-node tools/kucuk-ekran-tarama.mjs --ayar 360x780@130,320x640@100 --hepsini-cek --cikti docs/tasarim/onay/bedenim/kucuk --sadece beden,beden-jean,beden-ara-zara,beden-urune-bak-hizli,beden-giysi-omuzGenisligi,beden-takvim,beden-sohbet,beden-urune-bak,beden-urune-bak-metin,beden-urune-bak-kalip,beden-kiyafet-ekle,beden-bul-1,beden-bul-2,beden-bul-3,beden-bul-4,beden-bul-5,beden-bul-6,bedenim,bedenim-jean,beden-sekmesi,magaza
+node tools/kucuk-ekran-tarama.mjs --ayar 360x780@130,320x640@100 --hepsini-cek --cikti docs/tasarim/onay/bedenim/kucuk --sadece beden-jean,beden-ara-zara,beden-urune-bak-hizli,beden-giysi-omuzGenisligi,beden-takvim,beden-sohbet,beden-urune-bak,beden-urune-bak-metin,beden-urune-bak-kalip,beden-kiyafet-ekle,beden-bul-1,beden-bul-2,beden-bul-3,beden-bul-4,beden-bul-5,beden-bul-6,bedenim,bedenim-jean,beden-sekmesi,magaza
+node tools/hamile-tarama.mjs --hepsi

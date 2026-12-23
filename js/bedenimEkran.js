@@ -3,7 +3,7 @@
 // ürüne bak, Mağazadayım, Bedenimi bul, Asistana sor girişleri. Hesap js/bedenHesap.js, veri js/bedenEkran.js bedenim().
 import { store } from './store.js';
 import { ikon, esc, ondalik, sayfaAc, titret } from './ui.js';
-import { simgeGlif } from './simgeler.js';
+import { simgeGlif, simgeKutusu } from './simgeler.js';
 import { kayitModu } from './calc.js';
 import { KALIPLAR, OLCU_AD, OLCU_IYELIK, turler, turBirincil, yonelmeEki } from './beden.js';
 import { bedenAdi, DERECE_METNI } from './bedenHesap.js';
@@ -67,7 +67,7 @@ export function markaListesi(b, { sayi = KISA } = {}) {
 function kesinHtml(s, b) {
   if (kayitModu(s.profil)) return '';
   const giris = (attr, simge, baslik, alt) => `<button type="button" class="bdn-kesin" ${attr}>${simgeGlif(simge, 34)}<span><b>${baslik}</b><small>${alt}</small></span>${ikon('sag', 'k')}</button>`;
-  if (!bedenAyari(s).bul && turBirincil(b.genel.tur, cins(s)).some((m) => b.vucut.tahmini.includes(m))) return giris('data-bedenimi-bul', 'aski', 'Bedenimi bul', 'Giydiğin bir bedeni söyle, netleşsin');
+  if (!bedenAyari(s).bul && turBirincil(b.genel.tur, cins(s)).some((m) => b.vucut.tahmini.includes(m) && !(m === 'pantolonBel' && !b.vucut.tahmini.includes('karin')))) return giris('data-bedenimi-bul', 'aski', 'Bedenimi bul', 'Giydiğin bir bedeni söyle, netleşsin');
   if (b.kesin) return giris(`data-bd-olc="${b.kesin.olcu}"`, 'olcu', `${OLCU_AD_BELIRT[b.kesin.olcu] || OLCU_AD[b.kesin.olcu]} ölç`, b.vucut.tasinan?.[b.kesin.olcu] ? 'Kilon değişti, eski ölçün kaldı' : 'Bedenin en çok bununla kesinleşir');
   return '';
 }
@@ -75,7 +75,7 @@ const OLCU_AD_BELIRT = { gogus: 'Göğsünü', bel: 'Belini', pantolonBel: 'Pant
 function sonrakiHtml(s, b) {
   const p = s.profil || {}, n = b.sonraki;
   if (!n || !(p.hedefKilo > 0) || n.kilo < p.hedefKilo || p.kilo <= p.hedefKilo) return '';
-  return `<button type="button" class="bdn-sonraki" data-bd-takvim>${simgeGlif('kilo', 30)}<span><b>${n.kilo} kiloda ${esc(yonelmeEki(n.beden))} inersin</b><small>${n.fark} kilo kaldı</small></span>${ikon('sag', 'k')}</button>`;
+  return `<button type="button" class="bdn-sonraki" data-bd-takvim>${simgeKutusu('kilo', 40)}<span><b>${n.kilo} kiloda ${esc(yonelmeEki(n.beden))} inersin</b><small>${n.fark} kilo kaldı</small></span>${ikon('sag', 'k')}</button>`;
 }
 const KUTULAR = [
   ['data-bd-urun', 'canta', 'Bu ürüne bak', 'Markayı seç, bedenini söyleyeyim', '#FF9A76', '#F2553A'],

@@ -706,7 +706,7 @@ const CEVAP = {
     if (!t) return C('Önerilerim üç şeye bakar: ölçün, markanın tablosu ve kalıp tercihin. Hangi markayı soruyorsun?', { ciplar: favoriler(s).slice(0, 3).map((m) => `${bulunmaEki(m)} bedenim ne?`), bekleyen: { niyet: 'neden' } });
     const r = oner(t, s);
     if (!['tamam', 'arada'].includes(r.durum)) return bedenCevabi(s, t, X);
-    const yas = olcuYasi(olculer(s).tarih, t.tur, anahtar());
+    const yas = olcuYasi(olculer(s).tarih, t.tur, anahtar(), cins(s));
     const taze = r.tahmini ? 'boy ve kilondan tahmin' : yas == null || yas <= TAZE_GUN ? 'taze' : `${yas} günlük`;
     const guven = { yuksek: 'yüksek', orta: 'orta', dusuk: 'düşük' }[r.guven];
     return C(`${r.aciklama}. Güven ${guven}: tablo ${t.dogrulandi ? 'resmî' : 'yaklaşık'}, ölçün ${taze}${r.arada ? ', iki beden arasındasın' : ''}.${r.notlar[0] ? ` ${r.notlar[0]}` : ''}`, {

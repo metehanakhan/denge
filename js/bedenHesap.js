@@ -146,7 +146,8 @@ export function vucutCikar(girdi, tablolar = TABLOLAR) {
   gozlem.push(...ilintiGozlemi(cins, olcu, taban));
   // Erkekte pantolon beli göbek hizasıdır: karnını ölçmüşse o; yalnız doğal bel varsa ondan yaklaşık (göbek ≈3 cm geniş)
   if (cins === 'e' && olcu.pantolonBel == null) {
-    if (olcu.karin != null) gozlem.push({ olcu: 'pantolonBel', orta: olcu.karin, sd: 1.5, ilinti: true });
+    // Göbek büyüdükçe pantolon altına oturur, ne kadar altına oturduğu kişiye göre değişir: pay BKİ ile genişler (yaklaşık)
+    if (olcu.karin != null) gozlem.push({ olcu: 'pantolonBel', orta: olcu.karin, sd: 1.5 + 0.3 * Math.max(0, kilo / (boy / 100) ** 2 - 27), ilinti: true });
     else if (olcu.bel != null) gozlem.push({ olcu: 'pantolonBel', orta: olcu.bel + 3, sd: 4, ilinti: true });
   }
   // Kadın tablolarındaki bel doğal beldir; yalnız pantolon beli ölçülmüşse doğal bel ondan yaklaşık çıkarılır
