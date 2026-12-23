@@ -5,7 +5,7 @@ import { kat, stilEkle, ustteMi } from './katman.js';
 import { IL } from './turkiyeIller.js';
 import { sahne, damga } from './turkiyeCizim.js';
 import { durak } from './turkiyeRota.js';
-import { bahceSvg } from './bahceCizim.js';
+import { kucukBahce, resimleriDoldur } from './bahceKatman.js';
 import { aySahnesi, uykuSahnesi } from './hikayemCizim.js';
 import { ozetle, donemler, varsayilanDonem, kiloFarki } from './hikayem.js';
 
@@ -32,7 +32,7 @@ const SAYFA = {
   hareket: (o) => { const en = Math.max(...o.hareket), i = o.hareket.indexOf(en); return [`<div class="hy-hafta">${o.hareket.map((n, j) => `<span class="${j === i ? 'en' : ''}"><i style="--h:${Math.max(0.05, n / en).toFixed(3)};--g:${j * 0.07}s"></i>${KISA[j]}</span>`).join('')}</div>`, `<h1><b class="karsilama hy-sure">${sureYaz(o.dk)}</b><span>hareket ettin</span></h1><p>En çok ${GUNLER[i]} günleri</p>`]; },
   uyku: (o) => [uykuSahnesi(o.uykuGece), `<h1><b class="karsilama hy-sure">${sureYaz(o.uyku * 60)}</b><span>gecelik uykun</span></h1><p>${o.uykuGece} gecenin ortalaması</p>`],
   tur: (o) => [`<div class="hy-damgalar n${Math.min(6, o.iller.length)}">${o.iller.slice(-6).map((q, i) => `<svg viewBox="-64 -50 128 100" style="--g:${0.3 + i * 0.22}s" aria-hidden="true">${damga(q.k, durak(q.k), { tarih: `${q.t.slice(8)}.${q.t.slice(5, 7)}.${q.t.slice(0, 4)}` })}</svg>`).join('')}</div>`, buyuk(o.iller.length, 'ilden geçtin', o.iller.length <= 3 ? o.iller.map((q) => IL[q.k].ad).join(', ') : `Son durağın ${IL[o.iller.at(-1).k].ad}`)],
-  bahce: (o) => [bahceSvg({ bitkiler: o.acan.slice(-12).map((tur, i) => ({ i, tur, evre: 4 })), konuklar: ['kelebek', 'kus', 'kedi'], oran: 'meet', buyuyenler: new Set(Array(12).keys()) }), buyuk(o.acan.length, 'bitkin büyüdü')],
+  bahce: (o) => [kucukBahce({ bitkiler: o.acan.slice(-12).map((tur, i) => ({ i, tur })), konuklar: ['kelebek', 'kus', 'kedi'] }), buyuk(o.acan.length, 'bitkin büyüdü')],
   kapanis: (o, x) => ['<div class="hy-poster" data-poster></div>', '', `${x.kilo != null ? '<button type="button" class="hy-anahtar" role="switch" aria-checked="false" data-kilo><span>Kilomu da göster</span><i></i></button>' : ''}<button type="button" class="tt-dugme" data-paylas>${ikon('paylas')}<span>Paylaş</span></button>${x.secim}`],
 };
 
@@ -43,7 +43,7 @@ async function yemekHazir(o) {
 const secimHtml = (l, id) => (l.length > 1 ? `<div class="hy-secim" role="group" aria-label="Dönem">${l.map((d) => `<button type="button" data-donem="${d}" aria-pressed="${d === id}">${d.length === 4 ? d : AYLAR[+d.slice(5) - 1] + (d.startsWith(anahtar().slice(0, 4)) ? '' : ` ${d.slice(0, 4)}`)}</button>`).join('')}</div>` : '');
 
 export async function hikayemAc(id = null) {
-  await Promise.all([stilEkle('turkiye'), stilEkle('hikayem')]);
+  await Promise.all([stilEkle('turkiye'), stilEkle('hikayem'), stilEkle('bahce')]);
   const s = store.get(), b = anahtar(), ds = donemler(s, b);
   id ??= varsayilanDonem(s, b);
   if (!id) { bildir('İlk kaydınla hikâyen başlar'); return null; }
@@ -56,6 +56,7 @@ export async function hikayemAc(id = null) {
     x = { yemek: await yemekHazir(o), kilo: kiloFarki(store.get(), o), secim: secimHtml(secenek, id) }; l = o.sayfalar;
     if (bitti) return;
     kutu.innerHTML = l.map((ad) => { const [resim, yazi, alt = ''] = SAYFA[ad](o, x); return `<article class="hy-s hy-${ad}" inert><div class="hy-resim">${resim}</div><div class="hy-yazi">${yazi}</div><div class="hy-alt">${alt}</div></article>`; }).join('');
+    resimleriDoldur(kutu, 260);
     serit.innerHTML = l.map(() => '<i><b></b></i>').join('');
     git(0);
   }

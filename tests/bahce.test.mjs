@@ -28,8 +28,18 @@ test('Bahçe: boş kullanıcıda bahçe boş ama hazır; bir yılda sayılar ta�
   assert.equal(Object.values(B.koleksiyon(y)).reduce((a, x) => a + x, 0), y.sira * 12 + y.acan);
 });
 test('Bahçe: açma günü eşiğin geçildiği gün', () => { const d = B.bahceDurumu(dolu(10), t(9)); assert.deepEqual(d.bitkiler.slice(0, 5).map((x) => x.acti), [t(1), t(3), t(5), t(7), t(9)]); });
-test('Bahçe: her bitki, evre, konuk ve ışık çizilir', () => {
-  for (const x of Object.keys(B.BITKILER)) for (let e = 1; e <= 4; e++) { const s = C.bitkiSvg(x, e); assert.ok(s.length > 90 && !/NaN|undefined/.test(s), `${x} ${e}`); }
+test('Bahçe: her bitkinin dokuz evresi çizilir, birbirinden ayrıdır ve ara değerlerde bozulmaz', async () => {
+  const T = await import('../js/bahceTur.js'), sade = (x) => x.replace(/bb\d+_/g, '');
+  assert.deepEqual(Object.keys(T.EVRE_ADI).sort(), Object.keys(B.BITKILER).sort());
+  for (const x of Object.keys(B.BITKILER)) {
+    assert.equal(T.EVRE_ADI[x].length, B.BOY + 1); assert.equal(new Set(T.EVRE_ADI[x]).size, B.BOY + 1, x);
+    if (T.AGACLAR.has(x)) assert.equal(T.EVRE_ADI[x].at(-1), 'Erişkin ağaç');
+    const l = []; for (let b = 0; b <= 8; b += 0.25) { const s = T.bitkiCiz(x, b); assert.ok(s.length > 900 && s.length < 1e5 && !/NaN|undefined|Infinity/.test(s), `${x} ${b} ${s.length}`); if (Number.isInteger(b)) l.push(sade(s)); }
+    assert.equal(new Set(l).size, 9, x); assert.equal(sade(T.bitkiCiz(x, 8)), l[8], `${x} hep aynı`);
+  }
+});
+test('Bahçe: konuklar, ışıklar ve bütün bahçeler çizilir; gece arı ve kelebek yok', () => {
   for (const k of B.KONUK) assert.ok(!/undefined/.test(C.konukSvg(k.id)));
-  for (const isik of ['sabah', 'gunduz', 'aksam', 'gece']) for (const b of B.BAHCELER) { assert.equal(b.d.length, B.YATAK); assert.ok(b.d.every((x) => B.BITKILER[x])); const s = C.bahceSvg({ bitkiler: b.d.map((tur, i) => ({ i, tur, evre: 4 })), konuklar: B.KONUK.map((k) => k.id), isik }); assert.ok(!/NaN|undefined/.test(s)); }
+  for (const isik of ['sabah', 'gunduz', 'aksam', 'gece']) for (const b of B.BAHCELER) { assert.equal(b.d.length, B.YATAK); assert.ok(b.d.every((x) => B.BITKILER[x])); const s = C.bahceSvg({ bitkiler: b.d.map((tur, i) => ({ i, tur, bakim: (i * 5) % 9 })), konuklar: B.KONUK.map((k) => k.id), isik }); assert.ok(!/NaN|undefined/.test(s)); }
+  assert.deepEqual(C.isiktakiler(['ari', 'kelebek', 'kus'], 'gece'), ['kus']);
 });
