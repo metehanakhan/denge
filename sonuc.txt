@@ -1,0 +1,9 @@
+ok 1 - 360 px, yazı %100: adım sayısı bütün ve kutusunda
+ok 2 - 360 px, yazı %130: adım sayısı bütün ve kutusunda
+ok 3 - 360 px, yazı %150: adım sayısı bütün ve kutusunda
+ok 4 - 360 px, yazı %200: adım sayısı bütün ve kutusunda
+ok 5 - 320 px, yazı %100: adım sayısı bütün ve kutusunda
+ok 6 - 320 px, yazı %130: adım sayısı bütün ve kutusunda
+ok 7 - 280 px, yazı %100: adım sayısı bütün ve kutusunda
+# pass 7
+# fail 0
