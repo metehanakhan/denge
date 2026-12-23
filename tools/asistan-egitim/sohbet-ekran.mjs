@@ -6,8 +6,8 @@ import { join } from 'node:path';
 import { tarayiciAc, bekle } from '../tarayici.mjs';
 import { profilYukle } from '../profiller.mjs';
 const argv = process.argv.slice(2); const bayrak = (ad) => { const i = argv.indexOf('--' + ad); return i < 0 ? null : argv.splice(i, 2)[1]; };
-const kok = bayrak('kok'), tema = bayrak('tema') || 'gun', hazir = bayrak('hazir') || '', genislik = +(bayrak('genislik') || 412); const [cikti, ...l] = argv; await mkdir(cikti, { recursive: true });
-const b = await tarayiciAc({ genislik, yukseklik: 915, kok }); let sira = 0;
+const kok = bayrak('kok'), tema = bayrak('tema') || 'gun', hazir = bayrak('hazir') || '', genislik = +(bayrak('genislik') || 412), yukseklik = +(bayrak('yukseklik') || 915); const [cikti, ...l] = argv; await mkdir(cikti, { recursive: true });
+const b = await tarayiciAc({ genislik, yukseklik, kok }); let sira = 0;
 try { for (const x of l) {
   const [ad, ...r] = x.split('='); const turlar = r.join('=').split(' > ');
   await b.tema(tema === 'gece'); await b.git('/?hazirla=1#/daha'); await profilYukle(b.js, 'demo', tema === 'gece' ? 'koyu' : 'acik');
