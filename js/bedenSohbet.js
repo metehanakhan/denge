@@ -7,8 +7,8 @@ import { anahtar } from './store.js';
 import { kayitModu } from './calc.js';
 import { TUM_BOLGELER, OLCUM_GENEL } from './content.js';
 import {
-  TURLER, turBul, OLCU_AD, OLCU_IYELIK, KALIPLAR, KUMASLAR, NOT, GERI_BILDIRIM_CM, bulunmaEki, yonelmeEki, ayrilmaEki,
-  araliklar, tabloSutunu, alternatifler, bedenOner, sapmaHesapla, olcuYasi, TAZE_GUN,
+  TURLER, OLCU_AD, OLCU_IYELIK, KALIPLAR, KUMASLAR, NOT, GERI_BILDIRIM_CM, bulunmaEki, yonelmeEki, ayrilmaEki,
+  araliklar, tabloSutunu, birincilOlculer, turBirincil, alternatifler, bedenOner, sapmaHesapla, olcuYasi, TAZE_GUN,
 } from './beden.js';
 import { vucutTahmin } from './bedenTahmin.js';
 import {
@@ -389,7 +389,7 @@ function bedenIndeksi(t, harf) {
   const h = harfSade(harf);
   return t.bedenler.findIndex((b) => harfSade(b.ad) === h || String(b.no) === h || (b.ad.match(/\((.*)\)/)?.[1] || '').toUpperCase() === h);
 }
-const anaOlcu = (t) => (t.birincil || turBul(t.tur).birincil).find((m) => araliklar(t, tabloSutunu(t, m) || m));
+const anaOlcu = (t) => birincilOlculer(t).find((m) => araliklar(t, tabloSutunu(t, m) || m));
 const hamileMi = (s) => kayitModu(s.profil);
 const olcusuVar = (s) => Object.keys(olculer(s).olcu).some((k) => k !== 'boy');
 
@@ -506,10 +506,10 @@ const CEVAP = {
     let olcuMetni;
     if (olcu.gogus != null || olcu.pantolonBel != null) olcuMetni = `${buyukBas(kayitli.slice(0, 3).join(', '))} ölçün kayıtlı; markalarda bedenini söyleyebilirim.`;
     else if (kayitli.length && hamile) olcuMetni = `${buyukBas(kayitli.join(', '))} ölçün kayıtlı; üst beden için göğüs ölçün de lazım.`;
-    else if (kayitli.length) olcuMetni = `${buyukBas(kayitli.join(', '))} ölçün kayıtlı ama göğüs ölçün yok; istersen boy ve kilondan bedenini bulayım.`;
+    else if (kayitli.length) olcuMetni = `${buyukBas(kayitli.join(', '))} ölçün kayıtlı ama göğüs ölçün yok; üst bedenini boy ve kilondan tahmin ediyorum.`;
     else if (hamile) olcuMetni = 'Mezurayla ölçü girersen bedenini söylerim.';
     else if (bedenAyari(s).bul) olcuMetni = 'Mezura ölçün yok; şimdilik boy ve kilondan tahmin ediyorum.';
-    else olcuMetni = 'Mezura ölçün yok; istersen boy ve kilondan bedenini bulayım.';
+    else olcuMetni = 'Mezura ölçün yok; şimdilik boy ve kilondan tahmin ediyorum. Giydiğin bir bedeni söylersen daha kesin olur.';
     const eylemler = !hamile && bulGirisiGerekli(s, 'ust') ? [BUL] : [];
     return C(`${bas} ${profil} ${olcuMetni}`, { eylemler, ciplar: kisiselCipler(s, a.baglam) });
   },
@@ -725,7 +725,7 @@ const CEVAP = {
     if (!t) return C('Hangi markada karşılaştırayım?', { ciplar: favoriler(s).slice(0, 3), bekleyen: { niyet: 'standartFark' } });
     const r = oner(t, s);
     if (!r.beden && r.durum !== 'olcuYok' && !r.tahmini) return C(`${bulunmaEki(t.marka)} ölçünle sana uyan beden çıkmıyor; karşılaştıramıyorum. Başka bir markada sor.`, { baglam: { marka: t.marka, tur: t.tur }, ciplar: ['Hangi markalarda bedenim var?'] });
-    if (r.tahmini) return C('Mezurayla ölçün olmadığı için şu an standart tahmini kullanıyorum; ikisi aynı. Ölçünce farkı söylerim.', { eylemler: [OLC(r.eksik?.[0] || turBul(t.tur).birincil[0])], baglam: { marka: t.marka, tur: t.tur } });
+    if (r.tahmini) return C('Mezurayla ölçün olmadığı için şu an standart tahmini kullanıyorum; ikisi aynı. Ölçünce farkı söylerim.', { eylemler: [OLC(r.eksik?.[0] || birincilOlculer(t)[0])], baglam: { marka: t.marka, tur: t.tur } });
     if (r.durum === 'olcuYok') return C(`Karşılaştırmak için mezurayla ${OLCU_AD[r.eksik[0]]} ölçün lazım. Ölçünce standartla farkını söylerim.`, { eylemler: [OLC(r.eksik[0])], baglam: { marka: t.marka, tur: t.tur } });
     const f = olcuFarki(t, s, r);
     if (f) {
@@ -849,8 +849,8 @@ const CEVAP = {
     if (!tk) {
       const t1 = (marka && tabloBul(s, marka, tur)) || siraliTablolar(s, tur)[0];
       const r1 = t1 && oner(t1, s);
-      if (!olcusuVar(s) || r1?.durum === 'olcuYok') { const m = r1?.eksik?.[0] || turBul(tur).birincil[0]; return C(`Bunu hesaplamak için mezurayla ${OLCU_AD[m]} ölçün lazım; ölçtükçe takvim belirir.`, { eylemler: [OLC(m)], baglam: { tur } }); }
-      if (r1?.tahmini) return C('Şu an bedenin boy ve kilodan tahmin; takvim mezura ölçüleriyle çıkar.', { eylemler: [OLC(turBul(tur).birincil[0])], baglam: { tur } });
+      if (!olcusuVar(s) || r1?.durum === 'olcuYok') { const m = r1?.eksik?.[0] || turBirincil(tur, cins(s))[0]; return C(`Bunu hesaplamak için mezurayla ${OLCU_AD[m]} ölçün lazım; ölçtükçe takvim belirir.`, { eylemler: [OLC(m)], baglam: { tur } }); }
+      if (r1?.tahmini) return C('Şu an bedenin boy ve kilodan tahmin; takvim mezura ölçüleriyle çıkar.', { eylemler: [OLC(turBirincil(tur, cins(s))[0])], baglam: { tur } });
       return C(`${buyukBas(TUR_DIL[tur])} için bir alt beden hesaplayamadım; ya en küçük bedendesin ya da ölçü eksik.`, { baglam: { tur } });
     }
     const baglam = { marka: blok.marka, tur, beden: tk.simdiki };
@@ -1021,8 +1021,8 @@ const CEVAP = {
     return var_ ? C(`${m} zaten favorilerinde.`) : C(`${m} favorilere eklendi; Bedenim kartında ve önerilerde öne çıkar.`, { kayit: { tip: 'favori', marka: m, ekle: true }, baglam: { marka: m } });
   },
   tahminKaldir(s, a, X) {
-    if (!bedenAyari(s).bul) return C('Şu an boy ve kilo tahmini kullanmıyorum; yalnız mezura ölçülerine bakıyorum.');
-    return C('Tahmini kaldırırsam yalnız mezurayla girdiğin ölçüler kullanılır; ölçüsü olmayan türlerde beden söyleyemem.', { eylemler: [{ tip: 'tahminKaldir', ad: 'Tahmini kaldır' }] });
+    if (!bedenAyari(s).bul) return C('Bedenimi bul cevabın zaten yok. Ölçmediğin yerleri boy ve kilondan tahmin ediyorum; mezurayla ölçünce ölçün geçer.');
+    return C('Bedenimi bul cevaplarını (giydiğin beden ve vücut şeklin) silerim; ölçmediğin yerleri yine boy ve kilondan tahmin ederim.', { eylemler: [{ tip: 'tahminKaldir', ad: 'Tahmini kaldır' }] });
   },
   temizle(s, a, X) {
     return C('Sohbeti silersem bu konuşma ve hatırladıklarım gider; ölçülerin kalır.', { eylemler: [{ tip: 'temizle', ad: 'Sohbeti temizle' }] });

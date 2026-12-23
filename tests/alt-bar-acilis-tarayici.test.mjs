@@ -92,7 +92,7 @@ test('artı menüsü: Türkiye turu düğmesi canlı yolu gösterir ve turu aça
   for (const yazi of [100, 130]) {
     await ac('bugun', { yazi });
     const r = await js(`document.querySelector('.menu-arti').click(); await new Promise((c) => setTimeout(c, 1200)); const s = [...document.querySelectorAll('.sayfa')].at(-1); return { yazi: s.innerText, tur: !!s.querySelector('.hz-tur'), sorun: 0 };`);
-    for (const ad of ['Yemek', 'Su', 'Kilo', 'Hareket', 'Ölçü', 'Bu ürüne bak', 'Türkiye turu', 'Bugün dışarıda yiyeceğim']) assert.ok(r.yazi.includes(ad), ad);
+    for (const ad of ['Yemek', 'Su', 'Kilo', 'Hareket', 'Ölçü', 'Bedenim', 'Türkiye turu', 'Bugün dışarıda yiyeceğim']) assert.ok(r.yazi.includes(ad), ad);
     assert.ok(r.tur); assert.deepEqual(await js(OLC), [], `%${yazi}`);
   }
   assert.ok(await js(`document.querySelector('.hz-tur .hz-dugme').click(); for (let i = 0; i < 40; i++) { await new Promise((c) => setTimeout(c, 100)); if (document.querySelector('.tt-harita, .tt-ekran, [class*="tt-har"]')) return true; } return [...document.querySelectorAll('.sayfa')].map((e) => e.className);`) === true);

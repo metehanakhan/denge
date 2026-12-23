@@ -15,6 +15,7 @@ const T = await import('../js/bedenTahmin.js');
 const { store, anahtar } = await import('../js/store.js');
 const E = await import('../js/bedenEkran.js');
 const B = await import('../js/bedenBulEkran.js');
+const M = await import('../js/bedenimEkran.js');
 const U = await import('../js/bedenUrun.js');
 const UE = await import('../js/bedenUrunEkran.js');
 
@@ -111,9 +112,11 @@ test('gerçek ölçü tahmini ezer; tahmin yalnız eksikleri doldurur ve güncel
   assert.equal(t.olcu.gogus, 99, 'gerçek ölçü kalır');
   assert.ok(!t.tahmini.includes('gogus'));
   assert.equal(E.olculer(s).olcu.karin, undefined, 'olculer() yalnız gerçek ölçü döner');
-  // bul yoksa tahmin yok
+  // Bedenimi bul yapılmamışsa da tahmin var (şekil "bilmiyorum"); profil eksikse yok
   s = kur();
-  assert.deepEqual(E.olculerTahminli(s).tahmini, []);
+  assert.equal(E.olculerTahminli(s).olcu.gogus, 102);
+  store.guncelle((x) => { x.profil.yas = null; });
+  assert.deepEqual(E.olculerTahminli(store.get()).tahmini, []);
   // Kilo değişince tahmin değişir (saklanmaz)
   s = kur({ bul: { karin: 'orta', gogus: 'orta' } });
   const once = E.olculerTahminli(s).olcu.gogus;
@@ -153,68 +156,72 @@ test('oner(): birincil ölçü tahminse tahmini bayrağı, güven en çok orta; 
   assert.deepEqual(E.gecisHesapla(s).gecis, {});
 });
 
-test('giriş: birincil ölçü eksik ve bul yokken asistanda ve Bedenim kartında; bul kaydedilince yerini durum satırı alır', () => {
+test('giriş: birincil ölçü eksik ve bul yokken asistanda ve Bedenim ekranında; cevaplar kaydedilince yerini durum satırı alır', () => {
   let s = kur();
   assert.equal(E.bulGirisiGerekli(s, 'ust'), true);
-  const h = E.asistanHtml(s, 'ust');
-  assert.match(h, /class="ub-giris bb-giris" data-bedenimi-bul/);
-  assert.match(gorunur(h), /Mezuran yok mu\? Bedenini 2 soruyla bulalım/);
-  assert.match(E.bedenOzetHtml(s), /data-bolge="gogus"[^]*data-bedenimi-bul/);
+  assert.match(E.asistanHtml(s, 'ust'), /class="ub-giris bb-giris" data-bedenimi-bul/);
+  assert.match(M.bedenimHtml(s, {}), /class="bdn-kesin" data-bedenimi-bul/);
   // Gerçek göğüs varken üstte giriş yok
   s = kur({ olcu: { gogus: 100 } });
   assert.equal(E.bulGirisiGerekli(s, 'ust'), false);
   // Kayıt sonrası
   kur();
-  E.bulKaydet({ kalip: 'rahat', sekil: { karin: 'siskin', gogus: 'bilmiyorum' } });
+  E.bulKaydet({ kalip: 'rahat', sekil: { karin: 'siskin', gogus: 'bilmiyorum' }, giyilen: [{ marka: 'Nike', tur: 'ust', beden: 'L', his: 'tam', kilo: 85 }] });
   s = store.get();
   assert.equal(s.beden.kalip, 'rahat');
   assert.equal(s.beden.bul.karin, 'siskin');
+  assert.equal(s.beden.bul.giyilen[0].beden, 'L');
   assert.ok(s.beden.bul.tarih);
   const h2 = E.asistanHtml(s, 'ust');
   assert.doesNotMatch(h2, /bb-giris/);
   assert.match(h2, /class="bb-durum" data-bedenimi-bul/);
-  assert.match(E.bedenOzetHtml(s), /data-beden-tahmini/);
+  // Sonra tek adım: sonucu en çok kesinleştiren ölçü
+  assert.match(M.bedenimHtml(s, {}), /class="bdn-kesin" data-bd-olc="gogus"/);
   E.bulKaldir();
   assert.equal(store.get().beden.bul, null);
 });
 
-test('akış HTML: ilerleme, kalıp, şekil siluetleri, sonuç (6 tür, profil satırı, uyarı)', () => {
+test('akış: giydiğin beden, kalıp, şekil soruları ve sonuç; mezurayla bilinen ölçü sorulmaz', () => {
   const s = kur();
+  assert.deepEqual(B.bulAdimlari(s), ['giyilen-ust', 'giyilen-pantolon', 'kalip', 'karin', 'gogus', 'sonuc']);
   const d = B.bulBaslangic(s);
-  assert.deepEqual(d, { adim: 1, kalip: 'normal', karin: 'bilmiyorum', gogus: 'bilmiyorum' });
-  const a1 = B.bulAdimHtml(s, d);
-  assert.match(a1, /aria-valuenow="1"/);
-  assert.equal((a1.match(/data-bb-kalip=/g) || []).length, 3);
-  assert.match(a1, /data-bb-kalip="normal"[^>]*|aria-checked="true" data-bb-kalip="normal"/);
-  assert.match(a1, /data-bb-ileri>Devam/);
+  const adim = (ad, ek = {}, s_ = s) => B.bulAdimHtml(s_, { ...d, ...ek, adim: B.bulAdimlari(s_).indexOf(ad) });
+  const a1 = adim('giyilen-ust');
+  assert.match(a1, /aria-valuenow="1" aria-label="Adım 1 \/ 6"/);
+  assert.match(a1, /data-bb-ileri>Atla/, 'cevapsız geçilir');
   assert.doesNotMatch(a1, /data-bb-geri/);
-  const a2 = B.bulAdimHtml(s, { ...d, adim: 2, karin: 'siskin' });
-  assert.match(a2, /data-bb-soru="karin"[^]*data-bb-soru="gogus"/);
-  assert.equal((a2.match(/class="bb-siluet"/g) || []).length, 6, 'her seçenekte siluet');
-  assert.match(a2, /aria-checked="true" data-bb-sekil="karin" data-deger="siskin"/);
-  assert.match(a2, /aria-pressed="true" data-bb-sekil="gogus" data-deger="bilmiyorum"/);
-  assert.match(a2, /Bedenimi göster/);
-  // Kadında kalça sorulur
+  const a1b = adim('giyilen-ust', { giyilen: { ust: { marka: 'Nike', beden: 'L' }, pantolon: null } });
+  assert.match(a1b, /aria-pressed="true">Nike</);
+  assert.match(a1b, /data-bb-beden="L" aria-pressed="true"/);
+  assert.match(a1b, /data-bb-his="tam" aria-pressed="true"/);
+  const a2 = adim('kalip');
+  assert.equal((a2.match(/data-bb-kalip=/g) || []).length, 3);
+  assert.match(a2, /aria-checked="true" data-bb-kalip="normal"/);
+  const a3 = adim('karin', { karin: 'siskin' });
+  assert.match(a3, /aria-checked="true" data-bb-sekil="karin" data-deger="siskin"/);
+  assert.match(adim('gogus'), /aria-pressed="true" data-bb-sekil="gogus" data-deger="bilmiyorum"/);
+  assert.match(adim('gogus'), /Bedenimi göster/);
+  const son = adim('sonuc');
+  for (const tur of ['ust', 'gomlek', 'pantolon', 'jean', 'dis', 'takim']) assert.match(son, new RegExp(`data-bb-tur="${tur}"`), tur);
+  assert.match(son, /data-bb-kaydet/);
+  assert.doesNotMatch(son, /data-bb-kaldir|undefined|NaN/);
+  // Kadında kalça sorulur, elbise de sonuçta
   const sk = kur({ kisi: { cinsiyet: 'k', boy: 165, kilo: 63, yas: 30 } });
-  assert.match(B.sekilAdimi(sk, B.bulBaslangic(sk)), /data-bb-soru="kalca"/);
-  // Sonuç
-  const s3 = kur();
-  const a3 = B.bulAdimHtml(s3, { ...d, adim: 3 });
-  assert.match(gorunur(a3), /Boy 180 cm Kilo 85,0 kg 35 yaş, profilinden/);
-  assert.match(a3, /Bunlar tahmin; mezurayla ölçersen kesinleşir/);
-  for (const tur of ['ust', 'gomlek', 'pantolon', 'jean', 'dis', 'takim']) assert.match(a3, new RegExp(`data-bb-tur="${tur}"`), tur);
-  assert.match(a3, /data-bb-kaydet/);
-  assert.doesNotMatch(a3, /data-bb-kaldir/, 'bul yokken kaldır yok');
-  assert.match(a3, /≈105 cm/, 'tahmini göğüs listede');
-  // Sonuç motorla aynı: favori ilk marka üstte oner() ile aynı beden
-  const sat = B.bulSonuclari(s3, d).find((x) => x.tur.id === 'ust');
-  assert.ok(sat.hucreler.length >= 1 && sat.hucreler.every((x) => x.r.tahmini));
-  // Aralık dışı uyarısı
-  const sy = kur({ kisi: { ...YAPAY, yas: 70 } });
-  assert.match(B.sonucAdimi(sy, { ...d, adim: 3 }), /güven düşük/);
-  // Siluetler seçeneğe göre değişir
-  assert.notEqual(B.karinSiluet('duz'), B.karinSiluet('siskin'));
-  assert.notEqual(B.onSiluet('kalca', 'dar'), B.onSiluet('kalca', 'genis'));
+  assert.deepEqual(B.bulAdimlari(sk).slice(3), ['karin', 'kalca', 'sonuc']);
+  assert.match(B.sonucAdimi(sk, B.bulBaslangic(sk)), /data-bb-tur="elbise"/);
+  // Mezurayla bilinenler sorulmaz
+  assert.deepEqual(B.bulAdimlari(kur({ olcu: { gogus: 104, pantolonBel: 94, karin: 96 } })), ['kalip', 'sonuc']);
+});
+
+test('giydiği beden sonucu değiştirir ve verilen kilo taşınır', () => {
+  const s = kur();
+  const once = E.olculerTahminli(s).olcu.gogus;
+  E.bulKaydet({ kalip: 'normal', sekil: { karin: 'bilmiyorum', gogus: 'bilmiyorum' }, giyilen: [{ marka: 'Nike', tur: 'ust', beden: 'XL', his: 'tam', kilo: 85 }] });
+  const sonra = E.olculerTahminli(store.get());
+  assert.ok(sonra.olcu.gogus > once + 3, `${once} → ${sonra.olcu.gogus}`);
+  assert.ok(sonra.sd.gogus < 2.82, 'belirsizlik azalır');
+  store.guncelle((x) => { x.profil.kilo = 75; });
+  assert.ok(E.olculerTahminli(store.get()).olcu.gogus < sonra.olcu.gogus - 5, '10 kilo verince aynı kanıt küçülür');
 });
 
 test('"Bu ürüne bak": vücut ölçüsü tahminse referans tahmini işaretli', () => {
@@ -246,10 +253,6 @@ test('standart ve ölçüyle beden: yalnız ölçüyle beden küçükse hatırla
   assert.ok(E.farkMetni(f).length <= 60, 'tek ikincil satır ≤ 60 karakter');
   const h = E.asistanHtml(s, 'ust');
   assert.match(h, /data-olcu-farki/);
-  // Bul akışı sonucu: hücrede "standart X" ve tek not
-  const a3 = B.sonucAdimi(s, { ...B.bulBaslangic(s), adim: 3 });
-  assert.match(a3, /data-bb-standart>standart /);
-  assert.match(a3, /data-bb-fark/);
   // Ölçü standarda eşit ya da büyük: sessiz
   for (const g of [105, 118]) {
     s = kur({ olcu: { gogus: g, karin: 95, bel: 95, pantolonBel: 95 } });
@@ -259,7 +262,6 @@ test('standart ve ölçüyle beden: yalnız ölçüyle beden küçükse hatırla
   // Tahmini sonuçta (mezura yok) karşılaştırma yok
   s = kur({ bul: { karin: 'orta', gogus: 'orta' } });
   assert.equal(E.olcuFarki(nike(s), s), null);
-  assert.doesNotMatch(B.sonucAdimi(s, { ...B.bulBaslangic(s), adim: 3 }), /data-bb-fark|data-bb-standart/);
   // Hamilelikte standart yok
   s = kur({ olcu: { gogus: 92 }, hamile: true });
   assert.equal(E.standartOner(nike(s), s), null);

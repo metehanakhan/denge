@@ -13,16 +13,20 @@ globalThis.document = { querySelector: () => null, querySelectorAll: () => [], a
 
 const { store, anahtar, gunEkle } = await import('../js/store.js');
 const E = await import('../js/bedenEkran.js');
+const M = await import('../js/bedenimEkran.js');
+const UE = await import('../js/bedenUrunEkran.js');
 const { liste } = await import('../js/hikayeCizim.js');
 const { TABLOLAR } = await import('../js/beden-tablolari.js');
 
 // olcu: tek ölçü kaydı; gun: kaç gün önce
-function kur(olcu, { gun = 0, beden } = {}) {
+// tahminsiz: yaşı eksik profil (boy ve kilodan tahmin yapılamaz)
+function kur(olcu, { gun = 0, beden, tahminsiz = false } = {}) {
   store.sifirla();
   store.guncelle((s) => {
     Object.assign(s.profil, { kurulum: true, cinsiyet: 'e', yas: 35, boy: 176, kilo: 118, hedefKilo: 95 });
     s.olcum = [{ t: gunEkle(anahtar(), -gun), ...olcu }];
     if (beden) s.beden = beden;
+    if (tahminsiz) s.profil.yas = null;
   });
   return store.get();
 }
@@ -31,7 +35,7 @@ const say = (html, alt) => html.split(alt).length - 1;
 const gorunurMetin = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 test('asistan, yeni kullanıcı jean: tek çağrı ("Önce pantolon belini ölç"), tablo ve "Yok" yok, ikinci "Şimdi ölç" yok', () => {
-  const s = kur(YENI, { gun: 45 }); // eski ölçü: yaş kartı da gizlenmeli
+  const s = kur(YENI, { gun: 45, tahminsiz: true }); // eski ölçü: yaş kartı da gizlenmeli
   for (const tur of ['jean', 'pantolon']) {
     const h = E.asistanHtml(s, tur);
     assert.equal(say(h, 'data-pantolon-cagri'), 1, `${tur}: tek çağrı`);
@@ -42,15 +46,15 @@ test('asistan, yeni kullanıcı jean: tek çağrı ("Önce pantolon belini ölç
     assert.doesNotMatch(h, /Şimdi ölç/, `${tur}: aynı hedefe ikinci düğme yok`);
     assert.doesNotMatch(h, /class="beden-tablo"/, `${tur}: tablo yok`);
   }
-  assert.match(gorunurMetin(E.asistanHtml(s, 'jean')), /Eksik: pantolon beli, iç bacak/);
-  // Üst giyimde (pantolon beli gerekmez) şerit düğmesi ve yaş kartı durur
-  const ust = E.asistanHtml(s, 'ust');
-  assert.match(ust, /Şimdi ölç/);
-  assert.doesNotMatch(ust, /data-pantolon-cagri/);
+  assert.doesNotMatch(E.asistanHtml(s, 'ust'), /data-pantolon-cagri/);
+  // Boy, kilo ve yaş tamsa ölçüm beklenmez: tahminle bedeni yazar
+  const t = E.asistanHtml(kur(YENI), 'jean');
+  assert.doesNotMatch(t, /data-pantolon-cagri/);
+  assert.match(t, /class="beden-tablo"/);
 });
 
 test('asistan, bel ve kalça var, pantolon beli yok: kalça tabloları (Nike, Adidas) önerir, öbürleri gösterilmez', () => {
-  const s = kur({ ...YENI, kalca: 124 });
+  const s = kur({ ...YENI, kalca: 124 }, { tahminsiz: true });
   const h = E.asistanHtml(s, 'pantolon');
   assert.equal(say(h, 'data-pantolon-cagri'), 1);
   assert.match(h, /data-marka-ac="Nike"/);
@@ -98,10 +102,10 @@ test('Y-19: kartın meta satırında yalnız güven çipi ve (?); kaynak, tarih,
   let duzeltildi = false;
   const kartlar = E.kaynakKartlari(t, E.oner(t, s), 3, () => { duzeltildi = true; }, liste);
   assert.equal(kartlar.length, 3);
-  // 7 Aralık: H&M erkek üst artık resmî sayfanın arşiv kopyasından (eskiden looksize.com derlemesi); yine "yaklaşık"
-  assert.match(kartlar[1].kucuk, /^www2\.hm\.com, \d+ [A-ZÇĞİÖŞÜ][a-zçğıöşü]+/);
-  assert.match(kartlar[1].metin, /2023 arşiv kopyası/);
-  assert.equal(t.dogrulandi, false);
+  // 23 Aralık 2026: H&M erkek üst resmî sayfadan yeniden okundu
+  assert.match(kartlar[1].kucuk, /^hm\.com, \d+ [A-ZÇĞİÖŞÜ][a-zçğıöşü]+/);
+  assert.match(kartlar[1].metin, /H&M erkek resmî tablosu/);
+  assert.equal(t.dogrulandi, true);
   assert.equal(kartlar[1].eylem.ad, 'Kaynağı aç');
   assert.equal(kartlar.at(-1).eylem.ad, 'Tabloyu düzelt');
   kartlar.at(-1).eylem.calistir();
@@ -121,21 +125,37 @@ test('çapraz inceleme 8: iç belge yolu (docs/…) kullanıcıya görünmez, "K
   assert.equal(E.kaynakAdi({ kaynak: 'Kendi tablon', ozel: true }), 'Kendi tablon');
 });
 
-test('Bedenim kartı: pantolon beli yokken "Jean —" değil, kısa çağrı (≤ 60 karakter)', () => {
+test('Bedenim: tek büyük beden, markalar, girişler; tahminde ölçüm beklemez, ölçüsüz ve tahminsizse ölçüm düğmesi', () => {
   const s = kur({ gogus: 120, bel: 124 });
-  const h = E.bedenOzetHtml(s);
-  assert.doesNotMatch(h, /(Jean|Pantolon) —/);
-  assert.match(h, /(Jean|Pantolon): pantolon belini ölç/);
-  assert.match(h, /Nike<\/b><span>Üst [^<]+, Pantolon: kalçanı ölç/, 'kalça tablosunda eksik ölçü kalça');
-  for (const satir of h.match(/<span class="esnek">[\s\S]*?<\/span><\/span>/g)) assert.ok(gorunurMetin(satir).trim().length <= 60, gorunurMetin(satir));
-  assert.match(E.bedenOzetHtml(kur(YENI)), /Göğüs ölçünle/);
+  for (const tur of ['ust', 'pantolon', 'jean', 'gomlek', 'dis', 'takim']) {
+    const h = M.bedenimHtml(s, { tur });
+    assert.doesNotMatch(h, /undefined|NaN/, tur);
+    assert.equal(say(h, 'class="bdn-soz'), 1, `${tur}: tek büyük söz`);
+    const b = E.bedenim(tur, s);
+    assert.ok(h.includes(`<b data-birimsiz="beden harfi">${b.genel.beden}</b>`), `${tur}: söz hesabın bedeni`);
+    for (const k of ['data-bd-urun', 'data-bd-magaza', 'data-bedenimi-bul', 'data-bd-sor', 'data-bd-olculer', 'data-beden-ac']) assert.ok(h.includes(k), `${tur}: ${k}`);
+  }
+  assert.doesNotMatch(M.bedenimHtml(s, {}), /data-bd-tur="elbise"/, 'erkekte elbise yok');
+  const bos = M.bedenimHtml(kur({}, { tahminsiz: true }), {});
+  assert.match(bos, /data-bd-olc="gogus"/);
+  assert.doesNotMatch(bos, /class="bdn-soz/);
 });
 
-test('Mağazadayım: pantolon beli yokken pantolon ve jean "Yok" demez, tek satır çağrı çıkar', () => {
-  const h = E.magazaIcerik(kur({ gogus: 120, bel: 124 }));
-  assert.doesNotMatch(h, /magaza-hucre yok"><span>(Pantolon|Jean)</);
-  assert.equal(say(h, 'data-pantolon-cagri'), 1);
-  assert.doesNotMatch(E.magazaIcerik(kur({ gogus: 120, bel: 124, pantolonBel: 111 })), /data-pantolon-cagri/);
+test('bütün ekranlar aynı bedeni söyler: Bedenim, marka ayrıntısı, ürüne bak, Mağazadayım', () => {
+  const s = kur({ gogus: 112, karin: 104, pantolonBel: 104, kalca: 110 });
+  for (const m of E.bedenim('ust', s).satirlar.filter((x) => !x.yok)) {
+    assert.equal(E.oner(m.t, s).beden, m.r.beden, m.marka);
+    assert.ok(UE.hizliHtml(s, { tip: 'ust', marka: m.marka }).includes(`<b data-birimsiz="beden harfi">${m.beden}</b>`), m.marka);
+  }
+  const nike = E.bedenim('ust', s).satirlar.find((x) => x.marka === 'Nike');
+  assert.match(E.magazaIcerik(s), new RegExp(`<h3>Nike</h3>[^]*?<span>Üst</span><b>${nike.beden}</b>`));
+});
+
+test('Mağazadayım: tahminle bütün türler dolu; ölçü ve tahmin yoksa tek ölçüm düğmesi', () => {
+  const h = E.magazaIcerik(kur({ gogus: 112, bel: 104 }));
+  for (const t of ['Üst', 'Gömlek', 'Pantolon', 'Jean']) assert.ok(h.includes(`<span>${t}</span>`), t);
+  assert.ok(say(h, 'class="magaza-marka') >= 6, 'favoriler altı markaya tamamlanır');
+  assert.match(E.magazaIcerik(kur({}, { tahminsiz: true })), /class="mg-bos"[^]*data-olcu-al="gogus"/);
 });
 
 test('çapraz inceleme 2: doğal belle kaydedilmiş eski geçiş + pantolon beli girişi → kutlama, sayaç ve rozet yok', async () => {

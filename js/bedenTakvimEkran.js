@@ -11,7 +11,7 @@
 //   - Motor aynı ölçünün geçmişiyle çalışır: tablo sütunu ölçüyle önerinin değeri arasındaki fark kadar kaydırılır ve
 //     şimdiki beden önerilen beden olarak verilir; motorun hesabı değişmez.
 import { bedenTakvimi, gunlukTrend, hallProjeksiyonu, PAY } from './bedenTakvim.js';
-import { ALT_GIYIM, OLCU_AD, turBul, araliklar, tabloSutunu, yonelmeEki, ayrilmaEki, bulunmaEki } from './beden.js';
+import { ALT_GIYIM, OLCU_AD, birincilOlculer, araliklar, tabloSutunu, yonelmeEki, ayrilmaEki, bulunmaEki } from './beden.js';
 import { anahtar, gunFarki } from './store.js';
 import { kocKarti } from './kocKarti.js';
 import { zamanSeridi, lejant } from './charts.js';
@@ -72,7 +72,7 @@ export function sonrakiHedefler(tablo, r, olcu) {
   if (!tablo || !r || r.i == null || r.i <= 0 || !['tamam', 'arada'].includes(r.durum)) return [];
   const sapma = r.sapma || 0;
   const liste = [];
-  for (const m of tablo.birincil || turBul(tablo.tur).birincil) {
+  for (const m of birincilOlculer(tablo)) {
     if (olcu[m] == null) continue;
     const gobek = m === 'gogus' && r.gobek && r.gobek.deger > olcu.gogus;
     const bolge = gobek ? (olcu.karin != null ? 'karin' : 'bel') : m;

@@ -15,6 +15,7 @@ globalThis.document = { querySelector: () => null, querySelectorAll: () => [], a
 
 const U = await import('../js/bedenUrun.js');
 const UE = await import('../js/bedenUrunEkran.js');
+const M = await import('../js/bedenimEkran.js');
 const { BOLLUK_UST, BOLLUK_PANTOLON_BEL } = await import('../js/bedenEslestir.js');
 const { store, anahtar } = await import('../js/store.js');
 const E = await import('../js/bedenEkran.js');
@@ -250,14 +251,10 @@ function kur(profil = BEDEN_YAPAY_KISI, olcu = BEDEN_YAPAY, referans) {
   return store.get();
 }
 
-test('beden asistanı: "Bu ürüne bak" girişi ve Giysi ölçülerim altında Referans kıyafetlerim', () => {
+test('Bedenim: ürüne bak girişi her türde tek; Giysi ölçülerim altında Referans kıyafetlerim', () => {
   let s = kur();
-  for (const tur of ['ust', 'gomlek', 'jean', 'pantolon']) {
-    const h = E.asistanHtml(s, tur);
-    assert.equal(h.split('data-urune-bak').length - 1, 1, `${tur}: tek giriş`);
-    assert.match(gorunur(h), /Bu ürüne bak/);
-  }
-  const h = E.asistanHtml(s, 'ust');
+  for (const tur of ['ust', 'gomlek', 'jean', 'pantolon']) assert.equal(M.bedenimHtml(s, { tur }).split('data-bd-urun').length - 1, 1, `${tur}: tek giriş`);
+  const h = E.giyimOlculeriHtml(s);
   assert.ok(h.indexOf('Giysi ölçülerim') < h.indexOf('Referans kıyafetlerim'), 'liste Giysi ölçülerim altında');
   assert.match(gorunur(h), /Sevdiğin kıyafeti ölç/);
   assert.match(h, /data-ref-ekle/);
@@ -311,7 +308,6 @@ test('hamilelikte açık kalır; kilo ya da "küçülünce" dili yok', () => {
     UE.onizlemeHtml(UE.ubSonuc(s, { ...d, sekme: 'metin' }, baglam)), UE.metinSonucHtml(UE.ubSonuc(s, { ...d, sekme: 'metin' }, baglam)),
     UE.referansEkleHtml('ust'), UE.kalipKartiHtml('regular', VUCUT), E.referansBolumu(s),
   ].map(gorunur).join(' ');
-  assert.match(parcalar, /Bu ürüne bak/);
   const ub = [UE.urunBakHtml(s, d), UE.ikiSonucHtml(UE.ubSonuc(s, d, baglam)), UE.metinSonucHtml(UE.ubSonuc(s, { ...d, sekme: 'metin' }, baglam)), UE.referansEkleHtml('ust'), UE.kalipKartiHtml('regular', VUCUT), E.referansBolumu(s)].map(gorunur).join(' ');
   assert.doesNotMatch(ub, /kilo|küçül|hedef|zayıf/i);
 });

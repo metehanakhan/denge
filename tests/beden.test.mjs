@@ -407,7 +407,9 @@ test('Denetim 7 (1): pantolon beli yokken doğal bel kullanılmaz; hiçbir panto
     assert.notEqual(tam.durum, 'olcuYok', `${t.id}: pantolon beli girilince öneri var`);
     assert.equal(tam.kalcayaGore, false, `${t.id}: pantolon beliyle kesin`);
   }
-  for (const cins of ['e', 'k']) for (const tur of B.ALT_GIYIM) assert.deepEqual(B.alternatifler(TABLOLAR, tur, YENI, cins), [], `${cins} ${tur}: yalnız belle alternatif yok`);
+  for (const tur of B.ALT_GIYIM) assert.deepEqual(B.alternatifler(TABLOLAR, tur, YENI, 'e'), [], `e ${tur}: yalnız belle alternatif yok`);
+  // Kadın alt tablolarının "bel"i doğal beldir: doğal belle öneri doğru, göbek hizasıyla değil
+  assert.ok(B.alternatifler(TABLOLAR, 'pantolon', { bel: 74 }, 'k').every((x) => x.o.olcu === 'bel'));
   // Bir alt bedene kalan da doğal belle hesaplanmaz
   assert.deepEqual(B.birAltBeden(tablo('mavi-e-jean'), { bel: 124 }, 3).kalan, []);
 });

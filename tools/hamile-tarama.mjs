@@ -44,8 +44,7 @@ const YERLER = [
   ['planim-olustur', 'bugun', ac('/js/views/plan.js', 'm.olusturOnizle({})')],
   // Sıra 18 (Z6-F4): beden asistanı hamilelikte açık kalır; "Bu ürüne bak" ve sonucunda kilo dili olmamalı
   ['beden', 'daha', ac('/js/bedenEkran.js', 'm.bedenAsistaniAc()')],
-  ['beden-urune-bak', 'daha', ac('/js/bedenEkran.js', `m.bedenAsistaniAc(); await new Promise((r) => setTimeout(r, 400));
-    document.querySelector('[data-urune-bak]').click(); for (let i = 0; i < 40 && !document.querySelector('[data-ub-a]'); i++) await new Promise((r) => setTimeout(r, 100));
+  ['beden-urune-bak', 'daha', ac('/js/bedenEkran.js', `await m.urunBakAc('ust'); await new Promise((r) => setTimeout(r, 300)); document.querySelector('[data-ub-ince]').open = true;
     for (const [sec, v] of [['[data-ub-a]', '53'], ['[data-ub-b]', '72']]) { const e = document.querySelector(sec); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }`)],
   // Beden asistanı sohbeti: hamilelikte karşılama ve kiloya/takvime dönük sorular sabit kural metnine döner
   ['beden-sohbet', 'daha', ac('/js/bedenEkran.js', `const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
