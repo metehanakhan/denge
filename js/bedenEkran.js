@@ -262,7 +262,12 @@ export function mezuraHtml(t, r) {
     return r.durum !== 'yok' && d.i === r.i ? 'sec' : komsu.includes(d.ad) ? 'komsu' : !yakin || g < Math.max(9, d.ad.length * 2.6) ? 'dar' : '';
   });
   const dilimler = dolu.map((d, k) => `<i class="bm-dilim ${siniflar[k]}" style="left:${yuzde(d.lo)}%;width:${Math.round((yuzde(d.hi) - yuzde(d.lo)) * 10) / 10}%"></i>`).join('');
-  const adlar = dolu.map((d, k) => (siniflar[k] === 'dar' ? '' : `<span class="${siniflar[k]}" style="left:${Math.round((yuzde(d.lo) + yuzde(d.hi)) * 5) / 10}%">${esc(d.ad)}</span>`)).join('');
+  // Yan yana iki ad (seçili beden ve komşusu) birbirine sığmıyorsa sınırın iki yanına yaslanır: "XXL (56)" ile "3XL (58)" üst üste binmez
+  const orta = (d) => (yuzde(d.lo) + yuzde(d.hi)) / 2, gorunen = dolu.filter((d, k) => siniflar[k] !== 'dar').sort((x, y) => orta(x) - orta(y));
+  const sikisik = gorunen.length === 2 && orta(gorunen[1]) - orta(gorunen[0]) < (gorunen[0].ad.length + gorunen[1].ad.length) * 1.7;
+  const sinir = sikisik ? Math.round(Math.max(26, Math.min(74, yuzde(gorunen[0].hi))) * 10) / 10 : 0;
+  const adlar = dolu.map((d, k) => { if (siniflar[k] === 'dar') return ''; const sol = d === gorunen[0];
+    return sikisik ? `<span class="${siniflar[k]} ${sol ? 'sola' : 'saga'}" style="${sol ? `right:${Math.round((100 - sinir) * 10) / 10}%` : `left:${sinir}%`}">${esc(d.ad)}</span>` : `<span class="${siniflar[k]}" style="left:${Math.round(orta(d) * 10) / 10}%">${esc(d.ad)}</span>`; }).join('');
   const n = Math.max(0, Math.min(100, yuzde(r.deger)));
   const senStil = n > 84 ? 'right:0' : n < 16 ? 'left:0' : `left:${n}%;transform:translateX(-50%)`;
   const etiket = `${OLCU_AD[r.olcu].replace(/^./, (c) => c.toLocaleUpperCase('tr'))} ${ondalik(r.deger)} cm; ${dolu.map((d) => `${d.ad} ${ondalik(d.lo)}–${ondalik(d.hi)}`).join(', ')}`;

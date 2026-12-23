@@ -16,7 +16,7 @@ after(async () => { await t?.kapat(); });
 // Kenardan kenara telefon: üstte 45, altta 20 px pay
 const ac = async (rota, { tema = 'koyu', yazi = 100, bos = true } = {}) => {
   await git(`/?h=${++n}#/daha`); await profilYukle(js, 'demo', tema);
-  await js(`const { store, anahtar, gun } = await import('/js/store.js'); store.guncelle((s) => { s.mebra = { ilk: '2026-01-01' }; if (${bos}) { const g = gun(anahtar()); g.su = 0; g.ogun = { kahvalti: [], ogle: [], aksam: [], ara: [] }; } });`);
+  await js(`const { store, anahtar, gun } = await import('/js/store.js'); const R = await import('/js/rozet.js'); store.guncelle((s) => { s.mebra = { ilk: '2026-01-01' }; s.rozetler = Object.fromEntries(R.ROZETLER.map((r) => [r.id, '2026-11-01'])); if (${bos}) { const g = gun(anahtar()); g.su = 0; g.ogun = { kahvalti: [], ogle: [], aksam: [], ara: [] }; } });`);
   await git(`/?c=${++n}#/${rota}`);
   await js(`const k = document.documentElement.style; k.fontSize = '${yazi}%'; k.setProperty('--yedek-ust', '45px'); k.setProperty('--yedek-alt', '20px');`); await bekle(300);
 };
@@ -48,7 +48,7 @@ test('Mebran açılışı: hiçbir yazı üst üste binmez (%100 ve %130), telef
 
 test('Mebran açılışı: + suyu yazar ve su yükselir, − geri alır; hedef dolunca "Tamam"', { skip: atla, timeout: 60000 }, async () => {
   await ac('bugun'); await js(SOHBET);
-  const oku = () => js(`const { store, anahtar } = await import('/js/store.js'); await new Promise((c) => setTimeout(c, 900)); const k = document.querySelector('.mb-ac-su'); return { su: store.get().gunler[anahtar()].su, yazi: k.querySelector('b').textContent, boy: k.querySelector('.mb-ac-dalga').getBoundingClientRect().height, az: k.querySelector('.mb-ac-su-d button').hidden };`);
+  const oku = () => js(`const { store, anahtar } = await import('/js/store.js'); await new Promise((c) => setTimeout(c, 900)); const k = document.querySelector('.mb-ac-su'); return { su: store.get().gunler[anahtar()].su, yazi: k.querySelector('b').textContent, boy: -k.querySelector('.mb-ac-dalga').getBoundingClientRect().top, az: k.querySelector('.mb-ac-su-d button').hidden };`);
   const bas = (sec, kez = 1) => js(`for (let i = 0; i < ${kez}; i++) { document.querySelector('.mb-ac-su-d button:${sec}-child').click(); await new Promise((c) => setTimeout(c, 120)); }`);
   const a = await oku(); assert.equal(a.su, 0); assert.equal(a.az, true);
   await bas('last', 2); const b = await oku(); assert.ok(b.su > 0 && +b.yazi === +a.yazi - 2 && b.boy > a.boy && !b.az, JSON.stringify([a, b]));
@@ -61,5 +61,31 @@ test('sayfa iki parmakla yakınlaşmaz (ana ekran, alt sayfa, Mebran); kural kal
   await ac('bugun'); assert.equal(await kistir(), 1, 'Bugün');
   await js("(await import('/js/sayfalar.js')).suAc?.((await import('/js/store.js')).anahtar());"); await bekle(600); assert.equal(await kistir(), 1, 'alt sayfa');
   await ac('bugun'); await js(SOHBET); assert.equal(await kistir(), 1, 'Mebran');
-  await ac('bugun'); await js("document.documentElement.style.touchAction = 'auto';"); await bekle(200); assert.ok(await kistir() > 1.2, 'karşı deneme');
+  await ac('bugun'); await js("document.head.insertAdjacentHTML('beforeend', '<style>* { touch-action: auto !important; }</style>');"); await bekle(200); assert.ok(await kistir() > 1.2, 'karşı deneme');
+});
+
+test('Bugün: Türkiye turu, Bahçem ve ayın hikâyesi adı ve canlı bilgisiyle açılan alanlar; her biri bir kez var ve kendi ekranını açar', { skip: atla, timeout: 90000 }, async () => {
+  for (const yazi of [100, 130]) {
+    await ac('bugun', { yazi });
+    const r = await js(`for (let i = 0; i < 40 && document.querySelectorAll('.kesif .ks').length < 2; i++) await new Promise((c) => setTimeout(c, 100));
+      return [...document.querySelectorAll('.kesif .ks')].map((e) => { const k = e.getBoundingClientRect(), y = e.querySelector('.ks-yazi').getBoundingClientRect(), d = e.querySelector('.ks-dip')?.getBoundingClientRect(); return { x: e.dataset.kesif, ad: e.querySelector('b').textContent, canli: e.querySelector('.ks-yazi span').textContent, sigar: y.bottom <= (d ? d.top : k.bottom) && y.right <= k.right, isaret: !!e.querySelector('.ks-ac') }; });`);
+    assert.deepEqual(r.map((x) => x.x), ['turkiye', 'bahce', 'hikaye']); assert.equal(r[0].ad, 'Türkiye turu'); assert.equal(r[1].ad, 'Bahçem'); assert.match(r[2].ad, /hikâyen$/);
+    for (const x of r) assert.ok(x.canli && x.sigar && x.isaret, `%${yazi} ${JSON.stringify(x)}`);
+    assert.equal(await js("return document.querySelectorAll('#icerik [data-kesif=turkiye]').length;"), 1);
+  }
+  for (const [ad, sec] of [['turkiye', '.tt-harita, .tt-sahne'], ['bahce', '.bh-sahne'], ['hikaye', '.hy-sahne']]) {
+    await ac('bugun');
+    assert.ok(await js(`for (let i = 0; i < 40 && !document.querySelector('[data-kesif=${ad}]'); i++) await new Promise((c) => setTimeout(c, 100)); document.querySelector('[data-kesif=${ad}]').click();
+      for (let i = 0; i < 40; i++) { await new Promise((c) => setTimeout(c, 100)); if ([...document.querySelectorAll('${sec}')].some((e) => !e.closest('.kesif'))) return true; } return false;`), ad);
+  }
+});
+
+test('artı menüsü: Türkiye turu düğmesi canlı yolu gösterir ve turu açar; eski düğmeler yerinde', { skip: atla, timeout: 60000 }, async () => {
+  for (const yazi of [100, 130]) {
+    await ac('bugun', { yazi });
+    const r = await js(`document.querySelector('.menu-arti').click(); await new Promise((c) => setTimeout(c, 1200)); const s = [...document.querySelectorAll('.sayfa')].at(-1); return { yazi: s.innerText, tur: !!s.querySelector('.hz-tur'), sorun: 0 };`);
+    for (const ad of ['Yemek', 'Su', 'Kilo', 'Hareket', 'Ölçü', 'Bu ürüne bak', 'Türkiye turu', 'Bugün dışarıda yiyeceğim']) assert.ok(r.yazi.includes(ad), ad);
+    assert.ok(r.tur); assert.deepEqual(await js(OLC), [], `%${yazi}`);
+  }
+  assert.ok(await js(`document.querySelector('.hz-tur').click(); for (let i = 0; i < 40; i++) { await new Promise((c) => setTimeout(c, 100)); if (document.querySelector('.tt-harita, .tt-ekran, [class*="tt-har"]')) return true; } return [...document.querySelectorAll('.sayfa')].map((e) => e.className);`) === true);
 });

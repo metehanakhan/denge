@@ -265,8 +265,9 @@ function kur() {
     kok.classList.add('mb-acilis'); kok.dataset.vakit = C.vakit(d?.saat ?? new Date().getHours());
     const kar = el('div', 'mb-karsilama');
     const sahne = el('div', 'mb-ac-sahne');
-    const ust = el('div', 'mb-ac-ust'); ust.append(el('div', 'mb-yer'));
+    const ust = el('div', 'mb-ac-ust');
     if (z.rozet) { const im = gir(el('img', 'mb-ac-madalya')); im.alt = ''; im.decoding = 'async'; im.onerror = () => im.remove(); im.src = `./img/rozet/${z.rozet}.webp`; ust.append(im); }
+    ust.append(el('div', 'mb-yer')); // madalya solda: top takla atarken başlığın durum yazısını örtmesin
     sahne.append(ust);
     if (z.ust) sahne.append(gir(el('p', 'mb-ac-selam', z.ust)));
     sahne.append(gir(el('h2', '', M.birimBag(z.soz))));
@@ -299,19 +300,21 @@ function kur() {
     b.append(el('b', '', M.birimBag(o.baslik)));
     return b;
   }
-  // Su kutusu: su, içilen kadar yükselir. Kutuya dokununca soru sorulur; + ve − günün suyunu hemen yazar
+  // Su kutusu: solda kalan bardak, sağda içilen kadar dolan bardak (su yazının üstüne hiç gelmez). Kutuya dokununca soru sorulur; + ve − günün suyunu hemen yazar
+  let bardakNo = 0;
   function suKutusu(o) {
     const k = el('div', 'mb-ac-su'); k.dataset.kutu = 'su';
-    const dalga = el('span', 'mb-ac-dalga'); dalga.setAttribute('aria-hidden', 'true');
-    dalga.innerHTML = '<svg viewBox="0 0 200 16" preserveAspectRatio="none"><path d="M0 9C25 1 50 1 75 8s55 8 80 1 35-6 45-3v11H0z"/></svg><i></i>';
+    const bardak = el('span', 'mb-ac-bardak'); bardak.setAttribute('aria-hidden', 'true');
+    const no = `mbb${++bardakNo}`;
+    bardak.innerHTML = `<svg viewBox="0 0 50 74"><clipPath id="${no}"><path d="M4 4H46L41 64Q40.4 70 34.500 70H15.500Q9.600 70 9 64Z"/></clipPath><path class="cam" d="M4 4H46L41 64Q40.4 70 34.500 70H15.500Q9.600 70 9 64Z"/><g clip-path="url(#${no})"><g class="mb-ac-dalga"><path class="arka" d="M-14 6Q-5 -1 4 6T22 6T40 6T58 6V84H-14Z"/><path d="M-4 9Q5 3 14 9T32 9T50 9T68 9V84H-4Z"/></g></g><path class="isik" d="M12 14L14.800 52"/><path class="agiz" d="M3 4H47"/></svg>`;
     const ana = el('button', 'mb-ac-su-ana'); ana.type = 'button'; ana.addEventListener('click', () => sor(o.soru));
     const ad = el('span', 'mb-ac-su-ad', 'Su'), n = el('b'), birim = el('span', 'mb-ac-su-birim');
-    ana.append(ad, n, birim);
+    const yazi = el('span', 'mb-ac-su-yazi'); yazi.append(ad, n, birim); ana.append(yazi, bardak);
     const dd = el('div', 'mb-ac-su-d');
     const dugme = (isaret, etiket, yon) => { const b = el('button', '', isaret); b.type = 'button'; b.setAttribute('aria-label', etiket); b.addEventListener('click', () => degis(yon, b)); return b; };
     const az = dugme('−', 'Bir bardak su çıkar', -1), cok = dugme('+', 'Bir bardak su ekle', 1);
     dd.append(az, cok);
-    k.append(dalga, ana, dd);
+    k.append(ana, dd);
     const yaz = () => {
       const g = M.gunOzeti(store.get());
       const oran = Math.min(1, Math.max(0, g.su / g.suH));
