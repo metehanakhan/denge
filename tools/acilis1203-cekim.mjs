@@ -13,10 +13,15 @@ const SU = (n) => `for (let i = 0; i < ${n}; i++) { document.querySelector('.mb-
 const L = [
   ['bugun-koyu', { saat: 9, rota: 'bugun', kod: 'scrollTo(0, 560); await new Promise((r) => setTimeout(r, 500));' }],
   ['bugun-acik', { saat: 9, rota: 'bugun', tema: 'acik', kod: 'scrollTo(0, 560); await new Promise((r) => setTimeout(r, 500));' }],
-  ['bugun-son', { saat: 9, rota: 'bugun', kod: 'scrollTo(0, 99999); await new Promise((r) => setTimeout(r, 900));' }],
-  ['kesif', { saat: 9, rota: 'bugun', tur: 1, kod: "document.querySelector('.kesif').scrollIntoView({ block: 'center' }); await new Promise((r) => setTimeout(r, 700));" }],
-  ['kesif-acik', { saat: 14, rota: 'bugun', tur: 1, tema: 'acik', kod: "document.querySelector('.kesif').scrollIntoView({ block: 'center' }); await new Promise((r) => setTimeout(r, 700));" }],
-  ['kesif-yeni-130', { saat: 20, rota: 'bugun', yazi: 130, kod: "document.querySelector('.kesif').scrollIntoView({ block: 'center' }); await new Promise((r) => setTimeout(r, 700));" }],
+  ['bugun-son', { saat: 9, rota: 'bugun', kod: 'scrollTo(0, 99999); await new Promise((r) => setTimeout(r, 2200));' }],
+  ['kesif', { saat: 9, rota: 'bugun', tur: 1, kod: "document.querySelector('.kesif').scrollIntoView({ block: 'center' }); await new Promise((r) => setTimeout(r, 2200));" }],
+  ['kesif-acik', { saat: 14, rota: 'bugun', tur: 1, tema: 'acik', kod: "document.querySelector('.kesif').scrollIntoView({ block: 'center' }); await new Promise((r) => setTimeout(r, 2200));" }],
+  ['kesif-yeni-130', { saat: 20, rota: 'bugun', yazi: 130, kod: "document.querySelector('.kesif').scrollIntoView({ block: 'center' }); await new Promise((r) => setTimeout(r, 2200));" }],
+  // Hareket kalorileri: 1.369 adım ve 73 kcal egzersiz; göstergede pay, adım kutusunda yürüyüş, artı menüsünde toplam
+  ['hareket', { saat: 9, rota: 'bugun', hareket: 1, kod: 'await new Promise((r) => setTimeout(r, 4500));' }],
+  ['hareket-acik-130', { saat: 9, rota: 'bugun', hareket: 1, tema: 'acik', yazi: 130, kod: 'await new Promise((r) => setTimeout(r, 4500));' }],
+  ['hareket-adim', { saat: 9, rota: 'bugun', hareket: 1, kod: "document.querySelector('[data-adim-kutu]').scrollIntoView({ block: 'center' }); await new Promise((r) => setTimeout(r, 2200));" }],
+  ['hareket-arti', { saat: 9, rota: 'bugun', hareket: 1, kod: "(await import('/js/hizliEkle.js')).hizliEkleAc(); await new Promise((r) => setTimeout(r, 1800));" }],
   ['arti', { saat: 9, rota: 'bugun', tur: 1, kod: "(await import('/js/hizliEkle.js')).hizliEkleAc(); await new Promise((r) => setTimeout(r, 1800));" }],
   ['arti-acik', { saat: 9, rota: 'bugun', tur: 1, tema: 'acik', kod: "(await import('/js/hizliEkle.js')).hizliEkleAc(); await new Promise((r) => setTimeout(r, 1800));" }],
   ['ogunler', { saat: 13, rota: 'ogunler', kod: 'scrollTo(0, 500); await new Promise((r) => setTimeout(r, 500));' }],
@@ -56,7 +61,7 @@ for (const [ad, o] of liste) {
     await js(`const { store, anahtar, gun } = await import('/js/store.js'); const Y = await import('/js/turkiyeRota.js'); const R = await import('/js/rozet.js'); store.guncelle((s) => { const a = anahtar(); const g = gun(a);
       s.mebra = { ${o.ilk ? '' : "ilk: '2026-12-01',"} kutlanan: {} }; s.rozetler = Object.fromEntries(R.ROZETLER.map((r) => [r.id, '2026-11-01'])); ${o.rozet ? "s.rozetler['adim-yuzbin'] = a;" : ''}
       if (!${!!o.dolu}) { g.ogun = { kahvalti: [], ogle: [], aksam: [], ara: [] }; g.su = 0; g.tamam = false; }
-      ${o.tur ? "const bas = Object.keys(s.gunler).sort()[0]; s.turkiye = { bas, yollar: [{ id: Y.YOLLAR[0].id, t: bas, km: 0 }], damga: {}, bekleyen: [] }; Y.varislariIsle(s, a); s.turkiye.bekleyen = [];" : ''} ${o.ruh ? "g.ruh = { d: 'iyi', saat: 20 };" : ''} s.tanitim = true; });
+      ${o.tur ? "const bas = Object.keys(s.gunler).sort()[0]; s.turkiye = { bas, yollar: [{ id: Y.YOLLAR[0].id, t: bas, km: 0 }], damga: {}, bekleyen: [] }; Y.varislariIsle(s, a); s.turkiye.bekleyen = [];" : ''} ${o.ruh ? "g.ruh = { d: 'iyi', saat: 20 };" : ''} ${o.hareket ? "g.adim = 1369; g.hareket = [{ ad: 'Yürüyüş', kcal: 73, dk: 20 }]; s.tarti = s.tarti.slice(-3); " : ''}s.tanitim = true; });
       if (!${!!o.rozet}) { const A = await import('/js/mebraAnlar.js'); store.guncelle((s) => { const k = {}; for (const x of A.kutlamaAdaylari(s, anahtar())) for (const id of [x.id, ...(x.kapsar || [])]) k[id] = { m: anahtar(), t: anahtar() }; s.mebra.kutlanan = k; }); }
       else { const A = await import('/js/mebraAnlar.js'); store.guncelle((s) => { const k = {}; for (const x of A.kutlamaAdaylari(s, anahtar())) for (const id of [x.id, ...(x.kapsar || [])]) if (id !== 'adim-yuzbin') k[id] = { m: anahtar(), t: anahtar() }; s.mebra.kutlanan = k; }); }`);
     await git(`/?c=${++n}#/${o.rota || 'bugun'}`); await bekle(500);
