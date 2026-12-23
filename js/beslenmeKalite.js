@@ -132,19 +132,18 @@ export function tabakOnerisi(q) {
 }
 export function cesitlilikOnerisi(q) {
   if (!q.yeterli) return null;
-  if (q.grupGun.balik < KALITE.balikHafta) return `Bu hafta ${q.grupGun.balik ? `${q.grupGun.balik} gün` : 'hiç'} balık; haftada ${KALITE.balikHafta} kez iyi gelir.`;
-  if (q.grupGun.baklagil < KALITE.baklagilHafta) return 'Haftada iki gün baklagil: mercimek, nohut, fasulye.';
+  if (q.grupGun.balik < KALITE.balikHafta) return `Balığı haftada ${KALITE.balikHafta} kez ye.`;
+  if (q.grupGun.baklagil < KALITE.baklagilHafta) return 'Haftada iki gün baklagil ye.';
   const eksik = GRUPLAR.filter((g) => !q.grupGun[g.id]);
   if (eksik.length) return `Bu hafta eksik: ${eksik.map((g) => g.ad.toLocaleLowerCase('tr')).join(', ')}.`;
-  return 'Dokuz grubun hepsinden yedin; çok iyi.';
+  return 'Her gruptan yedin; çok iyi.';
 }
 export function proteinDagilimOnerisi(q) {
   if (!q.yeterli) return null;
   const zayif = ANA_OGUNLER.map((o) => ({ o, ...q.ogunP[o] })).filter((x) => x.ort != null && x.gun >= 2).sort((a, b) => a.ort / a.pay - b.ort / b.pay)[0];
   if (!zayif || zayif.ort / zayif.pay >= KALITE.proteinEsik) return 'Protein öğünlerine iyi yayılmış.';
-  const ad = { kahvalti: 'Kahvaltıda', ogle: 'Öğlede', aksam: 'Akşamda' }[zayif.o];
-  const ek = zayif.o === 'kahvalti' ? 'yumurta ya da yoğurt' : 'yoğurt, tavuk ya da baklagil';
-  return `${ad} protein ${sayi(zayif.ort)} g; ${ek} ekle.`;
+  // Gram, cümlenin hemen altındaki çubukta yazar; cümle yalnız yapılacak olanı söyler
+  return { kahvalti: 'Kahvaltıya yumurta ya da yoğurt ekle.', ogle: 'Öğleye tavuk ya da yoğurt ekle.', aksam: 'Akşama tavuk ya da yoğurt ekle.' }[zayif.o];
 }
 
 // ---------- Arayüz ----------

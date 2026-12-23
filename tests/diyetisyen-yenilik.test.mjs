@@ -78,7 +78,7 @@ test('beslenme kalitesi: 3 günden az kayıtta kart boş durumda, 4 günde tabak
   assert.ok(q.tabakSay >= 5 && q.dengeli >= 2 && q.dengeli < q.tabakSay);
   assert.ok(q.ogunP.aksam.ort > q.ogunP.ara.ort);
   // Öneriler: balık haftada 2 kez; tabak önerisi sayıyla
-  assert.match(B.cesitlilikOnerisi(q), /balık/);
+  assert.match(B.cesitlilikOnerisi(q), /[Bb]alı[kğ]/);
   const tk = B.tabakKarti(q), ck = B.cesitlilikKarti(q), pd = B.proteinDagilimi(q);
   for (const h of [tk, ck, pd]) dilTemiz(h);
   // Tek gerçek fotoğraf: tembel yüklenen webp, dış halkada üç bölüm, üç etiket; başlık Mebran'a sorar
