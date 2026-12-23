@@ -167,6 +167,7 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
       </button>`;
   };
 
+  const favoriDegistir = (id) => { const ekli = !store.get().favori.includes(id); store.guncelle((s) => { s.favori = s.favori.filter((x) => x !== id); if (ekli) s.favori.unshift(id); }); return ekli; };
   let yaptimBirak = null;
   const { sayfa, kapat } = sayfaAc({
     baslik: besin.ad,
@@ -180,8 +181,9 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
         ${g.foto ? `<button type="button" class="foto-kaynak" data-foto-kaynak aria-expanded="false" aria-label="Fotoğraf kaynağı: ${esc(fotoKisa(g))}" title="${esc(fotoAltyazi(g))}">${esc(fotoKisa(g))}</button>
           <div class="foto-atif" data-foto-atif hidden><p>${esc(fotoAltyazi(g))}</p><button type="button" class="baglanti" data-foto-kaynaklari>Tüm fotoğraf kaynakları</button></div>` : ''}
       </figure>` : ''}
-      <div class="ba-baslik">
+      <div class="ba-baslik ba-favorili">
         <p class="ikincil">${esc(besin.kat || '')}${t ? `, ${t.sure} dakika` : ''}. 1 porsiyon ≈ ${sayi(porsiyonG)} g</p>
+        <button class="ikon-dugme" data-favori aria-label="Favori" aria-pressed="${store.get().favori.includes(besin.id)}">${ikon('yildiz')}</button>
       </div>
       <div class="td-ust" data-kutular aria-live="polite">${kutular()}</div>
       <div class="ba-olcek">
@@ -234,6 +236,8 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
     const k = (s) => e.target.closest(s);
     const dn = k('[data-n]');
     if (dn) { n = Math.min(t ? Math.max(8, t.porsiyon) : 8, Math.max(0.5, n + +dn.dataset.n)); titret(); guncelle(); return; }
+    const fv = k('[data-favori]');
+    if (fv) { const ekli = favoriDegistir(besin.id); fv.setAttribute('aria-pressed', String(ekli)); titret(); bildir(ekli ? 'Favorilere eklendi' : 'Favorilerden çıkarıldı'); return; }
     if (k('[data-tencere]')) { n = t.porsiyon; guncelle(); sayfa.querySelector('[data-malzemeler]').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     const o = k('[data-ogun]');
     if (o) { ogun = o.dataset.ogun; sayfa.querySelectorAll('[data-ogun]').forEach((x) => x.setAttribute('aria-pressed', x === o)); guncelle(); return; }

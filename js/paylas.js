@@ -63,11 +63,13 @@ export async function ozetGorseli(ozet) {
   if (gizli) yaz('gün', 84 + sw + 18, 540, { boy: 56, agirlik: 600, renk: R.soluk });
   else if (t != null) yaz('kg', 84 + sw + 18, 540, { boy: 56, agirlik: 600, renk: R.soluk });
   yaz(gizli ? 'bu hafta kayıt tuttun' : 'kilo trendin bu hafta', 90, 604, { boy: 38, renk: R.soluk });
-  // Protein
-  yaz('Protein ortalaması', 90, 716, { boy: 36, agirlik: 600, renk: R.soluk });
-  const hw = yaz(` / ${sayi(ozet.proteinHedef)} g`, W - 90, 716, { boy: 36, renk: R.soluk, hiza: 'right' });
-  yaz(sayi(ozet.protein), W - 90 - hw, 716, { boy: 36, agirlik: 700, hiza: 'right' });
-  cubuk(c, 90, 750, W - 180, 28, ozet.protein, ozet.proteinHedef, R);
+  // Ortağa giden kart (yalin): söz verildiği gibi yalnız trend, kayıt günü ve bel; protein ve kalori hedefi yok
+  if (!ozet.yalin) {
+    yaz('Protein ortalaması', 90, 716, { boy: 36, agirlik: 600, renk: R.soluk });
+    const hw = yaz(` / ${sayi(ozet.proteinHedef)} g`, W - 90, 716, { boy: 36, renk: R.soluk, hiza: 'right' });
+    yaz(sayi(ozet.protein), W - 90 - hw, 716, { boy: 36, agirlik: 700, hiza: 'right' });
+    cubuk(c, 90, 750, W - 180, 28, ozet.protein, ozet.proteinHedef, R);
+  }
   // İki kutu: kayıt günü ve yeni günlük hedef (Gece cam, Gün dolu renkli)
   const kutu = (x, renk, ust, birim, alt) => {
     const kw = (W - 180 - 30) / 2;
@@ -79,9 +81,10 @@ export async function ozetGorseli(ozet) {
   };
   if (gizli) kutu(90, R.kutu1, ozet.adim != null ? sayi(ozet.adim) : '—', ozet.adim != null ? 'adım' : '', 'günlük ortalama');
   else kutu(90, R.kutu1, `${ozet.kayit}/7`, 'gün', 'kayıt tuttun');
-  kutu(90 + (W - 180 - 30) / 2 + 30, R.kutu2, sayi(ozet.hedef), 'kcal', 'yeni günlük hedef');
+  if (!ozet.yalin) kutu(90 + (W - 180 - 30) / 2 + 30, R.kutu2, sayi(ozet.hedef), 'kcal', 'yeni günlük hedef');
+  else if (ozet.bel != null) kutu(90 + (W - 180 - 30) / 2 + 30, R.kutu2, `${ozet.bel > 0 ? '+' : ozet.bel < 0 ? '−' : ''}${ondalik(Math.abs(ozet.bel))}`, 'cm', 'bel, başlangıçtan');
   c.fillStyle = R.cizgi; c.fillRect(90, 1180, W - 180, 2);
-  yaz(!gizli && ozet.bel != null ? `Belim başlangıçtan ${ozet.bel > 0 ? '+' : ozet.bel < 0 ? '−' : ''}${ondalik(Math.abs(ozet.bel))} cm.` : 'Yavaş ama düzenli. Gelecek hafta da birlikte.', 90, 1250, { boy: 36, renk: R.soluk });
+  yaz(!gizli && !ozet.yalin && ozet.bel != null ? `Belim başlangıçtan ${ozet.bel > 0 ? '+' : ozet.bel < 0 ? '−' : ''}${ondalik(Math.abs(ozet.bel))} cm.` : 'Yavaş ama düzenli. Gelecek hafta da birlikte.', 90, 1250, { boy: 36, renk: R.soluk });
   return new Promise((ok) => tuval.toBlob((b) => ok(b), 'image/png'));
 }
 
@@ -139,7 +142,7 @@ export function ortakMetni(o) {
 export async function ortakPaylas(o) {
   const metin = ortakMetni(o);
   try {
-    const blob = await ozetGorseli(o);
+    const blob = await ozetGorseli({ ...o, yalin: true });
     const dosya = blob && new File([blob], 'kiloa-haftanin-ozeti.png', { type: 'image/png' });
     if (dosya && navigator.canShare?.({ files: [dosya], text: metin })) { await navigator.share({ files: [dosya], text: metin }); return 'paylasildi'; }
     if (navigator.share) { await navigator.share({ text: metin }); return 'paylasildi'; }

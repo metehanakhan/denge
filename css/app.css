@@ -7715,3 +7715,4 @@ button.rk { font: inherit; text-align: left; cursor: pointer; transition: transf
 .ae-kart .g-secim { display: none; } .g-secili.ac .g-veri { opacity: 1; } :root .g-secili.ac .ac-cubuk { fill: var(--ay-soluk); } :root .g-secili.ac .ac-cubuk.sec { fill: var(--ay-2); }
 .ae-hedef-not { display: flex; align-items: center; gap: 8px; margin: 8px 0 0; font-size: .8125rem; color: var(--metin-2); } .ae-hedef-not i { width: 18px; border-top: 2px dotted currentColor; }
 @media (forced-colors: active) { .ac-cubuk, .ay-nokta { fill: CanvasText; } .ay-dolu { stroke: CanvasText; } }
+.ba-favorili { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .ba-favorili > p { min-width: 0; margin: 0; } .ba-favorili > .ikon-dugme { flex: none; }

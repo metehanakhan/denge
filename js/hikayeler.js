@@ -714,7 +714,7 @@ function kontrolHikayesi(b) {
     { gorsel: C.hedefDegisim(k.onceki, k.hedef), baslik: `Gelecek hafta hedefin ${sayi(k.hedef)}`,
       metin: `Harcaman ~${sayi(k.tdee)} kcal; hedef haftada en fazla 150 kcal değişir.`, kucuk: odak,
       eylem: s.profil.ortak?.acik
-        ? { ad: s.profil.ortak.ad ? `${s.profil.ortak.ad} ile paylaş` : 'Ortağına gönder', calistir: () => import('./paylas.js').then((m) => m.ortakPaylas({ aralik: v.aralik, trend: v.trend, kayit: v.kayit, protein: v.protein, proteinHedef: pl.protein, hedef: k.hedef, bel: v.bel })) }
+        ? { ad: s.profil.ortak.ad ? `${s.profil.ortak.ad} ile paylaş` : 'Ortağına gönder', calistir: () => import('./paylas.js').then((m) => m.ortakPaylas({ aralik: v.aralik, trend: v.trend, kayit: v.kayit, bel: v.bel })) }
         : { ad: 'Görseli paylaş', calistir: () => import('./paylas.js').then((m) => m.ozetPaylas({ aralik: v.aralik, trend: v.trend, kayit: v.kayit, protein: v.protein, proteinHedef: pl.protein, hedef: k.hedef, bel: v.bel })) } },
   ];
 }

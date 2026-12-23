@@ -118,7 +118,7 @@ export function render(kok) {
   // (js/hikayeler.js sozluk-yolculuk). Enerji 2.0: Hall modeli haftalık kontrol kuralıyla simüle edilir.
   let tahminMetin;
   if (!th) tahminMetin = 'Hedef kilo belirlenmemiş.';
-  else if (th.ulasti) tahminMetin = 'Hedefine ulaştın. Yeni hedef: Daha › Profil ve hedefler.';
+  else if (th.ulasti) tahminMetin = 'Hedefine ulaştın. Yeni hedef: Ayarlar › Profil ve hedefler.';
   else if (!th.tarih) tahminMetin = 'Bu hızla 3 yıl içinde görünmüyor; hızını gözden geçir.';
   else tahminMetin = `Tahmini varış <b>~${tarihYaz(anahtar(th.tarih), true)} ${th.tarih.getFullYear()}</b>`;
   const tahminKart = kayit ? `

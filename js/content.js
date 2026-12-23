@@ -346,7 +346,7 @@ export const KAYIT_HAFTALARI = [1, 2, 3, 4].map((no) => ({
   amac: no === 1 ? 'Yediğini ve içtiğini yaz. Kayıtların doktorunla konuşurken işine yarar.' : 'Yazmaya devam: düzenli kayıt, doktoruna götüreceğin en net bilgi.',
 }));
 const K = {
-  doktor: { id: 'doktor', metin: 'Beslenme planını doktorunla ya da diyetisyeninle konuş', kontrol: null, eylem: null, nasil: 'Bu dönemde ne kadar yiyeceğin ve kilo değişimin kişiye özeldir. Bir sonraki kontrolünde sor; Kiloa’daki kayıtların ve doktor raporun (Daha › Doktor raporu) bu konuşmayı kolaylaştırır. Konuştuysan işaretle.' },
+  doktor: { id: 'doktor', metin: 'Beslenme planını doktorunla ya da diyetisyeninle konuş', kontrol: null, eylem: null, nasil: 'Bu dönemde ne kadar yiyeceğin ve kilo değişimin kişiye özeldir. Bir sonraki kontrolünde sor; Kiloa’daki kayıtların ve doktor raporun (Ayarlar › Doktor raporu) bu konuşmayı kolaylaştırır. Konuştuysan işaretle.' },
   tartiHafta: { ...G.tarti, metin: 'Haftalık tartı: sabah aç karnına', nasil: 'Haftada bir, aynı gün ve aynı saatte tartılman yeterli. Tuvaletten sonra, kahvaltıdan önce, aynı kıyafetle. Kilo değişimini doktorun izler; Kiloa yalnızca kaydeder.' },
   ozet: { ...G.ozet, nasil: 'Bu hafta kaç gün yazdın, ortalama ne yedin, ne kadar su içtin? Özet kayıtlarını bir arada gösterir.' },
   tamam: { ...G.tamam, nasil: 'Öğünler ekranındaki ilk kartta. Bu, Kiloa’ya o günün eksiksiz yazıldığını söyler; haftanın özeti ve doktor raporu tamamlanmış günlerden hesaplanır.' },

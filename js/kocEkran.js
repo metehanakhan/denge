@@ -115,7 +115,7 @@ export function platoHesapla() {
   const u = r.u;
   const metin = u?.tdee != null
     ? `Son haftalarına göre gerçek harcaman ~${sayi(u.tdee)} kcal. Günlük hedefin ${sayi(r.onceHedef)} yerine ${sayi(r.sonraHedef)} kcal. Hedef değişimi haftalık kontrolde en fazla 150 kcal.`
-    : `Gerçek harcamayı hesaplamak için ${u?.hazirTarih ? `${u.hazirTarih} tarihine kadar ` : ''}düzenli tartı ve en az 10 tamamlanmış gün gerekiyor. Bu arada hareket düzeyini (Daha › Profil ve hedefler) gözden geçir.`;
+    : `Gerçek harcamayı hesaplamak için ${u?.hazirTarih ? `${u.hazirTarih} tarihine kadar ` : ''}düzenli tartı ve en az 10 tamamlanmış gün gerekiyor. Bu arada hareket düzeyini (Ayarlar › Profil ve hedefler) gözden geçir.`;
   sayfaAc({ baslik: 'Harcama yeniden hesaplandı', sinif: 'as as-yemek pt-sayfa', icerik: `${u?.tdee != null ? `<section class="pt-ust rk"><p><b>${sayi(u.tdee)}</b> kcal</p><span>günlük gerçek harcaman</span></section>` : ''}<p>${metin}</p><p class="ikincil kucuk">Kalori tabanı ve en fazla %30 açık sınırı her zaman korunur.</p><button class="dugme tam" data-kapat>Tamam</button>` });
 }
 
@@ -151,7 +151,7 @@ const NEDEN_KAYIT = {
 };
 const NEDEN = {
   hizli: { baslik: 'Hız neden önemli?', metin: '<p>Haftada kilonun %0,5–1\'i kadar vermek güvenli aralıktır. Bundan hızlı kayıpta verilen kilonun daha büyük kısmı kastan gelir, safra kesesi taşı riski artar ve kilo daha kolay geri alınır.</p><p>Hızını bir basamak yavaşlattık; günlük hedefin biraz yükseldi. İstersen geri alabilirsin, ama 4 hafta "Hızlı" seçeneği kapalı kalır.</p>' },
-  kisitlama: { baslik: 'Az yemek neden önemli?', metin: '<p>Tabanın çok altında yemek ilk günlerde hızlı sonuç gibi görünür, ama vücut harcamasını düşürür, kas kaybı artar ve sonunda kilo geri gelir.</p><p>Günlük hedefine yakın yemek uzun vadede daha çok kilo verdirir. Zorlanıyorsan hedefini birlikte yumuşatabiliriz: Daha › Profil ve hedefler › Hız.</p>' },
+  kisitlama: { baslik: 'Az yemek neden önemli?', metin: '<p>Tabanın çok altında yemek ilk günlerde hızlı sonuç gibi görünür, ama vücut harcamasını düşürür, kas kaybı artar ve sonunda kilo geri gelir.</p><p>Günlük hedefine yakın yemek uzun vadede daha çok kilo verdirir. Zorlanıyorsan hedefini birlikte yumuşatabiliriz: Ayarlar › Profil ve hedefler › Hız.</p>' },
 };
 function saglikKarti(a) {
   const p = store.get().profil;

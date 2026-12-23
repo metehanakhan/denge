@@ -235,14 +235,19 @@ export function gunTamamMi(a) {
 
 // Kartı aç ve "okundu" olarak işaretle.
 // Bilgi kartı artık kaydırmalı hikâye; son karta gelince "okundu" (program görevi bununla işaretlenir).
-export async function bilgiKartiAc(id, a = anahtar()) {
-  const k = BILGI_KARTLARI.find((x) => x.id === id);
-  if (!k) return;
-  const isaretle = () => store.guncelle((s) => {
+// Araçlar › Bilgi kartları'ndan okunan kart da görevi işaretler (js/views/daha.js kartlarAc).
+export function bilgiKartiIsaretle(id, a = anahtar()) {
+  if (!BILGI_KARTLARI.some((x) => x.id === id)) return;
+  store.guncelle((s) => {
     if (!s.gorulenKart.includes(id)) s.gorulenKart.push(id);
     s.gorulenKartTarih ??= {};
     s.gorulenKartTarih[id] ??= a;
   });
+}
+export async function bilgiKartiAc(id, a = anahtar()) {
+  const k = BILGI_KARTLARI.find((x) => x.id === id);
+  if (!k) return;
+  const isaretle = () => bilgiKartiIsaretle(id, a);
   const h = await hikayeAcId(id, { onBitir: isaretle }).catch(() => null);
   if (h) return;
   sayfaAc({
