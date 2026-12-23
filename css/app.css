@@ -7382,3 +7382,7 @@ button.mb-kars-ad { border: 0; background: none; padding: 0; text-align: left; f
 .manken-kart .md-govde { flex-wrap: wrap; } .manken-kart .md-farklar { flex: 1 1 auto; min-width: 0; justify-content: flex-end; }
 .manken-kart .md-fark b { font-size: min(1rem, 4.2vw); } .manken-kart .md-fark small { font-size: min(.8125rem, 3.4vw); }
 @media (max-width: 379px) { .manken-kart .md-fark b { font-size: min(.9375rem, 4.2vw); } .manken-kart .md-fark small { font-size: min(.75rem, 3.4vw); } }
+/* 340 ve 320 px (ekran yakınlaştırması açık telefon): görev etiketi sığmazsa iki satıra iner, adım simgesi küçülür */
+.gk.simdi .gs-metin span { white-space: normal; } .gk.simdi .gs-metin i { white-space: nowrap; }
+@media (max-width: 350px) { .kutu-ikili .kutu-bas { gap: 6px; } .kutu-ikili .kutu-bas > .simge-kutu { width: 24px; height: 24px; } .kutu-ikili .kutu-adim .kutu-deger { font-size: min(1.375rem, 6.4vw); } .kutu-ikili .kutu-adim .kutu-deger .birim { font-size: min(.6875rem, 3.1vw); margin-left: 1px; } }
+@media (max-width: 330px) { .kutu-ikili .kutu-bas { gap: 5px; font-size: min(.75rem, 3.5vw); } .kutu-ikili .kutu-bas > .simge-kutu { width: 20px; height: 20px; } }
