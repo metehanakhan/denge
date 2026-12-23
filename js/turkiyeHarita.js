@@ -8,6 +8,8 @@ import { esc } from './ui.js';
 const n0 = Math.round;
 export const yer = (k) => { const i = IL[k]; if (i) return [i.x, i.y]; const d = durak(k); return nokta(d.boylam, d.enlem); };
 export const U_RESIM = 3.6; // bundan yakında (harita birimi / px) yolun dışındaki illerin resimleri de görünür
+// Resmin ilin içinde kayabileceği yerler (ilin genişliğine oran), ortaya yakın olan önce
+const KAYMA = []; for (let x = -4; x <= 4; x++) for (let y = -4; y <= 4; y++) if (Math.hypot(x, y) <= 4.2) KAYMA.push([x * 0.085, y * 0.075]); KAYMA.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
 const KISA = { 3: 'Afyon', 46: 'K. Maraş', 63: 'Ş. Urfa', 24: 'Erzincan' };
 
 // Yolun eğrisi: duraklardan geçen yumuşak çizgi; her noktada yolun başından km
@@ -104,20 +106,28 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
       // Yolun dışındaki iller: belli bir yakınlıkta hepsinin resmi açılır (kimi yalnız adla kalmasın). Geniş ilde büyük, dar ilde küçük;
       // sığmazsa ilin içinde biraz kayar. Ekrandaki yere bakılmaz: harita kayınca aynı ilin resmi değişmez.
       const yolda = new Set(yol.duraklar.map((d) => d.k)), boylar = u < 1.95 ? [24, 17, 12] : u < 2.5 ? [17, 12] : [14, 11];
-      if (u <= U_RESIM) for (const i of [...hepsi].sort((a, b) => a.en - b.en)) {
-        if (yolda.has(i.plaka)) continue;
-        let yeri = null;
+      const yerBul = (i, dolu) => {
         for (const px0 of boylar) {
           const kucuk = px0 < 17, ad = kucuk || i.ad.length > 11 ? KISA[i.plaka] || i.ad : i.ad, rr = px0 * u, w = Math.max(rr * 2 + 6 * u, ad.length * (kucuk ? 5.7 : 6.4) * u * yazi), boy = (kucuk ? 13 : 15) * u * yazi + 4 * u;
           if (px0 === 24 && i.en / u < 120) continue;
-          for (const [dx, dy] of [[0, 0], [0, -0.12], [0, 0.12], [-0.16, 0], [0.16, 0], [-0.14, -0.12], [0.14, -0.12], [-0.14, 0.12], [0.14, 0.12], [0, -0.22], [0, 0.22], [-0.3, 0], [0.3, 0], [-0.26, 0.2], [0.26, -0.2]]) {
+          for (const [dx, dy] of px0 === boylar.at(-1) ? KAYMA : KAYMA.slice(0, 15)) {
             const x = i.ax + dx * i.en, y = i.ay + dy * i.en, k = [x - w / 2, y - rr - 2 * u, w, rr * 2 + 2 * u + boy];
-            if (kutular.some((q) => q[0] < k[0] + k[2] && q[0] + q[2] > k[0] && q[1] < k[1] + k[3] && q[1] + q[3] > k[1]) || !uzak(x, y, rr * 1.15)) continue;
-            yeri = { k: i.plaka, x, y, dx: 0, dy: 0, r: px0, ad, gecti: gecilen.has(i.plaka), diger: true, kucuk }; kutular.push(k); break;
+            if (dolu.some((q) => q[0] < k[0] + k[2] && q[0] + q[2] > k[0] && q[1] < k[1] + k[3] && q[1] + q[3] > k[1]) || !uzak(x, y, rr * 1.15)) continue;
+            dolu.push(k); return { k: i.plaka, x, y, dx: 0, dy: 0, r: px0, ad, gecti: gecilen.has(i.plaka), diger: true, kucuk };
           }
-          if (yeri) break;
         }
-        if (yeri) yerlesim.push(yeri);
+        return null;
+      };
+      if (u <= U_RESIM) {
+        // Dar iller önce; yer bulamayan olursa sırası öne alınıp bir kez daha denenir. Bütün iller hesaba girer ki harita kayınca yerler oynamasın
+        let sira = Object.values(IL).filter((i) => !yolda.has(i.plaka)).sort((a, b) => a.en - b.en), en = null;
+        for (let j = 0; j < 3; j++) {
+          const dolu = [...kutular], l = sira.map((i) => yerBul(i, dolu)), kalan = sira.filter((_, n) => !l[n]);
+          if (!en || kalan.length < en.kalan) en = { l: l.filter(Boolean), dolu, kalan: kalan.length };
+          if (!kalan.length) break;
+          sira = [...kalan, ...sira.filter((i) => !kalan.includes(i))];
+        }
+        kutular.push(...en.dolu.slice(kutular.length)); yerlesim.push(...en.l.filter((q) => hepsi.includes(IL[q.k])));
       }
     }
   }
