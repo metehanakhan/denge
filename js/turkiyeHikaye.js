@@ -31,7 +31,7 @@ export async function hikayeAc(k, { kutu = null, onKapat } = {}) {
   const kt = kat({ ad: durakAdi(durak(k).plaka ?? k, yol), baslik: ' ', sinif: 'tt-hk', ic: '<div class="tt-hk-serit" aria-hidden="true"></div><div class="tt-hk-alan" tabindex="0" role="group" aria-roledescription="hikâye"></div><p class="sr-only" aria-live="polite" data-duyuru></p>', onKapat: () => { bitti = true; cancelAnimationFrame(cerceve); onKapat?.(); } });
   const el = kt.el, alan = el.querySelector('.tt-hk-alan'), serit = el.querySelector('.tt-hk-serit'), baslik = el.querySelector('.tt-bas h2');
   if (kutu) { el.style.setProperty('--ox', `${kutu.left + kutu.width / 2}px`); el.style.setProperty('--oy', `${kutu.top + kutu.height / 2}px`); }
-  const sayfaHtml = (p) => `${sahne(p.d)}<div class="tt-hk-yazi"><h1 class="karsilama">${esc(p.ad)}</h1><p class="bir">${p.geldin ? `<i>${ikon('tamam')}</i>` : ''}${esc(p.durum)}</p>${p.cumle ? `<p class="iki">${esc(p.cumle)}</p>` : ''}</div>`;
+  const sayfaHtml = (p) => `${sahne(p.d, 'hikaye')}<div class="tt-hk-yazi"><h1 class="karsilama">${esc(p.ad)}</h1><p class="bir">${p.geldin ? `<i>${ikon('tamam')}</i>` : ''}${esc(p.durum)}</p>${p.cumle ? `<p class="iki">${esc(p.cumle)}</p>` : ''}</div>`;
   // Sayfalar sırası gelince çizilir (bir ileri, bir geri hazır bekler)
   const hazirla = (m) => { const e = alan.children[m]; if (!e || e.firstChild) return; e.innerHTML = sayfaHtml(l[m]); e.style.setProperty('--tt-alt-renk', altRenk(l[m].d)); };
   function kur(yeni, m = 0) {

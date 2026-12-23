@@ -29,7 +29,7 @@ export function duraklar2({ kimlik, lg, rg, n1, R, C, P, rastgele, sirt, orman, 
       return o + golge(190, 494, 40, 4, 0.2) + kisi(182, 494, 25, '#C8402B') + kisi(196, 495, 24, '#2F6FB0') + kisi(206, 492, 16, '#E8B04A');
     } },
     // Karaca Mağarası: sık sarkıt, dikit ve sütunlar; basamak basamak traverten havuzları, içinden geçen yol
-    29: { ust: 208, yakin: 510, uzaksiz: 1, ortasiz: 1, renk: MAGARA(['#5C4A78', '#33275A', '#0F0B26'], '#0F0B26'), ciz: (T, D) => {
+    29: { ust: 318, yakin: 510, uzaksiz: 1, ortasiz: 1, renk: MAGARA(['#5C4A78', '#33275A', '#0F0B26'], '#0F0B26'), ciz: (T, D) => {
       const r = rastgele(29), K = [['#FFD9A8', '#B9685A'], ['#F2B58A', '#94506A'], ['#FFE9CF', '#C98A78'], ['#DDA0A0', '#6E4478']], arka = [['#6E5488', '#46366C'], ['#7E5E8E', '#4E3B72']];
       let o = R(-10, -10, 400, 850, lg(D, [[0, '#0F0B26'], [0.25, '#2A1E4C'], [0.5, '#5B3F73'], [0.62, '#8A5B78'], [1, '#2A1E4C']])) + isilti(D, 196, 380, 210, '#FFB879', 0.75) + isilti(D, 60, 470, 90, '#6FE0D6', 0.4);
       for (let i = 0; i < 22; i++) { const x = -6 + i * 18.5; o += damla(x, -10, 30, 236 + r() * 74 + Math.abs(i - 11) * 5, 1, arka[i % 2], 0); }
@@ -37,7 +37,9 @@ export function duraklar2({ kimlik, lg, rg, n1, R, C, P, rastgele, sirt, orman, 
       // sütunlar (sarkıtla dikitin birleştiği yerler)
       for (const [x, w, k] of [[52, 34, 0], [318, 40, 2], [250, 22, 1]]) { const u = 486; o += P(`M${x - w} -10Q${x - w * 0.5} 220 ${n1(x - w * 0.3)} 350Q${n1(x - w * 0.34)} 430 ${x - w} ${u}H${x + w}Q${n1(x + w * 0.34)} 430 ${n1(x + w * 0.3)} 350Q${x + w * 0.5} 220 ${x + w} -10Z`, K[k][0]) + P(`M${n1(x + w * 0.05)} -10Q${n1(x + w * 0.1)} 220 ${n1(x + w * 0.04)} 350Q${x} 430 ${n1(x + w * 0.1)} ${u}H${x + w}Q${n1(x + w * 0.34)} 430 ${n1(x + w * 0.3)} 350Q${x + w * 0.5} 220 ${x + w} -10Z`, K[k][1], 'opacity=".65"'); for (let i = 0; i < 11; i++) { const y = 210 + i * 24, e = w * (0.3 + (Math.abs(y - 360) / 150) ** 2 * 0.3); o += cizgi(`M${n1(x - e)} ${y}Q${x} ${y + 9} ${n1(x + e)} ${y}`, K[k][1], 1.6, 0.45); } }
       // öndeki sarkıtlar
-      [[8, 46, 330, 1], [92, 34, 318, 2], [118, 22, 258, 0], [146, 30, 300, 3], [176, 24, 244, 1], [204, 32, 292, 0], [230, 20, 256, 2], [280, 28, 308, 3], [350, 34, 330, 1], [376, 38, 356, 0]].forEach(([x, w, h, k]) => { o += damla(x, -10, w, h + 10, 1, K[k], 6) + C(x, h + 2, 1.6, '#D8FBFF'); });
+      [[8, 46, 330, 1], [92, 34, 318, 2], [118, 22, 258, 0], [146, 30, 300, 3], [176, 30, 334, 2], [204, 34, 318, 0], [230, 22, 286, 2], [280, 28, 308, 3], [350, 34, 330, 1], [376, 38, 356, 0]].forEach(([x, w, h, k]) => { o += damla(x, -10, w, h + 10, 1, K[k], 6) + C(x, h + 2, 1.6, '#D8FBFF'); });
+      // ortada, havuzların ardında sarkıtlara uzanan dikitler
+      o += isilti(D, 184, 430, 90, '#FFD9A0', 0.7); [[222, 34, 62, 3], [146, 34, 70, 0], [204, 36, 92, 1], [174, 46, 116, 2]].forEach(([x, w, h, k]) => { o += damla(x, 462, w, h, -1, K[k], 5); });
       // traverten havuzları
       for (const [x, y, w, h] of [[148, 452, 84, 9], [208, 460, 70, 9], [118, 470, 92, 11], [196, 480, 104, 12], [96, 492, 96, 12]]) o += P(`M${x - w / 2 - 5} ${y}Q${x - w / 2} ${y + h * 1.9} ${x} ${y + h * 2}Q${x + w / 2} ${y + h * 1.9} ${x + w / 2 + 5} ${y}Z`, '#D99A80') + cizgi([-0.4, -0.2, 0, 0.2, 0.4].map((q) => `M${n1(x + q * w)} ${n1(y + h * 0.7)}V${n1(y + h * (1.8 - Math.abs(q)))}`).join(''), '#8E5268', 1.4, 0.5) + `<ellipse cx="${x}" cy="${y}" rx="${w / 2 + 5}" ry="${h * 0.8}" fill="#FFE9CF"/><ellipse cx="${x}" cy="${y + 0.6}" rx="${w / 2 + 1}" ry="${n1(h * 0.62)}" fill="#3FC1C9"/><ellipse cx="${n1(x - w * 0.1)}" cy="${n1(y - 0.6)}" rx="${n1(w * 0.26)}" ry="${n1(h * 0.22)}" fill="#D8FBFF" opacity=".85"/>`;
       // dikitler

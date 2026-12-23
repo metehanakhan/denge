@@ -71,7 +71,7 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
       const [x, y] = yer(kk), ad = durakAdi(kk, yol), rr = kk === yol.duraklar.at(-1).k ? r * 1.2 : r, yw = Math.max(rr * 2, ad.length * 7 * u);
       let yeri = null;
       const G = gorunen && x > gorunen[0] && x < gorunen[0] + gorunen[2] && y > gorunen[1] && y < gorunen[1] + gorunen[3] ? gorunen : [px, py, pw, ph];
-      for (const m of [1, 1.35, 1.75, ...(gorunen ? [2.2] : [])]) { for (const [ax, ay] of [[0, -1], [0, 1], [1, -0.35], [-1, -0.35], [0.8, 0.8], [-0.8, 0.8], [0.8, -0.9], [-0.8, -0.9]]) {
+      for (const m of [1, 1.35, 1.75]) { for (const [ax, ay] of [[0, -1], [0, 1], [1, -0.35], [-1, -0.35], [0.8, 0.8], [-0.8, 0.8], [0.8, -0.9], [-0.8, -0.9]]) {
         const cx = x + ax * (rr + 21 * u) * m, cy = y + ay * (rr + 21 * u) * m, ustte = ay <= 0;
         const b = [cx - yw / 2, cy - rr - (ustte ? 17 * u : 3 * u), yw, rr * 2 + 20 * u];
         if (b[0] < G[0] + 4 * u || b[0] + b[2] > G[0] + G[2] - 4 * u || b[1] < G[1] + 4 * u || b[1] + b[3] > G[1] + G[3] * 0.94) continue;

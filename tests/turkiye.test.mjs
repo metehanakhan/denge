@@ -84,7 +84,10 @@ test('Türkiye turu: her durağın manzarası ve damgası çizilir', () => {
 });
 test('Türkiye turu: yerine göre çizilen duraklar ortak yapı çizimini kullanmaz; denizi olmayan ilde deniz yok', () => {
   const govde = (d) => sahne(d).replace(/tt[a-z]\d+/g, '');
-  for (const d of [66, 31, 27, 44].map((k) => IL[k])) { assert.notEqual(govde(d), govde({ ...d, plaka: undefined }), d.ad); assert.doesNotMatch(sahne(d), /M-10 424H390V500H-10Z/, `${d.ad}: deniz çizilmiş`); }
+  for (const d of [66, 31, 27, 44].map((k) => IL[k])) assert.doesNotMatch(sahne(d), /M-10 424H390V500H-10Z/, `${d.ad}: deniz çizilmiş`);
+  const hepsi = [...Object.values(IL), R.EK.tuz]; // 81 il ve Tuz Gölü: hepsinin kendi çizimi var, hiçbiri ötekine eş değil
+  for (const d of hepsi) assert.notEqual(govde(d), govde({ ...d, plaka: undefined, tur: 'kale' }), d.ad);
+  assert.equal(new Set(hepsi.map(govde)).size, 82);
 });
 test('pasaport: 81 il ve Tuz Gölü birer sayfada, birer kez; sayfada en çok altı yer', async () => {
   const { SAYFALAR, damgaSayfasi, sayfaSvg } = await import('../js/turkiyePasaport.js');

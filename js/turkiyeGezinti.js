@@ -7,7 +7,7 @@ import { sahne } from './turkiyeCizim.js';
 import { haritaSvg, yolPenceresi } from './turkiyeHarita.js';
 import { HARITA } from './turkiyeIller.js';
 
-const PAY = 0.5, U_EN_YAKIN = 0.85, ESIK = 7, CIFT = 260;
+const PAY = 0.5, U_EN_YAKIN = 1.25, ESIK = 7, CIFT = 260;
 // Küçük yuvarlak resimler <img> olarak konur ve bir kez üretilir: her kaymada sahnenin parçaları yeniden çizilmez
 const adres = new Map();
 export const kucukResim = (k) => { if (!adres.has(k)) adres.set(k, `data:image/svg+xml,${encodeURIComponent(sahne(durak(k), 'yuvarlak').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" '))}`); return adres.get(k); };
@@ -25,9 +25,14 @@ export function gezintiKur(kutu, { durum, onResim }) {
   const alan = kutu.querySelector('[data-alan]'), zemin = kutu.querySelector('[data-zemin]'), pinler = kutu.querySelector('[data-pinler]'), yerim = kutu.querySelector('[data-yerim]');
   let W = 0, H = 0, v = null, cizili = null, d = null, kare = 0, bekci = 0, anim = 0, bitti = false;
   const pin = new Map();
-  const ev = () => { const [x, y, w, h] = yolPenceresi(d.yol, W, H); return { x: x + w / 2, y: y + h / 2, u: w / W }; };
-  const uEnUzak = () => Math.max((HARITA.w + 120) / W, (HARITA.h + 60) / H, ev().u); // bütün Türkiye
-  const duzelt = (q) => { const u = sinirla(q.u, U_EN_YAKIN, uEnUzak()), px = Math.max(0, HARITA.w / 2 - W * u * 0.3), py = Math.max(0, HARITA.h / 2 - H * u * 0.2); return { u, x: sinirla(q.x, HARITA.w / 2 - px, HARITA.w / 2 + px), y: sinirla(q.y, HARITA.h / 2 - py, HARITA.h / 2 + py) }; };
+  const yolYeri = () => { const [x, y, w, h] = yolPenceresi(d.yol, W, H); return { x: x + w / 2, y: y + h / 2, u: w / W }; };
+  const uEnUzak = () => Math.max((HARITA.w + 120) / W, (HARITA.h + 60) / H, yolYeri().u); // bütün Türkiye
+  // Ülke ekrandan taşmasın: yakınken kıyıların biraz dışına çıkılır, bütün Türkiye görününce harita ortada durur
+  const duzelt = (q) => { const son = uEnUzak(), u = sinirla(q.u, U_EN_YAKIN, son), k = 1 - u / son, y = yolYeri(), m = sinirla((son - u) / Math.max(1e-6, son - y.u), 0, 1); // m: yolun görünümü (kıyı yolu) her zaman sınırın içinde
+    const px = Math.max(0, HARITA.w / 2 + 60 - W * u * (0.5 - 0.44 * k), Math.abs(y.x - HARITA.w / 2) * m), py = Math.max(0, HARITA.h / 2 + 40 - H * u * (0.5 - 0.62 * k), Math.abs(y.y - HARITA.h / 2) * m);
+    return { u, x: sinirla(q.x, HARITA.w / 2 - px, HARITA.w / 2 + px), y: sinirla(q.y, HARITA.h / 2 - py, HARITA.h / 2 + py) }; };
+
+  const ev = () => duzelt(yolYeri()); // yolun bütünü: açılış görünümü ve "yerine dön"
 
   // ---------- Çizim
   function ciz() {
@@ -117,6 +122,7 @@ export function gezintiKur(kutu, { durum, onResim }) {
     if (parmak.size) { yenidenBas(); return; }
     alan.classList.remove('suruluyor');
     if (!surukle) return;
+    setTimeout(() => { if (!parmak.size) yut = false; }, 80); // yalnız bu kaydırmanın ardından gelen dokunuş yutulur
     const t = performance.now(), l = iz.filter((q) => t - q.t < 90), a = l[0], b = l.at(-1);
     let hx = 0, hy = 0; if (a && b && b.t - a.t > 12) { hx = (b.x - a.x) / (b.t - a.t); hy = (b.y - a.y) / (b.t - a.t); }
     if (Math.hypot(hx, hy) < 0.18 || azHareket()) { ciz(); return; }

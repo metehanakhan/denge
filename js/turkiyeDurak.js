@@ -10,8 +10,9 @@ import { duraklar5 } from './turkiyeDurak5.js';
 import { duraklar6 } from './turkiyeDurak6.js';
 import { duraklar7 } from './turkiyeDurak7.js';
 import { duraklar8 } from './turkiyeDurak8.js';
+import { duraklar9 } from './turkiyeDurak9.js';
 // Haritadaki küçük yuvarlağın karesi [x, y, en]: yapının tanınan yeri kadraja girsin (yazılmayan durak ortak kareyi kullanır)
-const DAIRE = { 1: [140, 290, 235], 5: [80, 262, 230], 11: [130, 330, 180], 21: [170, 300, 205], 23: [150, 262, 226], 24: [0, 262, 230], 25: [80, 275, 225], 28: [100, 345, 170], 29: [30, 200, 312], 34: [60, 250, 260], 36: [110, 320, 200], 37: [82, 262, 230], 39: [85, 300, 220],
+const DAIRE = { 1: [140, 290, 235], 17: [116, 262, 240], 30: [90, 236, 276], 38: [66, 268, 262], 64: [18, 326, 190], 75: [96, 318, 236], 76: [56, 268, 240], 5: [80, 262, 230], 11: [130, 330, 180], 21: [170, 300, 205], 23: [150, 262, 226], 24: [0, 262, 230], 25: [80, 275, 225], 28: [100, 345, 170], 29: [84, 318, 196], 34: [60, 250, 260], 36: [110, 320, 200], 37: [82, 262, 230], 39: [85, 300, 220],
   41: [70, 262, 240], 42: [85, 262, 235], 48: [140, 295, 220], 52: [95, 330, 185], 53: [85, 205, 220], 56: [82, 250, 250], 57: [40, 305, 200], 60: [40, 210, 300], 62: [85, 285, 215], 65: [82, 270, 230], 66: [70, 262, 240], 67: [60, 270, 235], 71: [80, 350, 170], 72: [20, 285, 225], 77: [60, 330, 185], 79: [82, 270, 225] };
 
 export function durakKur(F) {
@@ -48,6 +49,7 @@ export function durakKur(F) {
     ...duraklar6(f),
     ...duraklar7(f),
     ...duraklar8(f),
+    ...duraklar9(f),
     // Yozgat Saat Kulesi: kesme taş, kare, kat kat silmeli kule; üstte dolanan balkon ve çan biçimli ahşap külah
     66: { ust: 184, ciz: (T, D) => {
       const x = 190, y = 486, K = 25, tas = { tas: ['#F6DDA6', '#B98B5A'] };
