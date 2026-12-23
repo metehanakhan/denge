@@ -312,7 +312,7 @@ function nabizAc() {
       const b = nabizBandi(l), son = l.slice(-30), sn = l.at(-1);
       const nB = sn.deger > b.ust ? 'ust' : sn.deger < b.alt ? 'alt' : 'aralik';
       return `${durumBasi({ baslik: 'Dinlenik nabız', donem: `son ${son.length} ölçüm`, deger: String(sn.deger), birim: 'atım/dk', aciklama: tarihYaz(sn.t, true),
-        durum: { aralik: 'Normal', ust: 'Olağandan yüksek', alt: 'Olağandan düşük' }[nB], durumRenk: nB, aralik: `${b.kisisel ? 'senin aralığın' : 'olağan'} ${b.alt}–${b.ust} atım/dk` }, `<span class="sg-kalp" aria-hidden="true">${simgeGlif('kalp', 190)}</span>`)}
+        durum: { aralik: 'Normal', ust: 'Olağandan yüksek', alt: 'Olağandan düşük' }[nB], durumRenk: nB, aralik: `${b.kisisel ? 'senin aralığın' : 'olağan'} ${b.alt}–${b.ust} atım/dk` }, `<span class="sg-kalp" aria-hidden="true">${simgeGlif('kalp', 150)}</span>`)}
         <div class="grafik-kutu" data-g></div>
         ${l.length >= 2 ? `${lejant([{ tur: 'bant', renk: RENK.aralik, ad: b.kisisel ? `Senin olağan aralığın ${b.alt}–${b.ust}` : 'Olağan aralık 60–80' }, { renk: RENK.aralik, ad: 'Aralıkta' }, { renk: RENK.ust, ad: 'Üstünde' }, { renk: RENK.alt, ad: 'Altında' }])}${degerlerBag()}` : ''}
         ${eylemSatiri('nabiz', false)}
