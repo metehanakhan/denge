@@ -71,7 +71,7 @@ export function duraklar4({ lg, rg, n1, R, C, P, rastgele, sirt, orman, kemer, c
       return o + [[150, 17, '#2B2A4A'], [158, 17, '#FFF1DA'], [228, 17, '#C8402B'], [236, 13, '#F3C13A'], [106, 18, '#3FA39A'], [286, 18, '#2F6FB0']].map(([q, s, c]) => kisi(q, 500, s, c)).join('');
     } },
     // Kapadokya: balonlu geniş vadi; dalgalı tüf sırtları, Uçhisar Kalesi, tek ve çok başlı, külah şapkalı peri bacaları, bağlar
-    50: { ust: 290, yakin: 512, ortasiz: 1, ciz: (T, D) => {
+    50: { ust: 300, yakin: 512, ortasiz: 1, ciz: (T, D) => {
       const r = rastgele(50); let o = '';
       ['#F7B795', '#EE9C86', '#F9C8A0', '#D87F7C', '#F2AC8C', '#B9627A'].forEach((c, i) => { o += P(sirt(392 + i * 9, 9 - i, 60 + i, 40), c); });
       // Uçhisar Kalesi
