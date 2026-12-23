@@ -41,7 +41,7 @@ yaz(`\nkonsol hatası: ${hata}`);
 await writeFile(join(CIKTI, 'olcum.txt'), satir.join('\n'));
 if (process.argv.includes('--video')) {
   const t = await tarayiciAc({ genislik: 412, yukseklik: 915, olcek: 2 }), birak = await saatSabitle(t, 12), kare = [], bekleyen = [];
-  await hazirla(t, VERI(28, 186, 184), 'acik');
+  await hazirla(t, VERI(28, 190, 186), 'acik');
   t.olaylarDinle('Page.screencastFrame', (p) => { const n = kare.length; kare.push(p.metadata.timestamp); bekleyen.push(writeFile(join(CIKTI, 'video', `${String(n).padStart(4, '0')}.jpg`), Buffer.from(p.data, 'base64'))); t.cdp('Page.screencastFrameAck', { sessionId: p.sessionId }).catch(() => {}); });
   await t.cdp('Page.startScreencast', { format: 'jpeg', quality: 78, maxWidth: 824, maxHeight: 1830, everyNthFrame: 2 });
   const git = async (s, ms) => { await t.js(s); await bekle(ms); };

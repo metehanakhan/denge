@@ -29,7 +29,7 @@ export async function bahceAc() {
     ic: `<div class="bh-yer-kutu" data-sahne role="img" style="background:${gokRengi(isik)}"></div><div class="bh-alt" data-alt>${altIc(d)}</div>`, onKapat: () => { birak(); removeEventListener('resize', sigdir); } });
   const yer = k.el.querySelector('[data-sahne]'), alt = k.el.querySelector('[data-alt]'), can = canliBahce(yer, isik), sigdir = () => can.sigdir();
   const yaz = () => { alt.innerHTML = altIc(d); yer.setAttribute('aria-label', etiket(d)); can.konukla(d.konuklar); };
-  yer.setAttribute('aria-label', etiket(d)); can.konukla(d.konuklar);
+  yer.setAttribute('aria-label', etiket(d));
   // Yeni bakımlar: damlalar düşer, büyüyen bitki yerinde bir sonraki evresine uzar
   const buyut = () => {
     const y = bahceDurumu(store.get(), anahtar()), o = d; if (y.toplam === o.toplam) { d = y; yaz(); return; }
@@ -47,7 +47,7 @@ export async function bahceAc() {
   };
   const gor = () => store.sessiz((s) => { enCokYaz(s); s.bahce.gorulen = bahceDurumu(s, anahtar()).toplam; });
   // Bitkiler, ekranın açılış hareketi bitince arkadan öne belirir
-  setTimeout(() => can.kur(d.bitkiler, () => { if (d !== son && d.toplam < son.toplam) setTimeout(() => { if (k.el.isConnected) buyut(); }, 350); }), azHareket() ? 0 : 240);
+  setTimeout(() => can.kur(d.bitkiler, () => { can.konukla(d.konuklar); if (d !== son && d.toplam < son.toplam) setTimeout(() => { if (k.el.isConnected) buyut(); }, 350); }), azHareket() ? 0 : 240);
   gor();
   const birak = store.dinle(() => { const y = bahceDurumu(store.get(), anahtar()); if (y.toplam === d.toplam && y.bugun.join() === d.bugun.join()) return; if (y.toplam >= d.toplam) buyut(); else { d = y; can.kur(d.bitkiler); yaz(); } queueMicrotask(gor); });
   addEventListener('resize', sigdir);

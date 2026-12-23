@@ -46,7 +46,7 @@ function fide(B, b, C) { // iki çenek yaprak ve ilk gerçek yapraklar
   const c = kar(3, 11, ara(b, 0.3, 1.5)), ac = kar(-1.35, -0.32, ara(b, 0.4, 1.5)), yp = kar(0, 15, ara(b, 1.1, 2.2)) * sol;
   const iki = (r, a, y, en) => [yaprakD(0.3, y, r, a, en), yaprakD(-0.3, y, r, -Math.PI - a, en)];
   const [c1, c2] = iki(c * sol, ac, -h * 0.72, 0.62), [l1, l2] = iki(yp, -0.85, -h, 0.5);
-  return K(`M0 0Q1.400 ${y1(-h * 0.5)} 0 ${y1(-h)}`, B.r(karis('#C46A62', '#7FB765', ara(b, 0.8, 2))), 1.9, `opacity="${y1(sol)}"`) + D(c1, B.g(['#B9E08A', '#79BF63'])) + D(c2, B.g(['#8CCB6E', '#4E9F58'])) + D(l1, B.g(C.yes.slice(0, 2))) + D(l2, B.g(C.yes.slice(1, 3))) + (yp > 3 ? K(`M0.300 ${y1(-h)}l${y1(Math.cos(-0.85) * yp * 0.85)} ${y1(Math.sin(-0.85) * yp * 0.85)}M-0.300 ${y1(-h)}l${y1(-Math.cos(-0.85) * yp * 0.85)} ${y1(Math.sin(-0.85) * yp * 0.85)}`, B.r('#D8F2B4'), 0.5, 'opacity=".8"') : '');
+  return K(`M0 0Q1.400 ${y1(-h * 0.5)} 0 ${y1(-h)}`, B.r(karis('#C46A62', '#7FB765', ara(b, 0.8, 2))), 1.9, `opacity="${y1(sol)}"`) + D(c1, B.g(['#B9E08A', '#79BF63'])) + D(c2, B.g(['#8CCB6E', '#4E9F58'])) + D(l1, B.g((C.fide || C.yes).slice(0, 2))) + D(l2, B.g((C.fide || C.yes).slice(1, 3))) + (yp > 3 ? K(`M0.300 ${y1(-h)}l${y1(Math.cos(-0.85) * yp * 0.85)} ${y1(Math.sin(-0.85) * yp * 0.85)}M-0.300 ${y1(-h)}l${y1(-Math.cos(-0.85) * yp * 0.85)} ${y1(Math.sin(-0.85) * yp * 0.85)}`, B.r('#D8F2B4'), 0.5, 'opacity=".8"') : '');
 }
 // Meyveler birbirine değmesin: yakına düşen elenir
 const seyrelt = (l, en) => (en ? [...l].sort((a, c) => c[2] - a[2]).reduce((s, m) => (s.some((n) => Math.hypot(n[0] - m[0], n[1] - m[1]) < en) ? s : [...s, m]), []) : l);
@@ -124,7 +124,7 @@ export const limon = (B, b) => agac(B, b, LIMON_T);
 const ZEYTIN = iskelet(57, { govde: 36, kalin: 11.5, ana: [[0.8, -158, 34, 2.8], [0.86, -24, 34, 3], [0.97, -104, 34, 1.5], [0.94, -54, 36, 2.6], [0.95, -134, 36, 2.4]] });
 tacKur(ZEYTIN, 0, -77, 53, 37, 40, 12);
 const ZEYTIN_T = {
-  isk: ZEYTIN, yes: ['#DDE8C8', '#B2CBA8', '#8CB093', '#6C9680'], kume: ['#86A88B', '#6E947D', '#587F6E', '#476C5E'], arka: ['#7FA48A', '#6C937D', '#5B8470', '#4F7766'], arkaK: '#3F6254', en: 0.2, boy: 1.3, govde: ['#4E463E', '#7C7060', '#A89A84', '#CFC2A8', '#655A4C'],
+  isk: ZEYTIN, fide: ['#C6DFA6', '#8DB781', '#639A6C'], yes: ['#DDE8C8', '#B2CBA8', '#8CB093', '#6C9680'], kume: ['#86A88B', '#6E947D', '#587F6E', '#476C5E'], arka: ['#7FA48A', '#6C937D', '#5B8470', '#4F7766'], arkaK: '#3F6254', en: 0.2, boy: 1.3, govde: ['#4E463E', '#7C7060', '#A89A84', '#CFC2A8', '#655A4C'],
   cicek: { r: 2.3, sik: 0.6, w: 1.5, arka: ['#EFE6C4', '#E2D8AE', '#D0C695', '#BDB37F'], renk: ['#FFFDF0', '#FBF3D6', '#EFE3B8', '#DCCD9C'], golge: '#7D8A5C', tom: ['#F2F0C8', '#E2E0AC', '#CBCB92', '#B0B27C'], goz: '#F0C24A' },
   cekirdek: (B) => D('M-9 0C-6.500 -4.600 6 -4.800 9.200 0C6 4.800 -6.500 4.600 -9 0Z', B.g(['#F0D3A2', '#C99A62', '#8E6238'], 0.8, 0, 0.2, 1)) + K('M-7 -0.600Q0 -3.200 7.400 -0.800M-7 0.800Q0 0.400 7.600 0.600M-5 2.400Q0 3.200 5.600 2.200', B.r('#5E3C22'), 0.6, 'opacity=".7"') + K('M0 -3Q4 -3 6 -1.500', B.r('#FCE4BE'), 0.9, 'opacity=".7"'),
   kabuk: cizgiKabuk('#3A332C', [-0.75, -0.4, -0.05, 0.3, 0.65], 0.9, 1),
