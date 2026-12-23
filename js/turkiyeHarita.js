@@ -76,7 +76,7 @@ export function zeminAyarla(el, u, kal = 5) { // çizgi kalınlıkları css'te e
  * sen: bulunulan yerdeki işaretin kutusu (px; gezgin uzundur), resimler ve adlar onun altına girmez.
  * yerlesim: verilirse durak resimleri çizilmez, yerleri bu listeye yazılır (gezilen haritada resimler düğmedir). engel: ekranda dolu kutular.
  */
-export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new Set(), yol = null, km = 0, iller = null, adlar = 'sigan', sus = true, kal = 5, etiket = '', sinif = '', sonraki = null, kazik = null, kalanBas = 0, gorunen = null, yerlesim = null, engel = [], sen = [-16, -16, 32, 32], bolum = false, yazi = 1 }) {
+export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new Set(), yol = null, km = 0, iller = null, adlar = 'sigan', sus = true, kal = 5, etiket = '', sinif = '', sonraki = null, kazik = null, kazikDis = 0, kalanBas = 0, gorunen = null, yerlesim = null, engel = [], sen = [-16, -16, 32, 32], bolum = false, yazi = 1 }) {
   const u = pw / en; // bir ekran pikseli kaç harita birimi
   const hepsi = Object.values(IL).filter((i) => (!iller || iller.includes(i.plaka)) && i.x > px - 420 && i.x < px + pw + 420 && i.y > py - 320 && i.y < py + ph + 320);
   const acik = hepsi.filter((i) => gecilen.has(i.plaka)), kapali = hepsi.filter((i) => !gecilen.has(i.plaka)), k = 3.4 * u, D = [];
@@ -168,7 +168,7 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
     const sim = kmYeri(yol, km), e = egri(yol), b2 = Math.max(km, kalanBas), kal2 = [kmYeri(yol, b2), ...e.filter((q) => q[2] > b2)];
     o += `<path class="tt-yol-kalan" d="${cizgi(kal2)}" stroke-width="${(3 * u).toFixed(1)}" stroke-dasharray="${(0.1 * u).toFixed(1)} ${(8 * u).toFixed(1)}"/>`;
     if (!yerlesim) o += resim.map((q) => `<path class="tt-bag" d="M${n0(q.x)} ${n0(q.y)}L${n0(q.cx)} ${n0(q.cy)}" stroke-width="${(1.4 * u).toFixed(1)}"/>`).join('');
-    o += yol.duraklar.map((d) => { const [x, y] = yer(d.k); if (kazik?.has(d.k)) return kazikSvg(x + KAZIK_YERI[0] * u, y + KAZIK_YERI[1] * u, u * (u > U_RESIM ? 0.8 : 1)); const g = d.km <= km + 1e-6; return `<circle class="tt-nokta-dis" cx="${n0(x)}" cy="${n0(y)}" r="${(5.5 * u).toFixed(1)}"/><circle class="tt-nokta${g ? ' gecti' : ''}" cx="${n0(x)}" cy="${n0(y)}" r="${(3.1 * u).toFixed(1)}"/>`; }).join('');
+    o += yol.duraklar.map((d) => { const [x, y] = yer(d.k); if (kazik?.has(d.k)) return d.k === kazikDis ? '' : kazikSvg(x + KAZIK_YERI[0] * u, y + KAZIK_YERI[1] * u, u * (u > U_RESIM ? 0.8 : 1)); const g = d.km <= km + 1e-6; return `<circle class="tt-nokta-dis" cx="${n0(x)}" cy="${n0(y)}" r="${(5.5 * u).toFixed(1)}"/><circle class="tt-nokta${g ? ' gecti' : ''}" cx="${n0(x)}" cy="${n0(y)}" r="${(3.1 * u).toFixed(1)}"/>`; }).join('');
     if (!yerlesim) for (const q of resim) {
       const g = yol.duraklar.find((d) => d.k === q.k).km <= km + 1e-6, id = `ttk${q.k}-${yol.id}`;
       D.push(`<clipPath id="${id}"><circle cx="${n0(q.cx)}" cy="${n0(q.cy)}" r="${n0(q.r)}"/></clipPath>`);
