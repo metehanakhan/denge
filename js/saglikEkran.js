@@ -11,6 +11,7 @@ import { renkStili } from './ui.js';
 import { panoHtml } from './saglikPano.js';
 import { uykuEkranAc } from './uykuEkran.js';
 import { OLCU, olcuAc } from './olcuEkran.js';
+import { stil } from './saatEkran.js';
 
 // Rozet tek satır, 11 px (İnceleme 1, madde 2): ROZET_SIGAR karakterden uzun adda kısa ad ("3. evre"), tam ad title'da
 // ve satırın alt metninde (rozetTam) görünür
@@ -92,6 +93,7 @@ export function saglikSecAc() {
 const elleAc = (tur, sonra) => import('./elleGir.js').then((m) => m.elleAc(tur, undefined, { sonra }));
 
 export function saglikAc(tur) {
+  stil();
   if (tur === 'adim') { import('./adimEkran.js').then((m) => m.adimDetayAc()); return; }
   if (tur === 'uyku') { uykuEkranAc(); return; }
   if (OLCU[tur]) { olcuAc(tur); return; }
@@ -258,7 +260,7 @@ function tahlilAc() {
         durum: takip ? 'Takipte' : 'İyi', durumRenk: takip ? 'ust' : 'aralik', aciklama: tarihYaz(th.t, true) }, `<div class="sg-tupler" aria-hidden="true">${girilen.map((k) => `<i class="${tahlilSinifi(k, th[k], p.cinsiyet)?.renk || ''}"></i>`).join('')}</div>`)}
         ${tahlilTablosu(p.cinsiyet)}
         ${eylemSatiri('tahlil', false, { nasil: 'Nasıl yaptırılır?' })}
-        <div class="sg-gecmis"><h3 class="pl-baslik">Tahlillerin</h3><div class="liste">${l.map((x, i) => [x, i]).reverse().slice(0, 8).map(([x, i]) => `<div class="liste-ogesi"><span class="esnek"><b>${tarihYaz(x.t)}</b><span>${Object.keys(TAHLIL).filter((k) => x[k] != null).length} değer</span></span><button type="button" class="ikon-dugme" data-duzelt="${i}" aria-label="Düzelt">${ikon('kalem', 'k')}</button><button type="button" class="ikon-dugme" data-sil="${i}" aria-label="Sil">${ikon('sil', 'k')}</button></div>`).join('')}</div></div>`;
+        <div class="sg-gecmis satir"><h3 class="pl-baslik">Tahlillerin</h3><div class="liste">${l.map((x, i) => [x, i]).reverse().slice(0, 8).map(([x, i]) => `<div class="liste-ogesi"><span class="esnek"><b>${tarihYaz(x.t)}</b><span>${Object.keys(TAHLIL).filter((k) => x[k] != null).length} değer</span></span><button type="button" class="ikon-dugme" data-duzelt="${i}" aria-label="Düzelt">${ikon('kalem', 'k')}</button><button type="button" class="ikon-dugme" data-sil="${i}" aria-label="Sil">${ikon('sil', 'k')}</button></div>`).join('')}</div></div>`;
     },
     ekle: (yenile, no = null) => { const eski = no == null ? null : veri().tahlil?.[no]; return ekleSayfasi({
       baslik: eski ? 'Tahlili düzelt' : 'Tahlil ekle', yenile,

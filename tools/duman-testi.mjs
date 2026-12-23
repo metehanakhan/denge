@@ -400,7 +400,7 @@ await adim('Bölge grafikleri: İlerleme, Adım, Sağlık, Ölçüm; aria-label 
   dogrula(await js(`return document.querySelector('[data-g-donem="1A"]').getAttribute('aria-pressed') === 'true'`), 'dönem seçici');
   await git('/?g=2#/vucut?bolum=saglik'); await bekle(900);
   await denetle('Ölçüm');
-  dogrula(await js(`return document.querySelectorAll('.g-durumlar .g-kucuk').length === 4`), 'Sağlık 2×2 durum kartları');
+  dogrula(await js(`return ['uyku', 'adim', 'nabiz', 'tansiyon', 'tahlil', 'form'].every((x) => document.querySelector('.sp-pano [data-saglik-ac="' + x + '"]'))`), 'Sağlık panosunun kutuları');
   await js(`(await import('/js/saglikEkran.js')).saglikAc('tansiyon')`); await bekle(700);
   await denetle('Tansiyon', "document.querySelector('.sayfa')");
   // Y-06 (K3): tansiyon Ekle → Kaydet → Ekle alt sayfası kapanır, ana sayfa yenilenir (üst durum ve geçmiş yeni ölçümle)
