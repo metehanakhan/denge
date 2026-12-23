@@ -3066,10 +3066,10 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 
 ## Mebran: uygulamayı ezbere bilen, konuyu tutan sohbet (24 Aralık, dal `claude/mebran-uygulama-bilgisi`) (ONAY BEKLİYOR; sonraki sürüm)
 
-- **Uygulama bilgisi** `js/mebraUygulama.js`: 275 konu, 967 ayrıntı. Kaynak `tools/asistan-egitim/veri/uygulama/*.jsonl` (konu, yol, ne, nasıl, neden görünmez, ayrıntılar), söyleyişler `veri/uygulama-soz/`. Değişince iki komut: `node tools/asistan-egitim/uygulama-uret.mjs`, sonra `tools/asistan-egitim` içinde `python3 egit-uygulama.py ../../js/zeka/uygulama.bin --tam`. Ana model (`model.bin`) değişmedi; ikinci küçük model 403 KB.
+- **Uygulama bilgisi** `js/mebraUygulama.js`: 277 konu, 981 ayrıntı. Kaynak `tools/asistan-egitim/veri/uygulama/*.jsonl` (konu, yol, ne, nasıl, neden görünmez, ayrıntılar), söyleyişler `veri/uygulama-soz/`. Değişince iki komut: `node tools/asistan-egitim/uygulama-uret.mjs`, sonra `tools/asistan-egitim` içinde `python3 egit-uygulama.py ../../js/zeka/uygulama.bin --tam`. Ana model (`model.bin`) değişmedi; ikinci küçük model 403 KB.
 - **Yeni ekran eklenince:** `tests/mebra-uygulama.test.mjs` başlığı bilinmeyen sayfayı, kart başlığını ve sekmeyi yakalar. Çözüm: kaynağa konu eklemek; ara başlıksa sınamadaki `ARA` listesi.
-- **Ölçü:** hazırlayanın görmediği 447 günlük soruda doğru 62'den 300'e, toplam 665 soruda 97'den 469'a çıktı. Acil durum sınavı aynı: 575'te 555 doğru, 675'te 32 yanlış alarm.
+- **Ölçü:** hazırlayanın görmediği 447 günlük soruda doğru 62'den 293'e çıktı (yüzde 14'ten 66'ya; sınav 1.20.3 ekranlarına göre yazıldı, yeni ekran cevapları bazı soruda ona uymaz). Acil durum sınavı aynı: 575'te 555 doğru, 675'te 32 yanlış alarm.
 - **Konuşma** `js/mebraBen.js`: devam soruları ("peki neden", "az mı", "nasıl silerim"), kimlik, "neymiş haftam", motivasyon, gündelik sözler. Sayılar yalnız kayıttan gelir; üzgün ya da hasta olana şaka yok; şaka ayarı kapalıysa sade konuşur.
 - **Başkası için beden** `js/mebraHediye.js`: hesap `js/bedenHesap.js` (kopya yok), bilgi yalnız sohbette durur. Şaka yalnız sevgili ve arkadaşa; aileye sıcak söz.
-- `claude/beden-ekrani` 2ece68ad bu dala alındı. O dalın kendi eskiyen sınamaları (beden, beden-cila, beden-ekran, beden-sohbet, beden-tahmin, giysi-olcu, mebra-117, sira18) burada da kırık.
+- `claude/beden-ekrani` 2ece68ad ve `claude/saglik-ekrani` cfa1937 bu dala alındı; yeni ekranları Mebran biliyor. `css/beden.css`te üç yazı boyu `/ var(--yb)` istiyor (tests/kucuk-ekran). O dalın kendi eskiyen sınamaları (beden, beden-cila, beden-ekran, beden-sohbet, beden-tahmin, giysi-olcu, mebra-117, sira18) burada da kırık.
 - Görüntüler: `docs/tasarim/onay/mebran-uygulama/`. **Denenmedi:** gerçek telefon.
