@@ -811,7 +811,7 @@ function dugmeGuncelle() {
 export { dugmeGuncelle };
 
 export function sohbetiAc(secenek = {}) {
-  if (T.mesgul || T.sohbet) return Promise.resolve();
+  if ((T.mesgul && T.durum !== 'tur') || T.sohbet) return Promise.resolve();
   return import('./mebraEkran.js').then((m) => m.mebraAc(secenek));
 }
 
