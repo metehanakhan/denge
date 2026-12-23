@@ -68,17 +68,21 @@ export function kaymaBul(taban, engeller, simdiki = 0, yok = 0, ust = KAYMA_UST)
   for (const pay of [2, -2]) for (let k = 4; k <= ust; k += 4) if (bos(k, pay)) return k; // dar yerde kıl payı sığana razı
   return yok;
 }
-let yaziOlc = null;
+let yaziOlc = null, yaziOge = null;
 // Yazı telefon ayarından büyütülmüş mü: aynı yazı sayfada ve (ayardan etkilenmeyen) tuvalde ölçülür
 function buyukYazi() {
   if (yaziOlc && simdi() - yaziOlc.t < 4000) return yaziOlc.b;
   let b = false;
-  const c = document.createElement('canvas').getContext?.('2d');
-  if (c) {
-    const e = document.createElement('span'); e.textContent = '0000000000'; e.setAttribute('aria-hidden', 'true');
-    e.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font:400 1rem monospace;letter-spacing:0';
-    document.body.append(e); c.font = '400 16px monospace'; b = e.getBoundingClientRect().width / c.measureText(e.textContent).width > 1.1; e.remove();
+  // Ölçü yazısı topun içinde bir kez durur: her kaydırmadan sonra sayfaya öğe ekleyip silmek bütün sayfayı yeniden hesaplatırdı
+  if (!yaziOge?.e.isConnected && top) {
+    const c = document.createElement('canvas').getContext?.('2d');
+    if (c) {
+      const e = document.createElement('span'); e.textContent = '0000000000';
+      e.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;white-space:pre;font:400 1rem monospace;letter-spacing:0';
+      top.append(e); c.font = '400 16px monospace'; yaziOge = { e, w: c.measureText(e.textContent).width };
+    }
   }
+  if (yaziOge) b = yaziOge.e.offsetWidth / yaziOge.w > 1.1; // offsetWidth: topun büyüyüp küçülmesinden etkilenmez
   yaziOlc = { t: simdi(), b }; return b;
 }
 // genis: satır boyu düğmeler ("Öğle yemeğine ekle") de sayılır; yarısı alt barın arkasındaysa sayılmaz, liste ekranında yer kalmazsa yalnız küçük düğmelere bakılır

@@ -7,6 +7,9 @@ let F = null;
 export const fircaVer = (f) => { F = { ...f, ...gezifirca(f) }; };
 /** Bir çizim dosyasını kaydeder (yükleyici ve geliştirme önizlemesi kullanır) */
 export const cizimKur = (m) => Object.assign(GEZI_CIZIM, m.yerler(F));
+/** Yerin çizimi bu telefonda yok mu (internetsizken henüz inmemiş il): sahne yalnız gök ve tepeleri çizer, ekran bunu söyler */
+export const cizimYok = (d) => !!d?.gezi && !GEZI_CIZIM[d.gezi];
+export const YOK_YAZI = 'Resmi internete bağlanınca gelecek';
 const DOSYA = {
   1: () => import('./turkiyeGezi1.js'), 2: () => import('./turkiyeGezi2.js'), 3: () => import('./turkiyeGezi3.js'),
   4: () => import('./turkiyeGezi4.js'), 5: () => import('./turkiyeGezi5.js'), 6: () => import('./turkiyeGezi6.js'),

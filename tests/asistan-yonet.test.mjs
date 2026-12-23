@@ -57,6 +57,7 @@ test('güvenlik sınırları komutla gevşemez', () => {
   c = sor('Hızımı artır, daha çabuk vereyim', (y) => { y.profil.hiz = 0.75; y.profil.saglik = { ...(y.profil.saglik || {}), insulin: true }; }); assert.equal(c.w ?? null, null); assert.match(c.metin, /seçemiyorum/);
   const hamile = (y) => { y.profil.cinsiyet = 'k'; y.profil.saglik = { hamile: true }; };
   for (const q of ['Hedef kilomu 80 yap', 'Ramazan modunu aç', 'Oruç planımı 18 saat yap', 'İki hafta diyet molası ver']) { c = sor(q, hamile); assert.equal(c.w ?? null, null, q); assert.match(c.metin, /[Hh]amile/, q); }
+  for (const q of ['Mezuram yok, bedenimi bul', 'Boyum ve kilomdan bedenimi tahmin et']) { c = sor(q, hamile); assert.match(c.metin, /[Hh]amile/, `${q}: ${c.metin}`); assert.ok(!(c.eylemler || []).some((x) => x.is === 'bedenBul' || x.tip === 'bedenimiBul'), q); } // tahmin akışı açılmaz
   c = sor('Kalori hedefimi 900 yap'); assert.equal(c.w ?? null, null); c = sor('Yoğun modu aç'); assert.equal(c.w ?? null, null); assert.equal(c.eylemler[0].is, 'planYogun');
   // Kart eski kalmışsa sınır uygulama anında da denetlenir
   kur(); assert.equal(E.eylemUygula({ tur: 'yonet', is: 'profil', alan: { hedefKilo: 40 } }, { id: 'x' }).tamam, false); assert.equal(E.eylemUygula({ tur: 'yonet', is: 'profil', alan: { hiz: 3 } }, { id: 'x' }).tamam, false);

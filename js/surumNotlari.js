@@ -51,6 +51,13 @@ export const SURUM_NOTLARI = {
     { simge: 'ogun', baslik: 'Tek satırda öğün', metin: '“2 yumurta, 1 simit” yaz, ekle.' },
     { simge: 'takvimOnay', baslik: 'Kayıt takvimi', metin: 'Son 12 haftan tek bakışta.' },
   ],
+  '1.20.3': [
+    { simge: 'konum', baslik: 'Gezilen Türkiye haritası', metin: 'Yakınlaş, bir ile dokun, hikâyesini izle.' },
+    { simge: 'yildiz', baslik: 'Yeni pasaport', metin: 'Sayfaları çevir, şehrini bul.' },
+    { simge: 'kartlar', baslik: 'Yeni bilgi kartları', metin: 'Çizimler ve anlatımlar yenilendi.' },
+    { kure: true, baslik: 'Mebran’ın yeni açılışı', metin: 'Suyunu oradan da ekle.' },
+    { simge: 'gorunum', baslik: 'Toparlanan alt menü', metin: 'Sayfa altından taşmaz.' },
+  ],
 };
 // Ekrana çizilecek maddeler: bekleyen iş yazılmaz, ilk NOT_EN_COK
 export const gorunenMaddeler = (maddeler = []) => maddeler.filter((m) => !m.bekliyor).slice(0, NOT_EN_COK);

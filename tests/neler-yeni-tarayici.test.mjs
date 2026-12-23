@@ -18,18 +18,18 @@ const N = "const N = await import('/js/surumNotlari.js'); const { store } = awai
 
 test('güncellemeden sonra bir kez açılır, sığar, Başla ile kapanır, sonra çıkmaz', { skip: atla, timeout: 90000 }, async () => {
   await git('/?y=2#/bugun'); await bul('.kalori-gosterge');
-  await js(`${N} store.sessiz((s) => { s.gorulenSurum = '1.20.1'; });`);
-  assert.equal((await js(`${N} return N.nelerYeniKontrol({ surum: '1.20.2' });`)).durum, 'goster');
+  await js(`${N} store.sessiz((s) => { s.gorulenSurum = '1.20.2'; });`);
+  assert.equal((await js(`${N} return N.nelerYeniKontrol({ surum: '1.20.3' });`)).durum, 'goster');
   await bul('.ny-sayfa'); await bekle(2000);
   const o = await js(`const s = document.querySelector('.ny-sayfa'), g = s.querySelector('.sayfa-govde'), d = s.querySelector('.ny-eylem .dugme').getBoundingClientRect(), l = [...s.querySelectorAll('.ny-liste li')].at(-1).getBoundingClientRect(); return { tasma: g.scrollHeight - g.clientHeight, yatay: g.scrollWidth - g.clientWidth, dugme: d.bottom <= innerHeight && d.height >= 44, ust: d.top - l.bottom, boy: Math.round(s.getBoundingClientRect().height) }`);
   assert.ok(o.tasma <= 1 && o.yatay <= 0 && o.dugme && o.ust > 0 && o.boy === 640, JSON.stringify(o));
   await js(`document.querySelector('.ny-eylem .dugme').click();`); await bekle(500);
   assert.equal(await js(`return !!document.querySelector('.ny-sayfa')`), false);
-  assert.equal((await js(`${N} return N.nelerYeniKontrol({ surum: '1.20.2' });`)).durum, 'goruldu');
+  assert.equal((await js(`${N} return N.nelerYeniKontrol({ surum: '1.20.3' });`)).durum, 'goruldu');
 });
 
 test('bütün işler girince de (5 madde) küçük telefonda kaydırmadan sığar; geri tuşu kapatır', { skip: atla, timeout: 90000 }, async () => {
-  await js(`${N} N.nelerYeniAc({ surum: '1.20.2', notlar: { '1.20.2': N.SURUM_NOTLARI['1.20.2'].map(({ bekliyor, ...m }) => m) } });`);
+  await js(`${N} N.nelerYeniAc({ surum: '1.20.3', notlar: { '1.20.3': N.SURUM_NOTLARI['1.20.3'].map(({ bekliyor, ...m }) => m) } });`);
   await bul('.ny-sayfa'); await bekle(1800);
   const o = await js(`const g = document.querySelector('.ny-sayfa .sayfa-govde'); return { n: g.querySelectorAll('.ny-liste li').length, tasma: g.scrollHeight - g.clientHeight }`);
   assert.equal(o.n, 5); assert.ok(o.tasma <= 1, JSON.stringify(o));

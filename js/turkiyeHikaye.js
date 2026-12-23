@@ -7,7 +7,7 @@ import { kat, stilEkle, ustteMi } from './katman.js';
 import { YOLLAR, turDurumu, durak, durakAdi, yolBul, yonelme } from './turkiyeRota.js';
 import { sahneAdresi, altRenk } from './turkiyeCizim.js';
 import { GEZI_IL, GEZI_YER } from './turkiyeGeziYer.js';
-import { geziYukle } from './turkiyeGezi.js';
+import { geziYukle, cizimYok, YOK_YAZI } from './turkiyeGezi.js';
 import { sehirDurumu } from './turkiyeGeziHesap.js';
 
 const SURE = 6500;
@@ -47,7 +47,7 @@ export async function hikayeAc(k, { kutu = null, nereye, onKapat } = {}) {
   const listeler = new Map(), sayfa = new Map(), hazirIl = new Set();
   const liste = (i) => { if (!listeler.has(i)) listeler.set(i, hikayeSayfalari(store.get(), i)); return listeler.get(i); };
   const komsu = (i, m, y) => { if (m + y >= 0 && m + y < liste(i).length) return [i, m + y]; const j = sira[sira.indexOf(i) + y]; return j == null ? null : [j, y < 0 ? liste(j).length - 1 : 0]; };
-  const sayfaHtml = (p) => `<div class="tt-hk-yazi"><h1 class="karsilama">${esc(p.ad)}</h1><p class="bir">${p.geldin ? `<i>${ikon('tamam')}</i>` : ''}${esc(p.durum)}</p>${p.cumle ? `<p class="iki">${esc(p.cumle)}</p>` : ''}</div>`;
+  const sayfaHtml = (p) => `<div class="tt-hk-yazi"><h1 class="karsilama">${esc(p.ad)}</h1><p class="bir">${p.geldin ? `<i>${ikon('tamam')}</i>` : ''}${esc(p.durum)}</p>${p.cumle ? `<p class="iki">${esc(p.cumle)}</p>` : ''}${cizimYok(p.d) ? `<p class="tt-yok">${YOK_YAZI}</p>` : ''}</div>`;
   function hazirla(q) { // gezi yerlerinin çizim dosyası önce iner; sayfa ancak resmiyle birlikte görünür
     if (!q) return null; const [i, m] = q, a = `${i}:${m}`; let p = sayfa.get(a); if (p) return p;
     const e = document.createElement('article'); e.className = 'tt-hk-s'; e.setAttribute('aria-hidden', 'true');
