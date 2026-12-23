@@ -66,7 +66,7 @@ export function saatGrafik({ l, eks, ad = '', yukseklik = 150 }) {
   const y = (v) => kis(((v - eks.alt) / (eks.ust - eks.alt)) * 100, 0, 100), m = new Map(l.map((x) => [x[0], x]));
   return `<div class="sgr sgr-t-aralik saatli" role="img" aria-label="${esc(ad)}" style="--n:24;--y:${yukseklik}px"><div class="sgr-alan">${eks.cizgi.map((v) => `<span class="sgr-cizgi" style="bottom:${y(v).toFixed(2)}%"><em>${v}</em></span>`).join('')}
     <div class="sgr-gunler">${Array.from({ length: 24 }, (_, h) => { const x = m.get(h); return `<span class="sgr-gun${x ? '' : ' bos'}">${x ? `<i style="bottom:${y(x[1]).toFixed(2)}%;height:${Math.max(3.5, y(x[2]) - y(x[1])).toFixed(2)}%"></i>` : ''}</span>`; }).join('')}</div></div>
-    <div class="sgr-saatler" aria-hidden="true">${['00.00', '06.00', '12.00', '18.00', '24.00'].map((x) => `<span>${x}</span>`).join('')}</div></div>`;
+    <div class="sgr-saatler" aria-hidden="true">${['00', '06', '12', '18', '24'].map((x) => `<span>${x}</span>`).join('')}</div></div>`;
 }
 /** Kutunun içindeki küçük hâli: son 7 gün, altında gün harfleri; bugün dolu, ötekiler sönük. Ölçeği iç ekranla aynıdır (eks);
  *  aralık ve noktada ölçek sayıları yazılır, küçük oynama büyük görünmesin. Dokunma yok, kutu zaten düğme. */

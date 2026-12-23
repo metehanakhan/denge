@@ -8,7 +8,7 @@ import { simgeKutusu, simgeGlif } from './simgeler.js';
 import { adimHedefi, adimKaynagi } from './calc.js';
 import { mini, sonGunler } from './saglikGrafik.js';
 import { geceCizimi } from './uykuGrafik.js';
-import { geceler, geceAdi, uykuOzeti, sureYaz, buyukSure } from './uykuEkran.js';
+import { geceler, geceAdi, haftaOzeti, sureYaz, buyukSure } from './uykuEkran.js';
 import { olcuOlcek, OLCU, olcuDegeri, gunSoz } from './olcuEkran.js';
 import { hcDestek, hcBagli } from './saglikbag.js';
 import { saatDurum } from './saatDurum.js';
@@ -23,9 +23,9 @@ function geceKutusu(s, bugun) {
   const l = geceler(s, bugun), u = l.at(-1);
   if (!u) return `<section class="sp-kutu sp-uyku genis bos"><span class="sp-ad">${simgeGlif('uyku', 20)}Uyku</span><b class="sp-bos-yazi">${hcBagli() ? 'Saatin uykunu henüz göndermedi' : 'Dün gece nasıl uyudun?'}</b>
     <span class="sp-ikili"><button type="button" data-saglik-elle="uyku">Elle gir</button>${hcDestek() || !hcBagli() ? `<button type="button" data-saat-ac>${hcBagli() ? 'Neden gelmiyor?' : 'Saatimden al'}</button>` : ''}</span></section>`;
-  const o = uykuOzeti(l.filter((x) => x !== u && gunFarki(x.t, u.t) <= 7)), f = o && o.gece >= 4 ? Math.round((u.saat - o.ort) * 60) : null;
+  const o = haftaOzeti(l, u.t), f = o ? Math.round((u.saat - o.ort) * 60) : null;
   return kutu({ e: 'uyku', renk: 'uyku', simge: 'uyku', genis: true, ad: `Uyku<em>${geceAdi(u.t, bugun)}</em>`, deger: buyukSure(u.saat),
-    alt: f == null ? '' : Math.abs(f) < 10 ? 'Haftalık ortalaman kadar' : `Haftalık ortalamandan ${sureYaz(Math.abs(f) / 60)} ${f > 0 ? 'fazla' : 'az'}`, grafik: geceCizimi(u, { kucuk: true }) });
+    alt: f == null ? '' : Math.abs(f) < 10 ? '7 gecelik ortalaman kadar' : `7 gecelik ortalamandan ${sureYaz(Math.abs(f) / 60)} ${f > 0 ? 'fazla' : 'az'}`, grafik: geceCizimi(u, { kucuk: true }) });
 }
 function adimKutu(s, bugun, tl) {
   const g = s.gunler || {}, a = g[bugun]?.adim || 0, h = adimHedefi(bugun, s).hedef;

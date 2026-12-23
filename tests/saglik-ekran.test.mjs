@@ -34,10 +34,10 @@ test('saatten gelen her ölçü kendi kutusunda, günüyle', () => {
   assert.ok(!/undefined|NaN/.test(h));
   assert.match(kisaHtml.toString(), /data-saglik-git/);
 });
-test('haftalık ortalama farkı en az dört geceyle söylenir', () => {
+test('yedi gece ortalaması bu gece dahil, en az beş geceyle söylenir; kutu, Mebran ve dönem kartı aynı hesap', () => {
   const l = (n) => Array.from({ length: n }, (_, i) => ({ t: gunEkle(b, i - n + 1), saat: i === n - 1 ? 6 : 7.5 }));
   assert.ok(!/ortalamandan/.test(html(kur((s) => { s.saglikVeri = { uyku: l(4) }; }))), '3 önceki gece yetmez');
-  assert.match(html(kur((s) => { s.saglikVeri = { uyku: l(5) }; })), /ortalamandan 1 sa 30 dk az/);
+  assert.match(html(kur((s) => { s.saglikVeri = { uyku: l(5) }; })), /7 gecelik ortalamandan 1 sa 12 dk az/);
 });
 test('uyku özeti: gece yarısını aşan yatışlar doğru ortalanır, süreyle yazılan gece saatsiz sayılır', () => {
   const o = uykuOzeti([{ saat: 7, yatis: '23:50', kalkis: '06:50' }, { saat: 7, yatis: '00:10', kalkis: '07:10' }, { saat: 7, yatis: '00:00', kalkis: '07:00' }, { saat: 5 }]);
@@ -80,7 +80,7 @@ test('Mebran köşesi: gecenin durumuna göre öneri; aynı durumda iki gece üs
 });
 test('ölçek değeri abartmaz: dinlenme nabzı en az 40 atımlık, oksijen 90–100, nabız 40–160 eksende; toplamlar sıfırdan', async () => {
   const { olcuOlcek } = await import('../js/olcuEkran.js'), tl = sonGunler(b, 7), l = (d) => d.map((x, i) => ({ t: tl[i], ...(typeof x === 'object' ? x : { deger: x }) }));
-  const n = olcuOlcek('nabiz', l([66, 65, 67, 64, 66, 65, 64]), tl); assert.ok(n.eks.ust - n.eks.alt >= 40 && n.eks.alt <= 64 && n.eks.ust >= 67); assert.ok(n.bant, 'kendi olağan aralığı');
+  const n = olcuOlcek('nabiz', Array.from({ length: 16 }, (_, i) => ({ t: gunEkle(b, i - 15), deger: 64 + (i % 4) })), tl); assert.ok(n.eks.ust - n.eks.alt >= 40 && n.eks.alt <= 64 && n.eks.ust >= 67); assert.ok(n.bant, 'kendi olağan aralığı');
   assert.deepEqual([olcuOlcek('spo2', l([96, 97]), tl).eks.alt, olcuOlcek('spo2', l([96, 97]), tl).eks.ust], [90, 100]); assert.equal(olcuOlcek('spo2', l([88]), tl).eks.alt, 85);
   assert.deepEqual(olcuOlcek('kalp', l([{ min: 56, max: 121, ort: 74 }]), tl).eks.cizgi, [40, 80, 120, 160]); assert.equal(olcuOlcek('kalp', l([{ min: 52, max: 178, ort: 80 }]), tl).eks.ust, 200);
   assert.equal(olcuOlcek('kat', l([4, 9]), tl).eks.alt, 0);
