@@ -316,6 +316,53 @@ def benzet(o, carpan, kare=36, sabit=None, sertlik=8, egilme=.6, kucul=0.0, kutl
     return o
 
 
+def _oturt(vs, ad, c, r):
+    """c çevresindeki r yarıçaplı yer, dışındaki halkaya oturan ikinci derece yüzeye çekilir; kenarda sönümlü."""
+    yak = [v for v in vs if (v.co - c).length < 2.1 * r and v.normal.y < .1]
+    dis = [v for v in yak if r < (v.co - c).length < (1.7 if ad == 'uc' else 2.1) * r and v.normal.y < -.25]
+    if len(dis) < 12:
+        return
+    n = sum((v.normal for v in dis), V()).normalized()
+    u = n.cross(V((0, 0, 1))).normalized()
+    w = n.cross(u)
+    A = lambda p: [1, p[0], p[1], p[0] ** 2, p[0] * p[1], p[1] ** 2]
+    yer = lambda v: ((v.co - c).dot(u), (v.co - c).dot(w))
+    k, *_ = np.linalg.lstsq(np.array([A(yer(v)) for v in dis]), np.array([(v.co - c).dot(n) for v in dis]), rcond=None)
+    for v in yak:
+        d = math.hypot(*yer(v))
+        if d < 1.5 * r:
+            t = min(1, max(0, (1.5 * r - d) / (.6 * r)))
+            t = t * t * (3 - 2 * t)
+            v.co += n * (float(np.dot(A(yer(v)), k)) - (v.co - c).dot(n)) * t
+
+
+def ayrinti_sil(b, gv, gogus=True):
+    """Giyinik gövdede göğüs ucu ve göbek çukuru kumaşa çıkmasın: ağın sık halkalı yeri bulunur, çevresindeki yüzeye
+    oturan ikinci derece yüzeyle değiştirilir (kenarda sönümlü)."""
+    H = b['H'] / 100
+    gz, kz = b['bolge']['gogus']['merkez'][1] / 100, b['bolge']['karin']['merkez'][1] / 100
+    bm = bmesh.new()
+    bm.from_mesh(gv.data)
+    bm.normal_update()
+    kol = bm.verts.layers.float['kol']
+    on = [v for v in bm.verts if v[kol] < .3 and v.normal.y < -.25]
+    yerler = []
+    for ad, sec, r in ([('uc', lambda v: v.co.x > .035 * H and abs(v.co.z - gz) < .09 * H, .064), ('uc', lambda v: v.co.x < -.035 * H and abs(v.co.z - gz) < .09 * H, .064)] if gogus else []) + [('gobek', lambda v: abs(v.co.x) < .02 * H and abs(v.co.z - kz) < .09 * H, .034)]:
+        aday = [v for v in on if sec(v)]
+        if len(aday) < 8:
+            continue
+        # Halkaların ortası: çevresinde en çok köşe toplanan yer
+        c = max(aday, key=lambda v: sum(1 for q in aday if (q.co - v.co).length < .012))
+        ic = [q.co for q in aday if (q.co - c.co).length < .012]
+        yerler.append((ad, sum(ic, V()) / len(ic), r))
+    for ad, c, r in yerler:
+        _oturt([v for v in bm.verts if v[kol] < .3], ad, c, r)
+    bm.to_mesh(gv.data)
+    bm.free()
+    gv.data.update()
+    b['yerler'] = yerler
+
+
 def gogus_yumusat(b, gv, kez=45):
     """Kadın gövdesinde göğüs, giysi altında tek yumuşak hacim olsun: yalnız göğüs kuşağı, yer yer sönümlü düzleştirme."""
     H = b['H'] / 100
@@ -326,14 +373,6 @@ def gogus_yumusat(b, gv, kez=45):
     vs = {v: max(0, 1 - ((v.co.z - z) / (.095 * H)) ** 2) * max(0, 1 - 2 * v[kol]) for v in bm.verts if not v.is_boundary}
     vs = {v: w for v, w in vs.items() if w > 0}
     kom = {v: [e.other_vert(v) for e in v.link_edges] for v in vs}
-    # Uç: ağ orada çok sık olduğundan ayrıca ve daha çok düzleşir
-    for s in (1, -1):
-        uc = min((v for v in vs if v.co.x * s > .02), key=lambda v: v.co.y).co.copy()
-        uv = {v: max(0, 1 - ((v.co - uc).length / .034) ** 2) for v in vs if (v.co - uc).length < .034}
-        for _ in range(500):
-            y = {v: sum((k.co for k in kom[v]), V()) / len(kom[v]) for v in uv}
-            for v, w in uv.items():
-                v.co = v.co.lerp(y[v], .8 * min(1, 2 * w))
     for _ in range(kez):
         y = {v: sum((k.co for k in kom[v]), V()) / len(kom[v]) for v in vs}
         for v, w in vs.items():
@@ -562,11 +601,12 @@ def ortuleni_sil(gv, giysiler, pay=.022, uzak=.15):
     bm = bmesh.new()
     bm.from_mesh(gv.data)
     bm.normal_update()
+    kol = bm.verts.layers.float['kol']
     sil = []
     for v in bm.verts:
         for t, kd in agac:
             p, n, _i, d = t.ray_cast(v.co - v.normal * .055, v.normal, uzak)
-            if p is not None and n.dot(v.normal) > .1 and kd.find(p)[2] > pay and kd.find(v.co)[2] > pay:
+            if p is not None and n.dot(v.normal) > (.75 if v[kol] > .3 else .1) and kd.find(p)[2] > (.05 if v[kol] > .3 else pay) and kd.find(v.co)[2] > (.05 if v[kol] > .3 else pay):
                 sil.append(v)
                 break
     bmesh.ops.delete(bm, geom=sil, context='VERTS')
@@ -665,6 +705,13 @@ def tisort(b, gv, m, m2, kalip='normal', ayar=None, kare=24, bas=None):
     ayikla(o, cg)
     if b['cins'] == 'k':
         _ust_yumusat(o, gz, 14)
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    bm.normal_update()
+    for ad, c, r in b.get('yerler', []):
+        _oturt([v for v in bm.verts if not v.is_boundary], ad, c, r)
+    bm.to_mesh(o.data)
+    bm.free()
     # Yaka ribanası ve dikişler
     bm = bmesh.new()
     bm.from_mesh(o.data)

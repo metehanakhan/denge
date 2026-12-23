@@ -658,7 +658,7 @@ export function magazaIcerik(s = store.get()) {
   const marka = (ad) => {
     const l = turListe.map((t) => [t, satirlar[t].find((m) => m.marka === ad)]).filter(([, m]) => m);
     if (!l.length) return '';
-    return `<section class="magaza-marka mg-etiket"><h3>${esc(ad)}${l.every(([, m]) => m.yaklasik) ? ' <small>yaklaşık</small>' : ''}</h3><div class="magaza-izgara">${l.map(([t, m]) => `<div class="magaza-hucre${m.yok ? ' yok' : ''}"><span>${turBul(t).kisa}</span><b>${m.yok ? 'Yok' : esc(m.beden)}</b>${m.ikinci ? `<small>ya da ${esc(m.ikinci)}</small>` : ''}</div>`).join('')}</div></section>`;
+    return `<section class="magaza-marka mg-etiket"><h3>${monogram(ad)}${esc(ad)}${l.every(([, m]) => m.yaklasik) ? ' <small>yaklaşık</small>' : ''}</h3><div class="magaza-izgara">${l.map(([t, m]) => `<div class="magaza-hucre${m.yok ? ' yok' : ''}"><span>${turBul(t).kisa}</span><b>${m.yok ? 'Yok' : esc(m.beden)}</b>${m.ikinci ? `<small>ya da ${esc(m.ikinci)}</small>` : ''}</div>`).join('')}</div></section>`;
   };
   const govde = adlar.map(marka).join('');
   if (!govde) return `<div class="mg-bos">${simgeKutusu('olcu', 64)}<p>Önce göğüs ve bel ölçünü al.</p><button type="button" class="dugme" data-olcu-al="gogus">Göğsünü ölç</button></div>`;

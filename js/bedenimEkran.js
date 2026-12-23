@@ -109,8 +109,12 @@ export function bedenimBagla(el, { tur = 'ust', sekme = false } = {}) {
   const ciz = () => {
     const kay = el.querySelector('.bdn-turler')?.scrollLeft || 0;
     el.innerHTML = bedenimHtml(store.get(), d);
-    const c = el.querySelector('.bdn-turler');
-    if (c) c.scrollLeft = kay;
+    const c = el.querySelector('.bdn-turler'), sec = c?.querySelector('[aria-pressed="true"]');
+    if (!c || !sec) return;
+    c.scrollLeft = kay;
+    // Seçili tür görünür kalsın (yalnız satır kayar, sayfa oynamaz)
+    const g = () => { const sol = sec.offsetLeft - c.offsetLeft; if (sol < c.scrollLeft + 14 || sol + sec.offsetWidth > c.scrollLeft + c.clientWidth - 14) c.scrollLeft = sol - (c.clientWidth - sec.offsetWidth) / 2; };
+    if (c.clientWidth) g(); else globalThis.requestAnimationFrame?.(g);
   };
   el.addEventListener('click', (e) => {
     const x = (sec) => e.target.closest(sec);

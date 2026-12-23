@@ -48,6 +48,8 @@ def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
     b = M.kur(cins, sev, **sekil, **({'kol': 30, 'geri': 34} if tur == 'karin' else {'bacak': -2.0} if tur == 'icbacak' else {}))
     kil = G.kil()
     gv = G.govde_nesne(b, kil)
+    if tur in ('kalip', 'tur', 'esya', 'pbel', 'icbacak') or cins == 'k':
+        G.ayrinti_sil(b, gv, gogus=cins == 'k' or tur in ('kalip', 'tur', 'esya'))
     if cins == 'k':
         G.gogus_yumusat(b, gv)
     H = b['H'] / 100
