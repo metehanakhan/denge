@@ -1,6 +1,6 @@
 # iPhone'da web sürümü (22 Aralık 2026)
 
-Gerçek iPhone'da denenmedi. Araştırma tarihi 22 Aralık 2026; güncel sürüm iOS 27.x. Kaynaklar satır sonlarında.
+Gerçek iPhone'da denenmedi. iOS 26.5 sanal iPhone'da (GitHub'ın Mac'i, `.github/workflows/iphone.yml`) baştan sona denendi: ana ekrana ekleme, açılış görseli, tam ekran, Safari'deki kayıtları kopyalayıp uygulamaya yapıştırma, sekmeler, takvime ekleme. Araştırma tarihi 22 Aralık 2026; güncel sürüm iOS 27.x. Kaynaklar satır sonlarında.
 
 ## Ne yapılabiliyor, Kiloa'da durumu ne
 | Olanak | iOS | Ne ister | Kiloa'da |
@@ -41,6 +41,11 @@ Türkçe adlar iOS 26.5'in kendi çevirilerinden alındı. Makine biçimi: tools
 
 ## Kendi iPhone uygulamamız
 Apple Developer Program (yılda 99 dolar, https://developer.apple.com/programs/whats-included/), Mac ya da GitHub'ın Mac'inde derleme, App Store incelemesi ve gizlilik metni gerekir. Kullandığımız Capacitor ve sağlık eklentisi iPhone'u destekliyor. Bildirim, Apple Watch verisi, widget ve titreşim ancak böyle tam olur.
+
+## Bilinen iPhone davranışları
+- Ana ekrandaki uygulamada içerik ekrandan kısaysa iOS görünümü durum çubuğu kadar (62 nokta) kısaltır, altta boş şerit kalır. `css/app.css`: `html { min-height: 100vh }`, yalnız iPhone ve kurulu uygulama. `100dvh` ile değiştirme.
+- Yapıştırmada iPhone izin sorar ve öne çıkan düğme "İzin Verme"dir; ekrandaki adım bu yüzden İzin Ver'i yazar.
+- Safari ile ana ekrandaki uygulamanın kayıtları ayrıdır.
 
 ## Gerçek iPhone'da denenecekler
 1. Safari'de aç: anlatım çıkıyor mu, adımlar ekranındakiyle aynı mı?

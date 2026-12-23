@@ -79,7 +79,7 @@ export async function kayitGetirAc(dosyaSec) {
   await stilYukle();
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Kayıtlarını getir', sinif: 'ip-sayfa',
-    icerik: `${adimlar([['pusula', 'Kiloa’yı <b>Safari</b>’de aç'], ['ekle', 'Daha, <b>Ana ekrana ekle</b>, <b>Kayıtlarını kopyala</b>'], ['onay', 'Buraya dön ve yapıştır']])}
+    icerik: `${adimlar([['pusula', 'Kiloa’yı <b>Safari</b>’de aç'], ['ekle', 'Daha, <b>Ana ekrana ekle</b>, <b>Kayıtlarını kopyala</b>'], ['onay', 'Burada yapıştır, sorunca <b>İzin Ver</b>’i seç']])}
       <button class="dugme tam" data-ip-yapistir>Yapıştır</button>
       <button class="metin-dugme ip-sonra" data-ip-dosya>Yedek dosyasından yükle</button>`,
   });
