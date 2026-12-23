@@ -283,7 +283,7 @@ a { color: var(--metin); text-decoration: underline; text-decoration-thickness: 
 /* K3: Android büyük yazıda (%115) "Ara öğün" 68 px'e taşıyordu. Yazı segment genişliğine göre küçülür (kap birimi),
    yine sığmazsa iki satıra sarar (yedek). */
 .bolumlu.ogun-secici { container-type: inline-size; }
-.bolumlu.ogun-secici .cip { font-size: var(--y-14); font-size: min(var(--y-14), 4.7cqi); white-space: normal; text-wrap: balance; overflow-wrap: anywhere; padding-inline: 2px; }
+.bolumlu.ogun-secici .cip { font-size: var(--y-14); font-size: min(var(--y-14), 4.7cqi / var(--yb)); white-space: normal; text-wrap: balance; overflow-wrap: anywhere; padding-inline: 2px; }
 .uclu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--b-2); }
 .uclu .dugme { flex-direction: column; gap: 2px; min-height: 56px; padding: var(--b-2) var(--b-1); font-size: var(--y-12); line-height: 1.2; }
 .secenek {
@@ -986,7 +986,7 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 
 /* ---------- Rapor önizleme ve yazdırma ---------- */
 .rapor-onizleme { background: #fff; color: #111; border-radius: var(--r-kucuk); overflow: hidden; border: 1px solid rgb(var(--k-cizgi) / .6); }
-.rapor-sayfa { width: 600px; padding: var(--b-5); transform-origin: 0 0; }
+.rapor-sayfa { width: calc(600px * var(--yb)); padding: var(--b-5); transform-origin: 0 0; }
 .rapor-sayfa .rapor { max-width: none; }
 #baski { display: none; }
 @media print {
@@ -7272,7 +7272,7 @@ button.mb-kars-ad { border: 0; background: none; padding: 0; text-align: left; f
 :root:not([data-tema="acik"]) .kutu-su[style*="--dol:100%"] .kutu-bas, :root:not([data-tema="acik"]) .kutu-su[style*="--dol:100%"] .kutu-deger .birim { color: rgb(255 255 255 / .9); }
 /* Büyük yazıda (%130) dar telefonda düğme ve sekme yazısı kutusuna sığar */
 .menu-ikili { flex-wrap: wrap; } .menu-ikili .dugme.esnek { flex: 1 1 max-content; }
-.gun-seridi .gs-gun { min-width: 3.25rem; }
+.gun-seridi .gs-gun { min-width: 3.25rem; } .gun-seridi .gs-gun span { font-size: min(.75rem, 14px / var(--yb)); }
 .ilerleme-sekmeler .cip { font-size: min(var(--y-14), 4.1vw / var(--yb)); padding-inline: 2px; }
 /* Telefonda yazı %130'a büyüyünce dar kutudaki kısa yazılar kutusuna göre büyür: ekran eninin payı üst sınırdır.
    %100'de hiçbiri küçülmez (360 ve 412 px'te bugünkü boylar); kalori sayacına dokunulmaz. */
@@ -7656,6 +7656,36 @@ button.rk { font: inherit; text-align: left; cursor: pointer; transition: transf
 .as-foto .foto-surgu .surgu-cizgi { width: 4px; margin-left: -2px; } .as-foto .foto-surgu .surgu-cizgi::after { content: ''; position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 6px 18px rgb(0 0 0 / .4); } .as-foto .foto-surgu .etiket { padding: 6px 12px; font-size: .875rem; font-weight: 650; } .as-foto .foto-surgu + input[type="range"] { height: 44px; } .as-foto .foto-yan img, .as-foto .foto-kolaj img, .as-foto .foto-izgara img { border-radius: 18px; } .as-foto .foto-yan figcaption, .as-foto .foto-kolaj figcaption, .as-foto .foto-izgara figcaption { margin-top: 6px; font-size: .8125rem; font-weight: 620; color: var(--metin); } .as-foto .bolumlu { border: 0; background: rgb(var(--k-metin) / .1); } .as-foto .bolumlu .cip { min-height: 48px; font-weight: 650; } .ft-bulanik { justify-self: start; }
 @media (forced-colors: active) { .ft-kare, .ft-taraf { border: 1px solid; } }
 /* Yemek ekle: büyük yazıda kategori adı bölünmez, menü adı kesilmez */
-.ye-ana .kt-izgara { container-type: inline-size; } .ye-ana .kt-kutu b { font-size: min(.9375rem, 4.2cqi); overflow-wrap: break-word; } .ye-ana .mn-yazi > b { white-space: normal; overflow: visible; text-overflow: clip; }
+.ye-ana .kt-izgara { container-type: inline-size; } .ye-ana .kt-kutu b { font-size: min(.9375rem, 4.2cqi / var(--yb)); overflow-wrap: break-word; } .ye-ana .mn-yazi > b { white-space: normal; overflow: visible; text-overflow: clip; }
 .as-foto .foto-surgu .surgu-cizgi::after { content: none; } .as-foto .bolumlu .cip:not([aria-pressed="true"]) { background: none; } .ft-kare[aria-pressed="true"] { outline: 0; } .ft-kare[aria-pressed="true"]::after { content: ''; position: absolute; inset: 0; border: 3px solid var(--metin-guclu); border-radius: 18px; pointer-events: none; }
 @media (max-width: 380px) { .sg-kalp { right: -44px; bottom: -48px; opacity: .4; } }
+/* ---------- Küçük telefon ve büyük yazı (23 Aralık 2026) ----------
+   360 px'te yazı %130 ve %150, 320 px'te %130, 280 px'te (Chrome'un sayfa yakınlaştırması) tarandı: tools/kucuk-ekran-tarama.mjs.
+   Yan yana sığmayan iner ya da küçülür, kesilmez. Sınırlar %100'de bugünkü boyu değiştirmez. */
+.menu-ogesi { min-width: 0; } .alt-menu .menu-ogesi { font-size: min(.6875rem, 4.3vw / var(--yb)); }
+.g-bas { flex-wrap: wrap; row-gap: 6px; }
+.bolumlu:has(> .cip:nth-child(4)):not(.ogun-secici) .cip { font-size: min(var(--y-14), 3.9vw / var(--yb)); padding-inline: 2px; }
+.sayfa .cip[data-hazir-k] { font-size: min(1.0625rem, 4.7vw / var(--yb)); }
+:root .eg-gunler .cip { font-size: min(.8125rem, 3.7vw / var(--yb)); }
+:root .bardak-segment .su-bardak { font-size: min(var(--y-14), 3.9vw / var(--yb)); }
+.yt-ikili { display: flex; flex-wrap: wrap; } .yt-ikili > .dugme { flex: 1 1 max-content; }
+.as-rapor .satir:has(> [data-paylas]) { flex-wrap: wrap; } .as-rapor .satir > .dugme.esnek { flex: 1 1 max-content; white-space: nowrap; }
+.sz-bilgi { font-family: inherit; font-weight: 700; font-size: min(.875rem, 18px / var(--yb)); line-height: 1; }
+.fav-cip .fc-yazi > span, .ye-ana .liste-ogesi .esnek > span { white-space: normal; }
+.cay-soz { flex-wrap: wrap; row-gap: 0; }
+:root .por-sayfa.as .pm > span { font-size: min(.8125rem, 3.6vw / var(--yb)); } :root .por-sayfa.as .pm b { font-size: min(1.5rem, 6.7vw / var(--yb)); }
+@media (max-width: 350px) { :root .por-sayfa.as .pm { padding-inline: 8px; } :root .por-sayfa.as .por-foto .kf { width: 92px; height: 92px; } }
+.mb-w-bas { flex-wrap: wrap; row-gap: 0; } .mb-w-deger { white-space: normal; }
+.mb-w-bas:has(.mb-w-madalya) > b { flex: 1 1 5em; }
+.pl-kutu-d { grid-template-columns: minmax(0, 1fr); } .pl-kutu-d b { font-size: min(1.0625rem, 4.8vw / var(--yb)); } .pl-kutu-d span { overflow-wrap: break-word; }
+.pl-saat { font-size: min(1rem, 17px / var(--yb)); } .pl-saat small { font-size: min(.75rem, 14px / var(--yb)); } .pl-saat-k { font-size: min(1.0625rem, 18px / var(--yb)); }
+.pl-as-iki { flex-wrap: wrap; } .pl-as-iki small { white-space: nowrap; }
+.pl-yg-yol i { font-size: min(.875rem, 3.6vw / var(--yb)); letter-spacing: -.03em; }
+:root .p30-cip small { font-size: min(.9375rem, 4.4vw / var(--yb)); } :root .p30-cip small.p30-ay { font-size: min(.75rem, 2.9vw / var(--yb)); letter-spacing: -.05em; }
+.kas-cubuk { flex-wrap: wrap; } .kas-cubuk p { flex-basis: min-content; min-width: max-content; }
+.om-fark { flex-wrap: wrap; } .om-fark.md-fark :is(b, small) { font-size: min(var(--y-12), 3.9vw / var(--yb)); } .om-fark.md-fark b { font-size: min(.875rem, 4.4vw / var(--yb)); }
+.el-sayfa .el-oge { min-width: 0; overflow-wrap: anywhere; hyphens: auto; } .el-sayfa .el-oge b { font-size: min(1.25rem, 5vw / var(--yb)); }
+.sp-kart-yazi { overflow-wrap: break-word; }
+.vk-ad { min-width: 0; overflow-wrap: anywhere; hyphens: auto; } .vk-ad .simge-glif { flex: none; }
+.ay-deger small { white-space: nowrap; } .ay-deger { overflow-wrap: anywhere; }
+.saat-24 { font-size: min(1rem, 18px / var(--yb)); } :root .sayfa.as .ht-satir > .saat-24 { font-size: min(1.0625rem, 20px / var(--yb)); }
