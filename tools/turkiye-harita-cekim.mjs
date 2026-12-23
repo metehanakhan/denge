@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Türkiye turunun gezilen haritası ve ilin hikâyesi: görüntüler ve hareket kareleri (yapay veri, gerçek dokunma olayları).
-//   node tools/turkiye-harita-cekim.mjs [--kare]  → docs/tasarim/onay/turkiye-harita/<ekran>-<en>-<tema>.jpg ve kare/*.jpg (30 kare/sn)
+//   node tools/turkiye-harita-cekim.mjs [--kare]  → docs/tasarim/onay/turkiye-harita/<ekran>-<en>-<tema>.jpg ve kare/*.jpg (60 kare/sn)
 import { writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tarayiciAc, bekle, KOK } from './tarayici.mjs';
@@ -43,18 +43,18 @@ await cdp('Emulation.setCPUThrottlingRate', { rate: 1 });
 if (process.argv.includes('--kare')) {
   const SAAT = `const P = performance, Z = { t: P.now(), raf: [], zam: [], no: 0 }; window.__z = Z; P.now = () => Z.t;
     window.requestAnimationFrame = (f) => { Z.raf.push(f); return ++Z.no; };
-    const st = window.setTimeout; window.__st = st; window.setTimeout = (f, ms = 0, ...a) => { Z.zam.push({ s: Z.t + ms, f: () => f(...a), id: ++Z.no }); return Z.no; }; window.clearTimeout = (i) => { Z.zam = Z.zam.filter((x) => x.id !== i); };
+    const st = window.setTimeout; window.__st = st; window.requestIdleCallback = (f) => window.setTimeout(() => f({ didTimeout: false, timeRemaining: () => 20 }), 1); Object.defineProperty(Event.prototype, 'timeStamp', { get: () => Z.t }); window.setTimeout = (f, ms = 0, ...a) => { Z.zam.push({ s: Z.t + ms, f: () => f(...a), id: ++Z.no }); return Z.no; }; window.clearTimeout = (i) => { Z.zam = Z.zam.filter((x) => x.id !== i); };
     window.__adim = async (d) => { Z.t += d; for (const x of Z.zam.filter((q) => q.s <= Z.t)) { Z.zam.splice(Z.zam.indexOf(x), 1); x.f(); } const l = Z.raf.splice(0); for (const f of l) f(Z.t); for (const a of document.getAnimations()) { a.__c ??= 0; a.pause(); a.__c += d; const son = a.effect.getComputedTiming().endTime; if (a.__c >= son) a.finish(); else a.currentTime = a.__c; } await new Promise((r) => st(r, 4)); }; return true;`;
   let k = 0;
   for (const tema of ['koyu', 'acik']) {
     await ac(412, tema, 'agri', 0); await boyut(412, 915, 1.5, true); await bekle(500);
     await js("for (let i = 0; i < 2; i++) { const d = document.createElement('i'); d.className = '__p'; d.style.cssText = 'position:fixed;z-index:9999;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgb(255 255 255/.5);border:2px solid #fff;box-shadow:0 2px 10px rgb(0 0 0/.5);pointer-events:none;opacity:0'; document.body.append(d); } return true;");
     await js(SAAT);
-    const kare = async (a = 1) => { for (let i = 0; i < a; i++) { await js('await window.__adim(33.4); return true;'); await cekKare(); } };
+    const kare = async (a = 1) => { for (let i = 0; i < a * 2; i++) { await js('await window.__adim(16.7); return true;'); await cekKare(); } };
     const cekKare = async () => writeFile(join(CIKTI, 'kare', `${String(k++).padStart(4, '0')}.jpg`), Buffer.from((await cdp('Page.captureScreenshot', { format: 'jpeg', quality: 80 })).data, 'base64'));
     const iz = (l) => js(`const p = ${JSON.stringify(l)}; [...document.querySelectorAll('.__p')].forEach((e, i) => { e.style.opacity = p[i] ? 1 : 0; if (p[i]) { e.style.left = p[i][0] + 'px'; e.style.top = p[i][1] + 'px'; } }); return 1;`);
     const yumusak = (o) => (o < 0.5 ? 2 * o * o : 1 - (2 - 2 * o) ** 2 / 2);
-    const hareket = async (f, n) => { await iz(f(0)); await dok('touchStart', f(0)); for (let i = 1; i <= n; i++) { const l = f(yumusak(i / n)); await dok('touchMove', l); await iz(l); await kare(); } await dok('touchEnd'); await iz([]); };
+    const hareket = async (f, n) => { await iz(f(0)); await dok('touchStart', f(0)); for (let i = 1; i <= n * 2; i++) { const l = f(yumusak(i / n / 2)); await dok('touchMove', l); await iz(l); await kare(0.5); } await dok('touchEnd'); await iz([]); };
     const cizik = (a, b) => (o) => [[a[0] + (b[0] - a[0]) * o, a[1] + (b[1] - a[1]) * o]], iki = (cx, cy, m0, m1) => (o) => { const m = m0 + (m1 - m0) * o; return [[cx - m * 0.7, cy - m * 0.6], [cx + m * 0.7, cy + m * 0.6]]; };
     const bas = async (p, f) => { await iz([p]); await kare(5); await f(); await iz([]); };
     await kare(18); await hareket(cizik([90, 320], [340, 370]), 20); await kare(16);
