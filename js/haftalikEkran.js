@@ -8,7 +8,7 @@ import {
   haftaBasi, planGunleri, besinAdi, malzemeAdi, otomatikDoldur, slotKcal, gunKcal, alisverisListesi, alisverisMetni, hafifSatiri,
 } from './tarifler.js';
 import { tarifDersKutusu } from './dersler.js';
-import { tarifGorseli, yemekGorseli, TABAK_CIZIMI, fotoAltyazi, MALZEME_FOTOLARI } from './yemekGorsel.js';
+import { tarifGorseli, yemekGorseli, TABAK_CIZIMI, fotoAltyazi, MALZEME_FOTOLARI, kalemGorseli } from './yemekGorsel.js';
 import { kesirYaz } from './menuler.js';
 import { alerjenYazi, icerikBul, tercihOku, tercihBos, tercihOzeti, tercihUyar } from './alerjen.js';
 import { FOODS } from './foods.js';
