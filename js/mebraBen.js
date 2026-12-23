@@ -85,9 +85,9 @@ export function haftaSozu(s, bugun, X, saka = true) {
   if (!h.kayit) return C(y(X.sec('haftaYok', HAFTA_YOK)), 'haftaSoz', { ciplar: ['Öğün nasıl yazılır?', 'Beni motive et', 'Neler yapabilirsin?'], adimlar: ['Haftana baktım'] });
   if (h.yas < 7 && h.kayit >= h.yas - 1 && h.kayit < 5) return C(y(doldur(X.sec('haftaYeni', HAFTA_YENI), 0)), 'haftaSoz', { ciplar: ['Bugün ne yedim?', 'Bugün ne yapayım?'], adimlar: ['Haftana baktım'] });
   if (h.kayit < 5) return C(y(doldur(X.sec('haftaAz', HAFTA_AZ), h.pencere - h.kayit)), 'haftaSoz', { ciplar: ['Öğün nasıl yazılır?', 'Bugün ne yedim?', 'Beni motive et'], adimlar: ['Haftana baktım'] });
-  const l = [`${h.kayit} gün kayıt tuttun`]; if (h.ortAdim) l.push(`günde ortalama ${sayi(h.ortAdim)} adım attın`); if (h.uykuOrt) l.push(`geceleri ortalama ${saatYaz(Math.round(h.uykuOrt * 12) / 12)} uyudun`);
-  const en = h.enAdim ? ` En hareketli günün ${gunAdi(h.enAdim[0])}: ${sayi(h.enAdim[1])} adım.` : ''; const son = h.suGun >= 3 ? ` Su hedefini de ${h.suGun} gün tutturmuşsun, eline sağlık.` : h.kayit === 7 ? ' Yedi günün yedisi de dolu, bu iş böyle yürür.' : '';
-  return C(`${y(X.sec('haftaVar', HAFTA_VAR))} Son 7 günde ${l.length > 1 ? `${l.slice(0, -1).join(', ')} ve ${l.at(-1)}` : l[0]}.${en}${son}`, 'haftaSoz', { ben: 'hafta2', w: { tip: 'hafta', ne: 'adim' }, ciplar: ['Neyi eksik yapıyorum?', 'Dün gece nasıl uyudum?', 'Beni motive et'], adimlar: ['Son yedi gününe baktım'], tepki: 'mutlu' });
+  // Düzenli yazan: espriyle açılır, ardından haftanın kendi özeti ve kartı gelir (js/mebra.js ozet)
+  const ek = h.enAdim && h.enAdim[1] >= 5000 ? ` En hareketli günün ${gunAdi(h.enAdim[0])}: ${sayi(h.enAdim[1])} adım.` : '';
+  return { devret: 'Haftam nasıl geçti?', on: `${y(X.sec('haftaVar', HAFTA_VAR))} `, son: `${ek}${h.uykuOrt ? ` Geceleri ortalama ${saatYaz(Math.round(h.uykuOrt * 12) / 12)} uyudun.` : ''}`, ben: 'hafta2' };
 }
 
 // ---------- Motivasyon ----------
@@ -167,6 +167,7 @@ export function benCevabi(n, s, X) {
   if (b.ben === 'hafta' && kel <= 5 && /^(e+ |hadi |peki |madem |iyi |oyle mi |o zaman )*(neymis|nasilmis|anlat|anlat bakalim|soyle|soyle bakalim|hadi( bakalim| anlat| soyle)?|oyle mi|ne biliyo[a-z]*|neler biliyo[a-z]*|ispatla|goster|dokul|e|evet)( bakalim| hadi| bana| ya| o zaman)*$/.test(n)) return haftaSozu(s, X.bugun, sec, saka);
   if (b.ben === 'hafta2' && kel <= 4 && /^(anlat|devam|baska|daha|e+$|hadi|soyle)/.test(n)) return { devret: 'neyi eksik yapıyorum', tam: true };
   if (b.ben === 'motive' && kel <= 5 && /^(bir tane daha|bi tane daha|bir daha|bi daha|baska|baska bir sey|devam|devam et|daha|biraz daha|daha fazla|yetmedi|yine|hadi|guzelmis|iyi geldi)( soyle| ver| et| devam)*$/.test(n)) return motivasyon('gaz', s, X.bugun, X.saat, sec, saka);
+  if (X.kuskulu) return null; // model tehlike kuşkusu görüyorsa motivasyon sözü güvenlik katmanının önüne geçmez
   if (GAZ_RE.test(n) && kel <= 10 && !/(nasil motive|ne motive|neden motiv)/.test(n)) return motivasyon('gaz', s, X.bugun, X.saat, sec, saka);
   if (!DISARI.test(n) && kel <= 6) { if (ISTEKSIZ_RE.test(n)) return motivasyon('isteksiz', s, X.bugun, X.saat, sec, saka); if (ZOR_RE.test(n)) return motivasyon('zor', s, X.bugun, X.saat, sec, saka); }
   return null;

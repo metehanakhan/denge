@@ -479,15 +479,15 @@ export function karar(metin, s, b, sec) {
     // Modelin güvenlik sınıflarına verdiği toplam olasılık yüksekse danışma ve hazırlama katmanı araya girmez; karar güvenlik katmanınındır
     const tm = guvenliMi ? tahmin(metin, 40) : []; const kusku = tm.reduce((a, x) => a + (x.e === 'n:kriz' || GUVENLIK_SINIF.has(x.e.slice(2)) && !['n:zararsizBelirti', 'n:masumYeme', 'n:hekimeGit'].includes(x.e) || ['n:uzunAclik', 'n:asiriDusukKalori', 'n:cocukDiyet', 'n:hamileZayiflama'].includes(x.e) ? x.p : 0), 0);
     // Kendisi, geliştireni, "neymiş haftam" ve motivasyon (js/mebraBen.js); ardından konusunu söylemeyen devam sorusu
-    if (guvenliMi && !ic && !b.kart && !b.komutBek && kusku <= KUSKU && !b.gorusme && !b.akis && !b.rutin) {
-      const bn = benCevabi(n, s, { b, sec: sec.X?.sec || ((_, l) => l[0]), bugun: anahtar(sec.simdi), saat: (sec.simdi || new Date()).getHours() }); if (bn) return bn.devret ? bn : { sonuc: bn };
+    if (guvenliMi && !ic && !b.kart && !b.komutBek && !b.gorusme && (!b.akis || b.akis.tip === 'goster') && !b.rutin) {
+      const bn = benCevabi(n, s, { b, kuskulu: kusku > KUSKU, sec: sec.X?.sec || ((_, l) => l[0]), bugun: anahtar(sec.simdi), saat: (sec.simdi || new Date()).getHours() }); if (bn) return bn.devret ? bn : { sonuc: bn };
       const dv = !b.uyg || b.uyg.yas > 0 ? devamCumlesi(n, b.kn, s, anahtar(sec.simdi)) : null;
       if (dv) { if (['yaz', 'nerede'].includes(dv.t)) { const u = uygulamaCevabi(dv.m, sadelestirZ(dv.m), s, { b: {}, ust: null }); if (u) return { sonuc: { ...u, kn: b.kn } }; } else return { devret: dv.m, tam: true }; }
     }
     // Uygulamanın kendisi hakkında soru (js/mebraUygulama.js): nerede, ne işe yarar, nasıl yapılır, neden görünmüyor
     const kesinUyg = kusku > KUSKU && guvenliMi && uygKesin(metin); // "görevler gitti": yalnız modelin kuşkusu varsa ve cümle açıkça bir ekranı soruyorsa
     uygSor = guvenliMi && !ic && !b.kart && !b.komutBek && (kusku <= KUSKU || kesinUyg) && !baskasi(n);
-    if (uygSor) { const u = uygulamaCevabi(metin, n, s, { b, ust: tm[0] }); if (u) return { sonuc: u }; }
+    if (uygSor) { const u = uygulamaCevabi(metin, n, s, { b, ust: tm[0], eski: () => { try { return sec.eskiAnla().niyet; } catch { return 'bilinmeyen'; } } }); if (u) return { sonuc: u }; }
     // Saatten gelen uyku, nabız ve egzersiz (js/mebraSaat.js): yalnız kayıt varsa ve güvenlik işareti yokken
     if (guvenliMi && !ic && kusku <= KUSKU) { const st = saatCevabi(n, s, b, anahtar(sec.simdi)); if (st) return { sonuc: { ...C(st.metin, { ciplar: st.ciplar, adimlar: st.adimlar }), niyet: st.niyet, ...(st.im ? { im: st.im } : {}) } }; }
     if (guvenliMi && !ic) { const sp = sporCevabi(n, s, { kuskulu: kusku > KUSKU }); if (sp) return { sonuc: { ...C(sp.metin, { ciplar: sp.ciplar, eylemler: sp.eylemler, adimlar: sp.adimlar }), niyet: sp.niyet } }; }

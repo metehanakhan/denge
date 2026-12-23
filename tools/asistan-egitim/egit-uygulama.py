@@ -7,7 +7,7 @@ import numpy as np,torch,torch.nn as nn,torch.nn.functional as F
 from multiprocessing import Pool
 import egit; torch.set_num_threads(int(os.environ.get("IPLIK","4")))
 from egit import norm,oku,yig,isle,oz,KOK
-KOVA,D,NG=int(os.environ.get('KOVAU','16384')),int(os.environ.get('BOYUTU','96')),(3,4,5)
+KOVA,D,NG=int(os.environ.get('KOVAU','8192')),int(os.environ.get('BOYUTU','64')),(3,4,5)
 DISI={'n:rehber'+x for x in('Ayar','Foto','Hareket','Hatirlatma','Ogun','Su','Tarti','Yedek')}|{'n:gizlilik','n:internetsizNasil','n:yardim','k-ac'}
 def veri(tut):
     r=random.Random(3); K=[x for f in sorted(glob.glob(KOK+'uygulama/*.jsonl')) for x in oku(f)]

@@ -82,12 +82,12 @@ function sozAra(metin) {
   const konuK = new Map();
   for (const u of U.birim) {
     let kk = konuK.get(u.ki); if (!kk) { kk = { k: kap(u.konuKel), en: 0 }; konuK.set(u.ki, kk); }
-    let en = 0; let enS = null;
+    let en = 0;
     for (const s of u.soz) { // ifade ile iki yönlü örtüşme
       let a = 0; const vur = new Set();
       for (let i = 0; i < q.length; i++) { let b = 0; let v = -1; for (const j of s) { const x = E[i].get(j) || 0; if (x > b) { b = x; v = j; } } if (v >= 0) vur.add(v); a += b * w[i]; }
       let c = 0; let ct = 0; for (const j of s) { ct += U.idf[j]; if (vur.has(j)) c += U.idf[j]; }
-      const P = c / ct; const R = a / top; const f = P + R ? (2 * P * R) / (P + R) : 0; if (f > en) { en = f; enS = s; }
+      const P = c / ct; const R = a / top; const f = P + R ? (2 * P * R) / (P + R) : 0; if (f > en) en = f;
     }
     const m = kap(u.metin); const sk = new Set(u.soz.flat()); const sKap = kap(sk);
     // Sorudaki sözlerin bu birimde karşılığı: kendi sözü tam, konunun sözü az eksik, açıklama metni yarım değerde
@@ -122,13 +122,14 @@ const cumle = (m) => String(m || '').trim().replace(/([^.!?…”])$/, '$1.');
 // Ekranı açan düğme: js/mebraYonet.js EKRAN işi; kendiliğinden açmaz, kullanıcı dokunur
 const dugme = (k) => (k.ac ? [{ tip: 'yonetAc', is: k.ac, ...(k.acEk || {}), ...(k.acEk?.ad ? {} : { ad: `${kisaAd(k)}` }), kaynak: 'uygulama' }] : []);
 const SORU = [['uyku', 'Dün gece nasıl uyudum?'], ['adim', 'Bugün kaç adım attım?'], ['su-', 'Bugün ne kadar su içtim?'], ['kilo', 'Kilom nasıl gidiyor?'], ['tarti', 'Kilom nasıl gidiyor?'], ['protein', 'Bugün ne kadar protein aldım?'], ['kalori', 'Bugün kaç kalorim kaldı?'], ['ogun', 'Bugün ne yedim?'], ['tansiyon', 'Son tansiyonum kaçtı?'], ['olcu', 'Son bel ölçüm kaçtı?']];
-function uygCevap(k, tur, ay = -1) {
+function uygCevap(k, tur, ay = -1, yan = -1) {
   const a = ay >= 0 ? k.ayrinti[ay] : null; let m; let t = tur;
   if (a) m = cumle(a.m);
   else {
     if (!t || !k[{ nerede: 'yer', nedir: 'ne', nasil: 'nasil', yok: 'yok' }[t]]) t = t === 'yok' ? 'nasil' : t === 'nasil' ? 'nerede' : 'nedir';
     m = t === 'nerede' ? cumle(k.yer) : t === 'nasil' ? `${cumle(k.nasil || k.ne)}` : t === 'yok' ? cumle(k.yok) : `${cumle(k.ne)}`;
   }
+  if (!a && yan >= 0) { const e = cumle(k.ayrinti[yan].m); if (m.length + e.length <= 330) m = `${m} ${e}`; } // yakın ayrıntı da varsa eklenir
   const gor = a ? `a${ay}` : t; const cip = [];
   if (!a && t !== 'nasil' && k.nasil) cip.push(uygCip(k, 'nasil')); if (t !== 'nerede' || a) cip.push(uygCip(k, 'nerede')); if (t !== 'nedir' && !a) cip.push(uygCip(k, 'nedir')); if (t !== 'yok' && k.yok && cip.length < 3) cip.push(uygCip(k, 'yok'));
   const v = SORU.find(([o]) => k.id.startsWith(o)); if (v) cip.unshift(v[1]);
@@ -142,6 +143,7 @@ function cipten(metin) {
   const n = sadelestirZ(metin.slice(0, i)); const t = Object.keys(TUR_AD).find((x) => sadelestirZ(TUR_AD[x]) === sadelestirZ(metin.slice(i + 1))); if (!t) return null;
   const k = U.V.konular.find((x) => adN(x) === n); return k ? uygCevap(k, t) : null;
 }
+const KENDI = new Set(['ozet', 'gunOzet', 'haftaOzet', 'dunOzet', 'haftalikOrt', 'kiloTrend', 'kalanKalori', 'aliskanlik', 'nasilGidiyorum', 'eksikler', 'zafer', 'bugunNe', 'ogunDurum']);
 const KISA_ISLEM = /(^| )(nasil|nereden|nerden|nerede|nerde|neden|niye|peki|sil[a-z]*|duzelt[a-z]*|degistir[a-z]*|ekle[a-z]*|gorunmuyo[a-z]*|gelmiyo[a-z]*|acilmiyo[a-z]*|bulamad[a-z]*|bulamiyo[a-z]*)( |$)/;
 // Devam sorusu: önce cümle tek başına güçlü biçimde başka bir ekranı söylüyor mu bakılır; değilse son ekranın ve kardeşlerinin içinde aranır
 function devamAra(metin, son, oz) {
@@ -164,6 +166,7 @@ export function uygulamaCevabi(metin, n, s, X = {}) {
   const ustP = X.ust?.p || 0; const ustE = X.ust?.e || '';
   const buyruk = !X.zayif && !tur && /(^| )(ac|sil|kapat|esitle|tamamla|yap|al|gec|yaz|ekle|kaydet|goster|durdur|baslat|temizle|sifirla|kaldir|anlat|degistir|ayarla)$/.test(n); if (buyruk) return null; // komut: önce onu yapan katman
   const soru = !!tur || /(^| )(mi|mu|kac|neler|hangi)( |$)/.test(n);
+  if (!X.zayif && !soru && X.eski && KENDI.has(X.eski())) return null; // "haftanın özeti": soru değil, kendi verisini istiyor
   let esik = X.zayif ? 0.12 : ustP < 0.5 ? 0.4 : 0.5;
   if (!X.zayif) {
     if (/(^| )(nerede|nerde|nereden|nerden|nereye|ekran|ekrani|ekraninda|buton[a-z]*|dugme[a-z]*|sekme[a-z]*|kart[a-z]*|ayarlar[a-z]*|uygulama[a-z]*|gorunmuyo[a-z]*|cikmiyo[a-z]*|acilmiyo[a-z]*|gelmiyo[a-z]*)( |$)/.test(n) && a.s > 0.5) esik = 0.25;
@@ -179,5 +182,5 @@ export function uygulamaCevabi(metin, n, s, X = {}) {
   const r = l.find((x) => x.konu !== a.konu);
   if (r && a.p < 0.75 && a.p - r.p < 0.06 && kel <= 5) return C('Hangisini soruyorsun?', { niyet: 'uygulamaSec', ciplar: [...new Set(l.map((x) => x.konu))].slice(0, 3).map((k) => uygCip(k, tur || 'nedir')) });
   if (X.zayif && /(^| )(ac|acar misin|goster|gotur)$/.test(n) && a.konu.ac) { const d = dugme(a.konu); return C(`${kisaAd(a.konu)} açılıyor.`, { niyet: 'komut', uyg: a.konu.id, eylemler: [{ ...d[0], oto: true }], ciplar: [uygCip(a.konu, 'nedir'), uygCip(a.konu, 'nasil')] }); }
-  return uygCevap(a.konu, tur || 'nedir', ay);
+  return uygCevap(a.konu, tur || 'nedir', ay, ay < 0 && kd && (kd.ek > 0.05 || kd.m >= 0.12) ? kd.ay : -1);
 }

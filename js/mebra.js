@@ -2176,7 +2176,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
     const sx = secici(baglam, saat);
     const k = DY.karar(metin, s, baglam, { simdi, ham, eskiAnla, X: { ...sx, saat, simdi, ic }, kayitCumlesi });
     if (k?.devret && k.tam) return cevapla(k.devret, s, { ...baglam, kn: null, uyg: null }, { simdi }); // devam sorusunun tam hâli baştan işlenir (js/mebraBen.js)
-    if (k?.devret && !ic) { const r = cevapla(k.devret, s, baglam, { simdi, ic: true }); if (k.on && !r.w?.acil && r.niyet !== 'kriz') r.metin = birimBag(k.on) + r.metin; return k.yoksa && !r.w ? { ...r, ...k.yoksa, w: undefined, eylemler: [] } : r; } // js/mebraYonet.js: aynı iş, bilinen söyleyişle
+    if (k?.devret && !ic) { const r = cevapla(k.devret, s, baglam, { simdi, ic: true }); if (k.on && !r.w?.acil && r.niyet !== 'kriz') r.metin = birimBag(k.on) + r.metin + (k.son ? birimBag(k.son) : ''); if (k.ben && r.baglam) r.baglam.ben = k.ben; return k.yoksa && !r.w ? { ...r, ...k.yoksa, w: undefined, eylemler: [] } : r; } // js/mebraYonet.js: aynı iş, bilinen söyleyişle
     if (k?.sonuc) { hazir = { ...k.sonuc, son: sx.son, kul: sx.kul }; a = { niyet: hazir.niyet, motor: 'zeka', puan: 0, v: eskiAnla().v }; } else a = k?.anla || eskiAnla();
   } else a = anla(metin, baglam, s);
   // Uzun aradan sonra: "Seni görmeyeli N gün oldu" (gündelik ve güvenlik niyetlerinde değil)

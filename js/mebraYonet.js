@@ -222,6 +222,7 @@ const EKRAN = {
   bolum: { ad: 'Ekranı aç', ac: (e) => git(e.rota) },
   saatBagla: { ad: 'Saatini bağla', ac: async () => (await import('./saatEkran.js')).saatBaglaAc() },
   elleGir: { ad: 'Elle gir', ac: async () => (await import('./elleGir.js')).elleGirAc() },
+  tartiYaz: { ad: 'Tartı ekle', ac: async () => (await import('./sayfalar.js')).tartiAc() },
   yagYaz: { ad: 'Vücut yağını yaz', ac: async () => (await import('./elleGir.js')).elleAc('yag') },
   hareketEkle: { ad: 'Hareket ekle', ac: async () => (await import('./sayfalar.js')).hareketAc() },
   suYaz: { ad: 'Suyu yaz', ac: async () => (await import('./sayfalar.js')).suAc(anahtar()) },
