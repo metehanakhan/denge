@@ -125,7 +125,7 @@ function menuSeridiHtml(ogun, tarih) {
   return `<p class="ye-baslik">Hazır menüler</p>
     <div class="mn-serit" role="list" aria-label="${esc(ogunYonelme(ogun))} hazır menüler">${l.map((x) => `<button class="mn-kart" role="listitem" data-menu-set="${esc(x.id)}" aria-label="${esc(x.ad)}, ${sayi(x.k)} kcal, ${sayi(x.p)} gram protein${x.uygun ? ', hedefine uygun' : ''}">
       <span class="mn-vitrin" aria-hidden="true">${vitrinHtml(x)}</span>
-      <span class="mn-yazi"><b>${esc(x.ad)}</b><span class="mn-deger"><b>${sayi(x.k)}</b> kcal · ${sayi(x.p)} g protein</span>${rozet(x)}</span>
+      <span class="mn-yazi"><b>${esc(x.ad)}</b><span class="mn-deger"><span><b>${sayi(x.k)}</b> kcal</span> <span>${sayi(x.p)} g protein</span></span>${rozet(x)}</span>
     </button>`).join('')}</div>`;
 }
 // Menü ayrıntısı: kalemler ve tek dokunuşla hepsini öğüne ekle (ekle: yemekSec'in ekleme akışı; sepet, geri al, kapanış)

@@ -198,7 +198,7 @@ test('akış HTML: ilerleme, kalıp, şekil siluetleri, sonuç (6 tür, profil s
   // Sonuç
   const s3 = kur();
   const a3 = B.bulAdimHtml(s3, { ...d, adim: 3 });
-  assert.match(gorunur(a3), /Boy 180 cm · Kilo 85,0 kg · 35 yaş, profilinden/);
+  assert.match(gorunur(a3), /Boy 180 cm Kilo 85,0 kg 35 yaş, profilinden/);
   assert.match(a3, /Bunlar tahmin; mezurayla ölçersen kesinleşir/);
   for (const tur of ['ust', 'gomlek', 'pantolon', 'jean', 'dis', 'takim']) assert.match(a3, new RegExp(`data-bb-tur="${tur}"`), tur);
   assert.match(a3, /data-bb-kaydet/);

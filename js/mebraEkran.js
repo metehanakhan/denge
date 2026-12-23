@@ -22,8 +22,7 @@ import { icerikYukle } from './mebraIcerik.js'; // 1.20 birleşimi: ürün içer
 import { ekranKimligi } from './mebraSohbet.js'; // 120/mebran gece: "Bu ekran ne işe yarar?" için bulunulan ekran
 import { perdeSur } from './hareket.js'; // 120/hareket: perde topun merkezinde
 
-const AYRAC = '<span class="oo-ayrac" aria-hidden="true">·</span>';
-const DURUM_HTML = `<span>Cihazda çalışır</span>${AYRAC}<span>İnternetsiz</span>`;
+const DURUM_HTML = `<span>Cihazda çalışır</span> <span>İnternetsiz</span>`;
 const azalt = () => azHareket();
 const sure = (ms) => (azalt() ? 1 : ms);
 const bekle = (ms) => new Promise((r) => setTimeout(r, sure(ms)));
@@ -154,9 +153,9 @@ function kur() {
   const rehber = rehberKur({ kok, form, sor: (m) => sor(m), mesgulMu: () => mesgul || kapaniyor }); // 118/sorular
   const oturum = new Map(); // mesaj kimliği → { soru, baglamOnce } (bu açılışta sorulanlar; "başka türlü söyle")
 
-  // Durum satırı: düz metin, parça listesi (ara noktayla) ya da varsayılan rozet; pişirmede "Pişirme · 2/5" kalır
+  // Durum satırı: düz metin, parça listesi (arada boşluk) ya da varsayılan rozet; pişirmede "Pişirme 2/5" kalır
   let pisirDurum = null;
-  const parcaYaz = (k, l) => { k.replaceChildren(); l.forEach((x, i) => { if (i) k.insertAdjacentHTML('beforeend', AYRAC); k.append(el('span', '', x)); }); return k; };
+  const parcaYaz = (k, l) => { k.replaceChildren(); l.forEach((x, i) => { if (i) k.append(' '); k.append(el('span', '', x)); }); return k; };
   const durumYaz = (t) => { if (Array.isArray(t)) parcaYaz(durumYazi, t); else if (t) durumYazi.textContent = t; else if (pisirDurum) parcaYaz(durumYazi, pisirDurum); else durumYazi.innerHTML = DURUM_HTML; };
   // Pişirme modunda ekran açık kalır (Wake Lock varsa); bitince ya da sohbet kapanınca bırakılır
   let kilit = null;
@@ -514,7 +513,7 @@ function kur() {
       const ol = dus.querySelector('.mb-adimlar'); m.adimlar.forEach((a) => ol.append(adimLi(a, true)));
       govde.append(dus); dusunKatla(dus, m.sure || 1.2);
     }
-    if (m.etiket) govde.append(parcaYaz(el('span', 'mb-td-no'), m.etiket));
+    if (m.etiket) govde.append(parcaYaz(el('span', 'mb-td-no mb-yanyana'), m.etiket));
     const { sr, p } = metinYeri(govde, m.m); p.textContent = p._metin = gorunen(m, m.m);
     ekler(govde, m);
     govde.append(simgeler(m, p, sr));
@@ -643,7 +642,7 @@ function kur() {
     mesgul = false; T.T.mesgul = false;
   }
 
-  // ---------- Adım adım pişirme: her adım ayrı mesaj; başlıkta "Pişirme · 2/5"; ekran açık kalır ----------
+  // ---------- Adım adım pişirme: her adım ayrı mesaj; başlıkta "Pişirme 2/5"; ekran açık kalır ----------
   const ARA_SOZ = ['Güzel, devam ediyoruz.', 'Harika gidiyorsun.', 'Şimdi şu var:', 'Az kaldı.', 'Sıradaki adım şu:'];
   async function pisir(k, i, kisi = null) {
     const d = olcekliTarif(k, kisi);
@@ -664,7 +663,7 @@ function kur() {
     const satir = el('div', 'mb-o');
     const govde = el('div', 'mb-o-govde');
     satir.append(isaret('bitti'), govde);
-    govde.append(parcaYaz(el('span', 'mb-td-no'), mesaj.etiket));
+    govde.append(parcaYaz(el('span', 'mb-td-no mb-yanyana'), mesaj.etiket));
     akisIc.append(satir); belirt([satir]); kaydir();
     T.yuz('yaziyor');
     const { sr, p } = metinYeri(govde, metin);

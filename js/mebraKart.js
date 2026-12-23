@@ -14,7 +14,6 @@ import './mebraKutuGorsel.js'; // öğüt, seçilen yiyecekler, günün planı, 
 import * as SG from './mebraSaglik.js'; // ==== 118/saglik ====
 import * as Oy from './mebraOyun.js'; // 118/oyun
 
-const AYRAC = '<span class="oo-ayrac" aria-hidden="true">·</span>';
 const OLCU_DE = { gogus: 'göğsünde', karin: 'karnında', bel: 'belinde', pantolonBel: 'pantolon belinde', kalca: 'kalçanda' };
 const YONELME = { kahvalti: 'Kahvaltıya', ogle: 'Öğleye', aksam: 'Akşama', ara: 'Ara öğüne' };
 const YAZILDI = { kahvalti: 'Kahvaltı yazıldı.', ogle: 'Öğle yemeği yazıldı.', aksam: 'Akşam yemeği yazıldı.', ara: 'Ara öğün yazıldı.' };
@@ -25,11 +24,11 @@ let kimlik = 0; // SVG degrade kimlikleri: geçmişte birden çok kart olabilir
 
 export const el = (etiket, sinif, metin) => { const e = document.createElement(etiket); if (sinif) e.className = sinif; if (metin != null) e.textContent = metin; return e; };
 const buyukBas = (x) => String(x).replace(/^./, (c) => c.toLocaleUpperCase('tr'));
-// Parçaları ara noktayla yan yana (ara nokta ekran okuyucuya okunmaz)
+// Parçaları aralarında boşlukla yan yana (.mb-yanyana); işaret konmaz
 function parcali(kok, parcalar) {
-  kok.replaceChildren();
+  kok.replaceChildren(); kok.classList.add('mb-yanyana');
   parcalar.forEach((p, i) => {
-    if (i) kok.insertAdjacentHTML('beforeend', AYRAC);
+    if (i) kok.append(' ');
     kok.append(el('span', '', p));
   });
   return kok;
