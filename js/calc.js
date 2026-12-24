@@ -884,22 +884,27 @@ export function hizKilidi(p, v, bugun = anahtar()) {
 }
 export const hizSecilebilir = (p, v, bugun) => !hizKilidi(p, v, bugun);
 
-// Kurulum "Ne hızla gitmek istersin?" seçenekleri (İnceleme 1, madde 1). Her seçeneğin kcal'i plan()'dan, varış günü
-// aynı sınırlarla hallYolu()'ndan gelir. Bir güvenlik sınırı (ilaç, taban, açık tavanı) iki seçeneği aynı kcal'e
-// eşitliyorsa tek seçenek kalır: grupta Dengeli varsa o (önerilen), yoksa en hızlısı; `sinir` nedeni yazar,
-// `degerler` gruptaki hız değerleri. Böylece aynı kcal hiçbir zaman iki farklı tarihle görünmez.
-export function hizSecenekleri(t, bugun = anahtar()) {
+// Hız seçenekleri (kurulum ve Profil). Her seçeneğin kcal'i ve haftalık hızı plan()'dan, varış günü ve yolu aynı sınırlarla
+// hallYolu()'ndan gelir. Çelişki kuralı (24 Aralık): iki seçenek ekranda hiçbir zaman aynı haftalık hızı göstermez. Güvenlik
+// sınırı (ilaç, taban, açık tavanı, yaş, sağlıklı kilo) ya da yuvarlama ikisini eşitliyorsa tek seçenek kalır: aynı kcal'de
+// Dengeli (önerilen), kcal farklıysa kişinin seçtiği. `degerler` gruptaki hız değerleri, `sinir` nedeni.
+// kayitli: kurulumu bitmiş kişinin kendi verisi: harcama gerçek kayıtlardan, yol son kilo trendinden (Bugün, Planım, İlerleme
+// ve Mebran'daki sayılarla aynı).
+export function hizSecenekleri(t, bugun = anahtar(), { kayitli = false } = {}) {
+  const kayit = kayitli ? store.get().profil : null, son = kayitli ? trend().at(-1)?.trend : null;
+  const ayniKisi = kayit && ['cinsiyet', 'yas', 'boy', 'kilo', 'hedefKilo', 'aktivite', 'uyarlanabilir', 'mod'].every((k) => kayit[k] === t[k]) && !!kayit.saglik?.insulin === !!t.saglik?.insulin;
   const l = [];
   for (const h of HIZLAR) {
     const kilit = hizKilidi(t, h.v, bugun);
     if (kilit) { l.push({ ...h, kilit, degerler: [h.v] }); continue; }
-    const tt = { ...t, hiz: h.v, uyarlanabilir: false };
-    const pl = plan(tt);
-    const yol = t.hedefKilo < t.kilo ? hallYolu(tt, t.kilo, 1, { gun: 1825 }) : null;
-    const x = { ...h, hedef: pl.hedef, haftalikKg: pl.haftalikKg, varisGun: yol?.varis ?? null, degerler: [h.v], sinir: null };
+    const tt = { ...t, hiz: h.v, ...(kayitli ? {} : { uyarlanabilir: false }) };
+    const pl = ayniKisi && kayit.hiz === h.v && (kayit.mod ?? 'kayip') === 'kayip' ? plan() : plan(tt);
+    const bas = son ?? t.kilo, hk = kayitli ? etkinHedefKilo(tt) : t.hedefKilo;
+    const yol = hk < bas ? hallYolu({ ...tt, hedefKilo: hk }, bas, 1, { gun: kayitli ? 1095 : 1825 }) : null;
+    const x = { ...h, hedef: pl.hedef, haftalikKg: pl.haftalikKg, varisGun: yol?.varis ?? null, yol: yol?.yol ?? null, basKg: bas, hedefKg: hk, degerler: [h.v], sinir: null };
     const once = [...l].reverse().find((y) => !y.kilit);
-    if (once && once.hedef === x.hedef) {
-      const kalan = once.v === 0.75 ? once : x;
+    if (once && Math.round(once.haftalikKg * 10) === Math.round(x.haftalikKg * 10)) {
+      const kalan = once.hedef !== x.hedef && [once.v, x.v].includes(t.hiz) ? (once.v === t.hiz ? once : x) : once.v === 0.75 ? once : x;
       kalan.degerler = [...once.degerler, h.v];
       kalan.sinir = pl.insulin ? 'İlacın nedeniyle hız sınırlı'
         : pl.tabanaTakildi ? `Günde en az ${pl.hedef.toLocaleString('tr-TR')} kcal sınırı nedeniyle hız sınırlı`
@@ -910,6 +915,14 @@ export function hizSecenekleri(t, bugun = anahtar()) {
     l.push(x);
   }
   return l;
+}
+// Kayıtlı hız artık ayrı bir seçenek değilse (sınır onu Dengeli ile aynı kalorideki hıza indiriyorsa) o seçeneğin değeri;
+// değilse null. Sayılar değişmez, yalnız seçimin adı düzelir.
+export function hizDuzeltmesi(p, bugun = anahtar()) {
+  if (!p?.kurulum || kayitModu(p) || kiloVermeEngeli(p) || !(p.hiz > 0)) return null;
+  if (p.hiz > HIZLI_SINIR.enCok && hizKilidi(p, p.hiz, bugun) && !(p.hizYavasla && p.hizYavasla.yeni < p.hizYavasla.once)) return HIZLI_SINIR.enCok;
+  const x = hizSecenekleri(p, bugun, { kayitli: true }).find((y) => !y.kilit && y.degerler.includes(p.hiz));
+  return x && x.v !== p.hiz ? x.v : null;
 }
 export const INSULIN_NOTU = 'Kilo verirken şeker ilacının dozunun ayarlanması gerekebilir; başlamadan doktoruna söyle. Titreme, terleme, baş dönmesi olursa şekerini ölç.';
 

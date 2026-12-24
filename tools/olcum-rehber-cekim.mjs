@@ -42,6 +42,19 @@ async function kos({ cins, tema, g, y }) {
         await js(adimKodu(a)); await bekle(a === 'sar' ? 2600 : 1100); await cek(`rehber-${b}-${a}`);
         const s = await js(OLCUM_KODU); if (s.length) { sorun++; console.log('✗', b, a, cins, tema, g, s.join('; ')); }
       }
+      if (b === 'boyun') { // Parmakla: sola geçer, az kaydırınca geri döner, uçta kalır, kenardan başlayınca geçmez, Yanlış'ta kapalı
+        await js(`document.querySelector('[data-om-hata="0"]').click(); document.querySelector('[data-om-adim="0"]').click(); return true;`); await bekle(700);
+        const Y = await js(`const r = document.querySelector('[data-om-medya]').getBoundingClientRect(); return Math.round(r.top + r.height * 0.4);`);
+        const adimi = () => js(`return +document.querySelector('[data-om-adim][aria-selected="true"]').dataset.omAdim`);
+        const parmak = async (x0, x1, ara = null) => { const d = (type, x) => cdp('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: Y }] });
+          await d('touchStart', x0); for (let i = 1; i <= 8; i++) { await d('touchMove', x0 + ((x1 - x0) * i) / 8); await bekle(30); } if (ara) await cek(ara); else await bekle(200); await d('touchEnd'); await bekle(900); return adimi(); };
+        const sonuc = [await parmak(g * 0.8, g * 0.4, 'kaydirma-ara'), await parmak(g * 0.6, g * 0.52), await parmak(g * 0.8, g * 0.2), await parmak(g * 0.8, g * 0.2), await parmak(g * 0.3, g * 0.8), await parmak(8, g * 0.7)];
+        const dokun = async (x) => { await cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: Y }] }); await bekle(60); await cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await bekle(700); return adimi(); };
+        for (const x of [0.8, 0.8, 0.2, 0.2, 0.2, 0.8]) sonuc.push(await dokun(g * x)); // sağ ileri, sol geri; uçlarda kalır
+        await js(`document.querySelector('[data-om-hata="1"]').click(); return true;`); await bekle(500); sonuc.push(await parmak(g * 0.8, g * 0.2), await dokun(g * 0.8)); await js(`document.querySelector('[data-om-hata="0"]').click(); return true;`); await bekle(400);
+        const katman = await js(`const l = [...document.querySelectorAll('.or-katman')]; return l.length + ' ' + (l.at(-1).style.transform || 'yerinde')`);
+        console.log('kaydırma', cins, g, sonuc.join(' '), katman); if (sonuc.join() !== '1,1,2,2,1,1,2,2,1,0,0,1,1,1' || katman !== '1 yerinde') { sorun++; console.log('✗ kaydırma', cins, g, 'beklenen 1,1,2,2,1,1,2,2,1,0,0,1,1,1'); }
+      }
       await js(`document.querySelector('[data-om-hata="0"]').click(); document.querySelector('[data-om-adim="2"]').click(); return true;`); await bekle(200);
       await js(`document.querySelector('[data-om-ileri]').click(); return true;`); await bekle(900); await cek(`rehber-${b}-olc`);
     }

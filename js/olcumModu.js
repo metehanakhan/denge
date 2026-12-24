@@ -147,10 +147,7 @@ export function olcumAc(id, { liste = null } = {}) {
       }
       if (e.target.closest('[data-om-oynat]')) { medya.querySelector('.or-katman:last-child video')?.play().then(() => { oynat.hidden = true; }).catch(() => {}); }
     };
-    // Kaydırma: sola/sağa adım değiştirir
-    let x0 = null;
-    medya.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
-    medya.addEventListener('pointerup', (e) => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 48) git(adim + (dx < 0 ? 1 : -1)); });
+    kaydirmaKur({ medya, yazi, durum: () => ({ adim, kapali: hataGoster }), resim: (i) => rehberYolu(cins, r.id, ADIMLAR[i][0], 'webp'), git });
   }
 
   // ---------------- 2. Ölç ----------------
@@ -340,6 +337,61 @@ export function olcumAc(id, { liste = null } = {}) {
 
   bolgeBasla(id);
   return { kapat };
+}
+
+// Bul, Sar ve Oku hikâye gibi geçer: görselin sağına dokununca ileri, soluna dokununca geri. Kaydırınca da sahne parmağı izler, komşu adım yanından gelir; dörtte birini geçince ya da hızlı
+// bırakınca oturur, yoksa geri döner. Uçta esner. Yanlış örnek açıkken kapalıdır (tek kart). Ekranın iki kenarı (24 px)
+// Android'in geri hareketine kalır.
+const KENAR = 24;
+function kaydirmaKur({ medya, yazi, durum, resim, git }) {
+  let k = null;
+  const koy = (dx) => { k.simdi.style.transform = `translateX(${dx}px)`; if (k.yan) k.yan.style.transform = `translateX(${dx + k.yon * k.en}px)`; };
+  medya.addEventListener('pointerdown', (e) => {
+    if (k || durum().kapali || !e.isPrimary || e.button || e.clientX < KENAR || e.clientX > window.innerWidth - KENAR) return;
+    const simdi = medya.querySelector('.or-katman:last-child');
+    if (simdi) k = { x0: e.clientX, y0: e.clientY, t0: e.timeStamp, dx: 0, simdi, en: medya.clientWidth, basladi: false, yan: null, yon: 0 };
+  });
+  medya.addEventListener('pointermove', (e) => {
+    if (!k || k.oturuyor) return;
+    const dx = e.clientX - k.x0;
+    if (!k.basladi) {
+      if (Math.abs(e.clientY - k.y0) > 12 && Math.abs(e.clientY - k.y0) > Math.abs(dx)) { k = null; return; }
+      if (Math.abs(dx) < 8) return;
+      k.basladi = true; medya.setPointerCapture?.(e.pointerId); medya.classList.add('suruklenir');
+      k.simdi.classList.add('acik');
+      [...medya.children].forEach((c) => { if (c !== k.simdi) c.remove(); });
+    }
+    const yon = dx < 0 ? 1 : -1, hedef = durum().adim + yon, var_ = hedef >= 0 && hedef <= 2;
+    if (yon !== k.yon) {
+      k.yan?.remove(); k.yan = null; k.yon = yon;
+      if (var_) { k.yan = document.createElement('div'); k.yan.className = 'or-katman acik'; k.yan.innerHTML = `<img src="${resim(hedef)}" alt="" width="560" height="560">`; medya.prepend(k.yan); }
+    }
+    k.dx = var_ ? dx : dx * 0.22;
+    koy(k.dx);
+    yazi.style.opacity = String(Math.max(0.25, 1 - Math.abs(k.dx) / k.en));
+  });
+  const birak = (e) => {
+    if (!k) return;
+    if (!k.basladi) { // Dokunuş, hikâye gibi: sağ yarı ileri, sol yarı geri; ilk ve son adımda kalır (ölçmeye düğmeyle geçilir)
+      const { x0, t0 } = k, r = medya.getBoundingClientRect(), hedef = durum().adim + (x0 > r.left + r.width / 2 ? 1 : -1);
+      k = null;
+      if (e.type === 'pointerup' && e.timeStamp - t0 < 500 && Math.abs(e.clientX - x0) < 8 && hedef >= 0 && hedef <= 2) git(hedef);
+      return;
+    }
+    const hiz = Math.abs(k.dx) / Math.max(1, e.timeStamp - k.t0), gec = !!k.yan && e.type === 'pointerup' && (Math.abs(k.dx) > k.en * 0.25 || (hiz > 0.45 && Math.abs(k.dx) > 24));
+    const hedef = durum().adim + k.yon, { simdi, yan } = k;
+    k.oturuyor = true;
+    medya.classList.add('oturur');
+    koy(gec ? -k.yon * k.en : 0);
+    yazi.style.opacity = '';
+    setTimeout(() => {
+      k = null;
+      medya.classList.remove('oturur', 'suruklenir');
+      if (gec && simdi.isConnected) { yan.style.transform = ''; simdi.remove(); git(hedef); } else { simdi.style.transform = ''; yan?.remove(); }
+    }, azaltilmis() ? 0 : 260);
+  };
+  medya.addEventListener('pointerup', birak);
+  medya.addEventListener('pointercancel', birak);
 }
 
 // Geçmiş: liste ve silme (bölge kartındaki eski "Geçmiş" bölümü)

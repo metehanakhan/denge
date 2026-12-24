@@ -4,7 +4,7 @@ ad örnekleri (hepsi: --liste):
   karin-e7-duz             yandan karın (duz | orta | siskin)
   gogus-e7-dar, kalca-k7-genis   önden şekil (dar | orta | genis)
   tur-e-gomlek             tür (gomlek | dis | pantolon | takim; kadında elbise)
-  esya-ust, esya-pantolon  yalnız giysi
+  esya-ust, esya-pantolon, esya-kumas  yalnız giysi (kumaş: chino)
 Çıktı: tools/giyim/cikti/<ad>.png (şeffaf); paketle.py img/giyim/*.webp yapar."""
 import math
 import os
@@ -27,7 +27,7 @@ def liste():
             L += [f'karin-{c}{s}-{k}' for k in ('duz', 'orta', 'siskin')]
             L += [f'{"gogus" if c == "e" else "kalca"}-{c}{s}-{k}' for k in ('dar', 'orta', 'genis')]
         L += [f'tur-{c}-{t}' for t in ('gomlek', 'dis', 'pantolon', 'takim') + (('elbise',) if c == 'k' else ())]
-    return L + ['esya-ust', 'esya-pantolon']
+    return L + ['esya-ust', 'esya-pantolon', 'esya-kumas']
 
 
 def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
@@ -85,7 +85,7 @@ def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
             G.yaka_bandi(h[0], G.kumas('riba', '#CB4522'))
             G.kamera((0, 0, .68 * H), .62 * H, 0, 4)
         else:
-            G.pantolon(b, gv, kot(), 'jean', ip(), mt())
+            G.pantolon(b, gv, kot(), 'jean', ip(), mt()) if p[1] == 'pantolon' else G.pantolon(b, gv, G.kumas('chino', '#B89464', 'dokuma', '#CBAA7C'), 'chino', ip(), G.duz('dg', '#6B4A2A', .4))
             G.kamera((0, 0, .30 * H), .68 * H, 0, 4)
         for o in bpy.data.objects:
             if o.name.startswith(('govde', 'goz', 'kas')):

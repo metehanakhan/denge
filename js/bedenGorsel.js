@@ -11,7 +11,7 @@ export const govdeSev = (s) => seviye(s.profil?.boy, s.profil?.kilo);
 const c_ = (s) => (s.profil?.cinsiyet === 'k' ? 'k' : 'e');
 export const kalipYolu = (s, kalip = 'normal') => yol(`kalip-${c_(s)}${govdeSev(s)}-${kalip}`);
 export const sekilYolu = (s, soru, id) => yol(`${soru}-${c_(s)}${govdeSev(s)}-${id}`);
-export const esyaYolu = (tur) => yol(['pantolon', 'jean'].includes(tur) ? 'esya-pantolon' : 'esya-ust');
+export const esyaYolu = (tur) => yol({ jean: 'esya-pantolon', pantolon: 'esya-kumas' }[tur] || 'esya-ust');
 // Tür → giyinik manken
 export function turYolu(s, tur, kalip = 'normal') {
   if (tur === 'ust' || tur === 'jean') return kalipYolu(s, kalip);

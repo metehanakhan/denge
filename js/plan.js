@@ -8,7 +8,7 @@
 // Bugün kartı (planBugunKarti) ve olay dinleyicileri de burada: Bugün ilk yüklemede açılır, ekranlar (js/views/plan.js)
 // tembel yüklenir. Olaylar: window 'kiloa:planAc' { bolum? } ve 'kiloa:planOlustur' { cevaplar } (asistan ekibiyle sözleşme).
 import { store, anahtar, gunEkle, tarihten, gunFarki, gun, uid, saatEk } from './store.js';
-import { plan as kaloriPlani, kayitModu, besinDeger, suHedefi, trend, planRiski, bki, SAGLIK_SINIR, OGUN_DAGILIM, YOGUN_SINIR, yogunSinirlari, yogunHedef } from './calc.js';
+import { plan as kaloriPlani, hallYolu, kayitModu, besinDeger, suHedefi, trend, planRiski, bki, SAGLIK_SINIR, OGUN_DAGILIM, YOGUN_SINIR, yogunSinirlari, yogunHedef } from './calc.js';
 import { FOODS } from './foods.js';
 
 export const PLAN_SURUM = 1;
@@ -1258,13 +1258,15 @@ export function planOlustur(profil = store.get().profil, cevaplar = {}) {
   // Aşamalar (kilo verme modunda; kayıt modunda ve bakımda yok)
   const kalan = (p.kilo || 0) - (p.hedefKilo || p.kilo || 0);
   if (!kayit && kalan > 2) {
-    const haftalik = Math.max(0.2, pl.haftalikKg || (p.kilo * (p.hiz || 0.5)) / 100);
+    // Haftalar tahmini varış tarihiyle aynı hesaptan (calc.hallYolu): kilo verdikçe hız yavaşlar, düz bölme fazla erken gösterirdi
+    const yol = hallYolu(p, p.kilo, 1, { gun: 1825 });
+    const haftasi = (kg) => { const x = yol.yol.find((q) => q.kg <= kg + 0.05); return x ? x.g / 7 : yol.varis != null ? yol.varis / 7 : null; };
     const adim = Math.min(4, Math.max(2, Math.round(kalan / 6)));
     const kgler = Array.from({ length: adim }, (_, i) => Math.round((p.kilo - (kalan * (i + 1)) / adim) * 10) / 10);
     const adlar = ['İlk alışkanlıklar', 'Düzen oturuyor', 'Hız kazanıyor', 'Son düzlük'];
     const eylemler = ['Her gün yaz, haftada bir tartıl.', 'Ölçülerini yeniden al.', 'Kalori ihtiyacın yeniden hesaplanır.', 'Korumaya geçişi planla.'];
     yeni.asamalar = [{ ad: 'Başlangıç', hedefKg: p.kilo, hafta: [0, 0], eylem: 'Ölçülerini al, planı başlat.' }];
-    kgler.forEach((kg, i) => { const h = Math.round((p.kilo - kg) / haftalik); yeni.asamalar.push({ ad: i === adim - 1 ? 'Hedef' : adlar[i], hedefKg: kg, hafta: [Math.max(1, Math.round(h * 0.9)), Math.max(1, Math.round(h * 1.15))], eylem: i === adim - 1 ? eylemler[3] : eylemler[i] }); });
+    kgler.forEach((kg, i) => { const h = haftasi(kg); yeni.asamalar.push({ ad: i === adim - 1 ? 'Hedef' : adlar[i], hedefKg: kg, hafta: h == null ? null : [Math.max(1, Math.round(h * 0.9)), Math.max(1, Math.round(h * 1.15))], eylem: i === adim - 1 ? eylemler[3] : eylemler[i] }); });
   }
 
   // Takip

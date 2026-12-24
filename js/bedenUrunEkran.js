@@ -176,7 +176,7 @@ export function urunCizimi(grup, odak = null) {
     const b = Math.hypot(x2 - x1, y2 - y1), nx = -(y2 - y1) / b * uc, ny = (x2 - x1) / b * uc;
     return `<g class="uo-cizgi${ad === odak ? ' act' : ''}" data-uo-cizgi="${ad}"><path class="uo-zemin" d="M${x1} ${y1}L${x2} ${y2}"/><path d="M${x1} ${y1}L${x2} ${y2}M${x1 - nx} ${y1 - ny}L${x1 + nx} ${y1 + ny}M${x2 - nx} ${y2 - ny}L${x2 + nx} ${y2 + ny}"/></g>`;
   }).join('');
-  return `<div class="uo-cizim ${grup}" style="aspect-ratio:${w}/${h}" aria-hidden="true">${resim(esyaYolu(grup))}<svg viewBox="0 0 ${w} ${h}">${g}</svg></div>`;
+  return `<div class="uo-cizim ${grup}" style="aspect-ratio:${w}/${h}" aria-hidden="true">${resim(esyaYolu(grup === 'ust' ? 'ust' : 'jean'))}<svg viewBox="0 0 ${w} ${h}">${g}</svg></div>`;
 }
 // Kıyafet ekle: aynı görselde dört ölçü, numaralar formdaki alan sırasıyla aynı. n: numaranın yeri
 const OLCU_YERI = {
@@ -192,7 +192,7 @@ export function olcuCizimi(grup, odak = null) {
     return `<g class="uo-cizgi${a.id === odak ? ' act' : ''}" data-uo-cizgi="${a.id}"><path class="uo-zemin" d="M${x1} ${y1}L${x2} ${y2}"/><path d="M${x1} ${y1}L${x2} ${y2}M${x1 - ux} ${y1 - uy}L${x1 + ux} ${y1 + uy}M${x2 - ux} ${y2 - uy}L${x2 + ux} ${y2 + uy}"/><circle cx="${nx}" cy="${ny}" r="${r}"/><text x="${nx}" y="${ny + r * 0.36}" text-anchor="middle">${i + 1}</text></g>`;
   }).join('');
   const etiket = g === 'ust' ? 'Tişörtte 1 göğüs eni, 2 boy, 3 omuz, 4 kol boyu' : 'Pantolonda 1 bel eni, 2 iç bacak, 3 uyluk eni, 4 paça eni';
-  return `<div class="uo-cizim ub-ref-cizim ${g}" style="aspect-ratio:${w}/${h}" role="img" aria-label="${etiket}">${resim(esyaYolu(g))}<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${cizgi}</svg></div>`;
+  return `<div class="uo-cizim ub-ref-cizim ${g}" style="aspect-ratio:${w}/${h}" role="img" aria-label="${etiket}">${resim(esyaYolu(g === 'ust' ? 'ust' : 'jean'))}<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${cizgi}</svg></div>`;
 }
 const EN_AD = { ust: 'Göğüs', pantolon: 'Bel' };
 function ikiPanel(d) {

@@ -69,19 +69,6 @@ export const GUN_SEKLI = {
 };
 export const gunCubuklari = (v) => (GUN_SEKLI[v] || GUN_SEKLI.bos).map((h, i) => `<i style="--h:${h};--i:${i}"></i>`).join('');
 
-// Hız: mezuradan gösterge. Tam dolu = haftada kilonun %1'i.
-export function hizGostergesi(oran) {
-  const yol = 'M30 170A130 130 0 0 1 290 170';
-  let c = '';
-  for (let a = 180; a <= 360; a += 3) {
-    const u = (a * Math.PI) / 180, r = a % 30 === 0 ? 119 : a % 15 === 0 ? 125 : 131, k = (q) => `${(160 + q * Math.cos(u)).toFixed(1)} ${(170 + q * Math.sin(u)).toFixed(1)}`;
-    c += `M${k(144)}L${k(r)}`;
-  }
-  return `<svg class="hg-svg" viewBox="0 0 320 186" aria-hidden="true"><defs><linearGradient id="hg-r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF9A72"/><stop offset="1" stop-color="#F4573A"/></linearGradient>
-    <mask id="hg-m" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="186"><path class="hg-ac" pathLength="100" d="${yol}" fill="none" stroke="#fff" stroke-width="32" style="stroke-dashoffset:${100 - Math.round(Math.max(0, Math.min(1, oran)) * 100)}"/></mask></defs>
-    <path class="hg-ray" d="${yol}"/><path class="hg-centik" d="${c}"/><g mask="url(#hg-m)"><path d="${yol}" fill="none" stroke="url(#hg-r)" stroke-width="28"/><path d="${c}" stroke="#FFF4EE" stroke-width="1.8" stroke-linecap="round"/></g></svg>`;
-}
-
 // Planın hazır: bugünden hedefe mezura yolu. duraklar: [{ oran (geçen sürenin payı, 0–1), dusus (verilen kilonun payı, 0–1), kg, ay }]
 // Yerler gerçek plandan gelir: yatayda süre, dikeyde kilo. Yazılar kağıtta kalsın diye duraklar arası yumuşak inilir.
 export function planYolu(duraklar) {

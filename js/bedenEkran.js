@@ -523,7 +523,7 @@ export function giysiOlcuAc(id) {
     const l = store.get().giysiOlcu?.[id] || [];
     const son = l.at(-1);
     return `<div class="go-sahne" data-giysi="${id}"><img src="img/giyim/olcu-${cins()}-${id}.webp" alt="" width="${id === 'disBacak' ? 480 : 570}" height="${id === 'disBacak' ? 645 : 570}" decoding="async">
-        <button type="button" class="go-nasil" data-giysi-nasil>${ikon('kitap', 'k')} Nasıl ölçülür?</button></div>
+        <button type="button" class="go-nasil" data-giysi-nasil aria-label="Nasıl ölçülür?">${ikon('kitap')}</button></div>
       <p class="go-tarif">${GIYSI_TARIF[id].kisa}</p>
       <div class="girdi-birim"><input class="girdi buyuk" inputmode="decimal" data-giysi-deger placeholder="${son ? ondalik(son.deger) : ondalik((a.aralik[0] + a.aralik[1]) / 2)}" aria-label="${esc(a.ad)} (cm)"><span>cm</span></div>
       ${tarihAlani({ deger: anahtar(), max: anahtar() })}

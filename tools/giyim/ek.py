@@ -12,14 +12,15 @@ KOK = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, KOK)
 CIKTI = os.path.join(KOK, 'cikti', 'ek')
 # uy, bol: uyluk payı; diz, paca: yarıçap (boy oranı)
+# renk: koyu ve açık ton; küçük kart resminde kalıplar ilk bakışta ayrılsın diye her kalıbın yıkaması ayrı
 KOT = {
-    'skinny': dict(ust=.116, bol=.004, uy=.0, diz=.026, paca=.020),
-    'slim': dict(ust=.118, bol=.008, uy=.02, diz=.034, paca=.0285),
-    'slim-tapered': dict(ust=.118, bol=.013, uy=.10, diz=.037, paca=.0265),
-    'regular': dict(ust=.118, bol=.012, uy=.09, diz=.043, paca=.038),
-    'athletic': dict(ust=.120, bol=.018, uy=.20, diz=.047, paca=.032),
-    'relaxed': dict(ust=.118, bol=.020, uy=.20, diz=.053, paca=.046),
-    'baggy': dict(ust=.116, bol=.026, uy=.32, diz=.064, paca=.060),
+    'skinny': dict(ust=.116, bol=.0, uy=.0, diz=.020, paca=.016, renk=('#0D1220', '#2A3550')),
+    'slim': dict(ust=.118, bol=.008, uy=.05, diz=.039, paca=.031, renk=('#1B2D50', '#5E82B4')),
+    'slim-tapered': dict(ust=.118, bol=.018, uy=.22, diz=.048, paca=.027, renk=('#34527E', '#8FB2DC')),
+    'regular': dict(ust=.118, bol=.014, uy=.16, diz=.051, paca=.047, renk=('#1F3A6B', '#6C93C8')),
+    'athletic': dict(ust=.120, bol=.024, uy=.34, diz=.058, paca=.038, renk=('#27364F', '#7389A8')),
+    'relaxed': dict(ust=.118, bol=.024, uy=.32, diz=.064, paca=.058, renk=('#4A6C9B', '#A9C6E6')),
+    'baggy': dict(ust=.116, bol=.030, uy=.40, diz=.072, paca=.067, renk=('#2A4A7C', '#7FA3D0')),
 }
 OLCU = ('omuzGenisligi', 'kolBoyu', 'disBacak')
 
@@ -121,8 +122,10 @@ def yap(ad, ornek=48, kat=1.0, cikti=CIKTI):
     ip, mt = (lambda: G.duz('ip', '#D9963F', .7)), (lambda: G.duz('mt', '#C98A4B', .3, 1))
     if tur == 'kot':
         G.ayakkabi(b, gv, 'spor')
-        G.PANTOLON['kalip'] = dict(KOT[ne], yat=.006, ust=KOT[ne]['ust'] - (.013 if cins == 'e' else 0))
-        G.pantolon(b, gv, kot(), 'kalip', ip(), mt())
+        k = dict(KOT[ne])
+        renk = k.pop('renk')
+        G.PANTOLON['kalip'] = dict(k, yat=.006, ust=k['ust'] - (.013 if cins == 'e' else 0))
+        G.pantolon(b, gv, G.kumas('kot', renk[0], 'denim', renk[1]), 'kalip', ip(), mt())
         U.ustluk(G, b, gv, H, cins)
         G.kamera((0, 0, .305 * H), .665 * H, -22, 4)
     elif ne == 'disBacak':

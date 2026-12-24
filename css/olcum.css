@@ -12,6 +12,9 @@
 .or-klip { position: relative; flex: 1 1 0; min-height: 0; margin: 0; touch-action: pan-y; container-type: size; }
 .or-katman { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transition: opacity .34s ease; }
 .or-katman.acik { opacity: 1; }
+.or-klip.suruklenir .or-katman { transition: none; will-change: transform; }
+.or-klip.suruklenir.oturur .or-katman { transition: transform 260ms cubic-bezier(.22, .8, .3, 1); }
+.or-katman :is(img, video) { -webkit-user-drag: none; user-select: none; }
 /* Klip kare: sahne uzunsa altta durur, üstü yumuşakça maviye karışır (baş ya da gövde düz bir çizgiyle kesilmez) */
 .or-katman > * { position: absolute; left: 50%; bottom: 0; width: max(100cqw, min(100cqh, 130cqw)); height: auto; max-width: none; aspect-ratio: 1; object-fit: cover; transform: translateX(-50%); -webkit-mask-image: linear-gradient(180deg, transparent, rgb(0 0 0 / .16) 3%, rgb(0 0 0 / .58) 7%, rgb(0 0 0 / .9) 11%, #000 15%); mask-image: linear-gradient(180deg, transparent, rgb(0 0 0 / .16) 3%, rgb(0 0 0 / .58) 7%, rgb(0 0 0 / .9) 11%, #000 15%); }
 .or-hal { position: absolute; z-index: 3; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px; border-radius: 99px; background: rgb(12 18 52 / .62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }

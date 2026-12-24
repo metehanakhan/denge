@@ -1,58 +1,68 @@
-// Hız seçimi, yatay kartlar (İyileştirme Y-14; kurulum ve Profil). Her kartta büyük "~0,8 kg/hafta", altında küçük tahmini
-// varış ayı; açıklama yalnız seçilince, kartların altında. Yeni hesap yok: sayılar calc.js hizSecenekleri()'nden (plan() ve
-// hallYolu()). Kilit ve sınır nedenleri seçimden bağımsız hep görünür. Tembel: yalnız kurulum ve Daha yükler.
-import { HIZLAR, hizSecenekleri } from './calc.js';
+// Hız seçimi (kurulum ve Profil; 24 Aralık): üstte kilonun yolu, altta her hız bir satır. Satırda haftalık kilo, günlük kalori,
+// tahmini varış ayı ve varışa kalan sürenin çubuğu. Seçim değişince yol da değişir. Yeni hesap yok: sayılar calc.js
+// hizSecenekleri()'nden (plan() ve hallYolu()). Ekranda aynı hızı gösterecek iki seçenek hiçbir zaman yan yana durmaz.
+import { hizSecenekleri } from './calc.js';
 import { ikon, esc, sayi, ondalik } from './ui.js';
 
-const ayYaz = (gun, bugun) => { const d = new Date(bugun); d.setDate(d.getDate() + gun); return d.toLocaleDateString('tr-TR', { month: 'short', year: 'numeric' }); };
+const ayYaz = (gun, bugun, bicim = 'short') => { const d = new Date(bugun); d.setDate(d.getDate() + gun); return d.toLocaleDateString('tr-TR', { month: bicim, year: 'numeric' }); };
 
-/** Saf: kartların verisi. hepsi: Profil'de üç hız da kalır (aynı güvenlik sınırına takılanlar aynı sayıları gösterir);
- *  kurulumda aynı kcal'e düşenler tek karttır. Hız kilo verme dönemi içindir: bakım ve molada da o dönemin sayıları. */
-export function hizKartVerisi(p, { hepsi = false, bugun = new Date() } = {}) {
-  const l = hizSecenekleri({ ...p, mod: 'kayip' });
-  const ver = (h, x) => ({
-    v: h.v, ad: h.ad, acik: h.acik, kilit: x.kilit || null,
-    // Profil'de aynı sınıra takılan hızlar ayrı kart kalır: neden aynı sayıyı gösterdikleri yazılır
-    sinir: !x.sinir ? null : hepsi ? `${x.degerler.map((v) => HIZLAR.find((y) => y.v === v).ad).join(' ve ')} aynı sonucu verir. ${x.sinir}` : x.sinir,
+/** Saf: satırların verisi. Hız kilo verme dönemi içindir: bakım ve molada da o dönemin sayıları.
+ *  Kalıcı kilitli hız (ilaç, yaş, sağlıklı kilo) listede yer almaz, nedeni altta yazar; hızlı kayıp uyarısının 4 haftalık
+ *  kilidi geçicidir, o satır kapalı görünür. */
+export function hizKartVerisi(p, { bugun = new Date(), kayitli = false } = {}) {
+  const l = hizSecenekleri({ ...p, mod: 'kayip' }, undefined, { kayitli });
+  const enUzun = Math.max(...l.map((x) => x.varisGun || 0), 1);
+  return l.map((x) => ({
+    v: x.v, ad: x.ad, acik: x.acik, kilit: x.kilit || null, gecici: /4 hafta/.test(x.kilit || ''), sinir: x.sinir || null, degerler: x.degerler,
     haftada: !x.kilit && x.haftalikKg > 0.05 ? x.haftalikKg : null, kcal: x.kilit ? null : x.hedef,
-    varis: !x.kilit && x.varisGun != null ? ayYaz(x.varisGun, bugun) : null,
-  });
-  if (hepsi) return HIZLAR.map((h) => ver(h, l.find((x) => x.degerler.includes(h.v))));
-  // Kurulumda ekranda aynı sayıyı gösterecek iki hız da tek karttır (ör. güvenlik sınırı Hızlı'yı Dengeli'nin 10 kcal altında
-  // tutar): Dengeli kalır, nedeni altta yazar. Hesap ve sınır değişmez.
-  const k = [];
-  for (const x of l.map((y) => ver(y, y))) {
-    const once = k.at(-1);
-    const ayni = once && !once.kilit && !x.kilit && x.haftada != null && once.haftada != null && ondalik(once.haftada) === ondalik(x.haftada) && once.varis === x.varis;
-    if (!ayni) { k.push(x); continue; }
-    const [kalan, giden] = once.v === 0.75 ? [once, x] : [x, once];
-    k[k.length - 1] = { ...kalan, sinir: once.sinir || x.sinir || `${giden.ad}, güvenlik sınırı nedeniyle ${kalan.ad} ile aynı sonucu verir` };
-  }
-  return k;
+    varis: !x.kilit && x.varisGun != null ? ayYaz(x.varisGun, bugun) : null, varisGun: x.varisGun ?? null, sure: x.varisGun ? x.varisGun / enUzun : null,
+    yol: x.yol || null, basKg: x.basKg, hedefKg: x.hedefKg,
+  }));
+}
+// Kayıtlı hız listede yoksa (sınır onu başka bir hızla aynı yaptıysa) onun yerine duran seçenek
+export const hizGecerli = (l, v) => (l.find((x) => !x.kilit && x.v === v) || l.find((x) => !x.kilit && x.degerler.includes(v)) || l.filter((x) => !x.kilit).at(-1))?.v ?? v;
+
+const SINIF = { 0.5: 'rahat', 0.75: 'dengeli', 1: 'hizli' };
+export function hizKartlari(l, secili, { onerilen = 0.75 } = {}) {
+  const satir = (x) => `<button type="button" class="hz-kart ${SINIF[x.v]}" data-hiz="${x.v}" aria-pressed="${!x.kilit && x.v === secili}"${x.kilit ? ' disabled aria-disabled="true"' : ''}>
+      <span class="hz-ad">${x.ad}${x.v === onerilen && !x.kilit ? '<em class="hz-oneri">önerilen</em>' : ''}</span>
+      ${x.kilit ? `<span class="hz-kapali">${ikon('kilit', 'k')}4 hafta kapalı</span>` : `<b class="hz-kg">${x.haftada != null ? `~${ondalik(x.haftada)}<small>kg/hafta</small>` : '<small>Hedefine göre</small>'}</b>
+      <span class="hz-kcal"><b>${sayi(x.kcal)}</b> kcal, günde</span>
+      <span class="hz-tarih">${x.varis || (x.yol ? '3 yıldan uzun' : '')}</span>
+      ${x.sure ? `<i class="hz-sure" aria-hidden="true"><i style="width:${Math.max(8, Math.round(x.sure * 100))}%"></i></i>` : ''}`}</button>`;
+  return `<div class="hz-kartlar" role="group" aria-label="Hız">${l.filter((x) => !x.kilit || x.gecici).map(satir).join('')}</div>
+    ${hizNotlari(l, secili)}`;
 }
 
-export function hizKartlari(l, secili, { onerilen = null } = {}) {
-  const kart = (x) => `<button type="button" class="hz-kart" data-hiz="${x.v}" aria-pressed="${!x.kilit && x.v === secili}"${x.kilit ? ' disabled aria-disabled="true"' : ''}>
-      <span class="hz-ad">${x.ad}</span>
-      ${x.kilit ? `<span class="hz-kapali">${ikon('kilit', 'k')}Kapalı</span>` : `${x.haftada != null ? `<b class="hz-kg">~${ondalik(x.haftada)}<small>kg/hafta</small></b>` : ''}<span class="hz-tarih">${x.varis ? `~${x.varis}` : 'Hedefine göre'}</span>`}
-      ${x.v === onerilen && !x.kilit ? '<em class="hz-oneri">önerilen</em>' : ''}</button>`;
-  return `<div class="hz-kartlar" role="group" aria-label="Hız">${l.map(kart).join('')}</div>
-    ${hizNotlari(l, secili, true)}`;
+// Seçilen hızın açıklaması ve daha hızlısının neden olmadığı (tek cümle)
+export function hizNotlari(l, secili) {
+  const acik = l.filter((x) => !x.kilit);
+  const gecici = l.find((x) => x.gecici), kalici = l.find((x) => x.kilit && !x.gecici), sinir = acik.find((x) => x.sinir);
+  const not = gecici ? gecici.kilit : kalici ? `Daha hızlısı ${kalici.kilit.charAt(0).toLocaleLowerCase('tr')}${kalici.kilit.slice(1)}`
+    : sinir ? (sinir.degerler.includes(1) ? `Daha hızlısı senin için güvenli değil. ${sinir.sinir}` : sinir.sinir) : null;
+  // Sınıra takılan hızda "Haftada kilonun %…'i" cümlesi yazılmaz: gerçek hız satırda, daha düşük
+  return `<div aria-live="polite">${acik.map((x) => `<p class="hz-acik" data-hiz-acik="${x.v}"${x.v === secili ? '' : ' hidden'}>${esc(x.sinir ? x.acik.replace(/^[^.]*\.\s/, '') : x.acik)}</p>`).join('')}</div>
+    ${not ? `<p class="kilit-neden hz-kilit" data-kilit-neden>${ikon('kilit', 'k')}<span>${esc(not)}</span></p>` : ''}`;
 }
 
-// Seçilen hızın açıklaması ve kilit / sınır nedenleri. Kurulumda kalori göstergede yazdığı için cümlede tekrar etmez.
-export function hizNotlari(l, secili, kalori = false) {
-  // Sınıra takılan hızda "Haftada kilonun %…'i" cümlesi yazılmaz: gerçek hız kartta, daha düşük
-  // Aynı neden bir kez: "Dengeli, Hızlı: …" (kilit) ya da yalnız cümle (sınır)
-  const kilitler = new Map();
-  for (const x of l) if (x.kilit) kilitler.set(x.kilit, [...(kilitler.get(x.kilit) || []), x.ad]);
-  const notlar = [...[...kilitler].map(([n, ad]) => `${ad.join(', ')}: ${n}`), ...new Set(l.map((x) => x.sinir).filter(Boolean))];
-  return `<div aria-live="polite">${l.filter((x) => !x.kilit).map((x) => `<p class="hz-acik" data-hiz-acik="${x.v}"${x.v === secili ? '' : ' hidden'}>${kalori ? `Günde ${sayi(x.kcal)} kcal. ` : ''}${esc(x.sinir ? x.acik.replace(/^[^.]*\.\s/, '') : x.acik)}</p>`).join('')}</div>
-    ${notlar.map((n) => `<p class="kilit-neden hz-kilit" data-kilit-neden>${ikon('kilit', 'k')}<span>${esc(n)}</span></p>`).join('')}`;
+/** Kilonun yolu: bütün hızların çizgisi soluk, seçilen parlak; seçilenin ucunda varış ayı. l: hizKartVerisi */
+export function hizYoluCiz(l, secili) {
+  const acik = l.filter((x) => !x.kilit && x.yol?.length > 1), x = acik.find((y) => y.v === secili) || acik[0];
+  if (!x) return '';
+  const son = Math.max(...acik.map((y) => y.varisGun || y.yol.at(-1).g)), fark = x.basKg - x.hedefKg || 1;
+  const nokta = (y) => { const n = y.yol.filter((_, i) => i % 3 === 0); return [...n, { g: y.varisGun || y.yol.at(-1).g, kg: y.varisGun ? y.hedefKg : y.yol.at(-1).kg }].map((q) => [(q.g / son) * 300, 8 + ((x.basKg - q.kg) / fark) * 64]); };
+  const yol = (n) => n.map(([a, b], i) => `${i ? 'L' : 'M'}${a.toFixed(1)} ${b.toFixed(1)}`).join('');
+  const n = nokta(x), [ux, uy] = n.at(-1);
+  return `<div class="hy" role="img" aria-label="${ondalik(x.basKg)} kilodan ${ondalik(x.hedefKg)} kiloya${x.varis ? `, tahmini varış ${x.varis}` : ''}">
+    <svg viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"><path class="hy-alan" d="${yol(n)}L${ux.toFixed(1)} 80H0Z"/>${acik.filter((y) => y !== x).map((y) => `<path class="hy-oteki" d="${yol(nokta(y))}"/>`).join('')}<path class="hy-cizgi" pathLength="1" d="${yol(n)}"/></svg>
+    <i class="hy-uc" style="left:${(ux / 3).toFixed(1)}%;top:${((uy / 80) * 100).toFixed(1)}%" aria-hidden="true"></i>
+    <span class="hy-bugun" aria-hidden="true">Bugün</span>${x.varis ? `<b class="hy-varis" style="--x:${(ux / 3).toFixed(1)}%" aria-hidden="true">${x.varis}</b>` : ''}</div>`;
 }
 
-// Seçim yerinde güncellenir (ekran yeniden çizilmez, odak kartta kalır)
-export function hizSecildi(kok, v) {
+// Seçim yerinde güncellenir (ekran yeniden çizilmez, odak satırda kalır)
+export function hizSecildi(kok, v, l = null) {
   for (const b of kok.querySelectorAll('[data-hiz]')) b.setAttribute('aria-pressed', String(+b.dataset.hiz === v));
   for (const a of kok.querySelectorAll('[data-hiz-acik]')) a.hidden = +a.dataset.hizAcik !== v;
+  const y = kok.querySelector('[data-hiz-yol]');
+  if (y && l) y.innerHTML = hizYoluCiz(l, v);
 }

@@ -16,7 +16,7 @@ import { SOZLUK } from '../content.js';
 import { SAGLIK_SORULARI, saglikSecimleri, doktorNotlari } from './kurulum.js';
 import { ESNEK, esnekSecimi, esnekEngel, esnekKesinti, esnekAyarla } from '../calc.js';
 import { OGUN_DAGILIM, ogunDagilimi, proteinKademesi, hedefKiloAlt, YETISKIN_YAS } from '../calc.js';
-import { hizKartVerisi, hizKartlari, hizSecildi } from '../hizKart.js';
+import { hizKartVerisi, hizKartlari, hizSecildi, hizYoluCiz, hizGecerli } from '../hizKart.js';
 import { planVar, gunlukIlerleme, yogunDurumu, yogunKapat } from '../plan.js'; // 119/plan: Araçlar > Planım (eski 30 günlük rutin Planım'ın içinden)
 
 import { HATIRLATMALAR, OGRENME, ayarlar as hatirlatmaAyarlari, etkinAyarlar, ogrenilenSaatler, elleMi, saatKaydi, ogrenmeyeDon, izinDurumu, izinIste, kesinAlarmAyari, planla, bildirimDestegi } from '../bildirim.js';
@@ -416,8 +416,8 @@ function profilAc() {
       </div>
       <div class="pr-yol">
         <label class="pr-sayi"><span>Başlangıç</span><span class="pr-deger"><input inputmode="decimal" data-bas value="${ondalikSabit(p.baslangicKilo || p.kilo)}" maxlength="6" aria-label="Başlangıç kilosu (kg)"><small>kg</small></span></label>
-        <svg class="pr-iz" viewBox="0 0 320 60" preserveAspectRatio="none" aria-hidden="true" data-kayit-gizle${gizle()}><path d="M0 12C70 8 92 30 150 32S250 50 320 46V60H0Z"/><path class="cizgi" d="M0 12C70 8 92 30 150 32S250 50 320 46"/></svg>
         <label class="pr-sayi" data-kayit-gizle${gizle()}><span>Hedef</span><span class="pr-deger"><input inputmode="decimal" data-hedef value="${ondalikSabit(p.hedefKilo)}" maxlength="6" aria-label="Hedef kilo (kg)"><small>kg</small></span></label>
+        <div class="pr-iz" data-hiz-yol data-kayit-gizle${gizle()}></div>
       </div>
       <div class="alan" data-kayit-gizle${gizle()}><span class="etiket">Hız</span><div class="hz" data-hiz-sec></div></div>
       <div class="alan"><span class="etiket">Hareket düzeyi</span><div class="pr-akt" role="group" aria-label="Hareket düzeyi">${AKTIVITE.map((a, i) => `<button type="button" data-akt="${a.v}" aria-pressed="${p.aktivite === a.v}"><span class="pr-cubuk" data-s="${i + 1}" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span><b>${a.ad}</b><small>${a.acik}</small></span></button>`).join('')}</div></div>
@@ -470,8 +470,15 @@ function profilAc() {
     const yas = oku('yas'), boy = oku('boy'), hedef = oku('hedef');
     return { ...p, yas: yas >= YETISKIN_YAS && yas <= 100 ? yas : p.yas, boy: boy >= 120 && boy <= 230 ? boy : p.boy, hedefKilo: hedef >= 35 && hedef <= 350 ? hedef : p.hedefKilo };
   };
+  let hizVeri = [];
   function hizCiz() {
-    sayfa.querySelector('[data-hiz-sec]').innerHTML = gizle() ? '' : hizKartlari(hizKartVerisi(formKisi(), { hepsi: true }), p.hiz);
+    const kutu = sayfa.querySelector('[data-hiz-sec]'), yol = sayfa.querySelector('[data-hiz-yol]');
+    if (gizle()) { kutu.innerHTML = ''; yol.innerHTML = ''; return; }
+    hizVeri = hizKartVerisi(formKisi(), { kayitli: true });
+    // Sınır seçili hızı başka bir hızla aynı yaptıysa seçim onun yerine duran seçeneğe geçer
+    p.hiz = hizGecerli(hizVeri, p.hiz);
+    kutu.innerHTML = hizKartlari(hizVeri, p.hiz);
+    yol.innerHTML = hizYoluCiz(hizVeri, p.hiz);
   }
   // 1202/ayar (Y8b): esnek hafta sonu. Kapalı varsayılan; engel varsa neden yazılır, yalnız "Kapalı" seçilebilir.
   let esnek = esnekSecimi(p);
@@ -500,7 +507,7 @@ function profilAc() {
   sayfa.addEventListener('click', (e) => {
     const ps = e.target.closest('[data-protein-secim]'); if (ps) { proteinSecim = ps.dataset.proteinSecim; proteinCiz(); return; }
     const c = e.target.closest('[data-cins]'); if (c) { p.cinsiyet = c.dataset.cins; sec('[data-cins]', 0, (x) => x === c); hesapCiz(); kayitGorunumu(); return; }
-    const h = e.target.closest('[data-hiz]'); if (h) { if (h.disabled) return; p.hiz = +h.dataset.hiz; hizSecildi(sayfa, p.hiz); esnekCiz(); return; }
+    const h = e.target.closest('[data-hiz]'); if (h) { if (h.disabled) return; p.hiz = +h.dataset.hiz; hizSecildi(sayfa, p.hiz, hizVeri); esnekCiz(); return; }
     const a = e.target.closest('[data-akt]'); if (a) { p.aktivite = +a.dataset.akt; sec('[data-akt]', 0, (x) => x === a); hesapCiz(); return; }
     const es = e.target.closest('[data-esnek]'); if (es) { if (es.disabled) return; esnek = +es.dataset.esnek; esnekCiz(); sayfa.querySelector(`[data-esnek="${esnek}"]`)?.focus({ preventScroll: true }); return; }
     const u = e.target.closest('[data-uyar]'); if (u) { p.uyarlanabilir = !p.uyarlanabilir; u.setAttribute('aria-pressed', p.uyarlanabilir); return; }
@@ -720,7 +727,7 @@ function hakkindaAc() {
     sinif: 'as as-hakkinda',
     icerik: `
       <div class="hk-bas"><img class="marka-logo" src="${simgeYolu(store.get().profil.simge)}" data-logo alt=""><h2>Kiloa</h2><p>Kişisel Kilo Koçu</p><span>Sürüm ${SURUM}</span></div>
-      <div class="hk-gizli"><img src="img/kart/kilit.webp" alt="" width="800" height="728" decoding="async"><div><h3>Verilerin bu telefonda</h3><ul><li>${ikon('tamam', 'k')} Hesap yok</li><li>${ikon('tamam', 'k')} Reklam yok</li><li>${ikon('tamam', 'k')} Sunucu yok</li></ul></div></div>
+      <div class="hk-gizli"><img src="img/kart/kilit.webp" alt="" width="800" height="728" decoding="async"><p>Hesap yok, reklam yok, kayıtların sende.</p></div>
       ${icGrup('Gizlilik', `
         <a class="liste-ogesi" href="privacypolicy.html" target="_blank" rel="noopener"><span class="esnek"><b>Gizlilik politikası</b></span>${ikon('sag', 'k')}</a>
         ${ayrinti('<p>Tüm veriler (ilerleme fotoğrafları dahil) yalnız bu cihazda tutulur, hiçbir sunucuya gönderilmez. Tek istisna barkod ve paketli ürün araması: yalnız barkod numarası ya da arama kelimesi Open Food Facts’e gider.</p>', 'Ne, nereye gider?')}`)}
