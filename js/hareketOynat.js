@@ -9,7 +9,7 @@ import { esc, azHareket } from './ui.js';
 
 const cinsKod = () => (store.get().profil?.cinsiyet === 'k' ? 'k' : 'e');
 // Telefonda kalıcı saklanır (sw.js MEDYA): klipler ya da görseller değişince bu sayı ve sw.js'teki HAREKET artar.
-export const MEDYA_SURUM = 1;
+export const MEDYA_SURUM = 2;
 export const klipYolu = (id, uz, c = cinsKod()) => `medya/hareket/${c}-${id}.${uz}?v=${MEDYA_SURUM}`;
 const NEFES = { al: 'Nefes al', ver: 'Nefes ver', dogal: 'Doğal nefes' };
 // Bir fazın yeri yazısına yetmiyorsa (altı fazlı hareketler) yalnız o anki nefes yazar

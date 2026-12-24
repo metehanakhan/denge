@@ -6,7 +6,7 @@ on:
     paths: ['tools/cubuk-cihaz.mjs', '.github/workflows/olcum-cihaz.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: olcum-cihaz-${{ github.ref }}
   cancel-in-progress: true
@@ -33,7 +33,7 @@ jobs:
           keytool -genkeypair -noprompt -keystore "$DENGE_KEYSTORE" -storepass denemelik -keypass denemelik -alias deneme -keyalg RSA -keysize 2048 -validity 2 -dname "CN=deneme"
           npm ci --no-audit --no-fund
           mkdir www && cp -r index.html privacypolicy.html manifest.webmanifest sw.js css js icons img fonts www/
-          mkdir -p www/medya && cp -r medya/hareket medya/beden medya/rehber www/medya/ && rm -rf www/icons/*/android
+          mkdir -p www/medya && cp -r medya/hareket medya/rehber www/medya/ && rm -rf www/icons/*/android
           npx cap add android && npx cap sync android
           python3 tools/android_hazirla.py --surum "$(grep -oP 'denge-v\K[0-9.]+' sw.js | head -1)" --kod 1
           cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon -q && find app/build -name '*.apk'
@@ -55,8 +55,9 @@ jobs:
           adb shell wm density 480; adb shell input keyevent 82
           adb install -r "$(find android/app/build -name '*.apk' | head -1)"
           node tools/cubuk-cihaz.mjs "$RUNNER_TEMP/cubuk"
-      - uses: actions/upload-artifact@v4
+      - name: Görüntüleri yaz (cekim/<dal>-cihaz; kod dallarına ve main'e dokunmaz)
         if: ${{ !cancelled() }}
-        with:
-          name: cubuk
-          path: ${{ runner.temp }}/cubuk
+        run: |
+          cd "$RUNNER_TEMP/cubuk" && for f in *.png; do convert "$f" -resize 540x -quality 85 "${f%.png}.jpg" && rm "$f"; done; ls
+          git init -q -b cekim && git add -A && git -c user.name=cekim -c user.email=cekim@users.noreply.github.com commit -qm "Durum çubuğu görüntüleri"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/cekim/${GITHUB_REF_NAME#claude/}-cihaz"

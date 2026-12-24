@@ -8,12 +8,11 @@ import { sonOlcumler, belBoy, yagDurumu, yagSinif, kayitModu } from './calc.js';
 import { ikon, esc, ondalik, ondalikSabit, iki, isaretli, sayfaAc, bildir, titret, tarihYaz, onayla, takvimAc, tarihEtiket, renkStili } from './ui.js';
 import { bolgeCizgi, grafikYerlestir } from './charts.js';
 import { cetvel, cetvelBagla } from './cetvel.js';
-import { mankenVeri, yakinYol, seviyeBki, karisim } from './manken.js';
-import { SAHIP, ADIMLAR, ogrenMetni, adimGorselleri, rehberYolu, REHBER_HAZIR } from './olcumIcerik.js';
+import { mankenVeri, seviyeBki, karisim } from './manken.js';
+import { SAHIP, ADIMLAR, ogrenMetni, rehberYolu } from './olcumIcerik.js';
 import { olcuKaydet, ortalama, TEMEL_BOLGELER } from './views/vucut.js';
 
 const azaltilmis = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const tema = () => (document.documentElement.dataset.tema === 'acik' ? 'gun' : 'gece');
 const gecmisi = (id) => store.get().olcum.filter((o) => o[id] != null).map((o) => ({ t: o.t, y: o[id] }));
 
 // İlk ölçümde cetvelin başlangıcı: mankenin BKİ'ye göre karışık varyantındaki çevre
@@ -26,7 +25,7 @@ async function tahmin(id) {
     const a = liste[k.i0].cevre[id], b = liste[k.i1].cevre[id];
     if (a != null) return Math.round((a + (b - a) * k.t) * 2) / 2;
   } catch { /* manken yok */ }
-  return { boyun: 40, bel: 95, karin: 100, kalca: 105 }[id] ?? 40;
+  return { boyun: 40, bel: 95, karin: 100, kalca: 105, pantolonBel: 96, icBacak: 80 }[id] ?? 40;
 }
 
 /**
@@ -82,10 +81,8 @@ export function olcumAc(id, { liste = null } = {}) {
   // Üstte mavi sahne: model yavaşça sağa sola döner. Sahnenin altında Doğru / Yanlış; altta üç adım, tek cümle, tek düğme.
   function ogrenCiz() {
     const m = ogrenMetni(r, cins);
-    const hazir = REHBER_HAZIR.includes(r.id);
-    const eski = hazir ? null : adimGorselleri(cins, r.id, tema());
     // Metin alanı bütün bölgelerin en uzun adımına göre yer ayırır: adım ya da bölge değişince sahnenin boyu zıplamaz
-    const olcu = TUM_BOLGELER.filter((b) => !b.giyim).flatMap((b) => Object.values(ogrenMetni(b, cins)))
+    const olcu = TUM_BOLGELER.flatMap((b) => Object.values(ogrenMetni(b, cins)))
       .map(([a, b]) => `<div class="om-metin-ic" aria-hidden="true"><h2 class="om-cumle">${esc(a)}</h2><p>${esc(b)}</p></div>`).join('');
     kok.innerHTML = `<section class="or-sahne">
         ${ust()}
@@ -107,10 +104,8 @@ export function olcumAc(id, { liste = null } = {}) {
       const yeni = document.createElement('div');
       yeni.className = 'or-katman';
       const alt = `${esc(r.ad)}: ${esc(m[k][0])}`;
-      if (hazir) {
-        const y = (uz) => rehberYolu(cins, r.id, k, uz);
-        yeni.innerHTML = `<video muted loop playsinline preload="auto" width="560" height="560" poster="${y('webp')}" aria-label="${alt}"><source src="${y('webm')}" type="video/webm"><source src="${y('mp4')}" type="video/mp4"></video>`;
-      } else yeni.innerHTML = `<img src="${k === 'hata' ? yakinYol(cins, r.id, 'yanlis') : eski[k].poster}" alt="${alt}" decoding="async">`;
+      const y = (uz) => rehberYolu(cins, r.id, k, uz);
+      yeni.innerHTML = `<video muted loop playsinline preload="auto" width="560" height="560" poster="${y('webp')}" aria-label="${alt}"><source src="${y('webm')}" type="video/webm"><source src="${y('mp4')}" type="video/mp4"></video>`;
       const onceki = [...medya.children];
       medya.append(yeni);
       const v = yeni.querySelector('video');
@@ -163,14 +158,12 @@ export function olcumAc(id, { liste = null } = {}) {
     const gec = gecmisi(r.id);
     const son = gec.at(-1);
     const bas = son ? son.y : await tahmin(r.id);
-    const g = adimGorselleri(cins, r.id, tema());
     const cet = (n, v) => cetvel({ id: `om-cm${n}`, birim: 'cm', min: 10, max: 200, adim: 0.5, deger: v, etiket: `${r.ad}, ${n}. ölçüm (cm)`,
       hayalet: son?.y, hayaletYazi: son ? `geçen sefer ${ondalik(son.y)}` : '' });
     degerler = [bas];
     // 119/olcum: cetvelin altında ±0,5 cm adımlayıcı ve geçen ölçüye göre canlı fark hapı (yazım hatası anında görünür)
     kok.innerHTML = `${ust('geri', true)}
-      ${REHBER_HAZIR.includes(r.id) ? `<div class="or-kucuk"><video muted loop playsinline autoplay preload="auto" width="560" height="560" poster="${rehberYolu(cins, r.id, 'oku', 'webp')}" aria-hidden="true"><source src="${rehberYolu(cins, r.id, 'oku', 'webm')}" type="video/webm"><source src="${rehberYolu(cins, r.id, 'oku', 'mp4')}" type="video/mp4"></video></div>`
-    : `<div class="om-kucuk-gorsel" data-kirp="${g.sar.kirp || ''}"><img src="${(g.olc || g.sar).poster}" alt="" decoding="async" data-yedek-src="${yakinYol(cins, r.id, 'dogru')}"></div>`}
+      <div class="or-kucuk"><video muted loop playsinline autoplay preload="auto" width="560" height="560" poster="${rehberYolu(cins, r.id, 'oku', 'webp')}" aria-hidden="true"><source src="${rehberYolu(cins, r.id, 'oku', 'webm')}" type="video/webm"><source src="${rehberYolu(cins, r.id, 'oku', 'mp4')}" type="video/mp4"></video></div>
       <h2 class="om-soru">${SAHIP[r.id] || r.ad} kaç cm?</h2>
       <div class="om-cetvel" data-cet="1">${cet(1, bas)}</div>
       <div class="om-adimci">
@@ -186,8 +179,6 @@ export function olcumAc(id, { liste = null } = {}) {
       <div class="om-cetvel" data-cet="3" hidden></div>
       <p class="om-ortalama" data-om-ort aria-live="polite"></p>
       <div class="om-alt om-sabit"><button type="button" class="dugme tam" data-om-kaydet>Kaydet</button></div>`;
-    const kg = kok.querySelector('.om-kucuk-gorsel img');
-    kg?.addEventListener('error', () => { if (kg.dataset.yedekSrc) { kg.src = kg.dataset.yedekSrc; kg.dataset.yedekSrc = ''; } });
     // Cetvelin geç gelen geri çağrısı sayfa kapandıktan ya da yeniden çizildikten sonra da gelebilir: öğe yoksa sessizce çık.
     const ortGoster = () => {
       const l = degerler.slice(0, ucuncu ? 3 : ikinci ? 2 : 1);
@@ -202,7 +193,7 @@ export function olcumAc(id, { liste = null } = {}) {
       if (!el) return;
       if (!son) { el.innerHTML = ''; return; }
       const d = Math.round((degerler[0] - son.y) * 10) / 10;
-      el.className = `om-fark md-fark ${d < 0 ? 'iyi' : d > 0 ? 'artti' : 'notr'}${Math.abs(d) > 8 ? ' uzak' : ''}`;
+      el.className = `om-fark md-fark ${r.id === 'icBacak' ? 'notr' : d < 0 ? 'iyi' : d > 0 ? 'artti' : 'notr'}${Math.abs(d) > 8 ? ' uzak' : ''}`;
       el.innerHTML = `<b>${isaretli(d, ondalikSabit)}<span class="birim">cm</span></b><small>geçen seferden</small>`;
     };
     const bagla = (kutu, n) => cetvelBagla(kutu, (_, v) => { degerler[n - 1] = v; ortGoster(); if (n === 1) farkGoster(); });
@@ -248,6 +239,8 @@ export function olcumAc(id, { liste = null } = {}) {
         // Mantık uyarısı: yazım hatası olabilir
         if (once && Math.abs(v - once.y) > 8 && !(await onayla(`${ondalik(v)} cm girdin. Geçen sefer ${ondalik(once.y)} cm'ydi; ${ondalik(Math.abs(v - once.y))} cm fark çok büyük.`, { baslik: 'Emin misin?', evet: 'Evet, kaydet', hayir: 'Düzelt' }))) return;
         olcuKaydet(tarih, r.id, v);
+        // Beden asistanı: ölçü değişince favori markalarda bir alt bedene geçildi mi?
+        import('./bedenEkran.js').then((x) => x.gecisKontrol()).catch(() => {});
         titret(20);
         if (gun) gun.sonuclar[r.id] = v;
         asama = 'sonuc';
@@ -263,7 +256,9 @@ export function olcumAc(id, { liste = null } = {}) {
     const d = once ? Math.round((son.y - once.y) * 10) / 10 : null;
     const oncekiD = gec.length >= 3 ? gec.at(-2).y - gec.at(-3).y : null;
     const sahip = SAHIP[r.id] || r.ad;
-    const baslik = d == null ? 'İlk ölçün kaydedildi'
+    // İç bacak boyla ilgilidir: zayıflamayla değişmez, "inceliyor" denmez
+    const sabit = r.id === 'icBacak';
+    const baslik = d == null ? 'İlk ölçün kaydedildi' : sabit ? `${sahip} kaydedildi`
       : d <= -0.1 ? (oncekiD != null && oncekiD < 0 ? `${sahip} incelmeye devam ediyor` : `${sahip} inceliyor`)
         : d < 0.1 ? 'Değişmedi; bu da normal'
           : `Bu kez ${isaretli(d)} cm; tek ölçüm su ve yemekten oynayabilir`;
@@ -273,8 +268,8 @@ export function olcumAc(id, { liste = null } = {}) {
       <div class="om-sonuc-govde">
         <div class="or-onay" aria-hidden="true"><span class="ok-resim">${kutuResmi(r.id)}</span><i>${ikon('tamam')}</i></div>
         <h1 class="karsilama om-baslik">${esc(baslik)}</h1>
-        <div class="om-degisim ${d != null && d <= -0.1 ? 'iyi' : ''}">${d == null ? ondalikSabit(son.y) : isaretli(d, ondalikSabit)}<span class="birim">cm</span></div>
-        <p class="om-alt-satir">${d == null ? `${tarihYaz(son.t)}. Bir sonraki ölçü 2 hafta sonra.` : `geçen ölçüne göre${ilk && ilk.t !== son.t && gec.length > 2 ? `, başlangıçtan ${isaretli(Math.round((son.y - ilk.y) * 10) / 10)} cm` : ''}`}</p>
+        <div class="om-degisim ${d != null && d <= -0.1 && !sabit ? 'iyi' : ''}">${d == null || sabit ? ondalikSabit(son.y) : isaretli(d, ondalikSabit)}<span class="birim">cm</span></div>
+        <p class="om-alt-satir">${sabit ? 'Pantolon boyunu (L) bu ölçü belirler. Zayıflayınca değişmez, bir kez yeter.' : d == null ? `${tarihYaz(son.t)}. Bir sonraki ölçü 2 hafta sonra.` : `geçen ölçüne göre${ilk && ilk.t !== son.t && gec.length > 2 ? `, başlangıçtan ${isaretli(Math.round((son.y - ilk.y) * 10) / 10)} cm` : ''}`}</p>
         ${gec.length >= 2 ? '<div class="om-grafik" data-om-grafik></div>' : ''}
         <button type="button" class="metin-dugme om-gecmis" data-om-gecmis>${ikon('liste', 'k')} Geçmişi düzenle</button>
       </div>

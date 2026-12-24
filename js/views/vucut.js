@@ -1,5 +1,4 @@
 // Vücut: ölçülere göre şekil alan manken, bölgeye dokununca "nasıl ölçülür" kartı, geçmiş ve türetilmiş göstergeler.
-import { olcumYolu, resim } from '../bedenGorsel.js';
 import { rehberYolu } from '../olcumIcerik.js';
 import { simgeKutusu } from '../simgeler.js';
 import { klipYolu as sporGorsel } from '../hareketOynat.js';
@@ -12,7 +11,7 @@ import { ortak } from '../ortak.js';
 import { saglikKarti, saglikAc, saglikSecAc } from '../saglikEkran.js';
 import { fotoKarti, fotoKartiDoldur, fotoTiklama, olcuGunuFotoOner } from '../fotoEkran.js';
 import { antrenmanHaftasi, antrenmanBaslangici, haftaninAntrenmani, haftaPlani } from '../antrenman.js';
-import { mankenKur, mankenVeri, yakinYol } from '../manken.js';
+import { mankenKur, mankenVeri } from '../manken.js';
 import { sorDugmesi } from '../mebranGiris.js'; // 118/tema: asistana bağlama uygun giriş
 
 // "Diğer ölçüler" (dört temel dışındaki yedi bölge) açılınca oturum boyunca açık
@@ -33,169 +32,15 @@ export function olcuKaydet(t, id, v) {
   });
 }
 
-// Bölge kartı: doğru/yanlış yakın çekim, 3 adım, sık yapılan hata, neden önemli; iki kez ölç, ortalama otomatik.
-// sirali=true ise kaydedince sıradaki bölgeye geçer (ölçü günü).
 export const TEMEL_BOLGELER = ['boyun', 'bel', 'karin', 'kalca'];
-export const YANLIS_METIN = {
-  egik: 'Şerit eğik: önde ve arkada aynı yükseklikte değil.',
-  cok_asagida: 'Şerit olması gereken yerin altında.',
-  cok_yukarida: 'Şerit olması gereken yerin üstünde.',
-  karin_icerde: 'Karın içe çekilmiş, nefes tutulmuş: ölçü olduğundan küçük çıkar. Normal nefes ver, nefesi verdikten sonra ölç.',
-};
 export function ortalama(degerler) {
   const l = degerler.filter((v) => v >= 10 && v <= 250);
   return l.length ? Math.round((l.reduce((a, b) => a + b, 0) / l.length) * 10) / 10 : null;
 }
-// Giyim ölçüleri (pantolon beli, iç bacak): giyinik manken ve mezura (img/giyim)
-const GIYIM_ALT = { pantolonBel: 'Mezura pantolonun kemer yerinden, yere paralel geçiyor', icBacak: 'Kitap bacak arasına yaslı, mezura oradan yere iniyor' };
-const giyimSekli = (s, id) => resim(olcumYolu(s, id), `gy-resim ${id}`).replace('alt=""', `alt="${GIYIM_ALT[id] || ''}"`);
-
-// Bölgeye dokununca (R6, OLCUM.md): tam ekran ölçüm modu (öğren → ölç → sonuç). Giyim ölçüleri eski kartta kalır.
+// Bölgeye dokununca (R6, OLCUM.md): tam ekran ölçüm modu (öğren → ölç → sonuç). Giyim ölçüleri (pantolon beli, iç bacak) dahil.
 export function bolgeAc(id, { sirali = false, liste = null } = {}) {
-  const r = TUM_BOLGELER.find((x) => x.id === id);
-  if (r && !r.giyim) return import('../olcumModu.js').then((m) => m.olcumAc(id, { liste: sirali ? (liste || BOLGELER.map((x) => x.id)) : null }));
-  return giyimKartiAc(id, { sirali, liste });
+  return import('../olcumModu.js').then((m) => m.olcumAc(id, { liste: sirali ? (liste || BOLGELER.map((x) => x.id)) : null }));
 }
-
-function giyimKartiAc(id, { sirali = false, liste = null } = {}) {
-  const dizi = liste ? TUM_BOLGELER.filter((x) => liste.includes(x.id)) : BOLGELER;
-  const r = TUM_BOLGELER.find((x) => x.id === id);
-  const s = store.get();
-  const p = s.profil;
-  const cins = p.cinsiyet === 'k' ? 'k' : 'e';
-  const gecmis = bolgeGecmis(id);
-  const sonDeger = gecmis[gecmis.length - 1];
-  const ilk = gecmis[0];
-  const bugun = anahtar();
-  const sira = dizi.findIndex((x) => x.id === id);
-  const alan = (n, gizli = false) => `<div class="alan"${gizli ? ' data-ucuncu hidden' : ''}><label>${n + 1}. ölçüm</label><div class="girdi-birim"><input class="girdi" inputmode="decimal" enterkeyhint="${n ? 'done' : 'next'}" data-cm="${n}" placeholder="${sonDeger ? ondalik(sonDeger.y) : id === 'icBacak' ? 'ör. 80' : 'ör. 90'}"><span>cm</span></div></div>`;
-
-  const { sayfa, kapat } = sayfaAc({
-    baslik: sirali ? `${r.ad}, ${sira + 1}/${dizi.length}` : r.ad,
-    sinif: 'bolge-sayfa',
-    icerik: `${r.giyim ? `<figure class="giyim-yakin">${giyimSekli(s, id)}</figure>` : `
-      <figure class="yakin" data-yakin>
-        <img src="${yakinYol(cins, id, 'dogru')}" alt="${esc(r.ad)} ölçümünün doğru hâli: mezura ${esc(r.adimlar[1] || r.adimlar[0]).toLocaleLowerCase('tr')}" width="720" height="540" decoding="async">
-        <span class="yakin-rozet dogru">${ikon('tamam', 'k')} Doğru</span>
-        <div class="yakin-isaretler" data-isaretler></div>
-      </figure>
-      <div class="yakin-yanlis">
-        <img src="${yakinYol(cins, id, 'yanlis')}" alt="Yanlış ölçüm örneği" width="720" height="540" decoding="async">
-        <div><span class="yakin-rozet yanlis">${ikon('kapat', 'k')} Yanlış</span><p class="kucuk" data-yanlis-metin></p></div>
-      </div>
-      <div data-yanlis2></div>`}
-      ${sonDeger ? `<div class="gy-son"><span class="esnek"><span>Son ölçü</span><b>${ondalik(sonDeger.y)}<span class="birim">cm</span></b></span>${ilk && ilk.t !== sonDeger.t ? `<span class="md-fark ${sonDeger.y < ilk.y ? 'iyi' : 'artti'}"><b>${isaretli(Math.round((sonDeger.y - ilk.y) * 10) / 10)}<span class="birim">cm</span></b><small>başlangıçtan</small></span>` : ''}<span class="gy-tarih">${tarihYaz(sonDeger.t, true)}</span></div>` : ''}
-      <button type="button" class="gy-nasil" data-bolge-hikaye="${id}">${ikon('kitap', 'k')} Nasıl ölçülür?</button>
-      <div class="kart duz olcu-giris">
-        <div class="iki-olcum">${alan(0)}${alan(1)}${alan(2, true)}</div>
-        <p class="kucuk ortalama" data-ortalama aria-live="polite"></p>
-        <div class="alan"><label>Tarih</label>${tarihAlani({ deger: bugun, max: bugun })}</div>
-      </div>
-      <div class="satir yapiskan-alt" style="gap:var(--b-3)">
-        ${sirali && sira > 0 ? '<button class="dugme hayalet" data-onceki>Önceki</button>' : ''}
-        ${sirali ? '<button class="dugme hayalet" data-atla>Atla</button>' : ''}
-        <button class="dugme esnek" data-kaydet>${sirali && sira < dizi.length - 1 ? 'Kaydet ve devam' : 'Kaydet'}</button>
-      </div>
-      ${gecmis.length >= 2 ? `<div class="grafik-kutu" data-grafik></div>` : ''}
-      ${gecmis.length ? `<div><p class="bolum-baslik">Geçmiş</p><div class="liste">${[...gecmis].reverse().map((g, i, a) => `
-        <div class="liste-ogesi"><span class="esnek"><b>${ondalik(g.y)} cm</b><span>${tarihYaz(g.t)}</span></span>
-          ${a[i + 1] ? `<span class="rozet ${g.y < a[i + 1].y ? '' : 'notr'}">${isaretli(g.y - a[i + 1].y)}</span>` : ''}
-          <button class="ikon-dugme" data-sil="${g.t}" aria-label="Sil">${ikon('sil', 'k')}</button></div>`).join('')}</div></div>` : ''}
-    `,
-  });
-
-  // Anatomik işaret etiketleri ve yanlış örneğin açıklaması (manken.json)
-  if (!r.giyim) mankenVeri().then((v) => {
-    const y = v.yakin?.[cins]?.[id];
-    if (!y || !sayfa.isConnected) return;
-    const isr = sayfa.querySelector('[data-isaretler]');
-    if (isr) isr.innerHTML = y.dogru.isaret.map(([ad, x, yy]) =>
-      `<span class="yakin-isaret" style="left:${(x * 100).toFixed(1)}%;top:${(yy * 100).toFixed(1)}%"><i></i>${esc(ad)}</span>`).join('');
-    sayfa.querySelector('[data-yanlis-metin]').textContent = YANLIS_METIN[y.yanlis.tur] || '';
-    // İkinci yanlış örnek (bel: içe çekilmiş karın) + "nefesini tutma" etiketi
-    const y2 = y.yanlis2, yer = sayfa.querySelector('[data-yanlis2]');
-    if (y2 && yer) {
-      yer.outerHTML = `<div class="yakin-yanlis">
-        <img src="${yakinYol(cins, id, 'yanlis2')}" alt="Yanlış ölçüm örneği: ${esc(YANLIS_METIN[y2.tur] || '')}" width="720" height="540" decoding="async">
-        <div><span class="yakin-rozet yanlis">${ikon('kapat', 'k')} Yanlış</span>${y2.tur === 'karin_icerde' ? ` <span class="yakin-rozet nefes">${ikon('nefes', 'k')} Nefesini tutma</span>` : ''}<p class="kucuk">${esc(YANLIS_METIN[y2.tur] || '')}</p></div>
-      </div>`;
-      const img = sayfa.querySelector(`img[src$="-yanlis2.webp"]`);
-      img?.addEventListener('error', () => img.closest('.yakin-yanlis')?.setAttribute('hidden', ''));
-    }
-  }).catch(() => {});
-  for (const img of sayfa.querySelectorAll('.yakin img, .yakin-yanlis img')) img.addEventListener('error', () => img.closest('figure, .yakin-yanlis')?.setAttribute('hidden', ''));
-
-  // Bölge anlatımı: 3B mankenin yakın çekimleriyle hikâye (son kartta düğme yok; zaten ölçü kartındasın)
-  sayfa.querySelector('[data-bolge-hikaye]')?.addEventListener('click', () => import('../hikaye.js').then((m) => m.hikayeAcId('olcu-' + id, { eylemsiz: true }))); // bolgeHikayeBagla
-  const grafik = sayfa.querySelector('[data-grafik]');
-  if (grafik) requestAnimationFrame(() => grafikYerlestir(grafik, (w) => bolgeCizgi({ noktalar: gecmis, renk: 'var(--g-bant)', r: 3, birim: 'cm', genislik: w, yukseklik: 160, etiket: `${gecmis.length} ölçü`, bos: 'İkinci ölçüden sonra değişim çizgisi burada belirecek.' })));
-  const girdiler = [...sayfa.querySelectorAll('[data-cm]')];
-  const ucuncu = sayfa.querySelector('[data-ucuncu]');
-  const ortEl = sayfa.querySelector('[data-ortalama]');
-  const degerler = () => girdiler.filter((g) => !g.closest('[hidden]')).map((g) => okuSayi(g.value)).filter((v) => !Number.isNaN(v));
-  const guncelle = () => {
-    const l = degerler();
-    const fark = l.length >= 2 ? Math.abs(l[0] - l[1]) : 0;
-    if (fark > 1 && ucuncu.hidden) ucuncu.hidden = false;
-    const o = ortalama(l);
-    ortEl.innerHTML = o == null ? '' : fark > 1 && l.length < 3
-      ? `<span class="uyari">İki ölçüm arasında ${ondalik(fark)} cm fark var; mezurayı yeniden yerleştirip üçüncü kez ölç.</span>`
-      : `Kaydedilecek <b>${ondalik(o)}<span class="birim">cm</span></b>${l.length > 1 ? `, ${l.length} ölçümün ortalaması` : ''}${sonDeger ? ` <span class="md-fark ${o < sonDeger.y ? 'iyi' : o > sonDeger.y ? 'artti' : 'notr'}"><b>${isaretli(Math.round((o - sonDeger.y) * 10) / 10)}<span class="birim">cm</span></b></span>` : ''}`;
-  };
-  sayfa.addEventListener('input', (e) => { if (e.target.matches('[data-cm]')) guncelle(); });
-  if (window.innerWidth >= 900 || sirali) setTimeout(() => girdiler[0].focus({ preventScroll: true }), 320);
-
-  const sonraki = (yon) => {
-    kapat();
-    const n = sira + yon;
-    if (n >= 0 && n < dizi.length) setTimeout(() => bolgeAc(dizi[n].id, { sirali: true, liste }), 260);
-    else if (n > 0) setTimeout(() => olcuGunuBitti(liste), 300);
-  };
-
-  sayfa.addEventListener('click', async (e) => {
-    const sil = e.target.closest('[data-sil]');
-    if (sil) { olcuKaydet(sil.dataset.sil, id, null); kapat(); setTimeout(() => bolgeAc(id), 260); return; }
-    if (e.target.closest('[data-atla]')) { sonraki(1); return; }
-    if (e.target.closest('[data-onceki]')) { sonraki(-1); return; }
-    if (e.target.closest('[data-kaydet]')) {
-      const l = degerler();
-      if (!l.length && sirali) { sonraki(1); return; }
-      const v = ortalama(l);
-      if (v == null) { bildir('Santimetre olarak gir (ör. 112,5)'); return; }
-      if (sonDeger && Math.abs(v - sonDeger.y) > sonDeger.y * 0.15 && !await onayla(`${ondalik(v)} cm, son ölçünden (${ondalik(sonDeger.y)} cm) oldukça farklı. Kaydedilsin mi?`)) return;
-      olcuKaydet(sayfa.querySelector('[data-t]').value || bugun, id, v);
-      titret(15);
-      // Beden asistanı: ölçü değişince favori markalarda bir alt bedene geçildi mi?
-      import('../bedenEkran.js').then((m) => m.gecisKontrol()).catch(() => {});
-      if (sirali) sonraki(1);
-      else { bildir(`${r.ad}: ${ondalik(v)} cm kaydedildi`); kapat(); }
-    }
-  });
-  sayfa.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' || !e.target.matches('[data-cm]')) return;
-    const i = girdiler.indexOf(e.target);
-    const sonrakiGirdi = girdiler.slice(i + 1).find((g) => !g.closest('[hidden]'));
-    if (sonrakiGirdi && !sonrakiGirdi.value) sonrakiGirdi.focus(); else sayfa.querySelector('[data-kaydet]').click();
-  });
-}
-
-// Ölçü günü: 4 temel bölge; bitince isteğe bağlı ileri seviye (kalan 7 bölge) ve fotoğraf önerisi.
-function olcuGunuBitti(liste) {
-  const temel = liste && liste.length === TEMEL_BOLGELER.length && liste.every((x) => TEMEL_BOLGELER.includes(x));
-  if (!temel) { bildir('Ölçü günü tamamlandı'); setTimeout(() => olcuGunuFotoOner(), 300); return; }
-  const kalan = BOLGELER.filter((x) => !TEMEL_BOLGELER.includes(x.id)).map((x) => x.id);
-  const { sayfa, kapat } = sayfaAc({
-    baslik: 'Temel ölçüler tamam', sinif: 'as as-beden',
-    icerik: `<p>Vücut yağı ve sağlık riski için bu dördü yeter.</p>
-      <button class="dugme tam" data-ileri>Kalan ${kalan.length} ölçüyü de al</button>
-      <button class="dugme hayalet tam" data-bitir>Bitir</button>`,
-  });
-  sayfa.addEventListener('click', (e) => {
-    if (e.target.closest('[data-ileri]')) { kapat(); setTimeout(() => bolgeAc(kalan[0], { sirali: true, liste: kalan }), 260); }
-    if (e.target.closest('[data-bitir]')) { kapat(); bildir('Ölçü günü tamamlandı'); setTimeout(() => olcuGunuFotoOner(), 300); }
-  });
-}
-
 
 export function render(kok) {
   const s = store.get();
@@ -436,7 +281,7 @@ function bolgeUfku(g, yon, etiket) {
   const yol = monotonYol(n), y = n.at(-1)[1];
   return `<div class="md-egri ${yon}" role="img" aria-label="${etiket}"><svg viewBox="0 0 100 80" preserveAspectRatio="none" aria-hidden="true"><path class="alan" d="${yol}L100 ${y.toFixed(1)}V80H0Z"/><path class="cizgi" d="${yol}"/></svg><i style="top:${((y / 80) * 100).toFixed(1)}%"></i></div>`;
 }
-// Beden bölümü: giyim ölçüleri (pantolon beli, iç bacak); her ölçü bir kutu, ölçülen yer mankenin üstünde
+// Beden bölümü: giyim ölçüleri (pantolon beli, iç bacak); her ölçü bir kutu, ölçülen yer modelin üstünde
 function giyimKarti(s) {
   const { son, ilk, tarih } = sonOlcumler();
   return `<section class="kart giyim-kart" data-giyim>
@@ -444,7 +289,7 @@ function giyimKarti(s) {
     <div class="giyim-kutular">${GIYIM_BOLGELERI.map((r) => {
     const v = son[r.id], fark = v != null && ilk[r.id] != null ? Math.round((v - ilk[r.id]) * 10) / 10 : 0;
     return `<button type="button" class="giyim-kutu${v == null ? ' bos' : ''}" data-bolge="${r.id}">
-        <span class="gy-cerceve ${r.id}" aria-hidden="true">${resim(olcumYolu(s, r.id), '', 'lazy')}</span>
+        <span class="gy-cerceve ${r.id}" aria-hidden="true"><img src="${rehberYolu(s.profil.cinsiyet === 'k' ? 'k' : 'e', r.id, 'kart', 'webp')}" alt="" width="360" height="360" loading="lazy" decoding="async"></span>
         <b class="gy-ad">${r.ad}</b>
         ${v != null ? `<span class="gy-deger"><b>${ondalik(v)}<small>cm</small></b>${fark ? `<span class="os-fark ${fark < 0 ? 'iyi' : 'artti'}">${isaretli(fark)}<small>cm</small></span>` : ''}</span><span class="gy-gun">${tarihYaz(tarih[r.id], true)}</span>`
       : '<span class="gy-gun">Ölçülmedi</span><span class="olc-cip">Ölç</span>'}

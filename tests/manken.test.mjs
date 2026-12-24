@@ -88,23 +88,13 @@ test('kontur: yürüyen kareler bir diskin sınırını tek kapalı çizgi olara
   assert.ok(Math.min(...r) > 8.5 && Math.max(...r) < 10.5);
 });
 
-test('paket: bütün şerit ve yakın çekimler var; ilk yük (2 şerit + JSON) ≤ 800 KB', () => {
+test('paket: bütün şeritler var; ilk yük (2 şerit + JSON) ≤ 800 KB', () => {
   const kb = (p) => fs.statSync(new URL('../img/manken/' + p, import.meta.url)).size / 1024;
   const seritler = ['e', 'k'].flatMap((c) => veri.varyantlar[c].map((v) => kb(v.id + '.webp')));
   assert.equal(seritler.length, 32);
   seritler.sort((a, b) => b - a);
   const ilk = seritler[0] + seritler[1] + kb('manken.json');
   assert.ok(ilk <= 800, `ilk yük ${ilk.toFixed(0)} KB`);
-  for (const c of ['e', 'k']) for (const b of Object.keys(veri.yakin[c])) for (const hal of Object.keys(veri.yakin[c][b])) assert.ok(kb(`yakin/${c}-${b}-${hal}.webp`) > 1);
-  assert.equal(Object.keys(veri.yakin.e).length, 11);
-});
-
-test('V2 yanlış örnekler: bel önce belirgin eğik şerit, ikinci örnek içe çekilmiş karın; her bölgede en az bir yanlış', () => {
-  for (const c of ['e', 'k']) {
-    assert.equal(veri.yakin[c].bel.yanlis.tur, 'egik');
-    assert.equal(veri.yakin[c].bel.yanlis2.tur, 'karin_icerde');
-    for (const [b, x] of Object.entries(veri.yakin[c])) assert.ok(x.dogru && x.yanlis && x.yanlis.tur, `${c} ${b}`);
-  }
 });
 
 test('V2 halka kalabalığı: varsayılan 4 temel bölge, "Tüm ölçüler" 11 bölge; etiket çizgisi çapraz gitmez', () => {

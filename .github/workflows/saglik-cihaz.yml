@@ -39,7 +39,7 @@ jobs:
           keytool -genkeypair -noprompt -keystore "$DENGE_KEYSTORE" -storepass denemelik -keypass denemelik -alias deneme -keyalg RSA -keysize 2048 -validity 2 -dname "CN=deneme"
           npm ci --no-audit --no-fund
           mkdir www && cp -r index.html privacypolicy.html manifest.webmanifest sw.js css js icons img fonts www/
-          mkdir -p www/medya && cp -r medya/hareket medya/beden medya/rehber www/medya/ && rm -rf www/icons/*/android
+          mkdir -p www/medya && cp -r medya/hareket medya/rehber www/medya/ && rm -rf www/icons/*/android
           npx cap add android && npx cap sync android
           python3 tools/android_hazirla.py --surum "$(grep -oP 'denge-v\K[0-9.]+' sw.js | head -1)" --kod 1
           M=android/app/src/main/AndroidManifest.xml

@@ -20,7 +20,7 @@ for (const ad of Object.keys(AKIS)) test(`${ad}.yml: ön indirme listesi, yazı 
   assert.ok(LISTE.length > 200, `liste ${LISTE.length}`);
   assert.deepEqual(LISTE.filter((y) => !var_(y)), [], 'kopyalanmayan');
   assert.deepEqual(LISTE.filter((y) => !existsSync(join(KOK, y))), [], 'depoda olmayan');
-  for (const y of ['fonts/onest-latin.woff2', 'medya/hareket/e-otur-kalk.webm', 'medya/beden/boyun-gece.webm']) { assert.ok(existsSync(join(KOK, y)), y); assert.ok(var_(y), y); }
+  for (const y of ['fonts/onest-latin.woff2', 'medya/hareket/e-otur-kalk.webm', 'medya/rehber/e-boyun-bul.webm']) { assert.ok(existsSync(join(KOK, y)), y); assert.ok(var_(y), y); }
 });
 
 const chromeVar = [process.env.CHROME, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
@@ -33,7 +33,7 @@ test('pages.yml ile toplanan site internetsiz açılır: yazı tipleri gelir, iz
   try {
     const adim = /name: Site dosyalarını topla\n\s+run: \|\n((?: {10}.*\n)+)/.exec(oku('.github/workflows/pages.yml'))[1].replace(/^ {10}/gm, '').replaceAll('_site', site);
     execFileSync('bash', ['-ec', adim], { cwd: KOK });
-    assert.equal(readdirSync(join(site, 'medya/beden')).length, 132);
+    assert.equal(readdirSync(join(site, 'medya/rehber')).length, 338);
     // Yerel adreste servis çalışanı kapalıdır; burada yayındaki gibi uygulamanın kendisi kursun
     const app = join(site, 'js/app.js'), kod = readFileSync(app, 'utf8'); const acik = kod.replace(/const yerelTest = .*/, 'const yerelTest = false;');
     assert.notEqual(acik, kod); writeFileSync(app, acik);
@@ -42,11 +42,11 @@ test('pages.yml ile toplanan site internetsiz açılır: yazı tipleri gelir, iz
     const kuruldu = await t.js(`for (let i = 0; i < 300; i++) { const r = await navigator.serviceWorker.getRegistration(); if (r?.active && navigator.serviceWorker.controller) return r.active.state; await new Promise((c) => setTimeout(c, 100)); } return 'kurulmadı';`);
     assert.match(kuruldu, /activ/);
     const oynat = (olcu) => t.js(`const M = await import('/js/manken.js'); const k = document.createElement('div'); k.id = 'dene'; document.getElementById('dene')?.remove();
-      k.innerHTML = M.bedenKlipHtml('${olcu}', { azalt: false, tema: 'gece', yedek: M.yakinYol('e', '${olcu}', 'dogru') }); document.body.append(k); const v = k.querySelector('video'); v.play().catch(() => {});
+      k.innerHTML = M.rehberKlipHtml('e', '${olcu}', 'sar', { azalt: false }); document.body.append(k); const v = k.querySelector('video'); v.play().catch(() => {});
       for (let i = 0; i < 100; i++) { const y = k.querySelector('.klip-yedek'); if (v.currentTime > 0.2) return 'oynadı'; if (y?.complete && y.naturalWidth) return 'durağan görsel'; await new Promise((c) => setTimeout(c, 100)); } return 'boş: ' + k.innerHTML.slice(0, 300);`);
     assert.equal(await oynat('karin'), 'oynadı');
-    // Durağan görsel, ölçüm ekranında daha önce açılmış olsun
-    await t.js("const M = await import('/js/manken.js'); await fetch('/' + M.yakinYol('e', 'kalca', 'dogru')); await new Promise((c) => setTimeout(c, 500)); return 1;");
+    // Kutu resmi, Ölçüler sekmesinde daha önce açılmış olsun
+    await t.js("await fetch('/medya/rehber/e-kalca-kart.webp'); await new Promise((c) => setTimeout(c, 500)); return 1;");
 
     // İnternet kesilir: sunucu bütünüyle kapanır
     t.sunucu.closeAllConnections(); await new Promise((c) => t.sunucu.close(c)); await bekle(200);

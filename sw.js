@@ -366,17 +366,16 @@ self.addEventListener('activate', (e) => {
       .then((anahtarlar) => Promise.all(anahtarlar.filter((k) => k.startsWith('denge-') && k !== SURUM).map((k) => caches.delete(k))))
       // 1202/gorsel: çıkarılan ürün fotoğrafları (img/urun/<barkod>.webp, secim/) telefondaki kalıcı önbellekte de kalmasın
       .then(() => caches.open(YEMEK)).then((c) => c.keys().then((l) => Promise.all(l.filter((r) => /\/img\/urun\/(?!tur\/)/.test(r.url)).map((r) => c.delete(r))))).catch(() => {})
-      .then(() => caches.open(MEDYA)).then((c) => c.keys().then((l) => Promise.all(l.filter((r) => r.url.includes('/medya/hareket/') && new URL(r.url).search !== HAREKET).map((r) => c.delete(r))))).catch(() => {})
+      .then(() => caches.open(MEDYA)).then((c) => c.keys().then((l) => Promise.all(l.filter((r) => r.url.includes('/medya/beden/') || (r.url.includes('/medya/hareket/') && new URL(r.url).search !== HAREKET)).map((r) => c.delete(r))))).catch(() => {})
       .then(() => self.clients.claim()),
   );
 });
 
-// Z6-F2: beden klipleri ve posterleri ayrı, kalıcı önbellekte (uygulama güncellenince yeniden inmesin).
-// Sıra 17: gövde ölçülerinin klipleri de (medya/beden/<ölçü>-<tema>…, toplam ~6 MB) DOSYALAR'da değil; ilk yükü
-// şişirmez, her bölgenin klibi o bölge ilk açıldığında iner ve sonra internetsiz oynar.
+// Spor ve ölçü rehberi klipleri (medya/hareket, medya/rehber) ayrı, kalıcı önbellekte: DOSYALAR'da değil, ilk yükü
+// şişirmez; her klip ilk açıldığında iner, sonra internetsiz oynar ve uygulama güncellenince yeniden inmez.
 const MEDYA = 'kiloa-medya-1';
 // Spor klipleri değişince artar (js/hareketOynat.js MEDYA_SURUM ile aynı): telefondaki eskiler silinir, yenisi ilk izlemede iner
-const HAREKET = '?v=1';
+const HAREKET = '?v=2';
 // 1.16.3: yemek fotoğrafları da kalıcı önbellekte (js/yemekOnbellek.js); önce önbellek, arka planda yenilenir (aynı adla
 // değişen fotoğraf bir sonraki açılışta gelir). Sürüm güncellemesinde silinmez.
 const YEMEK = 'kiloa-yemek-1';

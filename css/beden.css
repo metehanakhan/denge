@@ -78,16 +78,8 @@ img.bm-giysi { flex: none; width: 48px; height: 48px; padding: 4px; border: 0; b
 
 /* ---------- Giyim ölçüleri kutuları ve ölçüm sayfası ---------- */
 .giyim-kutu { overflow: hidden; }
-.gy-cerceve { position: relative; justify-self: stretch; display: block; height: 164px; margin: -14px -14px 10px; overflow: hidden; background: linear-gradient(180deg, #3A55D2, #2A3A92); }
-:root[data-tema="acik"] .gy-cerceve { background: linear-gradient(180deg, #C6D3FF, #A9BBFF); }
-.gy-cerceve img { position: absolute; left: 50%; width: 250px; max-width: none; height: auto; transform: translateX(-50%); }
-.gy-cerceve.pantolonBel img { top: -150px; }
-.gy-cerceve.icBacak img { width: 190px; top: -196px; }
-.giyim-yakin { position: relative; height: 300px; margin: 0; overflow: hidden; border-radius: var(--r-4); background: linear-gradient(180deg, #2C44B4, #1C2862); }
-:root[data-tema="acik"] .giyim-yakin { background: linear-gradient(180deg, #CDD9FF, #A6B9FF); }
-.giyim-yakin img { position: absolute; left: 50%; max-width: none; height: auto; transform: translateX(-50%); filter: drop-shadow(0 16px 18px rgb(6 10 40 / .3)); }
-.giyim-yakin img.pantolonBel { width: min(118%, 440px); top: -250px; }
-.giyim-yakin img.icBacak { width: 268px; top: -238px; }
+.gy-cerceve { position: relative; justify-self: stretch; display: block; height: 164px; margin: -14px -14px 10px; overflow: hidden; background: #2A48BA; }
+.gy-cerceve img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* ---------- Bedenimi bul ---------- */
 .bb-sayfa .sayfa-govde > .yigin { gap: 16px; }

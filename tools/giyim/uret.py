@@ -4,7 +4,6 @@ ad örnekleri (hepsi: --liste):
   karin-e7-duz             yandan karın (duz | orta | siskin)
   gogus-e7-dar, kalca-k7-genis   önden şekil (dar | orta | genis)
   tur-e-gomlek             tür (gomlek | dis | pantolon | takim; kadında elbise)
-  pbel-e7, icbacak-e7      pantolon beli ve iç bacak ölçümü
   esya-ust, esya-pantolon  yalnız giysi
 Çıktı: tools/giyim/cikti/<ad>.png (şeffaf); paketle.py img/giyim/*.webp yapar."""
 import math
@@ -27,7 +26,6 @@ def liste():
             L += [f'kalip-{c}{s}-{k}' for k in ('dar', 'normal', 'rahat')]
             L += [f'karin-{c}{s}-{k}' for k in ('duz', 'orta', 'siskin')]
             L += [f'{"gogus" if c == "e" else "kalca"}-{c}{s}-{k}' for k in ('dar', 'orta', 'genis')]
-            L += [f'pbel-{c}{s}', f'icbacak-{c}{s}']
         L += [f'tur-{c}-{t}' for t in ('gomlek', 'dis', 'pantolon', 'takim') + (('elbise',) if c == 'k' else ())]
     return L + ['esya-ust', 'esya-pantolon']
 
@@ -45,10 +43,10 @@ def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
     sekil = {}
     if tur in ('karin', 'gogus', 'kalca'):
         sekil = {tur: {'duz': -1, 'dar': -1, 'orta': 0, 'siskin': .65 if cins == 'k' else 1, 'genis': 1}[p[2]]}  # kadında karın abartılmasın
-    b = M.kur(cins, sev, **sekil, **({'kol': 28, 'geri': 34, 'onkol': 0} if tur == 'karin' else {'bacak': -2.0} if tur == 'icbacak' else {'elpay': 5.0, 'dirsek': -2.0} if tur in ('kalca', 'pbel') else {'elpay': 6.0} if tur == 'kalip' and p[2] == 'rahat' or tur == 'tur' and p[2] in ('gomlek', 'dis', 'takim') else {}))
+    b = M.kur(cins, sev, **sekil, **({'kol': 28, 'geri': 34, 'onkol': 0} if tur == 'karin' else {'elpay': 5.0, 'dirsek': -2.0} if tur == 'kalca' else {'elpay': 6.0} if tur == 'kalip' and p[2] == 'rahat' or tur == 'tur' and p[2] in ('gomlek', 'dis', 'takim') else {}))
     kil = G.ten(b)
     gv = G.govde_nesne(b, kil)
-    if tur in ('kalip', 'tur', 'esya', 'pbel', 'icbacak') or cins == 'k':
+    if tur in ('kalip', 'tur', 'esya') or cins == 'k':
         G.ayrinti_sil(b, gv, gogus=cins == 'k' or tur in ('kalip', 'tur', 'esya'))
     if cins == 'k':
         G.gogus_yumusat(b, gv)
@@ -78,40 +76,6 @@ def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
         _o, KP, KN = G.mezura_halka([G.carpan(gv) and bpy.data.objects['kolsuz']], z, en, G.duz('mez', '#FF7A59', .42), yari=.45, eks=(0, -b['bolge'][tur]['merkez'][2] / 100))
         G.cizgiler(KP, KN, en, G.duz('cz', '#4A1D10', .7))
         tam(-78 if tur == 'karin' else 0)
-    elif tur == 'pbel':
-        pan, bant, (P, N, en, ust) = G.pantolon(b, gv, kot(), 'jean', ip(), mt())
-        ustluk(G, b, gv, H, cins)
-        e = .024
-        _o, KP, KN = G.mezura_halka([bant, pan], ust + .036 * H / 1.7 * .5, e, G.duz('mez', '#FFC64B', .42), pay=.0065, yari=.34)
-        G.cizgiler(KP, KN, e, G.duz('cz', '#3A2A10', .7))
-        tam(-10)
-    elif tur == 'icbacak':
-        pan, *_ = G.pantolon(b, gv, kot(), 'jean', ip(), mt())
-        ustluk(G, b, gv, H, cins)
-        w = .011
-        y0 = -.075
-        KO = [(-w, y0, kz - .004), (w, y0, kz - .004), (w, y0, .002), (-w, y0, .002)]
-        t = G._nesne('serit', KO, [(0, 3, 2, 1)], G.duz('mez', '#FFC64B', .42, 0, .25))
-        t.modifiers.new('k', 'SOLIDIFY').thickness = .0015
-        bpy.ops.mesh.primitive_cube_add(size=1, location=(0, y0 + .045, kz - .012))
-        kt = bpy.context.active_object
-        kt.scale = (.028, .15, .15)
-        kt.location.z = kz - .080
-        kt.data.materials.append(G.duz('kitap', '#E8512F', .6))
-        kt.modifiers.new('b', 'BEVEL').width = .003
-        y0 = -.082 - .035
-        for q in t.data.vertices:
-            q.co.y = y0
-        cz = G.duz('cz', '#3A2A10', .7)
-        KO, F = [], []
-        for k in range(int((kz - .01) * 100)):
-            z = .002 + k * .01
-            u = w * (1.2 if k % 5 == 0 else .7)
-            j = len(KO)
-            KO += [(-w, y0 - .0022, z), (-w + u, y0 - .0022, z), (-w + u, y0 - .0022, z + .0014), (-w, y0 - .0022, z + .0014)]
-            F.append((j, j + 1, j + 2, j + 3))
-        G._nesne('cizgi', KO, F, cz)
-        tam(0)
     elif tur == 'tur':
         TUR[p[2]](G, b, gv, H, kz, kot, ip, mt)
         tam()
