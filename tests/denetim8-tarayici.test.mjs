@@ -75,8 +75,9 @@ test('D2: Cinsiyet, Gün ve Hız ekranında seçim ilerletmez; seçili kart işa
     assert.equal(await js(`return document.querySelector(${JSON.stringify(secici)}).getAttribute('aria-pressed')`), 'true', `${ekran}: seçili hâl`);
     assert.equal(await js(`return document.querySelectorAll('.kurulum [aria-pressed="true"]').length`), 1, `${ekran}: tek seçili`);
     assert.equal(await js(`const b = document.querySelector('.kurulum [data-ileri]'); return !!b && !b.disabled`), true, `${ekran}: Devam etkin`);
-    // Seçili kartın işareti görünür (köşede onay)
-    assert.notEqual(await js(`return getComputedStyle(document.querySelector(${JSON.stringify(secici)}), '::after').content`), 'none');
+    // Seçili kartın işareti görünür (köşede onay; hızda dolu renk ve yolun parlak çizgisi)
+    if (ekran === 'hiz') assert.equal(await js(`const dolu = (b) => getComputedStyle(b).backgroundImage.includes('gradient'); return [...document.querySelectorAll('.hz-kart')].every((x) => dolu(x) === (x.getAttribute('aria-pressed') === 'true')) && document.querySelectorAll('.hy-cizgi').length === 1`), true, 'hiz: seçili satır ayrı görünmüyor');
+    else assert.notEqual(await js(`return getComputedStyle(document.querySelector(${JSON.stringify(secici)}), '::after').content`), 'none');
     await js(`document.querySelector('.kurulum [data-ileri]').click()`);
     for (let i = 0; i < 20 && (await ekranAdi()) === ekran; i++) await bekle(100);
     assert.notEqual(await ekranAdi(), ekran, `${ekran}: Devam geçirmeli`);
