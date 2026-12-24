@@ -66,7 +66,8 @@ export function tanitimAc({ sayfa = 0, tekrar = false, bagla = null, bitince = (
   const doldur = (i) => { const r = kartlar[i]?.firstElementChild; if (r && !r.firstChild) r.innerHTML = SAHNE[i](c); };
   // p: şeridin yeri (0–3, kesirli); üstteki çubuklar da onunla ilerler. sol: dokununca kart kaymaz, [önceki, yeni] birbirine söner. Yalnız transform ve opacity değişir
   const yerles = (p, sol = null) => {
-    kartlar.forEach((x, i) => { const d = i - p, g = sol ? sol.includes(i) : Math.abs(d) < 1; x.style.visibility = g ? 'visible' : 'hidden'; x.style.opacity = sol && g ? Math.max(0, 1 - Math.abs(d)).toFixed(3) : ''; x.style.transform = sol ? 'none' : `translate3d(${(d * 100).toFixed(3)}%,0,0)`; });
+    kartlar.forEach((x, i) => { const d = i - p, g = sol ? sol.includes(i) : Math.abs(d) < 1; x.style.visibility = g ? 'visible' : 'hidden'; x.style.opacity = sol && g ? Math.max(0, 1 - Math.abs(d)).toFixed(3) : ''; x.style.transform = sol ? 'none' : `translate3d(${(d * 100).toFixed(3)}%,0,0)`;
+      const q = sol && g ? Math.abs(i - sol[0] ? 1 - (p - sol[0]) / (sol[1] - sol[0]) : (p - sol[0]) / (sol[1] - sol[0])) : 0, yz = q ? Math.max(0, 1 - q / 0.42).toFixed(3) : ''; for (const e of [x.children[1], x.children[2]]) e.style.opacity = yz; }); // eski yazı söner, yenisi ondan sonra belirir: başlıklar üst üste binmez
     const q = Math.min(SON, Math.max(0, p)); cubuk.forEach((b, i) => { b.style.transform = `scaleX(${Math.min(1, Math.max(0, q - i + 1)).toFixed(3)})`; }); k.el.dataset.gece = q > SON - 0.5 ? '1' : '';
   };
   function sec(i) { // gidilecek kart belli oldu: düğmeler ve ekran okuyucu ona geçer
@@ -82,7 +83,7 @@ export function tanitimAc({ sayfa = 0, tekrar = false, bagla = null, bitince = (
   $('[data-bagla]')?.addEventListener('click', bagla); kaydir.koy(sayfa); return k;
 }
 
-const KENAR = 22, KILIT = 10, HIZLI = 0.3, PAY = 0.2, SOL = 0.32, SOLMA = 240; // px, px, px/ms, enin payı, soldaki geri bölgesi, ms
+const KENAR = 22, KILIT = 10, HIZLI = 0.3, PAY = 0.2, SOL = 0.32, SOLMA = 220; // px, px, px/ms, enin payı, soldaki geri bölgesi, ms
 /** Dokun ve kaydır: kart parmağı birebir izler, bırakınca yay gibi oturur. Kenardan başlayan kaydırma telefonun geri hareketine, dikey hareket
     sayfaya bırakılır. Düğmeye dokunmak kart çevirmez. yerles(p, sol): kartların yeri; sec(i): gidilecek kart */
 export function kaydirici(el, { son, yerles, sec, basla = () => {} }) {
