@@ -13,7 +13,7 @@ SOHBET={'n:'+x for x in 'nasilsin iltifat iyiyim neYapiyorsun tesekkur veda haka
 def veri(tut):
     r=random.Random(3); P=[(norm(q),x['e']) for x in oku(KOK+'gundelik/soz.jsonl') for q in x['q']]
     # Yanlış anlaşılan zararsız sözler ve yemek adı geçen anlatılar
-    P+=[(norm(q),x['e']) for x in oku(KOK+'gundelik/soz-ek.jsonl') for q in x['q']]
+    P+=[(norm(q),x['e']) for f in('soz-ek','konusma') for x in oku(KOK+f'gundelik/{f}.jsonl') for q in x['q']]
     V,*_=egit.yukle()
     # Güvenlik işaretleri kendi sınıfında: sohbet arasında söylenen kriz, şiddet ve acil belirti
     P+=[(norm(q),x['e']) for x in oku(KOK+'gundelik/guvenlik.jsonl') for q in x['q']]+[(norm(q),'g:kriz') for q in V['n:kriz']]+[(norm(q),'g:tibbi') for e in V if e.startswith('n:acil') or e=='n:hipoglisemi' for q in V[e]]
