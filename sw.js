@@ -97,6 +97,7 @@ const DOSYALAR = [
   './img/kutlama/madalya-arka.webp',
   './img/kutlama/madalya-don.webp',
   './img/kutlama/madalya.webp',
+  './img/kutlama/poster-altin.webp',
   './img/kutlama/poster.webp',
   './img/kutlama/ucak-hava.webp',
   './img/kutlama/ucak-yer.webp',

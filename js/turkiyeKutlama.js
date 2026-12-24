@@ -135,51 +135,56 @@ export async function madalyaAc() {
   return k;
 }
 
-// ---------- Poster: koyu kabartma Türkiye, yürünen yol altın çizgi. Zemin hazır resimdir (tools/poster), yol ve yazılar cihazda çizilir
-// [ad, en, boy, çizim katı, zeminin üstten kesilen payı, yazı satırları]; ölçüler 1080 enine göre. Hikâyede üst ve alt 250 pikseli Instagram kapatır
-export const BOYLAR = {
-  hikaye: ['Hikâye', 1080, 1920, 1, 0, [372, 456, 74, 1268, 1322, 1442, 1480, 1580]],
-  gonderi: ['Gönderi', 1080, 1350, 1, 300, [136, 214, 68, 900, 950, 1058, 1095, 1192]],
-  duvar: ['50 × 70', 2160, 3024, 2, 190, [180, 264, 74, 1066, 1120, 1240, 1278, 1362]],
+// ---------- Posterler. altin: dolu afiş, altın Türkiye'de her ilin içinde kendi yerleri, çevresinde öteki yerler taş kabartma. tas: sade koyu kabartma.
+// Zeminler hazır resimdir (tools/poster), yol ve yazılar cihazda çizilir. Hikâyede üst ve alt 250 pikseli Instagram kapatır, orada yazı yok
+// BOYLAR: [ad, en, boy, çizim katı]. y: zeminin üstten kesilen payı ve yazı satırları, 1080 enine göre. koyu: yazı arkasında zemini karartan [baş, son] şeritler
+export const BOYLAR = { hikaye: ['Hikâye', 1080, 1920, 1], gonderi: ['Gönderi', 1080, 1350, 1], duvar: ['50 × 70', 2160, 3024, 2] };
+export const POSTERLER = {
+  altin: { ad: 'Dolu afiş', zemin: 'img/kutlama/poster-altin.webp', x: 22, y: 686.33, k: 1036 / 3576, kal: [500, 700, 600, 600], yol: ['#FFFDF4', '#FFF6DE', '#FBEBC6'], isik: 'rgba(60,24,0,.7)', sayi: '#ECC074', soluk: '#C4BCB2',
+    yer: { hikaye: [0, [392, 482, 80, 1390, 1444, 1540, 1577, 1614]], gonderi: [330, [128, 212, 72, 958, 1008, 1098, 1134, 1206]], duvar: [240, [190, 280, 80, 1076, 1130, 1230, 1267, 1356]] } },
+  tas: { ad: 'Sade', zemin: 'img/kutlama/poster.webp', x: 40, y: 588.87, k: 1000 / 3576, kal: [300, 600, 400, 500], yol: ['#FFE9B0', '#F6C766', '#DDA243'], isik: 'rgba(255,178,64,.55)', sayi: '#DEB26A', soluk: '#A29C95',
+    yer: { hikaye: [0, [372, 456, 74, 1268, 1322, 1442, 1480, 1580]], gonderi: [300, [136, 214, 68, 900, 950, 1058, 1095, 1192]], duvar: [190, [180, 264, 74, 1066, 1120, 1240, 1278, 1362]] } },
 };
-const POSTER = { zemin: 'img/kutlama/poster.webp', x: 40, y: 588.87, k: 1000 / 3576 };
+const uzanti = (bicim, boy) => (bicim === 'altin' || boy === 'duvar' ? 'jpg' : 'png');
 // Yol köşesiz: il merkezlerinden geçen yumuşak eğri
 const egri = (n) => { const p = new Path2D(), a = [n[0], ...n, n.at(-1)], u = 0.1; p.moveTo(...n[0]); for (let i = 1; i < a.length - 2; i++) p.bezierCurveTo(a[i][0] + (a[i + 1][0] - a[i - 1][0]) * u, a[i][1] + (a[i + 1][1] - a[i - 1][1]) * u, a[i + 1][0] - (a[i + 2][0] - a[i][0]) * u, a[i + 1][1] - (a[i + 2][1] - a[i][1]) * u, ...a[i + 1]); return p; };
-export async function kartGorseli(o, boy = 'gonderi', iz = bitisYolu(store.get())) {
-  await Promise.all([300, 400, 500, 600].map((q) => document.fonts?.load(`${q} 80px Onest`, 'aığşİĞŞ81'))).catch(() => {});
-  const [zemin, simge] = await Promise.all([resim(POSTER.zemin), resim('icons/icon-512.png')]); if (!zemin) return null;
-  const [, W, H, K, ust, [b1, b2, bp, ay, aa, ry, ra, iy]] = BOYLAR[boy], t = document.createElement('canvas'); t.width = W; t.height = H; const g = t.getContext('2d'); if (!g) return null; g.scale(K, K);
+export async function kartGorseli(o, boy = 'gonderi', iz = bitisYolu(store.get()), bicim = 'altin') {
+  const B = POSTERLER[bicim], [ust, [b1, b2, bp, ay, aa, ry, ra, iy]] = B.yer[boy];
+  await Promise.all([...new Set([...B.kal, 600])].map((q) => document.fonts?.load(`${q} 80px Onest`, 'aığşİĞŞ81'))).catch(() => {});
+  const [zemin, simge] = await Promise.all([resim(B.zemin), resim('icons/icon-512.png')]); if (!zemin) return null;
+  const [, W, H, K] = BOYLAR[boy], t = document.createElement('canvas'); t.width = W; t.height = H; const g = t.getContext('2d'); if (!g) return null; g.scale(K, K);
   const z = zemin.width / 1080, h = H / K; g.imageSmoothingQuality = 'high'; g.drawImage(zemin, 0, ust * z, 1080 * z, h * z, 0, 0, 1080, h);
-  // Altın yol: altında gölgesi, çevresinde sıcak ışığı
-  const yollar = iz.map((l) => l.map((p) => [POSTER.x + IL[p].x * POSTER.k, POSTER.y - ust + IL[p].y * POSTER.k])), al = g.createLinearGradient(40, 0, 1040, 0); al.addColorStop(0, '#FFE9B0'); al.addColorStop(0.5, '#F6C766'); al.addColorStop(1, '#DDA243'); g.lineJoin = g.lineCap = 'round';
+  if (bicim === 'altin') for (const [a, b, e] of [[b1 - 92, b2 - 12, 110], [ay - 150, iy + 46, 120]]) { const q = g.createLinearGradient(0, a - e, 0, b + e), n = b - a + 2 * e; for (let i = 0; i <= 8; i++) { const u = i / 8, v = u * u * (3 - 2 * u) * 0.7; q.addColorStop((u * e) / n, `rgba(8,9,13,${v})`); q.addColorStop(1 - (u * e) / n, `rgba(8,9,13,${v})`); } g.fillStyle = q; g.fillRect(0, a - e, 1080, n); }
+  // Yol: altında gölgesi, çevresinde sıcak ışığı
+  const yollar = iz.map((l) => l.map((p) => [B.x + IL[p].x * B.k, B.y - ust + IL[p].y * B.k])), al = g.createLinearGradient(40, 0, 1040, 0); B.yol.forEach((r, i) => al.addColorStop(i / 2, r)); g.lineJoin = g.lineCap = 'round';
   for (const n of yollar) {
     if (n.length < 2) { g.fillStyle = al; g.beginPath(); g.arc(...n[0], 3.4, 0, 6.3); g.fill(); continue; }
     const p = egri(n), ciz = (renk, kal, sy, bul, dx = 0) => { g.save(); g.shadowColor = renk; g.shadowBlur = bul * K; g.shadowOffsetX = dx * K; g.shadowOffsetY = sy * K; g.strokeStyle = al; g.lineWidth = kal; g.stroke(p); g.restore(); };
-    ciz('rgba(0,0,0,.8)', 2.4, 2.4, 3, 2); ciz('rgba(255,178,64,.55)', 2.4, 0, 12); g.strokeStyle = al; g.lineWidth = 2.6; g.stroke(p);
+    ciz('rgba(0,0,0,.8)', 2.4, 2.4, 3, 2); ciz(B.isik, 2.4, 0, bicim === 'altin' ? 5 : 12); g.strokeStyle = al; g.lineWidth = 2.6; g.stroke(p);
   }
   // Kumlu doku: koyu geçişlerde basamak görünmesin
   const d = document.createElement('canvas'); d.width = d.height = 256; const q = d.getContext('2d'), v = q.createImageData(256, 256), rs = rastgele(5); for (let i = 0; i < v.data.length; i += 4) { v.data[i] = v.data[i + 1] = v.data[i + 2] = rs() < 0.5 ? 0 : 255; v.data[i + 3] = rs() * 9; } q.putImageData(v, 0, 0); g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = g.createPattern(d, 'repeat'); g.fillRect(0, 0, W, H); g.restore();
   // Yazılar: uzun sayı kutusuna sığana kadar küçülür; ar: harf arası
   const yaz = (s, x, y, px, kalin, renk, ar = 0, en = 960) => { g.fillStyle = renk; g.textAlign = 'left'; const hr = [...s]; let b = px, w; do { g.font = `${kalin} ${b}px Onest, sans-serif`; w = ar ? hr.reduce((t, c) => t + g.measureText(c).width + (ar * b) / px, 0) - (ar * b) / px : g.measureText(s).width; b -= 1; } while (w > en && b > 16); b += 1; let k = x - w / 2; if (!ar) g.fillText(s, k, y); else for (const c of hr) { g.fillText(c, k, y); k += g.measureText(c).width + (ar * b) / px; } return w; };
-  const AK = '#F3ECE0', SOLUK = '#A29C95'; SOZ.poster.forEach((s, i) => yaz(s, 540, [b1, b2][i], bp, 300, AK));
-  yaz(sayi(o[0]), 540, ay, 158, 600, '#DEB26A', -5, 920); yaz('ADIM', 540, aa, 26, 500, SOLUK, 12);
-  [[210, sayi(o[1]), 'KİLOMETRE'], [540, sayi(o[2]), 'GÜN'], [870, tarihYaz(o[4]), 'VARIŞ']].forEach(([x, a, b]) => { yaz(a, x, ry, 42, 400, AK, 0, 300); yaz(b, x, ra, 19, 500, SOLUK, 5); }); g.fillStyle = '#4A443E'; for (const x of [375, 705]) g.fillRect(x, ry - 38, 1, 78);
+  const AK = '#F3ECE0', SOLUK = B.soluk; SOZ.poster.forEach((s, i) => yaz(s, 540, [b1, b2][i], bp, B.kal[0], AK));
+  yaz(sayi(o[0]), 540, ay, 158, B.kal[1], B.sayi, -5, 920); yaz('ADIM', 540, aa, 26, B.kal[3], SOLUK, 12);
+  [[210, sayi(o[1]), 'KİLOMETRE'], [540, sayi(o[2]), 'GÜN'], [870, tarihYaz(o[4]), 'VARIŞ']].forEach(([x, a, b]) => { yaz(a, x, ry, 42, B.kal[2], AK, 0, 300); yaz(b, x, ra, 19, B.kal[3], SOLUK, 5); }); g.fillStyle = '#4A443E'; for (const x of [375, 705]) g.fillRect(x, ry - 38, 1, 78);
   g.font = '600 48px Onest, sans-serif'; const e = 62, w = g.measureText('Kiloa').width, x0 = 540 - (e * 1.28 + w) / 2; if (simge) g.drawImage(simge, x0, iy, e, e); g.fillStyle = AK; g.fillText('Kiloa', x0 + e * 1.28, iy + e * 0.775);
-  return new Promise((ok) => { t.toBlob(ok, boy === 'duvar' ? 'image/jpeg' : 'image/png', 0.95); });
+  return new Promise((ok) => { t.toBlob(ok, uzanti(bicim, boy) === 'jpg' ? 'image/jpeg' : 'image/png', 0.95); });
 }
 /** Paylaşmadan önceki bakış: boy seçilir, sonra Instagram (kurulu değilse telefonun paylaşma penceresi) ya da kaydetme. Hiçbir şey kendiliğinden gitmez */
 export async function kartPaylas(o) {
-  const hazir = {}; let boy = 'hikaye', kapandi = false;
+  const hazir = {}; let boy = 'hikaye', bicim = 'altin', kapandi = false; const dugmeler = (ad, veri, l, sec) => `<div class="pst-boy" role="group" aria-label="${ad}">${l.map(([a, y]) => `<button type="button" data-${veri}="${a}" aria-pressed="${a === sec}">${y}</button>`).join('')}</div>`;
   const k = kat({ ad: 'Poster', baslik: '', sinif: 'kt pst', onKapat: () => { kapandi = true; for (const h of Object.values(hazir)) h.then((x) => x && URL.revokeObjectURL(x.u)).catch(() => {}); }, ic: `<div class="kt-gok" style="opacity:1"></div><div class="pst-on"><img alt="81 il posteri" hidden></div>
-    <div class="pst-boy" role="group" aria-label="Posterin boyu">${Object.entries(BOYLAR).map(([a, [y]]) => `<button type="button" data-boy="${a}" aria-pressed="${a === boy}">${y}</button>`).join('')}</div>
+    <div class="pst-sec">${dugmeler('Posterin görünümü', 'bicim', Object.entries(POSTERLER).map(([a, x]) => [a, x.ad]), bicim)}${dugmeler('Posterin boyu', 'boy', Object.entries(BOYLAR).map(([a, x]) => [a, x[0]]), boy)}</div>
     <div class="pst-alt"><button type="button" class="tt-dugme" data-gonder>${ikon('paylas')}<span>${SOZ.instagram}</span></button><button type="button" class="kt-paylas" data-kaydet>Kaydet</button></div>` });
-  const al = (b) => (hazir[b] ??= kartGorseli(o, b).then((x) => { if (!x) delete hazir[b]; return x ? { b: x, u: URL.createObjectURL(x) } : null; })), im = k.el.querySelector('.pst-on img');
-  const goster = async () => { const b = boy, x = await al(b).catch(() => null); if (kapandi || b !== boy || !x) return; im.src = x.u; im.hidden = false; im.style.aspectRatio = `${BOYLAR[b][1]} / ${BOYLAR[b][2]}`; };
+  const al = () => { const c = `${bicim}-${boy}`; return hazir[c] ??= kartGorseli(o, boy, undefined, bicim).then((x) => { if (!x) delete hazir[c]; return x ? { c, b: x, u: URL.createObjectURL(x) } : null; }); }, im = k.el.querySelector('.pst-on img');
+  const goster = async () => { const b = boy, x = await al().catch(() => null); if (kapandi || !x || x.c !== `${bicim}-${boy}`) return; im.src = x.u; im.hidden = false; im.style.aspectRatio = `${BOYLAR[b][1]} / ${BOYLAR[b][2]}`; };
   let mesgul = false;
   k.el.addEventListener('click', async (e) => {
-    const b = e.target.closest('[data-boy]'); if (b) { boy = b.dataset.boy; k.el.querySelectorAll('[data-boy]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); goster(); return; }
+    const b = e.target.closest('[data-boy], [data-bicim]'); if (b) { boy = b.dataset.boy || boy; bicim = b.dataset.bicim || bicim; for (const x of b.parentNode.children) x.setAttribute('aria-pressed', String(x === b)); goster(); return; }
     const gonder = !!e.target.closest('[data-gonder]'); if ((!gonder && !e.target.closest('[data-kaydet]')) || mesgul) return; mesgul = true;
-    try { const [m, x] = await Promise.all([import('./paylas.js'), al(boy).catch(() => null)]), ad = `kiloa-81-il-${boy}.${boy === 'duvar' ? 'jpg' : 'png'}`; await (gonder ? m.gorselPaylas(x?.b, ad, '81 il', 'instagram') : m.gorselKaydet(x?.b, ad)); } finally { mesgul = false; }
+    try { const [m, x] = await Promise.all([import('./paylas.js'), al().catch(() => null)]), ad = `kiloa-81-il-${boy}.${uzanti(bicim, boy)}`; await (gonder ? m.gorselPaylas(x?.b, ad, '81 il', 'instagram') : m.gorselKaydet(x?.b, ad)); } finally { mesgul = false; }
   });
   goster(); return k;
 }
