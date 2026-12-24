@@ -121,6 +121,9 @@ test('dağlar: her biri kendi ilinde, resmi yerinde ve önbellekte; il adı ve r
   const t = orta(2.7, 'toros'); assert.ok(t.w > 380 && t.w < 520, `Toroslar ${t.w}`);
   const q = durum({ '2026-12-10': 1369 }); Z.basla(q, 35, '2026-12-10'); const yol = Z.turDurumu(q, '2026-12-10').yol;
   for (const u of [1.6, 2.2, 2.7, 3.3]) { const l = []; const { ust } = H.haritaSvg({ bolum: true, pencere: [-300, -300, 4200, 2200], en: 4200 / u, yol, km: 1, gorunen: [-300, -300, 4200, 2200], yerlesim: l }); for (const ad of ['erciyes', 'agri', 'suphan', 'uludag', 'toros', 'kackar', 'hasan']) assert.ok(ust.includes(`img/dag/${ad}.webp`), `${u}: ${ad} yok`); assert.ok((ust.match(/class="tt-dag"/g) || []).length >= yakin.length - 3, `${u}`);
-    const orten = l.filter((a) => a.diger && D.dagaDeger(D.gorunenDaglar(u), [a.x - a.r * u, a.y - a.r * u, a.r * 2 * u, a.r * 2 * u])).map((a) => a.ad); assert.ok(orten.length <= 2 && !orten.some((a) => /Kayseri|Bursa|Mersin|Iğdır|Niğde/.test(a)), `${u}: ${orten}`); }
+    const orten = l.filter((a) => a.diger && D.dagaDeger(D.gorunenDaglar(u), [a.x - a.r * u, a.y - a.r * u, a.r * 2 * u, a.r * 2 * u])).map((a) => a.ad); assert.ok(orten.length <= 2 && !orten.some((a) => /Kayseri|Bursa|Mersin|Iğdır|Niğde/.test(a)), `${u}: ${orten}`);
+    const g = (ad) => D.gorunenDaglar(u).find((x) => x.ad === ad), il = (p) => l.find((x) => x.k === p); // Uludağ Bursa'nın altında, Ağrı Dağı kıyıdan taşmaz, Niğde Toroslar'ın kuzeyinde ve adı dağa değmez
+    assert.ok(g('agri').X + g('agri').w <= 3512, `${u}: Ağrı`); if (il(16)?.diger) assert.ok(il(16).y < g('uludag').Y + g('uludag').h * 0.2, `${u}: Bursa`);
+    const n = il(51); assert.ok(n && n.y < g('toros').y - (n.x - g('toros').x) * 0.7 && !D.dagaDeger([g('toros')], [n.x - (u < 3 ? 14 : 6) * u, n.y, (u < 3 ? 28 : 12) * u, (n.r + (u < 3 ? 12 : 0)) * u]), `${u}: Niğde`); }
   const s = H.haritaSvg({ pencere: H.butunTurkiye, en: 412, adlar: '', kal: 4, etiket: 'x' }); assert.equal((s.match(/class="tt-dag"/g) || []).length, uzak.length); assert.equal((H.haritaSvg({ pencere: H.butunTurkiye, en: 412, adlar: '', sus: false }).match(/class="tt-(dag|gol)["\s]/g) || []).length, 0);
 });

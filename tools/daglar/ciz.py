@@ -45,8 +45,8 @@ def erciyes(x, y):
     return z
 def agri(x, y):
     y = y * 1.5
-    z = koni(x, y, -.26, 0, .98, 1.16, 1.42, .26, 9, .9, .05); z = np.maximum(z, koni(x, y, -.16, .03, .55, 1.02, 1.0, .25, 7, .2, .05))
-    return np.maximum(z, koni(x, y, .74, .14, .46, .66, 1.28, .10, 9, 0))
+    z = koni(x, y, -.22, 0, .90, 1.16, 1.42, .26, 9, .9, .05); z = np.maximum(z, koni(x, y, -.16, .03, .55, 1.02, 1.0, .25, 7, .2, .05))
+    return np.maximum(z, koni(x, y, .56, .20, .42, .64, 1.28, .10, 9, 0))
 def suphan(x, y):
     y = y * 1.45
     z = koni(x, y, 0, 0, 1.0, .74, 1.3, .24, 9, .3, .24); z = np.maximum(z, koni(x, y, .17, -.02, .40, .84, .9, .2, 7, 1, .12)); z = np.maximum(z, koni(x, y, -.25, .02, .32, .76, .9, .2, 7, 2, .1))
