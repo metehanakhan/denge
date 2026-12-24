@@ -59,8 +59,9 @@ test('izdüşüm: uygulamanın formülü Blender kamerasıyla aynı (kontrol de�
       const a = izdus(kam, [0, 1, 2].map((i) => el[i] + el[3 + i]), +kare);
       const bb = izdus(kam, [0, 1, 2].map((i) => el[i] + el[6 + i]), +kare);
       assert.ok(Math.abs(c.x - cx) < 2e-3 && Math.abs(c.y - cy) < 2e-3, `${kare}/${b} merkez`);
-      assert.ok(Math.abs(a.x - c.x - ax) < 2e-3 && Math.abs(a.y - c.y - ay) < 2e-3, `${kare}/${b} e1`);
-      assert.ok(Math.abs(bb.x - c.x - bx) < 2e-3 && Math.abs(bb.y - c.y - by) < 2e-3, `${kare}/${b} e2`);
+      // Eksenin yönü serbest (tools/giyim/doner.py hizala); uçlar aynı doğruların ucunda
+      const uclar = [a, bb].flatMap((q) => [1, -1].map((i) => [i * (q.x - c.x), i * (q.y - c.y)]));
+      for (const [ad, x, y] of [['e1', ax, ay], ['e2', bx, by]]) assert.ok(uclar.some(([p, q]) => Math.abs(p - x) < 2e-3 && Math.abs(q - y) < 2e-3), `${kare}/${b} ${ad}`);
       sayac++;
     }
   }
