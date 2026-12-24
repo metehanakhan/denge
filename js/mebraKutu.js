@@ -219,7 +219,7 @@ export function wGunOgun(w, x) {
 export const besinFoto = (id) => foto(bul(id), 'orta');
 /** Uygulama bilgisinin kartı: ekrana giden yol, altında adım adım nasıl yapılır (js/mebraUygulama.js). */
 export function wUyg(w) {
-  const yol = w.yol || []; const adim = String(w.nasil || '').split(/(?<=[.;])\s+(?=[A-ZÇĞİÖŞÜ“])/).map((x) => x.replace(/;$/, '.').trim()).filter(Boolean); if (!yol.length && !adim.length) return null;
+  const yol = w.yol || []; const adim = String(w.nasil || '').replace(/([.;])\s+(?=[A-ZÇĞİÖŞÜ“])/g, '$1\u0000').split('\u0000').map((x) => x.replace(/;$/, '.').trim()).filter(Boolean); if (!yol.length && !adim.length) return null;
   const k = el('div', 'mb-w mbk mbk-uyg'); k.append(el('b', 'mbk-baslik', w.ad));
   if (yol.length) { const o = el('ol', 'mbk-yol'); o.setAttribute('aria-label', 'Ekrana giden yol'); yol.forEach((x) => o.append(el('li', '', x))); k.append(o); }
   if (adim.length) { const o = el(adim.length > 1 ? 'ol' : 'p', 'mbk-adimlar'); if (adim.length > 1) adim.forEach((x) => o.append(el('li', '', x))); else o.textContent = adim[0]; k.append(o); }
