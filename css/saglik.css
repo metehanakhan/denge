@@ -65,7 +65,7 @@
 .sp-alev, .ol.as-alev { --c: #F07A12; --c1: #FFB25E; } .sp-kat, .ol.as-kat { --c: #D98A00; --c1: #FFD36E; } .sp-kondisyon, .ol.as-kondisyon { --c: #56B82A; --c1: #B6EE7E; } .sp-yag, .ol.as-yag { --c: #EE8A1C; --c1: #FFC46B; }
 .sp-tansiyon { --c: #7B55F0; --c1: #C9A8FF; } .sp-tahlil { --c: #1FA593; --c1: #6FE3D0; } .sp-form { --c: #20A866; --c1: #6EEAA8; }
 :root .sayfa.as:is(.ol, .uy) { --k1: var(--c1); --k2: var(--c); }
-.sp-kutu { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 116px; padding: 14px 16px; border: 0; border-radius: var(--r-3); background: linear-gradient(180deg, color-mix(in srgb, var(--c) 46%, #141A2C), color-mix(in srgb, var(--c) 16%, #141A2C)); color: #F2F4F8; font: inherit; text-align: left; }
+.sp-kutu { position: relative; display: flex; flex-direction: column; align-items: stretch; min-width: 0; min-height: 116px; padding: 14px 16px; border: 0; border-radius: var(--r-3); background: linear-gradient(180deg, color-mix(in srgb, var(--c) 46%, #141A2C), color-mix(in srgb, var(--c) 16%, #141A2C)); color: #F2F4F8; font: inherit; text-align: left; }
 :root[data-tema="acik"] .sp-kutu { --sk-murekkep: #FFFFFF; background: linear-gradient(180deg, color-mix(in srgb, var(--c) 26%, #FFFFFF), color-mix(in srgb, var(--c) 9%, #FFFFFF)); color: #14201B; }
 button.sp-kutu:active { transform: scale(.98); }
 .sp-kutu.genis { grid-column: 1 / -1; }
