@@ -21,6 +21,7 @@ import { planVar, gunlukIlerleme, yogunDurumu, yogunKapat } from '../plan.js'; /
 
 import { HATIRLATMALAR, OGRENME, ayarlar as hatirlatmaAyarlari, etkinAyarlar, ogrenilenSaatler, elleMi, saatKaydi, ogrenmeyeDon, planla, bildirimDestegi, webBildirimVar, bildirimAcildi } from '../bildirim.js';
 import { hcDestek, hcBagli } from '../saglikbag.js';
+import { serit as hesapSeridi, hesapAc as hesabimAc, uyeMi } from '../uyelikEkran.js';
 import { SURUM, DEPO, depoAyarli, yerel, eklenti, platform, iphoneWeb, sonSurum, surumKarsilastir } from '../surum.js';
 export { SURUM };
 
@@ -128,6 +129,7 @@ export function render(kok) {
           <div class="dp-alt"><span>${simgeKutusu('alev', 24)}Günlük hedef <b>${sayi(pl.hedef)} kcal</b></span><span>Başlangıç ${ondalikSabit(bas)} kg</span></div>
         </div>`}
     </section>
+  ${hesapSeridi()}
   <div class="izgara iki daha-izgara">
     <div class="yigin ds-yigin">
       ${(() => {
@@ -216,7 +218,8 @@ export function render(kok) {
     const el = e.target.closest('[data-e]');
     if (el) {
       const x = el.dataset.e;
-      if (x === 'profil') profilAc();
+      if (x === 'uyelik') hesabimAc();
+      else if (x === 'profil') profilAc();
       else if (x === 'hesap') hesapAc();
       else if (x === 'su') suAyarAc();
       else if (x === 'kartlar') kartlarAc();
@@ -253,7 +256,7 @@ export function render(kok) {
       else if (x === 'adim') import('../adimEkran.js').then((m) => m.adimDetayAc());
       else if (x === 'tercih') tercihAc();
       else if (x === 'sil') {
-        if (await onayla('Tüm öğünler, tartılar, ölçüler, fotoğraflar ve ayarlar kalıcı olarak silinecek. Önce yedek almanı öneririz.', { baslik: 'Tüm veriler silinsin mi?', evet: 'Devam' })
+        if (await onayla(uyeMi() ? 'Bu telefondaki öğünler, tartılar, ölçüler, fotoğraflar ve ayarlar silinir, hesabından çıkılır. Hesabındaki kayıtlar durur; onları da silmek istersen önce Hesabım ekranından hesabını sil.' : 'Tüm öğünler, tartılar, ölçüler, fotoğraflar ve ayarlar kalıcı olarak silinecek. Önce yedek almanı öneririz.', { baslik: 'Tüm veriler silinsin mi?', evet: 'Devam' })
           && await onayla('Bu işlem geri alınamaz.', { baslik: 'Son onay', evet: 'Kalıcı olarak sil', tehlike: true })) { await tumVerileriSil(); location.hash = '#/bugun'; }
       }
       return;

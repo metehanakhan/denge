@@ -103,10 +103,11 @@ export const BOS = () => ({ no: null, son: 0, k: {}, kirli: {} });
 
 /**
  * Bir tam eşitleme. cagir({ p_degisen, p_son }) sunucuyu çağırır; depo.oku()/yaz(t) tabanı saklar; store js/store.js.
- * Döner: { gelen, giden } ya da { durdu: 'demo' | 'surum' }. Ağ hatası yukarı fırlar, kayıtlar olduğu gibi kalır.
+ * Döner: { gelen, giden, gelenGun } (gelenGun: ilk alışta hesapta bulunan gün sayısı) ya da { durdu: 'demo' | 'surum' }. Ağ hatası yukarı fırlar, kayıtlar olduğu gibi kalır.
  */
 export async function esitle({ cagir, depo, store, veriSurumu, simdi = Date.now }) {
   let gelenSay = 0, gidenSay = 0;
+  const hesapGun = new Set();
   for (let tur = 0; tur < 60; tur++) {
     const s = store.get();
     if (s.demo) return { durdu: 'demo' };
@@ -146,9 +147,10 @@ export async function esitle({ cagir, depo, store, veriSurumu, simdi = Date.now 
       if (T.son !== c.son) await depo.yaz({ ...T, son: c.son });
       if (T.ilk) { await depo.yaz({ ...T, ilk: false, son: c.son }); continue; }
       if (degisen.length) throw new Error('eşitleme ilerlemedi');
-      return { gelen: gelenSay, giden: gidenSay };
+      return { gelen: gelenSay, giden: gidenSay, gelenGun: hesapGun.size };
     }
     gidenSay += c.yazilan.length;
+    if (T.ilk) for (const x of c.gelen) if (x.t === 'gun' && !x.d) hesapGun.add(x.a);
     const uygula = (d) => {
       const simdiki = kayitlara(d);
       let kilo = false;
@@ -166,7 +168,7 @@ export async function esitle({ cagir, depo, store, veriSurumu, simdi = Date.now 
     if (c.gelen.length) store.guncelle(uygula); else store.sessiz(uygula);
     const ilk = !!T.ilk && c.kaldi;
     await depo.yaz({ no, son: c.son, k, kirli, ...(ilk ? { ilk, yedekten } : {}) });
-    if (!T.ilk && !c.kaldi && !c.gelen.length && c.yazilan.length === fark.length) return { gelen: gelenSay, giden: gidenSay };
+    if (!T.ilk && !c.kaldi && !c.gelen.length && c.yazilan.length === fark.length) return { gelen: gelenSay, giden: gidenSay, gelenGun: hesapGun.size };
   }
   throw new Error('eşitleme bitmedi');
 }

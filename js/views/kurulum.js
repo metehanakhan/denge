@@ -12,6 +12,9 @@ import { cetvel, cetvelBagla } from '../cetvel.js';
 import { hizKartVerisi, hizKartlari, hizAciklama, hizYoluCiz, hizSecildi, hizGecerli } from '../hizKart.js';
 import { SURUM } from '../surum.js';
 import { bolmeli } from '../bolme.js';
+import { oturum } from '../uyelik.js';
+import { uyelikAcik, uyelikIslemi, karsilamaDurumu, DUZEN } from '../uyelikEkran.js';
+import { karsilamaCiz } from '../uyelikCizim.js';
 import { gunCubuklari, karsilamaGorseli, mezuraHalka, mezuraSimge, planYolu } from '../karsilama.js';
 import { kurulumOgrenmeYazisi } from '../program.js';
 
@@ -363,13 +366,17 @@ export function render(kok) {
   const t = taslak;
   adim = saglikKapisi(adim, t);
   clearTimeout(zaman);
+  // Üye karşılamayı yeniden görmez; Google adını verdiyse ad sorusu dolu gelir (kendi değiştirebilir)
+  if (oturum() && EKRANLAR[adim] === 'hosgeldin') { adim++; yon = 1; }
+  if (oturum()?.ilkAd && !t.ad && !t.adVerildi) { t.ad = oturum().ilkAd.slice(0, 30); t.adVerildi = true; }
   if (atlanir(EKRANLAR[adim], t)) adim++; // taslaktan hız ekranında dönüldüyse (Sıra 0)
   // Alt düğmeler canlandırılan gövdenin dışında, akışın en altında (dönüşüm sabit konumu bozmasın)
   const donus = donuldu ? '<div class="k-donus" role="status"><span>Kaldığın yerden sürüyoruz</span><button class="metin-dugme" data-bastan>Baştan başla</button></div>' : '';
   const g = donus + govde(t);
   const i = g.indexOf('<div class="k-alt-dugmeler">');
   const [ic, alt] = i >= 0 ? [g.slice(0, i), g.slice(i)] : [g, ''];
-  kok.innerHTML = `<div class="kurulum k-${EKRANLAR[adim]} ${azHareket() ? '' : yon > 0 ? 'k-gir-sag' : 'k-gir-sol'}">${EKRANLAR[adim] === 'hosgeldin' ? karsilamaGorseli() : ''}${ust(adim, t)}<div class="k-govde">${ic}</div>${alt}</div>`;
+  if (EKRANLAR[adim] === 'hosgeldin' && uyelikAcik()) kok.innerHTML = karsilamaCiz(karsilamaDurumu(), DUZEN) + '<button data-yedek hidden></button><input type="file" accept="application/json,.json" data-yedek-dosya hidden>';
+  else kok.innerHTML = `<div class="kurulum k-${EKRANLAR[adim]} ${azHareket() ? '' : yon > 0 ? 'k-gir-sag' : 'k-gir-sol'}">${EKRANLAR[adim] === 'hosgeldin' ? karsilamaGorseli() : ''}${ust(adim, t)}<div class="k-govde">${ic}</div>${alt}</div>`;
   cetvelBagla(kok, (id, v) => {
     if (id === 'k-yas') t.yas = v;
     if (id === 'k-boy') t.boy = v;
@@ -426,6 +433,9 @@ export function render(kok) {
 
   kok.onclick = (e) => {
     const k = (sec_) => e.target.closest(sec_);
+    const uy = k('[data-uy]')?.dataset.uy;
+    if (uy === 'hesapsiz') { ilerle(); return; }
+    if (uy) { uyelikIslemi(uy); return; }
     if (k('[data-geri]')) { kurulumGeri(kok); return; }
     if (k('[data-bastan]')) { try { localStorage.removeItem(TASLAK); } catch { /* yok */ } taslak = null; adim = 0; yon = -1; donuldu = false; render(kok); window.scrollTo(0, 0); return; }
     if (k('[data-atla]')) { t.ad = ''; ilerle(); return; }
@@ -479,7 +489,7 @@ export function render(kok) {
 
 // Bir önceki soru. Telefonun geri tuşu da bunu çağırır (js/app.js). Döner: gidildi mi (karşılamada gidilecek yer yok).
 export function kurulumGeri(kok) {
-  if (!taslak || adim <= 0) return false;
+  if (!taslak || adim <= (oturum() ? 1 : 0)) return false; // üyenin döneceği karşılama yok
   if (EKRANLAR[adim] === 'hesap') return true; // hesaplama anı kendiliğinden geçer
   const t = taslak;
   donuldu = false;
@@ -541,7 +551,7 @@ function topla(kok) {
 function bitir() {
   const t = taslak;
   document.querySelector('.hikaye:not(.kapaniyor) .hk-kapat')?.click();
-  const { saglikSoruldu, secildi: _secildi, ...profil } = t;
+  const { saglikSoruldu, secildi: _secildi, adVerildi, ...profil } = t;
   store.guncelle((s) => {
     s.profil = { ...s.profil, ...profil, kurulum: true };
     s.profil.baslangicKilo = t.kilo;

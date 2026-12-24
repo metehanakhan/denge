@@ -3,7 +3,9 @@
 // dört renkli "G" değişmez, beyaz zeminde durur, yazı uygulamaya girildiğini söyler.
 import { esc, ikon, sayi, ondalik } from './ui.js';
 import { simgeKutusu } from './simgeler.js';
-import { karsilamaGorseli } from './karsilama.js';
+import { karsilamaGorseli, mezuraHalka } from './karsilama.js';
+import { SORUMLU, YEDEK_GUN } from './uyelikAyar.js';
+export { SORUMLU, YEDEK_GUN };
 
 const G = '<svg class="uy-g" viewBox="0 0 256 262" aria-hidden="true"><path fill="#4285f4" d="M255.878 133.451c0-10.734-.871-18.567-2.756-26.69H130.55v48.448h71.947c-1.45 12.04-9.283 30.172-26.69 42.356l-.244 1.622l38.755 30.023l2.685.268c24.659-22.774 38.875-56.282 38.875-96.027"/><path fill="#34a853" d="M130.55 261.1c35.248 0 64.839-11.605 86.453-31.622l-41.196-31.913c-11.024 7.688-25.82 13.055-45.257 13.055c-34.523 0-63.824-22.773-74.269-54.25l-1.531.13l-40.298 31.187l-.527 1.465C35.393 231.798 79.49 261.1 130.55 261.1"/><path fill="#fbbc05" d="M56.281 156.37c-2.756-8.123-4.351-16.827-4.351-25.82c0-8.994 1.595-17.697 4.206-25.82l-.073-1.73L15.26 71.312l-1.335.635C5.077 89.644 0 109.517 0 130.55s5.077 40.905 13.925 58.602z"/><path fill="#eb4335" d="M130.55 50.479c24.514 0 41.05 10.589 50.479 19.438l36.844-35.974C195.245 12.91 165.798 0 130.55 0C79.49 0 35.393 29.301 13.925 71.947l42.211 32.783c10.59-31.477 39.891-54.251 74.414-54.251"/></svg>';
 export const googleDugme = (yazi = 'Google ile kayıt ol') => `<button type="button" class="uy-google" data-uy="google">${G}<span>${yazi}</span></button>`;
@@ -24,13 +26,13 @@ const ust = '<div class="k-ust"><button class="k-geri" data-uy="geri" aria-label
 
 // Açık onay: neyin gideceği, neyin telefonda kalacağı; kutu boş gelir, işaretlemeden saklama başlamaz
 export const GIDEN = [['kilo', 'Kilon, ölçülerin ve hedefin'], ['ogun', 'Öğünlerin ve suyun'], ['spor', 'Sporun, adımın ve uykun'], ['kalp', 'Sağlık sorularının cevapları']];
-export const onayCiz = ({ onayli = false } = {}) => `<div class="kurulum uy-onay">${ust}<div class="k-govde">
+export const onayCiz = ({ onayli = false, geri = true, mesgul = false, durum = null } = {}) => `<div class="kurulum uy-onay">${geri ? ust : '<div class="k-ust k-ust-bos"></div>'}<div class="k-govde">
     <p class="k-ustyazi">Bir onayın gerek</p><h1 class="k-soru">Kayıtların hesabında saklansın mı?</h1>
     <p class="k-neden">Telefonun değişse de kaldığın yerden sürersin.</p>
     <div class="uy-liste">${GIDEN.map(([s, m]) => `<div>${simgeKutusu(s, 34)}<span>${m}</span></div>`).join('')}</div>
     <p class="uy-kalan">${ikon('kilit', 'k')}<span>Fotoğrafların telefonundan çıkmaz. Yönetici ekranında yalnız adın, e-postan ve cinsiyetin görünür. Kiloa 18 yaş ve üstü içindir.</span></p>
-    <label class="uy-riza"><input type="checkbox" data-uy-riza${onayli ? ' checked' : ''}><i aria-hidden="true">${TIK}</i><span>Sağlık bilgilerimin Avrupa’daki sunucuda, hesabımda saklanmasına onay veriyorum. <button type="button" class="metin-dugme" data-uy="aydinlatma">Aydınlatma metni</button></span></label>
-  </div><div class="k-alt-dugmeler"><button class="dugme tam" data-uy="onayla"${onayli ? '' : ' disabled'}>Onayla ve devam et</button><button class="metin-dugme" data-uy="telefonda">Şimdilik telefonumda kalsın</button></div></div>`;
+    <label class="uy-riza"><input type="checkbox" data-uy-riza${onayli ? ' checked' : ''}><i aria-hidden="true">${TIK}</i><span>Sağlık bilgilerimin Avrupa’daki sunucuda, hesabımda saklanmasına onay veriyorum. <button type="button" class="metin-dugme" data-uy="aydinlatma">Aydınlatma metni</button></span></label>${durum ? hataYaz(durum) : ''}
+  </div><div class="k-alt-dugmeler"><button class="dugme tam" data-uy="onayla"${onayli && !mesgul ? '' : ' disabled'}>${mesgul ? 'Bir saniye…' : 'Onayla ve devam et'}</button><button class="metin-dugme" data-uy="telefonda">Şimdilik telefonumda kalsın</button></div></div>`;
 
 // Üyelik kartı: isim kartının kardeşi, üst kenarı mezura. beden: { cinsiyet, boy, kilo, hedef } plan soruları bitince dolar, tartıldıkça
 // güncellenir (kaynak telefondaki profil; yönetici ekranına hiç gitmez). Kayıt modunda (hamilelik) hedef yoktur.
@@ -52,7 +54,10 @@ export const HAZIR = {
   eklendi: ['Kayıtların hesabında', 'Hiçbir şeyi yeniden sormuyoruz. Kartın da doldu.', 'Devam et'],
   telefonda: ['Kaydın tamam', 'Kayıtların yalnız bu telefonda duracak. Fikrini değiştirirsen Hesabım ekranından açarsın.', 'Planımı hazırlayalım'],
 };
-const gelenler = (l) => `<div class="uy-gelen">${l.map(([n, m]) => `<div><b>${sayi(n)}</b><span>${m}</span></div>`).join('')}</div>`;
+/** Hesaptaki kayıtlar inerken; hata: UY_HATA adı */
+export const bekleCiz = ({ baslik = 'Kayıtların geliyor', hata = null } = {}) => `<div class="kurulum uy-bekle"><div class="k-ust k-ust-bos"></div><div class="k-govde"><div class="k-hesap"><div class="kh">${mezuraHalka()}<h1 class="k-soru">${hata ? 'Kayıtların bekliyor' : baslik}</h1></div>${hata ? hataYaz(hata) : ''}</div></div>
+  <div class="k-alt-dugmeler">${hata ? `<button class="dugme tam" data-uy="tekrar">Yeniden dene</button><button class="metin-dugme" data-uy="sonra">Şimdi değil</button>` : '<span class="k-alt-bag"></span>'}</div></div>`;
+const gelenler = (l) => `<div class="uy-gelen" style="--n:${l.length}">${l.map(([n, m]) => `<div><b>${sayi(n)}</b><span>${m}</span></div>`).join('')}</div>`;
 export const hazirCiz = (u, hal = 'yeni', gelen = null) => `<div class="kurulum uy-hazir"><div class="k-ust k-ust-bos"></div><div class="k-govde">
     <h1 class="k-soru karsilama">${HAZIR[hal][0]}</h1><p class="k-neden">${HAZIR[hal][1]}</p>
     <div class="uy-sahne">${kart(u)}</div>${gelen ? gelenler(gelen) : ''}
@@ -81,7 +86,7 @@ export const baskasininCiz = () => `<div class="kurulum uy-hazir uy-baska"><div 
   </div><div class="k-alt-dugmeler"><button class="dugme tam" data-uy="basla">Kendi hesabımla devam et</button><button type="button" class="metin-dugme" data-uy="oteki">Öteki hesapla gir</button></div></div>`;
 
 // Araçlar'daki giriş: hesapsızda davet, üyede durum
-export const hesapSeridi = (u = null, saklama = true) => `<button type="button" class="uy-serit" data-e="hesap"><img src="./icons/icon.svg" alt="" width="40" height="40"><span><b>${u ? 'Hesabım' : 'Kayıtların yalnız bu telefonda'}</b><span>${u ? (saklama ? 'Kayıtların güncel' : 'Kayıtların yalnız bu telefonda') : 'Hesap aç, kaybolmasınlar'}</span></span>${ikon('sag', 'k')}</button>`;
+export const hesapSeridi = (u = null, saklama = true, durum = 'Kayıtların güncel') => `<button type="button" class="uy-serit" data-e="uyelik"><img src="./icons/icon.svg" alt="" width="40" height="40"><span><b>${u ? 'Hesabım' : 'Kayıtların yalnız bu telefonda'}</b><span>${u ? (saklama ? durum : 'Kayıtların yalnız bu telefonda') : 'Hesap aç, kaybolmasınlar'}</span></span>${ikon('sag', 'k')}</button>`;
 
 // Hesapsız kullananın sonradan kaydolması (Araçlar'dan açılan sayfanın içi)
 export const hesapAcCiz = ({ gun = 0 } = {}) => `<div class="yigin uy-hesapac"><div class="uy-telefonda">${simgeKutusu('telefon', 52)}<span><b>${gun ? `${sayi(gun)} günlük kaydın` : 'Kayıtların'} yalnız bu telefonda</b><span>Telefon kaybolursa ya da uygulama silinirse gider.</span></span></div>
@@ -98,6 +103,7 @@ export const UY_HATA = {
   kod: 'Bu kod tutmadı. Son gelen e-postadaki kodu yaz.', bitti: 'Bu kodun süresi doldu. Yeni kod iste.', cok: 'Çok sık denedin. Biraz bekleyip yeniden dene.',
   ag: 'İnternete ulaşılamadı. Bağlantını kontrol edip yeniden dene.', adres: 'Bu adres eksik görünüyor. Örnek: ad@gmail.com',
   giris: 'E-posta ya da şifre tutmadı. Google ile kaydolduysan Google düğmesini kullan.', kisa: `Şifren en az ${SIFRE_EN_AZ} karakter olsun.`, kolay: 'Bu şifre çok kolay bulunur. Başka bir şey seç.', baska: 'Şu an olmadı. Biraz sonra yeniden dene.',
+  baglanti: 'Bu bağlantı kullanılmış ya da süresi dolmuş. Adresini yaz, yenisini yollayalım.', eski: 'Hesabındaki kayıtlar daha yeni bir Kiloa sürümünden. Önce bu telefondaki uygulamayı güncelle.', google: 'Google girişi tamamlanmadı. Yeniden dene ya da e-postanla kaydol.',
 };
 export const sureYaz = (sn) => `${Math.floor(sn / 60)}:${String(sn % 60).padStart(2, '0')}`;
 const hataYaz = (d) => `<p class="uy-hata" role="alert"${d ? '' : ' hidden'}>${d ? `${ikon('bilgi', 'k')}<span>${UY_HATA[d]}</span>` : ''}</p>`;
@@ -134,10 +140,8 @@ export const yenilendiCiz = ({ baglanti: b = false } = {}) => `<div class="kurul
 // ---------- Aydınlatma metni ----------
 // Başlıklar: Aydınlatma Yükümlülüğü Tebliği md. 4 (kimlik, amaç, aktarım, yöntem ve hukuki sebep, haklar). Açık rıza ayrı ekranda
 // alınır (md. 5/1-f). Hukuki son kontrol uygulama sahibine aittir. Metin değişirse js/uyelik.js ONAY_METNI de değişir.
-export const SORUMLU = { ad: null, eposta: null }; // yalnız uygulama sahibi doldurur; ikisi boşken üyelik açılmaz (js/uyelik.js)
 const bos = (v, ad) => (v ? esc(v) : `<mark class="uy-bos">${ad}</mark>`);
 const maddeler = (l) => `<div class="uy-liste">${l.map(([s, b, a]) => `<div>${simgeKutusu(s, 34)}<span><b>${b}</b>${a ? `<small>${a}</small>` : ''}</span></div>`).join('')}</div>`;
-export const YEDEK_GUN = 7; // gece yedeğinin ömrü; yedek işi ve sunucu/supabase/uyelik.sql silinen tablosu buna uyar
 export const AYDINLATMA = (k = SORUMLU) => [
   ['Bilgilerinden kim sorumlu?', `<p>Kiloa’yı <b>${bos(k.ad, 'ad soyad ya da unvan')}</b> geliştirir ve yürütür. Yasadaki adıyla veri sorumlusu odur.</p><p>Soruların için: <b>${bos(k.eposta, 'iletişim e-postası')}</b></p>`],
   ['Neleri saklıyoruz?', `${maddeler([['profil', 'Hesabın', 'Adın, e-posta adresin, kaydolduğun ve son kullandığın gün'], ['kilo', 'Bedenin', 'Kilon, ölçülerin, boyun, yaşın, cinsiyetin, hedefin'], ['ogun', 'Günlerin', 'Öğünlerin, suyun, sporun, adımın ve uykun'], ['kalp', 'Sağlığın', 'Sağlık sorularına verdiğin cevaplar, tansiyon ve nabız kayıtların']])}
@@ -156,12 +160,15 @@ export const aydinlatmaCiz = (k = SORUMLU, tarih = 'Aralık 2026') => `<article 
   <footer>Kişisel verilerin korunması aydınlatma metni, ${tarih}</footer></article>`;
 
 // Hesabım (Araçlar'dan açılan sayfanın içi)
-export const hesabimCiz = ({ u, saklama, son }) => `<div class="yigin uy-hesabim">${kart(u)}
-  <div class="uy-durum${saklama ? '' : ' kapali'}"><i>${saklama ? TIK : ikon('kilit', 'k')}</i><span><b>${saklama ? 'Kayıtların güncel' : 'Yalnız telefonunda'}</b><span>${saklama ? son : 'Hesabına kayıt gitmiyor'}</span></span></div>
+// durum: 'guncel' | 'bekliyor' (gidemedi, telefonda bekliyor) | 'dolu' | 'eski'
+export const ESIT = { guncel: 'Kayıtların güncel', bekliyor: 'Gönderilmeyi bekliyor', dolu: 'Hesabında yer kalmadı', eski: 'Uygulamayı güncelle' };
+export const hesabimCiz = ({ u, saklama, son, durum = 'guncel', yonetici = false }) => `<div class="yigin uy-hesabim">${kart(u)}
+  <div class="uy-durum${saklama && durum === 'guncel' ? '' : ' kapali'}"><i>${saklama ? (durum === 'guncel' ? TIK : ikon('yenile', 'k')) : ikon('kilit', 'k')}</i><span><b>${saklama ? ESIT[durum] : 'Yalnız telefonunda'}</b><span>${saklama ? son : 'Hesabına kayıt gitmiyor'}</span></span></div>
   <div class="kart ds-kart"><div class="liste">
     <label class="liste-ogesi ds-satir ds-anahtar">${simgeKutusu('yedekOnay', 36)}<span class="esnek"><b>Hesabımda sakla</b><span>${saklama ? 'Kapatırsan sunucudaki kopya silinir' : 'Açınca kayıtların hesabına da yazılır'}</span></span><span class="anahtar-dugme"><input type="checkbox" data-uy-sakla${saklama ? ' checked' : ''}><span></span></span></label>
     <button class="liste-ogesi ds-satir" data-uy="indir">${simgeKutusu('depo', 36)}<span class="esnek"><b>Verilerimi indir</b></span>${ikon('sag', 'k')}</button>
-    <button class="liste-ogesi ds-satir" data-uy="aydinlatma">${simgeKutusu('gizlilik', 36)}<span class="esnek"><b>Gizlilik ve onayım</b></span>${ikon('sag', 'k')}</button>
+    <button class="liste-ogesi ds-satir" data-uy="aydinlatma">${simgeKutusu('gizlilik', 36)}<span class="esnek"><b>Gizlilik ve onayım</b></span>${ikon('sag', 'k')}</button>${yonetici ? `
+    <button class="liste-ogesi ds-satir" data-uy="yonetici">${simgeKutusu('ortak', 36)}<span class="esnek"><b>Yönetici</b><span>Kimler kaydolmuş</span></span>${ikon('sag', 'k')}</button>` : ''}
   </div></div>
   <button class="dugme ikincil-d tam" data-uy="cik">Çıkış yap</button>
   <button class="metin-dugme uy-sil" data-uy="sil">Hesabımı sil</button></div>`;
@@ -169,7 +176,7 @@ export const hesabimCiz = ({ u, saklama, son }) => `<div class="yigin uy-hesabim
 // Çıkış: varsayılan kayıtları bırakır. bekleyen: henüz hesaba gitmemiş kayıt var; o zaman telefondan kaldırma sunulmaz.
 export const cikCiz = ({ bekleyen = false } = {}) => `<div class="yigin uy-silme"><p>Hesabındaki kayıtlar yerinde durur, yeniden girince gelir.</p>
   <button class="dugme tam" data-uy="cik-kal">Çık, kayıtlar burada kalsın</button>
-  ${bekleyen ? `<p class="uy-kalan">${ikon('bilgi', 'k')}<span>Hesabına henüz gitmemiş kayıtların var. İnternet gelince telefondan da kaldırabilirsin.</span></p>` : '<button class="dugme ikincil-d tam" data-uy="cik-kaldir">Çık ve bu telefondan kaldır</button><p class="uy-kalan">' + ikon('bilgi', 'k') + '<span>Telefonu başkası da kullanıyorsa kaldır. Fotoğrafların hesabında yok, onlar silinmez.</span></p>'}</div>`;
+  ${bekleyen === null ? '' : bekleyen ? `<p class="uy-kalan">${ikon('bilgi', 'k')}<span>Hesabına henüz gitmemiş kayıtların var. İnternet gelince telefondan da kaldırabilirsin.</span></p>` : '<button class="dugme ikincil-d tam" data-uy="cik-kaldir">Çık ve bu telefondan kaldır</button><p class="uy-kalan">' + ikon('bilgi', 'k') + '<span>Telefonu başkası da kullanıyorsa kaldır. Fotoğrafların hesabında yok, onlar silinmez.</span></p>'}</div>`;
 export const silindiCiz = () => `<div class="kurulum uy-hazir uy-yenilendi"><div class="k-ust k-ust-bos"></div><div class="k-govde">
     <h1 class="k-soru karsilama">Hesabın silindi</h1><p class="k-neden">Sunucudaki kayıtların da silindi, şifreli yedeklerden en geç ${YEDEK_GUN} gün içinde çıkar. Bu telefondakiler duruyor.</p>
     <div class="uy-sahne"><span class="uy-muhur" aria-hidden="true">${TIK}</span></div>

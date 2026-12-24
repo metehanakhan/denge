@@ -18,6 +18,11 @@ const mebraTop = () => (mebraYukle ||= import('./mebraTop.js'));
 
 // 1.15.0 §2.8 yerel hata günlüğü: yakalanmayan hatalar ve reddedilen sözler, kırpılmış, yalnız bu cihazda (js/surum.js)
 hataDinle();
+// Google'dan ya da şifre bağlantısından dönüldüyse kimlik adres çubuğunda ve geçmişte kalmasın; üyelik elden alır (aşağıda)
+const uyDonus = /^#(?!\/)./.test(location.hash) ? location.hash : '';
+if (uyDonus) history.replaceState(null, '', location.pathname + location.search + '#/bugun');
+// Üyelik ekranı birazdan açılacak: tanıtım gibi pencereler araya girmesin (sınıfı js/uyelikEkran.js kaldırır)
+try { if (uyDonus || sessionStorage.getItem('kiloa.uyDevam')) document.body.classList.add('uy-katta'); } catch { /* depo yok */ }
 // Yazı boyutu ayarı ilk çizimden önce ölçülür; ayar uygulama arkadayken değişmiş olabilir
 yaziBoyuUygula();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') yaziBoyuUygula(); });
@@ -293,6 +298,7 @@ window.addEventListener('denge:hata', (e) => bildir(e.detail));
 tarifleriYenile();
 ciz();
 kokKaydiKur();
+import('./uyelikEkran.js').then((m) => m.baslat(uyDonus)).catch((e) => console.warn('Üyelik açılamadı', e)); // üyelik (js/uyelikAyar.js boşken hiçbir şey yapmaz)
 import('./mebraAnlat.js').then((m) => m.anlatKur()).catch(() => {}); // Mebran anlatsın: [data-anlat] düğmeleri
 import('./guvenliAlan.js').then((m) => m.guvenliAlanKur()).catch(() => {});
 // Güvenlik sınırı kayıtlı hızı Dengeli ile aynı yaptıysa seçimin adı düzelir (calc.js hizDuzeltmesi); hedef ve tarih değişmez

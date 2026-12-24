@@ -97,7 +97,7 @@ export function karsilamaKontrol() {
   if (!aktif && store.get().tur?.hosgeldin && !store.get().tur.bugun) isaretle();
   if (aktif || gorduMu()) return;
   setTimeout(() => {
-    if (aktif || gorduMu() || document.querySelector('.sayfa-arka') || !location.hash.startsWith('#/bugun')) return;
+    if (aktif || gorduMu() || document.querySelector('.sayfa-arka') || document.body.classList.contains('uy-katta') || !location.hash.startsWith('#/bugun')) return;
     store.sessiz((s) => { s.tur ??= {}; s.tur.hosgeldin = true; });
     aktif = true;
     const bitti = () => { aktif = false; isaretle(); };
