@@ -47,6 +47,40 @@ const agac = (x, y, s) => `<g transform="translate(${n0(x)} ${n0(y)}) scale(${s.
 
 // Bulunulan yerin işareti (çapı 48 birim)
 export const SEN = `<circle class="hale" r="24"/><circle class="hale" r="16"/><circle r="11.500" fill="#fff"/><circle r="8.800" fill="#1FA866"/><g fill="#fff"><ellipse cx="-2.100" cy="-1.400" rx="1.600" ry="2.600" transform="rotate(-8)"/><circle cx="-2.400" cy="2.800" r="1.200"/><ellipse cx="2.100" cy=".4" rx="1.600" ry="2.600" transform="rotate(8)"/><circle cx="2.100" cy="4.400" r="1.200"/></g>`;
+// Yön tabelası: ile varınca gezgin diker, o ilin kalıcı işaretidir; üstünde ilin kendi adı yazar. Direğin dibi (0, 0), boyu 44 birim.
+// Dört boy tahta: [en, direğin x'i, yazının ortası x, y, yazıya kalan en]; resimler 3 kat (tools dışı üretim: aynı ışıkta 3B)
+export const TABELA_YERI = [13, 7];
+const TAHTA = [[26.67, 11.33, 13.93, 11.54, 41], [37.33, 15, 19.17, 11.41, 63], [48.67, 19, 24.89, 11.25, 87], [60, 23, 30.61, 11.1, 111]], DIP = 43.93, PUNTO = 14.4;
+const harfEni = (ad) => [...ad].reduce((t, h) => t + (/[mMwW]/.test(h) ? 0.88 : /[ıiİIlj.]/.test(h) ? 0.29 : /[frt]/.test(h) ? 0.4 : /[A-ZÇĞÖŞÜ]/.test(h) ? 0.7 : 0.58), 0) * PUNTO;
+const tahta = (p) => { const w = harfEni(IL[p].ad); return TAHTA.findIndex((t, i) => i === 3 || w <= t[4]); };
+/** Tabelanın kapladığı yer (px): x, y, en, boy; dibine göre */
+export const tabelaKutusu = (p) => { const t = TAHTA[tahta(p)]; return [-t[1], -DIP, t[0], DIP + 3]; };
+export function tabelaIc(p) {
+  const i = tahta(p), [en, x, a, b, sig] = TAHTA[i], ad = IL[p].ad, w = harfEni(ad);
+  return `<ellipse cx="2" cy=".6" rx="8" ry="2.300" fill="#0B1020" fill-opacity=".3"/><image href="img/gezgin/tabela${i}.webp" x="${-x}" y="${-DIP}" width="${en}" height="46.670" decoding="sync"/><text transform="matrix(.4764 -.0763 .0333 .489 ${(a - x).toFixed(2)} ${(b - DIP).toFixed(2)})" x="-3.500" y="5" font-size="${PUNTO}"${w > sig ? ` textLength="${sig}" lengthAdjust="spacingAndGlyphs"` : ''}>${esc(ad)}</text>`;
+}
+const tabelaSvg = (p, x, y, s) => `<g class="tt-tabela" transform="translate(${n0(x)} ${n0(y)}) scale(${s.toFixed(2)})">${tabelaIc(p)}</g>`;
+// Tabelanın dibi için denenecek kaymalar (px): önce olağan yeri, sonra gitgide uzağı
+const TABELA_KAYMA = [[0, 0], ...[12, 22, 34, 46, 60].flatMap((r) => [0, 1, 7, 2, 6, 3, 5, 4].map((a) => [Math.round(r * Math.cos((a * Math.PI) / 4)), Math.round(r * Math.sin((a * Math.PI) / 4) * 0.9)]))];
+/** Tabelaların dibi (harita birimi): adlar gezginin, halkasının ve komşu tabelaların altında kalmaz; yer açmak için ilin içinde biraz kayar */
+export function tabelaYerleri(iller, u, dolu = []) {
+  const t = tabelaBoyu(u) * u, kes = (a, b) => Math.max(0, Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]));
+  const diz = (sira) => { const kon = [], yerler = new Map(); let kapali = 0; for (const p of sira) {
+    const [x, y] = yer(p), [a, b, w, h] = tabelaKutusu(p); let en = null;
+    for (const [dx, dy] of TABELA_KAYMA) {
+      if (Math.hypot(dx, dy) * t > Math.max(24 * t, IL[p].en * 0.5)) continue;
+      const X = x + (TABELA_YERI[0] + dx) * t, Y = y + (TABELA_YERI[1] + dy) * t, tam = [X + a * t, Y + b * t, w * t, h * t], ad = [tam[0], tam[1], tam[2], h * 0.42 * t];
+      const kotu = [...dolu.map((q) => kes(ad, q)), ...kon.map((q) => kes(ad, q.tam) + kes(tam, q.ad))].reduce((m, q) => m + q, 0) / (ad[2] * ad[3]);
+      if (!en || kotu < en.kotu - 0.02) en = { X, Y, tam, ad, kotu }; if (kotu < 0.02) break;
+    }
+    kon.push(en); kapali += en.kotu; yerler.set(p, [en.X, en.Y, en.tam, en.kotu]);
+  } return { yerler, kapali }; };
+  // Dar iller önce yer seçer; adı kapanan olursa öne alınıp yeniden denenir
+  let sira = [...iller].sort((a, b) => IL[a].en - IL[b].en), iyi = null;
+  for (let i = 0; i < 4; i++) { const r = diz(sira); if (!iyi || r.kapali < iyi.kapali) iyi = r; const kotu = sira.filter((p) => r.yerler.get(p)[3] > 0.05); if (!kotu.length || u > 6) break; sira = [...kotu, ...sira.filter((p) => !kotu.includes(p))]; }
+  return iyi.yerler;
+}
+export const tabelaBoyu = (u) => (u <= 2.3 ? 1 : Math.max(0.4, 2.3 / u)); // uzaktan bakınca küçülür ki iller ve adlar açık kalsın
 /* Zemin: kıyı parıltısı, gölge, illerin yanı ve yüzü; geçilen iller biraz yukarıda durur. Kalınlıklar yakınlığa (u) bağlıdır: gezilen
    haritada zemin bir kez kurulur, zeminAyarla yalnız kalınlıkları ve kaymaları değiştirir (yollar yeniden okunmaz). */
 const KIYI = [20, 12, 6], kenar = (l) => Object.entries(Object.groupBy ? Object.groupBy(l, (i) => i.b) : l.reduce((m, i) => { (m[i.b] ??= []).push(i); return m; }, {})).map(([b, q]) => `<path class="yan b-${b}" d="${q.map((i) => i.d).join('')}"/>`).join('');
@@ -69,9 +103,10 @@ export function zeminAyarla(el, u, kal = 5) { // çizgi kalınlıkları css'te e
  * gorunen: gezilen haritada (js/turkiyeGezinti.js) ekranda görünen pencere; çizim ondan geniştir, resimler önce buraya sığdırılır.
  * bolum: { ust, adlar } döner; zemin (iller) olmadan yol ile süs ve ayrıca il adları (gezilen haritada zemin durur, yalnız bunlar yenilenir).
  * yazi: kullanıcının yazı boyu (1 = olağan); adlar buna göre büyür ve yer tutar.
+ * sen: bulunulan yerdeki işaretin kutusu (px; gezgin uzundur), resimler ve adlar onun altına girmez.
  * yerlesim: verilirse durak resimleri çizilmez, yerleri bu listeye yazılır (gezilen haritada resimler düğmedir). engel: ekranda dolu kutular.
  */
-export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new Set(), yol = null, km = 0, iller = null, adlar = 'sigan', sus = true, kal = 5, etiket = '', sinif = '', sonraki = null, gorunen = null, yerlesim = null, engel = [], bolum = false, yazi = 1 }) {
+export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new Set(), yol = null, km = 0, iller = null, adlar = 'sigan', sus = true, kal = 5, etiket = '', sinif = '', sonraki = null, tabela = null, tabelaDis = 0, kalanBas = 0, gorunen = null, yerlesim = null, engel = [], sen = [-16, -16, 32, 32], bolum = false, yazi = 1 }) {
   const u = pw / en; // bir ekran pikseli kaç harita birimi
   const hepsi = Object.values(IL).filter((i) => (!iller || iller.includes(i.plaka)) && i.x > px - 420 && i.x < px + pw + 420 && i.y > py - 320 && i.y < py + ph + 320);
   const acik = hepsi.filter((i) => gecilen.has(i.plaka)), kapali = hepsi.filter((i) => !gecilen.has(i.plaka)), k = 3.4 * u, D = [];
@@ -82,9 +117,13 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
 
   // Durak resimleri: önce sıradaki, sonra son, başlangıç, ötekiler; çakışmayan yer yoksa yalnız nokta kalır
   const kutular = [], resim = [];
+  let dikiliYer = new Map(); const dikili = tabela ? [...tabela].filter((p) => p !== tabelaDis && hepsi.includes(IL[p])).sort((a, b) => yer(a)[1] - yer(b)[1]) : [];
   if (yol) {
     const simdi = kmYeri(yol, km), r = 19 * u;
-    kutular.push([simdi[0] - 16 * u, simdi[1] - 16 * u, 32 * u, 32 * u], ...engel);
+    kutular.push([simdi[0] + sen[0] * u, simdi[1] + sen[1] * u, sen[2] * u, sen[3] * u], ...engel);
+    const t = tabelaBoyu(u) * u; if (tabelaDis) { const [x, y] = yer(tabelaDis), [a, b, w, h] = tabelaKutusu(tabelaDis); kutular.push([x + (TABELA_YERI[0] + a) * t, y + (TABELA_YERI[1] + b) * t, w * t, h * t]); }
+    dikiliYer = tabelaYerleri(dikili, u, [[simdi[0] - 19 * u, simdi[1] - 88 * u, 38 * u, 88 * u], [simdi[0] - 27 * u, simdi[1] - 12 * u, 54 * u, 24 * u], ...(tabelaDis ? [kutular.at(-1)] : [])]);
+    kutular.push(...[...dikiliYer.values()].map((q) => q[2]));
     const sirali = [sonraki, yol.duraklar.at(-1).k, yol.duraklar[0].k, ...yol.duraklar.map((d) => d.k)].filter((x, i, l) => x != null && l.indexOf(x) === i);
     for (const kk of sirali) {
       const [x, y] = yer(kk), ad = durakAdi(kk, yol); let rr = kk === yol.duraklar.at(-1).k ? r * 1.2 : r; const yaz = (h) => Math.max(rr * 2, ad.length * h * u * yazi);
@@ -159,11 +198,12 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
   }
   if (!bolum) o += adYazi;
   if (yol) {
-    const sim = kmYeri(yol, km), e = egri(yol), gec = [...e.filter((q) => q[2] < km), sim], kal2 = [sim, ...e.filter((q) => q[2] > km)];
+    // Geçilen yol çizilmez: gidilen illeri tabelalar gösterir, önde noktalı yol kalır
+    const sim = kmYeri(yol, km), e = egri(yol), b2 = Math.max(km, kalanBas), kal2 = [kmYeri(yol, b2), ...e.filter((q) => q[2] > b2)];
     o += `<path class="tt-yol-kalan" d="${cizgi(kal2)}" stroke-width="${(3 * u).toFixed(1)}" stroke-dasharray="${(0.1 * u).toFixed(1)} ${(8 * u).toFixed(1)}"/>`;
-    if (km > 0) o += `<path class="tt-yol-isilti" d="${cizgi(gec)}" stroke-width="${(15 * u).toFixed(1)}"/><path class="tt-yol-kenar" d="${cizgi(gec)}" stroke-width="${(9 * u).toFixed(1)}"/><path class="tt-yol-ic" d="${cizgi(gec)}" stroke-width="${(5 * u).toFixed(1)}"/>`;
     if (!yerlesim) o += resim.map((q) => `<path class="tt-bag" d="M${n0(q.x)} ${n0(q.y)}L${n0(q.cx)} ${n0(q.cy)}" stroke-width="${(1.4 * u).toFixed(1)}"/>`).join('');
-    o += yol.duraklar.map((d) => { const [x, y] = yer(d.k), g = d.km <= km + 1e-6; return `<circle class="tt-nokta-dis" cx="${n0(x)}" cy="${n0(y)}" r="${(5.5 * u).toFixed(1)}"/><circle class="tt-nokta${g ? ' gecti' : ''}" cx="${n0(x)}" cy="${n0(y)}" r="${(3.1 * u).toFixed(1)}"/>`; }).join('');
+    o += yol.duraklar.map((d) => { const [x, y] = yer(d.k); if (tabela?.has(d.k)) return ''; const g = d.km <= km + 1e-6; return `<circle class="tt-nokta-dis" cx="${n0(x)}" cy="${n0(y)}" r="${(5.5 * u).toFixed(1)}"/><circle class="tt-nokta${g ? ' gecti' : ''}" cx="${n0(x)}" cy="${n0(y)}" r="${(3.1 * u).toFixed(1)}"/>`; }).join('');
+    { const t = tabelaBoyu(u) * u; o += [...dikiliYer].sort((a, b) => a[1][1] - b[1][1]).map(([p, [x, y]]) => tabelaSvg(p, x, y, t)).join(''); }
     if (!yerlesim) for (const q of resim) {
       const g = yol.duraklar.find((d) => d.k === q.k).km <= km + 1e-6, id = `ttk${q.k}-${yol.id}`;
       D.push(`<clipPath id="${id}"><circle cx="${n0(q.cx)}" cy="${n0(q.cy)}" r="${n0(q.r)}"/></clipPath>`);
@@ -176,7 +216,7 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
 }
 // Yolu sığdıran pencere: ekran oranında (en × boy px)
 export function yolPenceresi(yol, en, boy) {
-  const p = yol.duraklar.map((d) => yer(d.k)), xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
+  const p = (yol.odak || yol.d).map(yer), xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
   let w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
   const u = Math.max((w * 1.02) / (en - 96), h / (boy - 150), 2.5);
   w = en * u; h = boy * u;

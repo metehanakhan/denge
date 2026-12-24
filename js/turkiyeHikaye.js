@@ -1,26 +1,24 @@
 // Türkiye turunda bir ilin hikâyesi: haritadaki resme dokununca tam ekran açılır; ilin ana yeri, sonra gezi yerleri sırayla geçer.
 // Dokun: sağ ileri, sol geri; yana kaydır; basılı tut: bekler; aşağı çek: kapanır. Son resimden sonra yoldaki sıradaki il gelir.
-// Yalnız gösterir: damga burada vurulmaz (turkiyeRota.js, varınca). Gezi yerlerinin listesi ve çizimleri turkiyeGezi*.js'ten okunur.
+// Yalnız gösterir: damga burada vurulmaz (turkiyeTur.js, varınca). Gezi yerlerinin listesi ve çizimleri turkiyeGezi*.js'ten okunur.
 import { store, anahtar } from './store.js';
-import { esc, sayi, ondalik, ikon, azHareket, titret } from './ui.js';
+import { esc, ikon, azHareket, titret } from './ui.js';
 import { kat, stilEkle, ustteMi } from './katman.js';
-import { YOLLAR, turDurumu, durak, durakAdi, yolBul, yonelme } from './turkiyeRota.js';
+import { durak, durakAdi, yonelme } from './turkiyeRota.js';
+import { tur, turDurumu, sehirDurumu, damgalar, adimYaz } from './turkiyeTur.js';
 import { sahneAdresi, altRenk } from './turkiyeCizim.js';
 import { GEZI_IL, GEZI_YER } from './turkiyeGeziYer.js';
 import { geziYukle, cizimYok, YOK_YAZI } from './turkiyeGezi.js';
-import { sehirDurumu } from './turkiyeGeziHesap.js';
 
 const SURE = 6500;
 const tarihYaz = (t) => t.split('-').reverse().join('.');
-const kmYaz = (x) => (x >= 10 ? sayi(Math.ceil(x)) : ondalik(Math.max(0.1, Math.ceil(x * 10) / 10)));
 
 /** Bir ilin sayfaları: [{ d: çizilecek yer, ad, durum, cumle, geldin }]; ilki ilin haritadaki resmi */
 export function hikayeSayfalari(s, k, bugun = anahtar()) {
-  const T = s.turkiye || {}, x = durak(k), g = GEZI_IL[k], t = turDurumu(s, bugun), dr = t?.yol.duraklar.find((q) => String(q.k) === String(k)), damga = T.damga?.[k];
-  const yol = YOLLAR.find((y) => y.id !== t?.yol.id && y.d.some((q) => String(q) === String(k)));
-  const durum = damga ? `${tarihYaz(damga)} tarihinde geldin` : dr && t.km < dr.km ? `${yonelme(durakAdi(dr.k, t.yol))} ~${sayi(Math.max(1, Math.ceil(dr.km - t.km)))} km kaldı` : yol ? `${yol.ad} yolunda seni bekliyor`.replace('yolu yolunda', 'yolunda') : 'Yolda seni bekliyor';
+  const T = tur(s), x = durak(k), g = GEZI_IL[k], t = turDurumu(s, bugun), hepsi = damgalar(s), damga = hepsi[k], hedef = t && String(t.hedef) === String(k), adim = (km) => `~${adimYaz(km / t.adimBoyu)} adım`;
+  const durum = damga ? `${tarihYaz(damga)} tarihinde geldin` : hedef ? `${yonelme(x.ad)} ${adim(t.kalan)} kaldı` : t?.bekle && String(t.il) === String(k) ? 'Yeni başlangıcın' : t?.ayrim.some((p) => String(p) === String(k)) ? 'Yol ayrımında seni bekliyor' : k === 'tuz' ? 'Aksaray yolunda seni bekliyor' : 'Yolda seni bekliyor';
   const l = [{ d: x, ad: g?.ana || x.yer, durum, cumle: x.cumle || '', geldin: !!damga }];
-  if (g) for (const y of sehirDurumu(s, +k).yerler) l.push({ d: GEZI_YER[y.id], ad: GEZI_YER[y.id].ad, durum: y.tarih ? `${tarihYaz(y.tarih)} tarihinde gezdin` : damga && y.kalan ? `${kmYaz(y.kalan)} km sonra burada olacaksın` : damga ? 'Sıradaki yerlerden biri' : `${yonelme(x.ad)} varınca açılır`, cumle: GEZI_YER[y.id].cumle || '', geldin: !!y.tarih });
+  if (g) for (const y of sehirDurumu(s, +k).yerler) { const tarih = hepsi[y.id]; l.push({ d: GEZI_YER[y.id], ad: GEZI_YER[y.id].ad, durum: tarih ? `${tarihYaz(tarih)} tarihinde gezdin` : y.kalan ? `${adim(y.kalan)} sonra burada olacaksın` : T?.damga[k] ? 'Yolun yine düşünce açılır' : `${yonelme(x.ad)} varınca açılır`, cumle: GEZI_YER[y.id].cumle || '', geldin: !!tarih }); }
   return l;
 }
 // Sahne resmi: tek <img>; çözülünce hazırdır. Parmak haritadaki resme değince (hikayeIsit) önceden başlar
@@ -35,10 +33,10 @@ export function hikayeIsit(k) { const a = String(k); if (isinan.has(a) || !durak
  */
 export async function hikayeAc(k, { kutu = null, nereye, onKapat } = {}) {
   hikayeIsit(k); await Promise.all([stilEkle('turkiyeGezinti'), Promise.race([isinan.get(String(k))?.hazir, new Promise((ok) => { setTimeout(ok, 400); })])]);
-  const s = store.get(), t = turDurumu(s, anahtar()), yol = t ? yolBul(t.yol.id) : null, sira = yol?.d.some((q) => String(q) === String(k)) ? yol.d.map(String) : [String(k)];
+  const s = store.get(), t = turDurumu(s, anahtar()), yol = t?.yol, sira = yol?.d.some((q) => String(q) === String(k)) ? yol.d.map(String) : [String(k)];
   let il = String(k), n = 0, on = null, cubuk = null, gecis = null, istek = 0, tutuyor = false, durdu = false, bitti = false, isler = [];
   const kucuk = (q) => { if (q) el.style.setProperty('--kucuk', `translate(${(q.left + q.width / 2 - innerWidth / 2).toFixed(1)}px,${(q.top + q.height / 2 - innerHeight / 2).toFixed(1)}px) scale(${Math.max(0.06, q.width / innerWidth).toFixed(4)})`); };
-  const kt = kat({ ad: durakAdi(durak(k).plaka ?? k, yol), baslik: ' ', sinif: 'tt-hk', sonme: 280, sakin: 480, ic: '<div class="tt-hk-serit" aria-hidden="true"></div><div class="tt-hk-alan" tabindex="0" role="group" aria-roledescription="hikâye"></div><p class="sr-only" aria-live="polite" data-duyuru></p>',
+  const kt = kat({ ad: durakAdi(k), baslik: ' ', sinif: 'tt-hk', sonme: 280, sakin: 480, ic: '<div class="tt-hk-serit" aria-hidden="true"></div><div class="tt-hk-alan" tabindex="0" role="group" aria-roledescription="hikâye"></div><p class="sr-only" aria-live="polite" data-duyuru></p>',
     onKapat: () => { bitti = true; cubuk?.cancel(); isler.forEach(clearTimeout); document.removeEventListener('visibilitychange', cubukDurumu); kucuk(nereye?.(il) || kutu); el.style.transform = ''; onKapat?.(); } });
   const el = kt.el, alan = el.querySelector('.tt-hk-alan'), serit = el.querySelector('.tt-hk-serit'), baslik = el.querySelector('.tt-bas h2');
   kucuk(kutu);
@@ -83,7 +81,7 @@ export async function hikayeAc(k, { kutu = null, nereye, onKapat } = {}) {
   // ---------- Geçiş
   function yaz(p) {
     const yeniIl = p.il !== il || !serit.dataset.il; il = p.il; n = p.n; const l = liste(il), x = l[n];
-    if (yeniIl) { serit.dataset.il = il; baslik.textContent = durakAdi(durak(il).plaka ?? il, yol); serit.innerHTML = l.length > 1 ? l.map(() => '<i><b></b></i>').join('') : ''; serit.classList.toggle('cok', l.length > 14); }
+    if (yeniIl) { serit.dataset.il = il; baslik.textContent = durakAdi(il); serit.innerHTML = l.length > 1 ? l.map(() => '<i><b></b></i>').join('') : ''; serit.classList.toggle('cok', l.length > 14); }
     for (const q of sayfa.values()) { q.e.classList.toggle('acik', q === p); q.e.setAttribute('aria-hidden', String(q !== p)); }
     el.style.backgroundColor = altRenk(x.d);
     el.querySelector('[data-duyuru]').textContent = `${baslik.textContent}. ${x.ad}. ${x.durum}. ${x.cumle}${l.length > 1 ? ` ${n + 1}/${l.length}` : ''}`;

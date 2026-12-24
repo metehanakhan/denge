@@ -6,7 +6,9 @@ import { AYLAR, esc, sayi } from './ui.js';
 import { bahceDurumu, YATAK } from './bahce.js';
 import { bahceSvg, isikSaati } from './bahceCizim.js';
 import { resimAdresi } from './bahceKatman.js';
-import { turDurumu, durak, durakAdi, yonelme, varisSozu, gecilenIller, YOLLAR } from './turkiyeRota.js';
+import { durak, yonelme } from './turkiyeRota.js';
+import { turDurumu, gecilenIller, degisti, isle, adimYaz } from './turkiyeTur.js';
+import { GEZI_YER } from './turkiyeGeziYer.js';
 import { sahne } from './turkiyeCizim.js';
 import { aySahnesi } from './hikayemCizim.js';
 import { varsayilanDonem, ozetle } from './hikayem.js';
@@ -18,11 +20,13 @@ const yazi = (ad, canli) => `<span class="ks-yazi"><b>${esc(ad)}</b>${canli ? `<
 
 /** Turun canlı özeti (artı menüsü de kullanır): { k: sahnenin durağı, yazi, oran: sıradaki durağa yol 0–1, il: gezilen il } */
 export function turOzeti(s = store.get(), b = anahtar()) {
-  const t = turDurumu(s, b);
-  if (!t) return { k: YOLLAR[0].d.at(-1), yazi: 'Yürüdükçe 81 ili gez', oran: null, il: 0 };
-  const h = t.sonraki;
-  return h ? { k: h.k, yazi: `${yonelme(durakAdi(h.k, t.yol))} ${sayi(t.kalan)} km`, oran: t.oran, il: gecilenIller(s).size }
-    : { k: t.yol.d.at(-1), yazi: varisSozu(durakAdi(t.yol.d.at(-1), t.yol)), oran: 1, il: gecilenIller(s).size };
+  if (s.turkiye && degisti(s, b)) { store.sessiz((q) => { isle(q, b); }); s = store.get(); } // yeni adımlar yola yazılır; ekran açmaz
+  const t = turDurumu(s, b), il = gecilenIller(s).size;
+  if (!t) return { k: 50, yazi: 'Yürüdükçe 81 ili gez', oran: null, il: 0 };
+  // Yeni damganın haberi iki gün durur, sonra yerini sıradaki ile bırakır
+  const haber = t.haber && `${GEZI_YER[t.haber.k]?.ad || durak(t.haber.k)?.ad} damgalandı`;
+  if (!t.hedef) return { k: t.il, yazi: haber || '81 ili de gezdin', oran: 1, il };
+  return { k: t.hedef, yazi: haber || `${yonelme(durak(t.hedef).ad)} ~${adimYaz(t.kalanAdim)} adım`, oran: t.oran, il };
 }
 export function bahceOzeti(d) {
   const n = d.sira * YATAK + d.acan; // Bahçem ekranındaki "bitkin büyüdü" sayısıyla aynı: biten bahçeler de sayılır

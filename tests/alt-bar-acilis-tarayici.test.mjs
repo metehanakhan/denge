@@ -81,7 +81,7 @@ test('Bugün: Türkiye turu, Bahçem ve ayın hikâyesi adı ve canlı bilgisiyl
     assert.equal(await js("return document.querySelectorAll('#icerik [data-kesif=turkiye]').length;"), 1);
     assert.deepEqual(await js("const l = [...document.querySelectorAll('.kesif .ks img')]; await Promise.all(l.map((i) => i.decode().catch(() => {}))); return l.map((i) => i.naturalWidth > 0);"), [true, true], 'Bahçem ve ay sahnesi çizilir');
   }
-  for (const [ad, sec] of [['turkiye', '.tt-harita, .tt-sahne'], ['bahce', '.bh-yer-kutu, .bh-sahne'], ['hikaye', '.hy-sahne']]) {
+  for (const [ad, sec] of [['turkiye', '.tt-harita, .tt-sahne, .tn-resim'], ['bahce', '.bh-yer-kutu, .bh-sahne'], ['hikaye', '.hy-sahne']]) {
     await ac('bugun');
     assert.ok(await js(`for (let i = 0; i < 40 && !document.querySelector('[data-kesif=${ad}]'); i++) await new Promise((c) => setTimeout(c, 100)); document.querySelector('[data-kesif=${ad}]').click();
       for (let i = 0; i < 40; i++) { await new Promise((c) => setTimeout(c, 100)); if ([...document.querySelectorAll('${sec}')].some((e) => !e.closest('.kesif'))) return true; } return false;`), ad);
@@ -95,5 +95,5 @@ test('artı menüsü: Türkiye turu düğmesi canlı yolu gösterir ve turu aça
     for (const ad of ['Yemek', 'Su', 'Kilo', 'Hareket', 'Ölçü', 'Bedenim', 'Türkiye turu', 'Bugün dışarıda yiyeceğim']) assert.ok(r.yazi.includes(ad), ad);
     assert.ok(r.tur); assert.deepEqual(await js(OLC), [], `%${yazi}`);
   }
-  assert.ok(await js(`document.querySelector('.hz-tur .hz-dugme').click(); for (let i = 0; i < 40; i++) { await new Promise((c) => setTimeout(c, 100)); if (document.querySelector('.tt-harita, .tt-ekran, [class*="tt-har"]')) return true; } return [...document.querySelectorAll('.sayfa')].map((e) => e.className);`) === true);
+  assert.ok(await js(`document.querySelector('.hz-tur .hz-dugme').click(); for (let i = 0; i < 40; i++) { await new Promise((c) => setTimeout(c, 100)); if (document.querySelector('.tt-harita, .tt-ekran, .tn-resim, [class*="tt-har"]')) return true; } return [...document.querySelectorAll('.sayfa')].map((e) => e.className);`) === true);
 });

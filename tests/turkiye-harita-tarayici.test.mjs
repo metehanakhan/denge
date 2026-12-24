@@ -9,11 +9,11 @@ let t, js; before(async () => { if (atla) return; t = await tarayiciAc({ genisli
 const dok = (type, l = []) => t.cdp('Input.dispatchTouchEvent', { type, touchPoints: l.map(([x, y], id) => ({ x, y, id })) });
 const cek = async (a, b, n = 8) => { await dok('touchStart', a); for (let i = 1; i <= n; i++) { await dok('touchMove', a.map((p, j) => [p[0] + ((b[j][0] - p[0]) * i) / n, p[1] + ((b[j][1] - p[1]) * i) / n])); await bekle(16); } await bekle(120); await dok('touchEnd'); await bekle(500); };
 const pin = (k) => js(`const r = document.querySelector('.tt-pin[data-durak="${k}"] span')?.getBoundingClientRect(); return r ? [r.left + r.width / 2, r.top + r.height / 2] : null;`);
-const nokta = () => js("const r = document.querySelector('.tt-gezinti .tt-sen').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2];");
+const nokta = () => js("const r = document.querySelector('.tt-g-sen').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2];");
 const olcek = () => js("const s = document.querySelector('.tt-g-zemin.on .tt-h'); return s.viewBox.baseVal.width / s.getBoundingClientRect().width;");
 const dokun = async (p) => { await dok('touchStart', [p]); await bekle(40); await dok('touchEnd'); await bekle(700); };
 const ac = async (ek = '') => { await t.git('/?k=1#/daha'); await profilYukle(js, 'demo', 'koyu');
-  await js(`const { store, anahtar } = await import('/js/store.js'); const r = await import('/js/turkiyeRota.js'); store.guncelle((s) => { delete s.turkiye; s.gunler[anahtar()].adim = 1369; r.yolaCik(s, 'agri', anahtar()); s.turkiye.bekleyen = []; ${ek} }); return 1;`);
+  await js(`const { store, anahtar } = await import('/js/store.js'); const r = await import('/js/turkiyeTur.js'); store.guncelle((s) => { delete s.turkiye; for (const g of Object.values(s.gunler)) g.adim = 0; s.gunler[anahtar()].adim = 1369; r.basla(s, 24, anahtar()); r.yonSec(s, 29, anahtar()); r.goruldu(s); s.turkiye.yeni = []; ${ek} }); return 1;`);
   await t.git(`/?k=${Math.random()}#/daha`); await bekle(500); await js("for (const b of document.querySelectorAll('.sayfa [data-kapat]')) b.click(); await (await import('/js/turkiyeEkran.js')).turkiyeAc(); return 1;"); await bekle(900); };
 
 test('harita her yöne kayar, iki parmakla yakınlaşır, yerine döner; ekran kaymaz, adım gelince bakılan yer korunur', { skip: atla, timeout: 90000 }, async () => {
@@ -39,11 +39,10 @@ test('il adının dış çizgisi yazının arkasında ayrı katmandır: eski Web
 });
 test('resme dokununca ilin hikâyesi açılır: varılmayan il de; damga vurulmaz; geri tuşu kapatır', { skip: atla, timeout: 90000 }, async () => {
   await ac(); const once = await js("return JSON.stringify((await import('/js/store.js')).store.get().turkiye)");
-  await dokun(await pin(25)); assert.equal(await js("return document.querySelector('.tt-hk h2').textContent"), 'Erzurum');
-  assert.match(await js("return document.querySelector('.tt-hk-s.acik .bir').textContent"), /km kaldı/);
-  const yer = await js("return document.querySelectorAll('.tt-hk-serit i').length || 1"); for (let i = 0; i < yer; i++) await dokun([340, 400]); // ilin bütün resimleri
-  assert.equal(await js("return document.querySelector('.tt-hk h2').textContent"), 'Ardahan', 'son resimden sonra yoldaki sıradaki il');
-  await dokun([60, 400]); assert.equal(await js("return document.querySelector('.tt-hk h2').textContent"), 'Erzurum');
+  await dokun(await pin(29)); assert.equal(await js("return document.querySelector('.tt-hk h2').textContent"), 'Gümüşhane');
+  assert.match(await js("return document.querySelector('.tt-hk-s.acik .bir').textContent"), /bin adım kaldı/);
+  await dokun([60, 400]); assert.equal(await js("return document.querySelector('.tt-hk h2').textContent"), 'Erzincan', 'geri dokununca yoldaki önceki il');
+  await dokun([340, 400]); assert.equal(await js("return document.querySelector('.tt-hk h2').textContent"), 'Gümüşhane', 'son resimden sonra yoldaki sıradaki il');
   assert.equal(await js("return JSON.stringify((await import('/js/store.js')).store.get().turkiye)"), once);
   await js('history.back(); return 1;'); await bekle(600); assert.equal(await js("return !!document.querySelector('.tt-hk')"), false); assert.equal(await js("return !!document.querySelector('.tt-gezinti')"), true);
 });
@@ -56,7 +55,7 @@ test('birden çok yeri olan ilde yerler sırayla geçer; sayfa sayısı kadar ç
 });
 
 test('hikâyede sayfa parmakla gelir, bırakınca geçer; aşağı çekince küçülür ve kapanır; hızlı dokunuşlar sırayı bozmaz', { skip: atla, timeout: 90000 }, async () => {
-  await ac(); await dokun(await pin(25)); await bekle(500);
+  await ac(); await js("await (await import('/js/turkiyeHikaye.js')).hikayeAc(25); return 1;"); await bekle(1200);
   await js("window.__iz = []; const a = document.querySelector('.tt-hk-alan'); for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) a.addEventListener(t, (e) => __iz.push(t.slice(7) + ' ' + Math.round(e.clientX) + ',' + Math.round(e.clientY))); return 1;");
   const iz = () => js("return __iz.splice(0).join(' | ')"), ad = () => js("return document.querySelector('.tt-hk-s.acik h1')?.textContent"), kay = () => js("const e = document.querySelector('.tt-hk-s.on'); return [new DOMMatrix(getComputedStyle(e).transform).m41, new DOMMatrix(getComputedStyle(document.querySelector('.tt-hk')).transform).m42];");
   const ilk = await ad(); assert.ok(ilk);
@@ -68,4 +67,14 @@ test('hikâyede sayfa parmakla gelir, bırakınca geçer; aşağı çekince kü�
   await dok('touchStart', [[200, 300]]); for (let i = 1; i <= 8; i++) { await dok('touchMove', [[200, 300 + i * 22]]); await bekle(16); }
   await bekle(60); const y = (await kay())[1]; assert.ok(y > 80, `hikâye parmakla iner: ${y}; ${await iz()}`);
   await dok('touchEnd'); await bekle(600); assert.equal(await js("return !!document.querySelector('.tt-hk')"), false, await iz()); assert.equal(await js("return document.querySelector('.tt-kat').hasAttribute('inert')"), false);
+});
+
+test('gezgin yeni gelen adımda yürür, yolu şerit şerit çizilir ve durunca silinir; ile varınca tabela çakılır, bir daha çakılmaz', { skip: atla, timeout: 90000 }, async () => {
+  await ac('s.turkiye.yol.km = s.turkiye.yol.uz - 20; r.goruldu(s);'); await bekle(1200); const tabela = () => js("return [document.querySelectorAll('.tt-g-zemin.on .tt-tabela').length, document.querySelectorAll('.tt-g-tabela').length, document.querySelectorAll('.tt-g-iz').length]"), kisi = () => js("return !!document.querySelector('.tt-g-sen .tt-gezgin canvas')");
+  assert.equal(await kisi(), true); assert.deepEqual(await tabela(), [1, 0, 0]); const a = await nokta();
+  await js("const { store, anahtar } = await import('/js/store.js'), r = await import('/js/turkiyeTur.js'); store.guncelle((s) => { s.gunler[anahtar()].adim = 1369 + Math.ceil((s.turkiye.yol.uz - s.turkiye.yol.km + 0.4) / r.adimBoyu(s.profil)); r.isle(s, anahtar()); s.turkiye.varis = null; }); return 1;");
+  let iz = 0, cakilan = 0; for (let i = 0; i < 60 && !(iz && cakilan); i++) { await bekle(150); const k = await tabela(); iz ||= k[2]; cakilan ||= k[1]; } assert.ok(iz, 'yürürken iz'); assert.ok(cakilan, 'tabela çakılıyor');
+  for (let i = 0; i < 60 && ((await tabela())[2] || (await tabela())[1] > 1); i++) await bekle(200); assert.deepEqual(await tabela(), [1, 1, 0], 'iz silindi, iki tabela kaldı'); const b = await nokta(); assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) > 4);
+  assert.deepEqual((await js("return (await import('/js/store.js')).store.get().turkiye.cakilan")).sort(), [24, 29]);
+  await js('history.back(); return 1;'); await bekle(500); await js("await (await import('/js/turkiyeEkran.js')).turkiyeAc(); return 1;"); await bekle(1800); assert.deepEqual(await tabela(), [1, 1, 0], 'yeniden açınca çakma yinelenmez');
 });

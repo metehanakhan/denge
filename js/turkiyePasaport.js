@@ -25,7 +25,7 @@ const YER = { // damga yerleri; üstte ilin adı ve sayfanın konusu
 };
 const damgaYeri = (s, k) => { const y = YER[s.d.length][s.d.indexOf(String(k))]; return GEZI_YER[k] ? y : [y[0], y[1], y[2] * 1.06]; };
 const yerAdi = (k) => GEZI_YER[k]?.ad ?? GEZI_IL[k]?.ana ?? durak(k).ad;
-const damgaCiz = (k, tarih) => (GEZI_YER[k] ? geziDamga(GEZI_YER[k], GEZI_SIMGE[k] || '', MUREKKEP, { tarih }) : damga(k, durak(k), { tarih, ad: GEZI_IL[k]?.kisa }));
+export const damgaCiz = (k, tarih) => (GEZI_YER[k] ? geziDamga(GEZI_YER[k], GEZI_SIMGE[k] || '', MUREKKEP, { tarih }) : damga(k, durak(k), { tarih, ad: GEZI_IL[k]?.kisa }));
 const damgaRengi = (k) => MUREKKEP[GEZI_YER[k] ? GEZI_YER[k].damga[1] : damgaBicimi(k, durak(k))[1]];
 
 // Mürekkep dokusu ve kapak dokusu bir kez resme çevrilir: her sayfada yeniden hesaplanan süzgeç çevirmeyi takıltır
