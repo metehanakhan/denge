@@ -5,7 +5,7 @@ import { durak, durakAdi } from './turkiyeRota.js';
 import { sahneKesit, rastgele, balon } from './turkiyeCizim.js';
 import { esc } from './ui.js';
 import { GOLLER, golSvg, gorunenGoller, goleDeger } from './turkiyeGol.js';
-import { gorunenDaglar, dagaDeger, dagSvg } from './turkiyeDag.js';
+import { gorunenDaglar, dagaDeger, dagSvg, yanlisYan } from './turkiyeDag.js';
 
 const n0 = Math.round;
 export const yer = (k) => { const i = IL[k]; if (i) return [i.x, i.y]; const d = durak(k); return nokta(d.boylam, d.enlem); };
@@ -154,7 +154,7 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
           if (px0 === 24 && i.en / u < 120) continue;
           for (const [dx, dy] of acikta ? KAYMA_ACIK : px0 === boylar.at(-1) ? KAYMA : KAYMA.slice(0, 15)) {
             const en = acikta ? Math.max(i.en, 110 * u) : i.en, x = i.ax + dx * en, y = i.ay + dy * en, k = [x - w / 2, y - rr - 2 * u, w, rr * 2 + 2 * u + boy];
-            if (acikta && ((en > i.en && Math.abs(y - i.ay) > i.en * 0.3) || yakinDag.some((q) => (q.ust?.includes(i.plaka) && y > q.y - (x - q.x) * 0.7 - 24 * u) || (q.kuz === i.plaka && (y + rr * 0.4 > q.Y || y < i.ay - i.en * 0.2))) || dagaDeger(yakinDag, [x - rr, y - rr, rr * 2, rr * 2 + (acikta > 1 ? boy : 0)]))) continue;
+            if (acikta && ((en > i.en && Math.abs(y - i.ay) > i.en * 0.3) || yakinDag.some((q) => yanlisYan(q, i.plaka, x, y) || (q.sol === i.plaka && x > q.X) || (q.kuz === i.plaka && (y + rr * 0.4 > q.Y || y < i.ay - i.en * 0.2))) || dagaDeger(yakinDag, [x - rr, y - rr, rr * 2, rr * 2 + (acikta > 1 ? boy : 0)]))) continue;
             if (dolu.some((q) => q[0] < k[0] + k[2] && q[0] + q[2] > k[0] && q[1] < k[1] + k[3] && q[1] + q[3] > k[1]) || !uzak(x, y, rr * 1.15) || (acikta && goleDeger(goller, [x - rr, y - rr, rr * 2, rr * 2 + (acikta > 1 ? boy : 0)]))) continue;
             dolu.push(k); return { k: i.plaka, x, y, dx: 0, dy: 0, r: px0, ad, gecti: gecilen.has(i.plaka), diger: true, kucuk };
           }

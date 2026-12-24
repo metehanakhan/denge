@@ -56,26 +56,55 @@ def hasan(x, y):
     z = koni(x, y, -.22, 0, .86, .98, 1.5, .28, 8, .5); z = np.maximum(z, koni(x, y, .40, .03, .56, .80, 1.2, .22, 7, 1.7))
     return np.maximum(z, koni(x, y, -.66, .26, .18, .14, 1.1))
 def uludag(x, y): return np.maximum(sira(x, y, [(-1.12, .06, .34, .5), (-.72, 0, .60, .60), (-.30, -.05, .80, .62), (.10, 0, .92, .66), (.52, .02, .74, .60), (.95, .08, .42, .52)], 1.25), koni(x, y * 1.9, .1, .1, 1.25, .40, 1.0))
-def kackar(x, y): return sira(x, y, [(-1.45, .04, .52, .42), (-1.08, -.08, .74, .44), (-.70, .04, .64, .40), (-.32, -.05, .96, .46), (.02, .05, .72, .38), (.38, -.06, .86, .44), (.76, .04, .60, .40), (1.10, -.05, .74, .42), (1.48, .05, .48, .40)], 1.0)
-def cilo(x, y): return sira(x, y, [(-1.0, .04, .58, .42), (-.62, -.05, .86, .42), (-.24, .03, 1.02, .44), (.12, -.04, .80, .36), (.48, .03, .94, .42), (.92, .02, .60, .42)], .95)
-def toros1(x, y): return sira(x, y, [(-1.5, .10, .34, .44), (-1.10, -.02, .56, .50), (-.62, .06, .66, .52), (-.14, -.04, .80, .54), (.34, .05, .70, .50), (.78, -.04, .84, .54), (1.22, .04, .60, .50), (1.6, .10, .36, .42)], 1.2)
-# Orta Toroslar: Mut'un kuzeyinden Bolkarlar'a, oradan Aladağlar'a; doruklar gerçek yerlerinde (haritada en 200 birim = 1), kuzeydoğuya kıvrılır
-TOROS = [(33.00, 36.68, .50, .30), (33.22, 36.79, .72, .31), (33.44, 36.84, .62, .29), (33.65, 36.97, .82, .32), (33.88, 37.02, .70, .30), (34.10, 37.15, .90, .33), (34.33, 37.21, .78, .30), (34.57, 37.35, 1.1, .37), (34.80, 37.43, .82, .30), (34.95, 37.59, .74, .28), (35.12, 37.76, 1.06, .33), (35.27, 37.92, .74, .27)]
-TX, TY = 34.13, 37.30
-def toros(x, y): return sira(x, y, [((b - TX) * 186.66 / 200, -(e - TY) * 239.72 / 200 / .588, h * .54, r * .72) for b, e, h, r in TOROS], .92, .15, .46)
-def beydag(x, y): return sira(x, y, [(-.80, -.04, .46, .46), (-.36, .03, .72, .50), (.10, -.04, .84, .52), (.56, .04, .62, .48), (.95, .08, .34, .4)], 1.15)
-def munzur(x, y): return sira(x, y, [(-1.3, .05, .46, .42), (-.92, -.04, .70, .44), (-.50, .04, .62, .42), (-.10, -.04, .82, .46), (.32, .04, .68, .42), (.74, -.03, .78, .44), (1.2, .06, .46, .42)], 1.0)
+# Sıradağlar haritaya kendi hattıyla oturur: (boylam, enlem, yükseklik, yarıçap) dorukları gerçek yerinde; 200 harita birimi = 1. Doruk yerleri: Medetsiz 37.39/34.63, Demirkazık 37.80/35.16,
+# Tahtalı 36.54/30.44, Geyik Dağları 36.70-37.22/31.63-32.53, Kaçkar 40.84/41.16, Reşko 37.49/44.00, Bobek 37.53/43.82, Samdi 37.31/44.25, Munzur 39.45/39.03 (Wikipedia, GeoNames, Doğa Derneği, DergiPark 710910)
+HAT = {
+    'bati': [(30.37, 36.50, .27, .15), (30.24, 36.60, .19, .12), (30.10, 36.62, .37, .19), (30.05, 36.78, .24, .15), (30.17, 36.92, .27, .15), (30.27, 37.09, .18, .12), None, (30.55, 37.29, .19, .12), (30.74, 37.40, .24, .14), (30.95, 37.42, .17, .11), (31.10, 37.52, .24, .14), (31.27, 37.50, .34, .18), None, (31.52, 37.31, .22, .13), (31.68, 37.17, .29, .15), (31.88, 37.09, .20, .13), (32.04, 36.96, .37, .19), (32.23, 36.86, .22, .13), (32.42, 36.71, .27, .15)],
+    'orta': [(32.72, 36.50, .23, .14), (32.92, 36.41, .28, .15), (33.13, 36.45, .17, .11), None, (33.38, 36.50, .20, .12), (33.57, 36.63, .16, .11), (33.77, 36.74, .23, .14), (33.95, 36.93, .20, .12), (34.10, 37.02, .31, .16), (34.27, 37.18, .25, .14), (34.42, 37.23, .39, .19), (34.62, 37.35, .50, .23), (34.81, 37.38, .33, .16)],
+    'ala': [(35.00, 37.55, .27, .14), (35.13, 37.69, .43, .19), (35.17, 37.85, .52, .22), (35.32, 38.00, .30, .15), None, (35.56, 38.07, .22, .13), (35.76, 38.16, .32, .16), (36.02, 38.24, .38, .18), (36.22, 38.36, .23, .13), None, (36.52, 38.36, .34, .17), (36.70, 38.44, .22, .12)],
+    'dogu': [(37.24, 37.86, .16, .10), (37.43, 37.97, .30, .15), (37.62, 38.00, .16, .10), None, (37.90, 38.03, .22, .12), (38.12, 38.06, .16, .10), (38.34, 38.08, .20, .11), None, (38.88, 38.20, .15, .09), (39.08, 38.24, .18, .11), (39.32, 38.31, .23, .12), (39.55, 38.34, .15, .10), None, (39.92, 38.43, .20, .12), (40.12, 38.48, .15, .09), None, (40.55, 38.62, .19, .11), (40.76, 38.61, .25, .13), (40.98, 38.60, .18, .11), None, (41.36, 38.46, .19, .11), (41.58, 38.40, .23, .12), None, (42.00, 38.20, .17, .11), (42.24, 38.14, .24, .12), (42.46, 38.11, .16, .10), (42.72, 38.03, .21, .12), (42.92, 38.02, .29, .15)],
+    'kackar': [(40.52, 40.56, .22, .13), (40.70, 40.66, .27, .15), (40.90, 40.71, .38, .18), (41.03, 40.80, .27, .14), (41.17, 40.82, .47, .21), (41.31, 40.92, .30, .15), (41.44, 40.97, .37, .17), (41.56, 41.08, .24, .13)],
+    'munzur': [(38.58, 39.32, .17, .11), (38.77, 39.39, .24, .14), (38.99, 39.40, .30, .16), (39.20, 39.44, .34, .17), (39.42, 39.40, .23, .14), (39.62, 39.41, .26, .14), (39.82, 39.34, .17, .11)],
+    'cilo': [(43.69, 37.57, .24, .13), (43.82, 37.52, .36, .17), (43.99, 37.50, .50, .21), (44.09, 37.44, .27, .14), (44.20, 37.39, .34, .15)],
+}
+def yer(b, e): return b * 186.66 - 4790.63, 577.006 + (39.70 - e) * 239.72
+def hat(ad):
+    """Hat üstündeki doruklar kümeler hâlinde (None: gerçekte de vadinin kestiği yer); her doruğun iki yanına alçak yan tepeler eklenir ki hat tek kütük gibi durmasın"""
+    l = [(*yer(q[0], q[1]), q[2], q[3]) for q in HAT[ad] if q]; x0, x1, y0, y1 = min(q[0] for q in l), max(q[0] for q in l), min(q[1] for q in l), max(q[1] for q in l); cx, cy = (x0 + x1) / 2, (y0 + y1) / 2; s = float(np.sin(EGIM))
+    kume, r = [[]], np.random.default_rng(len(ad) * 7 + 5)
+    for q in HAT[ad]:
+        if q is None: kume.append([]); continue
+        a, b = yer(q[0], q[1]); kume[-1].append(((a - cx) / 200, (b - cy) / 200 / s, q[2], q[3]))
+    def yan(k):
+        o = []
+        for n, (a, b, h, w) in enumerate(k):
+            c, d = k[min(n + 1, len(k) - 1)][:2]; e, g = k[max(n - 1, 0)][:2]; t = np.array([c - e, d - g]); t = t / (np.hypot(*t) + 1e-9); m = np.array([-t[1], t[0]])
+            for i in (1, -1): p = np.array([a, b]) + m * i * w * r.uniform(.62, .92) + t * w * r.uniform(-.5, .5); o.append((p[0], p[1], h * r.uniform(.38, .60), w * r.uniform(.55, .72)))
+        return o
+    Y = [yan(k) for k in kume]
+    def f(x, y):
+        z = np.zeros_like(x)
+        for k, o in zip(kume, Y):
+            z = np.maximum(z, sira(x, y, k, .88, .17, .52))
+            for a, b, h, w in o: z = np.maximum(z, koni(x, y, a, b, w, h, .95, .4, 5, a * 9))
+        return z
+    return round(((x1 - x0) / 200 + .60) * 200 / 2.7), ((x1 - x0) / 400 + .30, (y1 - y0) / 400 / s + .34), f
+def hatOlcu(ad, o):
+    """Haritanın bileceği yer: ortası (boylam, enlem), hattın noktaları (harita birimi) ve her doruğun gövdesi (resme oranla kutu)"""
+    l = [(*yer(q[0], q[1]), q[2], q[3]) for q in HAT[ad] if q]; cx, cy = (min(q[0] for q in l) + max(q[0] for q in l)) / 2, (min(q[1] for q in l) + max(q[1] for q in l)) / 2; w, h, ox, oy = o; t = lambda v: round(float(v), 3)
+    return {'o': o, 'b': round((cx + 4790.63) / 186.66, 3), 'e': round(39.70 - (cy - 577.006) / 239.72, 3), 'hat': [[round(a), round(b)] for a, b, _, _ in l],
+            'oz': [[t((ox + (a - cx - r * 150) / 2.7) / w), t((oy + (b - cy - z * 160) / 2.7) / h), t(r * 300 / 2.7 / w), t((z * 160 + r * 70) / 2.7 / h)] for a, b, z, r in l]}
 def ilgaz(x, y): return sira(x, y, [(-.95, .05, .34, .5), (-.45, -.03, .54, .56), (.08, .02, .62, .58), (.55, -.03, .52, .54), (1.0, .05, .32, .46)], 1.3)
 def palandoken(x, y): return sira(x, y, [(-1.0, .05, .40, .52), (-.5, -.03, .62, .58), (.02, .03, .70, .6), (.52, -.03, .60, .56), (1.0, .06, .38, .5)], 1.35)
 DAG = {  # en px, (yarı en, yarı boy), biçim, kar, orman, tohum
     'erciyes': (76, (1.02, .74), erciyes, .43, 0, 3), 'agri': (92, (1.24, .80), agri, .54, 0, 5), 'suphan': (64, (1.02, .74), suphan, .46, 0, 7), 'hasan': (60, (1.1, .72), hasan, .54, 0, 9),
-    'uludag': (72, (1.55, .72), uludag, .52, .40, 11), 'kackar': (88, (1.85, .56), kackar, .56, .30, 13), 'cilo': (64, (1.4, .56), cilo, .58, 0, 15), 'toros1': (86, (1.95, .60), toros1, .58, .20, 17),
-    'toros': (166, (1.29, 1.60), toros, .50, .15, 19), 'beydag': (56, (1.35, .58), beydag, .62, .22, 23), 'munzur': (64, (1.7, .56), munzur, .54, 0, 25), 'ilgaz': (54, (1.45, .6), ilgaz, .52, .46, 27), 'palandoken': (56, (1.5, .6), palandoken, .34, 0, 31),
+    'uludag': (72, (1.55, .72), uludag, .52, .40, 11), 'ilgaz': (54, (1.45, .6), ilgaz, .52, .46, 27), 'palandoken': (56, (1.5, .6), palandoken, .34, 0, 31),
+    **{ad: (*hat(ad), *q) for ad, q in {'bati': (.50, .20, 17), 'orta': (.44, .18, 19), 'ala': (.42, .10, 21), 'dogu': (.60, 0, 23), 'kackar': (.48, .32, 13), 'munzur': (.48, 0, 25), 'cilo': (.46, 0, 15)}.items()},
 }
 def karis(a, b, t): return tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
 def ciz(ad, klasor):
     en, (rx, ry), f, kar, orman, tohum = DAG[ad]; r = np.random.default_rng(tohum); n1, n2 = gurultu(tohum), gurultu(tohum + 100)
-    adim = .074 * max(1, rx / 1.1) ** .5 * (74 / en) ** .35 * (.74 if ad == 'toros' else 1); nx, ny = int(2 * rx / adim), int(2 * ry / (adim * .9))
+    adim = .074 * max(1, rx / 1.1) ** .5 * (74 / en) ** .35 ; adim = .042 if ad in HAT else adim; nx, ny = int(2 * rx / adim), int(2 * ry / (adim * .9))
     gx, gy = np.meshgrid(np.linspace(-rx, rx, nx + 1), np.linspace(-ry, ry, ny + 1)); gx = gx + (np.arange(ny + 1) % 2)[:, None] * adim * .5
     gx += r.uniform(-.30, .30, gx.shape) * adim; gy += r.uniform(-.30, .30, gy.shape) * adim
     if ad == 'erciyes':
@@ -111,5 +140,5 @@ def ciz(ad, klasor):
     g.save(klasor / f'{ad}.webp', quality=86, method=6, alpha_quality=90); return [round(w / KAT, 1), round(h / KAT, 1), round((ox - kutu[0]) / UST / KAT, 1), round((oy - kutu[1]) / UST / KAT, 1)]
 if __name__ == '__main__':
     k = Path(sys.argv[1]); k.mkdir(parents=True, exist_ok=True); o = k / 'olcu.json'; olcu = json.loads(o.read_text()) if o.exists() else {}
-    for ad in sys.argv[2:] or DAG: olcu[ad] = ciz(ad, k); print(ad, olcu[ad], (k / f'{ad}.webp').stat().st_size)
+    for ad in sys.argv[2:] or DAG: olcu[ad] = ciz(ad, k); olcu[ad] = hatOlcu(ad, olcu[ad]) if ad in HAT else olcu[ad]; print(ad, olcu[ad] if ad not in HAT else olcu[ad]['o'], (k / f'{ad}.webp').stat().st_size)
     o.write_text(json.dumps(olcu))
