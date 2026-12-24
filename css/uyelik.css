@@ -8,6 +8,7 @@
 :root[data-tema="acik"] .uy-ilk .uy-ikinci { background: rgb(var(--k-metin) / .07); }
 .uy-ilk .krs-daire { top: calc(23vh - var(--s) / 2); }
 .uy-ilk .k-alt-dugmeler { padding-top: 14px; }
+.uy-ilk:has(.uy-hata) .krs-daire { top: calc(16vh - var(--s) / 2); }
 .uy-baglar { display: flex; justify-content: center; gap: clamp(14px, 5.6vw, 26px); width: 100%; }
 .uy-baglar .metin-dugme { padding-inline: 0; white-space: nowrap; } .uy-baglar .metin-dugme:not(:first-child) { color: var(--metin-2); }
 
@@ -61,6 +62,8 @@
 .uy-muhur { display: grid; place-items: center; width: 168px; height: 168px; margin-inline: auto; border-radius: 50%; color: #FFF8F1; background: radial-gradient(circle at 34% 28%, #FF9A72, #F4573A 62%, #D23E24); box-shadow: inset 0 0 0 9px rgb(255 255 255 / .2), 0 26px 44px -18px rgb(0 0 0 / .6), 0 0 90px 4px rgb(255 122 92 / .22); transform: rotate(-8deg); } .uy-muhur svg { width: 84px; height: 84px; }
 .uy-hesapac > p { margin: 0; font-size: 1.0625rem; line-height: 1.5; color: var(--metin); } .uy-telefonda { display: flex; align-items: center; gap: 16px; padding: 18px; border-radius: 24px; background: rgb(var(--k-metin) / .06); } .uy-telefonda b { display: block; font-size: 1.125rem; line-height: 1.3; font-weight: 680; color: var(--metin-guclu); } .uy-telefonda b + span { display: block; margin-top: 3px; font-size: .9375rem; line-height: 1.45; color: var(--metin-2); } .uy-hesapac .uy-google { box-shadow: inset 0 0 0 1px #747775; } .uy-orta { justify-self: center; align-self: center; }
 .uy-ilk .uy-hata { width: 100%; max-width: 512px; margin: 0 0 4px; }
+
+.uy-serit { margin-bottom: 16px; display: flex; align-items: center; gap: 14px; width: 100%; padding: 28px 16px 16px; border: 0; border-radius: 24px; text-align: left; font: inherit; color: #1B1512; background: repeating-linear-gradient(90deg, #FFF4EE 0 1.4px, transparent 1.4px 9px) 6px 0 / 100% 7px no-repeat, linear-gradient(90deg, #FF9A72, #F4573A) 0 0 / 100% 14px no-repeat, radial-gradient(60% 120% at 100% 100%, #FFE1D0, transparent 72%), #FFF8F1; box-shadow: 0 16px 28px -18px rgb(0 0 0 / .5); } .uy-serit img { flex: none; border-radius: 12px; } .uy-serit > span { flex: 1; min-width: 0; } .uy-serit b { display: block; font-size: 1.0625rem; line-height: 1.25; font-weight: 680; } .uy-serit b + span { display: block; margin-top: 2px; font-size: .9375rem; line-height: 1.35; color: #6B5B51; } .uy-serit .ikon { flex: none; color: #7A6A60; }
 
 /* E-posta: adres bir zarfa yazılır, kod mektuptan okunur. Klavye açıkken (kısa ekran) başlık ve kâğıt küçülür, düğme görünür kalır. */
 .uy-zarf, .uy-mektup { position: relative; display: block; margin-top: 28px; border-radius: 24px; overflow: hidden; color: #1B1512; box-shadow: 0 22px 40px -18px rgb(0 0 0 / .6), 0 0 90px 4px rgb(255 122 92 / .2);

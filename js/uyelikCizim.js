@@ -73,6 +73,9 @@ export const baskaCiz = ({ eposta, gun }) => `<div class="kurulum uy-baska"><div
       <button type="button" data-uy="degil">${simgeKutusu('gizlilik', 44)}<span><b>Benim değil</b><span>Temiz başlarsın. Öteki hesap girince kayıtları yine burada.</span></span>${ikon('sag', 'k')}</button></div>
   </div></div>`;
 
+// Araçlar'daki giriş: hesapsızda davet, üyede durum
+export const hesapSeridi = (u = null, saklama = true) => `<button type="button" class="uy-serit" data-e="hesap"><img src="./icons/icon.svg" alt="" width="40" height="40"><span><b>${u ? 'Hesabım' : 'Kayıtların yalnız bu telefonda'}</b><span>${u ? (saklama ? 'Kayıtların güncel' : 'Kayıtların yalnız bu telefonda') : 'Hesap aç, kaybolmasınlar'}</span></span>${ikon('sag', 'k')}</button>`;
+
 // Hesapsız kullananın sonradan kaydolması (Araçlar'dan açılan sayfanın içi)
 export const hesapAcCiz = ({ gun = 0 } = {}) => `<div class="yigin uy-hesapac"><div class="uy-telefonda">${simgeKutusu('telefon', 52)}<span><b>${gun ? `${sayi(gun)} günlük kaydın` : 'Kayıtların'} yalnız bu telefonda</b><span>Telefon kaybolursa ya da uygulama silinirse gider.</span></span></div>
   <p>Hesap açınca kayıtların olduğu gibi hesabına taşınır. Soruları yeniden sormayız.</p>
@@ -134,7 +137,7 @@ export const AYDINLATMA = (k = SORUMLU) => [
   ['Neden?', '<p>İki iş için: hesabını açıp korumak ve kayıtlarını saklayıp yeni telefonuna geri getirmek. Reklam için kullanmayız, kimseye satmayız.</p>'],
   ['Nasıl ve neye dayanarak?', `<p>Bilgileri uygulamaya sen yazarsın ya da izin verdiğin saat ve telefon ölçer. Google ile girersen adını ve e-postanı Google iletir. Hepsi elektronik ortamda, otomatik yolla gelir.</p>
     <dl><div><dt>Hesap bilgilerin</dt><dd>İstediğin hesabı açıp yürütebilmek için gerekli olduğundan</dd><dd class="md">KVKK madde 5/2-c</dd></div><div><dt>Beden, gün ve sağlık bilgilerin</dt><dd>Yalnız açık rızanla. Rıza vermezsen telefonunda kalır, uygulama yine çalışır.</dd><dd class="md">KVKK madde 6/3-a</dd></div></dl>`],
-  ['Kimlere gidiyor?', `${maddeler([['depo', 'Supabase', 'Kayıtların durduğu sunucuyu işletir. Sunucu Avrupa’da, yani bilgilerin yurt dışına çıkar.'], ['gizlilik', 'Google', 'Yalnız Google ile girersen, sen olduğunu doğrulamak için'], ['eposta', 'E-posta hizmeti', 'Kayıt kodunu ve şifre yenileme e-postasını taşır, yalnız adresini görür']])}<p>Öteki kullanıcılar kayıtlarını göremez. Kiloa’nın yönetici ekranında da kilon, öğünün ve sağlık bilgin görünmez.</p>`],
+  ['Kimlere gidiyor?', `${maddeler([['depo', 'Supabase', 'Kayıtların durduğu sunucuyu işletir. Sunucu Avrupa’da, yani bilgilerin yurt dışına çıkar.'], ['gizlilik', 'Google', 'Yalnız Google ile girersen, sen olduğunu doğrulamak için'], ['eposta', 'E-posta hizmeti', 'Kayıt kodunu ve şifre yenileme bağlantısını taşır, yalnız adresini görür']])}<p>Öteki kullanıcılar kayıtlarını göremez. Kiloa’nın yönetici ekranında da kilon, öğünün ve sağlık bilgin görünmez.</p>`],
   ['Ne kadar süre?', '<p>Hesabın durdukça. <b>Hesabımı sil</b> dediğin an hesabın ve sunucudaki bütün kayıtların silinir. Kaydolma ve giriş tarihlerin en çok bir yıl tutulur.</p>'],
   ['Hakların', `<p>İstediğin zaman bize yazıp şunları isteyebilirsin:</p><ul><li>Bilgilerinin işlenip işlenmediğini, neden ve nasıl kullanıldığını öğrenmek</li><li>Yurt içinde ya da dışında kime aktarıldığını bilmek</li><li>Yanlışı düzelttirmek, bilgilerini sildirmek ve bunun aktarılan yerlere de bildirilmesini istemek</li><li>Yalnız otomatik sistemlerin çıkardığı, aleyhine bir sonuca itiraz etmek</li><li>Yasaya aykırı kullanımdan zarar gördüysen giderilmesini istemek</li></ul>
     <p>Rızanı <b>Hesabım</b> ekranındaki anahtarla hemen geri alabilirsin. Bu haklar KVKK madde 11’den gelir.</p>`],
