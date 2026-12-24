@@ -27,7 +27,7 @@ async function baglan() {
   const cdp = (method, params = {}) => new Promise((r) => { const id = ++no; bekleyen.set(id, r); ws.send(JSON.stringify({ id, method, params })); });
   return { js: async (k) => (await cdp('Runtime.evaluate', { expression: `(async () => { ${k} })()`, awaitPromise: true, returnByValue: true })).result?.result?.value, yenile: async () => { await cdp('Page.enable'); await cdp('Page.reload'); await bekle(7000); }, kapat: () => ws.close() };
 }
-const cek = async (ad) => { await bekle(1200); writeFileSync(join(C, `${ad}.png`), ex('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 5e7 })); };
+const cek = async (ad) => { await bekle(4500); writeFileSync(join(C, `${ad}.png`), ex('adb', ['exec-out', 'screencap', '-p'], { maxBuffer: 5e7 })); };
 
 let t = await baglan();
 console.log('WebView:', await t.js('return navigator.userAgent.match(/Chrome\\/[\\d.]+/)[0]'));
