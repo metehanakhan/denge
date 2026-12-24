@@ -109,7 +109,7 @@ export function zeminAyarla(el, u, kal = 5) { // çizgi kalınlıkları css'te e
  */
 export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new Set(), yol = null, km = 0, iller = null, adlar = 'sigan', sus = true, kal = 5, etiket = '', sinif = '', sonraki = null, tabela = null, tabelaDis = 0, kalanBas = 0, gorunen = null, yerlesim = null, engel = [], sen = [-16, -16, 32, 32], bolum = false, yazi = 1 }) {
   const u = pw / en; // bir ekran pikseli kaç harita birimi
-  const goller = sus ? gorunenGoller(u) : [];
+  const goller = sus ? gorunenGoller(u) : [], buyukGol = goller.filter((ad) => GOLLER[ad].n === 1);
   const hepsi = Object.values(IL).filter((i) => (!iller || iller.includes(i.plaka)) && i.x > px - 420 && i.x < px + pw + 420 && i.y > py - 320 && i.y < py + ph + 320);
   const acik = hepsi.filter((i) => gecilen.has(i.plaka)), kapali = hepsi.filter((i) => !gecilen.has(i.plaka)), k = 3.4 * u, D = [];
   let o = bolum ? '' : zeminIc(kapali, acik, u, kal);
@@ -129,7 +129,7 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
     const sirali = [sonraki, yol.duraklar.at(-1).k, yol.duraklar[0].k, ...yol.duraklar.map((d) => d.k)].filter((x, i, l) => x != null && l.indexOf(x) === i);
     for (const kk of sirali) {
       const [x, y] = yer(kk), ad = durakAdi(kk, yol); let rr = kk === yol.duraklar.at(-1).k ? r * 1.2 : r; const yaz = (h) => Math.max(rr * 2, ad.length * h * u * yazi);
-      let yeri = null;
+      let yeri = null, yedek = null;
       const G = gorunen && x > gorunen[0] && x < gorunen[0] + gorunen[2] && y > gorunen[1] && y < gorunen[1] + gorunen[3] ? gorunen : [px, py, pw, ph];
       for (const [m, yw, dar] of [...(gorunen ? [8.2, 7] : [7]).flatMap((h) => [1, 1.35, 1.75].map((m) => [m, yaz(h)])), ...(gorunen ? [1, 1.4, 1.9].map((m) => [m, yaz(6.6), 1]) : [])]) { if (dar) rr = r * 0.78; for (const [ax, ay] of [[0, -1], [0, 1], [1, -0.35], [-1, -0.35], [0.8, 0.8], [-0.8, 0.8], [0.8, -0.9], [-0.8, -0.9]]) {
         const cx = x + ax * (rr + 21 * u) * m, cy = y + ay * (rr + 21 * u) * m, ustte = ay <= 0;
@@ -138,9 +138,10 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
         if (kutular.some((q) => q[0] < b[0] + b[2] && q[0] + q[2] > b[0] && q[1] < b[1] + b[3] && q[1] + q[3] > b[1])) continue;
         if (yolNokta.some((q) => q[0] > cx - rr * 1.08 && q[0] < cx + rr * 1.08 && q[1] > cy - rr * 1.08 && q[1] < cy + rr * 1.08)) continue;
         if (yol.duraklar.some((d) => { const [dx, dy] = yer(d.k); return d.k !== kk && dx > b[0] - 5 * u && dx < b[0] + b[2] + 5 * u && dy > b[1] - 5 * u && dy < b[1] + b[3] + 5 * u; })) continue;
-        yeri = { k: kk, x, y, cx, cy, r: rr, ustte, ad }; kutular.push(b); break;
+        const q = { k: kk, x, y, cx, cy, r: rr, ustte, ad, b }; if (buyukGol.length && goleDeger(buyukGol, [cx - rr, cy - rr, rr * 2, rr * 2])) { yedek ||= q; continue; } // büyük gölü kapatmayan yer varsa oraya
+        yeri = q; break;
       } if (yeri) break; }
-      if (yeri) resim.push(yeri);
+      yeri ||= yedek; if (yeri) { kutular.push(yeri.b); resim.push(yeri); }
     }
     if (yerlesim) {
       yerlesim.push(...resim.map((q) => ({ k: q.k, x: q.x, y: q.y, dx: (q.cx - q.x) / u, dy: (q.cy - q.y) / u, r: q.r / u, ustte: q.ustte, ad: q.ad, gecti: yol.duraklar.find((d) => d.k === q.k).km <= km + 1e-6 })));
