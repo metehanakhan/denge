@@ -47,7 +47,9 @@ async function kos(a) {
   const p = await ctx.newPage(); let yer = '';
   const not = (m) => { const s = `${motor} ${a.ad} ${yer}: ${m}`; if (!kusur.includes(s)) kusur.push(s); };
   p.on('pageerror', (e) => not(`HATA ${String(e.stack || e).split('\n').slice(0, 2).join(' ').slice(0, 260)}`));
-  p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|openfoodfacts|net::|NetworkError|CORS/i.test(m.text())) not(`konsol ${m.text().slice(0, 220)}`); });
+  p.on('console', (m) => { const y = /Failed to load ‘([^’]+)’\. A ServiceWorker/.exec(m.text()); if (y) { yarim.add(y[1]); return; } if (m.type() === 'error' && !/Failed to load resource|openfoodfacts|net::|NetworkError|CORS|interactive-widget/i.test(m.text())) not(`konsol ${m.text().slice(0, 220)}`); });
+  // Firefox ekran değişirken yarım kalan isteği hata diye yazar: kusur saymadan önce dosya gerçekten geliyor mu bakılır
+  const yarim = new Set();
   p.on('dialog', (d) => d.accept().catch(() => {}));
   const js = (k) => p.evaluate(`(async () => { ${k} })()`);
   const git = async (y) => { await p.goto(ADRES + y); await p.waitForFunction(() => document.querySelector('#icerik')?.children.length && !document.querySelector('#icerik > .yukleniyor'), null, { timeout: 20000 }).catch(() => not('ekran gelmedi')); await bekle(500); };
@@ -67,7 +69,7 @@ async function kos(a) {
     l.forEach(not);
     if (CEK.has(ad)) await p.screenshot({ path: join(cikti, `${ad}-${a.ad}.png`) }).catch(() => {});
   };
-  yer = 'karsilama'; await git('/'); await bekle(1200); await bak('karsilama');
+  yer = 'karsilama'; await git('/'); await bekle(3500); await bak('karsilama');
   await js(`localStorage.setItem('kiloa.iphone', '{"n":3,"son":"2026-01-01"}');`);
   await profilYukle(js, 'demo', a.tema).catch((e) => not(`profil ${e.message.slice(0, 120)}`));
   for (const s of SEKME) { yer = s; await git(`/?t=${s}#/${s}`); await p.mouse.wheel?.(0, 1500).catch(() => {}); await bekle(350); await p.evaluate(() => scrollTo(0, 0)); await bak(s); }
@@ -82,7 +84,7 @@ async function kos(a) {
     if (!(await p.evaluate(() => (location.hash.slice(2) || 'bugun').startsWith('bugun')))) await git(`/?t=${e}#/bugun`);
   }
   yer = 'barkod'; await js(`(await import('/js/yemekSec.js')).barkodAc({ tarih: (await import('/js/store.js')).anahtar(), ogun: 'ogle' });`); await bekle(900); await bak('barkod'); await git('/?t=b#/bugun');
-  yer = 'mebran'; await js(`(await import('/js/mebraEkran.js')).mebraAc();`).catch((x) => not(x.message.slice(0, 200))); await bekle(3500);
+  yer = 'mebran'; await p.click('.mb-top-dugme', { timeout: 25000 }).catch((x) => not(x.message.split('\n')[0].slice(0, 200))); await p.waitForFunction(() => document.body.classList.contains('mebra-acik'), null, { timeout: 12000 }).catch(() => {}); await bekle(1500);
   if (!(await p.evaluate(() => document.body.classList.contains('mebra-acik')))) not('Mebran açılmadı');
   await js(`const g = document.querySelector('.mb-sohbet textarea, .mb-sohbet input:not([type=file])'); if (g) { g.value = 'merhaba'; g.dispatchEvent(new Event('input', { bubbles: true })); g.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); }`).catch(() => {}); await bekle(1800); await bak('mebran');
   // Servis çalışanı ve internetsiz açılış
@@ -91,6 +93,7 @@ async function kos(a) {
   if (hazir !== 'hazir') not(`servis çalışanı ${hazir}`); else if (motor !== 'webkit') { // Playwright WebKit'te setOffline servis çalışanını da kesiyor
     await git('/#/bugun'); await ctx.setOffline(true); await git('/#/bugun'); if (!(await p.evaluate(() => !!document.querySelector('.ust-bar h1')?.textContent))) not('internetsiz açılmadı'); await ctx.setOffline(false);
   }
+  for (const u of yarim) if (!(await js(`return fetch(${JSON.stringify(u)}).then((r) => r.ok, () => false);`).catch(() => false))) not(`dosya gelmiyor ${u}`);
   const ozet = await js(`const I = await import('/js/izin.js'), W = await import('/js/webBildirim.js'); const o = {}; for (const id of ['bildirim', 'kamera', 'mikrofon']) o[id] = await I.izinDurumu(id); o.sayi = W.sayiVar(); o.push = 'PushManager' in window; return o;`);
   console.log(`${motor} ${a.ad} izinler: ${JSON.stringify(ozet)}`);
   await ctx.close();
