@@ -10,7 +10,7 @@
 // hamilelikte doktora yönlendirir, teşhis koymaz; kendine zarar sinyalinde espri yapmaz, yardım almayı önerir.
 import { kutuTak } from './mebraKutuSec.js';
 import { store, anahtar, gunOku, gunEkle, gunFarki, OGUNLER } from './store.js';
-import { plan, gunHedefi, gunToplam, suHedefi, seriDurumu, kiloOzeti, tahmin, haftalikHiz, kayitModu, ogrenmeHaftasi, kayitGunu, kiloVermeEngeli } from './calc.js';
+import { plan, gunHedefi, gunToplam, suHedefi, seriDurumu, kiloOzeti, tahmin, haftalikHiz, kayitModu, ogrenmeHaftasi, kayitGunu, kiloVermeEngeli, hizSecenekleri } from './calc.js';
 import { tarifler, hafifSatiri } from './tarifler.js';
 import { FOODS, paketliYukle, paketliDinle } from './foods.js';
 import { HAFIF_BAG, yemekGorseli } from './yemekTarifleri.js';
@@ -1485,7 +1485,10 @@ const CEVAP = {
     const hizli = /(hizli|daha az|az yesem|ac kal|atla|yemesem|yemeyecegim|dusur|sok|800|900|1000|ayda \d+ kilo|haftada \d+ kilo)/.test(a.v.n);
     // Diyetisyen denetimi P1-4: hız sorusunda kişinin kilosuna göre güvenli hız (haftada kilonun %0,5–1'i)
     const hizSorusu = /(ayda|haftada) \d+ kilo/.test(a.v.n) && p.kilo && !kiloVermeEngeli(p);
-    const guvenli = hizSorusu ? `Güvenli hız haftada kilonun %0,5–1'i: senin için haftada ${kg(p.kilo * 0.005)}–${kg(p.kilo * 0.01)}, ayda yaklaşık ${kg(p.kilo * 0.02)}–${kg(p.kilo * 0.04)}. Daha hızlısının büyük kısmı su ve kastır, çoğu geri gelir. ` : '';
+    // Kalori sınırı düşük kişide aralığın üstü Profil'de seçilebilen en yüksek hızı geçmez (js/calc.js hizSecenekleri)
+    const enHizli = hizSorusu ? Math.max(0, ...hizSecenekleri({ ...p, mod: 'kayip' }, undefined, { kayitli: true }).filter((x) => !x.kilit).map((x) => x.haftalikKg || 0)) : 0;
+    const dar = enHizli > 0.05 && enHizli < p.kilo * 0.01 - 0.05;
+    const guvenli = hizSorusu ? dar ? `Güvenli hız haftada kilonun %0,5–1'i kadardır; senin kalori sınırınla bu haftada en çok ${kg(enHizli)}, ayda yaklaşık ${kg(enHizli * 4)} eder. Daha hızlısının büyük kısmı su ve kastır, çoğu geri gelir. ` : `Güvenli hız haftada kilonun %0,5–1'i: senin için haftada ${kg(p.kilo * 0.005)}–${kg(p.kilo * 0.01)}, ayda yaklaşık ${kg(p.kilo * 0.02)}–${kg(p.kilo * 0.04)}. Daha hızlısının büyük kısmı su ve kastır, çoğu geri gelir. ` : '';
     // Önek varsa cümle ortasında küçük harf ("… ama erkeklerde"); aç kalma niyetinde önce açlığın etkisi
     const aclik = /(yemeyecegim|ac kal|yemesem|atla)/.test(a.v.n);
     const onek = hizSorusu ? '' : aclik ? 'Aç kalmak ya da öğün atlamak ertesi gün daha çok yedirir. Ayrıca ' : hizli ? 'Daha az yemek ilk günlerde hızlı görünür ama ' : '';
