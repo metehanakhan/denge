@@ -100,3 +100,15 @@ test('gezilen harita: yakınlaşınca neredeyse her ilin resmi görünür, üst 
 test('HTML yazısında dış çizgi paint-order ile verilmez (Chrome 123 öncesi WebView bilmez, harf kapanır)', () => {
   for (const f of readdirSync('css')) for (const [, ic] of readFileSync(`css/${f}`, 'utf8').matchAll(/\{([^{}]*)\}/g)) assert.ok(!(/text-stroke/.test(ic) && /paint-order/.test(ic)), f);
 });
+test('göller: kıyıları doğru yerde, küçükler yalnız yakında; il adı suya yazılmaz, resim gölü kapatmaz; hiçbir gezi yeri açıkta kalmaz', async () => {
+  const G = await import('../js/turkiyeGol.js'), H = await import('../js/turkiyeHarita.js'), { nokta } = await import('../js/turkiyeIller.js'), { hikayeSayfalari } = await import('../js/turkiyeHikaye.js'), { GEZI_YER } = await import('../js/turkiyeGeziYer.js');
+  const golde = (b, e, u = 1.5) => G.goleDeger(G.gorunenGoller(u), [...nokta(b, e), 0, 0]);
+  for (const [b, e] of [[42.9, 38.65], [33.35, 38.75], [31.5, 37.75], [30.86, 37.95], [29.55, 40.43]]) assert.ok(golde(b, e), `${b} ${e}`);
+  for (const [b, e] of [[43.38, 38.5], [42.1, 38.4], [33.54, 39.0], [30.55, 37.76], [31.75, 37.67], [32.5, 37.87]]) assert.ok(!golde(b, e), `karada: ${b} ${e}`);
+  assert.deepEqual(G.gorunenGoller(9), ['van', 'tuz', 'beysehir', 'egirdir']); assert.equal(G.gorunenGoller(2).length, Object.keys(G.GOLLER).length);
+  for (const u of [1.6, 2.4, 3, 4.5, 9]) { const s = H.haritaSvg({ pencere: [-40, -50, 3656, 1640], en: 3656 / u, etiket: 'x' }), gor = G.gorunenGoller(u); assert.ok(!/NaN|undefined/.test(s)); assert.ok(gor.slice(0, 4).every((_, i) => (s.match(/class="tt-gol/g) || []).length > i), `${u}`);
+    for (const [, x, y, f, ad] of s.matchAll(/<text class="tt-il-ad[^"]*" x="(-?\d+)" y="(-?\d+)" font-size="([\d.]+)">([^<]+)</g)) { const w = ad.length * f * 0.5; assert.ok(!G.goleDeger(gor, [x - w / 2, y - f * 0.7, w, f * 0.7]), `${ad} suda, ${u}`); } }
+  const q = durum({ '2026-12-10': 1369 }); Z.basla(q, 24, '2026-12-10'); const yol = Z.turDurumu(q, '2026-12-10').yol;
+  for (const u of [1.6, 2.2, 3]) { const l = []; H.haritaSvg({ bolum: true, pencere: [-300, -300, 4200, 2200], en: 4200 / u, yol, km: 1, gorunen: [-300, -300, 4200, 2200], yerlesim: l }); const kapatan = l.filter((a) => a.diger && G.goleDeger(G.gorunenGoller(u), [a.x - a.r * u, a.y - a.r * u, a.r * 2 * u, a.r * 2 * u])).map((a) => a.ad); assert.ok(kapatan.length <= 2 && !kapatan.some((a) => /Van|Bitlis|Isparta|Konya/.test(a)), `${u}: ${kapatan}`); }
+  const adlar = Object.keys(IL).flatMap((k) => hikayeSayfalari(q, k).map((x) => x.d)); for (const [k, y] of Object.entries(GEZI_YER)) assert.ok(adlar.includes(y), k); // resimler ilin dairesinden açılan hikâyede
+});

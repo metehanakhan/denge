@@ -92,6 +92,7 @@ Türkiye turu haritasındaki 81 ilin sınırları `js/turkiyeIller.js` içindedi
 
 - **Kaynak:** alpers/Turkey-Maps-GeoJSON, https://github.com/alpers/Turkey-Maps-GeoJSON. **Lisans:** Apache License 2.0, metin: `docs/turkiye/IL-SINIRLARI-APACHE-2.0.txt`.
 - **Değişiklik:** koordinatlar ölçeklendi ve yuvarlandı, çok küçük adacıklar çıkarıldı.
+- **Göller:** haritadaki göllerin kıyıları (`js/turkiyeGol.js`) bu proje için elle girildi: bilinen koy, burun ve kasabaların yerinden, ölçülmüş kıyı verisi değildir. Hazır harita ya da kıyı dosyası kullanılmadı.
 - **Yer adları:** goturkiye.com ve ktb.gov.tr'deki "gezilecek yerler" listeleri; Dünya Mirası yılları ktb.gov.tr'deki liste ve Vikipedi'nin Türkiye Dünya Mirası listesiyle karşılaştırıldı (23 Aralık 2026). Ekrana yalnız kaynağı görülen cümle yazılır, ötekilerde yalnız yerin adı durur.
 - **Türkiye turu, bitiş posteri:** `img/kutlama/poster.webp` kendi üretimimizdir (`tools/poster`). Kıyı ve il sınırları yukarıdaki sınır dosyasındandır; dağların yeri ve yüksekliği bilinen doruk ve ovalardan elle girildi (`yuk.py`), kıvrımlar aşınma benzetimiyle hesaplandı. Ölçülmüş yükseklik verisi ya da fotoğraf kullanılmadı.
 - **Türkiye turu, dolu afiş:** `img/kutlama/poster-altin.webp`, uygulamadaki kendi gezi yeri çizimlerimizden (302 yer) hesaplanan kabartmadır (`tools/poster/afis.py`, `rel.c`, `afisrenk.py`).

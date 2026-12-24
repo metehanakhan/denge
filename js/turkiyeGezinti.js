@@ -343,10 +343,9 @@ export function gezintiKur(kutu, { durum, onResim, onBasla, basKm = null, yeniTa
     const p = e.target.closest('[data-durak]');
     if (p) { titret(6); onResim(p.dataset.durak, p.querySelector('span').getBoundingClientRect()); return; }
     if (!e.detail) return;
-    if (globalThis.golTaslak === 1 || globalThis.golTaslak === 2) { const r = alan.getBoundingClientRect(), x = v.x + (e.clientX - r.left - W / 2) * v.u, y = v.y + (e.clientY - r.top - H / 2) * v.u; if (goleDeger(gorunenGoller(v.u, globalThis.golTaslak === 1 ? 3 : 1), [x, y, 0, 0])) return; } // TASLAK: göl düğme değildir
     const q = parmakYeri(e), t = performance.now();
     if (t - sonDokunus < CIFT + 40) { clearTimeout(dokunus); sonDokunus = 0; uc(yakinlas(v, v.u / 1.9, q.x, q.y), 300); return; }
-    sonDokunus = t; const il = ilBul(v.x + (q.x - W / 2) * v.u, v.y + (q.y - H / 2) * v.u);
+    sonDokunus = t; const x = v.x + (q.x - W / 2) * v.u, y = v.y + (q.y - H / 2) * v.u, il = goleDeger(gorunenGoller(v.u), [x, y, 0, 0]) ? null : ilBul(x, y); // göl düğme değildir
     if (il) dokunus = setTimeout(() => { if (!bitti) onResim(il, { left: e.clientX - 18, top: e.clientY - 18, width: 36, height: 36 }); }, CIFT);
   });
   alan.addEventListener('wheel', (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); dur(); const q = parmakYeri(e); git(duzelt(yakinlas(v, v.u * Math.exp(sinirla(e.deltaY, -60, 60) * 0.009), q.x, q.y))); }, { passive: false });
@@ -375,6 +374,5 @@ export function gezintiKur(kutu, { durum, onResim, onBasla, basKm = null, yeniTa
   }
   const goz = new ResizeObserver(() => { if (olc() && d) { evi = null; v = !v || yerim.disabled ? ev() : v; v = duzelt(v); gecilenler = '-'; ciz({ hemen: true }); } });
   goz.observe(alan); guncelle(); for (const i of iller) sirala(i.plaka, false);
-  if (globalThis.golTaslak != null) globalThis.golBak = (u, x, y) => { dur(); clearTimeout(bekci); Object.assign(v, { u, x, y }); uygula(); ciz({ hemen: true }); }; // TASLAK
   return { guncelle, yuru, yerineDon: () => uc(ev()), gorunum: () => ({ ...v, W, H }), resimKutusu: (k) => { const p = pin.get(String(k)); return p?.q ? p.el.querySelector('span').getBoundingClientRect() : null; }, kapat: () => { bitti = true; goz.disconnect(); dur(); cancelAnimationFrame(kare); clearTimeout(bekci); clearTimeout(dokunus); clearTimeout(soluyor); } };
 }

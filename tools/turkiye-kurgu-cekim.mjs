@@ -54,6 +54,8 @@ const SAHNE = {
   'soz-yakin': `store.guncelle((s) => { yuru(s, 49, [6200, 7400, 5200]); gor(s); const T = s.turkiye; T.yol.hedef = 13; T.yol.km = T.yol.uz - 2; }); await E.turkiyeAc();`,
   'soz-bos': `store.guncelle((s) => { yuru(s, 49, [6200, 5400, 7100, 0]); gor(s); }); await E.turkiyeAc();`,
   'tabela-kuzey': `store.guncelle((s) => { bos(s); Z.basla(s, 14, b); const T = s.turkiye; T.iz = [[34, 41, 54, 81, 14]]; for (const p of [34, 41, 54, 81, 14]) T.damga[p] = b; T.varis = null; T.yeni = []; Z.goruldu(s); }); await E.turkiyeAc();`,
+  ...Object.fromEntries([['van', 13], ['isparta', 42], ['marmara', 16]].map(([ad, p]) => [`gol-${ad}`, `store.guncelle((s) => { bos(s); Z.basla(s, ${p}, b); s.turkiye.varis = null; Z.goruldu(s); s.turkiye.yeni = []; }); await E.turkiyeAc();`])),
+  'gol-turkiye': `store.guncelle((s) => { bos(s); Z.basla(s, 13, b); s.turkiye.varis = null; Z.goruldu(s); s.turkiye.yeni = []; }); await E.turkiyeAc(); await bekle(1500); d('[data-bolgeler]').click();`,
   'basla-bos': `store.guncelle(bos); await E.turkiyeAc();`,
   'basla-secili': `store.guncelle(bos); await E.turkiyeAc(); await bekle(300); const a = d('[data-ara]'); a.value = 'muş'; a.dispatchEvent(new Event('input')); await bekle(100); d('.yk-bulunan [data-il="49"]').click();`,
   'basla-arama': `store.guncelle(bos); await E.turkiyeAc(); await bekle(300); const a = d('[data-ara]'); a.value = 'iz'; a.dispatchEvent(new Event('input'));`,

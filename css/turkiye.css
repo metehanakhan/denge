@@ -22,10 +22,9 @@
 .tt-h .yuz.gecti { fill: color-mix(in srgb, var(--b) 90%, #FFFFFF); stroke: #FFFFFF; }
 .tt-h .tt-kiyi { fill: none; stroke: #4C8FD0; stroke-linejoin: round; } .tt-h .k0 { stroke-opacity: .07; } .tt-h .k1 { stroke-opacity: .09; } .tt-h .k2 { stroke-opacity: .14; }
 .tt-h .tt-golge { fill: #000; fill-opacity: .34; }
-.tt-h .tt-gol { fill: #3B7FC4; } .tt-h .tt-gol.tuz { fill: #F5B9CB; }
-.tt-h .tt-gol2 path { stroke-linejoin: round; } .tt-h .tt-gol2 .kesit { fill: color-mix(in srgb, var(--b) 22%, #070B18); } .tt-h .tt-gol2 .su { fill: #10325F; } .tt-h .tt-gol2 .sig { fill: none; stroke: #6FB6F2; } .tt-h .tt-gol2 .s0 { stroke-opacity: .13; } .tt-h .tt-gol2 .s1 { stroke-opacity: .2; } .tt-h .tt-gol2 .s2 { stroke-opacity: .34; }
-.tt-h .tt-gol2 .kiyi { fill: none; stroke: #0B1226; } .tt-h .tt-gol2 .dalga { fill: none; stroke: #9BD0F7; stroke-opacity: .5; stroke-linecap: round; }
-.tt-h .tt-gol2.tuz .su { fill: #B9A9BE; } .tt-h .tt-gol2.tuz .sig { stroke: #F3DDE6; } .tt-h .tt-gol2.tuz .dalga { stroke: #FFFFFF; stroke-opacity: .55; }
+.tt-h .tt-gol path { stroke-linejoin: round; } .tt-h .tt-gol .kesit { fill: color-mix(in srgb, var(--b) 22%, #070B18); } .tt-h .tt-gol .su { fill: #10325F; } .tt-h .tt-gol .sig { fill: none; stroke: #6FB6F2; } .tt-h .tt-gol .s0 { stroke-opacity: .13; } .tt-h .tt-gol .s1 { stroke-opacity: .2; } .tt-h .tt-gol .s2 { stroke-opacity: .34; }
+.tt-h .tt-gol .kiyi { fill: none; stroke: #0B1226; } .tt-h .tt-gol .dalga { fill: none; stroke: #9BD0F7; stroke-opacity: .5; stroke-linecap: round; }
+.tt-h .tt-gol.tuz .su { fill: #B9A9BE; } .tt-h .tt-gol.tuz .sig { stroke: #F3DDE6; }
 .tt-h .tt-dag .a { fill: #5E6B96; } .tt-h .tt-dag .b { fill: #3D466E; } .tt-h .tt-dag .k { fill: #F2F6FF; }
 .tt-h .tt-agac .a { fill: #2FA573; } .tt-h .tt-agac .b { fill: #1D7551; }
 .tt-h text { text-anchor: middle; }
@@ -43,9 +42,8 @@
 :root[data-tema="acik"] .tt-h .yuz.gecti { fill: color-mix(in srgb, var(--b) 84%, #5A1036); stroke: #FFFFFF; }
 :root[data-tema="acik"] .tt-h .tt-kiyi { stroke: #FFFFFF; } :root[data-tema="acik"] .tt-h .k0 { stroke-opacity: .16; } :root[data-tema="acik"] .tt-h .k1 { stroke-opacity: .2; } :root[data-tema="acik"] .tt-h .k2 { stroke-opacity: .3; }
 :root[data-tema="acik"] .tt-h .tt-golge { fill: #0B4A63; fill-opacity: .24; }
-:root[data-tema="acik"] .tt-h .tt-gol { fill: #35A9DC; } :root[data-tema="acik"] .tt-h .tt-gol.tuz { fill: #FFFFFF; }
-:root[data-tema="acik"] .tt-h .tt-gol2 .kesit { fill: color-mix(in srgb, var(--b) 62%, #6B5A4C); } :root[data-tema="acik"] .tt-h .tt-gol2 .su { fill: #3DB4D6; } :root[data-tema="acik"] .tt-h .tt-gol2 .sig { stroke: #FFFFFF; } :root[data-tema="acik"] .tt-h .tt-gol2 .s0 { stroke-opacity: .16; } :root[data-tema="acik"] .tt-h .tt-gol2 .s1 { stroke-opacity: .22; } :root[data-tema="acik"] .tt-h .tt-gol2 .s2 { stroke-opacity: .34; }
-:root[data-tema="acik"] .tt-h .tt-gol2 .kiyi { stroke: #FFFFFF; } :root[data-tema="acik"] .tt-h .tt-gol2 .dalga { stroke: #FFFFFF; stroke-opacity: .62; } :root[data-tema="acik"] .tt-h .tt-gol2.tuz .su { fill: #F7E6EA; } :root[data-tema="acik"] .tt-h .tt-gol2.tuz .dalga { stroke: #D9A9B8; stroke-opacity: .8; }
+:root[data-tema="acik"] .tt-h .tt-gol .kesit { fill: color-mix(in srgb, var(--b) 62%, #6B5A4C); } :root[data-tema="acik"] .tt-h .tt-gol .su { fill: #3DB4D6; } :root[data-tema="acik"] .tt-h .tt-gol .sig { stroke: #FFFFFF; } :root[data-tema="acik"] .tt-h .tt-gol .s0 { stroke-opacity: .16; } :root[data-tema="acik"] .tt-h .tt-gol .s1 { stroke-opacity: .22; } :root[data-tema="acik"] .tt-h .tt-gol .s2 { stroke-opacity: .34; }
+:root[data-tema="acik"] .tt-h .tt-gol .kiyi { stroke: #FFFFFF; } :root[data-tema="acik"] .tt-h .tt-gol .dalga { stroke: #FFFFFF; stroke-opacity: .62; } :root[data-tema="acik"] .tt-h .tt-gol.tuz .su { fill: #F7E6EA; }
 :root[data-tema="acik"] .tt-h .tt-dag .a { fill: #A9927C; } :root[data-tema="acik"] .tt-h .tt-dag .b { fill: #7D6858; } :root[data-tema="acik"] .tt-h .tt-dag .k { fill: #FFFFFF; }
 :root[data-tema="acik"] .tt-h .tt-agac .a { fill: #1F8A5B; } :root[data-tema="acik"] .tt-h .tt-agac .b { fill: #146543; }
 :root[data-tema="acik"] .tt-h .tt-il-ad { fill: #1F1810; fill-opacity: 1; } :root[data-tema="acik"] .tt-h .tt-il-ad.gecti { fill: #14101A; fill-opacity: 1; }
