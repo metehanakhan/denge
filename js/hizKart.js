@@ -55,7 +55,7 @@ export function hizYoluCiz(l, secili) {
   const yol = (n) => n.map(([a, b], i) => `${i ? 'L' : 'M'}${a.toFixed(1)} ${b.toFixed(1)}`).join('');
   const n = nokta(x), [ux, uy] = n.at(-1);
   return `<div class="hy" role="img" aria-label="${ondalik(x.basKg)} kilodan ${ondalik(x.hedefKg)} kiloya${x.varis ? `, tahmini varış ${x.varis}` : ''}">
-    <div class="hy-sahne"><svg viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"><path class="hy-alan" d="${yol(n)}L${ux.toFixed(1)} 80H0Z"/>${acik.filter((y) => y !== x).map((y) => `<path class="hy-oteki" d="${yol(nokta(y))}"/>`).join('')}<path class="hy-cizgi" d="${yol(n)}"/></svg>
+    <div class="hy-cizim"><svg viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"><path class="hy-alan" d="${yol(n)}L${ux.toFixed(1)} 80H0Z"/>${acik.filter((y) => y !== x).map((y) => `<path class="hy-oteki" d="${yol(nokta(y))}"/>`).join('')}<path class="hy-cizgi" d="${yol(n)}"/></svg>
     <i class="hy-uc" style="left:${(ux / 3).toFixed(1)}%;top:${((uy / 80) * 100).toFixed(1)}%" aria-hidden="true"></i></div>
     <span class="hy-bugun" aria-hidden="true">Bugün</span>${x.varis ? `<b class="hy-varis" style="--x:${(ux / 3).toFixed(1)}%" aria-hidden="true">${x.varis}</b>` : ''}</div>`;
 }

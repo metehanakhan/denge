@@ -328,9 +328,9 @@ img.bm-giysi { flex: none; width: 48px; height: 48px; padding: 4px; border: 0; b
 :root[data-tema="acik"] .as-beden .takvim-tur { background: linear-gradient(180deg, #E4EAFF, #B4C4FF); color: #14201B; --metin-2: #3F4A68; --metin: #14201B; --metin-guclu: #14201B; }
 .as-beden .takvim-tur p { margin: 0; }
 .tk-esya { position: absolute; right: 14px; top: 16px; width: 104px; height: 124px; object-fit: contain; object-position: 100% 0; filter: drop-shadow(0 10px 12px rgb(6 10 40 / .3)); }
-.tk-bas { display: grid; gap: 1px; padding-right: 116px; }
+.tk-ust { display: grid; gap: 1px; padding-right: 116px; }
 .as-beden .takvim-tur h3 { margin: 0; font-size: 1.0625rem; font-weight: 700; }
-.tk-bas span { font-size: .875rem; color: var(--metin-2); }
+.tk-ust span { font-size: .875rem; color: var(--metin-2); }
 .tk-sonra { display: grid; justify-items: start; padding-right: 116px; min-height: 66px; }
 .tk-sonra b { font-family: Unbounded, Onest, sans-serif; font-weight: 600; font-size: min(2.5rem, 10.5vw / var(--yb)); line-height: 1.1; letter-spacing: -.04em; }
 .tk-sonra span { font-size: min(1.0625rem, 4.8vw / var(--yb)); font-weight: 680; }

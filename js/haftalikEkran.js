@@ -430,7 +430,7 @@ export async function alisverisAc() {
   const bugun = anahtar();
   const plani = () => aktifPlan(bugun);
   let kapsam = plani() && bugun > plani().bas ? 'kalan' : 'hepsi';
-  const { sayfa } = sayfaAc({ baslik: 'Alışveriş listesi', sinif: 'tam-boy as as-magaza alis-sayfa', icerik: '<div class="yigin" data-a></div>' });
+  const { sayfa, kapat } = sayfaAc({ baslik: 'Alışveriş listesi', sinif: 'tam-boy as as-magaza alis-sayfa', icerik: '<div class="yigin" data-a></div>' });
   const kok = sayfa.querySelector('[data-a]');
   const isaretOku = () => (plani() ? store.get().haftalikPlan.isaret : store.get().alisveris?.isaret) || {};
   const listele = () => {
@@ -449,7 +449,9 @@ export async function alisverisAc() {
       ${toplam ? `<section class="pl-alis-ust rk" style="${renkStili('canta')}"><div><p><b>${sayi(alinan)}</b> / ${sayi(toplam)}</p><strong>alındı</strong></div>${sepetCizimi(alinan / toplam)}</section>` : ''}
       ${liste.map((r) => `<section><h3 class="pl-baslik">${r.ad}</h3><div class="pl-alis-izgara">${r.kalemler.map((k, i) => { const y = kalemGorseli({ id: k.fid }); return `
         <label class="pl-alis alis-oge${y ? '' : ' yazi'}${r.kalemler.length % 2 && i === r.kalemler.length - 1 ? ' uzun' : ''} ${isaret[k.fid] ? 'alindi' : ''}">${y ? `<span class="pl-alis-foto n1" aria-hidden="true"><img src="${y}" alt="" width="96" height="96" loading="lazy" decoding="async" onerror="this.remove()"></span>` : ''}
-          <span class="al-yazi"><b>${esc(k.ad)}</b><small>${esc(k.metin)}</small></span><input type="checkbox" data-al="${k.fid}" ${isaret[k.fid] ? 'checked' : ''}><i class="pl-kutu" aria-hidden="true">${ikon('tamam', 'k')}</i></label>`; }).join('')}</div></section>`).join('') || `<div class="alis-bos rk" style="${renkStili('canta')}">${sepetCizimi(0)}<p>Listede bir şey yok.</p></div>`}
+          <span class="al-yazi"><b>${esc(k.ad)}</b><small>${esc(k.metin)}</small></span><input type="checkbox" data-al="${k.fid}" ${isaret[k.fid] ? 'checked' : ''}><i class="pl-kutu" aria-hidden="true">${ikon('tamam', 'k')}</i></label>`; }).join('')}</div></section>`).join('') || `<div class="alis-bos rk" style="${renkStili('canta')}">${sepetCizimi(0)}<p>Listede bir şey yok.</p></div>
+        <button type="button" class="dugme tam" data-bos-menu>Haftalık menü yap</button>
+        <button type="button" class="dugme ikincil-d tam" data-bos-tarif>Tariflere bak</button>`}
       ${toplam ? `<button class="dugme tam" data-paylas>${ikon('paylas', 'k')} Paylaş (WhatsApp, not)</button>` : ''}`;
   };
   kok.addEventListener('change', (e) => {
@@ -465,6 +467,8 @@ export async function alisverisAc() {
     if (y != null) kok.closest('.sayfa-govde').scrollTop = y;
   });
   kok.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-bos-menu]')) { kapat(); if (!document.querySelector('[data-alisveris]')) haftalikMenuAc(); return; }
+    if (e.target.closest('[data-bos-tarif]')) { kapat(); kutuphaneAc(); return; }
     const k = e.target.closest('[data-kapsam]');
     if (k) { kapsam = k.dataset.kapsam; ciz(); return; }
     const ec = e.target.closest('[data-ek-cikar]');

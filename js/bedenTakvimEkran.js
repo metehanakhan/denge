@@ -233,7 +233,7 @@ export function takvimSayfaHtml(bloklarHam, genislik = 328) {
   const ufuk = ortakUfuk(tks);
   const kart = (b) => {
     const { tk } = b;
-    const bas = `<img class="tk-esya" src="${esyaYolu(b.tur)}" alt="" loading="lazy" decoding="async"><div class="tk-bas"><h3>${TUR_AD[b.tur]}</h3>${tk?.durum === 'tamam' ? `<span>${esc(b.marka)}</span>` : ''}</div>`;
+    const bas = `<img class="tk-esya" src="${esyaYolu(b.tur)}" alt="" loading="lazy" decoding="async"><div class="tk-ust"><h3>${TUR_AD[b.tur]}</h3>${tk?.durum === 'tamam' ? `<span>${esc(b.marka)}</span>` : ''}</div>`;
     if (tk?.durum !== 'tamam') {
       const metin = tk?.durum === 'sinirda' ? sinirdaMetni(tk) : (GIZLI[gizliAnahtar(tk?.neden)][0] || GIZLI_METIN);
       return `<article class="kart duz takvim-tur" data-takvim-tur="${b.tur}" data-gizli>${bas}<p>${esc(metin)}</p>${tk?.neden === 'pantolonBel' ? '<button type="button" class="cip tk-olc" data-olcu-al="pantolonBel">Şimdi ölç</button>' : ''}</article>`;
