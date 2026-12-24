@@ -455,7 +455,7 @@ def _sac_malzeme(koyu, acik):
     return m
 
 
-def sac(b, gv, yakin=False):
+def sac(b, gv, yakin=False, alin=0.0):
     """Saç: kafa derisine oturan koyu taban ve üstünde taranmış tutamlar. Kadında gevşek topuz ve şakakta iki perçem,
     erkekte yana taranmış kısa kesim. Kaş, kirpik çizgisi ve yanak rengi de burada.
     yakin (ölçü rehberi, boyun): şakak ve kulak arkası saçla dolar, saç kulağın çevresinde deriye oturur, gevşek perçem yok."""
@@ -497,7 +497,7 @@ def sac(b, gv, yakin=False):
 
     def ic(p):  # saç çizgisi: alında yüksek ve hafif dalgalı, şakaktan kulağın üstüne ve enseye iner
         geri = max(0, min(1, (p.y - go.y) / (boy * 1.45)))
-        dal = .035 * math.cos(p.x / boy * 5.2)
+        dal = .035 * math.cos(p.x / boy * 5.2) + alin * math.exp(-((abs(p.x) / boy - .44) / .17) ** 2)
         if k and yakin:  # alın çizgisi şakaktan kulağın önüne yumuşakça iner
             return p.z - (go.z + boy * (.52 + dal - .62 * geri ** .8 - .62 * max(0, min(1, (geri - .30) / .5)) ** 1.2))
         if k:

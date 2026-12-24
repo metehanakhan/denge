@@ -133,7 +133,7 @@ def ekli_govde(g, cins, kilo, olcu, karin, seviye):
     return v * (G.BOY[cins] / (tepe - zemin))
 
 
-def kur(cins, seviye, karin=0.0, gogus=0.0, kalca=0.0, kol=24.0, bacak=4.0, dirsek=6.0, geri=0.0, onkol=16.0, avuc=0.0, parmak=1.0, basparmak=34.0, elpay=2.7, bas=0.0):
+def kur(cins, seviye, karin=0.0, gogus=0.0, kalca=0.0, kol=24.0, bacak=4.0, dirsek=6.0, geri=0.0, onkol=16.0, avuc=0.0, parmak=1.0, basparmak=34.0, elpay=2.7, bas=0.0, acil=None, egim=4.0):
     """seviye: 0..15 (BKİ 20..42). karin, gogus, kalca: şekil kaydırması (-1, 0, 1). Döner: sözlük (v, W, eklem, bilgi)."""
     geo = json.load(open(os.path.join(MANKEN, 'cikti', 'geo.json'), encoding='utf-8'))
     x = next(q for q in geo['varyantlar'] if q['id'] == f'{cins}{seviye:02d}')
@@ -180,7 +180,7 @@ def kur(cins, seviye, karin=0.0, gogus=0.0, kalca=0.0, kol=24.0, bacak=4.0, dirs
             for i, k in ((2, .7), (3, .9), (4, 1.05), (5, 1.2)):
                 for j, d in ((1, 16), (2, 24), (3, 14)):
                     aci[f'finger{i}-{j}.{t}'] = [(yan, -y * d * k * parmak)]
-                aci[f'finger{i}-1.{t}'].append((np.cross(yan, f2[1] - f2[0]), y * (i - 3.4) * -5 * parmak))
+                aci[f'finger{i}-1.{t}'].append((np.cross(yan, f2[1] - f2[0]), y * (i - 3.4) * (-5 * parmak if acil is None else acil)))
             # Başparmak ele yaklaşır, parmaklarla aynı yöne iner
             b0, b1 = uc(f'finger1-1.{t}')
             bn = np.cross(b1 - b0, f2[1] - f2[0])
@@ -198,9 +198,9 @@ def kur(cins, seviye, karin=0.0, gogus=0.0, kalca=0.0, kol=24.0, bacak=4.0, dirs
         q = v2[govdede & (v2[:, 1] > o1[1] - 2) & (v2[:, 1] < o0[1] + 6)]
         fark = (o0[0] + o1[0]) / 2 - (q[:, 0].max() + elpay)
         yatik = np.degrees(np.arctan2(o1[0] - o0[0], o0[1] - o1[1]))
-        if abs(fark) < .5 and abs(yatik + 4) < 2:
+        if abs(fark) < .5 and abs(yatik + egim) < 2:
             break
-        bilek = float(np.clip(bilek - .8 * (yatik + 4), -25, 25))
+        bilek = float(np.clip(bilek - .8 * (yatik + egim), -25, 25))
         d = fark * 1.6
         onkol += d
         if onkol < 2:

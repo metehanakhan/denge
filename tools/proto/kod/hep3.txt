@@ -1,0 +1,12 @@
+e1i|e|{"bki":21.5,"giy":"1"}
+e1o|e|{"bki":33,"giy":"1"}
+e1u|e|{"bki":40,"giy":"1"}
+e2i|e|{"bki":21.5,"giy":"2","puruz":9,"ayak":1,"bas":1.1,"yanak":0.045,"yuz":1.2}
+e2o|e|{"bki":33,"giy":"2","puruz":9,"ayak":1,"bas":1.1,"yanak":0.045,"yuz":1.2}
+e2u|e|{"bki":40,"giy":"2","puruz":9,"ayak":1,"bas":1.1,"yanak":0.045,"yuz":1.2}
+k1i|k|{"bki":21.5,"giy":"1","alin":0.03}
+k1o|k|{"bki":33,"giy":"1","alin":0.03}
+k1u|k|{"bki":40,"giy":"1","alin":0.03}
+k2i|k|{"bki":21.5,"giy":"2","puruz":9,"ayak":1,"bas":1.1,"yanak":0.045,"yuz":1.2,"alin":0.03}
+k2o|k|{"bki":33,"giy":"2","puruz":9,"ayak":1,"bas":1.1,"yanak":0.045,"yuz":1.2,"alin":0.03}
+k2u|k|{"bki":40,"giy":"2","puruz":9,"ayak":1,"bas":1.1,"yanak":0.045,"yuz":1.2,"alin":0.03}
