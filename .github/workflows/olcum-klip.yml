@@ -37,7 +37,7 @@ jobs:
   kare:
     needs: hazirla
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       max-parallel: 20
@@ -63,12 +63,17 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: tools, path: depo }
       - uses: actions/download-artifact@v4
         with: { pattern: 'is-*', merge-multiple: true, path: cikti }
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           D="cekim/${GITHUB_REF_NAME#claude/}-klip-${{ github.run_number }}"; U="https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY"
+          # Takılıp kalan bir işin koşusundan bitenleri de al: tools/giyim/onceki.txt'teki koşu numaraları (yeni çizilen eskisini ezer)
+          for r in $(cat depo/tools/giyim/onceki.txt 2>/dev/null); do mkdir -p "eski/$r"; gh run download "$r" -R "$GITHUB_REPOSITORY" -p 'is-*' -D "eski/$r"; for d in "eski/$r"/*/; do cp -rn "$d". cikti/; done; done
           cd cikti; find . -type f | wc -l; du -sh .
           git init -q -b cekim
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -85,8 +85,8 @@ def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
             G.yaka_bandi(h[0], G.kumas('riba', '#CB4522'))
             G.kamera((0, 0, .68 * H), .62 * H, 0, 4)
         else:
-            G.pantolon(b, gv, kot(), 'jean', ip(), mt()) if p[1] == 'pantolon' else G.pantolon(b, gv, G.kumas('chino', '#B89464', 'dokuma', '#CBAA7C'), 'chino', ip(), G.duz('dg', '#6B4A2A', .4))
-            G.kamera((0, 0, .30 * H), .68 * H, 0, 4)
+            G.pantolon(b, gv, kot(), 'jean', ip(), mt()) if p[1] == 'pantolon' else G.PANTOLON['chino'].update(yat=.003) or G.pantolon(b, gv, G.kumas('chino', '#A89272', 'dokuma', '#C4AF8E'), 'chino', G.duz('ip', '#8A7354', .7), G.duz('dg', '#5A4632', .4))
+            G.kamera((0, 0, .30 * H), .68 * H, 0, 4) if p[1] == 'pantolon' else G.kamera((0, 0, .32 * H), .74 * H, 0, 4)
         for o in bpy.data.objects:
             if o.name.startswith(('govde', 'goz', 'kas')):
                 o.hide_render = True

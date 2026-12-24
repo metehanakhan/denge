@@ -622,7 +622,7 @@ await adim('Ad Kiloa: belge başlığı, yan menü ve Hakkında', async () => {
   dogrula(await js(`return document.title`) === 'Kiloa', 'belge başlığı');
   dogrula(await js(`return /Kiloa\s*Kişisel Kilo Koçu/.test(document.querySelector('.yan-menu .logo')?.textContent || '')`), 'yan menü');
   await js(`document.querySelector('[data-e="hakkinda"]').click()`); await bekle(600);
-  dogrula(await js(`return /Kiloa/.test(document.querySelector('.marka')?.textContent || '') && /Kişisel Kilo Koçu/.test(document.querySelector('.marka')?.textContent || '')`), 'Hakkında');
+  dogrula(await js(`return /Kiloa/.test(document.querySelector('.hk-bas')?.textContent || '') && /Kişisel Kilo Koçu/.test(document.querySelector('.hk-bas')?.textContent || '')`), 'Hakkında');
   dogrula(await js(`return !/Denge/.test(document.body.innerText)`), 'ekranda "Denge" yazısı kaldı');
   await js(`document.querySelector('.sayfa [data-kapat], .sayfa-kapat')?.click()`); await bekle(300);
 });
