@@ -1080,9 +1080,6 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .cip-sira.solma { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent); }
 .cip-sira.solma-sol { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 24px), transparent); }
 .cip-sira.solma.solma-sol { -webkit-mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to right, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
-.giysi-tarif { display: grid; justify-items: start; }
-.giysi-tarif p { margin: 0; }
-.giysi-tarif .metin-dugme { padding-left: 0; padding-right: 0; }
 .beden-k { display: grid; gap: var(--b-3); }
 .beden-k h3 { margin: 0; font-size: var(--y-16); }
 .beden-sonuc { display: flex; gap: var(--b-4); align-items: center; }
@@ -1191,8 +1188,6 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .ub-ref-ekle .ikon { width: 16px; height: 16px; }
 .ref-kiyafetler .bolum-baslik { margin-top: var(--b-4); }
 .ref-kiyafetler > p.ikincil { margin: 0 var(--b-1) var(--b-2); }
-.ub-ref-alanlar .alan { min-width: 0; align-content: start; }
-.ub-ref-not { margin-top: calc(-1 * var(--b-1)); line-height: 1.3; }
 .ub-kalip-tablo td { font-size: var(--y-14); }
 .ub-kalip section p { margin: 0; }
 .ub-kalip .bolum-baslik { margin-top: var(--b-2); }
@@ -2458,7 +2453,6 @@ html.olcum-acik body { height: 100vh; height: 100dvh; min-height: 0; overflow: h
 /* Ad: Kiloa, alt başlık Kişisel Kilo Koçu (docs/tasarim/onay/ISIM.md) */
 .yan-menu .logo-ad { display: flex; flex-direction: column; line-height: 1.15; }
 .yan-menu .logo-ad small { font-size: 12px; font-weight: 500; color: var(--soluk); }
-.marka-alt { font-size: 14px; color: var(--soluk); margin: 2px 0 0; }
 .kk-protein-cetvel { display: block; padding: 0 16px 8px; }
 .kk-protein-cetvel .cetvel { margin-top: 0; }
 .kk-protein-cetvel .ct-deger { display: none; }
@@ -2971,13 +2965,6 @@ html.olcum-acik body { height: 100vh; height: 100dvh; min-height: 0; overflow: h
 .ub-bedenler span.sec { background: var(--birincil-zemin); color: var(--birincil-yazi); }
 
 /* Kıyafet ekle: düz serilmiş giysi, numaralı ölçü çizgileri (formdaki sırayla) */
-.ub-ref-bas { display: flex; align-items: center; gap: var(--b-3); }
-.ub-ref-bas > [data-ref-cizim] { flex: none; }
-.ub-ref-cizim { display: block; width: 148px; height: auto; }
-.ub-rc-giysi { fill: rgb(var(--k-metin) / .05); stroke: var(--metin-2); stroke-width: 1.4; stroke-linejoin: round; }
-.ub-rc-cizgi { fill: none; stroke: var(--vurgu); stroke-width: 2.2; stroke-linecap: round; }
-.ub-rc-no circle { fill: var(--vurgu); }
-.ub-rc-no text { fill: #0E1322; font-size: 12px; font-weight: 800; }
 .ub-no { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 6px; border-radius: 50%; background: var(--vurgu); color: #0E1322; font-size: 11px; font-weight: 800; line-height: 1; vertical-align: 1px; }
 
 /* Hızlı menü: araç satırı (kayıt değil), tam genişlik ve yatay */
@@ -6961,7 +6948,6 @@ a.sahne-dugme { text-decoration: none; }
 .gr-ornek i { border-radius: 9px; background: #1C2438; } .gr-ornek i:first-child { grid-column: 1 / -1; background: linear-gradient(180deg, #4C2B4C, #A05A36); } .gr-ornek i:nth-child(2) { background: #1F7A52; } .gr-ornek i:nth-child(3) { background: #2A62BE; } .gr-ornek i:last-child { grid-column: 1 / -1; }
 .gr-acik { background: #EEF2F0; } .gr-acik i { background: #FFFFFF; } .gr-acik i:first-child { background: linear-gradient(180deg, #FFE9BE, #FFC95C); } .gr-acik i:nth-child(2) { background: #BDEBD3; } .gr-acik i:nth-child(3) { background: #BBD9FF; }
 .gr-sistem { background: linear-gradient(115deg, #0E1322 50%, #EEF2F0 50%); } .gr-sistem i:first-child { background: linear-gradient(115deg, #7A4240 50%, #FFD98A 50%); } .gr-sistem i:last-child { background: linear-gradient(115deg, #1C2438 50%, #FFFFFF 50%); } .gr-sistem i:nth-child(3) { background: #BBD9FF; }
-.sayfa .hk-marka { display: grid; justify-items: center; gap: 12px; margin: 4px 0 12px; text-align: center; } .hk-marka .marka-logo { width: 96px; height: 96px; } .hk-marka h2 { font-size: 1.75rem; }
 /* Planım ve Haftalık menü boş hâli */
 :root .pl-karsilama.pl-gun { padding: 0 8px 8px; border: 0; background: none; box-shadow: none; } .pl-gun h3 { font-size: 1.5rem !important; font-weight: 700; } .pl-gun p { font-size: 1rem !important; }
 .pl-yay { position: relative; width: 100%; max-width: 340px; aspect-ratio: 340 / 208; margin-bottom: 10px; }
@@ -7464,9 +7450,8 @@ button.rk { font: inherit; text-align: left; cursor: pointer; transition: transf
 /* Kendi tablon: beden etiketleri */
 .bt-kartlar { display: grid; gap: 10px; } .bt-kart { display: grid; gap: 10px; padding: 14px; } .bt-kart-bas { display: flex; align-items: center; justify-content: space-between; gap: 10px; } :root .bt-kart .girdi { min-height: 48px; border: 0; background: rgb(var(--k-metin) / .12); } :root[data-tema="acik"] .bt-kart .girdi { background: rgb(255 255 255 / .85); } .bt-kart-bas .girdi { width: 8rem; font-size: 1.375rem; font-weight: 750; letter-spacing: -.02em; } .bt-kart-satir { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 10px; font-size: .9375rem; font-weight: 640; } .bt-kart .aralik-giris { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; } .bt-kart .aralik-giris .girdi { width: 100%; min-width: 0; text-align: center; } .bt-ekle { justify-content: center; gap: 8px; width: 100%; min-height: 50px; }
 /* Takvim, kalıp, kıyafet ekle, bedenimi bul */
-:root .as-beden .takvim-tur { display: grid; gap: 6px; padding: 18px; border: 0; border-radius: var(--r-4); background: linear-gradient(165deg, color-mix(in srgb, #5470F0 40%, #161C2D), color-mix(in srgb, #5470F0 14%, #161C2D)); box-shadow: none; } :root[data-tema="acik"] .as-beden .takvim-tur { background: linear-gradient(165deg, #DCE4FF, #F6F8FF); } .as-beden .takvim-tur h3 { margin: 0; font-size: 1rem; font-weight: 650; opacity: .88; } .as-beden .takvim-tur [data-takvim-kopru] { margin: 0; font-size: 1.375rem; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; color: var(--metin-guclu); } :root .as-beden .takvim-tur[data-gizli] { background: rgb(var(--k-metin) / .06); } .as-beden .takvim-tur p { margin: 0; }
 :root .as-beden .ub-kalip-tablo :is(th, td) { border: 0; } .as-beden .ub-kalip-tablo td { font-size: 1.375rem; font-weight: 700; letter-spacing: -.02em; }
-:root .as-beden .bb-secenek { border: 0; } .as-beden .giysi-tarif .metin-dugme { min-height: 44px; } .giysi-sayfa .girdi.buyuk { min-height: 92px; font-size: 3rem; font-weight: 700; letter-spacing: -.05em; border: 0; background: rgb(var(--k-metin) / .09); }
+:root .as-beden .bb-secenek { border: 0; } .giysi-sayfa .girdi.buyuk { min-height: 92px; font-size: 3rem; font-weight: 700; letter-spacing: -.05em; border: 0; background: rgb(var(--k-metin) / .09); }
 @media (forced-colors: active) { .bt-kutu, .os-mezura i, .bt-kart { border: 1px solid; } }
 /* Veri kutusu ve özetler */
 .sayfa.as-ozet { --k1: #9DB8FF; --k2: #5470F0; } .sayfa.as-adim { --k1: #6EEAA8; --k2: #20A866; } .sayfa.as-rapor { --k1: #FF9A9A; --k2: #E2504F; } .sayfa.as-csv { --k1: #7EE0A0; --k2: #24A563; } .sayfa.as-kayit { --k1: #FFD36E; --k2: #F2A20C; } .sayfa.as-rozet { --k1: #FFD36E; --k2: #E39A12; } .sayfa.as-tehlike { --k1: #FF96B4; --k2: #D93A62; }
@@ -7502,7 +7487,6 @@ button.rk { font: inherit; text-align: left; cursor: pointer; transition: transf
 /* Beden: ürün, kıyafet, kalıp, bedenimi bul */
 :root .sayfa.as-urun .girdi, :root .sayfa.as-beden .girdi { min-height: 60px; border: 0; border-radius: 18px; background: rgb(var(--k-metin) / .1); font-size: 1.25rem; font-weight: 660; } :root[data-tema="acik"] .sayfa:is(.as-urun, .as-beden) .girdi { background: rgb(20 40 80 / .07); } :root .as-urun .ub-iki .girdi { min-height: 92px; font-size: 2.25rem; font-weight: 700; letter-spacing: -.045em; } :root .sayfa.as-urun .cip { min-height: 46px; border: 0; background: rgb(var(--k-metin) / .12); font-size: 1rem; font-weight: 640; } :root .sayfa.as-urun .cip[aria-pressed="true"] { background: var(--metin-guclu); color: var(--zemin); }
 :root .sayfa:is(.as-urun, .as-beden) .ub-sonuc { padding: 18px; border: 0; border-radius: var(--r-4); background: linear-gradient(165deg, color-mix(in srgb, #20A866 40%, #161C2D), color-mix(in srgb, #20A866 13%, #161C2D)); box-shadow: none; } :root[data-tema="acik"] .sayfa:is(.as-urun, .as-beden) .ub-sonuc { background: linear-gradient(165deg, #C9F0DA, #EFFBF4); } .as-urun .ub-ozet { font-size: 1.625rem; font-weight: 700; line-height: 1.15; letter-spacing: -.03em; } .as-urun .ub-bekle { padding: 28px 20px; border: 0; border-radius: var(--r-4); background: rgb(var(--k-metin) / .06); text-align: center; font-size: 1rem; }
-.ub-kalip-sahne { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: center; } .ub-kalip-cizim { width: 100%; max-height: 250px; fill: #7E9BFF; } .ub-kalip-cizim .kemer { fill: #4A66D8; } .ub-kalip-sahne dl { display: grid; gap: 8px; margin: 0; } .ub-kalip-sahne dl div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 12px 14px; border-radius: 16px; background: rgb(var(--k-metin) / .1); } .ub-kalip-sahne dt { font-size: .9375rem; font-weight: 600; } .ub-kalip-sahne dd { margin: 0; text-align: right; font-size: 1.1875rem; font-weight: 700; letter-spacing: -.02em; color: var(--metin-guclu); } .as-beden .ub-kalip .bolum-baslik { font-size: 1.125rem; font-weight: 700; color: var(--metin-guclu); }
 /* Sağlık sayfaları: her ölçü kendi renginde, başta büyük değer ve ölçünün çizimi */
 .sayfa.as-tansiyon { --k1: #C9A8FF; --k2: #7B55F0; } .sayfa.as-nabiz { --k1: #FF9A9A; --k2: #E8453F; } .sayfa.as-uyku { --k1: #A9A4FF; --k2: #5B55D6; } .sayfa.as-tahlil { --k1: #6FE3D0; --k2: #1FA593; } .sayfa.as-form { --k1: #6EEAA8; --k2: #20A866; } .sayfa.as-yag { --k1: #FFB25E; --k2: #F07A12; }
 .saglik-sayfa :is(.sg-hero, .sg-bos) { --r1: var(--k1); --r2: var(--k2); } .sg-hero { position: relative; isolation: isolate; overflow: hidden; margin: 0; padding: 18px; border-radius: var(--r-4); } .sg-hero .g-ad { font-size: 1.0625rem; font-weight: 640; } .sg-hero .g-donem, .sg-hero .g-aciklama, .sg-hero .g-aralik-yazi { color: var(--metin); font-size: .875rem; } .sg-hero .g-ana { display: grid; gap: 12px; margin-top: 6px; } :root .sg-hero .g-deger { font-size: min(4.5rem, 15.5vw / var(--yb)); font-weight: 700; line-height: 1; letter-spacing: -.06em; color: var(--metin-guclu); } .sg-hero .g-deger small { margin-left: 6px; font-size: 1.125rem; font-weight: 640; letter-spacing: -.01em; color: var(--metin); }

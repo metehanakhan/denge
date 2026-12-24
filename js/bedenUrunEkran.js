@@ -16,12 +16,11 @@ import {
 import { bedenim, favoriler } from './bedenEkran.js';
 import { turCipleri, markaSatiri, eminSozu, uzunAd, markaSecici, tumMarkalarAc } from './bedenimEkran.js';
 import { turYolu, esyaYolu, kalipYolu, resim } from './bedenGorsel.js';
-import { kalipBul, kalipRozetleri, METIN } from './pantolonKalip.js';
+import { PANTOLON_KALIPLARI, kalipBul, kalipRozetleri, METIN } from './pantolonKalip.js';
 
 const OLCU_BASLIK = { gogus: 'Göğüs', bel: 'Bel', kalca: 'Kalça', boy: 'Boy', icBacak: 'İç bacak', disBacak: 'Dış bacak', uyluk: 'Uyluk', paca: 'Paça', onAg: 'Ön ağ', omuz: 'Omuz', kol: 'Kol', boyun: 'Yaka' };
 const buyukHarf = (s) => s.replace(/^./, (c) => c.toLocaleUpperCase('tr'));
 const kalipAd = (id) => (KALIPLAR.find((k) => k.id === id)?.ad || 'Normal').toLocaleLowerCase('tr');
-const turAd = (g) => (g === 'ust' ? 'tişörtünü' : 'pantolonunu');
 
 // ---------- Sonuç parçaları (saf; testlenir) ----------
 // Satır: "Göğüs +1 cm (tam olur)". Etiket metinle de yazılır; simge yalnız yardımcı (renk tek başına değil).
@@ -179,6 +178,22 @@ export function urunCizimi(grup, odak = null) {
   }).join('');
   return `<div class="uo-cizim ${grup}" style="aspect-ratio:${w}/${h}" aria-hidden="true">${resim(esyaYolu(grup))}<svg viewBox="0 0 ${w} ${h}">${g}</svg></div>`;
 }
+// Kıyafet ekle: aynı görselde dört ölçü, numaralar formdaki alan sırasıyla aynı. n: numaranın yeri
+const OLCU_YERI = {
+  ust: { gogus: [64, 206, 308, 206, 186, 206], boy: [250, 40, 250, 450, 250, 340], omuz: [60, 82, 312, 82, 186, 82], kol: [332, 92, 362, 196, 347, 144] },
+  pantolon: { bel: [16, 13, 226, 13, 121, 13], icBacak: [122, 166, 176, 634, 149, 400], uyluk: [4, 186, 118, 186, 61, 186], paca: [4, 634, 76, 634, 40, 634] },
+};
+export function olcuCizimi(grup, odak = null) {
+  const g = OLCU_YERI[grup] ? grup : 'ust', { kutu: [w, h] } = CIZIM[g];
+  const r = g === 'ust' ? 23 : 25, uc = g === 'ust' ? 11 : 12;
+  const cizgi = REF_ALANLAR[g].map((a, i) => {
+    const [x1, y1, x2, y2, nx, ny] = OLCU_YERI[g][a.id];
+    const b = Math.hypot(x2 - x1, y2 - y1), ux = -(y2 - y1) / b * uc, uy = (x2 - x1) / b * uc;
+    return `<g class="uo-cizgi${a.id === odak ? ' act' : ''}" data-uo-cizgi="${a.id}"><path class="uo-zemin" d="M${x1} ${y1}L${x2} ${y2}"/><path d="M${x1} ${y1}L${x2} ${y2}M${x1 - ux} ${y1 - uy}L${x1 + ux} ${y1 + uy}M${x2 - ux} ${y2 - uy}L${x2 + ux} ${y2 + uy}"/><circle cx="${nx}" cy="${ny}" r="${r}"/><text x="${nx}" y="${ny + r * 0.36}" text-anchor="middle">${i + 1}</text></g>`;
+  }).join('');
+  const etiket = g === 'ust' ? 'Tişörtte 1 göğüs eni, 2 boy, 3 omuz, 4 kol boyu' : 'Pantolonda 1 bel eni, 2 iç bacak, 3 uyluk eni, 4 paça eni';
+  return `<div class="uo-cizim ub-ref-cizim ${g}" style="aspect-ratio:${w}/${h}" role="img" aria-label="${etiket}">${resim(esyaYolu(g))}<svg viewBox="0 0 ${w} ${h}" aria-hidden="true">${cizgi}</svg></div>`;
+}
 const EN_AD = { ust: 'Göğüs', pantolon: 'Bel' };
 function ikiPanel(d) {
   const [[k1, ad1], [k2, ad2]] = IKI_ALAN[d.grup];
@@ -315,13 +330,7 @@ export function urunOlcuAc({ grup = 'ust', baglam }) {
 // ---------- Kalıp kartı (F7 verisi; paçadan tahmin edilen kalıp) ----------
 // F7'nin görselli kart bileşeni uygulamada henüz yok; burada kalıbın profil tablosu (4 sütun), "Kime iyi gelir",
 // "Şuna dikkat" ve vücut ölçüne göre "Sana uygun" rozeti (pantolonKalip.kalipRozetleri, jean) gösterilir.
-// Kalıbın silueti: uyluk ve diz profilden, paça gerçek paça eninden (cm) genişler
-function kalipCizimi(k) {
-  const g = (v) => (/çok dar/i.test(v) ? -3 : /dar/i.test(v) ? 0 : /çok geniş/i.test(v) ? 13 : /geniş/i.test(v) ? 9 : /rahat/i.test(v) ? 6 : 4);
-  const u = 38 + g(k.profil.uyluk), d = 24 + g(k.profil.diz) * 1.5, p = ((k.paca[0] + k.paca[1]) / 2) * 1.45;
-  const bacak = (y) => `C${80 + y * (u + 8)} 60 ${80 + y * (22 + d / 2 + 2)} 100 ${80 + y * (22 + d / 2)} 128 L${80 + y * (24 + p / 2)} 208 H${80 + y * (24 - p / 2)} L${80 + y * (22 - d / 2)} 128`;
-  return `<svg class="ub-kalip-cizim" viewBox="0 0 160 216" aria-hidden="true"><path d="M46 10H114 ${bacak(1)} L80 70 L${80 - (22 - d / 2)} 128 L${80 - (24 - p / 2)} 208 H${80 - (24 + p / 2)} L${80 - (22 + d / 2)} 128 C${80 - (22 + d / 2 + 2)} 100 ${80 - (u + 8)} 60 46 10Z"/><path class="kemer" d="M46 10H114l2 14H44z"/></svg>`;
-}
+const kotYolu = (id, s = store.get()) => `img/giyim/kot-${s?.profil?.cinsiyet === 'k' ? 'k' : 'e'}-${id}.webp`;
 export function kalipKartiHtml(id, vucut = {}) {
   const k = kalipBul(id);
   if (!k) return '';
@@ -329,56 +338,71 @@ export function kalipKartiHtml(id, vucut = {}) {
   const kart = r.kartlar.find((x) => x.id === id);
   return `<div class="yigin ub-kalip" data-ub-kalip-kart="${k.id}">
     ${kart?.rozet ? `<p class="ub-kalip-rozet"><span class="rozet guven-yuksek">${ikon('tamam', 'k')} ${esc(METIN[kart.rozet])}</span></p>` : ''}
-    <div class="ub-kalip-sahne">${kalipCizimi(k)}<dl>${[['bel', 'Bel'], ['uyluk', 'Uyluk'], ['diz', 'Diz'], ['paca', 'Paça']].map(([p, ad]) => `<div><dt>${ad}</dt><dd>${esc(k.profil[p])}</dd></div>`).join('')}</dl></div>
-    <p class="kucuk ikincil">Paça eni ${ondalik(k.paca[0])}–${ondalik(k.paca[1])} cm (düz ölçü)</p>
+    <div class="ub-kalip-sahne"><img src="${kotYolu(k.id)}" alt="" width="480" height="645" decoding="async"><div><dl>${[['bel', 'Bel'], ['uyluk', 'Uyluk'], ['diz', 'Diz'], ['paca', 'Paça']].map(([p, ad]) => `<div><dt>${ad}</dt><dd>${esc(k.profil[p])}</dd></div>`).join('')}</dl><p class="ub-kalip-paca">Paça eni <b>${ondalik(k.paca[0])}–${ondalik(k.paca[1])} cm</b></p></div></div>
     <section><p class="bolum-baslik">Kime iyi gelir</p><p>${esc(k.kime)}</p></section>
     ${k.dikkat ? `<section><p class="bolum-baslik">Şuna dikkat</p><p>${esc(k.dikkat)}</p></section>` : ''}
     ${r.olcuYok ? `<p class="kucuk ikincil">${esc(METIN.olcuYok)}</p>` : ''}
+    <section class="ub-kaliplar"><p class="bolum-baslik">Bütün kalıplar</p><div class="ub-kalip-serit" role="group" aria-label="Bütün kalıplar">${PANTOLON_KALIPLARI.map((x) => `<button type="button" data-ub-kalip-sec="${x.id}" aria-pressed="${x.id === k.id}"><img src="${kotYolu(x.id)}" alt="" width="480" height="645" loading="lazy" decoding="async"><span>${esc(x.ad.split(' / ')[0])}</span></button>`).join('')}</div></section>
   </div>`;
 }
 export function kalipKartiAc(id, vucut) {
   const k = kalipBul(id);
   if (!k) return;
-  sayfaAc({ baslik: `${k.ad} kalıbı`, sinif: 'ub-kalip-sayfa as as-beden', icerik: kalipKartiHtml(id, vucut) });
+  const { sayfa } = sayfaAc({ baslik: `${k.ad} kalıbı`, sinif: 'ub-kalip-sayfa as as-beden', icerik: `<div data-ub-kalip-govde>${kalipKartiHtml(id, vucut)}</div>` });
+  const govde = sayfa.querySelector('[data-ub-kalip-govde]');
+  const ortala = () => { const s = govde.querySelector('.ub-kalip-serit'), b = s?.querySelector('[aria-pressed="true"]'); if (b) s.scrollLeft = b.offsetLeft - (s.clientWidth - b.offsetWidth) / 2; };
+  ortala();
+  govde.addEventListener('click', (e) => {
+    const x = kalipBul(e.target.closest('[data-ub-kalip-sec]')?.dataset.ubKalipSec);
+    if (!x) return;
+    const y = govde.querySelector('.ub-kalip-serit').scrollLeft;
+    govde.innerHTML = kalipKartiHtml(x.id, vucut);
+    govde.querySelector('.ub-kalip-serit').scrollLeft = y;
+    const bas = sayfa.querySelector('h2');
+    if (bas) bas.textContent = `${x.ad} kalıbı`;
+    govde.querySelector(`[data-ub-kalip-sec="${x.id}"]`)?.focus({ preventScroll: true });
+  });
 }
 
 // ---------- Referans kıyafet ekle (4 sayı + ad) ----------
-// Düz serilmiş giysi ve ölçü çizgileri; numaralar formdaki alan sırasıyla aynı (1 göğüs eni / bel eni …)
-const nokta = (x, y, n) => `<g class="ub-rc-no"><circle cx="${x}" cy="${y}" r="7"/><text x="${x}" y="${y + 3.5}" text-anchor="middle">${n}</text></g>`;
-const OLCU_CIZIM = {
-  ust: `<path class="ub-rc-giysi" d="M62 14 40 21 22 43l14 10 12-8v67h64V45l12 8 14-10-18-22-22-7c-4 8-10 12-18 12s-14-4-18-12Z"/>
-    <path class="ub-rc-cizgi" d="M50 54h60M96 28v84M44 9h72M33 15 15 37"/>
-    ${nokta(130, 54, 1)}${nokta(96, 120, 2)}${nokta(124, 9, 3)}${nokta(12, 46, 4)}`,
-  pantolon: `<path class="ub-rc-giysi" d="M46 12h68l6 100H90L80 48l-10 64H40Z"/>
-    <path class="ub-rc-cizgi" d="M48 20h64M85 52l9 58M45 58h31M42 104h27"/>
-    ${nokta(124, 20, 1)}${nokta(102, 112, 2)}${nokta(28, 58, 3)}${nokta(28, 104, 4)}`,
-};
-export const olcuCizimi = (grup) => `<svg class="ub-ref-cizim" viewBox="0 0 160 128" role="img" aria-label="${grup === 'ust' ? 'Tişörtte 1 göğüs eni, 2 boy, 3 omuz, 4 kol boyu' : 'Pantolonda 1 bel eni, 2 iç bacak, 3 uyluk eni, 4 paça eni'}">${OLCU_CIZIM[grup] || OLCU_CIZIM.ust}</svg>`;
-export function refAlanlarHtml(grup, hatalar = {}) {
-  return REF_ALANLAR[grup].map((a, i) => `<div class="alan"><label for="ref-${a.id}"><span class="ub-no" aria-hidden="true">${i + 1}</span>${esc(a.ad)}${a.sart ? '' : ' <span class="kucuk ikincil">(isteğe bağlı)</span>'}</label>
-    <small class="kucuk ikincil ub-ref-not">${esc(a.not)}</small>
+export function refAlanlarHtml(grup, hatalar = {}, l = REF_ALANLAR[grup]) {
+  return l.map((a) => `<div class="alan" data-ref-kutu="${a.id}"><label for="ref-${a.id}"><span class="ub-no" aria-hidden="true">${REF_ALANLAR[grup].indexOf(a) + 1}</span>${esc(a.ad)}${a.sart ? '' : ' <i>(isteğe bağlı)</i>'}</label>
     <div class="girdi-birim"><input id="ref-${a.id}" class="girdi" inputmode="decimal" autocomplete="off" data-ref-alan="${a.id}" aria-describedby="ref-hata-${a.id}"${hatalar[a.id] ? ' aria-invalid="true"' : ''}><span>cm</span></div>
     <small class="ub-hata" id="ref-hata-${a.id}" data-ref-hata="${a.id}">${esc(hatalar[a.id] || '')}</small></div>`).join('');
 }
+const REF_ORNEK = { ust: 'ör. Lacivert tişört', pantolon: 'ör. Siyah jean' };
+export function refSahneHtml(grup, odak = REF_ALANLAR[grup][0].id) {
+  const l = REF_ALANLAR[grup], a = l.find((x) => x.id === odak) || l[0];
+  return `<div class="uo-sahne ub-ref-sahne">${olcuCizimi(grup, odak)}<div class="uo-alanlar">${refAlanlarHtml(grup, {}, l.filter((x) => x.sart))}</div>
+    <p class="ub-ref-tarif" data-ref-tarif aria-live="polite">${esc(a.not)}</p>
+    <div class="uo-alanlar iki">${refAlanlarHtml(grup, {}, l.filter((x) => !x.sart))}</div></div>`;
+}
 export function referansEkleHtml(grup) {
-  return `<div class="ub-ref-bas"><div data-ref-cizim>${olcuCizimi(grup)}</div><p class="ub-ipucu" data-ref-ipucu>En iyi oturan kıyafetini düz bir yere ser, düğmesini kapat, ${turAd(grup)} ölç.</p></div>
-    <div class="alan"><label for="ref-ad">Adı</label><input id="ref-ad" class="girdi" data-ref-ad maxlength="40" autocomplete="off" placeholder="ör. Lacivert tişört" aria-describedby="ref-hata-ad"><small class="ub-hata" id="ref-hata-ad" data-ref-hata="ad"></small></div>
-    <div class="bolumlu ub-turler" role="group" aria-label="Kıyafet türü" data-ref-turler>${UB_TURLER.map((t) => `<button type="button" class="cip" data-ref-tur="${t.id}" aria-pressed="${t.id === grup}">${t.ad}</button>`).join('')}</div>
-    <div class="ikili ub-ref-alanlar" data-ref-alanlar>${refAlanlarHtml(grup)}</div>
+  return `<div class="bolumlu ub-turler" role="group" aria-label="Kıyafet türü" data-ref-turler>${UB_TURLER.map((t) => `<button type="button" class="cip" data-ref-tur="${t.id}" aria-pressed="${t.id === grup}">${t.ad}</button>`).join('')}</div>
+    <p class="ub-ipucu" data-ref-ipucu>En iyi oturan kıyafetini düz bir yere ser, düğmesini kapat, ölç.</p>
+    <div data-ref-sahne>${refSahneHtml(grup)}</div>
+    <div class="alan"><label for="ref-ad">Adı</label><input id="ref-ad" class="girdi" data-ref-ad maxlength="40" autocomplete="off" placeholder="${REF_ORNEK[grup]}" aria-describedby="ref-hata-ad"><small class="ub-hata" id="ref-hata-ad" data-ref-hata="ad"></small></div>
     <button type="button" class="dugme tam" data-ref-kaydet>Kaydet</button>`;
 }
 export function referansEkleAc({ grup = 'ust' } = {}) {
   let g = ubGrup(grup);
   const { sayfa, kapat } = sayfaAc({ baslik: 'Kıyafet ekle', sinif: 'ub-ref-sayfa as as-beden', icerik: `<div class="yigin" data-ref-govde>${referansEkleHtml(g)}</div>` });
   const govde = sayfa.querySelector('[data-ref-govde]');
+  // Yazılan kutunun çizgisi giyside parlar, altında nereden nereye ölçüleceği yazar
+  const parlat = (id) => {
+    const a = REF_ALANLAR[g].find((x) => x.id === id);
+    if (!a) return;
+    for (const c of govde.querySelectorAll('[data-uo-cizgi]')) c.classList.toggle('act', c.dataset.uoCizgi === id);
+    govde.querySelector('[data-ref-tarif]').textContent = a.not;
+  };
+  govde.addEventListener('focusin', (e) => parlat(e.target.dataset?.refAlan));
   govde.addEventListener('click', (e) => {
     const t = e.target.closest('[data-ref-tur]');
     if (t) {
       g = t.dataset.refTur;
       for (const c of govde.querySelectorAll('[data-ref-tur]')) c.setAttribute('aria-pressed', String(c.dataset.refTur === g));
-      govde.querySelector('[data-ref-alanlar]').innerHTML = refAlanlarHtml(g);
-      govde.querySelector('[data-ref-ipucu]').textContent = `En iyi oturan kıyafetini düz bir yere ser, düğmesini kapat, ${turAd(g)} ölç.`;
-      govde.querySelector('[data-ref-cizim]').innerHTML = olcuCizimi(g);
+      govde.querySelector('[data-ref-sahne]').innerHTML = refSahneHtml(g);
+      govde.querySelector('[data-ref-ad]').placeholder = REF_ORNEK[g];
       return;
     }
     if (!e.target.closest('[data-ref-kaydet]')) return;

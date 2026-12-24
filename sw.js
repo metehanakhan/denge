@@ -11,6 +11,7 @@ const DOSYALAR = [
   './css/app.css',
   './css/beden.css',
   './css/olcum.css',
+  './css/ayar.css',
   './css/turkiye.css',
   './css/turkiyeGezinti.css',
   './css/bahce.css',

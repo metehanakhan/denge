@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Eski görünümlü kalan ekranların önce ve sonra görüntüleri (22 Aralık 2026). Yalnız yapay profiller.
-//   node tools/eski-kalan-cekim.mjs <once|sonra> [--sadece ad,ad*] [--tema gece|gun] [--en 360]
+//   node tools/eski-kalan-cekim.mjs <once|sonra> [--sadece ad,ad*] [--tema gece|gun] [--en 360] [--cins k] [--yazi 130]
 //   → docs/tasarim/onay/1202-eski-kalan/<ad>-<once|sonra>-<gece|gun>.jpg (sayfanın tamamı, en çok 2.400 px)
 // Üç tarayıcı yan yana çalışır. Konsol hatası, yatay taşma ve 44 px'ten küçük yeni düğme de yazılır.
 import { writeFile, mkdir } from 'node:fs/promises';
@@ -10,7 +10,7 @@ import { profilYukle } from './profiller.mjs';
 
 const argv = process.argv.slice(2);
 const bayrak = (ad) => { const i = argv.indexOf('--' + ad); if (i < 0) return null; const v = argv[i + 1]; argv.splice(i, 2); return v; };
-const [sSadece, sTema, sEn] = ['sadece', 'tema', 'en'].map(bayrak);
+const [sSadece, sTema, sEn, sCins, sYaz] = ['sadece', 'tema', 'en', 'cins', 'yazi'].map(bayrak); // --cins k: aynı profil kadın; --yazi 130: büyük yazı
 const evre = argv[0] || 'sonra';
 const EN = +(sEn || 412);
 const CIKTI = join(KOK, 'docs', 'tasarim', 'onay', '1202-eski-kalan');
@@ -73,6 +73,12 @@ export const SAHNELER = [
   { ad: 'beden-yeni', profil: 'yeni', ac: ac('bedenEkran', "bedenAsistaniAc({ tur: 'gomlek' })") },
   { ad: 'beden-tablo-ekle', profil: 'demo', ac: `const m = await import('/js/bedenEkran.js'); m.tabloEkleAc({ marka: 'Deneme', tur: 'ust' });` },
   { ad: 'beden-giysi-olcu', profil: 'demo', ac: ac('bedenEkran', "giysiOlcuAc('omuzGenisligi')") },
+  ...['kolBoyu', 'disBacak'].map((g) => ({ ad: `beden-giysi-${g}`, profil: 'demo', ac: ac('bedenEkran', `giysiOlcuAc('${g}')`) })),
+  { ad: 'beden-kalip-baggy', profil: 'demo', ac: ac('bedenUrunEkran', "kalipKartiAc('baggy', { uyluk: 62, kalca: 108 })") },
+  { ad: 'beden-kiyafet-pantolon', profil: 'demo', ac: ac('bedenUrunEkran', "referansEkleAc({ grup: 'pantolon' })") },
+  { ad: 'profil', profil: 'demo', ac: `location.hash = '#/daha'; ${ms(900)} document.querySelector('[data-e="profil"]').click();` },
+  { ad: 'profil-kayit', profil: 'hamile', ac: `location.hash = '#/daha'; ${ms(900)} document.querySelector('[data-e="profil"]').click();` },
+  { ad: 'hakkinda', profil: 'demo', ac: `location.hash = '#/daha'; ${ms(900)} document.querySelector('[data-e="hakkinda"]').click();` },
   { ad: 'beden-takvim', profil: 'demo', ac: ac('bedenEkran', "bedenTakvimiAc({ tur: 'ust' })") },
   { ad: 'beden-urun', profil: 'demo', ac: ac('bedenEkran', "urunBakAc('ust')") },
   { ad: 'beden-kalip', profil: 'demo', ac: ac('bedenUrunEkran', "kalipKartiAc('slim')") },
@@ -131,15 +137,17 @@ async function isci() {
   const t = await tarayiciAc({ genislik: EN, yukseklik: 915, olcek: 1.5 });
   const { js, git, boyut, cdp } = t;
   for (let is; (is = isler.shift());) {
-    const ad = `${is.ad}-${evre}-${is.tema}${EN !== 412 ? '-' + EN : ''}`;
+    const ad = `${is.ad}-${evre}-${is.tema}${EN !== 412 ? '-' + EN : ''}${sCins ? '-' + sCins : ''}${sYaz ? '-y' + sYaz : ''}`;
     const once = t.hatalar.length;
     try {
       await boyut(EN, 915, 1.5, true);
       await git(`/?h=${++no}#/daha`);
       await profilYukle(js, is.profil || 'yolculuk-15', is.tema === 'gece' ? 'koyu' : 'acik');
+      if (sCins) await js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { s.profil.cinsiyet = '${sCins}'; if ('${sCins}' === 'k' && s.profil.ad) s.profil.ad = 'Elif'; }); return 1`);
       if (is.plan) await js(`const P = await import('/js/plan.js'); const md = await (await fetch('/tests/veri/ornek-plan.md')).text(); P.planKaydet(P.planCoz(md)); return 1`);
       await git(`/?c=${++no}#/bugun`); await bekle(700);
       await js(SAKIN).catch(() => {});
+      if (sYaz) await js(`document.documentElement.style.fontSize = '${sYaz}%'; return 1`);
       if (is.ac) { await js(`${is.ac} return 1`); await bekle(1000); await js(SAKIN).catch(() => {}); }
       const h = await js(`const s = [...document.querySelectorAll('.sayfa')].at(-1); if (!s) return 915;
         const g = s.querySelector('.sayfa-govde'); return Math.ceil(g.scrollHeight + (s.offsetHeight - g.clientHeight) + 70)`);
@@ -159,6 +167,6 @@ async function isci() {
 }
 await Promise.all([isci(), isci(), isci()]);
 const ozet = `${sayi} görüntü, ${notlar.length} not\n${notlar.sort().join('\n')}\n`;
-await writeFile(join(CIKTI, `notlar-${evre}${EN !== 412 ? '-' + EN : ''}.txt`), ozet);
+await writeFile(join(CIKTI, `notlar-${evre}${EN !== 412 ? '-' + EN : ''}${sCins ? '-' + sCins : ''}${sYaz ? '-y' + sYaz : ''}.txt`), ozet);
 console.log(ozet);
 process.exit(0);

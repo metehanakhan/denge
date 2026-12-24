@@ -1204,7 +1204,7 @@ def pantolon(b, gv, m, tur='jean', dikisli=None, metal=None, kare=26, kemer=None
         for k in (.35, .7, 1, 1.15):
             c = P[i] + V((0, 0, en * k))
             q, _n, _i, u = t.ray_cast(c + N[i] * .06, -N[i], .06)
-            if q is not None:
+            if q is not None and .06 - u < a.get('yat', .06):  # daha derini gövde değil, bele değen el
                 yat[i] = max(yat[i], (.06 - u + .0025) / min(k, 1))
     genis = [max(yat[(i + j) % n] for j in range(-3, 4)) for i in range(n)]
     for _ in range(10):
