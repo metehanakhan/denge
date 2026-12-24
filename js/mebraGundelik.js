@@ -1,0 +1,118 @@
+// Gündelik sohbet: iş, okul, yol, ev, aile, hava, dizi, maç, evcil hayvan, moral, sevinç… (kullanıcı isteği, 24 Aralık:
+// "gündelik sohbetler için gelişssin, iyice anlama yetisi"). Ne anlatıldığını üçüncü küçük model söyler (js/zeka/gundelik.bin);
+// cevaplar js/zeka/gundelik.json'dadır. Kaynak: tools/asistan-egitim/veri/gundelik, araçlar gundelik-uret.mjs ve egit-gundelik.py.
+//  - Az önce konuşulan konu olasılığı yükseltir ("katil kâhya çıktı" dizinin devamıdır); güçlü başka bir konu gelince ona geçer.
+//  - Konu belli değil ama alanı ya da duygusu belliyse genel söz; hiçbiri belli değilse uydurmaz, kısa bir soruyla netleştirir.
+//  - Üzgün ya da zor bir konuda ve ardından gelen iki turda şaka ve gülücük yok. "Ciddi ol" denmişse hiç yok.
+//  - Beslenme, kayıt, ekran ve sağlık sorusu buraya girmez (sınıf "x"); acil ve kriz kararı her zaman önce verilir.
+import { tahmin, modelOku, sadelestirZ } from './mebraZeka.js';
+
+export const GUNDELIK_YOL = 'js/zeka/gundelik.json';
+export const GUNDELIK_MODEL = 'js/zeka/gundelik.bin';
+let V = null; let MG = null; let IX = null;
+export const gundelikVar = () => !!V && !!MG;
+export function gundelikKur(v, m) { V = typeof v === 'string' ? JSON.parse(v) : v; MG = modelOku(m); IX = new Map(V.konular.map((k) => [k.id, k])); return V; }
+export async function gundelikYukle() {
+  if (gundelikVar()) return V;
+  if (globalThis.process?.versions?.node) { const { readFileSync } = await import('node:fs'); return gundelikKur(readFileSync(new URL('./zeka/gundelik.json', import.meta.url), 'utf8'), readFileSync(new URL('./zeka/gundelik.bin', import.meta.url))); }
+  const al = async (yol) => { const r = await fetch(yol); if (!r.ok) throw new Error('sohbet bilgisi alınamadı'); return r; };
+  const [m, v] = await Promise.all([al(GUNDELIK_MODEL).then((r) => r.arrayBuffer()), al(GUNDELIK_YOL).then((r) => r.json())]);
+  return gundelikKur(v, m);
+}
+export const gunKonu = (id) => IX?.get(id) || null;
+
+// ---------- Ne anlatılıyor ----------
+/** { soh: sohbet olasılığı, l: [{ id, p }], ton: { '+', '-', n }, grup: { is: p, … } }; son: açık sohbet (b.gd) */
+export function gunAra(metin, son = null) {
+  if (!gundelikVar()) return null;
+  const l = tahmin(metin, 241, MG); const x = l.find((a) => a.e === 'x')?.p || 0; let top = 0; const w = [];
+  const sicak = son && son.yas === 0 ? 1 : 0;
+  for (const a of l) { const k = IX.get(a.e); if (!k) continue; let p = a.p; if (sicak) p *= a.e === son.id ? 5 : k.grup === son.grup ? 2 : k.grup === 'kisa' ? 1.5 : 1; w.push({ id: a.e, p }); top += p; }
+  const soh = top / (top + x * (sicak ? 0.6 : 1)); const ton = { '+': 0, '-': 0, n: 0 }; const grup = {};
+  for (const a of w) { a.p /= top; const k = IX.get(a.id); ton[k.ton] += a.p; grup[k.grup] = (grup[k.grup] || 0) + a.p; }
+  w.sort((a, b) => b.p - a.p); return { soh, ham: 1 - x, l: w.slice(0, 5), ton, grup };
+}
+// Kriz ve acil kuşkusunu yumuşatabilecek alanlar: işten, yoldan, maçtan söz eden cümle. Duygu, ilişki, aile, sağlık buraya girmez.
+const HAFIF_ALAN = ['is', 'okul', 'yol', 'ev', 'para', 'eglence', 'hayvan', 'yemek', 'hava', 'kutlama', 'bot'];
+const AGIR = /(^| )(intihar|olme|olsem|olec|oleyim|oldur|yasam|hayat|dayanam|biktim|bitsin|bitir|veda|helal|kendi(me|mi)|zarar|kes(tim|iyo|mek)|ilac|hap( |i|lar)|nefes|kan( |i|li|iyo)|gog(us|su)|bayil|uyus|felc|sanci|titri|yumul|sis(ti|iyo)|zehir|yut(tu|mus)|bogul|dus(tu|mus)|uyanm|gormuyo|konusam|yalniz|kimse|iz kal|yok ol|cares|umut|nobet|ates|kus(uyo|tu)|hastane|istemiyo|anlami yok)[a-z]*/;
+export function gunMasum(metin, n) { const a = gunAra(metin); return !!a && a.ham > 0.9 && !AGIR.test(n) && HAFIF_ALAN.reduce((t, g) => t + (a.grup[g] || 0), 0) > 0.75; }
+
+// ---------- Kim ----------
+const KISI = [
+  [/(^| )(esim[a-z]*|kocam[a-z]*|karim[a-z]*|hanim(im)?|bizim hanim|bizim bey|bey(im)?)( |$)/, ['eşin', 'eşine', 'eşinin', 'eşini', 'eşinle']],
+  [/(^| )(annem[a-z]*|anam[a-z]*)( |$)/, ['annen', 'annene', 'annenin', 'anneni', 'annenle']],
+  [/(^| )babam[a-z]*( |$)/, ['baban', 'babana', 'babanın', 'babanı', 'babanla']],
+  [/(^| )(patron[a-z]*)( |$)/, ['patronun', 'patronuna', 'patronunun', 'patronunu', 'patronunla']],
+  [/(^| )(mudur[a-z]*|sefim[a-z]*|sef)( |$)/, ['müdürün', 'müdürüne', 'müdürünün', 'müdürünü', 'müdürünle']],
+  [/(^| )(kizim[a-z]*|bizim kiz)( |$)/, ['kızın', 'kızına', 'kızının', 'kızını', 'kızınla']],
+  [/(^| )(oglum[a-z]*|oglan[a-z]*|bizim oglan)( |$)/, ['oğlun', 'oğluna', 'oğlunun', 'oğlunu', 'oğlunla']],
+  [/(^| )(torun[a-z]*)( |$)/, ['torunun', 'torununa', 'torununun', 'torununu', 'torununla']],
+  [/(^| )(ablam[a-z]*)( |$)/, ['ablan', 'ablana', 'ablanın', 'ablanı', 'ablanla']],
+  [/(^| )(abim[a-z]*|agabeyim[a-z]*)( |$)/, ['abin', 'abine', 'abinin', 'abini', 'abinle']],
+  [/(^| )(kardesim[a-z]*)( |$)/, ['kardeşin', 'kardeşine', 'kardeşinin', 'kardeşini', 'kardeşinle']],
+  [/(^| )(sevgilim[a-z]*|kiz arkadasim[a-z]*|erkek arkadasim[a-z]*)( |$)/, ['sevgilin', 'sevgiline', 'sevgilinin', 'sevgilini', 'sevgilinle']],
+  [/(^| )(kaynanam[a-z]*|kayinvalidem[a-z]*)( |$)/, ['kayınvaliden', 'kayınvalidene', 'kayınvalidenin', 'kayınvalideni', 'kayınvalidenle']],
+  [/(^| )(kankam[a-z]*)( |$)/, ['kankan', 'kankana', 'kankanın', 'kankanı', 'kankanla']],
+  [/(^| )(arkadasim[a-z]*)( |$)/, ['arkadaşın', 'arkadaşına', 'arkadaşının', 'arkadaşını', 'arkadaşınla']],
+  [/(^| )(komsu[a-z]*)( |$)/, ['komşun', 'komşuna', 'komşunun', 'komşunu', 'komşunla']],
+  [/(^| )(hoca[a-z]*|ogretmen[a-z]*)( |$)/, ['hocan', 'hocana', 'hocanın', 'hocanı', 'hocanla']],
+  [/(^| )(dedem[a-z]*)( |$)/, ['deden', 'dedene', 'dedenin', 'dedeni', 'dedenle']],
+  [/(^| )(anneannem[a-z]*|babaannem[a-z]*|ninem[a-z]*|nenem[a-z]*)( |$)/, ['ninen', 'ninene', 'ninenin', 'nineni', 'ninenle']],
+];
+export const kisiBul = (n) => { const l = KISI.filter(([re]) => re.test(n)); return l.length === 1 ? l[0][1] : null; }; // iki kişi geçiyorsa hangisi olduğu tahmin edilmez
+const YER = ['kisi', 'kisiye', 'kisinin', 'kisiyi', 'kisiyle'];
+const buyut = (t) => t.replace(/^(\p{Ll})/u, (c) => c.toLocaleUpperCase('tr')).replace(/([.!?] )(\p{Ll})/gu, (_, a, c) => a + c.toLocaleUpperCase('tr'));
+const EMOJI = /\p{Extended_Pictographic}/u;
+
+// ---------- Cevap ----------
+const CIP = { 'can-sikintisi': ['Şaka yap', 'Bilmece sor', 'Türkiye turu nerede?'], 'bir-sey-anlat': ['Fıkra anlat', 'Bilmece sor', 'Şaka yap'], acim: ['Ne pişireyim?', 'Kaç kalorim kaldı?'], 'stres-kaygi': ['Nefes egzersizi'], uykusuz: ['Dün gece nasıl uyudum?'], 'yemek-yapmak-istemiyorum': ['Ne pişireyim?'], 'tatli-kacamak': ['Kaç kalorim kaldı?'], 'tok-patladim': ['Kaç kalorim kaldı?'] };
+const ESKI_AD = { yorgun: 'yorgun', 'moral-bozuk': 'moral', uzgun: 'moral', 'hal-kotu': 'moral', 'hal-iyi': 'iyiyim', mutluyum: 'iyiyim' }; // günün ruh hâli kaydı eskisi gibi tutulur (js/mebraAnlar.js)
+const SUREN = new Set(['kisa']); // kendi konusu olmayan sözler: açık konu değişmez
+const C = (metin, ek) => ({ metin, niyet: 'gundelik', kartlar: [], ciplar: [], eylemler: [], tepki: 'mutlu', adimlar: ['Seni dinledim'], ...ek });
+const AGIR_KONU = new Set(['yas', 'hayvan-kaybi', 'ayrilik', 'aldatilma', 'isten-cikarildim', 'anne-baba-hasta', 'sonuc-bekle', 'uzgun', 'yalnizlik', 'moral-bozuk', 'cocuk-hasta', 'hayvan-hasta']);
+
+/** n sadeleşmiş metin. X: { b, sec, saka, ust, uyg, komut, kuskulu, kayit }. Dönüş: cevap ya da null (sohbet değil) */
+export function gundelikCevabi(metin, n, X) {
+  if (!gundelikVar()) return null;
+  const g = X.b?.gd || null; const sicak = !!g && g.yas === 0; const kel = n.split(' ').length;
+  const a = gunAra(metin, g); if (!a || !a.l.length) return null;
+  const k0 = IX.get(a.l[0].id); const p0 = a.l[0].p; const kisa = k0.grup === 'kisa' && p0 > 0.35;
+  if (!sicak && kisa && !['konuya-donus', 'beni-dinle', 'sasirma', 'gulme'].includes(k0.id)) return null; // "evet", "tamam": sohbet açık değilse önceki cevabın sahibi bakar
+  if (!sicak && kisa && k0.id === 'konuya-donus' && !g) return null;
+  // Başka katmanın işi: komut, kendi verisi, ekran, bilgi
+  const esik = Math.max(sicak ? 0.4 : 0.62, X.uyg > 0.6 ? Math.min(0.97, X.uyg) : 0, X.komut ? (sicak ? 0.8 : 0.9) : 0, X.bilgi > 0.6 ? (sicak ? 0.7 : 0.85) : 0);
+  if (a.soh < esik) return null;
+  const uzgun = (g?.agir || 0) > 0; const saka = X.saka !== false && !uzgun; const kisi = kisiBul(n);
+  const sec = (ad, l) => {
+    let y = l.map((t) => t).filter((t) => (kisi || !/\{kisi/.test(t))); if (!saka) y = y.filter((t) => !EMOJI.test(t)); if (!y.length) return null;
+    const t = X.sec(`gd-${ad}`, y); return buyut(t.replace(/\{(kisi[a-z]*)\}/g, (_, z) => kisi[YER.indexOf(z)]));
+  };
+  const G = V.genel; const acik = g ? IX.get(g.id) : null;
+  // ---- Kısa sözler: konu değişmez, sohbet kaldığı yerden sürer
+  if (kisa) {
+    const tur = (g?.tur || 0) + 1; const surdur = { ...(g || { id: null, grup: 'kisa', ton: 'n', gecmis: [] }), yas: 0, tur, agir: Math.max(0, (g?.agir || 0) - 1) };
+    if (k0.id === 'konuya-donus') { const son = [...(g?.gecmis || [])].reverse().find((id) => IX.get(id)?.k); const m = son ? X.sec('gd-donus', G.konuyadonus).replace('{konu}', IX.get(son).k) : X.sec('gd-donusyok', G.donusyok); return C(buyut(m), { gd: { ...surdur, ...(son ? { id: son, grup: IX.get(son).grup, ton: IX.get(son).ton } : {}) } }); }
+    if (acik && !SUREN.has(acik.grup) && ['onay', 'tamam', 'ya-iste', 'bilmem', 'red', 'sasirma'].includes(k0.id) && (tur % 2 === 1 || uzgun)) { const m = sec(`d-${acik.id}`, acik.d); if (m) return C(m, { gd: surdur, tepki: acik.ton === '-' ? 'yumusak' : 'mutlu' }); }
+    if (uzgun) return C(sec('uzun', G.uzun), { gd: surdur, tepki: 'yumusak' });
+    const m = sec(k0.id, k0.c); return m ? C(m, { gd: surdur }) : null;
+  }
+  // ---- Konu
+  let m = null; let id = null; let ton = k0.ton; let grup = k0.grup;
+  const dy = Object.entries(a.grup).sort((x, y) => y[1] - x[1])[0]; const dt = Object.entries(a.ton).sort((x, y) => y[1] - x[1])[0];
+  const surer = sicak && g.id === k0.id; const tur = surer ? (g.tur || 1) + 1 : 1;
+  if (p0 >= (surer ? 0.45 : 0.3)) {
+    id = k0.id; m = surer && tur >= 3 && tur % 2 ? sec('uzun', G.uzun) : sec(id, k0.c);
+  } else if (dt[0] !== 'n' && dt[1] >= 0.72) { ton = dt[0]; grup = dy[0]; m = sec(ton === '+' ? 'arti' : 'eksi', G[ton === '+' ? 'arti' : 'eksi']); } else if (dy[1] >= 0.45 && G[`g-${dy[0]}`]) { grup = dy[0]; ton = dt[0]; m = sec(`g-${grup}`, G[`g-${grup}`]); } else { ton = dt[0]; grup = dy[0]; const e = ton === '-' && dt[1] > 0.55 ? 'eksi' : 'notr'; m = sec(e, G[e]); }
+  if (!m) return null;
+  const degisti = sicak && (g.tur || 0) >= 2 && id && grup !== g.grup && !['hal', 'bot', 'kisa'].includes(grup) && ton !== '-' && !uzgun && p0 > 0.5;
+  if (degisti && (X.b.sayac || 0) % 3 === 0) m = `${sec('degis', G.konudegisti)} ${m}`;
+  const agir = id && AGIR_KONU.has(id) ? 3 : ton === '-' ? 1 : Math.max(0, (g?.agir || 0) - 1);
+  const gecmis = [...(g?.gecmis || []).filter((x) => x !== id), ...(id && k0.k ? [id] : [])].slice(-6);
+  return C(m, { gd: { id: id || g?.id || null, grup, ton, tur, yas: 0, agir, gecmis }, ciplar: CIP[id] || [], tepki: ton === '-' ? 'yumusak' : 'mutlu', ...(id && ESKI_AD[id] && kel <= 6 ? { ruhNiyet: ESKI_AD[id] } : {}) });
+}
+/** Sohbet açıkken anlaşılmayan söz: uydurma konu ya da kalorili düğme yerine kısa, doğal bir soru */
+export function gundelikAnlamadim(X) {
+  const g = X.b?.gd; if (!gundelikVar() || !g || g.yas > 0) return null; const G = V.genel; const iki = (g.kayip || 0) > 0; const saka = X.saka !== false && !(g.agir > 0);
+  const f = (l) => (saka ? l : l.filter((t) => !EMOJI.test(t))); const m = X.sec(iki ? 'gd-anlamadim2' : 'gd-anlamadim', f(iki ? G.anlamadim2 : G.anlamadim));
+  return C(m, { gd: { ...g, yas: 0, kayip: (g.kayip || 0) + 1 }, tepki: 'yumusak' });
+}

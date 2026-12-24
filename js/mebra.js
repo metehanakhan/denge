@@ -2186,7 +2186,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
   const ara = baglam.sonGun ? gunFarki(baglam.sonGun, bugun) : 0;
   let sonuc;
   let bYeni = baglam.b || {};
-  if (hazir) sonuc = hazir;
+  if (hazir) { sonuc = hazir; if (hazir.ruhNiyet) { const X = { ...secici(baglam, saat), saat, simdi, b: baglam, ad: ilkAd(s), sira: baglam.sayac || 0, gun: (fark = 0) => gunDurumu(s, gunEkle(bugun, fark), simdi) }; sonuc = { ...A.ruhEkle(hazir, { niyet: hazir.ruhNiyet, v: a.v }, X), ruhNiyet: null }; } }
   else if (a.motor === 'beden') {
     const c = B.cevapla(markaDuzelt(a.yonMetin || metin), s, bYeni, { simdi }); // 120/mebran gece: yönlendirilen soru ("Kilo verince beden ne zaman düşer?")
     bYeni = c.baglam;
@@ -2234,6 +2234,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
     ...(DY.zekaHazir() ? { gkEkle: sonuc.gkEkle || null, gkSpor: sonuc.gkSpor || null, gkHasta: hastaBul(DY.sadeN(metin)) || (sonuc.niyet === 'bilgi' ? baglam.gkHasta : null) || null, sonCevap: String(m || '').slice(0, 400), krizSon: sonuc.niyet === 'kriz' ? { yakin: /^Anlattıkların ciddi/.test(m), model: !!sonuc.model, tur: 0 } : !sonuc.krizBitti && baglam.krizSon && (baglam.krizSon.tur || 0) < 2 ? { ...baglam.krizSon, tur: (baglam.krizSon.tur || 0) + 1 } : null } : {}),
     // Son hazırlanan menü/liste/program ya da danışma konusu: devam cümlesi için iki tur daha durur; eski tarif önerisi de aynı listeye girer
     dn: sonuc.dn || (sonuc.w?.tip === 'tarif' && sonuc.gosterilen?.length ? { tip: 'tarifler', kler: sonuc.gosterilen.slice(0, 6), ks: {}, ogun: sonuc.w.ogun || 'ana' } : baglam.dn && (baglam.dn.yas || 0) < 2 && !sonuc.w?.acil ? { ...baglam.dn, yas: (baglam.dn.yas || 0) + 1 } : null), dnSon: sonuc.dnSon || null,
+    gd: sonuc.gd || (baglam.gd && (baglam.gd.yas || 0) < 3 ? { ...baglam.gd, yas: (baglam.gd.yas || 0) + 1 } : null), // açık gündelik sohbet (js/mebraGundelik.js)
     kn: DY.zekaHazir() ? DY.konuIzi(sonuc, baglam, metin, s) : null, ben: sonuc.ben || null, // devam sorusunun konusu; "neymiş haftam", "bir tane daha"
     hediye: sonuc.hediye !== undefined ? sonuc.hediye : baglam.hediye && (baglam.hediye.yas || 0) < 2 ? { ...baglam.hediye, yas: (baglam.hediye.yas || 0) + 1 } : null, // başkası için beden; yalnız sohbette durur
     uyg: sonuc.uyg ? { id: sonuc.uyg, gor: sonuc.uygGor || null, yas: 0 } : baglam.uyg && baglam.uyg.yas < 1 ? { ...baglam.uyg, yas: baglam.uyg.yas + 1 } : null, // son sorulan ekran: "peki nasıl silerim"

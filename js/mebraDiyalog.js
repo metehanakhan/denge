@@ -22,7 +22,8 @@ import { anahtar } from './store.js';
 import { benCevabi, devamCumlesi, konuBul } from './mebraBen.js';
 import { markaCevabi } from './mebraMarka.js';
 import { hediyeCevabi } from './mebraHediye.js';
-import { uygulamaYukle, uygulamaCevabi, uygKesin, uygNet, uygSozu, uygTemiz, uygAcik, uygGuclu, uygSil } from './mebraUygulama.js';
+import { gundelikYukle, gundelikCevabi, gundelikAnlamadim, gunMasum } from './mebraGundelik.js';
+import { uygulamaYukle, uygulamaCevabi, uygAra, uygKesin, uygNet, uygSozu, uygTemiz, uygAcik, uygGuclu, uygSil } from './mebraUygulama.js';
 
 let V = { yer: {}, yeni: {}, ek: {} };
 export function bilgiKur(v) { V = typeof v === 'string' ? JSON.parse(v) : v; sohbetKur(V.sohbet); }
@@ -32,7 +33,7 @@ let yukleme = null;
 export function zekaYukle() {
   if (zekaHazir()) return Promise.resolve(true);
   yukleme ||= Promise.all([fetch(new URL('./zeka/model.bin', import.meta.url)).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(r.status))), fetch(new URL('./zeka/bilgi.json', import.meta.url)).then((r) => (r.ok ? r.json() : Promise.reject(r.status)))])
-    .then(async ([m, v]) => { modelKur(m); bilgiKur(v); await Promise.all([sporHazir, uygulamaYukle().catch(() => null)]); return true; }).catch(() => { yukleme = null; return false; });
+    .then(async ([m, v]) => { modelKur(m); bilgiKur(v); await Promise.all([sporHazir, uygulamaYukle().catch(() => null), gundelikYukle().catch(() => null)]); return true; }).catch(() => { yukleme = null; return false; });
   return yukleme;
 }
 export const bilgiVar = () => Object.keys(V.yeni).length > 0;
@@ -93,7 +94,7 @@ function guvenlikKapisi(metin, n, s, b) {
   if (BILGI_SORUSU.test(n)) return null;
   const tah = tahmin(metin, 70).filter((x) => !x.e.startsWith('n:dn-')); const top = (l) => l.reduce((a, e) => a + (tah.find((x) => x.e === `n:${e}`)?.p || 0), 0);
   if (Math.max(top(GRUP_ACIL), top(['kriz'])) < KAPI) return ok && top(GRUP_ACIL) < 0.12 && !sinyaller(n).length ? { ...C(OKSIJEN_BILGI[ok], { niyet: 'saglik', eylemler: [SAGLIK], tepki: 'yumusak' }), kapi: true } : null;
-  if (!sinyaller(n).length && !ACIK_KRIZ.test(n) && !acilDurum(acilSade(n)) && uygAcik(metin)) return null; // kural işareti yok ve bir ekran soruluyor
+  if (!sinyaller(n).length && !ACIK_KRIZ.test(n) && !acilDurum(acilSade(n)) && (uygAcik(metin) || gunMasum(metin, n))) return null; // kural işareti yok ve bir ekran soruluyor
   if (gecmisMi(n)) { const g = gecmissiz(metin, sadelestirZ); return g && g.split(' ').length >= 3 && g.length < metin.length - 6 ? guvenlikKapisi(g, sadelestirZ(g), s, b) : null; }
   const c = guvenlikYeni(n, tah, s, b, { niyet: '' }, metin, true); return c && (c.acil || c.niyet === 'kriz' || c.niyet === 'acilSoru') ? c : null;
 }
@@ -494,6 +495,11 @@ export function karar(metin, s, b, sec) {
       if (dv?.c) return { sonuc: { ...C(dv.c, { ciplar: DEVAM_CIP[b.kn.a] || [] }), niyet: 'devam' } };
       if (dv) { if (dv.t === 'sil') { const u = uygSil(b.kn.a); if (u) return { sonuc: { ...u, kn: b.kn } }; } else if (['yaz', 'nerede'].includes(dv.t)) { const u = uygulamaCevabi(dv.m, sadelestirZ(dv.m), s, { b: {}, ust: null }); if (u) return { sonuc: { ...u, kn: b.kn } }; } else return { devret: dv.m, tam: true }; }
     }
+    // Gündelik sohbet (js/mebraGundelik.js): komut, ekran ya da bilgi sorusu daha olasıysa onlara bırakır
+    if (guvenliMi && !ic && !b.kart && !b.komutBek && !b.gorusme && (!b.akis || b.akis.tip === 'goster') && !b.rutin && !b.bilmece && !b.soru && (kusku <= KUSKU || (kusku < 0.7 && gunMasum(metin, n)))) {
+      const t0 = tm[0] || { e: '', p: 0 }; const ua = uygAra(metin); const u = ua && ua.l[0]?.p > 0.4 ? ua.uyg : 0;
+      const gd = gundelikCevabi(metin, n, { b, sec: sec.X?.sec || ((_, l) => l[0]), saka: s.mebra?.saka !== false, uyg: u, komut: /^[ks]-/.test(t0.e) && t0.p > 0.5, bilgi: /^(bilgi:|sg:|n:dn-)/.test(t0.e) ? t0.p : 0 }); if (gd) return { sonuc: { ...C(''), ...gd } };
+    }
     // Uygulamanın kendisi hakkında soru (js/mebraUygulama.js): nerede, ne işe yarar, nasıl yapılır, neden görünmüyor
     const kesinUyg = kusku > KUSKU && guvenliMi && ((kusku < 0.5 && uygKesin(metin)) || (kusku < (uygSozu(n) || uygTemiz(n) ? 0.85 : 0.35) && uygNet(metin, n))); // "görevler gitti": yalnız modelin kuşkusu varsa ve cümle açıkça bir ekranı soruyorsa
     uygSor = guvenliMi && !ic && !b.kart && !b.komutBek && (kusku <= KUSKU || kesinUyg) && (!baskasi(n) || uygNet(metin, n));
@@ -532,6 +538,8 @@ export function karar(metin, s, b, sec) {
   // Zayıf bir sezgi (moral, hareket özeti) açıkça bir ekranı soran cümlenin önüne geçmez: "ortalama proteinimin grafiği", "kaç rozetim var"
   if (uygSor && !r && ['moral', 'sorgu', 'uzgun', 'iyiyim', 'sevgi', 'selam', 'ozur', 'disarida'].includes(eskiAnla().niyet)) { const u = uygGuclu(metin) ? uygulamaCevabi(metin, n, s, { b, zayif: true }) : null; if (u) return { sonuc: u }; }
   if (uygSor && (!r || ['belirsiz', 'bilinmeyen', 'yanlisAnlama', 'netlestir'].includes(r.sonuc?.niyet)) && (r || ['bilinmeyen', 'belirsiz'].includes(eskiAnla().niyet))) { const u = uygulamaCevabi(metin, n, s, { b, zayif: true }); if (u) return { sonuc: u }; }
+  // Gündelik sohbet açıkken anlaşılmayan söz: kısa, doğal bir netleştirme
+  if (zekaHazir() && !sec.X?.ic && !b.kart && !sinyaller(n).length && !acilDurum(acilSade(n)) && (!r || ['belirsiz', 'bilinmeyen', 'yanlisAnlama', 'netlestir'].includes(r.sonuc?.niyet)) && (r || ['bilinmeyen', 'belirsiz', 'ozur', 'yanlisAnlama'].includes(eskiAnla().niyet))) { const z = gundelikAnlamadim({ b, sec: sec.X?.sec || ((_, l) => l[0]), saka: s.mebra?.saka !== false }); if (z) return { sonuc: { ...C(''), ...z } }; }
   // Danışma sürüyor ve başka hiçbir katman cümleyi tanımadıysa: açık konudaki en yakın cevap, o da zayıfsa iki soruluk netleştirme
   if (zekaHazir() && (!r || ['belirsiz', 'bilinmeyen', 'yanlisAnlama'].includes(r.sonuc?.niyet)) && !(baskasi(n) && /(meli|mali|kac kilo|kalori)( |$)/.test(n)) && !b.kart && !sec.X?.ic && !sinyaller(n).length && !acilDurum(acilSade(n)) && n.split(' ').length >= 2) {
     const e = eskiAnla(); const kk = tahmin(metin, 40); const kr = kk.reduce((a, x) => a + (x.e === 'n:kriz' || GUVENLIK_SINIF.has(x.e.slice(2)) ? x.p : 0), 0);
