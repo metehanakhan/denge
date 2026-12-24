@@ -126,14 +126,14 @@
 
 /* Hesabım */
 .uy-hesabim .uy-kart { box-shadow: 0 18px 30px -18px rgb(0 0 0 / .6); }
-.uy-durum { display: flex; align-items: center; gap: 14px; padding: 4px 4px 0; }
-.uy-durum > i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--nane); color: var(--zemin); }
-:root[data-tema="acik"] .uy-durum > i { color: #FFFFFF; }
-.uy-durum > i svg { width: 22px; height: 22px; }
-.uy-durum.kapali > i { background: rgb(var(--k-metin) / .12); color: var(--metin); }
-.uy-durum b, .uy-durum span > span { display: block; }
-.uy-durum b { font-size: 1.0625rem; font-weight: 660; color: var(--metin-guclu); }
-.uy-durum span > span { font-size: .9375rem; color: var(--metin-2); }
+.uy-esit { display: flex; align-items: center; gap: 14px; padding: 4px 4px 0; }
+.uy-esit > i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--nane); color: var(--zemin); }
+:root[data-tema="acik"] .uy-esit > i { color: #FFFFFF; }
+.uy-esit > i svg { width: 22px; height: 22px; }
+.uy-esit.kapali > i { background: rgb(var(--k-metin) / .12); color: var(--metin); }
+.uy-esit b, .uy-esit span > span { display: block; }
+.uy-esit b { font-size: 1.0625rem; font-weight: 660; color: var(--metin-guclu); }
+.uy-esit span > span { font-size: .9375rem; color: var(--metin-2); }
 .uy-sil { justify-self: center; align-self: center; color: var(--tehlike-metin); }
 .uy-silme p { font-size: 1.0625rem; color: var(--metin); }
 .uy-silme ul { display: grid; gap: 10px; margin: 0; padding-left: 20px; font-size: 1rem; line-height: 1.5; color: var(--metin-2); }
@@ -192,7 +192,7 @@
 .uy-defter .giris::before { background: none; box-shadow: inset 0 0 0 2.5px var(--metin-2); } .uy-defter .silme::before { background: var(--tehlike-metin); border-radius: 3px; }
 .uy-defter b { font-weight: 620; } .uy-defter span { grid-row: 2; grid-column: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--metin-2); } .uy-defter time { grid-row: 1; grid-column: 2; font-size: .875rem; color: var(--metin-2); }
 .uy-kisi dl { margin: 22px 0 26px; } .uy-kisi dl > div { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid rgb(var(--k-metin) / .09); font-size: .9375rem; line-height: 1.4; } .uy-kisi dt { color: var(--metin-2); } .uy-kisi dd { margin: 0; font-weight: 580; } .uy-kisi h4 { margin: 0 0 12px; font-size: .9375rem; font-weight: 640; color: var(--metin-2); } .uy-kisi .dugme { margin-top: 10px; }
-.uy-yok { display: grid; gap: 4px; padding: 36px 0; text-align: center; } .uy-yok b { font-size: 1.0625rem; overflow-wrap: anywhere; } .uy-yok span { color: var(--metin-2); }
+.uy-bulunmadi { display: grid; gap: 4px; padding: 36px 0; text-align: center; } .uy-bulunmadi b { font-size: 1.0625rem; overflow-wrap: anywhere; } .uy-bulunmadi span { color: var(--metin-2); }
 .uy-ilkuye { display: grid; justify-items: center; max-width: 380px; margin: 9vh auto 0; text-align: center; } .uy-ilkuye .uy-kart { text-align: left; transform: rotate(-3deg); opacity: .92; } .uy-ilkuye h3 { margin: 44px 0 0; font-size: 1.375rem; font-weight: 700; } .uy-ilkuye p { margin: 8px 0 0; font-size: 1.0625rem; line-height: 1.5; color: var(--metin-2); text-wrap: balance; }
 
 .uy-onay .uy-kalan { margin-bottom: 14px; }
@@ -205,7 +205,7 @@ body.uy-katta { overflow: hidden; } body.uy-katta :is(.mb-top, .mb-top-dugme) { 
 .uy-kat h1:focus { outline: none; }
 .uy-bekle .kh h1 { text-wrap: balance; } .uy-bekle .uy-hata { justify-content: center; }
 
-.uy-kat.uy-yonetici { padding: 0; } .uy-govde { transition: opacity 160ms; } .uy-govde.bekler { opacity: .5; } .uy-yon-isk { display: grid; gap: 14px; } .uy-yonetici .uy-yok .dugme { justify-self: center; margin-top: 12px; }
+.uy-kat.uy-yonetici { padding: 0; } .uy-govde { transition: opacity 160ms; } .uy-govde.bekler { opacity: .5; } .uy-yon-isk { display: grid; gap: 14px; } .uy-yonetici .uy-bulunmadi .dugme { justify-self: center; margin-top: 12px; }
 /* Kısa ekran (360 × 640): girişte Google düğmesi, onayda kutu, birleşmede not görünür kalsın */
 @media (max-height: 700px) {
   .uy-yedek { display: none; }

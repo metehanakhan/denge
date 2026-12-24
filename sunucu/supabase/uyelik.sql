@@ -50,9 +50,29 @@ create table if not exists public.olay (
 );
 create index if not exists olay_z on public.olay (z desc);
 create index if not exists olay_uid on public.olay (uid);
--- Silinen hesapların yalnız numarası: gece yedeğine dönülürse silinen hesap geri gelmesin (yedekten_sonra). Yedekler 7 gün durur,
--- bu liste 8. Ad, e-posta ya da kayıt içermez. js/uyelikCizim.js YEDEK_GUN ile aynı süre.
-create table if not exists public.silinen (uid uuid primary key, z timestamptz not null default now());
+-- Onay ve silme kaydı: hangi numaralı üye, hangi metne ne zaman onay verdi, geri aldı, hesabını sildi. Hesap silinince de 3 yıl
+-- durur (Silme Yönetmeliği md. 7/3, Aydınlatma Tebliği md. 5/1-e). Ad, e-posta, hesap kimliği içermez.
+create table if not exists public.onay_kaydi (
+  id bigint generated always as identity primary key,
+  no bigint not null,
+  tur text not null check (tur in ('onay', 'geri', 'silme')),
+  metin text,
+  z timestamptz not null default now()
+);
+create index if not exists onay_kaydi_z on public.onay_kaydi (z);
+-- Yedek: bir kaydın o günkü ilk hâli, değişmeden ya da silinmeden önce buraya yazılır; 7 gün durur (js/uyelikAyar.js YEDEK_GUN).
+-- Supabase'in ücretsiz planında yedek yoktur. Dışarıya kopya çıkmaz; hesap silinince ya da onay geri alınınca yedek de hemen silinir.
+create schema if not exists yedek;
+revoke all on schema yedek from public, anon, authenticated;
+create table if not exists yedek.kayit (
+  uid uuid not null references public.uye (uid) on delete cascade,
+  tur text not null, anahtar text not null,
+  gun date not null,                              -- değiştiği gün (Türkiye saati)
+  veri jsonb, silindi boolean not null,
+  yok boolean not null default false,             -- o gün ilk kez yazıldı: önceki hâli yok
+  primary key (uid, tur, anahtar, gun)
+);
+create index if not exists yedek_gun on yedek.kayit (gun);
 create table if not exists public.yonetici (uid uuid primary key references auth.users (id) on delete cascade);
 
 alter table public.uye enable row level security;
@@ -60,8 +80,8 @@ alter table public.kayit enable row level security;
 alter table public.onay enable row level security;
 alter table public.olay enable row level security;
 alter table public.yonetici enable row level security;
-alter table public.silinen enable row level security;
-revoke all on public.uye, public.kayit, public.onay, public.olay, public.yonetici, public.silinen from public, anon, authenticated;
+alter table public.onay_kaydi enable row level security;
+revoke all on public.uye, public.kayit, public.onay, public.olay, public.yonetici, public.onay_kaydi, yedek.kayit from public, anon, authenticated;
 grant select on public.uye, public.kayit, public.onay to authenticated;
 drop policy if exists uye_kendi on public.uye;
 create policy uye_kendi on public.uye for select to authenticated using (uid = (select auth.uid()));
@@ -69,14 +89,16 @@ drop policy if exists kayit_kendi on public.kayit;
 create policy kayit_kendi on public.kayit for select to authenticated using (uid = (select auth.uid()));
 drop policy if exists onay_kendi on public.onay;
 create policy onay_kendi on public.onay for select to authenticated using (uid = (select auth.uid()));
--- olay, yonetici ve silinen: politika yok, kimse doğrudan okuyamaz
+alter table yedek.kayit enable row level security;
+-- olay, yonetici, onay_kaydi ve yedek: politika yok, kimse doğrudan okuyamaz
 
 -- Kayıt, giriş ve silme defteri. Buradaki bir hata girişi engellemesin diye yutulur.
 create or replace function public.uyelik_defteri() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
   if tg_op = 'DELETE' then
-    insert into public.silinen (uid) values (old.id) on conflict do nothing;
+    insert into public.onay_kaydi (no, tur, metin) select no, 'silme', onay_metin from public.uye where uid = old.id;
+    delete from public.olay where uid = old.id; -- giriş kayıtları hemen gider, geriye yalnız kimin olduğu yazmayan 'silme' kalır
     -- Supabase'in kendi giriş günlüğü e-posta tutabilir: silinen hesabınki de gitsin (tablo ya da yetki yoksa geçilir)
     begin execute 'delete from auth.audit_log_entries where payload ->> ''actor_id'' = $1' using old.id::text; exception when others then null; end;
     if old.email_confirmed_at is not null then insert into public.olay (uid, tur) values (null, 'silme'); end if;
@@ -123,9 +145,11 @@ begin
   if p_verildi is null or coalesce(char_length(p_metin), 0) not between 1 and 40 then raise exception 'eksik' using errcode = '22023'; end if;
   insert into public.uye (uid) values (k) on conflict do nothing;
   insert into public.onay (uid, metin, verildi) values (k, p_metin, p_verildi);
+  insert into public.onay_kaydi (no, tur, metin) select no, case when p_verildi then 'onay' else 'geri' end, p_metin from public.uye where uid = k;
   update public.uye set saklama = p_verildi, onay_metin = p_metin, onay_z = now() where uid = k;
   if not p_verildi then
     delete from public.kayit where uid = k;
+    delete from yedek.kayit where uid = k;
     -- Sayaç geri sarılmaz, ilerler: yeniden açılırsa öteki telefon "bende hepsi var" sanmasın
     update public.uye set boyut = 0, surum = surum + 1, ad = null, cinsiyet = null where uid = k;
   end if;
@@ -232,21 +256,58 @@ begin
   return (select coalesce(jsonb_agg(jsonb_build_object('tur', tur, 'z', z) order by z desc, id desc), '[]') from (select o.* from public.olay o join public.uye u on u.uid = o.uid where u.no = p_no order by o.z desc, o.id desc limit 50) d);
 end $$;
 
--- Gece yedeğine dönülürse: yedekten sonra silinmiş hesaplar yeniden silinir. Yalnız sunucu yetkisiyle çalışır.
-create or replace function public.yedekten_sonra(p_silinen uuid[]) returns bigint
+-- ---------- Yedek ----------
+create or replace function yedek.once_sakla() returns trigger
 language plpgsql security definer set search_path = '' as $$
-declare n bigint;
+declare bugun date := (now() at time zone 'Europe/Istanbul')::date;
 begin
-  delete from auth.users where id = any (p_silinen); get diagnostics n = row_count; return n;
+  if tg_op = 'INSERT' then
+    insert into yedek.kayit (uid, tur, anahtar, gun, silindi, yok) values (new.uid, new.tur, new.anahtar, bugun, false, true) on conflict do nothing; return new;
+  end if;
+  -- Hesap siliniyorsa üye satırı çoktan gitmiştir: yedeğe de yazılmaz
+  if exists (select 1 from public.uye where uid = old.uid) then
+    insert into yedek.kayit (uid, tur, anahtar, gun, veri, silindi) values (old.uid, old.tur, old.anahtar, bugun, old.veri, old.silindi) on conflict do nothing;
+  end if;
+  return case when tg_op = 'DELETE' then old else new end;
+end $$;
+revoke all on function yedek.once_sakla() from public, anon, authenticated;
+drop trigger if exists kiloa_yedek on public.kayit;
+create trigger kiloa_yedek before insert or update or delete on public.kayit for each row execute function yedek.once_sakla();
+-- Bir üyenin kayıtlarını p_gun gününün başındaki hâline döndür (SQL Editor'dan, yalnız sunucu yetkisiyle). Döner: dönen kayıt sayısı.
+-- Yeni sürüm olarak yazılır, telefonlara da öyle iner.
+create or replace function yedek.geri_al(p_uid uuid, p_gun date) returns bigint
+language plpgsql security definer set search_path = '' as $$
+declare r record; n bigint := 0; s bigint;
+begin
+  select surum into s from public.uye where uid = p_uid and saklama for update;
+  if not found then raise exception 'uye-yok'; end if;
+  for r in select distinct on (tur, anahtar) * from yedek.kayit where uid = p_uid and gun >= p_gun order by tur, anahtar, gun loop
+    s := s + 1; n := n + 1;
+    insert into public.kayit (uid, tur, anahtar, veri, silindi, surum, z) values (p_uid, r.tur, r.anahtar, case when r.yok or r.silindi then null else r.veri end, r.yok or r.silindi, s, now())
+      on conflict (uid, tur, anahtar) do update set veri = excluded.veri, silindi = excluded.silindi, surum = excluded.surum, z = excluded.z;
+  end loop;
+  update public.uye set surum = s, boyut = (select coalesce(sum(octet_length(veri::text)), 0) from public.kayit where uid = p_uid) where uid = p_uid;
+  return n;
+end $$;
+revoke all on function yedek.geri_al(uuid, date) from public, anon, authenticated;
+
+-- Süresi dolanlar her gece silinir. Supabase'in kendi tablolarına yetki yoksa o adım geçilir.
+create or replace function public.uyelik_temizlik() returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  delete from public.olay where z < now() - interval '1 year';
+  delete from public.onay_kaydi k where z < now() - interval '3 years' and not exists (select 1 from public.uye u where u.no = k.no);
+  delete from yedek.kayit where gun < (now() at time zone 'Europe/Istanbul')::date - 7;
+  begin execute 'delete from auth.audit_log_entries where created_at < now() - interval ''1 year'''; exception when others then null; end;
+  begin execute 'delete from auth.sessions where coalesce(refreshed_at, updated_at, created_at) < now() - interval ''1 year'''; exception when others then null; end;
 end $$;
 
-revoke all on function public.uyeligim(), public.onay_yaz(boolean, text), public.esitle(jsonb, bigint, int), public.hesabimi_sil(), public.yonetici_ozet(), public.yonetici_uyeler(text, text, text, text, int, int), public.yonetici_uye(bigint), public.uy_sade(text), public.yonetici_degilse_dur(), public.yedekten_sonra(uuid[]) from public, anon, authenticated;
+revoke all on function public.uyeligim(), public.onay_yaz(boolean, text), public.esitle(jsonb, bigint, int), public.hesabimi_sil(), public.yonetici_ozet(), public.yonetici_uyeler(text, text, text, text, int, int), public.yonetici_uye(bigint), public.uy_sade(text), public.yonetici_degilse_dur(), public.uyelik_temizlik() from public, anon, authenticated;
 grant execute on function public.uyeligim(), public.onay_yaz(boolean, text), public.esitle(jsonb, bigint, int), public.hesabimi_sil(), public.yonetici_ozet(), public.yonetici_uyeler(text, text, text, text, int, int), public.yonetici_uye(bigint) to authenticated;
 
--- Defter bir yıl, silinen hesap numaraları 8 gün tutulur
 do $d$ begin
   if exists (select 1 from pg_extension where extname = 'pg_cron') then
-    perform cron.schedule('kiloa-uyelik-temizlik', '37 1 * * *', $c$delete from public.olay where z < now() - interval '1 year'; delete from public.silinen where z < now() - interval '8 days'$c$);
+    perform cron.schedule('kiloa-uyelik-temizlik', '37 1 * * *', $c$select public.uyelik_temizlik()$c$);
   end if;
 end $d$;
 notify pgrst, 'reload schema';

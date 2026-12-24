@@ -9,7 +9,7 @@ const db = new PGlite();
 // Supabase'in kurduğu parçaların eşi: roller, auth.users, auth.uid() ve public'e varsayılan geniş yetkiler
 await db.exec(`create role anon; create role authenticated; create role service_role bypassrls; create schema auth;
   create table auth.users (id uuid primary key default gen_random_uuid(), email text, email_confirmed_at timestamptz, last_sign_in_at timestamptz, raw_app_meta_data jsonb default '{}');
-  create table auth.audit_log_entries (id uuid primary key default gen_random_uuid(), payload json);
+  create table auth.audit_log_entries (id uuid primary key default gen_random_uuid(), payload json, created_at timestamptz default now());
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.uid', true), '')::uuid $$;
   grant usage on schema auth, public to anon, authenticated, service_role; grant execute on function auth.uid() to public;
   alter default privileges in schema public grant all on tables to anon, authenticated, service_role; alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;`);
@@ -67,9 +67,11 @@ for (let i = 1; i <= 6; i++) await rastgeleDeneme(i, esitleyen(await onayli()));
   let o = (await Q('select public.yonetici_ozet() c'))[0].c;
   assert.deepEqual(o.olaylar.map((x) => x.tur).sort(), ['giris', 'kayit', 'kayit']); assert.equal(o.gunler.length, 30); assert.equal(o.gunler.at(-1), o.toplam); assert.ok(o.depo > 0);
   assert.ok(!JSON.stringify(o).includes('77.7')); assert.equal((await Q('select public.uyeligim() c'))[0].c.yonetici, true);
+  const kodNo = (await db.query('select no from public.uye where uid = $1', [kod])).rows[0].no;
   await db.query(`insert into auth.audit_log_entries (payload) values ($1), ($2)`, [{ actor_id: kod, actor_username: 'kod@ornek.com' }, { actor_id: y }]);
   await K('select public.hesabimi_sil()');
-  assert.equal((await db.query('select * from auth.audit_log_entries')).rows.length, 1, 'giriş günlüğü de silinir'); assert.deepEqual((await db.query('select uid from public.silinen')).rows, [{ uid: kod }]);
+  assert.equal((await db.query('select * from auth.audit_log_entries')).rows.length, 1, 'giriş günlüğü de silinir'); assert.equal((await db.query('select * from yedek.kayit where uid = $1', [kod])).rows.length, 0, 'yedek de gider'); assert.equal((await db.query('select * from public.olay where uid = $1', [kod])).rows.length, 0);
+  assert.deepEqual((await db.query(`select tur, metin from public.onay_kaydi where no = $1 order by id`, [kodNo])).rows, [{ tur: 'onay', metin: '2026-12' }, { tur: 'silme', metin: '2026-12' }], 'onay ve silme kaydı kalır'); assert.ok(!JSON.stringify((await db.query('select * from public.onay_kaydi')).rows).includes(kod));
   for (const tb of ['uye', 'kayit', 'onay']) assert.equal((await db.query(`select * from public.${tb} where uid = $1`, [kod])).rows.length, 0, tb);
   assert.equal((await db.query('select * from auth.users where id = $1', [kod])).rows.length, 0);
   o = (await Q('select public.yonetici_ozet() c'))[0].c; assert.equal(o.olaylar.filter((x) => x.tur === 'silme').length, 1); assert.ok(!JSON.stringify(o).includes('kod@ornek.com')); tamam('defter, hesap silme, yönetici özeti');
@@ -90,9 +92,20 @@ for (let i = 1; i <= 6; i++) await rastgeleDeneme(i, esitleyen(await onayli()));
   let o = (await Q('select public.yonetici_ozet() c'))[0].c; assert.deepEqual([o.kadin, o.erkek, o.sessiz], [2, 1, 1]); assert.equal(o.kadin + o.erkek + o.belirsiz, o.toplam);
   await irem.q(`select public.onay_yaz(false, '2026-12')`); assert.deepEqual(adlar(await al({ cins: 'k' })), ['Elif Şahin'], 'onay geri alınınca ad ve cinsiyet silinir');
   for (const s of ['select public.yonetici_ozet()', 'select public.yonetici_uyeler()', 'select public.yonetici_uye(1)']) { await red(can.q(s), /yetki-yok/); await red(kisi(null, 'anon')(s), /permission denied/); }
-  for (const s of [`select public.yedekten_sonra(array['${can.id}']::uuid[])`, 'select * from public.silinen', 'select public.yonetici_degilse_dur()']) await red(can.q(s), /permission denied/);
-  // Yedeğe dönüş: silinen hesap geri gelirse yeniden silinir
-  assert.equal((await db.query('select public.yedekten_sonra($1) n', [[can.id]])).rows[0].n, 1); assert.deepEqual(adlar(await al({ cins: 'e' })), []); tamam('yönetici listesi: süzgeç, sıra, sayfa, yetki; yedekten dönüş');
+  for (const s of [`select yedek.geri_al('${can.id}', '2026-01-01')`, 'select * from yedek.kayit', 'select * from public.onay_kaydi', 'select public.uyelik_temizlik()', 'select public.yonetici_degilse_dur()']) await red(can.q(s), /permission denied/);
+  tamam('yönetici listesi: süzgeç, sıra, sayfa, yetki');
+}
+{ // Yedek: yanlışlıkla silinen kayıt önceki güne döner, telefona iner; 7 günden eskisi kalmaz; onay geri alınınca yedek de gider
+  const id = await uyeAc(), q = kisi(id); await q(`select public.onay_yaz(true, '2026-12')`); const t = telefon(esitleyen(q));
+  t.yaz((s) => { s.gunler['2026-12-20'] = { su: 500 }; s.tarti = [{ t: '2026-12-20', kg: 80 }]; }); await t.esitle();
+  await db.query(`update yedek.kayit set gun = gun - 1 where uid = $1`, [id]); // dün yazılmış say
+  t.yaz((s) => { delete s.gunler['2026-12-20']; s.gunler['2026-12-21'] = { su: 900 }; s.tarti = [{ t: '2026-12-20', kg: 30 }]; }); await t.esitle(); t.yaz((s) => { s.tarti = []; }); await t.esitle();
+  const bugun = (await db.query(`select (now() at time zone 'Europe/Istanbul')::date::text g`)).rows[0].g;
+  assert.equal(Number((await db.query('select yedek.geri_al($1, $2) n', [id, bugun])).rows[0].n) >= 3, true); await t.esitle();
+  assert.deepEqual(t.durum().gunler, { '2026-12-20': { su: 500 } }); assert.deepEqual(t.durum().tarti, [{ t: '2026-12-20', kg: 80 }]);
+  await db.query(`update yedek.kayit set gun = gun - 7 where uid = $1`, [id]); await db.query(`insert into public.olay (uid, tur, z) values ($1, 'giris', now() - interval '13 months')`, [id]); await db.query('select public.uyelik_temizlik()');
+  const kalan = (await db.query(`select count(*)::int n, min(gun)::text g from yedek.kayit where uid = $1`, [id])).rows[0]; assert.ok(kalan.n > 0); assert.ok(kalan.g >= new Date(Date.parse(bugun) - 7 * 864e5).toISOString().slice(0, 10)); assert.equal((await db.query(`select 1 from public.olay where uid = $1 and z < now() - interval '1 year'`, [id])).rows.length, 0);
+  await q(`select public.onay_yaz(false, '2026-12')`); assert.equal((await db.query('select * from yedek.kayit where uid = $1', [id])).rows.length, 0); tamam('yedek: geri dönüş, 7 gün, onay geri alınınca silinir');
 }
 { // Çok üye: liste hızlı kalır
   await db.exec(`insert into auth.users (email, email_confirmed_at, last_sign_in_at) select 'cok' || i || '@ornek.com', now(), now() from generate_series(1, 20000) i`);

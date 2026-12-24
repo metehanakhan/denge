@@ -43,7 +43,7 @@ const sayfa = () => U.yoneticiUyeler({ ara: Y.ara, cins: Y.cins, durum: Y.durum,
 function olmadi(e) {
   const yetki = /yetki-yok/.test(e?.kod), m = yetki ? 'Bu ekran yalnız yöneticiye açık.' : C.UY_HATA[U.hataAdi(e)];
   if (Y.o) { bildir(m); return; }
-  Y.el.innerHTML = `<div class="uy-yon">${kafa}<div class="uy-yok"><b>${m}</b>${yetki ? '' : '<button type="button" class="dugme ikincil-d" data-uy="tazele">Yeniden dene</button>'}</div></div>`;
+  Y.el.innerHTML = `<div class="uy-yon">${kafa}<div class="uy-bulunmadi"><b>${m}</b>${yetki ? '' : '<button type="button" class="dugme ikincil-d" data-uy="tazele">Yeniden dene</button>'}</div></div>`;
 }
 // Süzgeç hızlı değişirse yalnız son istenen liste çizilir
 async function liste() {
@@ -83,7 +83,7 @@ function tikla(e) {
   else if (x === 'onceki' || x === 'sonraki') { Y.bas = Math.max(0, Y.bas + (x === 'sonraki' ? SAYFA : -SAYFA)); Y.secili = null; liste().then(() => Y?.el.querySelector('.uy-say')?.scrollIntoView({ block: 'start' })); }
   else if (uye) uyeAc(+uye.dataset.uye);
   else if (k('[data-uy-cins]')) { Y.cins = k('[data-uy-cins]').dataset.uyCins; Y.bas = 0; liste(); }
-  else if (k('[data-uy-durum]')) { const d = k('[data-uy-durum]').dataset.uyDurum; Y.durum = Y.durum === d ? null : d; Y.bas = 0; liste(); }
+  else if (k('[data-uy-esit]')) { const d = k('[data-uy-esit]').dataset.uyDurum; Y.durum = Y.durum === d ? null : d; Y.bas = 0; liste(); }
   else if (k('[data-uy-sirala]')) sirala(k('[data-uy-sirala]').dataset.uySirala);
   else if (k('[data-uy-sekme]')) { Y.sekme = k('[data-uy-sekme]').dataset.uySekme; ciz(); Y.el.scrollTop = 0; }
   else { const s = k('.uy-sutun button'); Y.el.querySelectorAll('.uy-sutun .acik').forEach((b) => b !== s && b.classList.remove('acik')); s?.classList.toggle('acik'); }
