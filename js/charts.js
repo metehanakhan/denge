@@ -176,7 +176,7 @@ export function adimYolu({ oran = 0, genislik = 360, yukseklik = 170, hedefYazi 
  */
 export function adimCubuklari({ degerler, etiketler, one = -1, hedef = null, kalin = 7, genislik = 312, yukseklik = 150, etiket = 'Grafik', noktaEtiket }) {
   const W = Math.max(200, Math.round(genislik)), H = yukseklik, n = degerler.length, ust = 18, alt = H - 26, slot = W / n, bw = Math.max(2, Math.min(kalin, slot - 3));
-  const enCok = Math.max(...degerler.map((v) => (Number.isFinite(v) ? v : 0)), hedef || 0, 1);
+  const enCok = Math.max(...degerler.map((v) => (Number.isFinite(v) ? v : 0)), hedef || 0, 100); // ölçek 100 adımın altına inmez: gece yarısı çizgiler '1' ve '1' yazıyordu
   const son = enCok * 1.04, y = (v) => alt - (Math.max(0, v) / son) * (alt - ust);
   // Ölçek çizgileri yuvarlak sayılarda; yazısı çizginin üstünde, sağda
   const izgara = hedef != null ? [] : guzelAralik(0, enCok, 3).cizgiler.filter((v) => v > 0 && v <= son);

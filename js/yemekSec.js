@@ -1179,7 +1179,7 @@ export function elRehberiAc(eller = []) {
   sayfaAc({
     baslik: 'El ölçüsü', sinif: 'as as-yemek el-sayfa',
     icerik: `
-      <p class="ikincil">Mutfak tartısı gerekmez: elin her zaman yanında ve bedenine göre. Bu besin için: ${eller.map((x) => `<b>${esc(EL[x.el].ad)}</b> ≈ ${sayi(x.g)} g`).join(', ') || '—'}.</p>
+      <p class="ikincil">Mutfak tartısı gerekmez: elin her zaman yanında ve bedenine göre. ${eller.length ? `Bu besin için: ${eller.map((x) => `<b>${esc(EL[x.el].ad)}</b> ≈ ${sayi(x.g)} g`).join(', ')}.` : ''}</p>
       <div class="el-rehber">${Object.entries(EL).map(([id, e]) => `
         <div class="el-oge">${elFoto(id)}
           <div><b>${e.ad}</b> <span class="rozet notr">${e.ornek}</span><p class="ikincil kucuk">${e.tarif}</p><p class="kucuk">${e.ne}</p></div></div>`).join('')}</div>

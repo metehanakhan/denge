@@ -62,7 +62,7 @@ export const SURUM_NOTLARI = {
     { simge: 'uyku', baslik: 'Sağlık ve Uyku', metin: 'Saatinin verileri tek ekranda.' },
     { simge: 'aski', baslik: 'Bedenim', metin: 'Markaya göre bedenini bul.' },
     { simge: 'adim', baslik: 'Yeni Adım ekranı', metin: 'Saatin yoksa telefonun sayar.' },
-    { simge: 'konum', baslik: 'Kendi Türkiye turun', metin: 'Başlangıcını ve yolunu seç.', bekliyor: 'claude/turkiye-kurgu' },
+    { simge: 'konum', baslik: 'Kendi Türkiye turun', metin: 'Başlangıcını ve yolunu seç.' },
     { kure: true, baslik: 'Mebran uygulamayı biliyor', metin: 'Sor, yerini göstersin.' },
   ],
 };
