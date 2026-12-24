@@ -92,8 +92,8 @@ test('uyku evresi: çizgi yatıştan kalkışa boşluksuz, dakikalar tutar; sili
     { stage: 'awake', startDate: d(an(0, 3)), endDate: d(an(0, 3, 20)), durationMinutes: 20 }, { stage: 'rem', startDate: d(an(0, 5)), endDate: d(an(0, 6)), durationMinutes: 60 }] }];
   hv.uykuBirlestir(s, gece);
   const e = s.saglikVeri.uyku[0].evre;
-  assert.equal(e.c, 'h120 d90 h30 u20 h100 r60 h60');
-  assert.deepEqual([e.d, e.r, e.u, e.h], [90, 60, 20, 310]);
+  assert.equal(e.c, 'h120 d90 x30 u20 x100 r60 x60', 'evre yazılmayan aralık uydurulmaz');
+  assert.deepEqual([e.d, e.r, e.u, e.h, e.x], [90, 60, 20, 120, 190]);
   assert.equal(e.c.split(' ').reduce((a, x) => a + +x.slice(1), 0), 480);
   store.sifirla(); store.guncelle((z) => { z.hc = { bagli: true }; z.saglikVeri = s.saglikVeri; });
   sil('uyku', 0);

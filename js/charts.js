@@ -497,6 +497,7 @@ export function tansiyonGrafigi({ olcumler, bas, bit, sinir = [130, 85], ust2 = 
   for (const x of l) {
     const cx = gunX(x.t);
     const kb = tekSinif(x.buyuk, sinir[0], ust2[0]), kk = tekSinif(x.kucuk, sinir[1], ust2[1]);
+    s += `<path class="g-tn-bag" d="M${f1(cx)} ${f1(y(x.buyuk))}V${f1(y(x.kucuk))}" stroke-width="${f1(r * 1.5)}"/>`; // iki değer tek ölçümün iki ucudur
     s += `<circle class="g-tn-buyuk" cx="${f1(cx)}" cy="${f1(y(x.buyuk))}" r="${r}" style="fill:${RENK[kb]}"/>`;
     const d = r * 1.2, yk = y(x.kucuk);
     s += `<path class="g-tn-kucuk" d="M${f1(cx)} ${f1(yk - d)}L${f1(cx + d)} ${f1(yk)}L${f1(cx)} ${f1(yk + d)}L${f1(cx - d)} ${f1(yk)}Z" style="fill:${RENK[kk]}"/>`;
