@@ -47,7 +47,8 @@ async function yemekAc(ogun) {
 async function araVeSec(sorgu, id) {
   await js(`const i = ${sonSayfa}.querySelector('[data-ara]'); i.value = ${JSON.stringify(sorgu)}; i.dispatchEvent(new Event('input', { bubbles: true })); return 1;`);
   await bekle(350);
-  assert.ok(await tikla(`[data-liste] [data-besin="${id}"]`), `${sorgu}: ${id} listede`);
+  let var1 = false; for (let i = 0; i < 50 && !(var1 = await tikla(`[data-liste] [data-besin="${id}"]`)); i++) await bekle(100); // yavaş makinede liste geç gelebilir
+  assert.ok(var1, `${sorgu}: ${id} listede`);
   for (let i = 0; i < 30 && !(await js(`return !!${sonSayfa}.querySelector('[data-kaydet]')`)); i++) await bekle(100);
   // Alttan kayan açılış animasyonu bitsin (ölçüm ondan sonra)
   // Açılış bir sonraki karede başlar: yavaş makinede kare gecikirse animasyon listesi boş gelir, ölçüm sayfa kayarken yapılırdı
