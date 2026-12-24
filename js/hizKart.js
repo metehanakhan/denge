@@ -40,7 +40,7 @@ export function hizNotlari(l, secili) {
   const acik = l.filter((x) => !x.kilit);
   const gecici = l.find((x) => x.gecici), kalici = l.find((x) => x.kilit && !x.gecici), sinir = acik.find((x) => x.sinir);
   const not = gecici ? gecici.kilit : kalici ? `Daha hızlısı ${kalici.kilit.charAt(0).toLocaleLowerCase('tr')}${kalici.kilit.slice(1)}`
-    : sinir ? (sinir.degerler.includes(1) ? `Daha hızlısı senin için güvenli değil. ${sinir.sinir}` : sinir.sinir) : null;
+    : sinir ? (sinir.degerler.includes(1) ? (sinir.sinir.startsWith('Güvenlik') ? 'Daha hızlısı senin için güvenli değil' : `Daha hızlısı kapalı. ${sinir.sinir}`) : sinir.sinir) : null;
   // Sınıra yaklaşan hızda "Haftada kilonun %…'i" cümlesi yazılmaz: gerçek hız satırda, daha düşük
   return `<div aria-live="polite">${acik.map((x) => `<p class="hz-acik" data-hiz-acik="${x.v}"${x.v === secili ? '' : ' hidden'}>${esc(!x.tam ? x.acik.replace(/^[^.]*\.\s/, '') : x.acik)}</p>`).join('')}</div>
     ${not ? `<p class="kilit-neden hz-kilit" data-kilit-neden>${ikon('kilit', 'k')}<span>${esc(not)}</span></p>` : ''}`;
