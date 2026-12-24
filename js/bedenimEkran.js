@@ -5,7 +5,7 @@ import { store } from './store.js';
 import { ikon, esc, ondalik, sayfaAc, titret } from './ui.js';
 import { simgeGlif, simgeKutusu } from './simgeler.js';
 import { kayitModu } from './calc.js';
-import { KALIPLAR, OLCU_AD, OLCU_IYELIK, turler, turBirincil, yonelmeEki } from './beden.js';
+import { TAKMA_AD, KALIPLAR, OLCU_AD, OLCU_IYELIK, turler, turBirincil, yonelmeEki } from './beden.js';
 import { bedenAdi, DERECE_METNI } from './bedenHesap.js';
 import { bedenim, bedenAyari, cins, kalipSec, markaMonogram, giyimOlculeriHtml } from './bedenEkran.js';
 import { turYolu, resim } from './bedenGorsel.js';
@@ -57,6 +57,46 @@ export function markaSatiri(m) {
   const d = m.yok ? '<b class="yok">Yok</b>' : `<b data-birimsiz="beden harfi">${esc(m.beden)}</b>${m.ikinci ? `<small>ya da ${esc(m.ikinci)}</small>` : m.uzunluk ? `<small>boy ${esc(m.uzunluk)}</small>` : ''}`;
   return `<button type="button" class="bdn-marka${m.yok ? ' yok' : ''}" data-bd-marka="${esc(m.marka)}"><span class="bm-mono" aria-hidden="true" data-harf="${esc(markaMonogram(m.marka))}"></span>
     <span class="bdn-marka-ad"><b>${esc(m.marka)}</b>${m.neden || m.yaklasik ? `<span>${[m.neden, m.yaklasik ? 'yaklaşık' : ''].filter(Boolean).map(esc).join(', ')}</span>` : ''}</span><span class="bdn-beden">${d}</span></button>`;
+}
+// Marka seçici ("Bu ürüne bak" ve "Bedenimi bul" ortak): eşit ölçülü iki sütun, öndekiler üç satır, gerisi "Tüm markalar"da
+// arama kutusuyla. satirlar: [{ marka, sag }] öne çıkma sırasıyla; sag = hücrenin sağında yazan beden (yoksa boş).
+export const ONDE = 6;
+const seciciHucre = (x, secili, oznitelik) => `<button type="button" class="msc-hucre" ${oznitelik}="${esc(x.marka)}" aria-pressed="${x.marka === secili}"><span>${esc(x.marka)}</span>${x.sag ? `<b data-birimsiz="beden harfi">${esc(x.sag)}</b>` : x.marka === secili ? ikon('tamam', 'k') : ''}</button>`;
+export function markaSecici(satirlar, { secili = null, oznitelik, hepsiOznitelik } = {}) {
+  let l = satirlar.slice(0, ONDE);
+  const s = satirlar.find((x) => x.marka === secili);
+  if (s && !l.includes(s)) l = [...l.slice(0, ONDE - 1), s];
+  return `<section class="msc"><div class="msc-bas"><h3>Marka</h3>${satirlar.length > ONDE ? `<button type="button" class="metin-dugme" ${hepsiOznitelik}>Tüm markalar <i>${satirlar.length}</i></button>` : ''}</div>
+    <div class="msc-izgara">${l.map((x) => seciciHucre(x, secili, oznitelik)).join('')}</div></section>`;
+}
+// "Tüm markalar" sayfası: üstte arama, altta A'dan Z'ye liste. Geri tuşu listeyi kapatır, seçim önceki ekrana döner.
+export const tumMarkalarHtml = (satirlar, secili) => `<div class="msc msc-tum" data-msc><label class="msc-ara">${ikon('ara', 'k')}<input type="search" class="girdi" data-msc-ara placeholder="Marka ara" autocomplete="off" enterkeyhint="search" aria-label="Marka ara"></label>
+    <div class="msc-izgara">${[...satirlar].sort((a, b) => a.marka.localeCompare(b.marka, 'tr')).map((x) => seciciHucre(x, secili, 'data-msc-sec')).join('')}</div>
+    <div class="msc-yok" data-msc-yok hidden><b>Bu marka henüz yok</b><p>Ürünün ölçüsünü yazarsan yine bedenini bulurum.</p></div></div>`;
+export function tumMarkalarAc(satirlar, { secili = null, sec }) {
+  const { sayfa, kapat } = sayfaAc({ baslik: 'Tüm markalar', sinif: 'tam-boy beden-sayfa msc-sayfa as as-beden', icerik: tumMarkalarHtml(satirlar, secili) });
+  sayfa.addEventListener('input', (e) => {
+    if (!e.target.matches('[data-msc-ara]')) return;
+    let n = 0;
+    for (const d of sayfa.querySelectorAll('.msc-hucre')) { d.hidden = !markaUyar(d.dataset.mscSec, e.target.value); n += d.hidden ? 0 : 1; }
+    sayfa.querySelector('[data-msc-yok]').hidden = n > 0;
+  });
+  sayfa.addEventListener('click', (e) => { const x = e.target.closest('[data-msc-sec]'); if (x) { titret(6); kapat(); sec(x.dataset.mscSec); } });
+}
+// Arama: büyük küçük harf, Türkçe harf, boşluk ve okunduğu gibi yazım ("lakost", "piyer kardin") fark etmez (saf)
+const sade = (x) => String(x || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f'’.&\s-]/g, '').replace(/ı/g, 'i').replace(/ph/g, 'f').replace(/ck|c|q/g, 'k').replace(/w/g, 'v').replace(/y/g, 'i').replace(/(.)\1+/g, '$1');
+const fark1 = (a, b) => { // en çok bir harf farkı (ekle, sil, değiştir)
+  if (Math.abs(a.length - b.length) > 1) return false;
+  let i = 0; while (i < a.length && a[i] === b[i]) i++;
+  let j = 0; while (j < Math.min(a.length, b.length) - i && a.at(-1 - j) === b.at(-1 - j)) j++;
+  return Math.max(a.length, b.length) - i - j <= 1;
+};
+export function markaUyar(marka, aranan) {
+  const q = sade(aranan);
+  if (!q) return true;
+  const adlar = [marka, ...(TAKMA_AD[marka] || [])].map(sade);
+  if (adlar.some((a) => a.includes(q))) return true;
+  return q.length >= 4 && adlar.some((a) => { for (let n = q.length - 1; n <= q.length + 1; n++) if (fark1(q, a.slice(0, n))) return true; return false; });
 }
 export function markaListesi(b, { sayi = KISA } = {}) {
   // İlk bakışta bedeni olan markalar; olmayanlar bütün listede

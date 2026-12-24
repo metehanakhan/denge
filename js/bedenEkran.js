@@ -106,7 +106,7 @@ export function bulGirisiGerekli(s = store.get(), tur = 'ust') {
   const { olcu } = olculer(s);
   return turBirincil(tur, cins(s)).some((m) => olcu[m] == null);
 }
-export const BUL_ALT = 'Giydiğin bir bedeni söyle, netleşsin';
+export const BUL_ALT = 'Giydiğin bedenden seninkini bulalım';
 export const bulGirisi = () => `<button type="button" class="ub-giris bb-giris" data-bedenimi-bul>${simgeKutusu('olcu', 44)}<span class="ub-giris-yazi"><b>Bedenimi bul</b><span>${BUL_ALT}</span></span>${ikon('sag', 'k')}</button>`;
 // bul ayarı varken: tahminin kaynağı tek satır, dokununca akış yeniden açılır
 const bulDurumu = () => `<button type="button" class="bb-durum" data-bedenimi-bul>${ikon('mezura', 'k')}<span>${ayar().bul?.giyilen?.length ? 'Boy, kilo ve giydiğin bedenden' : 'Boy ve kilondan tahmin'}</span><b>Değiştir</b></button>`;
@@ -660,10 +660,10 @@ export function magazaIcerik(s = store.get()) {
   const favs = favoriler(s);
   // Favoriler, sonra en çok sorulan markalardan altıya tamamlanır
   const adlar = [...new Set([...favs, ...Object.values(satirlar)[0].map((m) => m.marka)])].slice(0, Math.max(6, favs.length));
-  const marka = (ad) => {
+  const marka = (ad, i) => {
     const l = turListe.map((t) => [t, satirlar[t].find((m) => m.marka === ad)]).filter(([, m]) => m);
     if (!l.length) return '';
-    return `<section class="magaza-marka mg-etiket"><h3>${monogram(ad)}${esc(ad)}${l.every(([, m]) => m.yaklasik) ? ' <small>yaklaşık</small>' : ''}</h3><div class="magaza-izgara">${l.map(([t, m]) => `<div class="magaza-hucre${m.yok ? ' yok' : String(m.beden).length > 4 ? ' uzun' : ''}"><span>${turBul(t).kisa}</span><b>${m.yok ? 'Yok' : esc(m.beden)}</b>${m.ikinci ? `<small>ya da ${esc(m.ikinci)}</small>` : ''}</div>`).join('')}</div></section>`;
+    return `<section class="magaza-marka mg-etiket" data-renk="${i % 6}"><h3>${monogram(ad)}${esc(ad)}${l.every(([, m]) => m.yaklasik) ? ' <small>yaklaşık</small>' : ''}</h3><div class="magaza-izgara">${l.map(([t, m]) => `<div class="magaza-hucre${m.yok ? ' yok' : String(m.beden).length > 4 ? ' uzun' : ''}"><span>${turBul(t).kisa}</span><b>${m.yok ? 'Yok' : esc(m.beden)}</b>${m.ikinci ? `<small>ya da ${esc(m.ikinci)}</small>` : ''}</div>`).join('')}</div></section>`;
   };
   const govde = adlar.map(marka).join('');
   if (!govde) return `<div class="mg-bos">${simgeKutusu('olcu', 64)}<p>Önce göğüs ve bel ölçünü al.</p><button type="button" class="dugme" data-olcu-al="gogus">Göğsünü ölç</button></div>`;

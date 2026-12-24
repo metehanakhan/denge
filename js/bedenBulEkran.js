@@ -8,17 +8,20 @@ import { KALIPLAR, turler, bulunmaEki } from './beden.js';
 import { SEKILLER, BILMIYORUM, sekilSorulari } from './bedenTahmin.js';
 import { MARKA_SIRASI } from './bedenHesap.js';
 import { tumTablolar, favoriler, cins, bedenAyari, bedenim, olculer, profilTahmini, bulKaydet, bulKaldir } from './bedenEkran.js';
-import { sahneHtml, markaSatiri } from './bedenimEkran.js';
+import { sahneHtml, markaSatiri, markaSecici, tumMarkalarAc } from './bedenimEkran.js';
 import { kalipYolu, sekilYolu, resim } from './bedenGorsel.js';
 
 const HIS = [['dar', 'Dar'], ['tam', 'Tam'], ['bol', 'Bol']];
 const KALIP_ALT = { dar: 'Vücuda oturan', normal: 'Ne dar ne bol', rahat: 'Bol, rahat' };
 const SORU = {
-  karin: { baslik: 'Karnın hangisine yakın?', olcu: 'karin' },
-  gogus: { baslik: 'Göğsün hangisine yakın?', olcu: 'gogus' },
-  kalca: { baslik: 'Kalçan hangisine yakın?', olcu: 'kalca' },
+  karin: { baslik: 'Karnın hangisine benziyor?', olcu: 'karin' },
+  gogus: { baslik: 'Göğsün hangisine benziyor?', olcu: 'gogus' },
+  kalca: { baslik: 'Kalçan hangisine benziyor?', olcu: 'kalca' },
 };
-const GIYILEN = { ust: 'Üstüne iyi oturan bir tişört', pantolon: 'İyi oturan bir pantolon' };
+const GIYILEN = {
+  ust: { baslik: 'Şu an hangi beden giyiyorsun?', alt: 'Sana iyi olan bir tişörtünün markasını ve bedenini seç.' },
+  pantolon: { baslik: 'Hangi beden pantolon giyiyorsun?', alt: 'Sana iyi olan bir pantolonunun markasını ve bedenini seç.' },
+};
 
 // ---------- Durum ----------
 // Sorulacak adımlar: mezurayla bilinen ölçünün giydiği ve şekli sorulmaz (karın pantolon belini de söyler)
@@ -56,7 +59,7 @@ const ilerleme = (i, n) => `<div class="bb-ilerleme" role="progressbar" aria-val
 const sahne = (sinif, l, sec) => `<div class="bb-sahne ${sinif}" aria-hidden="true">${l.map(([id, src]) => resim(src, id === sec ? 'gorun' : '')).join('')}</div>`;
 
 export function kalipAdimi(s, d) {
-  return `<h3 class="bb-baslik">Kıyafetin nasıl otursun?</h3>
+  return `<h3 class="bb-baslik">Kıyafeti nasıl seversin?</h3>
     ${sahne('kalip', KALIPLAR.map((k) => [k.id, kalipYolu(s, k.id)]), d.kalip)}
     <div class="bb-secenekler" role="radiogroup" aria-label="Kalıp tercihi">${KALIPLAR.map((k) => `<button type="button" class="bb-secenek" role="radio" aria-checked="${k.id === d.kalip}" data-bb-kalip="${k.id}"><span class="bb-kirp">${resim(kalipYolu(s, k.id))}</span><b>${k.ad}</b><small>${KALIP_ALT[k.id]}</small></button>`).join('')}</div>`;
 }
@@ -68,17 +71,19 @@ export function sekilAdimi(s, d, soru) {
     <button type="button" class="cip bb-bilmiyorum" aria-pressed="${sec === BILMIYORUM}" data-bb-sekil="${soru}" data-deger="${BILMIYORUM}">Bilmiyorum</button></section>`;
 }
 const giyilenTablolar = (s, tur) => tumTablolar(s).filter((t) => t.cins === cins(s) && t.tur === tur && !t.standart);
+// Favoriler, sonra en çok giyilen markalar
+function giyilenMarkalar(s, tur) {
+  const favs = favoriler(s), sira = (m) => (favs.includes(m) ? favs.indexOf(m) - 50 : (MARKA_SIRASI.indexOf(m) + 1 || 99));
+  return giyilenTablolar(s, tur).map((t) => t.marka).sort((a, b) => sira(a) - sira(b));
+}
 export function giyilenAdimi(s, d, tur) {
   const g = d.giyilen[tur] || {}, tablolar = giyilenTablolar(s, tur);
-  const favs = favoriler(s), sira = (m) => (favs.includes(m) ? favs.indexOf(m) - 50 : (MARKA_SIRASI.indexOf(m) + 1 || 99));
-  const adlar = tablolar.map((t) => t.marka).sort((a, b) => sira(a) - sira(b));
+  const adlar = giyilenMarkalar(s, tur);
   const t = tablolar.find((x) => x.marka === g.marka);
-  const ilk = d.hepsi ? adlar : adlar.slice(0, 9);
-  if (g.marka && !ilk.includes(g.marka)) ilk.push(g.marka);
-  return `<section class="bb-giyilen" data-bb-giyilen="${tur}"><h3 class="bb-baslik">${GIYILEN[tur]} söyle</h3>
-    <div class="bb-alan"><p>Markası</p><div class="cip-sira sarili">${ilk.map((m) => `<button type="button" class="cip" data-bb-marka="${esc(m)}" aria-pressed="${m === g.marka}">${esc(m)}</button>`).join('')}${ilk.length < adlar.length ? '<button type="button" class="cip" data-bb-hepsi>Başka</button>' : ''}</div></div>
+  return `<section class="bb-giyilen" data-bb-giyilen="${tur}"><h3 class="bb-baslik">${GIYILEN[tur].baslik}</h3><p class="bb-alt">${GIYILEN[tur].alt}</p>
+    ${markaSecici(adlar.map((marka) => ({ marka, sag: marka === g.marka ? g.beden : '' })), { secili: g.marka, oznitelik: 'data-bb-marka', hepsiOznitelik: 'data-bb-hepsi' })}
     ${t ? `<div class="bb-alan"><p>${esc(bulunmaEki(g.marka))} bedenin</p><div class="cip-sira sarili">${t.bedenler.map((b) => `<button type="button" class="cip" data-bb-beden="${esc(b.ad)}" aria-pressed="${b.ad === g.beden}">${esc(b.ad)}</button>`).join('')}</div></div>` : ''}
-    ${t && g.beden ? `<div class="bb-alan"><p>Nasıl oturuyor?</p><div class="bolumlu" role="group" aria-label="Nasıl oturuyor?">${HIS.map(([id, ad]) => `<button type="button" class="cip" data-bb-his="${id}" aria-pressed="${id === (g.his || 'tam')}">${ad}</button>`).join('')}</div></div>` : ''}</section>`;
+    ${t && g.beden ? `<div class="bb-alan"><p>Üstünde nasıl duruyor?</p><div class="bolumlu" role="group" aria-label="Üstünde nasıl duruyor?">${HIS.map(([id, ad]) => `<button type="button" class="cip" data-bb-his="${id}" aria-pressed="${id === (g.his || 'tam')}">${ad}</button>`).join('')}</div></div>` : ''}</section>`;
 }
 export function sonucAdimi(s, d) {
   const s2 = varsayim(s, d), durum = profilTahmini(s2)?.durum;
@@ -126,12 +131,12 @@ export function bedenBulAc({ sonra, tur = 'ust' } = {}) {
       const b = x('[data-bb-sekil]'), soru = b.dataset.bbSekil; d[soru] = b.dataset.deger; titret(8);
       sec(b, SEKILLER[soru].findIndex((k) => k.id === (d[soru] === BILMIYORUM ? 'orta' : d[soru]))); return;
     }
-    if (x('[data-bb-hepsi]')) { d.hepsi = true; ciz(); return; }
+    if (x('[data-bb-hepsi]')) { tumMarkalarAc(giyilenMarkalar(store.get(), gt).map((marka) => ({ marka })), { secili: d.giyilen[gt]?.marka, sec: (m) => { if (d.giyilen[gt]?.marka !== m) d.giyilen[gt] = { marka: m }; ciz(); } }); return; }
     if (x('[data-bb-marka]')) { const m = x('[data-bb-marka]').dataset.bbMarka; d.giyilen[gt] = d.giyilen[gt]?.marka === m ? null : { marka: m }; titret(8); ciz(); return; }
     if (x('[data-bb-beden]')) { d.giyilen[gt] = { marka: d.giyilen[gt].marka, his: d.giyilen[gt].his || 'tam', beden: x('[data-bb-beden]').dataset.bbBeden }; titret(8); ciz(); return; }
     if (x('[data-bb-his]')) { d.giyilen[gt] = { ...d.giyilen[gt], his: x('[data-bb-his]').dataset.bbHis }; titret(8); ciz(); return; }
     if (x('[data-bb-tur]')) { d.tur = x('[data-bb-tur]').dataset.bbTur; titret(8); ciz(); return; }
-    if (x('[data-bb-ileri]')) { d.adim += 1; d.hepsi = false; ciz(true); return; }
+    if (x('[data-bb-ileri]')) { d.adim += 1; ciz(true); return; }
     if (x('[data-bb-geri]')) { d.adim = Math.max(0, Math.min(d.adim, bulAdimlari().length - 1) - 1); ciz(true); return; }
     if (x('[data-bb-kaydet]')) {
       const s = store.get();

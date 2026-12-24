@@ -10,7 +10,8 @@ globalThis.addEventListener = () => {};
 globalThis.dispatchEvent = () => {};
 globalThis.CustomEvent = class {};
 globalThis.document = { querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, body: { classList: { add() {}, remove() {} }, appendChild() {} }, createElement: () => ({}) };
-const { bedenHesapla, vucutCikar, bedenAdi } = await import('../js/bedenHesap.js');
+const { bedenHesapla, vucutCikar, bedenAdi, markaKapsami, GENELE_KATILMAZ } = await import('../js/bedenHesap.js');
+const { TABLOLAR } = await import('../js/beden-tablolari.js');
 const { store, anahtar, gunEkle } = await import('../js/store.js');
 const E = await import('../js/bedenEkran.js');
 const M = await import('../js/bedenimEkran.js');
@@ -115,4 +116,23 @@ test('Ölçüm ekranındaki ölçüler Bedenim, Bedenimi bul ve markalarda doğr
 
 test('hesap hızlı: biçimleyici bir kez kurulur', () => {
   for (const f of ['beden', 'bedenHesap', 'bedenEmin']) assert.doesNotMatch(readFileSync(new URL(`../js/${f}.js`, import.meta.url), 'utf8'), /toLocaleString\(/, f);
+});
+
+test('marka kapsamı: 35 marka, kadın ve erkek ayrı; yeni markalar adıyla sorulunca beden verir ama genel bedeni kaydırmaz', () => {
+  const hepsi = markaKapsami();
+  assert.equal(hepsi.length, 35);
+  assert.ok(markaKapsami('k').some((x) => x.marka === 'İpekyol') && !markaKapsami('e').some((x) => x.marka === 'İpekyol'));
+  assert.ok(!markaKapsami('e').some((x) => x.turler.e.includes('elbise')), 'erkekte elbise yok');
+  const g = { cinsiyet: 'k', boy: 165, kilo: 60, yas: 30, tur: 'ust' };
+  for (const x of markaKapsami('k')) if (x.turler.k.includes('ust')) assert.ok(['tamam', 'yok'].includes(bedenHesapla({ ...g, marka: x.marka }).durum), x.marka);
+  const eski = bedenHesapla(g, TABLOLAR.filter((t) => !GENELE_KATILMAZ.has(t.marka)));
+  assert.equal(bedenHesapla(g).beden, eski.beden);
+});
+
+test('Tüm markalar araması: Türkçe harf, okunduğu gibi yazım ve tek harf yanlışı bulur; olmayan marka çıkmaz', () => {
+  const ara = (q) => markaKapsami().map((x) => x.marka).filter((m) => M.markaUyar(m, q));
+  for (const [q, m] of [['lakost', 'Lacoste'], ['LACOSTE', 'Lacoste'], ['piyer kardin', 'Pierre Cardin'], ['nort feys', 'The North Face'], ['ipekyol', 'İpekyol'], ['İPEKYOL', 'İpekyol'], ['lcw', 'LC Waikiki'], ['kotton', 'Koton'], ['adiddas', 'Adidas'], ['levis', "Levi's"], ['h&m', 'H&M'], ['pul', 'Pull&Bear'], ['kelvin', 'Calvin Klein'], ['zar', 'Zara']]) assert.ok(ara(q).includes(m), `${q} → ${ara(q)}`);
+  assert.equal(ara('').length, 35);
+  assert.deepEqual(ara('gucci'), []);
+  assert.ok(ara('lakost').length <= 2, 'alakasız marka gelmez');
 });

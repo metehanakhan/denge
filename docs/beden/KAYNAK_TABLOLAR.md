@@ -180,3 +180,44 @@ Bulunamayan (7 Aralık):
 | DeFacto | Kadın | elbise | yaklaşık | https://www.defacto.com.tr/statik/beden-rehberi |
 
 Kadın alt giyim tablolarındaki "bel" doğal beldir (en ince yer), erkek tablolarındaki pantolonun durduğu yer. Elbise satırları markanın kadın göğüs, bel ve kalça tablosundan türetildi.
+
+## 24 Aralık 2026: 14 yeni marka ve Tommy Hilfiger kadın
+
+Yalnız markanın kendi alan adında VÜCUT ölçüsü tablosu bulunanlar girdi. Yurt dışı sayfasından alınan ve etiketteki harfi Türkiye'dekinden ayrılabilen tablolar "yaklaşık" işaretli. Genel bedeni ("markaların çoğunda") bu 14 marka kaydırmaz (`GENELE_KATILMAZ`).
+
+| Marka | Cins | Türler | Durum | Kaynak |
+|---|---|---|---|---|
+| İpekyol | Kadın | ust, gomlek, dis, pantolon, elbise | resmî | https://www.ipekyol.com.tr/beden-kilavuzu |
+| Pierre Cardin | Erkek | ust, dis, gomlek, pantolon, jean | resmî | https://www.pierrecardin.com.tr/beden-olcum-tablosu/ |
+| Cacharel | Erkek | ust, dis, gomlek, pantolon, jean | resmî | https://www.cacharel.com.tr/beden-olcum-tablosu/ |
+| Pierre Cardin | Kadın | ust, gomlek, dis, pantolon | resmî | https://www.pierrecardin.com.tr/beden-olcum-tablosu/ |
+| Tommy Hilfiger | Kadın | ust, dis, gomlek, pantolon, jean, elbise | resmî | https://cy.tommy.com/size-guide/women/ |
+| Lacoste | Erkek | ust, dis, gomlek | resmî | https://www.lacoste.com/us/sizeguide |
+| Lacoste | Kadın | ust, gomlek, dis, pantolon, elbise | resmî | https://www.lacoste.com/us/sizeguide |
+| Calvin Klein | Erkek | ust, dis | yaklaşık | https://www.calvinklein.us/en/men-size-guide |
+| Calvin Klein | Erkek | gomlek, pantolon, jean | resmî | https://www.calvinklein.co.uk/mens-size-guide |
+| Calvin Klein | Kadın | ust, gomlek, dis, jean, elbise | yaklaşık | https://www.calvinklein.us/en/women-size-guide.html |
+| Calvin Klein | Kadın | pantolon | resmî | https://www.calvinklein.co.uk/womens-size-guide |
+| GAP | Erkek | ust, gomlek, dis, pantolon, jean | resmî | https://www.gap.co.uk/size-guide |
+| GAP | Kadın | ust, gomlek, dis, pantolon, jean, elbise | resmî | https://www.gap.co.uk/size-guide |
+| Marks & Spencer | Erkek | ust, dis, gomlek | resmî | https://www.marksandspencer.com/us/sizeguides/sizeguidemens/sizeguidemens-general.html |
+| Marks & Spencer | Kadın | ust, gomlek, dis, pantolon, elbise | resmî | https://www.marksandspencer.com/mv/sizeguides/?cid=sizeguidewomens-general |
+| Under Armour | Erkek | ust, dis, pantolon | resmî | https://www.underarmour.com.tr/beden-tablosu |
+| Hummel | Erkek | ust, dis, pantolon | resmî | https://www.hummel.net/size-guide |
+| New Balance | Erkek | ust, dis, pantolon | yaklaşık | https://www.newbalance.com/customercare-sizeguide-apparel.html |
+| The North Face | Erkek | ust, dis | yaklaşık | https://thenorthface.com.au/content/size-chart-all-footer.html |
+| Lee | Erkek | ust, dis, jean | resmî | https://eu.lee.com/se-en/size-chart.html |
+| Wrangler | Erkek | ust, dis, jean | resmî | https://eu.wrangler.com/uk-en/size-charts.html |
+| Guess | Erkek | ust, dis, jean | yaklaşık | https://www.guess.com/en-us/size-charts.html |
+| Under Armour | Kadın | ust, dis, pantolon | resmî | https://www.underarmour.com.tr/beden-tablosu |
+| Hummel | Kadın | ust, dis, pantolon, elbise | resmî | https://www.hummel.net/size-guide |
+| New Balance | Kadın | ust, dis, pantolon, elbise | yaklaşık | https://www.newbalance.com/customercare-sizeguide-apparel.html |
+| The North Face | Kadın | ust, dis | yaklaşık | https://thenorthface.com.au/content/size-chart-all-footer.html |
+| Lee | Kadın | ust, dis, jean | resmî | https://eu.lee.com/uk-en/size-chart-women.html |
+| Wrangler | Kadın | ust, dis, jean | resmî | https://eu.wrangler.com/uk-en/size-charts.html |
+| Guess | Kadın | ust, gomlek, dis, jean | yaklaşık | https://www.guess.com/en-us/size-charts.html |
+| The North Face | Erkek | pantolon | yaklaşık | https://thenorthface.com/en-ca/help/size-charts |
+| Pierre Cardin | Kadın | elbise | yaklaşık | https://www.pierrecardin.com.tr/beden-olcum-tablosu/ |
+| Under Armour | Kadın | elbise | yaklaşık | https://www.underarmour.com.tr/beden-tablosu |
+
+Eklenmeyenler: Colin's ve Kiğılı'nın resmî tablosu giysi eni veriyor; Stradivarius, Only, Vero Moda, Twist, LTB, Penti, Columbia ve C&A sayfalarında vücut ölçüsü okunamadı; Altınyıldız, Avva, Network, Oxxo, Damat Tween, Sarar ve Skechers'ta resmî tablo sayfası bulunamadı.

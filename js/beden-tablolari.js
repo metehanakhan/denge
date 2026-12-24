@@ -8,7 +8,7 @@
 // (alt giyimde "bel" sütunu pantolon belidir). Böylece "bir alt bedene kalan" tişörtte kalça, pantolonda göğüs yazmaz.
 
 export const KONTROL_TARIHI = '2026-11-30';
-export const KONTROL_TARIHI_24A = '2026-12-23'; // resmî sayfadan yeniden okunan H&M, Adidas, DeFacto, Jack & Jones; yeni Tommy Hilfiger ve Mango
+export const KONTROL_TARIHI_24A = '2026-12-23'; // resmî sayfadan yeniden okunan H&M, Adidas, DeFacto, Jack & Jones; yeni Tommy Hilfiger, Mango ve 14 yeni marka
 export const KONTROL_TARIHI_7A = '2026-12-07'; // kadın tabloları, yeni markalar, resmî kaynakla yenilenen tablolar
 const r = (alt, ust = alt) => [alt, ust];
 // Jean boyu (L) formülü: iç bacak ÷ 2,54, en yakın çift (PANTOLON_REHBERI §2). Tablo sınırları bu formülden üretilir:
@@ -856,11 +856,423 @@ const TEMEL = [
     marka: 'Mango', cins: 'k', dogrulandi: false, tarih: YA, kaynak: 'https://www.mangooutlet.com/lt/en/size-guide',
     not: 'Mango kadın tablosu markanın outlet sayfasından; asıl sitede ürün sayfasındaki tabloya da bak.',
   }, MANGO_K),
+  // ---------- Yeni markalar (24 Aralık 2026): markanın kendi sayfasındaki vücut ölçüsü tablosu ----------
+  ...turlere('ipekyol-k', ['ust', 'gomlek', 'dis', 'pantolon'], {
+    marka: 'İpekyol', cins: 'k', dogrulandi: true, tarih: YA, kaynak: 'https://www.ipekyol.com.tr/beden-kilavuzu',
+    not: 'İpekyol kadın resmî beden tablosu.',
+  }, sutunlu(['XS (34)', 'S (36)', 'M (38)', 'L (40)', 'XL (42)', 'XXL (44)'], {
+    gogus: [82, 86, 90, 94, 98, 102],
+    bel: [62, 66, 70, 74, 78, 82],
+    kalca: [90, 94, 98, 102, 106, 110],
+  })),
+  ...turlere('pcardin-e', ['ust', 'dis'], {
+    marka: 'Pierre Cardin', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://www.pierrecardin.com.tr/beden-olcum-tablosu/',
+    not: 'Pierre Cardin erkek resmî beden tablosu.',
+  }, sutunlu(['2XS (34)', 'XS (36)', 'S (38)', 'M (40)', 'L (42)', 'XL (44)', '2XL (46)', '3XL (48)', '4XL (50)', '5XL (52)'], {
+    gogus: [89, 92, 96, 100, 104, 109, 115, 119, 122.5, 126],
+  })),
+  ...turlere('pcardin-e', ['gomlek'], {
+    marka: 'Pierre Cardin', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://www.pierrecardin.com.tr/beden-olcum-tablosu/',
+    not: 'Pierre Cardin erkek resmî beden tablosu.',
+  }, sutunlu(['36', '37', '38', '39', '40', '41', '42', '43', '44', '45', '46', '47', '48'], {
+    boyun: [36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48],
+    gogus: [92, 94, 96, 98, 100, 102, 104, 106.5, 109, 112, 115, 117, 119],
+  })),
+  ...turlere('pcardin-e', ['pantolon'], {
+    marka: 'Pierre Cardin', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://www.pierrecardin.com.tr/beden-olcum-tablosu/',
+    not: 'Pierre Cardin erkek resmî beden tablosu.',
+  }, sutunlu(['XS (46)', 'S (48)', 'M (50)', 'L (52)', 'XL (54)', '2XL (56)', '3XL (58)', '4XL (60)', '5XL (62)'], {
+    bel: [81, 85, 89, 93, 98, 103, 106, 111, 116],
+    kalca: [94, 98, 102, 106, 111, 116, 119, 124, 129],
+  })),
+  ...turlere('pcardin-e', ['jean'], {
+    marka: 'Pierre Cardin', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://www.pierrecardin.com.tr/beden-olcum-tablosu/',
+    not: 'Pierre Cardin erkek resmî beden tablosu.',
+  }, sutunlu(['W28', 'W29', 'W30', 'W31', 'W32', 'W33', 'W34', 'W36', 'W38', 'W40', 'W42'], {
+    bel: [79, 81.5, 84, 86.5, 89, 91.5, 94, 99, 104, 109, 114.5],
+  })),
+  ...turlere('cacharel-e', ['ust', 'dis'], {
+    marka: 'Cacharel', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://www.cacharel.com.tr/beden-olcum-tablosu/',
+    not: 'Cacharel erkek resmî beden tablosu.',
+  }, sutunlu(['2XS (34)', 'XS (36)', 'S (38)', 'M (40)', 'L (42)', 'XL (44)', '2XL (46)', '3XL (48)', '4XL (50)', '5XL (52)'], {
+    gogus: [89, 92, 96, 100, 104, 109, 115, 119, 122.5, 126],
+  })),
+  ...turlere('cacharel-e', ['gomlek'], {
+    marka: 'Cacharel', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://www.cacharel.com.tr/beden-olcum-tablosu/',
+    not: 'Cacharel erkek resmî beden tablosu.',
+  }, sutunlu(['36', '37', '38', '39', '40', '41', '42', '43', '44', '45', '46', '47', '48'], {
+    boyun: [36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48],
+    gogus: [92, 94, 96, 98, 100, 102, 104, 106.5, 109, 112, 115, 117, 119],
+  })),
+  ...turlere('cacharel-e', ['pantolon'], {
+    marka: 'Cacharel', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://www.cacharel.com.tr/beden-olcum-tablosu/',
+    not: 'Cacharel erkek resmî beden tablosu.',
+  }, sutunlu(['XS (46)', 'S (48)', 'M (50)', 'L (52)', 'XL (54)', '2XL (56)', '3XL (58)', '4XL (60)', '5XL (62)'], {
+    bel: [81, 85, 89, 93, 98, 103, 106, 111, 116],
+    kalca: [94, 98, 102, 106, 111, 116, 119, 124, 129],
+  })),
+  ...turlere('cacharel-e', ['jean'], {
+    marka: 'Cacharel', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://www.cacharel.com.tr/beden-olcum-tablosu/',
+    not: 'Cacharel erkek resmî beden tablosu.',
+  }, sutunlu(['W28', 'W29', 'W30', 'W31', 'W32', 'W33', 'W34', 'W36', 'W38', 'W40', 'W42'], {
+    bel: [79, 81.5, 84, 86.5, 89, 91.5, 94, 99, 104, 109, 114.5],
+  })),
+  ...turlere('pcardin-k', ['ust', 'gomlek', 'dis'], {
+    marka: 'Pierre Cardin', cins: 'k', dogrulandi: true, tarih: YA, kaynak: 'https://www.pierrecardin.com.tr/beden-olcum-tablosu/',
+    not: 'Pierre Cardin kadın resmî beden tablosu.',
+  }, sutunlu(['2XS (32)', 'XS (34)', 'S (36)', 'M (38)', 'L (40)', 'XL (42)', '2XL (44)', '3XL (46)', '4XL (48)', '5XL (50)'], {
+    boyun: [34, 35.5, 37, 38.5, 40, 41.5, 43, 44.5, 46, 47.5],
+    gogus: [80, 83, 86, 90, 94, 99, 104, 107, 113, 119],
+    bel: [62, 65, 68, 70, 74, 78, 83, 86, 92, 98],
+  })),
+  ...turlere('pcardin-k', ['pantolon'], {
+    marka: 'Pierre Cardin', cins: 'k', dogrulandi: true, tarih: YA, kaynak: 'https://www.pierrecardin.com.tr/beden-olcum-tablosu/',
+    not: 'Pierre Cardin kadın resmî beden tablosu.',
+  }, sutunlu(['2XS (32)', 'XS (34)', 'S (36)', 'M (38)', 'L (40)', 'XL (42)', '2XL (44)', '3XL (46)', '4XL (48)', '5XL (50)'], {
+    bel: [62, 64, 68, 72, 78, 83, 88, 93, 98, 103],
+    kalca: [84, 90, 94, 98, 102, 107, 112, 117, 122, 127],
+  })),
+  ...turlere('tommy-k', ['ust', 'dis'], {
+    marka: 'Tommy Hilfiger', cins: 'k', dogrulandi: true, tarih: YA, kaynak: 'https://cy.tommy.com/size-guide/women/',
+    not: 'Tommy Hilfiger kadın resmî beden tablosu.',
+  }, sutunlu(['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL', '6XL'], {
+    gogus: [[76.5, 80.5], [80.5, 84.5], [84.5, 88.5], [88.5, 92.5], [92.5, 96.5], [96.5, 101.5], [101.5, 106.5], [106.5, 112], [113, 118], [118, 123], [123, 128]],
+    bel: [[60, 64], [64, 68], [68, 72], [72, 76], [76, 81], [81, 86], [86, 91], [91, 96], [97, 102], [102, 107], [107, 112]],
+  })),
+  ...turlere('tommy-k', ['gomlek'], {
+    marka: 'Tommy Hilfiger', cins: 'k', dogrulandi: true, tarih: YA, kaynak: 'https://cy.tommy.com/size-guide/women/',
+    not: 'Tommy Hilfiger kadın resmî beden tablosu.',
+  }, sutunlu(['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL', '6XL'], {
+    gogus: [[76.5, 80.5], [80.5, 84.5], [84.5, 88.5], [88.5, 92.5], [92.5, 96.5], [96.5, 101.5], [101.5, 106.5], [106.5, 112], [113, 118], [118, 123], [123, 128]],
+    bel: [[60, 64], [64, 68], [68, 72], [72, 76], [76, 81], [81, 86], [86, 91], [91, 96], [97, 102], [102, 107], [107, 112]],
+  })),
+  ...turlere('tommy-k', ['pantolon'], {
+    marka: 'Tommy Hilfiger', cins: 'k', dogrulandi: true, tarih: YA, kaynak: 'https://cy.tommy.com/size-guide/women/',
+    not: 'Tommy Hilfiger kadın resmî beden tablosu.',
+  }, sutunlu(['XXS', 'XS', 'S', 'M', 'L', 'XL'], {
+    bel: [[60, 62], [63, 68], [69, 72], [73, 78], [79, 85], [86, 92]],
+    kalca: [[83, 86], [87, 91], [92, 96], [97, 101], [102, 108], [109, 115]],
+  }), { pantolon: { birincil: ['kalca'] }, jean: { birincil: ['kalca'] } }),
+  ...turlere('tommy-k', ['jean'], {
+    marka: 'Tommy Hilfiger', cins: 'k', dogrulandi: true, tarih: YA, kaynak: 'https://cy.tommy.com/size-guide/women/',
+    not: 'Tommy Hilfiger kadın resmî beden tablosu.',
+  }, sutunlu(['W24', 'W25', 'W26', 'W27', 'W28', 'W29', 'W30', 'W31', 'W32', 'W33', 'W34'], {
+    bel: [[60, 64], [64, 66], [66, 68], [68, 70], [70, 72], [72, 74], [74, 76], [76, 78], [78, 81], [82, 86], [87, 91]],
+    kalca: [[85, 89], [89, 91], [91, 93], [93, 95], [95, 97], [97, 99], [99, 101], [101, 103], [103, 105], [106, 110], [111, 115]],
+  })),
+  // Tommy Hilfiger elbisede kendi üç ölçülü tablosunu veriyor
+  { id: 'tommy-k-elbise', marka: 'Tommy Hilfiger', cins: 'k', dogrulandi: true, tarih: YA, kaynak: 'https://cy.tommy.com/size-guide/women/', not: 'Tommy Hilfiger kadın elbise tablosu.', tur: 'elbise', bedenler: sutunlu(['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL', '6XL'], {
+    gogus: [[76.5, 80.5], [80.5, 84.5], [84.5, 88.5], [88.5, 92.5], [92.5, 96.5], [96.5, 101.5], [101.5, 106.5], [106.5, 112], [113, 118], [118, 123], [123, 128]],
+    bel: [[60, 64], [64, 68], [68, 72], [72, 76], [76, 81], [81, 86], [86, 91], [91, 96], [97, 102], [102, 107], [107, 112]],
+    kalca: [[85, 89], [89, 93], [93, 97], [97, 101], [101, 105], [105, 110], [110, 115], [115, 120], [121, 126], [126, 131], [131, 136]],
+  }) },
+  ...turlere('lacoste-e', ['ust', 'dis'], {
+    marka: 'Lacoste', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://www.lacoste.com/us/sizeguide',
+    not: 'Lacoste erkek resmî beden tablosu.',
+  }, sutunlu(['XS (2)', 'S (3)', 'M (4)', 'L (5)', 'XL (6)', '2XL (7)', '3XL (8)'], {
+    gogus: [87, [90, 93], [97, 101], [105, 109], [113, 117], [121, 125], 129],
+  })),
+  ...turlere('lacoste-e', ['gomlek'], {
+    marka: 'Lacoste', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://www.lacoste.com/us/sizeguide',
+    not: 'Lacoste erkek resmî beden tablosu.',
+  }, sutunlu(['37', '38', '39', '40', '41', '42', '43', '44', '45', '46', '48', '50'], {
+    boyun: [36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 47, 49],
+    gogus: [90, 93, 97, 101, 105, 109, 113, 117, 121, 125, 134, 144],
+    bel: [77, 81, 85, 89, 93, 97, 101, 106, 111, 116, 126, 136],
+  })),
+  ...turlere('lacoste-k', ['ust', 'gomlek', 'dis', 'pantolon'], {
+    marka: 'Lacoste', cins: 'k', dogrulandi: true, tarih: YA, kaynak: 'https://www.lacoste.com/us/sizeguide',
+    not: 'Lacoste kadın resmî beden tablosu.',
+  }, sutunlu(['XS', 'S', 'M', 'L', 'XL'], {
+    gogus: [78, [82, 86], [90, 94], [98, 102], [107, 112]],
+    bel: [60, [64, 68], [72, 76], [80, 84], [89, 94]],
+    kalca: [86, [90, 94], [98, 102], [106, 110], [115, 120]],
+  })),
+  ...turlere('ck-e', ['ust', 'dis'], {
+    marka: 'Calvin Klein', cins: 'e', dogrulandi: false, tarih: YA, kaynak: 'https://www.calvinklein.us/en/men-size-guide',
+    not: "Calvin Klein erkek tablosu markanın yurt dışı sayfasından; Türkiye'deki etikette harf bir beden oynayabilir.",
+  }, incSutunlu(['XS', 'S', 'M', 'L', 'XL', 'XXL'], {
+    gogus: [[35, 36], [37, 38], [39, 41], [42, 44], [45, 47], [48, 50]],
+    bel: [[27, 28], [29, 30], [31, 33], [34, 36], [37, 39], [40, 42]],
+  })),
+  ...turlere('ck-e', ['gomlek'], {
+    marka: 'Calvin Klein', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://www.calvinklein.co.uk/mens-size-guide',
+    not: 'Calvin Klein erkek resmî beden tablosu.',
+  }, sutunlu(['37', '38', '39', '40', '41', '42', '43', '44', '45', '46'], {
+    boyun: [37, 38, 39, 40, 41, 42, 43, 44, 45, 46],
+    gogus: [97, 100, 103, 107, 111, 116, 121, 127, 132, 137],
+    bel: [87, 90, 93, 97, 101, 106, 111, 117, 121, 125],
+  })),
+  ...turlere('ck-e', ['pantolon'], {
+    marka: 'Calvin Klein', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://www.calvinklein.co.uk/mens-size-guide',
+    not: 'Calvin Klein erkek resmî beden tablosu.',
+  }, sutunlu(['44', '46', '48', '50', '52', '54', '56', '58', '60'], {
+    bel: [80, 84, 88, 92, 96, 101, 106, 111, 116],
+    kalca: [97, 100.5, 103.5, 107, 110.5, 115, 119.5, 124, 129],
+  })),
+  ...turlere('ck-e', ['jean'], {
+    marka: 'Calvin Klein', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://www.calvinklein.co.uk/mens-size-guide',
+    not: 'Calvin Klein erkek resmî beden tablosu.',
+  }, sutunlu(['W28', 'W29', 'W30', 'W31', 'W32', 'W33', 'W34', 'W36', 'W37', 'W38'], {
+    bel: [[72.5, 75], [75, 77.5], [77.5, 80], [80, 82.5], [82.5, 85], [85, 87.5], [87.5, 90], [91, 95], [95, 98], [98, 100]],
+    kalca: [[89, 91.5], [91.5, 94], [94, 96.5], [96.5, 99], [99, 101.5], [101.5, 104], [104, 106.5], [109, 112], [112, 114], [114, 116.5]],
+  })),
+  ...turlere('ck-k', ['ust', 'gomlek', 'dis'], {
+    marka: 'Calvin Klein', cins: 'k', dogrulandi: false, tarih: YA, kaynak: 'https://www.calvinklein.us/en/women-size-guide.html',
+    not: "Calvin Klein kadın tablosu markanın yurt dışı sayfasından; Türkiye'deki etikette harf bir beden oynayabilir.",
+  }, incSutunlu(['XS', 'S', 'M', 'L', 'XL'], {
+    gogus: [[33, 34], [35, 36], [37, 38], [39, 40], 43],
+    bel: [[25.5, 26.5], [27.5, 28.5], [29.5, 30.5], [31.5, 32.5], 35.5],
+    kalca: [[35.5, 36.5], [37.5, 38.5], [39.5, 40.5], [41.5, 42.5], 45.5],
+  })),
+  ...turlere('ck-k', ['pantolon'], {
+    marka: 'Calvin Klein', cins: 'k', dogrulandi: true, tarih: YA, kaynak: 'https://www.calvinklein.co.uk/womens-size-guide',
+    not: 'Calvin Klein kadın resmî beden tablosu.',
+  }, sutunlu(['XXS', 'XS', 'S', 'M', 'L', 'XL'], {
+    bel: [[59.7, 62.23], [64.77, 67.31], [69.85, 72.39], [74.93, 77.47], [80, 85.09], [87.63, 92.71]],
+    kalca: [[83.82, 86.36], [89, 91.44], [94, 96.52], [99, 101.6], [104.14, 109.22], [111.76, 119.38]],
+  })),
+  ...turlere('ck-k', ['jean'], {
+    marka: 'Calvin Klein', cins: 'k', dogrulandi: false, tarih: YA, kaynak: 'https://www.calvinklein.us/en/women-size-guide.html',
+    not: 'Calvin Klein kadın resmî beden tablosu.',
+  }, incSutunlu(['W24', 'W25', 'W26', 'W27', 'W28', 'W29', 'W30', 'W31', 'W32', 'W33'], {
+    bel: [24, 25, 26, 27, 28, 29, 30, 31.5, 33, 34.5],
+    kalca: [34, 35, 36, 37, 38, 39, 40, 41.5, 43, 44],
+  })),
+  ...turlere('gap-e', ['ust', 'gomlek', 'dis'], {
+    marka: 'GAP', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://www.gap.co.uk/size-guide',
+    not: 'GAP erkek resmî beden tablosu.',
+  }, sutunlu(['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'], {
+    boyun: [[34, 36], [36, 37], [38, 39], [41, 42], [43, 44], [46, 47], 48],
+    gogus: [[89, 91], [94, 97], [99, 104], [107, 112], [114, 122], [124, 132], 140],
+  })),
+  ...turlere('gap-e', ['pantolon'], {
+    marka: 'GAP', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://www.gap.co.uk/size-guide',
+    not: 'GAP erkek resmî beden tablosu.',
+  }, sutunlu(['XS', 'S', 'M', 'L', 'XL', 'XXL'], {
+    bel: [[71, 74], [76, 79], [81, 86], [89, 94], [97, 104], [107, 114]],
+  })),
+  ...turlere('gap-e', ['jean'], {
+    marka: 'GAP', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://www.gap.co.uk/size-guide',
+    not: 'GAP erkek resmî beden tablosu.',
+  }, sutunlu(['W28', 'W30', 'W31', 'W32', 'W33', 'W34', 'W36', 'W38', 'W40', 'W42'], {
+    bel: [71, 76, 79, 82, 84, 87, 92, 97, 101, 107],
+  })),
+  ...turlere('gap-k', ['ust', 'gomlek', 'dis', 'pantolon'], {
+    marka: 'GAP', cins: 'k', dogrulandi: true, tarih: YA, kaynak: 'https://www.gap.co.uk/size-guide',
+    not: 'GAP kadın resmî beden tablosu.',
+  }, sutunlu(['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL'], {
+    gogus: [79, [81, 84], [86, 89], [91, 94], [96.5, 102], [107, 109], [114, 119]],
+    bel: [62, [65, 67], [70, 72], [75, 77.5], [81, 85], [90, 95], [100, 105]],
+    kalca: [86, [89, 91], [94, 96.5], [99, 102], [105, 109], [114, 119], [124, 129.5]],
+  })),
+  ...turlere('gap-k', ['jean'], {
+    marka: 'GAP', cins: 'k', dogrulandi: true, tarih: YA, kaynak: 'https://www.gap.co.uk/size-guide',
+    not: 'GAP kadın resmî beden tablosu.',
+  }, sutunlu(['W24', 'W25', 'W26', 'W27', 'W28', 'W29', 'W30', 'W31', 'W32', 'W33', 'W34'], {
+    bel: [62, 65, 67, 69, 72, 75, 77, 81, 85, 90, 95],
+    kalca: [87, 89.5, 92, 94.5, 97, 100, 102, 106, 110, 115, 120],
+  })),
+  ...turlere('ms-e', ['ust', 'dis'], {
+    marka: 'Marks & Spencer', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://www.marksandspencer.com/us/sizeguides/sizeguidemens/sizeguidemens-general.html',
+    not: 'Marks & Spencer erkek resmî beden tablosu.',
+  }, sutunlu(['S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL'], {
+    gogus: [[86, 91], [96, 102], [107, 112], 117, [122, 127], [132, 137], [142, 147], [152, 157]],
+    bel: [[76, 82], [84, 89], [92, 97], [99, 104], [107, 112], [114, 119], [122, 127], [130, 135]],
+  })),
+  ...turlere('ms-e', ['gomlek'], {
+    marka: 'Marks & Spencer', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://www.marksandspencer.com/us/sizeguides/sizeguidemens/sizeguidemens-general.html',
+    not: 'Marks & Spencer erkek resmî beden tablosu.',
+  }, sutunlu(['S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'], {
+    boyun: [[36, 37], [38, 40], [41, 42], 43, [44, 46], [47, 48], [49, 50], [52, 53]],
+    gogus: [[86, 91], [96, 102], [107, 112], 117, [122, 127], [132, 137], [142, 147], [152, 157]],
+  })),
+  ...turlere('ms-k', ['ust', 'gomlek', 'dis', 'pantolon'], {
+    marka: 'Marks & Spencer', cins: 'k', dogrulandi: true, tarih: YA, kaynak: 'https://www.marksandspencer.com/mv/sizeguides/?cid=sizeguidewomens-general',
+    not: 'Marks & Spencer kadın resmî beden tablosu.',
+  }, sutunlu(['S', 'M', 'L', 'XL', 'XXL', '3XL'], {
+    gogus: [[82, 87], [92, 97], [102.5, 108], [114, 120], [126, 132], [138, 144]],
+    bel: [[65, 70], [75, 80.5], [86, 92], [98, 104], [110, 116], [122, 128]],
+    kalca: [[90, 95], [100, 105], [110, 115], [121, 127], [133, 139], [145, 151]],
+  })),
+  ...turlere('ua-e', ['ust', 'dis'], {
+    marka: 'Under Armour', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://www.underarmour.com.tr/beden-tablosu',
+    not: 'Under Armour erkek resmî beden tablosu.',
+  }, sutunlu(['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'], {
+    gogus: [[79, 86], [86, 94], [94, 104], [104, 112], [112, 122], [122, 132], [132, 142], [142, 152], [152, 163]],
+    bel: [[71, 74], [74, 79], [79, 86], [86, 94], [94, 104], [104, 116], [116, 127], [127, 138], [138, 150]],
+  })),
+  ...turlere('ua-e', ['pantolon'], {
+    marka: 'Under Armour', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://www.underarmour.com.tr/beden-tablosu',
+    not: 'Under Armour erkek resmî beden tablosu.',
+  }, sutunlu(['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'], {
+    bel: [[71, 74], [74, 79], [79, 86], [86, 94], [94, 104], [104, 116], [116, 127], [127, 138], [138, 150]],
+    kalca: [[84, 86], [86, 91], [91, 99], [99, 107], [107, 117], [117, 127], [127, 137], [137, 147], [147, 157]],
+  }), { pantolon: { birincil: ['kalca'] }, jean: { birincil: ['kalca'] } }),
+  ...turlere('hummel-e', ['ust', 'dis', 'pantolon'], {
+    marka: 'Hummel', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://www.hummel.net/size-guide',
+    not: 'Hummel erkek resmî beden tablosu.',
+  }, sutunlu(['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL', '5XL'], {
+    gogus: [86, 90, 94, 99, 104, 110, 116, 122, 130, 138],
+    bel: [74, 78, 82, 87, 92, 98, 104, 110, 118, 126],
+    kalca: [89, 93, 97, 102, 107, 113, 119, 125, 131, 137],
+  }), { pantolon: { birincil: ['kalca'] }, jean: { birincil: ['kalca'] } }),
+  ...turlere('nb-e', ['ust', 'dis', 'pantolon'], {
+    marka: 'New Balance', cins: 'e', dogrulandi: false, tarih: YA, kaynak: 'https://www.newbalance.com/customercare-sizeguide-apparel.html',
+    not: "New Balance erkek tablosu markanın yurt dışı sayfasından; Türkiye'deki etikette harf bir beden oynayabilir.",
+  }, sutunlu(['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'], {
+    gogus: [[84, 89], [89, 97], [97, 104], [104, 112], [112, 122], [122, 135], [135, 145]],
+    bel: [[69, 74], [74, 79], [79, 86], [86, 94], [94, 104], [104, 117], [117, 127]],
+    kalca: [[81, 86], [86, 94], [94, 102], [102, 109], [109, 117], [117, 127], [127, 137]],
+  }), { pantolon: { birincil: ['kalca'] }, jean: { birincil: ['kalca'] } }),
+  ...turlere('tnf-e', ['ust', 'dis'], {
+    marka: 'The North Face', cins: 'e', dogrulandi: false, tarih: YA, kaynak: 'https://thenorthface.com.au/content/size-chart-all-footer.html',
+    not: "The North Face erkek tablosu markanın yurt dışı sayfasından; Türkiye'deki etikette harf bir beden oynayabilir.",
+  }, sutunlu(['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'], {
+    boyun: [37, 39, 41, 43, 45, 48, 50],
+    gogus: [[84, 89], [91, 97], [99, 104], [107, 112], [114, 122], [125, 135], [137, 147]],
+    bel: [[66, 71], [74, 79], [81, 86], [89, 94], [97, 102], [104, 109], [112, 117]],
+    kalca: [[81, 86], [89, 94], [97, 104], [109, 114], [117, 122], [119, 125], [127, 132]],
+  })),
+  ...turlere('lee-e', ['ust', 'dis'], {
+    marka: 'Lee', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://eu.lee.com/se-en/size-chart.html',
+    not: 'Lee erkek resmî beden tablosu.',
+  }, sutunlu(['XS', 'S', 'M', 'L', 'XL', 'XXL'], {
+    gogus: [88, 93.5, 99.5, 105, 111.5, 117],
+    bel: [70, 76, 81.5, 88, 93.5, 100],
+  })),
+  ...turlere('lee-e', ['jean'], {
+    marka: 'Lee', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://eu.lee.com/se-en/size-chart.html',
+    not: 'Lee erkek resmî beden tablosu.',
+  }, sutunlu(['W26', 'W27', 'W28', 'W29', 'W30', 'W31', 'W32', 'W33', 'W34', 'W36', 'W38', 'W40', 'W42', 'W44'], {
+    bel: [66, 69, 71.5, 74, 76.5, 79, 81.5, 84, 86.5, 91.5, 96.5, 102, 107, 112],
+    kalca: [81.5, 84, 86.5, 89, 91.5, 94, 96.5, 99.5, 102, 107, 110.5, 114, 117.5, 121],
+  })),
+  ...turlere('wrangler-e', ['ust', 'dis'], {
+    marka: 'Wrangler', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://eu.wrangler.com/uk-en/size-charts.html',
+    not: 'Wrangler erkek resmî beden tablosu.',
+  }, sutunlu(['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL'], {
+    boyun: [40, 41, 42, 44, 46.5, 48.5, 51, 53, 55, 57.5],
+    gogus: [90, 95.5, 100.5, 108, 115.5, 123, 132, 142, 152.5, 162.5],
+    bel: [72.5, 77.5, 82.5, 91.5, 101.5, 112, 122, 133.5, 145, 156],
+    kalca: [86.5, 91.5, 96.5, 103, 110, 117, 124.5, 132.5, 141, 150],
+  })),
+  ...turlere('wrangler-e', ['jean'], {
+    marka: 'Wrangler', cins: 'e', dogrulandi: true, tarih: YA, kaynak: 'https://eu.wrangler.com/uk-en/size-charts.html',
+    not: 'Wrangler erkek resmî beden tablosu.',
+  }, sutunlu(['W26', 'W27', 'W28', 'W29', 'W30', 'W31', 'W32', 'W33', 'W34', 'W35', 'W36', 'W37', 'W38', 'W40', 'W42', 'W44', 'W46'], {
+    bel: [67.5, 70, 72.5, 75, 77.5, 80, 82.5, 85, 87.5, 91, 94, 97, 100.5, 105.5, 111, 116.5, 122],
+    kalca: [80, 83, 86.5, 89, 91.5, 94, 96.5, 99, 101.5, 103.5, 105.5, 107.5, 109, 113, 117, 120.5, 124.5],
+  }), { pantolon: { birincil: ['kalca'] }, jean: { birincil: ['kalca'] } }),
+  ...turlere('guess-e', ['ust', 'dis'], {
+    marka: 'Guess', cins: 'e', dogrulandi: false, tarih: YA, kaynak: 'https://www.guess.com/en-us/size-charts.html',
+    not: "Guess erkek tablosu markanın yurt dışı sayfasından; Türkiye'deki etikette harf bir beden oynayabilir.",
+  }, incSutunlu(['XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'], {
+    boyun: [[13, 13.5], [14, 14.5], [15, 15.5], [16, 16.5], [17, 17.5], 18, 19],
+    gogus: [[34, 36], 38, [40, 42], 44, 46, [47, 49], [50, 51]],
+  })),
+  ...turlere('guess-e', ['jean'], {
+    marka: 'Guess', cins: 'e', dogrulandi: false, tarih: YA, kaynak: 'https://www.guess.com/en-us/size-charts.html',
+    not: "Guess erkek tablosu markanın yurt dışı sayfasından; Türkiye'deki etikette harf bir beden oynayabilir.",
+  }, incSutunlu(['W28', 'W29', 'W30', 'W31', 'W32', 'W33', 'W34', 'W36', 'W38', 'W40', 'W42'], {
+    bel: [[28, 28.5], [29, 29.5], [30, 30.5], [31, 31.5], [32, 32.5], [33, 33.5], [34, 35.5], [36, 37.5], [38, 39.5], [40, 41.5], 42],
+    kalca: [[35, 35.5], [36, 36.5], [37, 37.5], [38, 38.5], [39, 39.5], [40, 40.5], [41, 42.5], [43, 44.5], [45, 46.5], [47, 48.5], 49.5],
+  })),
+  ...turlere('ua-k', ['ust', 'dis'], {
+    marka: 'Under Armour', cins: 'k', dogrulandi: true, tarih: YA, kaynak: 'https://www.underarmour.com.tr/beden-tablosu',
+    not: 'Under Armour kadın resmî beden tablosu.',
+  }, sutunlu(['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'], {
+    gogus: [[79, 83], [83, 85], [85, 91], [91, 96], [96, 104], [104, 112], [112, 119], [119, 127]],
+    bel: [[62, 65], [65, 68], [68, 74], [74, 79], [79, 86], [86, 94], [94, 102], [102, 109]],
+  })),
+  ...turlere('ua-k', ['pantolon'], {
+    marka: 'Under Armour', cins: 'k', dogrulandi: true, tarih: YA, kaynak: 'https://www.underarmour.com.tr/beden-tablosu',
+    not: 'Under Armour kadın resmî beden tablosu.',
+  }, sutunlu(['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'], {
+    bel: [[62, 65], [65, 68], [68, 74], [74, 79], [79, 86], [86, 94], [94, 102], [102, 109]],
+    kalca: [[84, 87], [87, 91], [91, 96], [96, 101], [101, 109], [109, 117], [117, 124], [124, 132]],
+  }), { pantolon: { birincil: ['kalca'] }, jean: { birincil: ['kalca'] } }),
+  ...turlere('hummel-k', ['ust', 'dis', 'pantolon'], {
+    marka: 'Hummel', cins: 'k', dogrulandi: true, tarih: YA, kaynak: 'https://www.hummel.net/size-guide',
+    not: 'Hummel kadın resmî beden tablosu.',
+  }, sutunlu(['XXS', 'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL'], {
+    gogus: [80, 84, 88, 92, 96, 101, 107, 113],
+    bel: [64, 68, 72, 76, 80, 85, 91, 97],
+    kalca: [88, 92, 96, 100, 104, 109, 115, 121],
+  }), { pantolon: { birincil: ['kalca'] }, jean: { birincil: ['kalca'] } }),
+  ...turlere('nb-k', ['ust', 'dis', 'pantolon'], {
+    marka: 'New Balance', cins: 'k', dogrulandi: false, tarih: YA, kaynak: 'https://www.newbalance.com/customercare-sizeguide-apparel.html',
+    not: "New Balance kadın tablosu markanın yurt dışı sayfasından; Türkiye'deki etikette harf bir beden oynayabilir.",
+  }, sutunlu(['XXS', 'XS', 'S', 'M', 'L', 'XL', '2XL'], {
+    gogus: [[71, 76], [76, 81], [81, 89], [89, 94], [94, 102], [102, 112], [112, 119]],
+    bel: [[56, 61], [61, 66], [66, 71], [71, 79], [79, 86], [86, 97], [97, 107]],
+    kalca: [[79, 84], [84, 89], [89, 97], [97, 102], [102, 109], [109, 119], [119, 127]],
+  }), { pantolon: { birincil: ['kalca'] }, jean: { birincil: ['kalca'] } }),
+  ...turlere('tnf-k', ['ust', 'dis'], {
+    marka: 'The North Face', cins: 'k', dogrulandi: false, tarih: YA, kaynak: 'https://thenorthface.com.au/content/size-chart-all-footer.html',
+    not: "The North Face kadın tablosu markanın yurt dışı sayfasından; Türkiye'deki etikette harf bir beden oynayabilir.",
+  }, sutunlu(['XS', 'S', 'M', 'L', 'XL', '2XL'], {
+    gogus: [[79, 81], [84, 89], [91, 94], [99, 102], [107, 112], [117, 119]],
+    bel: [[61, 64], [66, 71], [74, 76], [81, 84], [89, 94], [99, 102]],
+    kalca: [[81, 86], [89, 91], [94, 99], [102, 109], [109, 119], [119, 127]],
+  })),
+  ...turlere('lee-k', ['ust', 'dis'], {
+    marka: 'Lee', cins: 'k', dogrulandi: true, tarih: YA, kaynak: 'https://eu.lee.com/uk-en/size-chart-women.html',
+    not: 'Lee kadın resmî beden tablosu.',
+  }, sutunlu(['XS', 'S', 'M', 'L', 'XL'], {
+    gogus: [85.5, 89, 94, 99.5, 104.5],
+    bel: [67.5, 71.5, 76.5, 81.5, 86.5],
+  })),
+  ...turlere('lee-k', ['jean'], {
+    marka: 'Lee', cins: 'k', dogrulandi: true, tarih: YA, kaynak: 'https://eu.lee.com/uk-en/size-chart-women.html',
+    not: 'Lee kadın resmî beden tablosu.',
+  }, sutunlu(['W23', 'W24', 'W25', 'W26', 'W27', 'W28', 'W29', 'W30', 'W31', 'W32', 'W33', 'W34', 'W36'], {
+    bel: [58.5, 61, 63.5, 66, 69, 71.5, 74, 76.5, 79, 81.5, 84, 86.5, 91.5],
+    kalca: [84, 86.5, 89, 91.5, 94, 96.5, 99.5, 102, 104.5, 107, 109.5, 112, 117],
+  })),
+  ...turlere('wrangler-k', ['ust', 'dis'], {
+    marka: 'Wrangler', cins: 'k', dogrulandi: true, tarih: YA, kaynak: 'https://eu.wrangler.com/uk-en/size-charts.html',
+    not: 'Wrangler kadın resmî beden tablosu.',
+  }, sutunlu(['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL'], {
+    boyun: [36, 37, 38, 38.5, 40.5, 42, 44, 46.5, 48.5, 51],
+    gogus: [85, 90, 93.5, 100.5, 108, 115.5, 125.5, 136, 146, 156],
+    bel: [68.5, 73.5, 78.5, 85, 94, 103, 114.5, 125.5, 137, 148.5],
+    kalca: [91.5, 96.5, 101.5, 106.5, 114.5, 122, 132, 142, 152.5, 162.5],
+  })),
+  ...turlere('wrangler-k', ['jean'], {
+    marka: 'Wrangler', cins: 'k', dogrulandi: true, tarih: YA, kaynak: 'https://eu.wrangler.com/uk-en/size-charts.html',
+    not: 'Wrangler kadın resmî beden tablosu.',
+  }, sutunlu(['W22', 'W23', 'W24', 'W25', 'W26', 'W27', 'W28', 'W29', 'W30', 'W31', 'W32', 'W33', 'W34', 'W35', 'W36', 'W37', 'W38', 'W40', 'W42', 'W44', 'W46'], {
+    bel: [58.5, 61, 63.5, 66, 68.5, 71, 73.5, 76, 78.5, 81.5, 84, 87, 90, 93.5, 96.5, 99.5, 103, 108.5, 114.5, 120, 125.5],
+    kalca: [81.5, 84, 86.5, 89, 91.5, 94, 96.5, 99, 101.5, 104, 106.5, 109, 112, 114.5, 117, 119.5, 122, 127, 132, 137, 142],
+  }), { pantolon: { birincil: ['kalca'] }, jean: { birincil: ['kalca'] } }),
+  ...turlere('guess-k', ['ust', 'gomlek', 'dis'], {
+    marka: 'Guess', cins: 'k', dogrulandi: false, tarih: YA, kaynak: 'https://www.guess.com/en-us/size-charts.html',
+    not: "Guess kadın tablosu markanın yurt dışı sayfasından; Türkiye'deki etikette harf bir beden oynayabilir.",
+  }, incSutunlu(['XS', 'S', 'M', 'L', 'XL', 'XXL'], {
+    gogus: [[33.5, 35], [35.5, 37], [37.5, 39], [39.5, 42], [42.5, 44.5], 45],
+    bel: [[25, 26.5], [27, 28.5], [29, 30.5], [31, 33.5], [34, 35.5], 36],
+    kalca: [[35.5, 37], [37.5, 39], [39.5, 42], [42.5, 44], [44.5, 46.5], 47],
+  })),
+  ...turlere('guess-k', ['jean'], {
+    marka: 'Guess', cins: 'k', dogrulandi: false, tarih: YA, kaynak: 'https://www.guess.com/en-us/size-charts.html',
+    not: "Guess kadın tablosu markanın yurt dışı sayfasından; Türkiye'deki etikette harf bir beden oynayabilir.",
+  }, incSutunlu(['W23', 'W24', 'W25', 'W26', 'W27', 'W28', 'W29', 'W30', 'W31', 'W32'], {
+    bel: [[23, 23.5], [24, 24.5], [25, 25.5], [26, 26.5], [27, 27.5], [28, 28.5], [29, 29.5], [30, 31], [31.5, 32.5], [33, 33.5]],
+    kalca: [[33.5, 34], [34.5, 35], [35.5, 36], [36.5, 37], [37.5, 38], [38.5, 39], [39.5, 40], [40.5, 41.5], [42, 43], [43.5, 44]],
+  })),
+  ...turlere('tnf-e', ['pantolon'], {
+    marka: 'The North Face', cins: 'e', dogrulandi: false, tarih: YA, kaynak: 'https://thenorthface.com/en-ca/help/size-charts',
+    not: "The North Face erkek tablosu markanın yurt dışı sayfasından; Türkiye'deki etikette harf bir beden oynayabilir.",
+  }, incSutunlu(['XS (W28)', 'S (W30)', 'M (W32)', 'M (W34)', 'L (W36)', 'L (W38)', 'XL (W40)', 'XL (W42)', '2XL (W44)'], {
+    bel: [[28, 30], [30.5, 32], [32.5, 33.5], [33.5, 35], [35, 36], [36.5, 38.5], [39, 40], [40.5, 42.5], [43, 45]],
+    kalca: [[33.5, 35.5], [36, 38], [38, 39.5], [39.5, 41], [41, 42.5], [42.5, 44], [44, 45.5], [45.5, 47], [47, 48.5]],
+  })),
 ];
 // Kadın elbisesi: markanın vücut tablosunun üç ölçüsü birden (göğüs, bel, kalça). LC Waikiki, H&M ve Mango elbisede aynı tabloyu
 // kullandığını yazıyor; öbür markalarda üst ve alt tabloları birleştirilir ve "yaklaşık" sayılır.
-const ELBISE_AYNI = ['LC Waikiki', 'H&M'];
-const ELBISE = TEMEL.filter((t) => t.cins === 'k' && t.tur === 'ust' && !t.standart).map((ust) => {
+const ELBISE_AYNI = ['LC Waikiki', 'H&M', 'İpekyol', 'GAP', 'Lacoste', 'Marks & Spencer', 'Hummel'];
+const ELBISE = TEMEL.filter((t) => t.cins === 'k' && t.tur === 'ust' && !t.standart && !TEMEL.some((x) => x.tur === 'elbise' && x.marka === t.marka)).map((ust) => {
   const alt = TEMEL.find((t) => t.cins === 'k' && t.tur === 'pantolon' && t.marka === ust.marka);
   const bedenler = !alt ? [] : ust.bedenler.map((b) => ({ ad: b.ad, gogus: b.gogus, bel: b.bel, kalca: alt.bedenler.find((x) => x.ad.replace(/^2XL/, 'XXL') === b.ad.replace(/^2XL/, 'XXL'))?.kalca })).filter((b) => b.gogus && b.bel && b.kalca);
   return bedenler.length < 4 ? null : { ...ust, id: ust.id.replace(/-ust$/, '-elbise'), tur: 'elbise', birincil: undefined, bedenler, dogrulandi: ust.dogrulandi && ELBISE_AYNI.includes(ust.marka), not: ELBISE_AYNI.includes(ust.marka) ? ust.not : 'Markanın üst ve alt giyim tabloları birleştirildi; elbise sayfasındaki tabloya da bak.' };

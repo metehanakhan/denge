@@ -8,7 +8,7 @@ import { kayitModu } from './calc.js';
 import { TUM_BOLGELER, OLCUM_GENEL } from './content.js';
 import {
   TURLER, OLCU_AD, OLCU_IYELIK, KALIPLAR, KUMASLAR, NOT, GERI_BILDIRIM_CM, bulunmaEki, yonelmeEki, ayrilmaEki,
-  araliklar, tabloSutunu, birincilOlculer, turBirincil, alternatifler, bedenOner, sapmaHesapla, olcuYasi, TAZE_GUN,
+  araliklar, tabloSutunu, birincilOlculer, turBirincil, alternatifler, bedenOner, sapmaHesapla, olcuYasi, TAZE_GUN, TAKMA_AD,
 } from './beden.js';
 import { vucutTahmin } from './bedenTahmin.js';
 import {
@@ -85,15 +85,7 @@ export function anahtarVar(v, k) {
 
 // ---------- 2. Varlıklar ----------
 // Takma adlar (sadeleştirilmiş). Tablodaki her markanın kendi adı da kendiliğinden eklenir.
-export const TAKMA_AD = {
-  'LC Waikiki': ['lcw', 'lc waikiki', 'lcwaikiki', 'lc vaikiki', 'waikiki', 'lc w', 'elsi'],
-  'H&M': ['hm', 'h m', 'hnm', 'h ve m', 'handm', 'h and m'],
-  Nike: ['nike', 'nayk', 'naik'],
-  Adidas: ['adidas', 'addidas', 'adidass', 'adiddas'],
-  Mavi: ['mavi', 'mavi jeans'],
-  'Türkiye genel': ['turkiye genel', 'turk standardi', 'turkiye standardi', 'genel tablo', 'turk tablosu'],
-  'EN 13402 (Avrupa standardı)': ['en 13402', 'en13402', 'avrupa standardi', 'avrupa standart'],
-};
+export { TAKMA_AD };
 const KISA_EK = new Set(['da', 'de', 'ta', 'te', 'dan', 'den', 'tan', 'ten', 'a', 'e', 'ya', 'ye', 'in', 'nin', 'un', 'nun', 'i', 'yi', 'u', 'yu', 'la', 'le', 'yla', 'yle', 'ci', 'cu',
   'dayim', 'deyim', 'tayim', 'teyim']); // 1.17 mağaza modu: "LCW'deyim", "H&M'deyim"
 const MARKA_DISI = new Set(['kotun', 'kotum', 'kotu', 'mavisi']);

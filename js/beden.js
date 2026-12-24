@@ -65,7 +65,22 @@ const ONLAR = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş'
 // S "es" okunur ama mağaza dilinde ek yumuşak yazılır ("S'de", koordinatörün tablosu); bu yüzden "ez"
 export const HARF_OKUNUS = { S: 'ez', M: 'em', L: 'el' };
 // Okunuşu yazılışından ayrılan markalar (son hece önemli)
-export const EK_OZEL = { 'H&M': 'eyçenem', Nike: 'nayk', ASOS: 'asos', Adidas: 'adidas', Tommy: 'tomi', 'Tommy Hilfiger': 'hilfiger', 'Pull&Bear': 'pulenber', 'Jack & Jones': 'cons' };
+export const EK_OZEL = { 'H&M': 'eyçenem', Nike: 'nayk', ASOS: 'asos', Adidas: 'adidas', Tommy: 'tomi', 'Tommy Hilfiger': 'hilfiger', 'Pull&Bear': 'pulenber', 'Jack & Jones': 'cons',
+  Lacoste: 'lakost', 'Calvin Klein': 'klayn', 'Pierre Cardin': 'karden', Cacharel: 'kaşarel', 'Under Armour': 'armır', 'New Balance': 'balans', Lee: 'li', GAP: 'gep', 'Marks & Spencer': 'spensır', 'The North Face': 'feys', Guess: 'ges' };
+// Markaların yazıyla sorulunca tanınan öbür adları (sadeleştirilmiş); Mebran ve marka araması ortak kullanır
+export const TAKMA_AD = {
+  'LC Waikiki': ['lcw', 'lc waikiki', 'lcwaikiki', 'lc vaikiki', 'waikiki', 'lc w', 'elsi'],
+  'H&M': ['hm', 'h m', 'hnm', 'h ve m', 'handm', 'h and m'],
+  Nike: ['nike', 'nayk', 'naik'],
+  Adidas: ['adidas', 'addidas', 'adidass', 'adiddas'],
+  Mavi: ['mavi', 'mavi jeans'],
+  İpekyol: ['ipekyol', 'ipek yol'], Lacoste: ['lacoste', 'lakost', 'lakoste'], 'Calvin Klein': ['calvin klein', 'calvin', 'kelvin klayn', 'kalvin klein'],
+  'Pierre Cardin': ['pierre cardin', 'piyer kardin', 'cardin', 'pier cardin'], Cacharel: ['cacharel', 'kasarel'], 'Under Armour': ['under armour', 'under armor', 'andir armor'],
+  'New Balance': ['new balance', 'nev balans', 'niu balans'], 'The North Face': ['north face', 'nort feys', 'northface'], 'Marks & Spencer': ['marks spencer', 'marks and spencer', 'marks ve spencer'],
+  Wrangler: ['wrangler', 'rangler'], Lee: ['lee', 'lee jeans'], GAP: ['gap'], Guess: ['guess'],
+  'Türkiye genel': ['turkiye genel', 'turk standardi', 'turkiye standardi', 'genel tablo', 'turk tablosu'],
+  'EN 13402 (Avrupa standardı)': ['en 13402', 'en13402', 'avrupa standardi', 'avrupa standart'],
+};
 // Bir sayının okunuşundaki son kelime: 40 → "kırk", 52 → "iki", 100 → "yüz"
 export function sayiSonKelime(n) {
   if (n % 10) return BIRLER[n % 10];

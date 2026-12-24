@@ -67,7 +67,7 @@ export const YERLER = [
       yaz('[data-ub-a]', '57'); yaz('[data-ub-b]', '82'); yaz('[data-ub-paca]', '19'); await bekle(200); document.querySelector('[data-ub-kalip]').click();`],
   ].map(([ad, f]) => [ad, 'daha', ac('/js/bedenEkran.js', `const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
     const yaz = (sec, v) => { const e = document.querySelector(sec); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); };
-    await m.urunBakAc('ust'); await bekle(300); document.querySelector('[data-ub-ince]').open = true; await bekle(100); ${f}`)]),
+    await m.urunBakAc('ust'); await bekle(300); document.querySelector('[data-ub-ince]').click(); await bekle(700); ${f}`)]),
   ['beden-kiyafet-ekle', 'daha', ac('/js/bedenUrunEkran.js', "m.referansEkleAc({ grup: 'pantolon' })")],
   // Bedenim: tek menü, kadın profilinde ve türlerde aynı düzen
   ['bedenim', 'vucut', ac('/js/bedenEkran.js', 'await m.bedenimAc()')],
