@@ -4502,5 +4502,51 @@
 "Pusulaya {sayi} dedim, başını salladı."
 ]
 }
+],
+"yanki": {
+"n": [
+"“{y}” dedin, merak ettim. Sonra ne oldu?",
+"“{y}” ha? Biraz daha anlat, gözümde canlansın.",
+"“{y}” kısmında durdum, devamını isterim.",
+"Demek “{y}”. Bu sık olan bir şey mi?",
+"“{y}” diyorsun. Sana nasıl geldi peki?",
+"“{y}”, not ettim. Hikâyenin gerisi nasıl?",
+"“{y}” deyince bende bir sahne kuruldu. Doğru mu kurdum, biraz daha anlat 😄",
+"Şu “{y}” işini biraz açsana, tadı orada gibi.",
+"“{y}”, tamam. Peki sen ne yaptın?",
+"“{y}” mi? Bunu beklemiyordum, anlat bakalım.",
+"Hmm, “{y}”. İyi bir şey mi bu, can sıkan bir şey mi?",
+"“{y}” lafı hoşuma gitti 😄 Nereden çıktı?"
+],
+"+": [
+"“{y}” mi dedin? Oh, ne güzel! Devamını da isterim.",
+"“{y}” kısmına sevindim, yüzün gülüyordur şimdi 😄",
+"“{y}” demen bile keyifli. En güzel anı hangisiydi?",
+"Bak bu “{y}” kısmı günün tatlısı olmuş.",
+"“{y}”! Bunu sesli okudum içimden 😄 Sonra?",
+"“{y}” ha, keyfin yerinde belli. Başka neler var?",
+"“{y}” dedin ya, içim ısındı. Kime anlattın ilk?",
+"Şu “{y}” yok mu, tam saklanacak bir an."
+],
+"-": [
+"“{y}” dedin, orada durdum biraz. Sana ağır gelen en çok neresi?",
+"“{y}”... Duydum. İçinden nasıl geliyorsa öyle anlat, buradayım.",
+"“{y}” kısmı içini sıkmış belli. İstersen biraz anlat.",
+"Demek “{y}”. Şu an nasılsın peki?",
+"“{y}” diyorsun, duydum. Acele etme, nasıl gelirse öyle yaz.",
+"“{y}” sözün aklımda kaldı. Yanında konuşabildiğin biri var mı?",
+"“{y}”, kolay değil. Bugün seni biraz ne rahatlatır?",
+"Şu “{y}” kısmını tek başına taşıma, anlat bana."
+],
+"soru": [
+"Bunun kesin cevabı bende yok, uydurmak da istemem. Senin içinden ne geçiyor?",
+"Orayı sen benden iyi bilirsin. Sence?",
+"Güzel soru, ama dışarıyı göremiyorum. İki seçenek varsa söyle, birlikte tartalım.",
+"Bilmiyorum desem ayıp olur mu? Sen ne tahmin ediyorsun?",
+"Onu ben bilemem, oradaki sensin. Tahminini söyle, ben de fikrimi söyleyeyim.",
+"Yanlış yönlendirmek istemem. Biraz daha anlatırsan aklıma geleni söylerim.",
+"Benim bilgim buna yetmiyor. Sen hangisine yakınsın?",
+"Bunu internete ya da bilen birine sormak lazım, benim internetim yok. Senin fikrin ne?"
 ]
+}
 }
