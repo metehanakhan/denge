@@ -4503,50 +4503,216 @@
 ]
 }
 ],
-"yanki": {
-"n": [
-"“{y}” dedin, merak ettim. Sonra ne oldu?",
-"“{y}” ha? Biraz daha anlat, gözümde canlansın.",
-"“{y}” kısmında durdum, devamını isterim.",
-"Demek “{y}”. Bu sık olan bir şey mi?",
-"“{y}” diyorsun. Sana nasıl geldi peki?",
-"“{y}”, not ettim. Hikâyenin gerisi nasıl?",
-"“{y}” deyince bende bir sahne kuruldu. Doğru mu kurdum, biraz daha anlat 😄",
-"Şu “{y}” işini biraz açsana, tadı orada gibi.",
-"“{y}”, tamam. Peki sen ne yaptın?",
-"“{y}” mi? Bunu beklemiyordum, anlat bakalım.",
-"Hmm, “{y}”. İyi bir şey mi bu, can sıkan bir şey mi?",
-"“{y}” lafı hoşuma gitti 😄 Nereden çıktı?"
+"edim": {
+"ama": [
+"Ama derken? Devamını merak ettim.",
+"Şu “ama”dan sonrası önemli galiba. Ne diyecektin?",
+"Orada bir “ama” var. Neymiş o?",
+"“Ama” dedin, gerisi sende. Dinliyorum.",
+"Tamam, ama ne? Cümlenin öbür yarısını da isterim.",
+"Bir “ama” geldi. Hangi taraf ağır basıyor sende?"
 ],
-"+": [
-"“{y}” mi dedin? Oh, ne güzel! Devamını da isterim.",
-"“{y}” kısmına sevindim, yüzün gülüyordur şimdi 😄",
-"“{y}” demen bile keyifli. En güzel anı hangisiydi?",
-"Bak bu “{y}” kısmı günün tatlısı olmuş.",
-"“{y}”! Bunu sesli okudum içimden 😄 Sonra?",
-"“{y}” ha, keyfin yerinde belli. Başka neler var?",
-"“{y}” dedin ya, içim ısındı. Kime anlattın ilk?",
-"Şu “{y}” yok mu, tam saklanacak bir an."
+"haberver": [
+"Beklerim. Nasıl geçtiğini duymak isterim.",
+"Tamam, haberini bekliyorum.",
+"Yaz mutlaka, merak ederim.",
+"Olur, sen gelince kaldığımız yerden süreriz.",
+"Anlaştık. Ben buradayım, haber sende.",
+"Söz mü? O zaman bekliyorum."
 ],
-"-": [
-"“{y}” dedin, orada durdum biraz. Sana ağır gelen en çok neresi?",
-"“{y}”... Duydum. İçinden nasıl geliyorsa öyle anlat, buradayım.",
-"“{y}” kısmı içini sıkmış belli. İstersen biraz anlat.",
-"Demek “{y}”. Şu an nasılsın peki?",
-"“{y}” diyorsun, duydum. Acele etme, nasıl gelirse öyle yaz.",
-"“{y}” sözün aklımda kaldı. Yanında konuşabildiğin biri var mı?",
-"“{y}”, kolay değil. Bugün seni biraz ne rahatlatır?",
-"Şu “{y}” kısmını tek başına taşıma, anlat bana."
+"dedi": [
+"Öyle mi? Sen ne cevap verdin?",
+"Bak sen. Duyunca ne hissettin?",
+"Bunu duyunca ne yaptın?",
+"Demek öyle söylenmiş. Sence ciddi miydi?",
+"Hımm. Peki sen ne diyorsun bu işe?",
+"İlginç. Hep böyle mi konuşur?",
+"Sen altta kalmamışsındır. Ne dedin?",
+"O söze karşılık vermek lazım. Verdin mi?"
 ],
-"soru": [
-"Bunun kesin cevabı bende yok, uydurmak da istemem. Senin içinden ne geçiyor?",
-"Orayı sen benden iyi bilirsin. Sence?",
-"Güzel soru, ama dışarıyı göremiyorum. İki seçenek varsa söyle, birlikte tartalım.",
-"Bilmiyorum desem ayıp olur mu? Sen ne tahmin ediyorsun?",
-"Onu ben bilemem, oradaki sensin. Tahminini söyle, ben de fikrimi söyleyeyim.",
-"Yanlış yönlendirmek istemem. Biraz daha anlatırsan aklıma geleni söylerim.",
-"Benim bilgim buna yetmiyor. Sen hangisine yakınsın?",
-"Bunu internete ya da bilen birine sormak lazım, benim internetim yok. Senin fikrin ne?"
+"bekle": [
+"Beklemek de ayrı iş. Haber gelince bana da yaz.",
+"O zamana kadar biraz sabır. Umutlu musun?",
+"Belli olana kadar akılda dönüp durur bu. Ne zaman netleşir?",
+"Hayırlısı neyse o olsun. Sen ne bekliyorsun?",
+"Beklerken zaman yavaşlıyor. Haberi merak ettim.",
+"Tamam, bekliyoruz o hâlde. Sonucu bana da söyle."
+],
+"plan": [
+"Güzel plan. Ne zamana?",
+"Hadi bakalım, kolay gelsin. Nasıl geçtiğini yaz.",
+"İyi fikir. Tek başına mı, birileri var mı?",
+"Karar verilmiş, sevdim. Sonrasını merak ediyorum.",
+"Olur bence. Aklında nasıl bir şey var?",
+"Yaparsın. Bir engel var mı önünde?",
+"Tamamdır, yap da sonucunu bana anlat.",
+"Bunu ne zamandır düşünüyordun?"
+],
+"istek": [
+"İstemen güzel. Önünde ne duruyor?",
+"Neden olmasın? İlk adımı ne olurdu?",
+"Bunu ne zamandır istiyorsun?",
+"Kulağa hoş geliyor. Olsa ilk ne yapardın?",
+"Anlıyorum. Bunu biraz daha anlat, nasıl olsun isterdin?",
+"İçinden geçeni söylemen iyi oldu. Ne kadar yakınsın buna?"
+],
+"belirsiz": [
+"Tam emin değilsin yani. İçin ne diyor?",
+"Olabilir. Nereden anlayacağız?",
+"Belli değil henüz. Sen hangisine yakınsın?",
+"Hımm, bakalım. Sana öyle düşündüren ne?",
+"Kesin değilse acele etme. Zamanla belli olur.",
+"Olabilir tabii. Yanılıyorsan ne değişir?"
+],
+"yok": [
+"Hay aksi. Peki şimdi ne olacak?",
+"Eksikliği belli oluyor mu? Biraz anlat.",
+"Olmayınca olmuyor bazen. Başka bir yolu var mı?",
+"Anladım. Sen ne yapmayı düşünüyorsun?",
+"Neden acaba? Bir tahminin var mı?",
+"Olsun, bir çaresi bulunur. Aklında ne var?",
+"Hımm. Buna canın sıkıldı mı, yoksa boş mu verdin?"
+],
+"hep": [
+"Hep mi böyle? Alıştın mı artık?",
+"Bu tekrar eden bir şey anlaşılan. Sen ne yapıyorsun böyle olunca?",
+"Yine mi? Bu kaçıncı oldu?",
+"Demek düzen bu. Hoşuna gidiyor mu, yoruyor mu?",
+"Ne zamandan beri böyle?",
+"Böyle süren şeyler insana işliyor. Sen nasıl bakıyorsun buna?"
+],
+"iyi": [
+"Oh, sevindim. Tadını çıkar.",
+"Ne güzel! En çok hangi kısmı hoşuna gitti?",
+"Buna sevindim. Darısı devamına.",
+"İyi haber bu. Biraz daha anlat.",
+"Güzelmiş. Yüzün gülüyordur şimdi.",
+"Böyle şeyler günü kurtarıyor.",
+"Harika. Kiminle paylaştın bunu?"
+],
+"yaptim": [
+"Eline sağlık. Sonra ne oldu?",
+"Demek yaptın. Nasıl geçti?",
+"İyi yapmışsın. İçine sindi mi?",
+"Bak sen. Nereden aklına geldi?",
+"Tamam, buraya kadar geldik. Sonrası?",
+"Oldu mu istediğin gibi?",
+"Yalnız mıydın, yanında biri var mıydı?",
+"Kolay oldu mu bari?"
+],
+"oldu": [
+"Vay. Sonra ne oldu?",
+"Bak sen. Sen ne yaptın o sırada?",
+"Beklemiyor muydun bunu?",
+"İlginç. Bu ne zaman oldu?",
+"Öyle mi? Sen nasıl karşıladın?",
+"Demek öyle olmuş. Şimdi durum ne?",
+"Hımm. İyi mi oldu sence, kötü mü?",
+"Sahiden mi? Biraz daha anlat."
+],
+"suan": [
+"Kolay gelsin. Nasıl gidiyor?",
+"Güzel. Uzun sürer mi?",
+"Hımm, anladım. Hoşuna gidiyor mu bu?",
+"Ne zamandır böyle?",
+"Tamam. Bana yazmaya da vakit buldun ya, sevindim.",
+"Anladım. Yanında biri var mı, tek başına mısın?",
+"Keyfin yerinde mi bari?"
+],
+"var": [
+"Öyle mi? Biraz anlat bakalım.",
+"Demek var. Nasıl peki?",
+"Hımm, bunu bilmiyordum. Ne zamandan beri?",
+"Anladım. Senin için iyi mi bu?",
+"Güzel, biraz daha anlat.",
+"Tamam. Peki bundan memnun musun?"
+],
+"tek": [
+"{y}, tamam. Devam et, dinliyorum.",
+"{y} ha? Biraz daha anlat.",
+"Anladım, {y}. Gerisi?",
+"{y} diyorsun. Peki sonra?",
+"Tamam, {y}. Başka?",
+"Hımm, {y}. Aklında ne var?"
+],
+"genel": [
+"Anladım. Sonra?",
+"Hımm, devam et, dinliyorum.",
+"Öyle mi? Biraz daha anlat.",
+"Tamam, buradayım. Sen nasıl bakıyorsun buna?",
+"Bak bunu bilmiyordum. Gerisi nasıl?",
+"Anlıyorum. Peki sen ne düşünüyorsun?",
+"Kulağım sende. Başka?",
+"Olur öyle. Sen ne yaptın?",
+"Hımm. İyi bir şey mi bu, can sıkan bir şey mi?",
+"Tamam, aklımda. Sonrası nasıl gidiyor?"
+],
+"a-dedi": [
+"Böyle bir sözü duymak kolay değil. Sen ne hissettin?",
+"Bunu söylemesi sana nasıl geldi?",
+"Duyunca için sıkılmıştır. Bir şey diyebildin mi?",
+"Anlıyorum. O sözün neresi en çok dokundu?"
+],
+"a-yok": [
+"Böyle bir zamanda bu da eklenince zor. Ben dinliyorum.",
+"Anlıyorum. Bunu tek başına mı taşıyorsun?",
+"Zor geliyordur. Bugün sana en çok ne iyi gelir?",
+"Üzüldüm. İstersen biraz daha anlat."
+],
+"a-gecmis": [
+"Anlıyorum. O an sana nasıl geldi?",
+"Bunu yaşamak kolay olmamıştır. Şimdi nasılsın?",
+"Paylaştığın için sağ ol. Sonrası nasıl oldu?",
+"Duydum seni. Aklın hâlâ orada mı?",
+"Hımm. O gün yanında biri var mıydı?"
+],
+"a-plan": [
+"Bu iyi bir adım. Acele etme, kendine göre yap.",
+"Tamam. Nasıl geçtiğini bana da yaz, olur mu?",
+"İyi düşünmüşsün. Yanında biri olacak mı?",
+"Olur. Kendini zorlamadan yap yeter."
+],
+"a-genel": [
+"Anlıyorum. Ben buradayım, nasıl gelirse öyle yaz.",
+"Duydum seni. Şu an nasılsın?",
+"Acele etme, dinliyorum.",
+"Bunu paylaşman iyi oldu. Biraz daha anlatmak ister misin?",
+"Kolay değil. Bugün seni biraz ne rahatlatır?",
+"Buradayım. Aklından en çok ne geçiyor?",
+"Seni dinliyorum. Konuşabildiğin biri var mı yanında?"
+],
+"s-secim": [
+"{a} derdim ben. Ama son söz senin, senin için hangisi?",
+"Bana kalsa {a}. Sen hangisine yakınsın?",
+"Zor seçim. İçimden {a} geçti, seninki ne?",
+"{a} bir adım önde bence. Sen ne diyorsun?"
+],
+"s-ne": [
+"Ben olsam en kolayından başlardım. Aklında ne var?",
+"Birlikte bakalım: elindeki seçenekler ne?",
+"Önce en çok hangisi içine siniyor, onu söyle.",
+"Acele etme, iki seçenek söyle, birlikte tartalım.",
+"Bence en sade olanı. Sen neye yakınsın?"
+],
+"s-mi": [
+"Bence olabilir. Senin için ne diyor?",
+"Bana olur gibi geliyor, ama sen daha iyi bilirsin.",
+"Sanmam ama olabilir de. Sana ne öyle düşündürdü?",
+"Yarı yarıya diyorum. Sen ne tahmin ediyorsun?",
+"Neden olmasın? Bir çekincen mi var?"
+],
+"s-sen": [
+"Beni sorman güzel. Ben bir uygulamayım, öyle şeyleri yaşayamıyorum ama merak ediyorum. Sen?",
+"Bende öyle bir durum yok, telefonun içindeyim. Seninki nasıl?",
+"Ben ancak dinleyebiliyorum, o kısmı sende. Sen ne dersin?",
+"Benim payıma sohbet düşüyor. Asıl seni dinlemek isterim."
+],
+"s-genel": [
+"Onu buradan bilemem, sen ne tahmin ediyorsun?",
+"Bilmiyorum açıkçası. Sana ne oldu gibi geliyor?",
+"Orasını göremiyorum. Biraz anlatırsan birlikte düşünürüz.",
+"Güzel soru. Senin aklındaki cevap ne?",
+"Kesin bir şey söyleyemem, ama merak ettim. Sence?"
 ]
 }
 }
