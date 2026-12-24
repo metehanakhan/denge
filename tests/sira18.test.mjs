@@ -96,7 +96,7 @@ test('referans yoksa vücut + bolluk payı (BEDEN2 §4 orta değerleri; kalıp t
   assert.equal(p.ref.olcu.bel, BEDEN_YAPAY.pantolonBel + BOLLUK_PANTOLON_BEL.normal);
   assert.deepEqual(metin(p), ['bel 0 cm (tam olur)', 'iç bacak −2 cm (biraz kısa)']);
   assert.equal(p.ozet.baslik, 'Genişlik tam; boyu kısa kalabilir');
-  assert.match(UE.kaynakSatiri(p.ref, 'pantolon'), /Vücut ölçün \+ normal kalıp payı \(bel \+3/);
+  assert.match(UE.kaynakSatiri(p.ref, 'pantolon'), /Normal kalıpta belde 3(,\d)?\scm boşluk iyi durur/);
   // Ölçü de kıyafet de yoksa
   const yok = U.ikiSayiSonuc({ tur: 'ust', a: '55', b: '74', vucut: {} });
   assert.equal(yok.durum, 'referansYok');
@@ -314,7 +314,7 @@ test('hamilelikte açık kalır; kilo ya da "küçülünce" dili yok', () => {
 
 // ---------- "Sana uyar mı?" (24 Aralık) ----------
 test('ürünün ölçüsü: hüküm, kalan boşluk, bedenlerin tek tek sonucu ve okunamayan tabloda ne eksik', () => {
-  assert.deepEqual([-6, -3, 1, 3, 6].map((d) => { const u = U.uyum({ gogus: d }, 'ust'); return [u.hukum, u.soz, u.cevap]; }), [['dar', 'Dar', 'Hayır'], ['dar', 'Biraz dar', 'Hayır'], ['tam', 'Tam', 'Evet'], ['bol', 'Biraz bol', 'Olur'], ['bol', 'Bol', 'Hayır']]);
+  assert.deepEqual([-6, -3, 1, 3, 6].map((d) => { const u = U.uyum({ gogus: d }, 'ust'); return [u.hukum, u.soz, u.cevap]; }), [['dar', 'Dar', 'Hayır'], ['dar', 'Biraz dar', 'Biraz dar'], ['tam', 'Tam', 'Evet'], ['bol', 'Biraz bol', 'Biraz bol'], ['bol', 'Bol', 'Hayır']]);
   assert.equal(U.uyum({ boy: 2 }, 'ust'), null);
   const pay = U.payListesi({ gogus: 116, boy: 72 }, { gogus: 104 }, 'ust');
   assert.deepEqual(pay, [{ olcu: 'gogus', yer: 'göğüste', cm: 12 }]);
@@ -323,6 +323,12 @@ test('ürünün ölçüsü: hüküm, kalan boşluk, bedenlerin tek tek sonucu ve
   const r = U.metinSonuc({ metin: TRENDYOL, tur: 'ust', vucut: VUCUT });
   const k = U.bedenKartlari(r, VUCUT);
   assert.deepEqual(k.map((x) => x.beden), ['S', 'M', 'L', 'XL'], 'tablodaki sıra');
+  // En yakın bedenin sözü listedeki gerçek komşuyu söyler; komşu yoksa öneri vermez, tamsa null
+  const kart = (beden, hukum, soz, fark, en = false) => ({ beden, hukum, soz, fark, en });
+  assert.equal(U.enYakinSozu([kart('L', 'dar', 'Dar', -8), kart('XL', 'dar', 'Biraz dar', -2, true), kart('XXL', 'bol', 'Biraz bol', 4)]), 'Biraz dar durur, bol seversen XXL');
+  assert.equal(U.enYakinSozu([kart('L', 'dar', 'Dar', -8), kart('XL', 'dar', 'Dar', -5, true)]), 'Dar durur');
+  assert.equal(U.enYakinSozu([kart('S', 'dar', 'Dar', -5), kart('M', 'bol', 'Biraz bol', 3, true)]), 'Biraz bol durur, dar seversen S');
+  assert.equal(U.enYakinSozu([kart('M', 'tam', 'Tam', 0, true)]), null);
   assert.equal(k.filter((x) => x.en).length, 1);
   assert.ok(k.every((x, i) => !i || x.pay[0].cm > k[i - 1].pay[0].cm), 'beden büyüdükçe boşluk artar');
   const h = gorunur(UE.metinSonucHtml(r, { vucut: VUCUT }));

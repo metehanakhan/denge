@@ -63,8 +63,9 @@ export function ozet(satirlar, grup) {
   const ana = satirlar.find((x) => x.olcu === BELIRLEYICI[grup]);
   const uzun = satirlar.filter((x) => x.olcu !== BELIRLEYICI[grup]);
   if (satirlar.every((x) => x.etiket === 'tam olur')) return { baslik: 'Bu beden sana tam olur', ton: 'iyi' };
-  if (ana && /dar$/.test(ana.etiket)) return { baslik: 'Dar gelebilir; bir üst bedene bak', ton: 'dikkat' };
-  if (ana && ana.etiket === 'bol') return { baslik: 'Bol gelebilir; bir alt bedene bak', ton: 'dikkat' };
+  if (ana && ana.etiket === 'biraz dar') return { baslik: 'Biraz dar; dar seviyorsan olur', ton: 'dikkat' };
+  if (ana && /dar$/.test(ana.etiket)) return { baslik: 'Dar gelir; bir üst bedene bak', ton: 'dikkat' };
+  if (ana && ana.etiket === 'bol') return { baslik: 'Bol gelir; bir alt bedene bak', ton: 'dikkat' };
   if (ana && ana.etiket === 'biraz bol') return { baslik: 'Biraz bol; rahat seviyorsan olur', ton: 'bilgi' };
   if (uzun.some((x) => /kısa$/.test(x.etiket))) return { baslik: 'Genişlik tam; boyu kısa kalabilir', ton: 'bilgi' };
   return { baslik: 'Genişlik tam; boyu uzun gelebilir', ton: 'bilgi' };
@@ -145,13 +146,23 @@ export function uyum(farklar = {}, grup = 'ust') {
   if (d == null) return null;
   const a = Math.abs(d);
   if (a <= 1.5) return { hukum: 'tam', soz: 'Tam', cevap: 'Evet' };
-  return { hukum: d > 0 ? 'bol' : 'dar', soz: a <= 4 ? (d > 0 ? 'Biraz bol' : 'Biraz dar') : d > 0 ? 'Bol' : 'Dar', cevap: d > 0 && a <= 4 ? 'Olur' : 'Hayır' };
+  const soz = a <= 4 ? (d > 0 ? 'Biraz bol' : 'Biraz dar') : d > 0 ? 'Bol' : 'Dar';
+  return { hukum: d > 0 ? 'bol' : 'dar', soz, cevap: a <= 4 ? soz : 'Hayır' };
 }
-// Yapıştırılan tablonun her bedeni, tablodaki sırayla: { beden, hukum, soz, pay: [...], en }
+// Tablodaki en yakın bedenin sözü; tam oturmuyorsa tablodaki gerçek komşusuyla: "Biraz dar durur, bol seversen XXL".
+// Komşu yoksa öneri yok. Tam oturuyorsa null (özet başlığı geçerli).
+export function enYakinSozu(kartlar) {
+  const u = kartlar.find((x) => x.en);
+  if (!u || u.hukum === 'tam' || u.fark == null) return null;
+  const yon = u.hukum === 'dar' ? 1 : -1;
+  const komsu = kartlar.filter((x) => x.fark != null && (x.fark - u.fark) * yon > 0).sort((a, b) => (a.fark - b.fark) * yon)[0];
+  return `${u.soz} durur${komsu ? `, ${yon > 0 ? 'bol' : 'dar'} seversen ${komsu.beden}` : ''}`;
+}
+// Yapıştırılan tablonun her bedeni, tablodaki sırayla: { beden, hukum, soz, fark, pay: [...], en }
 export function bedenKartlari(sonuc, vucut = {}) {
   if (sonuc?.durum !== 'tamam') return [];
   const sira = sonuc.tablo.bedenler.map((b) => sonuc.sira.find((x) => x.beden === b.beden)).filter(Boolean);
-  return sira.map((x) => ({ beden: x.beden, ...(uyum(x.farklar, sonuc.grup) || { hukum: 'tam', soz: '' }), pay: payListesi(x.urun, vucut, sonuc.grup), en: x.beden === sonuc.en }));
+  return sira.map((x) => ({ beden: x.beden, ...(uyum(x.farklar, sonuc.grup) || { hukum: 'tam', soz: '' }), fark: x.farklar?.[BELIRLEYICI[sonuc.grup]] ?? null, pay: payListesi(x.urun, vucut, sonuc.grup), en: x.beden === sonuc.en }));
 }
 // Tablo okunamadıysa ne eksik: beden adı mı, sayı mı, başlık satırı mı
 export function tabloEksigi(metin = '') {

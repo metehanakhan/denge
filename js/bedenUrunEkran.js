@@ -11,7 +11,7 @@ import { sayfaAc, ikon, esc, ondalik, bildir, titret } from './ui.js';
 import { kocKarti } from './kocKarti.js';
 import { KALIPLAR } from './beden.js';
 import {
-  UB_TURLER, ubGrup, IKI_ALAN, ikiSayiSonuc, metinSonuc, REF_ALANLAR, referanslar, referansEkle, payListesi, paySozu, uyum, bedenKartlari, tabloEksigi,
+  UB_TURLER, ubGrup, IKI_ALAN, ikiSayiSonuc, metinSonuc, REF_ALANLAR, referanslar, referansEkle, payListesi, paySozu, uyum, bedenKartlari, enYakinSozu, tabloEksigi,
 } from './bedenUrun.js';
 import { bedenim, favoriler } from './bedenEkran.js';
 import { turCipleri, markaSatiri, eminSozu, uzunAd, markaSecici, tumMarkalarAc } from './bedenimEkran.js';
@@ -36,10 +36,11 @@ function farkGostergesi(x) {
   const bant = (a) => `left:${yuzde(-a)}%;width:${Math.round((yuzde(a) - yuzde(-a)) * 10) / 10}%`;
   return `<span class="ub-gosterge ${ton}" aria-hidden="true"><span class="ub-g-yol"><i class="ub-g-biraz" style="${bant(GOSTERGE.biraz)}"></i><i class="ub-g-tam" style="${bant(GOSTERGE.tam)}"></i><b class="ub-g-igne" style="left:${yuzde(x.fark)}%"></b></span><span class="ub-g-uc"><span>${eksi}</span><span>${arti}</span></span></span>`;
 }
-export function satirlarHtml(satirlar) {
+// tekSayi: boşluğu üstteki kutuda yazan ölçüler; satırda ikinci bir sayı olmaz, çubuk yalnız yerini gösterir
+export function satirlarHtml(satirlar, tekSayi = []) {
   return `<ul class="ub-satirlar">${satirlar.map((x) => {
     const tam = x.etiket === 'tam olur';
-    return `<li class="ub-satir ${tam ? 'tam' : 'fark'}" data-ub-satir="${x.olcu}">${ikon(tam ? 'tamam' : 'bilgi', 'k')}<span class="ub-satir-yazi"><span><b>${esc(buyukHarf(x.ad))} ${esc(x.sayi)} cm</b> <span class="ub-etiket">(${esc(x.etiket)})</span></span>${farkGostergesi(x)}</span></li>`;
+    return `<li class="ub-satir ${tam ? 'tam' : 'fark'}" data-ub-satir="${x.olcu}">${ikon(tam ? 'tamam' : 'bilgi', 'k')}<span class="ub-satir-yazi"><span><b>${esc(buyukHarf(x.ad))}${tekSayi.includes(x.olcu) ? '' : ` ${esc(x.sayi)} cm`}</b> <span class="ub-etiket">(${esc(x.etiket)})</span></span>${farkGostergesi(x)}</span></li>`;
   }).join('')}</ul>`;
 }
 // Neyle karşılaştırıldı (tek ikincil satır, ≤ 60 karakter)
@@ -47,7 +48,7 @@ export function kaynakSatiri(ref, grup) {
   if (!ref) return '';
   if (ref.kaynak === 'referans') return `${esc(ref.ad)} ile karşılaştırdım`;
   // "Bedenimi bul" tahmini: satırın başında küçük "Tahmini" rozeti (metin ≤ 60 karakter kalır)
-  return `${ref.tahmini ? '<span class="rozet bb-tahmini" data-tahmini-rozet>Tahmini</span> ' : ''}Vücut ölçün + ${kalipAd(ref.kalip)} kalıp payı (${grup === 'ust' ? 'göğüs' : 'bel'} +${ondalik(ref.pay)} cm)`;
+  return `${ref.tahmini ? '<span class="rozet bb-tahmini" data-tahmini-rozet>Tahmini</span> ' : ''}${buyukHarf(kalipAd(ref.kalip))} kalıpta ${grup === 'ust' ? 'göğüste' : 'belde'} ${ondalik(ref.pay)} cm boşluk iyi durur`;
 }
 const kalipSatiri = (id) => {
   const k = id && kalipBul(id);
@@ -61,10 +62,13 @@ export function ikiSonucHtml(sonuc, { s = null, vucut = {} } = {}) {
   if (sonuc.durum === 'referansYok') return referansYokHtml(sonuc.grup) + kalipSatiri(sonuc.kalip);
   const eksik = sonuc.eksik.length ? `<p class="kucuk ikincil" data-ub-eksik>${buyukHarf(sonuc.eksik.map((k) => OLCU_BASLIK[k].toLocaleLowerCase('tr')).join(' ve '))} için sevdiğin bir ${sonuc.grup === 'ust' ? 'tişörtü' : 'pantolonu'} ekle.</p>` : '';
   const u = uyum(Object.fromEntries(sonuc.satirlar.map((x) => [x.olcu, x.fark])), sonuc.grup);
+  const pay = payListesi(sonuc.urun, vucut, sonuc.grup), tam = sonuc.ozet?.baslik || '';
+  // Büyük yazı zaten "Biraz bol" diyorsa altında tekrar edilmez
+  const baslik = u && tam.startsWith(`${u.cevap}; `) ? buyukHarf(tam.slice(u.cevap.length + 2)) : tam;
   return `<article class="uo-sonuc" data-ub-durum="tamam" data-uyum="${u?.hukum || 'tam'}">
-    ${hukumHtml(s, u, u?.cevap || '', sonuc.ozet?.baslik, 'Sana uyar mı?')}
-    ${payHtml(payListesi(sonuc.urun, vucut, sonuc.grup))}
-    ${satirlarHtml(sonuc.satirlar)}
+    ${hukumHtml(s, u, u?.cevap || '', baslik, 'Sana uyar mı?')}
+    ${payHtml(pay)}
+    ${satirlarHtml(sonuc.satirlar, pay.map((x) => x.olcu))}
     <p class="kucuk ikincil" data-ub-kaynak>${kaynakSatiri(sonuc.ref, sonuc.grup)}</p>
     ${eksik}
     ${kalipSatiri(sonuc.kalip)}
@@ -72,7 +76,7 @@ export function ikiSonucHtml(sonuc, { s = null, vucut = {} } = {}) {
 }
 // Hükme göre giyilmiş görsel: dar kalıp, normal ya da bol
 const UYUM_KALIP = { dar: 'dar', tam: 'normal', bol: 'rahat' };
-const hukumHtml = (s, u, buyuk, baslik, ust) => `<div class="uo-hukum">${s ? `<span class="uo-giyen">${resim(kalipYolu(s, UYUM_KALIP[u?.hukum] || 'normal'))}</span>` : ''}<div><p class="uo-soru">${ust}</p><p class="uo-cevap" data-birimsiz="beden harfi">${esc(buyuk)}</p><h3 class="ub-ozet">${esc(baslik || '')}</h3></div></div>`;
+const hukumHtml = (s, u, buyuk, baslik, ust) => `<div class="uo-hukum">${s ? `<span class="uo-giyen">${resim(kalipYolu(s, UYUM_KALIP[u?.hukum] || 'normal'))}</span>` : ''}<div><p class="uo-soru">${ust}</p><p class="uo-cevap${buyuk.length > 6 ? ' uzun' : ''}" data-birimsiz="beden harfi">${esc(buyuk)}</p><h3 class="ub-ozet">${esc(baslik || '')}</h3></div></div>`;
 const payHtml = (l) => (l.length ? `<ul class="uo-pay">${l.map((x) => `<li><b>${ondalik(Math.abs(x.cm))} cm</b><span>${x.yer} ${x.cm > 0 ? 'boşluk' : x.cm < 0 ? 'eksik' : 'boşluk'}</span></li>`).join('')}</ul>` : '');
 function referansYokHtml(grup) {
   return kocKarti({ seviye: 'bilgi', simge: 'olcu', ust: 'Ölçü', baslik: 'Karşılaştıracak ölçü yok', kompakt: true, veri: 'data-ub-referans-yok',
@@ -109,10 +113,7 @@ export function metinSonucHtml(sonuc, { s = null, vucut = {} } = {}) {
   if (sonuc.durum === 'tabloYok') return '';
   if (sonuc.durum === 'referansYok') return referansYokHtml(sonuc.grup);
   if (sonuc.durum === 'ortakYok') return '<p class="kucuk ikincil" data-ub-ortak-yok>Tablodaki ölçüler seçtiğin kıyafetin ölçüleriyle örtüşmüyor; başka bir kıyafet seç.</p>';
-  const kartlar = bedenKartlari(sonuc, vucut), i = kartlar.findIndex((x) => x.en), u = kartlar[i];
-  // Tam oturan beden yoksa komşusu da söylenir: "XL biraz dar, XXL biraz bol"
-  const komsu = u?.hukum === 'dar' ? kartlar[i + 1] : u?.hukum === 'bol' ? kartlar[i - 1] : null, soz = (x) => `${x.beden} ${x.soz.toLocaleLowerCase('tr')}`;
-  const baslik = komsu && komsu.hukum !== u.hukum ? `${soz(u)}, ${soz(komsu)}` : sonuc.ozet?.baslik;
+  const kartlar = bedenKartlari(sonuc, vucut), u = kartlar.find((x) => x.en), baslik = enYakinSozu(kartlar) || sonuc.ozet?.baslik;
   return `<article class="uo-sonuc" data-ub-durum="tamam" data-uyum="${u?.hukum || 'tam'}">
     ${hukumHtml(s, u, sonuc.en, baslik, 'Sana en yakın beden')}
     <p class="kucuk ikincil" data-ub-kaynak>${kaynakSatiri(sonuc.ref, sonuc.grup)}</p>
