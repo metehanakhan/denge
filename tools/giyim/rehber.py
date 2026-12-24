@@ -84,6 +84,7 @@ BOLGE = {
     'bel': dict(genlik=28, cerceve=.54, en=.020, dz=.0, yuk=6, hata=(0, -.042), hata_aci=-62, hata_kur=dict(kol=30, geri=-52, onkol=0)),
     'karin': dict(genlik=28, cerceve=.54, en=.020, dz=.02, yuk=6, hata=(0, -.042), hata_aci=-62, hata_kur=dict(kol=30, geri=-52, onkol=0)),
     'kalca': dict(genlik=28, aci0=-62, cerceve=.58, en=.020, dz=.0, yuk=6, hata=(.085, 0), pay=.0028, zarf=1, kur=dict(kol=30, geri=-52, onkol=0)),
+    'pantolonBel': dict(genlik=28, cerceve=.54, en=.024, dz=.0, yuk=6, hata=(.085, 0), pay=.0065, zarf=1, r=.34, kur=dict(kol=30, geri=-52, onkol=0)),
     'uyluk': dict(genlik=26, aci0=-14, cerceve=.50, en=.018, dz=-.03, yuk=4, uzuv='bacak', hata=(-.15, 0), r=.16, kur=dict(elpay=15)),
     'baldir': dict(genlik=30, aci0=-70, cerceve=.46, en=.017, dz=.01, yuk=4, uzuv='bacak', hata=(.10, 0), r=.13),
 }
@@ -341,7 +342,14 @@ def yap(ad, ornek=16, boy=720, secili=None, cikti=CIKTI):
     G.ayrinti_sil(b, gv, gogus=cins == 'k', gobek=bolge != 'karin')  # karında göbek deliği görünür kalır
     if cins == 'k':
         G.gogus_yumusat(b, gv)
-    x = yer(G, b, gv, bolge)
+    kemer = None
+    if bolge == 'pantolonBel':  # kot giyili: mezura kemerin oturduğu yerde
+        ip, mt = G.duz('ip', '#D9963F', .7), G.duz('mt', '#C98A4B', .3, 1)
+        pan, bant, (P_, _N, e_, ust_) = G.pantolon(b, gv, G.kumas('kot', '#1B2D50', 'denim', '#5E82B4'), 'jean', ip, mt)
+        kemer = [bant, pan]
+        x = dict(z=sum(p.z for p in P_) / len(P_) + e_ * .5, egim=0, isaret=[], eksen=(0, sum(p.y for p in P_) / len(P_)))
+    else:
+        x = yer(G, b, gv, bolge)
     if bolge == 'boyun' and cins == 'e':
         girtlak(gv, x)
     G.sac(b, gv, yakin=bolge == 'boyun')
@@ -351,6 +359,8 @@ def yap(ad, ornek=16, boy=720, secili=None, cikti=CIKTI):
         U.ustluk(G, b, gv, H, cins)
     elif bolge == 'kalca':  # yüksek belli şort: kalçanın en çıkıntılı yeri kumaşın ortasında kalır
         U._leke(G, 'sort', b, gv, H, kz - .055 * H, b['bolge']['karin']['merkez'][1] / 100 - .024 * H, 0)
+        U.ustluk(G, b, gv, H, cins)
+    elif kemer:
         U.ustluk(G, b, gv, H, cins)
     else:
         U.sort(G, b, gv, H, kz, cins)
@@ -364,12 +374,14 @@ def yap(ad, ornek=16, boy=720, secili=None, cikti=CIKTI):
     uzak = A.get('r', .5)
     if 'uzuv' in A:
         hedef = uzuv_ag(gv, A['uzuv'])
-    elif bolge in ('gogus', 'bel', 'karin', 'kalca'):
+    elif bolge in ('gogus', 'bel', 'karin', 'kalca', 'pantolonBel'):
         G.carpan(gv)
         hedef = bpy.data.objects['kolsuz']
     else:
         hedef = gv
     hedefler = [hedef] + [o for o in s.collection.objects if bolge in ('gogus', 'kalca') and o.name in ('ustluk', 'sort')]  # mezura giysinin üstünden geçer
+    if kemer and adim != 'hata':
+        hedefler = kemer
     guc = []
     acik = None
     if adim in ('bul', 'sar'):

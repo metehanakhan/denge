@@ -415,9 +415,9 @@ function profilAc() {
         <label class="pr-sayi"><span>Boy</span><span class="pr-deger"><input inputmode="decimal" data-boy value="${p.boy}" maxlength="5"><small>cm</small></span></label>
       </div>
       <div class="pr-yol">
-        <label class="pr-sayi"><span>Başlangıç kilosu</span><span class="pr-deger"><input inputmode="decimal" data-bas value="${ondalikSabit(p.baslangicKilo || p.kilo)}" maxlength="6"><small>kg</small></span></label>
+        <label class="pr-sayi"><span>Başlangıç</span><span class="pr-deger"><input inputmode="decimal" data-bas value="${ondalikSabit(p.baslangicKilo || p.kilo)}" maxlength="6" aria-label="Başlangıç kilosu (kg)"><small>kg</small></span></label>
         <svg class="pr-iz" viewBox="0 0 320 60" preserveAspectRatio="none" aria-hidden="true" data-kayit-gizle${gizle()}><path d="M0 12C70 8 92 30 150 32S250 50 320 46V60H0Z"/><path class="cizgi" d="M0 12C70 8 92 30 150 32S250 50 320 46"/></svg>
-        <label class="pr-sayi" data-kayit-gizle${gizle()}><span>Hedef kilo</span><span class="pr-deger"><input inputmode="decimal" data-hedef value="${ondalikSabit(p.hedefKilo)}" maxlength="6"><small>kg</small></span></label>
+        <label class="pr-sayi" data-kayit-gizle${gizle()}><span>Hedef</span><span class="pr-deger"><input inputmode="decimal" data-hedef value="${ondalikSabit(p.hedefKilo)}" maxlength="6" aria-label="Hedef kilo (kg)"><small>kg</small></span></label>
       </div>
       <div class="alan" data-kayit-gizle${gizle()}><span class="etiket">Hız</span><div class="hz" data-hiz-sec></div></div>
       <div class="alan"><span class="etiket">Hareket düzeyi</span><div class="pr-akt" role="group" aria-label="Hareket düzeyi">${AKTIVITE.map((a, i) => `<button type="button" data-akt="${a.v}" aria-pressed="${p.aktivite === a.v}"><span class="pr-cubuk" data-s="${i + 1}" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span><b>${a.ad}</b><small>${a.acik}</small></span></button>`).join('')}</div></div>

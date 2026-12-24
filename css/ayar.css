@@ -40,9 +40,11 @@
 .pr-yol { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-height: 168px; border-radius: var(--r-4); overflow: hidden; background: linear-gradient(165deg, #C9402E, #7A2338); color: #FFFFFF; }
 :root[data-tema="acik"] .pr-yol { background: linear-gradient(165deg, #FFDCCB, #FFB79E); color: #14201B; }
 .pr-yol .pr-sayi { align-content: start; padding: 16px 18px; border-radius: var(--r-4); }
+.pr-yol .pr-sayi input { font-size: min(2.125rem, 8.2vw / var(--yb)); }
 .pr-yol .pr-sayi:last-child { justify-items: end; align-content: start; text-align: right; }
 .pr-yol .pr-sayi:last-child .pr-deger { justify-content: flex-end; }
 .pr-yol .pr-sayi:last-child input { text-align: right; }
+.pr-yol:has(.pr-iz[hidden]) { grid-template-columns: 1fr; min-height: 0; }
 .pr-iz { position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; width: 100%; height: 76px; fill: rgb(20 10 40 / .28); }
 .pr-iz .cizgi { fill: none; stroke: #FFD98A; stroke-width: 4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 :root[data-tema="acik"] .pr-iz { fill: rgb(255 255 255 / .5); }
@@ -69,9 +71,9 @@
 .hk-bas h2 { margin: 0; font-family: Unbounded, Onest, sans-serif; font-size: min(2rem, 9vw / var(--yb)); font-weight: 600; letter-spacing: -.04em; }
 .hk-bas p { margin: 0; font-size: 1rem; color: var(--metin-2); }
 .hk-bas span { margin-top: 10px; padding: 7px 14px; border-radius: 99px; background: rgb(var(--k-metin) / .1); font-size: .875rem; font-weight: 660; }
-.hk-gizli { position: relative; display: grid; align-items: end; min-height: 280px; border-radius: var(--r-4); overflow: hidden; background: #1D5A4C; color: #FFFFFF; }
-.hk-gizli > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
-.hk-gizli > div { position: relative; display: grid; gap: 10px; padding: 64px 18px 18px; background: linear-gradient(180deg, transparent, rgb(20 12 6 / .82) 55%); }
+.hk-gizli { position: relative; display: grid; align-items: end; min-height: 330px; border-radius: var(--r-4); overflow: hidden; background: #1D5A4C; color: #FFFFFF; }
+.hk-gizli > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.hk-gizli > div { position: relative; display: grid; gap: 10px; padding: 48px 18px 18px; background: linear-gradient(180deg, transparent, rgb(20 12 6 / .78) 60%); }
 .hk-gizli h3 { margin: 0; font-size: min(1.375rem, 6.2vw / var(--yb)); font-weight: 740; letter-spacing: -.02em; color: #FFFFFF; }
 .hk-gizli ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; }
 .hk-gizli li { display: inline-flex; align-items: center; gap: 5px; padding: 7px 13px 7px 9px; border-radius: 99px; background: rgb(255 255 255 / .18); font-size: .875rem; font-weight: 660; white-space: nowrap; }
