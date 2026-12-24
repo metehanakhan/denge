@@ -163,7 +163,8 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
       };
       if (u <= U_RESIM) {
         // Dar iller önce; yer bulamayan olursa sırası öne alınıp bir kez daha denenir. Bütün iller hesaba girer ki harita kayınca yerler oynamasın
-        let sira = Object.values(IL).filter((i) => !yolda.has(i.plaka)).sort((a, b) => a.en - b.en), en = null;
+        const sirasi = (i) => (i.plaka === 24 ? i.en - 200 : i.en); // Erzincan geniş ama kuzeyi dar: geç kalırsa Munzur'un üstüne düşüyor
+        let sira = Object.values(IL).filter((i) => !yolda.has(i.plaka)).sort((a, b) => sirasi(a) - sirasi(b)), en = null;
         for (let j = 0; j < 3; j++) {
           const dolu = [...kutular], l = sira.map((i) => yerBul(i, dolu)), kalan = sira.filter((_, n) => !l[n]);
           if (!en || kalan.length < en.kalan) en = { l: l.filter(Boolean), dolu, kalan: kalan.length };
