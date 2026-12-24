@@ -1,5 +1,1 @@
-# GitHub'daki "Denetim" iş akışının çekim adımı bu komutları sırayla koşar (satır başına bir komut)
-node tools/saat-cekim.mjs docs/tasarim/onay/2412-saat --gen 360 huawei-yollar huawei-healthsync apple web yol-dosya-1 yol-dosya-2 yol-dosya-3 yol-dosya-4 yol-telefon-1 yol-telefon-2 yol-kestirme-1 yol-kestirme-2 yol-kestirme-3 oneri-bugun oneri-adim oneri-saatim-yok oneri-basladi izin-red bagli-veri-yok
-node tools/saglik2-cekim.mjs docs/tasarim/onay/2412-saglik --gen 360
-node tools/saglik2-cekim.mjs docs/tasarim/onay/2412-saglik-buyuk --gen 360 --tema acik --yazi 1.3 bugun saglik uyku kalp tansiyon tahlil
-node tools/kucuk-ekran-tarama.mjs --ayar 360x780@130,320x640@100 --sadece saglik-pano,saat-uyku,saat-kalp,saat-hareket,saat-yol-huawei,saat-yol-apple,tel-oneri,tansiyon,tahlil,nasil-huawei --hepsini-cek --cikti docs/tasarim/onay/2412-kucuk
+node tools/saglik2-cekim.mjs docs/tasarim/onay/t --gen 360 saglik saglik-evresiz
