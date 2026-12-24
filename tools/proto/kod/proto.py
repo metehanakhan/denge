@@ -4,15 +4,16 @@ sys.path.insert(0,'/tmp/yeni')
 import on,bpy,numpy as np,giysi as G,kiyafet as Y,rehber as R,doner as D
 ad,c,A,cik=sys.argv[1],sys.argv[2],json.loads(sys.argv[3]),sys.argv[4]; kare=[int(x) for x in sys.argv[5].split(',')] if len(sys.argv)>5 else range(12)
 b=on.b_yap(c,A); G.sahne(int(os.environ.get('ORNEK','20')),D.EN,D.BOY); s=bpy.context.scene; s.render.use_persistent_data=True; s.cycles.max_bounces=3
-for o,k in (('kenar',.22),('kenar2',.30),('ana',.78),('dolgu',1.5)): bpy.data.lights[o].energy*=k
-gv=G.govde_nesne(b,G.ten(b)); H=b['H']/100; G.ayrinti_sil(b,gv,gogus=True,gobek=False); G.carpan(gv)
-el,cev={},{}; bos=G.duz('bos','#FFFFFF')
+on.isik(bpy)
+gv=G.govde_nesne(b,on.ten(b)); on.goz(bpy); H=b['H']/100; G.ayrinti_sil(b,gv,gogus=True,gobek=False); G.carpan(gv)
+eskiB=b['bolge']; on.halka_yeri(b); el,cev={},{}; bos=G.duz('bos','#FFFFFF')
 for bo in D.BOLGELER:
     X=R.BOLGE[bo]; x=R.yer(G,b,gv,bo); h=R.uzuv_ag(gv,X['uzuv']) if 'uzuv' in X else bpy.data.objects['kolsuz'] if bo in('gogus','bel','karin','kalca') else gv
     o,KP,_=G.mezura_halka([h],x['z'],.002,bos,egim=x['egim'],pay=.001,eks=x['eksen'],yari=X.get('r',.6)); el[bo]=D.elips(KP)
     for q in [o]+([h] if 'uzuv' in X else []): bpy.data.objects.remove(q,do_unlink=True)
 for bo in('kol','onkol','bilek','uyluk','baldir'):
     if el[bo][0]>0: el[bo]=[-v if i%3==0 else v for i,v in enumerate(el[bo])]
+b['bolge']=eskiB
 G.sac(b,gv,yakin=True,alin=A.get('alin',.16 if c=='e' else .03)); on.giydir(b,gv,c,A)
 eks=-float(b['v0'][b['g'].eklem_kose['joint-pelvis'],2].mean())/100; olcek=H*1.10
 kam={'merkez':[0,round(eks,4),round(H*.505,4)],'olcek':round(olcek,5),'en':D.EN,'boy':D.BOY,'yukseklik':D.YUKSEKLIK,'acilar':[-30*k for k in range(12)]}

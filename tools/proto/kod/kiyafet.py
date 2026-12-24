@@ -35,10 +35,12 @@ def yap(ad,b,gv,alan,renk,serit,pay,sec,sis=None,tur=2):
     o=G._nesnele(bm,ad,malzeme(ad,renk,serit))
     a=o.data.attributes.new('kenar','FLOAT','POINT'); a.data.foreach_set('value',d.astype(np.float32))
     s=o.modifiers.new('a','SUBSURF'); s.levels=1; s.render_levels=1; o.data.shade_smooth(); return o
-def alt(b,gv,uzun=.10,renk='#26304A',serit='#1C2438',bol=0.0,ustpay=-.045):
+def alt(b,gv,uzun=.10,renk='#26304A',serit='#1C2438',bol=0.0,ustpay=-.045,egim=0.0):
     H=b['H']/100; kz=b['kasik_sabit']/100; zu=b['bolge']['karin']['merkez'][1]/100+ustpay*H; za=kz-uzun*H
     ka=[G.V(G.bl(np.array(b['kemik'][f'upperleg01.{t}'][0]))) for t in 'LR']; di=[G.V(G.bl(np.array(b['kemik'][f'lowerleg01.{t}'][0]))) for t in 'LR']
-    alan=lambda P,k:np.minimum(zu-P[:,2],P[:,2]-za)
+    ego=egim*H; yo_=np.array(b['kemik']['upperleg01.L'][0])[2]/-100
+    ust_z=lambda P:zu+ego*np.clip((P[:,1]-yo_)/(.075*H),-1.5,1.2)
+    alan=lambda P,k:np.minimum(ust_z(P)-P[:,2],P[:,2]-za)
     def sis(Q,P,N,E,kn):
         # kasık önü sade: ön orta düzleşir
         w=np.exp(-((P[:,2]-kz-.015*H)/(.050*H))**2)*np.exp(-(P[:,0]/(.055*H))**2)*yum(-N[:,1],-.2,.4)
@@ -52,7 +54,7 @@ def alt(b,gv,uzun=.10,renk='#26304A',serit='#1C2438',bol=0.0,ustpay=-.045):
                 Q=Q+r*(bol*s*ic)[:,None]
             w=yum(kz+.10*H-Q[:,2],0,.06*H)*(~kn); Q=duzle(Q,E,w,14,.5)
         return Q
-    return yap('sort',b,gv,alan,renk,serit,.0030,lambda P,k:(P[:,2]>za-.03)&(P[:,2]<zu+.03)&(k<.35),sis)
+    return yap('sort',b,gv,alan,renk,serit,.0030,lambda P,k:(P[:,2]>za-.03)&(P[:,2]<zu+.03+abs(ego)*1.5)&(k<.35),sis)
 def ust(b,gv,tur='atlet',renk='#6E8FD6',serit=None,cins='k'):
     H=b['H']/100; B=b['bolge']; zg=B['gogus']['merkez'][1]/100; e=b['eklem']; om=np.array(G.bl(np.array(b['kemik']['upperarm01.L'][0]))); xo,yo,zo=om
     # askı: omuz başının içinde; yaka: önde oyuk, arkada sığ

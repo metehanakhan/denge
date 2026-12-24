@@ -1,9 +1,3 @@
-cp -rf tools/proto/0/. img/manken/
-node tools/eski-kalan-cekim.mjs eski --tema gun --sadece sekme-olcum
-node tools/eski-kalan-cekim.mjs eski --tema gun --cins k --sadece sekme-olcum
-cp -rf tools/proto/1/. img/manken/
-node tools/eski-kalan-cekim.mjs bir --tema gun --sadece sekme-olcum
-node tools/eski-kalan-cekim.mjs bir --tema gun --cins k --sadece sekme-olcum
-cp -rf tools/proto/2/. img/manken/
-node tools/eski-kalan-cekim.mjs iki --tema gun --sadece sekme-olcum
-node tools/eski-kalan-cekim.mjs iki --tema gun --cins k --sadece sekme-olcum
+cp -rf tools/proto/3/. img/manken/
+node tools/eski-kalan-cekim.mjs yeni --tema gun --sadece sekme-olcum
+node tools/eski-kalan-cekim.mjs yeni --tema gun --cins k --sadece sekme-olcum

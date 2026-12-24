@@ -56,26 +56,61 @@ def taubin(v,w,tur,l=.55,m=-.57):
         v+=(s/der-v)*(w*(l if i%2==0 else m))[:,None]
     return v
 # yağ yönü: (yan, ön, arka) — bölge çevresi hedefe otururken büyüme hangi yöne gitsin
+YUZEK={'e':{'l-eye-height2-decr':.12,'r-eye-height2-decr':.12,'mouth-corner-puller':.55,'mouth-laugh-lines-in':.15},'k':{'l-eye-height2-decr':.25,'r-eye-height2-decr':.25,'mouth-corner-puller':.55}}
 YON={'e':{'gogus':(1,.75,.8),'bel':(.75,1.75,.35),'karin':(.7,1.9,.3),'kalca':(.8,.7,.8)},
      'k':{'gogus':(1,.7,.7),'bel':(1,1.15,.55),'karin':(1,1.25,.5),'kalca':(1.05,.6,.8)}}
 def hedefler(c,bki,ek):
-    # kilo büyüdükçe görünüm yumuşak artar: uçta abartı yok
-    b=bki if bki<27 else 27+(bki-27)*.78
+    # görünüm yumuşak artar, uçta abartı yok: 33 → 29,4, 40 → 32,5
+    b=bki if bki<24 else 24+(bki-24)*(.62 if bki<30 else .62*6/(bki-24)+.48*(bki-30)/(bki-24))
     r={q:G.referans(c,q,b) for q in ('boyun','gogus','bel','karin','kalca','kol','onkol','bilek','uyluk','baldir')}
+    y=max(0,b-22)
     if c=='e':
-        r['boyun']+=2; r['gogus']+=4-.15*(b-20); r['kol']+=.8; r['bel']-=5-.12*(b-20); r['karin']-=4-.1*(b-20); r['uyluk']+=1; r['baldir']-=.3*max(0,b-24)*.5; r['kalca']+=0
+        r['boyun']+=1.6-.12*y; r['gogus']+=3.5-.35*y; r['kol']+=.8-.08*y; r['bel']-=5-.10*y; r['karin']-=4-.15*y; r['uyluk']+=1-.05*y; r['baldir']-=.12*y; r['kalca']-=.15*y
     else:
-        r['boyun']-=1.2; r['gogus']+=1; r['bel']-=2.5; r['karin']-=1.5; r['kalca']+=1; r['uyluk']-=.5; r['kol']-=.6; r['baldir']-=.12*max(0,b-24); r['bilek']-=1.2
+        r['boyun']-=1.4+.05*y; r['gogus']+=.5-.25*y; r['bel']-=4.0+.45*y; r['karin']-=2.5+.30*y; r['kalca']+=1.5+.1*y; r['uyluk']+=.2; r['kol']-=.8+.12*y; r['baldir']-=.12*y; r['bilek']-=1.2
     for q,x in ek.items(): r[q]+=x
     return r,b
+def pch(y,Y,D):
+    """monoton kübik (PCHIP): tepe noktası taşmaz"""
+    i=np.argsort(Y); Y=np.array(Y,float)[i]; D=np.array(D,float)[i]; h=np.diff(Y); e=np.diff(D)/h; m=np.zeros_like(Y); m[0],m[-1]=e[0],e[-1]
+    for k in range(1,len(Y)-1):
+        if e[k-1]*e[k]>0: w1,w2=2*h[k]+h[k-1],h[k]+2*h[k-1]; m[k]=(w1+w2)/(w1/e[k-1]+w2/e[k])
+    y=np.clip(y,Y[0],Y[-1]); k=np.clip(np.searchsorted(Y,y)-1,0,len(h)-1); t=(y-Y[k])/h[k]
+    return (1+2*t)*(1-t)**2*D[k]+t*(1-t)**2*h[k]*m[k]+t*t*(3-2*t)*D[k+1]+t*t*(t-1)*h[k]*m[k+1]
+def on_hat(p,sec,Y):
+    """orta hattın ön eğrisi: ön köşelerden yüksekliğe göre (seyrek yerde ara değer), yumuşak"""
+    m=sec&(np.abs(p[:,0])<3.2)&(p[:,2]>np.median(p[sec,2])+3); q=p[m][np.argsort(p[m,1])]; r=[]
+    for y in Y:
+        d=np.abs(q[:,1]-y); k=np.argsort(d)[:8]; k=k[d[k]<max(3.0,d[k[2]]+.1)]; w=np.exp(-(d[k]/1.6)**2)+1e-6; t=q[k,2]; t0=np.percentile(t,70); w=w*np.exp(-np.clip(t0-t,0,None)/.8); r.append((w*t).sum()/w.sum())
+    return np.array(r)
+def profil(p,c,b,H,yr,kas_y,boyun_y,Z,kolW,basW,boyW,A,x0,y0):
+    f=M.govde(); p=p.copy(); gv=np.zeros(len(p),bool); gv[f.govde_kose]=True; gv&=(kolW<.2)&(basW<.3)
+    y=y0; zg=yr['gogus']; yag=float(np.clip((b-22)/9,0,1.2)); P=A.get('profil',{})
+    Yk=np.arange(kas_y-6,boyun_y+2,1.0); once=on_hat(p,gv,Yk); on=lambda q:float(np.interp(q,Yk,once))
+    zc=on(zg)  # göğüs kemiği hizası
+    if c=='e':  # göğüs düz ve yayvan; altından göbeğe tek yumuşak yay; tepe göbek hizasında, kemere kadar içeri döner
+        ek=P.get('gogus',-.6*yag); K=[(kas_y-4,on(kas_y-4)),(kas_y+.015*H,on(kas_y+.015*H)-.3),(.528*H,zc-1.2+1.4*yag),(.565*H,zc-.4+4.1*yag),(.610*H,zc-.4+5.3*yag),(.655*H,zc-.7+3.9*yag),(.700*H,zc-.5+1.4*yag),(zg,zc+ek),(zg+.045*H,on(zg+.045*H)-.2*yag),(boyun_y,on(boyun_y))]
+    else:       # göbek hafif; bel içeri, alt karın yumuşak
+        zu=on(zg-.055*H); K=[(kas_y-4,on(kas_y-4)),(kas_y+.015*H,on(kas_y+.015*H)-.3),(.535*H,zu-1.0+1.8*yag),(.570*H,zu-.7+2.9*yag),(.605*H,zu-.9+2.6*yag),(.640*H,zu-.9+1.3*yag),(zg-.055*H,zu),(zg,on(zg)),(boyun_y,on(boyun_y))]
+    he=egri(Yk,list(Yk),list(pch(Yk,[k[0] for k in K],[k[1] for k in K])),1.6); d=np.interp(y,Yk,he-once,0,0); of=np.interp(y,Yk,once)
+    w=np.clip((p[:,2]-Z)/np.maximum(of-Z,4),0,1)**.8*(1-np.clip(kolW*1.5,0,1))*(1-basW); p[:,2]+=d*w
+    # yan hat: erkekte kaburga dar, bel simidi yumuşak dolgun; kadında bel oturur, kalça yuvarlanır
+    S=P.get('yan') or ([(.50*H,0),(.545*H,.010*yag),(.592*H,.095*yag),(.645*H,.022*yag),(.695*H,-.035*yag),(zg,-.03*yag),(zg+.06*H,0)] if c=='e' else [(.44*H,0),(.495*H,.035+.02*yag),(.545*H,.02),(.600*H,-.030-.01*yag),(.640*H,-.045-.02*yag),(.690*H,-.02-.02*yag),(zg,-.02*yag),(zg+.05*H,0)])
+    sx=egri(y,[k[0] for k in S],[k[1] for k in S],.012*H); gw=(1-np.clip(kolW*1.5,0,1))*(1-basW)
+    # bacak ağırlıklı yerlerde yalnız dış yan genişler
+    p[:,0]+=x0*sx*gw*yum(np.abs(x0),.02*H,.06*H)
+    # dik duruş: baş ve boyun geriye, omuzlar açık
+    ge=P.get('dik',3.2 if c=='e' else 2.6); s=ge*yum(y,.66*H,.90*H); om=ge*float(yum(np.array(.815*H),.66*H,.90*H)); kk=np.clip(kolW,0,1); p[:,2]-=s*(1-kk)+om*kk
+    return p
 def beden(c,A):
     f=M.govde(); bki=A['bki']; T,b=hedefler(c,bki,A.get('ek',{}))
-    kilo=float(np.interp(b,[19,23,30,38],[.35,.65,1.05,1.2] if c=='e' else [.45,.8,1.2,1.35])); kas=float(np.interp(b,[20,26,34],A.get('kas',[.62,.58,.5])))
+    kilo=float(np.interp(b,[19,23,30,38],[.35,.62,.95,1.1] if c=='e' else [.45,.75,1.1,1.3])); kas=float(np.interp(b,[20,26,34],A.get('kas',[.62,.60,.56] if c=='e' else [.55,.5,.46])))
     v=makro(c,kilo,kas,A.get('oran',.6))
     ekler=dict(A.get('hedef',{}))
     for ad,a in M.YUZ.items(): f._ekle(v,f'ek/{ad}.target',a*((.35 if c=='e' else .5) if '-eye-' in ad else 1)*A.get('yuz',1))
     if c=='k':
         for ad,a in M.YUZ_K.items(): f._ekle(v,f'ek/{ad}.target',a*A.get('yuz',1))
+    for ad,a in A.get('yuzek',YUZEK[c]).items(): ekle(v,ad,a)
     if c=='k': ekle(v,'measure-shoulder-dist-decr',A.get('omuz',.6))
     for ad,a in ekler.items(): ekle(v,ad,a)
     v=olcekle(v,c); H=G.BOY[c]
@@ -128,7 +163,7 @@ def beden(c,A):
         fr=max(abs(B[q]['cevre']/T[q]-1) for q in BO)
         if fr<.012: break
         for q in BO: olc[q]=float(np.clip(olc[q]+(T[q]/B[q]['cevre']-1)*(1.0 if q not in('bel','karin','gogus','kalca') else .95),-.25,.9))
-    p=uygula(olc)
+    p=uygula(olc); p=profil(p,c,b,H,yr,kas_y,boyun_y,Z,kolW,basW,boyW,A,x0,y0)
     if A.get('dok'): print({k:round(x,2) for k,x in olc.items()},'hedef',{k:round(x) for k,x in T.items()})
     # baş: boyuna göre büyütme (7,3 baş boyu) ve kiloyla hafif dolgun yüz
     bh=J('head____head') if 'head____head' in sk['joints'] else KM['head'][0]
@@ -138,8 +173,11 @@ def beden(c,A):
     np.add.at(p,ekle_o[0],ekle_o[1]*sc*min(fat,.55))
     # yüzey: gövde ve bacak kas izleri yumuşar; yüz, el, ayak ayrıntısı kalır
     el=K('wrist','finger','metacarpal'); ay=K('foot','toe'); yw=np.clip(1-basW-el-ay-boyW*.5,0,1)
-    cek=np.zeros(len(v)); cek[f.govde_kose]=1
+    gb=t('stomach-navel-in')[0]; gm=p[gb].mean(axis=0); yw=yw*(1-.9*np.exp(-(np.linalg.norm(p-gm,axis=1)/3.2)**2)); cek=np.zeros(len(v)); cek[f.govde_kose]=1
     if A.get('puruz',3): p=taubin(p,yw*cek,A.get('puruz',3))
+    i,d=t('stomach-navel-in'); g=np.unique(i); d=d*sc
+    y_=float(np.clip((b-20)/12,0,1)); np.add.at(p,i,d*A.get('gobek',.55+.35*y_))
+    m=p[g].mean(axis=0); q=p[g]-m; p[g]=m+q*np.array([1+.28*y_,1-.12*y_,1.0])
     return olcekle_y(p,c)
 def olcekle_y(v,cins):
     f=M.govde(); u=v[f.govde_kose,1].max(); return v*(G.BOY[cins]/u)
