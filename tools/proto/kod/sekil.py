@@ -146,7 +146,7 @@ def beden(c,A):
     zc=lambda y:egri(y,[yr['kalca'],yr['karin'],yr['bel'],yr['gogus'],boyun_y],[zm['kalca'],zm['karin'],zm['bel'],zm['gogus'],zm['boyun']],3)
     x0,y0,z0=v[:,0].copy(),v[:,1].copy(),v[:,2].copy(); Z=zc(y0)
     ust=yr['gogus']+.075*H
-    dk=.010*max(0,b-23); bk=(.17 if c=='e' else .13)+.015*max(0,b-21)
+    dk=.010*max(0,b-23); bk=(.17 if c=='e' else .13)+.015*max(0,b-21)+.08*atletik(b)
     def uygula(o):
         p=v.copy()
         a=[]
