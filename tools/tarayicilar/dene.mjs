@@ -64,6 +64,7 @@ async function kos(a) {
         if ((r.right > innerWidth + 2 || r.left < -2) && !kayan(x)) o.push(`dışarıda: ${x.className || x.tagName} "${x.textContent.trim().slice(0, 24)}"`);
         else if (x.matches('.dugme') && x.scrollWidth > x.clientWidth + 2) o.push(`kesik: "${x.textContent.trim().slice(0, 24)}"`);
       }
+      const top = document.querySelector('.mb-top:not(.gizli)')?.getBoundingClientRect(); if (top && top.width > 20 && top.left < 4 && top.top < 4) o.push('Mebran topu sol üst köşede, yersiz');
       return o.slice(0, 5);
     });
     l.forEach(not);

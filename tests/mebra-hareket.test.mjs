@@ -199,6 +199,15 @@ test('başlıktaki top: tepki ve niyetten ifade; ciddi konuda yumuşak, anlaşı
   assert.equal(H.tepkiIfadesi(undefined, { niyet: 'kaloriSor' }), null);
 });
 
+test('açılış turu başlayana dek top görünmez ve köşesinde durur (Safari\'de sol üstte, tarihin üstünde görünüyordu)', async () => {
+  const T = await import('../js/mebraTop.js?ilk-acilis'), once = globalThis.requestAnimationFrame;
+  azalt = false; globalThis.requestAnimationFrame = () => 0; // ilk kareler henüz gelmedi
+  try {
+    T.mebraTopuKur(true, { rota: 'bugun' });
+    assert.equal(T.konumu().s, 0); assert.ok(T.konumu().x > 0 && T.konumu().y > 0, JSON.stringify(T.konumu()));
+  } finally { globalThis.requestAnimationFrame = once; }
+});
+
 test('hareket azaltılmışsa top durağan: hiçbir hareket, tepki ya da olay animasyon başlatmaz', async () => {
   const T = await import('../js/mebraTop.js');
   store.sifirla();
