@@ -6,7 +6,9 @@
 import { SUNUCU as UYELIK } from './uyelikAyar.js';
 import { store } from './store.js';
 const ANAHTAR = null; // bildirim imzasının açık yarısı (base64url, gizli değil): public.ayar.acik
-export const SUNUCU = UYELIK && ANAHTAR ? { adres: UYELIK.adres, anahtar: UYELIK.anahtar, imza: ANAHTAR } : null;
+export let SUNUCU = UYELIK && ANAHTAR ? { adres: UYELIK.adres, anahtar: UYELIK.anahtar, imza: ANAHTAR } : null;
+/** Testler ve deneme sunucusu için */
+export const pushSunucusu = (s) => { SUNUCU = s; son = ''; };
 export const PLAN_DEPO = 'kiloa-plan', PLAN_YOL = './_kiloa-plan'; // sw.js ile aynı
 const kurulu = () => navigator.standalone === true || !!globalThis.matchMedia?.('(display-mode: standalone)').matches;
 /** Bu tarayıcıda kapalıyken bildirim gelebilir mi (izin verilmiş olması gerekmez). iPhone'da yalnız ana ekrandaki uygulamada */

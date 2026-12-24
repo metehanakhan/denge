@@ -68,7 +68,7 @@ test('web hatırlatması: yalnız açan kişide, en erken saat; geç kalan göst
   assert.ok(!W.istedi({ profil: { kurulum: true } })); assert.ok(W.istedi({ profil: { kurulum: true }, hatirlatma: {} })); assert.ok(W.istedi({ profil: { kurulum: true }, plan: { hatirlatma: { x: true } } }));
   assert.ok(W.GEC <= 5 * 60000);
 });
-test('sunuculu bildirim kapalı; açılsa bile sunucuya yalnız adres ve saat gider', () => {
+test('sunuculu bildirim ayar boşken kapalı; açıkken sunucuya yalnız adres ve saat gider', () => {
   assert.equal(P.SUNUCU, null); assert.equal(P.pushVar(), false);
   const plan = [{ zaman: new Date(1_800_000_030_000), baslik: 'Tartı zamanı', metin: 'gizli', rota: 'bugun' }, { zaman: new Date(1_800_000_031_000), baslik: 'x', metin: 'y', rota: 'z' }];
   const g = P.gonderilecek('https://web.push.apple.com/x', plan);
