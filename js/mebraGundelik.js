@@ -111,6 +111,9 @@ const YEDIM = /(^| )(yedim|ictim|yaz|ekle|kaydet|sil|goster|ac|oner|tarif|kalori
 const YAS = /(^| )(olum yil ?donumu|vefat etti|vefatinin|topraga verdik|cenazesi vardi|cenazesindeydi[a-z]*|mezarina git[a-z]*|kabrine git[a-z]*)( |$)/;
 export const DEGERSIZ = /(^| )(kendimi( [a-z]+){0,2} (ise yaramaz|degersiz|yetersiz|basarisiz|aptal|gereksiz)|(ise yaramaz|degersiz|yetersiz)( biri)?(yim| hissediyo[a-z]*|im gibi))/;
 export const gunSoru = (n) => SORU.test(n);
+// Beslenme ve sağlık sözü: sohbet açık değilken buraya girmez, açıkken de öbür katman biraz bile tanıyorsa ona bırakılır
+const BESLENME = /(^| )(gobek|kilom|kilo |tartid|sistim|siskin|reflu|gastrit|laktoz|gluten|kolesterol|tansiyon|insulin|diyabet|kemik erim|ilac|hap |diyet|kalori|protein|vitamin|lif |su ic|ac kal|son kullanma|kuflu|kuflen|bozulmus|cig )|(yemis|icmis) bulun|(cocuk|bebek)[a-z]* .*(yiyebil|yer mi|icebil|yedi mi|icicek|icecek)|(siir|odev|mektup|dilekce|kod|kompozisyon) (yaz|yap)/;
+const YANIT = /^(peki|onu |bunu |sunu |obur|oteki|digeri|ama |hayir|evet|benim |bende )/;
 const CIDDI = /112|hekim|güvende|tehlike/;
 /** n sadeleşmiş metin. X: { b, sec, saka, ust, uyg, komut, kuskulu, kayit }. Dönüş: cevap ya da null (sohbet değil) */
 export function gundelikCevabi(metin, n, X) {
@@ -123,8 +126,11 @@ export function gundelikCevabi(metin, n, X) {
   if (!sicak && kisa && !(g && g.yas <= 2) && (X.b?.dn || X.b?.soru || X.b?.kart || X.b?.komutBek || kel > 3) && !['konuya-donus', 'beni-dinle', 'sasirma', 'gulme'].includes(k0.id)) return null; // "evet", "tamam": sohbet açık değilse önceki cevabın sahibi bakar
   if (!sicak && kisa && k0.id === 'konuya-donus' && !g) return null;
   // Başka katmanın işi: komut, kendi verisi, ekran, bilgi
-  const esik = Math.max(sicak ? 0.4 : 0.62, X.uyg > 0.6 ? Math.min(0.97, X.uyg * (X.uygSoz || SORU.test(n) ? 1 : sicak ? 0.4 : 0.8)) : 0, X.komut ? (sicak ? 0.8 : 0.9) : 0, X.bilgi > 0.6 ? (sicak ? (SORU.test(n) ? 0.7 : 0.5) : 0.85) : 0);
+  const esik = Math.max(sicak ? 0.4 : 0.62, X.uyg > 0.6 ? Math.min(0.97, X.uyg * (X.uygSoz || SORU.test(n) ? 1 : sicak ? 0.4 : 0.95)) : 0, X.komut ? (sicak ? 0.8 : 0.9) : 0, X.bilgi > 0.6 ? (sicak ? (SORU.test(n) ? 0.7 : 0.5) : 0.85) : 0);
   if (X.islev && a.l[0].p !== 0.9) return null; // bilmece, fıkra, plan gibi işler kendi katmanında
+  if (!sicak && kel === 1 && (k0.grup === 'yemek' || p0 < 0.5)) return null; // tek başına "kahve", "et": ne istediği sorulur
+  if (BESLENME.test(`${n} `) && a.l[0].p !== 0.9 && (!sicak || X.bilgi > 0.3)) return null;
+  if (!sicak && (X.b?.dn || X.b?.kn || X.b?.soru) && a.l[0].p !== 0.9 && !(k0.id === 'ya-iste' && p0 > 0.9) && (kel <= 2 || YANIT.test(n) || a.soh < 0.9)) return null; // danışma sürüyor: kısa ve bağlı söz onun cevabıdır
   if (a.soh < esik && a.l[0].p !== 0.9) {
     // Sohbet sürerken gelen, soru da komut da olmayan söz: öbür katmanlar da emin değilse konu sürer
     if (!(sicak && !SORU.test(n) && a.soh > 0.12 && !X.komut && X.bilgi < 0.5 && !X.uygSoz && !/\d/.test(n) && !YEDIM.test(n) && a.guv.t < 0.1)) return null;

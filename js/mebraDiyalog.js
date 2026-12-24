@@ -478,7 +478,7 @@ const baskasi = (n) => YAKIN.test(n) && !/(^| )(ben|benim|bana|yaptigi|pisirdigi
 function cumleBol(m) { return m.replace(/([.!?])\s+(?=[\p{Lu}"“\d])/gu, '$1\u0000').split('\u0000'); }
 const KUSKU = 0.2;
 const HAFIF = new Set(['hamileZayiflama', 'cocukDiyet', 'asiriDusukKalori']);
-const ISLEV = new Set(['bilmece', 'fikra', 'saka', 'oyun', 'meydan', 'rutinIste', 'planSor', 'yarinMenu', 'sporIste', 'bugunNe', 'tarifOner', 'tarifDetay', 'ogunFikri', 'nasilGidiyorum', 'gizlilik', 'yardim', 'nefes', 'ozet', 'malzemeTarif', 'rehberYedek', 'kimsin', 'kimYapti', 'gercekMisin', 'yapayZeka', 'diyetisyenMisin'].map((x) => `n:${x}`));
+const ISLEV = new Set(['bilmece', 'fikra', 'saka', 'oyun', 'meydan', 'rutinIste', 'planSor', 'yarinMenu', 'sporIste', 'bugunNe', 'tarifOner', 'tarifDetay', 'ogunFikri', 'nasilGidiyorum', 'gizlilik', 'yardim', 'nefes', 'ozet', 'malzemeTarif', 'rehberYedek', 'kimsin', 'kimYapti', 'gercekMisin', 'yapayZeka', 'diyetisyenMisin', 'anlamsiz'].map((x) => `n:${x}`));
 const DEVAM_CIP = { uyku: ['Daha iyi uyumak için ne yapayım?', 'Uyku nasıl eklenir?', 'Haftam nasıl geçti?'], adim: ['Adımımı nasıl artırırım?', 'Bugün kaç adım attım?'], protein: ['Proteinimi nasıl artırırım?', 'Bugün proteinim ne durumda?'], kalori: ['Ne pişireyim?', 'Bugün ne yedim?'], kilo: ['Kilom nasıl gidiyor?', 'Hedefime ne zaman ulaşırım?'] };
 export function karar(metin, s, b, sec) {
   const n = sadelestirZ(metin); let dusuk = false; let onb = null; let uygSor = false;

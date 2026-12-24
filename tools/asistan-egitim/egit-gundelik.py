@@ -7,7 +7,7 @@ import numpy as np,torch,torch.nn as nn,torch.nn.functional as F
 from multiprocessing import Pool
 import egit; torch.set_num_threads(int(os.environ.get("IPLIK","4")))
 from egit import norm,oku,yig,isle,oz,KOK
-KOVA,D,NG=int(os.environ.get('KOVAU','8192')),int(os.environ.get('BOYUTU','64')),(3,4,5)
+KOVA,D,NG=int(os.environ.get('KOVAU','12288')),int(os.environ.get('BOYUTU','64')),(3,4,5)
 # Eski modelin sohbet sınıfları: burada karşılığı olduğu için "sohbet değil" örneği sayılmaz
 SOHBET={'n:'+x for x in 'nasilsin iltifat iyiyim neYapiyorsun tesekkur veda hakaret sevgi sikildim moral yorgun acim tatliCekti hava selam uyuyamiyorum canimSikkin kacYasinda sevdigiYemek gulme zorGun masumDeyim kucukBasari birSeySoyle anlamsiz kapsamDisi zararsizBelirti masumYeme elestiri yanlisAnlama incindim sorSor kararsiz'.split()}
 def veri(tut):
@@ -25,7 +25,7 @@ def veri(tut):
     U=[norm(q) for x in oku(KOK+'uygulama-soz/ek.jsonl') for q in x['q']]; r.shuffle(U)
     O=[norm(q) for x in (oku(KOK+'gundelik/olumsuz.jsonl') if os.path.exists(KOK+'gundelik/olumsuz.jsonl') else []) for q in x['q']]
     if tut: T+=[(q,'x') for q in B[-500:]+U[-300:]]; B,U=B[:-500],U[:-300]
-    X=[q for q in A+B[:int(os.environ.get('DIGER','14000'))]+U[:7000]+O*2 if q and q not in say]
+    X=[q for q in A+B[:int(os.environ.get('DIGER','14000'))]+U+O*2 if q and q not in say]
     return P+[(q,'x') for q in X],T
 if __name__=='__main__':
     tam='--tam' in sys.argv; t0=time.time(); P,T=veri(not tam); E=['x']+sorted({e for _,e in P if e!='x'}); ix={e:i for i,e in enumerate(E)}; print(len(P),len(T),len(E))
