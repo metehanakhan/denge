@@ -89,7 +89,7 @@ def profil(p,c,b,H,yr,kas_y,boyun_y,Z,kolW,basW,boyW,A,x0,y0):
     Yk=np.arange(kas_y-6,boyun_y+2,1.0); once=on_hat(p,gv,Yk); on=lambda q:float(np.interp(q,Yk,once))
     zc=on(zg)  # göğüs kemiği hizası
     if c=='e':  # göğüs düz ve yayvan; altından göbeğe tek yumuşak yay; tepe göbek hizasında, kemere kadar içeri döner
-        ek=P.get('gogus',-.6*yag); K=[(kas_y-4,on(kas_y-4)),(kas_y+.015*H,on(kas_y+.015*H)-.3),(.528*H,zc-1.2+1.4*yag),(.565*H,zc-.4+4.1*yag),(.610*H,zc-.4+5.3*yag),(.655*H,zc-.7+3.9*yag),(.700*H,zc-.5+1.4*yag),(zg,zc+ek),(zg+.045*H,on(zg+.045*H)-.2*yag),(boyun_y,on(boyun_y))]
+        ek=P.get('gogus',-.6*yag); K=[(kas_y-4,on(kas_y-4)),(kas_y+.015*H,on(kas_y+.015*H)-.3),(.528*H,zc-1.2+1.4*yag),(.565*H,zc-.4+3.3*yag),(.607*H,zc-.4+4.4*yag),(.650*H,zc-.7+3.0*yag),(.697*H,zc-.6+.8*yag),(zg,zc+ek),(zg+.045*H,on(zg+.045*H)-.2*yag),(boyun_y,on(boyun_y))]
     else:       # göbek hafif; bel içeri, alt karın yumuşak
         zu=on(zg-.055*H); K=[(kas_y-4,on(kas_y-4)),(kas_y+.015*H,on(kas_y+.015*H)-.3),(.535*H,zu-1.0+1.8*yag),(.570*H,zu-.7+2.9*yag),(.605*H,zu-.9+2.6*yag),(.640*H,zu-.9+1.3*yag),(zg-.055*H,zu),(zg,on(zg)),(boyun_y,on(boyun_y))]
     he=egri(Yk,list(Yk),list(pch(Yk,[k[0] for k in K],[k[1] for k in K])),1.6); d=np.interp(y,Yk,he-once,0,0); of=np.interp(y,Yk,once)
