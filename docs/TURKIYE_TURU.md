@@ -2,6 +2,7 @@
 
 ## Akış
 - İlk açılış: tanıtım (`js/turkiyeTanitim.js`, dört ekran, bir kez; kaldığı ekran `s.turTanitim`, 4: görüldü), sonra başlangıç ili (`js/turkiyeSecim.js`).
+  Kartlar il hikâyesi gibi gezilir: sağa dokun ileri, soldaki üçte bire dokun geri, parmakla kaydır; üstte çubuklar, kendiliğinden ilerlemez. Düğme yalnız son karttadır; ekran okuyucu ve klavye için gizli önceki/sonraki düğmeleri vardır. Dener: `tests/turkiye-tanitim-kaydirma-tarayici.test.mjs`.
 - Kayıt ve hesap: `js/turkiyeTur.js` (`s.turkiye`, sürüm 2). Her günün km'si sayıldığı gün yazılır. 1.20.3'ün tur kaydı taşınmaz, yalnız tur sıfırlanır; öteki veriler aynen kalır.
 - Harita ve gezgin: `js/turkiyeHarita.js`, `js/turkiyeGezinti.js`, `js/turkiyeGezgin.js` (kadına kadın, ötekilere erkek).
 - Günün sözü ve varışa az kala davet: `js/turkiyeSoz.js`, `js/turkiyeDavet.js`. Adım sayılı görev cümlesi yazılmaz.
