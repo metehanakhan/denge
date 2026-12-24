@@ -205,6 +205,17 @@ function dagilim(satirlar, sistem, eminAl) {
 }
 // "Markaların çoğunda" sözü Türkiye'de en çok giyilen markalardan çıkar: bunlar satırında görünür ama genel bedeni kaydırmaz
 // (yurt dışı kalıpları bir harf büyük; docs/beden/DOGRULUK.md ölçümü bu markalar olmadan yapıldı).
+// Mebran ve ekranlar için: beden bilinen bütün markalar, en çok giyilenler önce (saf). cinsiyet 'k' | 'e' verilirse yalnız onlar.
+// Döner: [{ marka, turler: { k: ['ust', 'elbise'], e: [...] } }]
+export function markaKapsami(cinsiyet = null, tablolar = TABLOLAR) {
+  const m = new Map();
+  for (const t of tablolar) {
+    if (t.standart || (cinsiyet && t.cins !== cinsiyet)) continue;
+    if (!m.has(t.marka)) m.set(t.marka, { marka: t.marka, turler: {} });
+    const x = m.get(t.marka).turler; (x[t.cins] ??= []).includes(t.tur) || x[t.cins].push(t.tur);
+  }
+  return [...m.values()].sort((a, b) => markaSirasi(a.marka) - markaSirasi(b.marka));
+}
 export const GENELE_KATILMAZ = new Set(['İpekyol', 'Lacoste', 'Calvin Klein', 'Pierre Cardin', 'Cacharel', 'Under Armour', 'New Balance', 'Hummel', 'Lee', 'Wrangler', 'GAP', 'Marks & Spencer', 'The North Face', 'Guess']);
 // secenek: { kalip, kumas, sapma: (tablo) => cm, yas }. Döner: { beden, numara, ikinci, olasilik, derece, dagilim, satirlar, sistem, yaklasik }
 export function genelBeden(tablolar, tur, cins, vucut, secenek = {}) {
