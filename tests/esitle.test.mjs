@@ -64,3 +64,10 @@ test('ağ kesilirse kayıt olduğu gibi kalır', async () => {
   assert.equal(sabit(kayitlara(t.durum())), once);
   assert.equal(BOS().son, 0);
 });
+test('dinî inancı belli edebilecek kayıtlar (oruç, Ramazan) hesaba gitmez, telefondaki silinmez', async () => {
+  const cagir = sahteSunucu(), giden = [], izle = (g) => { giden.push(JSON.stringify(g)); return cagir(g); }, a = telefon(izle), b = telefon(izle);
+  a.yaz((s) => { s.oruc = { plan: 16, gecmis: [{ t: '2026-12-01' }] }; s.profil.ramazan = { acik: true, sehir: 'Muş' }; }); await a.esitle();
+  assert.ok(!/ramazan|oruc|Muş/.test(giden.join()));
+  await b.esitle(); b.yaz((s) => { s.profil.kilo = 77; }); await b.esitle(); await a.esitle();
+  assert.equal(a.durum().profil.kilo, 77); assert.deepEqual(a.durum().profil.ramazan, { acik: true, sehir: 'Muş' }); assert.equal(a.durum().oruc.gecmis.length, 1); assert.equal(b.durum().profil.ramazan, undefined);
+});

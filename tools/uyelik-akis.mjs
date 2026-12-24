@@ -69,7 +69,7 @@ async function telefonAc(X, ad) {
   const yanit = (id, s, govde, tur = 'application/json', bas = []) => t.cdp('Fetch.fulfillRequest', { requestId: id, responseCode: s, responseHeaders: [{ name: 'content-type', value: tur }, { name: 'cache-control', value: 'no-store' }, ...bas], body: Buffer.from(govde).toString('base64') }).catch(() => {});
   t.olaylarDinle('Fetch.requestPaused', async ({ requestId, request }) => {
     const u = new URL(request.url);
-    if (u.pathname.endsWith('/js/uyelikAyar.js')) { const m = await readFile(join(KOK, 'js', 'uyelikAyar.js'), 'utf8'); return yanit(requestId, 200, m.replace('SUNUCU = null', "SUNUCU = { adres: location.origin + '/__sb', anahtar: 'deneme', google: 'deneme-istemci' }").replace(/{ ad: null, eposta: [^}]*}/, "{ ad: 'Örnek Kişi', eposta: 'iletisim@ornek.com' }"), 'text/javascript'); }
+    if (u.pathname.endsWith('/js/uyelikAyar.js')) { const m = await readFile(join(KOK, 'js', 'uyelikAyar.js'), 'utf8'); return yanit(requestId, 200, m.replace('SUNUCU = null', "SUNUCU = { adres: location.origin + '/__sb', anahtar: 'deneme', google: 'deneme-istemci' }"), 'text/javascript'); }
     if (u.host === 'accounts.google.com') {
       const q = u.searchParams; assert.equal(q.get('response_type'), 'id_token'); assert.match(q.get('nonce'), /^[0-9a-f]{64}$/);
       const son = X.google ? `id_token=${Buffer.from(`${X.google.eposta}|${X.google.ad}`).toString('base64url')}` : 'error=access_denied';
@@ -90,6 +90,7 @@ async function telefonAc(X, ad) {
   T.yazi = () => t.js("return (document.querySelector('.sayfa-arka:last-of-type .sayfa') || document.querySelector('.uy-kat') || document.querySelector('#icerik')).innerText.replace(/\\s+/g, ' ')");
   T.var = async (soz, ms = 9000) => { let y = ''; for (let i = 0; i < ms / 60; i++) { y = await T.yazi().catch(() => ''); if (soz instanceof RegExp ? soz.test(y) : y.includes(soz)) return y; await bekle(60); } throw new Error(`${ad}: "${soz}" görünmedi; ekranda: ${y.slice(0, 400)}`); };
   T.bas = async (sec) => { await T.bekle(sec); await t.js(`const l = [...document.querySelectorAll(${JSON.stringify(sec)})].filter((x) => x.getClientRects().length); const e = l.at(-1); if (!e) throw new Error('görünmüyor: ${sec.replace(/'/g, '')}'); if (e.disabled) throw new Error('kapalı: ${sec.replace(/'/g, '')}'); e.click();`); await bekle(60); };
+  T.riza = async () => { await T.bekle('.uy-onay'); await t.js(`const l = [...document.querySelectorAll('[data-uy-riza]')]; if (l.length !== 2) throw new Error('kutu sayısı'); l[0].click(); if (!document.querySelector('[data-uy="onayla"]').disabled && !('kaydir' in document.querySelector('[data-uy="onayla"]').dataset)) throw new Error('tek kutuyla açıldı'); l[1].click();`); };
   T.uy = (x) => T.bas(`[data-uy="${x}"]`);
   T.yaz = async (sec, v) => { await T.bekle(sec); await t.js(`const e = [...document.querySelectorAll(${JSON.stringify(sec)})].at(-1); e.focus(); e.value = ${JSON.stringify(v)}; e.dispatchEvent(new Event('input', { bubbles: true }));`); };
   T.cek = async (dosya) => {
@@ -116,8 +117,8 @@ const senaryo = {
     await T.uy('google'); await T.bekle('.uy-onay'); await T.cek('02-onay');
     assert.equal(await T.js('return location.hash'), '#/bugun'); assert.ok(!(await T.js('return JSON.stringify(history.state) + location.href')).includes('id_token'));
     assert.equal(await T.js(`const d = document.querySelector('[data-uy="onayla"]'); return d.disabled || 'kaydir' in d.dataset`), true, 'kutu boşken onaylanmaz'); assert.equal(await T.js(`return document.querySelector('[data-uy-riza]').checked`), false);
-    await T.uy('aydinlatma'); await T.var('Bilgilerin nerede, kimde?'); await T.var('Örnek Kişi'); await T.cek('03-aydinlatma'); await T.bas('.sayfa-kapat'); await bekle(350);
-    await T.bas('[data-uy-riza]'); await T.uy('onayla'); await T.var('Kaydın tamam'); await T.cek('04-hazir');
+    await T.uy('aydinlatma'); await T.var('Bilgilerin nerede, kimde?'); await T.var('resmikiloa@gmail.com'); await T.cek('03-aydinlatma'); await T.bas('.sayfa-kapat'); await bekle(350);
+    await T.riza(); await T.uy('onayla'); await T.var('Kaydın tamam'); await T.cek('04-hazir');
     assert.equal((await hesapKaydi(X, 'deniz@ornek.com')).say, 0, 'kurulum bitmeden varsayılanlar gitmez');
     await T.uy('basla'); await T.bekle('#k-ad'); assert.equal(await T.js("return document.querySelector('#k-ad').value"), 'Deniz'); assert.ok(!(await T.js("return document.querySelector('.uy-kat')")));
     await T.kur(82.5); await eslesene(async () => (await hesapKaydi(X, 'deniz@ornek.com')).gun === 3, 'kurulumdan sonra kayıt gitmedi');
@@ -139,7 +140,7 @@ const senaryo = {
     await T.bekle('.uy-onay'); await T.uy('telefonda'); await T.var('yalnız bu telefonda duracak'); await T.uy('basla'); await T.bekle('#k-ad');
     await T.kur(70); await bekle(4600); assert.equal((await hesapKaydi(X, 'ece@ornek.com')).say, 0, 'onay yokken hiçbir şey gitmez');
     assert.ok(!X.istekler.some((x) => /rpc/.test(x.yol) && JSON.stringify(x.g).includes('limon'))); assert.ok(!(await T.js('return JSON.stringify({ ...localStorage })')).includes('limon'), 'şifre telefonda durmaz');
-    await T.ac('/#/daha'); await T.var('Kayıtların yalnız bu telefonda'); await T.bas('.uy-serit'); await T.bas('[data-uy-sakla]'); await T.bekle('.uy-onay .k-geri'); await T.bas('[data-uy-riza]'); await T.uy('onayla'); await eslesene(async () => (await hesapKaydi(X, 'ece@ornek.com')).gun === 3, 'Hesabım anahtarıyla gitmedi');
+    await T.ac('/#/daha'); await T.var('Kayıtların yalnız bu telefonda'); await T.bas('.uy-serit'); await T.bas('[data-uy-sakla]'); await T.bekle('.uy-onay .k-geri'); await T.riza(); await T.uy('onayla'); await eslesene(async () => (await hesapKaydi(X, 'ece@ornek.com')).gun === 3, 'Hesabım anahtarıyla gitmedi');
     // Kapatınca sunucudaki kopya silinir, telefondaki kalır
     await bekle(400); await T.bas('.uy-serit'); await T.bas('[data-uy-sakla]'); await T.bas('[data-onay="1"]'); await eslesene(async () => (await hesapKaydi(X, 'ece@ornek.com')).say === 0, 'kopya silinmedi'); assert.equal(await T.durum('s.tarti.length'), 3);
     // Sonraki girişte kod yok; yanlış şifre yerinde söylenir
@@ -156,13 +157,13 @@ const senaryo = {
     const U = await ac('telefon3'); await U.ac(`/?b=2#sifre=${anahtar}`); await U.yaz('[data-uy-sifre]', 'ucuncu sifre'); await U.uy('sifre-yaz'); await U.var('Bu bağlantı kullanılmış'); await U.cek('25-baglanti-bitti');
   },
   async 'kayitli-adres'(X, ac) {
-    const T = await ac('telefon1'); await T.uy('google'); await T.bekle('.uy-onay'); await T.bas('[data-uy-riza]'); await T.uy('onayla'); await T.uy('basla'); await T.kur(77.7); await eslesene(async () => (await hesapKaydi(X, 'deniz@ornek.com')).gun === 3, 'gitmedi');
+    const T = await ac('telefon1'); await T.uy('google'); await T.bekle('.uy-onay'); await T.riza(); await T.uy('onayla'); await T.uy('basla'); await T.kur(77.7); await eslesene(async () => (await hesapKaydi(X, 'deniz@ornek.com')).gun === 3, 'gitmedi');
     await X.db.query(`update public.uye set kayit = now() - interval '9 days'`);
     const I = await ac('telefon2'); await I.uy('eposta'); await I.yaz('[data-uy-adres]', 'deniz@ornek.com'); await I.yaz('[data-uy-sifre]', 'sakin limon 42'); await I.uy('kaydol'); await I.var('Kodu yaz'); await I.yaz('[data-uy-kod]', X.posta.at(-1).kod); await I.var('Seni tanıyoruz'); await I.cek('30-kayitli');
     assert.equal((await X.db.query('select * from auth.users')).rows.length, 1, 'ikinci hesap açılmaz'); assert.equal(await I.durum('s.tarti.length'), 3);
   },
   async 'hesapsizdan'(X, ac) {
-    const T = await ac('telefon1'); await T.uy('hesapsiz'); await T.bekle('#k-ad'); await T.kur(90, 5); await T.ac('/#/daha'); await T.var('Hesap aç, kaybolmasınlar'); await T.bas('.uy-serit'); await T.var('5 günlük kaydın'); await T.cek('40-hesap-ac'); await T.uy('google'); await T.bekle('.uy-onay'); await T.bas('[data-uy-riza]'); await T.uy('onayla'); await T.var('Kayıtların hesabında'); await T.cek('41-eklendi'); assert.equal((await hesapKaydi(X, 'deniz@ornek.com')).gun, 5);
+    const T = await ac('telefon1'); await T.uy('hesapsiz'); await T.bekle('#k-ad'); await T.kur(90, 5); await T.ac('/#/daha'); await T.var('Hesap aç, kaybolmasınlar'); await T.bas('.uy-serit'); await T.var('5 günlük kaydın'); await T.cek('40-hesap-ac'); await T.uy('google'); await T.bekle('.uy-onay'); await T.riza(); await T.uy('onayla'); await T.var('Kayıtların hesabında'); await T.cek('41-eklendi'); assert.equal((await hesapKaydi(X, 'deniz@ornek.com')).gun, 5);
     // İkinci telefonda da hesapsız kayıt var: sorulur, "benim" deyince birleşir
     await X.db.query(`update public.uye set kayit = now() - interval '9 days'`);
     const I = await ac('telefon2'); await I.kur(88, 2, 'Baska'); await I.js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { s.gunler['2026-11-01'] = { su: 900 }; });`); await bekle(300); await I.ac('/#/daha'); await I.bas('.uy-serit'); await I.uy('google'); await I.var('Bu telefondaki kayıtlar senin mi?'); await I.cek('42-sahipsiz'); await I.uy('benim'); await I.var('Kayıtların birleşti'); await I.cek('43-birlesti'); assert.equal(await I.durum("Object.keys(s.gunler).filter((g) => g < '2026-12-21').length"), 6);
@@ -171,14 +172,14 @@ const senaryo = {
     await U.ac('/#/daha'); await U.bas('.uy-serit'); await U.uy('cik'); await U.var('Çık ve bu telefondan kaldır'); await U.cek('44-cikis'); await U.uy('cik-kal'); await bekle(1200); await U.bekle('#icerik'); await eslesene(async () => JSON.stringify(await U.durum('s.tarti').catch(() => '')).includes('123.4'), 'hesapsız kayıt geri gelmedi');
   },
   async 'baskasinin'(X, ac) {
-    const T = await ac('telefon1'); await T.uy('google'); await T.bekle('.uy-onay'); await T.bas('[data-uy-riza]'); await T.uy('onayla'); await T.uy('basla'); await T.kur(111.1); await eslesene(async () => (await hesapKaydi(X, 'deniz@ornek.com')).gun === 3, 'gitmedi');
+    const T = await ac('telefon1'); await T.uy('google'); await T.bekle('.uy-onay'); await T.riza(); await T.uy('onayla'); await T.uy('basla'); await T.kur(111.1); await eslesene(async () => (await hesapKaydi(X, 'deniz@ornek.com')).gun === 3, 'gitmedi');
     await T.ac('/#/daha'); await T.bas('.uy-serit'); await T.uy('cik'); await T.var('Çık ve bu telefondan kaldır'); await T.uy('cik-kal'); await bekle(900); assert.equal(await T.durum('s.tarti.length'), 3, 'çıkınca kayıt telefonda kalır');
-    X.google = { eposta: 'ayse@ornek.com', ad: 'Ayşe Kaya' }; await T.ac('/#/daha'); await T.bas('.uy-serit'); await T.uy('google'); await T.var('başka bir hesabın kayıtları var'); await T.cek('50-baskasinin'); assert.ok(!JSON.stringify(await T.durum('s')).includes('111.1')); await T.uy('basla'); await T.bekle('.uy-onay'); await T.bas('[data-uy-riza]'); await T.uy('onayla'); await T.var('Kaydın tamam'); await T.uy('basla'); await T.kur(66.6, 2, 'Ayse');
+    X.google = { eposta: 'ayse@ornek.com', ad: 'Ayşe Kaya' }; await T.ac('/#/daha'); await T.bas('.uy-serit'); await T.uy('google'); await T.var('başka bir hesabın kayıtları var'); await T.cek('50-baskasinin'); assert.ok(!JSON.stringify(await T.durum('s')).includes('111.1')); await T.uy('basla'); await T.bekle('.uy-onay'); await T.riza(); await T.uy('onayla'); await T.var('Kaydın tamam'); await T.uy('basla'); await T.kur(66.6, 2, 'Ayse');
     await eslesene(async () => (await hesapKaydi(X, 'ayse@ornek.com')).gun === 2, 'ayşe gitmedi'); assert.ok(!(await hesapKaydi(X, 'ayse@ornek.com')).yazi.includes('111.1')); assert.ok(!(await hesapKaydi(X, 'deniz@ornek.com')).yazi.includes('66.6'));
     await T.ac('/#/daha'); await T.bas('.uy-serit'); await T.uy('cik'); await T.uy('cik-kal'); await bekle(900); X.google = { eposta: 'deniz@ornek.com', ad: 'Deniz Yılmaz' }; await T.ac('/#/daha'); await T.bas('.uy-serit'); await T.uy('google'); await eslesene(async () => JSON.stringify(await T.durum('s.tarti').catch(() => '')).includes('111.1'), 'sahibi girince gelmedi'); assert.ok(!JSON.stringify(await T.durum('s')).includes('66.6'));
   },
   async 'silme-kaldirma'(X, ac) {
-    const T = await ac('telefon1'); await T.uy('google'); await T.bekle('.uy-onay'); await T.bas('[data-uy-riza]'); await T.uy('onayla'); await T.uy('basla'); await T.kur(95); await eslesene(async () => (await hesapKaydi(X, 'deniz@ornek.com')).gun === 3, 'gitmedi');
+    const T = await ac('telefon1'); await T.uy('google'); await T.bekle('.uy-onay'); await T.riza(); await T.uy('onayla'); await T.uy('basla'); await T.kur(95); await eslesene(async () => (await hesapKaydi(X, 'deniz@ornek.com')).gun === 3, 'gitmedi');
     await T.ac('/#/daha'); await T.bas('.uy-serit'); await T.uy('cik'); await T.var('Çık ve bu telefondan kaldır'); await T.uy('cik-kaldir'); await T.bekle('.uy-ilk'); assert.equal((await hesapKaydi(X, 'deniz@ornek.com')).gun, 3); assert.ok(!(await T.js('return JSON.stringify({ ...localStorage })')).includes('Çorba'), 'telefonda kayıt kalmaz');
     await T.uy('google'); await T.var('Tekrar hoş geldin'); assert.equal(await T.durum('s.tarti.length'), 3); await T.uy('basla');
     // "Tüm verileri sil": telefondakiler gider, hesaptakiler durur, kendiliğinden geri gelmez
@@ -188,7 +189,7 @@ const senaryo = {
     await T.ac('/#/daha'); await T.bas('.uy-serit'); await T.uy('sil'); await T.var('en geç 7 gün'); await T.cek('60-sil'); await T.uy('sil-kesin'); await T.var('Hesabın silindi'); await T.cek('61-silindi'); for (const tb of ['auth.users', 'public.uye', 'public.kayit', 'public.onay']) assert.equal((await X.db.query(`select * from ${tb}`)).rows.length, 0, tb); assert.equal(await T.durum('s.tarti.length'), 3); await T.uy('basla'); await T.var('Hesap aç, kaybolmasınlar');
   },
   async 'yonetici'(X, ac) {
-    const T = await ac('telefon1'); await T.uy('google'); await T.bekle('.uy-onay'); await T.bas('[data-uy-riza]'); await T.uy('onayla'); await T.uy('basla'); await T.kur(82.5); await eslesene(async () => (await hesapKaydi(X, 'deniz@ornek.com')).gun === 3, 'gitmedi');
+    const T = await ac('telefon1'); await T.uy('google'); await T.bekle('.uy-onay'); await T.riza(); await T.uy('onayla'); await T.uy('basla'); await T.kur(82.5); await eslesene(async () => (await hesapKaydi(X, 'deniz@ornek.com')).gun === 3, 'gitmedi');
     await T.ac('/?y=1#/daha'); await T.bas('.uy-serit'); await T.var('Hesabımda sakla'); assert.ok(!(await T.yazi()).includes('Yönetici'), 'yetkisiz üye düğmeyi görmez'); await T.js(`const m = await import('/js/uyelik.js'); let k = ''; try { await m.yoneticiOzet(); } catch (e) { k = e.kod; } if (k !== 'yetki-yok') throw new Error('sunucu geçirdi: ' + k);`);
     await X.db.exec(`insert into public.yonetici select uid from public.uye; insert into auth.users (email, email_confirmed_at, last_sign_in_at) select 'kisi' || i || '@ornek.com', now(), now() from generate_series(1, 60) i; update public.uye set ad = case when no % 7 = 0 then null else 'Kişi ' || no end, cinsiyet = case when no % 7 = 0 then null when no % 2 = 0 then 'k' else 'e' end, kayit = now() - no * interval '9 hours', son = now() - no * interval '15 hours' where no > 1`);
     await T.ac('/?y=2#/daha'); await T.bas('.uy-serit'); await T.uy('yonetici'); await T.bekle('.uy-uye'); assert.equal(await T.js("return document.querySelectorAll('.uy-uye').length"), 25); const y = await T.var('61'); assert.ok(!/82,5/.test(y)); await T.cek('80-yonetici');
@@ -198,7 +199,7 @@ const senaryo = {
     await T.uy('temizle'); await T.bas('[data-uy-sekme="gecmis"]'); await T.var('Kim ne zaman geldi'); await T.cek('83-gecmis'); await T.js('history.back()'); await bekle(300); assert.equal(await T.js("return !!document.querySelector('.uy-kat')"), false, 'geri tuşu kapatır');
   },
   async 'internetsiz'(X, ac) {
-    const T = await ac('telefon1'); await T.uy('google'); await T.bekle('.uy-onay'); await T.bas('[data-uy-riza]'); X.kapali = true; await T.uy('onayla'); await T.var('İnternete ulaşılamadı'); await T.cek('70-onay-ag'); X.kapali = false; await T.uy('onayla'); await T.var('Kaydın tamam'); await T.uy('basla'); await T.kur(84);
+    const T = await ac('telefon1'); await T.uy('google'); await T.bekle('.uy-onay'); await T.riza(); X.kapali = true; await T.uy('onayla'); await T.var('İnternete ulaşılamadı'); await T.cek('70-onay-ag'); X.kapali = false; await T.uy('onayla'); await T.var('Kaydın tamam'); await T.uy('basla'); await T.kur(84);
     await eslesene(async () => (await hesapKaydi(X, 'deniz@ornek.com')).gun === 3, 'gitmedi');
     X.kapali = true; await T.js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { s.gunler['2026-12-01'] = { su: 750 }; });`); await bekle(4600); await T.ac('/#/daha'); await T.var('Gönderilmeyi bekliyor').catch(() => {}); assert.equal(await T.durum("s.gunler['2026-12-01'].su"), 750); await T.bas('.uy-serit'); await T.cek('71-bekliyor'); assert.ok(await T.js("return !!localStorage.getItem('kiloa.oturum')")); X.kapali = false; await T.js("dispatchEvent(new Event('online'))"); await eslesene(async () => (await hesapKaydi(X, 'deniz@ornek.com')).gun === 4, 'internet gelince gitmedi');
     // Yeni telefon, kayıtlar inerken internet kesilir

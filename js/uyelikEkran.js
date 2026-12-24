@@ -155,13 +155,13 @@ function surdur(d = D) {
 function onaySor(ek = {}) {
   goster('onay', C.onayCiz({ geri: !!D.hesabim, ...ek }), { geri: D.hesabim ? () => kapat() : null });
   // Küçük ekran ya da büyük yazı: onay kutusu düğmenin altında kaldıysa önce ona kaydırılır; görülmeden onay verilmez
-  const k = K, d = k.el.querySelector('[data-uy="onayla"]'), r = k.el.querySelector('.uy-riza'), hata_ = k.el.querySelector('.uy-hata');
+  const k = K, d = k.el.querySelector('[data-uy="onayla"]'), r = [...k.el.querySelectorAll('.uy-riza')].at(-1), hepsi = () => [...k.el.querySelectorAll('[data-uy-riza]')].every((x) => x.checked), hata_ = k.el.querySelector('.uy-hata');
   if (ek.durum && hata_) k.el.scrollTop = k.el.scrollHeight;
   if (ek.mesgul) { k.el.scrollTop = k.el.scrollHeight; return; }
   const bak = () => {
     if (!d.isConnected) { k.el.removeEventListener('scroll', bak); window.removeEventListener('resize', bak); return; }
-    const altta = !k.el.querySelector('[data-uy-riza]').checked && r.getBoundingClientRect().bottom > d.getBoundingClientRect().top + 2;
-    d.toggleAttribute('data-kaydir', altta); d.textContent = altta ? 'Devamını oku' : 'Onayla ve devam et'; d.disabled = !altta && !k.el.querySelector('[data-uy-riza]').checked;
+    const altta = !hepsi() && r.getBoundingClientRect().bottom > d.getBoundingClientRect().top + 2;
+    d.toggleAttribute('data-kaydir', altta); d.textContent = altta ? 'Devamını oku' : 'Onayla ve devam et'; d.disabled = !altta && !hepsi();
   };
   k.kutu = bak; bak(); k.el.addEventListener('scroll', bak, { passive: true }); window.addEventListener('resize', bak); document.fonts?.ready.then(bak);
 }
@@ -240,7 +240,7 @@ async function tikla(e) {
     });
     return;
   }
-  if (x === 'onayla') { const ok = K.el.querySelector('[data-uy-riza]')?.checked; if (!ok) return; onaySor({ onayli: true, mesgul: true }); getir(() => U.onayVer()); return; }
+  if (x === 'onayla') { if (![...K.el.querySelectorAll('[data-uy-riza]')].every((c) => c.checked)) return; onaySor({ onayli: true, mesgul: true }); getir(() => U.onayVer()); return; }
   if (x === 'telefonda') { U.telefondaKalsin(); if (D.hesabim) kapat(); else bitti('telefonda'); return; }
   if (x === 'benim') { U.sahiplen(); surdur(); return; }
   if (x === 'degil') { koy(DEVAM, { ...D, bagliydi: false }); U.sahiplenme(); location.reload(); return; }

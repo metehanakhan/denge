@@ -1,31 +1,12 @@
-// Üyelik metinleri: aydınlatma, açık rıza, kayıt satırı, silindi ekranı (25 Aralık 2026). js/uyelikMetin.js olarak konur; çizim
-// js/uyelikCizim.js'te kalır, oradaki SORUMLU, YEDEK_GUN, GIDEN ve AYDINLATMA buradan alınır.
-//
-// Metin ancak şunlar yapılınca doğru olur (yapılmayanın cümlesi metinden çıkar, yanlış bilgi yasak: Aydınlatma Tebliği md. 5/1-j):
-//  1. KAYIT_SATIRI kayıt düğmelerinin yanında durur (karşılama ve e-posta kaydı): bilgi, hesap açılmadan ÖNCE verilir. Kutu yok, "kabul" yok.
-//  2. Onay ekranında iki kutu ayrı ve boş gelir, ikisi de işaretlenmeden düğme açılmaz. Aydınlatma bağlantısı kutuların DIŞINDA durur.
-//  3. Ramazan modu (profil.ramazan) ve oruc eşitlenmez: dinî inancı belli edebilir, özel nitelikli veridir (Kanun md. 6/1).
-//  4. Hesap silinince ayrı tabloda 3 yıl: üye numarası, metin sürümü, onay, geri alma ve silme tarihleri. Ad, e-posta yok. Bugün onay
-//     hesapla, olay 1 yılda siliniyor (Silme Yönetmeliği md. 7/3 en az 3 yıl ister).
-//  5. Giriş kayıtları (olay, auth.audit_log_entries, kapanan oturumlar) 1 yılda, hesap silinince hemen temizlenir.
-//  6. Yedek şifreli, 7 günde silinir. Herkese açık depoya konmaz: kopyası alınan geri silinemez. Supabase dışına çıkarsa YEDEK_YERI dolar.
-//  7. SORUMLU.eposta boşken üyelik açılmaz. Bugün bunu denetleyen satır yok.
-//  8. ONAY_METNI = SURUM. Metin değişince sürüm değişir, rıza yeniden istenir.
-//  9. privacypolicy.html, Hakkında ve "Ne, nereye gider?": "sunucumuz yok" ve Health Connect'ten gelen "cihaz dışına aktarılmaz" üyeler için
-//     artık doğru değil, üye ve üye olmayan için ayrı yazılır.
-//
-// KARŞILANMAYAN 1: sorumlunun kimliği (Kanun md. 10/1-a) metinde yok, yalnız e-posta var. ad dolunca kapanır.
-// KARŞILANMAYAN 2: sürekli saklamada açık rıza yurt dışı aktarıma yetmiyor, standart sözleşme gerekiyor (Kanun md. 9/4 ile 9/6). Metin bunu
-// çözülmüş göstermez, olduğu gibi söyler. Ayrıntı: kvkk/4-acik-noktalar.md. Uygulamaya "KVKK'ya uygundur" gibi bir söz yazılmaz.
+// Üyelik metinleri: aydınlatma, açık rıza, kayıt satırı, silindi ekranı (25 Aralık 2026). Çizim js/uyelikCizim.js, ayarlar js/uyelikAyar.js.
+// Metin kanuna ve KVKK tebliğine göre denetlendi; hukuki görüş değildir. Yanlış bilgi yasak: uygulama değişirse cümle de değişir.
+// Karşılanmayan iki şey metinde saklanmaz: sorumlunun adı yazmıyor (uygulama sahibinin kararı), Supabase ile standart sözleşme yok.
+// Anlamı değişirse js/uyelikAyar.js ONAY_METNI artar, onay yeniden istenir. Hiçbir yere "KVKK'ya uygundur" yazılmaz.
+import { EPOSTA_HIZMETI, SORUMLU, YEDEK_GUN } from './uyelikAyar.js';
 import { esc, ikon } from './ui.js';
 import { simgeKutusu } from './simgeler.js';
 
-export const SURUM = '2026-12-25';
 export const TARIH = '25 Aralık 2026';
-export const YEDEK_GUN = 7;
-export const SORUMLU = { ad: null, eposta: 'resmikiloa@gmail.com' }; // tek yer. ad: uygulama sahibi istemedi, yazılırsa metne kendiliğinden girer
-export const EPOSTA_HIZMETI = null; // seçilince adı, ör. 'Brevo (Fransa)'
-export const YEDEK_YERI = null; // yedek Supabase dışına çıkarsa hizmetin adı ve ülkesi
 
 export const KAYIT_SATIRI = 'Hesabın Avrupa’daki bir sunucuda açılır. Önce <button type="button" class="metin-dugme" data-uy="aydinlatma">aydınlatma metnini</button> okuyabilirsin.';
 
@@ -44,6 +25,7 @@ export const RIZA = {
   oku: 'Bilgilerinin nasıl işlendiği <button type="button" class="metin-dugme" data-uy="aydinlatma">aydınlatma metninde</button> yazıyor.',
   giden: HEPSI.map(([s, , a]) => [s, a]),
   risk: 'Sunucu Avrupa’da, işleten Supabase yabancı bir şirket. Kişisel Verileri Koruma Kurulu bu ülkeler için yeterli koruma kararı vermedi. Bir sorunda hakkını orada aramak Türkiye’dekinden zor olabilir, Supabase’in destek ekibi başka ülkelerden de erişebilir.',
+  kalan: 'Fotoğrafların, Mebran’la konuşmaların, oruç ve Ramazan kayıtların telefonundan çıkmaz.',
   kutular: [
     'Yukarıdaki sağlık ve beden bilgilerimin, yalnız hesabımda saklanıp bana geri getirilmesi için işlenmesine açık rıza veriyorum.',
     'Bu bilgilerin, yazan riskleri bilerek, yurt dışındaki sunucuya aktarılmasına açık rıza veriyorum.',
@@ -71,13 +53,13 @@ export const AYDINLATMA = (k = SORUMLU) => [
     ['Onayını gösterebilmek', 'Hangi metne ne zaman onay verdiğini, ne zaman geri aldığını ya da sildiğini tutarız.', 'Bir hakkın korunması, KVKK madde 5/2-e'],
   ])}`],
   ['Bize nasıl geliyor?', '<p>Uygulamaya sen yazarsın ya da izin verdiğin saat ve telefon ölçer. Google ile girersen adını ve e-postanı Google iletir. Hepsi elektronik ortamda, otomatik yolla gelir.</p>'],
-  ['Kimlere gidiyor?', `${maddeler([['depo', 'Supabase, yurt dışı', 'Hesabının ve kayıtlarının durduğu sunucuyu işletir. Sunucu Avrupa’da.'], ['gizlilik', 'Google, yurt dışı', 'Yalnız Google ile girersen, sen olduğunu doğrulamak için. Kayıtların ona gitmez.'], ['eposta', `${EPOSTA_HIZMETI ? esc(EPOSTA_HIZMETI) : 'E-posta hizmeti'}, yurt dışı`, 'Kayıt kodunu ve şifre yenileme bağlantısını taşır, yalnız adresini ve bu iletiyi görür.'], ...(YEDEK_YERI ? [['yedekOnay', `${esc(YEDEK_YERI)}`, 'Şifreli gece yedeğini saklar, içini açamaz.']] : [])])}
+  ['Kimlere gidiyor?', `${maddeler([['depo', 'Supabase, yurt dışı', 'Hesabının ve kayıtlarının durduğu sunucuyu işletir. Sunucu Avrupa’da.'], ['gizlilik', 'Google, yurt dışı', 'Yalnız Google ile girersen, sen olduğunu doğrulamak için. Kayıtların ona gitmez.'], ['eposta', `${EPOSTA_HIZMETI ? esc(EPOSTA_HIZMETI) : 'E-posta hizmeti'}, yurt dışı`, 'Kayıt kodunu ve şifre yenileme bağlantısını taşır, yalnız adresini ve bu iletiyi görür.']])}
     <p>Yasa zorunlu kılarsa yetkili kuruma da verilir. Öteki kullanıcılar seni ve kayıtlarını göremez.</p>`],
   ['Yurt dışında olması ne demek?', `<p>Hesap açtığında adın ve e-postan, onay verirsen kayıtların da Avrupa’daki sunucuya gider. Bunu bilerek karar ver:</p><ul><li>Kişisel Verileri Koruma Kurulu bu ülkeler için yeterli koruma kararı vermedi.</li><li>Supabase ile Kurulun standart sözleşmesi imzalanmadı.</li><li>Orada başka yasalar geçer, hakkını aramak Türkiye’dekinden zor olabilir.</li><li>Supabase’in destek ekibi başka ülkelerden de erişebilir.</li></ul><p>İstemezsen Kiloa’yı hesapsız kullan, her şey telefonunda kalır.</p>`],
-  ['Ne kadar kalıyor?', `<ul><li><b>Hesabın ve kayıtların:</b> hesabın durdukça.</li><li><b>Hesabımı sil</b> deyince ya da saklamayı kapatınca kayıtların sunucudan hemen, şifreli yedeklerden en geç ${YEDEK_GUN} gün içinde çıkar.</li><li><b>Giriş kayıtların:</b> en çok bir yıl. Hesabını silince bizdekiler hemen silinir, Supabase’in kendi sistem kayıtlarında en çok bir yıl kalabilir.</li><li><b>Onay ve silme kaydın:</b> hesabını sildikten sonra 3 yıl. İçinde adın ve e-postan yoktur; üye numaran, tarihler ve metnin sürümü durur.</li></ul>`],
+  ['Ne kadar kalıyor?', `<ul><li><b>Hesabın ve kayıtların:</b> hesabın durdukça.</li><li><b>Hesabımı sil</b> deyince ya da saklamayı kapatınca kayıtların sunucudan hemen, yedeklerden en geç ${YEDEK_GUN} gün içinde çıkar.</li><li><b>Giriş kayıtların:</b> en çok bir yıl. Hesabını silince bizdekiler hemen silinir, Supabase’in kendi sistem kayıtlarında en çok bir yıl kalabilir.</li><li><b>Onay ve silme kaydın:</b> hesabını sildikten sonra 3 yıl. İçinde adın ve e-postan yoktur; üye numaran, tarihler ve metnin sürümü durur.</li></ul>`],
   ['Hakların', `<p>KVKK madde 11’deki haklarını kullanabilirsin: bilgilerini öğrenebilir, düzelttirebilir, sildirebilir, zararın varsa giderilmesini isteyebilirsin. Onayını <b>Hesabım</b> ekranından hemen geri alır, kayıtlarını oradan indirirsin.</p><p>Başka bir isteğin için kayıtlı e-postandan <b>${bos(k.eposta, 'iletişim e-postası')}</b> adresine yaz. En geç 30 gün içinde ücretsiz cevap veririz. Cevap yetmezse 30 gün içinde, en geç başvurundan 60 gün sonrasına kadar Kişisel Verileri Koruma Kuruluna şikâyet edebilirsin.</p><p>Bilgilerin izinsiz birinin eline geçerse sana ve Kurula haber veririz. Kiloa 18 yaş ve üstü içindir.</p>`],
 ];
 export const ALT_YAZI = `Kişisel verilerin korunması aydınlatma metni, ${TARIH}`;
 
 // ---------- Hesap silindi ----------
-export const SILINDI = ['Hesabın silindi', `Sunucudaki kayıtların da silindi, şifreli yedeklerden en geç ${YEDEK_GUN} gün içinde çıkar. Bu telefondakiler duruyor, hesapsız devam edebilirsin.`];
+export const SILINDI = ['Hesabın silindi', `Sunucudaki kayıtların da silindi, yedeklerden en geç ${YEDEK_GUN} gün içinde çıkar. Bu telefondakiler duruyor, hesapsız devam edebilirsin.`];

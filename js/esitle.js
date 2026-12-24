@@ -8,7 +8,8 @@
 // Bu dosya saf: ağ ve depo dışarıdan verilir (js/uyelik.js), testi tests/esitle.test.mjs.
 
 // Hesaba hiç gitmeyenler: cihaza özel durumlar ve saatten ham gelenler (yeni telefonda Health Connect'ten yeniden okunur)
-export const CIHAZDA = new Set(['esit', 'demo', 'platform', 'sonYedek', 'sonYedekZaman', 'sonOtoYedek', 'sonOtoYedekZaman', 'otoYedekHata', 'yedekErtele',
+// oruc ve profil.ramazan da gitmez: dinî inancı belli edebilir (KVKK md. 6), telefonda kalır
+export const CIHAZDA = new Set(['esit', 'oruc', 'demo', 'platform', 'sonYedek', 'sonYedekZaman', 'sonOtoYedek', 'sonOtoYedekZaman', 'otoYedekHata', 'yedekErtele',
   'izin', 'hc', 'hcGunluk', 'hcGosterge', 'telAdim', 'telOneri', 'saatKur', 'widget', 'ilerlemeSekme', 'simgeSayi']);
 // Mebran'la konuşma telefonda kalır; tercih, rutin ve tanışma gider
 export const MEBRAN_CIHAZDA = ['sohbet', 'anlasilmayan', 'sorular', 'sinyaller'];
@@ -29,17 +30,19 @@ export function kayitlara(s) {
     if (CIHAZDA.has(ad) || v === undefined || v === null) continue;
     if (ad === 'gunler') { for (const [t, g] of Object.entries(v)) if (g) k.set(`gun|${t}`, g); }
     else if (ad === 'mebra') { const m = { ...v }; for (const x of MEBRAN_CIHAZDA) delete m[x]; k.set('alan|mebra', m); }
+    else if (ad === 'profil') { const { ramazan: _, ...p } = v; k.set('alan|profil', p); }
     else k.set(`alan|${ad}`, v);
   }
   return k;
 }
 // Uygulamanın her zaman bekledikleri: hesaptan "silindi" gelse de kaldırılmaz
-const TEMEL = new Set(['v', 'profil', 'tarti', 'olcum', 'ozel', 'favori', 'son', 'program', 'oruc', 'giysiOlcu', 'gorulenKart', 'gorulenKartTarih', 'ipucu']);
+const TEMEL = new Set(['v', 'profil', 'tarti', 'olcum', 'ozel', 'favori', 'son', 'program', 'giysiOlcu', 'gorulenKart', 'gorulenKartTarih', 'ipucu']);
 function yaz(s, anahtar, v) {
   const i = anahtar.indexOf('|'), ad = anahtar.slice(i + 1);
   if (anahtar.startsWith('gun|')) { if (v === undefined) delete s.gunler[ad]; else s.gunler[ad] = v; return; }
   if (CIHAZDA.has(ad) || (v === undefined && TEMEL.has(ad))) return;
   if (ad === 'mebra') { const kalan = Object.fromEntries(MEBRAN_CIHAZDA.filter((x) => s.mebra?.[x] !== undefined).map((x) => [x, s.mebra[x]])); s.mebra = { ...(v || {}), ...kalan }; return; }
+  if (ad === 'profil') { const { ramazan: _, ...p } = v, r = s.profil?.ramazan; s.profil = r === undefined ? p : { ...p, ramazan: r }; return; }
   if (v === undefined) delete s[ad]; else s[ad] = v;
 }
 

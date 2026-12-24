@@ -17,7 +17,7 @@ export { ONAY_METNI };
 const OTURUM = 'kiloa.oturum', GIRIS = 'kiloa.giris', UYE = 'kiloa.uye', BEKLEYEN = 'kiloa.bekleyen', SORULDU = 'kiloa.onaySoruldu', BILGI = 'kiloa.uyBilgi';
 export const KOD_OMRU = 10 * 60000, KOD_ARASI = 60000; // Supabase > Auth: e-posta kodu 600 sn, iki ileti arası 60 sn
 
-let S = SUNUCU && SORUMLU.ad && SORUMLU.eposta ? SUNUCU : null, al = (...a) => fetch(...a);
+let S = SUNUCU && SORUMLU.eposta ? SUNUCU : null, al = (...a) => fetch(...a);
 /** Testler ve deneme sunucusu için */
 export function sunucuAyarla(s, f) { S = s; if (f) al = f; }
 export const uyelikVar = () => !!S;

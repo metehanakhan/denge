@@ -4,8 +4,8 @@
 import { esc, ikon, sayi, ondalik } from './ui.js';
 import { simgeKutusu } from './simgeler.js';
 import { karsilamaGorseli, mezuraHalka } from './karsilama.js';
-import { SORUMLU, YEDEK_GUN } from './uyelikAyar.js';
-export { SORUMLU, YEDEK_GUN };
+import { YEDEK_GUN } from './uyelikAyar.js';
+import { AYDINLATMA, ALT_YAZI, GIRIS, KAYIT_SATIRI, RIZA, SILINDI } from './uyelikMetin.js';
 
 const G = '<svg class="uy-g" viewBox="0 0 256 262" aria-hidden="true"><path fill="#4285f4" d="M255.878 133.451c0-10.734-.871-18.567-2.756-26.69H130.55v48.448h71.947c-1.45 12.04-9.283 30.172-26.69 42.356l-.244 1.622l38.755 30.023l2.685.268c24.659-22.774 38.875-56.282 38.875-96.027"/><path fill="#34a853" d="M130.55 261.1c35.248 0 64.839-11.605 86.453-31.622l-41.196-31.913c-11.024 7.688-25.82 13.055-45.257 13.055c-34.523 0-63.824-22.773-74.269-54.25l-1.531.13l-40.298 31.187l-.527 1.465C35.393 231.798 79.49 261.1 130.55 261.1"/><path fill="#fbbc05" d="M56.281 156.37c-2.756-8.123-4.351-16.827-4.351-25.82c0-8.994 1.595-17.697 4.206-25.82l-.073-1.73L15.26 71.312l-1.335.635C5.077 89.644 0 109.517 0 130.55s5.077 40.905 13.925 58.602z"/><path fill="#eb4335" d="M130.55 50.479c24.514 0 41.05 10.589 50.479 19.438l36.844-35.974C195.245 12.91 165.798 0 130.55 0C79.49 0 35.393 29.301 13.925 71.947l42.211 32.783c10.59-31.477 39.891-54.251 74.414-54.251"/></svg>';
 export const googleDugme = (yazi = 'Google ile kayıt ol') => `<button type="button" class="uy-google" data-uy="google">${G}<span>${yazi}</span></button>`;
@@ -13,6 +13,7 @@ const TIK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const uzunTarih = (z) => new Date(z).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
 const adBoyu = (ad) => `${Math.max(1.05, Math.min(1.9, 25 / Math.max(1, ad.length))).toFixed(3)}rem`;
 
+const kayitSatiri = `<p class="uy-bilgi">${KAYIT_SATIRI}</p>`; // hesap açılmadan önce, kutusuz ve onaysız
 // Karşılama: kayıt düğmeleri altta. duzen 'ust': giriş sağ üstte, hesapsız başlamak üçüncü seçenek; 'alt': giriş düğmelerin
 // altında, hesapsız sağ üstte. Yedekten dönüş giriş ekranının altında.
 export const karsilamaCiz = (durum = null, duzen = 'ust') => { const G2 = duzen === 'ust'; return `<div class="kurulum k-hosgeldin uy-ilk">${karsilamaGorseli()}<div class="k-ust uy-ust"><button type="button" class="uy-kose" data-uy="${G2 ? 'girise' : 'hesapsiz'}">${G2 ? 'Giriş yap' : 'Hesapsız devam et'}</button></div>
@@ -20,19 +21,21 @@ export const karsilamaCiz = (durum = null, duzen = 'ust') => { const G2 = duzen 
     <p class="k-alt">Diyet listesi yok.<br>Her gün küçük bir adım var.</p></div></div>
   <div class="k-alt-dugmeler">${durum ? hataYaz(durum) : ''}${googleDugme()}
     <button type="button" class="dugme uy-ikinci" data-uy="eposta">E-posta ile kayıt ol</button>
-    ${G2 ? `<button type="button" class="uy-ucuncu" data-uy="hesapsiz">Hesapsız başla${ikon('sag', 'k')}</button>` : '<p class="uy-hesabin">Hesabın var mı?<button type="button" data-uy="girise">Giriş yap</button></p>'}</div></div>`; };
+    ${G2 ? `<button type="button" class="uy-ucuncu" data-uy="hesapsiz">Hesapsız başla${ikon('sag', 'k')}</button>${kayitSatiri}` : '<p class="uy-hesabin">Hesabın var mı?<button type="button" data-uy="girise">Giriş yap</button></p>' + kayitSatiri}</div></div>`; };
 
 const ust = '<div class="k-ust"><button class="k-geri" data-uy="geri" aria-label="Geri">' + ikon('sol') + '</button></div>';
 
-// Açık onay: neyin gideceği, neyin telefonda kalacağı; kutu boş gelir, işaretlemeden saklama başlamaz
-export const GIDEN = [['kilo', 'Kilon, ölçülerin ve hedefin'], ['ogun', 'Öğünlerin ve suyun'], ['spor', 'Sporun, adımın ve uykun'], ['kalp', 'Sağlık sorularının cevapları']];
+// Açık onay: neyin gideceği, riski ve iki ayrı izin. Kutular boş gelir, ikisi de işaretlenmeden saklama başlamaz. Aydınlatma
+// metni onaylanmaz, yalnız okunur: bağlantısı kutuların dışında durur (KVKK ilke kararı 2026/347).
 export const onayCiz = ({ onayli = false, geri = true, mesgul = false, durum = null } = {}) => `<div class="kurulum uy-onay">${geri ? ust : '<div class="k-ust k-ust-bos"></div>'}<div class="k-govde">
-    <p class="k-ustyazi">Bir onayın gerek</p><h1 class="k-soru">Kayıtların hesabında saklansın mı?</h1>
-    <p class="k-neden">Telefonun değişse de kaldığın yerden sürersin.</p>
-    <div class="uy-liste">${GIDEN.map(([s, m]) => `<div>${simgeKutusu(s, 34)}<span>${m}</span></div>`).join('')}</div>
-    <p class="uy-kalan">${ikon('kilit', 'k')}<span>Fotoğrafların telefonundan çıkmaz. Yönetici ekranında yalnız adın, e-postan ve cinsiyetin görünür. Kiloa 18 yaş ve üstü içindir.</span></p>
-    <label class="uy-riza"><input type="checkbox" data-uy-riza${onayli ? ' checked' : ''}><i aria-hidden="true">${TIK}</i><span>Sağlık bilgilerimin Avrupa’daki sunucuda, hesabımda saklanmasına onay veriyorum. <button type="button" class="metin-dugme" data-uy="aydinlatma">Aydınlatma metni</button></span></label>${durum ? hataYaz(durum) : ''}
-  </div><div class="k-alt-dugmeler"><button class="dugme tam" data-uy="onayla"${onayli && !mesgul ? '' : ' disabled'}>${mesgul ? 'Bir saniye…' : 'Onayla ve devam et'}</button><button class="metin-dugme" data-uy="telefonda">Şimdilik telefonumda kalsın</button></div></div>`;
+    <p class="k-ustyazi">${RIZA.ust}</p><h1 class="k-soru">${RIZA.baslik}</h1><p class="k-neden">${RIZA.neden}</p>
+    <div class="uy-liste">${RIZA.giden.map(([s, m]) => `<div>${simgeKutusu(s, 34)}<span>${m}</span></div>`).join('')}</div>
+    <p class="uy-kalan">${ikon('kilit', 'k')}<span>${RIZA.kalan}</span></p>
+    <p class="uy-kalan">${ikon('bilgi', 'k')}<span>${RIZA.risk}</span></p>
+    <p class="uy-oku">${RIZA.oku}</p>
+    ${RIZA.kutular.map((x) => `<label class="uy-riza"><input type="checkbox" data-uy-riza${onayli ? ' checked' : ''}><i aria-hidden="true">${TIK}</i><span>${x}</span></label>`).join('')}
+    <p class="uy-son">${RIZA.son}</p>${durum ? hataYaz(durum) : ''}
+  </div><div class="k-alt-dugmeler"><button class="dugme tam" data-uy="onayla"${onayli && !mesgul ? '' : ' disabled'}>${mesgul ? 'Bir saniye…' : RIZA.dugme}</button><button class="metin-dugme" data-uy="telefonda">${RIZA.hayir}</button></div></div>`;
 
 // Üyelik kartı: isim kartının kardeşi, üst kenarı mezura. beden: { cinsiyet, boy, kilo, hedef } plan soruları bitince dolar, tartıldıkça
 // güncellenir (kaynak telefondaki profil; yönetici ekranına hiç gitmez). Kayıt modunda (hamilelik) hedef yoktur.
@@ -91,7 +94,7 @@ export const hesapSeridi = (u = null, saklama = true, durum = 'Kayıtların gün
 // Hesapsız kullananın sonradan kaydolması (Araçlar'dan açılan sayfanın içi)
 export const hesapAcCiz = ({ gun = 0 } = {}) => `<div class="yigin uy-hesapac"><div class="uy-telefonda">${simgeKutusu('telefon', 52)}<span><b>${gun ? `${sayi(gun)} günlük kaydın` : 'Kayıtların'} yalnız bu telefonda</b><span>Telefon kaybolursa ya da uygulama silinirse gider.</span></span></div>
   <p>Hesap açınca kayıtların olduğu gibi hesabına taşınır. Soruları yeniden sormayız.</p>
-  ${googleDugme()}<button type="button" class="dugme ikincil-d tam" data-uy="eposta">E-posta ile kayıt ol</button><button type="button" class="metin-dugme uy-orta" data-uy="girise">Hesabım var, giriş yap</button></div>`;
+  ${googleDugme()}<button type="button" class="dugme ikincil-d tam" data-uy="eposta">E-posta ile kayıt ol</button><button type="button" class="metin-dugme uy-orta" data-uy="girise">Hesabım var, giriş yap</button>${kayitSatiri}</div>`;
 
 // E-posta (24 Aralık, kullanıcı): kaydolurken şifre belirlenir, kod yalnız ilk kayıtta bir kez gelir; sonra hep e-posta ve şifre.
 // Adres ve şifre bir zarfın üstüne yazılır, kod mektuptan okunur.
@@ -128,7 +131,7 @@ export function epostaCiz({ asama = 'kayit', eposta = '', sifre = '', acik = fal
     ${kodda ? `<p class="uy-yeniden">${kalan > 0 ? `Gelmedi mi? Gereksiz kutusuna bak. Yeni kod <b data-uy-sayac>${sureYaz(kalan)}</b> sonra.` : 'Gelmedi mi? <button type="button" class="metin-dugme" data-uy="yeniden">Yeni kod yolla</button>'}</p>` : ''}
     ${asama === 'giris' ? `<p class="uy-yeniden"><button type="button" class="metin-dugme" data-uy="unuttum">Şifremi unuttum</button></p><div class="uy-yada"><span>ya da</span>${googleDugme('Google ile giriş yap')}</div>` : ''}
   </form><div class="k-alt-dugmeler"><button class="dugme tam" data-uy="${bitti ? 'yeniden' : B[4]}"${mesgul || !(bitti || B[5]) ? ' disabled' : ''}>${mesgul ? 'Bir saniye…' : bitti ? 'Yeni kod yolla' : B[3]}</button>
-    ${asama === 'kayit' ? baglanti('Hesabın var mı?', 'Giriş yap', 'girise') : asama === 'giris' ? `${baglanti('Hesabın yok mu?', 'Kaydol', 'kayda')}${baglanti('Yedek dosyan mı var?', 'Geri yükle', 'yedek').replace('uy-yeniden', 'uy-yeniden uy-yedek')}` : ''}</div></div>`;
+    ${asama === 'kayit' ? baglanti('Hesabın var mı?', 'Giriş yap', 'girise') + kayitSatiri : asama === 'giris' ? `${baglanti('Hesabın yok mu?', 'Kaydol', 'kayda')}${baglanti('Yedek dosyan mı var?', 'Geri yükle', 'yedek').replace('uy-yeniden', 'uy-yeniden uy-yedek')}` : ''}</div></div>`;
 }
 
 /** Şifre yenilendi. baglanti: e-postadaki bağlantıdan, tarayıcıda açıldı */
@@ -137,27 +140,11 @@ export const yenilendiCiz = ({ baglanti: b = false } = {}) => `<div class="kurul
     <div class="uy-sahne"><span class="uy-muhur" aria-hidden="true">${TIK}</span></div>
   </div><div class="k-alt-dugmeler"><button class="dugme tam" data-uy="basla">Devam et</button><span class="k-alt-bag"></span></div></div>`;
 
-// ---------- Aydınlatma metni ----------
-// Başlıklar: Aydınlatma Yükümlülüğü Tebliği md. 4 (kimlik, amaç, aktarım, yöntem ve hukuki sebep, haklar). Açık rıza ayrı ekranda
-// alınır (md. 5/1-f). Hukuki son kontrol uygulama sahibine aittir. Metin değişirse js/uyelik.js ONAY_METNI de değişir.
-const bos = (v, ad) => (v ? esc(v) : `<mark class="uy-bos">${ad}</mark>`);
-const maddeler = (l) => `<div class="uy-liste">${l.map(([s, b, a]) => `<div>${simgeKutusu(s, 34)}<span><b>${b}</b>${a ? `<small>${a}</small>` : ''}</span></div>`).join('')}</div>`;
-export const AYDINLATMA = (k = SORUMLU) => [
-  ['Bilgilerinden kim sorumlu?', `<p>Kiloa’yı <b>${bos(k.ad, 'ad soyad ya da unvan')}</b> geliştirir ve yürütür. Yasadaki adıyla veri sorumlusu odur.</p><p>Soruların için: <b>${bos(k.eposta, 'iletişim e-postası')}</b></p>`],
-  ['Neleri saklıyoruz?', `${maddeler([['profil', 'Hesabın', 'Adın, e-posta adresin, kaydolduğun ve son kullandığın gün'], ['kilo', 'Bedenin', 'Kilon, ölçülerin, boyun, yaşın, cinsiyetin, hedefin'], ['ogun', 'Günlerin', 'Öğünlerin, suyun, sporun, adımın ve uykun'], ['kalp', 'Sağlığın', 'Sağlık sorularına verdiğin cevaplar, tansiyon ve nabız kayıtların']])}
-    <p class="uy-kalan">${ikon('kilit', 'k')}<span>Fotoğrafların ve Mebran’la konuşmaların telefonundan çıkmaz.</span></p>`],
-  ['Neden?', '<p>İki iş için: hesabını açıp korumak ve kayıtlarını saklayıp yeni telefonuna geri getirmek. Reklam için kullanmayız, kimseye satmayız.</p>'],
-  ['Nasıl ve neye dayanarak?', `<p>Bilgileri uygulamaya sen yazarsın ya da izin verdiğin saat ve telefon ölçer. Google ile girersen adını ve e-postanı Google iletir. Hepsi elektronik ortamda, otomatik yolla gelir.</p>
-    <dl><div><dt>Hesap bilgilerin</dt><dd>İstediğin hesabı açıp yürütebilmek için gerekli olduğundan</dd><dd class="md">KVKK madde 5/2-c</dd></div><div><dt>Beden, gün ve sağlık bilgilerin</dt><dd>Yalnız açık rızanla. Rıza vermezsen telefonunda kalır, uygulama yine çalışır.</dd><dd class="md">KVKK madde 6/3-a</dd></div></dl>`],
-  ['Kimlere gidiyor?', `${maddeler([['depo', 'Supabase', 'Kayıtların durduğu sunucuyu işletir. Sunucu Avrupa’da, yani bilgilerin yurt dışına çıkar.'], ['gizlilik', 'Google', 'Yalnız Google ile girersen, sen olduğunu doğrulamak için'], ['eposta', 'E-posta hizmeti', 'Kayıt kodunu ve şifre yenileme bağlantısını taşır, yalnız adresini görür']])}<p>Öteki kullanıcılar seni ve kayıtlarını göremez. Kiloa’nın yönetici ekranında adın, e-postan, cinsiyetin, kaydolduğun ve son kullandığın gün görünür. Kilon, ölçün, öğünün ve sağlık bilgin orada görünmez.</p>`],
-  ['Ne kadar süre?', `<p>Hesabın durdukça. <b>Hesabımı sil</b> deyince ya da saklamayı kapatınca:</p><ul><li>Sunucudaki kayıtların hemen silinir.</li><li>Her gece alınan şifreli yedeklerden de en geç ${YEDEK_GUN} gün içinde çıkar.</li><li>Yedeğe dönmemiz gerekirse silinen hesap yeniden silinir. Bunun için yalnız hesap numaran ${YEDEK_GUN + 1} gün daha durur.</li></ul><p>Giriş tarihlerin en çok bir yıl tutulur. Hesabını silince kime ait oldukları da silinir.</p>`],
-  ['Hakların', `<p>İstediğin zaman bize yazıp şunları isteyebilirsin:</p><ul><li>Bilgilerinin işlenip işlenmediğini, neden ve nasıl kullanıldığını öğrenmek</li><li>Yurt içinde ya da dışında kime aktarıldığını bilmek</li><li>Yanlışı düzelttirmek, bilgilerini sildirmek ve bunun aktarılan yerlere de bildirilmesini istemek</li><li>Yalnız otomatik sistemlerin çıkardığı, aleyhine bir sonuca itiraz etmek</li><li>Yasaya aykırı kullanımdan zarar gördüysen giderilmesini istemek</li></ul>
-    <p>Rızanı <b>Hesabım</b> ekranındaki anahtarla hemen geri alabilirsin. Bu haklar KVKK madde 11’den gelir.</p>`],
-];
+// ---------- Aydınlatma metni ---------- (sözler js/uyelikMetin.js)
 const YOL = '<svg class="uy-yol" viewBox="0 0 340 120" role="img" aria-label="Kayıtların telefonundan hesabına şifreli gider"><defs><linearGradient id="uy-y" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF9A72"/><stop offset="1" stop-color="#F4573A"/></linearGradient></defs><path d="M74 60C120 60 116 34 170 34S220 60 268 60" fill="none" stroke="url(#uy-y)" stroke-width="18"/><path d="M74 60C120 60 116 34 170 34S220 60 268 60" fill="none" stroke="#FFF4EE" stroke-width="6" stroke-dasharray="1.6 7" transform="translate(0 -5)"/><rect x="26" y="14" width="52" height="92" rx="12" class="uy-y-kutu"/><rect x="32" y="22" width="40" height="70" rx="5" class="uy-y-ekran"/><path d="M40 62l8-9 7 6 10-14" fill="none" stroke="#FF7A5C" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="52" cy="99" r="2.6" class="uy-y-ekran"/><rect x="258" y="26" width="62" height="68" rx="16" class="uy-y-kutu"/><circle cx="289" cy="60" r="18" class="uy-y-ekran"/><path d="M289 48v6M289 66v6M277 60h6M295 60h6" stroke="#FF7A5C" stroke-width="3.2" stroke-linecap="round"/><circle cx="289" cy="60" r="5.5" fill="#FF7A5C"/><circle cx="170" cy="34" r="19" class="uy-y-kilit"/><path d="M164 32v-4a6 6 0 0 1 12 0v4" fill="none" class="uy-y-cizgi" stroke-width="2.8" stroke-linecap="round"/><rect x="161" y="31.500" width="18" height="13" rx="3.500" class="uy-y-govde"/></svg>';
-export const aydinlatmaCiz = (k = SORUMLU, tarih = 'Aralık 2026') => `<article class="uy-metin"><header>${YOL}<h3 class="karsilama">Bilgilerin nerede, kimde?</h3><p>Kayıtların şifreli bir yoldan hesabına gider. Reklama gitmez, satılmaz. Dilediğin gün silersin.</p></header>
-  ${AYDINLATMA(k).map(([b, ic], i) => `<section><h4><i>${i + 1}</i>${b}</h4>${ic}</section>`).join('')}
-  <footer>Kişisel verilerin korunması aydınlatma metni, ${tarih}</footer></article>`;
+export const aydinlatmaCiz = () => `<article class="uy-metin"><header>${YOL}<h3 class="karsilama">${GIRIS[0]}</h3><p>${GIRIS[1]}</p></header>
+  ${AYDINLATMA().map(([b, ic], i) => `<section><h4><i>${i + 1}</i>${b}</h4>${ic}</section>`).join('')}
+  <footer>${ALT_YAZI}</footer></article>`;
 
 // Hesabım (Araçlar'dan açılan sayfanın içi)
 // durum: 'guncel' | 'bekliyor' (gidemedi, telefonda bekliyor) | 'dolu' | 'eski'
@@ -178,11 +165,11 @@ export const cikCiz = ({ bekleyen = false } = {}) => `<div class="yigin uy-silme
   <button class="dugme tam" data-uy="cik-kal">Çık, kayıtlar burada kalsın</button>
   ${bekleyen === null ? '' : bekleyen ? `<p class="uy-kalan">${ikon('bilgi', 'k')}<span>Hesabına henüz gitmemiş kayıtların var. İnternet gelince telefondan da kaldırabilirsin.</span></p>` : '<button class="dugme ikincil-d tam" data-uy="cik-kaldir">Çık ve bu telefondan kaldır</button><p class="uy-kalan">' + ikon('bilgi', 'k') + '<span>Telefonu başkası da kullanıyorsa kaldır. Fotoğrafların hesabında yok, onlar silinmez.</span></p>'}</div>`;
 export const silindiCiz = () => `<div class="kurulum uy-hazir uy-yenilendi"><div class="k-ust k-ust-bos"></div><div class="k-govde">
-    <h1 class="k-soru karsilama">Hesabın silindi</h1><p class="k-neden">Sunucudaki kayıtların da silindi, şifreli yedeklerden en geç ${YEDEK_GUN} gün içinde çıkar. Bu telefondakiler duruyor.</p>
+    <h1 class="k-soru karsilama">${SILINDI[0]}</h1><p class="k-neden">${SILINDI[1]}</p>
     <div class="uy-sahne"><span class="uy-muhur" aria-hidden="true">${TIK}</span></div>
   </div><div class="k-alt-dugmeler"><button class="dugme tam" data-uy="basla">Devam et</button><span class="k-alt-bag"></span></div></div>`;
 export const silCiz = () => `<div class="yigin uy-silme"><p>Bir kez silinince geri gelmez.</p>
-  <ul><li>Hesabın ve sunucudaki kayıtların hemen silinir. Şifreli yedeklerden de en geç ${YEDEK_GUN} gün içinde çıkar.</li><li>Bu telefondaki kayıtlar kalır, hesapsız devam edersin.</li></ul>
+  <ul><li>Hesabın ve sunucudaki kayıtların hemen silinir. Yedeklerden de en geç ${YEDEK_GUN} gün içinde çıkar.</li><li>Bu telefondaki kayıtlar kalır, hesapsız devam edersin.</li></ul>
   <button class="dugme tam uy-kirmizi" data-uy="sil-kesin">Hesabımı kalıcı olarak sil</button><button class="dugme ikincil-d tam" data-kapat>Vazgeç</button></div>`;
 
 // ---------- Yönetici ----------
