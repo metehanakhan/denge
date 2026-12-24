@@ -58,10 +58,10 @@ for (const [ad, o] of liste) {
       document.addEventListener('DOMContentLoaded', () => { const k = document.documentElement.style; k.setProperty('--yedek-ust', '45px'); k.setProperty('--yedek-alt', '20px'); ${o.yazi ? `k.fontSize = '${o.yazi}%';` : ''} }); })();` })).identifier;
     await boyut(o.g || 394, o.y || 875, 2, true);
     await git(`/?h=${++n}#/daha`); await profilYukle(js, 'demo', o.tema || 'koyu');
-    await js(`const { store, anahtar, gun } = await import('/js/store.js'); const Y = await import('/js/turkiyeRota.js'); const R = await import('/js/rozet.js'); store.guncelle((s) => { const a = anahtar(); const g = gun(a);
+    await js(`const { store, anahtar, gun } = await import('/js/store.js'); const Y = await import('/js/turkiyeTur.js'); const R = await import('/js/rozet.js'); store.guncelle((s) => { const a = anahtar(); const g = gun(a);
       s.mebra = { ${o.ilk ? '' : "ilk: '2026-12-01',"} kutlanan: {} }; s.rozetler = Object.fromEntries(R.ROZETLER.map((r) => [r.id, '2026-11-01'])); ${o.rozet ? "s.rozetler['adim-yuzbin'] = a;" : ''}
       if (!${!!o.dolu}) { g.ogun = { kahvalti: [], ogle: [], aksam: [], ara: [] }; g.su = 0; g.tamam = false; }
-      ${o.tur ? "const bas = Object.keys(s.gunler).sort()[0]; s.turkiye = { bas, yollar: [{ id: Y.YOLLAR[0].id, t: bas, km: 0 }], damga: {}, bekleyen: [] }; Y.varislariIsle(s, a); s.turkiye.bekleyen = [];" : ''} ${o.ruh ? "g.ruh = { d: 'iyi', saat: 20 };" : ''} ${o.hareket ? "g.adim = 1369; g.hareket = [{ ad: 'Yürüyüş', kcal: 73, dk: 20 }]; s.tarti = s.tarti.slice(-3); " : ''}s.tanitim = true; });
+      ${o.tur ? "const bas = Object.keys(s.gunler).sort()[0]; Y.basla(s, 34, bas); Y.isle(s, a); Y.goruldu(s); s.turkiye.varis = null; s.turkiye.yeni = [];" : ''} ${o.ruh ? "g.ruh = { d: 'iyi', saat: 20 };" : ''} ${o.hareket ? "g.adim = 1369; g.hareket = [{ ad: 'Yürüyüş', kcal: 73, dk: 20 }]; s.tarti = s.tarti.slice(-3); " : ''}s.tanitim = true; });
       if (!${!!o.rozet}) { const A = await import('/js/mebraAnlar.js'); store.guncelle((s) => { const k = {}; for (const x of A.kutlamaAdaylari(s, anahtar())) for (const id of [x.id, ...(x.kapsar || [])]) k[id] = { m: anahtar(), t: anahtar() }; s.mebra.kutlanan = k; }); }
       else { const A = await import('/js/mebraAnlar.js'); store.guncelle((s) => { const k = {}; for (const x of A.kutlamaAdaylari(s, anahtar())) for (const id of [x.id, ...(x.kapsar || [])]) if (id !== 'adim-yuzbin') k[id] = { m: anahtar(), t: anahtar() }; s.mebra.kutlanan = k; }); }`);
     await git(`/?c=${++n}#/${o.rota || 'bugun'}`); await bekle(500);

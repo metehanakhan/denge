@@ -16,7 +16,7 @@ let t;
 before(async () => { if (!atla) t = await tarayiciAc({ genislik: 360, yukseklik: 800, olcek: 1 }); });
 after(async () => { await t?.kapat(); });
 
-test('servis çalışanı kurulur; listedeki her dosya ve 26 madalya önbellekten açılır', { skip: atla, timeout: 90000 }, async () => {
+test('servis çalışanı kurulur; listedeki her dosya ve 27 madalya önbellekten açılır', { skip: atla, timeout: 90000 }, async () => {
   assert.ok(LISTE.length > 50, `liste ${LISTE.length}`);
   await t.git('/#/bugun');
   const durum = await t.js(`const k = await navigator.serviceWorker.register('/sw.js');
@@ -32,7 +32,7 @@ test('servis çalışanı kurulur; listedeki her dosya ve 26 madalya önbellekte
       if (g?.width > 0) madalya++; else bozuk.push(y);
     }
     return { eksik, bozuk, madalya };`);
-  assert.deepEqual(s, { eksik: [], bozuk: [], madalya: 26 });
+  assert.deepEqual(s, { eksik: [], bozuk: [], madalya: 27 });
   // Evde spor: klip ve kas haritası ilk izlemede kalıcı önbelleğe girer; sonraki istek (video parçası da) ağa hiç gitmez.
   // Ağsızlığın kanıtı: önbellekteki kopya işaretlenir, sayfaya sunucudaki değil o işaretli kopya gelir.
   const spor = await t.js(`for (let i = 0; i < 100 && !navigator.serviceWorker.controller; i++) await new Promise((r) => setTimeout(r, 100));

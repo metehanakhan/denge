@@ -9,10 +9,18 @@
 .tt-g-alan:focus-visible { box-shadow: inset 0 0 0 3px var(--nane); border-radius: 20px; }
 .tt-g-alan { contain: strict; } .tt-gezinti .tt-balon { animation: none; } /* balonun salınımı haritanın katmanını her karede yeniden boyatıyordu */
 .tt-g-dunya, .tt-g-zemin { position: absolute; transform-origin: 50% 50%; will-change: transform, opacity; contain: layout style; pointer-events: none; } .tt-g-dunya { opacity: .999; }
-.tt-g-zemin path { vector-effect: non-scaling-stroke; } .tt-g-zemin [data-z] { stroke-width: .9px; } .tt-g-zemin [data-z="acik"] { stroke-width: 1.2px; } .tt-g-zemin .k0 { stroke-width: 40px; } .tt-g-zemin .k1 { stroke-width: 24px; } .tt-g-zemin .k2 { stroke-width: 12px; } .tt-g-zemin .tt-yol-kalan { stroke-width: 3px; stroke-dasharray: .1 8; } .tt-g-zemin .tt-yol-isilti { stroke-width: 15px; } .tt-g-zemin .tt-yol-kenar { stroke-width: 9px; } .tt-g-zemin .tt-yol-ic { stroke-width: 5px; } .tt-g-zemin > .tt-h { position: absolute; inset: 0; overflow: hidden; }
+.tt-g-zemin path { vector-effect: non-scaling-stroke; } .tt-g-zemin [data-z] { stroke-width: .9px; } .tt-g-zemin [data-z="acik"] { stroke-width: 1.2px; } .tt-g-zemin .k0 { stroke-width: 40px; } .tt-g-zemin .k1 { stroke-width: 24px; } .tt-g-zemin .k2 { stroke-width: 12px; } .tt-g-zemin .tt-yol-kalan { stroke-width: 3px; stroke-dasharray: .1 8; } .tt-g-zemin > .tt-h { position: absolute; inset: 0; overflow: hidden; }
 .tt-g-zemin > .tt-g-ad { will-change: opacity; transition: opacity .14s linear; pointer-events: none; }
 .tt-g-pinler { position: absolute; inset: 0; z-index: 3; pointer-events: none; will-change: transform; }
 .tt-g-sen { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; } .tt-g-sen svg { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; }
+/* Gezgin: ayağının altında yer işareti ve gölge; kişi küçük bir tuvaldir (js/turkiyeGezgin.js) */
+.tt-g-sen.kisi { z-index: 2; } .tt-gezgin > * { position: absolute; }
+.tt-gezgin .yer { left: -21px; top: -9px; width: 42px; height: 18px; border-radius: 50%; background: rgb(31 168 102 / .34); box-shadow: 0 0 0 2px #fff, inset 0 0 0 3px #1FA866; }
+.tt-gezgin .golge { left: -13px; top: -4.500px; width: 34px; height: 10px; border-radius: 50%; background: radial-gradient(closest-side, rgb(6 12 26 / .5), transparent); }
+.tt-g-iz { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
+/* Dikilen yön tabelası: toprağın altında kalan ucu görünmez */
+.tt-g-tabela { position: absolute; left: 0; top: 0; z-index: 3; width: 0; height: 0; font-style: normal; transform-origin: 0 0; } .tt-g-tabela > span { position: absolute; overflow: hidden; } .tt-g-tabela svg { display: block; }
+.tt-tabela text, .tt-g-tabela text { fill: #5A2E12; font-family: Onest, system-ui, sans-serif; font-weight: 780; text-anchor: middle; }
 /* Yalnız transform ve opacity değişir: hareket sırasında ne yerleşim ne boyama olur */
 .tt-pin { position: absolute; left: 0; top: 0; width: 0; height: 0; margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; will-change: transform; transition: opacity .16s linear; }
 .tt-g-pinler.seyrek .tt-pin.diger { opacity: 0; }
@@ -31,7 +39,6 @@
 .tt-pin.ustte em { top: calc(0px - var(--r) - 18px); }
 .tt-pin.diger em { font-size: .6875rem; } .tt-pin.kucuk em { top: calc(var(--r) + 3px); font-size: .625rem; } .tt-pin.kucuk em::before { -webkit-text-stroke-width: 2.800px; } .tt-pin.kucuk span { padding: 1.800px; left: calc(0px - var(--r) - 1.800px); top: calc(0px - var(--r) - 1.800px); width: calc(var(--r) * 2 + 3.600px); height: calc(var(--r) * 2 + 3.600px); } .tt-pin.kucuk span::after { inset: 1.800px; }
 :root[data-tema="acik"] .tt-pin em { color: #14201B; } :root[data-tema="acik"] .tt-pin em::before { -webkit-text-stroke-color: #FFFDF6; }
-.tt-pin b { display: none; z-index: 2; left: calc(var(--r) * .74 - 7px); top: calc(var(--r) * .74 - 7px); width: 14px; height: 14px; border-radius: 50%; border: 1.500px solid #fff; background: #1FA866; color: #fff; } .tt-pin.gecti b { display: grid; place-items: center; } .tt-pin b svg { width: 9px; height: 9px; stroke-width: 3.4; }
 .tt-kat .tt-pin:focus-visible { outline: none; } .tt-pin:focus-visible span { outline: 3px solid var(--nane); outline-offset: 2px; }
 .tt-pin:active span { transform: scale(.93); }
 .tt-g-dugmeler { position: absolute; right: 12px; bottom: 28px; display: grid; gap: 8px; justify-items: end; pointer-events: none; }

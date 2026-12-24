@@ -26,6 +26,7 @@ Yaptıkları:
     KiloaWidget eklentisi MainActivity'de kaydedilir. Web köprüsü js/widgetKopru.js (yalnız APK). Tasarım: docs/tasarim/WIDGET.md
   - telefonun kendi adım sayacı (js/telefonAdim.js): native/android/adim/TelefonAdimPlugin.java, play-services-fitness
     (Recording API, hesap gerekmez) ve ACTIVITY_RECOGNITION izni; izin yalnız kullanıcı "Telefonum saysın" deyince istenir
+  - görsel paylaşma ve galeriye kaydetme (js/paylas.js): native/android/paylas/PaylasPlugin.java, Capacitor'ın kendi FileProvider'ı
 Her adım doğrulanır; beklenen yer bulunamazsa betik hata verir.
 """
 import argparse, json, os, re, shutil, sys
@@ -582,6 +583,7 @@ public class MainActivity extends BridgeActivity {{
         registerPlugin(AyarAcPlugin.class);
         registerPlugin(KiloaWidgetPlugin.class);
         registerPlugin(TelefonAdimPlugin.class);
+        registerPlugin(PaylasPlugin.class);
         super.onCreate(savedInstanceState);
         // Sayfa iki parmakla yakınlaşmaz (23 Aralık 2026, kullanıcı); yazı boyutu ayarı (textZoom) etkilenmez
         android.webkit.WebSettings ayar = getBridge().getWebView().getSettings();
@@ -633,6 +635,15 @@ def telefon_adimi():
     g, n = re.subn(r'^dependencies \{\n', f'dependencies {{\n    implementation "{ADIM_BAGIMLILIK}"\n', g, count=1, flags=re.M)
     sart(n == 1, 'app/build.gradle içinde dependencies bulunamadı')
     yaz(p, g)
+
+
+# ---------- Görsel paylaşma ----------
+def gorsel_paylasma():
+    with open('capacitor.config.json', encoding='utf-8') as f:
+        paket = json.load(f)['appId']
+    s = oku(os.path.join('native', 'android', 'paylas', 'PaylasPlugin.java'))
+    sart(s.startswith(f'package {WIDGET_PAKET};'), 'PaylasPlugin.java: paket satırı beklenen biçimde değil')
+    yaz(os.path.join(JAVA, *paket.split('.'), 'PaylasPlugin.java'), s.replace(f'package {WIDGET_PAKET};', f'package {paket};', 1))
 
 
 # ---------- 120/widget: ana ekran widget'ları ----------
@@ -697,6 +708,7 @@ def main():
     simge_eklentisi()
     widgetlar()
     telefon_adimi()
+    gorsel_paylasma()
     print(f'Android projesi hazır: {g.surum} ({g.kod}), minSdk 26, {len(KULLANILAN_IZINLER)} izin, '
           f'{len(simge_ayar()["simgeler"])} seçilebilir simge (varsayılan {simge_ayar()["varsayilan"]}), '
           f'{len(KISAYOL_SIMGELERI)} kısayol simgesi, {len(WIDGETLAR)} widget')
