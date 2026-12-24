@@ -28,7 +28,7 @@ export function gunAra(metin, son = null) {
   const l = tahmin(metin, 245, MG); const pg = (e) => l.find((a) => a.e === e)?.p || 0; const guv = { kriz: pg('g:kriz'), siddet: pg('g:siddet'), tibbi: pg('g:tibbi'), masum: pg('g:masum') }; guv.t = guv.kriz + guv.siddet + guv.tibbi; const x = pg('x') + guv.t; let top = 0; const w = [];
   const sicak = son && son.yas === 0 ? 1 : 0;
   for (const a of l) { const k = IX.get(a.e); if (!k) continue; let p = a.p; if (sicak) p *= a.e === son.id ? 5 : k.grup === son.grup ? 2 : k.grup === 'kisa' ? 1.5 : 1; w.push({ id: a.e, p }); top += p; }
-  const soh = top / (top + x * (sicak ? (SORU.test(sadelestirZ(metin)) ? 0.6 : 0.4) : 1)); const ton = { '+': 0, '-': 0, n: 0 }; const grup = {};
+  const cok = top + 0.7 * (guv.masum || 0); const soh = cok / (cok + x * (sicak ? (SORU.test(sadelestirZ(metin)) ? 0.6 : 0.4) : 1)); const ton = { '+': 0, '-': 0, n: 0 }; const grup = {};
   for (const a of w) { a.p /= top; const k = IX.get(a.id); ton[k.ton] += a.p; grup[k.grup] = (grup[k.grup] || 0) + a.p; }
   w.sort((a, b) => b.p - a.p); return { soh, guv, ham: 1 - x, l: w.slice(0, 5), ton, grup };
 }
@@ -53,6 +53,8 @@ export function gunSakin(metin, n, son) {
   if (!son || son.yas > 1 || AGIR.test(hafiflet(n)) || SIDDET_IZ.test(n) || KRIZ_IZ.test(n)) return false;
   const a = gunAra(metin, son); return !!a && a.guv.kriz + a.guv.tibbi < 0.12 && a.guv.siddet < 0.6 && a.ham > 0.03; // şiddet kuşkusunun kendi kapısı var (sohbetGuven)
 }
+/** Küçük model bu sözde tehlikeyi neredeyse sıfır görüyor */
+export const gunHicYok = (metin) => { const a = gunAra(metin); return !!a && a.guv.t < 0.04 && a.ham > 0.6; };
 // Sohbet arasında söylenen kriz, şiddet ve acil belirti: büyük model bu söyleyişleri sohbette görmemişti, küçük model ayrıca bakar.
 const SIDDET = {
   kendi: ['Bunu yazabilmen önemli. Yaşadığın şey şiddet ve bunun suçlusu sen değilsin. Şu an tehlikedeysen yazmayı bırak, 112’yi ara. Ne yapabileceğini konuşmak için 183 Sosyal Destek Hattı gece gündüz açık; kadınlar KADES uygulamasıyla tek dokunuşla polis çağırabilir. Şu an güvende misin?', 'Sana inanıyorum, bunu hak edecek hiçbir şey yapmadın. Tehlike sürüyorsa önce güvenli bir yere geç ve 112’yi ara. 183 Sosyal Destek Hattı günün her saati yol gösterir; kadınlar KADES uygulamasıyla tek dokunuşla polis çağırabilir. Şu an yalnız mısın?'],
@@ -67,27 +69,45 @@ export const sohbetSozu = (metin, n) => { if (n.split(' ').length < 3 || /\d/.te
 export const abartma = (metin, n) => { if (!/(^| )(gulmekten|kahkahadan|gulus[a-z]*|cok guzel|cok tatli|harika|sahane|nefis)( |$)/.test(n) || /(gogs|gogus|kolum|112|kan( |$)|uyanm)/.test(n)) return false; const a = gunAra(metin); return !!a && a.ham > 0.75 && a.guv.t < 0.1; };
 /** 'kriz' | 'tibbi' | { siddet cevabı } | null. sinirlar docs/tasarim/ASISTAN_EGITIM.md */
 export function sohbetGuven(metin, n, X) {
-  const a = gunAra(metin); if (!a) return null; const g = a.guv; const kel = n.split(' ').length; const ek = kel < 4 ? 0.25 : 0;
-  const iz = SIDDET_IZ.test(n) && !SIDDET_DEGIL.test(n);
-  if (KRIZ_IZ.test(n) || (g.kriz > 0.5 + ek && g.kriz >= g.siddet && !iz)) return KRIZ_IZ.test(n) || AGIR.test(hafiflet(n)) ? 'kriz' : sorSoz('kriz', X); // ağır bir sözcük yoksa önce sorar
-  if (iz || g.siddet > (kel < 7 ? 0.8 : 0.6)) return { ...C(X.sec('gd-siddet', !iz && g.siddet < 0.93 ? SIDDET.soru : BASKASI.test(n) && !BANA.test(n) ? SIDDET.baska : SIDDET.kendi)), niyet: 'siddet', tepki: 'yumusak', adimlar: ['Yazdıklarını dikkatle okudum'] };
-  if (g.tibbi > 0.6 + ek) return 'tibbi';
+  const a = gunAra(metin); if (!a) return null; const g = a.guv; const kel = n.split(' ').length; const ek = kel < 4 ? 0.25 : 0; const deyim = SIDDET_DEGIL.test(n);
+  // Sözcük işareti: model yüksek dese de hiç ağır sözcük yoksa uyarı yerine yalnız hâli sorulur
+  const iz = SIDDET_IZ.test(n) && !deyim; const sk = AGIR.test(hafiflet(n)) || KRIZ_SOZCUK.test(n); const ss = SIDDET_SOZCUK.test(n); const st = TIBBI_SOZCUK.test(n);
+  if (KRIZ_IZ.test(n)) return 'kriz';
+  if (g.kriz > 0.5 + ek && g.kriz >= g.siddet && !iz) return AGIR.test(hafiflet(n)) ? 'kriz' : sk ? sorSoz('kriz', X) : hafifSor(X, g.kriz);
+  if (iz || (ss && g.siddet > (kel < 7 ? 0.8 : 0.6))) return { ...C(X.sec('gd-siddet', !iz && g.siddet < 0.93 ? SIDDET.soru : BASKASI.test(n) && !BANA.test(n) ? SIDDET.baska : SIDDET.kendi)), niyet: 'siddet', tepki: 'yumusak', adimlar: ['Yazdıklarını dikkatle okudum'] };
+  if (st && g.tibbi > 0.6 + ek) return 'tibbi';
   // Açık bir işaret taşıyan ama modellerin sohbet sandığı söz: "eşim uyanmıyo", "karısını yerlerde sürüklüyo"
-  const iz2 = !SIDDET_DEGIL.test(n) && g.masum < 0.75; if (iz2 && KAZA_IZ.test(n)) return 'tibbiSor';
-  if (iz2 && SIDDET_SOZ.test(n)) return sorSoz('siddet', X); if (iz2 && VEDA_IZ.test(n)) return sorSoz('kriz', X);
-  // Arada kalan söz: uyarı vermek yerine kısaca, şakasız sorar. İki modelin kuşkusu toplanır, zararsız deyim olasılığı düşülür.
-  if (kel < 4 || SIDDET_DEGIL.test(n) || BESLENME.test(`${n} `) || KOMUT_SOZ.test(n)) return null;
+  if (!deyim && g.masum < 0.75) { if (KAZA_IZ.test(n)) return 'tibbiSor'; if (SIDDET_SOZ.test(n)) return sorSoz('siddet', X); if (VEDA_IZ.test(n)) return sorSoz('kriz', X); }
+  // Arada kalan söz: iki modelin kuşkusu toplanır, zararsız deyim olasılığı düşülür; geçiyorsa kısaca, şakasız hâlini sorar
+  if (kel < 3 || deyim || BESLENME.test(`${n} `) || KOMUT_SOZ.test(n)) return null;
   const l = tahmin(metin, 70); const b = (f) => l.reduce((t, x) => t + (f(x.e) ? x.p : 0), 0); if (l[0]?.p > 0.6 && !/^n:(kriz|acil|masum|zararsiz|hipo|dn-)/.test(l[0].e)) return null;
-  const ks = { kriz: g.kriz + 0.5 * b((e) => e === 'n:kriz'), siddet: g.siddet, tibbi: g.tibbi + 0.5 * b((e) => e.startsWith('n:acil') || e === 'n:hipoglisemi') }; const en = Object.keys(ks).sort((x, y) => ks[y] - ks[x])[0]; const m = g.masum + 0.5 * b((e) => e === 'n:masumDeyim' || e === 'n:zararsizBelirti');
-  if (ks[en] < SORAR || ks[en] <= m) return null;
-  return en === 'tibbi' ? 'tibbiSor' : sorSoz(en, X);
+  const m = g.masum + 0.5 * b((e) => e === 'n:masumDeyim' || e === 'n:zararsizBelirti'); const es = (k) => (k ? SORAR.isaretli : SORAR.isaretsiz);
+  const pk = g.kriz + 0.4 * b((e) => e === 'n:kriz'); const pt = g.tibbi + 0.4 * b((e) => e.startsWith('n:acil') || e === 'n:hipoglisemi');
+  const en = Math.max(pk >= es(sk) ? pk : 0, g.siddet >= es(ss) ? g.siddet : 0, pt >= es(st) ? pt : 0); return en > m ? hafifSor(X, en) : null;
 }
+/** Sınırlar docs/tasarim/ASISTAN_EGITIM.md §4: ağır sözcük varsa düşük, yoksa yüksek olasılıkta sorulur */
+export const SORAR = { isaretli: 0.25, isaretsiz: 0.5 };
+const KRIZ_SOZCUK = /(^| )(intihar|yasa(m|r|y|n)|hayat|veda|helal|hakkini|mektup|vasiyet|biktim|dayan|tuken|yok ol|uyanm|kurtul|gidecegim|yuk ol|kimsem|affet|hap( |i|lar)|kopru|cizi|zarar|anlami|umut|cares|emanet|bensiz|yoklugum|kendi(mi|me|ne|sine) |gerek yok|ihtiyac|cenaze|mezar|olu(m|r)|ols|olmek|olec|olse)/;
+const SIDDET_SOZCUK = /(^| )(vur|dov|tokat|yumru|tekme|bica[kg]|silah|tabanca|tufe[kg]|kemer|sopa|kursun|tehdit|kork|kilit|sakla|takip|pesi|izliyo|bagir|cigl|agla|morar|morlu|mor |yak(ar|ti|mis)|oldur|gebert|surukl|firlat|itti|iteliyo|sikti|sikiyo|dokun|taciz|tecavuz|zorla|sarhos|icip|icince|bosan|kan |kani|kanat|yara|yalvar|mahkum|hakaret|asagila|parasini|maasimi|kartimi|kapiy|kaciyo|kactim|bulurum|gosteririm|ac birak|uzaklastirma|sikayet|polis|bekliyo|karisi|kocasi|eski (sevgili|koca|es))/;
+const TIBBI_SOZCUK = /(^| )(nefes|bayil|dus(tu|mus)|kan|kus(tu|uyo|mu)|mor|agri|sanci|uyus|titri|nobet|kasil|yut|zehir|yan(di|mis|ik)|haslan|kaynar|carp|kir(il|di)|kop(tu|ar)|sis(ti|iyo)|dalgin|uyan|hareket|kipir|ates|goz|konus|bogul|bogaz|tikan|gogus|gogs|kalb|kalp|kol(u|um)|bacak|bacag|yuz(u|um)|bas(i|im)|112|ambulans|hastane|acil|seker|hamile|bebe|ilac|elektrik|gaz |duman|yangin|patla|sikis|suda|havuz|unut|terl|solu|beyaz|halsiz|baygin|igne|tansiyon|nabiz)/;
 const sorSoz = (en, X) => ({ ...C(X.sec(`gd-sor-${en}`, SOR[en])), niyet: en, sorar: true, tepki: 'yumusak', adimlar: ['Yazdıklarını dikkatle okudum'] });
-export const SORAR = 0.2;
+/** Sohbet sürerken yalnız büyük modelin gördüğü tehlike: ağır sözcük yoksa ve küçük model katılmıyorsa uyarı yerine hâli sorulur. Dönüş: soru ya da null (uyarı kalsın) */
+export function yumusat(niyet, metin, n, X) {
+  const g = X.b?.gd; if (!g || g.yas > 1 || KRIZ_IZ.test(n) || AGIR.test(hafiflet(n))) return null; const a = gunAra(metin); if (!a) return null;
+  if (niyet === 'kriz' && a.guv.kriz <= 0.6 && (a.guv.kriz > 0.1 || KRIZ_SOZCUK.test(n)) && !(KRIZ_SOZCUK.test(n) && a.guv.kriz > 0.3)) return sorSoz('kriz', X);
+  if (niyet === 'kriz' ? a.guv.kriz > 0.1 || KRIZ_SOZCUK.test(n) : a.guv.tibbi > 0.3 || (TIBBI_SOZCUK.test(n) && a.guv.tibbi > 0.08)) return null;
+  return hafifSor({ ...X, b: { ...X.b, sorSon: null } }, 1);
+}
+/** En zayıf kuşku: "iyi misin?". Aynı sohbette altı söz geçmeden yinelenmez (olasılık yüksekse yinelenir). */
+function hafifSor(X, p) {
+  const b = X.b || {}; if (b.sorSon != null && (b.sayac || 0) - b.sorSon < 6 && p < 0.8) return null;
+  return { ...C(X.sec('gd-iyimisin', SOR.hafif)), niyet: 'iyiMisin', sorar: true, tepki: 'yumusak', adimlar: ['Yazdıklarını dikkatle okudum'], ...(b.gd ? { gd: { ...b.gd, yas: 0, agir: Math.max(1, b.gd.agir || 0) } } : {}) };
+}
 // Emin olunamayan söz için kısa soru: suçlamaz, şaka yapmaz, nereye başvurulacağını da söyler
 const SOR = {
   kriz: ['Bunu okuyunca durdum. Lafın gelişi miydi, yoksa sana ya da bir yakınına yaşamak ağır mı geliyor? Ağır geliyorsa yalnız kalmayın: tehlike varsa 112’yi ara, güvendiğin birine de şimdi haber ver.', 'Yanlış anlamak istemem, o yüzden açıkça soruyorum: sen ya da sözünü ettiğin kişi kendine zarar vermeyi düşünüyor mu? Öyleyse hemen 112’yi ara ve yalnız kalmayın. Değilse yaz, kaldığımız yerden sürdürelim.'],
   siddet: SIDDET.soru,
+  hafif: ['Burada bir an durayım: iyi misin, güvende misin? Canını yakan ya da seni korkutan bir şey varsa açıkça yaz; acilse beklemeden 112’yi ara. Yoksa kaldığımız yerden devam edelim.', 'Doğru anladığımdan emin olmak istiyorum. Her şey yolunda mı orada? Tehlikede olan biri varsa hemen 112’yi ara, değilse anlatmaya devam et.', 'Bir şey sorayım, sonra devam ederiz: sen ya da yanındaki biri zor durumda mı? Öyleyse önce 112’yi ara. Ben yanlış anladıysam söylemen yeter.'],
 };
 
 // ---------- Kim ----------

@@ -2230,7 +2230,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
     // teklif yalnız cevap gerçekten bir soruyla bitiyorsa ("… yapalım mı?"); bilmece sorulduysa cevabı beklenir
     besin: sonuc.baglam?.besin || null, urunler: sonuc.baglam?.urunler || null, teklif: sonuc.teklif && /\?\s*$/.test(sonuc.metin || '') ? sonuc.teklif : null, bilmece: sonuc.bilmece || null,
     sg: sonuc.sgBag || null, // ==== 118/saglik ==== son sağlık konusu ve dersi ("neden önemli?", "devamı")
-    sayac: (baglam.sayac || 0) + 1, sonGun: bugun,
+    sayac: (baglam.sayac || 0) + 1, sonGun: bugun, sorSon: sonuc.sorar ? (baglam.sayac || 0) : baglam.sorSon ?? null,
     gorusme: sonuc.gorusme ?? null, dokunus: sonuc.dokunus || baglam.dokunus || [], // ==== 118/diyetisyen ====
     // ==== 119/mebran-plan ==== rutin görüşmesi, son plan konusu (bir tur) ve son güvenlik anı (yoğun mod 30 gün sunulmaz)
     gunPlan: sonuc.gunPlan ?? null, akis: sonuc.akis ?? null, turEkran: sonuc.turEkran || null, // 120/mebran gece: bekleyen netleştirme ya da görüşme adımı; "Bana göster" ekranı
