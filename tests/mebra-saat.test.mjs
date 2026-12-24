@@ -12,6 +12,7 @@ const Z = await import('../js/mebraZeka.js'); const G = await import('../js/mebr
 const SA = await import('../js/mebraSaat.js'); const { store } = await import('../js/store.js'); const D = await import('../js/demo.js');
 const kok = new URL('../', import.meta.url);
 Z.modelKur(readFileSync(new URL(Z.MODEL_YOL, kok))); G.bilgiKur(readFileSync(new URL(Z.BILGI_YOL, kok), 'utf8'));
+await (await import('../js/mebraGundelik.js')).gundelikYukle(); // uygulamadaki gibi: gündelik sohbet de yüklü
 const BUGUN = '2026-12-22'; const simdi = new Date(2026, 11, 22, 8, 30);
 const kur = (bu, onceki = [7, 7.2, 6.8, 7, 7.1, 6.9], ek = {}) => { store.sifirla(); store.guncelle((s) => { Object.assign(s, D.demoVeri(simdi)); s.saglikVeri.uyku = [...onceki.map((saat, i) => ({ t: `2026-12-${String(21 - i).padStart(2, '0')}`, saat, yatis: '23:30', kalkis: '07:00', kaynak: 'hc' })), ...(bu ? [{ t: BUGUN, saat: bu, yatis: '23:00', kalkis: '08:00', kaynak: 'hc' }] : [])].sort((a, b) => a.t.localeCompare(b.t)); for (const t of [BUGUN, '2026-12-21']) if (s.gunler[t]) delete s.gunler[t].ruh; Object.assign(s, ek); }); return store.get(); };
 const sor = (q, b = {}) => M.cevapla(q, store.get(), b, { simdi });

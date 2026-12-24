@@ -113,6 +113,11 @@ export const DEGERSIZ = /(^| )(kendimi( [a-z]+){0,2} (ise yaramaz|degersiz|yeter
 export const gunSoru = (n) => SORU.test(n);
 // Beslenme ve sağlık sözü: sohbet açık değilken buraya girmez, açıkken de öbür katman biraz bile tanıyorsa ona bırakılır
 const BESLENME = /(^| )(gobek|kilom|kilo |tartid|sistim|siskin|reflu|gastrit|laktoz|gluten|kolesterol|tansiyon|insulin|diyabet|kemik erim|ilac|hap |diyet|kalori|protein|vitamin|lif |su ic|ac kal|son kullanma|kuflu|kuflen|bozulmus|cig )|(yemis|icmis) bulun|(cocuk|bebek)[a-z]* .*(yiyebil|yer mi|icebil|yedi mi|icicek|icecek)|(siir|odev|mektup|dilekce|kod|kompozisyon) (yaz|yap)/;
+// Bu sözlerde sohbetten çok diyetisyen cevabı işe yarar: sohbet açık değilken danışma katmanına bırakılır
+const DANISMA_KONU = new Set(['acim', 'canim-cekti', 'mangal-davet']);
+const GECE_YEME = /buzdolab|gece yarisi (ac|ye)|atistir/;
+const KOMUT_SOZ = /(^| )(kapat|not et|unut|not al|geri al|iptal et|kaydet|temizle|sifirla)( (sunu|bunu|onu|lutfen|artik))?$/;
+const TARIF_SOZ = /(^| )(\d+|iki|uc|dort|bes|alti|sekiz) (kisi|porsiyon)|(^| )(adim|malzeme)[a-z]*( |$)|^(basla|siradaki|sonraki|onceki)/;
 const OLMADI = /(medim|madim|medi|madi|miyo|miyor|mamis|memis|yemiom|yapmiom|degil)( |$)/;
 const YANIT = /^(peki|onu |bunu |sunu |obur|oteki|digeri|ama |hayir|evet|benim |bende )/;
 const CIDDI = /112|hekim|güvende|tehlike/;
@@ -155,6 +160,9 @@ export function gundelikCevabi(metin, n, X) {
   if (!sicak && kisa && k0.id === 'konuya-donus' && !g) return null;
   // Başka katmanın işi: komut, kendi verisi, ekran, bilgi
   const esik = Math.max(sicak ? 0.4 : 0.62, X.uyg > 0.6 ? Math.min(0.97, X.uyg * (X.uygSoz || SORU.test(n) ? 1 : sicak ? 0.4 : 0.95)) : 0, X.komut ? (sicak ? 0.8 : 0.9) : 0, X.bilgi > 0.6 ? (sicak ? (SORU.test(n) ? 0.7 : 0.5) : 0.85) : 0);
+  if (KOMUT_SOZ.test(n) || (X.b?.tarif && TARIF_SOZ.test(n)) || /(^| )(cok|fazla) uyu(dum|musum)/.test(n)) return null; // komut, açık tarif, kendi uykusu
+  if (!sicak && kel <= 3 && / daha$/.test(n) && !X.b?.gd) return null; // "bi tane daha": neyin devamı olduğu sorulur
+  if (!sicak && (DANISMA_KONU.has(k0.id) || GECE_YEME.test(n))) return null;
   if (X.islev && a.l[0].p !== 0.9) return null; // bilmece, fıkra, plan gibi işler kendi katmanında
   if (!sicak && kel === 1 && (k0.grup === 'yemek' || (p0 < 0.5 && a.soh < 0.9 && !['hal', 'kisa', 'duygu'].includes(k0.grup)))) return null; // tek başına "kahve", "et": ne istediği sorulur
   if (BESLENME.test(`${n} `) && a.l[0].p !== 0.9 && (!sicak || X.bilgi > 0.3)) return null;

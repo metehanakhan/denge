@@ -20,6 +20,7 @@ const { store, anahtar } = await import('../js/store.js');
 const D = await import('../js/demo.js');
 const kok = new URL('../', import.meta.url);
 Z.modelKur(readFileSync(new URL(Z.MODEL_YOL, kok))); G.bilgiKur(readFileSync(new URL(Z.BILGI_YOL, kok), 'utf8'));
+await (await import('../js/mebraGundelik.js')).gundelikYukle(); // uygulamadaki gibi: gündelik sohbet de yüklü
 const kur = () => { store.sifirla(); store.guncelle((s) => { Object.assign(s, D.demoVeri()); }); };
 const sor = (q, b = {}) => M.cevapla(q, store.get(), b);
 const SART = (l, re, ad) => { for (const q of l) { kur(); const m = String(sor(q).metin); assert.match(m, re, `${ad} | ${q} → ${m}`); } };

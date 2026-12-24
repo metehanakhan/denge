@@ -18,6 +18,7 @@ const Y = await import('../js/yemekTarifleri.js');
 const MF = await import('../js/mebraMutfak.js'); const KS = await import('../js/mebraKutuSec.js');
 const kok = new URL('../', import.meta.url);
 Z.modelKur(readFileSync(new URL(Z.MODEL_YOL, kok))); G.bilgiKur(readFileSync(new URL(Z.BILGI_YOL, kok), 'utf8'));
+await (await import('../js/mebraGundelik.js')).gundelikYukle(); // uygulamadaki gibi: gündelik sohbet de yüklü
 
 const SAAT = new Date(); SAAT.setHours(18, 30, 0, 0);
 const kur = (f) => { store.sifirla(); store.guncelle((s) => { Object.assign(s, D.demoVeri()); f?.(s); }); };
