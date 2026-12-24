@@ -5,13 +5,14 @@ import { durak, durakAdi } from './turkiyeRota.js';
 import { sahneKesit, rastgele, balon } from './turkiyeCizim.js';
 import { esc } from './ui.js';
 import { GOLLER, golSvg, gorunenGoller, goleDeger } from './turkiyeGol.js';
+import { gorunenDaglar, dagaDeger, dagSvg } from './turkiyeDag.js';
 
 const n0 = Math.round;
 export const yer = (k) => { const i = IL[k]; if (i) return [i.x, i.y]; const d = durak(k); return nokta(d.boylam, d.enlem); };
 export const U_RESIM = 3.6; // bundan yakında (harita birimi / px) yolun dışındaki illerin resimleri de görünür
 // Resmin ilin içinde kayabileceği yerler (ilin genişliğine oran), ortaya yakın olan önce
 const KAYMA = []; for (let x = -4; x <= 4; x++) for (let y = -4; y <= 4; y++) if (Math.hypot(x, y) <= 4.2) KAYMA.push([x * 0.085, y * 0.075]); KAYMA.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
-const KAYMA_GOL = []; for (let x = -6; x <= 6; x++) for (let y = -6; y <= 6; y++) if (Math.hypot(x, y) <= 5.6) KAYMA_GOL.push([x * 0.085, y * 0.075]); KAYMA_GOL.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+const KAYMA_ACIK = []; for (let x = -6; x <= 6; x++) for (let y = -6; y <= 6; y++) if (Math.hypot(x, y) <= 5.6) KAYMA_ACIK.push([x * 0.085, y * 0.075]); KAYMA_ACIK.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
 const KISA = { 3: 'Afyon', 46: 'K. Maraş', 63: 'Ş. Urfa', 24: 'Erzincan' };
 
 // Yolun eğrisi: duraklardan geçen yumuşak çizgi; her noktada yolun başından km
@@ -40,10 +41,8 @@ export function kmYeri(yol, km) {
 }
 const cizgi = (l) => (l.length > 1 ? 'M' + l.map((q) => `${n0(q[0])} ${n0(q[1])}`).join('L') : '');
 
-// Doğa: [boylam, enlem, boy]; gerçek yerlerine yakın süs, ölçü değil
-const DAG = [[29.2, 40.05, 1.2], [35.45, 38.52, 1.5], [44.3, 39.68, 1.7], [42.85, 38.93, 1.3], [41.15, 40.8, 1.3], [40.5, 40.72, 1], [33.6, 41.05, 1], [34.1, 40.95, .8], [32.1, 40.62, .9], [30.4, 37.05, 1.1], [31.3, 36.95, 1], [32.2, 36.75, 1.1], [33.2, 36.85, .9], [34.4, 37.35, 1.1], [35.2, 37.75, 1.2], [36.5, 37.95, 1], [37.5, 38.1, 1], [43.9, 37.35, 1.3], [44.3, 37.6, 1], [34.17, 38.12, 1.1], [26.9, 39.7, .8], [28.95, 36.75, .9], [41.3, 39.7, 1], [39.4, 39.35, 1.2], [40.1, 39.3, 1], [38.1, 40.55, .9], [37.3, 40.45, .8], [28.2, 38.2, .8], [42.3, 40.75, .9], [41.9, 38.2, 1]];
+// Ağaçlar: [boylam, enlem]; gerçek yerlerine yakın süs, ölçü değil. Dağlar js/turkiyeDag.js, göller js/turkiyeGol.js
 const AGAC = [[31.9, 40.95], [31.3, 40.65], [31.75, 40.55], [30.6, 40.55], [32.35, 41.2], [33.1, 41.65], [34.4, 41.6], [35.4, 41.45], [36.9, 40.8], [38.0, 40.75], [39.0, 40.75], [40.2, 40.85], [41.6, 41.15], [27.6, 41.75], [27.3, 41.55], [28.2, 41.4], [28.6, 39.75], [28.1, 39.4], [28.6, 37.3], [29.3, 37.15], [30.9, 37.35], [32.9, 36.6], [36.4, 37.35], [35.9, 41.0], [29.9, 39.9]];
-const dag = (x, y, s) => `<g transform="translate(${n0(x)} ${n0(y)}) scale(${s.toFixed(2)})" class="tt-dag"><path class="a" d="M-10 0L0-13L10 0Z"/><path class="b" d="M0-13L10 0H2L3.500-5Z"/><path class="k" d="M0-13L-3.400-8.600L-1.200-9.400L.6-7.800L2.400-9.200L3.400-8.600Z"/></g>`;
 const agac = (x, y, s) => `<g transform="translate(${n0(x)} ${n0(y)}) scale(${s.toFixed(2)})" class="tt-agac"><path class="a" d="M-3.600 0L0-6.500L3.600 0ZM-2.700-4L0-11L2.700-4Z"/><path class="b" d="M0 0V-11L2.700-4H1.500L3.600 0Z"/></g>`;
 
 // Bulunulan yerin işareti (çapı 48 birim)
@@ -109,7 +108,7 @@ export function zeminAyarla(el, u, kal = 5) { // çizgi kalınlıkları css'te e
  */
 export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new Set(), yol = null, km = 0, iller = null, adlar = 'sigan', sus = true, kal = 5, etiket = '', sinif = '', sonraki = null, tabela = null, tabelaDis = 0, kalanBas = 0, gorunen = null, yerlesim = null, engel = [], sen = [-16, -16, 32, 32], bolum = false, yazi = 1 }) {
   const u = pw / en; // bir ekran pikseli kaç harita birimi
-  const goller = sus ? gorunenGoller(u) : [], buyukGol = goller.filter((ad) => GOLLER[ad].n === 1);
+  const goller = sus ? gorunenGoller(u) : [], buyukGol = goller.filter((ad) => GOLLER[ad].n === 1), daglar = sus ? gorunenDaglar(u) : [], buyukDag = daglar.filter((q) => q.n === 1), dolar = (q) => goleDeger(goller, q) || dagaDeger(daglar, q); // dolar: üstüne ad yazılmaz, resim konmaz
   const hepsi = Object.values(IL).filter((i) => (!iller || iller.includes(i.plaka)) && i.x > px - 420 && i.x < px + pw + 420 && i.y > py - 320 && i.y < py + ph + 320);
   const acik = hepsi.filter((i) => gecilen.has(i.plaka)), kapali = hepsi.filter((i) => !gecilen.has(i.plaka)), k = 3.4 * u, D = [];
   let o = bolum ? '' : zeminIc(kapali, acik, u, kal);
@@ -138,7 +137,7 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
         if (kutular.some((q) => q[0] < b[0] + b[2] && q[0] + q[2] > b[0] && q[1] < b[1] + b[3] && q[1] + q[3] > b[1])) continue;
         if (yolNokta.some((q) => q[0] > cx - rr * 1.08 && q[0] < cx + rr * 1.08 && q[1] > cy - rr * 1.08 && q[1] < cy + rr * 1.08)) continue;
         if (yol.duraklar.some((d) => { const [dx, dy] = yer(d.k); return d.k !== kk && dx > b[0] - 5 * u && dx < b[0] + b[2] + 5 * u && dy > b[1] - 5 * u && dy < b[1] + b[3] + 5 * u; })) continue;
-        const q = { k: kk, x, y, cx, cy, r: rr, ustte, ad, b }; if (buyukGol.length && goleDeger(buyukGol, [cx - rr, cy - rr, rr * 2, rr * 2])) { yedek ||= q; continue; } // büyük gölü kapatmayan yer varsa oraya
+        const q = { k: kk, x, y, cx, cy, r: rr, ustte, ad, b }; if (sus && (goleDeger(buyukGol, [cx - rr, cy - rr, rr * 2, rr * 2]) || dagaDeger(buyukDag, [cx - rr, cy - rr, rr * 2, rr * 2]))) { yedek ||= q; continue; } // büyük gölü ve dağı kapatmayan yer varsa oraya
         yeri = q; break;
       } if (yeri) break; }
       yeri ||= yedek; if (yeri) { kutular.push(yeri.b); resim.push(yeri); }
@@ -149,12 +148,12 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
       // sığmazsa ilin içinde biraz kayar. Ekrandaki yere bakılmaz: harita kayınca aynı ilin resmi değişmez.
       const yolda = new Set(yol.duraklar.map((d) => d.k)), boylar = u < 1.95 ? [24, 17, 12] : u < 2.5 ? [17, 12] : [14, 11];
       const yerBul = (i, dolu) => {
-        for (const suyaDegmesin of goller.some((ad) => GOLLER[ad].il.includes(i.plaka)) ? [true, false] : [false]) for (const px0 of boylar) { // göllü ilde resim önce gölü kapatmayan bir yere sığdırılır
+        for (const acikta of goller.some((ad) => GOLLER[ad].il.includes(i.plaka)) || daglar.some((q) => q.il.includes(i.plaka)) ? [true, false] : [false]) for (const px0 of boylar) { // göllü ve dağlı ilde resim önce onları kapatmayan bir yere sığdırılır
           const kucuk = px0 < 17, ad = kucuk || i.ad.length > 11 ? KISA[i.plaka] || i.ad : i.ad, rr = px0 * u, w = Math.max(rr * 2 + 6 * u, ad.length * (kucuk ? 5.7 : 6.4) * u * yazi), boy = (kucuk ? 13 : 15) * u * yazi + 4 * u;
           if (px0 === 24 && i.en / u < 120) continue;
-          for (const [dx, dy] of suyaDegmesin ? KAYMA_GOL : px0 === boylar.at(-1) ? KAYMA : KAYMA.slice(0, 15)) {
+          for (const [dx, dy] of acikta ? KAYMA_ACIK : px0 === boylar.at(-1) ? KAYMA : KAYMA.slice(0, 15)) {
             const x = i.ax + dx * i.en, y = i.ay + dy * i.en, k = [x - w / 2, y - rr - 2 * u, w, rr * 2 + 2 * u + boy];
-            if (dolu.some((q) => q[0] < k[0] + k[2] && q[0] + q[2] > k[0] && q[1] < k[1] + k[3] && q[1] + q[3] > k[1]) || !uzak(x, y, rr * 1.15) || (suyaDegmesin && goleDeger(goller, [x - rr, y - rr, rr * 2, rr * 2 + boy]))) continue;
+            if (dolu.some((q) => q[0] < k[0] + k[2] && q[0] + q[2] > k[0] && q[1] < k[1] + k[3] && q[1] + q[3] > k[1]) || !uzak(x, y, rr * 1.15) || (acikta && dolar([x - rr, y - rr, rr * 2, rr * 2 + boy]))) continue;
             dolu.push(k); return { k: i.plaka, x, y, dx: 0, dy: 0, r: px0, ad, gecti: gecilen.has(i.plaka), diger: true, kucuk };
           }
         }
@@ -183,10 +182,10 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
       if (w > i.en * 1.12 && KISA[i.plaka]) { ad = KISA[i.plaka]; w = ad.length * f * 0.56; }
       const sig = w <= i.en * (adlar === 'hepsi' ? 1.5 : 1.12);
       if (!sig && adlar !== 'hepsi') continue;
-      const cak = (yy, X = i.ax) => goleDeger(goller, [X - w / 2 - 2 * u, yy - f * 0.8, w + 4 * u, f * 1.1]) || [...kutular, ...adKutu].some((q) => q[0] < X + w / 2 && q[0] + q[2] > X - w / 2 && q[1] < yy + f * 0.4 && q[1] + q[3] > yy - f * 0.8) || yolNokta.some((q) => Math.abs(q[0] - X) < w / 2 + 3 * u && Math.abs(q[1] - yy + f * 0.3) < f * 0.62);
+      const cak = (yy, X = i.ax) => dolar([X - w / 2 - 2 * u, yy - f * 0.8, w + 4 * u, f * 1.1]) || [...kutular, ...adKutu].some((q) => q[0] < X + w / 2 && q[0] + q[2] > X - w / 2 && q[1] < yy + f * 0.4 && q[1] + q[3] > yy - f * 0.8) || yolNokta.some((q) => Math.abs(q[0] - X) < w / 2 + 3 * u && Math.abs(q[1] - yy + f * 0.3) < f * 0.62);
       const uygun = (q, X) => !cak(q, X) && Math.abs(q - y) < i.en * 0.42 + f, dik = [0, 1.3, -1.3, 2.3, -2.3].map((q) => y + q * f + f * 0.32);
       let X = i.ax, yy = dik.find((q) => uygun(q, X));
-      if (goller.length && goleDeger(goller, [X - w / 2, dik[0] - f * 0.8, w, f * 1.1])) { let m = 1e9; for (const a of [0, 0.18, -0.18, 0.3, -0.3]) for (const q of [0, 0.7, -0.7, 1.3, -1.3, 2, -2, 2.8, -2.8, 3.6]) { const x = i.ax + a * i.en, z = y + q * f + f * 0.32, t = Math.hypot(a * i.en, q * f); if (t < m && uygun(z, x)) { m = t; X = x; yy = z; } } } // ad gölün üstüne düşüyorsa en yakın kara parçasına kayar
+      if (dolar([X - w / 2, dik[0] - f * 0.8, w, f * 1.1])) { let m = 1e9; for (const a of [0, 0.18, -0.18, 0.3, -0.3]) for (const q of [0, 0.7, -0.7, 1.3, -1.3, 2, -2, 2.8, -2.8, 3.6]) { const x = i.ax + a * i.en, z = y + q * f + f * 0.32, t = Math.hypot(a * i.en, q * f); if (t < m && uygun(z, x)) { m = t; X = x; yy = z; } } } // ad gölün ya da dağın üstüne düşüyorsa en yakın kara parçasına kayar
       if (yy == null || X - w / 2 < px || X + w / 2 > px + pw) continue;
       adKutu.push([X - w / 2, yy - f * 0.8, w, f * 1.1]);
       adYazi += `<text class="tt-il-ad${gecilen.has(i.plaka) ? ' gecti' : ''}" x="${n0(X)}" y="${n0(yy)}" font-size="${(sig ? f : Math.max(f * 0.72, (f * i.en * 1.5) / w)).toFixed(1)}">${esc(ad)}</text>`;
@@ -196,8 +195,11 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
     const bos = (x, y, m) => ![...kutular, ...adKutu].some((q) => x > q[0] - m && x < q[0] + q[2] + m && y > q[1] - m && y < q[1] + q[3] + m);
     o += golSvg({ u, kal, gecilen, iller, goller, icinde, dolu: [...kutular, ...adKutu], D });
     const r = rastgele(11), sekil = [], uzakta = u > 6.5, kk = uzakta ? 0.62 : 1;
-    for (const [a, b, s0] of DAG) { if (uzakta && s0 < 1.1) continue; const s = s0 * kk; const [x, y] = nokta(a, b); if (icinde([x, y]) && uzak(x, y, 13 * u) && bos(x, y, 6 * u) && bizde(x, y)) for (const [dx, dy, q] of [[-9, 3, 0.7], [9, 2, 0.62], [0, 5, 1]]) sekil.push([x + dx * u * s, y + dy * u * s, () => dag(x + dx * u * s, y + dy * u * s + yukari(x, y), u * s * q)]); }
-    for (const [a, b] of AGAC) for (let j = 0; j < (uzakta ? 1 : 3); j++) { const [x, y] = nokta(a + (r() - 0.5) * 0.34, b + (r() - 0.5) * 0.16); if (icinde([x, y]) && uzak(x, y, 11 * u) && bos(x, y, 5 * u) && bizde(x, y)) sekil.push([x, y, () => agac(x, y + yukari(x, y), u * kk * (0.8 + r() * 0.35))]); }
+    for (const q of daglar) { // dağ, resimlerin ve adların altında kalıyorsa çizilmez; kısmen görünen dağ lekeye döner
+      if (!icinde([q.x, q.y], q.w) || !bizde(q.x, q.y)) continue; const alan = (l) => l.reduce((m, k2) => m + k2[2] * k2[3], 0), ort = alan(q.oz.flatMap(([a, b, w, h]) => [...kutular, ...adKutu].map((k2) => [0, 0, Math.max(0, Math.min(a + w, k2[0] + k2[2]) - Math.max(a, k2[0])), Math.max(0, Math.min(b + h, k2[1] + k2[3]) - Math.max(b, k2[1]))]))) / alan(q.oz);
+      if (ort < (q.n === 1 ? 0.45 : 0.2)) sekil.push([q.y, q.y, () => dagSvg(q, yukari(q.x, q.y))]);
+    }
+    for (const [a, b] of AGAC) for (let j = 0; j < (uzakta ? 1 : 3); j++) { const [x, y] = nokta(a + (r() - 0.5) * 0.34, b + (r() - 0.5) * 0.16); if (icinde([x, y]) && uzak(x, y, 11 * u) && bos(x, y, 5 * u) && !dagaDeger(daglar, [x - 5 * u, y - 10 * u, 10 * u, 10 * u]) && bizde(x, y)) sekil.push([x, y, () => agac(x, y + yukari(x, y), u * kk * (0.8 + r() * 0.35))]); }
     o += sekil.sort((a, b) => a[1] - b[1]).map((q) => q[2]()).join('');
     const bl = nokta(34.95, 39.0); if (!iller && icinde(bl) && bos(bl[0], bl[1], 10 * u) && u < 7) o += `<g transform="translate(${n0(bl[0])} ${n0(bl[1])}) scale(${u.toFixed(2)})">${balon(D, 0, 0, 12, ['#FFF3DC', '#FF6B4A', '#FFC145'])}</g>`;
   }

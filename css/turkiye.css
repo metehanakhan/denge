@@ -25,7 +25,7 @@
 .tt-h .tt-gol path { stroke-linejoin: round; } .tt-h .tt-gol .kesit { fill: color-mix(in srgb, var(--b) 22%, #070B18); } .tt-h .tt-gol .su { fill: #10325F; } .tt-h .tt-gol .sig { fill: none; stroke: #6FB6F2; } .tt-h .tt-gol .s0 { stroke-opacity: .13; } .tt-h .tt-gol .s1 { stroke-opacity: .2; } .tt-h .tt-gol .s2 { stroke-opacity: .34; }
 .tt-h .tt-gol .kiyi { fill: none; stroke: #0B1226; } .tt-h .tt-gol .dalga { fill: none; stroke: #9BD0F7; stroke-opacity: .5; stroke-linecap: round; }
 .tt-h .tt-gol.tuz .su { fill: #B9A9BE; } .tt-h .tt-gol.tuz .sig { stroke: #F3DDE6; }
-.tt-h .tt-dag .a { fill: #5E6B96; } .tt-h .tt-dag .b { fill: #3D466E; } .tt-h .tt-dag .k { fill: #F2F6FF; }
+.tt-h .tt-dag { pointer-events: none; } :root:not([data-tema="acik"]) .tt-h .tt-dag { filter: brightness(.86); }
 .tt-h .tt-agac .a { fill: #2FA573; } .tt-h .tt-agac .b { fill: #1D7551; }
 .tt-h text { text-anchor: middle; }
 .tt-h .tt-il-ad { font-weight: 600; fill: #E6EBF7; fill-opacity: .86; }
@@ -44,7 +44,6 @@
 :root[data-tema="acik"] .tt-h .tt-golge { fill: #0B4A63; fill-opacity: .24; }
 :root[data-tema="acik"] .tt-h .tt-gol .kesit { fill: color-mix(in srgb, var(--b) 62%, #6B5A4C); } :root[data-tema="acik"] .tt-h .tt-gol .su { fill: #3DB4D6; } :root[data-tema="acik"] .tt-h .tt-gol .sig { stroke: #FFFFFF; } :root[data-tema="acik"] .tt-h .tt-gol .s0 { stroke-opacity: .16; } :root[data-tema="acik"] .tt-h .tt-gol .s1 { stroke-opacity: .22; } :root[data-tema="acik"] .tt-h .tt-gol .s2 { stroke-opacity: .34; }
 :root[data-tema="acik"] .tt-h .tt-gol .kiyi { stroke: #FFFFFF; } :root[data-tema="acik"] .tt-h .tt-gol .dalga { stroke: #FFFFFF; stroke-opacity: .62; } :root[data-tema="acik"] .tt-h .tt-gol.tuz .su { fill: #F7E6EA; }
-:root[data-tema="acik"] .tt-h .tt-dag .a { fill: #A9927C; } :root[data-tema="acik"] .tt-h .tt-dag .b { fill: #7D6858; } :root[data-tema="acik"] .tt-h .tt-dag .k { fill: #FFFFFF; }
 :root[data-tema="acik"] .tt-h .tt-agac .a { fill: #1F8A5B; } :root[data-tema="acik"] .tt-h .tt-agac .b { fill: #146543; }
 :root[data-tema="acik"] .tt-h .tt-il-ad { fill: #1F1810; fill-opacity: 1; } :root[data-tema="acik"] .tt-h .tt-il-ad.gecti { fill: #14101A; fill-opacity: 1; }
 :root[data-tema="acik"] .tt-h .tt-yol-kalan { stroke: #2A2118; stroke-opacity: .58; } :root[data-tema="acik"] .tt-h .tt-bag { stroke: #2A2118; }

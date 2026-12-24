@@ -6,6 +6,7 @@ import { ikon, azHareket, titret } from './ui.js';
 import { durak } from './turkiyeRota.js';
 import { sahne } from './turkiyeCizim.js';
 import { gorunenGoller, goleDeger } from './turkiyeGol.js';
+import { dagIsit } from './turkiyeDag.js';
 import { haritaSvg, yolPenceresi, kmYeri, zeminIc, zeminAyarla, yer, SEN, TABELA_YERI, tabelaIc, tabelaBoyu, tabelaKutusu } from './turkiyeHarita.js';
 import { HARITA, IL } from './turkiyeIller.js';
 import { gezginKur, gezginHazirla, yuruyus } from './turkiyeGezgin.js';
@@ -98,6 +99,7 @@ export function gezintiKur(kutu, { durum, onResim, onBasla, basKm = null, yeniTa
 
   // ---------- Çizim
   const cevir = (el, c, u) => { el.style.transform = `translate3d(${((c.x - v.x) / v.u).toFixed(2)}px,${((c.y - v.y) / v.u).toFixed(2)}px,0) scale(${(u / v.u).toFixed(5)})`; };
+  dagIsit();
   const DU = 3.2, ORTA = { x: HARITA.w / 2, y: HARITA.h / 2 };
   function dunyaKur() { // değişmeyen parçalar: yalnız yeni bir ile varılınca
     const a = iller.filter((i) => d.gecilen.has(i.plaka)), k = iller.filter((i) => !d.gecilen.has(i.plaka)), id = a.map((i) => i.plaka).join();

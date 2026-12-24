@@ -1,0 +1,29 @@
+// Türkiye turunun haritasındaki dağlar: her biri kendi yerinde (boylam, enlem) ve kendi biçiminde. Resimleri kendi üretimimiz: tools/daglar/ciz.py
+// n: 1 uzaktan da görünür, 2 yaklaşınca; il: üstünde durduğu iller (resimleri dağın yanına kayar); k: boy katsayısı; o: resmin eni, boyu, dibin yeri (px)
+import { nokta } from './turkiyeIller.js';
+export const DAGLAR = {
+  agri: { b: 44.24, e: 39.69, n: 1, il: [76, 4], k: 1, o: [94.0, 49.7, 47.0, 33.9] },
+  erciyes: { b: 35.45, e: 38.53, n: 1, il: [38], k: 1, o: [77.0, 46.7, 38.8, 30.8] },
+  suphan: { b: 42.83, e: 38.985, n: 1, il: [13, 49, 65, 4], k: 0.86, o: [66.0, 38.7, 32.9, 23.8] },
+  kackar: { b: 41.12, e: 40.84, n: 1, il: [53, 8, 25], k: 0.9, o: [93.0, 28.3, 45.7, 19.1] },
+  uludag: { b: 29.22, e: 40.06, n: 1, il: [16, 11], k: 0.92, o: [74.0, 29.0, 37.8, 17.3] },
+  toros: { b: 34.13, e: 37.3, n: 1, il: [33, 70, 51, 1, 42], k: 1, o: [171.3, 131.0, 85.1, 72.7], us: 0.86, oz: [[0.02, 0.78, 0.3, 0.18], [0.24, 0.6, 0.27, 0.28], [0.47, 0.3, 0.27, 0.42], [0.7, 0.06, 0.28, 0.42]] },
+  cilo: { b: 43.98, e: 37.52, n: 1, il: [30, 73], k: 0.9, o: [67.7, 29.7, 33.3, 20.8] },
+  hasan: { b: 34.17, e: 38.14, n: 1, il: [68, 51], k: 0.95, o: [58.7, 30.7, 29.9, 19.2] },
+  beydag: { b: 30.12, e: 36.7, n: 2, il: [7], k: 1, o: [60.0, 23.3, 29.2, 14.2] },
+  geyik: { b: 32.05, e: 36.93, n: 2, il: [7, 42], k: 0.75, o: [90.3, 25.7, 44.7, 16.0], r: 'toros1' },
+  munzur: { b: 39.25, e: 39.42, n: 2, il: [62, 24], k: 0.95, o: [66.0, 22.0, 33.3, 14.4] },
+  ilgaz: { b: 33.72, e: 41.06, n: 2, il: [37, 18], k: 0.95, o: [56.7, 19.0, 28.3, 10.4] },
+  palandoken: { b: 41.27, e: 39.8, n: 2, il: [25], k: 0.95, o: [58.7, 20.0, 29.6, 11.0] },
+};
+const boyu = (u, us = 0.72) => Math.min(1.12, (2.7 / u) ** us); // uzaklaşınca küçülür, haritayla aynı hızda değil: silueti seçilsin
+/** Bu yakınlıkta görünen dağlar, kuzeyden güneye: [{ ad, x, y, w, h, X, Y, oz }] (harita birimi; X, Y: resmin sol üstü; oz: kapatılmaması gereken gövdesi, bir ya da birkaç kutu) */
+export const gorunenDaglar = (u) => Object.entries(DAGLAR).filter(([, d]) => d.n === 1 || u < 4.6).map(([ad, d]) => {
+  const [x, y] = nokta(d.b, d.e), s = boyu(u, d.us) * d.k * u, [w, h, ox, oy] = d.o.map((q) => q * s), X = x - ox, Y = y - oy;
+  return { ad, il: d.il, n: d.n, x, y, w, h, X, Y, oz: (d.oz || [[0.15, 0.02, 0.7, 0.78]]).map(([a, c, g, i]) => [X + w * a, Y + h * c, w * g, h * i]) };
+}).sort((a, b) => a.y - b.y);
+export const dagResmi = (ad) => `img/dag/${DAGLAR[ad].r || ad}.webp`;
+export const dagaDeger = (daglar, [x, y, w, h]) => daglar.some(({ oz }) => oz.some((q) => x < q[0] + q[2] && x + w > q[0] && y < q[1] + q[3] && y + h > q[1]));
+export const dagSvg = (d, dy = 0) => `<image class="tt-dag" href="${dagResmi(d.ad)}" x="${d.X.toFixed(1)}" y="${(d.Y + dy).toFixed(1)}" width="${d.w.toFixed(1)}" height="${d.h.toFixed(1)}" preserveAspectRatio="none" decoding="sync"/>`;
+/** Resimler önceden iner: harita ilk çizildiğinde dağlar yerinde olur */
+let isindi = false; export function dagIsit() { if (isindi) return; isindi = true; for (const ad of Object.keys(DAGLAR)) { const i = new Image(); i.src = dagResmi(ad); } }
