@@ -33,9 +33,12 @@ Web'de saatli yerel bildirim yok. Bugün çalışan üç şey, hiçbirinde veri 
 Uygulama tarafı hazır: `js/webPush.js` (`SUNUCU = null` iken hiçbir şey istemez, göndermez) ve `sw.js` `push` / `notificationclick`.
 - Sunucuya giden: telefonun bildirim adresi ve gelecek 7 günün saatleri. Bildirim boş gelir, yazısını telefon kendi planından kurar. Ad, kilo, öğün gitmez. Dolaylı bilgi: kişi kaydını girince o saat listeden çıkar; sunucu yalnız bunu görebilir.
 - Sunucunun arayüzü: `PUT /saatler {adres, saatler:[saniye]}` listeyi bütünüyle değiştirir, `DELETE /saatler {adres}` siler. Dakikada bir çalışan iş, saati gelen adrese boş web push (VAPID imzalı) yollar; 404/410 dönen adresi siler; 7 gün haber gelmeyen kendiliğinden biter.
-- Öneri: Cloudflare Workers ücretsiz katmanı. Günde 100.000 istek, 5 zamanlayıcı, çalıştırma başına 50 dış istek (dakikada en çok 50 bildirim); D1 günde 100.000 satır yazma. Ücretli plan en az 5 dolar/ay. Denetlendi 24 Aralık 2026: https://developers.cloudflare.com/workers/platform/limits/ , https://developers.cloudflare.com/workers/platform/pricing/
-- Öteki: Supabase ücretsiz plan (ayda 500.000 işlev çağrısı, 2 etkin proje, bir hafta kullanılmazsa durur: https://supabase.com/pricing). GitHub Actions önerilmez: en sık 5 dakikada bir, gecikir.
-- Gereken: hesap sahibi hesabı açar; gizlilik sayfası ("sunucu yok") değişir; CLAUDE.md'deki "bulut yok" kuralına istisna onun kararıdır. Android uygulaması bunlara gerek duymaz.
+- Karar (24 Aralık 2026, kullanıcı): Supabase ücretsiz plan, Buğu'dan ayrı `kiloa` projesi. Aynı gün "Üyelik başlayalım buna döneriz" dedi: üyelikten sonraya kaldı.
+- Kurulu: `sunucu/supabase/kurulum.sql` (tablolar, dakikalık ve gecelik zamanlayıcı) ve `sunucu/supabase/saatler.ts` (işlev adı `saatler`). Liste boşken zamanlayıcı işlevi çağırmaz.
+- DENENMEDİ: işlev hiç çağrılmadı, bildirim uçtan uca gitmedi.
+- "Verify JWT" denetimi AÇIK, kullanıcı kapatmaya onay vermedi. Kapatmak gerekmeyebilir: Supabase belgesine göre bu denetim açık (publishable) anahtarı da kabul eder; o anahtar web sayfasında durabilir ama çağıranı tanıtmaz (https://supabase.com/docs/guides/getting-started/api-keys). Dönünce: uygulama ve zamanlayıcı `apikey` başlığında bu anahtarı yollasın, denensin; işlevin izinli başlıklarına `apikey` eklensin. Panel, eski `anon` anahtarın da geçtiğini yazıyor. Üyelik gelince giriş yapan kişinin anahtarı kullanılabilir.
+- Dönünce ayrıca: çağrı sınırı koy; `js/webPush.js` SUNUCU'yu doldur; iPhone Hatırlatmalar ekranına bağla (`js/takvimHatirlat.js`); gizlilik sayfasını ("sunucusu yoktur") ve CLAUDE.md "bulut yok" kuralını onun onayıyla değiştir.
+- Sınırlar: ayda 500.000 işlev çağrısı, 2 etkin proje (ikisi de dolu), bir hafta kullanılmayan proje durur: https://supabase.com/pricing
 
 ## Apple Sağlık ve Apple Watch
 Web sayfası Sağlık verisini okuyamaz (HealthKit yalnız uygulamalara açık). Üç yol var: dışa aktarma dosyası, "Kiloa" kestirmesi, elle giriş (js/elleGir.js). Hiçbirinde veri telefondan çıkmaz.
