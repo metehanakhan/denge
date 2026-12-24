@@ -377,28 +377,6 @@ self.addEventListener('activate', (e) => {
 // Z6-F2: beden klipleri ve posterleri ayrı, kalıcı önbellekte (uygulama güncellenince yeniden inmesin).
 // Sıra 17: gövde ölçülerinin klipleri de (medya/beden/<ölçü>-<tema>…, toplam ~6 MB) DOSYALAR'da değil; ilk yükü
 // şişirmez, her bölgenin klibi o bölge ilk açıldığında iner ve sonra internetsiz oynar.
-// ---------- Bildirim ----------
-// Boş gelen bildirimin yazısı telefondaki plandan kurulur (js/webPush.js planSakla); sunucu ne yazdığını bilmez. iPhone görünmeyen
-// bildirimi yasakladığı için plan bulunamazsa da kısa bir satır gösterilir.
-const PLAN = 'kiloa-plan';
-self.addEventListener('push', (e) => {
-  e.waitUntil((async () => {
-    const l = await caches.open(PLAN).then((c) => c.match('./_kiloa-plan')).then((r) => (r ? r.json() : [])).catch(() => []);
-    const simdi = Date.now(), b = l.filter((x) => Math.abs(x.z - simdi) < 45 * 60000).sort((x, y) => Math.abs(x.z - simdi) - Math.abs(y.z - simdi))[0];
-    await self.registration.showNotification(b?.b || 'Kiloa', { body: b?.m || 'Bugünkü kaydın seni bekliyor.', tag: 'kiloa-hatirlatma', icon: './icons/f6/icon-192.png', data: { rota: b?.r || 'bugun' } });
-  })());
-});
-self.addEventListener('notificationclick', (e) => {
-  e.notification.close();
-  const rota = e.notification.data?.rota || 'bugun';
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (l) => {
-    const p = l.find((x) => 'focus' in x);
-    if (!p) return self.clients.openWindow(`./#/${rota}`);
-    p.postMessage({ kiloaRota: rota });
-    return p.focus();
-  }));
-});
-
 const MEDYA = 'kiloa-medya-1';
 // Spor klipleri değişince artar (js/hareketOynat.js MEDYA_SURUM ile aynı): telefondaki eskiler silinir, yenisi ilk izlemede iner
 const HAREKET = '?v=1';
@@ -470,3 +448,25 @@ async function videoYanit(istek, c) {
     headers: { 'Content-Type': tam.headers.get('Content-Type') || 'video/mp4', 'Content-Range': `bytes ${bas}-${son}/${veri.size}`, 'Content-Length': String(son - bas + 1), 'Accept-Ranges': 'bytes' },
   });
 }
+
+// ---------- Bildirim ----------
+// Boş gelen bildirimin yazısı telefondaki plandan kurulur (js/webPush.js planSakla); sunucu ne yazdığını bilmez. iPhone görünmeyen
+// bildirimi yasakladığı için plan bulunamazsa da kısa bir satır gösterilir.
+const PLAN = 'kiloa-plan';
+self.addEventListener('push', (e) => {
+  e.waitUntil((async () => {
+    const l = await caches.open(PLAN).then((c) => c.match('./_kiloa-plan')).then((r) => (r ? r.json() : [])).catch(() => []);
+    const simdi = Date.now(), b = l.filter((x) => Math.abs(x.z - simdi) < 45 * 60000).sort((x, y) => Math.abs(x.z - simdi) - Math.abs(y.z - simdi))[0];
+    await self.registration.showNotification(b?.b || 'Kiloa', { body: b?.m || 'Bugünkü kaydın seni bekliyor.', tag: 'kiloa-hatirlatma', icon: './icons/f6/icon-192.png', data: { rota: b?.r || 'bugun' } });
+  })());
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const rota = e.notification.data?.rota || 'bugun';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (l) => {
+    const p = l.find((x) => 'focus' in x);
+    if (!p) return self.clients.openWindow(`./#/${rota}`);
+    p.postMessage({ kiloaRota: rota });
+    return p.focus();
+  }));
+});
