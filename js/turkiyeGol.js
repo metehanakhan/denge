@@ -47,7 +47,7 @@ function dalgalar(o, u) {
 /** Bu yakınlıkta görünen göller: küçükler ancak yaklaşınca çıkar, uzaktan nokta gibi durmasın */
 export const gorunenGoller = (u, boy = 3) => Object.keys(GOLLER).filter((ad) => { const g = GOLLER[ad]; return g.n <= boy && u < (g.uz || 99) && (g.n === 1 || u < (g.n === 2 ? 6 : 3.4)) && golKiyisi(ad).kal / u >= 2.6; });
 /** Kutunun (x, y, en, boy) içinden geçtiği göl var mı: il adı suyun üstüne yazılmaz */
-export const goleDeger = (adlar, [x, y, w, h]) => adlar.some((ad) => { const o = golKiyisi(ad), [a, b, c, d] = o.kutu; if (x > a + c || x + w < a || y > b + d || y + h < b) return false; for (let i = 0; i <= 8; i++) for (const j of [0, 0.5, 1]) if (golIcinde(o, x + (w * i) / 8, y + h * j)) return true; return false; });
+export const goleDeger = (adlar, [x, y, w, h]) => adlar.some((ad) => { const o = golKiyisi(ad), [a, b, c, d] = o.kutu; if (x > a + c || x + w < a || y > b + d || y + h < b) return false; const n = Math.max(1, Math.ceil(w / 7)), m = Math.max(1, Math.ceil(h / 7)); for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) if (golIcinde(o, x + (w * i) / n, y + (h * j) / m)) return true; return false; });
 /** u: bir ekran pikseli kaç harita birimi; kal: ilin kabartma kalınlığı (px); gecilen: yukarı kalkmış iller; dolu: üstü örtülü yerler; sinif: en çok hangi boya kadar */
 export function golSvg({ u, kal = 5, gecilen = new Set(), iller = null, boy = 3, icinde = () => true, dolu = [], D }) {
   let o = '';
