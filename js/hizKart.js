@@ -14,6 +14,7 @@ export function hizKartVerisi(p, { bugun = new Date(), kayitli = false } = {}) {
   const enUzun = Math.max(...l.map((x) => x.varisGun || 0), 1);
   return l.map((x) => ({
     v: x.v, ad: x.ad, acik: x.acik, kilit: x.kilit || null, gecici: /4 hafta/.test(x.kilit || ''), sinir: x.sinir || null, degerler: x.degerler,
+    tam: !x.kilit && Math.abs(x.haftalikKg - (p.kilo * x.v) / 100) < 0.06, // "kilonun %…'i" cümlesi yalnız gerçekten o hızdaysa
     haftada: !x.kilit && x.haftalikKg > 0.05 ? x.haftalikKg : null, kcal: x.kilit ? null : x.hedef,
     varis: !x.kilit && x.varisGun != null ? ayYaz(x.varisGun, bugun) : null, varisGun: x.varisGun ?? null, sure: x.varisGun ? x.varisGun / enUzun : null,
     yol: x.yol || null, basKg: x.basKg, hedefKg: x.hedefKg,
@@ -40,8 +41,8 @@ export function hizNotlari(l, secili) {
   const gecici = l.find((x) => x.gecici), kalici = l.find((x) => x.kilit && !x.gecici), sinir = acik.find((x) => x.sinir);
   const not = gecici ? gecici.kilit : kalici ? `Daha hızlısı ${kalici.kilit.charAt(0).toLocaleLowerCase('tr')}${kalici.kilit.slice(1)}`
     : sinir ? (sinir.degerler.includes(1) ? `Daha hızlısı senin için güvenli değil. ${sinir.sinir}` : sinir.sinir) : null;
-  // Sınıra takılan hızda "Haftada kilonun %…'i" cümlesi yazılmaz: gerçek hız satırda, daha düşük
-  return `<div aria-live="polite">${acik.map((x) => `<p class="hz-acik" data-hiz-acik="${x.v}"${x.v === secili ? '' : ' hidden'}>${esc(x.sinir ? x.acik.replace(/^[^.]*\.\s/, '') : x.acik)}</p>`).join('')}</div>
+  // Sınıra yaklaşan hızda "Haftada kilonun %…'i" cümlesi yazılmaz: gerçek hız satırda, daha düşük
+  return `<div aria-live="polite">${acik.map((x) => `<p class="hz-acik" data-hiz-acik="${x.v}"${x.v === secili ? '' : ' hidden'}>${esc(!x.tam ? x.acik.replace(/^[^.]*\.\s/, '') : x.acik)}</p>`).join('')}</div>
     ${not ? `<p class="kilit-neden hz-kilit" data-kilit-neden>${ikon('kilit', 'k')}<span>${esc(not)}</span></p>` : ''}`;
 }
 
@@ -54,8 +55,8 @@ export function hizYoluCiz(l, secili) {
   const yol = (n) => n.map(([a, b], i) => `${i ? 'L' : 'M'}${a.toFixed(1)} ${b.toFixed(1)}`).join('');
   const n = nokta(x), [ux, uy] = n.at(-1);
   return `<div class="hy" role="img" aria-label="${ondalik(x.basKg)} kilodan ${ondalik(x.hedefKg)} kiloya${x.varis ? `, tahmini varış ${x.varis}` : ''}">
-    <svg viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"><path class="hy-alan" d="${yol(n)}L${ux.toFixed(1)} 80H0Z"/>${acik.filter((y) => y !== x).map((y) => `<path class="hy-oteki" d="${yol(nokta(y))}"/>`).join('')}<path class="hy-cizgi" pathLength="1" d="${yol(n)}"/></svg>
-    <i class="hy-uc" style="left:${(ux / 3).toFixed(1)}%;top:${((uy / 80) * 100).toFixed(1)}%" aria-hidden="true"></i>
+    <div class="hy-sahne"><svg viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"><path class="hy-alan" d="${yol(n)}L${ux.toFixed(1)} 80H0Z"/>${acik.filter((y) => y !== x).map((y) => `<path class="hy-oteki" d="${yol(nokta(y))}"/>`).join('')}<path class="hy-cizgi" d="${yol(n)}"/></svg>
+    <i class="hy-uc" style="left:${(ux / 3).toFixed(1)}%;top:${((uy / 80) * 100).toFixed(1)}%" aria-hidden="true"></i></div>
     <span class="hy-bugun" aria-hidden="true">Bugün</span>${x.varis ? `<b class="hy-varis" style="--x:${(ux / 3).toFixed(1)}%" aria-hidden="true">${x.varis}</b>` : ''}</div>`;
 }
 

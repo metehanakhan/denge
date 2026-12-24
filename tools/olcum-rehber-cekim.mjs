@@ -51,7 +51,7 @@ async function kos({ cins, tema, g, y }) {
         const sonuc = [await parmak(g * 0.8, g * 0.4, 'kaydirma-ara'), await parmak(g * 0.6, g * 0.52), await parmak(g * 0.8, g * 0.2), await parmak(g * 0.8, g * 0.2), await parmak(g * 0.3, g * 0.8), await parmak(8, g * 0.7)];
         const dokun = async (x) => { await cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: Y }] }); await bekle(60); await cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await bekle(700); return adimi(); };
         for (const x of [0.8, 0.8, 0.2, 0.2, 0.2, 0.8]) sonuc.push(await dokun(g * x)); // sağ ileri, sol geri; uçlarda kalır
-        await js(`document.querySelector('[data-om-hata="1"]').click(); return true;`); await bekle(500); sonuc.push(await parmak(g * 0.8, g * 0.2), await dokun(g * 0.8)); await js(`document.querySelector('[data-om-hata="0"]').click(); return true;`); await bekle(400);
+        await js(`document.querySelector('[data-om-hata="1"]').click(); return true;`); await bekle(500); sonuc.push(await parmak(g * 0.8, g * 0.2), await dokun(g * 0.8)); await js(`document.querySelector('[data-om-hata="0"]').click(); return true;`); await bekle(900);
         const katman = await js(`const l = [...document.querySelectorAll('.or-katman')]; return l.length + ' ' + (l.at(-1).style.transform || 'yerinde')`);
         console.log('kaydırma', cins, g, sonuc.join(' '), katman); if (sonuc.join() !== '1,1,2,2,1,1,2,2,1,0,0,1,1,1' || katman !== '1 yerinde') { sorun++; console.log('✗ kaydırma', cins, g, 'beklenen 1,1,2,2,1,1,2,2,1,0,0,1,1,1'); }
       }
