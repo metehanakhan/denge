@@ -106,7 +106,7 @@ export function bulGirisiGerekli(s = store.get(), tur = 'ust') {
   const { olcu } = olculer(s);
   return turBirincil(tur, cins(s)).some((m) => olcu[m] == null);
 }
-export const BUL_ALT = 'Giydiğin bir bedeni söyle, netleşsin';
+export const BUL_ALT = 'Giydiğin bedenden seninkini bulalım';
 export const bulGirisi = () => `<button type="button" class="ub-giris bb-giris" data-bedenimi-bul>${simgeKutusu('olcu', 44)}<span class="ub-giris-yazi"><b>Bedenimi bul</b><span>${BUL_ALT}</span></span>${ikon('sag', 'k')}</button>`;
 // bul ayarı varken: tahminin kaynağı tek satır, dokununca akış yeniden açılır
 const bulDurumu = () => `<button type="button" class="bb-durum" data-bedenimi-bul>${ikon('mezura', 'k')}<span>${ayar().bul?.giyilen?.length ? 'Boy, kilo ve giydiğin bedenden' : 'Boy ve kilondan tahmin'}</span><b>Değiştir</b></button>`;

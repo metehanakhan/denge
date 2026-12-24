@@ -96,7 +96,7 @@ test('referans yoksa vücut + bolluk payı (BEDEN2 §4 orta değerleri; kalıp t
   assert.equal(p.ref.olcu.bel, BEDEN_YAPAY.pantolonBel + BOLLUK_PANTOLON_BEL.normal);
   assert.deepEqual(metin(p), ['bel 0 cm (tam olur)', 'iç bacak −2 cm (biraz kısa)']);
   assert.equal(p.ozet.baslik, 'Genişlik tam; boyu kısa kalabilir');
-  assert.match(UE.kaynakSatiri(p.ref, 'pantolon'), /Vücut ölçün \+ normal kalıp payı \(bel \+3/);
+  assert.match(UE.kaynakSatiri(p.ref, 'pantolon'), /Normal kalıpta belde 3(,\d)?\scm boşluk iyi durur/);
   // Ölçü de kıyafet de yoksa
   const yok = U.ikiSayiSonuc({ tur: 'ust', a: '55', b: '74', vucut: {} });
   assert.equal(yok.durum, 'referansYok');
@@ -156,7 +156,7 @@ test('metin yapıştır: tablo okunur, en mi sorusu, en yakın beden ve satırla
   assert.match(o, /data-ub-soru="gogus"/);
   assert.match(gorunur(o), /Göğüs değerleri 55 civarında\. Bu en \(düz ölçü\) mü\?/);
   assert.match(o, /class="ub-en"/);
-  assert.match(gorunur(UE.metinSonucHtml(r)), /^M En yakın beden/);
+  assert.match(gorunur(UE.metinSonucHtml(r)), /^Sana en yakın beden M/);
   // Cevap "Hayır, çevre": soru kapanır, değerler çevre sayılır (hepsi dar)
   const c = U.metinSonuc({ metin: TRENDYOL, tur: 'ust', referans: TISORT, yarimDuzelt: { gogus: false } });
   assert.equal(c.soru, null);
@@ -264,24 +264,24 @@ test('Bedenim: ürüne bak girişi her türde tek; Giysi ölçülerim altında R
   assert.match(E.referansBolumu(s), /data-ref-sil="r1"/);
 });
 
-test('"Bu ürüne bak" sayfası: iki sekme (2 sayı, Metin yapıştır), ekran görüntüsü sekmesi yok', () => {
+test('"Bu ürüne bak" sayfası: iki yol (Ölçü yaz, Tablo yapıştır), ekran görüntüsü sekmesi yok', () => {
   const s = kur(BEDEN_YAPAY_KISI, BEDEN_YAPAY, [TISORT]);
   const d = { sekme: 'iki', grup: 'ust', a: '', b: '', paca: '', enMi: null, metin: '', yarim: {}, ref: null };
-  const h = UE.urunBakHtml(s, d);
+  const h = UE.urunOlcuHtml(s, d);
   assert.deepEqual([...h.matchAll(/data-ub-sekme="(\w+)"/g)].map((m) => m[1]), ['iki', 'metin']);
   assert.doesNotMatch(h, /Ekran görüntüsü|görüntü|yakında/i);
-  assert.match(gorunur(h), /2 sayı Metin yapıştır/);
+  assert.match(gorunur(h), /Ölçü yaz Tablo yapıştır/);
   assert.match(h, /<label for="ub-gogus">Göğüs<\/label>/);
   assert.match(h, /<label for="ub-boy">Boy<\/label>/);
-  assert.match(gorunur(h), /En \(düz\) Çevre \(tam tur\)/);
+  assert.match(gorunur(h), /Düz serili en Tam tur çevre/);
   assert.match(h, /data-ub-ref="r1" aria-pressed="true"/, 'ilk kıyafet seçili');
   assert.doesNotMatch(h, /data-ub-paca/, 'üstte paça yok');
-  const p = UE.urunBakHtml(s, { ...d, grup: 'pantolon' });
+  const p = UE.urunOlcuHtml(s, { ...d, grup: 'pantolon' });
   assert.match(p, /<label for="ub-bel">Bel<\/label>/);
   assert.match(p, /<label for="ub-icBacak">İç bacak<\/label>/);
   assert.match(p, /data-ub-paca/);
   assert.match(p, /data-ub-ref="vucut" aria-pressed="true"/, 'pantolon kıyafeti yok: vücut ölçülerim');
-  const m = UE.urunBakHtml(s, { ...d, sekme: 'metin' });
+  const m = UE.urunOlcuHtml(s, { ...d, sekme: 'metin' });
   assert.match(m, /<textarea[^>]*data-ub-metin/);
   // Sonuç bağlamı: beden asistanının kalıp ve kumaş tercihi
   const baglam = () => ({ vucut: E.olculer(s).olcu, kalip: 'normal', esnek: false });
@@ -304,10 +304,39 @@ test('hamilelikte açık kalır; kilo ya da "küçülünce" dili yok', () => {
   const d = { sekme: 'iki', grup: 'ust', a: '53', b: '72', paca: '', enMi: null, metin: TRENDYOL, yarim: {}, ref: null };
   const baglam = () => ({ vucut: E.olculer(s).olcu, kalip: 'normal', esnek: false });
   const parcalar = [
-    E.asistanHtml(s, 'ust'), UE.urunBakHtml(s, d), UE.ikiSonucHtml(UE.ubSonuc(s, d, baglam)),
+    E.asistanHtml(s, 'ust'), UE.urunBakHtml(s, d), UE.urunOlcuHtml(s, d), UE.ikiSonucHtml(UE.ubSonuc(s, d, baglam)),
     UE.onizlemeHtml(UE.ubSonuc(s, { ...d, sekme: 'metin' }, baglam)), UE.metinSonucHtml(UE.ubSonuc(s, { ...d, sekme: 'metin' }, baglam)),
     UE.referansEkleHtml('ust'), UE.kalipKartiHtml('regular', VUCUT), E.referansBolumu(s),
   ].map(gorunur).join(' ');
-  const ub = [UE.urunBakHtml(s, d), UE.ikiSonucHtml(UE.ubSonuc(s, d, baglam)), UE.metinSonucHtml(UE.ubSonuc(s, { ...d, sekme: 'metin' }, baglam)), UE.referansEkleHtml('ust'), UE.kalipKartiHtml('regular', VUCUT), E.referansBolumu(s)].map(gorunur).join(' ');
+  const ub = [UE.urunBakHtml(s, d), UE.urunOlcuHtml(s, d), UE.ikiSonucHtml(UE.ubSonuc(s, d, baglam)), UE.metinSonucHtml(UE.ubSonuc(s, { ...d, sekme: 'metin' }, baglam)), UE.referansEkleHtml('ust'), UE.kalipKartiHtml('regular', VUCUT), E.referansBolumu(s)].map(gorunur).join(' ');
   assert.doesNotMatch(ub, /kilo|küçül|hedef|zayıf/i);
+});
+
+// ---------- "Sana uyar mı?" (24 Aralık) ----------
+test('ürünün ölçüsü: hüküm, kalan boşluk, bedenlerin tek tek sonucu ve okunamayan tabloda ne eksik', () => {
+  assert.deepEqual([-6, -3, 1, 3, 6].map((d) => { const u = U.uyum({ gogus: d }, 'ust'); return [u.hukum, u.soz, u.cevap]; }), [['dar', 'Dar', 'Hayır'], ['dar', 'Biraz dar', 'Biraz dar'], ['tam', 'Tam', 'Evet'], ['bol', 'Biraz bol', 'Biraz bol'], ['bol', 'Bol', 'Hayır']]);
+  assert.equal(U.uyum({ boy: 2 }, 'ust'), null);
+  const pay = U.payListesi({ gogus: 116, boy: 72 }, { gogus: 104 }, 'ust');
+  assert.deepEqual(pay, [{ olcu: 'gogus', yer: 'göğüste', cm: 12 }]);
+  assert.equal(U.paySozu(pay[0]), 'göğüste 12 cm boşluk');
+  assert.equal(U.paySozu({ yer: 'belde', cm: -2.5 }), 'belde 2,5 cm eksik');
+  const r = U.metinSonuc({ metin: TRENDYOL, tur: 'ust', vucut: VUCUT });
+  const k = U.bedenKartlari(r, VUCUT);
+  assert.deepEqual(k.map((x) => x.beden), ['S', 'M', 'L', 'XL'], 'tablodaki sıra');
+  // En yakın bedenin sözü listedeki gerçek komşuyu söyler; komşu yoksa öneri vermez, tamsa null
+  const kart = (beden, hukum, soz, fark, en = false) => ({ beden, hukum, soz, fark, en });
+  assert.equal(U.enYakinSozu([kart('L', 'dar', 'Dar', -8), kart('XL', 'dar', 'Biraz dar', -2, true), kart('XXL', 'bol', 'Biraz bol', 4)]), 'Biraz dar durur, bol seversen XXL');
+  assert.equal(U.enYakinSozu([kart('L', 'dar', 'Dar', -8), kart('XL', 'dar', 'Dar', -5, true)]), 'Dar durur');
+  assert.equal(U.enYakinSozu([kart('S', 'dar', 'Dar', -5), kart('M', 'bol', 'Biraz bol', 3, true)]), 'Biraz bol durur, dar seversen S');
+  assert.equal(U.enYakinSozu([kart('M', 'tam', 'Tam', 0, true)]), null);
+  assert.equal(k.filter((x) => x.en).length, 1);
+  assert.ok(k.every((x, i) => !i || x.pay[0].cm > k[i - 1].pay[0].cm), 'beden büyüdükçe boşluk artar');
+  const h = gorunur(UE.metinSonucHtml(r, { vucut: VUCUT }));
+  assert.doesNotMatch(h, /%/);
+  assert.match(U.tabloEksigi('Beden Göğüs Boy\nS M L'), /sayıları da kopyala/);
+  assert.match(U.tabloEksigi('S 50 70\nM 53 72'), /başlık satırı eksik/);
+  assert.match(U.tabloEksigi('Göğüs 50 53 56'), /beden adları eksik/);
+  const c = UE.urunCizimi('pantolon', 'icBacak');
+  assert.deepEqual([...c.matchAll(/data-uo-cizgi="(\w+)"/g)].map((x) => x[1]), ['bel', 'icBacak', 'paca']);
+  assert.match(c, /uo-cizgi act" data-uo-cizgi="icBacak"/);
 });

@@ -695,6 +695,36 @@ def gogus_yumusat(b, gv, kez=16):
     gv.data.update()
 
 
+def karin_yuvarla(b, gv, genis=.028):
+    """Yandan bakışta karın sivri uçla değil yuvarlak biter: orta hattın ön eğrisi yükseklik boyunca yumuşatılır, gövdenin önü onu izler."""
+    H = b['H'] / 100
+    zk = b['bolge']['karin']['merkez'][1] / 100
+    me = gv.data
+    kol = np.zeros(len(me.vertices), np.float32)
+    me.attributes['kol'].data.foreach_get('value', kol)
+    P = np.zeros(len(me.vertices) * 3, np.float32)
+    me.vertices.foreach_get('co', P)
+    P = P.reshape(-1, 3)
+    Z = np.arange(zk - .24 * H, zk + .26 * H, .006)
+    dg = bpy.context.evaluated_depsgraph_get()
+    t = BVHTree.FromObject(gv.evaluated_get(dg), dg)
+    on = []
+    for z in Z:  # göbek çukuru dışarıda kalsın diye orta hattın iki yanından
+        v = [q.y for q in (t.ray_cast(V((x, -.8, z)), V((0, 1, 0)))[0] for x in (-.022, .022)) if q is not None]
+        on.append(min(v) if v else (on[-1] if on else 0))
+    on = np.array(on)
+    ag = np.exp(-(np.arange(-30, 31) * .006 / (genis * H)) ** 2 / 2)
+    yum = np.convolve(np.pad(on, 30, mode='edge'), ag / ag.sum(), 'valid')
+    kenar = np.clip(1 - np.abs(Z - zk) / (.20 * H), 0, 1)
+    fark = (yum - on) * (kenar * kenar * (3 - 2 * kenar))
+    arka = np.median(P[(kol < .3) & (np.abs(P[:, 2] - zk) < .1), 1])
+    df, of = np.interp(P[:, 2], Z, fark, 0, 0), np.interp(P[:, 2], Z, on)
+    w = np.clip((arka - P[:, 1]) / np.maximum(.02, arka - of), 0, 1) * (kol < .3)
+    P[:, 1] += df * w
+    me.vertices.foreach_set('co', P.ravel())
+    me.update()
+
+
 def carpan(gv):
     """Benzetim ve ayıklama için düzleştirilmiş gövde: göğüs ucu, göbek gibi ayrıntılar kumaşa çıkmaz. Kolsuz hâli mezura için."""
     if 'carpan' in bpy.data.objects:
@@ -1153,19 +1183,33 @@ def pantolon(b, gv, m, tur='jean', dikisli=None, metal=None, kare=26, kemer=None
         N = [(N[i - 1] + N[i] * 2 + N[(i + 1) % n]).normalized() for i in range(n)]
     P = [p - V((0, 0, .004)) + q * .0006 for p, q in zip(P, N)]
     en = .036 * H / 1.7
-    bant = serit_halka('kemer', P, N, en, .0036, m, (0, 0, 1))
+    # Karın kemerin üstüne taşıyorsa bant onu izler: üst kenar gövdenin dışında kalacak kadar dışarı yatar
+    dg = bpy.context.evaluated_depsgraph_get()
+    t = BVHTree.FromObject(gv.evaluated_get(dg), dg)
+    yat = [0.0] * n
+    for i in range(n):
+        for k in (.35, .7, 1, 1.15):
+            c = P[i] + V((0, 0, en * k))
+            q, _n, _i, u = t.ray_cast(c + N[i] * .06, -N[i], .06)
+            if q is not None:
+                yat[i] = max(yat[i], (.06 - u + .0025) / min(k, 1))
+    genis = [max(yat[(i + j) % n] for j in range(-3, 4)) for i in range(n)]
+    for _ in range(10):
+        genis = [(genis[i - 1] + genis[i] * 2 + genis[(i + 1) % n]) / 4 for i in range(n)]
+    Y = [V((0, 0, 1)) + N[i] * (max(genis[i], yat[i]) / en) for i in range(n)]
+    bant = serit_halka('kemer', P, N, en, .0036, m, Y)
     at = bant.data.attributes.new('acilma', 'FLOAT', 'POINT')
     at.data.foreach_set('value', np.full(len(bant.data.vertices), .1, np.float32))
     if dikisli:
-        _jean_dikis(b, gv, o, bant, P, N, en, dikisli, metal, kz, H, ust, ek)
+        _jean_dikis(b, gv, o, bant, P, N, en, dikisli, metal, kz, H, ust, ek, Y)
     return o, bant, (P, N, en, ust)
 
 
-def _jean_dikis(b, gv, o, bant, P, N, en, ip, metal, kz, H, ust, ek):
+def _jean_dikis(b, gv, o, bant, P, N, en, ip, metal, kz, H, ust, ek, Y):
     n = len(P)
     kap = lambda l: list(l) + [l[0]]
     for t in (.14, .86):
-        dikis('dk', [tuple(P[i] + N[i] * .0048 + V((0, 0, en * t))) for i in kap(range(n))], ip)
+        dikis('dk', [tuple(P[i] + N[i] * .0048 + Y[i] * (en * t)) for i in kap(range(n))], ip)
     yz = lambda L, yon=(0, 1, 0), pay=.0016: yuzeye(o, L, yon, pay)
     # Fermuar payı (J dikişi) ve ön orta dikiş
     d = .020 * H
@@ -1186,14 +1230,14 @@ def _jean_dikis(b, gv, o, bant, P, N, en, ip, metal, kz, H, ust, ek):
         for x in (ykx * .56 * y,):
             i = min(range(n), key=lambda i: abs(P[i].x - x) + (0 if P[i].y < 0 else 9))
             t = V((-N[i].y, N[i].x, 0))
-            k = [tuple(P[i] + N[i] * (.0052 + .0035 * math.sin(math.pi * s)) + V((0, 0, en * (1.08 * s - .06)))) for s in np.linspace(0, 1, 9)]
+            k = [tuple(P[i] + N[i] * (.0052 + .0035 * math.sin(math.pi * s)) + Y[i] * (en * (1.08 * s - .06))) for s in np.linspace(0, 1, 9)]
             KO = [tuple(V(p) + t * w) for p in k for w in (-.0055, .0055)]
             q2 = _nesne('kopru', KO, [(2 * j, 2 * j + 1, 2 * j + 3, 2 * j + 2) for j in range(8)], o.data.materials[0])
             q2.modifiers.new('k', 'SOLIDIFY').thickness = .0018
     # Düğme
     i = min(range(n), key=lambda i: abs(P[i].x) + (0 if P[i].y < 0 else 9))
     if metal:
-        bpy.ops.mesh.primitive_uv_sphere_add(radius=1, location=P[i] + N[i] * .0055 + V((0, 0, en * .5)), segments=28, ring_count=14)
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=1, location=P[i] + N[i] * .0055 + Y[i] * (en * .5), segments=28, ring_count=14)
         d = bpy.context.active_object
         d.scale = (.0085, .0028, .0085)
         d.data.materials.append(metal)
