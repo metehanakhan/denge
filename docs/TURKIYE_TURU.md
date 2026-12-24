@@ -5,6 +5,7 @@
   Kartlar il hikâyesi gibi gezilir: sağa dokun ileri, soldaki üçte bire dokun geri, parmakla kaydır; üstte çubuklar, kendiliğinden ilerlemez. Düğme yalnız son karttadır; ekran okuyucu ve klavye için gizli önceki/sonraki düğmeleri vardır. Dener: `tests/turkiye-tanitim-kaydirma-tarayici.test.mjs`.
 - Kayıt ve hesap: `js/turkiyeTur.js` (`s.turkiye`, sürüm 2). Her günün km'si sayıldığı gün yazılır. 1.20.3'ün tur kaydı taşınmaz, yalnız tur sıfırlanır; öteki veriler aynen kalır.
 - Harita ve gezgin: `js/turkiyeHarita.js`, `js/turkiyeGezinti.js`, `js/turkiyeGezgin.js` (kadına kadın, ötekilere erkek).
+- Dağlar: `js/turkiyeDag.js`, resimleri `tools/daglar/ciz.py` üretir. Büyükler hep, ötekiler yaklaşınca görünür; düğme değildir, il resimleri ve adları yanına kayar.
 - Göller: `js/turkiyeGol.js`. İlin kabartmasında açılmış oyuk gibi durur; büyükler hep, küçükler yakınlaşınca görünür. Düğme değildir; il adı suya yazılmaz, il resmi gölün yanına kayar.
 - Günün sözü ve varışa az kala davet: `js/turkiyeSoz.js`, `js/turkiyeDavet.js`. Adım sayılı görev cümlesi yazılmaz.
 - 81 il bitince: `js/turkiyeKutlama.js` (kutlama, madalya, poster). Yazıların hepsi `SOZ` içindedir. Madalya `tur-81` rozetidir; bitmeden hiçbir listede adı geçmez.
