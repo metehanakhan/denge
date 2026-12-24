@@ -261,8 +261,11 @@ create or replace function yedek.once_sakla() returns trigger
 language plpgsql security definer set search_path = '' as $$
 declare bugun date := (now() at time zone 'Europe/Istanbul')::date;
 begin
-  if tg_op = 'INSERT' then
-    insert into yedek.kayit (uid, tur, anahtar, gun, silindi, yok) values (new.uid, new.tur, new.anahtar, bugun, false, true) on conflict do nothing; return new;
+  if tg_op = 'INSERT' then -- "varsa güncelle" yazımında bu adım da çalışır: satır zaten varsa önceki hâlini güncelleme adımı saklar
+    if not exists (select 1 from public.kayit where uid = new.uid and tur = new.tur and anahtar = new.anahtar) then
+      insert into yedek.kayit (uid, tur, anahtar, gun, silindi, yok) values (new.uid, new.tur, new.anahtar, bugun, false, true) on conflict do nothing;
+    end if;
+    return new;
   end if;
   -- Hesap siliniyorsa üye satırı çoktan gitmiştir: yedeğe de yazılmaz
   if exists (select 1 from public.uye where uid = old.uid) then
