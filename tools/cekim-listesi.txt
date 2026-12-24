@@ -1,8 +1,7 @@
 # GitHub'daki "Denetim" iş akışının çekim adımı bu komutları sırayla koşar (satır başına bir komut)
-node tools/eski-kalan-cekim.mjs sonra
-node tools/eski-kalan-cekim.mjs sonra --cins k --tema gece
-node tools/eski-kalan-cekim.mjs sonra --en 320 --yazi 130 --tema gun --sadece hiz-*,hakkinda,beden-*
+git fetch -q --depth 1 origin refs/tags/v1.20.4:refs/tags/v1.20.4
+git worktree add -q --detach /tmp/onceki-surum v1.20.4
+node tools/eski-kalan-cekim.mjs once --kok /tmp/onceki-surum --tema gece --sadece hiz-*,anlatim-olcu-*
+node tools/eski-kalan-cekim.mjs sonra --sadece hiz-*,anlatim-*,sekme-olcum,beden-takvim
 node tools/olcum-rehber-cekim.mjs
-node tools/1204-gezinti.mjs
-node tools/1204-gezinti.mjs --profil yeni --cins k --tema acik
-node tools/hamile-tarama.mjs --hepsi
+node tools/hamile-tarama.mjs

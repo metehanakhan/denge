@@ -416,7 +416,7 @@ function profilAc() {
       </div>
       <div class="pr-yol">
         <label class="pr-sayi"><span>Başlangıç</span><span class="pr-deger"><input inputmode="decimal" data-bas value="${ondalikSabit(p.baslangicKilo || p.kilo)}" maxlength="6" aria-label="Başlangıç kilosu (kg)"><small>kg</small></span></label>
-        <label class="pr-sayi" data-kayit-gizle${gizle()}><span>Hedef</span><span class="pr-deger"><input inputmode="decimal" data-hedef value="${ondalikSabit(p.hedefKilo)}" maxlength="6" aria-label="Hedef kilo (kg)"><small>kg</small></span></label>
+        <label class="pr-sayi" data-kayit-gizle${gizle()}><span>Hedef</span><span class="pr-deger"><input inputmode="decimal" data-hedef value="${ondalikSabit(p.hedefKilo)}" maxlength="6"><small>kg</small></span></label>
         <div class="pr-iz" data-hiz-yol data-kayit-gizle${gizle()}></div>
       </div>
       <div class="alan" data-kayit-gizle${gizle()}><span class="etiket">Hız</span><div class="hz" data-hiz-sec></div></div>

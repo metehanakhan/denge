@@ -10,7 +10,7 @@ import { profilYukle } from './profiller.mjs';
 
 const argv = process.argv.slice(2);
 const bayrak = (ad) => { const i = argv.indexOf('--' + ad); if (i < 0) return null; const v = argv[i + 1]; argv.splice(i, 2); return v; };
-const [sSadece, sTema, sEn, sCins, sYaz] = ['sadece', 'tema', 'en', 'cins', 'yazi'].map(bayrak); // --cins k: aynı profil kadın; --yazi 130: büyük yazı
+const [sSadece, sTema, sEn, sCins, sYaz, sKok] = ['sadece', 'tema', 'en', 'cins', 'yazi', 'kok'].map(bayrak); // --cins k: aynı profil kadın; --yazi 130: büyük yazı; --kok: başka bir kod ağacı (önceki sürüm)
 const evre = argv[0] || 'sonra';
 const EN = +(sEn || 412);
 const CIKTI = join(KOK, 'docs', 'tasarim', 'onay', '1202-eski-kalan');
@@ -136,14 +136,15 @@ export const SAHNELER = [
 ];
 const TEMA = ['gece', 'gun'].filter((x) => !sTema || x === sTema).filter((x) => evre !== 'once' || x === 'gece' || sTema);
 const isler = SAHNELER.filter((s) => uyar(s.ad)).flatMap((s) => TEMA.map((tema) => ({ ...s, tema })));
-const SAKIN = `document.querySelector('.hk-kapat')?.click(); try { const T = await import('/js/mebraTop.js'); T.ipucuGizle?.(); } catch {}
+const sakin = (hikaye) => `${hikaye ? '' : "document.querySelector('.hk-kapat')?.click();"} try { const T = await import('/js/mebraTop.js'); T.ipucuGizle?.(); } catch {}
   ${ms(200)} document.getAnimations().forEach((a) => { try { a.finish(); } catch { a.pause(); } }); return 1`;
 const notlar = [];
 let sayi = 0, no = 0;
 async function isci() {
-  const t = await tarayiciAc({ genislik: EN, yukseklik: 915, olcek: 1.5 });
+  const t = await tarayiciAc({ kok: sKok || undefined, genislik: EN, yukseklik: 915, olcek: 1.5 });
   const { js, git, boyut, cdp } = t;
   for (let is; (is = isler.shift());) {
+    const SAKIN = sakin(is.ad.startsWith('anlatim-'));
     const ad = `${is.ad}-${evre}-${is.tema}${EN !== 412 ? '-' + EN : ''}${sCins ? '-' + sCins : ''}${sYaz ? '-y' + sYaz : ''}`;
     const once = t.hatalar.length;
     try {
