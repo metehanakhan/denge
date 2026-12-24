@@ -1685,3 +1685,446 @@
 {"e": "protein-ortalamasi", "q": ["Kahvaltıda proteinim az galiba, öğün öğün baksam", "Haftalık protein ortalamam hedefi tutuyor mu?", "Proteini akşama yığıyorum sanki", "Spor yapıyorum, haftalık proteinimi takip etmem lazım", "Protein sütunlarım hiç görünmedi, iki gündür yazıyorum", "Haftalık protein ortalamamı nasıl görürüm?", "Hangi öğünde proteinim eksik, nasıl bulurum?", "Protein ortalaması kartı nerede?", "haftlık protein ort"]}
 {"e": "cay-ekmek", "q": ["Haftada çayla kaç gram şeker içmişim, korkuyorum bakmaya", "Ekmeği günde ikiye indirdim mi, haftalık ortalamam ne?", "Tost yazdım ama haftalık ekmeğim sıfır", "Çayla gelen şekerin kalorisi haftada ne tutmuş?", "Haftalık çay ekmek satırına bastım, açıldı, hepsi sıfır", "Haftalık ekmek ortalamama nasıl bakarım?", "Çaydan gelen şekeri haftalık nasıl görürüm?", "Haftalık çay ekmek satırı nerede?", "cay sekeri haftlık"]}
 {"e": "yemek-kisayol", "q": ["Telefonda ikona basılı tutup su eklemek kolaymış, bende olmadı", "Ana ekrandan tek hamlede yemek yazma sayfasına düşsem", "Uygulamaya girmeden bir bardak su işlemek istiyorum", "İkondan su ekledim, yanlış oldu", "Telefonumda ikona uzun basınca kaldır seçeneği çıkıyor sadece", "İkondan suyu nasıl eklerim?", "Simgeden yemek ekleme sayfasına nasıl giderim?", "Yemek ve su kestirmesi telefonun neresinde?", "ikondan su ekle"]}
+{"e": "ayarlar#0", "q": ["Ayarların içinde tek tek gezmeden aradığım satırı bulmanın kısa yolu var mı?"]}
+{"e": "profil", "q": ["Kurarken yaşımı yanlış girdim, bunu nasıl düzeltirim?"]}
+{"e": "profil#4", "q": ["Neden zayıflamak istediğimi yazdığım kutucuk ne işe yarıyor?"]}
+{"e": "profil", "q": ["boyumu yanlıs yazmısım nasl degisir"]}
+{"e": "hedef-kilo#0", "q": ["Neden istediğim kadar düşük bir hedef yazmama izin vermiyor?"]}
+{"e": "hareket-duzeyi", "q": ["Eskiden ofiste oturuyordum, artık şantiyede bütün gün ayaktayım; uygulama bunu nasıl bilecek?"]}
+{"e": "hareket-duzeyi#0", "q": ["Az hareketli ile orta hareketli arasında neye göre seçim yapayım?"]}
+{"e": "saglik-durumu#2", "q": ["Tansiyonum var diye işaretlersem tuz sınırım değişir mi?"]}
+{"e": "saglik-durumu", "q": ["böbrek hastasıyım bunu nereye giriyoz"]}
+{"e": "hamilelik-kayit", "q": ["hamileym kalori sınırı koymasın bana"]}
+{"e": "uyarlanabilir-hedef", "q": ["Kalori hedefim ben dokunmadan değişmiş, sabit kalsın istiyorum, nasıl yaparım?"]}
+{"e": "uyarlanabilir-hedef#2", "q": ["Haftalık hesap bir seferde kaloriyi en çok ne kadar oynatır?"]}
+{"e": "uyarlanabilir-hedef", "q": ["kontrol gününü pazar yapcam nasl"]}
+{"e": "esnek-hafta-sonu#0", "q": ["150 seçersem hafta içi günlerden ne kadar kesiliyor?"]}
+{"e": "ogun-paylari", "q": ["Ben kahvaltı etmem, akşama daha çok kalori kalsın istiyorum, nasıl ayarlarım?"]}
+{"e": "ogun-paylari#0", "q": ["Öğünlere böldüğüm yüzdeler 95 çıkıyor, neden kabul etmiyor?"]}
+{"e": "hesaplamalar", "q": ["Bana verdiğin bu kalori rakamı nereden çıktı, dökümünü görebilir miyim?"]}
+{"e": "hesaplamalar", "q": ["bazal metabolizmam kaç nerde yazıo"]}
+{"e": "modlar", "q": ["Artık zayıflamak değil başka bir amaç seçmek istiyorum, seçenekleri nereden görürüm?"]}
+{"e": "modlar#0", "q": ["Kilo vermeden bakıma geçip sonra geri dönersem eski kayıtlarım bozulur mu?"]}
+{"e": "diyet-molasi#0", "q": ["Mola verdiğim hafta kalorim neye göre belirleniyor?"]}
+{"e": "ramazan-modu#4", "q": ["Sahurda yediğimi hangi güne yazmam gerekiyor?"]}
+{"e": "hatirlatmalar", "q": ["bildirmleri kapatcam hepsini"]}
+{"e": "bildirim-gelmiyor", "q": ["bildrim geç geliyo yarım saat sonra falan"]}
+{"e": "akilli-hatirlatma", "q": ["Yemek saatlerim belli değil, uyarı saatini benim düzenime göre uygulama kendi bulsa olmaz mı?"]}
+{"e": "akilli-hatirlatma#0", "q": ["Yazma saatlerimi öğrenmesi için kaç günlük kayıt lazım?"]}
+{"e": "akilli-hatirlatma", "q": ["saati kendi ögrensin hatirlatmanın"]}
+{"e": "iphone-hatirlatma#0", "q": ["iPhone takvimine eklenen uyarıyı istemiyorum artık, nasıl kaldırırım?"]}
+{"e": "tema", "q": ["yazılar küçük büyütemiyormuyuz"]}
+{"e": "uygulama-simgesi", "q": ["Ana ekranda duran ikonun rengini sevmedim, başka bir tane koyabilir miyim?"]}
+{"e": "uygulama-simgesi#0", "q": ["İkonu değiştirdim, kısayol ortadan kayboldu, neden?"]}
+{"e": "uygulama-simgesi", "q": ["mezura ikonu yapcam nerden"]}
+{"e": "widget", "q": ["Uygulamaya girmeden telefonun ana ekranında kaç kalorim kaldığını görmek istiyorum, nasıl yaparım?"]}
+{"e": "widget", "q": ["vidget bos duruyo"]}
+{"e": "simge-kisayollari", "q": ["ikona uzun basıyom su ekledi geri alcam"]}
+{"e": "yedek-al", "q": ["Telefonum bozulursa aylardır yazdıklarım gitmesin, nasıl sağlama alırım?"]}
+{"e": "yedek-al", "q": ["kayıtlrımı drive a atma"]}
+{"e": "yedek-parola", "q": ["yedge sifre kaç harf olcak"]}
+{"e": "geri-yukle", "q": ["Daha önce sakladığım dosyadan her şeyi geri getirmek istiyorum, nasıl yaparım?"]}
+{"e": "geri-yukle#0", "q": ["Yedeği açınca şu an telefonda olanların üstüne mi yazar?"]}
+{"e": "geri-yukle", "q": ["yedek dosyasını bulamıyom adı neydi"]}
+{"e": "telefon-degistirme", "q": ["Yeni cihaz aldım, eskisindeki bütün kayıtlarımı buna nasıl geçiririm?"]}
+{"e": "telefon-degistirme#0", "q": ["Tabletle telefonda aynı anda kullansam veriler eşleşir mi?"]}
+{"e": "kalici-depolama", "q": ["Tarayıcıdan kullanıyorum, hafıza dolunca kayıtlarımı silmesin diye ne yapmalıyım?"]}
+{"e": "kalici-depolama", "q": ["kalcı depolama bilinmiyor yazıo"]}
+{"e": "verileri-sil#0", "q": ["Her şeyi sildikten sonra pişman olursam dönüşü var mı?"]}
+{"e": "verileri-sil", "q": ["hersyi sıfırla bastan baslıcam"]}
+{"e": "hesap-ortagi", "q": ["Eşim her hafta nasıl gittiğimi görsün, beni takip etsin istiyorum, nasıl yaparım?"]}
+{"e": "hesap-ortagi", "q": ["ortak kendiliginden mi gidiyo mesaj"]}
+{"e": "hafta-paylas", "q": ["Bu hafta iyi gittim, bunu resim olarak arkadaşlara atmak istiyorum, nasıl yaparım?"]}
+{"e": "hafta-paylas#0", "q": ["Paylaştığım haftalık resimde kilom görünüyor mu?"]}
+{"e": "hafta-paylas", "q": ["haftamı resm yapıp atcam instaya"]}
+{"e": "gizlilik", "q": ["Yazdığım kilolar, resimler başkasının eline geçer mi diye çekiniyorum, bunlar nerede duruyor?"]}
+{"e": "gizlilik", "q": ["bilgilerm interntte mi satılıo mu"]}
+{"e": "hakkinda", "q": ["surum no nerde"]}
+{"e": "neler-yeni#0", "q": ["Daha eski sürümlerde gelen yenilikleri de görebilir miyim?"]}
+{"e": "guncelleme", "q": ["Arkadaşımdaki uygulama benimkinden farklı görünüyor, son hâlini nasıl alırım?"]}
+{"e": "ana-ekrana-ekle", "q": ["Her seferinde tarayıcıya adres yazmaktan bıktım, uygulama gibi açılsın istiyorum, nasıl olur?"]}
+{"e": "ana-ekrana-ekle", "q": ["chrome dan ana ekrna koyma"]}
+{"e": "iphone-kurma", "q": ["ayfona yükleme nasl oluyo"]}
+{"e": "iphone-kayit-tasima", "q": ["Safari'de haftalarca yazdım, ana ekrana ekleyince içi bomboş açıldı, ne yapmalıyım?"]}
+{"e": "iphone-kayit-tasima#0", "q": ["Safari'den kopyaladığım kayıtlarla resimler de gelir mi?"]}
+{"e": "ilk-kurulum#0", "q": ["Başta adımı yazmak zorunda mıyım?"]}
+{"e": "ilk-kurulum", "q": ["16 yasındayım kaydolamıyomuyum"]}
+{"e": "koc-sorulari", "q": ["Bugün ekranında bana her gün bir şey soruyorsun, bunları nasıl cevaplıyorum?"]}
+{"e": "koc-sorulari#0", "q": ["Tanıma sorusunu o gün cevaplamazsam bir daha sorulur mu?"]}
+{"e": "yardim", "q": ["Trend, BKİ falan yazıyor, ne demek olduklarını nereden öğrenebilirim?"]}
+{"e": "turkiye-turu#5", "q": ["Bisiklete binsem de Türkiye turunda ilerler miyim?"]}
+{"e": "tur-ilerleme", "q": ["Bir şehirden diğerine varmak kaç adım tutuyor?"]}
+{"e": "tur-yollar", "q": ["Turda gideceğim şehri seçmezsem adımlarım yanar mı?"]}
+{"e": "tur-hikaye", "q": ["şehir resmleri acılmıyo internet mi lazım"]}
+{"e": "tur-pasaport", "q": ["Şimdiye kadar uğradığım şehirlerin damgalarını topluca görmek istiyorum, nasıl açarım?"]}
+{"e": "tur-pasaport", "q": ["pasaprtu paylaşcam düğme yok"]}
+{"e": "tur-damga", "q": ["damga basılmadı niye"]}
+{"e": "tur-gezi-yerleri#1", "q": ["Turda bulunduğum ildeki görülecek yerlerin sırasını ben mi seçiyorum?"]}
+{"e": "tur-sehirler", "q": ["pasaprtta sehir arama nerde"]}
+{"e": "bahcem", "q": ["Ekranda bir çiçek alanı var, onu nasıl büyüteceğim?"]}
+{"e": "bahcem#1", "q": ["Bahçedeki su düğmesine basınca ne oluyor?"]}
+{"e": "bahce-buyume#0", "q": ["Birkaç gün girmezsem bahçemdeki bitkiler solar mı?"]}
+{"e": "bahce-buyume", "q": ["bi çicek kaç günde açıo"]}
+{"e": "bahce-bitkiler", "q": ["bahcede kaç tür bitki var"]}
+{"e": "bahce-konuklar", "q": ["Bahçeme kedi gelsin istiyorum, ne yapmam lazım?"]}
+{"e": "bahce-konuklar#1", "q": ["Yeni bahçe başlayınca eski hayvanlar gidiyor mu?"]}
+{"e": "bahce-konuklar", "q": ["kirpi ne zmn gelir bahçeye"]}
+{"e": "mebran-sohbet#1", "q": ["Sana yemek yazdırdım yanlış oldu, geri aldırabilir miyim?"]}
+{"e": "mebran-acilis#0", "q": ["Sohbetin ilk ekranındaki su kutusunda artıya basınca hemen kaydoluyor mu?"]}
+{"e": "sohbeti-temizle", "q": ["Seninle yazıştıklarımı kimse görmesin, nasıl yok ederim?"]}
+{"e": "sohbeti-temizle", "q": ["Konuşmayı silersem öğün kayıtlarım da gider mi?"]}
+{"e": "sohbeti-temizle", "q": ["tek mesajı silemiyomuyum mebranda"]}
+{"e": "sesle-sor", "q": ["mikrfon izni kapalı diyo sohbette"]}
+{"e": "sesli-okuma", "q": ["Gözlüğüm yanımda olmuyor, yanıtları bana yüksek sesle söylesen olur mu?"]}
+{"e": "sesli-okuma#0", "q": ["Mebran'ın konuşan sesini değiştirebiliyor muyum?"]}
+{"e": "mebran-cevap-dugmeleri", "q": ["Verdiğin yanıt uzun geldi, daha kısasını nasıl alırım?"]}
+{"e": "mebran-anlatsin#0", "q": ["Kartı anlatan balonda Devamını sor deyince ne olur?"]}
+{"e": "mebran-anlatsin", "q": ["kücük yüze bastım balon cıktı kapatcam"]}
+{"e": "mebran-topu", "q": ["Sağ alttaki yuvarlak surat yazıların üstüne geliyor, yerini nasıl değiştiririm?"]}
+{"e": "mebran-turu", "q": ["Uygulamaya yeni başladım, biri bana ekranı baştan sona tanıtsa, nasıl olur?"]}
+{"e": "mebran-turu#0", "q": ["İlerleme ekranı için de gezdirme var mı?"]}
+{"e": "mebran-internetsiz", "q": ["Köyde çekmiyor, orada da sana soru sorabilir miyim?"]}
+{"e": "mebran-ayarlari#3", "q": ["Asistanın adını değiştirebilir miyim?"]}
+{"e": "mebran-ayarlari", "q": ["mebran ayarlrı nerde"]}
+{"e": "hesap-yok", "q": ["şifremi unutttum nasl girecem"]}
+{"e": "tur-baslangic", "q": ["Turu İstanbul'dan başlattım ama memleketimden yürümek istiyorum, nasıl değiştiririm?"]}
+{"e": "tur-baslangic", "q": ["yanlıs ile gecdim turda geri dönücem"]}
+{"e": "tur-gezgin", "q": ["Haritadaki yürüyen kişi kıpırdamıyor, onu nasıl yürütürüm?"]}
+{"e": "tur-gezgin#0", "q": ["Haritada yürüyen adamı kadın yapabilir miyim?"]}
+{"e": "olcum-sekmesi", "q": ["Beden, sağlık ve ölçüler arasında nasıl geçiş yapıyorum?"]}
+{"e": "olcum-sekmesi#2", "q": ["Ölçüm kısmına girdim, kilo yazacak yer yok, neden?"]}
+{"e": "olcu-gunu", "q": ["olcu gunu kac gunde bi"]}
+{"e": "manken#0", "q": ["Hedef kiloma inince nasıl görüneceğimi mankende görebilir miyim?"]}
+{"e": "olculerim", "q": ["Pazumu, baldırımı da takip etmek istiyorum, o bölgeleri nereden bulurum?"]}
+{"e": "olculerim", "q": ["Kaç farklı bölgemi ölçebiliyorum?"]}
+{"e": "olcu-yaz", "q": ["belimi santm yazcam cetvel istemiyom"]}
+{"e": "nasil-olculur#4", "q": ["Kalça ölçüsü tam nereden alınıyor?"]}
+{"e": "nasil-olculur", "q": ["bel mi göbek mi fark ne ölçüde"]}
+{"e": "olcu-gecmisi", "q": ["Kalçamı yanlış sayıyla kaydetmişim, o kaydı nasıl yok ederim?"]}
+{"e": "olcu-gecmisi#0", "q": ["Eski ölçülerden birini silersem geri alabilir miyim?"]}
+{"e": "olcu-gecmisi", "q": ["yanlş gun yazdım ölçüyü"]}
+{"e": "vucut-kompozisyonu", "q": ["Belimin boyuma göre iyi durumda olup olmadığını nasıl görebilirim?"]}
+{"e": "vucut-kompozisyonu#1", "q": ["Yağsız kütle diye bir satır var, içinde neler var?"]}
+{"e": "yag-orani", "q": ["Yağ yüzdesini hangi yöntemlerle buluyorsun?"]}
+{"e": "yag-orani", "q": ["yag oranım yanlıs cıktı sanki"]}
+{"e": "ilerleme-foto#2", "q": ["Çektiğim vücut resimleri galeride görünür mü?"]}
+{"e": "foto-cek", "q": ["kamera acılmıyo foto cekemiyom"]}
+{"e": "foto-karsilastir#0", "q": ["Kolajı paylaşırken yüzüm görünmesin, mümkün mü?"]}
+{"e": "foto-karsilastir", "q": ["ay kolajı nasl yapılıo"]}
+{"e": "foto-sil#0", "q": ["Bütün ilerleme fotoğraflarını tek seferde silebiliyor muyum?"]}
+{"e": "saglik-bolumu#4", "q": ["Regl takibi de yapabiliyor muyum burada?"]}
+{"e": "uyku", "q": ["Gece kaç saat uyuduğumun son bir aylık grafiğini nasıl görürüm?"]}
+{"e": "uyku#2", "q": ["Uyku grafiğindeki yatay çizgi ne anlatıyor?"]}
+{"e": "uyku", "q": ["uykum kısa yazmıs niye"]}
+{"e": "uyku-ekle#2", "q": ["Öğlen şekerlemesini de ayrıca yazabilir miyim?"]}
+{"e": "uyku-duzelt", "q": ["Yattığım saati yanlış girmişim, sonradan nasıl değiştiririm?"]}
+{"e": "uyku-duzelt#3", "q": ["Saatten gelen geceyi elle değiştirirsem derin uyku bilgisi kalır mı?"]}
+{"e": "uyku-saatten", "q": ["uykuda izn yok yazıo"]}
+{"e": "uyku-apne", "q": ["Bana horluyor musun diye sormuştu, yanlış cevap verdim, nasıl düzeltirim?"]}
+{"e": "uyku-apne", "q": ["Horlama sorusu bende niye hiç çıkmadı?"]}
+{"e": "tansiyon#1", "q": ["Sabah akşam iki kere tansiyon yazsam olur mu?"]}
+{"e": "tansiyon", "q": ["tansyon yanlıs girdim silcem"]}
+{"e": "tansiyon-uyari", "q": ["O kırmızı tansiyon kartı hangi değerlerde çıkıyor?"]}
+{"e": "nabiz", "q": ["Dinlenirken kalbimin dakikada kaç attığını yazmak istiyorum, nasıl yaparım?"]}
+{"e": "nabiz#0", "q": ["Telefon nabzımı kendisi ölçebiliyor mu?"]}
+{"e": "nabiz", "q": ["nabzı yanls yazdım sil"]}
+{"e": "saat-gosterge#3", "q": ["Saatin yaktın dediği kalori yeme hakkıma ekleniyor mu?"]}
+{"e": "kan-tahlili", "q": ["Hastaneden şeker ve kolesterol sonuçlarımı aldım, bunları nereye yazayım?"]}
+{"e": "form-testi", "q": ["Merdiven çıkınca eskisi kadar tıkanmıyorum, bu gelişmeyi nasıl ölçüp kaydederim?"]}
+{"e": "elle-gir", "q": ["Saat bağlanmadı, bütün sağlık verilerini kendim yazayım dedim, hepsi bir arada nerede?"]}
+{"e": "elle-gir", "q": ["elle yazma kutuları nerde"]}
+{"e": "hareket-ekle", "q": ["Bugün yarım saat yüzdüm, bunu nasıl işleyeyim?"]}
+{"e": "hareket-ekle#3", "q": ["Koşu yazınca yiyebileceğim kalori artıyor mu?"]}
+{"e": "adim-ayrinti", "q": ["adm ortalamam kaç"]}
+{"e": "adim-yaz", "q": ["8000 adm yaz bugüne"]}
+{"e": "adim-hedefi", "q": ["Her gün hedefteki adım sayısı değişiyor, bunu ben belirleyemez miyim?"]}
+{"e": "adim-hedefi", "q": ["Yaşım 65, günlük adım hedefi en fazla kaç oluyor?"]}
+{"e": "adim-hedefi", "q": ["adım hdefim cok yüksek düsür"]}
+{"e": "adim-gelmiyor", "q": ["Saatimde 9 bin gösteriyor, burada 4 bin yazıyor, ne yapmalıyım?"]}
+{"e": "adim-gelmiyor#0", "q": ["Adım kutusunda ünlem işareti var, anlamı ne?"]}
+{"e": "adim-gelmiyor", "q": ["adımlrım gelmiyo"]}
+{"e": "adim-tanilama", "q": ["Adımların nerede takıldığını tek tek kontrol eden bir yer var mı, nasıl açarım?"]}
+{"e": "telefon-adimi", "q": ["Kolumda saat yok ama ne kadar yürüdüğüm kendiliğinden yazılsın istiyorum, nasıl yaparım?"]}
+{"e": "telefon-adimi", "q": ["tel cebimdeyken saysn adımı"]}
+{"e": "saat-bagla", "q": ["Yeni bir akıllı saat aldım, uygulamayla nasıl konuştururum?"]}
+{"e": "saat-bagla#1", "q": ["Saate Bluetooth'tan mı bağlanıyorsun?"]}
+{"e": "saat-bagla", "q": ["saat baglama nerdn"]}
+{"e": "saat-huawei", "q": ["Kolumda Huawei Watch var, para vermeden verisini nasıl alırım?"]}
+{"e": "saat-huawei", "q": ["huwawei bileklik baglancak"]}
+{"e": "huawei-gelmiyor", "q": ["Huawei saatim bağlı ama iki gündür yeni bir şey düşmüyor, ne yapmalıyım?"]}
+{"e": "huawei-gelmiyor", "q": ["huaweiden sadce adım geliyo uyku yok"]}
+{"e": "saat-samsung", "q": ["samsng saat baglama"]}
+{"e": "saat-xiaomi", "q": ["Mi Band 8 kullanıyorum, adımlarım buraya nasıl düşer?"]}
+{"e": "saat-xiaomi", "q": ["Mi bileklikten hangi bilgiler geliyor?"]}
+{"e": "saat-google", "q": ["fitbt baglanmadı"]}
+{"e": "saat-garmin", "q": ["Forerunner ile koşuyorum, koşularım buraya nasıl gelsin?"]}
+{"e": "saat-garmin#0", "q": ["Garmin'in stres puanını da gösteriyor musun?"]}
+{"e": "saat-garmin", "q": ["garmn connect ayarı nerdeydi"]}
+{"e": "saat-amazfit", "q": ["Zepp uygulamasında hangi ayarı açmam gerekiyor?"]}
+{"e": "saat-diger", "q": ["Listede benim saatin markası yok, yine de bağlayabilir miyim?"]}
+{"e": "saat-diger", "q": ["polar saat olurmu"]}
+{"e": "saat-apple", "q": ["Apple Watch'un verisi neden kendi kendine gelmiyor?"]}
+{"e": "saat-izin", "q": ["İzin penceresine iki kere hayır dedim, artık hiç çıkmıyor, nasıl açarım?"]}
+{"e": "saat-ve-saglik#1", "q": ["Saat verisi kaç dakikada bir yenileniyor?"]}
+{"e": "hangi-veri", "q": ["Saatten nelerin gelip nelerin gelmediğini tek tek nasıl görürüm?"]}
+{"e": "hangi-veri#0", "q": ["Burada yazdığım su başka sağlık uygulamalarına da gider mi?"]}
+{"e": "hangi-veri", "q": ["kilomu baska uygulmaya yazsın"]}
+{"e": "health-connect#1", "q": ["Google Fit ile Health Connect aynı şey mi?"]}
+{"e": "saat-egzersiz", "q": ["Koşuyu saatten başlattım, bitirdim, uygulamada göremedim, ne yapmalıyım?"]}
+{"e": "iphone-saglik", "q": ["Apple Sağlık'a doğrudan neden bağlanmıyor?"]}
+{"e": "iphone-saglik", "q": ["ayfon saglık bağlama"]}
+{"e": "ev-kuvvet", "q": ["Spor salonuna gidemiyorum, evde haftalarca sürecek düzenli bir çalışma istiyorum, nasıl başlarım?"]}
+{"e": "ev-kuvvet#2", "q": ["Bu hafta bir antrenmanı kaçırdım, programım bozulur mu?"]}
+{"e": "ev-kuvvet", "q": ["kuvet programını bastan alma"]}
+{"e": "hareket-kartlari", "q": ["diz agrıyo o hareketi nasl yapcam"]}
+{"e": "antrenman-oturumu", "q": ["Antrenmanın ortasında kapı çaldı, sayacı nasıl durdururum?"]}
+{"e": "evde-spor#0", "q": ["Lastiğim yok, kaç hazır antrenmanı yapabilirim?"]}
+{"e": "beden-bolumu", "q": ["Mağazaya gitmeden hangi bedeni giydiğimi öğrenmek istiyorum, nasıl bakarım?"]}
+{"e": "beden-asistani", "q": ["Aynı tişörtte bir markada M, ötekinde L oluyorum, hepsini bir arada nasıl karşılaştırırım?"]}
+{"e": "beden-asistani", "q": ["zarada bedenm ne"]}
+{"e": "urune-bak", "q": ["İnternette bir gömlek beğendim, bana dar gelir mi nasıl anlarım?"]}
+{"e": "referans-kiyafet", "q": ["Üstüme tam oturan bir gömleğim var, yenilerini onunla kıyaslamak için ne yapmalıyım?"]}
+{"e": "referans-kiyafet#1", "q": ["Eklediğim kıyafetin ölçüsünü sonradan düzeltebilir miyim?"]}
+{"e": "referans-kiyafet", "q": ["kıyafet ekle kaç tane oluyo"]}
+{"e": "giysi-olculerim", "q": ["Ceket kolları bana hep kısa geliyor, kol uzunluğumu nereye yazarım?"]}
+{"e": "magazadayim", "q": ["AVM'deyim, kabine girmeden bedenlerimi tek bakışta nasıl görürüm?"]}
+{"e": "magazadayim#2", "q": ["Mağazada internet çekmezse beden sayfası açılır mı?"]}
+{"e": "magazadayim", "q": ["magazdayım kısayolu"]}
+{"e": "beden-takvimi", "q": ["Bir küçük bedene ne zaman gireceğimi nasıl öğrenirim?"]}
+{"e": "beden-takvimi", "q": ["beden takvmi cıkmıyo"]}
+{"e": "kendi-tablo", "q": ["Aldığım butiğin markası sizde yok, ölçü tablosunu ben girsem olur mu, nasıl?"]}
+{"e": "kendi-tablo#0", "q": ["Hazır marka tablosunda hata var, kendiminkiyle değiştirebilir miyim?"]}
+{"e": "kendi-tablo", "q": ["kendi tablomu silme"]}
+{"e": "tarti-yaz#0", "q": ["Dün tartılmıştım, bugün yazsam o güne kaydolur mu?"]}
+{"e": "huawei-dosya#3", "q": ["Huawei'den indirdiğim ZIP'i açıp mı seçeceğim?"]}
+{"e": "apple-dosya", "q": ["Apple saatimin geçmiş aylarını topluca buraya dökmek istiyorum, nasıl yaparım?"]}
+{"e": "apple-dosya", "q": ["Sağlık uygulamasından çıkardığım dosya kaç aylık veri getiriyor?"]}
+{"e": "nabiz-gun#0", "q": ["Günün temposundaki orta ve yüksek neye göre ayrılıyor?"]}
+{"e": "nabiz-gun", "q": ["nabız cizgisi kesik kesik niye"]}
+{"e": "bugun-ekrani#3", "q": ["Ana sayfada çıkan tuz uyarısı ne anlatıyor?"]}
+{"e": "bugun-ekrani", "q": ["ana ekrnda bazı kartlar yok olmus"]}
+{"e": "tarih-gezme", "q": ["Salı günü hiçbir şey girmemişim, o güne dönüp nasıl doldururum?"]}
+{"e": "tarih-gezme", "q": ["Yarına şimdiden yemek yazabilir miyim?"]}
+{"e": "seri", "q": ["Tatilde bir gün giremedim, alevli sayım sıfırlanmasın diye ne yapmalıyım?"]}
+{"e": "seri", "q": ["alev sayısı gitmis neden"]}
+{"e": "selam", "q": ["Tepede bana başka isimle günaydın diyor, onu nasıl düzeltirim?"]}
+{"e": "selam", "q": ["selamda adm yazmıyo"]}
+{"e": "gunun-gorevi#0", "q": ["Görevin yanındaki halkaya basıyorum tik atmıyor, neden?"]}
+{"e": "gunun-gorevi", "q": ["kartı oku görevi olmuyo okudum halbuki"]}
+{"e": "baslangic-programi#1", "q": ["İlk hafta bana neden kalori sınırı göstermiyor?"]}
+{"e": "baslangic-programi", "q": ["program bitnce noluyo"]}
+{"e": "bu-hafta-plani", "q": ["Yeni haftam başlıyor diye bir kart geldi, içindeki işleri nasıl yaparım?"]}
+{"e": "bu-hafta-plani", "q": ["bugünün amacı yazısı ne"]}
+{"e": "program-bitis#0", "q": ["Programı bitirdin kartında kilom yerine neden gün sayısı yazıyor?"]}
+{"e": "koc-tanima", "q": ["Tanışma sorularında ben zaten kalori saymayı biliyorum dedim, rehber kayboldu, nasıl geri açarım?"]}
+{"e": "koc-tanima", "q": ["Koçun beni tanımak için sorduğu şeyler neyi değiştiriyor?"]}
+{"e": "koc-tanima", "q": ["koc sorusna yanlis cevap verdm"]}
+{"e": "gunun-ozeti", "q": ["Akşam oldu, bugünlük yazacaklarım bitti, bunu uygulamaya nasıl bildiririm?"]}
+{"e": "gunun-ozeti", "q": ["günü tamamldım yanlışlıkla geri alcam"]}
+{"e": "haftanin-ozeti", "q": ["Geçen haftam nasıl geçmiş, toplu hâlini nereden okurum?"]}
+{"e": "haftanin-ozeti", "q": ["haftanın özti ne gun gelio"]}
+{"e": "haftalik-kontrol", "q": ["Haftada bir yeni kalori öneriyor ama ben eskisiyle devam etmek istiyorum, ne yapmalıyım?"]}
+{"e": "haftalik-kontrol#3", "q": ["Yeni hedef kartını hiçbir şey seçmeden kapatırsam hangisi geçerli olur?"]}
+{"e": "haftalik-kontrol", "q": ["haftlık kontrol kartı cıkmadı"]}
+{"e": "adim-kutusu", "q": ["Bugün kaç adım attığımı ilk sayfadan nasıl görürüm?"]}
+{"e": "kilo-karti#0", "q": ["Bir gecede 1 kilo artınca kartta bir uyarı çıktı, o ne?"]}
+{"e": "unutulan-gun", "q": ["Dün yazmaya fırsatım olmadı, tek tek uğraşmadan o günü nasıl geçiştiririm?"]}
+{"e": "unutulan-gun#0", "q": ["Dünü Normal diye doldurursam kaç kalori yazıyor?"]}
+{"e": "unutulan-gun", "q": ["tahmni gün yazdım silcem"]}
+{"e": "donus-karti", "q": ["hoşgeldin kartını kapatım gelmio"]}
+{"e": "koc-kartlari", "q": ["Ana sayfaya düşen öneri kartını okumadan kapattım, onu nasıl bulurum?"]}
+{"e": "hizli-kilo-uyarisi", "q": ["Çok çabuk zayıflıyorsun diye uyardı ve kalorimi artırdı, eskiye nasıl dönerim?"]}
+{"e": "az-yeme-uyarisi", "q": ["Çok az yedin diyor ama ben bazı öğünleri yazmadım, bunu nasıl düzeltirim?"]}
+{"e": "ilac-dozu-karti", "q": ["Kilo verdim, ilacını doktorunla konuş diye kart geldi, ne yapmam bekleniyor?"]}
+{"e": "ilac-dozu-karti", "q": ["ilac kartı gitti geri gelcekmi"]}
+{"e": "ilk-ay-karti", "q": ["ilk ay kartı cıkmıo"]}
+{"e": "uyku-karti-bugun", "q": ["Az uyuyorsun diye kart çıktı, bana yatış saati yazmış, bununla ne yapacağım?"]}
+{"e": "uyku-karti-bugun", "q": ["Ana sayfadaki uykun kısa kartı hangi durumda beliriyor?"]}
+{"e": "plan-satiri", "q": ["Ana sayfada minik simgelerin olduğu bir sıra var, mezuraya mı basmam lazım ne yapacağım?"]}
+{"e": "plan-satiri", "q": ["bugunun planı satırı kayboldu"]}
+{"e": "otuz-gun", "q": ["İlk ay boyunca hangi gün ne yapacağımı takvim gibi nasıl görürüm?"]}
+{"e": "otuz-gun", "q": ["30 gün ile planım farkı ne"]}
+{"e": "otuz-gun-sayfasi", "q": ["Otuz günlük takvimde yarının ayrıntısına nasıl bakarım?"]}
+{"e": "otuz-gun-sayfasi", "q": ["günün dersi kac tane"]}
+{"e": "otuz-gun-tamam", "q": ["Bir aylık takvimi tamamladım, kaç gün hareket etmişim, nasıl görürüm?"]}
+{"e": "otuz-gun-tamam", "q": ["30 gün tamam kutusu hangi sayıları gösteriyor?"]}
+{"e": "otuz-gun-tamam", "q": ["otuz gun bitti kutu nerde"]}
+{"e": "planim-karti", "q": ["Ana sayfadaki Planım kartının halkası ne gösteriyor?"]}
+{"e": "planim-ogunler", "q": ["Planımda yazan kahvaltıyı yedim, tek tek yazmadan nasıl kaydederim?"]}
+{"e": "planim-takviye", "q": ["Planımda omega 3 var, saatinde bana haber gelsin istiyorum, ne yapmalıyım?"]}
+{"e": "planim-alisveris#0", "q": ["Plandaki market listesi ne zaman sıfırlanıyor?"]}
+{"e": "planim-alisveris", "q": ["planımın alısveris listesine urun ekleme"]}
+{"e": "planim-asamalar", "q": ["Programımda 90'a kadar bir dönem, sonra başka dönem var, hangisindeyim nasıl görürüm?"]}
+{"e": "planim-asamalar", "q": ["asamalar cıkmıyo planda"]}
+{"e": "planim-kurallar", "q": ["plan dısı yersem ne yapcam nerde yazıo"]}
+{"e": "planim-tahlil", "q": ["Planımla gelen kan sonuçlarını tahlil kaydıma nasıl geçiririm?"]}
+{"e": "planim-tahlil", "q": ["Plandaki tahlilde aktarma düğmesi neden çıkmıyor?"]}
+{"e": "planim-tahlil", "q": ["plandaki kan degerleri nerde"]}
+{"e": "yogun-mod#1", "q": ["Yoğun mod kaç hafta sürüyor, sonra ne oluyor?"]}
+{"e": "yogun-mod", "q": ["yogn modu kapat"]}
+{"e": "plan-ice-aktar", "q": ["Diyetisyen bana yazılı bir liste verdi, onu uygulamaya nasıl geçiririm?"]}
+{"e": "plan-olustur", "q": ["Elimde hazır program yok, benim için günlük bir düzen çıkarabilir misin, nasıl yaparım?"]}
+{"e": "plan-olustur#0", "q": ["Planı kendin hazırlarken kalkış saatimi kaç sayıyorsun?"]}
+{"e": "plan-degistir", "q": ["Eski programımı artık uygulamıyorum, tamamen kaldırmak istiyorum, nasıl?"]}
+{"e": "plan-degistir#0", "q": ["Planı silersem yazdığım öğünler de gider mi?"]}
+{"e": "plan-hatirlatma#0", "q": ["Planımda kaç adıma bildirim kurabilirim?"]}
+{"e": "eger-o-zaman", "q": ["eger ozaman planı silme"]}
+{"e": "koc-notu", "q": ["Haftada atıştırmalardan ne kadar kalori aldığımı nasıl görürüm?"]}
+{"e": "koc-notu", "q": ["koçn notu nerde"]}
+{"e": "plato", "q": ["Üç haftadır baskül hiç oynamıyor, uygulama bana ne yapmamı söylüyor, nereye bakayım?"]}
+{"e": "plato#0", "q": ["Tartı yerinde kartındaki işaretlediklerim kaydediliyor mu?"]}
+{"e": "harcama-yeniden", "q": ["Kilom takıldı, günde ne yaktığımı baştan hesaplatmak istiyorum, nasıl yaparım?"]}
+{"e": "harcama-yeniden#0", "q": ["Yeniden hesaplattım ama hedefim hiç değişmedi, neden?"]}
+{"e": "ilerleme#0", "q": ["İlerleme kısmındaki dört başlıkta neler var?"]}
+{"e": "ilerleme", "q": ["ilerlme bos görünüyo"]}
+{"e": "haftayi-paylas#0", "q": ["Haftanın görselinde kilomun da çıkmasını istersem ne yaparım?"]}
+{"e": "haftayi-paylas", "q": ["hafta görsli kendiliginden gider mi"]}
+{"e": "rozetler", "q": ["Bir madalya kazandım dedi, topladıklarımın hepsini nerede bulurum?"]}
+{"e": "rozetler", "q": ["7 gün kesintisiz rozetine ne kadar kaldığını görebilir miyim?"]}
+{"e": "kilo-grafigi#6", "q": ["Grafikteki soluk bant ne anlama geliyor?"]}
+{"e": "grafik-degerleri", "q": ["Grafikten sayıları okuyamıyorum, liste gibi görmenin yolu var mı?"]}
+{"e": "grafik-degerleri#0", "q": ["Grafiğin altındaki değerler listesini indirebilir miyim?"]}
+{"e": "gercek-harcama#1", "q": ["Gerçek harcamanın yanındaki artı eksi neyi gösteriyor?"]}
+{"e": "gercek-harcama", "q": ["ogreniyor yazıo harcama hala"]}
+{"e": "uyku-tarti#1", "q": ["Uyku tartı kartında kaç saatin altı kısa gece sayılıyor?"]}
+{"e": "tarti-gecmisi#1", "q": ["Eski tartılarımın yanında HC yazıyor, bu ne?"]}
+{"e": "tarti-gecmisi", "q": ["eski kilolrımın listesi"]}
+{"e": "kalori-grafigi", "q": ["Kalori sütunlarında bugün neden yok?"]}
+{"e": "tabak-cesitlilik#0", "q": ["Çeşitlilik kartında hangi besin grupları sayılıyor?"]}
+{"e": "cay-ekmek-karti", "q": ["cay ekmek kartı bos"]}
+{"e": "olcu-degisimi#0", "q": ["Ölçü değişimi kartından yeni ölçü girebiliyor muyum?"]}
+{"e": "olcu-degisimi", "q": ["hangi bölgem cok inceldi"]}
+{"e": "kilo-disi-ilerleme", "q": ["Tartı oynamıyor ama kendimi daha zinde hissediyorum, bunu gösteren bir yer var mı, nasıl bakarım?"]}
+{"e": "kilo-disi-ilerleme", "q": ["kilo dısı ilerleme bos"]}
+{"e": "kas-koruma", "q": ["kas korma kartı neden yok"]}
+{"e": "hareket-karti", "q": ["Haftadan haftaya daha çok mu yürüyorum, bunu nasıl görürüm?"]}
+{"e": "hareket-karti", "q": ["hareket kartında saatini bagla yazıyo"]}
+{"e": "bilgi-kartlari", "q": ["Beslenmeyle ilgili kısa kısa okuyacak bir şeyler var mı, nasıl bulurum?"]}
+{"e": "bilgi-kartlari#7", "q": ["Kısa konu kartlarını internet yokken okuyabilir miyim?"]}
+{"e": "anlatim-kartlari", "q": ["Neden düğmesine bastım yazılar okumadan geçiyor, nasıl durdururum?"]}
+{"e": "kesfet", "q": ["Aşağıdaki üç resimli alan neleri açıyor?"]}
+{"e": "kesfet", "q": ["kesfet alanı bende gözükmüo"]}
+{"e": "ay-hikayesi#1", "q": ["Aylık hikâyemi paylaşırken kilom gözükür mü?"]}
+{"e": "disa-aktar#0", "q": ["Excel için aldığım dosyayı yeni telefona yükleyebilir miyim?"]}
+{"e": "disa-aktar", "q": ["csv de yemek isimleri yok"]}
+{"e": "takvim-hatirlatma", "q": ["iPhone kullanıyorum, sabah tartılmayı unutuyorum, bana nasıl haber verirsin?"]}
+{"e": "takvim-hatirlatma", "q": ["ayfon takvimde iki tane uyarı oldu"]}
+{"e": "ilk-gun", "q": ["Kurulumdan sonra ilk üç adım diye bir sayfa çıktı, onu kapattım, tekrar nasıl görürüm?"]}
+{"e": "hiz-secimi", "q": ["hız kartları aynı kaloriyi gosteriyo"]}
+{"e": "ogunler", "q": ["Sabahtan beri ne yediğimi alt alta nereden görürüm?"]}
+{"e": "ogunler#2", "q": ["Yemeklerimin üstündeki gün sırasında bazı günlerin altında nokta var, bu ne?"]}
+{"e": "ogun-ozeti", "q": ["Akşama ne kadar yiyebileceğimi, kaç gram protein kaldığını nerede görürüm?"]}
+{"e": "ogun-ozeti", "q": ["hedfin üstünde yazdı ne yapcam"]}
+{"e": "haftalik-butce#1", "q": ["Haftalık toplamda hiç yazmadığım gün sayılıyor mu?"]}
+{"e": "ogun-kart", "q": ["Dün kahvaltıda yediğimin aynısını yedim, tek dokunuşla nasıl eklerim?"]}
+{"e": "ogun-kart#1", "q": ["Öğle kartındaki sayı turuncu oldu, bu ne demek?"]}
+{"e": "ogun-kart", "q": ["yemegi yanlıs öğüne yazdm"]}
+{"e": "ogun-duzelt#1", "q": ["Öğünde sildiğim yemeği geri getirebilir miyim?"]}
+{"e": "ogun-menusu", "q": ["Pazartesi öğlen yediklerimi bugüne aynen taşımak istiyorum, nasıl yaparım?"]}
+{"e": "sablon", "q": ["Her sabah aynı şeyleri yiyorum, tek tek yazmaktan bıktım, ne yapabilirim?"]}
+{"e": "sablon#1", "q": ["Kaydettiğim öğün kalıbına sonradan bir şey ekleyebilir miyim?"]}
+{"e": "sablon", "q": ["sablonu silcem"]}
+{"e": "gunu-tamamla", "q": ["Bugün yalnız iki öğün yedim, başka yemeyeceğim, günü nasıl bitmiş sayarım?"]}
+{"e": "tabak-satiri", "q": ["Akşam yemeğimin altında biraz sebze ekle gibi bir şey yazdı, bununla ne yapayım?"]}
+{"e": "tabak-satiri#0", "q": ["Yemeğin altındaki küçük tabak resminin parçaları neyi gösteriyor?"]}
+{"e": "takas#0", "q": ["Hafif seçeneği kabul ettim, eskisine dönebilir miyim?"]}
+{"e": "neden-yedin", "q": ["Kuruyemiş yazdım, altında stres mi sıkıntı mı diye soruyor, ne yapmam lazım?"]}
+{"e": "neden-yedin#1", "q": ["Atıştırma sebebini yazınca bu bilgi nerede kullanılıyor?"]}
+{"e": "neden-yedin", "q": ["neden yedin sorusnu kapat"]}
+{"e": "oneriler", "q": ["300 kalorim kaldı, buna sığacak yemekleri bana nasıl listelersin?"]}
+{"e": "oneriler#2", "q": ["Kalan kaloriye göre gelen yemekler vegan seçimime uyuyor mu?"]}
+{"e": "yemek-ekle", "q": ["Öğlen döner yedim, bunu nasıl kaydedeceğim?"]}
+{"e": "yemek-ekle#0", "q": ["Yemek satırındaki artıya basınca ne kadarlık ekliyor?"]}
+{"e": "tek-satir", "q": ["Kahvaltıda beş çeşit şey yedim, hepsini tek cümleyle yazıp kurtulmak istiyorum, nasıl?"]}
+{"e": "tek-satir#2", "q": ["Cümlenin içine su da yazsam onu su olarak sayar mı?"]}
+{"e": "sesle", "q": ["Elim hamurlu, yediklerimi söylesem yazar mısın, nasıl yaparım?"]}
+{"e": "sesle#1", "q": ["Yemeği konuşarak eklerken internet gerekir mi?"]}
+{"e": "barkod", "q": ["Bisküvinin arkasındaki çizgileri okutup kalorisini nasıl eklerim?"]}
+{"e": "barkod#0", "q": ["Okuttuğum ürün bulunamazsa ne yapabilirim?"]}
+{"e": "porsiyon", "q": ["Bir tabak değil yarım tabak yedim, miktarı nasıl ayarlarım?"]}
+{"e": "porsiyon#0", "q": ["Porsiyon seçerken gramla da yazabiliyor muyum?"]}
+{"e": "el-olcusu", "q": ["Mutfak terazim yok, etin kaç gram olduğunu nasıl kestiririm?"]}
+{"e": "el-olcusu#0", "q": ["Yumruk ölçüsü hangi yemekler için kullanılıyor?"]}
+{"e": "besin-ayrinti", "q": ["Karnıyarığın içine neler giriyor, nasıl yapılıyor, uygulamada nereden bakarım?"]}
+{"e": "yaptim#1", "q": ["Pişirdiğim yemeğin resmini ekleyince kalorisini hesaplıyor musun?"]}
+{"e": "yaptim", "q": ["yaptm fotosunu kaldır"]}
+{"e": "fotodan-kalori", "q": ["Tabağımın resmini çeksem kaç kalori olduğunu söyler misin, nasıl yaparım?"]}
+{"e": "fotodan-kalori", "q": ["Kamera uygulamada ne için kullanılıyor, yemeği tanıyor mu?"]}
+{"e": "hizli-kalori", "q": ["Kafede menüde 450 kalori yazıyordu, sadece bu sayıyı nasıl girerim?"]}
+{"e": "hizli-kalori#2", "q": ["Yalnız kalorisini yazarsam protein toplamım eksik mi kalır?"]}
+{"e": "kendi-yemegin", "q": ["Köyden gelen peynir listede yok, değerlerini biliyorum, nasıl kaydederim?"]}
+{"e": "kendi-yemegin#1", "q": ["Yeni yemek kaydederken hangi alanlar zorunlu?"]}
+{"e": "yemeklerim", "q": ["Daha önce kendi eklediğim ürünün kalorisi yanlışmış, nereden düzeltirim?"]}
+{"e": "yemeklerim#2", "q": ["Kendi eklediğim yemeğin değerini değiştirince eski kayıtlarım da değişir mi?"]}
+{"e": "yemeklerim", "q": ["ekledigim yemegi silme"]}
+{"e": "favori-son", "q": ["Hep aynı birkaç yemeği yiyorum, her seferinde aramasam olmaz mı?"]}
+{"e": "katalog", "q": ["Aramak yerine çeşit çeşit yemeklere göz gezdirmek istiyorum, nasıl yaparım?"]}
+{"e": "katalog", "q": ["yemekleri proteine göre sırala"]}
+{"e": "suzgec", "q": ["Yemek seçerken yalnız az yağlı olanlar çıksın istiyorum, nasıl yaparım?"]}
+{"e": "suzgec#2", "q": ["Süzgeçteki sağlıklı etiketi neye göre veriliyor?"]}
+{"e": "suzgec", "q": ["süzgeç secince liste bos"]}
+{"e": "urun-icerik", "q": ["Aldığım gofretin içinde hangi katkılar var, nasıl öğrenirim?"]}
+{"e": "urun-icerik#1", "q": ["Üründeki işlenme düzeyi 4 ne demek?"]}
+{"e": "urun-icerik", "q": ["E kodları nerde yazıo"]}
+{"e": "hazir-ogun-menu", "q": ["Kahvaltı eklerken hazır tabaklar gördüm, tamamını öğünüme nasıl yazarım?"]}
+{"e": "hazir-ogun-menu#0", "q": ["Hazır tabağın içinden yalnız çorbayı ekleyebilir miyim?"]}
+{"e": "hazir-menuler", "q": ["Bütün gün ne yiyeceğimi düşünmek istemiyorum, komple bir günlük liste nasıl seçerim?"]}
+{"e": "haftalik-menu", "q": ["Pazar günü oturup bütün haftanın yemeklerini belirlemek istiyorum, nasıl yaparım?"]}
+{"e": "haftalik-menu#2", "q": ["Haftalık menüye koyduğum yemek otomatik yenmiş sayılır mı?"]}
+{"e": "alisveris", "q": ["Seçtiğim tariflerin malzemelerini markete giderken eşime nasıl yollarım?"]}
+{"e": "alisveris#2", "q": ["Alışveriş listesine tuvalet kâğıdı gibi kendim bir şey yazabilir miyim?"]}
+{"e": "hafif-tarifler#2", "q": ["Tariflerdeki klasikler ne anlama geliyor?"]}
+{"e": "tarif-sayfasi", "q": ["Beğendiğim tarifin malzemelerini market listeme nasıl atarım?"]}
+{"e": "tarif-olustur", "q": ["Evde bir tencere türlü yaptım, bir tabağı kaç kalori eder nasıl bulurum?"]}
+{"e": "tariflerim", "q": ["Geçen ay hesapladığım kek tarifini nerede bulurum, şekerini azaltacağım?"]}
+{"e": "tariflerim#2", "q": ["Kendi tarifimi değiştirince önceden yazdığım öğünler oynar mı?"]}
+{"e": "tariflerim", "q": ["kendi tarfimi silme"]}
+{"e": "beslenme-tercihi", "q": ["Et yemiyorum, bana etli tarif gösterme istiyorum, nasıl ayarlarım?"]}
+{"e": "beslenme-tercihi#2", "q": ["Gluten yemem dersem market aramasında da gizlenir mi?"]}
+{"e": "beslenme-tercihi", "q": ["vegan secimini kaldırma"]}
+{"e": "yemek-tercihlerim", "q": ["Mebran bana sürekli brokoli öneriyor, sevmediğimi nasıl anlatırım?"]}
+{"e": "yemek-tercihlerim#0", "q": ["Mebran'a sevmem dediğim yemekleri tek tek silebiliyor muyum?"]}
+{"e": "yemek-tercihlerim", "q": ["sevdiklrim listesi nerde"]}
+{"e": "alerjen", "q": ["Kızımda fıstık alerjisi var, tarifte olup olmadığını nasıl anlarım?"]}
+{"e": "alerjen#0", "q": ["Tarifte bir malzemenin içeriği bilinmiyor yazıyor, ne yapmalıyım?"]}
+{"e": "alerjen", "q": ["menüde alerjn yazıomu"]}
+{"e": "besin-kaynak#0", "q": ["Kafe içeceklerinin kalorisi zincirin kendi tablosundan mı?"]}
+{"e": "besin-kaynak", "q": ["kalori degeri tahmni yazıo"]}
+{"e": "foto-kaynak", "q": ["Bu yemek resimlerini kim çekmiş, nereden öğrenebilirim?"]}
+{"e": "foto-kaynak#0", "q": ["Market ürününün resmi neden benim aldığım pakete benzemiyor?"]}
+{"e": "foto-kaynak", "q": ["fotograf bekliyo yazıo yemekte"]}
+{"e": "arti-menusu", "q": ["Alttaki ortadaki düğmeden neler ekleyebiliyorum, nasıl kullanılıyor?"]}
+{"e": "disarida", "q": ["Akşam düğüne gidiyorum, ona göre gündüz az yiyip yer açmak istiyorum, nasıl yaparım?"]}
+{"e": "disarida#1", "q": ["Akşam yemeğine ayırdığın pay ne kadar oluyor?"]}
+{"e": "disarida", "q": ["dısarda yicem dedm vazgectim"]}
+{"e": "kalori-gostergesi", "q": ["Ana sayfadaki büyük yayın ortasındaki sayı nereden değişiyor?"]}
+{"e": "kalori-gostergesi", "q": ["kalan kaloriyi görmüyom ilk haftayım"]}
+{"e": "protein-karti", "q": ["Bugün yeterince protein aldım mı, ana sayfada nasıl anlarım?"]}
+{"e": "su-kutusu", "q": ["İki bardak içtim, ana sayfadan nasıl işaretlerim?"]}
+{"e": "su-yaz", "q": ["Sabahtan beri 1700 mililitre içmişim, bardak bardak değil toplam olarak nasıl girerim?"]}
+{"e": "su-yaz#0", "q": ["Yazdığım su miktarı öncekinin üstüne mi ekleniyor?"]}
+{"e": "su-yaz", "q": ["suyu sıfrla"]}
+{"e": "su-ayarlari", "q": ["Benim bardağım 330'luk, artıya basınca o kadar eklensin, nasıl ayarlarım?"]}
+{"e": "su-hatirlatma", "q": ["Gün boyu içmeyi unutuyorum, arada bir iç diye beni uyarır mısın, nasıl açarım?"]}
+{"e": "su-hatirlatma", "q": ["Su hedefim dolunca telefon yine de öter mi?"]}
+{"e": "su-hatirlatma", "q": ["su uyarısı sussun"]}
+{"e": "sayaclar", "q": ["Günde on bardak çay içiyorum şekerli, bunu hızlıca nasıl sayarım?"]}
+{"e": "sayaclar#0", "q": ["Çayı hem sayaçta hem kahvaltıda yazarsam iki kere mi sayılır?"]}
+{"e": "sebze-meyve", "q": ["Bir elma yedim ama öğüne yazmadım, beşlik hedefe nasıl işlerim?"]}
+{"e": "bugun-ogunler", "q": ["Ana sayfadan çıkmadan dünkü akşam yemeğimi bugüne nasıl eklerim?"]}
+{"e": "bugun-ogunler#0", "q": ["Ana sayfadaki öğün adına dokununca nereye gidiyor?"]}
+{"e": "bugun-ogunler", "q": ["bugünkü ögün satırna dünkü ekledm geri al"]}
+{"e": "dunu-hatirla#2", "q": ["Dünü tahminle doldurursam ortalamalarıma karışır mı?"]}
+{"e": "kafein", "q": ["Günde dört kahve içiyorum, ne kadar kafein aldığımı nasıl takip ederim?"]}
+{"e": "kafein", "q": ["kafein sayacı varmı"]}
+{"e": "aralikli-oruc", "q": ["On altı saat aç kalıp sekiz saat yiyeceğim, süreyi bana nasıl tutarsın?"]}
+{"e": "aralikli-oruc", "q": ["orucu gec baslattım saati düzelt"]}
+{"e": "ramazan-ogun#0", "q": ["Ramazan'da oruç tutmadığım gün öğle yemeğini yazabilir miyim?"]}
+{"e": "ramazan-ogun", "q": ["öğle kartı kayboldu ramazanda"]}
+{"e": "tabagin-dengesi#1", "q": ["Tabak kartında soluk duran parça ne anlatıyor?"]}
+{"e": "besin-cesitliligi", "q": ["Hep aynı şeyleri mi yiyorum, haftada kaç çeşit grup yemişim nasıl bakarım?"]}
+{"e": "besin-cesitliligi#0", "q": ["Balık için haftada kaç kez hedef koyuyorsun?"]}
+{"e": "protein-ortalamasi", "q": ["Proteini en az hangi öğünde alıyorum, haftalık olarak nasıl görürüm?"]}
+{"e": "protein-ortalamasi#0", "q": ["Protein ortalaması grafiğinde arkadaki açık renkli sütun ne?"]}
+{"e": "protein-ortalamasi", "q": ["protein ortlaması bos"]}
+{"e": "yemek-kisayol", "q": ["Uygulama ikonuna basılı tutup su eklersem kaç mililitre yazılıyor?"]}
