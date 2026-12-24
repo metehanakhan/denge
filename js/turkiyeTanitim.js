@@ -1,5 +1,6 @@
 // Türkiye turunu ilk kez açana amacını anlatan dört ekran. Yazılar YAZI'da. Sonuncusu neyin beklediğini söylemez: ne yazıda ne ekran okuyucuda.
 import { store } from './store.js';
+import { azHareket } from './ui.js';
 import { kat } from './katman.js';
 import { IL, HARITA } from './turkiyeIller.js';
 import { haritaSvg } from './turkiyeHarita.js';
@@ -55,11 +56,61 @@ const SAHNE = [
 ];
 /** sayfa: açılacak ekran; kaldi(n): yarıda kapatılınca hangi ekranda kaldığı; bagla(): adım sayımı kapalıysa ilk ekrandaki düğme, var olan bağlama ekranına götürür; tekrar: "nasıl çalışır"dan açıldı; bitince(): son düğme */
 export function tanitimAc({ sayfa = 0, tekrar = false, bagla = null, bitince = () => {}, kaldi = () => {} } = {}) {
-  const c = gezginCinsi(store.get()); let n = -1, bitti = false;
-  const k = kat({ ad: 'Türkiye turu', sinif: 'tn', onKapat: () => { if (!bitti) kaldi(n); }, sag: '<button type="button" class="tn-gec" data-gec>Geç</button>', ic: `<div class="tn-resim"></div><div class="tn-alt"><div class="tn-yazi" aria-live="polite"><h1 class="karsilama"></h1><p></p></div>${bagla ? '<button type="button" class="tn-bagla" data-bagla>Adım sayımını aç</button>' : ''}<div class="tn-nokta" aria-hidden="true">${YAZI.map(() => '<i></i>').join('')}</div><button type="button" class="tt-dugme" data-ileri></button></div>` });
-  const $ = (s) => k.el.querySelector(s);
-  function git(i) { n = i; k.el.dataset.n = i; $('.tn-resim').innerHTML = SAHNE[i](c); $('h1').textContent = YAZI[i][0]; $('.tn-yazi p').textContent = YAZI[i][1]; [...k.el.querySelectorAll('.tn-nokta i')].forEach((x, j) => x.classList.toggle('sec', j === i)); $('[data-gec]').hidden = i === 3; if (bagla) $('[data-bagla]').hidden = i !== 0; $('[data-ileri]').textContent = i < 3 ? 'Devam' : tekrar ? 'Tamam' : 'Başlangıcımı seç'; }
+  const c = gezginCinsi(store.get()), SON = YAZI.length - 1; let n = -1, bitti = false;
+  const kartIc = ([b, y], i) => `<article class="tn-kart" data-kart="${i}"><div class="tn-resim"></div><div class="tn-yazi"><h1 class="karsilama">${b}</h1><p>${y}</p></div>${bagla && !i ? '<button type="button" class="tn-bagla" data-bagla>Adım sayımını aç</button>' : ''}</article>`;
+  const k = kat({ ad: 'Türkiye turu', sinif: 'tn', onKapat: () => { kaydir.dur(); goz.disconnect(); if (!bitti) kaldi(n); }, sag: '<button type="button" class="tn-gec" data-gec>Geç</button>', ic: `<div class="tn-gece" aria-hidden="true"></div><div class="tn-serit">${YAZI.map(kartIc).join('')}</div><p class="sr-only" aria-live="polite" data-duyur></p><div class="tn-alt"><div class="tn-nokta" aria-hidden="true">${YAZI.map(() => '<i></i>').join('')}<b></b></div><button type="button" class="tt-dugme" data-ileri></button></div>` });
+  const $ = (s) => k.el.querySelector(s), serit = $('.tn-serit'), kartlar = [...k.el.querySelectorAll('.tn-kart')], top = $('.tn-nokta b'), gece_ = $('.tn-gece');
+  const doldur = (i) => { const r = kartlar[i]?.firstElementChild; if (r && !r.firstChild) r.innerHTML = SAHNE[i](c); };
+  // Şeridin yeri (0–3, kesirli): kartlar, alttaki noktalar ve son kartın gecesi hep birlikte ilerler; yalnız transform ve opacity değişir
+  const yerles = (p) => {
+    kartlar.forEach((x, i) => { const d = i - p; x.style.visibility = Math.abs(d) < 1 ? 'visible' : 'hidden'; x.style.transform = `translate3d(${(d * 100).toFixed(3)}%,0,0)`; });
+    const q = Math.min(SON, Math.max(0, p)); top.style.transform = `translate3d(${(q * 24).toFixed(2)}px,0,0)`; gece_.style.opacity = Math.max(0, q - SON + 1).toFixed(3); k.el.dataset.gece = q > SON - 0.5 ? '1' : '';
+  };
+  function sec(i) { // oturulacak kart belli oldu: düğmeler ve ekran okuyucu ona geçer
+    if (i === n) return; const ilk = n < 0; n = i; k.el.dataset.n = i; kartlar.forEach((x, j) => { x.classList.toggle('sec', j === i); x.inert = j !== i; });
+    $('[data-gec]').hidden = i === SON; $('[data-ileri]').textContent = i < SON ? 'Devam' : tekrar ? 'Tamam' : 'Başlangıcımı seç'; if (!ilk) $('[data-duyur]').textContent = `${i + 1} / ${SON + 1}. ${YAZI[i][0]}. ${YAZI[i][1]}`;
+    clearTimeout(isit); isit = setTimeout(() => { doldur(i + 1); doldur(i - 1); }, ilk ? 260 : 60); // komşular hazır dursun ki kaydırırken boş görünmesin
+  }
+  let isit = 0; const kaydir = kaydirici(serit, { son: SON, yerles, basla: () => { doldur(n - 1); doldur(n + 1); }, sec: (i) => { doldur(i); sec(i); } });
+  const goz = new ResizeObserver(() => kaydir.olc()); goz.observe(serit);
   const son = () => { if (bitti) return; bitti = true; k.kapat(); bitince(); };
-  $('[data-ileri]').addEventListener('click', () => { if (n < 3) git(n + 1); else son(); }); $('[data-gec]').addEventListener('click', son);
-  $('[data-bagla]')?.addEventListener('click', bagla); git(sayfa); return k;
+  $('[data-ileri]').addEventListener('click', () => { if (n < SON) kaydir.git(n + 1); else son(); }); $('[data-gec]').addEventListener('click', son);
+  k.el.addEventListener('keydown', (e) => { const y = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (y && n + y >= 0 && n + y <= SON) { e.preventDefault(); kaydir.git(n + y); } });
+  $('[data-bagla]')?.addEventListener('click', bagla); kaydir.git(sayfa, true); return k;
+}
+
+const KENAR = 22, KILIT = 7, HIZLI = 0.3; // px, px, px/ms
+/** Parmakla sağa sola: kart parmağı birebir izler, bırakınca yay gibi oturur. Kenardan başlayan hareket telefonun geri hareketine,
+    dikey hareket sayfaya bırakılır. yerles(p): kesirli yer; sec(i): gidilecek kart */
+export function kaydirici(el, { son, yerles, sec, basla = () => {} }) {
+  let p = 0, hedef = 0, W = 1, kare = 0, el1 = null, yut = false;
+  const olc = () => { W = el.clientWidth || 1; }, dur = () => { cancelAnimationFrame(kare); kare = 0; }, koy = (q) => { p = q; yerles(q); };
+  // Kritik sönümlü yay: parmağın hızıyla başlar, hedefi aşmaz
+  function otur(i, hiz = 0) {
+    hedef = i; dur(); sec(i); if (azHareket() || Math.abs(p - i) < 1e-4) { koy(i); return; }
+    let x = p - i, v = hiz, once = 0; const w = 0.0155; // 1/ms
+    const adim = (t) => { const dt = once ? Math.min(34, t - once) : 16; once = t; const b = v + w * x, e = Math.exp(-w * dt); const y = (x + b * dt) * e; v = (b - w * (x + b * dt)) * e; x = Math.sign(y) !== Math.sign(x) ? 0 : y; if (!x || (Math.abs(x) * W < 0.4 && Math.abs(v) * W < 0.02)) { kare = 0; koy(i); return; } koy(i + x); kare = requestAnimationFrame(adim); };
+    kare = requestAnimationFrame(adim);
+  }
+  const uc = (q) => (q < 0 ? q * 0.26 : q > son ? son + (q - son) * 0.26 : q); // ilk ve son kartta hafif direnç
+  const ucTers = (q) => (q < 0 ? q / 0.26 : q > son ? son + (q - son) / 0.26 : q);
+  el.addEventListener('pointerdown', (e) => {
+    yut = false; if (el1 || !e.isPrimary || (e.pointerType === 'mouse' && e.button)) return; if (e.pointerType !== 'mouse' && (e.clientX < KENAR || e.clientX > innerWidth - KENAR)) return;
+    olc(); el1 = { id: e.pointerId, x: e.clientX, y: e.clientY, p: ucTers(p), kilit: false, iz: [[e.timeStamp, e.clientX]], n: hedef };
+    if (kare) { dur(); el1.kilit = true; yut = true; try { el.setPointerCapture(e.pointerId); } catch { /* parmak kalkmış */ } } // giderken tutulan kart olduğu yerde durur
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== el1?.id) return; const dx = e.clientX - el1.x, dy = e.clientY - el1.y;
+    if (!el1.kilit) { if (Math.hypot(dx, dy) < KILIT) return; if (Math.abs(dx) < Math.abs(dy) * 1.15) { el1 = null; return; } el1.kilit = true; yut = true; el1.x = e.clientX - Math.sign(dx) * 1; basla(); try { el.setPointerCapture(e.pointerId); } catch { /* parmak kalkmış */ } }
+    el1.iz.push([e.timeStamp, e.clientX]); if (el1.iz.length > 12) el1.iz.shift(); koy(uc(el1.p - (e.clientX - el1.x) / W));
+  });
+  const birak = (e) => {
+    if (e.pointerId !== el1?.id) return; const q = el1; el1 = null; if (!q.kilit) return; setTimeout(() => { yut = false; }, 60);
+    const l = q.iz.filter(([t]) => e.timeStamp - t < 90), a = l[0], b = l.at(-1), h = e.type === 'pointerup' && a && b && b[0] - a[0] > 8 ? -(b[1] - a[1]) / (b[0] - a[0]) : 0; // px/ms, sola kaydırma artı
+    let i = e.type === 'pointerup' ? Math.round(p) : q.n; if (Math.abs(h) > HIZLI) i = h > 0 ? Math.floor(p) + 1 : Math.ceil(p) - 1; // hızlı kısa kaydırma geçer
+    otur(Math.min(son, Math.max(0, Math.min(q.n + 1, Math.max(q.n - 1, i)))), h / W);
+  };
+  el.addEventListener('pointerup', birak); el.addEventListener('pointercancel', birak); // telefon geri hareketini alırsa kart yerine döner
+  el.addEventListener('click', (e) => { if (yut) { yut = false; e.preventDefault(); e.stopPropagation(); } }, true); el.addEventListener('dragstart', (e) => e.preventDefault());
+  olc(); return { olc, dur, git: (i, hemen = false) => { if (hemen) { dur(); hedef = i; sec(i); koy(i); } else otur(i); } };
 }
