@@ -6,8 +6,8 @@ export const DAGLAR = {
   erciyes: { b: 35.45, e: 38.53, n: 1, il: [38], k: 1, o: [77.0, 46.7, 38.8, 30.8] },
   suphan: { b: 42.83, e: 38.985, n: 1, il: [13, 49, 65, 4], k: 0.86, o: [66.0, 38.7, 32.9, 23.8] },
   kackar: { b: 41.12, e: 40.84, n: 1, il: [53, 8, 25], k: 0.9, o: [93.0, 28.3, 45.7, 19.1] },
-  uludag: { b: 29.22, e: 40.06, n: 1, il: [16, 11], k: 0.92, o: [74.0, 29.0, 37.8, 17.3] },
-  toros: { b: 34.13, e: 37.3, n: 1, il: [33, 70, 51, 1, 42], k: 1, o: [171.3, 131.0, 85.1, 72.7], us: 0.86, oz: [[0.02, 0.78, 0.3, 0.18], [0.24, 0.6, 0.27, 0.28], [0.47, 0.3, 0.27, 0.42], [0.7, 0.06, 0.28, 0.42]] },
+  uludag: { b: 29.22, e: 40.06, n: 1, il: [16, 11], k: 1.05, o: [74.0, 29.0, 37.8, 17.3] },
+  toros: { b: 34.13, e: 37.3, n: 1, il: [33, 70, 51, 1, 42], k: 1, o: [171.3, 131.0, 85.1, 72.7], us: 0.86, oz: [[0.02, 0.78, 0.3, 0.18], [0.24, 0.6, 0.27, 0.28], [0.47, 0.3, 0.27, 0.42], [0.68, 0, 0.32, 0.48]] },
   cilo: { b: 43.98, e: 37.52, n: 1, il: [30, 73], k: 0.9, o: [67.7, 29.7, 33.3, 20.8] },
   hasan: { b: 34.17, e: 38.14, n: 1, il: [68, 51], k: 0.95, o: [58.7, 30.7, 29.9, 19.2] },
   beydag: { b: 30.12, e: 36.7, n: 2, il: [7], k: 1, o: [60.0, 23.3, 29.2, 14.2] },
@@ -16,7 +16,7 @@ export const DAGLAR = {
   ilgaz: { b: 33.72, e: 41.06, n: 2, il: [37, 18], k: 0.95, o: [56.7, 19.0, 28.3, 10.4] },
   palandoken: { b: 41.27, e: 39.8, n: 2, il: [25], k: 0.95, o: [58.7, 20.0, 29.6, 11.0] },
 };
-const boyu = (u, us = 0.72) => Math.min(1.12, (2.7 / u) ** us); // uzaklaşınca küçülür, haritayla aynı hızda değil: silueti seçilsin
+const boyu = (u, us = 0.72) => Math.min(us > 0.8 ? 1.5 : 1.25, (2.7 / u) ** us); // uzaklaşınca küçülür, haritayla aynı hızda değil: silueti seçilsin
 /** Bu yakınlıkta görünen dağlar, kuzeyden güneye: [{ ad, x, y, w, h, X, Y, oz }] (harita birimi; X, Y: resmin sol üstü; oz: kapatılmaması gereken gövdesi, bir ya da birkaç kutu) */
 export const gorunenDaglar = (u) => Object.entries(DAGLAR).filter(([, d]) => d.n === 1 || u < 4.6).map(([ad, d]) => {
   const [x, y] = nokta(d.b, d.e), s = boyu(u, d.us) * d.k * u, [w, h, ox, oy] = d.o.map((q) => q * s), X = x - ox, Y = y - oy;
