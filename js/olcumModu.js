@@ -1,20 +1,17 @@
 // Ölçüm modu (docs/tasarim/yeni/OLCUM.md): tam ekran, üç aşama: öğren (Bul · Sar · Oku) → ölç (cetvel) → sonuç.
 // Bölgeye dokunmak ya da "Ölçü günü başlat" açar. Bölge daha önce ölçüldüyse öğren atlanır ("Nasıl ölçülür?" kalır).
-// Görseller: temel 4 bölgede 3B klip (tools/manken/klip.py): Bul = kare 20 durağanı + HTML nirengi noktaları,
-// Sar = klibin 0,6–2,1 sn bölümü (kamera yana döner, arka görünür), Oku = 2,1–3,0 sn (nefes, okuma noktası parlar).
-// Diğer bölgelerde yakın çekim durağanı; adımlar kırpma ve kaplamayla ayrışır.
+// Görseller: medya/rehber (tools/giyim/rehber.py). Kadına kadın, erkeğe erkek model; her adımın ve hatanın kendi klibi var,
+// model yavaşça sağa sola döner. İşaretler ve mezura modelin üstünde çizilidir, HTML kaplaması yoktur.
 import { store, anahtar } from './store.js';
 import { TUM_BOLGELER } from './content.js';
 import { sonOlcumler, belBoy, yagDurumu, kayitModu } from './calc.js';
 import { ikon, esc, ondalik, ondalikSabit, iki, isaretli, sayfaAc, bildir, titret, tarihYaz, onayla, takvimAc, tarihEtiket, renkStili } from './ui.js';
 import { bolgeCizgi, grafikYerlestir } from './charts.js';
 import { cetvel, cetvelBagla } from './cetvel.js';
-import { mankenVeri, klipYolu, KLIPLI, yakinYol, seviyeBki, karisim, bedenKlipVar, bedenMedya } from './manken.js';
-import { SAHIP, ORTA_AD, ADIMLAR, BEDEN_BUL, ogrenMetni, adimGorselleri, etiketYonu, kutuIcineIt } from './olcumIcerik.js';
-import { olcuKaydet, ortalama, TEMEL_BOLGELER, YANLIS_METIN } from './views/vucut.js';
+import { mankenVeri, yakinYol, seviyeBki, karisim } from './manken.js';
+import { SAHIP, ADIMLAR, ogrenMetni, adimGorselleri, rehberYolu, REHBER_HAZIR } from './olcumIcerik.js';
+import { olcuKaydet, ortalama, TEMEL_BOLGELER } from './views/vucut.js';
 
-let konumSoz = null;
-const klipKonum = () => (konumSoz ??= fetch('img/manken/klip/klip.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
 const azaltilmis = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const tema = () => (document.documentElement.dataset.tema === 'acik' ? 'gun' : 'gece');
 const gecmisi = (id) => store.get().olcum.filter((o) => o[id] != null).map((o) => ({ t: o.t, y: o[id] }));
@@ -47,9 +44,8 @@ export function olcumAc(id, { liste = null } = {}) {
   const acik = document.querySelector('.sayfa.olcum-modu');
   if (acik) return { kapat: () => acik.querySelector('[data-kapat]')?.click() };
   const html = document.documentElement, y0 = window.scrollY;
-  let gozlem = null;
   const { sayfa, kapat } = sayfaAc({ baslik: 'Ölçüm', sinif: 'olcum-modu', icerik: '<div class="om" data-om></div>',
-    onKapat: () => { gozlem?.disconnect(); html.classList.remove('olcum-acik'); window.scrollTo(0, y0); } });
+    onKapat: () => { html.classList.remove('olcum-acik'); window.scrollTo(0, y0); } });
   html.classList.add('olcum-acik');
   document.body.scrollTop = y0;
   const kok = sayfa.querySelector('[data-om]');
@@ -70,7 +66,6 @@ export function olcumAc(id, { liste = null } = {}) {
     </div>${gun ? `<div class="om-ilerleme" aria-hidden="true">${gun.liste.map((b, i) => `<i class="${i < sira() || (i === sira() && asama === 'sonuc') ? 'bitti' : i === sira() ? 'simdi' : ''}"></i>`).join('')}</div>` : ''}`;
 
   function ciz() {
-    if (asama !== 'ogren') { gozlem?.disconnect(); gozlem = null; }
     kok.className = `om om-${asama}`;
     if (asama === 'ogren') ogrenCiz();
     else if (asama === 'olc') olcCiz();
@@ -80,142 +75,83 @@ export function olcumAc(id, { liste = null } = {}) {
   }
 
   // ---------------- 1. Öğren ----------------
+  // Üstte mavi sahne: model yavaşça sağa sola döner. Sahnenin altında Doğru / Yanlış; altta üç adım, tek cümle, tek düğme.
   function ogrenCiz() {
     const m = ogrenMetni(r, cins);
-    const g = adimGorselleri(cins, r.id, tema());
-    // Sıra 17: gövde klibi (erkek manken) varsa o; yoksa eski temel 4 bölge klibi ya da yakın çekim durağanı
-    const yeniKlip = bedenKlipVar(r.id, cins);
-    const klipli = yeniKlip || KLIPLI.includes(r.id);
-    const kaynaklar = yeniKlip
-      ? `<source src="${bedenMedya(r.id, tema(), '.webm')}" type="video/webm"><source src="${bedenMedya(r.id, tema(), '.mp4')}" type="video/mp4">`
-      : `<source src="${klipYolu(cins, r.id, tema(), 'mp4')}" type="video/mp4"><source src="${klipYolu(cins, r.id, tema(), 'webm')}" type="video/webm">`;
-    // Metin alanı bütün vücut bölgelerinin üç adımının en uzununa göre yer ayırır: adım ya da bölge değişince medya boyu
-    // zıplamasın, her bölgede medya aynı genişlikte olsun (koordinatör denetimi 5: Omuz 287 px, Pazu 318 px idi)
-    const metinler = TUM_BOLGELER.filter((b) => !b.giyim && (b.adimlar || b.id === r.id)).map((b) => ogrenMetni(b, cins));
-    const olcu = metinler.flatMap((mm) => ADIMLAR.map(([k]) => `<div class="om-metin-ic" aria-hidden="true"><h2 class="om-cumle">${esc(mm[k][0])}</h2><p>${esc(mm[k][1])}</p></div>`)).join('');
-    kok.innerHTML = `${ust()}
-      <div class="om-medya-yer"><figure class="om-medya${klipli ? ' klipli' : ''}" data-om-medya>
-        ${klipli ? `<video muted playsinline preload="auto" width="720" height="720" aria-hidden="true">
-          ${kaynaklar}</video>` : ''}
-        <img class="om-poster" alt="" decoding="async">
-        <div class="om-kaplama" data-om-kaplama></div>
+    const hazir = REHBER_HAZIR.includes(r.id);
+    const eski = hazir ? null : adimGorselleri(cins, r.id, tema());
+    // Metin alanı bütün bölgelerin en uzun adımına göre yer ayırır: adım ya da bölge değişince sahnenin boyu zıplamaz
+    const olcu = TUM_BOLGELER.filter((b) => !b.giyim).flatMap((b) => Object.values(ogrenMetni(b, cins)))
+      .map(([a, b]) => `<div class="om-metin-ic" aria-hidden="true"><h2 class="om-cumle">${esc(a)}</h2><p>${esc(b)}</p></div>`).join('');
+    kok.innerHTML = `<section class="or-sahne">
+        ${ust()}
+        <figure class="or-klip" data-om-medya></figure>
         <button type="button" class="klip-oynat" data-om-oynat aria-label="Oynat" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z" fill="currentColor"/></svg></button>
-      </figure></div>
-      <div class="om-adimlar" role="tablist" aria-label="Adımlar">${ADIMLAR.map(([k, ad], i) => `<button type="button" role="tab" class="om-adim" data-om-adim="${i}" aria-selected="${i === adim}">${i + 1} ${ad}</button>`).join('')}</div>
-      <div class="om-metin"><div class="om-metin-ic" aria-live="polite"><h2 class="om-cumle" data-om-cumle></h2><p data-om-kucuk></p></div>${olcu}</div>
-      <div class="om-alt">
-        <button type="button" class="dugme hayalet tam om-hata-d" data-om-hata>Sık yapılan hatayı göster</button>
-        <button type="button" class="dugme tam" data-om-ileri></button>
-      </div>`;
-    const video = kok.querySelector('video');
-    const poster = kok.querySelector('.om-poster');
-    const kaplama = kok.querySelector('[data-om-kaplama]');
+        <div class="or-hal" role="group" aria-label="Ölçüm örneği">
+          <button type="button" data-om-hata="0" aria-pressed="true">${ikon('tamam', 'k')} Doğru</button>
+          <button type="button" data-om-hata="1" aria-pressed="false">${ikon('kapat', 'k')} Yanlış</button>
+        </div>
+      </section>
+      <div class="om-adimlar" role="tablist" aria-label="Adımlar">${ADIMLAR.map(([k, ad], i) => `<button type="button" role="tab" class="om-adim" data-om-adim="${i}" aria-selected="${i === adim}"><i>${i + 1}</i>${ad}</button>`).join('')}</div>
+      <div class="om-metin"><div class="om-metin-ic" aria-live="polite" data-om-yazi><h2 class="om-cumle" data-om-cumle></h2><p data-om-kucuk></p></div>${olcu}</div>
+      <div class="om-alt"><button type="button" class="dugme tam" data-om-ileri></button></div>`;
+    const medya = kok.querySelector('[data-om-medya]');
     const oynat = kok.querySelector('[data-om-oynat]');
-    // Görsel yüklenemezse (dosya yok, çevrimdışı ve önbellekte değil) mevcut çizim: yakın çekim, adımın kırpmasıyla
-    poster.addEventListener('error', () => {
-      if (poster.dataset.yedek) return;
-      poster.dataset.yedek = '1';
-      const medya = kok.querySelector('[data-om-medya]');
-      const k = ADIMLAR[adim][0];
-      if (medya && g[k].yedekKirp) medya.dataset.kirp = g[k].yedekKirp;
-      poster.src = yakinYol(cins, r.id, 'dogru');
-      if (k === 'bul' && yeniKlip && !hataGoster) bulKaplama().then((h) => { if (ADIMLAR[adim][0] === 'bul' && !hataGoster) { kaplama.innerHTML = h; etiketYerlestir(medya); } });
-    });
-    let bolum = null;
-    const dongu = () => {
-      if (!video || !bolum || video.paused) return;
-      if (video.currentTime >= bolum[1] || video.currentTime < bolum[0] - 0.05) video.currentTime = bolum[0];
-      (video.requestVideoFrameCallback ? video.requestVideoFrameCallback(dongu) : requestAnimationFrame(dongu));
+    const yazi = kok.querySelector('[data-om-yazi]');
+    // Katman: yeni klip eskisinin üstünde belirir, geçiş bitince eskisi kalkar (adımlar arasında kararma yok)
+    const katman = (k) => {
+      const yeni = document.createElement('div');
+      yeni.className = 'or-katman';
+      const alt = `${esc(r.ad)}: ${esc(m[k][0])}`;
+      if (hazir) {
+        const y = (uz) => rehberYolu(cins, r.id, k, uz);
+        yeni.innerHTML = `<video muted loop playsinline preload="auto" width="560" height="560" poster="${y('webp')}" aria-label="${alt}"><source src="${y('webm')}" type="video/webm"><source src="${y('mp4')}" type="video/mp4"></video>`;
+      } else yeni.innerHTML = `<img src="${k === 'hata' ? yakinYol(cins, r.id, 'yanlis') : eski[k].poster}" alt="${alt}" decoding="async">`;
+      const onceki = [...medya.children];
+      medya.append(yeni);
+      const v = yeni.querySelector('video');
+      const goster = () => {
+        if (yeni.classList.contains('acik')) return;
+        yeni.classList.add('acik');
+        setTimeout(() => onceki.forEach((x) => x.remove()), azaltilmis() ? 0 : 380);
+      };
+      if (!onceki.length || !v) requestAnimationFrame(goster);
+      else { v.addEventListener('loadeddata', goster, { once: true }); setTimeout(goster, 450); }
+      oynat.hidden = true;
+      if (!v) return;
+      if (azaltilmis()) { oynat.hidden = false; return; }
+      v.play()?.catch(() => { oynat.hidden = !yeni.isConnected; });
     };
-    const adimGoster = async () => {
-      const k = ADIMLAR[adim][0];
-      const ad = g[k];
-      kok.querySelectorAll('[data-om-adim]').forEach((b, i) => b.setAttribute('aria-selected', String(i === adim)));
+    const goster = () => {
+      const k = hataGoster ? 'hata' : ADIMLAR[adim][0];
+      kok.querySelectorAll('[data-om-adim]').forEach((b, i) => { b.setAttribute('aria-selected', String(i === adim)); b.classList.toggle('bitti', i < adim); });
+      kok.querySelectorAll('[data-om-hata]').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.omHata === '1') === hataGoster)));
+      kok.querySelector('.or-sahne').classList.toggle('yanlis', hataGoster);
       kok.querySelector('[data-om-cumle]').textContent = m[k][0];
       kok.querySelector('[data-om-kucuk]').textContent = m[k][1];
-      kok.querySelector('[data-om-ileri]').textContent = adim < 2 ? `Sonraki: ${ADIMLAR[adim + 1][1]}` : 'Ölçmeye geç';
-      const medya = kok.querySelector('[data-om-medya]');
-      medya.dataset.adim = k;
-      medya.dataset.kirp = ad.kirp || '';
-      delete poster.dataset.yedek;
-      poster.src = ad.poster;
-      kaplama.innerHTML = '';
-      oynat.hidden = true;
-      bolum = ad.video ? ad.bolum : null;
-      if (video) {
-        if (bolum && !azaltilmis()) {
-          video.currentTime = bolum[0];
-          video.play().then(() => { medya.classList.add('oynuyor'); dongu(); }).catch(() => medya.classList.remove('oynuyor'));
-        } else {
-          video.pause(); medya.classList.remove('oynuyor');
-          if (bolum) oynat.hidden = false;
-        }
-      }
-      if (k === 'bul') { const h = await bulKaplama(); if (ADIMLAR[adim][0] === 'bul' && !hataGoster) kaplama.innerHTML = h; } // geç gelen sonuç başka adımın üstüne yazmasın
-      else if (k === 'sar') kaplama.innerHTML = `<span class="om-not yesil">${ikon('tamam', 'k')} ${r.id === 'boyun' ? 'Önde hafif aşağı eğik olabilir' : 'Arkada da aynı yükseklik'}</span>`;
-      etiketYerlestir(medya);
+      kok.querySelector('[data-om-ileri]').textContent = hataGoster ? 'Doğrusunu göster' : adim < 2 ? `Sonraki: ${ADIMLAR[adim + 1][1]}` : 'Ölçmeye geç';
+      if (!azaltilmis()) yazi.animate?.([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'ease-out' });
+      katman(k);
     };
-    const bulKaplama = async () => {
-      // Sıra 17: gövde klibinin "Bul" karesi; nirengi noktaları render'dan (klip_olcu.py). Yedek görselde aşağıdaki yol.
-      const yb = yeniKlip && !poster.dataset.yedek ? BEDEN_BUL[r.id] : null;
-      if (yb) {
-        const nokta = yb.isaret.map(([ad, x, y]) => `<span class="om-nokta" style="left:${x * 100}%;top:${y * 100}%"><i></i><span>${esc(ad)}</span></span>`).join('');
-        if (!yb.cizgi || !ORTA_AD[r.id] || r.id === 'boyun') return nokta;
-        const [x1, y1, x2] = yb.cizgi;
-        return `<svg class="om-cizgi" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="${x1 * 100}" y1="${y1 * 100}" x2="${x2 * 100}" y2="${y1 * 100}"/></svg>
-          <span class="om-etiket yesil" style="left:${Math.min(x2, 0.97) * 100}%;top:${y1 * 100}%">${ORTA_AD[r.id]}</span>${nokta}`;
-      }
-      if (!yeniKlip && KLIPLI.includes(r.id)) {
-        const k = (await klipKonum())[`${cins}-${r.id}`];
-        if (!k) return '';
-        const [x1, y1, x2] = k.cizgi;
-        const nokta = k.isaret.map(([ad, x, y]) => `<span class="om-nokta" style="left:${x * 100}%;top:${y * 100}%"><i></i><span>${esc(ad)}</span></span>`).join('');
-        if (r.id === 'boyun') return nokta; // boyunda yatay çizgi yok: şerit önde hafif eğik olabilir
-        return `<svg class="om-cizgi" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="${x1 * 100}" y1="${y1 * 100}" x2="${x2 * 100}" y2="${y1 * 100}"/></svg>
-          <span class="om-etiket yesil" style="left:${Math.min(x2, 0.97) * 100}%;top:${y1 * 100}%">${ORTA_AD[r.id]}</span>
-          ${k.isaret.map(([ad, x, y]) => `<span class="om-nokta" style="left:${x * 100}%;top:${y * 100}%"><i></i><span>${esc(ad)}</span></span>`).join('')}`;
-      }
-      try {
-        const v = await mankenVeri();
-        const y = v.yakin?.[cins]?.[r.id];
-        // Durağan 4:3 görsel kare çerçevede ortalanır (object-fit: cover): y ekseni aynı, x 4/3 ölçekli kırpılır
-        return (y?.dogru?.isaret || []).map(([ad, x, yy]) => `<span class="om-nokta" style="left:${(((x - 0.5) * 4) / 3 + 0.5) * 100}%;top:${yy * 100}%"><i></i><span>${esc(ad)}</span></span>`).join('');
-      } catch { return ''; }
-    };
-    // Medya ekrana göre küçülüp büyür: etiketler her boyutta yeniden yerleşir
-    gozlem?.disconnect();
-    gozlem = typeof ResizeObserver === 'function' ? new ResizeObserver(() => etiketYerlestir(kok.querySelector('[data-om-medya]'))) : null;
-    gozlem?.observe(kok.querySelector('[data-om-medya]'));
-    adimGoster();
-    const git = (i) => { adim = Math.max(0, Math.min(2, i)); hataGoster = false; adimGoster(); };
-    kok.onclick = async (e) => {
+    goster();
+    const git = (i) => { const n = Math.max(0, Math.min(2, i)); if (n === adim && !hataGoster) return; adim = n; hataGoster = false; goster(); };
+    kok.onclick = (e) => {
       if (e.target.closest('[data-om-geri]')) { gecmisi(r.id).length ? (asama = 'olc', ciz()) : kapat(); return; }
       const a = e.target.closest('[data-om-adim]');
       if (a) { git(+a.dataset.omAdim); return; }
-      if (e.target.closest('[data-om-ileri]')) { if (adim < 2) git(adim + 1); else { asama = 'olc'; video?.pause(); ciz(); } return; }
-      if (e.target.closest('[data-om-oynat]')) { video.currentTime = bolum[0]; video.play().then(() => { kok.querySelector('[data-om-medya]').classList.add('oynuyor'); oynat.hidden = true; dongu(); }).catch(() => {}); return; }
-      if (e.target.closest('[data-om-hata]')) { hataGoster = !hataGoster; await hataCiz(); }
+      const h = e.target.closest('[data-om-hata]');
+      if (h) { const y = h.dataset.omHata === '1'; if (y !== hataGoster) { hataGoster = y; goster(); } return; }
+      if (e.target.closest('[data-om-ileri]')) {
+        if (hataGoster) { hataGoster = false; goster(); return; }
+        if (adim < 2) git(adim + 1); else { asama = 'olc'; ciz(); }
+        return;
+      }
+      if (e.target.closest('[data-om-oynat]')) { medya.querySelector('.or-katman:last-child video')?.play().then(() => { oynat.hidden = true; }).catch(() => {}); }
     };
     // Kaydırma: sola/sağa adım değiştirir
     let x0 = null;
-    const alan = kok.querySelector('[data-om-medya]');
-    alan.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
-    alan.addEventListener('pointerup', (e) => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 48) git(adim + (dx < 0 ? 1 : -1)); });
-    const hataCiz = async () => {
-      const d = kok.querySelector('[data-om-hata]');
-      const medya = kok.querySelector('[data-om-medya]');
-      medya.querySelector('.om-yanlis')?.remove();
-      d.textContent = hataGoster ? 'Doğrusuna dön' : 'Sık yapılan hatayı göster';
-      if (!hataGoster) { adimGoster(); return; }
-      video?.pause();
-      let tur = null;
-      try { tur = (await mankenVeri()).yakin?.[cins]?.[r.id]?.yanlis?.tur; } catch { /* yok */ }
-      medya.insertAdjacentHTML('beforeend', `<div class="om-yanlis" role="img" aria-label="Yanlış ölçüm örneği"><img src="${yakinYol(cins, r.id, 'yanlis')}" alt="" decoding="async">
-        <span class="yakin-rozet yanlis">${ikon('kapat', 'k')} Yanlış</span></div>`);
-      kok.querySelector('[data-om-cumle]').textContent = 'Sık yapılan hata';
-      kok.querySelector('[data-om-kucuk]').textContent = YANLIS_METIN[tur] || r.hata;
-      etiketYerlestir(medya);
-    };
+    medya.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+    medya.addEventListener('pointerup', (e) => { if (x0 == null) return; const dx = e.clientX - x0; x0 = null; if (Math.abs(dx) > 48) git(adim + (dx < 0 ? 1 : -1)); });
   }
 
   // ---------------- 2. Ölç ----------------
@@ -229,7 +165,8 @@ export function olcumAc(id, { liste = null } = {}) {
     degerler = [bas];
     // 119/olcum: cetvelin altında ±0,5 cm adımlayıcı ve geçen ölçüye göre canlı fark hapı (yazım hatası anında görünür)
     kok.innerHTML = `${ust('geri', true)}
-      <div class="om-kucuk-gorsel" data-kirp="${g.sar.kirp || ''}"><img src="${(g.olc || g.sar).poster}" alt="" decoding="async" data-yedek-src="${yakinYol(cins, r.id, 'dogru')}"></div>
+      ${REHBER_HAZIR.includes(r.id) ? `<div class="or-kucuk"><video muted loop playsinline autoplay preload="auto" width="560" height="560" poster="${rehberYolu(cins, r.id, 'oku', 'webp')}" aria-hidden="true"><source src="${rehberYolu(cins, r.id, 'oku', 'webm')}" type="video/webm"><source src="${rehberYolu(cins, r.id, 'oku', 'mp4')}" type="video/mp4"></video></div>`
+    : `<div class="om-kucuk-gorsel" data-kirp="${g.sar.kirp || ''}"><img src="${(g.olc || g.sar).poster}" alt="" decoding="async" data-yedek-src="${yakinYol(cins, r.id, 'dogru')}"></div>`}
       <h2 class="om-soru">${SAHIP[r.id] || r.ad} kaç cm?</h2>
       <div class="om-cetvel" data-cet="1">${cet(1, bas)}</div>
       <div class="om-adimci">
@@ -246,7 +183,7 @@ export function olcumAc(id, { liste = null } = {}) {
       <p class="om-ortalama" data-om-ort aria-live="polite"></p>
       <div class="om-alt om-sabit"><button type="button" class="dugme tam" data-om-kaydet>Kaydet</button></div>`;
     const kg = kok.querySelector('.om-kucuk-gorsel img');
-    kg.addEventListener('error', () => { if (kg.dataset.yedekSrc) { kg.src = kg.dataset.yedekSrc; kg.dataset.yedekSrc = ''; } });
+    kg?.addEventListener('error', () => { if (kg.dataset.yedekSrc) { kg.src = kg.dataset.yedekSrc; kg.dataset.yedekSrc = ''; } });
     // Cetvelin geç gelen geri çağrısı sayfa kapandıktan ya da yeniden çizildikten sonra da gelebilir: öğe yoksa sessizce çık.
     const ortGoster = () => {
       const l = degerler.slice(0, ucuncu ? 3 : ikinci ? 2 : 1);
@@ -401,32 +338,6 @@ export function olcumAc(id, { liste = null } = {}) {
 
   bolgeBasla(id);
   return { kapat };
-}
-
-// Etiketler medya kutusunun içinde kalır (İnceleme 3/2): nirengi etiketi sağa sığmazsa sola açılır, iki yana da
-// sığmazsa geniş yana iki satır olur; kalan taşma (üst, alt, çizgi etiketi, not) kutunun içine itilir.
-const ETIKET_PAY = 6;
-function etiketYerlestir(medya) {
-  if (!medya?.isConnected) return;
-  const W = medya.clientWidth, H = medya.clientHeight;
-  if (!W || !H) return;
-  for (const n of medya.querySelectorAll('.om-nokta')) {
-    const sp = n.querySelector(':scope > span');
-    if (!sp) continue;
-    n.classList.remove('sol', 'sarili');
-    sp.style.maxWidth = ''; sp.style.translate = '';
-    const k = etiketYonu({ x: n.offsetLeft, W, genislik: sp.offsetWidth, pay: ETIKET_PAY });
-    if (k.yon === 'sol') n.classList.add('sol');
-    if (k.azami != null) { n.classList.add('sarili'); sp.style.maxWidth = `${k.azami}px`; }
-  }
-  const mr = medya.getBoundingClientRect();
-  const kutu = { sol: mr.left, ust: mr.top, sag: mr.right, alt: mr.bottom };
-  for (const el of medya.querySelectorAll('.om-nokta > span, .om-etiket, .om-not')) {
-    el.style.translate = '';
-    const r = el.getBoundingClientRect();
-    const { dx, dy } = kutuIcineIt(kutu, { sol: r.left, ust: r.top, sag: r.right, alt: r.bottom }, ETIKET_PAY);
-    if (dx || dy) el.style.translate = `${dx}px ${dy}px`;
-  }
 }
 
 // Geçmiş: liste ve silme (bölge kartındaki eski "Geçmiş" bölümü)

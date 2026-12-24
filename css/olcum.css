@@ -1,0 +1,31 @@
+/* Ölçü rehberi (24 Aralık): mavi sahne, sağa sola dönen model, Doğru / Yanlış. Sahne iki temada aynı mavi: klibin zemini
+   tools/giyim/rehber_paketle.py'deki UST ve ALT ile birebir. Yazı boyları --yb ile sınırlı. */
+.or-sahne { --or-ust: #24389A; --or-alt: #4A68E6; position: relative; flex: 1 1 0; min-height: 220px; display: flex; flex-direction: column; margin: calc(-1 * var(--ust-guvenli)) -20px 0; padding: var(--ust-guvenli) 0 0; background: var(--or-ust); border-radius: 0 0 50% 50% / 0 0 30px 30px; overflow: hidden; color: #FFFFFF; }
+.or-sahne .om-bas { padding: 10px 20px 0; position: relative; z-index: 3; }
+.or-sahne .om-geri { background: rgb(255 255 255 / .16); border: 0; color: #FFFFFF; }
+.or-sahne .om-sag { color: rgb(255 255 255 / .8); }
+.or-sahne .om-ilerleme { padding: 12px 20px 0; position: relative; z-index: 3; }
+.or-sahne .om-ilerleme i { background: rgb(255 255 255 / .22); }
+.or-sahne .om-ilerleme i.simdi { background: #FFFFFF; }
+.or-sahne .om-ilerleme i.bitti { background: #7CF0B4; }
+.or-klip { position: relative; flex: 1 1 0; min-height: 0; margin: 0; background: linear-gradient(180deg, var(--or-ust), var(--or-alt)); touch-action: pan-y; }
+.or-katman { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transition: opacity .34s ease; }
+.or-katman.acik { opacity: 1; }
+.or-katman > * { width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; }
+.or-hal { position: absolute; z-index: 3; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px; border-radius: 99px; background: rgb(12 18 52 / .62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.or-hal button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px 0 12px; border: 0; border-radius: 99px; background: none; color: rgb(255 255 255 / .82); font: inherit; font-size: min(.9375rem, 4.4vw / var(--yb)); font-weight: 650; white-space: nowrap; }
+.or-hal button[aria-pressed="true"] { background: #FFFFFF; color: #14201B; }
+.or-hal button[aria-pressed="true"][data-om-hata="0"] .ikon { color: #0E8A4F; }
+.or-hal button[aria-pressed="true"][data-om-hata="1"] { background: #FF4B3A; color: #FFFFFF; }
+.or-hal button:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+.or-sahne .klip-oynat { z-index: 4; }
+/* Adımlar: numara ve ad tek satır, biten adımın numarası yeşil */
+.om-ogren .om-adimlar { gap: 6px; }
+.om-ogren .om-adim { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.om-ogren .om-adim i { display: grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 50%; background: rgb(var(--k-metin) / .12); font-style: normal; font-size: calc(.8125rem / var(--yb)); font-weight: 750; }
+.om-ogren .om-adim[aria-selected="true"] i { background: #3450C8; color: #FFFFFF; }
+.om-ogren .om-adim.bitti i { background: var(--nane); color: #06281C; }
+.om-ogren .om-cumle { font-size: min(1.625rem, 7.2vw / var(--yb)); text-wrap: balance; }
+/* Ölç aşaması: modelin okuma anı küçük yuvarlak sahnede */
+.or-kucuk { align-self: center; flex: none; width: clamp(84px, calc(100vh - 620px), 176px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #4A68E6; box-shadow: 0 0 0 6px rgb(74 104 230 / .2); }
+.or-kucuk video { display: block; width: 100%; height: 100%; object-fit: cover; }

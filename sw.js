@@ -10,6 +10,7 @@ const DOSYALAR = [
   './manifest.webmanifest',
   './css/app.css',
   './css/beden.css',
+  './css/olcum.css',
   './css/turkiye.css',
   './css/turkiyeGezinti.css',
   './css/bahce.css',
