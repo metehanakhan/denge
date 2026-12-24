@@ -1,6 +1,6 @@
 """Giyinik manken: tools/manken gövdesini (MakeHuman CC0) istenen seviye ve şekilde kurar, kollarını indirir.
 
-Saf numpy. Önce: python3 tools/manken/indir.py; python3 tools/manken/uret.py (cikti/geo.json) ve hareket_rig.indir_rig().
+Saf numpy. Gövde: beden.py. Önce: python3 tools/manken/indir.py ve hareket_rig.indir_rig().
 Birim cm, eksenler MakeHuman'daki gibi (y yukarı, z öne, +x mankenin solu).
 """
 import json
@@ -177,6 +177,6 @@ def kur(cins, seviye, karin=0.0, gogus=0.0, kalca=0.0, kol=24.0, bacak=7.0, dirs
     H = G.BOY[cins]
     e2 = {a: v2[np.array(k)].mean(axis=0) for a, k in s['joints'].items()}
     kasik = float(np.mean([e2[s['bones'][f'upperleg01.{t}']['head']][1] for t in 'LR'])) - .047 * H  # bacaklar birbirine değse de kasık hizası
-    return {'v': v2, 'cins': cins, 'bki': BKI[seviye], 'eks': float(v[g.eklem_kose['joint-pelvis'], 2].mean()), 'halka': S.halka(g, v2, H, bolge, kasik), 'H': H, 'kol': kolW, 'el': elW, 'bacak': bacakW, 'eklem': e2, 'kasik': kasik,
+    return {'v': v2, 'cins': cins, 'bki': BKI[seviye], 'eks': float(v[g.eklem_kose['joint-pelvis'], 2].mean()), 'halka': S.halka(cins, g, v2, H, bolge, kasik), 'H': H, 'kol': kolW, 'el': elW, 'bacak': bacakW, 'eklem': e2, 'kasik': kasik,
             'bolge': bolge, 'kose': g.govde_kose, 'yuz': g.govde_yuz, 'gozler': G.goz_kureleri(g, v2), 'iskelet': s, 'g': g,
             'kemik': {a: (e2[b['head']], e2[b['tail']]) for a, b in s['bones'].items()}}

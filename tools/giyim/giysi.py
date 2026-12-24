@@ -1257,15 +1257,15 @@ def _jean_dikis(b, gv, o, bant, P, N, en, ip, metal, kz, H, ust, ek, Y):
         d.data.shade_smooth()
 
 
-def mezura_halka(gv_list, z, en, m, egim=0.0, pay=.003, eks=(0, 0), n=160, yari=.5):
-    """Giysinin/gövdenin dışını saran 3B mezura bandı (z: orta yükseklik; egim: önde aşağı eğim, m)."""
+def mezura_halka(gv_list, z, en, m, egim=0.0, pay=.003, eks=(0, 0), n=160, yari=.5, yan=0.0):
+    """Giysinin/gövdenin dışını saran 3B mezura bandı (z: orta yükseklik; egim: önde aşağı eğim; yan: iki yanda yükselme, m)."""
     dg = bpy.context.evaluated_depsgraph_get()
     T = [BVHTree.FromObject(o.evaluated_get(dg), dg) for o in gv_list]
     P, N = [], []
     for i in range(n):
         a = 2 * math.pi * i / n
         d = V((math.sin(a), -math.cos(a), 0))
-        zz = z - egim * max(-1, min(1, math.cos(a)))
+        zz = z - egim * max(-1, min(1, math.cos(a))) + yan * math.sin(a) ** 2
         en_ = 0
         for t in T:
             for dz in (-.4, 0, .4):

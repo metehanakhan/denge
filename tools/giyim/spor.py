@@ -48,7 +48,8 @@ def malzeme(ad,renk,panel,biye,bant,etek,puruz=.78):
     kes=N.new('ShaderNodeMath'); kes.operation='GREATER_THAN'; kes.inputs[1].default_value=0; L.new(kn,kes.inputs[0])
     tr=N.new('ShaderNodeBsdfTransparent'); ms=N.new('ShaderNodeMixShader'); L.new(kes.outputs[0],ms.inputs[0]); L.new(tr.outputs[0],ms.inputs[1]); L.new(bs.outputs[0],ms.inputs[2]); L.new(ms.outputs[0],out.inputs['Surface'])
     return m
-def kur(ad,b,gv,alanlar,mat,pay,sec,sis):
+def kur(ad,b,gv,alanlar,mat,pay,sec,sis,ince=True):
+    """ince: kenar, biye ve dikiş uzaklıkları iki kez bölünmüş ağda yeniden hesaplanır (yakın çekimde kenar tırtıklı durmaz)."""
     bm=G.kabuk(gv); lay=bm.verts.layers.float['kol']; P,_,_=dizi(bm); k=np.array([v[lay] for v in bm.verts]); g=sec(P,k)
     bmesh.ops.delete(bm,geom=[v for v,x in zip(list(bm.verts),g) if not x],context='VERTS'); bm.normal_update()
     P,N,E=dizi(bm); k=np.array([v[lay] for v in bm.verts]); D=alanlar(P,k); kn=np.array([v.is_boundary for v in bm.verts])
@@ -58,7 +59,12 @@ def kur(ad,b,gv,alanlar,mat,pay,sec,sis):
     o=G._nesnele(bm,ad,mat)
     for a,d in {**{'panel':np.full(len(P),-1.),'bant':np.full(len(P),-1.),'etek':np.full(len(P),1.)},**D}.items():
         x=o.data.attributes.new(a,'FLOAT','POINT'); x.data.foreach_set('value',np.asarray(d,np.float32))
-    s=o.modifiers.new('a','SUBSURF'); s.levels=1; s.render_levels=2; o.data.shade_smooth(); return o
+    s=o.modifiers.new('a','SUBSURF'); s.levels=1; s.render_levels=2; o.data.shade_smooth()
+    if ince:
+        s.levels=2; bpy.context.view_layer.update(); me=bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); o.modifiers.remove(s); o.data=me; P=np.array([v.co for v in me.vertices])
+        for a,d in alanlar(P,None).items(): me.attributes[a].data.foreach_set('value',np.asarray(d,np.float32))
+        me.update()
+    return o
 def alt(b,gv,R,uzun=.10,bol=0.0,ustpay=-.045,egim=0.0,band=.030,pen=.026):
     H=b['H']/100; kz=b['kasik']/100; zu=b['bolge']['karin']['merkez'][1]/100+ustpay*H; za=kz-uzun*H; ego=egim*H
     ka=[np.array(G.bl(np.array(b['kemik'][f'upperleg01.{t}'][0]))) for t in 'LR']; di=[np.array(G.bl(np.array(b['kemik'][f'lowerleg01.{t}'][0]))) for t in 'LR']; yo=ka[0][1]
@@ -166,7 +172,7 @@ def bol(b,gv,R,paca=.322,genis=.021,band=.024,ustpay=-.055,egim=.012,serit=.0020
         Q=duzle(Q,E,(~kn)*yum(ust_z(P)-band*H-P[:,2],.004,.03),4,.5)
         return Q
     m0=gv.modifiers['alt']; l0=m0.levels; m0.levels=2; bpy.context.view_layer.update()
-    try: o=kur('sort',b,gv,alanlar,malzeme('sort',*R),.0032,lambda P,k:(P[:,2]>za-.035)&(P[:,2]<zu+.03+abs(ego)*1.5)&(k<.35),sis)
+    try: o=kur('sort',b,gv,alanlar,malzeme('sort',*R),.0032,lambda P,k:(P[:,2]>za-.035)&(P[:,2]<zu+.03+abs(ego)*1.5)&(k<.35),sis,ince=False)
     finally: m0.levels=l0; bpy.context.view_layer.update()
     s=o.modifiers.new('k','SOLIDIFY'); s.thickness=.0022; s.offset=-1; o.modifiers['a'].render_levels=1
     return o
@@ -224,9 +230,9 @@ def tensil(gv,nesneler,b):
     bm.to_mesh(gv.data); bm.free(); gv.data.update()
 
 
-def isik():
+def isik(kenar=.10,kenar2=.13,ana=.80,dolgu=1.7):
     """Döner model ve şekil resimleri: yumuşak ön ışık, zayıf kenar ışığı (arkadaki güçlü ışık göğse vurunca ten beyaza kaçıyordu)."""
-    for o,k in (('kenar',.10),('kenar2',.13),('ana',.80),('dolgu',1.7)): bpy.data.lights[o].energy*=k
+    for o,k in (('kenar',kenar),('kenar2',kenar2),('ana',ana),('dolgu',dolgu)): bpy.data.lights[o].energy*=k
     bpy.data.lights['ana'].size=1.7
 def ten(b):
     """giysi.ten üstüne: hafif ton dalgası, erkekte belli belirsiz sakal gölgesi"""
@@ -259,15 +265,17 @@ def kisi(b):
 def sac(b,gv):
     G.sac(b,gv,yakin=True,alin=.16 if b['cins']=='e' else .03)
 def giydir(b,gv,tur='spor'):
-    """Ölçü halkaları ve hedef ağı bundan önce alınır: kumaşın altında kalan ten içe çekilir."""
-    c=b['cins']; H=b['H']/100
-    if c=='e' and tur=='spor': L=[bol(b,gv,RENK['e'])]
+    """tur: 'spor' (olağan) · 'dar' (erkekte de kalçaya oturan şort) · 'kisa' (paçası kasık hizasında; uyluk teni açık) · 'altsiz' (alt
+    giysiyi çağıran giydirdi). Ölçü halkaları ve hedef ağı bundan önce alınır: kumaşın altında kalan ten içe çekilir."""
+    c=b['cins']; L=[]
+    if tur=='altsiz': pass
+    elif c=='e' and tur=='spor': L=[bol(b,gv,RENK['e'])]
     else:
         uzun=.007 if tur=='kisa' else .10
-        L=[alt(b,gv,RENK[c],uzun,ustpay=-.034,egim=.006,band=.036,pen=.024) if c=='k' else alt(b,gv,RENK[c],uzun,ustpay=-.055,egim=.012,band=.026,pen=.024)]
+        L=[alt(b,gv,RENK['k'],uzun,ustpay=-.034,egim=.006,band=.036,pen=.024) if c=='k' else alt(b,gv,RENK['e'],uzun,ustpay=-.055,egim=.012,band=.026,pen=.010)]
     if c=='k': L.append(ust(b,gv,RENK[c]))
-    tensil(gv,L,b)
-    if c=='e': ip(b,L[0])
+    if L: tensil(gv,L,b)
+    if c=='e' and tur!='altsiz': ip(b,L[0])
     kabart(b,gv,S.kas_gucu(S.hedefler(c,b['bki'])[1]),b['bolge']['gogus']['merkez'][1]/100,b['halka']['gobek']/100)
     return L
 def tabla(b):

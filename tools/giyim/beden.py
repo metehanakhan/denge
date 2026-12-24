@@ -214,9 +214,10 @@ def olcekle_y(v,cins):
     f=M.govde(); u=v[f.govde_kose,1].max(); return v*(G.BOY[cins]/u)
 
 
-def halka(f, v, H, bolge, kasik):
+def halka(cins, f, v, H, bolge, kasik):
     """Ölçü halkalarının yüksekliği (cm): karın göbek deliği hizası, bel onun üstündeki en ince yer, kalça en geniş yer."""
     y = float(v[np.unique(t('stomach-navel-in')[0]), 1].mean())
     z = float(bolge['karin']['merkez'][2])
-    C = [(G.kesit(f, v, np.array([0, q, 0.]), [0, 1, 0], yakin_nokta=np.array([0, q, z]))['cevre'], q) for q in np.linspace(y + .020 * H, y + .036 * H, 5)]
+    ust = .036 if cins == 'e' else .026  # kadında spor üstün bandı mezuraya değmez
+    C = [(G.kesit(f, v, np.array([0, q, 0.]), [0, 1, 0], yakin_nokta=np.array([0, q, z]))['cevre'], q) for q in np.linspace(y + .020 * H, y + ust * H, 5)]
     return {'karin': y - .0075 * H, 'bel': float(min(C)[1]), 'kalca': kasik + .035 * H, 'gobek': y}
