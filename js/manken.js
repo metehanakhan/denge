@@ -5,6 +5,8 @@
 // Saf kısım (testli): seviyeBki, seviyeOlcu, karisim, elipsKaris, izdus, elipsYolu, durum, seviye, hedefSeviye, zamanCizelgesi
 // Görünüm: mankenKur(el, secenek) — Ölçüm ekranındaki kart.
 
+import { rehberYolu } from './olcumIcerik.js';
+
 export const YOL = 'img/manken/';
 export const KARE_SAYI = 12;
 // Varyant konumu bulunurken bölge ağırlıkları (omuz, ön kol, bilek modelde güvenilmez: doğrulama.md)
@@ -701,51 +703,18 @@ export async function mankenKur(el, { s, bugun, adlar, onBolge, onSec = null }) 
   });
 }
 
-// Yakın çekim görsel yolu
-export const yakinYol = (cins, bolge, hal2) => `${YOL}yakin/${cins}-${bolge}-${hal2}.webp`;
-
-// ---------- "Nasıl ölçülür" 3B klipleri (Prompt R §4b) ----------
-// tools/manken/klip.py + klip_paketle.py üretir: img/manken/klip/<cins>-<bolge>-<gece|gun>.mp4|webm|webp (≤ 250 KB).
-// Tembel: video yalnızca bölge kartı ya da anlatım kartı açılınca DOM'a girer. Azaltılmış harekette yalnızca poster
-// (son kare: şerit yerinde) ve "Oynat" düğmesi; otomatik oynamaz.
-export const KLIPLI = ['bel', 'karin', 'kalca', 'boyun'];
-export const klipYolu = (cins, bolge, tema, uzanti) => `${YOL}klip/${cins}-${bolge}-${tema}.${uzanti}`;
-const azaltilmis = () => typeof matchMedia === 'function' && !!matchMedia('(prefers-reduced-motion: reduce)')?.matches;
-const temaAdi = () => (typeof document !== 'undefined' && document.documentElement?.dataset?.tema === 'acik' ? 'gun' : 'gece');
-const OYNAT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z" fill="currentColor"/></svg>';
-
-export function klipHtml(cins, bolge, { etiket = '', azalt = azaltilmis(), tema = temaAdi(), sinif = '' } = {}) {
-  if (!KLIPLI.includes(bolge)) return '';
-  const y = (u) => klipYolu(cins, bolge, tema, u);
-  return `<figure class="klip ${sinif}" data-klip>
-    <video muted loop playsinline ${azalt ? 'preload="none"' : 'autoplay preload="auto"'} poster="${y('webp')}" width="720" height="720" aria-label="${etiket}">
-      <source src="${y('mp4')}" type="video/mp4"><source src="${y('webm')}" type="video/webm"></video>
-    <button type="button" class="klip-oynat" data-klip-oynat aria-label="Klibi oynat" ${azalt ? '' : 'hidden'}>${OYNAT_SVG}</button>
-  </figure>`;
-}
-
-// Z6-F2 animasyonlu ölçü kartları (docs/PLAN_BEDEN2.md F2): Pages'ten medya/beden/<ölçü>-<tema>.webm|mp4|jpg.
+// ---------- Rehber klibi (medya/rehber, tools/giyim/rehber.py) ----------
 // WebM (VP9) önce, MP4 (H.264) yedek; servis çalışanı ilk izlemede kalıcı medya önbelleğine alır, sonra internetsiz
 // oynar. Azaltılmış harekette ya da veri tasarrufunda kendiliğinden oynamaz: poster ve "Oynat" düğmesi.
-// Sıra 17 (ANA_PLAN §3.5): kalan gövde ölçüleri aynı hattan (tools/manken/klip_olcu.py). Her biri ayrıca
-// <ad>-<tema>-bul.jpg (ölçüm modu "Bul": şerit yok) ve <ad>-<tema>-oku.jpg (0 ucunun yakın çekimi). Yalnız erkek
-// manken (koordinatör KARARLAR 4 (e): kadın manken 1.17.0 F3 ile); kadın kullanıcıda bu bölgelerde eski görseller kalır.
-export const BEDEN_KLIP = {
-  pantolonBel: 'pantolon-beli',
-  boyun: 'boyun', omuz: 'omuz', gogus: 'gogus', kol: 'pazu', onkol: 'on-kol', bilek: 'bilek',
-  karin: 'karin', kalca: 'kalca', uyluk: 'uyluk', baldir: 'baldir',
-};
-export const bedenKlipVar = (olcu, cins = 'e') => !!BEDEN_KLIP[olcu] && (olcu === 'pantolonBel' || cins === 'e');
-export const bedenMedya = (olcu, tema, ek) => `./medya/beden/${BEDEN_KLIP[olcu]}-${tema}${ek}`;
+const azaltilmis = () => typeof matchMedia === 'function' && !!matchMedia('(prefers-reduced-motion: reduce)')?.matches;
 const veriTasarrufu = () => typeof navigator !== 'undefined' && !!navigator.connection?.saveData;
-// yedek: klip yüklenemezse (dosya yok, çevrimdışı ve önbellekte değil) gösterilen mevcut çizim (yakın çekim görseli)
-export function bedenKlipHtml(olcu, { etiket = '', azalt = azaltilmis() || veriTasarrufu(), tema = temaAdi(), sinif = '', yedek = '' } = {}) {
-  if (!BEDEN_KLIP[olcu]) return '';
-  const y = (ek) => bedenMedya(olcu, tema, ek);
-  // Yedek görsel DOM'a yalnız klip yüklenemeyince girer (gizli tembel <img> hiç yüklenmez; decode() beklenirse takılır)
-  return `<figure class="klip ${sinif}" data-klip${yedek ? ` data-klip-yedek="${yedek}"` : ''}>
-    <video muted loop playsinline ${azalt ? 'preload="none"' : 'autoplay preload="auto"'} poster="${y('.jpg')}" width="720" height="720" aria-label="${etiket}">
-      <source src="${y('.webm')}" type="video/webm"><source src="${y('.mp4')}" type="video/mp4"></video>
+const OYNAT_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z" fill="currentColor"/></svg>';
+export function rehberKlipHtml(cins, bolge, adim, { etiket = '', azalt = azaltilmis() || veriTasarrufu(), sinif = '' } = {}) {
+  const y = (u) => rehberYolu(cins, bolge, adim, u);
+  // Klip yüklenemezse (dosya yok, çevrimdışı ve önbellekte değil) Ölçüler sekmesinin kutu resmi gösterilir
+  return `<figure class="klip rehber-klip ${sinif}" data-klip data-klip-yedek="${rehberYolu(cins, bolge, 'kart', 'webp')}">
+    <video muted loop playsinline ${azalt ? 'preload="none"' : 'autoplay preload="auto"'} poster="${y('webp')}" width="560" height="560" aria-label="${etiket}">
+      <source src="${y('webm')}" type="video/webm"><source src="${y('mp4')}" type="video/mp4"></video>
     <button type="button" class="klip-oynat" data-klip-oynat aria-label="Klibi oynat" ${azalt ? '' : 'hidden'}>${OYNAT_SVG}</button>
   </figure>`;
 }
@@ -764,7 +733,6 @@ if (typeof document !== 'undefined') {
     if (e.target?.tagName !== 'SOURCE' || !e.target.parentElement?.closest('[data-klip]') || e.target.nextElementSibling) return;
     const f = e.target.closest('[data-klip]');
     f.classList.add('klip-yok');
-    // Sıra 17: mevcut çizim (yakın çekim) yerine geçer
     if (f.dataset.klipYedek && !f.querySelector('.klip-yedek')) {
       const i = document.createElement('img');
       i.className = 'klip-yedek'; i.alt = ''; i.decoding = 'async'; i.src = f.dataset.klipYedek;

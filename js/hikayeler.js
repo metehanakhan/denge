@@ -11,7 +11,8 @@ import { haftaPlani, antrenmanHaftasi, kuvvetSeyri, KUVVET_ACILIS } from './antr
 import { sayi, ondalik, tarihYaz, esc } from './ui.js';
 import { BILGI_KARTLARI, SOZLUK, OLCUM_GENEL, TUM_BOLGELER, KAYIT } from './content.js';
 import * as C from './hikayeCizim.js';
-import { klipHtml, KLIPLI, bedenKlipHtml, bedenKlipVar, bedenMedya, klipYolu } from './manken.js';
+import { rehberKlipHtml } from './manken.js';
+import { ogrenMetni, rehberYolu } from './olcumIcerik.js';
 import { klipYolu as hareketYolu } from './hareketOynat.js'; // kuvvet kartları: gerçekçi hareket görselleri (medya/hareket)
 import { jeanWOzeti } from './bedenEkran.js';
 import { FORM, veri as saglikVeri, tansiyonSinif } from './saglik.js';
@@ -105,7 +106,8 @@ const SEKER_KUP = () => besin('seker', SAYAC.sekerKupG, 'k'); // 1 küp (Bugün 
 // Kilo kaybının bileşimi (yağ payı): az ve yeterli protein; protein konusu ve protein terimi aynı satırları çizer
 const KAYIP_BILESIM = [['az protein', 0.62], ['yeterli protein', 0.9]];
 const PROTEIN = () => ({ tavuk: besin('tavuk-gogsu-izgara', 100, 'p'), yumurta: besin('haslanmis-yumurta', 50, 'p'), suzme: besin('suzme-yogurt', 150, 'p') });
-const yakin = (cins, bolge, hal) => `img/manken/yakin/${cins}-${bolge}-${hal}.webp`;
+// Ölçü kartlarının görseli: "Nasıl ölçerim?" rehberinin klibi (yeni model, kadına kadın, erkeğe erkek)
+const olcuKlibi = (b, bolge, adim, etiket) => rehberKlipHtml(b.cins, bolge, adim, { etiket, sinif: 'hk-klip' });
 // 30 dakikalık tempolu yürüyüş (4,3 MET; net kalori, calc.hareketKcal)
 const yuruyus30 = (b) => Math.round(hareketKcal(4.3, 30, b.kilo) / 10) * 10;
 const gramYag = (kcal, b) => Math.round((kcal / b.kgEnerji) * 1000);
@@ -192,7 +194,7 @@ function bilgi(b) {
     ],
     olcu: [
       v(C.ikiCizgi(), 'Tartı susunca mezura konuşur', 'Egzersize başlayınca kilo durabilir ama bel incelmeye devam eder.'),
-      v(C.resim(yakin(b.cins, 'bel', 'dogru'), 'Bel ölçümü'), 'İki haftada bir, beş dakika', 'Bel, karın, kalça ve boyun yeter. Pantolonun bollaştığını önce mezura söyler.', { eylem: E.vucut('Ölçülere git') }),
+      v(olcuKlibi(b, 'bel', 'sar', 'Bel ölçümü'), 'İki haftada bir, beş dakika', 'Bel, karın, kalça ve boyun yeter. Pantolonun bollaştığını önce mezura söyler.', { eylem: E.vucut('Ölçülere git') }),
     ],
     tabak: [
       v(C.tabak(), 'Tabağını gözünle üçe böl', 'Yarısı sebze, dörtte biri protein, dörtte biri tahıl ya da baklagil.'),
@@ -372,8 +374,8 @@ function gorev(b) {
     su: adimlar([['İki saatte bir bardak', 'Öğünlerde bir bardak, aralarda iki saatte bir bardak. Gün kendiliğinden dolar.', C.suGunu(b.su)], ['Şişe gözünün önünde dursun', 'Görünürde duran su daha çok içilir.', C.sise()],
       ['Hepsini akşama bırakma', `Gün içine yay: hedefin ${sayi(b.su)} ml.`, C.bardak(b.suBugun, b.su)]]),
     olcu: adimlar([['Mezura yoksa ip de olur', 'İpi ya da şarj kablosunu dola, sonra metreyle oku.', C.mezura('mezura, ip ya da kablo')],
-      ['Aynayı yardımcın yap', 'Aç karnına, aynada mezuranın düz durduğunu gör.', C.resim(yakin(b.cins, 'bel', 'dogru'), 'Bel ölçümü')],
-      ['Dört durak: boyun, bel, karın, kalça', 'Her bölgenin kartı nereden ölçeceğini resimle gösterir.', C.resim(yakin(b.cins, 'kalca', 'dogru'), 'Kalça ölçümü')]], E.vucut('Ölçü günü')),
+      ['Aynayı yardımcın yap', 'Aç karnına, aynada mezuranın düz durduğunu gör.', olcuKlibi(b, 'bel', 'oku', 'Bel ölçümü')],
+      ['Dört durak: boyun, bel, karın, kalça', 'Her bölgenin kartı nereden ölçeceğini resimle gösterir.', olcuKlibi(b, 'kalca', 'bul', 'Kalça ölçümü')]], E.vucut('Ölçü günü')),
     ozet: adimlar([['Haftan tek bakışta', 'Kaç gün yazdığın, bir satırda önünde.', C.haftaSimge(['i', 'i', 'i', '', 'i', 'i', 'v'], 'kalemIc', '', { sahne: 'grafik-defter' })], ['İki soru: ne kadar, ne yöne?', 'Ortalama kaç kalori yedin ve kilon hangi yöne gidiyor.', C.ozetIkili()],
       ['Gelecek haftaya tek hedef', 'Beş şeyi birden değil, yalnızca birini değiştir.', C.hedefTahta()]]),
     antrenman: adimlar([['Evin spor salonun', 'Sandalye, duvar, basamak. Su şişeli bir çanta da ağırlık olur.', C.ekipman()], ['Ekran sayar, sen yaparsın', `${b.kuvvetHareket.length} hareket; setleri ve dinlenmeyi ekran yönetir.`, C.kronometre(20, `${b.kuvvetHareket.length} hareket`)],
@@ -436,32 +438,20 @@ function saglikNasil(b) {
 function olcumGenel(b) {
   const g = OLCUM_GENEL;
   return [
-    { gorsel: C.resim(yakin(b.cins, 'bel', 'dogru'), 'Bel ölçümü'), baslik: 'Mezuranın saati: kahvaltıdan önce', metin: g[0] },
-    { gorsel: C.resim(yakin(b.cins, 'boyun', 'dogru'), 'Boyun ölçümü'), baslik: 'Değsin ama iz bırakmasın', metin: g[1], kucuk: g[2] },
-    { gorsel: C.resim(yakin(b.cins, 'kalca', 'dogru'), 'Kalça ölçümü'), baslik: 'Şerit yere paralel aksın', metin: g[3] },
-    { gorsel: C.resim(yakin(b.cins, 'karin', 'dogru'), 'Karın ölçümü'), baslik: 'Bir değil, iki ölçü', metin: g[4], kucuk: g[5], eylem: { ad: 'Ölçü gününe başla', calistir: () => import('./views/vucut.js').then((m) => m.bolgeAc(m.TEMEL_BOLGELER[0], { sirali: true, liste: m.TEMEL_BOLGELER })) } },
+    { gorsel: olcuKlibi(b, 'bel', 'bul', 'Bel ölçümü'), baslik: 'Mezuranın saati: kahvaltıdan önce', metin: g[0] },
+    { gorsel: olcuKlibi(b, 'boyun', 'oku', 'Boyun ölçümü'), baslik: 'Değsin ama iz bırakmasın', metin: g[1], kucuk: g[2] },
+    { gorsel: olcuKlibi(b, 'kalca', 'sar', 'Kalça ölçümü'), baslik: 'Şerit yere paralel aksın', metin: g[3] },
+    { gorsel: olcuKlibi(b, 'karin', 'oku', 'Karın ölçümü'), baslik: 'Bir değil, iki ölçü', metin: g[4], kucuk: g[5], eylem: { ad: 'Ölçü gününe başla', calistir: () => import('./views/vucut.js').then((m) => m.bolgeAc(m.TEMEL_BOLGELER[0], { sirali: true, liste: m.TEMEL_BOLGELER })) } },
   ];
 }
-// Z6-F2 pilot: pantolon beli (docs/PLAN_BEDEN2.md §5, koordinatör storyboard'u). Görseller gerçek render:
-// 1 bütün beden önden, 2 klip, 3 0 ucunun yakın çekimi (98 çizgisinin üstünde), 4 doğal belde mezura (bel klibinin
-// posteri), 5 klibin 2,95 sn karesi + W çipi. Render kartları yuvarlak köşeli kutuda kırpılır (KARARLAR 4, F2 d).
-// W numarası motordan (bedenEkran jeanWOzeti: bedenOner + standart jean tablosu); ölçü yoksa çip yok.
-const medya = (src, alt, ek = '') => `<figure class="hk-medya"><img src="${src}" alt="${alt}" decoding="async">${ek}</figure>`;
-function pantolonBeliKartlari(r, b, { eylem = true } = {}) {
-  const tema = typeof document !== 'undefined' && document.documentElement?.dataset?.tema === 'acik' ? 'gun' : 'gece';
+// Pantolon belinin son kartı: W numarası motordan (bedenEkran jeanWOzeti: bedenOner + standart jean tablosu); ölçü yoksa çip yok.
+// W yalnız çipte (tek beden, "W36 ile W38 arası" ya da tabloda yok); metin tekrar etmez.
+function pantolonBeliNeden(b) {
   const w = jeanWOzeti();
   const cip = w ? `<figcaption class="hk-w-cip${w.cip.length > 5 ? ' uzun' : ''}" data-w-cip><small>Senin W'n</small><b>${esc(w.cip)}</b></figcaption>` : '';
   const neden = "Jean'de W numaranı, pantolonda bedenini belirler.";
-  // W yalnız çipte (motorun söylediği: tek beden, "W36 ile W38 arası" ya da tabloda yok); metin tekrar etmez (koordinatör kararları 8)
-  const sonuc = w ? neden : `${neden} Ölçünce W numaran burada görünür.`;
-  return [
-    { gorsel: medya(bedenMedya('pantolonBel', tema, '-durus.jpg'), 'Önden ayakta duruş'), baslik: 'Aynanın karşısında rahat dur', metin: 'Ayakta, ayaklar kalça genişliğinde, karın serbest. Aynanın karşısında dur.' },
-    { gorsel: bedenKlipHtml('pantolonBel', { etiket: 'Pantolon beli nasıl ölçülür', sinif: 'hk-klip', tema }), baslik: 'Kemerinin oturduğu yerden geç', metin: 'Pantolonunun, kemerinin oturduğu yerden ölç. Önde hafif aşağı iner.' },
-    { gorsel: medya(bedenMedya('pantolonBel', tema, '-oku.jpg'), 'Mezuranın 0 ucu 98 çizgisinin üstünde'), baslik: 'Bir parmak sığsın, ikisi sığmasın', metin: 'Mezura tene değsin; altına bir parmak sığsın, iki parmak sığmasın.', kucuk: 'İki kez ölç, ortalamayı alırız.' },
-    { gorsel: medya(klipYolu(b.cins, 'bel', tema, 'webp'), 'Doğal bel, başka bir ölçü'), seviye: 'dikkat', ust: 'Sık hata', baslik: 'Doğal belinle karıştırma', metin: 'Doğal bel (en ince yer) başka bir ölçü. Karnını içeri çekme.' },
-    { gorsel: medya(bedenMedya('pantolonBel', tema, '-sonuc.jpg'), 'Pantolon belinde mezura', cip), baslik: 'Kot numaran buradan çıkar', metin: sonuc,
-      ...(eylem ? { eylem: E.olcu(`${r.ad} ölç`, r.id) } : {}) },
-  ];
+  return { gorsel: `<figure class="hk-medya"><img src="${rehberYolu(b.cins, 'pantolonBel', 'oku', 'webp')}" alt="Pantolon belinde mezura" decoding="async">${cip}</figure>`,
+    baslik: 'Kot numaran buradan çıkar', metin: w ? neden : `${neden} Ölçünce W numaran burada görünür.` };
 }
 // "Neden önemli?" sahnesi bölgenin gerekçesini gösterir: yağ formülündeki yeri, bel/boy riski ya da kişinin o bölgedeki
 // ölçü değişimi (kayıt yoksa örnek)
@@ -477,38 +467,18 @@ function bolgeNedenCizim(r, b) {
   const l = b.olcumler.map((o) => o[r.id]).filter((v) => v > 0);
   return C.olcuDegisim(l, { duz: r.id === 'bilek' });
 }
-// Kart başlıkları bölgenin kendi püf noktasını söyler: [yer, duruş, hata, neden]; anlatım metni content.js'teki ölçüm tarifi
-const OLCU_BASLIK = {
-  boyun: ['Boynun en ince yeri', 'Baş dik, gözler karşıda', 'Boğma, yukarı kaçırma', 'Küçük ölçü, büyük ipucu'],
-  omuz: ['Omuzun en geniş yeri', 'Omuzlarını düşür, gevşe', 'Omuz silkme, şerit kayar', 'Kasın yerinde mi, omuz söyler'],
-  gogus: ['Önde meme ucu, arkada kürek altı', 'Nefesin doğal aksın', 'Göğsünü şişirme', 'Sırtın da inceliyor mu?'],
-  kol: ['Omuzla dirseğin tam ortası', 'Kolun sarkık, kasın gevşek', 'Pazu gösterisi yok', 'Antrenmanın izi burada'],
-  onkol: ['Ön kolun en kalın yeri', 'Avuç içi öne baksın', 'Dirseğe de bileğe de kaçma', 'Yavaş değişir, kası anlatır'],
-  bilek: ['Kemik çıkıntısının hemen önü', 'Elin gevşek, bileğin düz', 'Kola doğru kayma', 'Bir kez ölç, yeter'],
-  bel: ['Kaburgayla kalçanın tam ortası', 'Karnını olduğu gibi bırak', 'Göbeğin altına inme', 'Tek ölçü seçeceksen bu'],
-  karin: ['Tam göbek deliğinin üstü', 'Karnın rahat, kasın gevşek', 'Arkaya da bak, eğilmesin', 'Göbek hizası ne anlatır?'],
-  kalca: ['Kalçanın en çıkıntılı yeri', 'Ayakların bitişik olsun', 'Kemik hizası fazla yukarıda', 'Belinin ölçü arkadaşı'],
-  uyluk: ['Kasığın 2–3 cm altı', 'Yükü iki bacağına paylaştır', 'Dizine doğru inme', 'Alt bedenin aynası'],
-  baldir: ['Baldırın en dolgun yeri', 'İki ayağına eşit bas', 'Diz altı erken durak', 'En sabırlı bölge'],
-  icBacak: ['Kitaptan yere dümdüz', 'Çıplak ayak, sırt duvarda', 'Ayakkabı ölçüyü şaşırtır', 'Paçan yere sürtmesin'],
-};
+// "Neden önemli?" kartının başlığı. Nasıl ölçüleceği tek kaynaktan gelir: olcumIcerik.js OGREN (rehber ekranıyla aynı cümle, aynı klip)
+const NEDEN_BASLIK = { boyun: 'Küçük ölçü, büyük ipucu', omuz: 'Kasın yerinde mi, omuz söyler', gogus: 'Sırtın da inceliyor mu?', kol: 'Antrenmanın izi burada',
+  onkol: 'Yavaş değişir, kası anlatır', bilek: 'Bir kez ölç, yeter', bel: 'Tek ölçü seçeceksen bu', karin: 'Göbek hizası ne anlatır?', kalca: 'Belinin ölçü arkadaşı',
+  uyluk: 'Alt bedenin aynası', baldir: 'En sabırlı bölge', icBacak: 'Paçan yere sürtmesin' };
 function bolgeHikayesi(r, b, { eylem = true } = {}) {
-  if (r.id === 'pantolonBel') return pantolonBeliKartlari(r, b, { eylem });
-  const res = (hal, alt) => (r.giyim ? C.mezura(r.ad.toLocaleLowerCase('tr')) : C.resim(yakin(b.cins, r.id, hal), alt));
-  // Sıra 17: gövde klibi (erkek manken; yüklenemezse yakın çekim yerine geçer), yoksa eski temel klip ya da yakın çekim
-  const ilk = !r.giyim && bedenKlipVar(r.id, b.cins)
-    ? bedenKlipHtml(r.id, { etiket: `${r.ad} nasıl ölçülür`, sinif: 'hk-klip', yedek: yakin(b.cins, r.id, 'dogru') })
-    : !r.giyim && KLIPLI.includes(r.id) ? klipHtml(b.cins, r.id, { etiket: `${r.ad} nasıl ölçülür`, sinif: 'hk-klip' }) : res('dogru', `${r.ad} doğru ölçüm`);
-  const bas = OLCU_BASLIK[r.id];
-  const k = [{ gorsel: ilk, baslik: bas[0], metin: r.adimlar[1] || r.adimlar[0] }];
-  k.push({ gorsel: res('dogru', `${r.ad} duruş`), baslik: bas[1], metin: r.adimlar[0], ...(r.adimlar[2] ? { kucuk: r.adimlar[2] } : {}) });
-  if (r.adimlar[3]) k.push({ gorsel: res('dogru', `${r.ad} ölçüm`), baslik: 'Nefesini ver, sonra oku', metin: r.adimlar[3] });
-  k.push({ gorsel: res('yanlis', `${r.ad} yanlış ölçüm`), seviye: 'dikkat', ust: 'Sık hata', baslik: bas[2], metin: r.hata });
-  if (r.id === 'bel' && !r.giyim) k.push({ gorsel: res('yanlis2', 'Karın içe çekilmiş'), baslik: 'Göbeğini saklama, nefes ver', metin: 'Karnı içe çekmek ölçüyü olduğundan küçük gösterir. Normal nefes ver, sonra ölç.' });
-  k.push({ gorsel: bolgeNedenCizim(r, b), baslik: bas[3], metin: r.neden || r.onem, ...(eylem ? { eylem: E.olcu(`${r.ad} ölç`, r.id) } : {}) });
-  // İç bacak (giyim ölçüsü, manken yok): her kartın kendi çizimi (doğru yer, duruş, hata, neden)
-  if (r.id === 'icBacak') k.forEach((c, i) => { c.gorsel = C.icBacakCizim(i); });
-  return k.slice(0, 5);
+  const m = ogrenMetni(r, b.cins);
+  const k = ['bul', 'sar', 'oku', 'hata'].map((a) => ({ gorsel: olcuKlibi(b, r.id, a, `${r.ad}: ${m[a][0]}`), baslik: m[a][0].replace(/\.$/, ''), metin: m[a][1],
+    ...(a === 'hata' ? { seviye: 'dikkat', ust: 'Sık hata' } : {}) }));
+  k.push({ ...(r.id === 'pantolonBel' ? pantolonBeliNeden(b)
+    : { gorsel: r.id === 'icBacak' ? C.icBacakNeden() : bolgeNedenCizim(r, b), baslik: NEDEN_BASLIK[r.id], metin: r.neden || r.onem }),
+  ...(eylem ? { eylem: E.olcu(`${r.ad} ölç`, r.id) } : {}) });
+  return k;
 }
 
 // ---------- Kurulum: "Nasıl hesapladık?" (kullanıcının kendi sayıları)

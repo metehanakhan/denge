@@ -463,6 +463,22 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /** Denge: rehberlerin ayar ve uygulama yönlendirmeleri (js/yonlendir.js). Intent başlatır, paket yüklü mü bakar, uygulamayı açar. */
 @CapacitorPlugin(name = "AyarAc")
 public class AyarAcPlugin extends Plugin {{
+    /** Eski WebView'da (140 öncesi) Capacitor sayfayı saat ve pilin altından başlatır; arkada kalan şerit telefonun beyaz ya da
+        siyah pencere rengiydi, simgeler okunmuyordu. Şerit uygulamanın zemin rengine boyanır. Döner: ust (dp), şerit var mı. */
+    @PluginMethod
+    public void zemin(PluginCall call) {{
+        String renk = call.getString("renk", "#0E1322");
+        getActivity().runOnUiThread(() -> {{
+            JSObject r = new JSObject();
+            try {{
+                android.view.View kap = (android.view.View) getBridge().getWebView().getParent();
+                kap.setBackgroundColor(android.graphics.Color.parseColor(renk));
+                r.put("ust", Math.round(kap.getPaddingTop() / getContext().getResources().getDisplayMetrics().density));
+            }} catch (RuntimeException e) {{ r.put("ust", 0); }}
+            call.resolve(r);
+        }});
+    }}
+
     @PluginMethod
     public void ac(PluginCall call) {{
         String eylem = call.getString("eylem");
@@ -589,6 +605,8 @@ public class MainActivity extends BridgeActivity {{
         android.webkit.WebSettings ayar = getBridge().getWebView().getSettings();
         ayar.setSupportZoom(false);
         ayar.setBuiltInZoomControls(false);
+        // Saat ve pil şeridinin arkası ilk karede de uygulamanın zemini (tema seçimi js/guvenliAlan.js'ten gelir)
+        ((android.view.View) getBridge().getWebView().getParent()).setBackgroundColor(0xFF0E1322);
     }}
 }}
 '''

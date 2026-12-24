@@ -124,7 +124,7 @@ export const BOLGELER = [
 // Giyim için isteğe bağlı ölçüler (beden asistanı). Manken ve ölçü günü bunları kullanmaz.
 export const GIYIM_BOLGELERI = [
   {
-    id: 'pantolonBel', ad: 'Pantolon beli', giyim: true, sekil: 'pantolon-bel',
+    id: 'pantolonBel', ad: 'Pantolon beli', giyim: true,
     hata: 'Göbek deliği hizasından ölçmek: orası "bel"dir, pantolon genelde daha aşağıda oturur.',
     neden: 'Pantolon ve jean bedeni bu ölçüye göre seçilir. Karnı olan biri için bel ölçüsünden belirgin farklıdır.',
     adimlar: [
@@ -134,7 +134,7 @@ export const GIYIM_BOLGELERI = [
     ],
   },
   {
-    id: 'icBacak', ad: 'İç bacak boyu', giyim: true, sekil: 'ic-bacak',
+    id: 'icBacak', ad: 'İç bacak boyu', giyim: true,
     hata: 'Ayakkabıyla ölçmek ya da mezurayı bacak arasına tam dayamamak.',
     neden: 'Pantolon ve jeanin boyunu (L) seçmeye yarar; paçanın yere sürtüp sürtmeyeceğini söyler.',
     adimlar: [

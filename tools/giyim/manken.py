@@ -133,7 +133,7 @@ def ekli_govde(g, cins, kilo, olcu, karin, seviye):
     return v * (G.BOY[cins] / (tepe - zemin))
 
 
-def kur(cins, seviye, karin=0.0, gogus=0.0, kalca=0.0, kol=24.0, bacak=4.0, dirsek=6.0, geri=0.0, onkol=16.0, avuc=0.0, parmak=1.0, basparmak=34.0, elpay=2.7):
+def kur(cins, seviye, karin=0.0, gogus=0.0, kalca=0.0, kol=24.0, bacak=4.0, dirsek=6.0, geri=0.0, onkol=16.0, avuc=0.0, parmak=1.0, basparmak=34.0, elpay=2.7, bas=0.0):
     """seviye: 0..15 (BKİ 20..42). karin, gogus, kalca: şekil kaydırması (-1, 0, 1). Döner: sözlük (v, W, eklem, bilgi)."""
     geo = json.load(open(os.path.join(MANKEN, 'cikti', 'geo.json'), encoding='utf-8'))
     x = next(q for q in geo['varyantlar'] if q['id'] == f'{cins}{seviye:02d}')
@@ -188,6 +188,9 @@ def kur(cins, seviye, karin=0.0, gogus=0.0, kalca=0.0, kol=24.0, bacak=4.0, dirs
             aci[f'finger1-2.{t}'] = [(bn, basparmak * .35)]
             aci[f'upperleg01.{t}'] = [((0, 0, 1), -y * bacak)]
             aci[f'foot.{t}'] = [((0, 0, 1), y * bacak)]
+        if bas:  # çene hafif yukarıda (derece): boynun önü görünür
+            aci['neck03'] = [((1, 0, 0), -bas * .4)]
+            aci['head'] = [((1, 0, 0), -bas * .6)]
         v2, eklem = pozla(v, aci)
         if geri:
             break

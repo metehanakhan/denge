@@ -35,7 +35,7 @@ for (const tema of temalar) {
       for (const a of adimlar) {
         await js(adimKodu(a)); await bekle(a === 'bul' ? 900 : 700);
         // Videolu adımlarda karede oynatma düğmesi ya da yarım geçiş kalmasın: videoyu adımın başında durdur
-        await js(`const v = document.querySelector('.om-medya video'); if (v) { v.pause(); } return true;`);
+        await js(`const v = document.querySelector('[data-om-medya] video'); if (v) { v.pause(); } return true;`);
         await bekle(150);
         await writeFile(join(CIKTI, `olcum-ogren-${b}-${a}-${g}-${tema}.png`), await t.goruntu()); sayi++;
       }
