@@ -1,4 +1,4 @@
-"""Ölçüler sekmesinin çevrilen modeli: python3 tools/giyim/doner.py e07 [--ornek 24] [--kare 0,3] [--cikti KLASÖR]
+"""Ölçüler sekmesinin çevrilen modeli: python3 tools/giyim/doner.py e07 [--ornek 24] [--kare 0,3] [--cikti KLASÖR] [--halka]
 16 vücut seviyesi × kadın, erkek; 12 açı tek şeritte (img/manken/<id>.webp, js/manken.js). Çıktı: <cikti>/<id>/NN.png ve <id>.json
 (kamera, ölçü halkalarının elipsleri; cm, MakeHuman eksenleri). --paketle: kareler → şerit, json'lar → img/manken/manken.json."""
 import glob
@@ -62,8 +62,9 @@ def yap(ad, ornek=24, secili=None, cikti=CIKTI):
     for bo in ('kol', 'onkol', 'bilek', 'uyluk', 'baldir'):
         if el[bo][0] > 0:
             el[bo] = [-v if i % 3 == 0 else v for i, v in enumerate(el[bo])]
-    S.sac(b, gv)
-    S.giydir(b, gv)
+    if secili != []:
+        S.sac(b, gv)
+        S.giydir(b, gv)
     olcek = H * 1.10
     tabla, eks = S.tabla(b)
     kam = {'merkez': [0, round(eks, 4), round(H * .505, 4)], 'olcek': round(olcek, 5), 'en': EN, 'boy': BOY, 'yukseklik': YUKSEKLIK, 'acilar': [-30 * k for k in range(12)]}
@@ -138,12 +139,14 @@ if __name__ == '__main__':
             v = a[i + 1]
             del a[i:i + 2]
         return v
+    halka = '--halka' in a  # yalnız ölçü halkaları yeniden hesaplanır (kareler yerinde kalır)
+    a = [q for q in a if q != '--halka']
     ornek, kare, cikti = int(al('--ornek', 24)), al('--kare', ''), al('--cikti', CIKTI)
     if a and a[0] == '--veri':
         veri(cikti)
         sys.exit()
     for ad in a:
-        yap(ad, ornek, [int(q) for q in kare.split(',')] if kare else None, cikti)
-        if not kare:
+        yap(ad, ornek, [] if halka else [int(q) for q in kare.split(',')] if kare else None, cikti)
+        if not kare and not halka:
             serit(ad, cikti, os.path.join(cikti, 'serit'))
         print('BITTI', ad, flush=True)
