@@ -115,7 +115,8 @@ test('parola: yanlışsa ParolaHatasi, verilmemişse .gerekli; sondaki boşluk s
     // Birkaç yanlış parola: ZipCrypto'nun tek baytlık denetiminden geçen olursa da CRC yakalar
     for (let i = 0; i < 300; i += koru === 'aes2' ? 100 : 1) await assert.rejects(huaweiZipOku(z, { parola: 'yanlis' + i }), (e) => e instanceof ParolaHatasi && e.gerekli === false);
     await assert.rejects(huaweiZipOku(z), (e) => e instanceof ParolaHatasi && e.gerekli === true);
-    assert.equal((await huaweiZipOku(z, { parola: PAROLA + ' ' })).uyku.length, 1);
+    // 1, 2, 3… boşluk: boşluklu hâl ön denetimden şansa geçse de doğru parola bulunur
+    for (let i = 1; i <= (koru === 'aes2' ? 2 : 600); i++) assert.equal((await huaweiZipOku(z, { parola: PAROLA + ' '.repeat(i) })).uyku.length, 1, `${i} boşluk`);
   }
 });
 
