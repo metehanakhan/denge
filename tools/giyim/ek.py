@@ -121,7 +121,7 @@ def yap(ad, ornek=48, kat=1.0, cikti=CIKTI):
     ip, mt = (lambda: G.duz('ip', '#D9963F', .7)), (lambda: G.duz('mt', '#C98A4B', .3, 1))
     if tur == 'kot':
         G.ayakkabi(b, gv, 'spor')
-        G.PANTOLON['kalip'] = dict(KOT[ne], yat=.006 if cins == 'k' else .02, ust=KOT[ne]['ust'] - (.013 if cins == 'e' else 0))
+        G.PANTOLON['kalip'] = dict(KOT[ne], yat=.006, ust=KOT[ne]['ust'] - (.013 if cins == 'e' else 0))
         G.pantolon(b, gv, kot(), 'kalip', ip(), mt())
         U.ustluk(G, b, gv, H, cins)
         G.kamera((0, 0, .305 * H), .665 * H, -22, 4)

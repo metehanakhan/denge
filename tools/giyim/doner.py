@@ -74,6 +74,8 @@ def yap(ad, ornek=24, secili=None, cikti=CIKTI):
     s = bpy.context.scene
     s.render.use_persistent_data = True
     s.cycles.max_bounces = 3
+    for o, k in (('kenar', .22), ('kenar2', .30), ('ana', .92), ('dolgu', 1.5)):  # model döner: arkadaki güçlü ışık göğse vurunca ten beyaza kaçıyordu
+        bpy.data.lights[o].energy *= k
     b = M.kur(cins, seviye, elpay=5.5, dirsek=28)
     gv = G.govde_nesne(b, G.ten(b))
     kirisik(gv, b, max(0, seviye - 5) * (4 if cins == 'e' else 2))
@@ -94,7 +96,7 @@ def yap(ad, ornek=24, secili=None, cikti=CIKTI):
         cevre[bolge] = round(sum((KP[(i + 1) % len(KP)] - KP[i]).length for i in range(len(KP))) * 100, 1)
         for q in [o] + ([hedef] if 'uzuv' in A else []):
             bpy.data.objects.remove(q, do_unlink=True)
-    G.sac(b, gv)
+    G.sac(b, gv, yakin=True)
     U.sort(G, b, gv, H, kz, cins)
     eks = -b['eklem']['joint-pelvis'][2] / 100 if 'joint-pelvis' in b['eklem'] else 0
     olcek = H * 1.10
@@ -110,7 +112,19 @@ def yap(ad, ornek=24, secili=None, cikti=CIKTI):
     G.kamera((0, eks, H * .505), olcek, 0, YUKSEKLIK)
     d = os.path.join(cikti, ad)
     os.makedirs(d, exist_ok=True)
-    json.dump({'id': ad, 'kamera': kam, 'elips': el, 'cevre': cevre}, open(os.path.join(cikti, ad + '.json'), 'w'))
+    kontrol = {}
+    if ad == 'e00':  # tests/manken.test.mjs: uygulamanın izdüşümü bu kamerayla aynı mı
+        from bpy_extras.object_utils import world_to_camera_view as W
+        for k in (0, 2, 7):
+            tabla.rotation_euler = (0, 0, math.radians(30 * k))
+            bpy.context.view_layer.update()
+            iz = lambda q: (lambda p: (p.x, 1 - p.y))(W(s, s.camera, tabla.matrix_world @ (V((q[0] / 100, -q[2] / 100, q[1] / 100)) - V((0, eks, 0)))))
+            kontrol[k] = {}
+            for bo in ('bel', 'kol', 'uyluk'):
+                e = el[bo]
+                c, x1, x2 = iz(e[:3]), iz([e[i] + e[3 + i] for i in range(3)]), iz([e[i] + e[6 + i] for i in range(3)])
+                kontrol[k][bo] = [round(v, 5) for v in (*c, x1[0] - c[0], x1[1] - c[1], x2[0] - c[0], x2[1] - c[1])]
+    json.dump({'id': ad, 'kamera': kam, 'elips': el, 'cevre': cevre, **({'kontrol': kontrol} if kontrol else {})}, open(os.path.join(cikti, ad + '.json'), 'w'))
     for k in range(12) if secili is None else secili:
         tabla.rotation_euler = (0, 0, math.radians(30 * k))
         G.cek(os.path.join(d, f'{k:02d}.png'))
@@ -136,6 +150,8 @@ def veri(cikti=CIKTI, hedef=HEDEF):
     for p in sorted(glob.glob(os.path.join(cikti, '[ek][0-9][0-9].json'))):
         d = json.load(open(p))
         c = d['id'][0]
+        if d.get('kontrol'):
+            v['kontrol'] = d['kontrol']
         v['kamera'][c] = d['kamera']
         next(q for q in v['varyantlar'][c] if q['id'] == d['id'])['elips'] = d['elips']
     json.dump(v, open(y, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
