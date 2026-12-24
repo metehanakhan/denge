@@ -30,6 +30,10 @@ export const EK_YERLER = [
   ['elle-gir', 'bugun', m('/js/elleGir.js', 'await m.elleGirAc(); await W(400);')],
   ['adim-30', 'bugun', m('/js/adimEkran.js', "m.adimDetayAc(a); await W(700); document.querySelector('[data-adim-donem=\"30\"]').click(); await W(400);")],
   ['turkiye', 'bugun', TUR], ['turkiye-bolgeler', 'bugun', `${TUR} document.querySelector('[data-bolgeler]')?.click(); await W(700);`],
+  ['turkiye-tanitim', 'bugun', m('/js/turkiyeTanitim.js', 'await m.tanitimAc({}); await W(1200);')],
+  ['turkiye-basla', 'bugun', m('/js/turkiyeSecim.js', "m.ilSecAc({ mod: 'basla', onSec() {} }); await W(900); document.querySelector('.yk-il')?.click(); await W(400);")],
+  ['turkiye-yon', 'bugun', `${TUR} document.querySelector('[data-ayrim]')?.click(); await W(900);`],
+  ['turkiye-gec', 'bugun', `${TUR} document.querySelector('[data-gec]')?.click(); await W(900);`],
   ['turkiye-pasaport', 'bugun', `${TUR} document.querySelector('[data-pasaport]').click(); await W(2000);`],
   ['turkiye-sehir', 'bugun', `${TUR} (await import('/js/turkiyeGeziEkran.js')).sehirAc(34); await W(1500);`],
   ['turkiye-hikaye', 'bugun', `${TUR} await (await import('/js/turkiyeHikaye.js')).hikayeAc(34); await W(1800);`],
@@ -107,9 +111,9 @@ export const TASMA_OLC = tasmaOlc();
 /** Telefonun yazı boyutu ayarı: Android WebView'daki textZoom gibi her yazıyı çarpar */
 export const yaziBuyut = (oran) => `(() => { const k = () => { const h = document.documentElement; if (!h || document.querySelector('#yazi-buyut')) return !!h; const s = document.createElement('style'); s.id = 'yazi-buyut'; s.textContent = 'html, body { -webkit-text-size-adjust: ${oran}% !important; text-size-adjust: ${oran}% !important; }'; h.append(s); return true; }; if (${oran} !== 100 && !k()) { const g = new MutationObserver(() => k() && g.disconnect()); g.observe(document, { childList: true }); } })()`;
 // Adım: beş haneli gün; Health Connect kaynağı ve saatlik dağılım (telefondaki gibi)
-export const buyukGun = (adim) => `const { store, anahtar, gun } = await import('/js/store.js'); const S = await import('/js/surum.js'); const Y = await import('/js/turkiyeRota.js');
+export const buyukGun = (adim) => `const { store, anahtar, gun } = await import('/js/store.js'); const S = await import('/js/surum.js'); const Y = await import('/js/turkiyeTur.js');
   store.guncelle((s) => { const a = anahtar(), g = gun(a); s.gorulenSurum = S.SURUM; g.adim = ${adim}; g.adimKaynak = 'hc'; g.adimSaatlik = Array.from({ length: 24 }, (_, i) => (i > 6 && i < 22 ? Math.round(${adim} / 15) : 0));
-    const bas = Object.keys(s.gunler).sort()[0]; s.turkiye = { bas, yollar: [{ id: Y.YOLLAR[0].id, t: bas, km: 0 }], damga: {}, bekleyen: [] }; Y.varislariIsle(s, a); s.turkiye.bekleyen = []; s.turkiye.bekleyenGezi = []; }); return 1;`;
+    const bas = Object.keys(s.gunler).sort()[0]; s.turTanitim = 4; Y.basla(s, 34, bas); Y.isle(s, a); s.turkiye.varis = null; s.turkiye.haber = null; Y.goruldu(s); }); return 1;`;
 
 // Baştan tasarlanan ekranlar (23 Aralık 2026): bulunan taşma yazılır ama denetimi düşürmez. O işler birleşince bu satırlar silinir.
 export const BEKLEYEN = [];
