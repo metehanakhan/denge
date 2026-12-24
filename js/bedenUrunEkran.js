@@ -48,7 +48,7 @@ export function kaynakSatiri(ref, grup) {
   if (!ref) return '';
   if (ref.kaynak === 'referans') return `${esc(ref.ad)} ile karşılaştırdım`;
   // "Bedenimi bul" tahmini: satırın başında küçük "Tahmini" rozeti (metin ≤ 60 karakter kalır)
-  return `${ref.tahmini ? '<span class="rozet bb-tahmini" data-tahmini-rozet>Tahmini</span> ' : ''}${buyukHarf(kalipAd(ref.kalip))} kalıpta ${grup === 'ust' ? 'göğüste' : 'belde'} ${ondalik(ref.pay)} cm boşluk iyi durur`;
+  return `${ref.tahmini ? '<span class="rozet bb-tahmini" data-tahmini-rozet>Tahmini ölçü</span> ' : ''}${buyukHarf(kalipAd(ref.kalip))} kalıpta ${grup === 'ust' ? 'göğüste' : 'belde'} ${ondalik(ref.pay)} cm boşluk iyi durur`;
 }
 const kalipSatiri = (id) => {
   const k = id && kalipBul(id);

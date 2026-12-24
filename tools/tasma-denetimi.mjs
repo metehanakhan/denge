@@ -57,7 +57,7 @@ export const YERLER = [
   // Beden asistanı sohbeti: karşılama ve kartlı, eylemli iki cevap (yazma alanı + Gönder; akış bitene dek beklenir)
   ['beden-sohbet', 'daha', ac('/js/bedenEkran.js', `const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
     await m.bedenSohbetiAc(); await bekle(1800);
-    for (const q of ["Zara'da bedenim ne?", 'peki pantolonda?', 'Mavi W kaç L kaç?']) { const g = document.querySelector('[data-mb-soru]'); g.value = q; g.dispatchEvent(new Event('input', { bubbles: true })); document.querySelector('[data-mb-gonder]').click(); await bekle(4500); }`)],
+    for (const q of ["Zara'da bedenim ne?", 'peki pantolonda?', 'Mavi W kaç L kaç?']) { const g = document.querySelector('[data-mb-soru]'); g.value = q; g.dispatchEvent(new Event('input', { bubbles: true })); for (let i = 0; i < 20 && g.value; i++) { document.querySelector('[data-mb-gonder]').click(); await bekle(600); } await bekle(4500); }`)], // önceki cevap akarken gönder beklenir
   // Sıra 18 (Z6-F4): "Bu ürüne bak" 2 sayı (dolu, sonuçlu), metin yapıştır (tablo önizlemesi), kalıp kartı, kıyafet ekle
   ...[
     ['beden-urune-bak', `yaz('[data-ub-a]', '53'); yaz('[data-ub-b]', '72');`],

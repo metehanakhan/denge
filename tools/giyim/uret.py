@@ -52,6 +52,8 @@ def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
         G.ayrinti_sil(b, gv, gogus=cins == 'k' or tur in ('kalip', 'tur', 'esya'))
     if cins == 'k':
         G.gogus_yumusat(b, gv)
+    elif tur == 'karin' and p[2] != 'duz':
+        G.karin_yuvarla(b, gv)
     if tur != 'esya':
         G.sac(b, gv)
         G.ayakkabi(b, gv, {'takim': 'deri', 'gomlek': 'deri', 'elbise': 'babet'}.get(p[2] if tur == 'tur' else '', 'spor'))
