@@ -374,5 +374,6 @@ export function gezintiKur(kutu, { durum, onResim, onBasla, basKm = null, yeniTa
   }
   const goz = new ResizeObserver(() => { if (olc() && d) { evi = null; v = !v || yerim.disabled ? ev() : v; v = duzelt(v); gecilenler = '-'; ciz({ hemen: true }); } });
   goz.observe(alan); guncelle(); for (const i of iller) sirala(i.plaka, false);
+  globalThis.__bak = (u, x, y) => { dur(); clearTimeout(bekci); Object.assign(v, { u, x, y }); uygula(); ciz({ hemen: true }); };
   return { guncelle, yuru, yerineDon: () => uc(ev()), gorunum: () => ({ ...v, W, H }), resimKutusu: (k) => { const p = pin.get(String(k)); return p?.q ? p.el.querySelector('span').getBoundingClientRect() : null; }, kapat: () => { bitti = true; goz.disconnect(); dur(); cancelAnimationFrame(kare); clearTimeout(bekci); clearTimeout(dokunus); clearTimeout(soluyor); } };
 }
