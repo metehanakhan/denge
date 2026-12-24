@@ -4,7 +4,7 @@
 // model yavaşça sağa sola döner. İşaretler ve mezura modelin üstünde çizilidir, HTML kaplaması yoktur.
 import { store, anahtar } from './store.js';
 import { TUM_BOLGELER } from './content.js';
-import { sonOlcumler, belBoy, yagDurumu, kayitModu } from './calc.js';
+import { sonOlcumler, belBoy, yagDurumu, yagSinif, kayitModu } from './calc.js';
 import { ikon, esc, ondalik, ondalikSabit, iki, isaretli, sayfaAc, bildir, titret, tarihYaz, onayla, takvimAc, tarihEtiket, renkStili } from './ui.js';
 import { bolgeCizgi, grafikYerlestir } from './charts.js';
 import { cetvel, cetvelBagla } from './cetvel.js';
@@ -67,12 +67,16 @@ export function olcumAc(id, { liste = null } = {}) {
 
   function ciz() {
     kok.className = `om om-${asama}`;
+    kok.closest('.sayfa')?.classList.toggle('or-acik', asama === 'ogren');
     if (asama === 'ogren') ogrenCiz();
     else if (asama === 'olc') olcCiz();
     else if (asama === 'sonuc') sonucCiz();
     else ozetCiz();
     kok.scrollTop = 0;
   }
+
+  // Ölçüler sekmesindeki kutu görseli: ölçülen yer, mezurasıyla (js/views/vucut.js ile aynı dosya)
+  const kutuResmi = (b) => `<img src="${rehberYolu(cins, b, 'kart', 'webp')}" alt="" width="360" height="360" decoding="async">`;
 
   // ---------------- 1. Öğren ----------------
   // Üstte mavi sahne: model yavaşça sağa sola döner. Sahnenin altında Doğru / Yanlış; altta üç adım, tek cümle, tek düğme.
@@ -267,7 +271,7 @@ export function olcumAc(id, { liste = null } = {}) {
     const sonrakiAd = sonraki ? TUM_BOLGELER.find((x) => x.id === sonraki).ad.replace(/ \(.*\)/, '') : '';
     kok.innerHTML = `${ust('kapat')}
       <div class="om-sonuc-govde">
-        <div class="om-onay" aria-hidden="true">${ikon('tamam')}</div>
+        <div class="or-onay" aria-hidden="true"><span class="ok-resim">${kutuResmi(r.id)}</span><i>${ikon('tamam')}</i></div>
         <h1 class="karsilama om-baslik">${esc(baslik)}</h1>
         <div class="om-degisim ${d != null && d <= -0.1 ? 'iyi' : ''}">${d == null ? ondalikSabit(son.y) : isaretli(d, ondalikSabit)}<span class="birim">cm</span></div>
         <p class="om-alt-satir">${d == null ? `${tarihYaz(son.t)}. Bir sonraki ölçü 2 hafta sonra.` : `geçen ölçüne göre${ilk && ilk.t !== son.t && gec.length > 2 ? `, başlangıçtan ${isaretli(Math.round((son.y - ilk.y) * 10) / 10)} cm` : ''}`}</p>
@@ -300,8 +304,10 @@ export function olcumAc(id, { liste = null } = {}) {
     const temel = gun.liste.length === TEMEL_BOLGELER.length && gun.liste.every((x) => TEMEL_BOLGELER.includes(x));
     const satirlar = gun.liste.filter((b) => gun.sonuclar[b] != null).map((b) => {
       const g = gecmisi(b), d = g.length > 1 ? g.at(-1).y - g.at(-2).y : null;
-      return `<div class="liste-ogesi"><span class="esnek"><b>${esc(TUM_BOLGELER.find((x) => x.id === b).ad)}</b><span>${d == null ? 'İlk ölçü' : 'geçen ölçüne göre'}</span></span>
-        ${d != null ? `<span class="degisim ${d < 0 ? 'iyi' : 'ikincil'}">${isaretli(Math.round(d * 10) / 10)}</span>` : ''}<span class="sag-deger">${ondalik(gun.sonuclar[b])}<small>cm</small></span></div>`;
+      const fark = d == null ? 0 : Math.round(d * 10) / 10;
+      return `<div class="olcu-kutu"><span class="ok-resim" aria-hidden="true">${kutuResmi(b)}</span><b class="ok-ad">${esc(TUM_BOLGELER.find((x) => x.id === b).ad.replace(/ \(.*\)/, ''))}</b>
+        <span class="ok-deger"><b>${ondalik(gun.sonuclar[b])}<small>cm</small></b>${fark ? `<span class="os-fark ${fark < 0 ? 'iyi' : 'artti'}">${isaretli(fark)}<small>cm</small></span>` : ''}</span>
+        <span class="ok-gun">${d == null ? 'İlk ölçü' : fark ? 'geçen ölçüne göre' : 'Geçen ölçünle aynı'}</span></div>`;
     }).join('');
     const belIlk = gecmisi('bel')[0], belSon = gecmisi('bel').at(-1);
     const belToplam = belIlk && belSon && belIlk.t !== belSon.t ? belSon.y - belIlk.y : 0;
@@ -313,10 +319,11 @@ export function olcumAc(id, { liste = null } = {}) {
         <h1 class="karsilama om-baslik">Ölçü günü tamam</h1>
         ${belToplam <= -5 && !kayit ? `<p class="om-kutlama">${ikon('kupa', 'k')} Belinden toplam ${ondalik(-belToplam)} cm gitti</p>` : ''}
       </div>
-      <div class="liste om-ozet-liste">${satirlar}
-        ${bb ? `<div class="liste-ogesi"><span class="esnek"><b>Bel / boy oranı</b><span>0,5'in altı hedef</span></span><span class="sag-deger" data-birimsiz="oran"><span class="${bb.renk}">${iki(bb.v)}</span><small>${bb.ad}</small></span></div>` : ''}
-        ${yd ? `<div class="liste-ogesi"><span class="esnek"><b>Yağ oranı</b><span>${yd.navy != null ? `Navy %${ondalik(yd.navy)}` : ''}${yd.navy != null && yd.rfm != null ? ', ' : ''}${yd.rfm != null ? `RFM %${ondalik(yd.rfm)}` : ''}</span></span><span class="sag-deger">%${ondalik(yd.oran)}<small>${yd.yontem === 'ortalama' ? 'ortalama' : 'RFM'}</small></span></div>` : ''}
-      </div>
+      <div class="olcu-kutular">${satirlar}</div>
+      ${bb || yd ? `<div class="vk-kutular om-ozet-kutular">
+        ${bb ? `<div class="vk-kutu oran"><span class="vk-baslik">Bel / boy oranı</span><b class="vk-deger" data-birimsiz="oran">${iki(bb.v)}</b><span class="vk-alt">Hedef 0,5 altı</span></div>` : ''}
+        ${yd ? `<div class="vk-kutu yag"><span class="vk-baslik">Vücut yağı</span><b class="vk-deger">%${ondalik(yd.oran)}</b><span class="vk-alt">${yd.ayrisma ? 'İki hesap ayrıştı, ölçünü kontrol et' : yagSinif(p, yd.oran)}</span></div>` : ''}
+      </div>` : ''}
       <div class="om-alt">
         ${temel ? '<button type="button" class="dugme hayalet tam" data-om-ileri-seviye>İleri seviye: kalan 7 bölge</button>' : ''}
         <button type="button" class="dugme tam" data-om-bitir>Bitir</button>

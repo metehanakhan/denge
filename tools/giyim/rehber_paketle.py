@@ -1,5 +1,5 @@
 """tools/giyim/cikti/rehber/<ad>/NNN.png → medya/rehber/<ad>.webm, .mp4, .webp: python3 tools/giyim/rehber_paketle.py [ad …] [--ara]
-Simetrik adımlarda (bul, oku, hata) çizilen yarı aynalanır. --ara: kareler yarı hızda çizildiyse ara kareleri ffmpeg üretir."""
+<yol>/<ad>/025.png verilirse yalnız kutu görselini yazar. Simetrik adımlarda (bul, oku, hata) çizilen yarı aynalanır. --ara: kareler yarı hızda çizildiyse ara kareleri ffmpeg üretir."""
 import glob
 import os
 import subprocess
@@ -40,7 +40,18 @@ def paketle(ad, ara=False):
     print(ad, len(P), 'kare', *(f'{e} {os.path.getsize(y + e) // 1024} KB' for e in ('.webm', '.mp4', '.webp')))
 
 
+def kart(p, boy=360):
+    """Ölçüler sekmesinin kutuları: rehber.py <cins>-<bölge>-kart --kare 25 → saydam zeminli medya/rehber/<ad>.webp"""
+    ad = os.path.basename(os.path.dirname(p))
+    y = os.path.join(CIK, ad + '.webp')
+    Image.open(p).convert('RGBA').resize((boy, boy), Image.LANCZOS).save(y, quality=82, method=6)
+    print(ad, os.path.getsize(y) // 1024, 'KB')
+
+
 if __name__ == '__main__':
     a = [q for q in sys.argv[1:] if q != '--ara']
+    if a and a[0].endswith('.png'):
+        [kart(p) for p in a]
+        sys.exit()
     for ad in a or sorted(os.path.basename(p) for p in glob.glob(os.path.join(KOK, 'cikti', 'rehber', '*'))):
         paketle(ad, '--ara' in sys.argv)

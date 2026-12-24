@@ -100,7 +100,7 @@ await adim('Ölçüm modu: bel → Bul/Sar/Oku → cetvelle 117,5 → Kaydet →
   await js(`document.querySelector('[data-om-nasil]').click()`); await bekle(400);
   const gorseller = [];
   for (let i = 0; i < 3; i++) {
-    gorseller.push(await js(`const m = document.querySelector('[data-om-medya]'); return m.dataset.adim + '|' + m.querySelector('.om-poster').getAttribute('src') + '|' + (m.dataset.kirp || '')`));
+    gorseller.push(await js(`const m = [...document.querySelectorAll('[data-om-medya] :is(video, img)')].at(-1); return (m.poster || m.src).split('/').pop() + '|' + document.querySelector('[data-om-cumle]').textContent`));
     await js(`document.querySelector('[data-om-ileri]').click()`); await bekle(400);
   }
   dogrula(new Set(gorseller).size === 3, 'Bul/Sar/Oku görselleri aynı: ' + gorseller.join(' , '));

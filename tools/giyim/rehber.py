@@ -14,7 +14,7 @@ KOK = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, KOK)
 CIKTI = os.path.join(KOK, 'cikti', 'rehber')
 HIZ = 25  # kare/sn
-SURE = {'bul': 4, 'oku': 4, 'hata': 4, 'sar': 6}
+SURE = {'kart': 4, 'bul': 4, 'oku': 4, 'hata': 4, 'sar': 6}
 SARI, KIRMIZI = '#FFC64B', '#FF3D2E'
 
 
@@ -409,14 +409,14 @@ def yap(ad, ornek=16, boy=720, secili=None, cikti=CIKTI):
         for v, g in guc:
             v.outputs[0].default_value = nabiz * g
         if acik:
-            # 0,3 sn'de uç belirir, 0,5–3,1 sn sarılır, 5,5–6 sn söner
+            # 0,3 sn'de uç belirir, 0,5–3,1 sn sarılır, 5,1–5,75 sn geri toplanır (yarı saydam şerit kenarda benek bırakıyordu)
             t = u * SURE['sar']
-            sol = yumusak((t - .1) / .3) * (1 - yumusak((t - 5.45) / .45))
+            sol = yumusak((t - .1) / .3) * (1 - yumusak((t - 5.72) / .2))
             for v, k in acik:
-                v.outputs[0].default_value = yumusak((t - .5) / 2.6) * 1.001
-                k.outputs[0].default_value = sol
+                v.outputs[0].default_value = yumusak((t - .5) / 2.6) * (1 - yumusak((t - 5.1) / .65)) * 1.001
+                k.outputs[0].default_value = 1
             ucm[1].outputs[0].default_value = sol
-            guc[0][0].outputs[0].default_value = .7 * nabiz * (1 - yumusak((t - .5) / 1.6) + yumusak((t - 5.45) / .5))
+            guc[0][0].outputs[0].default_value = .7 * nabiz * (1 - yumusak((t - .5) / 1.6) + yumusak((t - 5.3) / .6))
         yol = os.path.join(cikti, ad, f'{i:03d}.png')
         if secili is None and os.path.exists(yol):
             continue

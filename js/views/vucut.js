@@ -1,12 +1,13 @@
 // Vücut: ölçülere göre şekil alan manken, bölgeye dokununca "nasıl ölçülür" kartı, geçmiş ve türetilmiş göstergeler.
 import { olcumYolu, resim } from '../bedenGorsel.js';
+import { rehberYolu } from '../olcumIcerik.js';
 import { simgeKutusu } from '../simgeler.js';
 import { klipYolu as sporGorsel } from '../hareketOynat.js';
 import { store, anahtar, gunEkle } from '../store.js';
 import { BOLGELER, GIYIM_BOLGELERI, TUM_BOLGELER, OLCUM_GENEL, KAYIT } from '../content.js';
 import { sonOlcumler, vucutYagi, yagSinif, belBoy, belKalca, yagDurumu, kayitModu, sonrakiOlcuGunu, OLCU_ARALIK } from '../calc.js';
 import { anlatDugmesi, ikon, esc, ondalik, sayi, iki, isaretli, okuSayi, sayfaAc, bildir, titret, tarihYaz, onayla, tarihAlani, ondalikSabit, veriKutu } from '../ui.js';
-import { bolgeCizgi, miniBolge, grafikYerlestir, monotonYol } from '../charts.js';
+import { bolgeCizgi, grafikYerlestir, monotonYol } from '../charts.js';
 import { ortak } from '../ortak.js';
 import { saglikKarti, saglikAc, saglikSecAc } from '../saglikEkran.js';
 import { fotoKarti, fotoKartiDoldur, fotoTiklama, olcuGunuFotoOner } from '../fotoEkran.js';
@@ -14,7 +15,7 @@ import { antrenmanHaftasi, antrenmanBaslangici, haftaninAntrenmani, haftaPlani }
 import { mankenKur, mankenVeri, yakinYol } from '../manken.js';
 import { sorDugmesi } from '../mebranGiris.js'; // 118/tema: asistana bağlama uygun giriş
 
-// K8 metin diyeti: Ölçülerim listesi kapalı ayrıntı kartı (manken "Tümü" ile aynı değerler); açılınca oturum boyunca açık
+// "Diğer ölçüler" (dört temel dışındaki yedi bölge) açılınca oturum boyunca açık
 let olculerAcik = false;
 
 // Bir bölgenin tüm geçmişi.
@@ -238,33 +239,31 @@ export function render(kok) {
       <div class="mbr-ek">${gunFark == null ? sorDugmesi('Nasıl ölçerim?', { metin: 'Nasıl ölçerim?' }) : sorDugmesi(kayitModu(p) ? 'Nasıl ölçerim?' : 'Ne zaman küçülürüm?', { metin: kayitModu(p) ? 'Nasıl ölçerim?' : 'Ne zaman küçülürüm?' })}</div>
     </section>`;
 
-  // Ölçülerim: bölge adı, son tarih, değer + birim, değişim, küçük çizgi; boşsa "Ölç"
-  // 119/olcum: satırda son değer ve birimi, ilk ölçüden değişim hapı (azalma yeşil, artış nötr) ve eğilim çizgisi
-  // (yöne göre renkli); ölçülmemiş bölge kesik çizgili ve "Ölç" hapıyla
-  const olcuSatir = (r) => {
+  // Ölçülerim (24 Aralık): Beden sekmesindeki kutuların dili. Her ölçü bir kutu: ölçülecek yeri mezurasıyla gösteren model, son değer,
+  // ilk ölçüden değişim ve tarih; ölçülmemişse kutunun kendisi "Ölç" düğmesi. Dört temel ölçü hep açık, kalan yedi "Diğer ölçüler"de.
+  const cins = p.cinsiyet === 'k' ? 'k' : 'e';
+  const sade = (r) => r.ad.replace(/ \(.*\)/, '');
+  const olcuKutu = (r) => {
     const v = son[r.id];
-    const g = bolgeGecmis(r.id);
     const fark = v != null && ilk[r.id] != null ? Math.round((v - ilk[r.id]) * 10) / 10 : 0;
-    const yon = fark < 0 ? 'iyi' : fark > 0 ? 'artti' : 'notr';
-    return `<button class="liste-ogesi olcu-satir${v == null ? ' bos' : ''}" data-bolge="${r.id}">
-      <span class="esnek"><b>${r.ad}</b><span>${v != null ? tarihYaz(tarih[r.id], true) : 'Ölçülmedi'}</span></span>
-      ${g.length >= 2 ? `<span class="os-egri ${yon}">${miniBolge(g.map((x) => x.y), { renk: 'currentColor', genislik: 60, yukseklik: 28 })}</span>` : ''}
-      ${v != null ? `<span class="olcu-deger"><b>${ondalik(v)}<small>cm</small></b>${fark ? `<span class="os-fark ${yon}">${isaretli(fark)}<small>cm</small></span>` : ''}</span>` : '<span class="olc-cip">Ölç</span>'}
+    return `<button type="button" class="olcu-kutu${v == null ? ' bos' : ''}" data-bolge="${r.id}"${v == null ? ` aria-label="${sade(r)}, ölç"` : ''}>
+      <span class="ok-resim" aria-hidden="true"><img src="${rehberYolu(cins, r.id, 'kart', 'webp')}" alt="" width="360" height="360" loading="lazy" decoding="async"></span>
+      <b class="ok-ad">${sade(r)}</b>
+      ${v != null ? `<span class="ok-deger"><b>${ondalik(v)}<small>cm</small></b>${fark ? `<span class="os-fark ${fark < 0 ? 'iyi' : 'artti'}">${isaretli(fark)}<small>cm</small></span>` : ''}</span><span class="ok-gun">${tarihYaz(tarih[r.id], true)}</span>`
+    : `<span class="ok-olc">${ikon('mezura', 'k')} Ölç</span>`}
     </button>`;
   };
-  // Ufuk: kapalı hâlin yüzü veri: ilk ölçüden bu yana değişen bölgeler sütun sütun (en çok incelen dördü; değerler kart açılınca)
-  const degisen = kayitModu(p) ? [] : BOLGELER.map((r) => ({ ad: r.ad.replace(/ \(.*\)/, ''), f: son[r.id] != null && ilk[r.id] != null ? Math.round((son[r.id] - ilk[r.id]) * 10) / 10 : 0 })).filter((x) => x.f).sort((a, b) => a.f - b.f).slice(0, 4);
-  const enCok = Math.max(...degisen.map((x) => Math.abs(x.f)), 1);
-  const kol = 320 / degisen.length, en = Math.min(52, kol - 10), hap = (x) => Math.round(36 + 80 * Math.abs(x.f) / enCok);
-  const degisimSutun = degisen.length >= 2 ? `<svg class="os-sutunlar" viewBox="0 0 320 162" aria-hidden="true"><defs><linearGradient id="os-renk" x1="0" y1="0" x2="0" y2="1"><stop offset="0"/><stop offset="1"/></linearGradient></defs>${degisen.map((x, i) => {
-    const o = (kol * (i + .5)).toFixed(1);
-    return `<g class="${x.f < 0 ? 'iyi' : 'artti'}"><text class="d" x="${o}" y="14">${isaretli(x.f)} cm</text><rect x="${(o - en / 2).toFixed(1)}" y="22" width="${en.toFixed(1)}" height="${hap(x)}" rx="18"/><text x="${o}" y="158">${x.ad}</text></g>`;
-  }).join('')}</svg>` : '';
+  const temel = BOLGELER.filter((r) => TEMEL_BOLGELER.includes(r.id)), diger = BOLGELER.filter((r) => !TEMEL_BOLGELER.includes(r.id));
+  const digerDolu = diger.filter((r) => son[r.id]).length;
   const liste = `
-    <details class="kart olculer-kart ayrinti-kart" data-olculer${olculerAcik ? ' open' : ''}>
-      <summary class="kart-bas">${simgeKutusu('olcu', 32)}<h2>Ölçülerim</h2><span class="sag os-ozet"><span class="os-cubuk" aria-hidden="true"><i style="width:${Math.round((doluSay / BOLGELER.length) * 100)}%"></i></span><span class="ikincil kucuk">${doluSay}/${BOLGELER.length}</span></span>${ikon('sag', 'k ayrinti-ok')}${degisimSutun}</summary>
-      <div class="liste">${BOLGELER.map(olcuSatir).join('')}</div>
-    </details>`;
+    <section class="kart olculer-kart" data-olculer>
+      <div class="kart-bas">${simgeKutusu('olcu', 32)}<h2>Ölçülerim</h2><span class="sag os-ozet"><span class="os-cubuk" aria-hidden="true"><i style="width:${Math.round((doluSay / BOLGELER.length) * 100)}%"></i></span><span class="ikincil kucuk">${doluSay}/${BOLGELER.length}</span></span></div>
+      <div class="olcu-kutular">${temel.map(olcuKutu).join('')}</div>
+      <details class="ok-diger" data-olculer-diger${olculerAcik ? ' open' : ''}>
+        <summary><b>Diğer ölçüler</b><span>${digerDolu ? `${digerDolu}/${diger.length}` : 'Omuz, göğüs, kol, bacak'}</span>${ikon('sag', 'k ayrinti-ok')}</summary>
+        <div class="olcu-kutular">${diger.map(olcuKutu).join('')}</div>
+      </details>
+    </section>`;
 
   // Ö TUR 1 (bulgu 6): tek kart, tek ana gösterge. Bel / boy oranı (yalnız bel ve boy ister, en güvenilir olanı) büyük
   // sayı ve ölçek; yağ oranı (Prompt M: Navy + RFM, hesaptaki tek sayı, C24), yağ ve yağsız kütle, bel / kalça "Ayrıntı"da.
@@ -272,10 +271,15 @@ export function render(kok) {
   const yd = (son.bel || son.karin) ? yagDurumu(p, son) : null;
   const yagTek = yd ? yd.oran : yag;
   const yagKutle = yagTek != null ? (p.kilo * yagTek) / 100 : null;
-  // Veri yokken "—" yerine eksik ölçüye bağlantı (C26)
-  const olcBag = (id, metin) => `<button type="button" class="metin-dugme olc-bag" data-bolge="${id}">${metin}</button>`;
+  // Eksik ölçü "—" ile gösterilmez: kendi düğmesi rehberi o ölçüde açar (C26). Aynı düğme kartta iki kez durmaz.
+  const OLC_AD = { bel: 'Belini ölç', boyun: 'Boynunu ölç', kalca: 'Kalçanı ölç', karin: 'Karnını ölç' };
+  const verilen = new Set();
+  const olcBag = (id, ek = '') => { if (verilen.has(id)) return ''; verilen.add(id); return `<button type="button" class="dugme olc-bag${ek}" data-bolge="${id}">${ikon('mezura', 'k')} ${OLC_AD[id]}</button>`; };
   const belHedef = p.boy / 2;
-  const ayrintiSatir = (ad, alt, deger, ek = '') => `<div class="liste-ogesi"${ek}><span class="esnek"><b>${ad}</b><span>${alt}</span></span>${deger}</div>`;
+  // Renkli bölgeleri olan ince ölçek: iğne bugünkü yer. sinir: bölgelerin bittiği yerler (yüzde)
+  const olcek = (yuzde, sinir) => `<span class="vk-cizgi" aria-hidden="true" style="${sinir.map((x, i) => `--s${i + 1}:${x.toFixed(1)}%`).join(';')}"><i style="left:${Math.max(3, Math.min(97, yuzde)).toFixed(1)}%"></i></span>`;
+  const yagYer = (v) => ((v - 3) / 42) * 100, yagSinir = cins === 'k' ? [21, 32] : [14, 25];
+  const oranHedef = cins === 'k' ? 0.85 : 0.9, oranYer = (v) => ((v - 0.65) / 0.5) * 100;
   // Sıra 0b (H2, güvenlik): hamilelikte ve emzirmede (kayıt modu) vücut kompozisyonu (yağ oranı), bel / boy ve
   // bel / kalça hedefleri gösterilmez; yerine tek satır. Ölçü girişi (Ölçülerim, manken) açık kalır.
   const gosterge = kayitModu(p) ? OLCUT_KAYIT : `
@@ -285,19 +289,18 @@ export function render(kok) {
         <div class="vk-ana" data-bel-boy><span class="buyuk-sayi vk-sayi" data-birimsiz="oran">${iki(bb.v)}</span><span class="birim">bel / boy oranı</span></div>
         ${belBoyOlcegi(bb.v)}
         <p class="vk-cumle" data-bel-hedefi>${son.bel > belHedef ? `Hedef 0,5: belin ${sayi(belHedef)} cm. <b>${ondalik(son.bel - belHedef)} cm kaldı.</b>` : `Hedefin altındasın; belini böyle koru.`}</p>`
-      : `<p class="ikincil">En güvenilir gösterge bel / boy oranı. ${olcBag('bel', 'Belini ölç')}</p>`}
-      <details class="vk-ayrinti">
-        <summary>Ayrıntı ${ikon('sag', 'k ayrinti-ok')}</summary>
-        <div class="liste">
-          ${yd?.rfm != null && yagTek != null
-            // 119/olcum: (?) yerine satırın kendisi hesap ayrıntısını açar (Navy ve RFM)
-            ? `<button type="button" class="liste-ogesi vk-yag" data-yag-ayrinti data-yag-durumu aria-label="Vücut yağı %${ondalik(yagTek)}, nasıl hesaplandı?"><span class="esnek"><b>Vücut yağı</b><span>${yd.ayrisma ? 'İki yöntem ayrıştı; ölçünü kontrol et' : yagSinif(p, yagTek)}</span></span><span class="sag-deger">%${ondalik(yagTek)}</span>${ikon('sag', 'k')}</button>`
-            : ayrintiSatir('Vücut yağı', yagTek != null ? yagSinif(p, yagTek) : `Boyun ve ${p.cinsiyet === 'k' ? 'kalça' : 'karın'} gerekli`,
-              yagTek != null ? `<span class="sag-deger">%${ondalik(yagTek)}</span>` : olcBag(son.boyun ? (p.cinsiyet === 'k' ? 'kalca' : 'karin') : 'boyun', 'Ölç'), ' data-yag-durumu')}
-          ${yagTek != null ? ayrintiSatir('Yağ kütlesi', 'Yağsız kütle ' + ondalikSabit(p.kilo - yagKutle) + ' kg', `<span class="sag-deger">${ondalikSabit(yagKutle)}<span class="birim">kg</span></span>`) : ''}
-          ${ayrintiSatir('Bel / kalça oranı', `${p.cinsiyet === 'k' ? '0,85' : '0,90'} altı hedef`, bk ? `<span class="sag-deger" data-birimsiz="oran">${iki(bk.v)}</span>` : !son.kalca ? olcBag('kalca', 'Kalçanı ölç') : olcBag('bel', 'Belini ölç'))}
-        </div>
-      </details>
+      : `<div class="vk-bos"><span class="ok-resim" aria-hidden="true"><img src="${rehberYolu(cins, 'bel', 'kart', 'webp')}" alt="" width="360" height="360" loading="lazy" decoding="async"></span>
+        <div class="vk-bos-yazi"><b>Önce belini ölçelim</b><p>Belinin boyuna oranı, yağlanmayı tartıdan daha iyi gösterir.</p>${olcBag('bel')}</div></div>`}
+      <div class="vk-kutular">
+        ${yagTek != null
+          ? `<${yd ? 'button type="button" data-yag-ayrinti' : 'div'} class="vk-kutu yag" data-yag-durumu${yd ? ` aria-label="Vücut yağı %${ondalik(yagTek)}, nasıl hesaplandı?"` : ''}><span class="vk-baslik">Vücut yağı${yd ? ikon('sag', 'k') : ''}</span><b class="vk-deger">%${ondalik(yagTek)}</b>${olcek(yagYer(yagTek), yagSinir.map(yagYer))}<span class="vk-alt">${yd?.ayrisma ? 'İki hesap ayrıştı, ölçünü kontrol et' : yagSinif(p, yagTek)}</span></${yd ? 'button' : 'div'}>`
+          : `<div class="vk-kutu yag bos" data-yag-durumu><span class="vk-baslik">Vücut yağı</span><span class="vk-alt">Boyun ve ${cins === 'k' ? 'kalça' : 'karın'} ölçün gerekiyor.</span>${olcBag(son.boyun ? (cins === 'k' ? 'kalca' : 'karin') : 'boyun')}</div>`}
+        ${bk
+          ? `<div class="vk-kutu oran"><span class="vk-baslik">Bel / kalça oranı</span><b class="vk-deger" data-birimsiz="oran">${iki(bk.v)}</b>${olcek(oranYer(bk.v), [oranYer(oranHedef), oranYer(oranHedef + 0.1)])}<span class="vk-alt">Hedef ${iki(oranHedef)} altı</span></div>`
+          : `<div class="vk-kutu oran bos"><span class="vk-baslik">Bel / kalça oranı</span><span class="vk-alt">${son.kalca ? 'Belini ölçünce burada görünür.' : 'Yağın karında mı, kalçada mı toplandığını gösterir.'}</span>${son.kalca ? '' : olcBag('kalca')}</div>`}
+        ${yagTek != null ? `<div class="vk-kutu kutle"><span class="vk-baslik">Kilonun dağılımı</span><span class="vk-pay" aria-hidden="true"><i style="width:${Math.max(8, Math.min(92, yagTek)).toFixed(1)}%"></i></span>
+          <span class="vk-pay-yazi"><span><b>${ondalikSabit(yagKutle)}<small>kg</small></b>Yağ</span><span><b>${ondalikSabit(p.kilo - yagKutle)}<small>kg</small></b>Kas, kemik ve su</span></span></div>` : ''}
+      </div>
     </section>`;
 
   // Ö TUR 1 (bulgu 1): üç bölüm. Ölçüler ilk ekran; Beden mağaza bedenleri; Sağlık nabız, tansiyon, uyku, adım, kan
@@ -313,7 +316,7 @@ export function render(kok) {
   const ub = typeof document !== 'undefined' && document.querySelector?.('.ust-bar');
   if (ub && kok.style?.setProperty) kok.style.setProperty('--sekme-ust', `${ub.offsetHeight}px`);
 
-  kok.querySelector('[data-olculer]')?.addEventListener('toggle', (e) => { olculerAcik = e.target.open; });
+  kok.querySelector('[data-olculer-diger]')?.addEventListener('toggle', (e) => { olculerAcik = e.target.open; });
   if (sec === 'olculer') {
     fotoKartiDoldur(kok);
     mankenKur(kok.querySelector('[data-manken3d]'), {
