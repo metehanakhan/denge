@@ -1,3 +1,1 @@
-# GitHub'daki "Denetim" iş akışının çekim adımı bu komutları sırayla koşar (satır başına bir komut)
-node tools/1204-gezinti.mjs
-node tools/hamile-tarama.mjs --hepsi
+node tools/turkiye-kurgu-cekim.mjs --sec=gol-van,gol-isparta,gol-marmara,yol-ilk,varis --tema=acik
