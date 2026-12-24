@@ -27,7 +27,7 @@ def duzle(P,E,w,tur,l=.6):
 def malzeme(ad,renk,panel,biye,bant,etek,puruz=.78):
     m=G.kumas(ad,renk,'orme'); N,L=m.node_tree.nodes,m.node_tree.links
     bs=next(n for n in N if n.type=='BSDF_PRINCIPLED'); out=next(n for n in N if n.type=='OUTPUT_MATERIAL')
-    bs.inputs['Roughness'].default_value=puruz; bs.inputs['Specular IOR Level'].default_value=.25; bs.inputs['Sheen Weight'].default_value=.25
+    bs.inputs['Roughness'].default_value=puruz; bs.inputs['Specular IOR Level'].default_value=.25  # kadife parlaması yok: yandan bakışta kasık kıvrımını griye boyuyordu
     def at(a): n=N.new('ShaderNodeAttribute'); n.attribute_name=a; return n.outputs['Fac']
     def ara(s,a,b):  # s>a..b arası yumuşak 0→1
         n=N.new('ShaderNodeMapRange'); n.interpolation_type='SMOOTHSTEP'; n.inputs['From Min'].default_value=a; n.inputs['From Max'].default_value=b; L.new(s,n.inputs['Value']); return n.outputs['Result']
