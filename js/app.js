@@ -313,7 +313,8 @@ if (yerel()) import('./widgetKopru.js').then((m) => m.widgetBaslat()).catch(() =
 // Y1 veri koruma: localStorage boş ya da bozuksa IndexedDB aynasından geri getir; kalıcı depolama iste;
 // APK'da haftalık otomatik dosya yedeği (açılıştan biraz sonra, ilk çizimi yavaşlatmasın)
 aynadanKurtar().then((g) => { if (g) bildir('Verilerin yedekten geri getirildi'); }).catch(() => {});
-try { navigator.storage?.persist?.().catch(() => {}); } catch { /* desteklenmiyor */ }
+// Chrome ve Safari sessizce karar verir; Firefox pencere açar: orada yalnız Ayarlar > İzinler'den istenir
+if (!/Firefox\//.test(navigator.userAgent)) try { navigator.storage?.persist?.().catch(() => {}); } catch { /* desteklenmiyor */ }
 setTimeout(() => import('./otoYedek.js').then((m) => m.otoYedek()).catch(() => {}), 4000);
 // İlk çizimden sonra, tarayıcı boşta kalınca diğer ekranları önceden getir (sekme geçişi anında olsun).
 const bostaIken = window.requestIdleCallback || ((f) => setTimeout(f, 1500));
@@ -324,7 +325,10 @@ bostaIken(() => paketliYukle().catch(() => {}), { timeout: 8000 });
 // iPhone'da web sürümü: ana ekrana ekleme anlatımı (yalnız orada iner)
 if (iphoneWeb()) import('./iphone.js').then((m) => m.iphoneBaslat()).catch(() => {});
 
-// Çevrimdışı çalışma ve kalıcı depolama.
+// Web'de hatırlatmalar ve simgedeki sayı (Android uygulamasında bildirim eklentisi var)
+if (!yerel()) bostaIken(() => import('./webBildirim.js').then((m) => m.webBildirimBaslat()).catch(() => {}), { timeout: 6000 });
+
+// Çevrimdışı çalışma.
 const yerelTest = ['localhost', '127.0.0.1'].includes(location.hostname);
 if (yerelTest) navigator.serviceWorker?.getRegistrations().then((r) => r.forEach((x) => x.unregister()));
 if ('serviceWorker' in navigator && location.protocol !== 'file:' && !yerelTest) {
@@ -346,4 +350,3 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:' && !yerelTest)
     }).catch(() => {});
   });
 }
-navigator.storage?.persist?.().catch(() => {});

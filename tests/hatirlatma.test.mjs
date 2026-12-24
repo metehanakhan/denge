@@ -15,7 +15,7 @@ globalThis.document = { querySelector: () => null, querySelectorAll: () => [], a
 const B = await import('../js/bildirim.js');
 const oku = (f) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
-test('Y-15: açıklama tek satır, en çok 40 karakter; satır başına saat ve anahtar; APK notu tek satır ve yalnız tarayıcıda', () => {
+test('Y-15: açıklama tek satır, en çok 40 karakter; satır başına saat ve anahtar; tarayıcı notu tek satır', () => {
   for (const h of B.HATIRLATMALAR) {
     assert.ok(h.acik.length <= 40, `${h.id}: ${h.acik.length} karakter`);
     assert.ok(!/[\n–—]/.test(h.acik), h.id);
@@ -23,8 +23,8 @@ test('Y-15: açıklama tek satır, en çok 40 karakter; satır başına saat ve 
   }
   const d = oku('js/views/daha.js');
   assert.match(d, /type="checkbox" role="switch" data-h="\$\{h\.id\}"/);
-  const not = d.match(/\$\{!destek \? '<p class="[^"]+">([^<]+)<\/p>' : ''\}/);
-  assert.ok(not && not[1].length <= 45, 'APK notu tek satır');
+  const not = d.match(/\$\{web \|\| !destek \? '<p class="[^"]+">([^<]+)<\/p>' : ''\}/);
+  assert.ok(not && not[1].length <= 45, 'tarayıcı notu tek satır');
   assert.ok(!d.includes('Bildirimler APK sürümünde</b>'), 'uyarı kutusu kalktı');
 });
 

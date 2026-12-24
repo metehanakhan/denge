@@ -2,7 +2,7 @@
 // (js/app.js, js/views/kurulum.js); Android uygulaması ve masaüstü bu dosyayı hiç indirmez.
 // iPhone'da Safari ile ana ekrandaki uygulamanın kayıtları AYRIDIR (WebKit 181849): anlatım bu yüzden kurulumdan önce çıkar,
 // Safari'de kaydı olan da panoyla taşır. Panoya yalnız kullanıcı dokununca yazılır ve oradan okunur.
-import { store, anahtar, gunFarki } from './store.js';
+import { store, anahtar } from './store.js';
 import { sayfaAc, bildir, simgeYolu, acikKatmanVar } from './ui.js';
 
 const UA = navigator.userAgent;
@@ -102,12 +102,10 @@ export async function kayitGetirAc(dosyaSec) {
 }
 
 // ---------- Ne zaman çıkar ----------
-// En çok üç kez: ilk açılışta; 3 gün sonra (kayıt varsa); ondan 14 gün sonra. Kurulu uygulamada hiç çıkmaz.
+// Kendiliğinden yalnız bir kez (24 Aralık, kullanıcı: "tekrar tekrar düşmesin önüne"). Sonra Araçlar > Ana ekrana ekle'de durur.
+// Kurulu uygulamada hiç çıkmaz.
 const ANAHTAR = 'kiloa.iphone';
-export function sirasiMi(d, bugun, kayitli) {
-  if (!d?.n) return true;
-  return d.n < 3 && kayitli && gunFarki(d.son, bugun) >= (d.n === 1 ? 3 : 14);
-}
+export const sirasiMi = (d) => !d?.n;
 export function iphoneBaslat() {
   document.documentElement.classList.add('iphone');
   stilYukle();
@@ -116,7 +114,7 @@ export function iphoneBaslat() {
   document.addEventListener('click', (e) => { const ac = EKRAN[e.target.closest('[data-e]')?.dataset.e]; if (ac) { e.stopPropagation(); e.preventDefault(); ac(); } }, true);
   if (kurulu()) { document.documentElement.classList.add('iphone-kurulu'); return; }
   const oku = () => { try { return JSON.parse(localStorage.getItem(ANAHTAR)); } catch { return null; } };
-  if (!sirasiMi(oku(), anahtar(), kayitVar())) return;
+  if (!sirasiMi(oku())) return;
   setTimeout(() => {
     if (acikKatmanVar() || document.hidden || (!kayitVar() && !document.querySelector('.k-hosgeldin'))) return; // araya girmez; sonraki açılışta
     try { localStorage.setItem(ANAHTAR, JSON.stringify({ n: (oku()?.n || 0) + 1, son: anahtar() })); } catch { return; }

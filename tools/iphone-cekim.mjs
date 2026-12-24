@@ -31,6 +31,7 @@ await Promise.all([['koyu', 393, 852], ['acik', 393, 852], ['koyu', 375, 667], [
   await ac('2-kayit-getir', `const m = await import('/js/iphone.js'); m.kayitGetirAc(() => {});`);
   for (const k of ['eski', 'chrome', 'ic']) { if (G !== 393) break; await ua(k); await temizle(false); await ac(`3-ekle-${k}`, EKLE()); }
   await ua('yeni'); await temizle(true); await ac('4-ekle-kayitli', EKLE('{ kendiliginden: true }'));
+  await ac('5-takvim-kurulu', `Object.defineProperty(navigator, 'standalone', { value: true, configurable: true }); window.Notification = class { static permission = 'granted'; static requestPermission() { return Promise.resolve('granted'); } }; navigator.setAppBadge ??= async () => {}; navigator.clearAppBadge ??= async () => {}; const { store } = await import('/js/store.js'); store.sessiz((s) => { s.simgeSayi = true; }); const m = await import('/js/takvimHatirlat.js'); m.takvimHatirlatAc();`, 900);
   await ac('5-takvim', `const m = await import('/js/takvimHatirlat.js'); m.takvimHatirlatAc();`, 900);
   await ac('6-saglik', `const m = await import('/js/iphoneSaglik.js'); m.appleSaglikAc();`, 900);
   await ac('7-saglik-gelen', `const m = await import('/js/iphoneSaglik.js'); m.appleSaglikAc({ metin: m.ornekMetin() });`, 900);

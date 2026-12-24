@@ -245,7 +245,7 @@ test('not satırı: "İnternet gerekebilir" bir kez; izin kapalıyken ayar düğ
     await ses.sesleYaz(dugmeYap(), girdi, () => {}, o);
     assert.equal(eklenen.length, 1, 'aynı satır yeniden kullanılır (kart başına tek ikincil satır)');
     assert.equal(eklenen[0].textContent, 'Mikrofon izni kapalı. ');
-    assert.equal(eklenen[0].cocuk[0].textContent, 'Uygulama ayarlarını aç');
+    assert.equal(eklenen[0].cocuk[0].textContent, ses.AYAR_DUGMESI);
     assert.equal(eklenen[0].cocuk[0].className, 'metin-dugme');
     assert.ok(('Mikrofon izni kapalı. ' + 'Uygulama ayarlarını aç').length <= 60);
   } finally { globalThis.document = eskiDoc; }

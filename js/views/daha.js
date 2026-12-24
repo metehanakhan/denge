@@ -19,7 +19,7 @@ import { OGUN_DAGILIM, ogunDagilimi, proteinKademesi, hedefKiloAlt, YETISKIN_YAS
 import { hizKartVerisi, hizKartlari, hizSecildi } from '../hizKart.js';
 import { planVar, gunlukIlerleme, yogunDurumu, yogunKapat } from '../plan.js'; // 119/plan: Araçlar > Planım (eski 30 günlük rutin Planım'ın içinden)
 
-import { HATIRLATMALAR, OGRENME, ayarlar as hatirlatmaAyarlari, etkinAyarlar, ogrenilenSaatler, elleMi, saatKaydi, ogrenmeyeDon, izinDurumu, izinIste, kesinAlarmAyari, planla, bildirimDestegi } from '../bildirim.js';
+import { HATIRLATMALAR, OGRENME, ayarlar as hatirlatmaAyarlari, etkinAyarlar, ogrenilenSaatler, elleMi, saatKaydi, ogrenmeyeDon, planla, bildirimDestegi, webBildirimVar, bildirimAcildi } from '../bildirim.js';
 import { hcDestek, hcBagli } from '../saglikbag.js';
 import { SURUM, DEPO, depoAyarli, yerel, eklenti, platform, iphoneWeb, sonSurum, surumKarsilastir } from '../surum.js';
 export { SURUM };
@@ -177,7 +177,7 @@ export function render(kok) {
         ${satir('profil', 'profil', 'Profil ve hedefler', AKTIVITE.find((a) => a.v === p.aktivite)?.ad || '')}
         ${satir('program', 'baslangic', 'Başlangıç programı', programOzet(s))}`)}
       ${grup('Hatırlatmalar', `
-        ${satir('ortak', 'ortak', 'Hesap verme ortağı', s.profil.ortak?.acik ? `Haftalık özet${s.profil.ortak.ad ? ': ' + esc(s.profil.ortak.ad) : ''}` : '', s.profil.ortak?.acik ? 'Açık' : 'Kapalı')}`, '', karo('hatirlatma', 'zil', 'Hatırlatmalar', bildirimDestegi() ? `${acikHatirlatma}<small>/ ${HATIRLATMALAR.length} açık</small>` : iphoneWeb() ? 'Takvim’inden gelir' : 'Android uygulamasında', '', gunCizgisi(hatirlatmaAyarlari()), 'ay-genis ay-hat'))}
+        ${satir('ortak', 'ortak', 'Hesap verme ortağı', s.profil.ortak?.acik ? `Haftalık özet${s.profil.ortak.ad ? ': ' + esc(s.profil.ortak.ad) : ''}` : '', s.profil.ortak?.acik ? 'Açık' : 'Kapalı')}`, '', karo('hatirlatma', 'zil', 'Hatırlatmalar', bildirimDestegi() ? `${acikHatirlatma}<small>/ ${HATIRLATMALAR.length} açık</small>` : iphoneWeb() ? 'Takvim’inden gelir' : 'Kiloa açıkken', '', gunCizgisi(hatirlatmaAyarlari()), 'ay-genis ay-hat'))}
       <section class="ds-grup" data-ds-grup="gorunum"><p class="ds-baslik">Görünüm</p><div class="kart ds-kart"><div class="liste">
         <div class="ds-satir ay-temalar" role="radiogroup" aria-label="Tema"><span class="gizli-metin">Tema</span>${TEMALAR.map((x) => `<button type="button" role="radio" aria-checked="${x.id === tema}" data-tema-sec="${x.id}"><span class="ay-tel ${x.id}" aria-hidden="true"><i></i><i></i><i></i></span>${x.ad}</button>`).join('')}</div>
         <button class="liste-ogesi ds-satir" data-e="gorunum"><img class="ay-simge" src="${simgeYolu(p.simge, 'android-yuvarlak.png')}" alt="" width="36" height="36"><span class="esnek"><b>Uygulama simgesi</b></span><span class="ds-deger">${SIMGELER.find((x) => x.id === simgeId(p.simge)).ad}</span>${ikon('sag', 'k')}</button>
@@ -188,7 +188,7 @@ export function render(kok) {
       ${kayitModu(p) ? ORUC_KAYIT : ramazanMi() ? '' : orucKart(s)}
       ${grup('Veri ve yedek', `
         ${satir('geri', 'geri', 'Yedekten geri yükle', window.Capacitor?.isNativePlatform?.() ? 'Belgeler/Kiloa ya da eski Belgeler/Denge' : '')}
-        <button class="liste-ogesi ds-satir" data-e="kalici">${simgeKutusu('depo', 36)}<span class="esnek"><b>Kalıcı depolama</b><span data-kalici>Kontrol ediliyor…</span></span></button>
+        ${satir('izinler', 'gizlilik', 'İzinler', '')}
         ${satir('rapor', 'rapor', 'Doktor raporu', 'PDF')}
         ${satir('csv', 'tablo', 'Dışa aktar (CSV)', '')}`, '', (() => {
           // Y1: en yeni yedek ve durum; 14 günden eskiyse amber, dokununca yedekler
@@ -242,7 +242,7 @@ export function render(kok) {
       }
       else if (x === 'geri') kok.querySelector('[data-dosya]').click();
       else if (x === 'yukle') yukle();
-      else if (x === 'kalici') kaliciIste(kok);
+      else if (x === 'izinler') import('../izinEkran.js').then((m) => m.izinlerAc());
       else if (x === 'hakkinda') hakkindaAc();
       else if (x === 'sorun') import('../sorunBildir.js').then((m) => m.sorunBildir());
       else if (x === 'yardim') yardimAc();
@@ -312,7 +312,6 @@ export function render(kok) {
     e.target.value = '';
   };
 
-  kaliciDurum(kok);
   if (s.oruc.baslangic) orucZaman = setInterval(() => {
     const k = document.querySelector('[data-oruc-kart]');
     if (!k || location.hash.indexOf('#/daha') !== 0) { clearInterval(orucZaman); return; }
@@ -666,23 +665,6 @@ function yemeklerimAc() {
   });
 }
 
-// Tarayıcı, yer darlığında "kalıcı" işaretli olmayan site verilerini silebilir.
-async function kaliciDurum(kok) {
-  const el = kok.querySelector('[data-kalici]');
-  if (!el) return;
-  let v = null;
-  try { v = await navigator.storage?.persisted?.(); } catch {}
-  el.textContent = v == null ? 'Bilinmiyor; düzenli yedek al'
-    : v ? 'Açık'
-    : 'Kapalı; izin için dokun';
-}
-async function kaliciIste(kok) {
-  let v = false;
-  try { v = await navigator.storage?.persist?.(); } catch {}
-  bildir(v ? 'Kalıcı depolama açıldı' : 'Tarayıcı izin vermedi; uygulamayı ana ekrana ekle ve düzenli yedek al');
-  kaliciDurum(kok);
-}
-
 async function yukle() {
   if (yuklemeIstegi) {
     yuklemeIstegi.prompt();
@@ -787,8 +769,10 @@ async function guncellemeDenetle() {
 const HT_SIMGE = { tarti: 'kilo', ogle: 'ogun', aksam: 'oruc', haftalik: 'haftalik', olcu: 'olcu', su: 'su' };
 export async function hatirlatmaAc() {
   if (iphoneWeb()) { (await import('../takvimHatirlat.js')).takvimHatirlatAc(); return; } // iPhone'da Takvim'le; Mebran'dan açılınca da
-  const destek = bildirimDestegi();
-  const d = destek ? await izinDurumu() : { destek: false };
+  const web = webBildirimVar(), destek = bildirimDestegi() || web;
+  const I = await import('../izin.js');
+  await I.stil();
+  let izin = destek ? await I.izinDurumu('bildirim') : 'yok';
   const ay = hatirlatmaAyarlari();
   // Akıllı hatırlatma: yalnız öğle ve akşam öğrenir. kayit: saklanacak ayar; gosterilen: ekranda yazan saat (öğrenilmiş olabilir)
   const ogrenen = Object.keys(OGRENME.aralik), ogrenilen = ogrenilenSaatler();
@@ -798,10 +782,8 @@ export async function hatirlatmaAc() {
     sinif: 'tam-boy as as-hatirlatma',
     icerik: `
       <div class="ht-gun" data-ht-gun aria-hidden="true"></div>
-      ${!destek ? '<p class="ikincil kucuk ht-apk">Bildirimler Android uygulamasında gelir.</p>' : ''}
-      ${destek && d.izin !== 'granted' ? kocKarti({ seviye: 'bilgi', simge: 'hatirlatma', ust: 'Bildirim', baslik: 'Bildirim izni kapalı', kompakt: true, metin: 'Kaydettiğinde Android izin isteyecek.', eylemler: [{ ad: 'Nasıl açılır?', attr: 'data-hikaye="rehber-bildirim"' }] }) : ''}
-      ${destek ? `<p class="ikincil kucuk">Bildirimler geç geliyorsa: <button class="hikaye-bag" data-hikaye="rehber-pil">pil tasarrufu ayarı</button></p>` : ''}
-      ${destek && d.kesin === 'denied' ? kocKarti({ seviye: 'bilgi', simge: 'saat', ust: 'Bildirim', baslik: 'Tam zamanlı alarmlar kapalı', kompakt: true, metin: 'Hatırlatmalar birkaç dakika gecikebilir.', eylemler: [{ ad: 'Ayarı aç', attr: 'data-kesin' }] }) : ''}
+      ${web || !destek ? '<p class="ikincil kucuk ht-apk">Kiloa bu tarayıcıda açıkken gelir.</p>' : ''}
+      <div data-ht-izin></div>
       <div class="ht-liste">${HATIRLATMALAR.map((h) => `
         <div class="hatirlatma-satir ht-satir" data-ht="${h.id}">
           ${simgeKutusu(HT_SIMGE[h.id], 40)}<b>${h.ad}</b>
@@ -815,6 +797,7 @@ export async function hatirlatmaAc() {
           <label class="anahtar-dugme"><input type="checkbox" role="switch" data-ht-akilli ${store.get().hatirlatmaAkilli === true ? 'checked' : ''} aria-label="Kayıtlarımdan öğren"><span></span></label>
           <p class="ht-alt">Öğle ve akşam, yazdığın saate göre</p>
         </div></div>
+      ${destek && !web ? '<button type="button" class="metin-dugme" data-ht-gec>Geç mi geliyor?</button>' : ''}
       <div class="yapiskan-alt"><button class="dugme tam" data-kaydet>Kaydet</button></div>`,
   });
   const akilliMi = () => sayfa.querySelector('[data-ht-akilli]').checked;
@@ -842,6 +825,9 @@ export async function hatirlatmaAc() {
       ${HATIRLATMALAR.filter((h) => h.id !== 'su' && acik(h.id)).map((h) => { const [x, y] = nokta(dk(sayfa.querySelector(`[data-saat="${h.id}"]`), ay[h.id].saat)); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="${CIZIMLER[HT_SIMGE[h.id]].r2}"/>`; }).join('')}
       ${[6, 12, 18, 24].map((h) => `<text x="${nokta(h)[0].toFixed(1)}" y="132" text-anchor="${h === 24 ? 'end' : 'middle'}">${String(h).padStart(2, '0')}:00</text>`).join('')}</svg>`;
   };
+  // İzin kapalıysa tek satır; açmak kişinin dokunuşuyla. Sistem artık sormuyorsa İzinler ekranı ayara götürür.
+  const izinCiz = () => { sayfa.querySelector('[data-ht-izin]').innerHTML = destek && izin !== 'acik' && izin !== 'yok' && (izin === 'ayar' || I.cevap('bildirim') === 'hayir') ? `<div class="iz-serit">${simgeKutusu('zil', 36)}<span>Bildirim kapalı</span><button type="button" class="dugme kucuk-d ikincil-d" data-ht-ac>Aç</button></div>` : ''; };
+  izinCiz();
   saatTazele();
   gunCiz();
   sayfa.addEventListener('change', (e) => {
@@ -850,7 +836,15 @@ export async function hatirlatmaAc() {
     gunCiz();
   });
   sayfa.addEventListener('click', async (e) => {
-    if (e.target.closest('[data-kesin]')) { await kesinAlarmAyari(); return; }
+    if (e.target.closest('[data-ht-gec]')) { kapat(); setTimeout(() => import('../izinEkran.js').then((m) => m.izinlerAc()), 260); return; }
+    if (e.target.closest('[data-ht-ac]')) {
+      if (izin === 'ayar') { if (web) bildir(I.tarayiciYolu('bildirim')); else import('../yonlendir.js').then((m) => m.yonlendir('bildirim')); return; }
+      const v = await I.izinIste('bildirim');
+      izin = v ? 'acik' : await I.izinDurumu('bildirim');
+      if (v) bildirimAcildi();
+      izinCiz();
+      return;
+    }
     const o = e.target.closest('[data-ogren]')?.dataset.ogren;
     if (o) { kayit[o] = ogrenmeyeDon(o, kayit[o]); const g = sayfa.querySelector(`[data-saat="${o}"]`); g.value = gosterilen[o]; saatIsaretle(g, false); saatTazele(); gunCiz(); return; }
     if (!e.target.closest('[data-kaydet]')) return;
@@ -865,14 +859,14 @@ export async function hatirlatmaAc() {
           : { acik, saat: saatOku(sayfa.querySelector(`[data-saat="${x.id}"]`), ay[x.id].saat) };
     }
     const akilli = akilliMi();
+    // İlk kez kaydedende telefonun penceresi bir kez açılır (dokunuşun içinde); hayır diyene Kaydet bir daha sormaz
+    const soz = destek && izin === 'sor' && I.cevap('bildirim') !== 'hayir' && Object.values(yeni).some((x) => x.acik) ? I.izinIste('bildirim') : null;
     store.guncelle((s) => { s.hatirlatma = yeni; s.hatirlatmaAkilli = akilli; });
     kapat();
-    if (destek) {
-      const izin = (await izinDurumu()).izin === 'granted' || await izinIste();
-      if (!izin) { bildir('Bildirim izni verilmedi'); import('../hikaye.js').then((m) => m.hikayeAcId('rehber-bildirim', { baslangic: 1 })); return; }
-      await planla();
-      bildir('Hatırlatmalar kuruldu');
-    } else bildir('Kaydedildi; Android uygulamasında çalışacak');
+    if (!destek) { bildir('Kaydedildi'); return; }
+    if (izin !== 'acik' && !(await soz)) { bildir('Kaydedildi. Bildirim kapalı.'); return; }
+    if (web) bildirimAcildi(); else await planla();
+    bildir('Hatırlatmalar kuruldu');
   });
 }
 

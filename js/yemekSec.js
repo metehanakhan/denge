@@ -1066,7 +1066,7 @@ export function barkodAc({ tarih, ogun, elleAra = null }) {
     baslik: 'Barkod tara',
     sinif: 'bk-sayfa as as-magaza',
     icerik: `
-      <div class="bk-vizor${destek ? ' canli' : ''}" data-vizor>
+      <div class="bk-vizor" data-vizor>
         ${destek ? '<video playsinline muted></video>' : ''}
         <span class="bk-kose" aria-hidden="true"></span><span class="bk-isik" aria-hidden="true"></span>
         ${destek ? '' : `<div class="bk-vizor-ic">${aracSimgesi('barkodTara', 56)}${yerelTarayici ? '<button class="dugme" data-yerel-tara>Kamerayı aç</button>' : '<p>Bu tarayıcıda kamera açılamıyor. Numarayı aşağıya yazabilirsin.</p>'}</div>`}
@@ -1126,11 +1126,39 @@ export function barkodAc({ tarih, ogun, elleAra = null }) {
   sayfa.querySelector('[data-kod]').addEventListener('keydown', (e) => { if (e.key === 'Enter') bul(e.target.value); });
 
   if (destek) {
-    (async () => {
+    // Kamera izni (js/izin.js): ilk kez nedeni vizörde yazar ve dokununca istenir; daha önce verildiyse doğrudan açılır;
+    // verilmediyse pencere açılmaz, fotoğraf ve elle numara yolu ile "Kamerayı aç" durur.
+    const vizor = sayfa.querySelector('[data-vizor]');
+    const kapali = async (yeniden) => {
+      vizor.classList.remove('canli');
+      const I = await import('./izin.js'), ayar = await I.izinDurumu('kamera') === 'ayar';
+      vizor.querySelector('.bk-vizor-ic')?.remove();
+      vizor.insertAdjacentHTML('beforeend', `<div class="bk-vizor-ic"><b>${yeniden ? 'Kameraya erişilemedi' : 'Kamera kapalı'}</b><p>Barkodun fotoğrafını çek ya da numarayı elle yaz.</p><button type="button" class="dugme" data-bk-foto>Fotoğraf çek</button>${ayar || yeniden ? '<button type="button" class="metin-dugme" data-bk-nasil>İzin nasıl açılır?</button>' : '<button type="button" class="metin-dugme" data-bk-ac>Kamerayı aç</button>'}<input type="file" accept="image/*" capture="environment" data-bk-dosya hidden></div>`);
+      vizor.querySelector('[data-bk-foto]').onclick = () => vizor.querySelector('[data-bk-dosya]').click();
+      vizor.querySelector('[data-bk-nasil]')?.addEventListener('click', () => bildir(I.tarayiciYolu('kamera')));
+      vizor.querySelector('[data-bk-ac]')?.addEventListener('click', () => kameraBaslat());
+      vizor.querySelector('[data-bk-dosya]').onchange = async (e) => {
+        const f = e.target.files[0];
+        e.target.value = '';
+        if (!f) return;
+        const url = URL.createObjectURL(f), resim = new Image();
+        resim.src = url;
+        const [kod] = await resim.decode().then(async () => new (await import('./barkodOku.js')).BarkodOkuyucu().detect(resim)).catch(() => []);
+        URL.revokeObjectURL(url);
+        if (!kod) { bildir('Barkod okunamadı, daha yakından çek'); return; }
+        sayfa.querySelector('[data-kod]').value = kod.rawValue;
+        bul(kod.rawValue);
+      };
+    };
+    async function kameraBaslat() {
       try {
-        const video = sayfa.querySelector('video');
         akis = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+        import('./izin.js').then((I) => I.cevapYaz('kamera', true)).catch(() => {});
         if (!calisiyor) { akis.getTracks().forEach((t) => t.stop()); return; }
+        durum.innerHTML = '';
+        vizor.querySelector('.bk-vizor-ic')?.remove();
+        vizor.classList.add('canli');
+        const video = sayfa.querySelector('video');
         video.srcObject = akis;
         await video.play();
         const dedektor = await barkodOkuyucu();
@@ -1150,24 +1178,20 @@ export function barkodAc({ tarih, ogun, elleAra = null }) {
           setTimeout(dongu, 220);
         };
         dongu();
-      } catch {
-        sayfa.querySelector('[data-vizor]')?.classList.remove('canli');
-        durum.innerHTML = kocKarti({ seviye: 'bilgi', simge: 'telefon', ust: 'Barkod', baslik: 'Kameraya erişilemedi', kompakt: true, metin: 'Barkodun fotoğrafını çek ya da numarayı elle yaz.', eylemler: [{ ad: 'Fotoğraf çek', attr: 'data-bk-foto' }, { ad: 'İzin nasıl açılır?', attr: 'data-hikaye="rehber-kamera"' }] }) + '<input type="file" accept="image/*" capture="environment" data-bk-dosya hidden>';
-        durum.querySelector('[data-bk-foto]').onclick = () => durum.querySelector('[data-bk-dosya]').click();
-        durum.querySelector('[data-bk-dosya]').onchange = async (e) => {
-          const f = e.target.files[0];
-          e.target.value = '';
-          if (!f) return;
-          const url = URL.createObjectURL(f), resim = new Image();
-          resim.src = url;
-          const [kod] = await resim.decode().then(async () => new (await import('./barkodOku.js')).BarkodOkuyucu().detect(resim)).catch(() => []);
-          URL.revokeObjectURL(url);
-          if (!kod) { bildir('Barkod okunamadı, daha yakından çek'); return; }
-          sayfa.querySelector('[data-kod]').value = kod.rawValue;
-          bul(kod.rawValue);
-        };
+      } catch (e) {
+        if (e?.name === 'NotAllowedError') await import('./izin.js').then((I) => I.cevapYaz('kamera', false)).catch(() => {});
+        if (sayfa.isConnected) kapali(true);
       }
-    })();
+    }
+    import('./izin.js').then(async (I) => {
+      const c = I.cevap('kamera'), d = await I.izinDurumu('kamera');
+      if (!sayfa.isConnected) return;
+      if (d === 'acik' || (c === 'evet' && d !== 'ayar')) { kameraBaslat(); return; }
+      if (c === 'hayir' || d === 'ayar') { kapali(false); return; }
+      vizor.classList.remove('canli');
+      vizor.insertAdjacentHTML('beforeend', `<div class="bk-vizor-ic">${aracSimgesi('barkodTara', 56)}<p>Barkodu okumak için kamerayı kullanır. Görüntü kaydedilmez.</p><button type="button" class="dugme" data-bk-ilk>Kamerayı aç</button></div>`);
+      vizor.querySelector('[data-bk-ilk]').onclick = () => kameraBaslat();
+    }).catch(() => kameraBaslat());
   }
 }
 

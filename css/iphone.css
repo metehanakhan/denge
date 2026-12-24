@@ -45,3 +45,6 @@
 .iphone-kurulu a, .iphone-kurulu img { -webkit-touch-callout: none; }
 .ip-kur { padding: 14px 18px 16px; border-radius: var(--r-3); background: rgb(var(--k-metin) / .07); } :root[data-tema="acik"] .ip-kur { background: #FFFFFF; box-shadow: 0 2px 12px rgb(20 40 30 / .09); }
 .ip-kur h3 { margin: 0 0 6px; font-size: 1.125rem; font-weight: 680; } .ip-kur ol { margin: 0; padding-left: 20px; display: grid; gap: 8px; line-height: 1.45; } .ip-kur code { font-size: .8125rem; overflow-wrap: anywhere; user-select: all; }
+.ip-sayi { display: flex; align-items: center; gap: 14px; padding: 12px 16px; min-height: 72px; border-radius: var(--r-3); background: var(--kart-zemin); border: var(--kart-cerceve); box-shadow: var(--kart-golge); }
+.ip-sayi > span:nth-child(2) { flex: 1; min-width: 0; display: grid; gap: 1px; } .ip-sayi b { font-weight: 640; color: var(--metin-guclu); } .ip-sayi small { font-size: .875rem; line-height: 1.3; color: var(--metin-2); }
+.ip-rozetli { position: relative; flex: none; line-height: 0; } .ip-rozetli i { position: absolute; right: -6px; top: -6px; min-width: 20px; height: 20px; border-radius: 10px; background: #E5342B; color: #fff; font: 700 12px/20px Onest, sans-serif; text-align: center; }

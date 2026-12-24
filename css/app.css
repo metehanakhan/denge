@@ -4850,7 +4850,7 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .bk-vizor:not(.canli) .bk-isik { opacity: .55; }
 .bk-vizor-ic { position: relative; z-index: 1; display: grid; justify-items: center; gap: 10px; max-width: 74%; text-align: center; }
 .bk-vizor-ic .arac-simge { color: #F3F5FA; opacity: .9; }
-.bk-vizor-ic p { font-size: .8125rem; line-height: 1.4; color: rgb(233 236 244 / .78); }
+.bk-vizor-ic b { font-size: 1.125rem; font-weight: 680; color: #F3F5FA; } .bk-vizor-ic p { font-size: .875rem; line-height: 1.4; color: rgb(233 236 244 / .82); } .bk-vizor-ic .dugme { background: #F3F5FA; color: #141A2C; } .bk-vizor-ic .metin-dugme { min-height: 44px; margin-top: -4px; color: #FFB39E; }
 .bk-ipucu { font-size: .875rem; line-height: 1.4; color: var(--metin-2); text-align: center; }
 .bk-elle { display: grid; gap: var(--b-2); }
 .bk-giris { display: flex; gap: var(--b-2); }

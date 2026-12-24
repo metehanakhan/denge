@@ -34,6 +34,12 @@ export async function otoYedek({ zorla = false, fs = eklentiBul(), bugun = anaht
   if (!fs) return 'web';
   const s = store.get();
   if (!zorla && !yedekZamaniMi(s, bugun)) return 'gerek-yok';
+  // Android 10 ve altında Belgeler'e yazmak depolama izni ister ve eklenti pencereyi kendisi açar. Kendiliğinden yedekte pencere
+  // açılmaz (eskiden her açılışta nedensiz çıkıyordu); izin, kişi "Yedekle"ye ya da İzinler'de "Aç"a dokununca istenir.
+  if (!zorla && fs.checkPermissions && (await fs.checkPermissions().catch(() => null))?.publicStorage !== 'granted') {
+    if (s.otoYedekHata !== 'izin') store.sessiz((x) => { x.otoYedekHata = 'izin'; });
+    return 'izin';
+  }
   const yaz = () => fs.writeFile({ path: `${KLASOR}/kiloa-yedek-${bugun}.json`, data: store.disaAktar(), directory: BELGELER, encoding: 'utf8', recursive: true });
   try {
     try { await yaz(); } catch (e) {

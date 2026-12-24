@@ -1,7 +1,7 @@
 // Sesle yazma köprüsü (Z1a). Ekranlar yalnız sesleYaz() çağırır (yemekSec.js tek satır kutusundaki mikrofon); düğme ve
 // görünüm aynı kalır. Bu modül tembel yüklenir (ilk yükleme sınırı), eklenti yoksa ağır bir şey getirmez.
 //  - APK: @capgo/capacitor-speech-recognition (Capacitor.Plugins.SpeechRecognition). İzin mikrofona ilk dokunuşta
-//    istenir; önce kart penceresiyle anlatılır (hikayeler.js "rehber-mikrofon", son kartta [Sonra] [İzin ver]).
+//    istenir; önce tek pencereyle anlatılır (js/izin.js izinSor).
 //    Çevrimdışı tercih: Türkçe çevrimdışı ses paketi telefonda KURULUYSA (AyarAc.sesPaketi, Android 13+)
 //    useOnDeviceRecognition açılır; eklenti yalnız bu durumda EXTRA_PREFER_OFFLINE gönderir ve ses cihazda kalır.
 //    Paket "desteklenen / indirilebilir" durumdaysa kullanılmaz (izinsiz model indirmesi başlamasın). Paket yoksa
@@ -10,12 +10,12 @@
 //  - Web: Web Speech API (Android Chrome), eskisi gibi.
 //  - İkisi de yoksa düğme hiç çizilmez (yemekSec.js SES).
 // Sonuç metni tek satır alanına eklenir ve ayrıştırıcı (ayir → ayristir.js) çalışır.
-import { eklenti } from './surum.js';
+import { eklenti, yerel } from './surum.js';
 
 export const DIL = 'tr-TR';
 export const INTERNET_NOTU = 'İnternet gerekebilir';
 export const IZIN_NOTU = 'Mikrofon izni kapalı';
-export const AYAR_DUGMESI = 'Uygulama ayarlarını aç';
+export const AYAR_DUGMESI = globalThis.window && !yerel() ? 'Nasıl açılır?' : 'Uygulama ayarlarını aç'; // sayfa tarayıcının ayarını açamaz, yerini söyler
 export const IZIN_KONUSU = 'rehber-mikrofon';
 const ANLASILMADI = 'Ses anlaşılamadı; yazarak dene';
 
@@ -35,9 +35,11 @@ const varsayilan = {
   eklentiAl: eklenti,
   w: globalThis,
   bildir: (m) => import('./ui.js').then((u) => u.bildir(m)).catch(() => {}),
-  anlatildi: () => import('./hikaye.js').then((h) => h.okundu(IZIN_KONUSU)).catch(() => true),
-  // Kart penceresi: son kartın "İzin ver"i devam() ile Android'in izin penceresini açar
-  anlat: (devam) => import('./hikaye.js').then((h) => { h.hikayeAcId(IZIN_KONUSU, { sonEylem: { ad: 'İzin ver', calistir: devam } }); }),
+  // Daha önce soruldu mu (js/izin.js) ya da eski kart okundu mu: soruldu ise anlatmadan doğrudan telefonun penceresi
+  anlatildi: () => Promise.all([import('./izin.js'), import('./hikaye.js')]).then(([i, h]) => !!i.cevap('mikrofon') || h.okundu(IZIN_KONUSU)).catch(() => true),
+  // Tek küçük pencere: "İzin ver" devam() ile telefonun izin penceresini açar
+  anlat: (devam) => import('./izin.js').then((m) => { m.izinSor('mikrofon', { baslik: 'Sesle yaz', neden: 'Kiloa sesini kaydetmez. Çevrimdışı ses paketi yoksa ses, telefonun tanıma hizmetine (çoğunlukla Google) gider.', iste: devam }); }),
+  izinYaz: (evet) => import('./izin.js').then((m) => m.cevapYaz('mikrofon', evet)).catch(() => {}),
   satir: notSatiri,
 };
 
@@ -76,7 +78,10 @@ function webYolu(Ses, dugme, girdi, ayir, o) {
   return new Promise((coz) => {
     let sonuc = 'bos';
     t.onresult = (e) => { metniEkle(girdi, e.results[0][0].transcript, ayir); sonuc = 'tamam'; };
-    t.onerror = () => { o.bildir(ANLASILMADI); sonuc = 'hata'; };
+    t.onerror = (e) => {
+      if (/not-allowed|service-not-allowed/.test(e?.error || '')) { o.izinYaz?.(false); o.satir(girdi, 'izin'); sonuc = 'izinYok'; return; } // "anlaşılamadı" değil: izin kapalı
+      o.bildir(ANLASILMADI); sonuc = 'hata';
+    };
     t.onend = () => { dugme.classList.remove('dinliyor'); aktif = null; coz(sonuc); };
     try { t.start(); } catch { o.bildir(ANLASILMADI); sonuc = 'hata'; t.onend(); }
   });
@@ -89,6 +94,7 @@ async function apkYolu(se, ot, dugme, girdi, ayir, o) {
   if (izin === 'granted') return apkDinle(se, ot, dugme, girdi, ayir, o);
   const iste = async (ot2) => {
     const r = (await se.requestPermissions().catch(() => null))?.speechRecognition;
+    o.izinYaz?.(r === 'granted');
     if (r !== 'granted') { o.satir(girdi, 'izin'); return 'izinYok'; }
     o.satir(girdi, null);
     return apkDinle(se, ot2, dugme, girdi, ayir, o);
