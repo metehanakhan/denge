@@ -816,7 +816,7 @@ export async function hatirlatmaAc() {
           <label class="anahtar-dugme"><input type="checkbox" role="switch" data-ht-akilli ${store.get().hatirlatmaAkilli === true ? 'checked' : ''} aria-label="Kayıtlarımdan öğren"><span></span></label>
           <p class="ht-alt">Öğle ve akşam, yazdığın saate göre</p>
         </div>
-        ${kapaliyken ? anahtarSatiri('zil', 'Kapalıyken de gelsin', 'data-ht-sunucu', izin === 'acik', 'Adresin ve saatler sunucuda durur, kayıtların gitmez') : ''}
+        ${kapaliyken ? anahtarSatiri('zil', 'Kapalıyken de gelsin', 'data-ht-sunucu', izin === 'acik', 'Kayıtların telefonunda kalır') : ''}
         ${rozet ? anahtarSatiri('takvimOnay', 'Simgede sayı', 'data-ht-sayi', bildirimAcik() && !!store.get().simgeSayi, 'Bugün kalan işin, uygulamayı açmadan') : ''}</div>
       ${iphoneWeb() ? '<button type="button" class="metin-dugme" data-ht-takvim>Takvimden gelsin</button>' : ''}
       ${destek && !web ? '<button type="button" class="metin-dugme" data-ht-gec>Geç mi geliyor?</button>' : ''}
