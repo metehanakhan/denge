@@ -1,5 +1,5 @@
 # Ölçü rehberi ve manken görselleri (Blender bpy, işlemci). Yalnız claude/olcum-** dallarında, tools/giyim/is.json değişince.
-# Yayın yapmaz; sonuç cekim/<dal>-klip dalına yazılır (her koşuda baştan), kod dallarına ve main'e dokunmaz (hareket.yml ile aynı düzen).
+# Yayın yapmaz; sonuç cekim/<dal>-klip-<koşu> dalına yazılır, kod dallarına ve main'e dokunmaz (hareket.yml ile aynı düzen).
 name: Ölçüm klipleri
 
 on:
@@ -68,7 +68,7 @@ jobs:
         with: { pattern: 'is-*', merge-multiple: true, path: cikti }
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          D="cekim/${GITHUB_REF_NAME#claude/}-klip"; U="https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY"
+          D="cekim/${GITHUB_REF_NAME#claude/}-klip-${{ github.run_number }}"; U="https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY"
           cd cikti; find . -type f | wc -l; du -sh .
           git init -q -b cekim
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
