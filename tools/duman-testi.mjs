@@ -279,10 +279,10 @@ await adim('Anlatım kartları: (?) kcal → 3 kart kaydır → kapat; görev "N
     await js('history.back()'); await bekle(450);
     dogrula(!(await hikaye()), 'geri tuşu hikâyeyi kapatmadı');
   }
-  // Ölçüm → bel kartı → nasıl ölçülür (3B manken yakın çekimleri)
+  // Ölçüm → bel kartı → nasıl ölçülür (ölçü rehberinin klipleri)
   await js(`(await import('/js/hikaye.js')).hikayeAcId('olcu-bel', { eylemsiz: true })`); await bekle(900);
   h = await hikaye();
-  dogrula(h && h.kart >= 4 && await js(`return [...document.querySelectorAll('.hikaye .hk-resim')].length >= 3`), 'bel hikâyesi (manken görselleri) açılmadı: ' + JSON.stringify(h));
+  dogrula(h && h.kart >= 4 && await js(`return document.querySelectorAll('.hikaye .rehber-klip video').length >= 3`), 'bel hikâyesi (ölçü klipleri) açılmadı: ' + JSON.stringify(h));
   await js(`document.querySelector('.hk-kapat').click()`); await bekle(400);
   // A2: pencere dışına dokununca kapanır
   await js(`(await import('/js/hikaye.js')).hikayeAcId('sozluk-bki')`); await bekle(600);
@@ -518,8 +518,8 @@ await adim('İçerik yüklenir: görseller açılır, manken çizilir, öğün k
   for (let i = 0; i < 80 && !(await js(`const im = document.querySelector('.m3-katman img'); return !!im && im.complete && im.naturalWidth > 0`)); i++) await bekle(100);
   dogrula(await js(`const im = document.querySelector('.m3-katman img'); return !!im && im.naturalWidth > 0 && document.querySelectorAll('.m3-halka').length >= 4`), 'manken çizilmedi');
   await js(`(await import('/js/olcumModu.js')).olcumAc('bel', { liste: ['bel', 'karin'] })`);
-  for (let i = 0; i < 60 && !(await js(`const im = document.querySelector('.om-kucuk-gorsel img'); return !!im && im.complete && im.naturalWidth > 0`)); i++) await bekle(100);
-  dogrula(await js(`const im = document.querySelector('.om-kucuk-gorsel img'); return !!im && im.naturalWidth > 0`), 'ölç ekranının küçük görseli yüklenmedi');
+  for (let i = 0; i < 60 && !(await js(`const v = document.querySelector('.or-kucuk video'); return !!v && v.readyState >= 2`)); i++) await bekle(100);
+  dogrula(await js(`const v = document.querySelector('.or-kucuk video'); return !!v && v.readyState >= 2`), 'ölç ekranının küçük klibi yüklenmedi');
   const k = await kirik();
   dogrula(!k.length, 'kırık görsel: ' + k.join(', '));
   await js(`history.back()`); await bekle(400);
