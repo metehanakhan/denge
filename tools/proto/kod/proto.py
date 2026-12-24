@@ -5,7 +5,7 @@ import on,bpy,numpy as np,giysi as G,kiyafet as Y,rehber as R,doner as D
 ad,c,A,cik=sys.argv[1],sys.argv[2],json.loads(sys.argv[3]),sys.argv[4]; kare=[int(x) for x in sys.argv[5].split(',')] if len(sys.argv)>5 else range(12)
 b=on.b_yap(c,A); G.sahne(int(os.environ.get('ORNEK','20')),D.EN,D.BOY); s=bpy.context.scene; s.render.use_persistent_data=True; s.cycles.max_bounces=3
 on.isik(bpy)
-gv=G.govde_nesne(b,on.ten(b)); on.goz(bpy); H=b['H']/100; G.ayrinti_sil(b,gv,gogus=True,gobek=False); G.carpan(gv)
+gv=G.govde_nesne(b,on.ten(b)); on.goz(bpy); H=b['H']/100; G.ayrinti_sil(b,gv,gogus=True,gobek=False); (G.gogus_yumusat(b,gv,12) if c=='k' else None); G.carpan(gv)
 eskiB=b['bolge']; on.halka_yeri(b); el,cev={},{}; bos=G.duz('bos','#FFFFFF')
 for bo in D.BOLGELER:
     X=R.BOLGE[bo]; x=R.yer(G,b,gv,bo)

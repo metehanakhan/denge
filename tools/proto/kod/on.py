@@ -7,14 +7,14 @@ def b_yap(c,A):
     f=M.govde(); 
     v0=S.beden(c,A) if hasattr(S,'beden') else S.olcekle(S.makro(c,A['kilo'],A['kas'],A['oran']),c)
     M.ekli_govde=lambda *a,**k:v0
-    p=dict(elpay=2.8,dirsek=31,bacak=5,parmak=-.85,acil=6,basparmak=15,egim=8); p.update(A.get('poz',{}))
+    p=dict(elpay=2.8,dirsek=31,bacak=7,parmak=-.85,acil=6,basparmak=15,egim=8); p.update(A.get('poz',{}))
     b=M.kur(c,A.get('seviye',5),**p)
     B=GEO.bolgeler(f,v0,c); b['bolge']={k:{'cevre':x['cevre'],'merkez':x['merkez'].tolist()} for k,x in B.items()}
     b['v0']=v0; k0=np.mean([b['kemik'][f'upperleg01.{t}'][0][1] for t in 'LR']); print('kalça-kasik oran',(k0-b['kasik'])/b['H']); b['kasik_sabit']=k0-.047*b['H'];  print(c,A.get('seviye'),'BKİ',round(f.bki(v0,c)[0],1),{q:round(x['cevre']) for q,x in B.items()})
     return b
 def isik(bpy):
     for o,k in (('kenar',.10),('kenar2',.13),('ana',.80),('dolgu',1.7)): bpy.data.lights[o].energy*=k
-    bpy.data.lights['ana'].size=2.6
+    bpy.data.lights['ana'].size=1.7
 def ten(b):
     """giysi.ten üstüne: hafif ton dalgası, erkekte belli belirsiz sakal gölgesi"""
     import giysi as G
@@ -44,7 +44,7 @@ def halka_yeri(b):
     f=b['g']; v=b['v']; H=b['H']; g=np.unique(S.t('stomach-navel-in')[0]); y=float(v[g,1].mean()); z=float(b['bolge']['karin']['merkez'][2]); C=[]
     for q in np.linspace(y+.020*H,y+.036*H,5):
         k=GEO.kesit(f,v,np.array([0,q,0.]),[0,1,0],yakin_nokta=np.array([0,q,z])); C.append((k['cevre'],q))
-    ky=b['kasik_sabit']; q=v[f.govde_kose]; q=q[(np.abs(q[:,0])<.10*H)&(q[:,1]>ky)&(q[:,1]<ky+.085*H)]; w=np.argsort(q[:,2])[:12]; b['kalca_z']=float(np.median(q[w,1]))/100
+    ky=b['kasik_sabit']; q=v[f.govde_kose]; q=q[(np.abs(q[:,0])<.10*H)&(q[:,1]>ky)&(q[:,1]<ky+.085*H)]; w=np.argsort(q[:,2])[:12]; b['kalca_z']=(ky+.035*H)/100
     b['bolge']=dict(b['bolge'],karin=dict(b['bolge']['karin'],merkez=[0,y-.0075*H,z]),bel=dict(b['bolge']['bel'],merkez=[0,min(C)[1],z])); print('göbek',round(y/H,3),'bel',round(min(C)[1]/H,3))
 def giydir(b,gv,c,A):
     import giysi as G; H=b['H']/100
@@ -52,9 +52,11 @@ def giydir(b,gv,c,A):
     g=A.get('giy','1')
     if g=='3':
         import kiyafet2 as Z
-        L=[Z.alt(b,gv,Z.RENK['e'],.088,bol=.016,ustpay=-.055,egim=.012,band=.026)] if c=='e' else [Z.alt(b,gv,Z.RENK['k'],.10,ustpay=-.034,egim=.006,band=.036,pen=.024),Z.ust(b,gv,Z.RENK['k'])]
+        L=[__import__('bolsort').bol(b,gv,Z.RENK['e'])] if c=='e' else [Z.alt(b,gv,Z.RENK['k'],.10,ustpay=-.034,egim=.006,band=.036,pen=.024),Z.ust(b,gv,Z.RENK['k'])]
         Y.tensil(gv,L,b)
         if c=='e': Z.ip(b,L[0])
+        import kaslar
+        gn=np.unique(S.t('stomach-navel-in')[0]); kaslar.kabart(b,gv,S.kas_gucu(S.hedefler(c,A['bki'],{})[1]),b['bolge']['gogus']['merkez'][1]/100,float(b['v'][gn,1].mean())/100)
         return
     if 1:
         L=[]
@@ -71,7 +73,7 @@ if __name__=='__main__':
     b=b_yap(c,A); G.sahne(int(os.environ.get('ORNEK','6')),360,576); s=bpy.context.scene; s.render.use_persistent_data=True; s.cycles.max_bounces=3
     isik(bpy)
     gv=G.govde_nesne(b,ten(b)); goz(bpy); H=b['H']/100
-    G.ayrinti_sil(b,gv,gogus=True,gobek=False)
+    G.ayrinti_sil(b,gv,gogus=True,gobek=False); (G.gogus_yumusat(b,gv,12) if c=='k' else None)
     G.carpan(gv); G.sac(b,gv,yakin=True,alin=A.get('alin',.16 if c=='e' else .08))
     giydir(b,gv,c,A)
     eks=-float(b['v0'][b['g'].eklem_kose['joint-pelvis'],2].mean())/100; tab=bpy.data.objects.new('tabla',None); s.collection.objects.link(tab); tab.location=(0,eks,0); bpy.context.view_layer.update()

@@ -62,24 +62,31 @@ def alt(b,gv,R,uzun=.10,bol=0.0,ustpay=-.045,egim=0.0,band=.030,pen=.026):
             kat=np.sin((Q[:,2]-kz)/H*150+te*2.2); Q=Q+r*(.0007*kat*np.exp(-((Q[:,2]-kz+.005*H)/(.030*H))**2)*yum(-r[:,1],0,.5))[:,None]
         return Q
     return kur('sort',b,gv,alanlar,malzeme('sort',*R),.0030,lambda P,k:(P[:,2]>za-.03)&(P[:,2]<zu+.03+abs(ego)*1.5)&(k<.35),sis)
-def ust(b,gv,R,cins='k',band=.022):
+def ust(b,gv,R,cins='k',band=.026):
     H=b['H']/100; B=b['bolge']; zg=B['gogus']['merkez'][1]/100; xo,yo,zo=np.array(G.bl(np.array(b['kemik']['upperarm01.L'][0])))
-    askI=.046*H; askO=min(.082*H,xo-.020*H); zk=zg+.052*H; za=zg-.062*H; zi=zg+.022*H; zt=zo+.035*H; yg=float(np.mean([v.co.y for v in gv.data.vertices if abs(v.co.z-zg)<.03 and abs(v.co.x)<.10*H]))
+    askI=.046*H; askO=min(.082*H,xo-.020*H); zk=zg+.056*H; za=zg-.062*H; zi=zg+.022*H; zt=zo+.035*H; yg=float(np.mean([v.co.y for v in gv.data.vertices if abs(v.co.z-zg)<.03 and abs(v.co.x)<.10*H]))
     W=max(abs(v.co.x) for v in gv.data.vertices if abs(v.co.z-zg)<.02 and gv.data.attributes['kol'].data[v.index].value<.1)
+    from sekil import pch
+    def egri(z,Y,D,sg):
+        g=np.arange(Y[0],Y[-1],.001); e=np.interp(g,Y,D); n=int(sg*3/.001); k=np.exp(-(np.arange(-n,n+1)*.001/sg)**2/2); return np.interp(z,g,np.convolve(np.pad(e,n,mode='edge'),k/k.sum(),'valid'))
     def alan(P,k):
-        x,y,z=np.abs(P[:,0]),P[:,1],P[:,2]; on=yum(-(y-yo),-.02,.03); dip=zk*on+(zg+.070*H)*(1-on)
-        u=np.clip(x/askI,0,3); yaka=dip+(zt-dip)*np.clip(u,0,1.6)**2.7; d1=(yaka-z)*.62
+        x,y,z=np.abs(P[:,0]),P[:,1],P[:,2]; on=yum(-(y-yo),-.02,.03)
+        # yaka: önde yumuşak oval, arkada kürek kemiklerinin arasında yüksek (Y sırt)
+        u=np.clip(x/askI,0,3); onde=((zk+(zt-zk)*np.clip(u,0,1.6)**2.9)-z)*.62
+        xi=pch(z,[zg+.045*H,zg+.066*H,zg+.082*H,zg+.102*H,zg+.125*H],[-.03*H,-.001*H,.016*H,.035*H,askI]); d1=onde*on+(x-xi)*(1-on)
         t=np.clip((z-zi)/(zo-zi),0,1.3); xs=askO+(xo+.03*H-askO)*(1-np.minimum(t,1))**2.6
+        xb=egri(z,[zi-.02*H,zi,zi+.010*H,zg+.044*H,zg+.066*H,zg+.088*H,zg+.108*H,zg+.16*H],[xo+.05*H,xo+.03*H,.088*H,.064*H,.054*H,.064*H,askO,askO],.008)
+        xs=xs*on+xb*(1-on)
         d2=np.where(z>zi,xs-x,1.0); d2=np.where(z<zi+.012*H,np.maximum(d2,0.03*(zi+.012*H-z)/(.012*H)),d2); return np.minimum(np.minimum(d1,d2),z-za)
     def alanlar(P,k):
-        t=np.clip((P[:,2]-za)/(zi+.05*H-za),0,1.4); xs=W*(.70+.10*t+.10*t*t)
+        t=np.clip((P[:,2]-za)/(zi+.05*H-za),0,1.4); xs=W*(.64+.17*t+.10*t*t-.05*np.sin(t*3.1))
         return {'kenar':alan(P,k),'panel':(np.abs(P[:,0])-xs)*.75,'bant':za+band*H-P[:,2]}
     def sis(Q,P,N,E,kn):
-        w=np.exp(-((P[:,2]-zg)/(.075*H))**2)*yum(-N[:,1],-.3,.3)*(~kn); w=w*yum(alan(P,None),.004,.05); Q=duzle(Q,E,w,24,.6); return Q
+        w=np.exp(-((P[:,2]-zg)/(.075*H))**2)*yum(-N[:,1],-.3,.3)*(~kn); w=w*yum(alan(P,None),.004,.05); Q=duzle(Q,E,w,46,.6); Q=Q+N*(.0035*yum(N[:,1],.1,.6)*yum(P[:,2],zg+.03*H,zg+.07*H))[:,None]; return Q
     return kur('ust',b,gv,alanlar,malzeme('ust',*R),.0045,lambda P,k:(P[:,2]>za-.03)&(P[:,2]<zt+.05)&(k<.62),sis)
 #        kumaş     panel     biye      bant      kenar
-RENK={'e':('#212D50','#2B4888','#DDE4F6','#18213C','#18213C'),
-      'k':('#5A2A50','#7E4270','#F2BCC8','#4A2042','#4A2042')}
+RENK={'e':('#212D50','#DDE4F6','#DDE4F6','#18213C','#18213C'),
+      'k':('#5A2A50','#80446F','#F2BCC8','#4A2042','#A8688F')}
 
 def ip(b,o,renk='#E6EBF8'):
     """bel bağcığı: önde iki kısa uç"""

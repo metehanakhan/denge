@@ -1,3 +1,3 @@
-cp -rf tools/proto/3/. img/manken/
+cp -rf tools/proto/4/. img/manken/
 node tools/eski-kalan-cekim.mjs yeni --tema gun --sadece sekme-olcum
 node tools/eski-kalan-cekim.mjs yeni --tema gun --cins k --sadece sekme-olcum
