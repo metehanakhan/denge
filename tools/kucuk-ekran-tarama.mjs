@@ -95,7 +95,7 @@ export const tasmaOlc = (secici = '') => `(() => {
       if (/auto|scroll/.test(kX) && a.scrollWidth > a.clientWidth + 1) kayX = true;
       if (/auto|scroll/.test(kY) && a.scrollHeight > a.clientHeight + 1) kayY = true;
       const uc = s.textOverflow === 'ellipsis' && kX !== 'visible';
-      if (uc && a.scrollWidth > a.clientWidth + 1) { if (/\\d[\\d.,]*\\s*(kcal|g|ml|L|kg|cm|adım|dk|sa)\\b|^[\\s\\d.,%/]+$/.test(n.data) && b.right > ab.right + 1) ekle('kisalan-sayi', e, n.data, o(ab)); son = true; break; }
+      if (uc && a.scrollWidth > a.clientWidth + 1) { if (/\\d[\\d.,]*\\s*(kcal|g|ml|L|kg|cm|adım|dk|sa)(?![\\p{L}\\d])|^[\\s\\d.,%/]+$/u.test(n.data) && b.right > ab.right + 1) ekle('kisalan-sayi', e, n.data, o(ab)); son = true; break; }
       if (s.webkitLineClamp !== 'none' && s.webkitLineClamp) { son = true; break; }
       const yanda = !kayX && (b.right > ab.right + 1.5 || b.left < ab.left - 1.5), dik = !kayY && (alt > ab.bottom + 1.5 || ust < ab.top - 1.5);
       if ((kX === 'hidden' || kX === 'clip') && yanda || (kY === 'hidden' || kY === 'clip') && dik) { ekle('kirpilan', e, n.data, o(ab)); son = true; break; }
