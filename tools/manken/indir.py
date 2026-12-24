@@ -48,6 +48,16 @@ EK_HEDEF = [
     'cheek/r-cheek-bones-decr',
 ]
 
+# Bedenin kendisi (tools/giyim/beden.py): kas × kilo × oran karışımı, kas hatları, duruş ve yüz inceliği → kaynak/beden/
+BEDEN_HEDEF = [f'macrodetails/{y}{g}-young-{k}muscle-{w}weight{s}' for y, s in (('universal-', ''), ('proportions/', '-idealproportions'))
+               for g in ('male', 'female') for k in ('min', 'average', 'max') for w in ('min', 'average', 'max')] + [
+    f'armslegs/{t}-{k}-muscle-incr' for t in 'lr' for k in ('upperarm', 'upperarm-shoulder', 'lowerarm', 'upperleg', 'lowerleg')] + [
+    'torso/torso-muscle-pectoral-incr', 'torso/torso-muscle-dorsi-incr', 'torso/torso-vshape-incr', 'stomach/stomach-tone-incr', 'stomach/stomach-navel-in',
+    'expression/units/caucasian/mouth-corner-puller', 'mouth/mouth-laugh-lines-in', 'eyes/l-eye-height2-decr', 'eyes/r-eye-height2-decr',
+    'measure/measure-neck-height-incr', 'measure/measure-shoulder-dist-decr', 'buttocks/buttocks-volume-incr', 'neck/neck-scale-horiz-decr', 'head/head-fat-incr',
+    'breast/female-young-averagemuscle-averageweight-maxcup-maxfirmness',
+]
+
 
 def dosyalar():
     yield 'base.obj', f'{TABAN}/3dobjs/base.obj'
@@ -65,6 +75,8 @@ def dosyalar():
     # Giyinik mankenlerin oranı ve yüzü (tools/giyim/manken.py KADIN_EK, YUZ): boyun, omuz, yüz, göğüs
     for y in EK_HEDEF:
         yield f"ek/{y.split('/')[-1]}.target", f'{TABAN}/targets/{y}.target'
+    for y in BEDEN_HEDEF:
+        yield f"beden/{y.split('/')[-1]}.target", f'{TABAN}/targets/{y}.target'
     yield 'stomach-pregnant-incr.target', f'{TABAN}/targets/stomach/stomach-pregnant-incr.target'
 
 

@@ -30,8 +30,7 @@ jobs:
           pip install -q numpy
           python3 tools/manken/indir.py
           python3 -c "import sys; sys.path.insert(0, 'tools/manken'); import hareket_rig; hareket_rig.indir_rig()"
-          python3 tools/manken/uret.py | tail -3
-          mkdir hazir && mv tools/manken/kaynak tools/manken/cikti hazir/
+          mkdir hazir && mv tools/manken/kaynak hazir/
       - uses: actions/upload-artifact@v4
         with: { name: kaynak, path: hazir, retention-days: 3 }
   kare:

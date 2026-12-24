@@ -57,23 +57,6 @@ def boyun_yeri(G, b, gv):
 
 # genlik: sağa sola dönüş (derece); aci0: dönüşün ortası (eksi: modelin sol yanı öne gelir); cerceve: kadrajın eni (m); en: mezura eni;
 # dz: kadraj merkezi (ölçü yerine göre, m); hata: (dz, egim) ölçünün önü dz kadar kayar, egim > 0 arkası yukarı; hata_aci: hatada dönüşün ortası
-def kalca_yeri(G, gv, z0):
-    """Kalçanın arkada en çok çıkıntı yapan yüksekliği (iki yanın ortalaması)."""
-    import bpy
-    from mathutils import Vector as V
-    dg = bpy.context.evaluated_depsgraph_get()
-    t = G.BVHTree.FromObject(gv.evaluated_get(dg), dg)
-    e = []
-    for i in range(-40, 71):
-        z = z0 + i * .002
-        q = [t.ray_cast(V((x, .8, z)), V((0, -1, 0)))[0] for x in (-.075, .075)]
-        if all(q):
-            e.append((sum(p.y for p in q), z))
-    m = max(e)[0]
-    d = [z for y, z in e if y > m - .003]
-    return max(z0 - .02, min(z0 + .06, sum(d) / len(d)))
-
-
 BOLGE = {
     'boyun': dict(genlik=32, cerceve=.30, en=.015, dz=-.008, yuk=3, kur=dict(bas=16), hata=(-.030, -.004), kadin=dict(olcu=33)),
     'omuz': dict(genlik=26, cerceve=.62, en=.020, dz=-.03, yuk=6, zarf=1, hata=(0, -.042), hata_aci=-48),
@@ -103,8 +86,8 @@ def yer(G, b, gv, ad):
         return dict(z=c + (.45 if k else .47) * (u - c) + eg, egim=eg, isaret=[(0, g if not k else c + .45 * (u - c))], eksen=(0, K('neck02')[1]), girtlak=g)
     if ad in ('omuz', 'gogus', 'bel', 'karin', 'kalca'):
         z, y = B['merkez'][1] / 100, -B['merkez'][2] / 100
-        if ad == 'kalca':
-            z = kalca_yeri(G, gv, z)
+        if ad in b['halka']:
+            z = b['halka'][ad] / 100
         i = {'omuz': [(90, z), (-90, z)], 'gogus': [] if b['cins'] == 'k' else [(33, z), (-33, z)], 'bel': [(48, z + .045), (48, z - .045)], 'karin': [(0, z)], 'kalca': [(150, z)]}[ad]
         return dict(z=z, egim=0, isaret=i, eksen=(0, y))
     omz, dir_, blk, el = K('upperarm01.L'), K('lowerarm01.L'), K('wrist.L'), K('wrist.L', 1)
