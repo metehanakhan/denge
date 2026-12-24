@@ -9,7 +9,7 @@
 .tt-g-alan:focus-visible { box-shadow: inset 0 0 0 3px var(--nane); border-radius: 20px; }
 .tt-g-alan { contain: strict; } .tt-gezinti .tt-balon { animation: none; } /* balonun salınımı haritanın katmanını her karede yeniden boyatıyordu */
 .tt-g-dunya, .tt-g-zemin { position: absolute; transform-origin: 50% 50%; will-change: transform, opacity; contain: layout style; pointer-events: none; } .tt-g-dunya { opacity: .999; }
-.tt-g-zemin path { vector-effect: non-scaling-stroke; } .tt-g-zemin [data-z] { stroke-width: .9px; } .tt-g-zemin [data-z="acik"] { stroke-width: 1.2px; } .tt-g-zemin .k0 { stroke-width: 40px; } .tt-g-zemin .k1 { stroke-width: 24px; } .tt-g-zemin .k2 { stroke-width: 12px; } .tt-g-zemin .tt-yol-kalan { stroke-width: 3px; stroke-dasharray: .1 8; } .tt-g-zemin > .tt-h { position: absolute; inset: 0; overflow: hidden; }
+.tt-g-zemin path { vector-effect: non-scaling-stroke; } .tt-g-zemin [data-z] { stroke-width: .9px; } .tt-g-zemin [data-z="acik"] { stroke-width: 1.2px; } .tt-g-zemin .k0 { stroke-width: 40px; } .tt-g-zemin .k1 { stroke-width: 24px; } .tt-g-zemin .k2 { stroke-width: 12px; } .tt-g-zemin .tt-yol-kalan { stroke-width: 3px; stroke-dasharray: .1 8; } .tt-g-zemin .tt-gol path { vector-effect: none; } .tt-g-zemin > .tt-h { position: absolute; inset: 0; overflow: hidden; }
 .tt-g-zemin > .tt-g-ad { will-change: opacity; transition: opacity .14s linear; pointer-events: none; }
 .tt-g-pinler { position: absolute; inset: 0; z-index: 3; pointer-events: none; will-change: transform; }
 .tt-g-sen { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; } .tt-g-sen svg { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; }

@@ -1,5 +1,6 @@
 // Türkiye turunu ilk kez açana amacını anlatan dört ekran. Yazılar YAZI'da. Sonuncusu neyin beklediğini söylemez: ne yazıda ne ekran okuyucuda.
 import { store } from './store.js';
+import { azHareket, titret } from './ui.js';
 import { kat } from './katman.js';
 import { IL, HARITA } from './turkiyeIller.js';
 import { haritaSvg } from './turkiyeHarita.js';
@@ -53,13 +54,74 @@ const SAHNE = [
     return zemin(900, 420, 1500) + `<div class="tn-pas"><div class="arka">${sayfa('kizkulesi', 14)}</div><div class="on">${sayfa('ayasofya', 1)}</div></div>` + ust(`${golge(222, 520, 46)}${kisi(c, 'selam', 216, 528, 250)}${golge(314, 521, 26)}<image href="img/tanitim/istanbul.webp" x="252" y="360" width="140" height="166"/>`); },
   (c) => ust(gece(c)),
 ];
-/** sayfa: açılacak ekran; kaldi(n): yarıda kapatılınca hangi ekranda kaldığı; bagla(): adım sayımı kapalıysa ilk ekrandaki düğme, var olan bağlama ekranına götürür; tekrar: "nasıl çalışır"dan açıldı; bitince(): son düğme */
+/** Kartlar il hikâyesi gibi gezilir (js/turkiyeHikaye.js ile aynı ölçüler): sağa dokun ileri, sola dokun geri, parmakla kaydır; kendiliğinden ilerlemez.
+    sayfa: açılacak ekran; kaldi(n): yarıda kapatılınca hangi ekranda kaldığı; bagla(): adım sayımı kapalıysa ilk ekrandaki düğme, var olan bağlama ekranına götürür; tekrar: "nasıl çalışır"dan açıldı; bitince(): son düğme */
 export function tanitimAc({ sayfa = 0, tekrar = false, bagla = null, bitince = () => {}, kaldi = () => {} } = {}) {
-  const c = gezginCinsi(store.get()); let n = -1, bitti = false;
-  const k = kat({ ad: 'Türkiye turu', sinif: 'tn', onKapat: () => { if (!bitti) kaldi(n); }, sag: '<button type="button" class="tn-gec" data-gec>Geç</button>', ic: `<div class="tn-resim"></div><div class="tn-alt"><div class="tn-yazi" aria-live="polite"><h1 class="karsilama"></h1><p></p></div>${bagla ? '<button type="button" class="tn-bagla" data-bagla>Adım sayımını aç</button>' : ''}<div class="tn-nokta" aria-hidden="true">${YAZI.map(() => '<i></i>').join('')}</div><button type="button" class="tt-dugme" data-ileri></button></div>` });
-  const $ = (s) => k.el.querySelector(s);
-  function git(i) { n = i; k.el.dataset.n = i; $('.tn-resim').innerHTML = SAHNE[i](c); $('h1').textContent = YAZI[i][0]; $('.tn-yazi p').textContent = YAZI[i][1]; [...k.el.querySelectorAll('.tn-nokta i')].forEach((x, j) => x.classList.toggle('sec', j === i)); $('[data-gec]').hidden = i === 3; if (bagla) $('[data-bagla]').hidden = i !== 0; $('[data-ileri]').textContent = i < 3 ? 'Devam' : tekrar ? 'Tamam' : 'Başlangıcımı seç'; }
+  const c = gezginCinsi(store.get()), SON = YAZI.length - 1; let n = -1, bitti = false, isit = 0;
+  const dip = (i) => (i === SON ? `<button type="button" class="tt-dugme" data-bitir>${tekrar ? 'Tamam' : 'Başlangıcımı seç'}</button>` : bagla && !i ? '<button type="button" class="tn-bagla" data-bagla>Adım sayımını aç</button>' : '<span class="tn-ipucu" aria-hidden="true">Dokun ya da kaydır</span>');
+  const kartIc = ([b, y], i) => `<article class="tn-kart" data-kart="${i}"><div class="tn-resim"></div><div class="tn-yazi"><h1 class="karsilama">${b}</h1><p>${y}</p></div><div class="tn-dip">${dip(i)}</div></article>`;
+  const k = kat({ ad: 'Türkiye turu', baslik: ' ', sinif: 'tn', onKapat: () => { clearTimeout(isit); kaydir.dur(); goz.disconnect(); if (!bitti) kaldi(n); }, sag: '<button type="button" class="tn-gec" data-gec>Geç</button>',
+    ic: `<div class="tn-cubuk" aria-hidden="true">${YAZI.map(() => '<i><b></b></i>').join('')}</div><div class="tn-serit">${YAZI.map(kartIc).join('')}</div><div class="tn-gezin"><button type="button" data-geriye>Önceki kart</button><button type="button" data-ileri>Sonraki kart</button></div><p class="sr-only" aria-live="polite" data-duyur></p>` });
+  const $ = (s) => k.el.querySelector(s), serit = $('.tn-serit'), kartlar = [...k.el.querySelectorAll('.tn-kart')], cubuk = [...k.el.querySelectorAll('.tn-cubuk b')];
+  const doldur = (i) => { const r = kartlar[i]?.firstElementChild; if (r && !r.firstChild) r.innerHTML = SAHNE[i](c); };
+  // p: şeridin yeri (0–3, kesirli); üstteki çubuklar da onunla ilerler. sol: dokununca kart kaymaz, [önceki, yeni] birbirine söner. Yalnız transform ve opacity değişir
+  const yerles = (p, sol = null) => {
+    kartlar.forEach((x, i) => { const d = i - p, g = sol ? sol.includes(i) : Math.abs(d) < 1; x.style.visibility = g ? 'visible' : 'hidden'; x.style.opacity = sol && g ? Math.max(0, 1 - Math.abs(d)).toFixed(3) : ''; x.style.transform = sol ? 'none' : `translate3d(${(d * 100).toFixed(3)}%,0,0)`;
+      const q = sol && g ? Math.abs(i - sol[0] ? 1 - (p - sol[0]) / (sol[1] - sol[0]) : (p - sol[0]) / (sol[1] - sol[0])) : 0, yz = q ? Math.max(0, 1 - q / 0.42).toFixed(3) : ''; for (const e of [x.children[1], x.children[2]]) e.style.opacity = yz; }); // eski yazı söner, yenisi ondan sonra belirir: başlıklar üst üste binmez
+    const q = Math.min(SON, Math.max(0, p)); cubuk.forEach((b, i) => { b.style.transform = `scaleX(${Math.min(1, Math.max(0, q - i + 1)).toFixed(3)})`; }); k.el.dataset.gece = q > SON - 0.5 ? '1' : '';
+  };
+  function sec(i) { // gidilecek kart belli oldu: düğmeler ve ekran okuyucu ona geçer
+    if (i === n) return; const ilk = n < 0; n = i; k.el.dataset.n = i; kartlar.forEach((x, j) => { x.inert = j !== i; });
+    $('[data-gec]').hidden = i === SON; $('[data-geriye]').disabled = !i; $('[data-ileri]').disabled = i === SON; if (!ilk) $('[data-duyur]').textContent = `${i + 1}/${SON + 1}. ${YAZI[i][0]}. ${YAZI[i][1]}`;
+    clearTimeout(isit); isit = setTimeout(() => { doldur(i + 1); doldur(i - 1); }, ilk ? 260 : 60); // komşular hazır dursun ki kaydırırken boş görünmesin
+  }
+  const kaydir = kaydirici(serit, { son: SON, yerles, basla: () => { doldur(n - 1); doldur(n + 1); }, sec: (i) => { doldur(i); sec(i); } });
+  const goz = new ResizeObserver(() => kaydir.olc()); goz.observe(serit);
   const son = () => { if (bitti) return; bitti = true; k.kapat(); bitince(); };
-  $('[data-ileri]').addEventListener('click', () => { if (n < 3) git(n + 1); else son(); }); $('[data-gec]').addEventListener('click', son);
-  $('[data-bagla]')?.addEventListener('click', bagla); git(sayfa); return k;
+  $('[data-ileri]').addEventListener('click', () => kaydir.gec(n + 1)); $('[data-geriye]').addEventListener('click', () => kaydir.gec(n - 1)); $('[data-bitir]').addEventListener('click', son); $('[data-gec]').addEventListener('click', son);
+  k.el.addEventListener('keydown', (e) => { const y = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (y) { e.preventDefault(); kaydir.gec(n + y); } });
+  $('[data-bagla]')?.addEventListener('click', bagla); kaydir.koy(sayfa); return k;
+}
+
+const KENAR = 22, KILIT = 10, HIZLI = 0.3, PAY = 0.2, SOL = 0.32, SOLMA = 220; // px, px, px/ms, enin payı, soldaki geri bölgesi, ms
+/** Dokun ve kaydır: kart parmağı birebir izler, bırakınca yay gibi oturur. Kenardan başlayan kaydırma telefonun geri hareketine, dikey hareket
+    sayfaya bırakılır. Düğmeye dokunmak kart çevirmez. yerles(p, sol): kartların yeri; sec(i): gidilecek kart */
+export function kaydirici(el, { son, yerles, sec, basla = () => {} }) {
+  let p = 0, hedef = 0, W = 1, kare = 0, soluyor = false, el1 = null, yut = false;
+  const olc = () => { W = el.clientWidth || 1; }, dur = () => { cancelAnimationFrame(kare); kare = 0; soluyor = false; }, ciz = (q) => { p = q; yerles(q); }, koy = (i) => { dur(); hedef = i; sec(i); ciz(i); };
+  // Kritik sönümlü yay: parmağın hızıyla başlar, hedefi aşmaz
+  function otur(i, hiz = 0) {
+    hedef = i; dur(); sec(i); if (azHareket() || Math.abs(p - i) < 1e-4) { ciz(i); return; }
+    let x = p - i, v = hiz, once = 0; const w = 0.0155; // 1/ms
+    const adim = (t) => { const dt = once ? Math.min(34, t - once) : 16; once = t; const b = v + w * x, e = Math.exp(-w * dt), y = (x + b * dt) * e; v = (b - w * (x + b * dt)) * e; if (Math.sign(y) !== Math.sign(x) || (Math.abs(y) * W < 0.4 && Math.abs(v) * W < 0.02)) { kare = 0; ciz(i); return; } x = y; ciz(i + x); kare = requestAnimationFrame(adim); };
+    kare = requestAnimationFrame(adim);
+  }
+  /** Dokunma, düğme ve ok tuşu: iki kart birbirine söner */
+  function gec(i) {
+    if (i < 0 || i > son || (i === hedef && !kare)) return; const a = hedef; koy(a); if (azHareket()) { koy(i); return; }
+    hedef = i; sec(i); soluyor = true; let bas = 0; const adim = (t) => { bas ||= t - 16; const k = Math.min(1, (t - bas) / SOLMA); if (k === 1) { dur(); ciz(i); return; } p = a + (i - a) * (k * k * (3 - 2 * k)); yerles(p, [a, i]); kare = requestAnimationFrame(adim); }; kare = requestAnimationFrame(adim);
+  }
+  const uc = (q) => (q < 0 ? q * 0.26 : q > son ? son + (q - son) * 0.26 : q), ucTers = (q) => (q < 0 ? q / 0.26 : q > son ? son + (q - son) / 0.26 : q); // ilk ve son kartta hafif direnç
+  const tut = (id) => { try { el.setPointerCapture(id); } catch { /* parmak kalkmış */ } };
+  el.addEventListener('contextmenu', (e) => e.preventDefault());
+  el.addEventListener('pointerdown', (e) => {
+    yut = false; if (el1 || !e.isPrimary || (e.pointerType === 'mouse' && e.button)) return; olc();
+    el1 = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, kenar: e.pointerType !== 'mouse' && (e.clientX < KENAR || e.clientX > innerWidth - KENAR), dugme: !!e.target.closest('button'), kilit: false, iz: [], n: hedef };
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (e.pointerId !== el1?.id) return; const dx = e.clientX - el1.x, dy = e.clientY - el1.y;
+    if (!el1.kilit) { if (Math.hypot(dx, dy) < KILIT) return; if (el1.kenar || Math.abs(dx) < Math.abs(dy)) { el1 = null; return; } if (kare) { if (soluyor) koy(hedef); else dur(); } basla(); Object.assign(el1, { kilit: true, x: e.clientX, p: ucTers(p) }); yut = true; tut(e.pointerId); }
+    el1.iz.push([e.timeStamp, e.clientX]); if (el1.iz.length > 12) el1.iz.shift(); ciz(uc(el1.p - (e.clientX - el1.x) / W));
+  });
+  const birak = (e) => {
+    if (e.pointerId !== el1?.id) return; const q = el1, tamam = e.type === 'pointerup'; el1 = null;
+    if (!q.kilit) { if (tamam && !q.dugme && e.timeStamp - q.t < 420) { const i = hedef + (e.clientX < W * SOL ? -1 : 1); if (i >= 0 && i <= son) { titret(5); gec(i); } } return; }
+    setTimeout(() => { yut = false; }, 60);
+    const l = q.iz.filter(([t]) => e.timeStamp - t < 90), a = l[0], b = l.at(-1), h = tamam && a && b[0] - a[0] > 8 ? -(b[1] - a[1]) / (b[0] - a[0]) : 0, d = p - q.n; // h: px/ms, sola kaydırma artı
+    let i = q.n; if (tamam && (Math.abs(d) > PAY || (Math.abs(d) * W > 14 && h * d > 0 && Math.abs(h) > HIZLI)) && !(h * d < 0 && Math.abs(h) > HIZLI)) i = q.n + Math.sign(d); // geri savurursa vazgeçmiştir
+    otur(Math.min(son, Math.max(0, i)), h / W);
+  };
+  el.addEventListener('pointerup', birak); el.addEventListener('pointercancel', birak); // hareketi telefon alırsa kart yerine döner
+  el.addEventListener('click', (e) => { if (yut) { yut = false; e.preventDefault(); e.stopPropagation(); } }, true); el.addEventListener('dragstart', (e) => e.preventDefault());
+  olc(); return { olc, dur, koy, gec };
 }
