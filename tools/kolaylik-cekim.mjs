@@ -188,8 +188,8 @@ for (const tema of ['koyu', 'acik'].filter((x) => !sTema || x === sTema)) {
     async yenilik() {
       await profil('demo'); await ac('bugun');
       const N = "const N = await import('/js/surumNotlari.js');";
-      await js(`${N} N.nelerYeniAc({ surum: '1.20.4' });`); await bekle(2200); await cek('yenilik-simdi'); await dokun('.ny-eylem .dugme', 600);
-      await js(`${N} N.nelerYeniAc({ surum: '1.20.4', notlar: { '1.20.4': N.SURUM_NOTLARI['1.20.4'].map(({ bekliyor, ...m }) => m) } });`); await bekle(2200); await cek('yenilik-dolu'); await dokun('.ny-eylem .dugme', 600);
+      await js(`${N} N.nelerYeniAc({ surum: '1.20.5' });`); await bekle(2200); await cek('yenilik-simdi'); await dokun('.ny-eylem .dugme', 600);
+      await js(`${N} N.nelerYeniAc({ surum: '1.20.5', notlar: { '1.20.5': N.SURUM_NOTLARI['1.20.5'].map(({ bekliyor, ...m }) => m) } });`); await bekle(2200); await cek('yenilik-dolu'); await dokun('.ny-eylem .dugme', 600);
       await ac('daha'); await dokun('#icerik [data-e="hakkinda"]', 900); await cek('yenilik-hakkinda');
     },
     async kurulum() {
