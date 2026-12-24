@@ -28,6 +28,14 @@ test('izin akışı', { skip: !CHROME && 'Chrome yok' }, async (tt) => {
       const r = await t.js(`const { store } = await import('/js/store.js'); store.sessiz((s) => { delete s.izin; delete s.hatirlatma; }); ${TEL()} ${AC} const once = !!${SAYFA}.querySelector('[data-ht-ac]'); ${KAYDET} const bir = [...window.__istek]; const acik = !!${SAYFA}; await d.hatirlatmaAc(); await new Promise((r) => setTimeout(r, 400)); const satir = !!${SAYFA}.querySelector('[data-ht-ac]'); ${KAYDET} return { once, bir, acik, satir, son: window.__istek, kayit: !!store.get().hatirlatma };`);
       assert.deepEqual(r, { once: false, bir: ['bildirim'], acik: false, satir: true, son: ['bildirim'], kayit: true });
     });
+    await tt.test('Mebran hatırlatma açınca izin bir kez istenir; kapatınca ve "Şimdi değil"den sonra istenmez', async () => {
+      await t.git('/?a=8#/bugun');
+      const r = await t.js(`const { store } = await import('/js/store.js'); store.sessiz((s) => { delete s.izin; delete s.hatirlatma; }); ${TEL('prompt', 'granted')}
+        const E = await import('/js/mebraEylem.js'), H = E.hatirlatmaAyarlari(store.get()); const yap = async (acik) => { const y = structuredClone(H); for (const k in y) y[k].acik = acik; const c = E.eylemUygula({ tur: 'hatirlatma', yeni: y }); await new Promise((r) => setTimeout(r, 900)); return c.tamam && !!${SAYFA}; };
+        const kapat = await yap(false), ac = await yap(true); const m = ${SAYFA}?.textContent || ''; ${SAYFA}?.querySelector('.iz-sor [data-kapat]').click(); await new Promise((r) => setTimeout(r, 600));
+        await yap(false); const yine = await yap(true); return { kapat, ac, m, yine, istek: window.__istek, acik: store.get().hatirlatma.tarti.acik };`);
+      assert.match(r.m, /Hatırlatman saatinde/); delete r.m; assert.deepEqual(r, { kapat: false, ac: true, yine: false, istek: [], acik: true });
+    });
     await tt.test('İzinler ekranı: kapalı olan buradan açılır, durum yerinde değişir', async () => {
       await t.git('/?a=5#/daha');
       const r = await t.js(`${TEL('prompt', 'granted')} document.querySelector('[data-e="izinler"]').click(); await new Promise((r) => setTimeout(r, 1200)); const q = () => ${SAYFA}.querySelector('[data-iz-satir="bildirim"]').dataset.durum; const once = q(); ${SAYFA}.querySelector('[data-iz="bildirim"]').click(); await new Promise((r) => setTimeout(r, 900)); return { once, sonra: q(), istek: window.__istek };`);

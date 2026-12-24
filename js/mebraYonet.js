@@ -307,7 +307,7 @@ function yonetAra(ham, s, X = {}) {
   if (/(ana ekran(a|ima)? (ekle|kur|koy)|telefon(a|uma) (kur|yukle)|uygulamayi (yukle|kur)( |$))/.test(n)) return ac('yukle', 'Ana ekrana ekleme adımlarını açıyorum.');
   if (/(guncelleme|yeni surum)/.test(n) && !/(ne geldi|neler)/.test(n)) return ac('guncelle', 'Güncellemeyi denetliyorum. İndirme yalnız telefon uygulamasında çıkar.');
   if (/((sorun|hata|sikayet)[a-z]* (bildir|yaz|gonder|var)|gelistirici)/.test(n) && /(uygulama|gelistirici|bildir)/.test(n)) return ac('sorun', 'Sorun bildirme taslağını açıyorum; göndermeden önce sen bakarsın.');
-  if (/bildirim[a-z]* (izin|izni|gelmi)|izin ver.*bildirim/.test(n)) return ac('hatirlatma', 'Hatırlatmalar sayfasını açıyorum; “Kaydet” düğmesine dokununca telefon bildirim iznini sorar.');
+  if (/bildirim[a-z]* (izin|izni|gelmi)|izin ver.*bildirim/.test(n)) return ac('hatirlatma', 'Hatırlatmalar sayfasını açıyorum; bildirim kapalıysa üstteki “Aç” ile açılır.');
   if (/(uygulama )?simge[a-z]*/.test(n) && (yap || acK || /sec/.test(n))) return ac('gorunum', 'Uygulama simgesini Görünüm sayfasından seçersin; açıyorum.');
 
   // --- Kayıt ve rapor ekranları

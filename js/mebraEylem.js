@@ -15,7 +15,7 @@ import { kayitModu, suHedefi, besinDeger } from './calc.js';
 import { sadelestir } from './bedenSohbet.js';
 import { ayristir } from './ayristir.js';
 import { FOODS } from './foods.js';
-import { HATIRLATMA_VARSAYILAN, HATIRLATMALAR } from './bildirim.js';
+import { HATIRLATMA_VARSAYILAN, HATIRLATMALAR, hatirlatmaIzni, hatirlatmaNotu } from './bildirim.js';
 import { KAYIT, TUM_BOLGELER } from './content.js';
 import { sayi, ondalik, ondalikSabit } from './ui.js';
 
@@ -456,7 +456,7 @@ export function eylemCevabi(s, e, X = {}) {
       const yaz = (x, id) => `${x.acik ? 'açık' : 'kapalı'}${x.acik ? `, ${id === 'su' ? `${x.bas}–${x.bit}` : x.saat}` : ''}`;
       const satirlar = idler.filter((id) => JSON.stringify(ay[id]) !== JSON.stringify(yeni[id])).map((id) => ({ ad: HAT_AD[id], once: yaz(ay[id], id), sonra: yaz(yeni[id], id) }));
       if (!satirlar.length) return C(e.id ? `${HAT_AD[e.id]} hatırlatması zaten ${yaz(ay[e.id], e.id)}.` : `Hatırlatmaların zaten ${e.acik ? 'açık' : 'kapalı'}.`, { eylemler: [altSayfaEylemi('hatirlatma')], adimlar: ['Hatırlatma ayarlarına baktım'] });
-      return onay({ tur: 'hatirlatma', yeni }, { baslik: 'Hatırlatmalar', satirlar: satirlar.slice(0, 6), not: 'Bildirimler Android uygulamasında gelir; web sürümünde ayar saklanır.',
+      return onay({ tur: 'hatirlatma', yeni }, { baslik: 'Hatırlatmalar', satirlar: satirlar.slice(0, 6), not: hatirlatmaNotu(),
         metin: e.id ? `${HAT_AD[e.id]} hatırlatmasını ${e.acik ? (e.saat ? `saat ${e.saat} olarak kurayım` : 'açayım') : 'kapatayım'} mı?` : `Bütün hatırlatmaları ${e.acik ? 'açayım' : 'kapatayım'} mı?`, adimlar: ['Hatırlatma ayarlarına baktım', `${satirlar.length} hatırlatma değişecek`] });
     }
     case 'orucBasla': {
@@ -632,6 +632,8 @@ export function eylemUygula(e, { id = eid(), simdi = new Date() } = {}) {
     default: if (!EK_TUR[e.tur]) return { tamam: false, neden: 'bilinmeyen' }; EK_TUR[e.tur].uygula(e, simdi);
   }
   sonGeri = { id, once };
+  // Hatırlatma sohbetten açıldıysa izin burada, bir kez istenir (eskiden hiç istenmiyor, bildirim sessizce gelmiyordu)
+  for (const [y, v] of once) if (y.at(-1) === 'hatirlatma') hatirlatmaIzni(v, yolOku(store.get(), y));
   return { tamam: true, id };
 }
 // Geri al: son eylemin değiştirdiği yolları önceki hâline birebir döndürür

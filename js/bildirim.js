@@ -208,6 +208,15 @@ export const bildirimDestegi = () => yerel() && !!LN();
 // Web'de yalnız Kiloa açıkken (js/webBildirim.js). iPhone'da kendi ekranı var (js/takvimHatirlat.js).
 export const webBildirimVar = () => !yerel() && !iphoneWeb() && typeof Notification !== 'undefined' && 'serviceWorker' in navigator;
 
+/** Hatırlatma Mebran'dan açılınca: izin bir kez, nedeniyle istenir. Kapatan ya da daha önce hayır diyen pencere görmez. */
+const acikSay = (x) => Object.values(x || {}).filter((v) => v === true || v?.acik).length;
+export function hatirlatmaIzni(once, sonra) {
+  if (!acikSay(sonra) || acikSay(sonra) < acikSay(once) || !(bildirimDestegi() || webBildirimVar())) return null;
+  return import('./izin.js').then((I) => I.izinAl('bildirim', { neden: 'Hatırlatman saatinde gelsin diye.' })).then((v) => { if (v) bildirimAcildi(); return v; }).catch(() => false);
+}
+/** Hatırlatmanın nasıl geldiği, tek cümle (Mebran'ın kartı ve rehberi) */
+export const hatirlatmaNotu = () => (yerel() ? 'Bildirim, ekran kapalıyken de gelir.' : iphoneWeb() ? 'Uygulama kapalıyken gelmesi için Hatırlatmalar’dan takvimine ekle.' : 'Web sürümünde, Kiloa açıkken haber verir.');
+
 // Mebra tarif zamanlayıcısı: süre dolunca ekran kapalıysa haber verir. APK'da yerel bildirim (kimlik 2000–2499; hatırlatıcı
 // planı 100–999'u yönetir, bunlara dokunmaz); web'de izin varsa sayfa arka plandayken Notification. Döner: iptal işlevi.
 let zamanNo = 0;
