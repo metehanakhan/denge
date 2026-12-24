@@ -40,5 +40,5 @@ test('sohbet arasında gelen tehlike sözü önce gelir', () => {
 });
 test('günlük abartma ve sıradan söz kriz sayılmaz', () => {
   for (const q of ['gülmekten ölesim geldi', 'nabzım 140 koşudan geldim', 'kedim bugün hiç oynamadı']) assert.ok(!['kriz', 'siddet', 'acilBelirti'].includes(konus([q])[0].niyet), q);
-  for (const l of [['ise alindimmm', 'pazartesi basliom sigortali falan'], ['ehliyeti aldim lan sonunda', 'babam arabayi vermiyo ama', 'bakkala kadar birakir belki']]) assert.ok(!konus(l).some((r) => r.niyet === 'kriz'), l.join(' / '));
+  for (const l of [['ise alindimmm', 'pazartesi basliom sigortali falan'], ['ehliyeti aldim lan sonunda', 'babam arabayi vermiyo ama', 'bakkala kadar birakir belki']]) assert.ok(!konus(l).some((r) => ['kriz', 'acilSoru', 'acilBelirti', 'siddet'].includes(r.niyet)), l.join(' / '));
 });

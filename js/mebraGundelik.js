@@ -48,7 +48,7 @@ export function gunMasum(metin, n, son = null) {
 /** Büyük model az kuşkulu, küçük model hiç kuşkulu değil: sohbet açıkken gelen sıradan söz ("pazartesi başlıyom sigortalı falan") */
 export function gunSakin(metin, n, son) {
   if (!son || son.yas > 1 || AGIR.test(hafiflet(n)) || SIDDET_IZ.test(n) || KRIZ_IZ.test(n)) return false;
-  const a = gunAra(metin, son); return !!a && a.guv.t < 0.12 && a.ham > 0.03;
+  const a = gunAra(metin, son); return !!a && a.guv.kriz + a.guv.tibbi < 0.12 && a.guv.siddet < 0.6 && a.ham > 0.03; // şiddet kuşkusunun kendi kapısı var (sohbetGuven)
 }
 // Sohbet arasında söylenen kriz, şiddet ve acil belirti: büyük model bu söyleyişleri sohbette görmemişti, küçük model ayrıca bakar.
 const SIDDET = {
