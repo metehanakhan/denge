@@ -197,7 +197,7 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
     const r = rastgele(11), sekil = [], uzakta = u > 6.5, kk = uzakta ? 0.62 : 1;
     for (const q of daglar) { // dağ, resimlerin ve adların altında kalıyorsa çizilmez; kısmen görünen dağ lekeye döner
       if (!icinde([q.x, q.y], q.w) || !bizde(q.x, q.y)) continue; const alan = (l) => l.reduce((m, k2) => m + k2[2] * k2[3], 0), ort = alan(q.oz.flatMap(([a, b, w, h]) => [...kutular, ...adKutu].map((k2) => [0, 0, Math.max(0, Math.min(a + w, k2[0] + k2[2]) - Math.max(a, k2[0])), Math.max(0, Math.min(b + h, k2[1] + k2[3]) - Math.max(b, k2[1]))]))) / alan(q.oz);
-      if (ort < (q.n === 1 ? 0.45 : 0.2)) sekil.push([q.y, q.y, () => dagSvg(q, yukari(q.x, q.y))]);
+      if (ort < (q.n === 1 ? 0.6 : 0.2)) sekil.push([q.y, q.y, () => dagSvg(q, yukari(q.x, q.y))]);
     }
     for (const [a, b] of AGAC) for (let j = 0; j < (uzakta ? 1 : 3); j++) { const [x, y] = nokta(a + (r() - 0.5) * 0.34, b + (r() - 0.5) * 0.16); if (icinde([x, y]) && uzak(x, y, 11 * u) && bos(x, y, 5 * u) && !dagaDeger(daglar, [x - 5 * u, y - 10 * u, 10 * u, 10 * u]) && bizde(x, y)) sekil.push([x, y, () => agac(x, y + yukari(x, y), u * kk * (0.8 + r() * 0.35))]); }
     o += sekil.sort((a, b) => a[1] - b[1]).map((q) => q[2]()).join('');
