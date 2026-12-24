@@ -64,7 +64,7 @@ test('neler yeni: tek ekran, mezura şeridi, adla karşılama, tek düğme; ad k
   assert.equal((h.match(/<li /g) || []).length, not.maddeler.length);
   assert.equal((h.match(/<button/g) || []).length, 1, 'tek düğme');
   assert.match(h, /mbr-kure/, 'asistan maddesi Mebran küresiyle');
-  assert.match(N.nelerYeniHtml(not, ek), /Sürüm 1\.20\.4/, 'ad yoksa sürüm');
+  assert.match(N.nelerYeniHtml(not, ek), /Sürüm 1\.20\.5/, 'ad yoksa sürüm');
   assert.ok(!/undefined|NaN/.test(h));
   // Sonradan yeniden açılır
   assert.match(oku('js/views/daha.js'), /data-neler-yeni[\s\S]*nelerYeniAc\(\)/);
