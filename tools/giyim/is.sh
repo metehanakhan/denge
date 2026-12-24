@@ -3,6 +3,7 @@
 # e00…k15 → cikti/img/manken/<id>.webp ve cikti/doner/<id>.json; kalip|karin|gogus|kalca|tur|esya-… ve kot|olcu-… → cikti/img/giyim/<ad>.webp
 set -e
 ad=$1
+mkdir -p medya/rehber img/giyim
 kos() { "$@" > kayit.txt 2>&1 || { tail -40 kayit.txt; exit 1; }; }
 case "$ad" in
   [ek][0-9][0-9])

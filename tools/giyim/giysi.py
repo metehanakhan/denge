@@ -875,6 +875,10 @@ def yuzeye(o, noktalar, yon=(0, 1, 0), pay=.001):
 def _nesnele(bm, ad, m):
     me = bpy.data.meshes.new(ad)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    # Açık ağda yön tahmini ters çıkabilir (kemer bandı gövdenin içine giriyordu): yüzler dışarı bakmalı
+    or_ = sum((v.co for v in bm.verts), V()) / max(1, len(bm.verts))
+    if sum(f.calc_area() * f.normal.dot(f.calc_center_median() - or_) for f in bm.faces) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
     bm.to_mesh(me)
     bm.free()
     o = bpy.data.objects.new(ad, me)
@@ -1196,15 +1200,16 @@ def pantolon(b, gv, m, tur='jean', dikisli=None, metal=None, kare=26, kemer=None
         N = [(N[i - 1] + N[i] * 2 + N[(i + 1) % n]).normalized() for i in range(n)]
     P = [p - V((0, 0, .004)) + q * .0006 for p, q in zip(P, N)]
     en = .036 * H / 1.7
+    carpan(gv)
     # Karın kemerin üstüne taşıyorsa bant onu izler: üst kenar gövdenin dışında kalacak kadar dışarı yatar
     dg = bpy.context.evaluated_depsgraph_get()
-    t = BVHTree.FromObject(gv.evaluated_get(dg), dg)
+    t = BVHTree.FromObject(bpy.data.objects['kolsuz'].evaluated_get(dg), dg)  # kolsuz: bele değen el bandı itmez
     yat = [0.0] * n
     for i in range(n):
         for k in (.35, .7, 1, 1.15):
             c = P[i] + V((0, 0, en * k))
             q, _n, _i, u = t.ray_cast(c + N[i] * .06, -N[i], .06)
-            if q is not None and .06 - u < a.get('yat', .06):  # daha derini gövde değil, bele değen el
+            if q is not None and .06 - u < a.get('yat', .06):
                 yat[i] = max(yat[i], (.06 - u + .0025) / min(k, 1))
     genis = [max(yat[(i + j) % n] for j in range(-3, 4)) for i in range(n)]
     for _ in range(10):

@@ -257,9 +257,9 @@ def goz():
         if m.name.startswith('gozak'):
             for n in m.node_tree.nodes:
                 if n.type=='BSDF_PRINCIPLED': n.inputs['Base Color'].default_value=(*G.dog('#D3CBC2'),1)
-def kisi(b):
-    """Gövde nesnesi: ten, göz ve sade göğüs hattıyla; saç ve kıyafet ayrı eklenir."""
-    gv=G.govde_nesne(b,ten(b)); goz(); G.ayrinti_sil(b,gv,gogus=True,gobek=False)
+def kisi(b,giyinik=False):
+    """Gövde nesnesi: ten, göz ve sade göğüs hattıyla; saç ve kıyafet ayrı eklenir. giyinik: göbek deliği de silinir, kumaşa çıkmaz."""
+    gv=G.govde_nesne(b,ten(b)); goz(); G.ayrinti_sil(b,gv,gogus=True,gobek=giyinik)
     if b['cins']=='k': G.gogus_yumusat(b,gv,12)
     return gv
 def sac(b,gv):
