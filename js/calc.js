@@ -916,13 +916,14 @@ export function hizSecenekleri(t, bugun = anahtar(), { kayitli = false } = {}) {
   }
   return l;
 }
-// Kayıtlı hız artık ayrı bir seçenek değilse (sınır onu Dengeli ile aynı kalorideki hıza indiriyorsa) o seçeneğin değeri;
-// değilse null. Sayılar değişmez, yalnız seçimin adı düzelir.
+// Kayıtlı hız artık ayrı bir seçenek değilse (sınır onu daha yavaş bir hızla aynı kaloriye indiriyorsa) o seçeneğin değeri;
+// değilse null. O günün sayıları değişmez, yalnız seçimin adı düzelir. Kendiliğinden hiçbir zaman hızlandırmaz; mola ve
+// bakımda, hedefe varınca da dokunmaz (o günlerde bütün hızlar aynı sayıyı verir, kişinin seçimi silinmesin).
 export function hizDuzeltmesi(p, bugun = anahtar()) {
-  if (!p?.kurulum || kayitModu(p) || kiloVermeEngeli(p) || !(p.hiz > 0)) return null;
+  if (!p?.kurulum || kayitModu(p) || kiloVermeEngeli(p) || !(p.hiz > 0) || (p.mod ?? 'kayip') !== 'kayip' || p.kilo - etkinHedefKilo(p) <= 0.5) return null;
   if (p.hiz > HIZLI_SINIR.enCok && hizKilidi(p, p.hiz, bugun) && !(p.hizYavasla && p.hizYavasla.yeni < p.hizYavasla.once)) return HIZLI_SINIR.enCok;
   const x = hizSecenekleri(p, bugun, { kayitli: true }).find((y) => !y.kilit && y.degerler.includes(p.hiz));
-  return x && x.v !== p.hiz ? x.v : null;
+  return x && x.v < p.hiz ? x.v : null;
 }
 export const INSULIN_NOTU = 'Kilo verirken şeker ilacının dozunun ayarlanması gerekebilir; başlamadan doktoruna söyle. Titreme, terleme, baş dönmesi olursa şekerini ölç.';
 

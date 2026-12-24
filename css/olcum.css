@@ -33,7 +33,7 @@
 .om-ogren .om-cumle { font-size: min(1.625rem, 7.2vw / var(--yb)); text-wrap: balance; }
 /* Ölç aşaması: modelin okuma anı küçük yuvarlak sahnede */
 .or-kucuk { align-self: center; flex: none; width: clamp(84px, calc(100vh - 620px), 176px); aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: #4A68E6; box-shadow: 0 0 0 6px rgb(74 104 230 / .2); }
-.or-kucuk video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.or-kucuk video, .or-kucuk img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* ---------- Ölçüm › Ölçüler: Ölçülerim ve Vücut kompozisyonu ---------- */
 .olcum-bolumler, .ilerleme-sekmeler { top: calc(var(--sekme-ust, 0px) - 1px); }  /* başlık kesirli yükseklikte biterse arada kalan çizgiden alttaki sayfa sızıyordu */

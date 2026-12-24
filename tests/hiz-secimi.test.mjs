@@ -73,3 +73,12 @@ test('kayıtlı Hızlı, sınır onu Dengeli ile aynı yapıyorsa Dengeli\'ye ge
   }
   assert.ok(gecen > 5 && kalan > 5, `${gecen} geçti, ${kalan} kaldı`);
 });
+
+test('düzeltme hızlandırmaz; mola, bakım ve hedefteyken kişinin seçimine dokunmaz', () => {
+  for (const k of KISILER.filter((_, i) => i % 7 === 0)) for (const hiz of [0.5, 0.75, 1]) {
+    const v = calc.hizDuzeltmesi(kur(k, { hiz })), ad = JSON.stringify({ ...k, hiz });
+    assert.ok(v == null || v < hiz, `${ad} → ${v}`);
+    for (const mod of ['mola', 'bakim']) assert.equal(calc.hizDuzeltmesi(kur(k, { hiz, mod })), null, `${ad} ${mod}`);
+    assert.equal(calc.hizDuzeltmesi(kur(k, { hiz, hedefKilo: k.kilo - 0.3 })), null, `${ad} hedefte`);
+  }
+});

@@ -470,22 +470,23 @@ function profilAc() {
     const yas = oku('yas'), boy = oku('boy'), hedef = oku('hedef');
     return { ...p, yas: yas >= YETISKIN_YAS && yas <= 100 ? yas : p.yas, boy: boy >= 120 && boy <= 230 ? boy : p.boy, hedefKilo: hedef >= 35 && hedef <= 350 ? hedef : p.hedefKilo };
   };
-  let hizVeri = [];
+  let hizVeri = [], gorunenHiz = p.hiz;
   function hizCiz() {
     const kutu = sayfa.querySelector('[data-hiz-sec]'), yol = sayfa.querySelector('[data-hiz-yol]');
     if (gizle()) { kutu.innerHTML = ''; yol.innerHTML = ''; return; }
     hizVeri = hizKartVerisi(formKisi(), { kayitli: true });
-    // Sınır seçili hızı başka bir hızla aynı yaptıysa seçim onun yerine duran seçeneğe geçer
-    p.hiz = hizGecerli(hizVeri, p.hiz);
-    kutu.innerHTML = hizKartlari(hizVeri, p.hiz);
-    yol.innerHTML = hizYoluCiz(hizVeri, p.hiz);
+    // Sınır seçili hızı başka bir hızla aynı yaptıysa onun yerine duran seçenek seçili görünür; kişinin kendi seçimi (p.hiz)
+    // formda durur: yaşı ya da hedefi değiştirip geri alınca kaybolmaz
+    gorunenHiz = hizGecerli(hizVeri, p.hiz);
+    kutu.innerHTML = hizKartlari(hizVeri, gorunenHiz);
+    yol.innerHTML = hizYoluCiz(hizVeri, gorunenHiz);
   }
   // 1202/ayar (Y8b): esnek hafta sonu. Kapalı varsayılan; engel varsa neden yazılır, yalnız "Kapalı" seçilebilir.
   let esnek = esnekSecimi(p);
   function esnekCiz() {
     const alan = sayfa.querySelector('[data-esnek-alan]');
     if (gizle()) { alan.innerHTML = ''; return; }
-    const k = formKisi(), pl = plan(k), engel = esnekEngel(k, pl);
+    const k = { ...formKisi(), hiz: gorunenHiz }, pl = plan(k), engel = esnekEngel(k, pl);
     const az = esnek ? esnekKesinti(esnek, k, pl) : 0;
     const not = engel ? `${ikon('kilit', 'k')}<span>${engel}</span>`
       : !esnek ? (esnekSecimi(p) ? 'Pazartesi kapanır.' : 'Hafta içi biraz az, cuma ve cumartesi biraz fazla; haftalık toplam aynı.')
@@ -507,15 +508,14 @@ function profilAc() {
   sayfa.addEventListener('click', (e) => {
     const ps = e.target.closest('[data-protein-secim]'); if (ps) { proteinSecim = ps.dataset.proteinSecim; proteinCiz(); return; }
     const c = e.target.closest('[data-cins]'); if (c) { p.cinsiyet = c.dataset.cins; sec('[data-cins]', 0, (x) => x === c); hesapCiz(); kayitGorunumu(); return; }
-    const h = e.target.closest('[data-hiz]'); if (h) { if (h.disabled) return; p.hiz = +h.dataset.hiz; hizSecildi(sayfa, p.hiz, hizVeri); esnekCiz(); return; }
+    const h = e.target.closest('[data-hiz]'); if (h) { if (h.disabled) return; p.hiz = gorunenHiz = +h.dataset.hiz; hizSecildi(sayfa, p.hiz, hizVeri); esnekCiz(); return; }
     const a = e.target.closest('[data-akt]'); if (a) { p.aktivite = +a.dataset.akt; sec('[data-akt]', 0, (x) => x === a); hesapCiz(); return; }
     const es = e.target.closest('[data-esnek]'); if (es) { if (es.disabled) return; esnek = +es.dataset.esnek; esnekCiz(); sayfa.querySelector(`[data-esnek="${esnek}"]`)?.focus({ preventScroll: true }); return; }
     const u = e.target.closest('[data-uyar]'); if (u) { p.uyarlanabilir = !p.uyarlanabilir; u.setAttribute('aria-pressed', p.uyarlanabilir); return; }
     const pt = e.target.closest('[data-protein-tam]'); if (pt) { p.proteinTam = !p.proteinTam; pt.setAttribute('aria-pressed', p.proteinTam); return; }
     const sg = e.target.closest('[data-saglik]'); if (sg) {
       p.saglik[sg.dataset.saglik] = !p.saglik[sg.dataset.saglik]; sg.setAttribute('aria-pressed', p.saglik[sg.dataset.saglik]);
-      // Y2: insülinde "Hızlı" kapalı, böbrekte protein alanı
-      if (p.saglik.insulin && p.hiz >= 1) p.hiz = 0.75;
+      // Y2: insülinde "Hızlı" kapalı (hizCiz), böbrekte protein alanı
       hesapCiz();
       proteinCiz();
       kayitGorunumu();
@@ -534,6 +534,8 @@ function profilAc() {
     sayfa.querySelectorAll('[data-dag]').forEach((x) => { dag[x.dataset.dag] = parseInt(x.value, 10) || 0; });
     const dagTop = Object.values(dag).reduce((a, b) => a + b, 0);
     if (dagTop !== 100 || Object.values(dag).some((x) => x < 0)) { sayfa.querySelector('.pr-gelismis').open = true; bildir(`Öğün paylarının toplamı 100 olmalı (şu an ${dagTop})`); return; }
+    // Kapalı ya da daha yavaş bir hızla aynı olan seçim ekranda görünen hızla kaydedilir; hiçbir zaman daha hızlısıyla değil
+    if (!gizle()) { hizCiz(); p.hiz = Math.min(p.hiz, gorunenHiz); }
     const orucSuruyordu = !!store.get().oruc?.baslangic;
     store.guncelle((s) => {
       s.profil.ogunDagilim = dag;

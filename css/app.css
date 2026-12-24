@@ -507,7 +507,6 @@ input[type="range"]:focus-visible { outline: 2px solid var(--bas); outline-offse
 .m3-anahtar { gap: var(--b-3); padding: var(--b-2) var(--b-1) 0; cursor: pointer; }
 .m3-anahtar b { color: var(--metin-guclu); font-size: var(--y-14); }
 .m3-acilar { margin: 0 auto; width: min(100%, 280px); }
-.olcu-satir .degisim { font-size: var(--y-12); font-weight: 700; }
 .rehber-adim { display: flex; gap: var(--b-3); align-items: flex-start; }
 .rehber-adim .no { width: 26px; height: 26px; border-radius: 50%; background: none; border: 1.5px solid var(--ince); color: var(--metin); display: grid; place-items: center; font-weight: 800; font-size: var(--y-12); flex: none; }
 
@@ -516,8 +515,6 @@ input[type="range"]:focus-visible { outline: 2px solid var(--bas); outline-offse
 .bolge-not b { color: var(--metin-guclu); }
 .bolge-not.hata b { color: var(--uyari); }
 .olcu-giris { display: grid; gap: var(--b-3); }
-.iki-olcum { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: var(--b-3); }
-.iki-olcum .girdi { font-size: var(--y-20); font-weight: 700; }
 .ortalama:empty { display: none; }
 .ortalama b { color: var(--metin-guclu); font-variant-numeric: tabular-nums; }
 
@@ -2157,8 +2154,6 @@ html.olcum-acik body { height: 100vh; height: 100dvh; min-height: 0; overflow: h
 .olcu-gunu-d { margin-top: 12px; }
 .olcu-gunu-d:not(.vurgulu) { background: rgb(var(--k-metin) / .08); color: var(--metin); box-shadow: none; }
 .olcu-gunu-not { text-align: center; font-size: .8125rem; color: var(--metin-2); margin-top: 8px; }
-.olcu-satir { align-items: center; gap: 12px; }
-.olcu-satir .g-mini { flex: none; opacity: .85; }
 .olcu-deger { display: grid; justify-items: end; gap: 2px; }
 .olcu-deger b { font-size: 1.375rem; font-weight: var(--sayi-agirlik); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .olcu-deger b small { font-size: .75rem; color: var(--metin-2); margin-left: 3px; font-weight: 500; }
@@ -4095,7 +4090,6 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .os-ozet { display: inline-flex; align-items: center; gap: var(--b-2); }
 .os-cubuk { width: 44px; height: 6px; border-radius: var(--r-tam); background: rgb(var(--k-metin) / .1); overflow: hidden; }
 .os-cubuk i { display: block; height: 100%; border-radius: inherit; background: var(--mezura-kenar); }
-.olcu-satir { min-height: 60px; }
 .os-fark { font-size: .75rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--metin-2); white-space: nowrap; }
 .os-fark small { font-size: .85em; margin-left: 2px; font-weight: 500; }
 .os-fark.iyi { color: var(--iyi); }
@@ -4129,8 +4123,6 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .om-degisim, .om-baslik { animation: m3-belir 420ms var(--egri) 120ms both; }
 @keyframes om-pat { from { transform: scale(.6); opacity: 0; } }
 /* Giyim ölçüsü kartı: son ölçü şeridi, küçük "Nasıl ölçülür?" hapı */
-.gy-nasil { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: var(--r-tam); border: 1px solid rgb(var(--k-cizgi) / .9); background: none; color: var(--metin); font: inherit; font-size: var(--y-14); font-weight: 600; }
-.gy-nasil .ikon { width: 16px; height: 16px; }
 .olcu-giris .ortalama .md-fark { margin-left: 6px; }
 @media (prefers-reduced-motion: reduce) {
   .olc-sayac .dolu, .m3-ilk .m3-halka .on, .m3-ilk .m3-etiket, .m3-detay > *, .vk-isaret, .om-onay, .om-degisim, .om-baslik { animation: none; }
@@ -4237,9 +4229,6 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 
 /* ---------- Vücut ---------- */
 /* Ölçü değişimi satırları: ad, küçük çizgi ve fark aynı sütunlarda */
-.olcu-rozet-kart .olcu-satir { display: grid; grid-template-columns: minmax(0, 1fr) 64px 84px; align-items: center; gap: var(--b-2); }
-.olcu-rozet-kart .olcu-satir .g-mini { justify-self: center; }
-.olcu-rozet-kart .olcu-satir .rozet { justify-self: end; font-variant-numeric: tabular-nums; }
 /* Kilo dışı ilerleme: beden satırının yazı değeri sayı boyunda değil */
 .ilerleme-panel [data-beden-nsv] .sag-deger { font-size: .9375rem; font-weight: 650; white-space: normal; text-align: right; max-width: 48%; }
 .ilerleme-panel [data-tur="hareket"] .hr-ust { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }

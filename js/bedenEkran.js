@@ -704,15 +704,22 @@ export function takvimBloklari(s = store.get(), { tur = null, marka = '' } = {})
   });
 }
 export function bedenTakvimiAc(secenek = {}) {
-  const bloklar = takvimBloklari(store.get(), secenek);
-  const { sayfa } = sayfaAc({ baslik: 'Beden takvimi', sinif: 'beden-takvim-sayfa as as-beden', icerik: `<div class="yigin">${takvimSayfaHtml(bloklar)}</div>` });
+  let birak = () => {};
+  const { sayfa } = sayfaAc({ baslik: 'Beden takvimi', sinif: 'beden-takvim-sayfa as as-beden', icerik: '<div class="yigin" data-takvim></div>', onKapat: () => birak() });
+  const kutu = sayfa.querySelector('[data-takvim]');
+  const ciz = () => {
+    const bloklar = takvimBloklari(store.get(), secenek);
+    kutu.innerHTML = takvimSayfaHtml(bloklar);
+    // Şeritler kapsayıcının gerçek genişliğinde (ortak eksen) yeniden çizilir
+    const ufuk = ortakUfuk(bloklar.map((b) => b.tk));
+    for (const b of bloklar) if (b.tk?.durum === 'tamam') grafikYerlestir(sayfa.querySelector(`[data-serit="${b.tur}"]`), (w) => seritHtml(b.tk, ufuk, w));
+  };
+  ciz();
+  birak = store.dinle(ciz); // "Şimdi ölç"ten dönünce yeni ölçü takvimde
   sayfa.addEventListener('click', (e) => {
     const o = e.target.closest('[data-olcu-al]');
     if (o) import('./views/vucut.js').then((m) => m.bolgeAc(o.dataset.olcuAl));
   });
-  // Şeritler kapsayıcının gerçek genişliğinde (ortak eksen) yeniden çizilir
-  const ufuk = ortakUfuk(bloklar.map((b) => b.tk));
-  for (const b of bloklar) if (b.tk?.durum === 'tamam') grafikYerlestir(sayfa.querySelector(`[data-serit="${b.tur}"]`), (w) => seritHtml(b.tk, ufuk, w));
 }
 
 // ---------- Beden yolculuğu: geçiş kontrolü ve geçmiş ----------

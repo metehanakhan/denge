@@ -35,7 +35,7 @@ export function olcumAc(id, { liste = null } = {}) {
   const s0 = store.get();
   const cins = s0.profil.cinsiyet === 'k' ? 'k' : 'e';
   const gun = liste ? { liste: [...liste], sonuclar: {} } : null;
-  let r, asama, adim, tarih = anahtar(), degerler, ikinci, ucuncu, hataGoster = false;
+  let r, asama, adim, tarih = anahtar(), degerler, ikinci, ucuncu, hataGoster = false, geriden = false;
 
   // Tam ekran açıkken alttaki sayfa belge kaydırmasına katılmasın (İnceleme 3/1): html ve body ekran boyuna kilitlenir,
   // kaydırma konumu body içinde korunur, kapanınca pencereye geri verilir.
@@ -52,7 +52,7 @@ export function olcumAc(id, { liste = null } = {}) {
   function bolgeBasla(yeni) {
     r = TUM_BOLGELER.find((x) => x.id === yeni);
     asama = gecmisi(yeni).length ? 'olc' : 'ogren';
-    adim = 0; degerler = []; ikinci = false; ucuncu = false; hataGoster = false;
+    adim = 0; degerler = []; ikinci = false; ucuncu = false; hataGoster = false; geriden = false;
     ciz();
   }
   const sira = () => (gun ? gun.liste.indexOf(r.id) : -1);
@@ -135,7 +135,7 @@ export function olcumAc(id, { liste = null } = {}) {
     goster();
     const git = (i) => { const n = Math.max(0, Math.min(2, i)); if (n === adim && !hataGoster) return; adim = n; hataGoster = false; goster(); };
     kok.onclick = (e) => {
-      if (e.target.closest('[data-om-geri]')) { gecmisi(r.id).length ? (asama = 'olc', ciz()) : kapat(); return; }
+      if (e.target.closest('[data-om-geri]')) { gecmisi(r.id).length && !geriden ? (asama = 'olc', ciz()) : kapat(); return; }
       const a = e.target.closest('[data-om-adim]');
       if (a) { git(+a.dataset.omAdim); return; }
       const h = e.target.closest('[data-om-hata]');
@@ -157,12 +157,13 @@ export function olcumAc(id, { liste = null } = {}) {
     const bas = son ? son.y : await tahmin(r.id);
     const cet = (n, v) => cetvel({ id: `om-cm${n}`, birim: 'cm', min: 10, max: 200, adim: 0.5, deger: v, etiket: `${r.ad}, ${n}. ölçüm (cm)`,
       hayalet: son?.y, hayaletYazi: son ? `geçen sefer ${ondalik(son.y)}` : '' });
-    degerler = [bas];
+    // "Nasıl ölçülür?"den dönünce girilenler durur
+    if (!degerler.length) degerler = [bas];
     // 119/olcum: cetvelin altında ±0,5 cm adımlayıcı ve geçen ölçüye göre canlı fark hapı (yazım hatası anında görünür)
     kok.innerHTML = `${ust('geri', true)}
-      <div class="or-kucuk"><video muted loop playsinline autoplay preload="auto" width="560" height="560" poster="${rehberYolu(cins, r.id, 'oku', 'webp')}" aria-hidden="true"><source src="${rehberYolu(cins, r.id, 'oku', 'webm')}" type="video/webm"><source src="${rehberYolu(cins, r.id, 'oku', 'mp4')}" type="video/mp4"></video></div>
+      <div class="or-kucuk">${azaltilmis() ? `<img src="${rehberYolu(cins, r.id, 'oku', 'webp')}" alt="" width="560" height="560">` : `<video muted loop playsinline autoplay preload="auto" width="560" height="560" poster="${rehberYolu(cins, r.id, 'oku', 'webp')}" aria-hidden="true"><source src="${rehberYolu(cins, r.id, 'oku', 'webm')}" type="video/webm"><source src="${rehberYolu(cins, r.id, 'oku', 'mp4')}" type="video/mp4"></video>`}</div>
       <h2 class="om-soru">${SAHIP[r.id] || r.ad} kaç cm?</h2>
-      <div class="om-cetvel" data-cet="1">${cet(1, bas)}</div>
+      <div class="om-cetvel" data-cet="1">${cet(1, degerler[0])}</div>
       <div class="om-adimci">
         <button type="button" class="ikon-dugme" data-om-adimla="-0.5" aria-label="0,5 santimetre azalt">${ikon('eksi')}</button>
         <span class="om-fark" data-om-fark aria-live="polite"></span>
@@ -197,13 +198,16 @@ export function olcumAc(id, { liste = null } = {}) {
     bagla(kok.querySelector('[data-cet="1"]'), 1);
     const ek = (n) => {
       const kutu = kok.querySelector(`[data-cet="${n}"]`);
-      kutu.innerHTML = cet(n, degerler[0]); kutu.hidden = false;
-      degerler[n - 1] = degerler[0];
+      degerler[n - 1] ??= degerler[0];
+      kutu.innerHTML = cet(n, degerler[n - 1]); kutu.hidden = false;
       bagla(kutu, n);
     };
+    if (ikinci) ek(2);
+    if (ucuncu) ek(3);
+    ortGoster();
     kok.onchange = (e) => {
       if (e.target.matches('[data-om-ikinci]')) {
-        ikinci = e.target.checked; ucuncu = false;
+        ikinci = e.target.checked; ucuncu = false; degerler.length = 1;
         if (ikinci) ek(2); else { kok.querySelector('[data-cet="2"]').hidden = true; kok.querySelector('[data-cet="3"]').hidden = true; }
         ortGoster();
       }
@@ -219,8 +223,8 @@ export function olcumAc(id, { liste = null } = {}) {
         try { navigator.vibrate?.(4); } catch { /* yok */ }
         return;
       }
-      if (e.target.closest('[data-om-geri]')) { if (gec.length && !gun) kapat(); else { asama = 'ogren'; adim = 2; ciz(); } return; }
-      if (e.target.closest('[data-om-nasil]')) { asama = 'ogren'; adim = 0; ciz(); return; }
+      if (e.target.closest('[data-om-geri]')) { if (gec.length && !gun) kapat(); else { asama = 'ogren'; adim = 2; hataGoster = false; geriden = true; ciz(); } return; }
+      if (e.target.closest('[data-om-nasil]')) { asama = 'ogren'; adim = 0; hataGoster = false; geriden = false; ciz(); return; }
       if (e.target.closest('[data-om-ucuncu]')) { ucuncu = true; ek(3); ortGoster(); return; }
       const tc = e.target.closest('[data-om-tarih]');
       if (tc) {
@@ -371,7 +375,7 @@ function kaydirmaKur({ medya, yazi, durum, resim, git }) {
     yazi.style.opacity = String(Math.max(0.25, 1 - Math.abs(k.dx) / k.en));
   });
   const birak = (e) => {
-    if (!k) return;
+    if (!k || k.oturuyor) return;
     if (!k.basladi) { // Dokunuş, hikâye gibi: sağ yarı ileri, sol yarı geri; ilk ve son adımda kalır (ölçmeye düğmeyle geçilir)
       const { x0, t0 } = k, r = medya.getBoundingClientRect(), hedef = durum().adim + (x0 > r.left + r.width / 2 ? 1 : -1);
       k = null;
