@@ -84,8 +84,8 @@ BOLGE = {
     'bel': dict(genlik=28, cerceve=.54, en=.020, dz=.0, yuk=6, hata=(0, -.042), hata_aci=-62, hata_kur=dict(kol=30, geri=-52, onkol=0)),
     'karin': dict(genlik=28, cerceve=.54, en=.020, dz=.02, yuk=6, hata=(0, -.042), hata_aci=-62, hata_kur=dict(kol=30, geri=-52, onkol=0)),
     'kalca': dict(genlik=28, aci0=-62, cerceve=.58, en=.020, dz=.0, yuk=6, hata=(.085, 0), pay=.0028, zarf=1, kur=dict(kol=30, geri=-52, onkol=0)),
-    'pantolonBel': dict(genlik=28, cerceve=.54, en=.024, dz=.0, yuk=6, hata=(.085, 0), pay=.0065, zarf=1, r=.34, kur=dict(kol=30, geri=-52, onkol=0)),
-    'uyluk': dict(genlik=26, aci0=-14, cerceve=.50, en=.018, dz=-.03, yuk=4, uzuv='bacak', hata=(-.15, 0), r=.16, kur=dict(elpay=15)),
+    'pantolonBel': dict(genlik=28, cerceve=.54, en=.024, dz=.0, yuk=6, hata=(.085, 0), pay=.0065, zarf=1, r=.34, kur=dict(kol=2, dirsek=14)),
+    'uyluk': dict(genlik=26, aci0=-14, cerceve=.50, en=.018, dz=-.03, yuk=4, uzuv='bacak', hata=(-.15, 0), r=.16, kur=dict(kol=30, geri=-62, onkol=0)),
     'baldir': dict(genlik=30, aci0=-70, cerceve=.46, en=.017, dz=.01, yuk=4, uzuv='bacak', hata=(.10, 0), r=.13),
 }
 

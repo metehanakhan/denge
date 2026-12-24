@@ -96,6 +96,10 @@ def yap(ad, ornek=24, secili=None, cikti=CIKTI):
         cevre[bolge] = round(sum((KP[(i + 1) % len(KP)] - KP[i]).length for i in range(len(KP))) * 100, 1)
         for q in [o] + ([hedef] if 'uzuv' in A else []):
             bpy.data.objects.remove(q, do_unlink=True)
+    # Uygulama görüntünün solundaki kolu ve bacağı işaretler (manken.js SOL_SUTUN): modelin sağı, x eksi. Gövde bakışımlı
+    for bo in ('kol', 'onkol', 'bilek', 'uyluk', 'baldir'):
+        if el[bo][0] > 0:
+            el[bo] = [-v if i % 3 == 0 else v for i, v in enumerate(el[bo])]
     G.sac(b, gv, yakin=True)
     U.sort(G, b, gv, H, kz, cins)
     eks = -b['eklem']['joint-pelvis'][2] / 100 if 'joint-pelvis' in b['eklem'] else 0
