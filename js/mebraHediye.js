@@ -7,7 +7,7 @@
 //  - Hesap tek yerden: kisiBedeni(). Ortak beden motoru kişiyi dışarıdan alan yeni işlevini verince yalnız orası değişir.
 import { bulunmaEki } from './beden.js';
 import { bedenHesapla } from './bedenHesap.js';
-import { tumTablolar } from './bedenEkran.js';
+import { markaTani } from './mebraMarka.js';
 
 const C = (metin, ek = {}) => ({ metin, niyet: 'hediyeBeden', kartlar: [], ciplar: [], eylemler: [], adimlar: ['Verdiğin bilgilere baktım'], tepki: 'mutlu', ...ek });
 
@@ -59,7 +59,7 @@ export function kisiOku(ham, n, k = {}, s = null, soru = null) {
   if (!y.boy && s?.profil?.boy > 0 && !/(omzu dar|omzum)/.test(n)) for (const [re, o, f] of BOY_SOZ) if (re.test(n)) { y.boy = Math.round(f ? s.profil.boy + f : s.profil.boy * o); y.boyTahmin = true; break; }
   const hb = soru !== 'marka' && n.replace(/(^| )h( ve | )?m( |$)/g, ' ').match(/(^| )(xxs|xs|s|m|l|xl|xxl|2xl|3xl|small|medium|large)( beden| giyiyo[a-z]*| giyer| falan|$)/); if (!y.simdi && hb && (soru || /(beden|giy)/.test(n))) y.simdi = ({ small: 'S', medium: 'M', large: 'L' })[hb[2]] || hb[2].toUpperCase();
   if (!y.kalip) { if (/(^| )(bol|salas|genis|oversize|rahat)( |$)|bol sev/.test(n)) y.kalip = 'rahat'; else if (/(^| )(dar|oturan|otursun|slim|vucuda|uzerine otur[a-z]*|ustune otur[a-z]*)( |$)/.test(n)) y.kalip = 'dar'; else if (soru === 'kalip' && (FARK.test(n) || /normal/.test(n))) y.kalip = 'normal'; }
-  if (!y.marka) { const l = [...new Set(tumTablolar().map((t) => t.marka))].filter((m) => !/standard|genel/i.test(m)); const d = (m) => m.toLocaleLowerCase('tr').replace(/[^a-zçğıöşü0-9]/g, ''); const q = d(ham); const v = l.find((m) => q.includes(d(m))) || (/(^| )(lcw|waikiki|el ?si)/.test(n) ? 'LC Waikiki' : /hm( |$)|h m( |$)/.test(n) ? 'H&M' : null); if (v) y.marka = v; else if (soru === 'marka') y.marka = 'yok'; }
+  if (!y.marka) { const m = markaTani(n, true); if (m?.marka) { y.marka = m.marka; delete y.tablosuz; } else if (m?.tablosuz) { y.marka = 'yok'; y.tablosuz = m.tablosuz; } else if (soru === 'marka') y.marka = 'yok'; }
   if (!y.kilo && !y.yapi && (soru === 'yapi' || soru === 'kilo')) { if (/(ince|zayif|narin|minyon)/.test(n)) y.yapi = 'ince'; else if (/(dolgun|iri|genis yapi|kilolu|balik ?etli|yapili)/.test(n)) y.yapi = 'dolgun'; else if (/(orta|normal)/.test(n)) y.yapi = 'orta'; }
   return { y, degisti: JSON.stringify(y) !== once };
 }
@@ -106,6 +106,8 @@ function sirada(k, s) {
   if (!k.kilo && k.boy && !r.includes('kilo')) return 'kilo'; if (!k.kilo || !k.boy) { if (!r.includes('beden')) return 'beden'; if (k.boy && !k.yapi) return 'yapi'; if (!k.boy) return null; }
   if (!k.kalip) return 'kalip'; return k.marka ? null : 'marka';
 }
+// Marka adındaki nokta ("U.S. Polo Assn.") cümle sonu sayılmaz
+const ilkCumle = (m, marka) => { const x = marka ? m.split(marka).join('\u0001') : m; return x.split(/\. /)[0].replace(/\.$/, '').split('\u0001').join(marka || ''); };
 const kimdir = (k) => k.kimAd || (k.cins === 'k' ? 'o' : 'o'); const YAPI = { ince: 19.5, orta: 22.5, dolgun: 27 };
 const mt = (b) => `${Math.floor(b / 100)},${String(b % 100).padStart(2, '0')}`;
 function sonuc(k, s, X, saka) {
@@ -122,7 +124,7 @@ function sonuc(k, s, X, saka) {
   if (r?.durum === 'yok' && r.secenekler?.length) return C(`${bulunmaEki(marka)} bu ölçüye uyan beden çıkmadı. ${r.secenekler.map((x) => `${bulunmaEki(x.marka)} ${x.beden}`).join(', ')} var; oralara da bakabilirsin.`, { hediye: { ...k, soru: null, bitti: 1, yas: 0 }, ciplar: r.secenekler.map((x) => `${bulunmaEki(x.marka)} bak`) });
   if (!r || r.durum === 'yok') return C('Elimdeki tablolarda bu ölçüye tam uyan beden çıkmadı, uydurmak da istemem. Şu an giydiği bir şeyin etiketine bakabilirsen oradan gidelim.', { hediye: { ...k, red: [...(k.red || []), 'kilo'], soru: 'beden' }, ciplar: SORU.beden[1] });
   const veri = ol ? 'verdiğin ölçü' : [k.boy ? `${mt(k.boy)} m boy` : null, altMi ? `üstte ${k.simdi} giymesi` : k.yapi ? 'söylediğin yapı' : k.kilo ? `${k.kilo} kilo` : 'ortalama bir yapı'].filter(Boolean).join(' ve ');
-  const neden = `${r.durum === 'tabloYok' && marka ? `${marka} tablosunda ${u} yok, öbür markaların ortak sonucuna baktım. ` : ''}Hesabım: ${veri}. ${r.neden.split(/\. /)[0].replace(/\.$/, '')}.`;
+  const neden = `${k.tablosuz ? `${k.tablosuz} tablosu bende yok, markaların ortak sonucuna baktım. ` : r.yaklasik && marka ? `${marka} tablosu yaklaşık. ` : ''}${r.durum === 'tabloYok' && marka ? `${marka} tablosunda ${u} yok, öbür markaların ortak sonucuna baktım. ` : ''}Hesabım: ${veri}. ${ilkCumle(r.neden, marka)}.`;
   const ek = [r.ikinci && r.derece !== 'kesin' ? (k.kalip === 'rahat' || k.kalip === 'dar' ? `Olmazsa ikinci seçenek ${r.ikinci}.` : `${r.ikinci} ile arasında kalıyor; ilk tercih ${r.beden}.`) : '', !ol && (k.boyTahmin || k.yapi || altMi || !k.kilo) ? 'Bir kısmı tahmin olduğu için bir beden oynayabilir.' : ''].filter(Boolean).join(' ');
   return son(r.beden, neden, ek);
 }

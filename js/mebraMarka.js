@@ -46,5 +46,11 @@ export function markaCevabi(n, s) {
   const m = markaTani(n); if (!m) return null;
   if (m.tablosuz) return C(`${m.tablosuz} için resmî beden tablosu bende yok, uydurmak istemem. Markaların çoğuna göre bedenini söyleyebilirim; ${m.tablosuz} tablosunu bulursan “Kendi tablomu ekle” ile kaydet, oradan da bakarım.`, { niyet: 'markaBilinmiyor', ciplar: ['Üst bedenim ne?', 'Pantolon bedenim ne?', 'Kendi tablomu ekle', 'Hangi markalar var?'] });
   if (/(tablosu|markasini|markasi) (var|biliyo|sende)|biliyo[a-z]* musun|(^| )var mi( |$)/.test(n)) { const t = markaKapsami().find((x) => x.marka === m.marka)?.turler?.[cins]; return C(t?.length ? `Evet, ${m.marka} tablosu bende var: ${dizi(t.map((x) => TUR_AD[x] || x))}.` : `${m.marka} tablosu yalnız ${cins === 'k' ? 'erkek' : 'kadın'} giyimi için var.`, { ciplar: t?.length ? [`${m.marka} bedenim ne?`] : ['Hangi markalar var?'] }); }
-  return null;
+  return /(bedenim|bedeni[mn]|beden giy|numara)/.test(n) && !/(tablo|ekle|nasil (bul|olc)|nerede|ekran)/.test(n) ? 'beden' : null; // kendi bedeni: beden sohbeti cevaplar
+}
+/** Beden sorusundaki yanlış yazılmış marka adını tablodaki adına çevirir ("de factoda bedenim ne" → "DeFacto bedenim ne"); başka cümleye dokunmaz */
+export function markaDuzelt(metin) {
+  const n = sadelestir(metin); if (!BEDEN_SOZ.test(n)) return metin;
+  const m = markaTani(n); if (!m?.marka || !m.soz || new RegExp(`(^| )${sadelestir(m.marka).replace(/[.*+?^$()[\]{}|\\]/g, '\\$&')}`).test(n)) return metin;
+  return n.replace(m.soz, m.marka);
 }

@@ -24,7 +24,7 @@ const GIZ = [
 const GIZ_SADE = 'Yolun sonunda ne olduğunu yalnız 81 ili yürüyenler biliyor; söylersem tadı kaçar.';
 export function turSonu(s, X, saka) {
   if (bitisSayisi(tur(s)) > 0) {
-    return C(`81 ili sen zaten gezdin, sana anlatabilirim${saka ? ' 😄' : ''} Madalyan rozetlerinde ve pasaportunun altındaki “Madalyan” yazısında; oradan kutlamayı yeniden izler, posterini paylaşır ya da kaydedersin. “Yeni tura başla” ile illeri baştan gezersin; madalyan kalır.`, { eylemler: AC, ciplar: ['Türkiye turu: nerede?'] });
+    return C(`81 ili sen zaten gezdin, sana anlatabilirim${saka ? ' 😄' : ''} Madalyan rozetlerinde ve pasaportunun altındaki “Madalyan” yazısında; oradan kutlamayı yeniden izlersin. “Paylaş”ta iki afişten birini seçersin, gezdiğin yerlerle dolu olan ya da sade olan; Instagram’a gönderir ya da kaydedersin. “Yeni tura başla” ile illeri baştan gezersin; madalyan kalır.`, { eylemler: AC, ciplar: ['Türkiye turu: nerede?'] });
   }
   return C(saka ? X.sec('tur-giz', GIZ) : GIZ_SADE, { eylemler: AC, ciplar: ['Turda neredeyim?', 'Pasaportum nerede?'] });
 }
