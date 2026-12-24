@@ -147,6 +147,19 @@ def serit(ad, cikti=CIKTI, hedef=HEDEF):
     print(ad, os.path.getsize(y) // 1024, 'KB')
 
 
+def hizala(d):
+    """Aynı elipsi (A, B) ve (−A, B), (B, A)… çizer; varyantlar arasında yön değişirse ara kiloda eksenler birbirini götürüp halka
+    büzülür. Her varyantın eksenleri bir öncekine en yakın yöne çevrilir."""
+    for c in d['varyantlar'].values():
+        for b in c[0]['elips']:
+            once = None
+            for v in c:
+                e = v['elips'][b]; A, B = e[3:6], e[6:9]
+                ad = [([i * q for q in x], [j * q for q in y]) for x, y in ((A, B), (B, A)) for i in (1, -1) for j in (1, -1)]
+                olc = (lambda t: -t[0][0] - t[1][2]) if once is None else (lambda t: sum((p - q) ** 2 for p, q in zip(t[0] + t[1], once[0] + once[1])))
+                once = min(ad, key=olc); v['elips'][b] = [q + 0.0 for q in e[:3] + once[0] + once[1]]
+
+
 def veri(cikti=CIKTI, hedef=HEDEF):
     """manken.json: kamera ve elipsler yeni modelden; seviye çevreleri (tahmin eğrisi) eskisi gibi kalır."""
     y = os.path.join(hedef, 'manken.json')
@@ -158,6 +171,7 @@ def veri(cikti=CIKTI, hedef=HEDEF):
             v['kontrol'] = d['kontrol']
         v['kamera'][c] = d['kamera']
         next(q for q in v['varyantlar'][c] if q['id'] == d['id'])['elips'] = d['elips']
+    hizala(v)
     json.dump(v, open(y, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 

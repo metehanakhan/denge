@@ -23,6 +23,14 @@ test('manken.json: 2 × 16 varyant, BKİ sıralı, 11 bölge, çevreler kiloyla 
   }
 });
 
+test('halka ara kiloda büzülmez: elipslerin yönü varyantlar arasında aynı', () => {
+  const boy = (v) => Math.hypot(...v);
+  for (const c of ['e', 'k']) for (const b of Object.keys(veri.varyantlar[c][0].elips)) for (let p = 0; p < 15; p += 0.25) {
+    const x = elipsKaris(veri.varyantlar[c], p, b), a = veri.varyantlar[c][Math.floor(p)].elips[b], z = veri.varyantlar[c][Math.min(15, Math.floor(p) + 1)].elips[b];
+    for (const i of [3, 6]) assert.ok(boy(x.slice(i, i + 3)) > 0.9 * Math.min(boy(a.slice(i, i + 3)), boy(z.slice(i, i + 3))), `${c} ${b} ${p}`);
+  }
+});
+
 test('varyant seçimi: BKİ ve ölçüden kesirli seviye, uçlarda sınırlı', () => {
   const l = veri.varyantlar.e;
   assert.equal(seviyeBki(l, 18), 0);
