@@ -75,7 +75,7 @@ def kalca_yeri(G, gv, z0):
 
 
 BOLGE = {
-    'boyun': dict(genlik=32, cerceve=.30, en=.015, dz=-.008, yuk=3, kur=dict(bas=16), hata=(-.030, -.004)),
+    'boyun': dict(genlik=32, cerceve=.30, en=.015, dz=-.008, yuk=3, kur=dict(bas=16), hata=(-.030, -.004), kadin=dict(olcu=33)),
     'omuz': dict(genlik=26, cerceve=.62, en=.020, dz=-.03, yuk=6, zarf=1, hata=(0, -.042), hata_aci=-48),
     'gogus': dict(genlik=28, cerceve=.56, en=.020, dz=.0, yuk=6, hata=(0, .042), hata_aci=-48, kadin=dict(pay=.0028, zarf=1)),
     'kol': dict(genlik=26, aci0=-38, cerceve=.40, en=.016, dz=-.01, yuk=4, uzuv='kol', hata=(0, .020), r=.12, kur=dict(dirsek=26, elpay=8)),
@@ -205,6 +205,33 @@ def acilir(m):
     v.outputs[0].default_value = 2
     s.outputs[0].default_value = 1
     return v, s
+
+
+def rakamlar(G, KP, KN, en, m, birim, yazitipi='/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf'):
+    """"Oku" adımında mezuranın üstünde gerçek santimetre sayıları: 0 ucundan başlar, uçların buluştuğu yerde ölçünün kendisi okunur."""
+    import bpy
+    import numpy as np
+    from mathutils import Matrix, Vector as V
+    n = len(KP)
+    uz = [0]
+    for i in range(n):
+        uz.append(uz[-1] + (KP[(i + 1) % n] - KP[i]).length)
+    f = bpy.data.fonts.load(yazitipi)
+    for k in range(1, int((uz[-1] - .011) / birim) + 1):
+        d = k * birim
+        i = min(n - 1, int(np.searchsorted(uz, d, 'right')) - 1)
+        nr = KN[i].normalized()
+        if nr.y > .35:  # arkada kalan görünmez
+            continue
+        p = KP[i].lerp(KP[(i + 1) % n], (d - uz[i]) / (uz[i + 1] - uz[i])) + nr * .0025 + V((0, 0, en * .50))
+        c = bpy.data.curves.new('rakam', 'FONT')
+        c.body, c.font, c.align_x, c.size = str(k), f, 'CENTER', min(en * .52, birim * .82)
+        c.materials.append(m)
+        o = bpy.data.objects.new('rakam', c)
+        bpy.context.scene.collection.objects.link(o)
+        x = (-nr).cross(V((0, 0, 1))).normalized()
+        o.matrix_world = Matrix.Translation(p) @ Matrix((x, nr.cross(x), nr)).transposed().to_4x4()
+        o.visible_shadow = False
 
 
 def oznitelik(o, ad, f):
@@ -360,7 +387,12 @@ def yap(ad, ornek=16, boy=720, secili=None, cikti=CIKTI):
         bas = math.radians(-A.get('aci0', 0))  # 0 ucu kameraya bakan yüzde durur
         i0 = round(bas / (2 * math.pi) * len(KP)) % len(KP)
         KP, KN = KP[i0:] + KP[:i0], KN[i0:] + KN[:i0]
-        c = G.cizgiler(KP, KN, en, mc)
+        cevre = sum((KP[(i + 1) % len(KP)] - KP[i]).length for i in range(len(KP)))
+        birim = cevre / A['olcu'] if 'olcu' in A else .01  # modelin yeri gerçek insandan inceyse (kadının boynu) sayılar gerçeğe göre
+        print('CEVRE', ad, round(cevre * 100, 1))
+        c = G.cizgiler(KP, KN, en, mc, adim=birim, boylar=(.42, .28) if adim == 'oku' else (.62, .38))
+        if adim == 'oku':
+            rakamlar(G, KP, KN, en, mc, birim)
         for q in (o, c):
             oznitelik(q, 'uz', lambda p: ((math.atan2(p.x - eks[0], -(p.y - eks[1])) - bas) / (2 * math.pi)) % 1.0 * .998 + .001)
         # Metal 0 ucu önde: şerit oradan başlar, tam turda yanına döner
@@ -375,13 +407,13 @@ def yap(ad, ornek=16, boy=720, secili=None, cikti=CIKTI):
         if adim == 'oku':
             m, v = isilti(G, 'okuma', '#FFFFFF', 3.0)
             guc.append((v, .9))
-            r = en * 1.35
+            r = en * 1.55
             KO, F, D = [], [], []
-            for h in (0, .4, .7, 1):
+            for h in (0, .55, .78, 1):
                 for i in range(40):
                     a = 2 * math.pi * i / 40
                     KO.append(tuple(KP[0] + V((0, 0, en / 2)) + KN[0] * .0050 + t0 * math.cos(a) * r * h + V((0, 0, math.sin(a) * r * h))))
-                    D.append({0: 0, .4: .05, .7: .42, 1: 0}[h])
+                    D.append({0: 0, .55: 0, .78: .45, 1: 0}[h])
             for j in range(3):
                 for i in range(40):
                     F.append((j * 40 + i, j * 40 + (i + 1) % 40, (j + 1) * 40 + (i + 1) % 40, (j + 1) * 40 + i))

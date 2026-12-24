@@ -1298,7 +1298,7 @@ def mezura_malzeme(renk='#FFC64B'):
     return duz('mezura', renk, .45)
 
 
-def cizgiler(KP, KN, en, m, adim=.01, kalin=.0012):
+def cizgiler(KP, KN, en, m, adim=.01, kalin=.0012, boylar=(.62, .38)):
     """Mezura üstünde cm çizgileri: ince koyu dikdörtgenler."""
     n = len(KP)
     uz = [0]
@@ -1312,7 +1312,7 @@ def cizgiler(KP, KN, en, m, adim=.01, kalin=.0012):
         s = (d - uz[i]) / (uz[i + 1] - uz[i])
         p = KP[i].lerp(KP[(i + 1) % n], s) + KN[i] * .0024
         t = (KP[(i + 1) % n] - KP[i]).normalized() * kalin * .5
-        b = en * (.62 if k % 5 == 0 else .38)
+        b = en * boylar[k % 5 != 0]
         j = len(KO)
         KO += [tuple(p - t + V((0, 0, en * .06))), tuple(p + t + V((0, 0, en * .06))), tuple(p + t + V((0, 0, b))), tuple(p - t + V((0, 0, b)))]
         F.append((j, j + 1, j + 2, j + 3))

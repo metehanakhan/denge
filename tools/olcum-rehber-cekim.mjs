@@ -24,7 +24,7 @@ async function kos({ cins, tema, g, y }) {
     await cek(`sekme-${hal}-0`);
     if (hal === 'dolu') await js(`document.querySelector('[data-olculer-diger]').open = true`);
     for (const [i, s] of ['[data-olculer]', '[data-olculer-diger]', '[data-tur="kompozisyon"]'].entries()) {
-      await js(`const e = document.querySelector('${s}'); scrollTo(0, e.getBoundingClientRect().top + scrollY - 130); return true;`); await bekle(1100);
+      await js(`const e = document.querySelector('${s}'); scrollTo(0, e.getBoundingClientRect().top + scrollY - 130); return true;`); await bekle(2200);
       await cek(`sekme-${hal}-${i + 1}`);
       const r = await js(`const top = document.querySelector('.mb-top')?.getBoundingClientRect(); const d = document.scrollingElement;
         const kesik = [...document.querySelectorAll('[data-olculer] :is(b, span, button), [data-tur="kompozisyon"] :is(b, span, button)')].filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' && getComputedStyle(e).textOverflow !== 'ellipsis').map((e) => e.className + ':' + e.textContent.trim().slice(0, 24));
