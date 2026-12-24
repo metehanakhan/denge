@@ -17,6 +17,7 @@ const HALLER = [
   ['uyku', 'demo', '#/vucut?bolum=saglik', SAAT_VERI, ac('uyku'), true], ['uyku-saatsiz', 'demo', '#/vucut?bolum=saglik', '', ac('uyku'), true], ['uyku-bos', 'yeni', '#/vucut?bolum=saglik', '', ac('uyku'), true],
   ['uyku-30', 'demo', '#/vucut?bolum=saglik', SAAT_VERI, `${ac('uyku')} document.querySelector('[data-uy-donem="30"]').click(); await new Promise((r) => setTimeout(r, 300));`, true],
   ...['kalp', 'nabiz', 'spo2', 'mesafe', 'hareket', 'tansiyon', 'tahlil', 'form', 'adim'].map((t) => [t, 'demo', '#/vucut?bolum=saglik', SAAT_VERI, ac(t), true]),
+  ['saglik-evresiz', 'demo', '#/vucut?bolum=saglik', `${SAAT_VERI} (await import('/js/store.js')).store.guncelle((s) => { for (const u of s.saglikVeri.uyku) delete u.evre; });`, '', true],
   ['nabiz-bos', 'yeni', '#/vucut?bolum=saglik', '', ac('nabiz'), true],
 ];
 await mkdir(CIKTI, { recursive: true });

@@ -72,6 +72,7 @@ export function kisaKocKarti(o, id) {
     veri: `${o.veri || ''} data-koc-ac="${id}" role="button" tabindex="0" aria-label="${esc(ad)}: ayrıntıyı aç"` };
 }
 const SAAT_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="6" width="10" height="12" rx="3"/><path d="M9 6V3h6v3M9 18v3h6v-3M12 10v2l1 1"/></svg>';
+const TEL_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>';
 // Adım kutusu (Prompt R3): sayı ve hedef, halka, kaynak ve son eşitleme saati, hareketten gelen kcal.
 // Boş durum: saat seçili ama bağlı değilse "Saatini bağla" (A2 rehberi); değilse elle gir.
 function adimKutusu(tarih = anahtar()) {
@@ -90,7 +91,7 @@ function adimKutusu(tarih = anahtar()) {
   // 118/adim: elle girilmiş günde Health Connect farklı sayıyorsa ikisi de görünür, tek dokunuşla onunkine geçilir
   const hcFarkli = adim && /^elle/i.test(kaynak || '') && g?.adimHc > 0 && g.adimHc !== adim;
   if (hcFarkli) alt = `<span class="kutu-not">Elle girdin,<wbr> Health&nbsp;Connect&nbsp;${sayi(g.adimHc)}</span><button class="kutu-eylem" data-adim-hc>Onu kullan</button>`;
-  else if (adim) alt = `${/^elle/i.test(kaynak) ? '' : `<span class="kutu-not">${SAAT_SVG}${esc(kaynak)}</span>`}${kcal && !/sonrası$/.test(kaynak) ? `<span class="kutu-not">yürüyüşten ${sayi(kcal)} kcal</span>` : ''}`;
+  else if (adim) alt = `${/^elle/i.test(kaynak) ? '' : `<span class="kutu-not">${/^telefon/i.test(kaynak) ? TEL_SVG : SAAT_SVG}${esc(kaynak)}</span>`}${kcal && !/sonrası$/.test(kaynak) ? `<span class="kutu-not">yürüyüşten ${sayi(kcal)} kcal</span>` : ''}`;
   // Web'de Health Connect yok: "Saatini bağla" yerine "telefonda kendiliğinden gelir" notu ve elle giriş
   else if (saatSecili && !bagli && hcDestek()) alt = `<button class="kutu-eylem" data-hikaye="rehber-saat">${SAAT_SVG}Saatini bağla</button>`;
   else alt = `<span class="kutu-not">${adimBosNotu(s)}</span><button class="kutu-eylem" data-adim-gir>Elle gir</button>`;

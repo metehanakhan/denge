@@ -163,15 +163,16 @@ export function uykuBirlestir(s, ornekler) {
   for (const x of l.slice(0, -CIZGI_GECE)) if (x.evre?.c) delete x.evre.c;
   return n;
 }
-// Dakikalar ve çizgi: { d, r, h, u: dakika, c: "h40 d55 r20 …" } (c sırayla evre ve dakikası; yatıştan kalkışa boşluksuz)
+// Dakikalar ve çizgi: { d, r, h, u: dakika, c: "h40 d55 r20 …" } (c sırayla evre ve dakikası; yatıştan kalkışa boşluksuz).
+// Saatin evre yazmadığı 5 dakikadan uzun aralık 'x' olur (ölçülmedi): uydurma evre çizilmez, kısa boşluk komşusuna katılır
 function evreOzeti(o) {
   const l = o.cizgi.filter((x) => x[1] > 0).sort((a, b) => a[0] - b[0]), c = [];
   let uc = +o.bas;
   const ekle = (k, dk) => { dk = Math.round(dk); if (dk <= 0) return; const son = c.at(-1); if (son?.[0] === k) son[1] += dk; else c.push([k, dk]); };
-  for (const [b, dk, k] of l) { const s1 = b + dk * 60000; if (s1 <= uc) continue; if (b - uc >= 60000) ekle('h', (b - uc) / 60000); ekle(k, (s1 - Math.max(b, uc)) / 60000); uc = s1; }
-  if (+o.son - uc >= 60000) ekle('h', (+o.son - uc) / 60000);
-  const y = (x) => Math.round(x);
-  return { d: y(o.derin), r: y(o.rem), h: Math.max(0, y(o.uyku - o.derin - o.rem)), u: y(o.uyanik), ...(l.length ? { c: c.map(([k, dk]) => k + dk).join(' ') } : {}) };
+  for (const [b, dk, k] of l) { const s1 = b + dk * 60000; if (s1 <= uc) continue; if (b - uc >= 60000) ekle(b - uc >= 3e5 ? 'x' : c.at(-1)?.[0] || k, (b - uc) / 60000); ekle(k, (s1 - Math.max(b, uc)) / 60000); uc = s1; }
+  if (+o.son - uc >= 60000) ekle(+o.son - uc >= 3e5 ? 'x' : c.at(-1)?.[0] || 'x', (+o.son - uc) / 60000);
+  const y = (x) => Math.round(x), bos = l.length ? c.filter((x) => x[0] === 'x').reduce((a, x) => a + x[1], 0) : 0;
+  return { d: y(o.derin), r: y(o.rem), h: Math.max(0, y(o.uyku - o.derin - o.rem - bos)), u: y(o.uyanik), ...(bos ? { x: bos } : {}), ...(l.length ? { c: c.map(([k, dk]) => k + dk).join(' ') } : {}) };
 }
 // Kişinin sildiği saat kaydı sonraki eşitlemede geri gelmesin (yazan: js/saglik.js sil)
 const silindi = (s, tur, no) => !!s.hc?.silinen?.[`${tur}-${no}`];
@@ -380,3 +381,34 @@ export function yazilacakGunler(s, bugun = gunAnahtari(new Date())) {
   return Object.keys(s.gunler).filter((t) => t < bugun && !yazilan[t] && t >= gunAnahtari(new Date(new Date(bugun + 'T12:00:00').getTime() - 7 * 86400000))
     && Object.values(s.gunler[t].ogun || {}).some((l) => l.length)).sort();
 }
+
+// ---------- Gün içi nabız ----------
+// Ölçümler 5 dakikalık ortalamayla saklanır: 'başlangıç:değer değer…|başlangıç:…' (dilim numarası 0–287; son 7 gün)
+const DILIM = 5, SERI_GUN = 7;
+/** Saf: saklanan yazı → [[dakika, atım]] */
+export const seriOku = (c) => String(c || '').split('|').filter(Boolean).flatMap((p) => { const [b, l] = p.split(':'); return l.split(' ').map((v, i) => [(+b + i) * DILIM, +v]); });
+/** Saf: bir günün ham ölçümleri → saklanan yazı. İki uygulama yazdıysa en çok ölçümü olan alınır */
+export function seriYaz(ornekler, t) {
+  const kay = {};
+  for (const x of ornekler || []) { const d = new Date(x.startDate); if (kendiKaydimiz(x) || !(x.value >= 25 && x.value <= 240) || gunAnahtari(d) !== t) continue; const k = (kay[x.sourceId || x.sourceName || '?'] ??= { n: 0, m: new Map() }), i = Math.floor((d.getHours() * 60 + d.getMinutes()) / DILIM), o = k.m.get(i) || [0, 0]; o[0] += x.value; o[1]++; k.n++; k.m.set(i, o); }
+  const en = Object.values(kay).sort((a, b) => b.n - a.n)[0]; if (!en) return '';
+  const z = seriZirve(ornekler, t); if (z) en.m.set(Math.floor(z[0] / DILIM), [z[1], 1]); // günün zirvesi ortalamada erimesin: çizgi ile yazılan sayı aynı
+  let c = '', once = -2; for (const [i, [top, n]] of [...en.m].sort((a, b) => a[0] - b[0])) { c += i === once + 1 ? ` ${Math.round(top / n)}` : `${c ? '|' : ''}${i}:${Math.round(top / n)}`; once = i; }
+  return c;
+}
+const gunArasi = (a, b) => Math.round((new Date(`${b}T12:00:00`) - new Date(`${a}T12:00:00`)) / 864e5);
+/** gunler: { t: ham ölçümler }. tam: üzerinden iki gün geçmişken okundu, yeniden okunmaz (saat dünün verisini bugün de gönderebilir) */
+/** Saf: günün en yüksek tek ölçümü [dakika, atım] (seriyle aynı uygulamadan; dilim ortalaması zirveyi düşürür) */
+export function seriZirve(ornekler, t) {
+  const n = {}, l = (ornekler || []).filter((x) => !kendiKaydimiz(x) && x.value >= 25 && x.value <= 240 && gunAnahtari(new Date(x.startDate)) === t); for (const x of l) { const k = x.sourceId || x.sourceName || '?'; n[k] = (n[k] || 0) + 1; }
+  const en = Object.entries(n).sort((a, b) => b[1] - a[1])[0]?.[0], z = l.filter((x) => (x.sourceId || x.sourceName || '?') === en).reduce((a, x) => (!a || x.value > a.value ? x : a), null); if (!z) return null;
+  const d = new Date(z.startDate); return [d.getHours() * 60 + d.getMinutes(), Math.round(z.value)];
+}
+export function seriBirlestir(s, gunler, bugun) {
+  let n = 0; const k = ((s.hcGunluk ??= {}).kalpSeri ??= {});
+  for (const [t, l] of Object.entries(gunler)) { const c = seriYaz(l, t), eski = k[t], tam = gunArasi(t, bugun) >= 2; if (!c) { if (tam) k[t] = { ...eski, s: eski?.s || '', tam }; continue; } if (eski?.s !== c) n++; k[t] = { s: c, z: seriZirve(l, t), ...(tam ? { tam } : {}) }; }
+  for (const t of Object.keys(k).sort().slice(0, -SERI_GUN)) delete k[t];
+  return n;
+}
+/** Okunacak günler: bugün, ardından bitmemiş en yeni iki gün (Health Connect okuma sınırı için azar azar) */
+export const seriGunleri = (s, son7) => { const k = s.hcGunluk?.kalpSeri || {}; return [son7.at(-1), ...son7.slice(0, -1).reverse().filter((t) => !k[t]?.tam).slice(0, 2)]; };
