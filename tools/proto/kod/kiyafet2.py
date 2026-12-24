@@ -64,7 +64,7 @@ def alt(b,gv,R,uzun=.10,bol=0.0,ustpay=-.045,egim=0.0,band=.030,pen=.026):
     return kur('sort',b,gv,alanlar,malzeme('sort',*R),.0030,lambda P,k:(P[:,2]>za-.03)&(P[:,2]<zu+.03+abs(ego)*1.5)&(k<.35),sis)
 def ust(b,gv,R,cins='k',band=.022):
     H=b['H']/100; B=b['bolge']; zg=B['gogus']['merkez'][1]/100; xo,yo,zo=np.array(G.bl(np.array(b['kemik']['upperarm01.L'][0])))
-    askI=.046*H; askO=min(.082*H,xo-.020*H); zk=zg+.052*H; za=zg-.070*H; zi=zg+.022*H; zt=zo+.035*H; yg=float(np.mean([v.co.y for v in gv.data.vertices if abs(v.co.z-zg)<.03 and abs(v.co.x)<.10*H]))
+    askI=.046*H; askO=min(.082*H,xo-.020*H); zk=zg+.052*H; za=zg-.062*H; zi=zg+.022*H; zt=zo+.035*H; yg=float(np.mean([v.co.y for v in gv.data.vertices if abs(v.co.z-zg)<.03 and abs(v.co.x)<.10*H]))
     W=max(abs(v.co.x) for v in gv.data.vertices if abs(v.co.z-zg)<.02 and gv.data.attributes['kol'].data[v.index].value<.1)
     def alan(P,k):
         x,y,z=np.abs(P[:,0]),P[:,1],P[:,2]; on=yum(-(y-yo),-.02,.03); dip=zk*on+(zg+.070*H)*(1-on)

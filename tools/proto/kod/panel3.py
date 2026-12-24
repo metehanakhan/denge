@@ -11,8 +11,8 @@ def pano(c,ad,out):
         d.rounded_rectangle((x,ys,x+W,ys+560),34,fill=(214,224,248))
         for j,(a,t) in enumerate((('i','İnce'),('o','Orta'),('u','Kilolu'))):
             for k,q in enumerate(('00','03')):
-                f=Image.open(f'/tmp/yeni/{ek}{c}{"1" if i==0 else "3"}{a}/{q}.png').convert('RGBA'); hh=430; ww=f.width*hh//f.height; f=f.resize((ww,hh),Image.LANCZOS)
-                cx=x+W*(j*2+k+.5)/6+(3 if k==0 else -5); o.paste(f,(int(cx-ww/2),ys+44),f)
+                f=Image.open(f'/tmp/yeni/{ek}{c}{"1" if i==0 else "3"}{a}/{q}.png').convert('RGBA'); hh=408; ww=f.width*hh//f.height; f=f.resize((ww,hh),Image.LANCZOS)
+                cx=x+W*(j*2+k+.5)/6+(3 if k==0 else -5); o.paste(f,(int(cx-ww/2),ys+54),f)
             d.text((x+W*(j+.5)/3,ys+514),t,font=F(28),fill=(40,50,80),anchor='mm')
     o.save(out,quality=90); print(o.size)
 K='/mnt/project-files/kiloa-beden/'

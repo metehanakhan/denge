@@ -33,8 +33,8 @@ def ten(b):
 def goz(bpy):
     import giysi as G
     for o in bpy.data.objects:
-        if o.name.startswith(('goziris','gozbebek')): o.scale=(o.scale.x*1.12,o.scale.y,o.scale.z*1.12)
-    m=bpy.data.materials.get('gozak')
+        if o.name.startswith(('goziris','gozbebek')): o.scale=(o.scale.x*1.08,o.scale.y,o.scale.z*1.08); o.location.z+=.0021 if o.name.startswith('goziris') else .0027
+        if o.name.startswith('gozparilti'): o.location.z+=.0014; o.scale=(.8,.8,.8)
     for m in bpy.data.materials:
         if m.name.startswith('gozak'):
             for n in m.node_tree.nodes:
@@ -42,9 +42,10 @@ def goz(bpy):
 def halka_yeri(b):
     """karın halkası göbek deliği hizası, bel onun üstündeki en ince yer"""
     f=b['g']; v=b['v']; H=b['H']; g=np.unique(S.t('stomach-navel-in')[0]); y=float(v[g,1].mean()); z=float(b['bolge']['karin']['merkez'][2]); C=[]
-    for q in np.linspace(y+.022*H,y+.055*H,7):
+    for q in np.linspace(y+.020*H,y+.036*H,5):
         k=GEO.kesit(f,v,np.array([0,q,0.]),[0,1,0],yakin_nokta=np.array([0,q,z])); C.append((k['cevre'],q))
-    b['bolge']=dict(b['bolge'],karin=dict(b['bolge']['karin'],merkez=[0,y,z]),bel=dict(b['bolge']['bel'],merkez=[0,min(C)[1],z])); print('göbek',round(y/H,3),'bel',round(min(C)[1]/H,3))
+    ky=b['kasik_sabit']; q=v[f.govde_kose]; q=q[(np.abs(q[:,0])<.10*H)&(q[:,1]>ky)&(q[:,1]<ky+.085*H)]; w=np.argsort(q[:,2])[:12]; b['kalca_z']=float(np.median(q[w,1]))/100
+    b['bolge']=dict(b['bolge'],karin=dict(b['bolge']['karin'],merkez=[0,y-.0075*H,z]),bel=dict(b['bolge']['bel'],merkez=[0,min(C)[1],z])); print('göbek',round(y/H,3),'bel',round(min(C)[1]/H,3))
 def giydir(b,gv,c,A):
     import giysi as G; H=b['H']/100
     import kiyafet as Y

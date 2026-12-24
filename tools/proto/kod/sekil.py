@@ -56,7 +56,7 @@ def taubin(v,w,tur,l=.55,m=-.57):
         v+=(s/der-v)*(w*(l if i%2==0 else m))[:,None]
     return v
 # yağ yönü: (yan, ön, arka) — bölge çevresi hedefe otururken büyüme hangi yöne gitsin
-YUZEK={'e':{'l-eye-height2-decr':.12,'r-eye-height2-decr':.12,'mouth-corner-puller':.55,'mouth-laugh-lines-in':.15},'k':{'l-eye-height2-decr':.25,'r-eye-height2-decr':.25,'mouth-corner-puller':.55}}
+YUZEK={'e':{'mouth-corner-puller':.55,'mouth-laugh-lines-in':.15},'k':{'l-eye-height2-decr':.05,'r-eye-height2-decr':.05,'mouth-corner-puller':.55}}
 YON={'e':{'gogus':(1,.75,.8),'bel':(.75,1.75,.35),'karin':(.7,1.9,.3),'kalca':(.8,.7,.8)},
      'k':{'gogus':(1,.7,.7),'bel':(1,1.15,.55),'karin':(1,1.25,.5),'kalca':(1.05,.6,.8)}}
 def hedefler(c,bki,ek):
