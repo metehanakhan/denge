@@ -1,0 +1,34 @@
+✓ [7 sn] eski sürüm açık 
+Performing Streamed Install
+Success
+args: [-p, io.github.denge.saglik, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "io.github.denge.saglik"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="io.github.denge.saglik"
+data="android.intent.category.LAUNCHER"
+✓ [38 sn] yeni sürüm açıldı 
+✓ [38 sn] kayıtlar aynen duruyor []
+  değişen (beklenen türden) 13 [
+  's.gorulenSurum: "1.20.3" > "1.20.4"',
+  's.turkiye.bas: "2026-11-10" > undefined',
+  's.turkiye.yollar.0.id: "kapadokya" > undefined',
+  's.turkiye.yollar.0.t: "2026-11-10" > undefined',
+  's.turkiye.yollar.0.km: 0 > undefined',
+  's.turkiye.damga.34: "2026-11-10" > undefined',
+  's.turkiye.damga.41: "2026-11-30" > undefined',
+  's.turkiye.damga.54: "2026-12-09" > undefined'
+]
+✓ [38 sn] yerel anahtarlar duruyor 
+✓ [38 sn] gün sayısı 45 > 45
+✓ [45 sn] ekran bugun 625
+✓ [52 sn] ekran ogunler 942
+✓ [59 sn] ekran ilerleme 460
+✓ [65 sn] ekran vucut 431
+✓ [72 sn] ekran vucut?bolum=beden 615
+✓ [78 sn] ekran vucut?bolum=saglik 575
+✓ [84 sn] ekran daha 1265
+✓ [86 sn] konsol hatası yok []
+SONUC temiz
