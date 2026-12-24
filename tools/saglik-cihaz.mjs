@@ -58,3 +58,4 @@ const olmaz = [!sonuc.r?.ok && 'bağlanmadı', !Object.keys(sonuc.adim).length &
 if (olmaz.length) { console.log('HATA:', olmaz.join(', ')); process.exit(1); }
 process.exit(0);
 // deneme: izin sayfası düzeltmesi sonrası
+// deneme: kart genişliği
