@@ -1,0 +1,31 @@
+
+===== SONRA (1. tur)
+
+İşlemci 4 kat yavaş
+hareket                            kare  takılan     uzun  en uzun kayıp ms  uzun iş
+sürükle ve süzül                    299       10        2       83      280        1
+uzun sürükle (bırakmadan)           202        0        0       17        0        0
+iki parmakla yakınlaş                85        4        2       50       99        0
+iki parmakla uzaklaş                 94        1        0       33       16        0
+bulunduğun yere dön                  63        2        0       33       33        0
+artı, artı, eksi                    113        4        0       33       65        0
+hikâye açılışı                       84        4        0       50       82        0
+ilden ile geçiş                     177        2        0       33       33        0
+aşağı çek, kapat                     65        2        0       33       33        0
+İstanbul: yerden yere               236        2        0       50       49        0
+TOPLAM                             1418       31        4       83      690        1
+
+İşlemci 6 kat yavaş
+hareket                            kare  takılan     uzun  en uzun kayıp ms  uzun iş
+sürükle ve süzül                    290       12        2       83      313        1
+uzun sürükle (bırakmadan)           202        0        0       17        0        0
+iki parmakla yakınlaş                84        3        1       67       99        1
+iki parmakla uzaklaş                 92        4        0       33       65        0
+bulunduğun yere dön                  62        2        0       50       49        0
+artı, artı, eksi                    109        7        0       50      131        1
+hikâye açılışı                       79        5        1       67      148        2
+ilden ile geçiş                     178        3        1       67       82        1
+aşağı çek, kapat                     64        2        0       50       49        1
+İstanbul: yerden yere               239        4        1       67      132        0
+TOPLAM                             1399       42        6       83     1068        7
+konsol hatası: 0
