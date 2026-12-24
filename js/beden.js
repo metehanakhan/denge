@@ -23,6 +23,8 @@ export const birincilOlculer = (tablo) => tablo.birincil || (kadinAlt(tablo) ? K
 export const turBirincil = (tur, cins) => birincilOlculer({ tur, cins });
 export const OLCU_IYELIK = { gogus: 'Göğsün', bel: 'Belin', kalca: 'Kalçan', boyun: 'Boynun', pantolonBel: 'Pantolon belin', icBacak: 'İç bacağın', boy: 'Boyun', karin: 'Karnın', pazu: 'Pazun', uyluk: 'Uyluğun' };
 export const OLCU_AD = { gogus: 'göğüs', bel: 'bel', kalca: 'kalça', boyun: 'boyun', pantolonBel: 'pantolon beli', icBacak: 'iç bacak', boy: 'boy', karin: 'karın', pazu: 'pazu', uyluk: 'uyluk' };
+const OLCU_DE = { gogus: 'göğüste', bel: 'belde', kalca: 'kalçada', boyun: 'boyunda', pantolonBel: 'pantolon belinde', boy: 'boyda', karin: 'karında', pazu: 'pazuda', uyluk: 'uylukta' };
+const buyukBas = (x) => x[0].toLocaleUpperCase('tr') + x.slice(1);
 // F0 kumaş esnekliği (PLAN_BEDEN2 §4 F0.3): "arada" sonucunda hangi bedenin seçileceğini belirler; tür başına saklanır.
 export const KUMASLAR = [
   { id: 'esnek', ad: 'Esnek' },
@@ -277,7 +279,7 @@ export function bedenOner(tablo, olcu, { kalip = 'normal', sapma = 0, yas = null
     const sutM = tabloSutunu(tablo, m);
     if (d == null || !araliklar(tablo, sutM)) continue;
     const x = olcuIndeksi(tablo, sutM, d);
-    if (x?.disari === 'buyuk' || (x && x.i > i)) notlar.push(`${OLCU_AD[m]} ölçün (${fmt(d)} cm) daha büyük bedeni gösteriyor; ${m === 'icBacak' ? 'paça boyunu kontrol et' : `${OLCU_AD[m]}de dar gelebilir`}.`);
+    if (x?.disari === 'buyuk' || (x && x.i > i)) notlar.push(`${buyukBas(OLCU_AD[m])} ölçün (${fmt(d)} cm) daha büyük bedeni gösteriyor; ${m === 'icBacak' ? 'paça boyunu kontrol et' : `${OLCU_DE[m]} dar gelebilir`}.`);
   }
   // F0.4 pazu (gömlek, ceket): bedenin göğüs üst sınırının %36'sından büyükse
   const gAr = CEKET_GOMLEK.includes(tablo.tur) && olcu.pazu != null ? araliklar(tablo, 'gogus')?.[i] : null;

@@ -93,7 +93,7 @@ jobs:
           DENGE_KEYSTORE: ${{ runner.temp }}/denge.keystore
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
+          for k in 1 2 3; do ./gradlew assembleRelease --no-daemon && break; [ "$k" = 3 ] && exit 1; echo "Derleme yeniden deneniyor (paket deposu yoğun olabilir)"; sleep 60; done
           apk=app/build/outputs/apk/release/app-release.apk
           [ -f "$apk" ] || { echo "::error::İmzalı APK üretilmedi (app-release.apk yok)"; ls -R app/build/outputs/apk; exit 1; }
           apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
