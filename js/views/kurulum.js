@@ -11,6 +11,7 @@ import { esc, ondalik, sayi, ikon, bildir, onayla, gecmisOtursun, ondalikSabit, 
 import { cetvel, cetvelBagla } from '../cetvel.js';
 import { hizKartVerisi, hizKartlari, hizAciklama, hizYoluCiz, hizSecildi, hizGecerli } from '../hizKart.js';
 import { SURUM } from '../surum.js';
+import { bolmeli } from '../bolme.js';
 import { gunCubuklari, karsilamaGorseli, mezuraHalka, mezuraSimge, planYolu } from '../karsilama.js';
 import { kurulumOgrenmeYazisi } from '../program.js';
 
@@ -118,7 +119,7 @@ export function bolumDurumu(i, t = null) {
 // Sıra 10 (Denetim 8 Paket 2 teftişi, P2): numarasız ekranlarda (hesaplama anı, "Planın hazır") sayaç boş kalmaz; çubuk
 // dolu, sayaç "9 / 9" (kayıt modunda "7 / 7")
 export const sayacYazisi = (no, toplam) => `${no ?? toplam} / ${toplam}`;
-const TASLAK = 'denge.kurulum';
+const TASLAK = bolmeli('denge.kurulum');
 const azHareket = () => matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 let adim = 0;

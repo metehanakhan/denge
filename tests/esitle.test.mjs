@@ -21,6 +21,18 @@ test('aynı gün iki telefonda: öğünler birleşir, silinen geri gelmez, su to
   assert.deepEqual(s.ogun.ogle.map((x) => x.id).sort(), ['b', 'c', 'd']);
   assert.equal(s.su, 1250); assert.equal(s.adim, 4000);
 });
+test('aynı kayıt günde bir kez: taşınan öğün de, iki kez gelen de iki kez sayılmaz', () => {
+  const o = (id, k = 100) => ({ id, k }), kac = (s) => Object.values(s.ogun).flat().map((x) => x.id).sort();
+  const ogleden = { ogun: { ogle: [o('a'), o('b')], aksam: [] }, su: 0, hareket: [o('h')] }, aksama = { ogun: { ogle: [o('b')], aksam: [o('a')] }, su: 0, hareket: [o('h')] };
+  for (const yeni of [true, false]) { // taban bilinmiyor: yeni telefon, yedekten dönüş, hesapsız başlayıp kaydolan
+    const s = birlestir(undefined, ogleden, aksama, yeni, 'gun|2026-12-24');
+    assert.deepEqual(kac(s), ['a', 'b']); assert.equal(s.ogun[yeni ? 'ogle' : 'aksam'].some((x) => x.id === 'a'), true, 'yeri sonradan yazanın yeri'); assert.equal(s.hareket.length, 1);
+  }
+  const iki = birlestir(ogleden, { ogun: { ogle: [o('b')], aksam: [o('a')] } }, { ogun: { ogle: [o('b')], ara: [o('a')] } }, false, 'gun|2026-12-24'); // iki telefonda ayrı öğüne taşındı
+  assert.deepEqual(kac(iki), ['a', 'b']); assert.equal(iki.ogun.ara[0].id, 'a');
+  assert.deepEqual(kac(birlestir(undefined, { ogun: { ogle: [o('x')] } }, { ogun: { ogle: [o('x', 120)] } }, true, 'gun|2026-12-24')), ['x']);
+  assert.deepEqual(kac(birlestir(undefined, { ogun: { ogle: [o('x')] } }, { ogun: { ogle: [o('y')] } }, true, 'gun|2026-12-24')), ['x', 'y'], 'ayrı ayrı yazılan iki öğün ikisi de kalır');
+});
 test('taban yokken hiçbir şey silinmez, liste güne göre sıralanır', () => {
   const s = birlestir(undefined, [{ t: '2026-12-01', kg: 90 }, { t: '2026-12-03', kg: 89 }], [{ t: '2026-12-02', kg: 89.5 }, { t: '2026-12-03', kg: 88 }], false, 'alan|tarti');
   assert.deepEqual(s, [{ t: '2026-12-01', kg: 90 }, { t: '2026-12-02', kg: 89.5 }, { t: '2026-12-03', kg: 88 }]);

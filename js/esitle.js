@@ -61,6 +61,18 @@ function liste(b, l, r, yerelYeni, yol) {
   if (sonuc.length && sonuc.every((x) => duz(x) && typeof x.t === 'string')) sonuc.sort((x, y) => x.t.localeCompare(y.t) || String(x.zaman ?? '').localeCompare(String(y.zaman ?? '')));
   return sonuc;
 }
+// Aynı kayıt günde bir kez: öğle yemeği bir telefonda akşama taşındıysa ya da iki kez geldiyse iki kez sayılmaz.
+// Yeri, sonradan yazan yandaki yeridir; o yanda yoksa ilk bulunan.
+function tekle(g, yeni) {
+  if (!duz(g.ogun)) return g;
+  const yer = new Map(), kimlik = (x) => (duz(x) && x.id != null ? x.id : null);
+  for (const [o, l] of Object.entries(yeni.ogun || {})) if (Array.isArray(l)) for (const x of l) if (kimlik(x) !== null && !yer.has(x.id)) yer.set(x.id, o);
+  for (const [o, l] of Object.entries(g.ogun)) if (Array.isArray(l)) for (const x of l) if (kimlik(x) !== null && !yer.has(x.id)) yer.set(x.id, o);
+  const gorulen = new Set(), sec = (l, o) => l.filter((x) => { const k = kimlik(x); if (k === null) return true; if ((o && yer.get(k) !== o) || gorulen.has(k)) return false; gorulen.add(k); return true; });
+  const ogun = Object.fromEntries(Object.entries(g.ogun).map(([o, l]) => [o, Array.isArray(l) ? sec(l, o) : l]));
+  gorulen.clear();
+  return { ...g, ogun, ...(Array.isArray(g.hareket) ? { hareket: sec(g.hareket) } : {}) };
+}
 /** b: taban (undefined = bilinmiyor), l: bu telefon, r: hesap. undefined = yok. */
 export function birlestir(b, l, r, yerelYeni = false, yol = '') {
   if (ayni(l, r)) return l;
@@ -80,7 +92,7 @@ export function birlestir(b, l, r, yerelYeni = false, yol = '') {
     }
     const s = {}, B = duz(b) ? b : undefined;
     for (const k of new Set([...Object.keys(r), ...Object.keys(l)])) { const v = birlestir(B?.[k], l[k], r[k], yerelYeni, `${yol}.${k}`); if (v !== undefined) s[k] = v; }
-    return s;
+    return /^gun\|[^.]+$/.test(yol) ? tekle(s, yerelYeni ? l : r) : s;
   }
   return yerelYeni ? l : r;
 }

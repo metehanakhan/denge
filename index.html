@@ -72,11 +72,12 @@
     })();
     // Tema ilk boyamadan önce: Koyu / Açık / Sistem (profil.tema)
     try {
-      var t = (JSON.parse(localStorage.getItem('denge.v1') || '{}').profil || {}).tema || 'koyu';
+      var bl = localStorage.getItem('kiloa.bolme'), kn = 'denge.v1' + (bl ? '.' + bl : ''); // js/bolme.js
+      var t = (JSON.parse(localStorage.getItem(kn) || '{}').profil || {}).tema || 'koyu';
       if (t === 'sistem') t = matchMedia('(prefers-color-scheme: light)').matches ? 'acik' : 'koyu';
       document.documentElement.dataset.tema = t;
       // Seçilen uygulama simgesi (F6 / Mevcut / T6) sekme ikonunda
-      var sm = (JSON.parse(localStorage.getItem('denge.v1') || '{}').profil || {}).simge;
+      var sm = (JSON.parse(localStorage.getItem(kn) || '{}').profil || {}).simge;
       if (sm === 'mevcut' || sm === 't6') document.querySelectorAll('link[rel="icon"]').forEach(function (l) { l.href = 'icons/' + sm + '/' + (l.type === 'image/svg+xml' ? 'icon.svg' : 'favicon-32.png'); });
     } catch (e) { document.documentElement.dataset.tema = 'koyu'; }
   </script>

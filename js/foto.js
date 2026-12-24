@@ -2,6 +2,7 @@
 // Açılış hızı için: veritabanına yalnızca fotoğraf ekranları açılınca dokunulur; liste için küçük
 // önizlemeler (≈240 px) ayrı tutulur, büyük görüntü yalnızca gösterilirken okunur.
 import { anahtar, gunFarki } from './store.js';
+import { bolmeli } from './bolme.js';
 
 export const ACILAR = [
   { id: 'on', ad: 'Ön' },
@@ -30,7 +31,7 @@ export function setler(meta) {
 export const boyutYaz = (b) => (b > 1048576 ? `${(b / 1048576).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 
 // ---------- IndexedDB ----------
-const DB_AD = 'denge-foto';
+const DB_AD = bolmeli('denge-foto');
 let dbSoz = null;
 function db() {
   if (dbSoz) return dbSoz;

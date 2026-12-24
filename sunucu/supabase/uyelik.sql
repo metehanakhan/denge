@@ -15,6 +15,12 @@ create table if not exists public.uye (
   surum bigint not null default 0,                -- kişinin değişiklik sayacı
   boyut bigint not null default 0                 -- kayıtların toplam büyüklüğü (bayt)
 );
+-- Yönetici ekranında görünen iki alan. Yalnız kayıtlarını hesabında saklamaya onay verende dolar (esitle, profil alanından);
+-- onay geri alınınca boşalır. Başka hiçbir kayıt içeriği buraya kopyalanmaz.
+alter table public.uye add column if not exists ad text;
+alter table public.uye add column if not exists cinsiyet text check (cinsiyet in ('k', 'e'));
+create index if not exists uye_kayit on public.uye (kayit desc);
+create index if not exists uye_son on public.uye (son desc);
 create table if not exists public.kayit (
   uid uuid not null references public.uye (uid) on delete cascade,
   tur text not null check (tur in ('alan', 'gun')),
@@ -44,6 +50,9 @@ create table if not exists public.olay (
 );
 create index if not exists olay_z on public.olay (z desc);
 create index if not exists olay_uid on public.olay (uid);
+-- Silinen hesapların yalnız numarası: gece yedeğine dönülürse silinen hesap geri gelmesin (yedekten_sonra). Yedekler 7 gün durur,
+-- bu liste 8. Ad, e-posta ya da kayıt içermez. js/uyelikCizim.js YEDEK_GUN ile aynı süre.
+create table if not exists public.silinen (uid uuid primary key, z timestamptz not null default now());
 create table if not exists public.yonetici (uid uuid primary key references auth.users (id) on delete cascade);
 
 alter table public.uye enable row level security;
@@ -51,7 +60,8 @@ alter table public.kayit enable row level security;
 alter table public.onay enable row level security;
 alter table public.olay enable row level security;
 alter table public.yonetici enable row level security;
-revoke all on public.uye, public.kayit, public.onay, public.olay, public.yonetici from public, anon, authenticated;
+alter table public.silinen enable row level security;
+revoke all on public.uye, public.kayit, public.onay, public.olay, public.yonetici, public.silinen from public, anon, authenticated;
 grant select on public.uye, public.kayit, public.onay to authenticated;
 drop policy if exists uye_kendi on public.uye;
 create policy uye_kendi on public.uye for select to authenticated using (uid = (select auth.uid()));
@@ -59,13 +69,16 @@ drop policy if exists kayit_kendi on public.kayit;
 create policy kayit_kendi on public.kayit for select to authenticated using (uid = (select auth.uid()));
 drop policy if exists onay_kendi on public.onay;
 create policy onay_kendi on public.onay for select to authenticated using (uid = (select auth.uid()));
--- olay ve yonetici: politika yok, kimse doğrudan okuyamaz
+-- olay, yonetici ve silinen: politika yok, kimse doğrudan okuyamaz
 
 -- Kayıt, giriş ve silme defteri. Buradaki bir hata girişi engellemesin diye yutulur.
 create or replace function public.uyelik_defteri() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
   if tg_op = 'DELETE' then
+    insert into public.silinen (uid) values (old.id) on conflict do nothing;
+    -- Supabase'in kendi giriş günlüğü e-posta tutabilir: silinen hesabınki de gitsin (tablo ya da yetki yoksa geçilir)
+    begin execute 'delete from auth.audit_log_entries where payload ->> ''actor_id'' = $1' using old.id::text; exception when others then null; end;
     if old.email_confirmed_at is not null then insert into public.olay (uid, tur) values (null, 'silme'); end if;
     return old;
   end if;
@@ -114,7 +127,7 @@ begin
   if not p_verildi then
     delete from public.kayit where uid = k;
     -- Sayaç geri sarılmaz, ilerler: yeniden açılırsa öteki telefon "bende hepsi var" sanmasın
-    update public.uye set boyut = 0, surum = surum + 1 where uid = k;
+    update public.uye set boyut = 0, surum = surum + 1, ad = null, cinsiyet = null where uid = k;
   end if;
 end $$;
 
@@ -148,6 +161,9 @@ begin
       on conflict (uid, tur, anahtar) do update set veri = excluded.veri, silindi = excluded.silindi, surum = excluded.surum, z = excluded.z;
     yazilan := yazilan || jsonb_build_object('t', x ->> 't', 'a', x ->> 'a', 's', n);
     kendi := kendi || ((x ->> 't') || '|' || (x ->> 'a'));
+    if x ->> 't' = 'alan' and x ->> 'a' = 'profil' then
+      update public.uye set ad = nullif(left(btrim(v ->> 'ad'), 60), ''), cinsiyet = case when v ->> 'cinsiyet' in ('k', 'e') then v ->> 'cinsiyet' end where uid = k;
+    end if;
   end loop;
   if u.boyut + fark > 30000000 then raise exception 'dolu' using errcode = '54000'; end if;
   update public.uye set surum = n, boyut = greatest(0, boyut + fark), son = now() where uid = k;
@@ -166,31 +182,71 @@ begin
   delete from auth.users where id = auth.uid();
 end $$;
 
--- Yönetici özeti: sayılar, üyeler ve defter. Sağlık bilgisi, ad ya da kayıt içeriği hiçbir zaman dönmez.
-create or replace function public.yonetici_ozet() returns jsonb
+-- ---------- Yönetici ----------
+-- Yetki burada denetlenir, telefonda değil. Kilo, ölçü, öğün, sağlık bilgisi hiçbir zaman dönmez: bu işlevler kayit tablosunu okumaz.
+create or replace function public.yonetici_degilse_dur() returns void
 language plpgsql stable security definer set search_path = '' as $$
 begin
   if auth.uid() is null or not exists (select 1 from public.yonetici where uid = auth.uid()) then raise exception 'yetki-yok' using errcode = '42501'; end if;
-  return jsonb_build_object(
-    'toplam', (select count(*) from public.uye),
-    'yeni7', (select count(*) from public.uye where kayit > now() - interval '7 days'),
-    'aktif7', (select count(*) from public.uye where son > now() - interval '7 days'),
-    'gunler', (select jsonb_agg((select count(*) from public.uye u where (u.kayit at time zone 'Europe/Istanbul')::date = g::date) order by g)
-      from generate_series((now() at time zone 'Europe/Istanbul')::date - 13, (now() at time zone 'Europe/Istanbul')::date, interval '1 day') g),
-    'uyeler', (select coalesce(jsonb_agg(jsonb_build_object('no', no, 'eposta', email, 'yol', yol, 'kayit', kayit, 'son', son) order by kayit desc), '[]')
-      from (select u.no, a.email, case when a.raw_app_meta_data ->> 'provider' = 'google' then 'google' else 'eposta' end yol, u.kayit, u.son
-        from public.uye u join auth.users a on a.id = u.uid order by u.kayit desc limit 200) l),
-    'olaylar', (select coalesce(jsonb_agg(jsonb_build_object('tur', tur, 'z', z, 'eposta', email) order by z desc, id desc), '[]')
-      from (select o.id, o.tur, o.z, a.email from public.olay o left join auth.users a on a.id = o.uid order by o.z desc, o.id desc limit 100) d));
+end $$;
+-- Aramada büyük, küçük harf ve Türkçe harf fark etmez: "sahin" yazan "Şahin"i bulur
+create or replace function public.uy_sade(x text) returns text language sql immutable set search_path = '' as $$ select lower(translate(coalesce(x, ''), 'İIıŞşĞğÜüÖöÇç', 'iiissgguuoocc')) $$;
+
+create or replace function public.yonetici_ozet() returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare bugun date := (now() at time zone 'Europe/Istanbul')::date;
+begin
+  perform public.yonetici_degilse_dur();
+  return (select jsonb_build_object('toplam', count(*), 'yeni7', count(*) filter (where kayit > now() - interval '7 days'), 'aktif7', count(*) filter (where son > now() - interval '7 days'),
+      'sessiz', count(*) filter (where son < now() - interval '30 days'), 'kadin', count(*) filter (where cinsiyet = 'k'), 'erkek', count(*) filter (where cinsiyet = 'e'), 'belirsiz', count(*) filter (where cinsiyet is null)) from public.uye)
+    || jsonb_build_object('depo', pg_catalog.pg_database_size(pg_catalog.current_database()),
+    'gunler', (select jsonb_agg(coalesce(n, 0) order by g) from generate_series(bugun - 29, bugun, interval '1 day') g
+      left join (select (kayit at time zone 'Europe/Istanbul')::date t, count(*) n from public.uye where kayit > now() - interval '32 days' group by 1) s on s.t = g::date),
+    'olaylar', (select coalesce(jsonb_agg(jsonb_build_object('tur', tur, 'z', z, 'eposta', email, 'ad', ad) order by z desc, id desc), '[]')
+      from (select o.id, o.tur, o.z, a.email, u.ad from public.olay o left join auth.users a on a.id = o.uid left join public.uye u on u.uid = o.uid order by o.z desc, o.id desc limit 100) d));
 end $$;
 
-revoke all on function public.uyeligim(), public.onay_yaz(boolean, text), public.esitle(jsonb, bigint, int), public.hesabimi_sil(), public.yonetici_ozet() from public, anon;
-grant execute on function public.uyeligim(), public.onay_yaz(boolean, text), public.esitle(jsonb, bigint, int), public.hesabimi_sil(), public.yonetici_ozet() to authenticated;
+-- Süzülmüş, sıralı, sayfa sayfa liste. p_cins: hepsi | k | e | yok, p_durum: yeni | aktif | sessiz | null, p_sira: yeni | son | ad
+create or replace function public.yonetici_uyeler(p_ara text default '', p_cins text default 'hepsi', p_durum text default null, p_sira text default 'yeni', p_bas int default 0, p_kac int default 25) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare ara text := public.uy_sade(btrim(left(coalesce(p_ara, ''), 100)));
+begin
+  perform public.yonetici_degilse_dur();
+  return (with s as materialized (
+    select u.no, u.ad, u.cinsiyet, u.kayit, u.son, u.saklama, u.onay_z, a.email, case when a.raw_app_meta_data ->> 'provider' = 'google' then 'google' else 'eposta' end yol
+    from public.uye u join auth.users a on a.id = u.uid
+    where (ara = '' or strpos(public.uy_sade(u.ad), ara) > 0 or strpos(public.uy_sade(a.email), ara) > 0 or (ara ~ '^[0-9]{1,9}$' and u.no = ara::bigint))
+      and case p_cins when 'k' then u.cinsiyet = 'k' when 'e' then u.cinsiyet = 'e' when 'yok' then u.cinsiyet is null else true end
+      and case p_durum when 'yeni' then u.kayit > now() - interval '7 days' when 'aktif' then u.son > now() - interval '7 days' when 'sessiz' then u.son < now() - interval '30 days' else true end
+  ), p as (
+    select row_number() over (order by case when p_sira = 'ad' then ad is null end, case when p_sira = 'ad' then public.uy_sade(coalesce(ad, email)) end, case when p_sira = 'son' then son end desc, kayit desc, no desc) i, s.* from s
+  )
+  select jsonb_build_object('eslesen', (select count(*) from s), 'uyeler', coalesce(jsonb_agg(jsonb_build_object('no', no, 'ad', ad, 'cinsiyet', cinsiyet, 'eposta', email, 'yol', yol, 'kayit', kayit, 'son', son, 'saklama', saklama, 'onay', onay_z) order by i), '[]'))
+    from p where i > greatest(coalesce(p_bas, 0), 0) and i <= greatest(coalesce(p_bas, 0), 0) + least(greatest(coalesce(p_kac, 25), 1), 100));
+end $$;
+-- Bir üyenin kayıt geçmişi (ayrıntı açılınca)
+create or replace function public.yonetici_uye(p_no bigint) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform public.yonetici_degilse_dur();
+  return (select coalesce(jsonb_agg(jsonb_build_object('tur', tur, 'z', z) order by z desc, id desc), '[]') from (select o.* from public.olay o join public.uye u on u.uid = o.uid where u.no = p_no order by o.z desc, o.id desc limit 50) d);
+end $$;
 
--- Defter bir yıl tutulur
+-- Gece yedeğine dönülürse: yedekten sonra silinmiş hesaplar yeniden silinir. Yalnız sunucu yetkisiyle çalışır.
+create or replace function public.yedekten_sonra(p_silinen uuid[]) returns bigint
+language plpgsql security definer set search_path = '' as $$
+declare n bigint;
+begin
+  delete from auth.users where id = any (p_silinen); get diagnostics n = row_count; return n;
+end $$;
+
+revoke all on function public.uyeligim(), public.onay_yaz(boolean, text), public.esitle(jsonb, bigint, int), public.hesabimi_sil(), public.yonetici_ozet(), public.yonetici_uyeler(text, text, text, text, int, int), public.yonetici_uye(bigint), public.uy_sade(text), public.yonetici_degilse_dur(), public.yedekten_sonra(uuid[]) from public, anon, authenticated;
+grant execute on function public.uyeligim(), public.onay_yaz(boolean, text), public.esitle(jsonb, bigint, int), public.hesabimi_sil(), public.yonetici_ozet(), public.yonetici_uyeler(text, text, text, text, int, int), public.yonetici_uye(bigint) to authenticated;
+
+-- Defter bir yıl, silinen hesap numaraları 8 gün tutulur
 do $d$ begin
   if exists (select 1 from pg_extension where extname = 'pg_cron') then
-    perform cron.schedule('kiloa-uyelik-temizlik', '37 1 * * *', $c$delete from public.olay where z < now() - interval '1 year'$c$);
+    perform cron.schedule('kiloa-uyelik-temizlik', '37 1 * * *', $c$delete from public.olay where z < now() - interval '1 year'; delete from public.silinen where z < now() - interval '8 days'$c$);
   end if;
 end $d$;
 notify pgrst, 'reload schema';

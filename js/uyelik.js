@@ -1,16 +1,21 @@
-// Üyelik: Google ya da e-posta koduyla giriş, oturum, açık onay, hesap silme ve eşitlemenin zamanlaması. Dış kitaplık yok;
+// Üyelik: Google ya da e-posta ve şifreyle giriş, oturum, açık onay, hesap silme ve eşitlemenin zamanlaması. Dış kitaplık yok;
 // Supabase'in giriş ve veri adresleri düz fetch ile çağrılır. SUNUCU null iken bütünüyle kapalıdır: hiçbir istek atılmaz.
 // Tablolar ve yetkiler sunucu/supabase/uyelik.sql, birleştirme js/esitle.js, ekranlar js/uyelikCizim.js.
 //
 // Google (web): tarayıcı Google'a gider, imzalı kimlikle (id_token) geri döner; Supabase imzayı ve nonce'u denetler. Gizli
 // istemci anahtarı gerekmez, bu dosyadaki değerlerin hepsi herkese açık olabilir. Android'de Google, WebView içinden girişe
 // izin vermez; orada telefonun kendi hesap seçicisi açılır (eklenti SocialLogin).
+//
+// E-posta (24 Aralık, kullanıcı): şifre kaydolurken belirlenir, kod yalnız ilk kayıtta gelir. Şifre yalnız Supabase'in kendi
+// kimlik sistemindedir; bu dosya onu saklamaz, günlüğe yazmaz, tablolarımıza göndermez.
 import { store, SURUM_VERI } from './store.js';
 import { esitle, BOS } from './esitle.js';
+import { bolmeSahibi, sahipYap, bolmeBul, bolmeyeGec, yeniBolme, sahipsizBolme, etkinBolme, bolmeli } from './bolme.js';
 
 export const SUNUCU = null; // { adres: 'https://….supabase.co', anahtar: 'sb_publishable_…', google: '….apps.googleusercontent.com' }
 export const ONAY_METNI = '2026-12'; // aydınlatma metninin sürümü; metin değişirse onay yeniden istenir
-const OTURUM = 'kiloa.oturum', GIRIS = 'kiloa.giris', SAHIP = 'kiloa.sahip', UYE = 'kiloa.uye';
+const OTURUM = 'kiloa.oturum', GIRIS = 'kiloa.giris', UYE = 'kiloa.uye', BEKLEYEN = 'kiloa.bekleyen', SORULDU = 'kiloa.onaySoruldu', BILGI = 'kiloa.uyBilgi';
+export const KOD_OMRU = 10 * 60000, KOD_ARASI = 60000; // Supabase > Auth: e-posta kodu 600 sn, iki ileti arası 60 sn
 
 let S = SUNUCU, al = (...a) => fetch(...a);
 /** Testler ve deneme sunucusu için */
@@ -97,40 +102,158 @@ export async function girisDonusu() {
 }
 const adresTemiz = (e) => String(e || '').trim().toLowerCase();
 export const epostaGecerli = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(adresTemiz(e));
-export const kodYolla = (e) => istek('/auth/v1/otp', { email: adresTemiz(e), create_user: true });
-export async function kodGir(e, kod) { oturumYaz(await istek('/auth/v1/verify', { type: 'email', email: adresTemiz(e), token: String(kod).replace(/\D/g, '') })); return girisSonu(); }
-
-/** Girişten sonra: üyelik ve bu telefondaki kayıtların durumu. baska: telefondaki kayıtlar başka bir hesabındı, sorulmadan katılmaz. */
-const baskasinin = () => { const s = oku(SAHIP); return !!s && s !== oturum()?.id && !!store.get().profil.kurulum; };
-/** "Bu kayıtlar başka bir hesabındı" sorusunun cevabı: telefondakiler bu hesaba katılır ya da (ekran sildikten sonra) boş başlanır */
-export const sahiplen = () => yaz(SAHIP, oturum().id);
-async function girisSonu() {
-  const u = await uyeligim(), kayitli = !!store.get().profil.kurulum;
-  return { ...u, baska: baskasinin(), kayitli, onayGerek: !u.saklama || u.metin !== ONAY_METNI };
+const sinir = (e) => e.durum === 429 || /rate_limit/.test(e.kod);
+/** Ekranda gösterilecek hata adı (js/uyelikCizim.js UY_HATA) */
+export function hataAdi(e) {
+  const k = String(e?.kod || '');
+  if (k === 'ag') return 'ag';
+  if (sinir(e || {})) return 'cok';
+  if (/invalid_credentials|invalid_grant|user_not_found/.test(k)) return 'giris';
+  if (/weak_password/.test(k)) return 'kolay';
+  if (/email_address_invalid|validation_failed/.test(k)) return 'adres';
+  if (/otp_expired|token.*(expired|invalid)|otp_disabled/i.test(k)) return Date.now() - (oku(BEKLEYEN)?.z || 0) > KOD_OMRU ? 'bitti' : 'kod';
+  return 'baska';
 }
-export async function uyeligim() { const u = await rpc('uyeligim'); yaz(UYE, u); haber(); return u; }
+// Kod bekleyen iş: uygulama kapanıp açılsa da kod ekranından sürer. Şifre burada durmaz; kapanırsa koddan sonra yeniden istenir.
+export function bekleyenKod() { const b = oku(BEKLEYEN); return b && Date.now() - b.z < 864e5 ? b : null; }
+export const bekleyeniBirak = () => yaz(BEKLEYEN, null);
+const kodBekle = (eposta, tur, kip) => { const b = { eposta: adresTemiz(eposta), tur, kip, z: Date.now() }; yaz(BEKLEYEN, b); return b; };
+/** Yeni kod istemeye kalan saniye */
+export const kodaKalan = () => { const b = oku(BEKLEYEN); return b ? Math.max(0, Math.ceil((b.z + KOD_ARASI - Date.now()) / 1000)) : 0; };
+
+/**
+ * E-postayla kayıt. Adres zaten kayıtlıysa (Google ile de olsa) Supabase bunu söylemez, yalnız kimliği boş döner. Dışarıya belli
+ * edilmez: adresin sahibine şifre yenileme kodu gider; kodu girerse kendi hesabına döner, ikinci hesap açılmaz.
+ */
+export async function kaydol(eposta, sifre) {
+  const e = adresTemiz(eposta), j = await istek('/auth/v1/signup', { email: e, password: sifre }), k = j?.user || j;
+  if (j?.access_token) { oturumYaz(j); return { tamam: true, ...(await girisSonu(true)) }; }
+  if (Array.isArray(k?.identities) && !k.identities.length) { await istek('/auth/v1/recover', { email: e }); return kodBekle(e, 'recovery', 'kayit'); }
+  return kodBekle(e, 'signup', 'kayit');
+}
+/** Şifremi unuttum: adres kayıtlı olsa da olmasa da aynı cevap */
+export async function sifreIste(eposta) { await istek('/auth/v1/recover', { email: adresTemiz(eposta) }); return kodBekle(eposta, 'recovery', 'sifir'); }
+export async function yenidenYolla() {
+  const b = oku(BEKLEYEN); if (!b) throw new UyelikHatasi('eslesmedi');
+  await istek(b.tur === 'signup' ? '/auth/v1/resend' : '/auth/v1/recover', b.tur === 'signup' ? { type: 'signup', email: b.eposta } : { email: b.eposta });
+  return kodBekle(b.eposta, b.tur, b.kip);
+}
+const otekilerdenCik = async () => { await istek('/auth/v1/logout?scope=others', undefined, await jeton()).catch(() => {}); };
+/** Girişli hesabın şifresini yaz; öteki cihazlardan çıkılır */
+export async function sifreYaz(sifre) {
+  try { await istek('/auth/v1/user', { password: sifre }, await jeton(), 'PUT'); } catch (e) { if (!/same_password/.test(e.kod)) throw e; }
+  yaz(BEKLEYEN, null);
+  await otekilerdenCik();
+}
+/**
+ * E-postadaki kodu doğrula. Kod doğruysa şifre HER ZAMAN yeniden yazılır: adresi başkası daha önce kaydetmeye kalktıysa onun
+ * belirlediği şifre geçersiz olur, yalnız kodu gören kişininki kalır. Şifre bilinmiyorsa (uygulama kapandı ya da yenileme) sorulur.
+ */
+export async function kodGir(kod, sifre = '') {
+  const b = oku(BEKLEYEN); if (!b) throw new UyelikHatasi('eslesmedi');
+  if (b.dogru !== true) {
+    oturumYaz(await istek('/auth/v1/verify', { type: b.tur, email: b.eposta, token: String(kod).replace(/\D/g, '') }));
+    yaz(BEKLEYEN, { ...b, dogru: true }); // kod tek kullanımlık: buradan sonra kesilirse yalnız şifre adımı sürer
+  }
+  if (b.kip === 'sifir' || !sifre) return { sifreGerek: true, kip: b.kip };
+  await sifreYaz(sifre);
+  return girisSonu(b.tur === 'signup');
+}
+/** Kod doğrulanmıştı, şifre şimdi belirlendi */
+export async function sifreyiBitir(sifre) { const b = oku(BEKLEYEN); await sifreYaz(sifre); return girisSonu(b?.tur === 'signup'); }
+/** Girişin ortasında kalındıysa (internet kesildi, uygulama kapandı) yerleştirme sürdürülür */
+export const yerlesmeli = () => !!oturum() && !sifreBekliyor() && bolmeSahibi() !== oturum().id;
+/** Kod doğrulandı, şifre bekleniyor */
+export const sifreBekliyor = () => (oku(BEKLEYEN)?.dogru === true && !!oturum() ? oku(BEKLEYEN).kip : null);
+export async function epostaGir(eposta, sifre) {
+  try { oturumYaz(await istek('/auth/v1/token?grant_type=password', { email: adresTemiz(eposta), password: sifre })); } catch (e) {
+    if (!/email_not_confirmed/.test(e.kod)) throw e;
+    kodBekle(eposta, 'signup', 'kayit'); await istek('/auth/v1/resend', { type: 'signup', email: adresTemiz(eposta) }).catch((h) => { if (!sinir(h)) throw h; });
+    return { kodGerek: true };
+  }
+  yaz(BEKLEYEN, null);
+  return girisSonu(false);
+}
+// Şifre yenileme bağlantısı: https://…/denge/#sifre=<tek kullanımlık>. E-posta tarayıcıları bağlantıyı açıp harcamasın diye
+// anahtar ancak kişi yeni şifresini yazıp kaydedince kullanılır.
+export const baglantiAnahtari = (hash = location.hash) => /^#sifre=([\w-]{16,200})$/.exec(hash)?.[1] || null;
+export async function baglantiylaSifreYaz(anahtar, sifre) {
+  if (sifreBekliyor() !== 'baglanti') {
+    try { oturumYaz(await istek('/auth/v1/verify', { type: 'recovery', token_hash: anahtar })); } catch (e) { throw /otp_expired|invalid|expired/i.test(e.kod) ? new UyelikHatasi('baglanti', e.durum) : e; }
+    yaz(BEKLEYEN, { eposta: oturum().eposta, tur: 'recovery', kip: 'baglanti', z: Date.now(), dogru: true });
+  }
+  await sifreYaz(sifre);
+  return girisSonu(false);
+}
+
+/**
+ * Girişten sonra bu telefondaki kayıtların yeri (js/bolme.js). Sağlık bilgisi hesaptan hesaba geçmez:
+ * - kayıtlar bu hesabınsa ya da telefon boşsa sürülür
+ * - bu hesabın telefonda ayrı bölmesi varsa ona geçilir
+ * - başka bir hesabınsa SORULMADAN kenarda kalır, bu hesap boş bölmeyle başlar; yalnız sahibi girince açılır
+ * - hiçbir hesaba bağlı değilse ve bu yeni bir kayıt değilse sorulur ('sahipsiz')
+ * yenile: true ise bölme değişti, sayfa yeniden açılmalı.
+ */
+export async function girisSonu(yeni = false) {
+  const u = await uyeligim(), id = oturum().id;
+  yeni ||= !u.var && Date.now() - Date.parse(u.kayit) < 3 * 60000; // Google ile ilk giriş
+  const sahip = bolmeSahibi(), dolu = !!store.get().profil.kurulum;
+  let yer = 'ayni', yenile = false;
+  if (sahip !== id) {
+    const kendi = bolmeBul(id);
+    if (kendi !== null) { bolmeyeGec(kendi); yenile = true; } else if (sahip) { bolmeyeGec(yeniBolme(id)); yaz(BILGI, 'baskasinin'); yenile = true; yer = 'baskasinin'; } else if (dolu && !yeni) yer = 'sahipsiz'; else sahipYap(id);
+  }
+  return { ...u, yer, yenile, dolu: dolu && !yenile, yeni, onayGerek: onayGerek() };
+}
+/** "Bu kayıtlar senin mi?": evet → bu hesaba bağlanır; hayır → silinmez, bu hesap ayrı bölmeyle başlar (sayfa yenilenmeli) */
+export const sahiplen = () => sahipYap(oturum().id);
+export const sahiplenme = () => bolmeyeGec(yeniBolme(oturum().id));
+export const sahipsizMi = () => !!oturum() && !bolmeSahibi() && !!store.get().profil.kurulum;
+/** Bir kez gösterilecek bilgi: 'baskasinin' */
+export const bilgiAl = () => { const b = oku(BILGI); yaz(BILGI, null); return b; };
+/** Onay bu metin için hiç sorulmadı mı? "Telefonumda kalsın" da bir cevaptır, yeniden sorulmaz. */
+export const onayGerek = () => { const u = uye(); return !!u && !(u.saklama && u.metin === ONAY_METNI) && oku(SORULDU) !== `${oturum().id}|${ONAY_METNI}`; };
+export const telefondaKalsin = () => yaz(SORULDU, `${oturum().id}|${ONAY_METNI}`);
+export async function uyeligim() { const u = await rpc('uyeligim'); yaz(UYE, { ...(oku(UYE)?.no === u.no ? { sonEsit: oku(UYE).sonEsit } : {}), ...u }); haber(); return u; }
 
 // ---------- Onay, çıkış, silme ----------
 export async function onayVer() { await depo.sil(); await rpc('onay_yaz', { p_verildi: true, p_metin: ONAY_METNI }); await uyeligim(); return simdiEsitle(); }
 /** Saklamayı kapat: sunucudaki kopya hemen silinir, telefondaki kalır */
-export async function onayGeriAl() { await rpc('onay_yaz', { p_verildi: false, p_metin: ONAY_METNI }); await depo.sil(); yaz(SAHIP, null); return uyeligim(); }
-async function yerelCik() { yaz(OTURUM, null); yaz(UYE, null); await depo.sil().catch(() => {}); haber(); }
-/** Çıkış: önce bekleyenler yollanır (olursa), sonra oturum kapanır. Telefondaki kayıtlar kalır; kimin olduğu unutulmaz. */
-export async function cikis() {
-  if (uye()?.saklama) await simdiEsitle().catch(() => {});
-  const j = await jeton().catch(() => null);
-  await yerelCik();
-  if (j) await istek('/auth/v1/logout?scope=local', undefined, j).catch(() => {});
+export async function onayGeriAl() { await rpc('onay_yaz', { p_verildi: false, p_metin: ONAY_METNI }); await depo.sil(); telefondaKalsin(); return uyeligim(); }
+function yerelCik() { for (const k of [OTURUM, UYE, BEKLEYEN, BILGI, GIRIS]) yaz(k, null); haber(); }
+/** Hesaba henüz gitmemiş kayıt var mı? Varsa çıkarken telefondan kaldırma sunulmaz. Onay yoksa hepsi yalnız telefondadır. */
+export async function bekleyenVar() {
+  if (!uye()?.saklama) return true;
+  try { await simdiEsitle(); return durum.is !== 'tamam'; } catch { return true; }
 }
-export async function hesabiSil() { await rpc('hesabimi_sil'); yaz(SAHIP, null); await yerelCik(); }
+/**
+ * Çıkış. kaldir: bu hesabın kayıtları telefondan kalkar (hesapta durur; fotoğraflar kenarda kalır, girince görünür).
+ * Telefonda hesapsız kullanan birinin kaydı varsa ona dönülür. true dönerse bölme değişti, sayfa yeniden açılmalı.
+ */
+export async function cikis({ kaldir = false } = {}) {
+  if (uye()?.saklama) await simdiEsitle().catch(() => {});
+  if (kaldir && (!uye()?.saklama || durum.is !== 'tamam')) throw new UyelikHatasi('esitlenmedi');
+  const j = await jeton().catch(() => null), once = etkinBolme();
+  clearTimeout(zaman); yerelCik();
+  if (kaldir) { store.sifirla(); await depo.sil().catch(() => {}); }
+  const oteki = sahipsizBolme();
+  if (oteki !== null) bolmeyeGec(oteki); else if (kaldir) bolmeyeGec(yeniBolme(null));
+  if (j) await istek('/auth/v1/logout?scope=local', undefined, j).catch(() => {});
+  return etkinBolme() !== once;
+}
+/** Hesap ve sunucudaki her şey silinir; telefondaki kayıtlar hiçbir hesaba bağlı olmadan kalır */
+export async function hesabiSil() { await rpc('hesabimi_sil'); clearTimeout(zaman); sahipYap(null); await depo.sil().catch(() => {}); yaz(SORULDU, null); yerelCik(); }
 export const yoneticiOzet = () => rpc('yonetici_ozet');
+/** Süzülmüş, sıralı, sayfa sayfa üye listesi: { uyeler, eslesen } */
+export const yoneticiUyeler = ({ ara = '', cins = 'hepsi', durum: d = null, sira = 'yeni', bas = 0, kac = 25 } = {}) => rpc('yonetici_uyeler', { p_ara: ara, p_cins: cins, p_durum: d, p_sira: sira, p_bas: bas, p_kac: kac });
+export const yoneticiUye = (no) => rpc('yonetici_uye', { p_no: no });
 
 // ---------- Eşitleme ----------
 // Taban (en son eşitlenen hâl) kendi IndexedDB'sinde; "Tüm verileri sil" ve çıkış siler
 function idb() {
   let soz = null;
   const islem = async (mod, f) => {
-    const d = await (soz ??= new Promise((coz, red) => { const r = indexedDB.open('kiloa-esit', 1); r.onupgradeneeded = () => r.result.createObjectStore('taban'); r.onsuccess = () => coz(r.result); r.onerror = () => { soz = null; red(r.error); }; }));
+    const d = await (soz ??= new Promise((coz, red) => { const r = indexedDB.open(bolmeli('kiloa-esit'), 1); r.onupgradeneeded = () => r.result.createObjectStore('taban'); r.onsuccess = () => coz(r.result); r.onerror = () => { soz = null; red(r.error); }; }));
     return new Promise((coz, red) => { const t = d.transaction('taban', mod), r = f(t.objectStore('taban')); t.oncomplete = () => coz(r?.result); t.onerror = t.onabort = () => red(t.error); });
   };
   return { oku: () => islem('readonly', (d) => d.get('son')), yaz: (v) => islem('readwrite', (d) => d.put(v, 'son')), sil: () => islem('readwrite', (d) => d.delete('son')) };
@@ -142,14 +265,14 @@ let durum = { is: 'bos', son: 0, hata: null }, calisan = null, zaman = null, bek
 /** { is: 'bos'|'calisiyor'|'tamam'|'bekliyor'|'dolu'|'surum', son: ms, hata } */
 export const esitDurumu = () => ({ ...durum, son: durum.son || oku(UYE)?.sonEsit || 0 });
 export function simdiEsitle() {
-  if (!S || !oturum() || !uye()?.saklama || baskasinin()) return Promise.resolve(null);
+  if (!S || !oturum() || !uye()?.saklama || bolmeSahibi() !== oturum().id) return Promise.resolve(null); // yalnız bu hesaba bağlı kayıt gider
   return (calisan ??= kilit('kiloa-esit', async () => {
     durum = { ...durum, is: 'calisiyor' }; haber();
     const id = oturum()?.id;
     try {
       const r = await esitle({ store, veriSurumu: SURUM_VERI, cagir: (g) => rpc('esitle', g), depo: { yaz: (t) => depo.yaz({ ...t, uid: id }), oku: async () => { const t = await depo.oku(); return t && t.uid === id ? t : BOS(); } } });
       if (r.durdu) durum = { ...durum, is: r.durdu === 'surum' ? 'surum' : 'bos', hata: null };
-      else { yaz(SAHIP, id); durum = { is: 'tamam', son: Date.now(), hata: null }; yaz(UYE, { ...oku(UYE), sonEsit: durum.son }); }
+      else { durum = { is: 'tamam', son: Date.now(), hata: null }; yaz(UYE, { ...oku(UYE), sonEsit: durum.son }); }
       bekleme = 0;
       return r;
     } catch (e) {

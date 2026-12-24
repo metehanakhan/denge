@@ -2,8 +2,9 @@
 // IndexedDB'de kalır (büyük veri localStorage'a girmez). Fotoğrafı olmayan yemeklerde (EKSIK.md) tabak çiziminin yerini alır.
 // Anahtar: yemek kaydı 'y:<foods id>', hafif tarif 't:<tarif id>'. Ortadan kare kırpılır: kapak 1200 px, küçük 400 px (JPEG).
 import { ikon, bildir, onayla } from './ui.js';
+import { bolmeli } from './bolme.js';
 
-const DB_AD = 'kiloa-yaptim';
+const DB_AD = bolmeli('kiloa-yaptim');
 let dbVaat = null;
 function db() {
   if (!dbVaat) {
