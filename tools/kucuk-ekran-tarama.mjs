@@ -23,6 +23,9 @@ const W = 'const W = (ms) => new Promise((r) => setTimeout(r, ms));';
 const m = (yol, kod) => `${W} const m = await import('${yol}'); const a = (await import('/js/store.js')).anahtar(); ${kod}`;
 const MB = `${W} const T = await import('/js/mebraTop.js'); for (let i = 0; i < 120 && (T.T.durum !== 'kose' || T.T.mesgul); i++) await W(100); await T.sohbetiAc(); await W(1500);`;
 const TUR = `${W} await (await import('/js/turkiyeEkran.js')).turkiyeAc(); await W(1200); for (const b of document.querySelectorAll('.tt-varis [data-tt-geri]')) b.click(); await W(600);`;
+// Turun ilk açılışı (tanıtım, başlangıç ili) ve yol ayrımı: kayıt o an için değişir, ekran açılınca eski tur geri konur
+const ilkTur = (tanitim, sonra = '', kur = '') => `${W} const { store, anahtar } = await import('/js/store.js'); const Y = await import('/js/turkiyeTur.js'); const eski = store.get().turkiye;
+  store.sessiz((s) => { const a = anahtar(); delete s.turkiye; s.turTanitim = ${tanitim}; ${kur} }); await (await import('/js/turkiyeEkran.js')).turkiyeAc(); await W(1800); ${sonra} store.sessiz((s) => { s.turkiye = eski; s.turTanitim = 4; });`;
 // tasma-denetimi.mjs YERLER'de olmayan ekranlar
 export const EK_YERLER = [
   ...['kiloAc', 'adimAc', 'uykuAc', 'suAc', 'hareketAc'].map((f) => [`elle-${f}`, 'bugun', m('/js/elleGiris.js', `m.${f}(); await W(400);`)]),
@@ -30,9 +33,8 @@ export const EK_YERLER = [
   ['elle-gir', 'bugun', m('/js/elleGir.js', 'await m.elleGirAc(); await W(400);')],
   ['adim-30', 'bugun', m('/js/adimEkran.js', "m.adimDetayAc(a); await W(700); document.querySelector('[data-adim-donem=\"30\"]').click(); await W(400);")],
   ['turkiye', 'bugun', TUR], ['turkiye-bolgeler', 'bugun', `${TUR} document.querySelector('[data-bolgeler]')?.click(); await W(700);`],
-  ['turkiye-tanitim', 'bugun', m('/js/turkiyeTanitim.js', 'await m.tanitimAc({}); await W(1200);')],
-  ['turkiye-basla', 'bugun', m('/js/turkiyeSecim.js', "m.ilSecAc({ mod: 'basla', onSec() {} }); await W(900); document.querySelector('.yk-il')?.click(); await W(400);")],
-  ['turkiye-yon', 'bugun', `${TUR} document.querySelector('[data-ayrim]')?.click(); await W(900);`],
+  ['turkiye-tanitim', 'bugun', ilkTur(0)], ['turkiye-basla', 'bugun', ilkTur(4, "document.querySelector('.yk-il')?.click(); await W(400);")],
+  ['turkiye-yon', 'bugun', ilkTur(4, "document.querySelector('[data-ayrim]').click(); await W(900);", 'Y.basla(s, 34, a); s.turkiye.varis = null; s.turkiye.haber = null; Y.goruldu(s);')],
   ['turkiye-gec', 'bugun', `${TUR} document.querySelector('[data-gec]')?.click(); await W(900);`],
   ['turkiye-pasaport', 'bugun', `${TUR} document.querySelector('[data-pasaport]').click(); await W(2000);`],
   ['turkiye-sehir', 'bugun', `${TUR} (await import('/js/turkiyeGeziEkran.js')).sehirAc(34); await W(1500);`],
