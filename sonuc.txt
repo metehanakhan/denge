@@ -1,0 +1,9 @@
+Performing Streamed Install
+Success
+[ 'https://localhost/' ]
+versionName=83.0.4103.106
+HATA deneme durdu SyntaxError: Unexpected token '='
+--------- beginning of kernel
+--------- beginning of main
+--------- beginning of system
+Sonuç: 1 HATA
