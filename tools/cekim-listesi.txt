@@ -4,4 +4,5 @@ node tools/eski-kalan-cekim.mjs sonra --cins k --tema gece
 node tools/eski-kalan-cekim.mjs sonra --en 320 --yazi 130 --tema gun --sadece hiz-*,hakkinda,beden-*
 node tools/olcum-rehber-cekim.mjs
 node tools/1204-gezinti.mjs
+node tools/1204-gezinti.mjs --profil yeni --cins k --tema acik
 node tools/hamile-tarama.mjs --hepsi
