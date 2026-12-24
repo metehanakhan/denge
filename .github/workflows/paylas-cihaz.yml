@@ -77,7 +77,7 @@ jobs:
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon -q
+          DENGE_KEYSTORE="$RUNNER_TEMP/denge.keystore" ./gradlew assembleDebug --no-daemon -q
           cp "$(find app/build/outputs/apk/debug -name '*.apk' | head -1)" "$RUNNER_TEMP/kiloa.apk"
           ../tools/paylas-cihaz/sahte.sh "$RUNNER_TEMP/sahte.apk"
       - name: Öykünücü
