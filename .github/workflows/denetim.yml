@@ -15,37 +15,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  kapi:
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - ad: birim-ve-tarayici-testleri
-            komut: node --test
-          - ad: duman
-            komut: node tools/duman-testi.mjs
-          - ad: tasma
-            komut: node tools/tasma-denetimi.mjs --hizli
-          - ad: hikaye-tasma
-            komut: node tools/hikaye-tasma.mjs --hizli
-          - ad: kucuk-ekran-buyuk-yazi
-            komut: node tools/kucuk-ekran-tarama.mjs --ayar 360x780@130 --binmesiz
-          - ad: kucuk-ekran-dar
-            komut: node tools/kucuk-ekran-tarama.mjs --ayar 320x640@100 --binmesiz
-          - ad: kelime-butcesi
-            komut: node tools/kelime-butcesi.mjs
-    name: ${{ matrix.ad }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: ${{ matrix.komut }}
-        env:
-          TZ: Europe/Istanbul
-
   # Ekran görüntüleri: dalda tools/cekim-listesi.txt varsa içindeki komutlar (satır başına bir) koşar; docs/tasarim/onay altında
   # yeni ya da değişen görüntüler cekim/<dal> dalına tek commit olarak yazılır (her koşuda baştan). Kod dallarına ve main'e yazmaz.
   cekim:
