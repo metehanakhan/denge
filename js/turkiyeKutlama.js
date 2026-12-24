@@ -154,7 +154,7 @@ export async function kartGorseli(o, boy = 'gonderi', iz = bitisYolu(store.get()
   const [zemin, simge] = await Promise.all([resim(B.zemin), resim('icons/icon-512.png')]); if (!zemin) return null;
   const [, W, H, K] = BOYLAR[boy], t = document.createElement('canvas'); t.width = W; t.height = H; const g = t.getContext('2d'); if (!g) return null; g.scale(K, K);
   const z = zemin.width / 1080, h = H / K; g.imageSmoothingQuality = 'high'; g.drawImage(zemin, 0, ust * z, 1080 * z, h * z, 0, 0, 1080, h);
-  if (bicim === 'altin') for (const [a, b, e] of [[b1 - 92, b2 - 12, 110], [ay - 150, iy + 46, 120]]) { const q = g.createLinearGradient(0, a - e, 0, b + e), n = b - a + 2 * e; for (let i = 0; i <= 8; i++) { const u = i / 8, v = u * u * (3 - 2 * u) * 0.7; q.addColorStop((u * e) / n, `rgba(8,9,13,${v})`); q.addColorStop(1 - (u * e) / n, `rgba(8,9,13,${v})`); } g.fillStyle = q; g.fillRect(0, a - e, 1080, n); }
+  if (bicim === 'altin') for (const [a, b, e] of [[b1 - 92, b2 - 12, 110], [ay - 150, iy + 46, Math.max(40, Math.min(120, ay - 1270 + ust))]]) { const q = g.createLinearGradient(0, a - e, 0, b + e), n = b - a + 2 * e; for (let i = 0; i <= 8; i++) { const u = i / 8, v = u * u * (3 - 2 * u) * 0.7; q.addColorStop((u * e) / n, `rgba(8,9,13,${v})`); q.addColorStop(1 - (u * e) / n, `rgba(8,9,13,${v})`); } g.fillStyle = q; g.fillRect(0, a - e, 1080, n); }
   // Yol: altında gölgesi, çevresinde sıcak ışığı
   const yollar = iz.map((l) => l.map((p) => [B.x + IL[p].x * B.k, B.y - ust + IL[p].y * B.k])), al = g.createLinearGradient(40, 0, 1040, 0); B.yol.forEach((r, i) => al.addColorStop(i / 2, r)); g.lineJoin = g.lineCap = 'round';
   for (const n of yollar) {
