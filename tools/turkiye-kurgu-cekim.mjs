@@ -93,13 +93,14 @@ if (arg('kutlama-olc', '')) { // kutlamanın akıcılığı: işlemci 4 kat yava
   let no = 0, zaman = Date.now() / 1000; const KA = 1000 / 30, kare = async () => { zaman += KA / 1000; await js(`__ileri(${KA / 2}); __ileri(${KA / 2}); await new Promise((r) => setTimeout(r, 20)); return 1;`); await cek(`f-${String(no++).padStart(4, '0')}`); };
   const dokun = (type, x, y, dt = 0) => cdp('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }], timestamp: zaman + dt }), dur = async (n) => { for (let i = 0; i < n; i++) await kare(); };
   const kaydir = async (x0, x1, n, { bekle: b = 0, y = yk * 0.62 } = {}) => { await js(`__parmak(${x0}, ${y}, .5); return 1;`); await kare(); await js(`__parmak(${x0}, ${y}, 1); return 1;`); await dokun('touchStart', x0, y); await kare(); for (let i = 1; i <= n; i++) { const k = i / n, e = b ? k * k * (3 - 2 * k) : k, x = x0 + (x1 - x0) * e; for (const j of [0.5, 1]) { const xx = x0 + (x1 - x0) * (b ? ((i - 1 + j) / n) ** 2 * (3 - 2 * ((i - 1 + j) / n)) : (i - 1 + j) / n); await dokun('touchMove', xx, y, (KA / 1000) * (j - 0.5)); } await js(`__parmak(${x}, ${y}, 1); return 1;`); await kare(); } await dur(b); await dokun('touchEnd', x1, y); await js(`__parmak(${x1}, ${y}, .4); return 1;`); await kare(); await js('__parmak(-200, -200, 0); return 1;'); };
-  await dur(20); await kaydir(gn * 0.86, gn * 0.2, 24, { bekle: 5 }); await dur(24); // yavaş, parmağı izler
-  await kaydir(gn * 0.8, gn * 0.52, 14, { bekle: 6 }); await dur(24); // yarım: geri döner
-  await kaydir(gn * 0.72, gn * 0.44, 4); await dur(26); // hızlı kısa: geçer
-  await kaydir(gn * 0.74, gn * 0.4, 4); await dur(26); await kaydir(gn * 0.8, gn * 0.3, 14, { bekle: 5 }); await dur(22); // son kart: direnç
-  await kaydir(gn * 0.3, gn * 0.62, 4); await dur(20); await js("document.querySelector('.tn [data-ileri]').click(); return 1;"); await dur(30);
+  const bas = async (x, y = yk * 0.5) => { await js(`__parmak(${x}, ${y}, .5); return 1;`); await kare(); await js(`__parmak(${x}, ${y}, 1); return 1;`); await dokun('touchStart', x, y); await kare(); await kare(); await dokun('touchEnd', x, y); await js(`__parmak(${x}, ${y}, .5); return 1;`); await kare(); await kare(); await js('__parmak(-200, -200, 0); return 1;'); };
+  await dur(22); await bas(gn * 0.84); await dur(26); await bas(gn * 0.84); await dur(24); await bas(gn * 0.13); await dur(22); // sağa dokun, sağa dokun, sola dokun
+  await kaydir(gn * 0.86, gn * 0.22, 22, { bekle: 4 }); await dur(22); // yavaş kaydırma parmağı izler
+  await kaydir(gn * 0.6, gn * 0.47, 9, { bekle: 5 }); await dur(18); // az çekince geri döner
+  await kaydir(gn * 0.74, gn * 0.42, 4); await dur(26); await kaydir(gn * 0.8, gn * 0.3, 12, { bekle: 4 }); await dur(20); // hızlı kısa kaydırma; son kartta direnç
+  await kaydir(gn * 0.3, gn * 0.64, 4); await dur(28);
   const { execFileSync } = await import('node:child_process'), { readdirSync, rmSync } = await import('node:fs'); execFileSync('sudo', ['apt-get', 'install', '-y', '-q', 'ffmpeg']); execFileSync('ffmpeg', ['-y', '-v', 'error', '-framerate', '30', '-i', join(K0, 'f-%04d.jpg'), '-c:v', 'libx264', '-crf', '18', '-pix_fmt', 'yuv420p', join(K0, `kaydirma-${gn}.mp4`)]);
-  for (const f of readdirSync(K0)) { const m = f.match(/^f-(\d+)\.jpg$/); if (m && +m[1] % 12) rmSync(join(K0, f)); }
+  for (const f of readdirSync(K0)) { const m = f.match(/^f-(\d+)\.jpg$/); if (m && +m[1] % 10) rmSync(join(K0, f)); }
 } else if (video) {
   await ac('412x915', arg('tema', 'acik'), 1);
   // Kadın Kayseri'den Nevşehir'e, erkek Muş'tan Bitlis'e yürür ve varınca kazık çakar

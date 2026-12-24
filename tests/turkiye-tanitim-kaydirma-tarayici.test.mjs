@@ -17,23 +17,30 @@ async function kaydir(x0, x1, { y0 = H * 0.5, y1 = y0, adim = 8, ara = 16, birak
 }
 for (const [ad, g, y] of [['küçük', 360, 640], ['büyük', 412, 915]]) test(`kaydırma, ${ad} telefon (${g}×${y})`, { skip: atla, timeout: 120000 }, async () => {
   await ac(g, y); assert.equal(await ekran(), '0');
-  // Parmağı izler: tutarken kart parmak kadar kaymıştır, komşusu yanında görünür ve doludur
-  const k = await kaydir(g * 0.8, g * 0.8 - 150, { birakma: 140, tut: async () => ({ yer: await yer(), dolu: await js("return !!document.querySelector('.tn-kart[data-kart=\"1\"] .tn-resim').firstChild") }) });
-  assert.ok(Math.abs(k.yer[0] + 150) <= 8, `parmak 150 px gitti, kart ${k.yer[0]}`); assert.ok(Math.abs(k.yer[1] - k.yer[0] - g) <= 1, 'komşu kart bitişik'); assert.equal(k.dolu, true);
-  assert.equal(await ekran(), '0', 'yarım kaydırmada geri döner'); assert.equal((await yer())[0], 0);
-  await kaydir(g * 0.85, g * 0.15, { adim: 14, birakma: 140 }); assert.equal(await ekran(), '1', 'yarıyı geçince geçer'); assert.equal((await yer())[1], 0);
-  await kaydir(g * 0.7, g * 0.45, { adim: 4, ara: 10 }); assert.equal(await ekran(), '2', 'hızlı kısa kaydırma geçer');
-  await kaydir(g * 0.4, g * 0.65, { adim: 4, ara: 10 }); assert.equal(await ekran(), '1', 'sağa kaydırınca geri gelir');
-  // Dikey hareket, kenardan başlayan hareket ve telefonun aldığı (iptal edilen) hareket kart değiştirmez
+  const cubuk = () => js("return [...document.querySelectorAll('.tn-cubuk b')].map((x) => +new DOMMatrix(getComputedStyle(x).transform).a.toFixed(2))"), bas = async (x, yy = y * 0.45) => { await dokun('touchStart', x, yy); await bekle(50); await dokun('touchEnd', x, yy); await bekle(420); };
+  assert.deepEqual(await cubuk(), [1, 0, 0, 0]);
+  // Dokunma: sağ ileri, sol geri; ilk kartta sol, son kartta sağ hiçbir şey yapmaz; kendiliğinden ilerlemez
+  await bas(g * 0.1); assert.equal(await ekran(), '0'); await bas(g * 0.8); assert.equal(await ekran(), '1'); await bas(g - 6); assert.equal(await ekran(), '2', 'en kenar da dokunulur'); assert.deepEqual(await cubuk(), [1, 1, 1, 0]); await bas(g * 0.15); assert.equal(await ekran(), '1'); await bas(g * 0.15); await bekle(1200); assert.equal(await ekran(), '0');
+  // Kaydırma parmağı izler: tutarken kart parmak kadar kaymıştır, komşusu yanında ve doludur, üstteki çubuk birlikte dolar
+  const k = await kaydir(g * 0.8, g * 0.8 - 60, { birakma: 140, tut: async () => ({ yer: await yer(), cubuk: await cubuk(), dolu: await js("return !!document.querySelector('.tn-kart[data-kart=\"1\"] .tn-resim').firstChild") }) });
+  assert.ok(k.yer[0] <= -42 && k.yer[0] >= -60, `parmak 60 px gitti, kart ${k.yer[0]}`); assert.ok(Math.abs(k.yer[1] - k.yer[0] - g) <= 1, 'komşu kart bitişik'); assert.equal(k.dolu, true); assert.ok(k.cubuk[1] > 0.08 && k.cubuk[1] < 0.2, `çubuk ${k.cubuk}`);
+  assert.equal(await ekran(), '0', 'az çekince geri döner'); assert.equal((await yer())[0], 0);
+  await kaydir(g * 0.85, g * 0.35, { adim: 14, birakma: 140 }); assert.equal(await ekran(), '1'); assert.equal((await yer())[1], 0);
+  await kaydir(g * 0.7, g * 0.7 - 48, { adim: 3, ara: 10 }); assert.equal(await ekran(), '2', 'hızlı kısa kaydırma geçer');
+  await kaydir(g * 0.4, g * 0.4 + 48, { adim: 3, ara: 10 }); assert.equal(await ekran(), '1', 'sağa kaydırınca geri gelir');
+  // Dikey hareket, kenardan başlayan ve telefonun aldığı (iptal edilen) kaydırma kart değiştirmez
   await kaydir(g * 0.5, g * 0.5 - 30, { y0: y * 0.55, y1: y * 0.25 }); await kaydir(8, g * 0.7, { adim: 5, ara: 10 }); await kaydir(g - 8, g * 0.3, { adim: 5, ara: 10 }); await kaydir(g * 0.8, g * 0.2, { son: 'touchCancel' }); assert.equal(await ekran(), '1'); assert.equal((await yer())[1], 0);
-  // Devam aynı geçişi kullanır; son kartta direnç vardır, kaydırınca tanıtım bitmez
-  await js("document.querySelector('.tn [data-ileri]').click(); return 1;"); await bekle(60); const orta = (await yer())[2]; assert.ok(orta > 4 && orta < g, `geçiş hareketli (${orta})`); await bekle(800); assert.equal(await ekran(), '2');
-  await kaydir(g * 0.7, g * 0.4, { adim: 4, ara: 10 }); assert.equal(await ekran(), '3'); const s = await kaydir(g * 0.8, g * 0.2, { birakma: 120, tut: yer }); assert.ok(s[3] < -10 && s[3] > -g * 0.25, `son kartta direnç (${s[3]})`); assert.equal(await ekran(), '3'); assert.equal(await js("return document.querySelector('[data-gec]').hidden"), true);
+  await bas(g * 0.8); await bas(g * 0.8); assert.equal(await ekran(), '3'); await bas(g * 0.9); assert.equal(await ekran(), '3', 'son kartta sağa dokunmak turu başlatmaz'); assert.equal(await js("return document.querySelectorAll('.tn').length"), 1);
+  const s = await kaydir(g * 0.8, g * 0.2, { birakma: 120, tut: yer }); assert.ok(s[3] < -10 && s[3] > -g * 0.25, `son kartta direnç (${s[3]})`); assert.equal(await ekran(), '3'); assert.equal(await js("return document.querySelector('[data-gec]').hidden"), true);
+  // Düğmeler dokunma alanının üstünde ve ekranın içinde
+  assert.equal(await js("const r = document.querySelector('[data-bitir]').getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e?.dataset.bitir === '' && r.bottom <= innerHeight && r.height >= 44;"), true);
   // Ekran okuyucu yalnız açık kartı görür; kimlikler tek
   assert.deepEqual(await js("return [...document.querySelectorAll('.tn-kart')].map((x) => x.inert)"), [true, true, true, false]); assert.deepEqual(await js("const l = [...document.querySelectorAll('.tn [id]')].map((x) => x.id); return l.filter((x, i) => l.indexOf(x) !== i);"), []); assert.deepEqual(t.hatalar.splice(0), []);
 });
 test('hareketi azalt: düğme ve ok tuşlarıyla geçilir, animasyon yok', { skip: atla, timeout: 60000 }, async () => {
-  await ac(394, 800); await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await ac(394, 800); assert.equal(await js("return document.querySelector('.tn [data-geriye]').disabled"), true); await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   assert.equal(await js("document.querySelector('.tn [data-ileri]').click(); return document.querySelectorAll('.tn-kart')[1].getBoundingClientRect().left"), 0); assert.equal(await ekran(), '1');
   await js("document.querySelector('.tn [data-ileri]').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); return 1;"); assert.equal(await ekran(), '0'); await cdp('Emulation.setEmulatedMedia', { features: [] }); assert.deepEqual(t.hatalar.splice(0), []);
+  // Son karttaki düğme dokununca başlangıç seçimine götürür, kart çevirmez
+  await js("for (let i = 0; i < 3; i++) document.querySelector('.tn [data-ileri]').click(); return 1;"); await bekle(1000); const [x, y] = await js("const r = document.querySelector('[data-bitir]').getBoundingClientRect(); return [r.left + 40, r.top + r.height / 2]"); await dokun('touchStart', x, y); await bekle(40); await dokun('touchEnd', x, y); await bekle(1100); assert.equal(await js("return [...document.querySelectorAll('.tt-kat h1')].at(-1).textContent"), 'Nereden başlayalım?'); assert.equal(await js("return document.querySelectorAll('.tn').length"), 0);
 });
