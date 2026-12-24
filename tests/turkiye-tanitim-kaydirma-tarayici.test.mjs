@@ -9,15 +9,17 @@ let t, js, cdp; before(async () => { if (atla) return; t = await tarayiciAc({ ge
 let W = 394, H = 800;
 const ac = async (g, y) => { W = g; H = y; await t.boyut(g, y, 1, true); await cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 1 }); await t.git('/?k=1#/daha'); await profilYukle(js, 'demo', 'acik'); await js("const { store } = await import('/js/store.js'); store.guncelle((s) => { delete s.turkiye; delete s.turTanitim; }); await (await import('/js/turkiyeEkran.js')).turkiyeAc(); return 1;"); await bekle(1100); };
 const ekran = () => js("return document.querySelector('.tn')?.dataset.n ?? ''"), yer = () => js("return [...document.querySelectorAll('.tn-kart')].map((x) => Math.round(x.getBoundingClientRect().left))");
-const dokun = (type, x, y) => cdp('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' || type === 'touchCancel' ? [] : [{ x, y }] });
+// Olayın saati elle verilir: makine yavaşlasa da parmağın hızı ve dokunma süresi aynı kalır
+let saat = 0; const saatKur = () => { saat = Date.now(); };
+const dokun = (type, x, y, ms = 0) => cdp('Input.dispatchTouchEvent', { type, timestamp: (saat += ms) / 1000, touchPoints: type === 'touchEnd' || type === 'touchCancel' ? [] : [{ x, y }] });
 /** adim × ara ms sürer; birakma: bırakmadan önce beklenen süre (hız sıfırlanır) */
 async function kaydir(x0, x1, { y0 = H * 0.5, y1 = y0, adim = 8, ara = 16, birakma = 0, son = 'touchEnd', tut = null } = {}) {
-  await dokun('touchStart', x0, y0); for (let i = 1; i <= adim; i++) { await dokun('touchMove', x0 + ((x1 - x0) * i) / adim, y0 + ((y1 - y0) * i) / adim); await bekle(ara); }
-  if (birakma) await bekle(birakma); const ara_ = tut ? await tut() : null; await dokun(son, x1, y1); await bekle(900); return ara_;
+  saatKur(); await dokun('touchStart', x0, y0); for (let i = 1; i <= adim; i++) { await dokun('touchMove', x0 + ((x1 - x0) * i) / adim, y0 + ((y1 - y0) * i) / adim, ara); await bekle(ara); }
+  if (birakma) await bekle(birakma); const ara_ = tut ? await tut() : null; await dokun(son, x1, y1, birakma + 8); await bekle(900); return ara_;
 }
 for (const [ad, g, y] of [['küçük', 360, 640], ['büyük', 412, 915]]) test(`kaydırma, ${ad} telefon (${g}×${y})`, { skip: atla, timeout: 120000 }, async () => {
   await ac(g, y); assert.equal(await ekran(), '0');
-  const cubuk = () => js("return [...document.querySelectorAll('.tn-cubuk b')].map((x) => +new DOMMatrix(getComputedStyle(x).transform).a.toFixed(2))"), bas = async (x, yy = y * 0.45) => { await dokun('touchStart', x, yy); await bekle(50); await dokun('touchEnd', x, yy); await bekle(420); };
+  const cubuk = () => js("return [...document.querySelectorAll('.tn-cubuk b')].map((x) => +new DOMMatrix(getComputedStyle(x).transform).a.toFixed(2))"), bas = async (x, yy = y * 0.45) => { saatKur(); await dokun('touchStart', x, yy); await bekle(50); await dokun('touchEnd', x, yy, 50); await bekle(420); };
   assert.deepEqual(await cubuk(), [1, 0, 0, 0]);
   // Dokunma: sağ ileri, sol geri; ilk kartta sol, son kartta sağ hiçbir şey yapmaz; kendiliğinden ilerlemez
   await bas(g * 0.1); assert.equal(await ekran(), '0'); await bas(g * 0.8); assert.equal(await ekran(), '1'); await bas(g - 6); assert.equal(await ekran(), '2', 'en kenar da dokunulur'); assert.deepEqual(await cubuk(), [1, 1, 1, 0]); await bas(g * 0.15); assert.equal(await ekran(), '1'); await bas(g * 0.15); await bekle(1200); assert.equal(await ekran(), '0');
@@ -44,5 +46,5 @@ test('hareketi azalt: düğme ve ok tuşlarıyla geçilir, animasyon yok', { ski
   assert.equal(await js("document.querySelector('.tn [data-ileri]').click(); return document.querySelectorAll('.tn-kart')[1].getBoundingClientRect().left"), 0); assert.equal(await ekran(), '1');
   await js("document.querySelector('.tn [data-ileri]').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); return 1;"); assert.equal(await ekran(), '0'); await cdp('Emulation.setEmulatedMedia', { features: [] }); assert.deepEqual(t.hatalar.splice(0), []);
   // Son karttaki düğme dokununca başlangıç seçimine götürür, kart çevirmez
-  await js("for (let i = 0; i < 3; i++) document.querySelector('.tn [data-ileri]').click(); return 1;"); await bekle(1000); const [x, y] = await js("const r = document.querySelector('[data-bitir]').getBoundingClientRect(); return [r.left + 40, r.top + r.height / 2]"); await dokun('touchStart', x, y); await bekle(40); await dokun('touchEnd', x, y); await bekle(1100); assert.equal(await js("return [...document.querySelectorAll('.tt-kat h1')].at(-1).textContent"), 'Nereden başlayalım?'); assert.equal(await js("return document.querySelectorAll('.tn').length"), 0);
+  await js("for (let i = 0; i < 3; i++) document.querySelector('.tn [data-ileri]').click(); return 1;"); await bekle(1000); const [x, y] = await js("const r = document.querySelector('[data-bitir]').getBoundingClientRect(); return [r.left + 40, r.top + r.height / 2]"); saatKur(); await dokun('touchStart', x, y); await bekle(40); await dokun('touchEnd', x, y, 40); await bekle(1100); assert.equal(await js("return [...document.querySelectorAll('.tt-kat h1')].at(-1).textContent"), 'Nereden başlayalım?'); assert.equal(await js("return document.querySelectorAll('.tn').length"), 0);
 });
