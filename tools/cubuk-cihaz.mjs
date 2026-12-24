@@ -10,7 +10,9 @@ const adb = (...a) => ex('adb', a, { encoding: 'utf8', maxBuffer: 5e7, timeout: 
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 mkdirSync(C, { recursive: true });
 for (const i of ['POST_NOTIFICATIONS', 'ACTIVITY_RECOGNITION']) try { adb('shell', 'pm', 'grant', P, `android.permission.${i}`); } catch { /* yok */ }
-adb('shell', 'echo "_ --disable-webgl" > /data/local/tmp/webview-command-line');
+// Yazılımla çizen öykünücü değişen karonun yalnız bir parçasını yenileyince eski görüntü kalıyor: kısmi çizim kapalı
+adb('shell', 'echo "_ --disable-webgl --disable-partial-raster" > /data/local/tmp/webview-command-line');
+adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1'); // öykünücünün kendi "yanıt vermiyor" penceresi görüntüyü örtmesin
 adb('shell', 'am', 'set-debug-app', '--persistent', P);
 const ac = () => adb('shell', 'monkey', '-p', P, '-c', 'android.intent.category.LAUNCHER', '1');
 async function baglan() {
