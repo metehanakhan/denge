@@ -207,7 +207,7 @@ def acilir(m):
     return v, s
 
 
-def rakamlar(G, KP, KN, en, m, birim, yazitipi='/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf'):
+def rakamlar(G, KP, KN, en, m, birim):
     """"Oku" adımında mezuranın üstünde gerçek santimetre sayıları: 0 ucundan başlar, uçların buluştuğu yerde ölçünün kendisi okunur."""
     import bpy
     import numpy as np
@@ -216,7 +216,8 @@ def rakamlar(G, KP, KN, en, m, birim, yazitipi='/usr/share/fonts/opentype/inter/
     uz = [0]
     for i in range(n):
         uz.append(uz[-1] + (KP[(i + 1) % n] - KP[i]).length)
-    f = bpy.data.fonts.load(yazitipi)
+    import glob
+    f = bpy.data.fonts.load(next(q for ad in ('InterDisplay-Bold.otf', 'Inter-Bold.otf', 'Inter-Bold.ttf', 'DejaVuSans-Bold.ttf') for q in glob.glob('/usr/share/fonts/**/' + ad, recursive=True)))
     for k in range(1, int((uz[-1] - .011) / birim) + 1):
         d = k * birim
         i = min(n - 1, int(np.searchsorted(uz, d, 'right')) - 1)
