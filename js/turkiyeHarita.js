@@ -4,15 +4,27 @@ import { IL, HARITA, nokta } from './turkiyeIller.js';
 import { durak, durakAdi } from './turkiyeRota.js';
 import { sahneKesit, rastgele, balon } from './turkiyeCizim.js';
 import { esc } from './ui.js';
-import { GOLLER, golSvg, gorunenGoller, goleDeger } from './turkiyeGol.js';
-import { gorunenDaglar, dagaDeger, dagSvg, yanlisYan } from './turkiyeDag.js';
+import { golKiyisi, GOLLER, golSvg, gorunenGoller, goleDeger } from './turkiyeGol.js';
+import { DAGLAR, gorunenDaglar, dagaDeger, dagSvg, yanlisYan } from './turkiyeDag.js';
 
 const n0 = Math.round;
 export const yer = (k) => { const i = IL[k]; if (i) return [i.x, i.y]; const d = durak(k); return nokta(d.boylam, d.enlem); };
 export const U_RESIM = 3.6; // bundan yakında (harita birimi / px) yolun dışındaki illerin resimleri de görünür
 // Resmin ilin içinde kayabileceği yerler (ilin genişliğine oran), ortaya yakın olan önce
 const KAYMA = []; for (let x = -4; x <= 4; x++) for (let y = -4; y <= 4; y++) if (Math.hypot(x, y) <= 4.2) KAYMA.push([x * 0.085, y * 0.075]); KAYMA.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
-const KAYMA_ACIK = []; for (let x = -6; x <= 6; x++) for (let y = -6; y <= 6; y++) if (Math.hypot(x, y) <= 5.6) KAYMA_ACIK.push([x * 0.085, y * 0.075]); KAYMA_ACIK.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+// Nokta ilin sınırları içinde mi
+const SINIR = {}, ildeMi = (il, X, Y) => {
+  const L = (SINIR[il.plaka] ||= il.d.split('M').slice(1).map((parca) => { const l = [], n = parca.match(/-?\d+/g).map(Number); let x = 0, y = 0; for (let i = 0; i < n.length; i += 2) l.push([(x += n[i]), (y += n[i + 1])]); return l; }));
+  let ic = false; for (const q of L) for (let i = 0, j = q.length - 1; i < q.length; j = i++) if (q[i][1] > Y !== q[j][1] > Y && X < ((q[j][0] - q[i][0]) * (Y - q[i][1])) / (q[j][1] - q[i][1]) + q[i][0]) ic = !ic;
+  return ic;
+};
+const KAYMA_ACIK = []; for (let x = -11; x <= 11; x++) for (let y = -11; y <= 11; y++) if (Math.hypot(x, y) <= 11) KAYMA_ACIK.push([x * 0.0425, y * 0.0425]); KAYMA_ACIK.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+// Göllü ve dağlı ilin resmi nereye kayabilir: kendi ilinin içinde ve sıradağın doğru yanında kalan yerler (ağır hesap, bir kez yapılır); genis: komşusuna taşabilen seyrek liste
+const ACIK_YER = new Map(), acikYer = (i, en, genis) => {
+  const ad = `${i.plaka} ${Math.round(en)} ${genis}`; if (ACIK_YER.has(ad)) return ACIK_YER.get(ad);
+  const hat = Object.values(DAGLAR).filter((d) => d.hat), l = (genis ? KAYMA : KAYMA_ACIK).map(([dx, dy]) => [i.ax + dx * en, i.ay + dy * en]).filter(([x, y]) => (en === i.en || Math.abs(y - i.ay) <= i.en * 0.3) && (genis || ildeMi(i, x, y)) && !hat.some((d) => yanlisYan(d, i.plaka, x, y)));
+  ACIK_YER.set(ad, l); return l;
+};
 const KISA = { 3: 'Afyon', 46: 'K. Maraş', 63: 'Ş. Urfa', 24: 'Erzincan' };
 
 // Yolun eğrisi: duraklardan geçen yumuşak çizgi; her noktada yolun başından km
@@ -146,16 +158,19 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
       yerlesim.push(...resim.map((q) => ({ k: q.k, x: q.x, y: q.y, dx: (q.cx - q.x) / u, dy: (q.cy - q.y) / u, r: q.r / u, ustte: q.ustte, ad: q.ad, gecti: yol.duraklar.find((d) => d.k === q.k).km <= km + 1e-6 })));
       // Yolun dışındaki iller: belli bir yakınlıkta hepsinin resmi açılır (kimi yalnız adla kalmasın). Geniş ilde büyük, dar ilde küçük;
       // sığmazsa ilin içinde biraz kayar. Ekrandaki yere bakılmaz: harita kayınca aynı ilin resmi değişmez.
-      const yolda = new Set(yol.duraklar.map((d) => d.k)), boylar = u < 1.95 ? [24, 17, 12] : u < 2.5 ? [17, 12] : [14, 11];
+      const yolda = new Set(yol.duraklar.map((d) => d.k)), boylar = u < 1.95 ? [24, 17, 12] : u < 2.5 ? [17, 12] : [14, 11], araBoylar = u < 1.95 ? [24, 20, 17, 14, 12] : u < 2.5 ? [17, 15, 13.5, 12] : [14, 13, 12, 11];
       const yerBul = (i, dolu) => {
-        const yakinDag = daglar.filter((q) => q.x + q.w > i.ax - i.en - 60 * u && q.x - q.w < i.ax + i.en + 60 * u && Math.abs(q.y - i.ay) < q.h + i.en + 60 * u);
-        for (const acikta of goller.some((ad) => GOLLER[ad].il.includes(i.plaka)) || yakinDag.some((q) => q.il.includes(i.plaka)) ? [2, 1, 0] : [0]) for (const px0 of boylar) { // göllü ve dağlı ilde resim önce onları kapatmayan bir yere sığdırılır (2: adı da, 1: yalnız dairesi)
+        // Uzanabileceği alanın dışındaki göl, dağ ve resimlere hiç bakılmaz: yerleşim aynı, hesap kısa
+        const uz = Math.max(i.en, 110 * u) * 0.52 + 70 * u * Math.max(1, yazi), yakin = (q) => q[0] < i.ax + uz && q[0] + q[2] > i.ax - uz && q[1] < i.ay + uz && q[1] + q[3] > i.ay - uz;
+        const yakinDag = daglar.filter((q) => yakin([q.X, q.Y, q.w, q.h])), govde = [{ oz: yakinDag.flatMap((q) => q.oz.filter(yakin)) }], yakinGol = goller.filter((ad) => yakin(golKiyisi(ad).kutu)), cevre = dolu.filter(yakin);
+        for (const acikta of yakinGol.some((ad) => GOLLER[ad].il.includes(i.plaka)) || yakinDag.some((q) => q.il.includes(i.plaka)) ? [3, 2, 1, 0] : [0]) for (const px0 of acikta > 1 ? araBoylar : boylar) { // göllü ve dağlı ilde resim önce onları kapatmayan bir yere sığdırılır (3: adı da örtmez, 2: yalnız dairesi örtmez, ikisinde de kendi ilinde kalır; 1: komşusuna taşabilir)
           const kucuk = px0 < 17, ad = kucuk || i.ad.length > 11 ? KISA[i.plaka] || i.ad : i.ad, rr = px0 * u, w = Math.max(rr * 2 + 6 * u, ad.length * (kucuk ? 5.7 : 6.4) * u * yazi), boy = (kucuk ? 13 : 15) * u * yazi + 4 * u;
           if (px0 === 24 && i.en / u < 120) continue;
-          for (const [dx, dy] of acikta ? KAYMA_ACIK : px0 === boylar.at(-1) ? KAYMA : KAYMA.slice(0, 15)) {
-            const en = acikta ? Math.max(i.en, 110 * u) : i.en, x = i.ax + dx * en, y = i.ay + dy * en, k = [x - w / 2, y - rr - 2 * u, w, rr * 2 + 2 * u + boy];
-            if (acikta && ((en > i.en && Math.abs(y - i.ay) > i.en * 0.3) || yakinDag.some((q) => yanlisYan(q, i.plaka, x, y) || (q.sol === i.plaka && x > q.X) || (q.kuz === i.plaka && (y + rr * 0.4 > q.Y || y < i.ay - i.en * 0.2))) || dagaDeger(yakinDag, [x - rr, y - rr, rr * 2, rr * 2 + (acikta > 1 ? boy : 0)]))) continue;
-            if (dolu.some((q) => q[0] < k[0] + k[2] && q[0] + q[2] > k[0] && q[1] < k[1] + k[3] && q[1] + q[3] > k[1]) || !uzak(x, y, rr * 1.15) || (acikta && goleDeger(goller, [x - rr, y - rr, rr * 2, rr * 2 + (acikta > 1 ? boy : 0)]))) continue;
+          const en = Math.max(i.en, 110 * u);
+          for (const [x, y] of acikta ? acikYer(i, en, acikta === 1) : (px0 === boylar.at(-1) ? KAYMA : KAYMA.slice(0, 15)).map(([dx, dy]) => [i.ax + dx * i.en, i.ay + dy * i.en])) {
+            const k = [x - w / 2, y - rr - 2 * u, w, rr * 2 + 2 * u + boy];
+            if (acikta && (yakinDag.some((q) => (q.sol === i.plaka && x > q.X) || (q.kuz === i.plaka && (y > q.Y || y < i.ay - i.en * 0.2))) || dagaDeger(govde, [x - rr, y - rr, rr * 2, rr * 2 + (acikta !== 2 ? boy : 0)]))) continue;
+            if (cevre.some((q) => q[0] < k[0] + k[2] && q[0] + q[2] > k[0] && q[1] < k[1] + k[3] && q[1] + q[3] > k[1]) || !uzak(x, y, rr * 1.15) || (acikta && goleDeger(yakinGol, [x - rr, y - rr, rr * 2, rr * 2 + (acikta !== 2 ? boy : 0)]))) continue;
             dolu.push(k); return { k: i.plaka, x, y, dx: 0, dy: 0, r: px0, ad, gecti: gecilen.has(i.plaka), diger: true, kucuk };
           }
         }
@@ -163,8 +178,7 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
       };
       if (u <= U_RESIM) {
         // Dar iller önce; yer bulamayan olursa sırası öne alınıp bir kez daha denenir. Bütün iller hesaba girer ki harita kayınca yerler oynamasın
-        const sirasi = (i) => (i.plaka === 24 ? i.en - 200 : i.en); // Erzincan geniş ama kuzeyi dar: geç kalırsa Munzur'un üstüne düşüyor
-        let sira = Object.values(IL).filter((i) => !yolda.has(i.plaka)).sort((a, b) => sirasi(a) - sirasi(b)), en = null;
+        let sira = Object.values(IL).filter((i) => !yolda.has(i.plaka)).sort((a, b) => a.en - b.en), en = null;
         for (let j = 0; j < 3; j++) {
           const dolu = [...kutular], l = sira.map((i) => yerBul(i, dolu)), kalan = sira.filter((_, n) => !l[n]);
           if (!en || kalan.length < en.kalan) en = { l: l.filter(Boolean), dolu, kalan: kalan.length };
