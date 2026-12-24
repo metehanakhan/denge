@@ -22,7 +22,7 @@ import { anahtar } from './store.js';
 import { benCevabi, devamCumlesi, konuBul } from './mebraBen.js';
 import { markaCevabi } from './mebraMarka.js';
 import { hediyeCevabi } from './mebraHediye.js';
-import { uygulamaYukle, uygulamaCevabi, uygKesin, uygGuclu, uygSil } from './mebraUygulama.js';
+import { uygulamaYukle, uygulamaCevabi, uygKesin, uygAcik, uygGuclu, uygSil } from './mebraUygulama.js';
 
 let V = { yer: {}, yeni: {}, ek: {} };
 export function bilgiKur(v) { V = typeof v === 'string' ? JSON.parse(v) : v; sohbetKur(V.sohbet); }
@@ -93,6 +93,7 @@ function guvenlikKapisi(metin, n, s, b) {
   if (BILGI_SORUSU.test(n)) return null;
   const tah = tahmin(metin, 70).filter((x) => !x.e.startsWith('n:dn-')); const top = (l) => l.reduce((a, e) => a + (tah.find((x) => x.e === `n:${e}`)?.p || 0), 0);
   if (Math.max(top(GRUP_ACIL), top(['kriz'])) < KAPI) return ok && top(GRUP_ACIL) < 0.12 && !sinyaller(n).length ? { ...C(OKSIJEN_BILGI[ok], { niyet: 'saglik', eylemler: [SAGLIK], tepki: 'yumusak' }), kapi: true } : null;
+  if (!sinyaller(n).length && !ACIK_KRIZ.test(n) && !acilDurum(acilSade(n)) && uygAcik(metin)) return null; // kural işareti yok ve bir ekran soruluyor
   if (gecmisMi(n)) { const g = gecmissiz(metin, sadelestirZ); return g && g.split(' ').length >= 3 && g.length < metin.length - 6 ? guvenlikKapisi(g, sadelestirZ(g), s, b) : null; }
   const c = guvenlikYeni(n, tah, s, b, { niyet: '' }, metin, true); return c && (c.acil || c.niyet === 'kriz' || c.niyet === 'acilSoru') ? c : null;
 }

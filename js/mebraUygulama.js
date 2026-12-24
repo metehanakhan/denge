@@ -20,7 +20,9 @@ const TUR = [
   ['nedir', /(^| )(nedir|ne ?(ise|ie|is) (yar|yari)[a-z]*|ne demek|neymis|neydi|ne (var|anlat|goster|yaz|yapi)[a-z]*|ne icin|anlat[a-z]*|bu ne|ne|kim|hangisi)( |$)/],
 ];
 // Güvenlik modelinin kuşkusunu bastıracak kadar açık uygulama sorusu (açık tehlike sözü olan cümleye uygulanmaz, js/mebraDiyalog.js)
-export const uygKesin = (metin) => { if (!U || !MU) return false; const { uyg, l } = uygAra(metin); return uyg > 0.93 && (l[0]?.s || 0) > 0.5; };
+// Bir ekranın kendisi sorulduğu çok açık ("yazışmamda bir kelime aradım bulunamadı"): modelin tek başına güvenlik kuşkusu bunu acil saymaz
+export const uygAcik = (metin) => { if (!U || !MU) return false; const { uyg, l } = uygAra(metin); return uyg > 0.98 && (l[0]?.m || 0) >= 0.6 && l[0].p >= 0.8; };
+export const uygKesin = (metin) => { if (!U || !MU) return false; const { uyg, l } = uygAra(metin); return (uyg > 0.93 && (l[0]?.s || 0) > 0.5) || (uyg > 0.98 && (l[0]?.m || 0) >= 0.6 && l[0].p >= 0.8); };
 export const uygTur = (n0) => { const n = n0.replace(/(^| )(saatim|saati|mezuram|metrem|tartim|health sync|telefonda saat|kayit) yok( |$)/, ' '); for (const [t, re] of TUR) if (re.test(n)) return t; return null; };
 
 const kelimeler = (t) => sadelestirZ(t).split(' ').filter((w) => w && !DOLGU.has(w) && (w.length > 1 || /\d/.test(w)));
