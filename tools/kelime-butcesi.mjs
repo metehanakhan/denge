@@ -31,6 +31,9 @@ export const BUTCE = { bugun: 118, ogunler: 182, 'ilerleme-ozet': 90, 'ilerleme-
 export const KESIF_BUTCE = 12;
 // 24 Aralık: Bugün'deki Sağlık kısayolu da (kullanıcı istedi) kendi küçük bütçesiyle ayrı sayılır (ad, uyku ve nabız değeri).
 export const KISAYOL_BUTCE = 9;
+// 24 Aralık: Ölçüm'de kapalı duran ölçüler ve vücut kompozisyonu ayrıntıları kullanıcının isteğiyle görselli kutularda açık durur. Kutuların
+// kendi bütçesi var (ölçü başına ad, sayı ve fark); ekranın geri kalanının sınırı (88) değişmedi.
+export const OLCU_BUTCE = 40;
 export const SEKMELER = Object.keys(BUTCE);
 export const sekmeRotasi = (sekme) => (sekme.startsWith('ilerleme-') ? `ilerleme?sekme=${sekme.slice(9)}` : sekme);
 export const IKINCIL_SINIR = { satir: 1, karakter: 60 };
@@ -97,7 +100,7 @@ export function sayfaOlcumu() {
   };
   // 1) Görünür kelimeler
   const yuru = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-  let kelime = 0, svgKelime = 0, kesif = 0, kisayol = 0;
+  let kelime = 0, svgKelime = 0, kesif = 0, kisayol = 0, olcu = 0;
   const gorunenMetin = new Set();
   for (let d = yuru.nextNode(); d; d = yuru.nextNode()) {
     const t = d.nodeValue;
@@ -106,7 +109,7 @@ export function sayfaOlcumu() {
     if (!ana || ana.closest(DISARI)) continue;
     if (!metinGorunur(d) || !gorunur(ana)) continue;
     const n = (t.match(KELIME) || []).length;
-    if (ana.closest('.kesif')) kesif += n; else if (ana.closest('.sp-kisa')) kisayol += n; else kelime += n;
+    if (ana.closest('.kesif')) kesif += n; else if (ana.closest('.sp-kisa')) kisayol += n; else if (ana.closest('.olcu-kutu, .vk-kutu')) olcu += n; else kelime += n;
     if (ana.closest('svg')) svgKelime += n;
     gorunenMetin.add(d);
   }
@@ -137,7 +140,7 @@ export function sayfaOlcumu() {
   }
   // 3) İpuçları
   const ipucu = [...document.querySelectorAll('[data-ipucu], .tur-balon')].filter((el) => gorunur(el) && el.getBoundingClientRect().height > 1).map((el) => el.dataset.ipucu || 'tur');
-  return { kelime, svgKelime, kesif, kisayol, kartlar, ipucu, yukseklik: document.documentElement.scrollHeight };
+  return { kelime, svgKelime, kesif, kisayol, olcu, kartlar, ipucu, yukseklik: document.documentElement.scrollHeight };
 }
 
 export async function sekmeOlc(t, sekme) {
@@ -152,6 +155,7 @@ export function denetle(sonuc, { profil, genislik, sekme, saat }) {
   const asim = [];
   const yer = `${saat != null ? saatYaz(saat) + ' ' : ''}${profil} ${genislik} px ${sekme}`;
   if (BUTCE_PROFILLERI[profil]?.includes(sekme) && sonuc.kelime > BUTCE[sekme]) asim.push(`${yer}: ${sonuc.kelime} kelime > ${BUTCE[sekme]} kelime`);
+  if (sonuc.olcu > OLCU_BUTCE) asim.push(`${yer}: ölçü kutuları ${sonuc.olcu} kelime > ${OLCU_BUTCE} kelime`);
   if (sonuc.kisayol > KISAYOL_BUTCE) asim.push(`${yer}: Sağlık kısayolu ${sonuc.kisayol} kelime > ${KISAYOL_BUTCE} kelime`);
   if (sonuc.kesif > KESIF_BUTCE) asim.push(`${yer}: keşfet alanları ${sonuc.kesif} kelime > ${KESIF_BUTCE} kelime`);
   for (const k of sonuc.kartlar) {

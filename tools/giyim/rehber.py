@@ -316,7 +316,7 @@ def yap(ad, ornek=16, boy=720, secili=None, cikti=CIKTI):
     x = yer(G, b, gv, bolge)
     if bolge == 'boyun' and cins == 'e':
         girtlak(gv, x)
-    G.sac(b, gv)
+    G.sac(b, gv, yakin=bolge == 'boyun')
     H, kz = b['H'] / 100, b['kasik'] / 100
     if bolge == 'uyluk':  # kısa iç çamaşırı: mezura tende
         U._leke(G, 'sort', b, gv, H, kz + .004, b['bolge']['karin']['merkez'][1] / 100 - .055 * H, 0)

@@ -243,13 +243,14 @@ export function render(kok) {
   // ilk ölçüden değişim ve tarih; ölçülmemişse kutunun kendisi "Ölç" düğmesi. Dört temel ölçü hep açık, kalan yedi "Diğer ölçüler"de.
   const cins = p.cinsiyet === 'k' ? 'k' : 'e';
   const sade = (r) => r.ad.replace(/ \(.*\)/, '');
+  const sonGun = Object.entries(tarih).filter(([b]) => BOLGELER.some((r) => r.id === b)).map(([, t]) => t).sort().at(-1); // başlıkta bir kez; kutuda yalnız daha eski ölçünün günü yazar
   const olcuKutu = (r) => {
     const v = son[r.id];
     const fark = v != null && ilk[r.id] != null ? Math.round((v - ilk[r.id]) * 10) / 10 : 0;
     return `<button type="button" class="olcu-kutu${v == null ? ' bos' : ''}" data-bolge="${r.id}"${v == null ? ` aria-label="${sade(r)}, ölç"` : ''}>
       <span class="ok-resim" aria-hidden="true"><img src="${rehberYolu(cins, r.id, 'kart', 'webp')}" alt="" width="360" height="360" loading="lazy" decoding="async"></span>
       <b class="ok-ad">${sade(r)}</b>
-      ${v != null ? `<span class="ok-deger"><b>${ondalik(v)}<small>cm</small></b>${fark ? `<span class="os-fark ${fark < 0 ? 'iyi' : 'artti'}">${isaretli(fark)}<small>cm</small></span>` : ''}</span><span class="ok-gun">${tarihYaz(tarih[r.id], true)}</span>`
+      ${v != null ? `<span class="ok-deger"><b>${ondalik(v)}<small>cm</small></b>${fark ? `<span class="os-fark ${fark < 0 ? 'iyi' : 'artti'}">${isaretli(fark)}</span>` : ''}</span>${tarih[r.id] !== sonGun ? `<span class="ok-gun">${tarihYaz(tarih[r.id], true)}</span>` : ''}`
     : `<span class="ok-olc">${ikon('mezura', 'k')} Ölç</span>`}
     </button>`;
   };
@@ -257,7 +258,7 @@ export function render(kok) {
   const digerDolu = diger.filter((r) => son[r.id]).length;
   const liste = `
     <section class="kart olculer-kart" data-olculer>
-      <div class="kart-bas">${simgeKutusu('olcu', 32)}<h2>Ölçülerim</h2><span class="sag os-ozet"><span class="os-cubuk" aria-hidden="true"><i style="width:${Math.round((doluSay / BOLGELER.length) * 100)}%"></i></span><span class="ikincil kucuk">${doluSay}/${BOLGELER.length}</span></span></div>
+      <div class="kart-bas">${simgeKutusu('olcu', 32)}<h2>Ölçülerim</h2><span class="sag os-ozet">${sonGun ? `<span class="ikincil kucuk">${tarihYaz(sonGun, true)}</span>` : ''}<span class="os-cubuk" aria-hidden="true"><i style="width:${Math.round((doluSay / BOLGELER.length) * 100)}%"></i></span><span class="ikincil kucuk">${doluSay}/${BOLGELER.length}</span></span></div>
       <div class="olcu-kutular">${temel.map(olcuKutu).join('')}</div>
       <details class="ok-diger" data-olculer-diger${olculerAcik ? ' open' : ''}>
         <summary><b>Diğer ölçüler</b><span>${digerDolu ? `${digerDolu}/${diger.length}` : 'Omuz, göğüs, kol, bacak'}</span>${ikon('sag', 'k ayrinti-ok')}</summary>
@@ -299,7 +300,7 @@ export function render(kok) {
           ? `<div class="vk-kutu oran"><span class="vk-baslik">Bel / kalça oranı</span><b class="vk-deger" data-birimsiz="oran">${iki(bk.v)}</b>${olcek(oranYer(bk.v), [oranYer(oranHedef), oranYer(oranHedef + 0.1)])}<span class="vk-alt">Hedef ${iki(oranHedef)} altı</span></div>`
           : `<div class="vk-kutu oran bos"><span class="vk-baslik">Bel / kalça oranı</span><span class="vk-alt">${son.kalca ? 'Belini ölçünce burada görünür.' : 'Yağın karında mı, kalçada mı toplandığını gösterir.'}</span>${son.kalca ? '' : olcBag('kalca')}</div>`}
         ${yagTek != null ? `<div class="vk-kutu kutle"><span class="vk-baslik">Kilonun dağılımı</span><span class="vk-pay" aria-hidden="true"><i style="width:${Math.max(8, Math.min(92, yagTek)).toFixed(1)}%"></i></span>
-          <span class="vk-pay-yazi"><span><b>${ondalikSabit(yagKutle)}<small>kg</small></b>Yağ</span><span><b>${ondalikSabit(p.kilo - yagKutle)}<small>kg</small></b>Kas, kemik ve su</span></span></div>` : ''}
+          <span class="vk-pay-yazi"><span><b>${ondalikSabit(yagKutle)}<small>kg</small></b>Yağ</span><span><b>${ondalikSabit(p.kilo - yagKutle)}<small>kg</small></b>Yağsız</span></span></div>` : ''}
       </div>
     </section>`;
 

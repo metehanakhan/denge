@@ -199,7 +199,7 @@ test('C22 (Ö TUR 1): zaman seçicide "İlk · Bugün · Hedef" ve kilolar; Hede
 // 119/olcum: özet "2/11" ve doluluk çubuğu; ara noktalı tarih kalktı (tarih her satırda ve bölge panelinde)
 test('C23: Ölçülerim özeti "2/11"', { skip: atla }, async () => {
   await olcumAc('yeni');
-  assert.match(await js(`return document.querySelector('[data-olculer] .kart-bas .sag').textContent.trim()`), /^2\/11$/);
+  assert.match(await js(`return document.querySelector('[data-olculer] .os-ozet > :last-child').textContent.trim()`), /^2\/11$/);
   assert.ok(await js(`return !!document.querySelector('[data-olculer] .os-cubuk i')`), 'doluluk çubuğu');
 });
 // Ö TUR 1 (bulgu 6): tek ana gösterge bel / boy oranı; yağ oranı (hesaptaki tek sayı, C24) ve kütleler altındaki kutularda (24 Aralık)
