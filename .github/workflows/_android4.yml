@@ -1,0 +1,60 @@
+name: Sanal Android denemesi (geçici)
+on: { push: { branches: ['claude/1204-android'] } }
+permissions: { contents: write, actions: read }
+concurrency: { group: android-1204, cancel-in-progress: true }
+jobs:
+  paket:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Paketler (eski ve yeni aynı deneme imzasıyla)
+        run: |
+          export DENGE_KEYSTORE="$RUNNER_TEMP/d.keystore" ANDROID_KEYSTORE_PASS=denemelik ANDROID_KEY_ALIAS=deneme ANDROID_KEY_PASS=denemelik
+          keytool -genkeypair -noprompt -keystore "$DENGE_KEYSTORE" -storepass denemelik -keypass denemelik -alias deneme -keyalg RSA -keysize 2048 -validity 2 -dname "CN=deneme"
+          git fetch -q --depth 1 origin tag v1.20.3; git worktree add -q ../eski v1.20.3
+          kur() { npm ci --no-audit --no-fund; mkdir www && cp -r index.html privacypolicy.html manifest.webmanifest sw.js css js icons img fonts www/ && mkdir -p www/medya && cp -r medya/hareket medya/beden www/medya/ && rm -rf www/icons/*/android; npx cap add android && npx cap sync android; python3 tools/android_hazirla.py --surum "$(grep -oP 'denge-v\K[0-9.]+' sw.js | head -1)" --kod "$1"; (cd android && chmod +x gradlew && for k in 1 2 3; do ./gradlew assembleDebug --no-daemon -q && break; [ $k = 3 ] && exit 1; sleep 60; done); }
+          (cd ../eski && kur 1 && cp android/app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/e.apk"); kur 2; cp android/app/build/outputs/apk/debug/app-debug.apk d.apk; ls -la *.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: apk, path: "*.apk", retention-days: 2 }
+  dene:
+    needs: paket
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy: { fail-fast: false, matrix: { include: [{ t: a34, api: 34, bayrak: '', betik: _android-dene, kur: d }, { t: a34b, api: 34, bayrak: '', betik: _android-dene, kur: d }, { t: c35, api: 35, bayrak: '--disable-gpu-rasterization', betik: _android-dene, kur: d }, { t: g35, api: 35, bayrak: '', betik: _android-dene, kur: d }, { t: a30, api: 30, bayrak: '', betik: _eski, kur: d }, { t: guncelle, api: 34, bayrak: '', betik: _guncelle, kur: e }, { t: guncelle35, api: 35, bayrak: '--disable-gpu-rasterization', betik: _guncelle, kur: e }] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: apk }
+      - run: df -h / /mnt; free -g; nproc
+      - name: Öykünücü
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          S="$ANDROID_HOME/cmdline-tools/latest/bin"; I="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          "$S/sdkmanager" --install emulator platform-tools "$I" </dev/null >/dev/null
+          echo no | "$S/avdmanager" create avd -n wg -k "$I" --force >/dev/null
+          nohup "$ANDROID_HOME/emulator/emulator" -avd wg -no-window -no-audio -no-boot-anim -no-snapshot -gpu swangle_indirect -skin 1080x2400 -memory 4096 > "$RUNNER_TEMP/emu.txt" 2>&1 &
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          A="$ANDROID_HOME/platform-tools/adb"; timeout 90 "$A" wait-for-device
+          timeout 300 bash -c 'until [ "$('"$ANDROID_HOME"'/platform-tools/adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done' || { cat "$RUNNER_TEMP/emu.txt"; exit 1; }
+      - name: Dene
+        run: |
+          set -o pipefail; mkdir c; adb shell wm density 440; adb shell settings put system screen_off_timeout 1800000; adb shell input keyevent 82
+          export PAKET=$("$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)" dump badging d.apk | grep -oP "^package: name='\K[^']+")
+          adb install -g ${{ matrix.kur }}.apk; adb shell appops set "$PAKET" SCHEDULE_EXACT_ALARM allow || true; [ -z "${{ matrix.bayrak }}" ] || adb shell "echo '_ ${{ matrix.bayrak }}' > /data/local/tmp/webview-command-line; chmod 644 /data/local/tmp/webview-command-line"; adb shell svc wifi disable; adb shell svc data disable; sleep 3
+          adb shell monkey -p "$PAKET" -c android.intent.category.LAUNCHER 1 >/dev/null
+          df -h /; timeout 900 node tools/${{ matrix.betik }}.mjs c 2>&1 | tee c/sonuc.txt || { tail -40 "$RUNNER_TEMP/emu.txt"; df -h /; free -g; uptime; exit 1; }
+      - name: Görüntüler
+        if: ${{ !cancelled() }}
+        run: |
+          cd c && git init -q -b c && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com" && git add -A && git commit -q -m "Sanal Android görüntüleri"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" HEAD:refs/heads/cekim/1204-${{ matrix.t }}
