@@ -73,7 +73,7 @@ export function olcuAc(id) {
     seri = {};
     const s = store.get(), l = (o.al(s) || []).filter((x) => x.t <= bugun);
     const eylem = o.elle ? `<div class="uy-eylem${o.nasil ? '' : ' tek'}">${o.nasil ? `<button type="button" class="dugme ikincil-d" data-hikaye="${o.nasil}">Nasıl ölçülür?</button>` : ''}<button type="button" class="dugme" data-saglik-ekle>${ikon('arti', 'k')} Ekle</button></div>` : '';
-    if (!l.length) { kok.innerHTML = `<section class="ol-bas bos"><h3>${esc(o.ad)} burada görünecek</h3><p>${o.elle ? 'Elle girebilir ya da saatinden alabilirsin.' : 'Saatin gönderdiğinde kendiliğinden gelir.'}</p></section>${eylem}`; return; }
+    if (!l.length) { kok.innerHTML = `<section class="ol-bas bos"><h3>${o.ad.includes(', tartıdan') ? 'Tartının ölçtüğü yağ' : esc(o.ad)} burada görünecek</h3><p>${o.elle ? 'Elle girebilir ya da saatinden alabilirsin.' : `${o.ad.includes(', tartıdan') ? 'Akıllı tartın' : 'Saatin'} gönderdiğinde kendiliğinden gelir.`}</p></section>${eylem}`; return; }
     const donemler = `<div class="uy-donem" role="group" aria-label="Dönem">${[...(id === 'kalp' && gunLer(s).length ? [[1, 'Gün']] : []), [7, '7 gün'], [30, '30 gün']].map(([n, ad]) => `<button type="button" data-ol-donem="${n}" aria-pressed="${n === donem}">${ad}</button>`).join('')}</div>`;
     if (donem === 1) { // gün içi: gerçek ölçümler, imleç son ölçümde
       const g = gunLer(s); if (!g.includes(t)) t = g.at(-1);
