@@ -5,10 +5,10 @@
 // buradan gelmez); cihaz modeli de yazılmaz (tarayıcı kimliğinden yalnız sistem ve tarayıcı adı ile sürümü).
 // Boy: bütün mailto bağlantısı ≤ MAILTO_SINIR karakter; sığmazsa en eski kayıtlar düşer (en yeni kayıtlar üstte),
 // metin hiçbir yerde ortadan kesilmez (yüzde kodu bölünmez). Satır sonu CRLF (%0D%0A).
-// Alıcı: uygulamayı yapanın kendi verdiği adres (24 Aralık); yalnız bu dosyada durur.
+// Alıcı: Kiloa'nın iletişim adresi (24 Aralık); yalnız bu dosyada durur.
 import { SURUM, platform, hataKayitlari, hataKirp } from './surum.js';
 
-export const SORUN_ADRESI = 'metehan.akhan.07@gmail.com';
+export const SORUN_ADRESI = 'resmikiloa@gmail.com';
 export const SORUN_HATA_SAYISI = 20;
 export const MAILTO_SINIR = 1800;
 export const BILGI_NOTU = 'kişisel veri içermemesi için kısaltıldı; göndermeden önce göz at';

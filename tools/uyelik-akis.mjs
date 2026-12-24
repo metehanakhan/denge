@@ -69,7 +69,7 @@ async function telefonAc(X, ad) {
   const yanit = (id, s, govde, tur = 'application/json', bas = []) => t.cdp('Fetch.fulfillRequest', { requestId: id, responseCode: s, responseHeaders: [{ name: 'content-type', value: tur }, { name: 'cache-control', value: 'no-store' }, ...bas], body: Buffer.from(govde).toString('base64') }).catch(() => {});
   t.olaylarDinle('Fetch.requestPaused', async ({ requestId, request }) => {
     const u = new URL(request.url);
-    if (u.pathname.endsWith('/js/uyelikAyar.js')) { const m = await readFile(join(KOK, 'js', 'uyelikAyar.js'), 'utf8'); return yanit(requestId, 200, m.replace('SUNUCU = null', "SUNUCU = { adres: location.origin + '/__sb', anahtar: 'deneme', google: 'deneme-istemci' }").replace('{ ad: null, eposta: null }', "{ ad: 'Örnek Kişi', eposta: 'iletisim@ornek.com' }"), 'text/javascript'); }
+    if (u.pathname.endsWith('/js/uyelikAyar.js')) { const m = await readFile(join(KOK, 'js', 'uyelikAyar.js'), 'utf8'); return yanit(requestId, 200, m.replace('SUNUCU = null', "SUNUCU = { adres: location.origin + '/__sb', anahtar: 'deneme', google: 'deneme-istemci' }").replace(/{ ad: null, eposta: [^}]*}/, "{ ad: 'Örnek Kişi', eposta: 'iletisim@ornek.com' }"), 'text/javascript'); }
     if (u.host === 'accounts.google.com') {
       const q = u.searchParams; assert.equal(q.get('response_type'), 'id_token'); assert.match(q.get('nonce'), /^[0-9a-f]{64}$/);
       const son = X.google ? `id_token=${Buffer.from(`${X.google.eposta}|${X.google.ad}`).toString('base64url')}` : 'error=access_denied';
