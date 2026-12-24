@@ -325,7 +325,7 @@ export function olcumAc(id, { liste = null } = {}) {
         ${yd ? `<div class="vk-kutu yag"><span class="vk-baslik">Vücut yağı</span><b class="vk-deger">%${ondalik(yd.oran)}</b><span class="vk-alt">${yd.ayrisma ? 'İki hesap ayrıştı, ölçünü kontrol et' : yagSinif(p, yd.oran)}</span></div>` : ''}
       </div>` : ''}
       <div class="om-alt">
-        ${temel ? '<button type="button" class="dugme hayalet tam" data-om-ileri-seviye>İleri seviye: kalan 7 bölge</button>' : ''}
+        ${temel ? '<button type="button" class="dugme ikincil-d tam" data-om-ileri-seviye>Kalan 7 ölçüyü de al</button>' : ''}
         <button type="button" class="dugme tam" data-om-bitir>Bitir</button>
       </div>`;
     kok.onclick = (e) => {

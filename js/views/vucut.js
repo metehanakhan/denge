@@ -187,7 +187,7 @@ function olcuGunuBitti(liste) {
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Temel ölçüler tamam', sinif: 'as as-beden',
     icerik: `<p>Vücut yağı ve sağlık riski için bu dördü yeter.</p>
-      <button class="dugme tam" data-ileri>İleri seviye: kalan ${kalan.length} bölge</button>
+      <button class="dugme tam" data-ileri>Kalan ${kalan.length} ölçüyü de al</button>
       <button class="dugme hayalet tam" data-bitir>Bitir</button>`,
   });
   sayfa.addEventListener('click', (e) => {

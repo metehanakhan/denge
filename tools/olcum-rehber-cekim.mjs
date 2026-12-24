@@ -28,7 +28,7 @@ async function kos({ cins, tema, g, y }) {
       await cek(`sekme-${hal}-${i + 1}`);
       const r = await js(`const top = document.querySelector('.mb-top')?.getBoundingClientRect(); const d = document.scrollingElement;
         const kesik = [...document.querySelectorAll('[data-olculer] :is(b, span, button), [data-tur="kompozisyon"] :is(b, span, button)')].filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline' && getComputedStyle(e).textOverflow !== 'ellipsis').map((e) => e.className + ':' + e.textContent.trim().slice(0, 24));
-        const ust = top ? [...document.querySelectorAll('#icerik button, #icerik a')].filter((e) => { const r = e.getBoundingClientRect(); return r.height && r.height <= 76 && r.width <= 220 && Math.min(r.right, top.right) - Math.max(r.left, top.left) > 4 && Math.min(r.bottom, top.bottom) - Math.max(r.top, top.top) > 4; }).map((e) => e.textContent.trim()) : [];
+        const ust = top ? [...document.querySelectorAll('#icerik button, #icerik a, #icerik .ok-olc')].filter((e) => { const r = e.getBoundingClientRect(); return r.height && r.height <= 76 && r.width <= 220 && Math.min(r.right, top.right) - Math.max(r.left, top.left) > 4 && Math.min(r.bottom, top.bottom) - Math.max(r.top, top.top) > 4; }).map((e) => e.textContent.trim()) : [];
         return { yatay: d.scrollWidth > innerWidth, kesik, ust };`);
       if (r.yatay || r.kesik.length || r.ust.length) { sorun++; console.log('✗', hal, i + 1, cins, tema, g, JSON.stringify(r)); }
     }

@@ -9,10 +9,11 @@
 .or-sahne .om-ilerleme i { background: rgb(255 255 255 / .22); }
 .or-sahne .om-ilerleme i.simdi { background: #FFFFFF; }
 .or-sahne .om-ilerleme i.bitti { background: #7CF0B4; }
-.or-klip { position: relative; flex: 1 1 0; min-height: 0; margin: 0; background: linear-gradient(180deg, var(--or-ust), var(--or-alt)); touch-action: pan-y; }
+.or-klip { position: relative; flex: 1 1 0; min-height: 0; margin: 0; touch-action: pan-y; container-type: size; }
 .or-katman { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; transition: opacity .34s ease; }
 .or-katman.acik { opacity: 1; }
-.or-katman > * { width: 100%; height: 100%; object-fit: cover; object-position: 50% 42%; -webkit-mask-image: linear-gradient(180deg, transparent, #000 44px); mask-image: linear-gradient(180deg, transparent, #000 44px); }
+/* Klip kare: sahne uzunsa altta durur, üstü yumuşakça maviye karışır (baş ya da gövde düz bir çizgiyle kesilmez) */
+.or-katman > * { position: absolute; left: 50%; bottom: 0; width: max(100cqw, min(100cqh, 112cqw)); height: auto; max-width: none; aspect-ratio: 1; object-fit: cover; transform: translateX(-50%); -webkit-mask-image: linear-gradient(180deg, transparent, rgb(0 0 0 / .12) 5%, rgb(0 0 0 / .5) 13%, rgb(0 0 0 / .88) 21%, #000 27%); mask-image: linear-gradient(180deg, transparent, rgb(0 0 0 / .12) 5%, rgb(0 0 0 / .5) 13%, rgb(0 0 0 / .88) 21%, #000 27%); }
 .or-hal { position: absolute; z-index: 3; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; gap: 4px; padding: 4px; border-radius: 99px; background: rgb(12 18 52 / .62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .or-hal button { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px 0 12px; border: 0; border-radius: 99px; background: none; color: rgb(255 255 255 / .82); font: inherit; font-size: min(.9375rem, 4.4vw / var(--yb)); font-weight: 650; white-space: nowrap; }
 .or-hal button[aria-pressed="true"] { background: #FFFFFF; color: #14201B; }
@@ -82,7 +83,7 @@ button.vk-kutu { cursor: pointer; transition: transform var(--s-hizli, .16s) var
 .vk-alt { font-size: .875rem; line-height: 1.35; color: var(--metin-guclu); opacity: .86; }
 .vk-cizgi { position: relative; justify-self: stretch; height: 10px; margin: 6px 0 4px; border-radius: 99px; background: linear-gradient(90deg, #3FD08F 0 var(--s1), #FFC457 var(--s1) var(--s2), #FF7A5C var(--s2) 100%); }
 .vk-cizgi i { position: absolute; top: -4px; width: 6px; height: 18px; margin-left: -3px; border-radius: 3px; background: var(--metin-guclu); box-shadow: 0 0 0 3px var(--vk-2); }
-.vk-kutu .olc-bag { justify-self: stretch; padding-inline: 8px; }
+.vk-kutu .olc-bag { justify-self: stretch; padding-inline: 6px; } .vk-kutu .olc-bag .ikon { display: none; }  /* dar kutuda yazı sığsın */
 .vk-pay { justify-self: stretch; height: 30px; margin: 8px 0 6px; border-radius: 10px; overflow: hidden; background: linear-gradient(90deg, #5C7BFF, #7C95FF); }
 .vk-pay i { display: block; height: 100%; border-right: 3px solid var(--vk-2); background: linear-gradient(90deg, #FFB24D, #FFCB7A); }
 .vk-pay-yazi { display: flex; justify-content: space-between; gap: 12px; justify-self: stretch; font-size: .875rem; }
