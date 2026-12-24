@@ -228,8 +228,8 @@ test('sorun bildir: e-posta taslağında sürüm, platform, ekran ve son 20 hata
   assert.match(govde, /Teknik bilgi \(kişisel veri içermemesi için kısaltıldı; göndermeden önce göz at\)/);
   for (const yasak of ['Deniz', 'deniz', 'Yılmaz', '112', '118', 'Mercimek', '@', 'SM-A525F', 'UP1A', '181']) assert.ok(!govde.includes(yasak), `taslakta "${yasak}" var`);
   const adres = B.sorunAdresi({ platformAd: 'Web', sistem: 'Android 14, Chrome 131', ekran: '412 x 915 px' });
-  assert.ok(adres.startsWith('mailto:?subject='), 'alıcı boş: kullanıcı yazar');
-  assert.equal(B.SORUN_ADRESI, '');
+  assert.match(B.SORUN_ADRESI, /^[^\s@?&]+@[^\s@?&]+\.[a-z]+$/, 'alıcı tek ve geçerli bir adres');
+  assert.ok(adres.startsWith(`mailto:${B.SORUN_ADRESI}?subject=`), 'taslak alıcısı dolu açılır');
   assert.equal(decodeURIComponent(adres.split('subject=')[1].split('&')[0]), `Kiloa ${S.SURUM} sorun bildirimi`);
   assert.ok(!decodeURIComponent(adres).includes('Deniz'));
   // Store okunmaz; uygulama göndermez (yalnız mailto taslağı)
