@@ -48,5 +48,11 @@ await t.js(`location.hash = '#/daha'; await new Promise((r) => setTimeout(r, 150
 await bekle(2500);
 const istek = adb('logcat', '-d').split('\n').filter((l) => /START u0|SENDTO|mailto|ActivityNotFound/.test(l)).join('\n');
 console.log('posta isteği:', /mailto|SENDTO/.test(istek) ? 'açıldı' : 'görülmedi');
+// Alıcı ve konu: adres günlüğe yazılmaz, yalnız koddakiyle aynı mı bakılır (dumpsys isteğin verisini kısaltmadan tutar)
+const { SORUN_ADRESI, sorunKonusu } = await import('../js/sorunBildir.js').catch(() => ({}));
+if (SORUN_ADRESI) {
+  const ham = `${istek}\n${adb('shell', 'dumpsys activity activities')}`, coz = (x) => { try { return decodeURIComponent(x); } catch { return x; } };
+  console.log('alıcı doğru:', ham.includes(SORUN_ADRESI) || ham.includes(encodeURIComponent(SORUN_ADRESI)) ? 'evet' : 'görülemedi', '| konu doğru:', coz(ham.replace(/%(?![0-9A-Fa-f]{2})/g, '%25')).includes(sorunKonusu()) ? 'evet' : 'görülemedi');
+}
 await cek('sorun-bildir');
 process.exit(0);
