@@ -1,0 +1,12 @@
+name: Açılış hızı (geçici)
+on: { push: { branches: ['claude/1205-hiz'] } }
+permissions: { contents: read }
+jobs:
+  olc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: git fetch -q --depth 1 origin tag v1.20.4 && git worktree add -q ../eski v1.20.4 && node tools/_acilis.mjs "$(realpath ../eski)" "$PWD"
