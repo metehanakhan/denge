@@ -1,0 +1,25 @@
+Performing Streamed Install
+Success
+[ 'https://localhost/' ]
+versionName=124.0.6367.219
+TAMAM poster çizildi 1080x1920
+Instagram kurulu mu: hayır
+TAMAM Instagram yokken telefonun penceresi açıldı topResumedActivity=ActivityRecord{2c4a37c u0 com.android.intentresolver/.ChooserActivityLauncher t8}
+  ResumedActivity: ActivityRecord{2c4a37c u0 com.android.intentresolver/.ChooserActivityLauncher t8}
+TAMAM geri gelince uygulama yerinde topResumedActivity=ActivityRecord{36195be u0 io.github.denge.saglik/.MainActivity t8}
+  ResumedActivity: ActivityRecord{36195be u0 io.github.denge.saglik/.MainActivity t8}
+TAMAM kaydedildi: hikaye Row: 0 _display_name=kiloa-81-il-hikaye.jpg, relative_path=Pictures/Kiloa/, _size=1085684, mime_type=image/jpeg, width=1080, height=1920
+TAMAM kaydedildi: gonderi Row: 1 _display_name=kiloa-81-il-gonderi.jpg, relative_path=Pictures/Kiloa/, _size=773200, mime_type=image/jpeg, width=1080, height=1350
+TAMAM kaydedildi: duvar Row: 2 _display_name=kiloa-81-il-duvar.jpg, relative_path=Pictures/Kiloa/, _size=2955331, mime_type=image/jpeg, width=2160, height=3024
+All files should be loaded. Notifying the device.
+Serving...
+Performing Incremental Install
+Success
+Install command complete in 127 ms
+TAMAM Instagram adlı uygulama kuruluyken doğrudan açıldı topResumedActivity=ActivityRecord{60dbfca u0 com.instagram.android/.Al t8}
+  ResumedActivity: ActivityRecord{60dbfca u0 com.instagram.android/.Al t8}
+TAMAM alan uygulama resmi okuyabildi 12-24 00:32:22.362  4274  4274 I SAHTE   : image/jpeg 1080x1920
+TAMAM geri gelince uygulama yerinde 
+TAMAM 50 x 70 boyu da okundu 12-24 00:32:31.635  4274  4274 I SAHTE   : image/jpeg 2160x3024
+çökme yok
+Sonuç: hepsi tamam
