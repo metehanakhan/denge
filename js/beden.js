@@ -65,7 +65,8 @@ const ONLAR = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş'
 // S "es" okunur ama mağaza dilinde ek yumuşak yazılır ("S'de", koordinatörün tablosu); bu yüzden "ez"
 export const HARF_OKUNUS = { S: 'ez', M: 'em', L: 'el' };
 // Okunuşu yazılışından ayrılan markalar (son hece önemli)
-export const EK_OZEL = { 'H&M': 'eyçenem', Nike: 'nayk', ASOS: 'asos', Adidas: 'adidas', Tommy: 'tomi', 'Tommy Hilfiger': 'hilfiger', 'Pull&Bear': 'pulenber', 'Jack & Jones': 'cons' };
+export const EK_OZEL = { 'H&M': 'eyçenem', Nike: 'nayk', ASOS: 'asos', Adidas: 'adidas', Tommy: 'tomi', 'Tommy Hilfiger': 'hilfiger', 'Pull&Bear': 'pulenber', 'Jack & Jones': 'cons',
+  Lacoste: 'lakost', 'Calvin Klein': 'klayn', 'Pierre Cardin': 'karden', Cacharel: 'kaşarel', 'Under Armour': 'armır', 'New Balance': 'balans', Lee: 'li', GAP: 'gep', 'Marks & Spencer': 'spensır', 'The North Face': 'feys', Guess: 'ges' };
 // Bir sayının okunuşundaki son kelime: 40 → "kırk", 52 → "iki", 100 → "yüz"
 export function sayiSonKelime(n) {
   if (n % 10) return BIRLER[n % 10];

@@ -14,7 +14,7 @@ import {
   UB_TURLER, ubGrup, IKI_ALAN, ikiSayiSonuc, metinSonuc, REF_ALANLAR, referanslar, referansEkle,
 } from './bedenUrun.js';
 import { bedenim, favoriler } from './bedenEkran.js';
-import { turCipleri, markaSatiri, eminSozu, uzunAd } from './bedenimEkran.js';
+import { turCipleri, markaSatiri, eminSozu, uzunAd, markaSecici, markaSuz } from './bedenimEkran.js';
 import { turYolu, esyaYolu, resim } from './bedenGorsel.js';
 import { kalipBul, kalipRozetleri, METIN } from './pantolonKalip.js';
 
@@ -138,8 +138,6 @@ const GIYSI = Object.fromEntries(['ust', 'pantolon'].map((t) => [t, `<img class=
 export function hizliHtml(s, d) {
   const b = bedenim(d.tip, s);
   const l = b.satirlar, m = l.find((x) => x.marka === d.marka) || null;
-  const ilk = d.hepsi ? l : l.slice(0, 8);
-  const cipler = m && !ilk.includes(m) ? [...ilk, m] : ilk;
   const g = b.genel;
   const sonuc = m ? (m.yok
     ? `<p class="bdn-tur">${esc(m.marka)}</p><p class="bdn-ne">Bedenin yok</p><p class="bdn-dayanak">${esc(m.neden)}</p>`
@@ -147,8 +145,8 @@ export function hizliHtml(s, d) {
     : g?.beden ? `<p class="bdn-tur">Markaların çoğunda</p><p class="bdn-soz${uzunAd(g.beden) ? ' uzun' : ''}"><b data-birimsiz="beden harfi">${esc(g.beden)}</b></p><p class="bdn-emin">${eminSozu(g)}</p>` : '<p class="bdn-ne">Önce bir ölçü</p><p class="bdn-dayanak">Bedenim sayfasından ölçünü al.</p>';
   const uyan = m?.yok ? l.filter((x) => !x.yok && x !== m).slice(0, 3) : [];
   return `${turCipleri(s, d.tip, 'data-ub-tip')}
-    ${l.length ? `<div class="ub-alan"><p>Hangi marka?</p><div class="cip-sira sarili">${cipler.map((x) => `<button type="button" class="cip" data-ub-marka="${esc(x.marka)}" aria-pressed="${x === m}">${esc(x.marka)}</button>`).join('')}${cipler.length < l.length ? '<button type="button" class="cip" data-ub-hepsi>Başka</button>' : ''}</div></div>` : ''}
     <div class="ub-sahne" data-ub-hizli="${esc(m?.marka || '')}" aria-live="polite">${['ust', 'jean'].includes(d.tip) ? resim(esyaYolu(d.tip)) : resim(turYolu(s, d.tip))}<div class="bdn-yazi">${sonuc}</div></div>
+    ${l.length ? markaSecici(l.map((x) => ({ marka: x.marka, sag: x.yok ? 'Yok' : x.beden })), { secili: m?.marka, hepsi: d.hepsi, oznitelik: 'data-ub-marka', hepsiOznitelik: 'data-ub-hepsi' }) : ''}
     ${uyan.length ? `<section class="kart duz bdn-markalar"><div class="kart-bas"><h2>Sana uyan markalar</h2></div>${uyan.map(markaSatiri).join('')}</section>` : ''}`;
 }
 function sekmelerHtml(d) {
@@ -231,6 +229,7 @@ export function urunBakAc({ tur = 'ust', marka = null, baglam }) {
   kok.addEventListener('toggle', (e) => { if (e.target.matches?.('[data-ub-ince]')) d.ince = e.target.open; }, true);
   kok.addEventListener('input', (e) => {
     const el = e.target;
+    if (el.matches('[data-msc-ara]')) { markaSuz(el); return; }
     if (el.matches('[data-ub-a]')) d.a = el.value;
     else if (el.matches('[data-ub-b]')) d.b = el.value;
     else if (el.matches('[data-ub-paca]')) d.paca = el.value;
@@ -246,9 +245,9 @@ export function urunBakAc({ tur = 'ust', marka = null, baglam }) {
       if (eski !== d.grup) { Object.assign(d, { a: '', b: '', paca: '', enMi: null, yarim: {}, ref: null }); ciz(); } else ustCiz();
       return;
     }
-    if (x('[data-ub-marka]')) { d.marka = x('[data-ub-marka]').dataset.ubMarka; titret(6); ustCiz(); return; }
+    if (x('[data-ub-marka]')) { d.marka = x('[data-ub-marka]').dataset.ubMarka; d.hepsi = false; titret(6); ustCiz(); return; }
     if (x('[data-bd-marka]')) { d.marka = x('[data-bd-marka]').dataset.bdMarka; titret(6); ustCiz(); return; }
-    if (x('[data-ub-hepsi]')) { d.hepsi = true; ustCiz(); return; }
+    if (x('[data-ub-hepsi]')) { d.hepsi = !d.hepsi; ustCiz(); return; }
     if (x('[data-ub-sekme]')) { d.sekme = x('[data-ub-sekme]').dataset.ubSekme; ciz(); return; }
     if (x('[data-ub-tur]')) { const g = x('[data-ub-tur]').dataset.ubTur; if (g !== d.grup) { Object.assign(d, { grup: g, a: '', b: '', paca: '', enMi: null, yarim: {}, ref: null }); ciz(); } return; }
     if (x('[data-ub-en]')) { d.enMi = x('[data-ub-en]').dataset.ubEn === '1'; guncelle(); return; }
