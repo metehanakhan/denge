@@ -187,6 +187,7 @@ img.bm-giysi { flex: none; width: 48px; height: 48px; padding: 4px; border: 0; b
 .uo-alanlar .girdi-birim > span { color: inherit; opacity: .75; }
 .uo-alanlar .ub-hata { color: inherit; font-weight: 600; }
 .uo-en { display: grid; gap: 8px; }
+.uo-en .bolumlu .cip { justify-content: center; text-align: center; }
 .uo-en > p { margin: 0; }
 .uo-en > p:first-child { font-weight: 650; color: var(--metin-guclu); }
 .uo-yapistir { display: grid; gap: 12px; }

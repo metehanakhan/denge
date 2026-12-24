@@ -109,9 +109,12 @@ export function metinSonucHtml(sonuc, { s = null, vucut = {} } = {}) {
   if (sonuc.durum === 'tabloYok') return '';
   if (sonuc.durum === 'referansYok') return referansYokHtml(sonuc.grup);
   if (sonuc.durum === 'ortakYok') return '<p class="kucuk ikincil" data-ub-ortak-yok>Tablodaki ölçüler seçtiğin kıyafetin ölçüleriyle örtüşmüyor; başka bir kıyafet seç.</p>';
-  const kartlar = bedenKartlari(sonuc, vucut), u = kartlar.find((x) => x.en);
+  const kartlar = bedenKartlari(sonuc, vucut), i = kartlar.findIndex((x) => x.en), u = kartlar[i];
+  // Tam oturan beden yoksa komşusu da söylenir: "XL biraz dar, XXL biraz bol"
+  const komsu = u?.hukum === 'dar' ? kartlar[i + 1] : u?.hukum === 'bol' ? kartlar[i - 1] : null, soz = (x) => `${x.beden} ${x.soz.toLocaleLowerCase('tr')}`;
+  const baslik = komsu && komsu.hukum !== u.hukum ? `${soz(u)}, ${soz(komsu)}` : sonuc.ozet?.baslik;
   return `<article class="uo-sonuc" data-ub-durum="tamam" data-uyum="${u?.hukum || 'tam'}">
-    ${hukumHtml(s, u, sonuc.en, sonuc.ozet?.baslik, 'Sana en yakın beden')}
+    ${hukumHtml(s, u, sonuc.en, baslik, 'Sana en yakın beden')}
     <p class="kucuk ikincil" data-ub-kaynak>${kaynakSatiri(sonuc.ref, sonuc.grup)}</p>
     ${kalipSatiri(sonuc.kalip)}
   </article>
@@ -261,14 +264,16 @@ export function urunOlcuAc({ grup = 'ust', baglam }) {
   const sifirla = () => Object.assign(d, { a: '', b: '', paca: '', enMi: null, metin: '', yarim: {}, ref: null, odak: null });
   const metinYaz = (m) => { d.metin = m; d.yarim = {}; };
   // Dokunulan kutunun çizgisi parlar
-  kok.addEventListener('focusin', (e) => {
-    const k = e.target.dataset?.uoAlan; if (!k) return;
+  const parlat = (k) => {
+    if (d.odak === k) return;
     d.odak = k;
     for (const g of kok.querySelectorAll('[data-uo-cizgi]')) g.classList.toggle('act', g.dataset.uoCizgi === k);
-  });
+  };
+  kok.addEventListener('focusin', (e) => { if (e.target.dataset?.uoAlan) parlat(e.target.dataset.uoAlan); });
   kok.addEventListener('toggle', (e) => { if (e.target.matches?.('[data-uo-kiyas]')) d.kiyas = e.target.open; }, true);
   kok.addEventListener('input', (e) => {
     const el = e.target;
+    if (el.dataset.uoAlan) parlat(el.dataset.uoAlan);
     if (el.matches('[data-ub-a]')) d.a = el.value;
     else if (el.matches('[data-ub-b]')) d.b = el.value;
     else if (el.matches('[data-ub-paca]')) d.paca = el.value;
