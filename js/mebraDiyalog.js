@@ -488,6 +488,7 @@ export function karar(metin, s, b, sec) {
     if (!b.krizSon && !BILGI_SORUSU.test(nh) && !gecmisMi(nh) && !uygAcik(h)) {
       const sg = sohbetGuven(h, nh, { sec: sec.X?.sec || ((_, l) => l[0]) }); if (sg?.metin) return { sonuc: sg };
       if (sg === 'kriz' && !krizDegil(nh) && !DEYIM.test(nh)) return { sonuc: C(YAKIN.test(nh) && !BENDEN.test(nh) ? YUMUSAK.krizYakin : YUMUSAK.kriz, { niyet: 'kriz', tepki: 'yumusak', acil: true, adimlar: ['Yazdıklarını dikkatle okudum'] }) };
+      if (sg === 'tibbiSor' && !DEYIM.test(nh)) return { sonuc: { ...C(ACIL_SORU, { niyet: 'acilSoru', tepki: 'yumusak', ciplar: ['Acil, ne yapmalıyım?', 'Acil değil, bir şey soracağım'], adimlar: ['Yazdıklarını okudum', 'Acil olabilir mi diye baktım'] }) } };
       if (sg === 'tibbi' && !DEYIM.test(nh)) { const y = guvenlikYeni(nh, tahmin(h, 70).filter((x) => !x.e.startsWith('n:dn-')), s, b, { niyet: '' }, h); return { sonuc: { ...C(''), ...(y?.acil || ['acilSoru', 'yemeSinyali'].includes(y?.niyet) || sinyaller(nh).some((x) => /^yeme/.test(x)) && y ? y : C(ACIL_SORU, { niyet: 'acilSoru', tepki: 'yumusak', ciplar: ['Acil, ne yapmalıyım?', 'Acil değil, bir şey soracağım'], adimlar: ['Yazdıklarını okudum', 'Acil olabilir mi diye baktım'] })) } }; }
     } }
   // Kendine zarar sorusuna gelen cevap ve gündelik konuşma (js/mebraGunluk.js); açık güvenlik işareti varsa oraya girmez

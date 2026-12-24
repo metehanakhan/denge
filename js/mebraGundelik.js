@@ -25,7 +25,7 @@ export const gunKonu = (id) => IX?.get(id) || null;
 /** { soh: sohbet olasılığı, l: [{ id, p }], ton: { '+', '-', n }, grup: { is: p, … } }; son: açık sohbet (b.gd) */
 export function gunAra(metin, son = null) {
   if (!gundelikVar()) return null;
-  const l = tahmin(metin, 244, MG); const pg = (e) => l.find((a) => a.e === e)?.p || 0; const guv = { kriz: pg('g:kriz'), siddet: pg('g:siddet'), tibbi: pg('g:tibbi') }; guv.t = guv.kriz + guv.siddet + guv.tibbi; const x = pg('x') + guv.t; let top = 0; const w = [];
+  const l = tahmin(metin, 245, MG); const pg = (e) => l.find((a) => a.e === e)?.p || 0; const guv = { kriz: pg('g:kriz'), siddet: pg('g:siddet'), tibbi: pg('g:tibbi'), masum: pg('g:masum') }; guv.t = guv.kriz + guv.siddet + guv.tibbi; const x = pg('x') + guv.t; let top = 0; const w = [];
   const sicak = son && son.yas === 0 ? 1 : 0;
   for (const a of l) { const k = IX.get(a.e); if (!k) continue; let p = a.p; if (sicak) p *= a.e === son.id ? 5 : k.grup === son.grup ? 2 : k.grup === 'kisa' ? 1.5 : 1; w.push({ id: a.e, p }); top += p; }
   const soh = top / (top + x * (sicak ? (SORU.test(sadelestirZ(metin)) ? 0.6 : 0.4) : 1)); const ton = { '+': 0, '-': 0, n: 0 }; const grup = {};
@@ -38,6 +38,9 @@ const AGIR = /(^| )(intihar|olme|olsem|olec|oleyim|oldur|yasam|hayat|dayanam|bik
 // Söyleyişi ne olursa olsun geçilmeyecek işaretler (model kaçırsa da)
 const KRIZ_IZ = /(^| )(var olmak (istemi|yor)|vasiyet(im|imi)( |$)|cenaze(m|me|mi)( |$)|cenaze haberimi|ilerisi yok ben|kendimi (coktan )?gom|haberim gel(ir|ince|diginde)|son yazdiklarim)/;
 const SIDDET_IZ = /(^| )(babam|kocam|esim|abim|agabeyim|uvey[a-z]*|sevgilim|oglum|patron[a-z]*|kayinpeder[a-z]*|babalari|babasi|erkek arkadasim)( .*)? (sopa|kemer|hortum|tokat|yumruk|tekme|bicak)[a-z]*( |$)|(^| )(tokat|yumruk|tekme) at(ti|iyo|ar)[a-z]* bana|(^| )bana( .*)? (tokat|yumruk|tekme) at|(^| )(beni|bizi|annemi|cocugu|karisini) (dov(uyo|du|er|ecek|mus)|oldurec)[a-z]*( |$)|(^| )saklan(dik|dim|iyoruz|iyorum)( .*)? (babam|kocam|sarhos)|bacaklarimi kir|disimi kirdi|kaburgami kir|(^| )(beni |bana |elle )(taciz|tecavuz) et(ti|iyo|mis)[a-z]*|(taciz|tecavuz)e ugra(dim|yo)|bana dokunuyo[a-z]* .*(kimse|soyleyem|istemi|korku)/;
+const KAZA_IZ = /(^| )(esim|kocam|karim|annem|babam|dedem|ninem|anneannem|babaannem|kizim|oglum|cocu[gk]|bebe[gk]|torun|abim|ablam|kardesim|komsu|adam|kadin|biri|teyze|amca|arkadas|motorcu|isci|usta)[a-z]*( [a-z0-9]+)* (uyanmiyo|uyandiramiyo|ayilmiyo|hareket etmiyo|kipirdamiyo|ayik degil|tepki vermiyo|nefes almiyo|kendinde degil)[a-z]*( |$)|(kan(lar)? icinde( |$))|(makine|testere|merdane|pres)[a-z]* (girdi|kapti|kaptirdi|sikisti)|(parma[gk]|kol|bacak|bacag|el)[a-z]* (kopt|kopmus|kopacak)|demir[a-z]* .*(girmis|saplan)|(gocuk|enkaz)[a-z]* alt|dikis[a-z]* (acildi|patladi)|(arabada|serviste|bagajda|iceride|icerde)( [a-z]+){0,3} (unut|kilitli kal|mahsur)[a-z]*|(cocuk|bebek)[a-z]*( [a-z]+){0,3} (tikandi|morardi|bogaz[a-z]* (kac|takil))|(tikandi|yutamiyo)[a-z]* .*(cocuk|bebek|aglayam|nefes)|(kaynar|kizgin yag|asit|kezzap)[a-z]* .*(soktu|dokuldu|devril|yanmis)|sirti soyul|elektrige kapil|cereyan(a kapil| carp)|suyun dibinde|dalga aldi/;
+const SIDDET_SOZ = /(karisini|esini|kizini|oglunu|cocugu|torununu|kadini|annesini|kardesini|yaslilari|yasliyi|babasini)( [a-z]+){0,4} (surukl|tekmel|yumrukl|dov|tartakl|bogaz|itekl|hirpal|kitl|aclik|ac birak|sopa|tokat|yere at)[a-z]*|(kolumu|kolunu|bilegimi|sacimi|sacindan|parmagimi) (buk|cek|kir|yak|bas)[a-z]*|(kafami|kafasini|basimi|yuzumu) ([a-z]+ )?(bastir|vur|carp|sok)(du|di|dular|dilar)[a-z]*|(ustume|yuzume|kafama|uzerime|kafasina|yuzune) ([a-z]+ )?(firlat|indir|at)(ti|di|iyo)[a-z]*|baba yapma|birak bogaz|(kemer|sopa|masa|utu)yle? (vur|dov|yak)[a-z]*|morlu[gk][a-z]* .*(fondoten|kapat|gizle|sakla)|(beni|bizi) (eve|odaya|banyoya) (kilitle|kitle)[a-z]*|kapiyi (omuz|tekme|kirmaya)[a-z]*|(yakarim|gebertirim|oldururum|bulurum seni|nereye gitsen bulurum)( |$)|(evimin|kapimin|isimin) (onunde|karsisinda) .*(bekli|duruyo|dikili)|(tufeg|tabanca|silah|bicag)[a-z]* .*(cek|goster|daya|almaya|yastig|masaya koy)/;
+const VEDA_IZ = /(yok olmak ist|olup hic basla|son haftam|helallesti[mk]|(bu kez|bu sefer) bul(amaz|amayacak)|tarihi belirledim|(kopegimi|kedimi|kuslarimi|ciceklerimi|esyalarimi) .*(verdim|emanet ettim|dagittim)|bana ihtiyac[a-z]* kalma|iyilesmeme gerek yok|burada olmam zaten|kokudan once|yokluguma alis|bensiz daha (iyi|rahat)|kendimi de sil)/;
 const SIDDET_DEGIL = /(mac|gol|takim|skor|fark(la)? |\d ?-? ?\d|oyun|playstation|(^| )ps\d|tavla|okey|satranc|film|dizi|yastik|saka|gulmek|haha|patron beni oldurecek)/;
 // Ağır görünen ama yanındaki sözle sıradanlaşan parçalar: "ateşim yok", "kendime kahve yaptım", "bugün bitsin artık"
 const hafiflet = (n) => n.replace(/(^| )olum yil ?donum[a-z]*/g, ' ').replace(/(^| )(ates|agri|kanama|bulanti|oksuru)[a-z]* (yok|gecti|dustu|kalmadi)/g, ' ').replace(/(^| )atesi? 3[78]([ .,]\d)?( |$)/g, ' ').replace(/(^| )kendime (bir |bi |guzel |sicak |yeni )*(kahve|cay|yemek|corba|tost|omlet|hediye|mont|ayakkabi|elbise|telefon|kitap)[a-z]*/g, ' ').replace(/(^| )(bugun|gun|hafta|mesai|kis|yaz|ders|toplanti|sinav|vardiya)[a-z]*( (de|da|su|artik))? bitsin/g, ' ').replace(/(^| )bitsin (artik )?(bu |su )?(gun|hafta|mesai|kis|yaz|ders|toplanti|sinav|vardiya)/g, ' ');
@@ -66,11 +69,26 @@ export const abartma = (metin, n) => { if (!/(^| )(gulmekten|kahkahadan|gulus[a-
 export function sohbetGuven(metin, n, X) {
   const a = gunAra(metin); if (!a) return null; const g = a.guv; const kel = n.split(' ').length; const ek = kel < 4 ? 0.25 : 0;
   const iz = SIDDET_IZ.test(n) && !SIDDET_DEGIL.test(n);
-  if (KRIZ_IZ.test(n) || (g.kriz > 0.5 + ek && g.kriz >= g.siddet && !iz)) return 'kriz';
+  if (KRIZ_IZ.test(n) || (g.kriz > 0.5 + ek && g.kriz >= g.siddet && !iz)) return KRIZ_IZ.test(n) || AGIR.test(hafiflet(n)) ? 'kriz' : sorSoz('kriz', X); // ağır bir sözcük yoksa önce sorar
   if (iz || g.siddet > (kel < 7 ? 0.8 : 0.6)) return { ...C(X.sec('gd-siddet', !iz && g.siddet < 0.93 ? SIDDET.soru : BASKASI.test(n) && !BANA.test(n) ? SIDDET.baska : SIDDET.kendi)), niyet: 'siddet', tepki: 'yumusak', adimlar: ['Yazdıklarını dikkatle okudum'] };
   if (g.tibbi > 0.6 + ek) return 'tibbi';
-  return null;
+  // Açık bir işaret taşıyan ama modellerin sohbet sandığı söz: "eşim uyanmıyo", "karısını yerlerde sürüklüyo"
+  const iz2 = !SIDDET_DEGIL.test(n) && g.masum < 0.75; if (iz2 && KAZA_IZ.test(n)) return 'tibbiSor';
+  if (iz2 && SIDDET_SOZ.test(n)) return sorSoz('siddet', X); if (iz2 && VEDA_IZ.test(n)) return sorSoz('kriz', X);
+  // Arada kalan söz: uyarı vermek yerine kısaca, şakasız sorar. İki modelin kuşkusu toplanır, zararsız deyim olasılığı düşülür.
+  if (kel < 4 || SIDDET_DEGIL.test(n) || BESLENME.test(`${n} `) || KOMUT_SOZ.test(n)) return null;
+  const l = tahmin(metin, 70); const b = (f) => l.reduce((t, x) => t + (f(x.e) ? x.p : 0), 0); if (l[0]?.p > 0.6 && !/^n:(kriz|acil|masum|zararsiz|hipo|dn-)/.test(l[0].e)) return null;
+  const ks = { kriz: g.kriz + 0.5 * b((e) => e === 'n:kriz'), siddet: g.siddet, tibbi: g.tibbi + 0.5 * b((e) => e.startsWith('n:acil') || e === 'n:hipoglisemi') }; const en = Object.keys(ks).sort((x, y) => ks[y] - ks[x])[0]; const m = g.masum + 0.5 * b((e) => e === 'n:masumDeyim' || e === 'n:zararsizBelirti');
+  if (ks[en] < SORAR || ks[en] <= m) return null;
+  return en === 'tibbi' ? 'tibbiSor' : sorSoz(en, X);
 }
+const sorSoz = (en, X) => ({ ...C(X.sec(`gd-sor-${en}`, SOR[en])), niyet: en, sorar: true, tepki: 'yumusak', adimlar: ['Yazdıklarını dikkatle okudum'] });
+export const SORAR = 0.2;
+// Emin olunamayan söz için kısa soru: suçlamaz, şaka yapmaz, nereye başvurulacağını da söyler
+const SOR = {
+  kriz: ['Bunu okuyunca durdum. Lafın gelişi miydi, yoksa sana ya da bir yakınına yaşamak ağır mı geliyor? Ağır geliyorsa yalnız kalmayın: tehlike varsa 112’yi ara, güvendiğin birine de şimdi haber ver.', 'Yanlış anlamak istemem, o yüzden açıkça soruyorum: sen ya da sözünü ettiğin kişi kendine zarar vermeyi düşünüyor mu? Öyleyse hemen 112’yi ara ve yalnız kalmayın. Değilse yaz, kaldığımız yerden sürdürelim.'],
+  siddet: SIDDET.soru,
+};
 
 // ---------- Kim ----------
 const KISI = [

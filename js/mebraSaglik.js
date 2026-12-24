@@ -604,7 +604,7 @@ export function cevaplar(C) {
     },
     kontrolListesi(s, a, X) {
       const r = kontrolSatirlari(s, anahtar(X?.simdi || new Date()));
-      const yaz = !!a.sg.yaz;
+      const yaz = !!a.sg?.yaz;
       let m;
       if (r.kayit) m = 'Hamilelik ve emzirme döneminde kontrollerini doktorun planlar; kılavuzların yaşa göre tarama önerileri bu dönem için yazılmadı. İstersen yaptırdığın kontrollerin tarihini burada not edebilirsin.';
       else if (r.cocuk) m = '18 yaşın altındakiler için tarama kılavuzları farklı; kontrolleri çocuk doktorunla ya da aile hekiminle konuş. İstersen yaptırdığın kontrollerin tarihini burada not edebilirsin.';
@@ -612,15 +612,15 @@ export function cevaplar(C) {
       else m = `${r.eksik ? 'Profilinde yaş ya da boy-kilo eksik; liste genel kaldı.' : `Yaşına (${r.yas}), cinsiyetine ve BKİ'ne göre kılavuzların konuşmayı önerdiği ${r.satirlar.length} kontrol var.`} Bu bir teşhis değil; listeyi aile hekimine götürebilirsin.`;
       const gecen = r.satirlar.filter((x) => x.gecti);
       if (gecen.length) m += ` ${gecen.map((x) => x.ad.toLocaleLowerCase('tr')).join(' ve ')} için önerilen süre dolmuş görünüyor; hekiminle konuşabilirsin.`;
-      const w = { tip: 'kontrolListesi', baslik: r.kayit ? 'Kontrollerim' : 'Senin için konuşulabilecek kontroller', alt: r.kayit || r.cocuk || r.eksik ? '' : `${r.yas} yaş, ${r.cins === 'k' ? 'kadın' : 'erkek'}`, yaz, vurgu: a.sg.vurgu || null, kaynak: r.kayit ? 'Doktorunun planı' : 'ESC 2024, ADA 2025, USPSTF 2021–2022, ESC/EAS 2019, EASO 2024, KDIGO 2024, TEMD 2024', uyari: UYARI };
+      const w = { tip: 'kontrolListesi', baslik: r.kayit ? 'Kontrollerim' : 'Senin için konuşulabilecek kontroller', alt: r.kayit || r.cocuk || r.eksik ? '' : `${r.yas} yaş, ${r.cins === 'k' ? 'kadın' : 'erkek'}`, yaz, vurgu: a.sg?.vurgu || null, kaynak: r.kayit ? 'Doktorunun planı' : 'ESC 2024, ADA 2025, USPSTF 2021–2022, ESC/EAS 2019, EASO 2024, KDIGO 2024, TEMD 2024', uyari: UYARI };
       return C(m, { w, adimlar: ['Profilindeki yaşı, cinsiyeti ve BKİ\'ni okudum', 'Kılavuzların yaş ve risk ölçütleriyle karşılaştırdım', 'Kontrollerim\'deki tarihlere baktım'], ciplar: r.kayit ? ['Hamilelikte hangi kontroller yapılır?', 'Sağlık dersi'] : ['Ne zaman doktora gitmeliyim?', 'Tansiyon nasıl doğru ölçülür?', 'Sağlık dersi'], sgBag: {} });
     },
     saglikDers(s, a) {
       const l = dersler({ kayit: kayitMi(s) });
       const gorulen = s.mebra?.saglikDers || [];
-      let d = a.sg.no ? l.find((x) => x.no === a.sg.no) : null;
+      let d = a.sg?.no ? l.find((x) => x.no === a.sg?.no) : null;
       const hepsi = !d && l.every((x) => gorulen.includes(x.no));
-      if (!d && a.sg.ders) { const i = l.findIndex((x) => x.no === a.sg.ders); d = l[(i + 1) % l.length]; }
+      if (!d && a.sg?.ders) { const i = l.findIndex((x) => x.no === a.sg.ders); d = l[(i + 1) % l.length]; }
       if (!d) d = l.find((x) => !gorulen.includes(x.no)) || l.find((x) => x.no === gorulen[0]) || l[0];
       const sira = l.indexOf(d) + 1;
       const giris = hepsi ? `${l.length} sağlık dersinin hepsini gördün; tazeleyelim, “${d.baslik}”:` : `Sağlık dersi: “${d.baslik}”.`;

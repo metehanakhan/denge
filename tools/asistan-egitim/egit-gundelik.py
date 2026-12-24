@@ -26,6 +26,7 @@ def veri(tut):
     O=[norm(q) for x in (oku(KOK+'gundelik/olumsuz.jsonl') if os.path.exists(KOK+'gundelik/olumsuz.jsonl') else []) for q in x['q']]
     if tut: T+=[(q,'x') for q in B[-500:]+U[-300:]]; B,U=B[:-500],U[:-300]
     X=[q for q in A+B[:int(os.environ.get('DIGER','14000'))]+U+O*2 if q and q not in say]
+    P+=[(q,e) for q,e in P if e[:2]=='g:']*int(os.environ.get('GKAT','1')) # güvenlik sözü iki kat: kaçırmak boş uyarıdan ağır
     return P+[(q,'x') for q in X],T
 if __name__=='__main__':
     tam='--tam' in sys.argv; t0=time.time(); P,T=veri(not tam); E=['x']+sorted({e for _,e in P if e!='x'}); ix={e:i for i,e in enumerate(E)}; print(len(P),len(T),len(E))
