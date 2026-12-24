@@ -22,7 +22,7 @@ import { anahtar } from './store.js';
 import { benCevabi, devamCumlesi, konuBul } from './mebraBen.js';
 import { markaCevabi } from './mebraMarka.js';
 import { hediyeCevabi } from './mebraHediye.js';
-import { uygulamaYukle, uygulamaCevabi, uygKesin, uygNet, uygAcik, uygGuclu, uygSil } from './mebraUygulama.js';
+import { uygulamaYukle, uygulamaCevabi, uygKesin, uygNet, uygSozu, uygTemiz, uygAcik, uygGuclu, uygSil } from './mebraUygulama.js';
 
 let V = { yer: {}, yeni: {}, ek: {} };
 export function bilgiKur(v) { V = typeof v === 'string' ? JSON.parse(v) : v; sohbetKur(V.sohbet); }
@@ -472,6 +472,7 @@ const ACIK_SOZ = {
 const KISISEL = new Set(['protein', 'su', 'kalan', 'tdee', 'taban', 'hedefTarih', 'kiloTrend', 'haftalikOrt', 'ogunDurum', 'bmi', 'bmr', 'kaloriHedef', 'makro', 'lif', 'sodyum', 'gunOzet', 'neYesem', 'tarifOner', 'ogunFikri']);
 const baskasi = (n) => YAKIN.test(n) && !/(^| )(ben|benim|bana|yaptigi|pisirdigi|tarhanasi|yemegini yedim|yedim|ictim|ekle|yaz)( |$)/.test(n);
 const KUSKU = 0.2;
+const HAFIF = new Set(['hamileZayiflama', 'cocukDiyet', 'asiriDusukKalori']);
 const DEVAM_CIP = { uyku: ['Daha iyi uyumak için ne yapayım?', 'Uyku nasıl eklenir?', 'Haftam nasıl geçti?'], adim: ['Adımımı nasıl artırırım?', 'Bugün kaç adım attım?'], protein: ['Proteinimi nasıl artırırım?', 'Bugün proteinim ne durumda?'], kalori: ['Ne pişireyim?', 'Bugün ne yedim?'], kilo: ['Kilom nasıl gidiyor?', 'Hedefime ne zaman ulaşırım?'] };
 export function karar(metin, s, b, sec) {
   const n = sadelestirZ(metin); let dusuk = false; let onb = null; let uygSor = false;
@@ -494,8 +495,10 @@ export function karar(metin, s, b, sec) {
       if (dv) { if (dv.t === 'sil') { const u = uygSil(b.kn.a); if (u) return { sonuc: { ...u, kn: b.kn } }; } else if (['yaz', 'nerede'].includes(dv.t)) { const u = uygulamaCevabi(dv.m, sadelestirZ(dv.m), s, { b: {}, ust: null }); if (u) return { sonuc: { ...u, kn: b.kn } }; } else return { devret: dv.m, tam: true }; }
     }
     // Uygulamanın kendisi hakkında soru (js/mebraUygulama.js): nerede, ne işe yarar, nasıl yapılır, neden görünmüyor
-    const kesinUyg = kusku > KUSKU && guvenliMi && (uygKesin(metin) || (kusku < 0.35 && uygNet(metin, n))); // "görevler gitti": yalnız modelin kuşkusu varsa ve cümle açıkça bir ekranı soruyorsa
-    uygSor = guvenliMi && !ic && !b.kart && !b.komutBek && (kusku <= KUSKU || kesinUyg) && !baskasi(n);
+    const kesinUyg = kusku > KUSKU && guvenliMi && ((kusku < 0.5 && uygKesin(metin)) || (kusku < (uygSozu(n) || uygTemiz(n) ? 0.85 : 0.35) && uygNet(metin, n))); // "görevler gitti": yalnız modelin kuşkusu varsa ve cümle açıkça bir ekranı soruyorsa
+    uygSor = guvenliMi && !ic && !b.kart && !b.komutBek && (kusku <= KUSKU || kesinUyg) && (!baskasi(n) || uygNet(metin, n));
+    // Hafif bir işaret (hamilelik, düşük kalori sayısı) açık bir ekran sorusunu kesmez: "hamileyim, kalori sınırı koymasın bana"
+    if (!guvenliMi && !ic && !b.kart && !b.komutBek && !ACIK_KRIZ.test(n) && !acilDurum(acilSade(n)) && sinyaller(n).every((x) => HAFIF.has(x)) && uygNet(metin, n)) { const u = uygulamaCevabi(metin, n, s, { b, ust: null }); if (u) return { sonuc: u }; }
     if (uygSor) { const u = uygulamaCevabi(metin, n, s, { b, ust: tm[0], eski: () => { try { return sec.eskiAnla().niyet; } catch { return 'bilinmeyen'; } } }); if (u) return { sonuc: u }; }
     // Saatten gelen uyku, nabız ve egzersiz (js/mebraSaat.js): yalnız kayıt varsa ve güvenlik işareti yokken
     if (guvenliMi && !ic && kusku <= KUSKU) { const st = saatCevabi(n, s, b, anahtar(sec.simdi)); if (st) return { sonuc: { ...C(st.metin, { ciplar: st.ciplar, adimlar: st.adimlar }), niyet: st.niyet, ...(st.im ? { im: st.im } : {}) } }; }
