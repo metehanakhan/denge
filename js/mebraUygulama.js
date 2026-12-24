@@ -185,7 +185,7 @@ export function uygulamaCevabi(metin, n, s, X = {}) {
   if (/(neden|niye|nicin) (bu kadar |cok )?(onemli|gerekli)|faydasi ne|faydalari|ne faydasi/.test(n) || /^(kendi |benim |peki |simdi )*(ust |alt |pantolon |tisort )?bedenim (ne|kac|nedir|kacti)( peki| benim)?$/.test(n)) return null;
   const { uyg, l } = uygAra(metin); const a = l[0]; if (!a) return null;
   const ustP = X.ust?.p || 0; const ustE = X.ust?.e || '';
-  const buyruk = !X.zayif && !tur && /(^| )(ac|sil|kapat|esitle|tamamla|yap|al|gec|yaz|ekle|kaydet|goster|durdur|baslat|temizle|sifirla|kaldir|anlat|degistir|ayarla)( hepsini| hepsi| lutfen| artik| hadi| bi)?$/.test(n); if (buyruk) return null; // komut: önce onu yapan katman
+  const buyruk = !X.zayif && !tur && /(^| )(ac|sil|kapat|esitle|tamamla|yap|al|gec|yaz|ekle|kaydet|goster|durdur|baslat|temizle|sifirla|kaldir|anlat|degistir|ayarla)( hepsini| hepsi| lutfen| artik| hadi| bi)?$/.test(n); if (buyruk || /(^| )(ac|sil|kapat|goster|temizle|sifirla|kaldir) (hepsini|hepsi|tumunu)$/.test(n) && !/nasil|nere/.test(n)) return null; // komut: önce onu yapan katman
   const soru = !!tur || /(^| )(mi|mu|kac|neler|hangi)( |$)/.test(n);
   const nb = !X.zayif && nasilBen(n); const acik = uyg > 0.9 && a.p > 0.7 && kel >= 4;
   if (!X.zayif && !soru && !acik && !nb && X.eski && KENDI.has(X.eski())) return null; // "haftanın özeti": soru değil, kendi verisini istiyor
