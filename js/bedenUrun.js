@@ -118,7 +118,7 @@ export function metinSonuc({ metin = '', tur = 'ust', yarimDuzelt = {}, referans
   tablo.bedenler = tablo.bedenler.filter((b) => Object.values(b.olcu).every((v) => v[0] > 0 && v[1] <= DEGER_SINIR));
   if (tablo.bedenler.length < once) uyarilar.push('asiri');
   if (tablo.uyarilar.some((u) => ['kayik_sutun', 'eksik_hucre'].includes(u.tur))) uyarilar.push('kayik');
-  if (!tablo.bedenler.length || !tablo.sutunlar.some((c) => c.olcu)) return { durum: 'tabloYok', grup, tablo, uyarilar };
+  if (!tablo.bedenler.length || !tablo.sutunlar.some((c) => c.olcu)) return { durum: 'tabloYok', grup, tablo, uyarilar, ham: ham.slice(0, METIN_SINIR) };
   // Kullanıcının "en mi çevre mi?" cevabı
   for (const c of tablo.sutunlar) if (yarimDuzelt[c.olcu] != null) c.yarim = !!yarimDuzelt[c.olcu];
   const soru = tablo.uyarilar.filter((u) => u.tur === 'en_mi_sor' && yarimDuzelt[u.olcu] == null).map((u) => u.olcu)[0] || null;
@@ -130,3 +130,36 @@ export function metinSonuc({ metin = '', tur = 'ust', yarimDuzelt = {}, referans
   return { durum: 'tamam', grup, tablo, soru, uyarilar, ref, en: r.en, sira: r.sonuc, satirlar, ozet: ozet(satirlar, grup), kalip: r.kalip };
 }
 
+
+// ---------- "Sana uyar mı?" (saf) ----------
+// Bedenle ürün arasında kalan boşluk (cm): ürünün çevresi − vücut ölçüsü. Yalnız ikisi de bilinen yerler.
+const PAY_YER = { ust: [['gogus', 'gogus', 'göğüste'], ['bel', 'bel', 'belde']], pantolon: [['bel', 'pantolonBel', 'belde'], ['kalca', 'kalca', 'kalçada'], ['uyluk', 'uyluk', 'uylukta']] };
+export function payListesi(urun = {}, vucut = {}, grup = 'ust') {
+  return PAY_YER[ubGrup(grup)].filter(([u, v]) => urun[u] != null && vucut[v] != null)
+    .map(([u, v, yer]) => ({ olcu: u, yer, cm: Math.round((urun[u] - vucut[v]) * 10) / 10 }));
+}
+export const paySozu = (x) => { const n = String(Math.abs(x.cm)).replace('.', ','); return x.cm > 0 ? `${x.yer} ${n} cm boşluk` : x.cm < 0 ? `${x.yer} ${n} cm eksik` : `${x.yer} hiç boşluk yok`; };
+// Belirleyici genişliğin hükmü: 'dar' | 'tam' | 'bol' ve ekrandaki söz
+export function uyum(farklar = {}, grup = 'ust') {
+  const g = ubGrup(grup), d = farklar[BELIRLEYICI[g]];
+  if (d == null) return null;
+  const a = Math.abs(d);
+  if (a <= 1.5) return { hukum: 'tam', soz: 'Tam', cevap: 'Evet' };
+  return { hukum: d > 0 ? 'bol' : 'dar', soz: a <= 4 ? (d > 0 ? 'Biraz bol' : 'Biraz dar') : d > 0 ? 'Bol' : 'Dar', cevap: d > 0 && a <= 4 ? 'Olur' : 'Hayır' };
+}
+// Yapıştırılan tablonun her bedeni, tablodaki sırayla: { beden, hukum, soz, pay: [...], en }
+export function bedenKartlari(sonuc, vucut = {}) {
+  if (sonuc?.durum !== 'tamam') return [];
+  const sira = sonuc.tablo.bedenler.map((b) => sonuc.sira.find((x) => x.beden === b.beden)).filter(Boolean);
+  return sira.map((x) => ({ beden: x.beden, ...(uyum(x.farklar, sonuc.grup) || { hukum: 'tam', soz: '' }), pay: payListesi(x.urun, vucut, sonuc.grup), en: x.beden === sonuc.en }));
+}
+// Tablo okunamadıysa ne eksik: beden adı mı, sayı mı, başlık satırı mı
+export function tabloEksigi(metin = '') {
+  const t = String(metin), sayi = (t.match(/\d{2,3}(?:[.,]\d)?/g) || []).length;
+  const ad = /^\s*(xxs|xs|s|m|l|xl|xxl|[2-6]xl|3[2-9]|4\d|5[0-8])(?=[\s|;,:]|$)/im.test(t);
+  const baslik = /g[öo][ğg][üu]s|bel|kal[çc]a|basen|boy|bacak|chest|waist|hip|length|bust|inseam/i.test(t);
+  if (sayi < 2) return 'Metinde ölçü yok; tablodaki sayıları da kopyala.';
+  if (!baslik) return 'Göğüs, bel ya da boy yazan başlık satırı eksik; onu da kopyala.';
+  if (!ad) return 'S, M, L gibi beden adları eksik; ilk sütunu da kopyala.';
+  return 'Satırlar karışmış; her beden kendi satırında olsun (ör. “M 53 72”).';
+}

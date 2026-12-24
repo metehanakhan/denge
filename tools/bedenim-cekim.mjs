@@ -24,6 +24,8 @@ const tik = (sec) => `document.querySelector(\`${son} ${sec}\`)?.click(); ${ms(2
 const sekme = `location.hash = '#/vucut'; ${ms(700)} document.querySelector('[data-olcum-bolum="beden"]')?.click(); for (let i = 0; i < 40 && !document.querySelector('.bdn-sahne'); i++) ${ms(100)} ${ms(500)}`;
 const bul = (adim, ek = '') => `${E} await m.bedenimiBulAc(); ${ms(400)} ${ek} for (let i = 0; i < 9 && document.querySelector('${son} [data-bb-adim]')?.dataset.bbAdim !== '${adim}'; i++) { ${tik('[data-bb-ileri]')} } ${ms(300)}`;
 const giydi = (marka, beden) => `${tik(`[data-bb-marka="${marka}"]`)} ${tik(`[data-bb-beden="${beden}"]`)}`;
+const yaz = (sec, d) => `{ const e = document.querySelector(\`${son} ${sec}\`); e.value = '${d}'; e.dispatchEvent(new Event('input', { bubbles: true })); }`;
+const olcuAc = (tip) => `${E} await m.urunBakAc('${tip}'); ${ms(300)} ${tik('[data-ub-ince]')} ${ms(500)}`;
 const EKRANLAR = [
   { id: 'sekme', ac: sekme },
   { id: 'sekme-alt', ac: `${sekme} window.scrollTo(0, 620);` },
@@ -36,7 +38,21 @@ const EKRANLAR = [
   { id: 'bul-sekil', ac: (k) => `${bul(k === 'kadin' ? 'kalca' : 'gogus')} ${tik('[data-deger="genis"]')}` },
   { id: 'bul-sonuc', ac: (k) => bul('sonuc', giydi('Zara', k === 'kadin' ? 'L' : 'XL')) },
   { id: 'urun', ac: `${E} await m.urunBakAc('ust', 'Zara');` },
-  { id: 'urun-ince', ac: `${E} await m.urunBakAc('pantolon', 'Koton'); ${ms(300)} document.querySelector('[data-ub-ince]').open = true; ${ms(200)} document.querySelector('[data-ub-ince]').scrollIntoView({ block: 'start' });` },
+  { id: 'urun-hepsi', ac: `${E} await m.urunBakAc('ust', 'Zara'); ${ms(300)} ${tik('[data-ub-hepsi]')} ${ms(400)}` },
+  { id: 'urun-ara', ac: `${E} await m.urunBakAc('ust', 'Zara'); ${ms(300)} ${tik('[data-ub-hepsi]')} ${ms(400)} ${yaz('[data-msc-ara]', 'lakost')} ${ms(200)}
+    const g = [...document.querySelectorAll('.msc-hucre')].filter((x) => x.offsetParent && x.dataset.mscSec); if (g.length !== 1 || g[0].dataset.mscSec !== 'Lacoste') throw new Error('arama: ' + g.map((x) => x.dataset.mscSec));` },
+  { id: 'urun-yok', ac: `${E} await m.urunBakAc('ust', 'Zara'); ${ms(300)} ${tik('[data-ub-hepsi]')} ${ms(400)} ${yaz('[data-msc-ara]', 'gucci')} ${ms(200)} if (document.querySelector('[data-msc-yok]').hidden) throw new Error('sonuç yok yazısı çıkmadı');` },
+  { id: 'urun-secildi', ac: `${E} await m.urunBakAc('ust', 'Zara'); ${ms(300)} ${tik('[data-ub-hepsi]')} ${ms(400)} history.back(); ${ms(500)}
+    if (document.querySelector('[data-msc]') || !document.querySelector('[data-ub-hizli]')) throw new Error('geri tuşu listeyi kapatmadı');
+    ${tik('[data-ub-hepsi]')} ${ms(400)} ${tik('[data-msc-sec="Lacoste"]')} ${ms(500)}
+    if (document.querySelector('[data-msc]') || document.querySelector('[data-ub-hizli]').dataset.ubHizli !== 'Lacoste') throw new Error('seçim dönmedi');` },
+  { id: 'bul-hepsi', ac: `${bul('giyilen-ust')} ${tik('[data-bb-hepsi]')} ${ms(400)} history.back(); ${ms(500)} if (!document.querySelector('[data-bb-giyilen]')) throw new Error('geri tuşu sihirbazı kapattı');
+    ${tik('[data-bb-hepsi]')} ${ms(400)} ${tik('[data-msc-sec="Under Armour"]')} ${ms(500)} if (!document.querySelector('[data-bb-marka="Under Armour"][aria-pressed="true"]')) throw new Error('sihirbazda seçim dönmedi');` },
+  { id: 'olcu', ac: `${olcuAc('ust')} document.querySelector('${son} [data-ub-a]').focus();` },
+  { id: 'olcu-sonuc', ac: `${olcuAc('ust')} ${yaz('[data-ub-a]', '58')} ${yaz('[data-ub-b]', '72')} ${ms(300)} if (!document.querySelector('.uo-sonuc')) throw new Error('sonuç yok'); document.querySelector('[data-ub-sonuc]').scrollIntoView({ block: 'end' });` },
+  { id: 'olcu-pantolon', ac: `${olcuAc('pantolon')} ${yaz('[data-ub-a]', '47')} ${yaz('[data-ub-b]', '80')} document.querySelector('${son} [data-ub-b]').focus(); ${ms(300)}` },
+  { id: 'olcu-tablo', ac: `${olcuAc('ust')} ${tik('[data-ub-sekme="metin"]')} ${yaz('[data-ub-metin]', 'Beden Göğüs (cm) Boy (cm)\\nS 50 70\\nM 53 72\\nL 56 74\\nXL 59 76\\nXXL 62 78')} ${tik('[data-ub-yarim="1"]')} ${ms(300)} if (document.querySelectorAll('.uo-beden').length !== 5) throw new Error('beden kartları eksik'); document.querySelector('[data-ub-sonuc]').scrollIntoView({ block: 'end' });` },
+  { id: 'olcu-eksik', ac: `${olcuAc('ust')} ${tik('[data-ub-sekme="metin"]')} ${yaz('[data-ub-metin]', 'S 50 70\\nM 53 72')} ${ms(200)}` },
   { id: 'magaza', ac: `${E} m.magazaAc();` },
   { id: 'marka', ac: `${E} m.bedenAsistaniAc({ tur: 'ust', marka: 'Zara' });` },
   { id: 'pantolon-beli', ac: `const v = await import('/js/views/vucut.js'); v.bolgeAc('pantolonBel');` },

@@ -21,7 +21,7 @@ const REFERANS = `s.beden = { ...(s.beden || {}), referans: [{ id: 'yapay-1', ad
 const TABLO = 'Beden Göğüs (cm) Boy (cm)\nS 50 70\nM 53 72\nL 56 74\nXL 59 76';
 const bekleMs = (ms) => `await new Promise((r) => setTimeout(r, ${ms}));`;
 const asistan = (tur = 'ust', marka = '') => `const m = await import('/js/bedenEkran.js'); m.bedenAsistaniAc({ tur: '${tur}', marka: '${marka}' }); ${bekleMs(500)}`;
-const ubAc = `${asistan()} document.querySelector('[data-urune-bak]').click(); for (let i = 0; i < 40 && !document.querySelector('[data-ub-a]'); i++) ${bekleMs(100)} ${bekleMs(300)}`;
+const ubAc = `${asistan()} document.querySelector('[data-urune-bak]').click(); for (let i = 0; i < 40 && !document.querySelector('[data-ub-ince]'); i++) ${bekleMs(100)} document.querySelector('[data-ub-ince]').click(); for (let i = 0; i < 40 && !document.querySelector('[data-ub-a]'); i++) ${bekleMs(100)} ${bekleMs(300)}`;
 const yaz = (sec, v) => `{ const e = document.querySelector('${sec}'); e.value = ${JSON.stringify(v)}; e.dispatchEvent(new Event('input', { bubbles: true })); }`;
 const kaydir = (sec, blok = 'start') => `document.querySelector('.sayfa-arka:last-of-type ${sec}')?.scrollIntoView({ block: '${blok}' });`;
 const tepe = `document.querySelector('.sayfa-arka:last-of-type .sayfa-govde')?.scrollTo(0, 0);`;

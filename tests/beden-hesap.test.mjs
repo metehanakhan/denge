@@ -128,3 +128,11 @@ test('marka kapsamı: 35 marka, kadın ve erkek ayrı; yeni markalar adıyla sor
   const eski = bedenHesapla(g, TABLOLAR.filter((t) => !GENELE_KATILMAZ.has(t.marka)));
   assert.equal(bedenHesapla(g).beden, eski.beden);
 });
+
+test('Tüm markalar araması: Türkçe harf, okunduğu gibi yazım ve tek harf yanlışı bulur; olmayan marka çıkmaz', () => {
+  const ara = (q) => markaKapsami().map((x) => x.marka).filter((m) => M.markaUyar(m, q));
+  for (const [q, m] of [['lakost', 'Lacoste'], ['LACOSTE', 'Lacoste'], ['piyer kardin', 'Pierre Cardin'], ['nort feys', 'The North Face'], ['ipekyol', 'İpekyol'], ['İPEKYOL', 'İpekyol'], ['lcw', 'LC Waikiki'], ['kotton', 'Koton'], ['adiddas', 'Adidas'], ['levis', "Levi's"], ['h&m', 'H&M'], ['pul', 'Pull&Bear'], ['kelvin', 'Calvin Klein'], ['zar', 'Zara']]) assert.ok(ara(q).includes(m), `${q} → ${ara(q)}`);
+  assert.equal(ara('').length, 35);
+  assert.deepEqual(ara('gucci'), []);
+  assert.ok(ara('lakost').length <= 2, 'alakasız marka gelmez');
+});

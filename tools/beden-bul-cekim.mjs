@@ -29,7 +29,7 @@ const kaydir = (sec, blok = 'start') => `document.querySelector('.sayfa-arka:las
 const tepe = `document.querySelector('.sayfa-arka:last-of-type .sayfa-govde')?.scrollTo(0, 0);`;
 const sona = `{ const g = document.querySelector('.sayfa-arka:last-of-type .sayfa-govde'); g?.scrollTo(0, g.scrollHeight); }`;
 const yaz = (sec, v) => `{ const e = document.querySelector('${sec}'); e.value = ${JSON.stringify(v)}; e.dispatchEvent(new Event('input', { bubbles: true })); }`;
-const ubAc = `${asistan()} document.querySelector('[data-urune-bak]').click(); for (let i = 0; i < 40 && !document.querySelector('[data-ub-a]'); i++) ${bekleMs(100)} ${bekleMs(300)}`;
+const ubAc = `${asistan()} document.querySelector('[data-urune-bak]').click(); for (let i = 0; i < 40 && !document.querySelector('[data-ub-ince]'); i++) ${bekleMs(100)} document.querySelector('[data-ub-ince]').click(); for (let i = 0; i < 40 && !document.querySelector('[data-ub-a]'); i++) ${bekleMs(100)} ${bekleMs(300)}`;
 const bedenim = `location.hash = '#/vucut'; ${bekleMs(700)} document.querySelector('[data-olcum-bolum="beden"]')?.click(); for (let i = 0; i < 30 && document.querySelector('[data-beden-ozet] .iskelet-satir'); i++) ${bekleMs(100)} ${bekleMs(300)}`;
 
 export const EKRANLAR = [
