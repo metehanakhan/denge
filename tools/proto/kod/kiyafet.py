@@ -99,7 +99,7 @@ def tensil(gv,nesneler,b):
             c=n.dot(v.normal)
             if abs(c)<.2: continue
             if c<0: n=-n  # yüz yönü ne olursa olsun dışarı bakan yön
-            if abs(v.co.x)<.06 and F[i]>.01 and v.co.z<b['kasik_sabit']/100+.03: v.co.x+=(1 if v.co.x>0 else -1)*.022*min(1,F[i]/.03)
+            if abs(v.co.x)<.05 and F[i]>.01 and v.co.z<b['kasik_sabit']/100+.06: v.co.x+=(1 if v.co.x>0 else -1)*.022*min(1,F[i]/.03)
             if F[i]>.002:
                 s=(v.co-q).dot(n); h=-.0035-.013*min(1,max(0,F[i]-.006)/.035)
                 if s>h: v.co+=n*(h-s)

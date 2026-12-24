@@ -455,7 +455,7 @@ def _sac_malzeme(koyu, acik):
     return m
 
 
-def sac(b, gv, yakin=False, alin=0.0):
+def sac(b, gv, yakin=False, alin=0.0, percem=False):
     """Saç: kafa derisine oturan koyu taban ve üstünde taranmış tutamlar. Kadında gevşek topuz ve şakakta iki perçem,
     erkekte yana taranmış kısa kesim. Kaş, kirpik çizgisi ve yanak rengi de burada.
     yakin (ölçü rehberi, boyun): şakak ve kulak arkası saçla dolar, saç kulağın çevresinde deriye oturur, gevşek perçem yok."""
@@ -578,7 +578,7 @@ def sac(b, gv, yakin=False, alin=0.0):
                 P.append(M_ + V((q.x * E.x, q.y * E.y, q.z * E.z)))
             teller.append((P, R.uniform(.0010, .0021)))
         # Şakakta gevşek perçemler
-        for y in () if yakin else (1, -1):
+        for y in (1, -1) if percem or not yakin else ():
             for j in range(7):
                 x0, z0 = y * boy * (.70 + .02 * R.random()), go.z + boy * (.40 + .03 * j / 7)
                 P = []
