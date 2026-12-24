@@ -307,7 +307,7 @@ img.bm-giysi { flex: none; width: 48px; height: 48px; padding: 4px; border: 0; b
 .ub-kalip-sahne dd { margin: 0; font-size: min(1.1875rem, 5vw / var(--yb)); font-weight: 720; line-height: 1.2; letter-spacing: -.02em; }
 .ub-kalip-paca { margin: 10px 4px 0; font-size: .8125rem; font-weight: 560; }
 .ub-kalip-paca b { white-space: nowrap; }
-.ub-kalip-serit { display: flex; gap: 8px; margin: 8px calc(-1 * var(--b-5)) 0; padding: 2px var(--b-5) 6px; overflow-x: auto; scrollbar-width: none; position: relative; }
+.ub-kalip-serit { display: flex; gap: 8px; margin: 8px calc(-1 * var(--b-5)) 0; padding: 2px var(--b-5) 6px; overflow-x: auto; scrollbar-width: none; position: relative; -webkit-mask-image: linear-gradient(to right, transparent, #000 18px, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(to right, transparent, #000 18px, #000 calc(100% - 18px), transparent); }
 .ub-kalip-serit::-webkit-scrollbar { display: none; }
 .ub-kalip-serit button { flex: 0 0 104px; display: grid; justify-items: center; gap: 4px; padding: 0 6px 10px; border: 0; border-radius: 20px; background: linear-gradient(180deg, #2A3670, #1C2450); color: var(--metin); font: inherit; overflow: hidden; }
 :root[data-tema="acik"] .ub-kalip-serit button { background: linear-gradient(180deg, #E6ECFF, #D2DCFF); }

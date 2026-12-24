@@ -278,7 +278,7 @@ class Kaslar:
 
 
 CAM = [.80, .055]  # camın kenar ve yüz örtüsü
-import os as _o; HARITA_TON, HARITA_KARISIM = _o.environ.get('HT', '2B3E7A'), float(_o.environ.get('HK', .35))
+HARITA_TON, HARITA_KARISIM = '3F5BD0', .78  # kas haritasının bedeni: uygulamanın mavisi, mercan kaslar üstünde parlar
 GORUNUM = 'boya'  # boya | isima | anatomi | temiz
 
 
@@ -302,7 +302,7 @@ def malzeme(ins, kaslar):
         b.inputs['Specular IOR Level'].default_value = .35
         if bol == 'body' and ins.cins == 'e' and GORUNUM == 'isima':  # açık renk şort ışığı yutuyor: antrenman lacivertine boyanır
             hs = N_('ShaderNodeSeparateColor'); hs.mode = 'HSV'; L.new(renk, hs.inputs[0]); renk = mix(at('alt').yum(.4, .6) * D(hs.outputs[1]).yum(.30, .16) * D(hs.outputs[2]).yum(.12, .25), renk, mix(D(hs.outputs[2]), srgb('0B0F1A'), srgb('2A3347')))
-        if GORUNUM == 'harita':  # antrenörün kendisi (ten, saç, kıyafet), hafif koyu ve mat: üstünde çalışan kas parlar
+        if GORUNUM == 'harita':  # antrenörün kendisi (yüz, saç, kıyafet kırışığı), uygulamanın mavisine boyalı
             if bol == 'opacity': L.new(c.outputs['Alpha'], b.inputs['Alpha'])
             k_ = srgb(HARITA_TON); L.new(mix(HARITA_KARISIM, renk, k_), b.inputs['Base Color']); b.inputs['Roughness'].default_value = .75; sl.material = m; continue
         if GORUNUM == 'cam':

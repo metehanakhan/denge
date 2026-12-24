@@ -317,8 +317,107 @@ def isaret(G, gv, p, eks, uzak, m_ic, m_dis, r=.0052):
     return q
 
 
+# ---------------------------------------------------------------- iç bacak: kitap ve yere inen düz mezura
+IC = {'bul': (.30, .62), 'sar': (.24, .56), 'oku': (.085, .30), 'hata': (.24, .56)}  # kadraj: ortanın yüksekliği, boyu (boy oranı)
+
+
+def ic_bacak(ad, ornek, boy, secili, cikti):
+    import bpy
+    import numpy as np
+    from mathutils import Vector as V
+    import giysi as G
+    import manken as M
+    import importlib.util
+    sp = importlib.util.spec_from_file_location('giyim_uret', os.path.join(KOK, 'uret.py'))
+    U = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(U)
+    cins, _b, adim = ad.split('-')
+    sade = 'sar' if adim == 'kart' else adim
+    G.sahne(ornek, boy, boy)
+    s = bpy.context.scene
+    s.render.use_persistent_data = True
+    s.cycles.max_bounces, s.cycles.adaptive_threshold, s.cycles.transparent_max_bounces = 2, .05, 16
+    s.cycles.denoising_prefilter = 'FAST'
+    b = M.kur(cins, 5, bacak=-2.0, elpay=8, dirsek=26)
+    gv = G.govde_nesne(b, G.ten(b))
+    G.ayrinti_sil(b, gv, gogus=cins == 'k')
+    H, kz = b['H'] / 100, b['kasik'] / 100
+    U._leke(G, 'sort', b, gv, H, kz - .10 * H, b['bolge']['karin']['merkez'][1] / 100 - .024 * H, 0)
+    U.ustluk(G, b, gv, H, cins)
+    hata = sade == 'hata'
+    if hata:
+        G.ayakkabi(b, gv, 'spor')
+    y0, ust = -.088, kz - (.075 if hata else .004)
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, y0 + .055, ust - .070))
+    kt = bpy.context.active_object
+    kt.name = 'kitap'
+    kt.scale = (.026, .16, .14)
+    kt.data.materials.append(G.duz('kitap', '#2F9E8F', .55))
+    kt.modifiers.new('b', 'BEVEL').width = .003
+    guc, acik = [], None
+    ob = lambda k, m, n, boya: G._nesne(k, m, n, boya)
+    if sade != 'bul':
+        w, yy = .012, y0 - .034
+        mz, mc = G.duz('mezura', KIRMIZI if hata else SARI, .42, 0, .1), G.duz('cizgi', '#3A2A10' if not hata else '#5A0E08', .7)
+        n = 60
+        KO = [q for k in range(n + 1) for q in ((-w, yy, ust - (ust - .002) * k / n), (w, yy, ust - (ust - .002) * k / n))]
+        t = ob('mezura', KO, [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(n)], mz)
+        t.modifiers.new('k', 'SOLIDIFY').thickness = .0014
+        KO, F = [], []
+        for k in range(1, int((ust - .002) * 100)):
+            z, u = ust - k * .01, w * (1.25 if k % 5 == 0 else .75)
+            j = len(KO)
+            KO += [(-w, yy - .0022, z), (-w + u, yy - .0022, z), (-w + u, yy - .0022, z + .0014), (-w, yy - .0022, z + .0014)]
+            F.append((j, j + 1, j + 2, j + 3))
+        c = ob('cizgi', KO, F, mc)
+        for q in (t, c):
+            oznitelik(q, 'uz', lambda p: (ust - p.z) / ust * .998 + .001)
+        uc = ob('uc', [(sx * w * 1.25, yy + dy, ust + dz) for dy in (-.0028, .001) for sx, dz in ((-1, -.006), (1, -.006), (1, .003), (-1, .003))], [(0, 1, 2, 3), (4, 7, 6, 5), (0, 4, 5, 1), (3, 2, 6, 7), (0, 3, 7, 4), (1, 5, 6, 2)], G.duz('metal', '#D9DEE8', .25, 1))
+        uc.modifiers.new('b', 'BEVEL').width = .0008
+        if adim == 'sar':
+            acik = [acilir(q) for q in (mz, mc)]
+    if sade in ('bul', 'sar', 'oku'):  # ölçünün başladığı (Bul, Sar) ya da bittiği (Oku) yer
+        m, v = isilti(G, 'halka', '#FFE08A' if sade != 'oku' else '#FFFFFF', 3.2)
+        guc.append((v, 1.0))
+        z, r = (.004 if sade == 'oku' else ust), (.030 if sade == 'oku' else .040)
+        KO, F, D = [], [], []
+        for h, g in ((0, 0), (.55, 0), (.78, .8), (1, 0)):
+            for i in range(48):
+                a = 2 * math.pi * i / 48
+                KO.append((math.cos(a) * r * h, y0 - .042, z + math.sin(a) * r * h + (r * .5 if sade == 'oku' else 0)))
+                D.append(g)
+        for j in range(3):
+            for i in range(48):
+                F.append((j * 48 + i, j * 48 + (i + 1) % 48, (j + 1) * 48 + (i + 1) % 48, (j + 1) * 48 + i))
+        k = ob('halka', KO, F, m)
+        k.data.attributes.new('sol', 'FLOAT', 'POINT').data.foreach_set('value', np.array(D, np.float32))
+        k.visible_shadow = False
+    tabla = bpy.data.objects.new('tabla', None)
+    s.collection.objects.link(tabla)
+    bpy.context.view_layer.update()
+    for o in list(s.collection.objects):
+        if o.type not in ('LIGHT', 'CAMERA') and o != tabla and o.parent is None:
+            o.parent = tabla
+    or_, cr = IC[sade]
+    G.kamera((0, 0, or_ * H), cr * H, 0, 6)
+    os.makedirs(os.path.join(cikti, ad), exist_ok=True)
+    for i in kareler(adim) if secili is None else secili:
+        u = evre(adim, i)
+        tabla.rotation_euler = (0, 0, math.radians((14 if sade == 'oku' else 24) * math.sin(2 * math.pi * u)))
+        for v, g in guc:
+            v.outputs[0].default_value = g * (.62 + .38 * math.cos(4 * math.pi * u))
+        if acik:
+            t = u * SURE['sar']
+            for v, k in acik:
+                v.outputs[0].default_value = yumusak((t - .4) / 2.4) * (1 - yumusak((t - 5.1) / .65)) * 1.001
+                k.outputs[0].default_value = 1
+        G.cek(os.path.join(cikti, ad, f'{i:03d}.png'))
+
+
 # ---------------------------------------------------------------- sahne
 def yap(ad, ornek=16, boy=720, secili=None, cikti=CIKTI):
+    if '-icBacak-' in ad:
+        return ic_bacak(ad, ornek, boy, secili, cikti)
     import bpy
     import numpy as np
     from mathutils import Vector as V
