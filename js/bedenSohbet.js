@@ -115,7 +115,7 @@ const TUR_DESEN = {
   takim: ['takim elbise', 'takim', 'smokin', 'damatlik'],
   gomlek: ['gomlek', 'gomleg', 'gomlk'],
   dis: ['mont', 'ceket', 'kaban', 'dis giyim', 'yelek', 'parka', 'pardesu', 'trenckot', 'yagmurluk', 'kase', 'puf mont'],
-  jean: ['jean', 'kot pantolon', 'denim', 'cin pantolon', /(?:^| )(kot|kotum|kotumu|kotlar|kotlari|kotta|kota|kotlarda)(?= |$)/],
+  jean: ['jean', 'kot pantolon', 'denim', 'cin pantolon', /(?:^| )w (?:kac|ve l|l) /, /(?:^| )(kot|kotum|kotumu|kotlar|kotlari|kotta|kota|kotlarda)(?= |$)/],
   pantolon: ['pantolon', 'pantalon', 'pantolun', 'esofman alti', 'esofman', 'alt giyim', 'chino', 'tayt', 'sort', 'kumas pantolon'],
   ust: ['tisort', 'tisirt', 't shirt', 'tshirt', 'sweat', 'svet', 'kazak', 'ust giyim', 'polo', 'hirka', 'bluz', 'hoodie', 'kapusonlu', 'esofman ustu', 'atlet', 'body',
     /(?:^| )(ust|uste|ustte|ustum|ustler|ustlerde|usttekiler)(?= |$)/],

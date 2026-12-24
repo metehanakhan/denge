@@ -357,3 +357,7 @@ test('karşılama: saatine göre selam (ilkte "Hoş geldin"), tek alt satır, ki
     for (let i = 0; i < 4; i++) assert.ok(!konus([q])[0].metin.includes('!'), q);
   }
 });
+
+test('"W kaç L kaç" jeani sorar: üst bedeni söylenmez', () => {
+  const [c] = (kur(), konus(['Mavi W kaç L kaç?'])); assert.match(duz(c.metin), /jean/i); assert.doesNotMatch(duz(c.metin), /üst için/);
+});
