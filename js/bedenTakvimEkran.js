@@ -10,6 +10,7 @@
 //   - Hedef cm = alt bedenin üst sınırı − PAY (0,5 cm; motorla aynı). Kalan ≤ 0 → "Sınırdasın", tarih yok.
 //   - Motor aynı ölçünün geçmişiyle çalışır: tablo sütunu ölçüyle önerinin değeri arasındaki fark kadar kaydırılır ve
 //     şimdiki beden önerilen beden olarak verilir; motorun hesabı değişmez.
+import { esyaYolu } from './bedenGorsel.js';
 import { bedenTakvimi, gunlukTrend, hallProjeksiyonu, PAY } from './bedenTakvim.js';
 import { ALT_GIYIM, OLCU_AD, birincilOlculer, araliklar, tabloSutunu, yonelmeEki, ayrilmaEki, bulunmaEki } from './beden.js';
 import { anahtar, gunFarki } from './store.js';
@@ -232,12 +233,14 @@ export function takvimSayfaHtml(bloklarHam, genislik = 328) {
   const ufuk = ortakUfuk(tks);
   const kart = (b) => {
     const { tk } = b;
-    const bas = `<div class="satir arasi"><h3>${TUR_AD[b.tur]}</h3>${tk?.durum === 'tamam' ? `<span class="kucuk ikincil">${esc(b.marka)}</span>` : ''}</div>`;
+    const bas = `<img class="tk-esya" src="${esyaYolu(b.tur)}" alt="" loading="lazy" decoding="async"><div class="tk-ust"><h3>${TUR_AD[b.tur]}</h3>${tk?.durum === 'tamam' ? `<span>${esc(b.marka)}</span>` : ''}</div>`;
     if (tk?.durum !== 'tamam') {
       const metin = tk?.durum === 'sinirda' ? sinirdaMetni(tk) : (GIZLI[gizliAnahtar(tk?.neden)][0] || GIZLI_METIN);
-      return `<article class="kart duz takvim-tur" data-takvim-tur="${b.tur}" data-gizli>${bas}<p class="ikincil">${esc(metin)}</p></article>`;
+      return `<article class="kart duz takvim-tur" data-takvim-tur="${b.tur}" data-gizli>${bas}<p>${esc(metin)}</p>${tk?.neden === 'pantolonBel' ? '<button type="button" class="cip tk-olc" data-olcu-al="pantolonBel">Şimdi ölç</button>' : ''}</article>`;
     }
+    const x = tk.gecisler[0], { orta } = tarihYazisi(x);
     return `<article class="kart duz takvim-tur" data-takvim-tur="${b.tur}">${bas}
+      <p class="tk-sonra"><b>${esc(kisaAd(x.beden))}</b><span>${esc(orta || 'yakında')}</span></p>
       <p data-takvim-kopru>${esc(kopruMetni(tk))}</p>
       <div class="takvim-serit" data-serit="${b.tur}">${seritHtml(tk, ufuk, genislik)}</div>
       <p class="kucuk ikincil" data-oran>${oranMetni(tk)}</p></article>`;

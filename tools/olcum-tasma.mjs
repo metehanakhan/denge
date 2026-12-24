@@ -6,7 +6,7 @@
 //   - ölçüm sayfası ve kayan kapsayıcıları kendi içinde kaymaz: scrollHeight <= clientHeight
 //   - ölçüm sayfası ekranın içinde biter (güvenli alan payları dahil)
 //   - düğme ve başlık metinleri kesilmez (scrollWidth <= clientWidth)
-//   - her görünür etiket ve nirengi noktası medya kutusunun içinde kalır
+//   - Doğru / Yanlış düğmesi sahnenin içinde kalır
 //   - medya en az 120 px kare (küçülür ama kaybolmaz)
 // Sorun varsa listelenir ve çıkış kodu 1 olur. Duman testine bağlanabilsin diye denetle() dışa açıktır.
 import { fileURLToPath } from 'node:url';
@@ -33,24 +33,24 @@ export const OLCUM_KODU = `
   if (sr.bottom > innerHeight + ${PAY} || sr.top < -${PAY}) sorun.push('ölçüm sayfası ekran dışında: ' + Math.round(sr.top) + '–' + Math.round(sr.bottom));
   const govde = s.querySelector('.sayfa-govde');
   const gr = govde.getBoundingClientRect();
-  for (const el of kok.querySelectorAll('.om-bas, .om-adimlar, .om-metin, .om-alt, .om-medya')) {
+  for (const el of kok.querySelectorAll('.om-bas, .om-adimlar, .om-metin, .om-alt, .or-sahne')) {
     const r = el.getBoundingClientRect();
     if (r.bottom > gr.bottom + ${PAY}) sorun.push(el.className.split(' ')[0] + ' gövdenin altına taşıyor: ' + Math.round(r.bottom) + ' > ' + Math.round(gr.bottom));
   }
-  for (const el of kok.querySelectorAll('.om-adim, .om-alt .dugme, .om-cumle, [data-om-kucuk]')) {
+  for (const el of kok.querySelectorAll('.om-adim, .or-hal button, .om-alt .dugme, .om-cumle, [data-om-kucuk]')) {
     if (el.scrollWidth > el.clientWidth + 1) sorun.push('metin yatay kesik: "' + el.textContent.trim().slice(0, 30) + '"');
   }
-  const m = kok.querySelector('.om-medya');
+  const m = kok.querySelector('[data-om-medya]');
   const mr = m.getBoundingClientRect();
   if (mr.width < 120 || mr.height < 120) sorun.push('medya çok küçük: ' + Math.round(mr.width) + '×' + Math.round(mr.height));
-  for (const el of m.querySelectorAll('.om-nokta > i, .om-nokta > span, .om-etiket, .om-not, .yakin-rozet')) {
+  for (const el of kok.querySelectorAll('.or-hal, .or-hal button')) {
     const cs = getComputedStyle(el);
     if (cs.display === 'none' || cs.visibility === 'hidden' || el.closest('[hidden]')) continue;
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height) continue;
     const dis = [r.left < mr.left - ${PAY} && 'sol ' + Math.round(mr.left - r.left), r.right > mr.right + ${PAY} && 'sağ ' + Math.round(r.right - mr.right),
       r.top < mr.top - ${PAY} && 'üst ' + Math.round(mr.top - r.top), r.bottom > mr.bottom + ${PAY} && 'alt ' + Math.round(r.bottom - mr.bottom)].filter(Boolean);
-    if (dis.length) sorun.push('etiket medyadan taşıyor (' + dis.join(', ') + ' px): "' + el.textContent.trim() + '"');
+    if (dis.length) sorun.push('Doğru / Yanlış düğmesi sahneden taşıyor (' + dis.join(', ') + ' px): "' + el.textContent.trim() + '"');
   }
   return sorun;
 `;
@@ -71,7 +71,7 @@ export const acKodu = (id) => `
   return true;
 `;
 export const adimKodu = (adim) => adim === 'hata'
-  ? `document.querySelector('[data-om-adim="2"]').click(); await new Promise((r) => setTimeout(r, 60)); document.querySelector('[data-om-hata]').click(); return true;`
+  ? `document.querySelector('[data-om-adim="2"]').click(); await new Promise((r) => setTimeout(r, 60)); document.querySelector('[data-om-hata="1"]').click(); return true;`
   : `document.querySelector('[data-om-adim="${['bul', 'sar', 'oku'].indexOf(adim)}"]').click(); return true;`;
 
 /**

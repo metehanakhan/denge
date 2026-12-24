@@ -50,42 +50,41 @@ const KISI = { cinsiyet: 'e', yas: 35, boy: 181, kilo: 100, hedefKilo: 85, aktiv
 test('Y-14: kart sayıları plan() ve hallYolu() ile aynı; açıklama yalnız seçilende', async () => {
   const H = await import('../js/hizKart.js');
   const bugun = new Date(2026, 11, 16);
-  const l = H.hizKartVerisi(KISI, { bugun });
+  const HAREKETLI = { ...KISI, aktivite: 1.725 }; // üç hız da sınırın altında ve birbirinden farklı
+  const l = H.hizKartVerisi(HAREKETLI, { bugun });
   assert.equal(l.length, 3);
   for (const x of l) {
-    const t = { ...KISI, hiz: x.v, uyarlanabilir: false };
+    const t = { ...HAREKETLI, hiz: x.v, uyarlanabilir: false };
     assert.equal(x.kcal, calc.plan(t).hedef);
     assert.equal(x.haftada, calc.plan(t).haftalikKg);
     const d = new Date(bugun); d.setDate(d.getDate() + calc.hallYolu(t, t.kilo, 1, { gun: 1825 }).varis);
     assert.equal(x.varis, d.toLocaleDateString('tr-TR', { month: 'short', year: 'numeric' }));
   }
-  const h = H.hizKartlari(l, 0.75, { onerilen: 0.75 });
+  const h = H.hizKartlari(l, 0.75);
   assert.equal((h.match(/data-hiz-acik="[^"]+">/g) || []).length, 1, 'tek açıklama görünür');
-  assert.match(h, /data-hiz-acik="0.75">Günde/);
   assert.equal((h.match(/aria-pressed="true"/g) || []).length, 1);
-  assert.equal((h.match(/kg\/hafta/g) || []).length, 3);
+  assert.equal((h.match(/kg\/hafta/g) || []).length, 3); assert.equal((h.match(/kcal, günde/g) || []).length, 3);
+  // Yol: seçilen hızın çizgisi ve varış ayı; seçim değişince ikisi de değişir
+  const y1 = H.hizYoluCiz(l, 0.5), y2 = H.hizYoluCiz(l, 1);
+  assert.notEqual(y1, y2); assert.ok(y1.includes(l[0].varis) && y2.includes(l[2].varis)); assert.doesNotMatch(y1 + y2, /NaN|undefined/);
 });
 
-test('Y-14: güvenlik kilidi ve sınırı eskisi gibi; nedeni seçilmeden görünür', async () => {
+test('hız: kalıcı kilitte seçenek hiç çıkmaz, nedeni tek cümle; hızlı kayıp uyarısının kilidi 4 hafta kapalı satır', async () => {
   const H = await import('../js/hizKart.js');
   const ilac = { ...KISI, saglik: { insulin: true } };
   const k = H.hizKartVerisi(ilac), h = H.hizKartlari(k, 0.75);
   assert.equal(k.find((x) => x.v === 1).kilit, 'İlacın nedeniyle kapalı');
-  assert.match(h, /data-hiz="1" aria-pressed="false" disabled/);
-  assert.match(h, /Hızlı: İlacın nedeniyle kapalı/);
-  assert.equal(k.filter((x) => !x.kilit).length, calc.hizSecenekleri(ilac).filter((x) => !x.kilit).length, 'kurulumda birleşme aynı');
-  const p = H.hizKartVerisi(ilac, { hepsi: true });
-  assert.deepEqual(p.map((x) => x.v), [0.5, 0.75, 1], 'Profil\'de üç hız da durur');
-  assert.equal(p[0].kcal === p[1].kcal, k.filter((x) => !x.kilit).length === 1);
+  assert.doesNotMatch(h, /data-hiz="1"/); assert.match(h, /Daha hızlısı ilacın nedeniyle kapalı/);
   const yavas = { ...KISI, hiz: 0.5, hizYavasla: { once: 0.75, yeni: 0.5, tarih: anahtar() } };
-  assert.ok(H.hizKartVerisi(yavas, { hepsi: true }).filter((x) => x.kilit).length === 2);
-  assert.ok(H.hizKartVerisi({ ...KISI, mod: 'bakim' }, { hepsi: true }).every((x) => x.haftada > 0), 'bakımda da kilo verme dönemi sayıları');
+  const y = H.hizKartlari(H.hizKartVerisi(yavas), 0.5);
+  assert.equal((y.match(/disabled aria-disabled/g) || []).length, 2); assert.match(y, /4 hafta kapalı/);
+  assert.ok(H.hizKartVerisi({ ...KISI, mod: 'bakim' }).every((x) => x.haftada > 0), 'bakımda da kilo verme dönemi sayıları');
 });
 
 test('Y-14: hamile / emziren kayıt modunda hız görünmez', () => {
   const d = oku('js/views/daha.js');
   assert.match(d, /data-kayit-gizle\$\{gizle\(\)\}><span class="etiket">Hız/);
-  assert.match(d, /innerHTML = gizle\(\) \? '' : hizKartlari/);
+  assert.match(d, /if \(gizle\(\)\) \{ kutu\.innerHTML = ''; yol\.innerHTML = ''; return; \}/);
 });
 
 // ---------- Y-12 ----------
@@ -240,6 +239,6 @@ test('Adım kaynağı: eşitleme bugün değilse gün de yazılır', () => {
 test('Y-14: sınıra takılan hızda "kilonun %…" cümlesi yok (gerçek hız kartta)', async () => {
   const H = await import('../js/hizKart.js');
   const h = H.hizKartlari(H.hizKartVerisi({ ...KISI, kilo: 114, saglik: { insulin: true } }), 0.75);
-  assert.match(h, /İlacın nedeniyle hız sınırlı/);
+  assert.match(h, /Daha hızlısı ilacın nedeniyle kapalı/);
   assert.doesNotMatch(h, /Haftada kilonun %0,75/);
 });

@@ -1,0 +1,81 @@
+# Ölçü rehberi ve manken görselleri (Blender bpy, işlemci). Yalnız claude/olcum-** dallarında, tools/giyim/is.json değişince.
+# Yayın yapmaz; sonuç cekim/<dal>-klip-<koşu> dalına yazılır, kod dallarına ve main'e dokunmaz (hareket.yml ile aynı düzen).
+name: Ölçüm klipleri
+
+on:
+  push:
+    branches: ['claude/olcum-**']
+    paths: ['tools/giyim/is.json']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: olcum-klip-${{ github.sha }}
+
+jobs:
+  hazirla:
+    runs-on: ubuntu-latest
+    outputs:
+      matris: ${{ steps.m.outputs.matris }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: tools }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - id: m
+        run: |
+          python3 -c "import json; print('matris=' + json.dumps({'is': json.load(open('tools/giyim/is.json'))}))" >> "$GITHUB_OUTPUT"
+      - run: |
+          pip install -q numpy
+          python3 tools/manken/indir.py
+          python3 -c "import sys; sys.path.insert(0, 'tools/manken'); import hareket_rig; hareket_rig.indir_rig()"
+          python3 tools/manken/uret.py | tail -3
+          mkdir hazir && mv tools/manken/kaynak tools/manken/cikti hazir/
+      - uses: actions/upload-artifact@v4
+        with: { name: kaynak, path: hazir, retention-days: 3 }
+  kare:
+    needs: hazirla
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.hazirla.outputs.matris) }}
+    name: ${{ matrix.is }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: tools }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.13' }
+      - uses: actions/download-artifact@v4
+        with: { name: kaynak, path: tools/manken }
+      - run: |
+          pip install -q bpy==5.3.1 pillow
+          sudo apt-get install -y -q libxi6 libxkbcommon0 libsm6 libgl1 libxrender1 ffmpeg fonts-inter >/dev/null
+          sh tools/giyim/is.sh ${{ matrix.is }}
+          ls -la medya/rehber img/manken 2>/dev/null || true
+      - uses: actions/upload-artifact@v4
+        with: { name: "is-${{ strategy.job-index }}", path: cikti, retention-days: 7 }
+  yaz:
+    needs: kare
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: tools, path: depo }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'is-*', merge-multiple: true, path: cikti }
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          D="cekim/${GITHUB_REF_NAME#claude/}-klip-${{ github.run_number }}"; U="https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY"
+          # Takılıp kalan bir işin koşusundan bitenleri de al: tools/giyim/onceki.txt'teki koşu numaraları (yeni çizilen eskisini ezer)
+          for r in $(cat depo/tools/giyim/onceki.txt 2>/dev/null); do mkdir -p "eski/$r"; gh run download "$r" -R "$GITHUB_REPOSITORY" -p 'is-*' -D "eski/$r"; for d in "eski/$r"/*/; do cp -rn "$d". cikti/; done; done
+          cd cikti; find . -type f | wc -l; du -sh .
+          git init -q -b cekim
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Ölçüm klipleri: $GITHUB_SHA"
+          git push -q -f "$U" "HEAD:refs/heads/$D"

@@ -538,13 +538,7 @@ export function giysiCizim(id, n = 0) {
 // Ölçü çizgilerinin sahnedeki yeri (kadın / erkek çekiminde ayrı); sayılar tablo biriminde
 const giysiYol = (ad) => { const p = (l) => l.map(([s, n]) => nokta(s, n)), F = 'foto-hizala', D = 'foto-poz';
   return p({ arkaOmuz: [[D, 'oR'], [D, 'oL']], kol: [[F, 'omuz'], [F, 'dirsek'], [F, 'bilek']], kemer: [[F, 'kemer1'], [F, 'kemer2']], dogalBel: [[F, 'bel1'], [F, 'bel2']], disBacak: [[D, 'kemer'], [D, 'yer']] }[ad]); };
-export function icBacakCizim(n = 0) {
-  const a = nokta('ic-bacak', 'ust'), b = nokta('ic-bacak', 'taban');
-  if (n === 0) return T('ic-bacak', `${mezuraYolu([[a[0], a[1] + 6], [b[0], b[1]]])}${cagri([a[0] + 4, a[1] + 8], 284, 92, 'kitabın üstü', '', { boy: 15.5, g: 0.5 })}${cagri([b[0] + 4, b[1] - 6], 284, 262, 'yer, dik', '', { boy: 15.5, g: 0.7 })}`);
-  if (n === 1) return T('foto-hizala', `${cip(290, 250, 'çıplak ayak', '', { boy: 15.5, isaret: 'tik' })}${cip(64, 128, 'sırt duvarda', '', { boy: 15, g: 0.5 })}`);
-  if (n === 2) return T('ayakkabi', cip(EN / 2, 258, 'ayakkabıyla ölçme', '', { boy: 17, isaret: 'carpi' }));
-  return T('kot-kemer', cagri([nokta('kot-kemer', 'kot')[0], nokta('kot-kemer', 'kot')[1] - 30], 106, 84, 'boy L', 'bu ölçüden', { renk: 'v', boy: 19 }));
-}
+export const icBacakNeden = () => T('kot-kemer', cagri([nokta('kot-kemer', 'kot')[0], nokta('kot-kemer', 'kot')[1] - 30], 106, 84, 'boy L', 'bu ölçüden', { renk: 'v', boy: 19 }));
 
 // ================================ Sağlık
 export function kolBandi(buyuk = null, kucuk = null) {

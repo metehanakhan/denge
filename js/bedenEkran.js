@@ -521,11 +521,17 @@ export function giysiOlcuAc(id) {
   if (!a) return;
   const ciz = () => {
     const l = store.get().giysiOlcu?.[id] || [];
-    return `<div class="giysi-tarif"><p class="ikincil kucuk">${GIYSI_TARIF[id].kisa}</p><button type="button" class="metin-dugme" data-giysi-nasil>Nasıl ölçülür?</button></div>
-      <div class="girdi-birim"><input class="girdi buyuk" inputmode="decimal" data-giysi-deger placeholder="${l.length ? ondalik(l.at(-1).deger) : ondalik((a.aralik[0] + a.aralik[1]) / 2)}" aria-label="${esc(a.ad)} (cm)"><span>cm</span></div>
+    const son = l.at(-1);
+    return `<div class="go-sahne" data-giysi="${id}"><img src="img/giyim/olcu-${cins()}-${id}.webp" alt="" width="${id === 'disBacak' ? 480 : 570}" height="${id === 'disBacak' ? 645 : 570}" decoding="async">
+        <button type="button" class="go-nasil" data-giysi-nasil aria-label="Nasıl ölçülür?">${ikon('kitap')}</button></div>
+      <p class="go-tarif">${GIYSI_TARIF[id].kisa}</p>
+      <div class="girdi-birim"><input class="girdi buyuk" inputmode="decimal" data-giysi-deger placeholder="${son ? ondalik(son.deger) : ondalik((a.aralik[0] + a.aralik[1]) / 2)}" aria-label="${esc(a.ad)} (cm)"><span>cm</span></div>
       ${tarihAlani({ deger: anahtar(), max: anahtar() })}
       <button class="dugme tam" data-giysi-kaydet>Kaydet</button>
-      ${l.length ? `<div><p class="bolum-baslik">Geçmiş</p><div class="liste">${[...l].reverse().map((x) => `<div class="liste-ogesi"><span class="esnek"><b>${ondalik(x.deger)} cm</b><span>${tarihYaz(x.t)}</span></span><button class="ikon-dugme" data-giysi-sil="${x.t}" aria-label="Sil">${ikon('sil', 'k')}</button></div>`).join('')}</div></div>` : ''}`;
+      ${l.length ? `<div class="go-gecmis"><p class="bolum-baslik">Geçmiş</p><ul>${[...l].reverse().map((x, i, d) => {
+        const f = d[i + 1] ? Math.round((x.deger - d[i + 1].deger) * 10) / 10 : null;
+        return `<li><span><b>${ondalik(x.deger)}<small> cm</small></b><span>${tarihYaz(x.t)}</span></span>${f ? `<em>${f > 0 ? '+' : '−'}${ondalik(Math.abs(f))} cm</em>` : ''}<button class="ikon-dugme" data-giysi-sil="${x.t}" aria-label="${tarihYaz(x.t)} ölçüsünü sil">${ikon('sil', 'k')}</button></li>`;
+      }).join('')}</ul></div>` : ''}`;
   };
   const { sayfa, kapat } = sayfaAc({ baslik: a.ad, sinif: 'as as-beden giysi-sayfa', icerik: `<div class="yigin" data-giysi-govde>${ciz()}</div>` });
   const govde = sayfa.querySelector('[data-giysi-govde]');
@@ -698,11 +704,22 @@ export function takvimBloklari(s = store.get(), { tur = null, marka = '' } = {})
   });
 }
 export function bedenTakvimiAc(secenek = {}) {
-  const bloklar = takvimBloklari(store.get(), secenek);
-  const { sayfa } = sayfaAc({ baslik: 'Beden takvimi', sinif: 'beden-takvim-sayfa as as-beden', icerik: `<div class="yigin">${takvimSayfaHtml(bloklar)}</div>` });
-  // Şeritler kapsayıcının gerçek genişliğinde (ortak eksen) yeniden çizilir
-  const ufuk = ortakUfuk(bloklar.map((b) => b.tk));
-  for (const b of bloklar) if (b.tk?.durum === 'tamam') grafikYerlestir(sayfa.querySelector(`[data-serit="${b.tur}"]`), (w) => seritHtml(b.tk, ufuk, w));
+  let birak = () => {};
+  const { sayfa } = sayfaAc({ baslik: 'Beden takvimi', sinif: 'beden-takvim-sayfa as as-beden', icerik: '<div class="yigin" data-takvim></div>', onKapat: () => birak() });
+  const kutu = sayfa.querySelector('[data-takvim]');
+  const ciz = () => {
+    const bloklar = takvimBloklari(store.get(), secenek);
+    kutu.innerHTML = takvimSayfaHtml(bloklar);
+    // Şeritler kapsayıcının gerçek genişliğinde (ortak eksen) yeniden çizilir
+    const ufuk = ortakUfuk(bloklar.map((b) => b.tk));
+    for (const b of bloklar) if (b.tk?.durum === 'tamam') grafikYerlestir(sayfa.querySelector(`[data-serit="${b.tur}"]`), (w) => seritHtml(b.tk, ufuk, w));
+  };
+  ciz();
+  birak = store.dinle(ciz); // "Şimdi ölç"ten dönünce yeni ölçü takvimde
+  sayfa.addEventListener('click', (e) => {
+    const o = e.target.closest('[data-olcu-al]');
+    if (o) import('./views/vucut.js').then((m) => m.bolgeAc(o.dataset.olcuAl));
+  });
 }
 
 // ---------- Beden yolculuğu: geçiş kontrolü ve geçmiş ----------

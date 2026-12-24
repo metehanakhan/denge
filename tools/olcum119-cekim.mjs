@@ -35,7 +35,7 @@ const SAHNELER = {
     document.querySelector('.m3-svg .m3-etiket[data-bolge="karin"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })); ${ms(900)}` },
   tansiyon: { rota: 'vucut?bolum=saglik', profil: ['tansiyon-yuksek'], hazirla: `document.querySelector('[data-saglik-ac="tansiyon"]')?.click(); ${ms(1000)}` },
   // Ölçülerim ve Ayrıntı açık (sayfanın tamamı)
-  liste: { rota: 'vucut', profil: ['demo'], tam: true, hazirla: `for (const d of document.querySelectorAll('[data-olculer], .vk-ayrinti')) d.open = true; ${ms(500)}` },
+  liste: { rota: 'vucut', profil: ['demo'], tam: true, hazirla: `for (const d of document.querySelectorAll('[data-olculer-diger]')) d.open = true; ${ms(500)}` },
 };
 const GENISLIK = sGenislik ? [Number(sGenislik)] : [412];
 const TEMA = ['gece', 'gun'].filter((x) => !sTema || x === sTema);

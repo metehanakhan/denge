@@ -78,11 +78,11 @@ test('kapsam: her bilgi kartı, her terim, "Nasıl?"ı olan her görev ve her ö
   for (const r of TUM_BOLGELER) {
     const k = l['olcu-' + r.id];
     assert.ok(k, 'bölge ' + r.id);
-    if (!r.giyim) assert.ok(k.kartlar.filter((c) => c.gorsel.includes(`yakin/e-${r.id}-`)).length >= 2, r.id + ': 3B manken yakın çekimleri');
+    assert.equal(k.kartlar.length, 5, r.id);
+    ['bul', 'sar', 'oku', 'hata'].forEach((a, i) => assert.ok(k.kartlar[i].gorsel.includes(`medya/rehber/e-${r.id}-${a}.webm`), `${r.id} ${a}: rehber klibi`));
   }
-  assert.ok(l['olcu-bel'].kartlar.some((c) => c.baslik === 'Göbeğini saklama, nefes ver'));
   for (const id of ['olcum-genel', 'kurulum-hesap', 'hosgeldin', 'neden-plato', 'neden-yagsiz', 'neden-sicrama']) assert.ok(l[id], id);
-  assert.ok(l['olcum-genel'].kartlar.every((c) => c.gorsel.includes('<img')), 'Doğru ölçü için: mankenin kendisi');
+  assert.ok(l['olcum-genel'].kartlar.every((c) => c.gorsel.includes('medya/rehber/')), 'Doğru ölçü için: rehberin klipleri');
 });
 
 test('eylemsiz bölge hikâyesi (ölçü kartının içinden açılır): son kartta düğme yok', () => {

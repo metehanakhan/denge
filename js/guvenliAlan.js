@@ -2,6 +2,8 @@
 // Android 15+ / Capacitor 8 kenardan kenara çizer: içerik saat, pil ve jest çizgisinin altına girmesin.
 // 1) CSS (css/app.css :root) env() ve SystemBars'ın enjekte ettiği --safe-area-inset-* değerlerinin en büyüğünü kullanır.
 // 2) APK'da ikisi de 0 kalırsa (eski WebView) güvenli bir yedek boşluk konur.
+//    Eski WebView'da Capacitor sayfayı zaten çubukların arasına alır (AyarAc.zemin `ust` döner): yedek boşluk konmaz, arkada
+//    kalan şerit uygulamanın zemin rengine boyanır (telefon açık temadayken beyaz şeritte açık renkli saat ve pil okunmuyordu).
 // 3) Durum çubuğu simgeleri temaya göre: koyu temada açık, açık temada koyu. Arka plan şeffaf; zemin rengi görünür.
 const yerel = () => !!window.Capacitor?.isNativePlatform?.();
 const android = () => window.Capacitor?.getPlatform?.() === 'android';
@@ -22,15 +24,22 @@ export function guvenliAlanKur() {
   const gorus = document.querySelector('meta[name="viewport"]');
   if (gorus && !/user-scalable/.test(gorus.content)) gorus.content += ', maximum-scale=1, user-scalable=no';
   // SystemBars değişkenleri sayfa yüklendikten kısa süre sonra gelebilir: biraz bekleyip ölç
-  setTimeout(() => {
+  setTimeout(async () => {
     const kok = document.documentElement.style;
+    if ((await cubukZemini()) > 0) return;
     if (olc('--ust-guvenli') < 1) kok.setProperty('--yedek-ust', YEDEK.ust + 'px');
     if (olc('--alt-guvenli') < 1) kok.setProperty('--yedek-alt', YEDEK.alt + 'px');
   }, 400);
 }
 
+export const ZEMIN = { koyu: '#0E1322', acik: '#EFF3F1' };
+// Çubukların arkasındaki şeridin rengi; döner: Capacitor'ın üstte bıraktığı boşluk (dp), yoksa 0
+export async function cubukZemini(tema = document.documentElement.dataset.tema) {
+  return (await window.Capacitor?.Plugins?.AyarAc?.zemin?.({ renk: ZEMIN[tema === 'acik' ? 'acik' : 'koyu'] })?.catch?.(() => null))?.ust || 0;
+}
 export function sistemCubuklari(tema) {
   if (!yerel()) return;
+  if (android()) cubukZemini(tema);
   const sb = window.Capacitor?.Plugins?.SystemBars;
   // SystemBars stili: 'DARK' = koyu zemin için açık simgeler; 'LIGHT' = açık zemin için koyu simgeler
   sb?.setStyle?.({ style: tema === 'acik' ? 'LIGHT' : 'DARK' })?.catch?.(() => {});
