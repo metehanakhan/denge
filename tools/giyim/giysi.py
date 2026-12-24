@@ -387,7 +387,7 @@ def _oturt(vs, ad, c, r):
             v.co += n * (float(np.dot(A(yer(v)), k)) - (v.co - c).dot(n)) * t
 
 
-def ayrinti_sil(b, gv, gogus=True):
+def ayrinti_sil(b, gv, gogus=True, gobek=True):
     """Giyinik gövdede göğüs ucu ve göbek çukuru kumaşa çıkmasın: ağın sık halkalı yeri bulunur, çevresindeki yüzeye
     oturan ikinci derece yüzeyle değiştirilir (kenarda sönümlü)."""
     H = b['H'] / 100
@@ -398,7 +398,7 @@ def ayrinti_sil(b, gv, gogus=True):
     kol = bm.verts.layers.float['kol']
     on = [v for v in bm.verts if v[kol] < .3 and v.normal.y < -.25]
     yerler = []
-    for ad, sec, r in ([('uc', lambda v: v.co.x > .035 * H and abs(v.co.z - gz) < .09 * H, .064), ('uc', lambda v: v.co.x < -.035 * H and abs(v.co.z - gz) < .09 * H, .064)] if gogus else []) + [('gobek', lambda v: abs(v.co.x) < .02 * H and abs(v.co.z - kz) < .09 * H, .034)]:
+    for ad, sec, r in ([('uc', lambda v: v.co.x > .035 * H and abs(v.co.z - gz) < .09 * H, .064), ('uc', lambda v: v.co.x < -.035 * H and abs(v.co.z - gz) < .09 * H, .064)] if gogus else []) + ([('gobek', lambda v: abs(v.co.x) < .02 * H and abs(v.co.z - kz) < .09 * H, .034)] if gobek else []):
         aday = [v for v in on if sec(v)]
         if len(aday) < 8:
             continue

@@ -55,22 +55,89 @@ def boyun_yeri(G, b, gv):
     return cukur, cene
 
 
+# genlik: sağa sola dönüş (derece); aci0: dönüşün ortası (eksi: modelin sol yanı öne gelir); cerceve: kadrajın eni (m); en: mezura eni;
+# dz: kadraj merkezi (ölçü yerine göre, m); hata: (dz, egim) ölçünün önü dz kadar kayar, egim > 0 arkası yukarı; hata_aci: hatada dönüşün ortası
+def kalca_yeri(G, gv, z0):
+    """Kalçanın arkada en çok çıkıntı yapan yüksekliği (iki yanın ortalaması)."""
+    import bpy
+    from mathutils import Vector as V
+    dg = bpy.context.evaluated_depsgraph_get()
+    t = G.BVHTree.FromObject(gv.evaluated_get(dg), dg)
+    e = []
+    for i in range(-40, 71):
+        z = z0 + i * .002
+        q = [t.ray_cast(V((x, .8, z)), V((0, -1, 0)))[0] for x in (-.075, .075)]
+        if all(q):
+            e.append((sum(p.y for p in q), z))
+    m = max(e)[0]
+    d = [z for y, z in e if y > m - .003]
+    return max(z0 - .02, min(z0 + .06, sum(d) / len(d)))
+
+
 BOLGE = {
-    # genlik: sağa sola dönüş (derece); cerceve: kare kadrajın eni (m); en: mezura eni; dz: kadraj merkezi (ölçü yerine göre)
-    'boyun': dict(genlik=32, cerceve=.30, en=.015, dz=-.008, yuk=3, kur=dict(bas=16), hata_z=-.030, hata_egim=-.004),
+    'boyun': dict(genlik=32, cerceve=.30, en=.015, dz=-.008, yuk=3, kur=dict(bas=16), hata=(-.030, -.004)),
+    'omuz': dict(genlik=26, cerceve=.62, en=.020, dz=-.03, yuk=6, zarf=1, hata=(0, -.042), hata_aci=-48),
+    'gogus': dict(genlik=28, cerceve=.56, en=.020, dz=.0, yuk=6, hata=(0, .042), hata_aci=-48, kadin=dict(pay=.0028, zarf=1)),
+    'kol': dict(genlik=26, aci0=-38, cerceve=.40, en=.016, dz=-.01, yuk=4, uzuv='kol', hata=(0, .020), r=.12, kur=dict(dirsek=26, elpay=8)),
+    'onkol': dict(genlik=26, aci0=-38, cerceve=.36, en=.015, dz=-.03, yuk=4, uzuv='kol', hata=(-.085, 0), r=.10, kur=dict(dirsek=26, elpay=8)),
+    'bilek': dict(genlik=30, aci0=-45, cerceve=.26, en=.012, dz=-.02, yuk=4, uzuv='kol', hata=(.045, 0), r=.07, kur=dict(dirsek=26, elpay=8)),
+    'bel': dict(genlik=28, cerceve=.54, en=.020, dz=.0, yuk=6, hata=(0, -.042), hata_aci=-62, hata_kur=dict(kol=30, geri=-52, onkol=0)),
+    'karin': dict(genlik=28, cerceve=.54, en=.020, dz=.02, yuk=6, hata=(0, -.042), hata_aci=-62, hata_kur=dict(kol=30, geri=-52, onkol=0)),
+    'kalca': dict(genlik=28, aci0=-62, cerceve=.58, en=.020, dz=.0, yuk=6, hata=(.085, 0), pay=.0028, zarf=1, kur=dict(kol=30, geri=-52, onkol=0)),
+    'uyluk': dict(genlik=26, aci0=-14, cerceve=.50, en=.018, dz=-.03, yuk=4, uzuv='bacak', hata=(-.15, 0), r=.16, kur=dict(elpay=15)),
+    'baldir': dict(genlik=30, aci0=-70, cerceve=.46, en=.017, dz=.01, yuk=4, uzuv='bacak', hata=(.10, 0), r=.13),
 }
 
 
 def yer(G, b, gv, ad):
-    """Ölçü yeri: {z, egim, isaret: [(x, z)…] (gövdenin önünde), eksen: (x, y)}; hepsi metre."""
+    """Ölçü yeri: {z, egim, isaret: [(açı, z)…], eksen: (x, y)}; metre ve derece (0 önden, + modelin sol yanı)."""
+    K = lambda k, i=0: [q / 100 for q in (b['kemik'][k][i][0], -b['kemik'][k][i][2], b['kemik'][k][i][1])]
+    ara = lambda p, q, t: [p[i] + (q[i] - p[i]) * t for i in range(3)]
+    B = b['bolge'].get(ad)
     if ad == 'boyun':
         c, u = boyun_yeri(G, b, gv)
         g = c + .66 * (u - c)  # gırtlak çıkıntısı
         k = b['cins'] == 'k'
-        y = -(b['kemik']['neck02'][0][2]) / 100
         eg = .010 if k else .021  # önde hafif aşağı: arkada omuz kasının üstünden geçer
-        return dict(z=c + (.45 if k else .47) * (u - c) + eg, egim=eg, isaret=[(0, g if not k else c + .45 * (u - c))], eksen=(0, y), girtlak=g)
-    raise KeyError(ad)
+        return dict(z=c + (.45 if k else .47) * (u - c) + eg, egim=eg, isaret=[(0, g if not k else c + .45 * (u - c))], eksen=(0, K('neck02')[1]), girtlak=g)
+    if ad in ('omuz', 'gogus', 'bel', 'karin', 'kalca'):
+        z, y = B['merkez'][1] / 100, -B['merkez'][2] / 100
+        if ad == 'kalca':
+            z = kalca_yeri(G, gv, z)
+        i = {'omuz': [(90, z), (-90, z)], 'gogus': [] if b['cins'] == 'k' else [(33, z), (-33, z)], 'bel': [(48, z + .045), (48, z - .045)], 'karin': [(0, z)], 'kalca': [(150, z)]}[ad]
+        return dict(z=z, egim=0, isaret=i, eksen=(0, y))
+    omz, dir_, blk, el = K('upperarm01.L'), K('lowerarm01.L'), K('wrist.L'), K('wrist.L', 1)
+    if ad == 'kol':
+        p = ara(omz, dir_, .5)
+    elif ad == 'onkol':
+        d = math.dist(dir_, blk)
+        p = ara(dir_, blk, .05 / d)
+    elif ad == 'bilek':
+        d = math.dist(blk, el)
+        p = ara(blk, el, -.006 / d)  # eklem avucun kökünde: çıkıntının hemen el tarafı onun 6 mm üstü
+    else:
+        z = b['kasik'] / 100 - .025 if ad == 'uyluk' else B['merkez'][1] / 100
+        a, c = (K('upperleg01.L'), K('lowerleg01.L')) if ad == 'uyluk' else (K('lowerleg01.L'), K('foot.L'))
+        p = ara(a, c, (a[2] - z) / (a[2] - c[2]))
+    i = {'kol': [(35, p[2])], 'onkol': [(35, p[2])], 'bilek': [(60, p[2] + .012)], 'uyluk': [(20, p[2])], 'baldir': [(110, p[2])]}[ad]
+    return dict(z=p[2], egim=0, isaret=i, eksen=(p[0], p[1]))
+
+
+def uzuv_ag(gv, ad):
+    """Yalnız sol kolun ya da sol bacağın ağı: ışınlar gövdeye çarpmasın. Çizilmez."""
+    import bmesh
+    import bpy
+    bm = bmesh.new()
+    bm.from_mesh(gv.data)
+    w = bm.verts.layers.float[ad]
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.x < .004 or v[w] < (.35 if ad == 'kol' else .02)], context='VERTS')
+    me = bpy.data.meshes.new('uzuv')
+    bm.to_mesh(me)
+    bm.free()
+    o = bpy.data.objects.new('uzuv', me)
+    bpy.context.scene.collection.objects.link(o)
+    o.hide_render = True
+    return o
 
 
 def girtlak(gv, x, yaricap=.011, boy=.0055):
@@ -146,7 +213,7 @@ def oznitelik(o, ad, f):
     (o.data.attributes.get(ad) or o.data.attributes.new(ad, 'FLOAT', 'POINT')).data.foreach_set('value', d)
 
 
-def parilti(G, gv, x, en, m, eks):
+def parilti(G, gv, x, en, m, eks, r, zarf=None):
     """Ölçü yerini saran ışıltılı kuşak: ortası dolu, altı ve üstü eriyen üç sıralı bant."""
     import bpy
     from mathutils import Vector as V
@@ -154,16 +221,21 @@ def parilti(G, gv, x, en, m, eks):
     S = (-1, -.55, -.2, .2, .55, 1)
     halka = []
     dg = bpy.context.evaluated_depsgraph_get()
-    t = G.BVHTree.FromObject(gv.evaluated_get(dg), dg)
+    t = G.BVHTree.FromObject((gv[0] if zarf is not None else gv).evaluated_get(dg), dg)
     n = 144
     for i in range(n):
         a = 2 * math.pi * i / n
         d = V((math.sin(a), -math.cos(a), 0))
         for s in S:
             z = x['z'] - x['egim'] * math.cos(a) + s * en / 2
-            q, _n, _i, _u = t.ray_cast(V((eks[0], eks[1], z)) + d * .5, -d)
+            q, _n, _i, _u = t.ray_cast(V((eks[0], eks[1], z)) + d * r, -d)
             KO.append(tuple((q if q is not None else V((eks[0], eks[1], z))) + d * .0016))
         halka.append(a)
+    if zarf is not None:  # kol ile gövde arasındaki boşluğu ya da giysiyi mezura gibi atlar
+        _o, KP, KN = G.mezura_halka(gv, x['z'], en, m, egim=x['egim'], pay=zarf, eks=eks, n=n, yari=r)
+        import bpy as _b
+        _b.data.objects.remove(_o, do_unlink=True)
+        KO = [tuple(KP[i] + V((0, 0, en / 2 + s * en / 2))) for i in range(n) for s in S]
     k = len(S)
     for i in range(n):
         j = (i + 1) % n
@@ -177,14 +249,18 @@ def parilti(G, gv, x, en, m, eks):
     return o
 
 
-def isaret(G, gv, p, m_ic, m_dis, r=.0052):
+def isaret(G, gv, p, eks, uzak, m_ic, m_dis, r=.0052):
     """Nirengi noktası: yüzeye yapışık parlak düğme ve çevresinde eriyen hale."""
     import bpy
     import numpy as np
     from mathutils import Vector as V
     dg = bpy.context.evaluated_depsgraph_get()
     t = G.BVHTree.FromObject(gv.evaluated_get(dg), dg)
-    q, nr, _i, _u = t.ray_cast(V((p[0], -.8, p[1])), V((0, 1, 0)))
+    a = math.radians(p[0])
+    d = V((math.sin(a), -math.cos(a), 0))
+    q, nr, _i, _u = t.ray_cast(V((eks[0], eks[1], p[1])) + d * uzak, -d)
+    if q is None:
+        q, nr, _i, _u = t.find_nearest(V((eks[0], eks[1], p[1])) + d * .12)
     bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=40, ring_count=20)
     o = bpy.context.active_object
     o.scale = (r, r, r * .45)
@@ -226,13 +302,15 @@ def yap(ad, ornek=16, boy=720, secili=None, cikti=CIKTI):
     G.sahne(ornek, boy, boy)
     s = bpy.context.scene
     s.render.use_persistent_data = True
-    s.cycles.max_bounces = 3
+    s.cycles.max_bounces = 2
+    s.cycles.adaptive_threshold = .05
+    s.cycles.denoising_prefilter = 'FAST'
     s.cycles.transparent_max_bounces = 16
     cins, bolge, adim = ad.split('-')
-    A = BOLGE[bolge]
-    b = M.kur(cins, 5, **A.get('kur', {}))
+    A = dict(BOLGE[bolge], **(BOLGE[bolge].get('kadin', {}) if cins == 'k' else {}))
+    b = M.kur(cins, 5, **(A.get('hata_kur') if adim == 'hata' and 'hata_kur' in A else A.get('kur', {})))
     gv = G.govde_nesne(b, G.ten(b))
-    G.ayrinti_sil(b, gv, gogus=cins == 'k')
+    G.ayrinti_sil(b, gv, gogus=cins == 'k', gobek=bolge != 'karin')  # karında göbek deliği görünür kalır
     if cins == 'k':
         G.gogus_yumusat(b, gv)
     x = yer(G, b, gv, bolge)
@@ -240,29 +318,51 @@ def yap(ad, ornek=16, boy=720, secili=None, cikti=CIKTI):
         girtlak(gv, x)
     G.sac(b, gv)
     H, kz = b['H'] / 100, b['kasik'] / 100
-    U.sort(G, b, gv, H, kz, cins)
+    if bolge == 'uyluk':  # kısa iç çamaşırı: mezura tende
+        U._leke(G, 'sort', b, gv, H, kz + .004, b['bolge']['karin']['merkez'][1] / 100 - .055 * H, 0)
+        U.ustluk(G, b, gv, H, cins)
+    elif bolge == 'kalca':  # yüksek belli şort: kalçanın en çıkıntılı yeri kumaşın ortasında kalır
+        U._leke(G, 'sort', b, gv, H, kz - .055 * H, b['bolge']['karin']['merkez'][1] / 100 - .024 * H, 0)
+        U.ustluk(G, b, gv, H, cins)
+    else:
+        U.sort(G, b, gv, H, kz, cins)
+    if A['cerceve'] > .3 and bolge in ('uyluk', 'baldir'):
+        G.ayakkabi(b, gv, 'spor')
     kz0 = x['z']  # kadraj her adımda aynı yerde
     if adim == 'hata':
-        x = dict(x, z=x['z'] + A.get('hata_z', 0), egim=A.get('hata_egim', -.022))
+        dz, eg = A['hata']
+        x = dict(x, z=x['z'] - x['egim'] + dz + eg, egim=eg)
     en, eks = A['en'], x['eksen']
+    uzak = A.get('r', .5)
+    if 'uzuv' in A:
+        hedef = uzuv_ag(gv, A['uzuv'])
+    elif bolge in ('gogus', 'bel', 'karin', 'kalca'):
+        G.carpan(gv)
+        hedef = bpy.data.objects['kolsuz']
+    else:
+        hedef = gv
+    hedefler = [hedef] + [o for o in s.collection.objects if bolge in ('gogus', 'kalca') and o.name in ('ustluk', 'sort')]  # mezura giysinin üstünden geçer
     guc = []
     acik = None
     if adim in ('bul', 'sar'):
         m, v = isilti(G, 'kusak', '#FFB52E', 3.4)
-        parilti(G, gv, x, en * 2.6, m, eks)
+        parilti(G, hedefler if 'zarf' in A else hedef, x, en * 2.6, m, eks, uzak, A.get('pay', .0022) if 'zarf' in A else None)
         guc.append((v, 1.0 if adim == 'bul' else .7))
     if adim == 'bul':
         m, v = isilti(G, 'hale', '#FFE08A', 3.0)
         guc.append((v, 1.0))
         for p in x['isaret']:
-            isaret(G, gv, p, G.duz('nokta', '#FFFFFF', .3, 0, 1.6), m, A.get('nokta', .0052))
+            isaret(G, hedef, p, eks, uzak, G.duz('nokta', '#FFFFFF', .3, 0, 1.6), m, .0052 * (A['cerceve'] / .30) ** .7)
     if adim != 'bul':
         renk = KIRMIZI if adim == 'hata' else SARI
         mz, mc = G.duz('mezura', renk, .42), G.duz('cizgi', '#3A2A10' if adim != 'hata' else '#5A0E08', .7)
-        o, KP, KN = G.mezura_halka([gv], x['z'], en, mz, egim=x['egim'], pay=.0022, eks=eks, yari=.5)
+        o, KP, KN = G.mezura_halka(hedefler, x['z'], en, mz, egim=x['egim'], pay=A.get('pay', .0022), eks=eks, yari=uzak)
+        bas = math.radians(-A.get('aci0', 0))  # 0 ucu kameraya bakan yüzde durur
+        i0 = round(bas / (2 * math.pi) * len(KP)) % len(KP)
+        KP, KN = KP[i0:] + KP[:i0], KN[i0:] + KN[:i0]
         c = G.cizgiler(KP, KN, en, mc)
         for q in (o, c):
-            oznitelik(q, 'uz', lambda p: (math.atan2(p.x - eks[0], -(p.y - eks[1])) / (2 * math.pi)) % 1.0 * .998 + .001)
+            oznitelik(q, 'uz', lambda p: ((math.atan2(p.x - eks[0], -(p.y - eks[1])) - bas) / (2 * math.pi)) % 1.0 * .998 + .001)
         # Metal 0 ucu önde: şerit oradan başlar, tam turda yanına döner
         w = .009
         t0 = (KP[1] - KP[0]).normalized()
@@ -297,13 +397,14 @@ def yap(ad, ornek=16, boy=720, secili=None, cikti=CIKTI):
         if o.type not in ('LIGHT', 'CAMERA') and o != tabla and o.parent is None:
             o.parent = tabla
             o.matrix_parent_inverse = tabla.matrix_world.inverted()
-    yakin = .62 if adim == 'oku' else 1
+    yakin = (.62 if bolge == 'boyun' or 'uzuv' in A else .78) if adim == 'oku' else 1
     G.kamera((eks[0], eks[1], kz0 + A['dz'] * yakin), A['cerceve'] * yakin, A.get('aci', 0), A['yuk'])
+    orta = A.get('hata_aci', A.get('aci0', 0)) if adim == 'hata' else A.get('aci0', 0)
     genlik = A['genlik'] * (.55 if adim == 'oku' else 1)
     os.makedirs(os.path.join(cikti, ad), exist_ok=True)
     for i in kareler(adim) if secili is None else secili:
         u = evre(adim, i)
-        tabla.rotation_euler = (0, 0, math.radians(genlik * math.sin(2 * math.pi * u)))
+        tabla.rotation_euler = (0, 0, math.radians(orta + genlik * math.sin(2 * math.pi * u)))
         nabiz = .62 + .38 * math.cos(4 * math.pi * u)
         for v, g in guc:
             v.outputs[0].default_value = nabiz * g
