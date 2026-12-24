@@ -22,7 +22,7 @@ import { anahtar } from './store.js';
 import { benCevabi, devamCumlesi, konuBul } from './mebraBen.js';
 import { markaCevabi } from './mebraMarka.js';
 import { hediyeCevabi } from './mebraHediye.js';
-import { uygulamaYukle, uygulamaCevabi, uygKesin, uygAcik, uygGuclu, uygSil } from './mebraUygulama.js';
+import { uygulamaYukle, uygulamaCevabi, uygKesin, uygNet, uygAcik, uygGuclu, uygSil } from './mebraUygulama.js';
 
 let V = { yer: {}, yeni: {}, ek: {} };
 export function bilgiKur(v) { V = typeof v === 'string' ? JSON.parse(v) : v; sohbetKur(V.sohbet); }
@@ -494,7 +494,7 @@ export function karar(metin, s, b, sec) {
       if (dv) { if (dv.t === 'sil') { const u = uygSil(b.kn.a); if (u) return { sonuc: { ...u, kn: b.kn } }; } else if (['yaz', 'nerede'].includes(dv.t)) { const u = uygulamaCevabi(dv.m, sadelestirZ(dv.m), s, { b: {}, ust: null }); if (u) return { sonuc: { ...u, kn: b.kn } }; } else return { devret: dv.m, tam: true }; }
     }
     // Uygulamanın kendisi hakkında soru (js/mebraUygulama.js): nerede, ne işe yarar, nasıl yapılır, neden görünmüyor
-    const kesinUyg = kusku > KUSKU && guvenliMi && uygKesin(metin); // "görevler gitti": yalnız modelin kuşkusu varsa ve cümle açıkça bir ekranı soruyorsa
+    const kesinUyg = kusku > KUSKU && guvenliMi && (uygKesin(metin) || (kusku < 0.35 && uygNet(metin, n))); // "görevler gitti": yalnız modelin kuşkusu varsa ve cümle açıkça bir ekranı soruyorsa
     uygSor = guvenliMi && !ic && !b.kart && !b.komutBek && (kusku <= KUSKU || kesinUyg) && !baskasi(n);
     if (uygSor) { const u = uygulamaCevabi(metin, n, s, { b, ust: tm[0], eski: () => { try { return sec.eskiAnla().niyet; } catch { return 'bilinmeyen'; } } }); if (u) return { sonuc: u }; }
     // Saatten gelen uyku, nabız ve egzersiz (js/mebraSaat.js): yalnız kayıt varsa ve güvenlik işareti yokken

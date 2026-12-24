@@ -21,6 +21,11 @@ const TUR = [
 ];
 // Güvenlik modelinin kuşkusunu bastıracak kadar açık uygulama sorusu (açık tehlike sözü olan cümleye uygulanmaz, js/mebraDiyalog.js)
 // Bir ekranın kendisi sorulduğu çok açık ("yazışmamda bir kelime aradım bulunamadı"): modelin tek başına güvenlik kuşkusu bunu acil saymaz
+// Derdini anlatıp uygulamada nasıl yapacağını soran: "bunu nereye yazayım", "grafiğini nasıl görürüm", "eklemek istiyorum, nasıl yaparım"
+const NASIL_BEN = /(^| )(nasil|nasi|nereden|nerden|nerede|nerde|nereye)( [a-z]+)? (gor(ur|ebilir|ecegim)|bak(arim|abilir|ayim)|ayarla|bul(urum|abilir|ayim)|gir(erim|ebilir|eyim)|yaz(arim|abilir|ayim|dir)|kaydeder|kaydede|isle(rim|yeyim|yebilir)|gecir(irim|eyim|ebilir)|degistir|duzelt|sil(erim|ebilir|eyim)|ac(arim|abilir|ayim)|kapat|durdur|baslat|takip ed|tutar|ogren(irim|ebilir)|bildir|yolla|paylas|ekle|doldur|sec(erim|ebilir|eyim)|aktar|bagla|konustur|haber ver|listele|kaldir|geri al|yok ed)[a-z]*( |$)|(istiyorum|istiyom|istesem|lazim)( [a-z]+)? (nasil|nereden) (yap|ed)[a-z]*$/;
+export const nasilBen = (n) => NASIL_BEN.test(n);
+// Güvenlik sözü geçmeyen bir ekran sorusunda modelin zayıf kuşkusu yetmez ("o dosyadan her şeyi geri getirmek istiyorum, nasıl yaparım")
+export const uygNet = (metin, n) => { if (!U || !MU) return false; const { uyg, l } = uygAra(metin); const p = l[0]?.p || 0; return (uyg > 0.98 && p >= 0.4) || (nasilBen(n) && uyg > 0.3 && p > 0.7); };
 export const uygAcik = (metin) => { if (!U || !MU) return false; const { uyg, l } = uygAra(metin); return uyg > 0.98 && (l[0]?.m || 0) >= 0.6 && l[0].p >= 0.8; };
 export const uygKesin = (metin) => { if (!U || !MU) return false; const { uyg, l } = uygAra(metin); return (uyg > 0.93 && (l[0]?.s || 0) > 0.5) || (uyg > 0.98 && (l[0]?.m || 0) >= 0.6 && l[0].p >= 0.8); };
 export const uygTur = (n0) => { const n = n0.replace(/(^| )(saatim|saati|mezuram|metrem|tartim|health sync|telefonda saat|kayit) yok( |$)/, ' '); for (const [t, re] of TUR) if (re.test(n)) return t; return null; };
@@ -162,6 +167,7 @@ function devamAra(metin, son, oz) {
   return kendi && (kendi.p > 0.45 || !a) ? { konu: kendi.konu, ay: kendi.ay } : { konu: a.konu.id === son || a.p > 0.9 ? a.konu : k0, ay: a.konu.id === son || a.p > 0.9 ? (a.ek > 0.1 ? a.ay : -1) : -1 };
 }
 // Karar. X: { b: sohbet bağlamı, ust: ana modelin ilk tahmini, zayif: başka hiçbir katman anlamadı }
+const uygSecim = (soz, l, tur) => C(soz, { niyet: 'uygulamaSec', ciplar: [...new Set(l.map((x) => x.konu))].slice(0, 3).map((k) => uygCip(k, tur || 'nedir')) });
 export function uygulamaCevabi(metin, n, s, X = {}) {
   if (!U || !MU) return null;
   const c = cipten(metin); if (c) return c;
@@ -180,7 +186,8 @@ export function uygulamaCevabi(metin, n, s, X = {}) {
   const ustP = X.ust?.p || 0; const ustE = X.ust?.e || '';
   const buyruk = !X.zayif && !tur && /(^| )(ac|sil|kapat|esitle|tamamla|yap|al|gec|yaz|ekle|kaydet|goster|durdur|baslat|temizle|sifirla|kaldir|anlat|degistir|ayarla)$/.test(n); if (buyruk) return null; // komut: önce onu yapan katman
   const soru = !!tur || /(^| )(mi|mu|kac|neler|hangi)( |$)/.test(n);
-  if (!X.zayif && !soru && X.eski && KENDI.has(X.eski())) return null; // "haftanın özeti": soru değil, kendi verisini istiyor
+  const nb = !X.zayif && nasilBen(n); const acik = uyg > 0.9 && a.p > 0.7 && kel >= 4;
+  if (!X.zayif && !soru && !acik && !nb && X.eski && KENDI.has(X.eski())) return null; // "haftanın özeti": soru değil, kendi verisini istiyor
   let esik = X.zayif ? 0.12 : ustP < 0.5 ? 0.4 : 0.5;
   if (!X.zayif) {
     if (/(^| )(nerede|nerde|nereden|nerden|nereye|ekran|ekrani|ekraninda|buton[a-z]*|dugme[a-z]*|sekme[a-z]*|kart[a-z]*|ayarlar[a-z]*|uygulama[a-z]*|gorunmuyo[a-z]*|cikmiyo[a-z]*|acilmiyo[a-z]*|gelmiyo[a-z]*)( |$)/.test(n) && a.s > 0.5) esik = 0.25;
@@ -189,13 +196,16 @@ export function uygulamaCevabi(metin, n, s, X = {}) {
     if (/^s-/.test(ustE) && ustP > 0.6) esik = 0.75;
     if (/^bilgi:/.test(ustE) && ustP > 0.8) esik = Math.max(esik, 0.6);
   }
-  if (uyg < esik || a.p < (X.zayif ? 0.42 : 0.5)) return null;
+  if (nb) esik = Math.min(esik, a.p >= 0.5 ? 0.1 : 0.25);
+  if (uyg < esik) return null;
+  // Konu uygulama ama hangi ekran olduğu belirsiz: uydurmaz, en yakın üç ekranı sorar
+  if (a.p < (X.zayif ? 0.42 : 0.5)) return kel >= 4 && a.p >= 0.24 && (uyg > 0.9 || (nb && a.p >= 0.3)) ? uygSecim('Tam emin olamadım, hangisini soruyorsun?', l, tur) : null;
   const kaniti = (x) => x.m >= 0.25 || x.s >= 0.62;
   let ay = a.ay; const kd = l.filter((x) => x.konu === a.konu && x.ay >= 0)[0];
   if (ay < 0 && kd && ((kaniti(kd) && kd.m > a.m + 0.1 && kd.s >= a.s * 0.8) || (kd.ek > 0.15 && kd.p > a.p - 0.15))) ay = kd.ay;
   if (ay >= 0 && !kaniti(a) && a.ay === ay) { const g = l.find((x) => x.konu === a.konu && x.ay < 0); if (g && g.p > a.p - 0.08) ay = -1; }
   const r = l.find((x) => x.konu !== a.konu);
-  if (r && a.p < 0.56 && a.p - r.p < 0.06 && kel <= 5) return C('Hangisini soruyorsun?', { niyet: 'uygulamaSec', ciplar: [...new Set(l.map((x) => x.konu))].slice(0, 3).map((k) => uygCip(k, tur || 'nedir')) });
+  if (r && a.p < 0.56 && a.p - r.p < 0.06 && kel <= 5) return uygSecim('Hangisini soruyorsun?', l, tur);
   if (X.zayif && /(^| )(ac|acar misin|goster|gotur)$/.test(n) && a.konu.ac) { const d = dugme(a.konu); return C(`${kisaAd(a.konu)} açılıyor.`, { niyet: 'komut', uyg: a.konu.id, eylemler: [{ ...d[0], oto: true }], ciplar: [uygCip(a.konu, 'nedir'), uygCip(a.konu, 'nasil')] }); }
   return uygCevap(a.konu, tur || 'nedir', ay, ay < 0 && kd && (kd.ek > 0.05 || kd.m >= 0.12) ? kd.ay : -1);
 }
