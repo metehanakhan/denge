@@ -4756,7 +4756,7 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .bk-vizor:not(.canli) .bk-isik { opacity: .55; }
 .bk-vizor-ic { position: relative; z-index: 1; display: grid; justify-items: center; gap: 10px; max-width: 74%; text-align: center; }
 .bk-vizor-ic .arac-simge { color: #F3F5FA; opacity: .9; }
-.bk-vizor-ic p { font-size: .8125rem; line-height: 1.4; color: rgb(233 236 244 / .78); }
+.bk-vizor-ic b { font-size: 1.125rem; font-weight: 680; color: #F3F5FA; } .bk-vizor-ic p { font-size: .875rem; line-height: 1.4; color: rgb(233 236 244 / .82); } .bk-vizor-ic .dugme { background: #F3F5FA; color: #141A2C; } .bk-vizor-ic .metin-dugme { min-height: 44px; margin-top: -4px; color: #FFB39E; }
 .bk-ipucu { font-size: .875rem; line-height: 1.4; color: var(--metin-2); text-align: center; }
 .bk-elle { display: grid; gap: var(--b-2); }
 .bk-giris { display: flex; gap: var(--b-2); }
@@ -5860,6 +5860,8 @@ img.resim-yok:is([src*='img/yemek/'], [src*='img/tarif/'], [src*='img/urun/'], [
   --sahne-yazi: #14201B; --sahne-soluk: rgb(20 32 27 / .74); --sahne-iz: rgb(255 255 255 / .55); --sahne-dolu: #D8401F; --sahne-top: #FFFFFF; --sahne-kesik: #FFC9AE;
 }
 #icerik { overflow-x: clip; }
+/* Geniş bilgisayar ekranı: içerik ortada durur; başlık onunla aynı hizada, kahraman ışığı da kolon kenarında kesilmez */
+@media (min-width: 1440px) { #icerik { overflow-x: visible; } .uygulama .ust-bar { padding-inline: max(var(--bosluk), calc((100% - 1180px) / 2 + var(--bosluk))); } }
 .gok { position: relative; color: var(--sahne-yazi); }
 .gok::before { content: ''; position: absolute; z-index: -1; left: calc(var(--bosluk) * -1); right: calc(var(--bosluk) * -1); top: -320px; bottom: 0; background: var(--gok-inis) bottom / 100% 560px no-repeat, var(--gok-ust, #1B1638); border-radius: 0 0 50% 50% / 0 0 44px 44px; pointer-events: none; }
 /* Adım ve su: kutunun kendisi veri. Adım haftanın yükselen sütunları, su kutunun içinde yükselen seviye */

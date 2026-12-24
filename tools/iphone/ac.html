@@ -1,5 +1,5 @@
 <!doctype html><html lang="tr" data-tema="koyu"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Deneme</title><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<!-- Yalnız deneme: tek bir pencereyi açar (?x=takvim | saglik | ics). Yerel adres dışında çalışmaz. -->
+<!-- Yalnız deneme: tek bir pencereyi açar (?x=takvim | simge | saglik | ics). Yerel adres dışında çalışmaz. -->
 <base href="/"><link rel="stylesheet" href="css/app.css"><body><script>
   // Ekran boyu denemesi (?x=olcu&d=1..5): ana ekrandaki uygulamada altta kalan boşluğun nedeni aranır
   var q = new URLSearchParams(location.search), d = +q.get('d');
@@ -16,6 +16,15 @@
 if (['localhost', '127.0.0.1'].includes(location.hostname)) {
   const x = new URLSearchParams(location.search).get('x');
   if (x === 'takvim') (await import('/js/takvimHatirlat.js')).takvimHatirlatAc();
+  if (x === 'simge') { // örnek kayıtla Hatırlatmalar: simgede sayı ve izin penceresi (testSimge)
+    if (!localStorage.getItem('deneme.tohum')) {
+      const { profilKodu } = await import('../profiller.mjs');
+      await new Function(`return (async () => { ${profilKodu('demo', 'koyu')} })()`)();
+      localStorage.setItem('deneme.tohum', '1');
+    }
+    (await import('/js/webBildirim.js')).webBildirimBaslat();
+    (await import('/js/takvimHatirlat.js')).takvimHatirlatAc();
+  }
   if (x === 'saglik') { const m = await import('/js/iphoneSaglik.js'); m.appleSaglikAc({ metin: m.ornekMetin() }); }
   if (x === 'boy') { // alttaki boş şerit: aynı kurulumda sırayla dört çözüm ölçülür
     const olc = (v) => { const d = document.createElement('div'); d.style.cssText = `position:fixed;top:0;visibility:hidden;height:${v}`; document.body.append(d); const h = d.getBoundingClientRect().height; d.remove(); return h; };

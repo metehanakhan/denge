@@ -69,7 +69,7 @@ export function tanisSorusu(a = anahtar(), s = store.get(), { bildirim = bildiri
   if (a !== anahtar()) return null;
   // Sıra 0: hamilelik / emzirmede (kayıt modu) "Neden kilo vermek istiyorsun?" ve "Daha önce kalori saydın mı?" sorulmaz
   // (kilo verme dili; "Evet" cevabı kayıt programını kapatırdı)
-  const q = TANIS_SORULARI.find((x) => !(x.id in p.tanis) && (!x.yalnizBildirim || bildirim) && !(kayitModu(p) && KAYIT_DISI_TANIS.has(x.id)));
+  const q = TANIS_SORULARI.find((x) => !(x.id in p.tanis) && (!x.yalnizBildirim || (bildirim && !s.izin?.bildirim)) && !(kayitModu(p) && KAYIT_DISI_TANIS.has(x.id)));
   return q ? { id: q.id, metin: q.metin, tamam: false } : null;
 }
 export const tanisCevaplandi = (id, s = store.get()) => !!s.profil?.tanis && id in s.profil.tanis;

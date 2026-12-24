@@ -65,6 +65,13 @@ export const SURUM_NOTLARI = {
     { simge: 'konum', baslik: 'Kendi Türkiye turun', metin: 'Başlangıcını ve yolunu seç.' },
     { kure: true, baslik: 'Mebran uygulamayı biliyor', metin: 'Sor, yerini göstersin.' },
   ],
+  '1.20.5': [
+    { simge: 'olcu', baslik: 'Yeni ölçü rehberi', metin: 'Modelde izle, kaydırarak geç.' },
+    { simge: 'grafik', baslik: 'Ölçülerin modelde', metin: 'Dönen modelde değişimini gör.' },
+    { simge: 'hiz', baslik: 'Hızını seç', metin: 'Kalorini ve varış ayını gör.' },
+    { simge: 'konum', baslik: 'Dağlar ve göller', metin: 'Türkiye haritasında yerli yerinde.' },
+    { kure: true, baslik: 'Mebran’la sohbet', metin: 'Günlük konuşmayı da öğrendi.' },
+  ],
 };
 // Ekrana çizilecek maddeler: bekleyen iş yazılmaz, ilk NOT_EN_COK
 export const gorunenMaddeler = (maddeler = []) => maddeler.filter((m) => !m.bekliyor).slice(0, NOT_EN_COK);

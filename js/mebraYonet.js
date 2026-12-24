@@ -213,7 +213,7 @@ const EKRAN = {
   haftaOzeti: { ad: 'Haftanın özeti', ac: async () => (await import('./program.js')).haftaOzetiAc(anahtar(), { isaretle: false }) },
   ortak: { ad: 'Hesap verme ortağı', ac: alt('ortak') },
   yedek: { ad: 'Yedek al', ac: async () => (await import('./sayfalar.js')).yedekAl() }, geri: { ad: 'Yedekten geri yükle', ac: alt('geri') },
-  kalici: { ad: 'Kalıcı depolama', ac: alt('kalici') }, sil: { ad: 'Tüm verileri sil', ac: alt('sil') },
+  kalici: { ad: 'İzinler', ac: async () => (await import('./izinEkran.js')).izinlerAc() }, sil: { ad: 'Tüm verileri sil', ac: alt('sil') },
   hc: { ad: 'Health Connect', ac: alt('hc') }, yardim: { ad: 'Yardım', ac: alt('yardim') }, hakkinda: { ad: 'Hakkında ve gizlilik', ac: alt('hakkinda') },
   sorun: { ad: 'Sorun bildir', ac: alt('sorun') }, guncelle: { ad: 'Güncellemeleri denetle', ac: async () => (await alt('guncelle')()) || alt('hakkinda')() },
   yukle: { ad: 'Ana ekrana ekle', ac: alt('yukle') }, ayarlar: { ad: 'Ayarlar', ac: () => git('daha') },
@@ -288,7 +288,7 @@ function yonetAra(ham, s, X = {}) {
   // --- Geri alınamaz işler: uygulamanın kendi onayı
   if (/((butun|tum|her) ?(veri|kayit|sey)[a-z]*|uygulamayi) .*(sil|sifirla|temizle)/.test(n) && !/(bugun|dun|ogun|su |sohbet|bu gece|iz kal)/.test(n)) return ac('sil', 'Bütün kayıtların silinir ve geri gelmez. Ayarlardaki silme penceresini açıyorum; orada önce yedek alabilir, sonra onaylarsın.', {});
   if (/(yedek(ten|teki|imi)?|eski telefon)[a-z ]*(geri yukle|yukle|iceri al|geri al|iceri aktar)/.test(n)) return ac('geri', 'Yedekten geri yüklemede dosyayı sen seçersin; mevcut kayıtlar yedektekiyle değişir. Dosya penceresi açılmazsa “Yedekten geri yükle” satırına dokun.');
-  if (/kalici depola|(verilerim|kayitlarim) silinmesin/.test(n)) return ac('kalici', 'Kalıcı depolama iznini istiyorum; telefon ya da tarayıcı sorarsa izin ver.');
+  if (/kalici depola|(verilerim|kayitlarim) silinmesin/.test(n)) return ac('kalici', 'İzinler ekranını açıyorum; Kalıcı depolama satırında Aç’a dokun.');
   // --- Sohbet
   if (/(sohbet|konusma)(te|de|mizde|larda|ler)?[a-z]* (ara|bul)( |$)|sohbette .*(ara|bul)( |$)/.test(n)) return ac('sohbetAra', 'Sohbette arama açık; aradığın kelimeyi yaz.');
   if (/(sohbet|konusma)[a-z]* (gecmisi[a-z]* )?(sil|temizle)/.test(n)) return ac('temizle', 'Sohbeti silmeden önce bir kez daha soracağım.');
@@ -307,7 +307,7 @@ function yonetAra(ham, s, X = {}) {
   if (/(ana ekran(a|ima)? (ekle|kur|koy)|telefon(a|uma) (kur|yukle)|uygulamayi (yukle|kur)( |$))/.test(n)) return ac('yukle', 'Ana ekrana ekleme adımlarını açıyorum.');
   if (/(guncelleme|yeni surum)/.test(n) && !/(ne geldi|neler)/.test(n)) return ac('guncelle', 'Güncellemeyi denetliyorum. İndirme yalnız telefon uygulamasında çıkar.');
   if (/((sorun|hata|sikayet)[a-z]* (bildir|yaz|gonder|var)|gelistirici)/.test(n) && /(uygulama|gelistirici|bildir)/.test(n)) return ac('sorun', 'Sorun bildirme taslağını açıyorum; göndermeden önce sen bakarsın.');
-  if (/bildirim[a-z]* (izin|izni|gelmi)|izin ver.*bildirim/.test(n)) return ac('hatirlatma', 'Hatırlatmalar sayfasını açıyorum; “Kaydet” düğmesine dokununca telefon bildirim iznini sorar.');
+  if (/bildirim[a-z]* (izin|izni|gelmi)|izin ver.*bildirim/.test(n)) return ac('hatirlatma', 'Hatırlatmalar sayfasını açıyorum; bildirim kapalıysa üstteki “Aç” ile açılır.');
   if (/(uygulama )?simge[a-z]*/.test(n) && (yap || acK || /sec/.test(n))) return ac('gorunum', 'Uygulama simgesini Görünüm sayfasından seçersin; açıyorum.');
 
   // --- Kayıt ve rapor ekranları

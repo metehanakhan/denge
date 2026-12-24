@@ -444,26 +444,36 @@ function degistirAc(anaKapat) {
 
 // ---------- Hatırlatmalar ----------
 async function hatirlatmaAc() {
-  const { bildirimDestegi } = await import('../bildirim.js');
-  const destek = bildirimDestegi();
+  const [{ bildirimDestegi, webBildirimVar, bildirimAcildi }, I] = await Promise.all([import('../bildirim.js'), import('../izin.js')]);
+  await I.stil();
+  const apk = bildirimDestegi(), destek = apk || webBildirimVar();
+  let izin = destek ? await I.izinDurumu('bildirim') : 'yok';
   const ciz = () => {
     const s = store.get();
     const hat = s.plan.hatirlatma || {};
     const gizli = P.guvenlikDurumu(s.plan, s).pencereGizli;
     const l = s.plan.akis.filter((a) => !(gizli && a.tur === 'oruc'));
-    return `<p class="pl-aciklama">${destek ? 'Seçtiğin adımlar için o saatte bildirim gelir. Gün başına en çok 10.' : 'Bildirimler yalnız Android uygulamasında çalışır. Seçimlerin saklanır.'}</p>
+    return `<p class="pl-aciklama">${apk ? 'Seçtiğin adımlar için o saatte bildirim gelir. Gün başına en çok 10.' : 'Seçtiğin adımlar Kiloa açıkken haber verir. Gün başına en çok 10.'}</p>
+      ${destek && izin !== 'acik' && Object.values(hat).some(Boolean) && (izin === 'ayar' || I.cevap('bildirim') === 'hayir') ? '<div class="iz-serit"><span>Bildirim kapalı</span><button type="button" class="dugme kucuk-d ikincil-d" data-pl-izin>Aç</button></div>' : ''}
       <div class="pl-hatlar">${l.map((a) => `<button class="pl-hat rk" style="${renk(TUR_SIMGE[a.tur])}" data-pl-hat="${esc(a.id)}" role="switch" aria-checked="${!!hat[a.id]}">
         ${glif(TUR_SIMGE[a.tur] || 'takvimOnay', 24)}<span class="pl-saat-k">${esc(a.saat)}</span><b>${esc(a.baslik)}</b><span class="pl-anahtar" aria-hidden="true"><i></i></span></button>`).join('')}</div>`;
   };
   const { sayfa } = sayfaAc({ baslik: 'Hatırlatmalar', sinif: 'tam-boy pl-alt-sayfa as as-hatirlatma', icerik: `<div data-pl-hat-ic>${ciz()}</div>` });
   const ic = sayfa.querySelector('[data-pl-hat-ic]');
   sayfa.addEventListener('click', (e) => {
+    if (e.target.closest('[data-pl-izin]')) {
+      if (izin === 'ayar') { import('../yonlendir.js').then((m) => m.yonlendir('bildirim')); return; }
+      I.izinIste('bildirim').then(async (v) => { izin = v ? 'acik' : await I.izinDurumu('bildirim'); if (v) bildirimAcildi(); ic.innerHTML = ciz(); });
+      return;
+    }
     const b = e.target.closest('[data-pl-hat]');
     if (!b) return;
     const s = store.get();
     const acik = Object.values(s.plan.hatirlatma || {}).filter(Boolean).length;
     const yeni = b.getAttribute('aria-checked') !== 'true';
     if (yeni && acik >= 10) { bildir('En çok 10 adım için hatırlatma açılır'); return; }
+    // İlk hatırlatmayı açan kişiye izin bir kez sorulur (eskiden hiç sorulmuyor, bildirim sessizce gelmiyordu)
+    if (yeni && izin === 'sor' && !I.cevap('bildirim')) I.izinIste('bildirim').then(async (v) => { izin = v ? 'acik' : await I.izinDurumu('bildirim'); if (v) bildirimAcildi(); ic.innerHTML = ciz(); });
     P.hatirlatmaAyarla(b.dataset.plHat, yeni);
     ic.innerHTML = ciz();
   });

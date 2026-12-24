@@ -8,7 +8,7 @@ Gerçek iPhone'da denenmedi. iOS 26.5 sanal iPhone'da (GitHub'ın Mac'i, `.githu
 | Ana ekrana ekleme, tam ekran | hep; 26'dan beri her site uygulama gibi açılır | Paylaş menüsü, elle | Vardı; anlatım eklendi (js/iphone.js) |
 | Açılış görseli | hep | ekran boyuna özel resim, manifestten üretilmez | Yoktu, eklendi (11 boy) |
 | Simge | 15.4 | apple-touch-icon | Vardı |
-| Simgede sayı | 16.4 | ana ekran + bildirim izni | Yok; bildirim gelirse eklenir |
+| Simgede sayı | 16.4 | ana ekran + bildirim izni | Eklendi: Hatırlatmalar > Simgede sayı |
 | Bildirim (uygulama kapalıyken) | 16.4 | ana ekran + izin + **sunucu** | Yok, aşağıda |
 | İnternetsiz çalışma | 11.3 | servis çalışanı | Vardı |
 | Kayıtların silinme riski | – | Safari sekmesi 7 gün kullanılmazsa silinebilir; ana ekrandaki uygulama muaf | Anlatım ve kayıt taşıma eklendi |
@@ -21,12 +21,21 @@ Gerçek iPhone'da denenmedi. iOS 26.5 sanal iPhone'da (GitHub'ın Mac'i, `.githu
 
 Kaynaklar: https://webkit.org/blog/17333 , https://webkit.org/blog/14112 , https://webkit.org/tracking-prevention/ , https://bugs.webkit.org/show_bug.cgi?id=181849 , https://firt.dev/notes/pwa-ios/ , https://support.apple.com/tr-tr/guide/iphone/iphea86e5236/ios
 
-## Bildirim
-Web'de saatli yerel bildirim yok; uygulama kapalıyken bildirim ancak bir sunucu gönderirse gelir. iPhone tarafı ücretsiz, Apple üyeliği istemez.
-Önerilen: Cloudflare Workers ücretsiz katmanı (günde 100 bin istek, 5 zamanlayıcı; aşılırsa ayda 5 dolardan başlar, https://developers.cloudflare.com/workers/platform/pricing/).
-Sunucuda yalnız telefonun bildirim adresi, iki anahtarı ve seçilen saatler durur; bildirim boş gider, yazıyı telefon kendi kaydından kurar. Kilo, öğün, ad gitmez.
-Gereken: hesap sahibi Cloudflare hesabı açar; gizlilik metni ("sunucu yok") değişir; CLAUDE.md'deki "bulut yok" kuralına istisna kullanıcı kararıdır.
-Sunucusuz yol kuruldu: takvim uyarısı (js/takvimHatirlat.js). Kaydı girince susmaz, dokununca Kiloa açılmaz. iOS 26.5 sanal iPhone'da Takvim'e eklendi (22 Aralık 2026).
+## Bildirim (24 Aralık 2026'da yenilendi)
+Web'de saatli yerel bildirim yok. Bugün çalışan üç şey, hiçbirinde veri telefondan çıkmaz:
+| Ne | Nerede | Dosya |
+|---|---|---|
+| Takvim uyarısı: uygulama kapalıyken de gelir, kaydı girince susmaz | iPhone | js/takvimHatirlat.js |
+| Simgede sayı: bugün kalan iş; bir kez bildirim izni ister | ana ekrandaki uygulama, iOS 16.4+ | js/webBildirim.js |
+| Kiloa açıkken haber: ekrandaysa altta satır, arka sekmedeyse sistem bildirimi | bütün tarayıcılar | js/webBildirim.js |
+
+### Uygulama kapalıyken bildirim (sunucu ister, KAPALI)
+Uygulama tarafı hazır: `js/webPush.js` (`SUNUCU = null` iken hiçbir şey istemez, göndermez) ve `sw.js` `push` / `notificationclick`.
+- Sunucuya giden: telefonun bildirim adresi ve gelecek 7 günün saatleri. Bildirim boş gelir, yazısını telefon kendi planından kurar. Ad, kilo, öğün gitmez. Dolaylı bilgi: kişi kaydını girince o saat listeden çıkar; sunucu yalnız bunu görebilir.
+- Sunucunun arayüzü: `PUT /saatler {adres, saatler:[saniye]}` listeyi bütünüyle değiştirir, `DELETE /saatler {adres}` siler. Dakikada bir çalışan iş, saati gelen adrese boş web push (VAPID imzalı) yollar; 404/410 dönen adresi siler; 7 gün haber gelmeyen kendiliğinden biter.
+- Öneri: Cloudflare Workers ücretsiz katmanı. Günde 100.000 istek, 5 zamanlayıcı, çalıştırma başına 50 dış istek (dakikada en çok 50 bildirim); D1 günde 100.000 satır yazma. Ücretli plan en az 5 dolar/ay. Denetlendi 24 Aralık 2026: https://developers.cloudflare.com/workers/platform/limits/ , https://developers.cloudflare.com/workers/platform/pricing/
+- Öteki: Supabase ücretsiz plan (ayda 500.000 işlev çağrısı, 2 etkin proje, bir hafta kullanılmazsa durur: https://supabase.com/pricing). GitHub Actions önerilmez: en sık 5 dakikada bir, gecikir.
+- Gereken: hesap sahibi hesabı açar; gizlilik sayfası ("sunucu yok") değişir; CLAUDE.md'deki "bulut yok" kuralına istisna onun kararıdır. Android uygulaması bunlara gerek duymaz.
 
 ## Apple Sağlık ve Apple Watch
 Web sayfası Sağlık verisini okuyamaz (HealthKit yalnız uygulamalara açık). Üç yol var: dışa aktarma dosyası, "Kiloa" kestirmesi, elle giriş (js/elleGir.js). Hiçbirinde veri telefondan çıkmaz.
@@ -127,3 +136,4 @@ Apple Developer Program (yılda 99 dolar, https://developer.apple.com/programs/w
 5. Barkod tara: gerçek bir ürünü okuyor mu, kaç saniyede?
 6. Hatırlatmalar > Takvime ekle: takvime giriyor mu, uyarı ve tekrar duruyor mu, uygulamaya dönülebiliyor mu?
 7. Yedek al ve paylaş.
+8. Hatırlatmalar > Simgede sayı: izin bir kez soruluyor mu, uygulamadan çıkınca simgede sayı görünüyor mu, işler bitince siliniyor mu?

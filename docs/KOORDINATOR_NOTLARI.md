@@ -16,6 +16,12 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
    - Bitmiş promptların ayrıntısını yeniden okuma; YOL_HARITASI'ndan yalnızca sıradaki promptun bölümünü oku.
 
 ## Koordinatör notları
+- **İZİNLER VE WEB BİLDİRİMİ ONAY BEKLİYOR (claude/izinler-web, 24 Aralık).** Yayın, etiket ve birleştirme yok; v1.20.4 üstünden.
+  - Kullanıcı: "Güzel yan iş olarak web uyumlululu iphone bildirimi önem ver ve uygulama da almamız gereken gerekli izinleri kullanıcıya hatırlat iste kullanıcı vermezse karşısına çıkarma tekrar tekrar düşmesin önüne".
+  - Her izin yerinde ve bir kez istenir, ret kayıtla birlikte durur; Araçlar > İzinler ekranı. Kural ve tablo: docs/IZINLER.md. Yeni izin yalnız js/izin.js üzerinden istenir.
+  - iPhone: Takvim uyarısı, simgede sayı, açıkken haber. Uygulama kapalıyken bildirim için uygulama tarafı hazır ama kapalı (js/webPush.js); sunucu kararı kullanıcının: docs/IPHONE.md, Bildirim bölümü.
+  - 1.20.5 adayıyla iki dosya çakışır: sw.js (dosya listesi, ikisi de kalır) ve js/zeka/uygulama.json (`node tools/asistan-egitim/uygulama-uret.mjs` ile yeniden üretilir).
+  - Görüntüler: docs/tasarim/onay/izinler/, docs/tasarim/onay/iphone/.
 - **BİLGİ KARTLARI ONAY BEKLİYOR (claude/bilgi-kartlari, 23 Aralık).** Yayın, etiket ve birleştirme yok; 1.20.2'den sonraki sürümü bekler.
   - Kullanıcı (23 Aralık): "Bu tarz kartların hepsi bulunsun yerine yeni anlatımlar daha güzelleri gelsin hepsi değişssin bu cizimlerin".
   - 101 konu, 294 kart (demo profili). 247 kartın düz çizimi yerine 3B sahne ve canlı bilgi katmanı geldi; 47 ölçü kartının 3B mankeni kaldı, başlıkları yenilendi. Ayrıca giysi ölçüsü, beden tablosu, koç (?) kartları ve El ölçüsü sayfası.

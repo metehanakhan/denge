@@ -76,6 +76,23 @@ final class Sina: XCTestCase {
     nokta(0.87, 0.115); bekle(4); cek("uygulama-ics-sonra", ev)
     let takvim = XCUIApplication(bundleIdentifier: "com.apple.mobilecal"); takvim.launch(); bekle(8); cek("takvim-uygulamasi", takvim)
   }
+  // Simgede sayı: ana ekrandaki uygulamada izin bir kez sorulur, çıkınca simgede sayı durur (24 Aralık 2026)
+  func testSimge() throws {
+    continueAfterFailure = true; on = "d"
+    ac("tools/iphone/ac.html?x=simge"); bekle(40); ac("tools/iphone/ac.html?x=simge&k=2"); bekle(10); cek("safari"); ekle()
+    guard simgeyeDokun("Deneme") else { cek("simge-yok"); return }
+    bekle(25); cek("uygulama-acik")
+    let izin = ev.alerts.firstMatch
+    for y in [0.812, 0.80, 0.83] where !izin.exists { nokta(0.83, y); _ = izin.waitForExistence(timeout: 6) }
+    cek("izin-penceresi", ev); print("izin penceresi:", izin.exists)
+    if izin.exists { let e = izin.buttons.matching(NSPredicate(format: "label IN %@", ["İzin Ver", "Allow"])).firstMatch; if e.exists { e.tap() } else { izin.buttons.element(boundBy: izin.buttons.count - 1).tap() } }
+    bekle(5); cek("anahtar-acik")
+    XCUIDevice.shared.press(.home); bekle(4); if !ev.icons["Deneme"].firstMatch.isHittable { ev.swipeLeft(); bekle(2) }; cek("simgede-sayi", ev)
+    print("simge değeri:", ev.icons["Deneme"].firstMatch.value ?? "yok")
+    _ = simgeyeDokun("Deneme"); bekle(8); cek("yeniden-acilis"); print("ikinci açılışta pencere:", ev.alerts.firstMatch.exists)
+    nokta(0.83, 0.812); bekle(4); XCUIDevice.shared.press(.home); bekle(4); if !ev.icons["Deneme"].firstMatch.isHittable { ev.swipeLeft(); bekle(2) }; cek("sayi-kapali", ev)
+    print("kapatınca simge değeri:", ev.icons["Deneme"].firstMatch.value ?? "yok")
+  }
   // Alttaki boş şerit: tek kurulumda sırayla çözümler (ac.html ?x=boy), sonra arkaya atılıp dönülür
   func testBoy() throws {
     continueAfterFailure = true; on = "c"

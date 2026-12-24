@@ -89,6 +89,11 @@ export async function kameraAc({ aci = 'on', sirali = false, onBitti } = {}) {
   const kok = sayfa.querySelector('[data-c]');
 
   const hayaletId = () => [...meta].filter((m) => m.aci === sira[i]).sort((a, b) => b.zaman - a.zaman)[0]?.id;
+  // İzin: js/izin.js. İlk kez nedeni vizörde yazar, dokununca istenir; hayır diyene kendiliğinden yeniden sorulmaz.
+  const I = await import('./izin.js');
+  let kameraIzni = await I.izinDurumu('kamera');
+  if (I.cevap('kamera') === 'evet' && kameraIzni === 'sor') kameraIzni = 'acik';
+  const yedek = (baslik, metin, dugme = '') => kok.querySelector('.vizor, .fc-yedek')?.replaceWith(Object.assign(document.createElement('div'), { innerHTML: `<section class="fc-yedek rk" style="${renkStili('kamera')}">${SILUET[sira[i]] || SILUET.on}<div class="fc-yazi"><b>${baslik}</b><p>${metin}</p>${dugme}</div></section>` }).firstElementChild) ?? kok.querySelectorAll('.fc-dugmeler, [data-cek]').forEach((x) => { x.hidden = true; });
   async function kameraBaslat() {
     akis?.getTracks().forEach((t) => t.stop());
     try {
@@ -96,9 +101,11 @@ export async function kameraAc({ aci = 'on', sirali = false, onBitti } = {}) {
       const v = kok.querySelector('video');
       v.srcObject = akis;
       await v.play();
-    } catch {
+      I.cevapYaz('kamera', true); kameraIzni = 'acik';
+    } catch (e) {
       akis = null;
-      kok.querySelector('.vizor')?.replaceWith(Object.assign(document.createElement('div'), { innerHTML: `<section class="fc-yedek rk" style="${renkStili('kamera')}">${SILUET[sira[i]] || SILUET.on}<b>Kamera açılamadı</b><p>İzin verilmediyse ayarlardan aç ya da aşağıdan galeriden seç.</p></section>` }).firstElementChild);
+      if (e?.name === 'NotAllowedError') { I.cevapYaz('kamera', false); kameraIzni = 'ayar'; }
+      yedek('Kamera açılamadı', 'Aşağıdan galeriden seçebilirsin.', e?.name === 'NotAllowedError' ? '<button type="button" class="dugme ikincil-d" data-kamera-ayar>İzin nasıl açılır?</button>' : '');
     }
   }
   async function ciz() {
@@ -115,7 +122,10 @@ export async function kameraAc({ aci = 'on', sirali = false, onBitti } = {}) {
         <button class="dugme tam buyuk-dugme" data-cek>${ikon('kamera', 'k')} ${aciAd} fotoğrafı çek</button>` : ''}
       <label class="dugme ikincil-d tam fc-galeri">${ikon('yukle', 'k')} Galeriden seç<input type="file" accept="image/*" data-dosya hidden></label>
       <div class="mbr-ek">${sorDugmesi('İlerleme fotoğrafı nasıl çekilir?', { metin: 'Nasıl çekerim?' })}</div>`;
-    if (destek) {
+    if (destek && kameraIzni !== 'acik') {
+      const hic = kameraIzni === 'sor' && !I.cevap('kamera');
+      yedek(hic ? 'Fotoğrafın telefonunda kalır' : 'Kamera kapalı', hic ? 'Çekim için kamera izni gerekir.' : 'Galeriden seçebilir ya da kamerayı açabilirsin.', kameraIzni === 'ayar' ? '<button type="button" class="dugme ikincil-d" data-kamera-ayar>İzin nasıl açılır?</button>' : '<button type="button" class="dugme" data-kamera-ac>Kamerayı aç</button>');
+    } else if (destek) {
       await kameraBaslat();
       if (h) {
         const img = kok.querySelector('[data-hayalet]');
@@ -152,6 +162,8 @@ export async function kameraAc({ aci = 'on', sirali = false, onBitti } = {}) {
   }
 
   kok.addEventListener('click', (e) => {
+    if (e.target.closest('[data-kamera-ac]')) { kameraIzni = 'acik'; ciz(); return; }
+    if (e.target.closest('[data-kamera-ayar]')) { import('./yonlendir.js').then((m) => m.yonlendir('kamera')); return; }
     const a = e.target.closest('[data-aci]');
     if (a) { i = Math.max(0, sira.indexOf(a.dataset.aci)); if (sira.indexOf(a.dataset.aci) < 0) { sira.splice(0, sira.length, a.dataset.aci); i = 0; } ciz(); return; }
     if (e.target.closest('[data-yon]')) { yon = yon === 'user' ? 'environment' : 'user'; ciz(); return; }

@@ -102,12 +102,9 @@ test('takvim: tekrarlayan, uyarılı, yerel saatli ve biçimi kurallı', () => {
   assert.ok(!/[^\r]\n/.test(m));
   assert.match(T.icsUret({ tarti: '08:00' }, { bugun: '2026-12-22', haftalikTarti: true }), /DTSTART:20261228T080000/);
 });
-test('anlatım en çok üç kez: ilk açılış, 3 gün sonra, 14 gün sonra', () => {
-  assert.ok(I.sirasiMi(null, '2026-12-22', false));
-  assert.ok(!I.sirasiMi({ n: 1, son: '2026-12-22' }, '2026-12-24', true)); assert.ok(I.sirasiMi({ n: 1, son: '2026-12-22' }, '2026-12-25', true));
-  assert.ok(!I.sirasiMi({ n: 1, son: '2026-12-22' }, '2026-12-25', false), 'kaydı olmayana yeniden çıkmaz');
-  assert.ok(!I.sirasiMi({ n: 2, son: '2026-12-01' }, '2026-12-14', true)); assert.ok(I.sirasiMi({ n: 2, son: '2026-12-01' }, '2026-12-15', true));
-  assert.ok(!I.sirasiMi({ n: 3, son: '2026-01-01' }, '2026-12-22', true));
+test('ana ekrana ekleme anlatımı kendiliğinden yalnız bir kez çıkar (24 Aralık: tekrar tekrar düşmesin)', () => {
+  assert.ok(I.sirasiMi(null)); assert.ok(I.sirasiMi({}));
+  assert.ok(!I.sirasiMi({ n: 1, son: '2026-01-01' })); assert.ok(!I.sirasiMi({ n: 3, son: '2026-01-01' }));
 });
 test('tarayıcı ayırt edilir; Android ve masaüstünde iPhone kodu inmez', () => {
   const v = (n) => `Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/${n} Mobile/15E148 Safari/604.1`;

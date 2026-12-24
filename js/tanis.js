@@ -4,7 +4,6 @@
 import { store, anahtar } from './store.js';
 import { simgeKutusu } from './simgeler.js';
 import { sayfaAc, esc, bildir } from './ui.js';
-import { izinIste } from './bildirim.js';
 import { TANIS_SORULARI } from './program.js';
 
 // Kayıtta küçük harf (cümle içinde "sağlık, enerji" diye yazılır); çipte cümle düzeniyle gösterilir (Denetim 8 / D6)
@@ -78,9 +77,12 @@ export function tanisAc(id) {
     }
     const iz = e.target.closest('[data-tanis-izin]');
     if (iz) {
+      // Soru nedeni zaten söyledi: "Evet" doğrudan telefonun penceresini açar. "Şimdilik hayır" başka yerde de yeniden sorulmaz.
+      const I = await import('./izin.js');
       let izin = false;
-      if (iz.dataset.tanisIzin === 'evet') { try { izin = await izinIste(); } catch { /* web */ } }
+      if (iz.dataset.tanisIzin === 'evet') izin = (await I.izinDurumu('bildirim')) === 'acik' || await I.izinIste('bildirim'); else I.cevapYaz('bildirim', false);
       tanisKaydet('bildirim');
+      if (izin) import('./bildirim.js').then((m) => m.bildirimAcildi());
       bitir(izin ? 'Hatırlatmalar açıldı.' : null);
       return;
     }

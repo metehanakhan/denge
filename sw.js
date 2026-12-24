@@ -3,7 +3,7 @@
 // Manken şeritleri (img/manken/*.webp, ~250 KB) önceden indirilmez: yalnızca gereken 2 varyant, ilk görüntülemede
 // aşağıdaki fetch işleyicisiyle önbelleğe girer (çevrimdışıyken de açılır). Yemek fotoğrafları (img/yemek/) da öyle:
 // zeminler önceden, her yemeğin fotoğrafı ilk açılışta. Spor klipleri (medya/hareket/) de öyle: ilk izlemede iner, sonra internetsiz.
-const SURUM = 'denge-v1.20.4';
+const SURUM = 'denge-v1.20.5';
 const DOSYALAR = [
   './',
   './index.html',
@@ -129,7 +129,12 @@ const DOSYALAR = [
   './icons/favicon-32.png',
   './icons/apple-touch-icon.png',
   './css/iphone.css',
+  './css/izin.css',
   './js/iphone.js',
+  './js/izin.js',
+  './js/izinEkran.js',
+  './js/webBildirim.js',
+  './js/webPush.js',
   './js/barkodOku.js',
   './js/iphoneSaglik.js',
   './js/takvimHatirlat.js',
@@ -460,3 +465,25 @@ async function videoYanit(istek, c) {
     headers: { 'Content-Type': tam.headers.get('Content-Type') || 'video/mp4', 'Content-Range': `bytes ${bas}-${son}/${veri.size}`, 'Content-Length': String(son - bas + 1), 'Accept-Ranges': 'bytes' },
   });
 }
+
+// ---------- Bildirim ----------
+// Boş gelen bildirimin yazısı telefondaki plandan kurulur (js/webPush.js planSakla); sunucu ne yazdığını bilmez. iPhone görünmeyen
+// bildirimi yasakladığı için plan bulunamazsa da kısa bir satır gösterilir.
+const PLAN = 'kiloa-plan';
+self.addEventListener('push', (e) => {
+  e.waitUntil((async () => {
+    const l = await caches.open(PLAN).then((c) => c.match('./_kiloa-plan')).then((r) => (r ? r.json() : [])).catch(() => []);
+    const simdi = Date.now(), b = l.filter((x) => Math.abs(x.z - simdi) < 45 * 60000).sort((x, y) => Math.abs(x.z - simdi) - Math.abs(y.z - simdi))[0];
+    await self.registration.showNotification(b?.b || 'Kiloa', { body: b?.m || 'Bugünkü kaydın seni bekliyor.', tag: 'kiloa-hatirlatma', icon: './icons/f6/icon-192.png', data: { rota: b?.r || 'bugun' } });
+  })());
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const rota = e.notification.data?.rota || 'bugun';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (l) => {
+    const p = l.find((x) => 'focus' in x);
+    if (!p) return self.clients.openWindow(`./#/${rota}`);
+    p.postMessage({ kiloaRota: rota });
+    return p.focus();
+  }));
+});

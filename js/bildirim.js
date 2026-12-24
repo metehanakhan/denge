@@ -1,11 +1,11 @@
-// Hatırlatıcılar: APK'da @capacitor/local-notifications ile; web'de sessizce devre dışı.
+// Hatırlatıcılar: APK'da @capacitor/local-notifications ile; web'de Kiloa açıkken (js/webBildirim.js).
 // Akıllı susturma: o gün tartı/öğün zaten girildiyse o günün bildirimi kurulmaz. Önümüzdeki 7 gün
 // her açılışta ve veri değişince yeniden planlanır.
 import { store, anahtar, gunEkle, gunFarki, tarihten, gunOku, ramazanMi } from './store.js';
 import { modDurumu, ramazanSaatleri } from './mod.js';
 import { suHedefi, sonrakiOlcuGunu, tamamlanmis, kayitGunu } from './calc.js';
 import { gununGorevleri } from './program.js';
-import { eklenti, yerel } from './surum.js';
+import { eklenti, yerel, iphoneWeb } from './surum.js';
 import { planHatirlatmalari } from './plan.js'; // 119/plan: Planım adımları (kod 9: kimlik 900–969)
 
 export const HATIRLATMA_VARSAYILAN = {
@@ -158,11 +158,9 @@ export async function izinDurumu() {
   return { destek: true, izin: p.display, kesin: kesin?.exact_alarm || null };
 }
 
-export async function izinIste() {
-  const ln = LN();
-  if (!ln) return false;
-  const p = await ln.requestPermissions().catch(() => ({ display: 'denied' }));
-  return p.display === 'granted';
+// İzin isteği tek yerden: js/izin.js (bir kez, nedeniyle; vermeyene yeniden sorulmaz). Verilince plan burada kurulur.
+export async function bildirimAcildi() {
+  if (LN()) await planla(); else (await import('./webBildirim.js')).webPlanla();
 }
 
 export async function kesinAlarmAyari() {
@@ -207,25 +205,34 @@ export function bildirimleriBaslat() {
 }
 
 export const bildirimDestegi = () => yerel() && !!LN();
+// Web'de yalnız Kiloa açıkken (js/webBildirim.js). iPhone'da kendi ekranı var (js/takvimHatirlat.js).
+export const webBildirimVar = () => !yerel() && !iphoneWeb() && typeof Notification !== 'undefined' && 'serviceWorker' in navigator;
+
+/** Hatırlatma Mebran'dan açılınca: izin bir kez, nedeniyle istenir. Kapatan ya da daha önce hayır diyen pencere görmez. */
+const acikSay = (x) => Object.values(x || {}).filter((v) => v === true || v?.acik).length;
+export function hatirlatmaIzni(once, sonra) {
+  if (!acikSay(sonra) || acikSay(sonra) < acikSay(once) || !(bildirimDestegi() || webBildirimVar())) return null;
+  return import('./izin.js').then((I) => I.izinAl('bildirim', { neden: 'Hatırlatman saatinde gelsin diye.' })).then((v) => { if (v) bildirimAcildi(); return v; }).catch(() => false);
+}
+/** Hatırlatmanın nasıl geldiği, tek cümle (Mebran'ın kartı ve rehberi) */
+export const hatirlatmaNotu = () => (yerel() ? 'Bildirim, ekran kapalıyken de gelir.' : iphoneWeb() ? 'Uygulama kapalıyken gelmesi için Hatırlatmalar’dan takvimine ekle.' : 'Web sürümünde, Kiloa açıkken haber verir.');
 
 // Mebra tarif zamanlayıcısı: süre dolunca ekran kapalıysa haber verir. APK'da yerel bildirim (kimlik 2000–2499; hatırlatıcı
 // planı 100–999'u yönetir, bunlara dokunmaz); web'de izin varsa sayfa arka plandayken Notification. Döner: iptal işlevi.
 let zamanNo = 0;
 export async function zamanlayiciBildirimi(saniye, metin) {
   const ln = LN();
-  const baslik = 'Zamanlayıcı';
+  const baslik = 'Zamanlayıcı', bitis = Date.now() + saniye * 1000;
+  if (iphoneWeb()) return () => {}; // sayfa arka planda donar: işe yaramayacak izin istenmez, sayaç ekranda sürer
+  // İzin bir kez, nedeniyle istenir; vermeyenin sayacı ekranda çalışır ve bir daha sorulmaz
+  if (!(await (await import('./izin.js')).izinAl('bildirim', { baslik: 'Süre dolunca haber vereyim mi?', neden: 'Ekran kapalıyken de duyarsın. Hatırlatmaların da bildirimle gelir.' }))) return () => {};
   if (ln) {
     const id = 2000 + (zamanNo++ % 500);
     try {
-      const izin = await ln.checkPermissions().catch(() => ({ display: 'denied' }));
-      if (izin.display !== 'granted' && !(await izinIste())) return () => {};
-      await ln.schedule({ notifications: [{ id, title: baslik, body: metin, schedule: { at: new Date(Date.now() + saniye * 1000), allowWhileIdle: true }, isExactNotification: await kesinMi(ln), smallIcon: 'ic_stat_denge', iconColor: '#FF7A59' }] });
+      await ln.schedule({ notifications: [{ id, title: baslik, body: metin, schedule: { at: new Date(Math.max(bitis, Date.now() + 1000)), allowWhileIdle: true }, isExactNotification: await kesinMi(ln), smallIcon: 'ic_stat_denge', iconColor: '#FF7A59' }] });
     } catch { return () => {}; }
     return () => { ln.cancel({ notifications: [{ id }] }).catch(() => {}); };
   }
-  if (typeof Notification === 'undefined') return () => {};
-  if (Notification.permission === 'default') await Notification.requestPermission().catch(() => {});
-  if (Notification.permission !== 'granted') return () => {};
   const z = setTimeout(async () => {
     if (!document.hidden) return;
     try {
@@ -233,6 +240,6 @@ export async function zamanlayiciBildirimi(saniye, metin) {
       if (r?.showNotification) await r.showNotification(baslik, { body: metin, tag: 'mebra-zaman' });
       else new Notification(baslik, { body: metin, tag: 'mebra-zaman' });
     } catch { /* bildirim gösterilemedi: sessiz */ }
-  }, saniye * 1000);
+  }, Math.max(0, bitis - Date.now()));
   return () => clearTimeout(z);
 }

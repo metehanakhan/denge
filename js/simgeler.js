@@ -57,6 +57,7 @@ export const SIMGELER = {
   // ---- Kart başlıkları (22 Aralık: başlıklarda gri çizgi simge kalmadı) ----
   yildiz: { r1: '#FFD36E', r2: '#F2A20C', govde: '<path d="M10.5 3.2a1.7 1.7 0 0 1 3 0l2.1 4.2 4.7.7a1.7 1.7 0 0 1 .9 2.9l-3.4 3.3.8 4.7a1.7 1.7 0 0 1-2.4 1.8L12 18.6l-4.2 2.2a1.7 1.7 0 0 1-2.4-1.8l.8-4.7-3.4-3.3a1.7 1.7 0 0 1 .9-2.9l4.7-.7z"/>' },
   kamera: { r1: '#7CC4FF', r2: '#2F7FEA', govde: '<path d="M8.3 5.3l.8-1.2a2 2 0 0 1 1.7-.9h2.4a2 2 0 0 1 1.7.9l.8 1.2h2.1A3.7 3.7 0 0 1 21.5 9v8a3.7 3.7 0 0 1-3.7 3.7H6.2A3.7 3.7 0 0 1 2.5 17V9a3.7 3.7 0 0 1 3.7-3.7z"/>', detay: '<circle cx="12" cy="12.8" r="3.7" fill="none" stroke-width="1.9"/>' },
+  mikrofon: { r1: '#CDB0FF', r2: '#8A5CF0', kalin: '2', govde: '<rect x="8" y="2.2" width="8" height="12.6" rx="4"/>', cizgi: '<path d="M4.8 11.4a7.2 7.2 0 0 0 14.4 0M12 18.6v2.8M8.6 21.6h6.8"/>' },
   ampul: { r1: '#FFD36E', r2: '#F2A20C', govde: '<path d="M12 2.2a7.2 7.2 0 0 0-4.3 13c.7.5 1 1.2 1 2v.3h6.6v-.3c0-.8.3-1.5 1-2A7.2 7.2 0 0 0 12 2.2z"/><rect x="9.2" y="19" width="5.6" height="2.8" rx="1.4"/>', detay: '<path d="M9 9.3a3 3 0 0 1 2.7-2.7" fill="none" stroke-width="1.7" stroke-linecap="round"/>' },
 
   // ---- Bilgi kartları (Y-11) ----

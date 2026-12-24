@@ -1,4 +1,5 @@
 # GitHub'daki "Denetim" iş akışının çekim adımı bu komutları sırayla koşar (satır başına bir komut)
-node tools/eski-kalan-cekim.mjs sonra --sadece sekme-olcum
-node tools/eski-kalan-cekim.mjs sonra --cins k --sadece sekme-olcum
-node tools/olcum-rehber-cekim.mjs
+node tools/1204-gezinti.mjs
+node tools/1204-gezinti.mjs --cins k --tema koyu
+node tools/1204-gezinti.mjs --profil yeni --tema acik
+node tools/hamile-tarama.mjs --hepsi

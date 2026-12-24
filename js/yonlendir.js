@@ -78,6 +78,10 @@ export async function yonlendir(hedef, { konu = null } = {}) {
   kayit.push(hedef);
   if (konu && DENETIM[konu]) bekleyen = konu;
   const ac = eklenti('AyarAc');
+  if (!ac && ['bildirim', 'kamera', 'mikrofon'].includes(hedef)) { // tarayıcının ayarı sayfadan açılamaz: yeri söylenir
+    import('./izin.js').then((m) => bildir(m.tarayiciYolu(hedef))).catch(() => {});
+    return { ok: true, web: true };
+  }
   if (!ac) {
     bildir(`Android uygulamasında açılır: ${h.ad}`);
     return { ok: true, web: true };

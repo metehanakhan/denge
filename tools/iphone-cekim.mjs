@@ -34,6 +34,7 @@ await Promise.all([['koyu', 393, 852], ['acik', 393, 852], ['koyu', 375, 667], [
   await ac('5-takvim', `const m = await import('/js/takvimHatirlat.js'); m.takvimHatirlatAc();`, 900);
   await ac('6-saglik', `const m = await import('/js/iphoneSaglik.js'); m.appleSaglikAc();`, 900);
   await ac('7-saglik-gelen', `const m = await import('/js/iphoneSaglik.js'); m.appleSaglikAc({ metin: m.ornekMetin() });`, 900);
+  await ac('5-takvim-kurulu', `Object.defineProperty(navigator, 'standalone', { value: true, configurable: true }); window.Notification = class { static permission = 'granted'; static requestPermission() { return Promise.resolve('granted'); } }; navigator.setAppBadge ??= async () => {}; navigator.clearAppBadge ??= async () => {}; const { store } = await import('/js/store.js'); store.sessiz((s) => { s.simgeSayi = true; }); const m = await import('/js/takvimHatirlat.js'); m.takvimHatirlatAc();`, 900);
   for (const h of t.hatalar) hatalar.push(`${kim} hata: ${h}`);
   await t.kapat();
 }));
