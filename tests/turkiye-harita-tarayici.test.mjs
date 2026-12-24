@@ -78,3 +78,10 @@ test('gezgin yeni gelen adımda yürür, yolu şerit şerit çizilir ve durunca 
   assert.deepEqual((await js("return (await import('/js/store.js')).store.get().turkiye.cakilan")).sort(), [24, 29]);
   await js('history.back(); return 1;'); await bekle(500); await js("await (await import('/js/turkiyeEkran.js')).turkiyeAc(); return 1;"); await bekle(1800); assert.deepEqual(await tabela(), [1, 1, 0], 'yeniden açınca çakma yinelenmez');
 });
+test('göl düğme değildir: göle dokunmak bir şey açmaz, ilin zemini ve dairesi hikâyeyi açar', { skip: atla, timeout: 90000 }, async () => {
+  await ac("r.basla(s, 13, anahtar()); r.goruldu(s); s.turkiye.yeni = [];"); await cek([[170, 300], [240, 340]], [[120, 265], [290, 375]]);
+  const yer = (b, e) => js(`const { nokta } = await import('/js/turkiyeIller.js'), [x, y] = nokta(${b}, ${e}), s = document.querySelector('.tt-g-zemin.on .tt-h'), v = s.viewBox.baseVal, r = s.getBoundingClientRect(); return [r.left + ((x - v.x) * r.width) / v.width, r.top + ((y - v.y) * r.height) / v.height];`);
+  const acik = () => js("return document.querySelector('.tt-hk h2')?.textContent || ''"), ustte = (p) => js(`return document.elementFromPoint(${p[0]}, ${p[1]})?.closest('[data-durak], .tt-g-dugmeler') ? 'dolu' : 'bos'`);
+  let n = 0; for (const [b, e] of [[42.9, 38.65], [42.75, 38.6], [43.1, 38.75], [43.05, 38.5]]) { const p = await yer(b, e); if (p[0] < 10 || p[0] > 400 || (await ustte(p)) === 'dolu') continue; n++; await dokun(p); assert.equal(await acik(), '', `${b} ${e}`); } assert.ok(n >= 2, `${n} nokta denendi`);
+  let k = 0; for (const [b, e] of [[42.1, 38.62], [42.0, 38.35], [42.2, 38.25], [42.55, 38.95], [41.9, 38.75]]) { const p = await yer(b, e); if (p[0] < 10 || p[0] > 400 || (await ustte(p)) === 'dolu') continue; k = 1; await dokun(p); assert.match(await acik(), /Bitlis|Muş|Siirt/); break; } assert.ok(k, 'karada boş nokta');
+});

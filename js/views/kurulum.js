@@ -9,9 +9,9 @@ import { KAYIT } from '../content.js';
 import { insulinKarti, doktorKarti } from '../kocKarti.js';
 import { esc, ondalik, sayi, ikon, bildir, onayla, gecmisOtursun, ondalikSabit, alanHatasi } from '../ui.js';
 import { cetvel, cetvelBagla } from '../cetvel.js';
-import { hizKartVerisi, hizNotlari } from '../hizKart.js';
+import { hizKartVerisi, hizKartlari, hizAciklama, hizYoluCiz, hizSecildi, hizGecerli } from '../hizKart.js';
 import { SURUM } from '../surum.js';
-import { gunCubuklari, hizGostergesi, karsilamaGorseli, mezuraHalka, mezuraSimge, planYolu } from '../karsilama.js';
+import { gunCubuklari, karsilamaGorseli, mezuraHalka, mezuraSimge, planYolu } from '../karsilama.js';
 import { kurulumOgrenmeYazisi } from '../program.js';
 
 const SAGLIK_SIMGE = { diyabet: 'seker', insulin: 'seker', glp1: 'ilac', tansiyon: 'tansiyon', bobrek: 'bobrek', kalp: 'kalp', ilac: 'ilac', hamile: 'bebek' };
@@ -231,21 +231,6 @@ function gunCiz(kok, v) {
   [...g.children].forEach((b, i) => c.children[i].style.setProperty('--h', b.style.getPropertyValue('--h')));
   c.classList.add('secili');
 }
-// Hız: gösterge, haftalık kilo, günlük kalori ve tahmini ay seçimle birlikte değişir
-const secilenHiz = (l, t) => l.find((x) => !x.kilit && x.v === t.hiz);
-const hizOrani = (l, t) => (secilenHiz(l, t)?.haftada || 0) / (t.kilo * 0.01);
-function hizOzeti(l, t) {
-  const x = secilenHiz(l, t);
-  if (!x) return '<b class="hg-sayi">Hızını seç</b>';
-  return `<b class="hg-sayi">${x.haftada != null ? `~${ondalik(x.haftada)}<small>kg/hafta</small>` : '<small>Hedefine göre</small>'}</b>
-    <span class="hg-iki"><span><b>${sayi(x.kcal)}</b>kcal, günde</span>${x.varis ? `<span><b>${x.varis}</b>tahmini varış</span>` : ''}</span>`;
-}
-function hizCiz(kok, t) {
-  const l = hizKartVerisi(t);
-  kok.querySelector('[data-hiz-ozet]').innerHTML = hizOzeti(l, t);
-  kok.querySelector('.hg-ac').style.strokeDashoffset = 100 - Math.round(Math.min(1, hizOrani(l, t)) * 100);
-  for (const a of kok.querySelectorAll('[data-hiz-acik]')) a.hidden = +a.dataset.hizAcik !== t.hiz;
-}
 // İsim kartı: uzun ad küçülerek tek satıra sığar
 const adBoyu = (ad) => `${Math.max(1, Math.min(2.25, 20 / Math.max(1, (ad || '').length))).toFixed(3)}rem`;
 
@@ -314,12 +299,11 @@ function govde(t) {
     ${altDugmeler(devam(!hicbiri || !!t.saglikSoruldu))}`;
   }
   if (e === 'hiz') {
-    const l = hizKartVerisi(t); // Y-14: yatay kartlar (js/hizKart.js)
-    return `${baslik('Ne hızla gitmek istersin?', 'En iyi hız, sürdürebildiğin hızdır. Sonradan değiştirebilirsin.')}
-    <div class="hg" data-hiz-gosterge>${hizGostergesi(hizOrani(l, t))}<div class="hg-orta" aria-live="polite" data-hiz-ozet>${hizOzeti(l, t)}</div></div>
-    <div class="hg-sec" role="group" aria-label="Hız">${l.map((x) => `<button type="button" class="hz-kart" data-hiz="${x.v}" aria-pressed="${!x.kilit && x.v === t.hiz}"${x.kilit ? ' disabled aria-disabled="true"' : ''}><b class="hz-ad">${x.ad}</b>${x.kilit ? `<span class="hz-kapali">${ikon('kilit', 'k')}Kapalı</span>` : x.v === 0.75 ? '<em class="hz-oneri">önerilen</em>' : ''}</button>`).join('')}</div>
-    ${hizNotlari(l, t.hiz)}
-    <p class="k-not" data-hiz-not${t.hiz >= 1 ? '' : ' hidden'}>Hızlı tempo ilk diyette zor olabilir: daha çok açlık ve yorgunluk.</p>
+    const l = hizKartVerisi(t); // js/hizKart.js: kilonun yolu ve hız satırları
+    t.hiz = hizGecerli(l, t.hiz);
+    return `${baslik('Ne hızla gitmek istersin?', 'Sonradan değiştirebilirsin.')}
+    <figure class="hy-kart"><div class="hy-uclar"><span>Şu an<b>${ondalik(t.kilo)}<small>kg</small></b></span><span>Hedef<b>${ondalik(t.hedefKilo)}<small>kg</small></b></span></div><div data-hiz-yol>${hizYoluCiz(l, t.hiz)}</div></figure>
+    <div class="hz">${hizAciklama(l, t.hiz, { kisa: true })}${hizKartlari(l, t.hiz, { aciklama: false })}</div>
     ${altDugmeler(devam(l.some((h) => !h.kilit && h.v === t.hiz)))}`;
   }
   if (e === 'hesap') return `<div class="k-hesap">
@@ -446,7 +430,7 @@ export function render(kok) {
     if (k('[data-atla]')) { t.ad = ''; ilerle(); return; }
     const c = k('[data-cins]'); if (c) { t.cinsiyet = c.dataset.cins; if (t.cinsiyet !== 'k') t.saglik.hamile = false; t.secildi = { ...t.secildi, cinsiyet: true }; yerinde('[data-cins]', c); return; }
     const a = k('[data-akt]'); if (a) { t.aktivite = +a.dataset.akt; t.secildi = { ...t.secildi, aktivite: true }; yerinde('[data-akt]', a); gunCiz(kok, t.aktivite); return; }
-    const h = k('[data-hiz]'); if (h) { if (h.disabled) return; t.hiz = +h.dataset.hiz; yerinde('[data-hiz]', h); hizCiz(kok, t); const n = kok.querySelector('[data-hiz-not]'); if (n) n.hidden = !(t.hiz >= 1); return; }
+    const h = k('[data-hiz]'); if (h) { if (h.disabled) return; t.hiz = +h.dataset.hiz; hizSecildi(kok, t.hiz, hizKartVerisi(t)); return; }
     const ho = k('[data-hedef-oneri]'); if (ho) { t.hedefKilo = +ho.dataset.hedefOneri; taslakKaydet(); render(kok); return; }
     const sy = k('[data-saglik-yok]');
     if (sy) { for (const q of SAGLIK_SORULARI) t.saglik[q.id] = false; t.saglikSoruldu = true; kok.querySelectorAll('[data-saglik]').forEach((b) => b.setAttribute('aria-pressed', 'false')); saglikDevam(true); sy.setAttribute('aria-pressed', 'true'); taslakKaydet(); sayacTazele(); return; }

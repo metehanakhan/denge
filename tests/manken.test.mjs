@@ -23,6 +23,14 @@ test('manken.json: 2 × 16 varyant, BKİ sıralı, 11 bölge, çevreler kiloyla 
   }
 });
 
+test('halka ara kiloda büzülmez: elipslerin yönü varyantlar arasında aynı', () => {
+  const boy = (v) => Math.hypot(...v);
+  for (const c of ['e', 'k']) for (const b of Object.keys(veri.varyantlar[c][0].elips)) for (let p = 0; p < 15; p += 0.25) {
+    const x = elipsKaris(veri.varyantlar[c], p, b), a = veri.varyantlar[c][Math.floor(p)].elips[b], z = veri.varyantlar[c][Math.min(15, Math.floor(p) + 1)].elips[b];
+    for (const i of [3, 6]) assert.ok(boy(x.slice(i, i + 3)) > 0.9 * Math.min(boy(a.slice(i, i + 3)), boy(z.slice(i, i + 3))), `${c} ${b} ${p}`);
+  }
+});
+
 test('varyant seçimi: BKİ ve ölçüden kesirli seviye, uçlarda sınırlı', () => {
   const l = veri.varyantlar.e;
   assert.equal(seviyeBki(l, 18), 0);
@@ -51,8 +59,9 @@ test('izdüşüm: uygulamanın formülü Blender kamerasıyla aynı (kontrol de�
       const a = izdus(kam, [0, 1, 2].map((i) => el[i] + el[3 + i]), +kare);
       const bb = izdus(kam, [0, 1, 2].map((i) => el[i] + el[6 + i]), +kare);
       assert.ok(Math.abs(c.x - cx) < 2e-3 && Math.abs(c.y - cy) < 2e-3, `${kare}/${b} merkez`);
-      assert.ok(Math.abs(a.x - c.x - ax) < 2e-3 && Math.abs(a.y - c.y - ay) < 2e-3, `${kare}/${b} e1`);
-      assert.ok(Math.abs(bb.x - c.x - bx) < 2e-3 && Math.abs(bb.y - c.y - by) < 2e-3, `${kare}/${b} e2`);
+      // Eksenin yönü serbest (tools/giyim/doner.py hizala); uçlar aynı doğruların ucunda
+      const uclar = [a, bb].flatMap((q) => [1, -1].map((i) => [i * (q.x - c.x), i * (q.y - c.y)]));
+      for (const [ad, x, y] of [['e1', ax, ay], ['e2', bx, by]]) assert.ok(uclar.some(([p, q]) => Math.abs(p - x) < 2e-3 && Math.abs(q - y) < 2e-3), `${kare}/${b} ${ad}`);
       sayac++;
     }
   }
@@ -88,23 +97,13 @@ test('kontur: yürüyen kareler bir diskin sınırını tek kapalı çizgi olara
   assert.ok(Math.min(...r) > 8.5 && Math.max(...r) < 10.5);
 });
 
-test('paket: bütün şerit ve yakın çekimler var; ilk yük (2 şerit + JSON) ≤ 800 KB', () => {
+test('paket: bütün şeritler var; ilk yük (2 şerit + JSON) ≤ 800 KB', () => {
   const kb = (p) => fs.statSync(new URL('../img/manken/' + p, import.meta.url)).size / 1024;
   const seritler = ['e', 'k'].flatMap((c) => veri.varyantlar[c].map((v) => kb(v.id + '.webp')));
   assert.equal(seritler.length, 32);
   seritler.sort((a, b) => b - a);
   const ilk = seritler[0] + seritler[1] + kb('manken.json');
   assert.ok(ilk <= 800, `ilk yük ${ilk.toFixed(0)} KB`);
-  for (const c of ['e', 'k']) for (const b of Object.keys(veri.yakin[c])) for (const hal of Object.keys(veri.yakin[c][b])) assert.ok(kb(`yakin/${c}-${b}-${hal}.webp`) > 1);
-  assert.equal(Object.keys(veri.yakin.e).length, 11);
-});
-
-test('V2 yanlış örnekler: bel önce belirgin eğik şerit, ikinci örnek içe çekilmiş karın; her bölgede en az bir yanlış', () => {
-  for (const c of ['e', 'k']) {
-    assert.equal(veri.yakin[c].bel.yanlis.tur, 'egik');
-    assert.equal(veri.yakin[c].bel.yanlis2.tur, 'karin_icerde');
-    for (const [b, x] of Object.entries(veri.yakin[c])) assert.ok(x.dogru && x.yanlis && x.yanlis.tur, `${c} ${b}`);
-  }
 });
 
 test('V2 halka kalabalığı: varsayılan 4 temel bölge, "Tüm ölçüler" 11 bölge; etiket çizgisi çapraz gitmez', () => {

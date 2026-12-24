@@ -62,7 +62,7 @@ test('ekipman seçimi ve hamilelik: olmayan ekipman ve yatarak yapılan hareketl
 });
 
 test('spor ve gövde ölçüsü klipleri siteye ve APK paketine girer', () => {
-  for (const [y, hedef] of [['pages', '_site'], ['android', 'www'], ['apk-deneme', 'www']]) assert.match(oku(`.github/workflows/${y}.yml`), new RegExp(`^ +mkdir -p ${hedef}/medya && cp -r medya/hareket medya/beden ${hedef}/medya/(\\s|$)`, 'm'), y);
+  for (const [y, hedef] of [['pages', '_site'], ['android', 'www'], ['apk-deneme', 'www']]) assert.match(oku(`.github/workflows/${y}.yml`), new RegExp(`^ +mkdir -p ${hedef}/medya && cp -r medya/hareket medya/rehber ${hedef}/medya/(\\s|$)`, 'm'), y);
 });
 
 test('hareket metinlerinde zıplama önerilmez', () => {

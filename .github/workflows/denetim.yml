@@ -50,7 +50,7 @@ jobs:
   # yeni ya da değişen görüntüler cekim/<dal> dalına tek commit olarak yazılır (her koşuda baştan). Kod dallarına ve main'e yazmaz.
   cekim:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 55
     permissions:
       contents: write
     steps:

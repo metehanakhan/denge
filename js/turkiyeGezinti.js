@@ -5,6 +5,8 @@
 import { ikon, azHareket, titret } from './ui.js';
 import { durak } from './turkiyeRota.js';
 import { sahne } from './turkiyeCizim.js';
+import { gorunenGoller, goleDeger } from './turkiyeGol.js';
+import { dagIsit } from './turkiyeDag.js';
 import { haritaSvg, yolPenceresi, kmYeri, zeminIc, zeminAyarla, yer, SEN, TABELA_YERI, tabelaIc, tabelaBoyu, tabelaKutusu } from './turkiyeHarita.js';
 import { HARITA, IL } from './turkiyeIller.js';
 import { gezginKur, gezginHazirla, yuruyus } from './turkiyeGezgin.js';
@@ -97,6 +99,7 @@ export function gezintiKur(kutu, { durum, onResim, onBasla, basKm = null, yeniTa
 
   // ---------- Çizim
   const cevir = (el, c, u) => { el.style.transform = `translate3d(${((c.x - v.x) / v.u).toFixed(2)}px,${((c.y - v.y) / v.u).toFixed(2)}px,0) scale(${(u / v.u).toFixed(5)})`; };
+  dagIsit();
   const DU = 3.2, ORTA = { x: HARITA.w / 2, y: HARITA.h / 2 };
   function dunyaKur() { // değişmeyen parçalar: yalnız yeni bir ile varılınca
     const a = iller.filter((i) => d.gecilen.has(i.plaka)), k = iller.filter((i) => !d.gecilen.has(i.plaka)), id = a.map((i) => i.plaka).join();
@@ -344,7 +347,7 @@ export function gezintiKur(kutu, { durum, onResim, onBasla, basKm = null, yeniTa
     if (!e.detail) return;
     const q = parmakYeri(e), t = performance.now();
     if (t - sonDokunus < CIFT + 40) { clearTimeout(dokunus); sonDokunus = 0; uc(yakinlas(v, v.u / 1.9, q.x, q.y), 300); return; }
-    sonDokunus = t; const il = ilBul(v.x + (q.x - W / 2) * v.u, v.y + (q.y - H / 2) * v.u);
+    sonDokunus = t; const x = v.x + (q.x - W / 2) * v.u, y = v.y + (q.y - H / 2) * v.u, il = goleDeger(gorunenGoller(v.u), [x, y, 0, 0]) ? null : ilBul(x, y); // göl düğme değildir
     if (il) dokunus = setTimeout(() => { if (!bitti) onResim(il, { left: e.clientX - 18, top: e.clientY - 18, width: 36, height: 36 }); }, CIFT);
   });
   alan.addEventListener('wheel', (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); dur(); const q = parmakYeri(e); git(duzelt(yakinlas(v, v.u * Math.exp(sinirla(e.deltaY, -60, 60) * 0.009), q.x, q.y))); }, { passive: false });

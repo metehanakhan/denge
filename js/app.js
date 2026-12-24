@@ -295,6 +295,8 @@ ciz();
 kokKaydiKur();
 import('./mebraAnlat.js').then((m) => m.anlatKur()).catch(() => {}); // Mebran anlatsın: [data-anlat] düğmeleri
 import('./guvenliAlan.js').then((m) => m.guvenliAlanKur()).catch(() => {});
+// Güvenlik sınırı kayıtlı hızı Dengeli ile aynı yaptıysa seçimin adı düzelir (calc.js hizDuzeltmesi); hedef ve tarih değişmez
+setTimeout(() => import('./calc.js').then((m) => { const v = m.hizDuzeltmesi(store.get().profil); if (v) store.guncelle((x) => { x.profil.hiz = v; }); }).catch(() => {}), 2500);
 bildirimleriBaslat();
 hcBaslat();
 // Z1b Android simge kısayolları (yalnız APK, tembel; kapalıyken kısayolla açıldıysa ilgili ekrana gider)

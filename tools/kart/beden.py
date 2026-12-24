@@ -118,10 +118,6 @@ def _(c):
 def _(c):
     om = 1.44 if c == 'e' else 1.36; kl = lambda s: {'hedef': (s * (.36 if c == 'e' else .33), -.10, om + .24), 'dirsek': (1, -.05, -.05), 'el': ((-.35, .1, .9), (-.8, .3, 0)), 'kavra': 80}; i, _g = insan(c, lambda i: dur(i, {'L': kl(1), 'R': kl(-1)}, x=.04)); oda('#3F5E8C', arka=.80, zemin='B98B5E'); isaret(kol=tuple(i.nokta('L UpperArm').lerp(i.nokta('L Forearm'), .5)), bas=(0, 0, 1.8)); kamera((0, 0, 1.43 if c == 'e' else 1.35), 2.45, 0, 2, 60, 3, isik_r=1.35, duvar_y=.80)
 
-@sahne('ic-bacak', kisi=True)
-def _(c):
-    i, _g = insan(c, lambda i: dur(i, {'L': YAN, 'R': YAN}, x=.045)); oda('#C98A5A', arka=.42, zemin='B98B5E'); kz = i.nokta('L Thigh').z - (.085 if c == 'e' else .075); k = kutu((0, -.02, kz - .10), (.026, .15, .20), m_('#2F7F86', .6), .003); isaret(ust=(0, -.12, kz), taban=(0, -.12, 0)); kamera((.05, 0, .60), 2.9, 0, 6, 60, 4, isik_r=1.4, duvar_y=.42)
-
 @sahne('ayakkabi')
 def _():
     oda('#5E8F86', arka=.55, zemin='C9A57C'); L = ayakkabi('e'); L[0].location = (.10, -.02, 0); L[0].rotation_euler.z = rad(-52); L[1].location = (-.08, .06, 0); L[1].rotation_euler.z = rad(-66); kutu((.0, .06, .003), (.72, .46, .008), kumas('#D9B98A', '#C9A06A', 200, 1), .003); saksi((-.46, .32, 0), 1.6, '#EFE6D6'); isaret(a=(0, -.2, 0)); kamera((.02, 0, .11), 1.35, 6, 14, 58, 2.8, isik_r=.8, duvar_y=.55)

@@ -89,7 +89,7 @@ function buyukYazi() {
 // genis: satır boyu düğmeler ("Öğle yemeğine ekle") de sayılır; yarısı alt barın arkasındaysa sayılmaz, liste ekranında yer kalmazsa yalnız küçük düğmelere bakılır
 function engelKutulari(genis, sayilar) {
   const alt = document.querySelector('.alt-menu')?.getBoundingClientRect?.().top || innerHeight;
-  const l = [...document.querySelectorAll('#icerik :is(button, a[href], input, select, [role="button"])')].map((e) => e.getBoundingClientRect()).filter((r) => r.width >= 20 && (r.width <= 220 || (genis && r.top + r.height / 2 < alt)) && r.height >= 20 && r.height <= 76); // kart boyu düğmeler ve su çubuğunun ince bölmeleri sayılmaz
+  const l = [...document.querySelectorAll('#icerik :is(button, a[href], input, select, [role="button"], .ok-olc)')].map((e) => [e.getBoundingClientRect(), e.matches('.metin-dugme') ? 12 : 20]).filter(([r, en]) => r.width >= 20 && (r.width <= 220 || (genis && r.top + r.height / 2 < alt)) && r.height >= en && r.height <= 76).map(([r]) => r); // kart boyu düğmeler ve su çubuğunun ince bölmeleri sayılmaz; cümle içindeki bağlantı (satır boyu 20 px'ten az) sayılır
   return [...l, ...(sayilar ? yaziKutulari((t) => /\d/.test(t)) : [])].filter((r) => r.top < alt - 4 && r.bottom > 0); // alt barın kenarından ucu görünen düğme de sayılır
 }
 // Kayacaksa önce sayıları da açıkta bırakan yer aranır, yoksa yalnız düğmeler; önce sağ kenar, sonra sol

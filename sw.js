@@ -3,13 +3,15 @@
 // Manken şeritleri (img/manken/*.webp, ~250 KB) önceden indirilmez: yalnızca gereken 2 varyant, ilk görüntülemede
 // aşağıdaki fetch işleyicisiyle önbelleğe girer (çevrimdışıyken de açılır). Yemek fotoğrafları (img/yemek/) da öyle:
 // zeminler önceden, her yemeğin fotoğrafı ilk açılışta. Spor klipleri (medya/hareket/) de öyle: ilk izlemede iner, sonra internetsiz.
-const SURUM = 'denge-v1.20.4';
+const SURUM = 'denge-v1.20.5';
 const DOSYALAR = [
   './',
   './index.html',
   './manifest.webmanifest',
   './css/app.css',
   './css/beden.css',
+  './css/olcum.css',
+  './css/ayar.css',
   './css/turkiye.css',
   './css/turkiyeGezinti.css',
   './css/bahce.css',
@@ -43,6 +45,8 @@ const DOSYALAR = [
   './js/turkiyeDurak9.js',
   './js/turkiyeFirca.js',
   './js/turkiyeHarita.js',
+  './js/turkiyeGol.js',
+  './js/turkiyeDag.js',
   './js/turkiyeGezinti.js',
   './js/turkiyeHikaye.js',
   './js/turkiyePasaport.js',
@@ -102,6 +106,20 @@ const DOSYALAR = [
   './img/kutlama/poster.webp',
   './img/kutlama/ucak-hava.webp',
   './img/kutlama/ucak-yer.webp',
+  './img/dag/agri.webp',
+  './img/dag/ala.webp',
+  './img/dag/bati.webp',
+  './img/dag/cilo.webp',
+  './img/dag/dogu.webp',
+  './img/dag/erciyes.webp',
+  './img/dag/hasan.webp',
+  './img/dag/ilgaz.webp',
+  './img/dag/kackar.webp',
+  './img/dag/munzur.webp',
+  './img/dag/orta.webp',
+  './img/dag/palandoken.webp',
+  './img/dag/suphan.webp',
+  './img/dag/uludag.webp',
   './img/gezgin/tabela0.webp',
   './img/gezgin/tabela1.webp',
   './img/gezgin/tabela2.webp',
@@ -340,17 +358,17 @@ const KARTLAR = [/*kart*/
   'ekipman', 'ekmek-dilim', 'ekmek-iki', 'ekmek-sepeti', 'ekmek-tabak', 'el-avuc-e', 'el-avuc-k', 'el-basparmak-e',
   'el-basparmak-k', 'el-dolu-e', 'el-dolu-k', 'el-yumruk-e', 'el-yumruk-k', 'etiket-ekmek', 'filizler', 'foto-hizala-e',
   'foto-hizala-k', 'foto-poz-e', 'foto-poz-k', 'gece-mutfak', 'gomlek-olcu', 'grafik-ayak', 'grafik-defter', 'grafik-filiz',
-  'grafik-mezura', 'hafta-sonu', 'hazirlik-kap', 'hedef', 'hosgeldin', 'ic-bacak-e', 'ic-bacak-k', 'icecek-sade',
-  'icecek-sekerli', 'icecek-yerine', 'icecek-yok', 'iftar', 'iki-tabak', 'insan-boy-e', 'insan-boy-k', 'insan-enerji-e',
-  'insan-enerji-k', 'insan-olcu-e', 'insan-olcu-k', 'izgara', 'kahvalti', 'kapi-atistir', 'karb-uclu', 'kas-e',
-  'kas-k', 'kavanozlar', 'kcal-uclu', 'kilit', 'kiyafet', 'kot-kemer', 'kronometre', 'laptop',
-  'lif-dortlu', 'makro-uclu', 'mezura', 'mikrofon', 'mutfak-tartisi', 'nabiz-e', 'nabiz-k', 'notlar',
-  'once-salata', 'oruc-tabak', 'pano', 'porsiyon-iki', 'protein-ogun', 'protein-uclu', 'rakam-uclu', 'saat-21',
-  'saat-telefon', 'sabah-kahvaltisi', 'sabah-yatak', 'seker-yigin', 'sise', 'su-bardak', 'su-bekle', 'su-gunu',
-  'su-iki', 'su-tabak', 'su-tutma', 'tabak-kurali', 'tabak-telefon', 'tahlil', 'takvim', 'tansiyon-e',
-  'tansiyon-k', 'tarti', 'tarti-mezura', 'tarti-zemin', 'telefon', 'telefon-mutfak', 'telefon-saglik', 'terazi',
-  'tuz-gizli', 'tuz-kasik', 'uyku-e', 'uyku-k', 'yag-kasik', 'yag-olcu', 'yag-tencere', 'yogunluk-uclu',
-  'yol-dag', 'yol-plato', 'yuruyus-e', 'yuruyus-k',
+  'grafik-mezura', 'hafta-sonu', 'hazirlik-kap', 'hedef', 'hosgeldin', 'icecek-sade', 'icecek-sekerli', 'icecek-yerine',
+  'icecek-yok', 'iftar', 'iki-tabak', 'insan-boy-e', 'insan-boy-k', 'insan-enerji-e', 'insan-enerji-k', 'insan-olcu-e',
+  'insan-olcu-k', 'izgara', 'kahvalti', 'kapi-atistir', 'karb-uclu', 'kas-e', 'kas-k', 'kavanozlar',
+  'kcal-uclu', 'kilit', 'kiyafet', 'kot-kemer', 'kronometre', 'laptop', 'lif-dortlu', 'makro-uclu',
+  'mezura', 'mikrofon', 'mutfak-tartisi', 'nabiz-e', 'nabiz-k', 'notlar', 'once-salata', 'oruc-tabak',
+  'pano', 'porsiyon-iki', 'protein-ogun', 'protein-uclu', 'rakam-uclu', 'saat-21', 'saat-telefon', 'sabah-kahvaltisi',
+  'sabah-yatak', 'seker-yigin', 'sise', 'su-bardak', 'su-bekle', 'su-gunu', 'su-iki', 'su-tabak',
+  'su-tutma', 'tabak-kurali', 'tabak-telefon', 'tahlil', 'takvim', 'tansiyon-e', 'tansiyon-k', 'tarti',
+  'tarti-mezura', 'tarti-zemin', 'telefon', 'telefon-mutfak', 'telefon-saglik', 'terazi', 'tuz-gizli', 'tuz-kasik',
+  'uyku-e', 'uyku-k', 'yag-kasik', 'yag-olcu', 'yag-tencere', 'yogunluk-uclu', 'yol-dag', 'yol-plato',
+  'yuruyus-e', 'yuruyus-k',
 /*kart-son*/];
 let kartIndi = null;
 const kartlariIndir = async () => {
@@ -369,17 +387,16 @@ self.addEventListener('activate', (e) => {
       .then((anahtarlar) => Promise.all(anahtarlar.filter((k) => k.startsWith('denge-') && k !== SURUM).map((k) => caches.delete(k))))
       // 1202/gorsel: çıkarılan ürün fotoğrafları (img/urun/<barkod>.webp, secim/) telefondaki kalıcı önbellekte de kalmasın
       .then(() => caches.open(YEMEK)).then((c) => c.keys().then((l) => Promise.all(l.filter((r) => /\/img\/urun\/(?!tur\/)/.test(r.url)).map((r) => c.delete(r))))).catch(() => {})
-      .then(() => caches.open(MEDYA)).then((c) => c.keys().then((l) => Promise.all(l.filter((r) => r.url.includes('/medya/hareket/') && new URL(r.url).search !== HAREKET).map((r) => c.delete(r))))).catch(() => {})
+      .then(() => caches.open(MEDYA)).then((c) => c.keys().then((l) => Promise.all(l.filter((r) => r.url.includes('/medya/beden/') || (r.url.includes('/medya/hareket/') && new URL(r.url).search !== HAREKET)).map((r) => c.delete(r))))).catch(() => {})
       .then(() => self.clients.claim()),
   );
 });
 
-// Z6-F2: beden klipleri ve posterleri ayrı, kalıcı önbellekte (uygulama güncellenince yeniden inmesin).
-// Sıra 17: gövde ölçülerinin klipleri de (medya/beden/<ölçü>-<tema>…, toplam ~6 MB) DOSYALAR'da değil; ilk yükü
-// şişirmez, her bölgenin klibi o bölge ilk açıldığında iner ve sonra internetsiz oynar.
+// Spor ve ölçü rehberi klipleri (medya/hareket, medya/rehber) ayrı, kalıcı önbellekte: DOSYALAR'da değil, ilk yükü
+// şişirmez; her klip ilk açıldığında iner, sonra internetsiz oynar ve uygulama güncellenince yeniden inmez.
 const MEDYA = 'kiloa-medya-1';
 // Spor klipleri değişince artar (js/hareketOynat.js MEDYA_SURUM ile aynı): telefondaki eskiler silinir, yenisi ilk izlemede iner
-const HAREKET = '?v=1';
+const HAREKET = '?v=2';
 // 1.16.3: yemek fotoğrafları da kalıcı önbellekte (js/yemekOnbellek.js); önce önbellek, arka planda yenilenir (aynı adla
 // değişen fotoğraf bir sonraki açılışta gelir). Sürüm güncellemesinde silinmez.
 const YEMEK = 'kiloa-yemek-1';

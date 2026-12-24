@@ -278,6 +278,7 @@ class Kaslar:
 
 
 CAM = [.80, .055]  # camın kenar ve yüz örtüsü
+HARITA_TON, HARITA_KARISIM = '3F5BD0', .78  # kas haritasının bedeni: uygulamanın mavisi, mercan kaslar üstünde parlar
 GORUNUM = 'boya'  # boya | isima | anatomi | temiz
 
 
@@ -301,7 +302,9 @@ def malzeme(ins, kaslar):
         b.inputs['Specular IOR Level'].default_value = .35
         if bol == 'body' and ins.cins == 'e' and GORUNUM == 'isima':  # açık renk şort ışığı yutuyor: antrenman lacivertine boyanır
             hs = N_('ShaderNodeSeparateColor'); hs.mode = 'HSV'; L.new(renk, hs.inputs[0]); renk = mix(at('alt').yum(.4, .6) * D(hs.outputs[1]).yum(.30, .16) * D(hs.outputs[2]).yum(.12, .25), renk, mix(D(hs.outputs[2]), srgb('0B0F1A'), srgb('2A3347')))
-        if GORUNUM == 'harita': b.inputs['Base Color'].default_value = srgb('C9D3E2'); b.inputs['Roughness'].default_value = .7; bol == 'opacity' and L.new(c.outputs['Alpha'], b.inputs['Alpha']); sl.material = m; continue
+        if GORUNUM == 'harita':  # antrenörün kendisi (yüz, saç, kıyafet kırışığı), uygulamanın mavisine boyalı
+            if bol == 'opacity': L.new(c.outputs['Alpha'], b.inputs['Alpha'])
+            k_ = srgb(HARITA_TON); L.new(mix(HARITA_KARISIM, renk, k_), b.inputs['Base Color']); b.inputs['Roughness'].default_value = .75; sl.material = m; continue
         if GORUNUM == 'cam':
             # Kaslı görüntüde antrenör buzlu cama döner; gerçek biçimli kaslar içinde renkli durur
             gv = N_('ShaderNodeValue'); gv.name = 'guc'; gv.outputs[0].default_value = 1; isi = N_('ShaderNodeValue'); isi.name = 'isi'; lw = N_('ShaderNodeLayerWeight'); lw.inputs[0].default_value = .42; tr = N_('ShaderNodeBsdfTransparent'); cm = N_('ShaderNodeBsdfPrincipled'); cm.inputs['Base Color'].default_value = srgb('DCE6F2'); cm.inputs['Roughness'].default_value = .35; cm.inputs['Emission Color'].default_value = srgb('DCE6F2'); cm.inputs['Emission Strength'].default_value = .12

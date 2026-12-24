@@ -387,7 +387,7 @@ def _oturt(vs, ad, c, r):
             v.co += n * (float(np.dot(A(yer(v)), k)) - (v.co - c).dot(n)) * t
 
 
-def ayrinti_sil(b, gv, gogus=True):
+def ayrinti_sil(b, gv, gogus=True, gobek=True):
     """Giyinik gövdede göğüs ucu ve göbek çukuru kumaşa çıkmasın: ağın sık halkalı yeri bulunur, çevresindeki yüzeye
     oturan ikinci derece yüzeyle değiştirilir (kenarda sönümlü)."""
     H = b['H'] / 100
@@ -398,7 +398,7 @@ def ayrinti_sil(b, gv, gogus=True):
     kol = bm.verts.layers.float['kol']
     on = [v for v in bm.verts if v[kol] < .3 and v.normal.y < -.25]
     yerler = []
-    for ad, sec, r in ([('uc', lambda v: v.co.x > .035 * H and abs(v.co.z - gz) < .09 * H, .064), ('uc', lambda v: v.co.x < -.035 * H and abs(v.co.z - gz) < .09 * H, .064)] if gogus else []) + [('gobek', lambda v: abs(v.co.x) < .02 * H and abs(v.co.z - kz) < .09 * H, .034)]:
+    for ad, sec, r in ([('uc', lambda v: v.co.x > .035 * H and abs(v.co.z - gz) < .09 * H, .064), ('uc', lambda v: v.co.x < -.035 * H and abs(v.co.z - gz) < .09 * H, .064)] if gogus else []) + ([('gobek', lambda v: abs(v.co.x) < .02 * H and abs(v.co.z - kz) < .09 * H, .034)] if gobek else []):
         aday = [v for v in on if sec(v)]
         if len(aday) < 8:
             continue
@@ -455,9 +455,10 @@ def _sac_malzeme(koyu, acik):
     return m
 
 
-def sac(b, gv):
+def sac(b, gv, yakin=False):
     """Saç: kafa derisine oturan koyu taban ve üstünde taranmış tutamlar. Kadında gevşek topuz ve şakakta iki perçem,
-    erkekte yana taranmış kısa kesim. Kaş, kirpik çizgisi ve yanak rengi de burada."""
+    erkekte yana taranmış kısa kesim. Kaş, kirpik çizgisi ve yanak rengi de burada.
+    yakin (ölçü rehberi, boyun): şakak ve kulak arkası saçla dolar, saç kulağın çevresinde deriye oturur, gevşek perçem yok."""
     import random
     R = random.Random(7)
     k = b['cins'] == 'k'
@@ -486,21 +487,33 @@ def sac(b, gv):
     tepe = max(v.co.z for v in bm.verts)
     boy = tepe - go.z  # göz hizasından tepeye
 
+    ky, kz = 0, 0
+    if yakin:
+        u = max((v.co for v in bm.verts if abs(v.co.z - go.z) < boy * .5), key=lambda c: abs(c.x))
+        ky, kz = u.y, u.z
+
+    def kulagi(p):  # kulağın çevresindeki oval: 1'in içi kulak
+        return math.hypot((p.y - ky + boy * .05) / (boy * .30), (p.z - kz + boy * .10) / (boy * .40)) if abs(p.x) > boy * .60 else 9
+
     def ic(p):  # saç çizgisi: alında yüksek ve hafif dalgalı, şakaktan kulağın üstüne ve enseye iner
         geri = max(0, min(1, (p.y - go.y) / (boy * 1.45)))
         dal = .035 * math.cos(p.x / boy * 5.2)
+        if k and yakin:  # alın çizgisi şakaktan kulağın önüne yumuşakça iner
+            return p.z - (go.z + boy * (.52 + dal - .62 * geri ** .8 - .62 * max(0, min(1, (geri - .30) / .5)) ** 1.2))
         if k:
             return p.z - (go.z + boy * (.50 + dal - 1.02 * geri ** .9))
         favori = max(0, 1 - abs(geri - .45) / .13) * .34
         return p.z - (go.z + boy * (.54 + dal - .96 * geri ** 1.15 - favori))
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < go.z - boy * .95], context='VERTS')
-    kulak = lambda c: abs(c.x) > boy * .74 and c.z < go.z + boy * .12
+    kulak = (lambda c: kulagi(c) < 1) if yakin else lambda c: abs(c.x) > boy * .74 and c.z < go.z + boy * .12
     bmesh.ops.delete(bm, geom=[f for f in bm.faces if ic(f.calc_center_median()) < 0 or kulak(f.calc_center_median())], context='FACES')
     en_buyuk_parca(bm)
     yumusat(bm, 10)
     bm.normal_update()
     for v in bm.verts:
         d = max(0, min(1, ic(v.co) / .030))
+        if yakin:
+            d = min(d, max(0, min(1, (kulagi(v.co) - 1.02) / .5)))
         ust = max(0, v.normal.z)
         on = max(0, -v.normal.y) * max(0, min(1, (v.co.z - go.z) / boy - .5)) * 2
         v.co += v.normal * ((.0008 + .0125 * d * (2 - d)) if k else (.0006 + (.0035 + .0145 * ust + .006 * on) * d * (2 - d)))
@@ -565,7 +578,7 @@ def sac(b, gv):
                 P.append(M_ + V((q.x * E.x, q.y * E.y, q.z * E.z)))
             teller.append((P, R.uniform(.0010, .0021)))
         # Şakakta gevşek perçemler
-        for y in (1, -1):
+        for y in () if yakin else (1, -1):
             for j in range(7):
                 x0, z0 = y * boy * (.70 + .02 * R.random()), go.z + boy * (.40 + .03 * j / 7)
                 P = []
@@ -1191,7 +1204,7 @@ def pantolon(b, gv, m, tur='jean', dikisli=None, metal=None, kare=26, kemer=None
         for k in (.35, .7, 1, 1.15):
             c = P[i] + V((0, 0, en * k))
             q, _n, _i, u = t.ray_cast(c + N[i] * .06, -N[i], .06)
-            if q is not None:
+            if q is not None and .06 - u < a.get('yat', .06):  # daha derini gövde değil, bele değen el
                 yat[i] = max(yat[i], (.06 - u + .0025) / min(k, 1))
     genis = [max(yat[(i + j) % n] for j in range(-3, 4)) for i in range(n)]
     for _ in range(10):
@@ -1285,7 +1298,7 @@ def mezura_malzeme(renk='#FFC64B'):
     return duz('mezura', renk, .45)
 
 
-def cizgiler(KP, KN, en, m, adim=.01, kalin=.0012):
+def cizgiler(KP, KN, en, m, adim=.01, kalin=.0012, boylar=(.62, .38)):
     """Mezura üstünde cm çizgileri: ince koyu dikdörtgenler."""
     n = len(KP)
     uz = [0]
@@ -1299,7 +1312,7 @@ def cizgiler(KP, KN, en, m, adim=.01, kalin=.0012):
         s = (d - uz[i]) / (uz[i + 1] - uz[i])
         p = KP[i].lerp(KP[(i + 1) % n], s) + KN[i] * .0024
         t = (KP[(i + 1) % n] - KP[i]).normalized() * kalin * .5
-        b = en * (.62 if k % 5 == 0 else .38)
+        b = en * boylar[k % 5 != 0]
         j = len(KO)
         KO += [tuple(p - t + V((0, 0, en * .06))), tuple(p + t + V((0, 0, en * .06))), tuple(p + t + V((0, 0, b))), tuple(p - t + V((0, 0, b)))]
         F.append((j, j + 1, j + 2, j + 3))
