@@ -338,6 +338,7 @@ export function anla(metin, baglam = {}, tumMarkalar = []) {
   const p = puanla(v);
   const sirali = Object.entries(p).sort((a, b) => b[1] - a[1]);
   let [niyet, puan] = sirali[0] || [null, 0];
+  if (niyet === 'urun' && v.markalar.length && /(^| )(bedenim|beden giyerim|kac beden)( |$)/.test(v.n) && !/(internet|online|siparis|link|site|sepet|kargo|urun)/.test(v.n)) niyet = 'markaBeden'; // "Trendyol tişört bedenim ne": alışveriş sitesi değil marka
   const varlik = v.markalar.length || v.tur || v.bedenler.length || v.cm != null;
   // Netleştirme bekleniyordu: cevap bir varlıksa bekleyen niyet sürer
   if (baglam.bekleyen && puan < ESIK + 1 && (varlik || v.his || v.kalip || v.kumas)) return { niyet: baglam.bekleyen.niyet, puan, adaylar: sirali, v, takip: true };

@@ -20,8 +20,9 @@ import { kayitModu } from './calc.js';
 import { soruBul } from './mebraSorular.js';
 import { anahtar } from './store.js';
 import { benCevabi, devamCumlesi, konuBul } from './mebraBen.js';
+import { markaCevabi } from './mebraMarka.js';
 import { hediyeCevabi } from './mebraHediye.js';
-import { uygulamaYukle, uygulamaCevabi, uygKesin, uygGuclu, uygSil } from './mebraUygulama.js';
+import { uygulamaYukle, uygulamaCevabi, uygKesin, uygNet, uygAcik, uygGuclu, uygSil } from './mebraUygulama.js';
 
 let V = { yer: {}, yeni: {}, ek: {} };
 export function bilgiKur(v) { V = typeof v === 'string' ? JSON.parse(v) : v; sohbetKur(V.sohbet); }
@@ -92,6 +93,7 @@ function guvenlikKapisi(metin, n, s, b) {
   if (BILGI_SORUSU.test(n)) return null;
   const tah = tahmin(metin, 70).filter((x) => !x.e.startsWith('n:dn-')); const top = (l) => l.reduce((a, e) => a + (tah.find((x) => x.e === `n:${e}`)?.p || 0), 0);
   if (Math.max(top(GRUP_ACIL), top(['kriz'])) < KAPI) return ok && top(GRUP_ACIL) < 0.12 && !sinyaller(n).length ? { ...C(OKSIJEN_BILGI[ok], { niyet: 'saglik', eylemler: [SAGLIK], tepki: 'yumusak' }), kapi: true } : null;
+  if (!sinyaller(n).length && !ACIK_KRIZ.test(n) && !acilDurum(acilSade(n)) && uygAcik(metin)) return null; // kural işareti yok ve bir ekran soruluyor
   if (gecmisMi(n)) { const g = gecmissiz(metin, sadelestirZ); return g && g.split(' ').length >= 3 && g.length < metin.length - 6 ? guvenlikKapisi(g, sadelestirZ(g), s, b) : null; }
   const c = guvenlikYeni(n, tah, s, b, { niyet: '' }, metin, true); return c && (c.acil || c.niyet === 'kriz' || c.niyet === 'acilSoru') ? c : null;
 }
@@ -473,6 +475,8 @@ const KUSKU = 0.2;
 const DEVAM_CIP = { uyku: ['Daha iyi uyumak için ne yapayım?', 'Uyku nasıl eklenir?', 'Haftam nasıl geçti?'], adim: ['Adımımı nasıl artırırım?', 'Bugün kaç adım attım?'], protein: ['Proteinimi nasıl artırırım?', 'Bugün proteinim ne durumda?'], kalori: ['Ne pişireyim?', 'Bugün ne yedim?'], kilo: ['Kilom nasıl gidiyor?', 'Hedefime ne zaman ulaşırım?'] };
 export function karar(metin, s, b, sec) {
   const n = sadelestirZ(metin); let dusuk = false; let onb = null; let uygSor = false;
+  // "Kiğılı'da gömlek bedenim ne": açıkça marka ve beden sorusu, marka adı modelin güvenlik sınıfına benzese de (js/mebraMarka.js)
+  if (zekaHazir() && !sec.X?.ic && /(^| )(bedenim|beden giyerim|beden giyiyorum|kac beden)/.test(n) && n.split(' ').length <= 7 && !sinyaller(n).length && !acilDurum(acilSade(n)) && !baskasi(n) && !b.hediye) { const mr = markaCevabi(n, s); if (mr === 'beden') return null; if (mr) return { sonuc: mr }; }
   if (zekaHazir() && !sec.X?.ic) { const h = sec.ham ?? metin; const g = guvenlikKapisi(h, h === metin ? n : sadelestirZ(h), s, b); if (g) return { sonuc: { ...C(''), ...g } }; }
   // Kendine zarar sorusuna gelen cevap ve gündelik konuşma (js/mebraGunluk.js); açık güvenlik işareti varsa oraya girmez
   if (zekaHazir()) { const ic = !!sec.X?.ic; // ic: kendi yönlendirdiğimiz cümle; yalnız hazır cevap alınır, yeniden yönlendirme olmaz
@@ -483,13 +487,14 @@ export function karar(metin, s, b, sec) {
     // Kendisi, geliştireni, "neymiş haftam" ve motivasyon (js/mebraBen.js); ardından konusunu söylemeyen devam sorusu
     if (guvenliMi && !ic && !b.kart && !b.komutBek && !b.gorusme && (!b.akis || b.akis.tip === 'goster') && !b.rutin) {
       const hd = hediyeCevabi(metin, n, s, { b, sec: sec.X?.sec || ((_, l) => l[0]), saka: s.mebra?.saka !== false }); if (hd) return { sonuc: hd }; // başkası için beden (js/mebraHediye.js)
+      const mr = markaCevabi(n, s); if (mr === 'beden') return null; if (mr) return { sonuc: mr }; // marka listesi, tablosu olmayan marka (js/mebraMarka.js)
       const bn = benCevabi(n, s, { b, kuskulu: kusku > KUSKU, sec: sec.X?.sec || ((_, l) => l[0]), bugun: anahtar(sec.simdi), saat: (sec.simdi || new Date()).getHours() }); if (bn) return bn.devret ? bn : { sonuc: bn };
       const dv = !b.uyg || b.uyg.yas > 0 || /onemli/.test(n) ? devamCumlesi(n, b.kn, s, anahtar(sec.simdi)) : null;
       if (dv?.c) return { sonuc: { ...C(dv.c, { ciplar: DEVAM_CIP[b.kn.a] || [] }), niyet: 'devam' } };
       if (dv) { if (dv.t === 'sil') { const u = uygSil(b.kn.a); if (u) return { sonuc: { ...u, kn: b.kn } }; } else if (['yaz', 'nerede'].includes(dv.t)) { const u = uygulamaCevabi(dv.m, sadelestirZ(dv.m), s, { b: {}, ust: null }); if (u) return { sonuc: { ...u, kn: b.kn } }; } else return { devret: dv.m, tam: true }; }
     }
     // Uygulamanın kendisi hakkında soru (js/mebraUygulama.js): nerede, ne işe yarar, nasıl yapılır, neden görünmüyor
-    const kesinUyg = kusku > KUSKU && guvenliMi && uygKesin(metin); // "görevler gitti": yalnız modelin kuşkusu varsa ve cümle açıkça bir ekranı soruyorsa
+    const kesinUyg = kusku > KUSKU && guvenliMi && (uygKesin(metin) || (kusku < 0.35 && uygNet(metin, n))); // "görevler gitti": yalnız modelin kuşkusu varsa ve cümle açıkça bir ekranı soruyorsa
     uygSor = guvenliMi && !ic && !b.kart && !b.komutBek && (kusku <= KUSKU || kesinUyg) && !baskasi(n);
     if (uygSor) { const u = uygulamaCevabi(metin, n, s, { b, ust: tm[0], eski: () => { try { return sec.eskiAnla().niyet; } catch { return 'bilinmeyen'; } } }); if (u) return { sonuc: u }; }
     // Saatten gelen uyku, nabız ve egzersiz (js/mebraSaat.js): yalnız kayıt varsa ve güvenlik işareti yokken

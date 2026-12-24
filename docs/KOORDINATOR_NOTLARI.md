@@ -3073,6 +3073,9 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - **Başkası için beden** `js/mebraHediye.js`: hesap `js/bedenHesap.js` (kopya yok), bilgi yalnız sohbette durur. Şaka yalnız sevgili ve arkadaşa; aileye sıcak söz.
 - `claude/beden-ekrani` 35c4850a ve `claude/saglik-ekrani` cfa1937 bu dala alındı; yeni ekranları Mebran biliyor. O dalın eskiyen sınamaları ve `css/beden.css`teki yazı boyları 35c4850a ile düzeldi.
 - **Tarihe bağlı sınamalar:** "tatlı" zinciri 24 Aralık'ta düşüyordu; sınama 7 Aralık'ı sabitliyor, demo verisi ise bugünden geriye üretiliyordu ve o güne az kalori kalmıştı. Kullanıcının cevabı doğru: art arda 430 günde sabah, öğle ve gece denendi (1290 konuşma). mebra-senaryo, mebra-ekran ve asistan-yonet `saat-sabit.mjs` ile, ilk-acilis'in hız sınaması sabit günle koşar.
+- **Türkiye turu** (e9d94bbe) ve **Sağlık/Nabız** (f731b03) öğretildi. Turun sonu `js/mebraTurkiye.js`: 81 ili bitirmeyene ödül, madalya, kutlama söylenmez.
+- **Markalar** `js/mebraMarka.js`: liste `markaKapsami()`den okunur (35 marka), yaygın yanlış yazımlar tanınır, tablosu olmayan markada uydurulmaz. Her marka `tests/mebra-marka.test.mjs`te denenir.
+- **Yeni sınav:** 280 konuya hiç görmediği 821 soru; konu doğruluğu eğitimden önce yüzde 65, sonra 77. Eğitim cümleleri `veri/uygulama-soz/ek.jsonl`.
 - **Yedi küçük düzeltme** (6a5f88cc) ve yeni Adım ekranı Mebran'a öğretildi.
 - Görüntüler: `docs/tasarim/onay/mebran-uygulama/`. **Denenmedi:** gerçek telefon.
 

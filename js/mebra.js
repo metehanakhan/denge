@@ -21,6 +21,7 @@ import { sonrakiHedef } from './bedenTakvimEkran.js';
 import { bulunmaEki, yonelmeEki, OLCU_AD } from './beden.js';
 import { ASISTAN_ADI } from './asistanAd.js';
 import { istekBul, tarifAra, tarifEsle, tarifAdaylari, tarifDetayi, sureYaz, TARIF_ISTEK, KALORI_SORU, hafifAnahtar, tarifGorsel, tarifBilgi, KATEGORI, kategoriBul, kategoriTarifleri, sadeceTur, ONERI_ISTEK, oneriSec, istekAdi, benzerler, RED, EVET, tercihOku, tercihYaz, tercihUnut } from './mebraTarif.js';
+import { markaDuzelt } from './mebraMarka.js';
 import * as B from './bedenSohbet.js';
 import { acikYaz } from './mebraAcik.js';
 import * as DY from './mebraDiyalog.js'; // eğitilmiş anlama modeli, kaynaklı bilgi ve geniş komutlar (docs/tasarim/ASISTAN_EGITIM.md)
@@ -315,6 +316,8 @@ export function anla(metin, baglam = {}, s = store.get()) {
   let [niyet, puan] = sirali[0] || [null, 0];
   // Güvenlik önce: kendine zarar sinyali her şeyin önünde
   if (p.kriz >= ESIK) return { niyet: 'kriz', puan: p.kriz, adaylar: sirali, v, motor: 'mebra', takip: false, zaman };
+  // "Trendyol tişört bedenim ne": marka adı ve kendi bedeni birlikte açıkça geçiyorsa beden motoru (ürün araması ve "trend" araya girmesin)
+  if (v.t.length <= 7 && /(^| )(bedenim|beden giyerim|kac beden)( |$)/.test(v.n)) { const ba = B.anla(markaDuzelt(adsiz), baglam.b || {}, [...new Set(tumTablolar(s).map((t) => t.marka))]); if (ba.v?.markalar?.length && ba.niyet === 'markaBeden') return { niyet: ba.niyet, puan: ba.puan, adaylar: sirali, v, motor: 'beden', takip: false, zaman, ba }; }
   const sonuc_ = (niyet, ek = {}) => ({ niyet, puan: ESIK, adaylar: sirali, v, motor: 'mebra', takip: true, zaman, ham: adsiz, ...ek });
   // 120/mebran gece: kimlik ve gündelik sohbet ("Neden adın bu?", "insan mısın", "günün sözü") beden motorunun "neden"ine düşmesin
   if (!(p.yemeSinyali >= ESIK)) { const e = SH.erkenNiyet(v.n); if (e?.yonlendir) return { ...anla(e.yonlendir, baglam, s), yonMetin: e.yonlendir }; if (e) return sonuc_(e.niyet, { takip: false, ...e }); }
@@ -475,7 +478,7 @@ export function anla(metin, baglam = {}, s = store.get()) {
   }
   const markalar = [...new Set(tumTablolar(s).map((t) => t.marka))];
   const bb = baglam.b || {};
-  const ba = B.anla(adsiz, bb, markalar);
+  const ba = B.anla(markaDuzelt(adsiz), bb, markalar);
   const bedenOzel = ba.niyet && !BEDEN_GENEL.has(ba.niyet);
   // Beden niyeti: kesin puanla ya da varlıkla (marka, tür, beden, cm) gelen takip; gündelik/güvenlik niyeti güçlüyse Mebra'da kalır
   if (bedenOzel) {
@@ -2185,7 +2188,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
   let bYeni = baglam.b || {};
   if (hazir) sonuc = hazir;
   else if (a.motor === 'beden') {
-    const c = B.cevapla(a.yonMetin || metin, s, bYeni, { simdi }); // 120/mebran gece: yönlendirilen soru ("Kilo verince beden ne zaman düşer?")
+    const c = B.cevapla(markaDuzelt(a.yonMetin || metin), s, bYeni, { simdi }); // 120/mebran gece: yönlendirilen soru ("Kilo verince beden ne zaman düşer?")
     bYeni = c.baglam;
     sonuc = { metin: c.metin, kartlar: c.kartlar.map((k) => ({ tip: 'beden', ...k })), ciplar: c.ciplar, eylemler: c.eylemler, kayit: c.kayit, adimlar: bedenAdimlari(c), tepki: c.kartlar.length ? 'mutlu' : null, niyet: c.niyet };
   } else {
