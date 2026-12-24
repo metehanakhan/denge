@@ -12,6 +12,7 @@ KOK = os.path.dirname(os.path.abspath(__file__))
 CIK = os.path.join(KOK, '..', '..', 'medya', 'rehber')
 UST, ALT = (0x24, 0x38, 0x9A), (0x4A, 0x68, 0xE6)  # css/olcum.css --or-ust, --or-alt ile aynı
 HIZ = 25
+KIRP = {'k-boyun-bul': (39, 78, 482), 'k-boyun-sar': (39, 78, 482), 'k-boyun-hata': (39, 78, 482)}  # sol, üst, kenar (560'ta): bakış boyunda kalsın
 
 
 def zemin(n):
@@ -27,7 +28,14 @@ def paketle(ad, ara=False):
         P = P + P[-2:0:-1]
     n = Image.open(P[0]).width
     z = zemin(n)
-    giris = b''.join(Image.alpha_composite(z, Image.open(p).convert('RGBA')).convert('RGB').tobytes() for p in P)
+
+    def ac(p):
+        q = Image.open(p).convert('RGBA')
+        if ad in KIRP:
+            a, u, k = (round(v * n / 560) for v in KIRP[ad])
+            q = q.resize((n, n), Image.LANCZOS, box=(a, u, a + k, u + k))
+        return Image.alpha_composite(z, q).convert('RGB')
+    giris = b''.join(ac(p).tobytes() for p in P)
     os.makedirs(CIK, exist_ok=True)
     taban = ['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{n}x{n}', '-r', str(HIZ // 2 if ara else HIZ), '-i', '-']
     vf = ['-vf', (f'minterpolate=fps={HIZ}:mi_mode=mci:mc_mode=aobmc:vsbmc=1,' if ara else '') + 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p']
@@ -36,7 +44,7 @@ def paketle(ad, ara=False):
     subprocess.run(taban + vf + ['-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '37', '-row-mt', '1', '-deadline', 'good', '-cpu-used', '2'] + renk + [y + '.webm'], input=giris, check=True)
     subprocess.run(taban + vf + ['-c:v', 'libx264', '-crf', '27', '-preset', 'slow', '-movflags', '+faststart'] + renk + [y + '.mp4'], input=giris, check=True)
     k = P[100] if adim == 'sar' else P[len(P) // 8]
-    Image.alpha_composite(z, Image.open(k).convert('RGBA')).convert('RGB').save(y + '.webp', quality=80, method=6)
+    ac(k).save(y + '.webp', quality=80, method=6)
     print(ad, len(P), 'kare', *(f'{e} {os.path.getsize(y + e) // 1024} KB' for e in ('.webm', '.mp4', '.webp')))
 
 
