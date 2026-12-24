@@ -14,9 +14,15 @@ for (const hal of arg('hal', '0,1,2,3').split(',')) {
   await boyut(g, y, 2, true); await git('/?hazirla#/daha'); await profilYukle(js, 'demo', tema); await git(`/?h=${Math.random()}#/daha`); await bekle(1200);
   const h = await js(`globalThis.golTaslak = ${hal}; for (const b of document.querySelectorAll('.sayfa [data-kapat]')) b.click(); await new Promise((r) => setTimeout(r, 300));
     const { store, anahtar, gunEkle } = await import('/js/store.js'), Z = await import('/js/turkiyeTur.js'), E = await import('/js/turkiyeEkran.js'), b = anahtar();
-    store.guncelle((s) => { delete s.turkiye; for (const q of Object.values(s.gunler)) q.adim = 0; Z.basla(s, 32, b); const T = s.turkiye; T.iz = [[15, 32]]; for (const p of [15, 32]) T.damga[p] = b; T.varis = null; T.yeni = []; Z.goruldu(s); s.turTanitim = 4; }); await E.turkiyeAc(); return '';`);
+    store.guncelle((s) => { delete s.turkiye; for (const q of Object.values(s.gunler)) q.adim = 0; Z.basla(s, 26, b); const T = s.turkiye; T.iz = [[43, 26]]; for (const p of [43, 26]) T.damga[p] = b; T.varis = null; T.yeni = []; Z.goruldu(s); s.turTanitim = 4; }); await E.turkiyeAc(); return '';`);
   if (h) console.log(h); await bekle(1800); await cek(`g${hal}-acilis`);
   for (const [ad, [u, lo, la]] of Object.entries(YER)) { await js(`const { nokta } = await import('/js/turkiyeIller.js'), [x, y] = nokta(${lo}, ${la}); golBak(${u}, x, y); return 1;`); await bekle(900); await cek(`g${hal}-${ad}`); }
+  if (arg('dokun', '')) { // göle dokunmak bir şey açmaz; ilin zemini ve dairesi hikâyeyi açar
+    await js("const { nokta } = await import('/js/turkiyeIller.js'), [x, y] = nokta(42.75, 38.75); golBak(2.2, x, y); return 1;"); await bekle(700);
+    const bas = async (lo, la) => { const [x, y] = await js(`const { nokta } = await import('/js/turkiyeIller.js'), a = nokta(${lo}, ${la}), o = nokta(42.75, 38.75), r = document.querySelector('.tt-g-alan').getBoundingClientRect(); return [r.left + r.width / 2 + (a[0] - o[0]) / 2.2, r.top + r.height / 2 + (a[1] - o[1]) / 2.2];`);
+      await cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] }); await bekle(50); await cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await bekle(1300); const r = await js("const k = document.querySelector('.tt-hk'); const o = k ? k.querySelector('.tt-bas h2').textContent + ' ' + k.querySelectorAll('.tt-hk-serit i').length + ' sayfa' : 'açılmadı'; if (k) history.back(); return o;"); await bekle(900); return r; };
+    console.log('DOKUN hal', hal, '| Van Gölü ortası:', await bas(42.85, 38.62), '| Van ilinin zemini:', await bas(43.55, 38.2), '| Erciş koyu:', await bas(43.35, 38.92));
+  }
   await js("document.querySelector('[data-bolgeler]').click(); return 1;"); await bekle(1200); await cek(`g${hal}-turkiye`);
 }
 console.log('hata', [...new Set(t.hatalar)].slice(0, 8).join('\n')); await t.kapat();

@@ -182,11 +182,13 @@ export function haritaSvg({ pencere: [px, py, pw, ph], en = 380, gecilen = new S
       if (w > i.en * 1.12 && KISA[i.plaka]) { ad = KISA[i.plaka]; w = ad.length * f * 0.56; }
       const sig = w <= i.en * (adlar === 'hepsi' ? 1.5 : 1.12);
       if (!sig && adlar !== 'hepsi') continue;
-      const cak = (yy) => goleDeger(goller, [i.ax - w / 2 - 2 * u, yy - f * 0.8, w + 4 * u, f * 1.1]) || [...kutular, ...adKutu].some((q) => q[0] < i.ax + w / 2 && q[0] + q[2] > i.ax - w / 2 && q[1] < yy + f * 0.4 && q[1] + q[3] > yy - f * 0.8) || yolNokta.some((q) => Math.abs(q[0] - i.ax) < w / 2 + 3 * u && Math.abs(q[1] - yy + f * 0.3) < f * 0.62);
-      const yy = (goller.length ? [0, 1.3, -1.3, 2.3, -2.3, 3.4, -3.4] : [0, 1.3, -1.3, 2.3, -2.3]).map((q) => y + q * f + f * 0.32).find((q) => !cak(q) && Math.abs(q - y) < i.en * 0.42 + f);
-      if (yy == null || i.ax - w / 2 < px || i.ax + w / 2 > px + pw) continue;
-      adKutu.push([i.ax - w / 2, yy - f * 0.8, w, f * 1.1]);
-      adYazi += `<text class="tt-il-ad${gecilen.has(i.plaka) ? ' gecti' : ''}" x="${n0(i.ax)}" y="${n0(yy)}" font-size="${(sig ? f : Math.max(f * 0.72, (f * i.en * 1.5) / w)).toFixed(1)}">${esc(ad)}</text>`;
+      const cak = (yy, X = i.ax) => goleDeger(goller, [X - w / 2 - 2 * u, yy - f * 0.8, w + 4 * u, f * 1.1]) || [...kutular, ...adKutu].some((q) => q[0] < X + w / 2 && q[0] + q[2] > X - w / 2 && q[1] < yy + f * 0.4 && q[1] + q[3] > yy - f * 0.8) || yolNokta.some((q) => Math.abs(q[0] - X) < w / 2 + 3 * u && Math.abs(q[1] - yy + f * 0.3) < f * 0.62);
+      const uygun = (q, X) => !cak(q, X) && Math.abs(q - y) < i.en * 0.42 + f, dik = [0, 1.3, -1.3, 2.3, -2.3].map((q) => y + q * f + f * 0.32);
+      let X = i.ax, yy = dik.find((q) => uygun(q, X));
+      if (goller.length && goleDeger(goller, [X - w / 2, dik[0] - f * 0.8, w, f * 1.1])) { let m = 1e9; for (const a of [0, 0.18, -0.18, 0.3, -0.3]) for (const q of [0, 0.7, -0.7, 1.3, -1.3, 2, -2, 2.8, -2.8, 3.6]) { const x = i.ax + a * i.en, z = y + q * f + f * 0.32, t = Math.hypot(a * i.en, q * f); if (t < m && uygun(z, x)) { m = t; X = x; yy = z; } } } // ad gölün üstüne düşüyorsa en yakın kara parçasına kayar
+      if (yy == null || X - w / 2 < px || X + w / 2 > px + pw) continue;
+      adKutu.push([X - w / 2, yy - f * 0.8, w, f * 1.1]);
+      adYazi += `<text class="tt-il-ad${gecilen.has(i.plaka) ? ' gecti' : ''}" x="${n0(X)}" y="${n0(yy)}" font-size="${(sig ? f : Math.max(f * 0.72, (f * i.en * 1.5) / w)).toFixed(1)}">${esc(ad)}</text>`;
     }
   }
   if (sus) {
