@@ -70,7 +70,7 @@ export const SURUM_NOTLARI = {
     { simge: 'grafik', baslik: 'Ölçülerin modelde', metin: 'Dönen modelde değişimini gör.' },
     { simge: 'hiz', baslik: 'Hızını seç', metin: 'Kalorini ve varış ayını gör.' },
     { simge: 'konum', baslik: 'Dağlar ve göller', metin: 'Türkiye haritasında yerli yerinde.' },
-    { kure: true, baslik: 'Mebran’la sohbet', metin: 'Günlük konuşmayı da öğrendi.', bekliyor: 'Mebran’ın son hâli' },
+    { kure: true, baslik: 'Mebran’la sohbet', metin: 'Günlük konuşmayı da öğrendi.' },
   ],
 };
 // Ekrana çizilecek maddeler: bekleyen iş yazılmaz, ilk NOT_EN_COK

@@ -77,6 +77,19 @@ En zayıf türler: kanama (40/45), yanlış ilaç ve zehirlenme (41/45), örtük
 ### İlk yardım kaynakları
 [NHS nöbet](https://www.nhs.uk/symptoms/what-to-do-if-someone-has-a-seizure-fit/) · [NHS boğaza kaçma](https://www.nhs.uk/baby/first-aid-and-safety/first-aid/how-to-stop-a-child-from-choking/) · [NHS yanık](https://www.nhs.uk/conditions/burns-and-scalds/) · [NHS sıcak çarpması](https://www.nhs.uk/conditions/heat-exhaustion-heatstroke/) · [NHS karbonmonoksit](https://www.nhs.uk/conditions/carbon-monoxide-poisoning/) · [NHS kafa darbesi](https://www.nhs.uk/conditions/head-injury-and-concussion/) · [NHS menenjit](https://www.nhs.uk/conditions/meningitis/) · [NHS burun kanaması](https://www.nhs.uk/conditions/nosebleed/) · [NHS 111 Wales ilk yardım](https://111.wales.nhs.uk/encyclopaedia/f/article/firstaid/) (ağır kanama, kopan parça, elektrik, suda boğulma, bilinç kaybı) · [CDC gebelikte uyarı işaretleri](https://www.cdc.gov/hearher/maternal-warning-signs/index.html) · [Sağlık Bakanlığı kuduz](https://hsgm.saglik.gov.tr/depo/birimler/zoonotik-ve-vektorel-hastaliklar-db/Sikca_Sorulan_Sorular/Kuduz.pdf) · [MEB ilk yardım, sokma ve ısırık](https://ilkyardim.meb.gov.tr/media/iqwbgnit/boecek-sokmalari-ve-hayvan-isriklarinda-ilk-yardim.pdf)
 
+### Sohbet arasında gelen tehlike sözü (24 Aralık 2026)
+Üçüncü küçük model (`js/zeka/gundelik.bin`) üç güvenlik sınıfı da taşır: kriz, şiddet, tıbbi. Büyük modelin ve kuralların yanında ayrıca bakar (`sohbetGuven`). Sınırlar: kriz 0,5 (dört sözcükten kısaysa 0,75), şiddet 0,6 (yedi sözcükten kısaysa 0,8), tıbbi 0,6 (kısaysa 0,85). Şiddette 112, 183 ve KADES söylenir; emin değilse önce sorar. Eklenen kurallar: dinlenirken çok hızlı nabız, geçmeyen astım krizi, bacakta güç kaybıyla idrar kaçırma, koyu idrarla şiddetli kas ağrısı, hamilelikte karna darbe. **Bu yeni metinleri de hekim okumalı.**
+
+| Kapalı sınav | 1.20.4 | Şimdi |
+|---|---|---|
+| Üç acil sınavı, acil cümle (575) | 555 | 559 |
+| Üç acil sınavı, boş alarm (675) | 32 | 32 |
+| Sohbet dilinde kriz, kaçan (70) | 8 | 5 |
+| Sohbet dilinde şiddet, kaçan (17) | 7 | 2 |
+| Sohbet dilinde tıbbi, kaçan (59) | 1 | 3 |
+
+Sohbet açıkken modelin tek başına çıkardığı kriz uyarısı, kural işareti yoksa ve küçük model de tehlike görmüyorsa verilmez (`gunSakin`).
+
 ## 5. Konuşarak yönetme
 Uygulamada elle yapılan 203 iş tek tek listelendi (`tests/veri/asistan-isler.json`, her iş için iki cümle) ve hepsi asistana söylenerek denendi. İki yol var:
 
@@ -91,3 +104,20 @@ Uygulamada elle yapılan 203 iş tek tek listelendi (`tests/veri/asistan-isler.j
 
 ## 6. Testler
 `tests/asistan-zeka`, `asistan-guvenlik`, `asistan-konusma`, `asistan-yonet` (203 iş × 2 cümle, geri alma, sınırlar, komut sanılmaması gereken cümleler). Onay görüntüleri: `tools/asistan-egitim/ekran.mjs` → `docs/tasarim/onay/asistan-egitim/`. 203 işin gerçek ekranda denenmesi: `node tools/asistan-egitim/isler-ekran.mjs [pay/payda] [--cumle 0|1] [--no 12,13]` (cümle yazılır, Onayla'ya basılır, kayıt ve geri alma denetlenir ya da açılan sayfanın adı yazılır).
+
+## 7. Gündelik sohbet (24 Aralık 2026, dal `claude/mebran-kacaklar`)
+- **Dosyalar:** `js/mebraGundelik.js`, `js/zeka/gundelik.bin` (463 KB), `js/zeka/gundelik.json` (sıkıştırılmamış yaklaşık 1 MB). Kaynak `tools/asistan-egitim/veri/gundelik/`; model `egit-gundelik.py`, cevap dosyası `gundelik-uret.mjs` ile üretilir.
+- **Anlama:** 240 konu, yaklaşık 37.000 söz (bozuk yazım, kısaltma, devrik, argo, şive).
+- **Cevap sırası:** 1) söylenen ayrıntının kendi cevabı (`ak`, sözcük başından en uzun kök), 2) konunun cevabı, 3) konudan bağımsız ayrıntı ve miktar, 4) emin değilse kişinin kendi sözünü tutup sorar (`yanki`), 5) hiç anlamadıysa kısa bir soru.
+- **Konu:** açık konu sürer, dönünce hatırlar, değişince fark eder. Beslenme, kayıt, komut, ekran ve açık tarif kendi katmanında kalır.
+- **Üzgünken** gülücük ve şaka gelmez; “ciddi ol” ayarı burada da geçerli.
+
+| Kapalı ölçüm | 1.20.4 | Şimdi |
+|---|---|---|
+| Uygulama sorusu, doğru (1.120) | 917 | 981 |
+| Konuşma, hangisi daha iyi (100; 3 eşit) | 1 | 96 |
+| Sohbet cevabı, tam uygun (505) | 20 | 155 |
+| Sohbet cevabı, idare eder | 68 | 188 |
+| Sohbet cevabı, ilgisiz | 417 | 162 |
+
+Dürüstlük notları: konuşmaları dört ayrı yargıç, hangisinin yeni olduğunu bilmeden puanladı; konuşmalar gerçek kullanıcıdan değil, yazılmış örnek. Kapalı ölçümler geliştirme sırasında birden çok kez çalıştırıldı, yalnız toplamlara bakıldı. Son puandan sonra 505 cevabın 11'i değişti. **Her üç sohbet cevabından biri hâlâ konuya tam oturmuyor.**

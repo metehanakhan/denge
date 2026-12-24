@@ -236,7 +236,7 @@ export function yemekMetni(ham) {
 const ARA_KAT = /(meyve|kuruyemi|tatl|kek|kurabiye|at[ıi]şt|cips|çikolata|dondurma|içecek)/i;
 export function yemekAnlatimi(ham, n0, X) {
   const { et, bugun } = X; if (et?.e?.startsWith('k-') && et.e !== 'k-yemekEkle' && et.p > 0.6 && !YEDI2.test(n0)) return null; if (/(^| )(hedef[a-z]*|tarti[a-z]*|tansiyon[a-z]*|adim[a-z]*|uyku[a-z]*)( |$)/.test(n0)) return null; const q = n0.replace(/(^| )(ekler|yazar|kaydeder|isler)? ?(misin|musun|isleyebilir misin|yazabilir misin|ekleyebilir misin)( |$)/g, ' ').replace(/(^| )(hangi gun|ne guzel)( |$)/g, ' ');
-  if (SORU.test(q) || ALISKANLIK.test(n0) || SIL.test(n0) || KOPYA.test(n0) || /(mezsem|mazsam|sem |(?<!(^| )ak)sam |ince |unca |degil|yanlis|duzelt|aslinda|tasi|kaydir)/.test(`${n0.replace(/yazili degil|kayitli degil/, ' ekle')} `)) return null;
+  if (SORU.test(q) || ALISKANLIK.test(n0) || SIL.test(n0) || KOPYA.test(n0) || /(mezsem|mazsam|sem |sam |ince |unca |degil|yanlis|duzelt|aslinda|tasi|kaydir)/.test(`${n0.replace(/yazili degil|kayitli degil/, ' ekle')} `.replace(/(^| )aksam(?= )/g, '$1ak'))) return null;
   const yedi = YEDI2.test(n0), ekle = EKLE.test(n0) || /(yazili degil|yazmamisim|yazmayi unut|kaydetmemisim)/.test(n0), mod = et?.e === 'k-yemekEkle' && et.p > 0.3; const og = ogunBul(n0.replace(/(^| )aksma( |$)/, '$1aksama$2').replace(/(kahvalti|ogle|aksam)[a-z]* (es gec|yapma|atla|kacir)[a-z]*/g, ' '));
   if (!yedi && !ekle && !mod && !(OLCU_SOZ.test(n0) && (og.length || n0.split(' ').length <= 6))) return null;
   const ym = yemekMetni(ham); let l = besinKalemleri(ym); if (!l.length) return null;
@@ -819,7 +819,7 @@ export function komutCevabi(ham, s, X) {
   if (r?.p) { const c = kart(r.p, { not: r.not }); if (r.yuksek) c.metin += ' Bu yüksek bir değer: beş dakika oturup dinlen, yeniden ölç. Yine yüksekse hekimini ara; baş ağrısı, görme bulanıklığı, göğüs ağrısı ya da uyuşma varsa beklemeden 112.'; return c; }
   { const y = yemekAnlatimi(ham, n0, X); if (y) return y; }
   // Yemek ekleme: "akşama 1 porsiyon makarna ekle", "bir avuç çekirdek çitledim" (bugün); kart eski yazarak kayıtla aynı
-  if (!SORU.test(n0) && !(gunBul(n0, bugun) && gunBul(n0, bugun) !== bugun) && (YEDI.test(n0) || (EKLE.test(n0) && !/(alisveris|liste|favori|hatirlat|tarif|sayac|say )/.test(`${n0} `))) && !/(mezsem|mazsam|sem |(?<!(^| )ak)sam |ince |unca |yarin)/.test(`${n0} `)) {
+  if (!SORU.test(n0) && !(gunBul(n0, bugun) && gunBul(n0, bugun) !== bugun) && (YEDI.test(n0) || (EKLE.test(n0) && !/(alisveris|liste|favori|hatirlat|tarif|sayac|say )/.test(`${n0} `))) && !/(mezsem|mazsam|sem |sam |ince |unca |yarin)/.test(`${n0} `.replace(/(^| )aksam(?= )/g, '$1ak'))) {
     let l = besinKalemleri(ham.replace(/(^|\s)(kahvaltı|kahvalti|öğle|ogle|öğlen|oglen|akşam|aksam|ara öğün|ara ogun)\S*/giu, ' ').replace(/(^|\s)(az önce|az once|demin|şimdi|simdi)(?=\s|$)/giu, ' '));
     const adetli = (k) => !(k.mik === 1) || new RegExp(`(\\d|bir|bi|iki|uc|dort|yarim|dilim|tabak|porsiyon|kase|bardak|avuc|gram)`).test(n0.split(sadelestirZ(yalin(k.ad)).split(' ')[0])[0]?.split(' ').slice(-4).join(' ') || '');
     if (l.length > 1) l = l.filter((k, i) => adetli(k) || !l.some((z, j) => j !== i && sadelestirZ(yalin(z.ad)).split(' ').at(-1) === sadelestirZ(yalin(k.ad)).split(' ').at(-1)));
