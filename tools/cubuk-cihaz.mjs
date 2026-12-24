@@ -42,6 +42,10 @@ for (const tel of ['no', 'yes']) {
 }
 // Yeniden açılış: ilk karelerde de okunur
 t.kapat(); adb('shell', 'am', 'force-stop', P); t = await baglan(); await cek('yeniden-acilis');
+// Eksik karo: aynı ekran bir kaydırıştan sonra; günlükte "tile memory limits exceeded" var mı
+await t.js(`const e = document.scrollingElement; e.scrollTo(0, 260); await new Promise((r) => setTimeout(r, 900)); e.scrollTo(0, 0); return 1`);
+await cek('kaydirip-donunce');
+console.log('karo günlüğü:', adb('logcat', '-d').split('\n').filter((l) => /tile_manager|tile memory|GL error|Out of memory|gralloc.*fail/i.test(l)).map((l) => l.slice(0, 180)).slice(-6).join('\n') || 'yok');
 // Sorun bildir: yalnız posta uygulamasını açma isteği görülür, hiçbir şey gönderilmez
 adb('logcat', '-c');
 await t.js(`location.hash = '#/daha'; await new Promise((r) => setTimeout(r, 1500)); document.querySelector('[data-e="sorun"]').click(); return 1`);
