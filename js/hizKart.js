@@ -24,26 +24,32 @@ export function hizKartVerisi(p, { bugun = new Date(), kayitli = false } = {}) {
 export const hizGecerli = (l, v) => (l.find((x) => !x.kilit && x.v === v) || l.find((x) => !x.kilit && x.degerler.includes(v)) || l.filter((x) => !x.kilit).at(-1))?.v ?? v;
 
 const SINIF = { 0.5: 'rahat', 0.75: 'dengeli', 1: 'hizli' };
-export function hizKartlari(l, secili, { onerilen = 0.75 } = {}) {
+export function hizKartlari(l, secili, { onerilen = 0.75, aciklama = true } = {}) {
   const satir = (x) => `<button type="button" class="hz-kart ${SINIF[x.v]}" data-hiz="${x.v}" aria-pressed="${!x.kilit && x.v === secili}"${x.kilit ? ' disabled aria-disabled="true"' : ''}>
       <span class="hz-ad">${x.ad}${x.v === onerilen && !x.kilit ? '<em class="hz-oneri">önerilen</em>' : ''}</span>
-      ${x.kilit ? `<span class="hz-kapali">${ikon('kilit', 'k')}4 hafta kapalı</span>` : `<b class="hz-kg">${x.haftada != null ? `~${ondalik(x.haftada)}<small>kg/hafta</small>` : '<small>Hedefine göre</small>'}</b>
+      ${x.kilit ? `<span class="hz-kapali">${ikon('kilit', 'k')}4 hafta kapalı</span>` : `<b class="hz-kg">${x.haftada != null ? `~${ondalik(x.haftada)}<small>kg/hafta</small>` : '<small class="yalin">Hedefine göre</small>'}</b>
       <span class="hz-kcal"><b>${sayi(x.kcal)}</b> kcal, günde</span>
       <span class="hz-tarih">${x.varis || (x.yol ? '3 yıldan uzun' : '')}</span>
       ${x.sure ? `<i class="hz-sure" aria-hidden="true"><i style="width:${Math.max(8, Math.round(x.sure * 100))}%"></i></i>` : ''}`}</button>`;
   return `<div class="hz-kartlar" role="group" aria-label="Hız">${l.filter((x) => !x.kilit || x.gecici).map(satir).join('')}</div>
-    ${hizNotlari(l, secili)}`;
+    ${aciklama ? hizAciklama(l, secili) : ''}${hizNotu(l)}`;
 }
 
-// Seçilen hızın açıklaması ve daha hızlısının neden olmadığı (tek cümle)
-export function hizNotlari(l, secili) {
+// Seçilen hızın tek cümlesi. kisa: kurulumda satırların üstünde durur (Devam düğmesi kapatmaz); hızı satır zaten yazdığı
+// için "Haftada kilonun %…'i" cümlesi yok. Bütün cümleler aynı yerde: seçim değişince ekran kaymaz.
+export function hizAciklama(l, secili, { kisa = false } = {}) {
+  // Sınıra yaklaşan hızda da yüzde cümlesi yazılmaz: gerçek hız satırda, daha düşük
+  const cumle = (x) => (kisa || !x.tam ? x.acik.replace(/^[^.]*\.\s/, '') : x.acik) + (kisa && x.v >= 1 ? ' Daha çok açlık ve yorgunluk olabilir.' : '');
+  return `<div class="hz-aciklar" aria-live="polite">${l.filter((x) => !x.kilit).map((x) => `<p class="hz-acik" data-hiz-acik="${x.v}"${x.v === secili ? '' : ' hidden'}>${esc(cumle(x))}</p>`).join('')}</div>`;
+}
+
+// Daha hızlısının neden olmadığı (tek cümle)
+export function hizNotu(l) {
   const acik = l.filter((x) => !x.kilit);
   const gecici = l.find((x) => x.gecici), kalici = l.find((x) => x.kilit && !x.gecici), sinir = acik.find((x) => x.sinir);
   const not = gecici ? gecici.kilit : kalici ? `Daha hızlısı ${kalici.kilit.charAt(0).toLocaleLowerCase('tr')}${kalici.kilit.slice(1)}`
     : sinir ? (sinir.degerler.includes(1) ? (sinir.sinir.startsWith('Güvenlik') ? 'Daha hızlısı senin için güvenli değil' : `Daha hızlısı kapalı. ${sinir.sinir}`) : sinir.sinir) : null;
-  // Sınıra yaklaşan hızda "Haftada kilonun %…'i" cümlesi yazılmaz: gerçek hız satırda, daha düşük
-  return `<div aria-live="polite">${acik.map((x) => `<p class="hz-acik" data-hiz-acik="${x.v}"${x.v === secili ? '' : ' hidden'}>${esc(!x.tam ? x.acik.replace(/^[^.]*\.\s/, '') : x.acik)}</p>`).join('')}</div>
-    ${not ? `<p class="kilit-neden hz-kilit" data-kilit-neden>${ikon('kilit', 'k')}<span>${esc(not)}</span></p>` : ''}`;
+  return not ? `<p class="kilit-neden hz-kilit" data-kilit-neden>${ikon('kilit', 'k')}<span>${esc(not)}</span></p>` : '';
 }
 
 /** Kilonun yolu: bütün hızların çizgisi soluk, seçilen parlak; seçilenin ucunda varış ayı. l: hizKartVerisi */

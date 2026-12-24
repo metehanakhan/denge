@@ -10,9 +10,9 @@ import { profilYukle } from './profiller.mjs';
 
 const argv = process.argv.slice(2);
 const bayrak = (ad) => { const i = argv.indexOf('--' + ad); if (i < 0) return null; const v = argv[i + 1]; argv.splice(i, 2); return v; };
-const [sSadece, sTema, sEn, sCins, sYaz, sKok] = ['sadece', 'tema', 'en', 'cins', 'yazi', 'kok'].map(bayrak); // --cins k: aynı profil kadın; --yazi 130: büyük yazı; --kok: başka bir kod ağacı (önceki sürüm)
+const [sSadece, sTema, sEn, sCins, sYaz, sKok, sBoy] = ['sadece', 'tema', 'en', 'cins', 'yazi', 'kok', 'boy'].map(bayrak); // --cins k: aynı profil kadın; --yazi 130: büyük yazı; --kok: başka bir kod ağacı (önceki sürüm)
 const evre = argv[0] || 'sonra';
-const EN = +(sEn || 412);
+const EN = +(sEn || 412), BOY = +(sBoy || 915);
 const CIKTI = join(KOK, 'docs', 'tasarim', 'onay', '1202-eski-kalan');
 await mkdir(CIKTI, { recursive: true });
 const uyar = (ad) => !sSadece || sSadece.split(',').some((x) => (x.endsWith('*') ? ad.startsWith(x.slice(0, -1)) : x === ad));
@@ -141,14 +141,14 @@ const sakin = (hikaye) => `${hikaye ? '' : "document.querySelector('.hk-kapat')?
 const notlar = [];
 let sayi = 0, no = 0;
 async function isci() {
-  const t = await tarayiciAc({ kok: sKok || undefined, genislik: EN, yukseklik: 915, olcek: 1.5 });
+  const t = await tarayiciAc({ kok: sKok || undefined, genislik: EN, yukseklik: BOY, olcek: 1.5 });
   const { js, git, boyut, cdp } = t;
   for (let is; (is = isler.shift());) {
     const SAKIN = sakin(is.ad.startsWith('anlatim-'));
-    const ad = `${is.ad}-${evre}-${is.tema}${EN !== 412 ? '-' + EN : ''}${sCins ? '-' + sCins : ''}${sYaz ? '-y' + sYaz : ''}`;
+    const ad = `${is.ad}-${evre}-${is.tema}${EN !== 412 ? '-' + EN : ''}${sBoy ? 'x' + sBoy : ''}${sCins ? '-' + sCins : ''}${sYaz ? '-y' + sYaz : ''}`;
     const once = t.hatalar.length;
     try {
-      await boyut(EN, 915, 1.5, true);
+      await boyut(EN, BOY, 1.5, true);
       await git(`/?h=${++no}#/daha`);
       await profilYukle(js, is.profil || 'yolculuk-15', is.tema === 'gece' ? 'koyu' : 'acik');
       if (sCins) await js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { s.profil.cinsiyet = '${sCins}'; if ('${sCins}' === 'k' && s.profil.ad) s.profil.ad = 'Elif'; }); return 1`);
@@ -157,9 +157,9 @@ async function isci() {
       await js(SAKIN).catch(() => {});
       if (sYaz) await js(`document.documentElement.style.fontSize = '${sYaz}%'; return 1`);
       if (is.ac) { await js(`${is.ac} return 1`); await bekle(1000); await js(SAKIN).catch(() => {}); }
-      const h = await js(`const s = [...document.querySelectorAll('.sayfa')].at(-1); if (!s) return 915;
+      const h = await js(`const s = [...document.querySelectorAll('.sayfa')].at(-1); if (!s) return ${BOY};
         const g = s.querySelector('.sayfa-govde'); return Math.ceil(g.scrollHeight + (s.offsetHeight - g.clientHeight) + 70)`);
-      if (h > 915) { await boyut(EN, Math.min(h, 2400), 1.5, true); await bekle(450); await js(SAKIN).catch(() => {}); }
+      if (h > BOY) { await boyut(EN, Math.min(h, 2400), 1.5, true); await bekle(450); await js(SAKIN).catch(() => {}); }
       const kusur = await js(`const s = [...document.querySelectorAll('.sayfa')].at(-1); if (!s) return [];
         const l = [], g = s.querySelector('.sayfa-govde'), R = g.getBoundingClientRect();
         if (g.scrollWidth > g.clientWidth + 1) l.push('yatay taşma ' + (g.scrollWidth - g.clientWidth));

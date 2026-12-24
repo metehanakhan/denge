@@ -1,6 +1,8 @@
 # GitHub'daki "Denetim" iş akışının çekim adımı bu komutları sırayla koşar (satır başına bir komut)
 node tools/eski-kalan-cekim.mjs sonra --sadece sekme-olcum,beden-takvim,tarih-secici,alisveris,saglik-yag,hiz-*,profil
 node tools/eski-kalan-cekim.mjs sonra --cins k --tema gece --sadece sekme-olcum,beden-takvim
+node tools/eski-kalan-cekim.mjs sonra --en 360 --boy 640 --tema gece --sadece hiz-kurulum-*
+node tools/eski-kalan-cekim.mjs sonra --en 320 --boy 640 --yazi 130 --tema gun --sadece hiz-*
 node tools/1204-gezinti.mjs --sadece hikayem,vucut,takvim,alisveris,beden-takvim,profil
 node tools/olcum-rehber-cekim.mjs
 node tools/hamile-tarama.mjs
