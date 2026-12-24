@@ -107,3 +107,18 @@
 {"e": "bilgi-kartlari#2", "q": ["kartı araçlardan okudum görev işaretlenir mi", "bilgi kartını okudum görev olmadı"]}
 {"e": "adim-ayrinti#4", "q": ["adım ekranındaki hedefte ne demek", "kaç gün adım hedefimi tutturdum nereden bakarım"]}
 {"e": "iphone-hatirlatma", "q": ["iphoneda hatırlatma neden takvim açıyor", "iphoneda su hatırlat deyince takvim çıktı"]}
+{"e": "turkiye-turu", "q": ["türkiye turu ne işe yarıyor", "türkiyeyi yürüyerek geziyoruz ya o nerede", "adımlarımla şehir şehir geziyordum neresi"]}
+{"e": "turkiye-turu#6", "q": ["eski türkiye turum kayboldu", "tur neden baştan başladı", "damgalarım gitmiş yeni sürümde"]}
+{"e": "tur-ilerleme", "q": ["bir şehre varmam kaç adım sürer", "bir ilden öbürüne ne kadar sürer", "turda neden ilerlemiyorum"]}
+{"e": "tur-yollar", "q": ["sıradaki şehri ben seçebilir miyim", "yol ayrımında ne yapacağım", "turda yönümü nasıl değiştiririm", "ile vardım şimdi nereye"]}
+{"e": "tur-yollar#0", "q": ["yanlış yönü seçtim değiştirebilir miyim", "seçtiğim ilden vazgeçtim turda"]}
+{"e": "tur-baslangic", "q": ["tura memleketimden başlayabilir miyim", "turda başka şehre nasıl geçerim", "turu izmirden sürdürmek istiyorum", "başlangıç şehrimi değiştirmek istiyorum"]}
+{"e": "tur-baslangic#0", "q": ["başka ile geçersem damgalarım gider mi", "yarım kalan yolum silinir mi"]}
+{"e": "tur-gezgin", "q": ["haritadaki yürüyen kişi kim", "haritada yürüyen adamı değiştir", "haritadaki tabelalar ne"]}
+{"e": "nabiz-gun", "q": ["bugün nabzım kaça çıkmış", "saat saat nabzıma nereden bakarım", "günün temposu ne", "gün içi nabız grafiğim nerde", "nabzımın en yüksek olduğu saat"]}
+{"e": "nabiz-gun#0", "q": ["sakin hafif orta yüksek neye göre", "nabız temposu nasıl hesaplanıyor"]}
+{"e": "nabiz-gun#2", "q": ["nabız çizgisi neden kopuk", "nabız grafiğinde boşluk var"]}
+{"e": "nabiz#6", "q": ["dinlenme nabzımı geçen haftayla karşılaştır", "haftalık kıyas neden çıkmıyor"]}
+{"e": "nabiz#7", "q": ["uyku ile nabzım arasında ilişki var mı ekranda"]}
+{"e": "uyku-derin#6", "q": ["uyku grafiğinde boş yer var", "evrelerin arası neden boş"]}
+{"e": "hatirlatmalar#5", "q": ["bildirim birkaç dakika geç geliyor", "hatırlatma tam saatinde gelmiyor"]}

@@ -9,6 +9,7 @@ import { gunHedefi, gunToplam, ogrenmeHaftasi, plan, kayitGunu, kayitModu, kiloV
 import { sakaVar } from './mebraEspri.js';
 import { saatYaz } from './mebraSaat.js';
 import { gulmeMi } from './mebraHediye.js';
+import { TUR_SON_RE, turSonu, turHalim, TUR_HAL_RE } from './mebraTurkiye.js';
 import { gunEkle, gunFarki } from './store.js';
 import { sayi, ondalikSabit } from './ui.js';
 
@@ -163,6 +164,8 @@ export function benCevabi(n, s, X) {
     let m = X.sec(`ben-${k}`, KIM[k]); if (k === 'model' && /haftanı bilirim/.test(m) && haftaBilgi(s, X.bugun).kayit < 3) m = m.replace('Dünün haberini bilmem ama senin haftanı bilirim 😄', 'Dünün haberini bilmem; seninkini öğrenmem için de biraz yazman lazım 😄');
     return C(y(m), k === 'insan' ? 'yapayZeka' : k === 'model' ? 'modelin' : k === 'gelistiren' || k === 'tanisma' ? 'kimYapti' : k, { ben: /haftanı|haftani|seninkini/.test(m) ? 'hafta' : k, tepki: 'selam', ciplar: KIM_CIP[k], adimlar: ['Kendimi tanıtıyorum'] });
   }
+  if (kel <= 14 && TUR_SON_RE(n, b)) return turSonu(s, X, saka);
+  if (kel <= 10 && TUR_HAL_RE.test(n)) { const t = turHalim(s, X.bugun); if (t) return t; }
   if (/^(peki |sen |burada |uygulamada |kiloada |bu uygulamada |bu uygulamayla |seninle |ben )*(neler|ne) (yapabilir(im|iz|sin|siniz)|yapabiliyo[a-z]*)( burada| uygulamada| kiloada| seninle)?$/.test(n) && n !== 'neler yapabilirsin') return { devret: 'neler yapabilirsin', tam: true };
   if (kel <= 8 && /(^| )metehan( |$)/.test(n) && !/(ekle|yaz|hediye|beden|mesaj|ara )/.test(n)) return C(y(X.sec('ben-gelistiren', KIM.gelistiren)), 'kimYapti', { ben: 'gelistiren', ciplar: KIM_CIP.gelistiren });
   if (saka && kel <= 8) {
