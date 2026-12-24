@@ -1,20 +1,22 @@
 # APK derleme denemesi: android.yml ile aynı adımlar, geçici anahtarla. Yayın yok, gizli anahtar yok, APK saklanmaz.
 # Yayın gününe derleme sürprizi kalmasın diye android dosyaları değişince koşar.
-name: APK denemesi (yayın yok)
+name: Paylaşma (öykünücü, yayın yok)
 
 on:
-  workflow_dispatch:
   push:
-    branches: ['claude/**']
-    paths: ['native/**', 'package*.json', 'tools/android_hazirla.py', 'tools/widget-kaynak.py', '.github/workflows/apk-deneme.yml']
+    branches: ['claude/paylas-cihaz-**']
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   apk:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 35]
     env:
       ANDROID_KEYSTORE_PASS: denemelik
       ANDROID_KEY_ALIAS: deneme
@@ -71,27 +73,32 @@ jobs:
           # Sürüm, imza, minSdk 26, izinler, ML Kit, bildirim simgesi, seçilebilir uygulama simgesi (3 alias + AppIcon)
           python3 tools/android_hazirla.py --surum "${{ steps.surum.outputs.ad }}" --kod "${{ github.run_number }}"
 
-      - name: İmzalı APK derle
+      - name: Deneme APK'sı
         working-directory: android
-        env:
-          DENGE_KEYSTORE: ${{ runner.temp }}/denge.keystore
         run: |
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
-          apk=app/build/outputs/apk/release/app-release.apk
-          [ -f "$apk" ] || { echo "::error::İmzalı APK üretilmedi (app-release.apk yok)"; ls -R app/build/outputs/apk; exit 1; }
-          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$apksigner" verify --print-certs "$apk" | head -3
-          cp "$apk" "../${{ steps.surum.outputs.dosya }}.apk"
-          "$(ls -d "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)" dump badging "../${{ steps.surum.outputs.dosya }}.apk" | grep -E "^package|targetSdk|launchable"
-          unzip -l "../${{ steps.surum.outputs.dosya }}.apk" | tail -1
-          # Evde spor klipleri pakette mi: 56 klip, 168 görsel
-          n=$(unzip -l "../${{ steps.surum.outputs.dosya }}.apk" | grep -c "medya/hareket/.*\.web"); b=$(stat -c %s "../${{ steps.surum.outputs.dosya }}.apk"); echo "::notice::Paket $((b / 1048576)) MB ($b bayt), medya/hareket $n dosya"
-          [ "$n" = 224 ] || { echo "::error::medya/hareket eksik: $n/224"; exit 1; }
-          # Yazı tipleri (4) ve gövde ölçüsü klipleri (132 dosya) pakette mi
-          y=$(unzip -l "../${{ steps.surum.outputs.dosya }}.apk" | grep -c "public/fonts/.*\.woff2"); g=$(unzip -l "../${{ steps.surum.outputs.dosya }}.apk" | grep -cE "public/medya/beden/.*\.(jpg|mp4|webm)"); echo "::notice::Yazı tipi $y, medya/beden $g dosya"
-          [ "$y" = 4 ] && [ "$g" = 132 ] || { echo "::error::yazı tipi $y/4, medya/beden $g/132"; exit 1; }
-          # sw.js ön indirme listesindeki her dosya pakette mi (yeni eklenen js dosyaları dahil)
-          unzip -Z1 "../${{ steps.surum.outputs.dosya }}.apk" | sed -n 's#^assets/public/##p' | sort -u > /tmp/paket.txt
-          sed -n '/^const DOSYALAR = \[/,/^\];/p' ../sw.js | grep -o "'\./[^']*'" | tr -d "'" | sed 's#^\./##; /^$/d' | sort -u > /tmp/liste.txt
-          e=$(comm -23 /tmp/liste.txt /tmp/paket.txt); echo "::notice::Ön indirme listesi $(wc -l < /tmp/liste.txt) dosya, pakette eksik: ${e:-yok}"; [ -z "$e" ] || exit 1
+          DENGE_KEYSTORE="$RUNNER_TEMP/denge.keystore" ./gradlew assembleDebug --no-daemon -q
+          cp "$(find app/build/outputs/apk/debug -name '*.apk' | head -1)" "$RUNNER_TEMP/kiloa.apk"
+          ../tools/paylas-cihaz/sahte.sh "$RUNNER_TEMP/sahte.apk"
+      - name: Öykünücü
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          S="$ANDROID_HOME/cmdline-tools/latest/bin"; I="system-images;android-${{ matrix.api }};google_apis;x86_64"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          "$S/sdkmanager" --install emulator platform-tools "$I" </dev/null >/dev/null
+          echo no | "$S/avdmanager" create avd -n wg -k "$I" --force >/dev/null
+          nohup "$ANDROID_HOME/emulator/emulator" -avd wg -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -skin 1080x2400 -memory 3072 > "$RUNNER_TEMP/emu.txt" 2>&1 &
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          timeout 90 "$ANDROID_HOME/platform-tools/adb" wait-for-device || { cat "$RUNNER_TEMP/emu.txt"; exit 1; }
+          timeout 300 bash -c 'until [ "$('"$ANDROID_HOME"'/platform-tools/adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done' || { cat "$RUNNER_TEMP/emu.txt"; exit 1; }
+      - name: Paylaş, Kaydet, Instagram
+        timeout-minutes: 9
+        run: |
+          mkdir -p "$RUNNER_TEMP/cikti"; adb shell wm density 420; adb shell input keyevent 82; sleep 8
+          node tools/paylas-cihaz/dene.mjs "$RUNNER_TEMP/kiloa.apk" "$RUNNER_TEMP/sahte.apk" "$RUNNER_TEMP/cikti" 2>&1 | tee "$RUNNER_TEMP/cikti/sonuc.txt"
+      - name: Yaz
+        if: ${{ !cancelled() }}
+        run: |
+          cd "$RUNNER_TEMP/cikti" && git init -q -b cekim && git config user.name "github-actions[bot]" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Paylaşma denemesi" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "HEAD:refs/heads/cekim/${GITHUB_REF_NAME#claude/}-${{ matrix.api }}"
