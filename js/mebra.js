@@ -1740,7 +1740,7 @@ const CEVAP = {
     return C(X.sec('yapayZeka', l), { adimlar: ['Nasıl çalıştığımı anlatacağım'], ciplar: ['Verilerim nerede?', 'Neler yapabilirsin?'] });
   },
   gizlilik(s, a, X) {
-    return C(X.sec('gizlilik', ['Kayıtların bu telefonda durur. Hesap açıp onay verdiysen bir kopyası Avrupa\'daki sunucuda, hesabında saklanır. Fotoğrafların, bu sohbet, oruç ve Ramazan kayıtların hiçbir zaman gitmez.']), { adimlar: ['Verilerin nerede durduğunu kontrol ettim'], eylemler: [{ tip: 'yonetAc', is: 'uyelik', ad: 'Hesabım' }, E.yedek], ciplar: ['Hesap açmak şart mı?', 'Kayıtlarımı kim görür?', 'Yedek nasıl alınır?'] });
+    return C(X.sec('gizlilik', ['Kayıtların bu telefonda durur. Hesap açıp onay verdiysen bir kopyası Avrupa\'daki sunucuda, hesabında saklanır. Fotoğrafların, bu sohbet, oruç ve Ramazan kayıtların hiçbir zaman gitmez.']), { adimlar: ['Verilerin nerede durduğunu kontrol ettim'], eylemler: [{ tip: 'yonetAc', is: 'uyelik', ad: 'Hesabım' }, E.yedek], ciplar: ['Kayıtlarımı kim görür?', 'Yedek nasıl alınır?', 'Neler yapabilirsin?'] });
   },
   yardim(s, a, X) {
     return C(X.sec('yardim', ['Bugün ne yapacağını, kalan kalorini, suyunu ve öğünlerini söylerim; kalorine uyan tarif bulurum; kilonun gidişini ve hedef tarihini anlatırım; kalori açığı, TDEE gibi kavramları sade dille açıklarım; markalardaki bedenini bulurum; uygulamada bir şeyi nerede yapacağını gösteririm. Sohbet de ederiz.']), { adimlar: ['Yapabildiklerimi sıraladım'], ciplar: ['Bugün ne yapayım?', 'Ne pişireyim?', 'Kilom nasıl gidiyor?', 'Zara\'da bedenim ne?'] });

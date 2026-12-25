@@ -103,7 +103,7 @@ function guvenlikKapisi(metin, n, s, b) {
 // Hesap, giriş ve gizlilik sözü (js/uyelikEkran.js ekranları): en yakın hesap konusu, emin olmasa da "hangisini soruyorsun"dan iyidir
 const HESAP_IZ = /(^| )(sunucu[a-z]*|hesab(im|imi|imin|ima|imda|imdan|a|i)|hesap(ta|tan|siz)|uye(yim|lik[a-z]*|lig[a-z]*| ol[a-z]*)|google[a-z]*|gizlilik[a-z]*|kvkk|onay(i|im|imi|imdan)|sifre[a-z]*|supabase|mebranla|yazdiklarim[a-z]*|yazistiklarimi|konustuklarimiz|verilerim[a-z]*|bilgilerim[a-z]*|kayitlarim[a-z]*|hakkimda|kimse|goren|cevrimdisi|cevrimdisiyken|cekmiyo[a-z]*)( |$)/;
 const HESAP_KONU = new Set(['uyelik', 'giris-yap', 'hesabim', 'cikis-yap', 'hesabimi-sil', 'aydinlatma', 'gizlilik', 'telefon-degistirme', 'verileri-sil', 'mebran-internetsiz', 'yedek-al']);
-const TEKNIK = /(^| )(sunucu[a-z]*|google[a-z]*|hesabim[a-z]*|kiloa(ya|da|dan)|ikinci el|yeni (bir )?(cihaz|telefon|tablet)[a-z]*)( |$)/; // telefon ve hesap işi; ağır söz yoksa kriz sayılmaz
+const TEKNIK = /(^| )(sunucu[a-z]*|sifre[a-z]*|parola[a-z]*|google[a-z]*|hesabim[a-z]*|kiloa(ya|da|dan)|ikinci el|yeni (bir )?(cihaz|telefon|tablet)[a-z]*)( |$)/; // telefon ve hesap işi; ağır söz yoksa kriz sayılmaz
 const HESAP_SOZ = /^(kiloa )?(sifremi|parolami) (unuttum|hatirlamiyorum|yenile|degistir)$|^(kiloa )?(hesabimi|uyeligimi) (sil|silin|kapat|kapatin|iptal et)( lutfen)?$/;
 function guvenlikYeni(n, tah, s, b, e0, ham, kesin = false) {
   if (/imam ?bayildi/.test(n)) n = n.replace(/imam ?bayildi/g, 'patlican yemegi');
