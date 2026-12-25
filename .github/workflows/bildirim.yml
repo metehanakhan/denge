@@ -1,0 +1,26 @@
+# Kapalıyken web bildiriminin gerçek yolu: gerçek Chrome, Google'ın bildirim hizmeti; Supabase'in yerinde aynı SQL ve işlev. Yayın yapmaz, canlıya dokunmaz.
+name: Kapalıyken bildirim (yayın yok)
+on:
+  push:
+    branches: ['claude/bildirim']
+    paths: ['tools/tarayicilar/bildirim-gercek.mjs', '.github/workflows/bildirim.yml', 'sunucu/supabase/kurulum.sql', 'sunucu/supabase/saatler.ts', 'js/webPush.js']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: bildirim-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Playwright ve bellekteki Postgres (depoya eklenmez)
+        run: mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && npm i --silent playwright@1.66.1 @electric-sql/pglite
+      - name: Dene
+        env: { TZ: Europe/Istanbul }
+        run: PW="$RUNNER_TEMP/pw" xvfb-run -a node tools/tarayicilar/bildirim-gercek.mjs
