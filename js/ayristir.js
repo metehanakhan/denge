@@ -92,7 +92,7 @@ export const HALK_AGZI = {
   kepekli: 'kepekli-ekmek', cavdar: 'cavdar-ekmek', yufka: 'yufka',
   // Sokak ve dışarıda
   'yarim ekmek arasi doner': 'yarim-ekmek-doner', 'ekmek arasi doner': 'yarim-ekmek-doner', 'yarim doner': 'yarim-ekmek-doner',
-  'doner ekmek': 'yarim-ekmek-doner', durum: 'durum-doner-et', 'et durum': 'durum-doner-et', 'doner durum': 'durum-doner-et',
+  'doner ekmek': 'yarim-ekmek-doner', 'kir pidesi': 'kir-pidesi-kiymali', 'kir pide': 'kir-pidesi-kiymali', 'kurt boregi': 'kut-boregi', 'kurt borek': 'kut-boregi', 'kut borek': 'kut-boregi', 'sade borek': 'kut-boregi', 'dereotlu pogaca': 'pogaca-dereotlu', 'pudra sekerli borek': 'kut-boregi', durum: 'durum-doner-et', 'et durum': 'durum-doner-et', 'doner durum': 'durum-doner-et',
   'tavuk durum': 'durum-doner-tavuk', 'sokak pilavi': 'nohutlu-tavuklu-pilav', 'nohutlu pilav': 'nohutlu-pilav',
   'seyyar pilav': 'nohutlu-tavuklu-pilav', burger: 'hamburger', 'islak burger': 'islak-hamburger',
   margarita: 'pizza-margarita', 'ayvalik tostu': 'ayvalik-tostu', 'sucuklu tost': 'tost-karisik',
