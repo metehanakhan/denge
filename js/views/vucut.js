@@ -165,11 +165,13 @@ export function render(kok) {
   kok.querySelector('[data-olculer-diger]')?.addEventListener('toggle', (e) => { olculerAcik = e.target.open; });
   if (sec === 'olculer') {
     fotoKartiDoldur(kok);
-    mankenKur(kok.querySelector('[data-manken3d]'), {
+    const yer = kok.querySelector('[data-manken3d]'), manken = () => mankenKur(yer, {
       s, bugun: anahtar(), adlar: Object.fromEntries(BOLGELER.map((x) => [x.id, x.ad.replace(/ \(.*\)/, '')])),
       onBolge: (id) => bolgeAc(id),
       onSec: (id, el) => { el.innerHTML = bolgeDetayi(id); },
     });
+    // Resim yüklenirken ekrandan çıkılırsa sessizce biter; ekran duruyorsa bir kez daha denenir
+    manken().catch(() => setTimeout(() => { if (yer?.isConnected) manken().catch(() => {}); }, 800));
   }
   // Bedenim kartı tablolarla birlikte tembel yüklenir (Ölçüm açılışını yavaşlatmasın)
   if (sec === 'beden') { const yer = kok.querySelector('[data-bedenim]'); import('../bedenEkran.js').then((m) => m.bedenSekmesi(yer)).catch(() => {}); }

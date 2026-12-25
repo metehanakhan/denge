@@ -7,6 +7,9 @@ export const SUNUCU = {
   google: '373786919168-m424rak7sl22ukobv7s0oln6j5qdbu1f.apps.googleusercontent.com'
 };
 export const SORUMLU = { ad: null, eposta: 'Kiloaresmi@gmail.com' }; // ad: uygulama sahibi istemedi, yazılırsa metne kendiliğinden girer
+// Acil kapatma: Google girişi canlıda bozulursa yalnız bunu false yap. Kayıt ve giriş düğmeleri kalkar, karşılama hesapsız eski hâline
+// döner; girmiş üyeler, kayıtları ve eşitleme aynen sürer (SUNUCU'yu null yapmak ise üyelerin eşitlemesini de durdurur).
+export const GIRIS_ACIK = true;
 // E-posta ve şifreyle kayıt (25 Aralık 2026): kod maili kurulana kadar kapalı, yalnız Google görünür. Kod maili hazır olunca true yapılır:
 // ekranlar ve aydınlatma metni kendiliğinden döner. Aynı gün privacypolicy.html'e şifre ve kod e-postası satırları eklenir.
 export const EPOSTA_ACIK = false;

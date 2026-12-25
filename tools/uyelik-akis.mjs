@@ -69,7 +69,7 @@ async function telefonAc(X, ad) {
   const yanit = (id, s, govde, tur = 'application/json', bas = []) => t.cdp('Fetch.fulfillRequest', { requestId: id, responseCode: s, responseHeaders: [{ name: 'content-type', value: tur }, { name: 'cache-control', value: 'no-store' }, ...bas], body: Buffer.from(govde).toString('base64') }).catch(() => {});
   t.olaylarDinle('Fetch.requestPaused', async ({ requestId, request }) => {
     const u = new URL(request.url);
-    if (u.pathname.endsWith('/js/uyelikAyar.js')) { const m = await readFile(join(KOK, 'js', 'uyelikAyar.js'), 'utf8'); return yanit(requestId, 200, m.replace('EPOSTA_ACIK = false', `EPOSTA_ACIK = ${!!X.epostaAcik}`).replace(/SUNUCU = \{[^}]*\}/, "SUNUCU = { adres: location.origin + '/__sb', anahtar: 'deneme', google: 'deneme-istemci' }"), 'text/javascript'); }
+    if (u.pathname.endsWith('/js/uyelikAyar.js')) { const m = await readFile(join(KOK, 'js', 'uyelikAyar.js'), 'utf8'); return yanit(requestId, 200, m.replace('EPOSTA_ACIK = false', `EPOSTA_ACIK = ${!!X.epostaAcik}`).replace(/GIRIS_ACIK = \w+/, `GIRIS_ACIK = ${!X.girisKapali}`).replace(/SUNUCU = \{[^}]*\}/, "SUNUCU = { adres: location.origin + '/__sb', anahtar: 'deneme', google: 'deneme-istemci' }"), 'text/javascript'); }
     if (u.host === 'accounts.google.com') {
       const q = u.searchParams; assert.equal(q.get('response_type'), 'id_token'); assert.match(q.get('nonce'), /^[0-9a-f]{64}$/);
       const son = X.google ? `id_token=${Buffer.from(`${X.google.eposta}|${X.google.ad}`).toString('base64url')}` : 'error=access_denied';
@@ -217,6 +217,13 @@ const senaryo = {
     X.google = null; await T.uy('girise'); await T.uy('google'); await bekle(1500); await T.bekle('.uy-ilk'); X.google = { eposta: 'deniz@ornek.com', ad: 'Deniz Yılmaz' };
     await T.uy('girise'); await T.uy('google'); await T.bekle('.uy-onay'); await temiz(); await T.uy('aydinlatma'); await T.var('Bilgilerin nerede, kimde?'); await temiz();
     const U = await ac('telefon2'); await U.kur(80); await U.ac('/#/daha'); await U.bas('.uy-serit'); await U.var('günlük kaydın'); await U.cek('91-hesap-ac'); assert.doesNotMatch(await U.yazi(), /E-posta ile|şifre/i);
+  },
+  async 'giris-kapali'(X, ac) { // acil kapatma (js/uyelikAyar.js GIRIS_ACIK): yeni giriş yok, girmiş üye sürer
+    const T = await ac('telefon1'); await T.uy('google'); await T.riza(); await T.uy('onayla'); await T.uy('basla'); await T.bekle('#k-ad'); await T.kur(80);
+    X.girisKapali = true;
+    await T.ac('/?g=2#/daha'); await T.bekle('.uy-serit'); await T.var('Hesabım'); await T.cek('92-kapali-uye');
+    const U = await ac('telefon2'); await U.bekle('.kurulum [data-ileri]'); assert.ok(!(await U.js("return !!document.querySelector('[data-uy]')")), 'kayıt ve giriş düğmesi kalkar'); await U.cek('93-kapali-karsilama');
+    await U.kur(80); await U.ac('/?g=3#/daha'); assert.ok(!(await U.js("return !!document.querySelector('.uy-serit')")), 'üye olmayanda hesap şeridi yok');
   },
   async 'geri-tusu'(X, ac) {
     X.epostaAcik = true;

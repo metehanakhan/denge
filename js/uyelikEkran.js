@@ -5,14 +5,14 @@
 // Sırada ne var, her seferinde telefondaki duruma bakılarak bulunur (surdur): uygulama yarıda kapansa da kaldığı adımdan sürer.
 import * as U from './uyelik.js';
 import * as C from './uyelikCizim.js';
-import { EPOSTA_ACIK } from './uyelikAyar.js';
+import { EPOSTA_ACIK, GIRIS_ACIK } from './uyelikAyar.js';
 import { store } from './store.js';
 import { bolmeli } from './bolme.js';
 import { ortak } from './ortak.js';
 import { sayfaAc, bildir, katmanEkle, gecmisOtursun, onayla } from './ui.js';
 import { kayitModu, trend } from './calc.js';
 
-export const uyelikAcik = U.uyelikVar;
+export const uyelikAcik = (acik = GIRIS_ACIK) => U.uyelikVar() && (acik || !!U.oturum()); // yeni giriş kapalıysa yalnız girmiş üye görür
 /** Karşılamanın alt kısmı: 'ust' giriş sağ üstte, 'alt' giriş düğmelerin altında */
 export const DUZEN = 'ust';
 const DEVAM = 'kiloa.uyDevam'; // bölme değişip sayfa yenilenince akışın kalanı
@@ -293,7 +293,7 @@ async function ilkAdim(donus) {
 const esitAdi = () => { const d = U.esitDurumu(); return d.is === 'dolu' ? 'dolu' : d.is === 'surum' ? 'eski' : d.is === 'bekliyor' ? 'bekliyor' : 'guncel'; };
 const sonYazi = () => { const d = U.esitDurumu(); return d.son ? `Son eşitleme ${C.neZaman(new Date(d.son).toISOString())}` : 'İlk eşitleme bekleniyor'; };
 /** Araçlar'ın başındaki şerit; üyelik kapalıyken boş */
-export const serit = () => { if (!U.uyelikVar()) return ''; const u = U.uye(); return C.hesapSeridi(u, !!u?.saklama, C.ESIT[esitAdi()]); };
+export const serit = () => { if (!uyelikAcik()) return ''; const u = U.uye(); return C.hesapSeridi(u, !!u?.saklama, C.ESIT[esitAdi()]); };
 export const uyeMi = () => !!U.uye();
 let S = null; // açık Hesabım sayfası
 const hesabimIci = () => C.hesabimCiz({ u: kartBilgisi(), saklama: !!U.uye()?.saklama, son: sonYazi(), durum: esitAdi(), yonetici: !!U.uye()?.yonetici });
