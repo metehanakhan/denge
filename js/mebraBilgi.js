@@ -229,7 +229,7 @@ function temizle(x) {
 // Bir parça → besin: önce takma ad (tam ya da son kelimeleri), sonra foods.js adlarında en iyi eşleşme (çiğ olanlar sona)
 function parcaBesin(x, besinBul) {
   const y = temizle(x);
-  if (!y) return null;
+  if (!y || /^(daha |cok |az |en )*(yagli|yagsiz|sekerli|sekersiz|tuzlu|tuzsuz|etli|etsiz|hafif|light)$/.test(y)) return null; // nitelik yemek adı değildir: "yağlı" Tam yağlı süte gitmesin
   const tk = y.split(' ');
   for (let i = 0; i < tk.length; i++) {
     const a = tk.slice(i).join(' ');

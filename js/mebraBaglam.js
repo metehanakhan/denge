@@ -14,6 +14,8 @@ import { zekaHazir, konuyuAc, konununCumlesi } from './mebraDiyalog.js';
 import { uygAra } from './mebraUygulama.js';
 import { gundelikVar, gundelikGenel, gunAra, turBul, tehlikePuan, sohbetSurdur, gunSoru } from './mebraGundelik.js';
 import { besinKalemleri } from './mebraKomut.js';
+import { cerceve, tamamla, cerSec, KARTTA } from './mebraDevam.js';
+import { tarifAra, tarifBilgi, sureYaz } from './mebraTarif.js';
 
 const DURAK = new Set('peki yani bile olarak olur olsa olmaz olsun oldu olmus gibi kadar zaman bunlar bunun bunu sunu onun onu ona hepsi hic artik biraz simdi sonra tane var yok evet hayir iyi kotu daha cok icin bana benim beni sana senin seni nasil neden niye ara aslinda hangi hangisi hangisini mesela acaba sence bence galiba belki yine gene hala sadece tamam ama fakat ancak ile bir iki gun gunde bugun yarin dun sabah aksam gece var mi miyim musun misin olabilir istiyorum istemiyorum yapayim yapsam yapmali diye dedim dedi diyorum sordum soruyorum lutfen acik falan filan boyle soyle oyle neyse iste bide birde bi sey seyi kac nerede nereye nerden ne kim'.split(' '));
 export const kokler = (n) => [...new Set(n.split(' ').filter((w) => w.length > 2 && !DURAK.has(w) && !/^\d+$/.test(w)).map((w) => w.slice(0, w.length > 6 ? 5 : w.length > 4 ? 4 : w.length)))];
@@ -45,7 +47,7 @@ const DEGIL = /^(hayir |yok |ya |yo |ha )*([a-z]+( [a-z]+)?) degil( ki| ya| lan|
 const YALIN_DEGIL = /^(hayir |yok |ya )*(.+?) (icin )?degil( ki| ya)?$/;
 
 // ---------- Dönüş ----------
-const DON = /(^| )(donelim|donersek|donecek olursak|donsek|donuyorum|donuyom|gelelim|gelirsek)( |$)|(^| )(ha |hah |bak )?o (konu|mesele|is)[a-z]*( |$)|(^| )(demin|az once|yukarida|bastaki|ilk (sordugum|konu))[a-z]*( |$)/;
+const DON = /(^| )(geri (gel|don)[a-z]*|diyodum|diyordum|soruyodum|soruyordum|donelim|donersek|donecek olursak|donsek|donuyorum|donuyom|gelelim|gelirsek)( |$)|(^| )(ha |hah |bak )?o (konu|mesele|is)[a-z]*( |$)|(^| )(demin|az once|yukarida|bastaki|ilk (sordugum|konu))[a-z]*( |$)/;
 
 // ---------- Bilemeyeceği ----------
 const BILEMEM = [
@@ -79,6 +81,7 @@ export function baglamli(ic, metin, s, b, sec) {
   const ham = ic(metin, s, b, sec); if (!zekaHazir() || !gundelikVar() || sec.ic) return ham;
   const n = sadelestirZ(metin); const G = gundelikGenel().baglam; const kel = n.split(' ').length; const iz = b.iz || []; const sonIz = iz.at(-1) || null; const izYas = sonIz ? (b.sayac || 0) - sonIz.s : 99;
   const bagli = !!(b.kart || b.komutBek || b.akis || b.gorusme || b.rutin || b.bilmece || b.krizSon || b.hediye || b.tarifBekleyen || ['pisir', 'mutfakTarif', 'mutfakBitti'].includes(ham.niyet));
+  const bagliDisi = !!((b.kart && !KARTTA.test(n)) || b.komutBek || b.akis || b.gorusme || b.rutin || b.bilmece || b.krizSon || b.hediye);
   const guvenli = (c) => GUVENLI.has(c.niyet) || !!c.acil || !!c.w?.acil || c.tepki === 'yumusak' && /112|183/.test(c.metin);
   const X = (ad, l) => { const u = b.bgKul || []; const y = l.filter((t) => !u.includes(t)); const t = (y.length ? y : l)[(b.sayac || 0) % (y.length || l.length)]; kul.push(t); return t; }; const kul = []; let deger = null; let degerAd = null;
   const hz = huzunHavasi(n, metin, b); // üzgün konuşma: konu dağılmaz, şaka ve ekran bilgisi araya girmez
@@ -117,6 +120,26 @@ export function baglamli(ic, metin, s, b, sec) {
     }
   }
   const besinKalori = ham.niyet === 'bilgi' && !ham.acil && /(^| )(kalorili|kalorisi|kac kalori)[a-z]*( |$)/.test(n); // "mantar kaloriliymiş": zehirli mantar uyarısı değil, kalorisi
+  if ((guvenli(ham) && !besinKalori) || !n) return ver(ham);
+  // Eksiltili soru: "peki ya akşam", "onun yerine", "kaç kalori peki", "bunu nasıl yaparım" önceki sözün çerçevesiyle tam soruya çevrilir (js/mebraDevam.js)
+  if (!hz && !bagliDisi && !b.mf?.k && (!['yazKayit', 'komut', 'onay'].includes(ham.niyet) || (b.kart && KARTTA.test(n) && kel <= 6)) && !/^mutfak/.test(ham.niyet) && !(ham.w?.tip === 'besin' && b.mf?.tip === 'besin' && /(^| )(protein[a-z]*|seker[a-z]*|tuz[a-z]*|yagi|lifi|\d+ ?gram[a-z]*)( |$)/.test(n) && !besinAdi(metin))) {
+    const son = b.cer && (b.sayac || 0) - b.cer.s <= 4 ? b.cer : null; const cer = cerSec(n, son, (b.cerler || []).filter((x) => (b.sayac || 0) - x.s <= 6));
+    if (ham.niyet === 'kacKalori' && /(kalori|kcal)[a-z]* (yaktim|yakmisim|harcadim)/.test(n) && !KISI_DISI.test(n)) { const q = `${n.match(/(dün|dun|bugün|bugun|bu hafta|geçen hafta|gecen hafta|bu ay)/)?.[0] || 'bugün'} ne kadar egzersiz yaptım`; const c = ic(q, s, { ...b, gd: null }, sec); if (c.niyet === 'kendiVerin') return ver(c, { q, cer: cerceve(metin) }); }
+    // Aynı konunun başka yanı: adaylardan önceki soruyla sözcük ya da konu ailesi paylaşan ve sorulan yana en uyanı
+    const konuDevami = () => { const q0 = cer?.soz || ''; const o0 = b.iz?.findLast?.((x) => sadelestirZ(x.q).includes(q0)) || sonIz; const k0 = kokler(q0); if (!k0.length) return null; const aile = o0?.konu ? `n:dn-${o0.konu}.` : null; let en = null;
+      const YAN = [[/neden|niye|nicin|sebeb/, /(çünkü|nedeni|neden|sebep|bu yüzden|sayesinde|etkile|artır|azalt)/i, 1.6], [/zarar|yan etki/, /(zarar|fazla|dikkat|abart|yan etki)/i, 1.8], [/kim(ler|e)?( |$)|uygun/, /(gebe|hamile|diyabet|hasta|çocuk|uygun değil|ilaç)/i, 2.2], [/ne zaman|hangi saat/, /(sabah|akşam|saat|önce|sonra|öğle)/i, 1.5], [/kac|ne kadar|siklik/, /\d|bir avuç|iki |üç |dört /, 1.5]].find(([re]) => re.test(n));
+      const LT = tahmin(`${q0} ${metin}`, 40); if (/(yara[a-z]*|fayda[a-z]*|gereg[a-z]*)( |$)/.test(n)) LT.push(...tahmin(`${q0.split(' ').slice(0, 2).join(' ')} faydası`, 5).map((x) => ({ e: x.e, p: x.p * 0.4 })));
+      for (const { e, p } of LT) { if (p < 0.03 || !/^(bilgi:|n:dn-)/.test(e) || iz.some((x) => x.e === e)) continue; const y = konuyuAc(e, s, { ...b, gd: null }, n); if (!y?.metin || (b.sonlar || []).includes(y.metin.slice(0, 80))) continue; const ay = aile && e.startsWith(aile); const or = ortak(k0, y.metin); if (!ay && !or) continue; const pu = p * (ay ? 1.3 : 1) * (or ? 1 + 0.4 * or : 1) * (YAN && YAN[1].test(y.metin) ? YAN[2] : 1); if (!en || pu > en.pu) en = { pu, y, e }; }
+      if (en && en.pu >= 0.09) return { c: yeni(en.y.metin, { ...en.y, adimlar: ['Az önceki konuya döndüm', 'Sorduğun kısmı buldum'] }), q: `${q0} ${metin}`, e: en.e };
+      const eb = iz.map((x) => x.e).filter((e) => e?.startsWith('bilgi:')).at(-1); const c2 = eb && ortak(k0, konuyuAc(eb, s, { ...b, gd: null }, n)?.metin || '') ? konununCumlesi(eb.slice(6), n) : null; if (c2?.metin && !(b.sonlar || []).some((x) => x.includes(c2.metin.slice(0, 40)))) return { c: yeni(c2.metin, { ...c2 }), q: `${q0} ${metin}`, e: eb };
+      return sonIz && izYas <= 2 ? { c: yeni(X('bukadar', G.bukadar)), q: sonIz.q } : null; };
+    const r = tamamla(metin, cer, { tarif: b.cerTarif || null }); const d = r && devamCevabi(r, (q) => ic(q, s, { ...b, gd: null, ...(r.temiz ? { dk: null, dn: null } : {}) }, sec), konuDevami); if (d?.c) return ver(d.c, { q: d.q, cer: d.f || cer, ...(d.e ? { e: d.e } : {}) });
+    if (d?.m) return ver(yeni(d.m, { niyet: r.sor ? 'netlestir' : 'danisma', adimlar: ['Az önceki sözüne baktım'] }), { cer: r.f || cer });
+    // Birlikte okuma: söz tek başına bir konu göstermiyor ama önceki sözle birlikte açıkça bir konuyu soruyorsa o konu anlatılır
+    if (!r && cer?.soz && (b.sayac || 0) - cer.s <= (cer === son ? 2 : 6) && kel <= 9 && !SAGLIK.test(n) && !hz && !['eylem', 'mutfakAdim'].includes(ham.niyet) && (gunSoru(n) || /[?]\s*$/.test(metin)) && !EKRAN_SOZ.test(n)) {
+      const t1 = tahmin(metin, 40); if ((t1[0]?.p || 0) < 0.45) { const q0 = cer.soz; const k0 = kokler(q0); const x = tahmin(`${q0} ${metin}`, 3).find(({ e, p }) => /^(bilgi:|n:dn-)/.test(e) && p >= 0.3 && p > (t1.find((z) => z.e === e)?.p || 0) + 0.15 && !iz.some((z) => z.e === e));
+        if (x && k0.length) { const y = konuyuAc(x.e, s, { ...b, gd: null }, n); if (y?.metin && ortak(k0, y.metin) && !(b.sonlar || []).includes(y.metin.slice(0, 80))) return ver(yeni(y.metin, { ...y, adimlar: ['Az önceki konuya döndüm', 'Sorduğun kısmı buldum'] }), { q: `${q0} ${metin}`, e: x.e }); } } }
+  }
   if ((guvenli(ham) && !besinKalori) || !n || (bagli && !(b.kart && !b.akis && !b.gorusme && ['bilinmeyen', 'belirsiz'].includes(ham.niyet)))) return ver(ham);
   // Kendi sayısı: "kaç kalorim kaldı", "hedefime ne zaman varırım", "üç ay sonra kaç kilo olurum"
   const verin = (y) => ver(ic(metin, s, b, { ...sec, yonelt: y })); const t0 = tahmin(metin, 1)[0] || { e: '', p: 0 }; const ACIK = !['eylem', 'yazKayit', 'komut', 'onay', 'sorgu'].includes(ham.niyet);
@@ -234,6 +257,24 @@ export function baglamli(ic, metin, s, b, sec) {
   return ver(kisisel(ic, ham, n, metin, s, b, sec));
 }
 
+/** Tamamlanan soru cevaba çevrilir: { c } cevap, { m } hazır metin; uymuyorsa null ve eski yol sürer */
+const besinAdi = (m) => { try { return besinKalemleri(m).length > 0; } catch { return false; } };
+function devamCevabi(r, sor, konuDevami) {
+  if (r.sor || r.m) return { m: r.sor || r.m };
+  if (r.emin) return { m: 'Yazdığım genel ölçü, kaynaklı bilgi; ama herkeste aynı işlemez. İki hafta kendinde dene, tartın ve tokluğun ne diyorsa onu esas al.' };
+  if (r.konu && r.kok) { let c = null; try { c = sor(r.q); } catch { c = null; } if (c?.metin && ['danisma', 'bilgi'].includes(c.niyet) && sadelestirZ(c.metin).includes(r.kok) && !c.tekrar) return { c, q: r.q, f: cerceve(r.q) }; }
+  if (r.konu) return konuDevami();
+  const kisa = (q, b) => { const m = sor(q)?.metin || ''; return b ? m.match(/([\d.,]+)\s*kcal/)?.[1] || null : m.split('\n')[0]; };
+  if (r.ikili) { const l = r.ikili.map((q) => kisa(q)).filter((x) => /\d/.test(x)); return l.length ? { m: l.map((x) => x.match(/^.*?[.](?= [A-ZÇĞİÖŞÜ]|$)/)?.[0] || x).join('\n'), f: r.f } : null; }
+  if (r.coklu) { const l = r.coklu.map((x) => kisa(`${x} ${r.soru}`)).filter((x) => /\d/.test(x)); return l.length > 1 ? { m: l.join('\n') } : null; }
+  if (r.yarim) { const k = kisa(`${r.yarim} kaç kalori`, true); return k ? { m: `Yarısı yaklaşık ${Math.round(+k.replace('.', '').replace(',', '.') / 2)} kcal eder; tamamı ${k} kcal.` } : null; }
+  if (r.sure) { const x = tarifAra(sadelestirZ(r.q.replace(/ nasıl yapılır$/, '')))[0]; const t = x && x.kapsam === 1 ? tarifBilgi(x.k) : null; if (t?.sure) return { m: `${t.ad} baştan sona yaklaşık ${sureYaz(t.sure)} sürer. İstersen “${t.ad} tarifi” yaz, adım adım gidelim.` }; }
+  let c = null; try { c = sor(r.q); } catch { return null; }
+  if (r.yedek && (!c?.metin || SOR.has(c.niyet) || c.niyet === 'gundelik')) { r = { ...r, q: r.yedek }; c = sor(r.q); }
+  if (!c?.metin || GUVENLI.has(c.niyet) || SOR.has(c.niyet) || (c.niyet === 'gundelik') || (r.kuskulu && !['urunBilgi', 'kacKalori'].includes(c.niyet) && !/yerine/.test(c.metin))) return null;
+  return { c, q: r.q, f: r.f || cerceve(r.q) };
+}
+
 /** "Pizza yesem olur mu": genel cevabın sonuna bugün kalan yer ve o yiyeceğin payı */
 function kisisel(ic, c, n, metin, s, b, sec) {
   if (!['danisma', 'bilgi'].includes(c.niyet) || !ILERI.test(n) || KISI_DISI.test(n) || /(yerin var|yerin kald|kcal kald|bugün kalan)/.test(c.metin)) return c;
@@ -243,9 +284,17 @@ function kisisel(ic, c, n, metin, s, b, sec) {
   return { ...c, metin: `${c.metin} ${ek}` };
 }
 
+// Çerçeve: yeni söz kendi çerçevesini kurar; çerçevesi olmayan bilgi sorusu eskisini siler, araya giren sohbet silmez
+function cerYaz(ek, metin, c, b, sayac) {
+  const y = ek.cer || cerceve(metin); const kisaSoz = metin.trim().split(/\s+/).length <= 4 && b.cer?.yemek; const cer = y ? { ...y, s: sayac } : kisaSoz ? b.cer : BILGI.has(c.niyet) || c.niyet === 'eylem' ? { soz: sadelestirZ(metin), s: sayac } : b.cer || null;
+  const t = cer?.oner ? (c.ciplar || []).map((x) => String(x.ad || x.metin || x).match(/^(.{3,60}) tarifi$/)?.[1]).find(Boolean) : null;
+  const cerler = b.cer && b.cer !== cer && b.cer.soz !== cer?.soz ? [...(b.cerler || []), b.cer].slice(-4) : b.cerler || [];
+  return { cer, cerler, cerTarif: t || (cer?.oner && !y ? b.cerTarif : null) || null };
+}
+
 /** Sonraki mesaj için iz: hangi soru soruldu, hangi konu cevaplandı, son cevaplar */
 function bitir(c, metin, b, kul, ek = {}) {
   if (!c.baglam) return c; const sayac = b.sayac || 0; let iz = b.iz || []; const sn = iz.at(-1); const surer = !ek.q && sn && sayac - sn.s <= 1 && metin.split(' ').length <= 6 && c.danismaKonu && sn.konu === c.danismaKonu.alt?.split('.')[0]; const q = String(ek.q || (surer ? `${sn.q} ${metin}` : metin)).slice(-140);
   if (BILGI.has(c.niyet) || c.niyet === 'urunBilgi' || (ek.q && c.niyet === 'netlestir')) iz = [...iz.filter((x) => x.q !== q), { q, g: metin.trim().slice(0, 60), e: ek.e || (c.danismaKonu?.alt ? `n:dn-${c.danismaKonu.alt}` : c.niyet === 'bilgi' && c.baglam.dk?.id ? `bilgi:${c.baglam.dk.id}` : null), k: kokler(sadelestirZ(`${q} ${(c.danismaKonu?.alt || '').replace(/\./g, ' ')}`)).slice(0, 12), konu: c.danismaKonu?.alt?.split('.')[0] || null, s: sayac }].slice(-8);
-  return { ...c, baglam: { ...c.baglam, iz, sonlar: [...(b.sonlar || []), c.metin.slice(0, 80)].slice(-4), bgKul: [...(b.bgKul || []), ...kul].slice(-12), hz: ek.hz || null, duzelt: !!ek.duzelt, sordum: c.niyet === 'netlestir', iyiSor: c.niyet === 'iyiMisin' || ['kriz', 'siddet', 'acilSoru'].includes(c.niyet) && !!c.sorar, once: ek.once || null, degerAd: ek.degerAd || b.degerAd || null, degerSor: ek.degerSor || (b.degerSor && metin.split(' ').length <= 4 ? b.degerSor : null), egl: EGLENCE[c.niyet] ? { q: EGLENCE[c.niyet], s: sayac } : b.egl || null } };
+  return { ...c, baglam: { ...c.baglam, iz, sonlar: [...(b.sonlar || []), c.metin.slice(0, 80)].slice(-4), bgKul: [...(b.bgKul || []), ...kul].slice(-12), hz: ek.hz || null, duzelt: !!ek.duzelt, sordum: c.niyet === 'netlestir', iyiSor: c.niyet === 'iyiMisin' || ['kriz', 'siddet', 'acilSoru'].includes(c.niyet) && !!c.sorar, once: ek.once || null, degerAd: ek.degerAd || b.degerAd || null, degerSor: ek.degerSor || (b.degerSor && metin.split(' ').length <= 4 ? b.degerSor : null), ...cerYaz(ek, metin, c, b, sayac), egl: EGLENCE[c.niyet] ? { q: EGLENCE[c.niyet], s: sayac } : b.egl || null } };
 }
