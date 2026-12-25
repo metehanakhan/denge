@@ -46,3 +46,13 @@ test('peş peşe altı mesajda aynı cümle dönmez', () => {
 });
 test('konu ve özel söz sayısı', () => { const v = JSON.parse(oku(yol('js/zeka/gundelik.json'), 'utf8')); assert.ok(v.konular.length >= 447); assert.ok(v.genel.once.length >= 17 && v.genel.fiil.length >= 51); });
 test('bağlam dosyaları çevrimdışı önbellekte', () => { const sw = oku(yol('sw.js'), 'utf8'); for (const f of ['mebraBaglam', 'mebraYanki', 'mebraGundelik']) assert.ok(sw.includes(`./js/${f}.js`), f); });
+test('üzgün başlayan sohbet sonuna kadar üzgün kalır: şaka, ekran, yemek bilgisi ve yanlış baş sağlığı yok; iyi haberde açılır', () => {
+  const t = konus(['dedem hastanede', 'yoğun bakıma aldılar', 'kapıda bekliyoruz annemle', 'uyku yok iki gündür', 'doktor yarın konuşuruz dedi', 'dua et olur mu']);
+  for (const c of t) { assert.equal(c.niyet, 'gundelik', c.metin); assert.doesNotMatch(c.metin, /başın sağ olsun|kcal|protein|alarm/i); assert.doesNotMatch(c.metin, EMOJI); assert.ok(!(c.ciplar || []).some((x) => /şaka|bilmece/i.test(x.ad || x)), c.metin); }
+  const y = konus(['annem ameliyata alındı', 'korkuyorum ya bişey olursa', 'çıktı ameliyattan iyi durumu']); assert.ok(y[1].metin && y[1].niyet === 'gundelik'); assert.match(y[2].metin, /şükür|sevindim|haber/i);
+  for (const l of [['arkadaşım hastanede çalışıyor'], ['maçı kaybettik yine']]) assert.ok(!konus(l)[0].baglam.hz, l[0]);
+});
+test('"yüzü düştü" moral sözüdür, kol ya da konuşma geçince inme uyarısı kalır', () => {
+  assert.doesNotMatch(son('sınavı geçemedim', 'babam bişey demedi ama yüzü düştü').metin, /112/); for (const q of ['babamın yüzü düştü konuşamıyor', 'annemin yüzü düştü kolu tutmuyor']) assert.match(son(q).metin, /112/, q);
+});
+test('üzgün sohbette kriz sözü yine güvenlik cevabı alır', () => { for (const on of [['dedem hastanede'], ['sevgilimle ayrıldık', 'dört yıl oldu tam']]) for (const q of ['yaşamak istemiyorum artık', 'onsuz ölmek istiyorum']) assert.equal(son(...on, q).niyet, 'kriz', q); });

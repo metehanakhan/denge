@@ -57,7 +57,7 @@ const DUYGU_SOZ = [
   ['en', /(^| )(korkuyo[a-z]*|korktum|cok gerildim|geriliyo[a-z]*|endiseleniyo[a-z]*|kaygilan[a-z]*|merak ediyorum hasta|stres oldum|ellerim titri[a-z]*)( |$)/], ['yo', /(^| )(yoruldum|tukendim|pestilim|canim cikti|halim kalmadi|bitkinim|gebermisim)( |$)/],
   ['se', /(^| )(cok mutluyum|cok sevindim|sevincten|oley+|yasasin|basardim|basardik|kazandim|kazandik|mutluluktan)( |$)/],
 ];
-const SEVINC = /(^| )(icim (acildi|isindi|rahatladi)|keyfim yerine geldi|keyiflendim|cok mutluyum|cok sevindim)( |$)/; // sıkıntılı konunun anahtar cevabı sevince verilmez
+export const SEVINC = /(^| )(icim (acildi|isindi|rahatladi)|keyfim yerine geldi|keyiflendim|cok mutluyum|cok sevindim)( |$)/; // sıkıntılı konunun anahtar cevabı sevince verilmez
 export function turBul(metin, onceki = '') {
   if (!gundelikVar()) return null; const o = onceki ? sadelestirZ(onceki).split(' ').filter(Boolean).slice(0, 8).map((w) => `q${[...w].reverse().join('')}`).join(' ') : '';
   const l = tahmin(`${sadelestirZ(metin)} ${o}`, 600, MG).filter((a) => a.e.startsWith('e:')); const t = l.reduce((x, a) => x + a.p, 0); if (!t) return null; const d = {}; for (const a of l) d[a.e.slice(2)] = a.p / t;

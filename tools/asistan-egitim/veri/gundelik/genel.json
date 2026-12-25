@@ -4704,7 +4704,7 @@
 "Bence en sade olanı. Fazla düşününce işin tadı kaçıyor.",
 "İçinden ilk ne geçtiyse o. İlk fikir çoğu zaman haklı çıkıyor.",
 "Acele etme, iki seçenek söyle, birlikte tartalım.",
-"Kısa ve içten olsun yeter, gerisi süs."
+"Rahat edeceğin hangisiyse o. Aklında ne var?"
 ],
 "s-mi": [
 "Bence olabilir. Senin için ne diyor?",
@@ -5051,6 +5051,138 @@
 "Hepsini bir gecede çözmek gerekmiyor. En çok hangisi sıkıyor canını, oradan başlayalım mı?",
 "Böyle zamanda yol görünmez, normal. Yanında konuşabileceğin biri var mı bu akşam?",
 "Tamam, plan yapma şimdi. Önce bir soluklan, sonra aklından geçenleri bana sırasız anlat."
+],
+"hz-hasta0": [
+"Geçmiş olsun, zor bir bekleyiş bu. Şimdi durumu nasıl?",
+"Çok geçmiş olsun. Yanında biri var mı, yalnız bekleme.",
+"Geçmiş olsun, içim burkuldu. Anlatmak istersen buradayım.",
+"Geçmiş olsun. Doktorlar bir şey söyledi mi?"
+],
+"hz-hasta": [
+"Yanındasınız ya, o bunu hissediyordur.",
+"Böyle zamanda saat hiç ilerlemiyor. Ben buradayım, istediğin kadar yaz.",
+"Siz de yoruldunuz. Sırayla biraz oturun, bir su için.",
+"Umarım güzel bir haber gelir. Gelince bana da yaz olur mu?",
+"Aklın hep onda, başka türlüsü olmaz zaten.",
+"Elinden geleni yapıyorsun. Bu az şey değil.",
+"Birbirinize yaslanın. Böyle günler el ele geçiyor.",
+"Çok zor bir gün bu. Kendini de unutma."
+],
+"hz-bekle": [
+"Beklemek en zoru. Haber gelene kadar buradayım.",
+"O konuşmaya kadar kafanda her şeyi kurarsın, çok normal. Sorularını şimdiden bir yere yaz, orada unutuluyor.",
+"Belirsizlik insanı yoruyor. Bir haber gelince bana da söyler misin?",
+"Şimdilik yapabileceğin tek şey beklemek, bu da emek. Yanındayım."
+],
+"hz-yas0": [
+"Başın sağ olsun, çok üzüldüm. Nasıl biriydi, anlatmak ister misin?",
+"Başın sağ olsun. Söyleyecek doğru söz yok ama yanındayım.",
+"Çok üzüldüm, başın sağ olsun. Acele etme, istediğin kadar yaz."
+],
+"hz-yas": [
+"Onu böyle anman bile ne kadar sevdiğini gösteriyor.",
+"Bu acının bir takvimi yok. Nasıl geliyorsa öyle yaşa.",
+"Bir anını anlatmak istersen dinlerim.",
+"Bugün hiçbir şeye yetişmek zorunda değilsin.",
+"Ağlamak da susmak da olur. İkisinde de buradayım.",
+"Yanında birileri var mı? Böyle günde yalnız kalma."
+],
+"hz-ayrilik": [
+"Bunca zaman sonra böyle hissetmen çok doğal.",
+"Bugün güçlü görünmek zorunda değilsin.",
+"Alışkanlıklar bile insana onu hatırlatıyor, biliyorum zor.",
+"İçinden geçeni yaz, burada süslemen gerekmiyor.",
+"Bu akşam yanında bir arkadaşın olsa iyi olur. Çağırabileceğin biri var mı?",
+"Acısı bir günde geçmiyor ama her gün biraz hafifliyor.",
+"Kendine yüklenme, sevmek hata değildi."
+],
+"hz-yalniz": [
+"Yazdığına sevindim. Şu an buradayım, dinliyorum.",
+"Uzak olmaları seni unuttukları anlamına gelmez. İki satır yazsan sevinirler.",
+"Birini aramak için sebep gerekmiyor. “Aklıma geldin” demek yetiyor.",
+"Kalabalıkta bile insan yalnız kalabiliyor. En çok ne zaman ağır geliyor?",
+"Ben bir uygulamayım, bir dostun yerini tutamam. Ama şimdi yanındayım, anlat.",
+"Bugün kısa bir yürüyüş, bir selam, bir çay sohbeti. Küçük temaslar iyi geliyor.",
+"Bunu söylemek kolay değil, iyi ki söyledin."
+],
+"hz-olmadi": [
+"Emek verdin, canının sıkılması çok normal.",
+"Bir sonuç seni anlatmaz. Bugün buna üzül, yarın bakarız.",
+"Üst üste gelince insanın gücü kırılıyor. Haklısın.",
+"Kimseyi hayal kırıklığına uğratmadın, zor bir gün geçirdin.",
+"Bugün karar verme, biraz dinlen. Plan yarının işi.",
+"Kendine bir arkadaşına davranır gibi davran bu akşam.",
+"Bunca şeyden sonra yorulman normal. En çok hangisi ağır geldi?"
+],
+"hz-genel": [
+"Seni dinliyorum. Toparlamana gerek yok, nasıl geliyorsa öyle yaz.",
+"Bazı günler böyle ağır oluyor. Bugünü geçirmek de yeter.",
+"Anladım. Ne zamandır böyle hissediyorsun?",
+"Üst üste gelmiş belli. En çok hangisi yordu seni?",
+"Yanındayım. Çözüm aramadan da konuşabiliriz.",
+"Bugün kendinden çok şey isteme. Bir duş, bir çay, erken bir uyku da olur.",
+"Buna üzülmen çok anlaşılır.",
+"Bu akşam sevdiğin birine bir ses versen? Uzun konuşman gerekmez."
+],
+"hz-dua": [
+"Ederim. Kalbim sizinle, umarım güzel haber gelir.",
+"İnşallah her şey yoluna girer. İyi dileğim seninle.",
+"Umarım dilediğin gibi olur. Haberi alınca bana da yaz.",
+"Hepiniz için en güzelini diliyorum."
+],
+"hz-bakim": [
+"Böyle zamanda iştah kaçar. Yine de bir çorba ya da bir bardak ayran al, ayakta kalman lazım.",
+"Midene az da olsa bir şey girsin: bir muz, birkaç lokma peynir ekmek yeter.",
+"Bugün düzgün öğün bekleme kendinden. Küçük küçük ye, sık sık su iç.",
+"Canın istemese de birkaç kaşık yoğurt dene. Aç kalınca her şey daha ağır geliyor."
+],
+"hz-korku": [
+"Korkman çok normal. O an geldiğinde bir nefes al, gerisini adım adım geçersin.",
+"Kafanda kurduğun hâli çoğu zaman gerçeğinden ağır oluyor. En çok neresi korkutuyor?",
+"Bunu tek başına taşıma. Yanında olmasını istediğin biri var mı?",
+"Şimdiden yarını yaşamana gerek yok. Bu akşamı geçirelim, yarın yarının işi.",
+"Çekinmen anlaşılır. Küçük bir ilk adım seç, gerisi kendiliğinden gelir."
+],
+"hz-caresiz": [
+"Şu an bilmek zorunda değilsin. Bugünü geçirelim yeter.",
+"Böyle zamanda karar vermek zor. Biraz dinlen, sonra birlikte bakarız.",
+"Gücün bitmiş gibi geliyor, anlıyorum. Bugün yalnız küçük bir şey seç, gerisi beklesin.",
+"Hepsini birden çözmek gerekmiyor. En çok hangisi sıkıyor canını?"
+],
+"hz-suc": [
+"Kendine çok yükleniyorsun. O gün elinden geleni yaptın.",
+"Bir arkadaşın bunu yaşasa ona böyle mi derdin? Kendine de öyle konuş.",
+"Hata yapmak seni kötü biri yapmıyor. İnsan yorulunca oluyor.",
+"O sözü üstüne alma. Zor bir gün geçirdin, hepsi bu."
+],
+"hz-gecer": [
+"Geçer, ama bugün ağır gelmesi de normal. Yanındayım.",
+"Geçmesini beklerken de konuşabiliriz.",
+"Olur, bırakalım biraz. Yine ağır basarsa buraya yaz.",
+"Peki. Bu akşam kendine küçük bir iyilik yap, bir çay bile olur."
+],
+"hz-sagol": [
+"Ne demek. İstediğin zaman gel, buradayım.",
+"İyi ki yazdın. Kendine iyi bak bu akşam.",
+"Her zaman. Yarın nasıl olduğunu da merak ederim.",
+"Rica ederim. Bir dostunu da arasan iyi olur, sesin duyulsun."
+],
+"hz-uyku": [
+"Uykusuz insan her şeyi daha ağır yaşar. On dakika bile olsa gözlerini kapat.",
+"Uyuyamasan da uzanmak bedeni dinlendirir. Telefonu bir kenara bırak biraz.",
+"Sırayla biraz kestirebiliyor musunuz? Yanındaki biri nöbeti alsın.",
+"Bu gece uyku gelmezse kendine kızma. Su iç, uzan, yarın telafi edersin."
+],
+"hz-iyi": [
+"Oh, çok şükür. İçim rahatladı, sen de bir nefes al artık.",
+"Ne güzel haber! Şimdi biraz da sen dinlen.",
+"Buna çok sevindim. Ona da selamımı söyle.",
+"İşte beklediğimiz haber. Bugün artık omuzların biraz insin."
+],
+"sectim": [
+"Ben olsam {x} derdim. Senin gönlün hangisinde?",
+"Oyum {x} tarafına. Ama son söz senin.",
+"Bence {x}. İçinden ilk ne geçtiyse ona da bir bak."
 ]
 },
 "tur": {
@@ -6251,6 +6383,34 @@
 },
 "once": [
 {
+"ad": "seninvar",
+"k": "(^| )senin( de)?( [a-z]+){1,2} var mi( |$)|sende( [a-z]+)? var mi$",
+"c": [
+"Benim yok, telefonunun içinde tek oturuyorum 😄 Senden dinlemek hoşuma gidiyor.",
+"Bende öyle şeyler yok, ama seninkileri merakla dinliyorum.",
+"Yok, ben bir uygulamayım 😄 O yüzden hep senin tarafı soruyorum."
+]
+},
+{
+"ad": "iyidiyelim",
+"k": "^(eh |valla |iste )?iyi diyelim( iyi olsun)?$|^(eh )?idare eder( iste)?$|^suruklenip gidiyoruz$",
+"c": [
+"Hadi öyle diyelim 😄 Günün en iyi yanı neydi?",
+"Tamam, kayıtlara iyi diye geçti. Neler yaptın bugün?",
+"Eh, fena değil o zaman. Anlat bakalım, neyle uğraştın?"
+]
+},
+{
+"ad": "dua",
+"k": "(^| )(bana |bize |benim icin |bizim icin )?dua (et|edin|eder misin|edermisin|etsene)( |$)",
+"c": [
+"Ederim. Umarım dilediğin gibi olur.",
+"Elbette. İyi dileğim seninle, haberini de beklerim.",
+"Olur, kalbim seninle. Hayırlısı olsun."
+],
+"a": 1
+},
+{
 "ad": "icacildi",
 "k": "^(oh |of |valla |vallahi |cok sukur )?(icim (acildi|isindi|rahatladi)|keyfim yerine geldi|keyiflendim)( [a-z]+){0,2}$",
 "c": [
@@ -6523,7 +6683,8 @@
 "Bekliyor muydun?",
 "Sen ne dedin?",
 "Ne yaptın sonra?"
-]
+],
+"disi": "(karar|soz|haber|ara|onem|izin|poz|kilo|tepki|cevap|ceza|mola|sinav|emek|siparis|para)"
 },
 {
 "ad": "al",
@@ -6930,7 +7091,7 @@
 "ad": "gotur",
 "k": "gotur|getir|tasid",
 "b": [
-"Ağır mıydı?",
+"Sevindiler mi?",
 "Karşılarken ne dediler?"
 ],
 "u": [
