@@ -3,6 +3,10 @@ git fetch -q --depth 1 origin b58761cf6e93e2ddc72fd4934bfa74d59ad3ed25
 git worktree add --detach /tmp/onceki FETCH_HEAD
 node tools/eski-kalan-cekim.mjs once --sadece sekme-olcum,profil --kok /tmp/onceki
 node tools/eski-kalan-cekim.mjs once --cins k --sadece sekme-olcum,profil --kok /tmp/onceki
+node tools/beden-kilo-cekim.mjs --kok /tmp/onceki
+cp -r docs/tasarim/onay/beden-kilo docs/tasarim/onay/beden-kilo-once
+node tools/beden-kilo-cekim.mjs
+node tools/beden-kilo-cekim.mjs --tema koyu --genislik 360
 node tools/eski-kalan-cekim.mjs sonra --sadece sekme-olcum,profil,beden-kalip,beden-giysi-olcu
 node tools/eski-kalan-cekim.mjs sonra --cins k --sadece sekme-olcum,profil,beden-kalip,beden-giysi-olcu
 node tools/bedenim-cekim.mjs sekme bul-kalip bul-karin bul-sekil bul-sonuc sayfa-pantolon sayfa-elbise urun marka pantolon-beli arti --genislik 360
