@@ -4860,182 +4860,6 @@
 ]
 },
 {
-"ad": "beddon",
-"k": "(^| )(desene yandik|yandik|mahvold|ayvayi yedik|eyvah|olamaz|hadi ya|haydaa*|tuh)[a-z]*",
-"c": [
-"Yandık ama beraber yandık 😄",
-"Eyvah ki ne eyvah. Şimdi ne yapıyoruz?",
-"Olan olmuş, sakin olalım. Kurtarılacak bir şey var mı?"
-]
-},
-{
-"ad": "sebep",
-"k": "(^| )(sacma|manyak|deli|inanilmaz|yok artik)( |$)",
-"c": [
-"Hayat bazen senaristten iyi yazıyor.",
-"Bunu uydursan inanmazlardı.",
-"Gerçekten mi? Şaşırdım."
-]
-},
-{
-"ad": "bebek",
-"k": "(^| )(bebe[a-z]*|torun[a-z]*|minik|yavru[a-z]*|emekli[a-z]*|dis cikar[a-z]*|patik|patig[a-z]*|aylik)( |$)",
-"c": [
-"Maşallah, minikler evi ayrı dolduruyor.",
-"Allah bağışlasın. Yorgunluğu da sevgisi de büyük.",
-"Küçücük boyuyla bütün evi yönetiyordur."
-]
-},
-{
-"ad": "cocuk",
-"k": "(^| )(oglum|oglan|kizim|cocuk(lar)?|kucuk (oglan|kiz)|yegenim)[a-z]*( |$)",
-"c": [
-"Çocukların dünyası bambaşka, insanı hep şaşırtıyorlar.",
-"Çocuk işte, bir dakikası bir dakikasını tutmuyor.",
-"Büyüdüklerinde bunları anlatıp gülersiniz."
-]
-},
-{
-"ad": "hayvan",
-"k": "(^| )(kedi[a-z]*|kope[a-z]*|kus(um|u)?|inek|inegi|koyun|tavuklar|balig(im|i)|mirl|havl)[a-z]*( |$)",
-"c": [
-"Hayvanlar evin de köyün de neşesi.",
-"Dilleri yok ama derdini gayet güzel anlatıyorlar.",
-"Onların da ayrı bir karakteri oluyor."
-]
-},
-{
-"ad": "anne",
-"k": "(^| )(annem|babam|anneannem|babaannem|dedem|ninem)[a-z]*( |$)",
-"c": [
-"Anne baba işte, başka kimseye benzemiyorlar.",
-"Onların yeri hep ayrı. Sık konuşur musunuz?",
-"Aile böyle, hem güldürür hem düşündürür."
-]
-},
-{
-"ad": "es",
-"k": "(^| )(hanim|kocam|karim|esim|bizimki|nisanlim|sevgilim)[a-z]*( |$)",
-"c": [
-"İki kişilik hayatın tadı da bu küçük şeylerde.",
-"Evin içi böyle, bir gün o haklı bir gün sen.",
-"Bunu bir gün gülerek anlatırsınız."
-]
-},
-{
-"ad": "komsu",
-"k": "(^| )(komsu[a-z]*|apartman[a-z]*|ust kat[a-z]*|alt kat[a-z]*)( |$)",
-"c": [
-"Apartman hayatı başlı başına dizi.",
-"Komşuluk böyle, bir gün çay bir gün gürültü."
-]
-},
-{
-"ad": "is",
-"k": "(^| )(patron[a-z]*|mudur[a-z]*|mesai[a-z]*|toplanti[a-z]*|isyeri[a-z]*|is yeri[a-z]*|sef[a-z]*|musteri[a-z]*|vardiya[a-z]*|excel[a-z]*)( |$)",
-"c": [
-"İş yeri işte, her gün ayrı bölüm.",
-"Mesai bitince hepsi kapıda kalsın.",
-"İşin bu tarafı yoruyor insanı. Kolay gelsin."
-]
-},
-{
-"ad": "ders",
-"k": "(^| )(sinav[a-z]*|final[a-z]*|vize[a-z]*|hoca[a-z]*|ders[a-z]*|odev[a-z]*|tez[a-z]*|kutuphane[a-z]*|okul[a-z]*)( |$)",
-"c": [
-"Okul işleri birikince dağ gibi görünüyor, parça parça bitiyor.",
-"Kolay gelsin. Kısa molalar da çalışmanın parçası.",
-"Bu dönem de geçer, az kaldı say."
-]
-},
-{
-"ad": "kar",
-"k": "(^| )(kar(da|li|i)?|kartopu|buz(lu)?|don|soguk[a-z]*|usud[a-z]*|usuyo[a-z]*|eksi)( |$)",
-"c": [
-"Soğuk havanın tek ilacı sıcak bir bardak çay.",
-"Sıkı giyin, içeride sıcak bir şey iç.",
-"Kışın güzelliği pencereden bakınca başlıyor."
-]
-},
-{
-"ad": "sicak",
-"k": "(^| )(sicak[a-z]*|klima[a-z]*|terled[a-z]*|yandim|bunaltici)( |$)",
-"c": [
-"Bu sıcakta gölge ve soğuk su altın değerinde.",
-"Serin bir köşe bul, suyunu da yanına al."
-]
-},
-{
-"ad": "yagmur",
-"k": "(^| )(yagmur[a-z]*|yagiyo[a-z]*|semsiye[a-z]*|sirilsiklam|islandi[a-z]*)( |$)",
-"c": [
-"Yağmur bereket ama insanı hazırlıksız yakalıyor.",
-"Kuru bir çorap ve sıcak bir çay, gerisi gelir."
-]
-},
-{
-"ad": "mac",
-"k": "(^| )(mac[a-z]*|gol[a-z]*|penalti|hakem|derbi|gs|fb|bjk|ts|halisaha|hali saha[a-z]*)( |$)",
-"c": [
-"Futbol işte, doksan dakikada kalp de yoruluyor.",
-"Skoru göremiyorum ama heyecanını duyuyorum.",
-"Maçın ateşi hâlâ üstünde belli."
-]
-},
-{
-"ad": "dizi",
-"k": "(^| )(dizi[a-z]*|film[a-z]*|bolum[a-z]*|sezon[a-z]*|televizyon[a-z]*|netflix)( |$)",
-"c": [
-"Bir bölüm daha derken gece bitiyor, bilirim o tuzağı.",
-"İyi bir film ya da dizi günü toparlar.",
-"Sende iz bırakmış belli. Önerir misin?"
-]
-},
-{
-"ad": "tasinma",
-"k": "(^| )(tasin[a-z]*|yeni ev[a-z]*|koli[a-z]*|kira[a-z]*|ev sahib[a-z]*)( |$)",
-"c": [
-"Ev işleri bitmeyen bir liste, kolay gelsin.",
-"Ev meselesi insanı yoruyor. Adım adım hallolur."
-]
-},
-{
-"ad": "para",
-"k": "(^| )(para(m|si|miz)?|zam|maas[a-z]*|taksit[a-z]*|borc[a-z]*|pahali[a-z]*|fatura[a-z]*)( |$)",
-"c": [
-"Para konusu insanı en çok yoranlardan. Kolay gelsin.",
-"Hesap kitap işi yorucu. Bir ucundan toparlanır.",
-"Ay sonu herkese uzun geliyor."
-],
-"a": 1
-},
-{
-"ad": "yol",
-"k": "(^| )(trafik[a-z]*|otobus[a-z]*|metro[a-z]*|yolda(yim|yiz)?|durak[a-z]*|ucak[a-z]*|bavul[a-z]*|kopru[a-z]*)( |$)",
-"c": [
-"Yol uzun, sohbet kısaltır. Ben buradayım.",
-"İyi yolculuklar, sağ salim varasın.",
-"Yolun da ayrı bir sabrı var."
-]
-},
-{
-"ad": "tatil",
-"k": "(^| )(tatil[a-z]*|deniz[a-z]*|kamp[a-z]*|plaj[a-z]*|havuz[a-z]*)( |$)",
-"c": [
-"Kısacık tatil bile insanı yeniler.",
-"Keyfini çıkar, dönünce anlatırsın."
-]
-},
-{
-"ad": "dugun",
-"k": "(^| )(dugun[a-z]*|nisan(landik|lim|i)?|evlen[a-z]*|gelin[a-z]*|damat[a-z]*|yildonum[a-z]*|dogum gun[a-z]*)( |$)",
-"c": [
-"Böyle günler hem telaş hem mutluluk.",
-"Hayırlı olsun, neşesi bol olsun.",
-"Ne güzel, tadını çıkarın."
-]
-},
-{
 "ad": "yorgun",
 "k": "(^| )(yorgun[a-z]*|yoruldum|bittim|tukendim|uykusuz[a-z]*|yatmadim|pestil[a-z]*|canim cikti|sirtim koptu)( |$)",
 "c": [
@@ -5044,31 +4868,6 @@
 "Emeğine sağlık. Bu akşam kendine yüklenme."
 ],
 "a": 1
-},
-{
-"ad": "temizlik",
-"k": "(^| )(supurdum|temizl[a-z]*|cam sil[a-z]*|camasir[a-z]*|bulasik[a-z]*|utu[a-z]*|toz[a-z]*)( |$)",
-"c": [
-"Ev işi yapılınca görünmez, yapılmayınca hemen belli olur. Eline sağlık.",
-"Eline sağlık. Şimdi bir çayı hak ettin."
-]
-},
-{
-"ad": "mutfak",
-"k": "(^| )(pisird[a-z]*|yaptim (corba|kek|borek|pasta|sarma)|kek[a-z]*|borek[a-z]*|pasta[a-z]*|hamur[a-z]*|firin[a-z]*|corba[a-z]*|sarma[a-z]*|recel[a-z]*)( |$)",
-"c": [
-"Eline sağlık, kokusu buraya geldi.",
-"Ev yapımının yeri ayrı. Ellerine sağlık.",
-"Emeği var, tadı da ona göre olur."
-]
-},
-{
-"ad": "bahce",
-"k": "(^| )(zeytin[a-z]*|bahce[a-z]*|tarla[a-z]*|agac[a-z]*|cicek[a-z]*|domates dik[a-z]*|topluyoz|hasat[a-z]*)( |$)",
-"c": [
-"Toprakla uğraşmanın yorgunluğu bile güzel.",
-"Bereketli olsun, eline sağlık."
-]
 },
 {
 "ad": "korku",
@@ -5100,15 +4899,6 @@
 "a": 1
 },
 {
-"ad": "yas",
-"k": "^(\\d{1,3})( yasinda)?$",
-"c": [
-"{y}, tamam. Biraz daha anlat, hayalimde tam otursun.",
-"{y} demek. Peki, sonra?",
-"Tamam, {y}. Gerisi nasıl?"
-]
-},
-{
 "ad": "lakap",
 "k": "(sana|seni) .*(diyecem|dicem|diyeyim|diyim|cagir[a-z]*|koyayim)( |$)|adini .*(koyd|koysam)",
 "c": [
@@ -5116,25 +4906,6 @@
 "Tamam, bana uyar. Sen seslen, ben anlarım.",
 "Yeni ismim hayırlı olsun o zaman."
 ]
-},
-{
-"ad": "simit",
-"k": "(^| )(cay[a-z]*|kahve[a-z]*|simit[a-z]*|salep|corek)( |$)",
-"c": [
-"Yanında bir de iyi sohbet olunca tamamdır.",
-"Çay kahve molası günün en iyi yeri.",
-"Oh, keyfin yerinde olsun."
-]
-},
-{
-"ad": "sessiz",
-"k": "(^| )(kimse (yok|yazmi|aram|sorm)[a-z]*|yalniz[a-z]*|tek basima[a-z]*|susuola[a-z]*|cevap yok|aramadi|aramiyo[a-z]*|yazmadi)( |$)",
-"c": [
-"Sessizlik bazen ağır geliyor. Ben buradayım, konuşalım.",
-"Aklının orada kalması normal. İstersen sen bir satır yaz, belki o da çekiniyordur.",
-"Beklemek yoruyor insanı. Bu arada bana yaz."
-],
-"a": 1
 }
 ]
 }

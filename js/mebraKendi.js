@@ -7,9 +7,9 @@ import { gunToplam, plan, kayitModu, lifHedefi, gunlukSodyumSiniri, vucutYagi, s
 import { sayi, ondalik, ondalikSabit } from './ui.js';
 import { gunBul, gunAdi } from './mebraKomut.js';
 import { saatYaz } from './mebraSaat.js';
-import { kendiSorusu, ekranSorusu, BOLGE } from './mebraKendiSoru.js';
+import { kendiSorusu, ekranSorusu, kesinKendi, BOLGE } from './mebraKendiSoru.js';
 
-export { kendiSorusu, ekranSorusu };
+export { kendiSorusu, ekranSorusu, kesinKendi };
 
 const buyuk = (t) => t.charAt(0).toLocaleUpperCase('tr') + t.slice(1);
 const ort = (l) => l.reduce((a, x) => a + x, 0) / (l.length || 1);

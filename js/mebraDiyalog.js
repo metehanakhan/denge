@@ -9,7 +9,7 @@ import { yonetCevabi } from './mebraYonet.js';
 import { konuSec, aliskanlikSoz, danismaZayif } from './mebraDanisma.js';
 import { sohbetKur, sohbetSoru, sohbetDevam } from './mebraBanka.js';
 import { gunluk, krizDevam, GUNLUK_SINIF } from './mebraGunluk.js';
-import { kendiCevabi, ekranSorusu } from './mebraKendi.js'; // "nabzım kaç", "bu ay nasıl geçti": önce kendi kaydı
+import { kendiCevabi, ekranSorusu, kesinKendi } from './mebraKendi.js'; // "nabzım kaç", "bu ay nasıl geçti": önce kendi kaydı
 import { saatCevabi } from './mebraSaat.js'; // saatten gelen uyku, nabız, egzersiz
 import { sporCevabi, sporHazir } from './mebraSpor.js'; // evdeki hareketler ve hazır antrenmanlar (js/antrenmanKutuphane.js)
 import { mutfak, mutfakBaglam, mutfakKacin } from './mebraMutfak.js'; // ürün, tarif, menü ve yenilikler: uygulamanın verisinden canlı
@@ -484,14 +484,14 @@ const ISLEV = new Set(['bilmece', 'fikra', 'saka', 'oyun', 'meydan', 'rutinIste'
 const sorOnce = (g, metin, n, b, sec) => (['kriz', 'acilBelirti', 'acilSoru', 'hipoglisemi'].includes(g?.niyet) && !g.kapi && !b.krizSon && !sinyaller(n).length && !ACIK_KRIZ.test(n) && !acilDurum(acilSade(n)) ? yumusat(g.niyet, metin, n, { b, sec: sec.X?.sec || ((_, l) => l[0]) }) || g : g);
 const KENDI_EKRAN = { nabiz: 'dinlenme nabzı nerede', uyku: 'uyku nerede', tansiyon: 'tansiyon nerede', spo2: 'kandaki oksijen nerede', hrv: 'kalp hızı değişkenliği nerede', solunum: 'solunum nerede', vo2: 'kondisyon nerede', kat: 'çıkılan kat nerede', mesafe: 'mesafe nerede' };
 const DEVAM_CIP = { uyku: ['Daha iyi uyumak için ne yapayım?', 'Uyku nasıl eklenir?', 'Haftam nasıl geçti?'], adim: ['Adımımı nasıl artırırım?', 'Bugün kaç adım attım?'], protein: ['Proteinimi nasıl artırırım?', 'Bugün proteinim ne durumda?'], kalori: ['Ne pişireyim?', 'Bugün ne yedim?'], kilo: ['Kilom nasıl gidiyor?', 'Hedefime ne zaman ulaşırım?'] };
-const YARIM = new Set(['danismaSor', 'uygulamaSec', 'uygulama', 'bilgi', 'danisma', 'durgunluk', 'suTutma', 'ogunDurum', 'tarifDetay', 'malzemeTarif', 'sorSor', 'hakaret', 'zafer', 'tarifOner']);
+const YARIM = new Set(['danismaSor', 'uygulamaSec', 'uygulama', 'bilgi', 'danisma', 'durgunluk', 'suTutma', 'ogunDurum', 'tarifDetay', 'malzemeTarif', 'sorSor', 'hakaret', 'zafer', 'tarifOner', 'bilinmeyen', 'belirsiz']);
 const ISTEK_SOZ = /(^| )(anlat|goster|oner|onersene|ac|yaz|ekle|sil|kaydet|soyle|bul|hesapla|ver|yap|baslat|ayarla|degistir)( |$)/;
 /** Sohbet sürerken soru da istek de olmayan söz yarım emin bir ekran ya da bilgi cevabı getirdiyse konu sürer, konu dışı bilgi anlatılmaz */
 export function karar(metin, s, b, sec) {
   const r = kararHam(metin, s, b, sec); const y = r?.sonuc;
   if (!y || !YARIM.has(y.niyet) || y.w?.acil || !zekaHazir() || sec.X?.ic || b.kart || b.akis || b.gorusme || b.rutin || b.dn?.tip === 'konu' && b.dn.konu && !b.gd) return r;
-  const n = sadelestirZ(metin); if (gunSoru(n) || uygSozu(n) || ISTEK_SOZ.test(n) || sinyaller(n).length || acilDurum(acilSade(n))) return r;
-  const t0 = tahmin(metin, 1)[0]; if (!t0 || (t0.e !== 'n:masumDeyim' && t0.p >= (b.gd ? 0.6 : 0.3))) return r;
+  const n = sadelestirZ(metin); const soru = gunSoru(n); if ((soru && !(b.gd && b.gd.yas <= 1)) || uygSozu(n) || ISTEK_SOZ.test(n) || sinyaller(n).length || acilDurum(acilSade(n))) return r;
+  const t0 = tahmin(metin, 1)[0]; if (!t0 || (t0.e !== 'n:masumDeyim' && t0.p >= (soru ? 0.3 : b.gd ? 0.6 : 0.3))) return r;
   const z = sohbetSurdur({ b, metin, sec: sec.X?.sec || ((_, l) => l[0]), saka: s.mebra?.saka !== false }); return z ? { sonuc: { ...C(''), ...z } } : r;
 }
 function kararHam(metin, s, b, sec) {
@@ -522,7 +522,8 @@ function kararHam(metin, s, b, sec) {
       if (dv) { if (dv.t === 'sil') { const u = uygSil(b.kn.a); if (u) return { sonuc: { ...u, kn: b.kn } }; } else if (['yaz', 'nerede'].includes(dv.t)) { const u = uygulamaCevabi(dv.m, sadelestirZ(dv.m), s, { b: {}, ust: null }); if (u) return { sonuc: { ...u, kn: b.kn } }; } else return { devret: dv.m, tam: true }; }
     }
     // Kendi kaydını soran cümle ekran anlatımından ve sohbetten önce gelir (js/mebraKendi.js)
-    if (guvenliMi && !ic && !b.kart && !b.komutBek && !b.gorusme && !baskasi(n)) {
+    const ekranKesin = (() => { if (kesinKendi(n)) return false; const a = uygAra(metin); return !!a && a.uyg > 0.8 && a.l[0]?.p > 0.6; })();
+    if (guvenliMi && !ic && !b.kart && !b.komutBek && !b.gorusme && !baskasi(n) && !ekranKesin) {
       const gece = kusku <= KUSKU && !ekranSorusu(n) && !/(ortalama|son \d|hafta|(^| )ay|gecen|dunku|evvel|(^| )son( |$)|en (az|cok|yuksek|dusuk|uzun|kisa)|vur(du|mus)|kosar|derin|(^| )rem( |$)|uyan|kac gun|kac gece|toplam|gore|hedef|art(ti|mis|iyo)|dus(tu|mus|uyo)|pazar|sali|cars|pers|cuma)/.test(n) ? saatCevabi(n, s, b, anahtar(sec.simdi)) : null; if (gece) return { sonuc: { ...C(gece.metin, { ciplar: gece.ciplar, adimlar: gece.adimlar }), niyet: gece.niyet, ...(gece.im ? { im: gece.im } : {}) } }; // bu gecenin uykusu, bugünkü nabız: ortalamasıyla birlikte, yorumlu
       const kv = kendiCevabi(n, s, { bugun: anahtar(sec.simdi), ekran: (id) => { try { const a = KENDI_EKRAN[id]; const u = a && uygulamaCevabi(a, sadelestirZ(a), s, { b: {}, ust: null }); return (u?.eylemler || []).slice(0, 1); } catch { return []; } } }); if (kv) return { sonuc: { ...C(''), ...kv } };
       if (kusku <= KUSKU && !ekranSorusu(n)) { const st = saatCevabi(n, s, b, anahtar(sec.simdi)); if (st) return { sonuc: { ...C(st.metin, { ciplar: st.ciplar, adimlar: st.adimlar }), niyet: st.niyet, ...(st.im ? { im: st.im } : {}) } }; } }

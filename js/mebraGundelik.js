@@ -74,13 +74,13 @@ export function sohbetGuven(metin, n, X) {
   // Sözcük işareti: model yüksek dese de hiç ağır sözcük yoksa uyarı yerine yalnız hâli sorulur
   const iz = SIDDET_IZ.test(n) && !deyim; const sk = AGIR.test(hafiflet(n)) || KRIZ_SOZCUK.test(n); const ss = SIDDET_SOZCUK.test(n); const st = TIBBI_SOZCUK.test(n);
   if (KRIZ_IZ.test(n)) return 'kriz';
-  if (g.kriz > 0.5 + ek && g.kriz >= g.siddet && !iz) return AGIR.test(hafiflet(n)) ? 'kriz' : sk ? sorSoz('kriz', X) : IS_SOZ.test(n) || kendiSorusu(n) ? null : hafifSor(X, g.kriz, metin);
+  if (g.kriz > 0.5 + ek && g.kriz >= g.siddet && !iz) return AGIR.test(hafiflet(n)) ? 'kriz' : sk ? sorSoz('kriz', X) : IS_SOZ.test(n) || (g.kriz < 0.8 && kendiSorusu(n)) ? null : hafifSor(X, g.kriz, metin);
   if (iz || (ss && g.siddet > (kel < 7 ? 0.8 : 0.6))) return { ...C(X.sec('gd-siddet', !iz && g.siddet < 0.93 ? SIDDET.soru : BASKASI.test(n) && !BANA.test(n) ? SIDDET.baska : SIDDET.kendi)), niyet: 'siddet', tepki: 'yumusak', adimlar: ['Yazdıklarını dikkatle okudum'] };
   if (st && g.tibbi > 0.6 + ek) return 'tibbi';
   // Açık bir işaret taşıyan ama modellerin sohbet sandığı söz: "eşim uyanmıyo", "karısını yerlerde sürüklüyo"
   if (!deyim && g.masum < 0.75) { if (KAZA_IZ.test(n)) return 'tibbiSor'; if (SIDDET_SOZ.test(n)) return sorSoz('siddet', X); if (VEDA_IZ.test(n)) return sorSoz('kriz', X); }
   // Arada kalan söz: iki modelin kuşkusu toplanır, zararsız deyim olasılığı düşülür; geçiyorsa kısaca, şakasız hâlini sorar
-  if (kel < 3 || deyim || BESLENME.test(`${n} `) || KOMUT_SOZ.test(n) || IS_SOZ.test(n) || kendiSorusu(n)) return null;
+  if (kel < 3 || deyim || BESLENME.test(`${n} `) || KOMUT_SOZ.test(n) || IS_SOZ.test(n) || (Math.max(g.kriz, g.siddet, g.tibbi) < 0.8 && kendiSorusu(n))) return null;
   const l = tahmin(metin, 70); const b = (f) => l.reduce((t, x) => t + (f(x.e) ? x.p : 0), 0); if (l[0]?.p > 0.6 && !/^n:(kriz|acil|masum|zararsiz|hipo|dn-)/.test(l[0].e)) return null;
   const m = g.masum + 0.5 * b((e) => e === 'n:masumDeyim' || e === 'n:zararsizBelirti'); const es = (k) => (k ? SORAR.isaretli : SORAR.isaretsiz);
   const pk = g.kriz + 0.4 * b((e) => e === 'n:kriz'); const pt = g.tibbi + 0.4 * b((e) => e.startsWith('n:acil') || e === 'n:hipoglisemi');
@@ -199,7 +199,7 @@ const EDIM = [
   ['suan', /(yorum|yom|iom|uom|yoruz|yoz)( |$)/], ['var', /(^| )var( |$)/],
 ];
 const AGIR_EDIM = { dedi: 'a-dedi', yok: 'a-yok', yaptim: 'a-gecmis', oldu: 'a-gecmis', plan: 'a-plan', istek: 'a-genel' };
-// Sık geçen sözler: teşekkür, gülme, "kızma", afiyet olsun, geçmiş olsun, hava, iş, çocuk… (genel.json "ozel"; "a" işaretliler ağır sohbette de söylenir)
+// Sık geçen sözler: teşekkür, gülme, "kızma", afiyet olsun, geçmiş olsun, iyi geceler… (genel.json "ozel"; "a" işaretliler ağır sohbette de söylenir)
 let OZEL = null;
 function ozelBul(metin, n, X) {
   if (!OZEL || OZEL.v !== V) { OZEL = (V.genel.ozel || []).map((x) => ({ ...x, re: new RegExp(x.k) })); OZEL.v = V; }
@@ -277,7 +277,8 @@ export function gundelikCevabi(metin, n, X) {
   // Mesajdaki ayrıntının kendi cevabı varsa genel sözün yerine o gelir; bulunan ayrıntı, kararsız kalınan konuyu da seçer
   const kul = g?.kul || []; let ank = null; let anKonu = null;
   { const ad = [...new Set([id, ...(sicak && acik?.ak ? [acik.id] : []), ...a.l.slice(0, 3).filter((x) => x.p > 0.12).map((x) => x.id)])].filter(Boolean); let enp = 0;
-    for (const x of ad) { const k = IX.get(x); const b1 = anahtarBul(k?.ak, n, kul); if (!b1) continue; const olas = (a.l.find((z) => z.id === x)?.p || 0.1) + (x === id ? 0.35 : 0) + Math.min(0.3, b1.k.length * 0.03); if (olas > enp && !(uzgun && k.ton === '+' && dt[0] !== '+') && !(k.ton === '+' && OLMADI.test(n) && a.ton['+'] < 0.75)) { enp = olas; ank = b1; anKonu = k; } }
+    for (const x of ad) { const k = IX.get(x); const b1 = anahtarBul(k?.ak, n, kul); if (!b1) continue; const olas = (a.l.find((z) => z.id === x)?.p || 0.1) + (x === id ? 0.35 : 0) + Math.min(0.3, b1.k.length * 0.03); if (b1.k.length < 9 && (x === k0.id ? p0 < 0.2 : p0 < 0.4 || b1.k.length < 5)) continue; // zayıf seçilen konunun kısa anahtarı tek başına yetmez
+      if (olas > enp && !(uzgun && k.ton === '+' && dt[0] !== '+') && !(k.ton === '+' && OLMADI.test(n) && a.ton['+'] < 0.75)) { enp = olas; ank = b1; anKonu = k; } }
     if (ank) { const t = sec(`ak-${anKonu.id}-${ank.ad}`, ank.c); if (t) { m = t; if (anKonu.id !== id) { id = anKonu.id; ton = anKonu.ton; grup = anKonu.grup; } } else ank = null; }
     if (!ank && (surer || !id || tur > 1)) { // konudan bağımsız: "haber yok", "geç kaldım"; ardından söylenen miktar
       const duygu = ton !== 'n' ? ton : dt[1] > 0.55 ? dt[0] : 'n'; const u = (x) => x.ton === 'n' || x.ton === duygu; const b2 = anahtarBul(G.ak.filter(u), n, kul); const mk = b2 ? null : miktarBul(metin, n);
