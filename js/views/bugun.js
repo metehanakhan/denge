@@ -325,7 +325,7 @@ export function render(kok) {
         const top = ogunToplam(liste);
         const tekrar = !liste.length && bugunMu ? sonOgunler(tarih, o.id, 3)[0] : null;
         return `<div class="liste-ogesi">
-          ${tekrar ? `<span class="esnek ogun-bag"><b>${o.ad}</b><button class="tekrar-dugme" data-tekrar="${tekrar.tarih}" data-ogun="${o.id}" aria-label="${o.ad}: ${tekrar.gunOnce === 1 ? 'dünkü' : `${tekrar.gunOnce} gün önceki`} öğünü ekle, ${sayi(tekrar.k)} kcal">${ikon('kopya', 'k')}<span>${tekrar.gunOnce === 1 ? 'Dünkü' : `${tekrar.gunOnce} gün önceki`}: ${esc(kisaOzet(tekrar.kalemler))}</span></button></span>`
+          ${tekrar ? `<span class="esnek ogun-bag"><b>${o.ad}</b><button class="tekrar-dugme" data-tekrar="${tekrar.tarih}" data-ogun="${o.id}" aria-label="${o.ad}: ${tekrar.gunOnce === 1 ? 'dünkü' : `${tekrar.gunOnce} gün önceki`} öğünü ekle, ${sayi(tekrar.k)} kcal">${ikon('kopya', 'k')}<span>${tekrar.gunOnce === 1 ? 'Dünkü' : `${tekrar.gunOnce} gün önceki`}: ${esc(kisaOzet(tekrar.kalemler.slice(0, 1)))}</span>${tekrar.kalemler.length > 1 ? `<i>+${tekrar.kalemler.length - 1}</i>` : ''}</button></span>`
           : `<a class="esnek ogun-bag" href="#/ogunler"><b>${o.ad}</b>${liste.length ? '' : '<span>Yazılmadı</span>'}</a>`}
           ${liste.length ? `<span class="sag-deger">${sayi(top.k)}<span class="birim">kcal</span></span>` : ''}
           <button class="satir-eylem" data-yemek-ekle data-ogun="${o.id}" aria-label="${o.ad} ekle">${ikon('arti')}</button></div>`;

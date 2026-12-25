@@ -1421,6 +1421,7 @@ h2 .soru, h3 .soru { margin-left: var(--b-1); }
 .tekrar-dugme { display: flex; align-items: center; gap: 6px; max-width: 100%; min-height: 32px; padding: 0; margin-top: 2px; border: 0; background: none; color: var(--metin); font-size: .84375rem; text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: var(--soluk); }
 .tekrar-dugme span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tekrar-dugme .ikon { flex: none; color: var(--metin-2); }
+.tekrar-dugme i { flex: none; font-style: normal; font-variant-numeric: tabular-nums; } /* +N kesilmez; dar telefonda yemeğin adı kısalır */
 
 /* Ay kolajı (Prompt D) */
 .foto-kolaj { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
