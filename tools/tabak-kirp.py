@@ -141,18 +141,97 @@ def kes(im, cx, cy, r, pay, kulp=False):
     return son, olcek
 
 
+def serbest_maske(im):
+    """Yuvarlak olmayan sunum (tahta, kâğıt, yandan kâse): düz gri zeminden renk ve dokuyla ayrılan tek parça. Gölge nötr ve
+    düz olduğu için dışarıda kalır. Hücre 700 piksele indirilip aranır, sonuç özgün ölçüdedir (0–1)."""
+    import cv2
+    b = max(1.0, im.width / 700); x = np.asarray(im.resize((round(im.width / b), round(im.height / b)), Image.LANCZOS)).astype(np.float32)
+    h, w = x.shape[:2]; L = x.mean(2); g = lambda v, t: cv2.GaussianBlur(v, (0, 0), t)
+    renk = x.max(2) - x.min(2); doku = np.sqrt(np.maximum(g(L * L, 1.5) - g(L, 1.5) ** 2, 0))
+    # Zeminin parlaklığı yavaş değişir: kenar şeridine ikinci derece yüzey
+    yy, xx = np.mgrid[0:h, 0:w]; X, Y = xx / w - 0.5, yy / h - 0.5; T = np.stack([np.ones_like(X), X, Y, X * Y, X * X, Y * Y], -1)
+    s = (np.minimum(np.minimum(xx, w - 1 - xx), np.minimum(yy, h - 1 - yy)) < 0.045 * w) & (renk < 14) & (doku < 3)
+    fark = L - T @ np.linalg.lstsq(T[s], L[s], rcond=None)[0]
+    kesin = (g(renk, 0.8) > 26) | (fark > 34); kesin = cv2.morphologyEx(kesin.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8))
+    n, e, ist, _ = cv2.connectedComponentsWithStats(kesin); ana = 1 + int(np.argmax(ist[1:, cv2.CC_STAT_AREA])); kesin = e == ana
+    dolu = np.zeros((h, w), np.uint8); c, _ = cv2.findContours(kesin.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); cv2.drawContours(dolu, c, -1, 1, -1)
+    yakin = cv2.dilate(dolu, np.ones((19, 19), np.uint8))
+    m = np.full((h, w), cv2.GC_BGD, np.uint8); m[yakin > 0] = cv2.GC_PR_BGD; m[(yakin > 0) & ((renk > 16) | (doku > 7))] = cv2.GC_PR_FGD
+    m[cv2.erode(dolu, np.ones((5, 5), np.uint8)) > 0] = cv2.GC_FGD; m[(renk < 7) & (doku < 1.6) & (dolu == 0)] = cv2.GC_BGD
+    oz = np.dstack([L, 128 + (x[..., 0] - x[..., 2]) * 2, doku * 8]).clip(0, 255).astype(np.uint8)
+    cv2.setRNGSeed(7); cv2.grabCut(oz, m, None, np.zeros((1, 65)), np.zeros((1, 65)), 5, cv2.GC_INIT_WITH_MASK)
+    f = ((m == cv2.GC_FGD) | (m == cv2.GC_PR_FGD)).astype(np.uint8); f = cv2.morphologyEx(f, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+    n, e, ist, _ = cv2.connectedComponentsWithStats(f); f = (e == 1 + int(np.argmax(ist[1:, cv2.CC_STAT_AREA]))).astype(np.uint8)
+    c, _ = cv2.findContours(f, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); f = np.zeros((h, w), np.uint8); cv2.drawContours(f, c, -1, 1, -1)
+    # Tahtanın altındaki koyu değme gölgesi: zemine bitişik, nötr ve zeminden koyu ince şerit, dışarıdan içeri soyulur
+    notr = ((g(renk, 0.7) < 21) & (fark < -6)) | ((g(renk, 0.7) < 34) & (L < 62) & (doku < 7))
+    for _ in range(22): f[(cv2.dilate(1 - f, np.ones((3, 3), np.uint8)) > 0) & notr] = 0
+    f = cv2.morphologyEx(cv2.morphologyEx(f, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
+    buyuk = np.asarray(Image.fromarray(f * 255).resize(im.size, Image.BICUBIC)).astype(np.float32) / 255
+    return np.clip((g(buyuk, 1.6 * b) - 0.55) / 0.3, 0, 1)  # yarım piksel içeriden: zeminin grisi kenarda ışımasın
+
+
+def kase_maske(im):
+    """Yandan görülen kâse: kenarı kesintisiz ve düzgün bir eğridir. Merkezden dışa ışınlarda kabın toprak rengi (gölge ve zemin
+    nötrdür) ile en keskin geçiş birlikte aranır; komşu ışınlar birbirinden kopamaz (dinamik programlama), sonra eğri yumuşatılır."""
+    import cv2
+    b = max(1.0, im.width / 700); x = np.asarray(im.resize((round(im.width / b), round(im.height / b)), Image.LANCZOS)).astype(np.float32)
+    h, w = x.shape[:2]; g = lambda v, t: cv2.GaussianBlur(v, (0, 0), t); L = x.mean(2)
+    renk = g(x.max(2) - x.min(2), 1.0); on = cv2.morphologyEx((renk > 18).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    n, e, ist, _ = cv2.connectedComponentsWithStats(on); q = ist[1:][ist[1:, cv2.CC_STAT_AREA] > 0.002 * h * w]
+    x0, y0, x1, y1 = q[:, 0].min(), q[:, 1].min(), (q[:, 0] + q[:, 2]).max(), (q[:, 1] + q[:, 3]).max()
+    cx, cy, R = (x0 + x1) / 2, y0 + (y1 - y0) * 0.47, (x1 - x0) / 2; rr = np.arange(0.5 * R, 1.18 * R, 0.5)
+    al = isin(np.dstack([renk, L, x[..., 0] - x[..., 2]]), cx, cy, rr); puan = np.clip((al[..., 0] - 16) / 4, -1, 1)
+    kenar = np.zeros_like(puan); kenar[:, 3:-3] = np.abs(al[:, 6:, 1] - al[:, :-6, 1]) / 40 + np.abs(al[:, 6:, 2] - al[:, :-6, 2]) / 20
+    V = np.cumsum(puan, 1) * 0.35 + np.clip(kenar, 0, 1.6) * 3; N, M = V.shape; V = np.vstack([V, V]); D = V.copy(); geri = np.zeros(V.shape, np.int8)
+    for i in range(1, 2 * N):
+        a = np.stack([np.pad(D[i - 1], (3, 3), constant_values=-1e9)[3 + t:3 + t + M] - 0.25 * abs(t) for t in range(-3, 4)]); j = a.argmax(0); D[i] += a[j, np.arange(M)]; geri[i] = j - 3
+    y = np.zeros(2 * N, int); y[-1] = D[-1].argmax()
+    for i in range(2 * N - 1, 0, -1): y[i - 1] = y[i] + geri[i][y[i]]
+    r = rr[y[N // 2:N // 2 + N]]; r = np.roll(r, N // 2); f = np.exp(-0.5 * (np.arange(-24, 25) / 6.0) ** 2); r = np.convolve(np.r_[r[-24:], r, r[:24]], f / f.sum(), 'valid')
+    p = np.c_[cx + np.cos(ACI) * r, cy + np.sin(ACI) * r]; m = np.zeros((h * 4, w * 4), np.uint8); cv2.fillPoly(m, [np.round(p * 4).astype(np.int32)], 255)
+    m = np.asarray(Image.fromarray(m).resize(im.size, Image.LANCZOS)).astype(np.float32) / 255
+    return np.clip((g(m, 1.4 * b) - 0.62) / 0.3, 0, 1)
+
+
+def kes_serbest(im, en=0.95, boy=0.86, kase=False):
+    """Sunumu olduğu gibi keser, kareye en iyi sığan ölçüde ortalar. Kenar pikselinin rengi bir adım içeriden alınır."""
+    import cv2
+    a = kase_maske(im) if kase else serbest_maske(im); yy, xx = np.nonzero(a > 0.5); x0, x1, y0, y1 = xx.min(), xx.max() + 1, yy.min(), yy.max() + 1
+    x = np.asarray(im); ic = cv2.erode((a > 0.98).astype(np.uint8), np.ones((3, 3), np.uint8))
+    _, et = cv2.distanceTransformWithLabels(1 - ic, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL)
+    renk = np.zeros((et.max() + 1, 3), np.uint8); renk[et[ic > 0]] = x[ic > 0]; x = np.where(ic[..., None] > 0, x, renk[et])
+    olcek = min(en * G.S / (x1 - x0), boy * G.S / (y1 - y0)); cx, cy, k = (x0 + x1) / 2, (y0 + y1) / 2, G.S / olcek / 2
+    cevir = lambda g: g.transform((G.S, G.S), Image.AFFINE, (1 / olcek, 0, cx - k, 0, 1 / olcek, cy - k), Image.BICUBIC)
+    kare = cevir(Image.fromarray(x))
+    if olcek > 1.05: kare = kare.filter(ImageFilter.UnsharpMask(radius=1.1 * olcek, percent=55, threshold=2))
+    al = np.asarray(cevir(Image.fromarray((a * 255).astype(np.uint8)))).astype(np.float32) / 255
+    rgb, _, _ = G.renk_esitle(np.asarray(kare), al, en_az=0.96)
+    sunum = Image.fromarray(np.dstack([rgb, (al * 255).astype(np.uint8)]), 'RGBA'); golge = Image.new('RGBA', (G.S, G.S), (24, 16, 10, 0))
+    golge.putalpha(sunum.getchannel('A').filter(ImageFilter.GaussianBlur(G.S * 0.022)).point(lambda v: int(v * 0.42)))
+    son = Image.new('RGBA', (G.S, G.S), (0, 0, 0, 0)); son.alpha_composite(golge, (round(G.S * 0.008), round(G.S * 0.022))); son.alpha_composite(sunum)
+    return son, olcek, (x1 - x0, y1 - y0)
+
+
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('izgara'); ap.add_argument('duzen', nargs='?'); ap.add_argument('idler', nargs='?')
     ap.add_argument('--yaz', action='store_true'); ap.add_argument('--cikti', default='/tmp/tabak-kirp'); ap.add_argument('--pay', type=float, default=0.006)
     ap.add_argument('--kulp', default='', help='kulpu dışarı taşan kaplar (id,id)')
+    ap.add_argument('--serbest', action='store_true', help='tahta, kâğıt ya da yandan kâse: daire aranmaz, sunumun kendi kenarı kesilir')
+    ap.add_argument('--kase', action='store_true', help='yandan görülen kâse: düzgün kenar eğrisi')
     s = ap.parse_args([' ' + v if v.startswith('-,') else v for v in sys.argv[1:]])
     kol, sat = (int(v) for v in s.duzen.split('x')); idler = s.idler.strip().split(','); kulplu = s.kulp.split(',')
+    s.serbest = s.serbest or s.kase
     if len(idler) != kol * sat: sys.exit(f'{kol * sat} kare var, {len(idler)} ad verildi')
     im = Image.open(s.izgara).convert('RGB')
     kapak = os.path.join(KOK, 'img', 'yemek') if s.yaz else s.cikti
-    for ad, (cx, cy, r, sapma, oran) in zip(idler, tabaklar(im, kol, sat)):
+    for i, (ad, yer) in enumerate(zip(idler, [None] * len(idler) if s.serbest else tabaklar(im, kol, sat))):
         if ad == '-': continue
-        img, olcek = kes(im, cx, cy, r, s.pay, ad in kulplu)
+        if s.serbest:
+            w, h = im.width / kol, im.height / sat; x, y = i % kol * w, i // kol * h; t = 0.03 * w  # sunum hücre çizgisini az aşabilir
+            img, olcek, boy = kes_serbest(im.crop((round(max(0, x - t)), round(y), round(min(im.width, x + w + t)), round(y + h))), **(dict(en=0.84, kase=True) if s.kase else {})); r, sapma, oran = boy[0] / 2, 0, 1
+        else:
+            cx, cy, r, sapma, oran = yer; img, olcek = kes(im, cx, cy, r, s.pay, ad in kulplu)
         for alfa in (95, 70):
             kb, q = G.kaydet_webp(img, os.path.join(kapak, f'{ad}.webp'), G.S, 119, alfa=alfa)
             if kb <= 118: break
