@@ -6,7 +6,7 @@
 import { tahmin, modelKur, modelVar, sadelestirZ } from './mebraZeka.js';
 import { sinyaller, ACIL, YUMUSAK } from './mebraGuvenlik.js';
 import { yonetCevabi } from './mebraYonet.js';
-import { konuSec, aliskanlikSoz, danismaZayif } from './mebraDanisma.js';
+import { konuSec, aliskanlikSoz, danismaZayif, danismaKonuCevabi } from './mebraDanisma.js';
 import { sohbetKur, sohbetSoru, sohbetDevam } from './mebraBanka.js';
 import { gunluk, krizDevam, GUNLUK_SINIF } from './mebraGunluk.js';
 import { kendiCevabi, ekranSorusu, kesinKendi } from './mebraKendi.js'; // "nabzım kaç", "bu ay nasıl geçti": önce kendi kaydı
@@ -742,6 +742,8 @@ function kararIc(metin, s, b, { simdi = new Date(), eskiAnla, X, kayitCumlesi })
 
 // Bağlama eklenecekler (mebra.cevapla): son konu, görülen konular, bekleyen kart ve yarım komut
 // Son konuşulan konu (uyku, adım, su, kilo…): konusunu söylemeyen devam sorusu buna bağlanır; dört turda ya da yeni konuda düşer
+/** Konusu dışarıdan seçilmiş cevap: 'n:dn-…' danışma, 'bilgi:…' bilgi. Güvenlik sınıfı burada açılmaz */
+export const konuyuAc = (e, s, b, n, bugun) => { if (e.startsWith('n:dn-')) { const r = danismaKonuCevabi(e.slice(5), s, b, n, bugun); return r ? { ...C(''), ...r.sonuc } : null; } return e.startsWith('bilgi:') ? konu(e.slice(6), s, {}, { b }) : null; };
 export function konuIzi(sonuc, b, metin, s) {
   const n = sadelestirZ(metin); if (['kriz', 'yemeSinyali', 'selam', 'veda'].includes(sonuc.niyet) || sonuc.w?.acil) return null; const a = konuBul(n);
   if (sonuc.surdur) return b.kn || null; // kahkaha konuyu bozmaz

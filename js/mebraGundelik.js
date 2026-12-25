@@ -20,6 +20,7 @@ export async function gundelikYukle() {
   const [m, v] = await Promise.all([al(GUNDELIK_MODEL).then((r) => r.arrayBuffer()), al(GUNDELIK_YOL).then((r) => r.json())]);
   return gundelikKur(v, m);
 }
+export const gundelikGenel = () => V?.genel || {};
 export const gunKonu = (id) => IX?.get(id) || null;
 
 // ---------- Ne anlatılıyor ----------
@@ -164,10 +165,11 @@ const AGIR_KONU = new Set(['yas', 'hayvan-kaybi', 'ayrilik', 'aldatilma', 'isten
 const SORU = /(^| )(ne|nasil|nasi|nerede|nerde|nereden|nerden|nereye|kac|hangi|neden|niye|mi|mu|miyim|muyum|misin|musun|kim|neresi|neler|niçin)( |$)|\?$/;
 const YEDIM = /(^| )(yedim|ictim|yaz|ekle|kaydet|sil|goster|ac|oner|tarif|kalori|kcal|gram|protein|diyet|kilo|tarti)[a-z]*( |$)/;
 const YAS = /(^| )(olum yil ?donumu|vefat etti|vefatinin|topraga verdik|cenazesi vardi|cenazesindeydi[a-z]*|mezarina git[a-z]*|kabrine git[a-z]*)( |$)/;
+const KAYIP = /(^| )(kaybett|kaybim|kaybi|oldu( |$)|olmus( |$)|olen |vefat|rahmet|toprag|mezar|kabir|kabri|gomd|melek|uyuttu|cenaze|basin sag|yok artik|hayatta degil|son nefes|ugurlad|taziye|mevlid|kirki)/;
 export const DEGERSIZ = /(^| )(kendimi( [a-z]+){0,2} (ise yaramaz|degersiz|yetersiz|basarisiz|aptal|gereksiz)|(ise yaramaz|degersiz|yetersiz)( biri)?(yim| hissediyo[a-z]*|im gibi))/;
 export const gunSoru = (n) => SORU.test(n);
 // Beslenme ve sağlık sözü: sohbet açık değilken buraya girmez, açıkken de öbür katman biraz bile tanıyorsa ona bırakılır
-const BESLENME = /(^| )(gobek|kilom|kilo |tartid|sistim|siskin|reflu|gastrit|laktoz|gluten|kolesterol|tansiyon|insulin|diyabet|kemik erim|ilac|hap |diyet|kalori|protein|vitamin|lif |su ic|ac kal|son kullanma|kuflu|kuflen|bozulmus|cig )|(yemis|icmis) bulun|(cocuk|bebek)[a-z]* .*(yiyebil|yer mi|icebil|yedi mi|icicek|icecek)|(siir|odev|mektup|dilekce|kod|kompozisyon) (yaz|yap)/;
+const BESLENME = /(^| )(nedir |faydasi|faydalari|zararlari|zararli m|kimlere uygun|aralikli|gobek|kilom|kilo |tartid|sistim|siskin|reflu|gastrit|laktoz|gluten|kolesterol|tansiyon|insulin|diyabet|kemik erim|ilac|hap |diyet|kalori|protein|vitamin|lif |su ic|ac kal|son kullanma|kuflu|kuflen|bozulmus|cig )|(yemis|icmis) bulun|(cocuk|bebek)[a-z]* .*(yiyebil|yer mi|icebil|yedi mi|icicek|icecek)|(siir|odev|mektup|dilekce|kod|kompozisyon) (yaz|yap)/;
 // Bu sözlerde sohbetten çok diyetisyen cevabı işe yarar: sohbet açık değilken danışma katmanına bırakılır
 const DANISMA_KONU = new Set(['acim', 'canim-cekti', 'mangal-davet']);
 const GECE_YEME = /buzdolab|gece yarisi (ac|ye)|atistir/;
@@ -271,6 +273,7 @@ export function gundelikCevabi(metin, n, X) {
   const a = gunAra(metin, g); if (!a || !a.l.length) return null;
   if (DEGERSIZ.test(n)) a.l.unshift({ id: 'moral-bozuk', p: 0.9 }); const deger = DEGERSIZ.test(n);
   if (YAS.test(n) && !/ (mi|nasil|neden)( |$)/.test(n)) a.l.unshift({ id: 'yas', p: 0.9 });
+  if (['yas', 'hayvan-kaybi'].includes(a.l[0].id) && a.l[0].p !== 0.9 && !KAYIP.test(n) && !(sicak && g.id === a.l[0].id) && a.l.length > 1) a.l.shift(); // hastalanan ya da kaybolan için baş sağlığı dilenmez
   const k0 = IX.get(a.l[0].id); const p0 = a.l[0].p; const kisa = k0.grup === 'kisa' && p0 > 0.35;
   if (!sicak && kisa && !(g && g.yas <= 2) && (X.b?.dn || X.b?.soru || X.b?.kart || X.b?.komutBek || kel > 3) && !['konuya-donus', 'beni-dinle', 'sasirma', 'gulme'].includes(k0.id)) return null; // "evet", "tamam": sohbet açık değilse önceki cevabın sahibi bakar
   if (!sicak && kisa && k0.id === 'konuya-donus' && !g) return null;

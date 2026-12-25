@@ -24,6 +24,7 @@ import { istekBul, tarifAra, tarifEsle, tarifAdaylari, tarifDetayi, sureYaz, TAR
 import { markaDuzelt } from './mebraMarka.js';
 import * as B from './bedenSohbet.js';
 import { acikYaz } from './mebraAcik.js';
+import { baglamli } from './mebraBaglam.js';
 import * as DY from './mebraDiyalog.js'; // eğitilmiş anlama modeli, kaynaklı bilgi ve geniş komutlar (docs/tasarim/ASISTAN_EGITIM.md)
 import { hastaBul } from './mebraGunluk.js';
 import { ayristir } from './ayristir.js';
@@ -2171,7 +2172,7 @@ export const birimBag = (m) => B.birimBag(String(m ?? '')).replace(/(\d) (kcal|g
 const EVET_SORU = /(?:^|\s)\S*(?:m[ıiuü]|m[ıiuü]s[ıiuü]n|m[ıiuü]y[ıiuü]m|m[ıiuü]y[ıiuü]z)\s*\?\s*$/;
 const guvenliAcil = (c) => ['kriz', 'yemeSinyali'].includes(c.niyet) || !!c.w?.acil || !!c.acil;
 // Bir kullanıcı mesajına cevap (saf: s ve baglam değişmez). simdi: saat (kalıp seçimi, selam, zaman soruları)
-export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false } = {}) {
+function cevaplaIc(metin, s, baglam = {}, { simdi = new Date(), ic = false, zorla = null } = {}) {
   const ham = metin; // güvenlik kapısı yazılanı olduğu gibi okur; söyleyiş düzeltmesi acil sözü yutmasın
   if (DY.zekaHazir()) metin = soyleyis(acikYaz(DY.siraCoz(metin, baglam), baglam));
   const saat = simdi.getHours();
@@ -2181,9 +2182,9 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
   if (DY.zekaHazir()) {
     let e0 = null; const eskiAnla = () => (e0 ||= anla(metin, baglam, s));
     const sx = secici(baglam, saat);
-    const k = DY.karar(metin, s, baglam, { simdi, ham, eskiAnla, X: { ...sx, saat, simdi, ic }, kayitCumlesi });
-    if (k?.devret && k.tam) return cevapla(k.devret, s, { ...baglam, kn: null, uyg: null }, { simdi }); // devam sorusunun tam hâli baştan işlenir (js/mebraBen.js)
-    if (k?.devret && !ic) { const r = cevapla(k.devret, s, baglam, { simdi, ic: true }); if (k.on && !r.w?.acil && r.niyet !== 'kriz') r.metin = birimBag(k.on) + r.metin + (k.son ? birimBag(k.son) : ''); if (k.ben && r.baglam) r.baglam.ben = k.ben; return k.yoksa && !r.w ? { ...r, ...k.yoksa, w: undefined, eylemler: [] } : r; } // js/mebraYonet.js: aynı iş, bilinen söyleyişle
+    const k = zorla ? { sonuc: zorla } : DY.karar(metin, s, baglam, { simdi, ham, eskiAnla, X: { ...sx, saat, simdi, ic }, kayitCumlesi });
+    if (k?.devret && k.tam) return cevaplaIc(k.devret, s, { ...baglam, kn: null, uyg: null }, { simdi }); // devam sorusunun tam hâli baştan işlenir (js/mebraBen.js)
+    if (k?.devret && !ic) { const r = cevaplaIc(k.devret, s, baglam, { simdi, ic: true }); if (k.on && !r.w?.acil && r.niyet !== 'kriz') r.metin = birimBag(k.on) + r.metin + (k.son ? birimBag(k.son) : ''); if (k.ben && r.baglam) r.baglam.ben = k.ben; return k.yoksa && !r.w ? { ...r, ...k.yoksa, w: undefined, eylemler: [] } : r; } // js/mebraYonet.js: aynı iş, bilinen söyleyişle
     if (k?.sonuc) { hazir = { ...k.sonuc, son: sx.son, kul: sx.kul }; a = { niyet: hazir.niyet, motor: 'zeka', puan: 0, v: eskiAnla().v }; } else a = k?.anla || eskiAnla();
   } else a = anla(metin, baglam, s);
   // Uzun aradan sonra: "Seni görmeyeli N gün oldu" (gündelik ve güvenlik niyetlerinde değil)
@@ -2272,6 +2273,9 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
     ...(['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? { sinyal: { tur: sonuc.niyet, t: simdi.getTime() } } : {}),
   };
 }
+/** Bir mesaja cevap: üretilen cevap konuşmanın bütününe göre bir kez daha okunur (js/mebraBaglam.js) */
+export { cevaplaIc as cevaplaHam };
+export const cevapla = (metin, s, baglam = {}, sec = {}) => baglamli(cevaplaIc, metin, s, baglam, sec);
 // Cevap altındaki eylemlerin hangileri: kriz ve yeme sinyalinde "başka türlü söyle" yok
 export const yenidenSoylenir = (niyet) => !['kriz', 'yemeSinyali', 'pisir'].includes(niyet) && !OYUN_YENIDEN_YOK.has(niyet); // 118/oyun: tur cevabı yeniden sorulmaz
 // "Başka türlü söyle": aynı soru, aynı niyet, oturumda kullanılmamış başka kalıp. Konuşmanın bağlamı (son niyet,
