@@ -60,10 +60,15 @@ export function turBul(metin, onceki = '') {
 /** Türe göre karşılık; fırsat oldukça kullanıcının kendi sözünü ikinci kişiyle tutar. X: { sec, saka, agir, kul, kulYaz, onceki, soruYok } */
 export function turCevabi(metin, X) {
   const T = V.genel.tur; if (!T) return null; const t = turBul(metin, X.onceki); if (!t) return null; let e = t.e;
-  if (X.agir && (T_ARTI.includes(e) ? t.arti < 0.6 : ['ks', 'an', 'pl', 'ca', 'ay'].includes(e))) e = 'uz'; if (X.sakin && !T_EKSI.includes(e)) e = t.eksi > 0.2 ? 'uz' : 'an'; // tehlike kuşkusunda neşe yok
+  const eksi = [...T_EKSI, 'ak'].sort((a, b) => (t.d[b] || 0) - (t.d[a] || 0))[0]; const agirMi = t.eksi + (t.d.ak || 0) > 0.4;
+  if (X.agir && (T_ARTI.includes(e) ? t.arti < 0.6 : ['ks', 'pl', 'ca'].includes(e))) e = agirMi ? eksi : 'an'; if (X.sakin && !T_EKSI.includes(e)) e = agirMi && eksi !== 'ak' ? eksi : 'an'; // tehlike kuşkusunda neşe yok
+  if (e !== 'an' && !T_YON.includes(e) && t.u < 0.3) e = 'an';
   const x = T[e]; if (!x) return null; const son = (X.kul || []).at(-1) || ''; const y = x.y && !son.startsWith('^y') && !X.sakin ? yankila(metin) : null;
   const suz = (l) => { let r = X.saka === false || X.agir ? l.filter((z) => !EMOJI.test(z)) : l; if (X.soruYok) { const q = r.filter((z) => !z.trim().endsWith('?')); if (q.length) r = q; } return r; };
-  X.kulYaz?.(y ? `^y${e}` : `^${e}`); return y ? buyut(X.sec(`gd-ty-${e}`, suz(x.y)).replace('{y}', y)) : X.sec(`gd-t-${e}`, suz(x.c));
+  X.kulYaz?.(y ? `^y${e}` : `^${e}`);
+  // Hangi kalıp: mesajın kendisi belirler, aynı söz hep aynı cevabı almasın diye konuşmada kullanılanlar elenir (sec)
+  const kar = (l) => { const k = [...metin].reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7) % l.length; return [...l.slice(k), ...l.slice(0, k)]; };
+  return y ? buyut(X.sec(`gd-ty-${e}`, kar(suz(x.y))).replace('{y}', y)) : X.sec(`gd-t-${e}`, kar(suz(x.c)));
 }
 // Kriz ve acil kuşkusunu yumuşatabilecek alanlar: işten, yoldan, maçtan söz eden cümle. Duygu, ilişki, aile, sağlık buraya girmez.
 const HAFIF_ALAN = ['is', 'okul', 'yol', 'ev', 'para', 'eglence', 'hayvan', 'yemek', 'hava', 'kutlama', 'bot'];

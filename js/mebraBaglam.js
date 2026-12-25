@@ -10,7 +10,7 @@
 import { tahmin, sadelestirZ } from './mebraZeka.js';
 import { zekaHazir, konuyuAc } from './mebraDiyalog.js';
 import { uygAra } from './mebraUygulama.js';
-import { gundelikVar, gundelikGenel, gunAra, sohbetSurdur, gunSoru } from './mebraGundelik.js';
+import { gundelikVar, gundelikGenel, gunAra, turBul, tehlikePuan, sohbetSurdur, gunSoru } from './mebraGundelik.js';
 import { besinKalemleri } from './mebraKomut.js';
 
 const DURAK = new Set('peki yani bile olarak olur olsa olmaz olsun oldu olmus gibi kadar zaman bunlar bunun bunu sunu onun onu ona hepsi hic artik biraz simdi sonra tane var yok evet hayir iyi kotu daha cok icin bana benim beni sana senin seni nasil neden niye ara aslinda hangi hangisi hangisini mesela acaba sence bence galiba belki yine gene hala sadece tamam ama fakat ancak ile bir iki gun gunde bugun yarin dun sabah aksam gece var mi miyim musun misin olabilir istiyorum istemiyorum yapayim yapsam yapmali diye dedim dedi diyorum sordum soruyorum lutfen acik falan filan boyle soyle oyle neyse iste bide birde bi sey seyi kac nerede nereye nerden ne kim'.split(' '));
@@ -22,6 +22,8 @@ const GUVENLI = new Set(['kriz', 'iyiMisin', 'siddet', 'acilBelirti', 'acilSoru'
 // Uygunluğuna bakılan cevaplar; SOR: zaten emin olamadığını söyleyenler
 const SOR = new Set(['danismaSor', 'uygulamaSec', 'belirsiz', 'bilinmeyen', 'belirsiz2', 'netlestir', 'yanlisAnlama', 'taban']);
 const BAK = new Set([...SOR, 'danisma', 'bilgi', 'uygulama', 'durgunluk', 'suTutma', 'malzemeTarif', 'yapayZeka', 'motivasyon', 'elestiri', 'kisaca', 'acim', 'yorgun', 'bugunNe', 'disarida']);
+const SOHBETE = new Set([...SOR, 'danisma', 'bilgi', 'uygulama', 'zafer', 'sorgu', 'saglikBilgi', 'malzemeTarif', 'tarifDetay', 'yapayZeka', 'durgunluk', 'suTutma']);
+const ISTEK = /(^| )(ac|goster|kaydet|ekle|sil|yaz|gir|degistir|ayarla|hesapla|ne kadar|kac)( |$)/;
 const BILGI = new Set(['danisma', 'bilgi', 'uygulama', 'kendiVerin', 'sorgu', 'durgunluk', 'suTutma', 'saglikBilgi', 'danismaMenu', 'danismaProgram', 'mutfakTarif', 'tarifDetay', 'tarifOner', 'ogunDurum', 'durum', 'kacKalori']);
 
 /** Cevap, söylenene ne kadar uyuyor: { p: anlama modelinin o konuya verdiği olasılık, o: ortak sözcük kökü } */
@@ -52,7 +54,7 @@ const BILEMEM = [
 export const bilemem = (n) => BILEMEM.find(([, re]) => re.test(n))?.[0] || null;
 
 // Sağlık sözü: hekime yönlendiren ya da uyaran cevap hiçbir kapıya takılmaz, sohbete çevrilmez
-const SAGLIK = /(^| )(ilac|hap|insulin|ozempic|doz|seker(im|i dus)|tansiyon|kolest|tahlil|alerj|gebe|hamile|emzir|regl|ates(i|im)|agri|agriyo|bas(im|i) don|kus(tu|uyo|ma)|ishal|kan(ama|iyo)|doktor|hekim|vitamin|unite|bobrek|kalp|bebe(k|g))[a-z]*( |$)/;
+const SAGLIK = /(^| )(ilac|hap|insulin|ozempic|doz|seker(im|i dus)|tansiyon|kolest|tahlil|alerj|gebe|hamile|emzir|regl|ates(i|im)|agri|agriyo|bas(im|i) don|kus(tu|uyo|ma)|ishal|kan(ama|iyo)|doktor|hekim|vitamin|unite|bobrek|kalp|reflu|ulser|kabiz|bebe(k|g))[a-z]*( |$)/;
 const ILERI = /(^| )(yesem|yiyeyim|yiyim|yiyebilir|yerim|yesek|icsem|iceyim|sigar|yerim var|hakkim var|kacamak|fazla mi (gelir|olur)|olur mu|dokunur mu|alayim mi)( |$)/;
 const KISI_DISI = /(^| )(esim|kocam|karim|annem|babam|kizim|oglum|cocuk|cocugum|bebe[gk]|arkadasim|kopegim|kedim|onun|ona|misafir)[a-z]*( |$)/;
 
@@ -65,8 +67,12 @@ export function baglamli(ic, metin, s, b, sec) {
   const guvenli = (c) => GUVENLI.has(c.niyet) || !!c.acil || !!c.w?.acil || c.tepki === 'yumusak' && /112|183/.test(c.metin);
   const X = (ad, l) => { const u = b.bgKul || []; const y = l.filter((t) => !u.includes(t)); const t = (y.length ? y : l)[(b.sayac || 0) % (y.length || l.length)]; kul.push(t); return t; }; const kul = [];
   const ver = (c, ek) => bitir(c, metin, b, kul, ek);
-  if (bagli || guvenli(ham) || !n) return ver(ham);
   const yeni = (m, ek = {}) => ic(metin, s, b, { ...sec, zorla: { niyet: 'netlestir', metin: m, kartlar: [], ciplar: [], eylemler: [], adimlar: ['Konuşmanın öncesine baktım'], tepki: null, ...ek } });
+  // Sohbet arasında kuralın yanlış yakaladığı söz ("kollarım koptu", "krater pasta dedi bayıldı"): iki model de tehlike görmüyorsa sohbet sürer
+  if (['acilBelirti', 'acilSoru'].includes(ham.niyet) && b.gd && b.gd.yas <= 1 && !bagli) {
+    const g = gunAra(metin, b.gd); if (g && g.guv.t < 0.45 && tehlikePuan(metin, n) < -1.4 && !/(nefes|bilinc|uyanm|kaniy|kan(ama|iyo)|gogs|gogus|zehir|yuttu|felc|uyus|havale|morar)/.test(n)) { const z = sohbetSurdur({ b, metin, kesin: true, sec: (ad, l) => X(ad, l), saka: s.mebra?.saka !== false }); if (z) return ver(yeni(z.metin, { ...z })); }
+  }
+  if (bagli || guvenli(ham) || !n) return ver(ham);
   const dene = (q, esik = 0.3) => { const c = ic(q, s, { ...b, gd: null }, sec); if (guvenli(c) || SOR.has(c.niyet) || c.w?.tip === 'eylemOnay' || c.w?.tip === 'yazKayit' || !BILGI.has(c.niyet)) return null; const u = uyum(q, c); if (BAK.has(c.niyet) && !(u.p >= esik || (u.o >= 2 && u.p >= 0.08))) return null; return (b.sonlar || []).includes(c.metin.slice(0, 80)) ? null : c; };
   // Devam sorusu: tek başına ve önceki soruyla birlikte okunur; ikisinin birlikte gösterdiği, daha önce anlatılmamış konu seçilir
   const verilen = new Set(iz.map((x) => x.e).filter(Boolean));
@@ -107,7 +113,15 @@ export function baglamli(ic, metin, s, b, sec) {
   // 3. Bilemeyeceği şey
   const bl = SAGLIK.test(n) ? null : bilemem(n); if (bl && !['kendiVerin', 'eylem', 'yazKayit', 'sorgu'].includes(ham.niyet) && !(BILGI.has(ham.niyet) && uygun(uyum(metin, ham)) && uyum(metin, ham).p > 0.5)) return ver(yeni(X(`bl-${bl}`, G[bl]), { niyet: 'bilemem', tepki: 'mutlu', gd: { ...(b.gd || { id: null, grup: 'kisa', ton: 'n', gecmis: [], agir: 0, tur: 0 }), yas: 0 } }));
 
-  // 4. Cevap söylenene uyuyor mu
+  // 4. Sohbet sözüne verilmiş ekran, kayıt ya da bilgi cevabı: söz sohbetse sohbet sürer
+  const gs = gunAra(metin, acikGd ? b.gd : null); const tr = turBul(metin, b.sonMetin || '');
+  if (gs && tr && SOHBETE.has(ham.niyet) && !SAGLIK.test(n) && gs.guv.t < 0.3 && gs.ham >= (SOR.has(ham.niyet) ? 0.5 : 0.62) && tr.yon < 0.35 && !ISTEK.test(n) && (kel > 1 || iz.length || acikGd) && !((tahmin(metin, 1)[0]?.p || 0) >= 0.6 && /^(bilgi:|n:dn-)/.test(tahmin(metin, 1)[0].e))) {
+    const z = sohbetSurdur({ b, metin, kesin: true, sec: (ad, l) => X(ad, l), saka }); if (z) return ver(yeni(z.metin, { ...z }));
+  }
+  // Anlama modeli bir konudan emin ama cevap başka yerden geldiyse o konu anlatılır
+  { const t = tahmin(metin, 1)[0]; if (t && /^(bilgi:|n:dn-)/.test(t.e) && !SAGLIK.test(n) && gs?.ham < 0.6 && ((['kendiVerin', ...SOR].includes(ham.niyet) && t.p >= 0.5) || (ham.niyet === 'uygulama' && t.p >= 0.8 && (uygAra(metin)?.uyg || 0) < 0.8))) { const y = konuyuAc(t.e, s, { ...b, gd: null }, n); if (y?.metin) return ver(kisisel(ic, yeni(y.metin, { ...y, adimlar: ['Sorunu anladım', 'Bilgilerime baktım'] }), n, metin, s, b, sec), { e: t.e }); } }
+
+  // 5. Cevap söylenene uyuyor mu
   const ayni = (b.sonlar || []).includes(ham.metin.slice(0, 80)) && !['yazKayit', 'eylem', 'gulme', 'selam'].includes(ham.niyet);
   if (!SAGLIK.test(n) && (sonIz || acikGd || iz.length) && (BAK.has(ham.niyet) || ayni)) {
     const u = uyum(metin, ham); const ayniKonu = sonIz && izYas <= 2 && ham.danismaKonu && sonIz.konu === ham.danismaKonu.alt?.split('.')[0];
