@@ -315,7 +315,7 @@ export function istekAdi(ham) {
   const t = k.join(' ').trim();
   return t ? t.charAt(0).toLocaleUpperCase('tr') + t.slice(1).toLocaleLowerCase('tr') : '';
 }
-const kokUyar = (kel) => (a) => kel.some((k) => k.startsWith(a.slice(0, Math.max(4, a.length - 2))) || (k.length >= 4 && a.startsWith(k)));
+const kokUyar = (kel) => (a) => kel.some((k) => k.startsWith(a.slice(0, Math.max(3, a.length - 2))) || (k.length >= 4 && a.startsWith(k)));
 export function benzerler(n, { kat = null, haric = [], rast = Math.random, adet = 3 } = {}) {
   const kel = String(n || '').split(' ').filter((w) => w.length >= 3 && !ISTEK_ATILAN.has(w));
   if (!kel.length && !kat) return [];
