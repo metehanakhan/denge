@@ -55,6 +55,29 @@ test('izin akışı', { skip: !CHROME && 'Chrome yok' }, async (tt) => {
         store.sessiz((s) => { s.tarti.push({ t: anahtar(), kg: 80 }); }); const c = W.webPlanla(sabah); return { bas: b.baslik, m, sonra: c && c.zaman.getDate() !== b.zaman.getDate() };`);
       assert.equal(r.bas, 'Tartı zamanı'); assert.match(r.m, /Tartı zamanı/); assert.equal(r.sonra, true);
     });
+    // iPhone'da ana ekrandaki uygulama, sahte sunucuyla: tek pencere, ne gittiği yazılı; sunucuya yalnız adres ve saat; kapatınca silinir
+    const IPH = (izin = 'default', cevap = 'granted') => `Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1', configurable: true }); Object.defineProperty(navigator, 'standalone', { value: true, configurable: true });
+      window.__n = '${izin}'; window.__istek = 0; window.__ag = []; window.__ab = null; window.Notification = { get permission() { return window.__n; }, requestPermission: async () => { window.__istek++; return (window.__n = '${cevap}'); } };
+      const kayit = { pushManager: { getSubscription: async () => window.__ab, subscribe: async (o) => (window.__ab = { endpoint: 'https://web.push.apple.com/deneme-adresi', options: o, unsubscribe: async () => { window.__ab = null; return true; } }) } };
+      Object.defineProperty(navigator, 'serviceWorker', { value: { ready: Promise.resolve(kayit), getRegistration: async () => kayit, addEventListener() {} }, configurable: true });
+      const asil = window.fetch; window.fetch = (u, o) => (String(u).startsWith('https://deneme.supabase.co') ? (window.__ag.push([String(u).split('/').pop(), JSON.parse(o.body), Object.keys(o.headers).join()]), Promise.resolve(new Response('1'))) : asil(u, o));
+      const { store } = await import('/js/store.js'), P = await import('/js/webPush.js'), D = await import('/js/views/daha.js'); P.pushSunucusu({ adres: 'https://deneme.supabase.co', anahtar: 'sb_publishable_x', imza: 'BAAA' }); const dur = (n) => new Promise((r) => setTimeout(r, n));`;
+    await tt.test('iPhone: kapalıyken bildirim tek onayla kurulur, sunucuya yalnız adres ve saat gider, kapatınca silinir', async () => {
+      await t.git('/?a=9#/daha');
+      const r = await t.js(`${IPH()} store.sessiz((s) => { delete s.izin; delete s.hatirlatma; }); await D.hatirlatmaAc(); await dur(400); const metin = ${SAYFA}.textContent; ${SAYFA}.querySelector('[data-kaydet]').click(); await dur(900); const onay = ${SAYFA}?.textContent || ''; const once = [window.__istek, window.__ag.length];
+        ${SAYFA}.querySelector('[data-iz-evet]').click(); await dur(1500); const ag = window.__ag.slice(); await D.hatirlatmaAc(); await dur(400); const d = ${SAYFA}.querySelector('[data-ht-sunucu]'); const acik = d.checked; d.click(); await dur(900);
+        return { metin, onay, once, istek: window.__istek, ag, acik, son: window.__ag.at(-1), ab: window.__ab, cevap: store.get().izin.sunucu.cevap };`);
+      assert.match(r.metin, /Kapalıyken de gelsin/); assert.match(r.metin, /Takvimden gelsin/); assert.match(r.onay, /Supabase/); assert.deepEqual(r.once, [0, 0]); assert.equal(r.istek, 1);
+      assert.equal(r.ag.length, 1); const [ad, g, bas] = r.ag[0]; assert.equal(ad, 'bildirim_yaz'); assert.deepEqual(Object.keys(g), ['p_adres', 'p_saatler']); assert.ok(g.p_saatler.length && g.p_saatler.every(Number.isInteger)); assert.equal(bas, 'apikey,Content-Type');
+      assert.equal(r.acik, true); assert.deepEqual(r.son.slice(0, 2), ['bildirim_sil', { p_adres: 'https://web.push.apple.com/deneme-adresi' }]); assert.equal(r.ab, null); assert.equal(r.cevap, 'hayir');
+    });
+    await tt.test('iPhone: "Şimdi değil" diyene Kaydet bir daha sormaz; eski bildirim izni sunucu onayı sayılmaz', async () => {
+      await t.git('/?a=10#/daha');
+      const r = await t.js(`${IPH('granted')} store.sessiz((s) => { s.izin = { bildirim: { cevap: 'evet', t: '2026-12-01' } }; delete s.hatirlatma; }); const W = await import('/js/webBildirim.js'); store.sessiz((s) => { s.hatirlatma = {}; }); W.webPlanla(); await dur(300); const izinsiz = window.__ag.length;
+        const kaydet = async () => { await D.hatirlatmaAc(); await dur(400); ${SAYFA}.querySelector('[data-kaydet]').click(); await dur(900); return !!${SAYFA}?.querySelector('.iz-sor'); };
+        const bir = await kaydet(); ${SAYFA}.querySelector('.iz-sor [data-kapat]').click(); await dur(500); const iki = await kaydet(); return { izinsiz, bir, iki, istek: window.__istek, ag: window.__ag.length };`);
+      assert.deepEqual(r, { izinsiz: 0, bir: true, iki: false, istek: 0, ag: 0 });
+    });
     assert.deepEqual(t.hatalar.filter((x) => !/Failed to load|net::/.test(x)), []);
   } finally { await t.kapat(); }
 });
