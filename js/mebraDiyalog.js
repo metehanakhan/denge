@@ -742,6 +742,8 @@ function kararIc(metin, s, b, { simdi = new Date(), eskiAnla, X, kayitCumlesi })
 
 // Bağlama eklenecekler (mebra.cevapla): son konu, görülen konular, bekleyen kart ve yarım komut
 // Son konuşulan konu (uyku, adım, su, kilo…): konusunu söylemeyen devam sorusu buna bağlanır; dört turda ya da yeni konuda düşer
+/** Az önce anlatılan bilgi konusunun içinde, sorulan sözcükleri taşıyan cümle (js/mebraBaglam.js) */
+export const konununCumlesi = (id, n) => { const m = konudaCumle(id, n.split(' '), []); return m ? { ...C(''), ...cumleCevap({ id, gor: [] }, m) } : null; };
 /** Konusu dışarıdan seçilmiş cevap: 'n:dn-…' danışma, 'bilgi:…' bilgi. Güvenlik sınıfı burada açılmaz */
 export const konuyuAc = (e, s, b, n, bugun) => { if (e.startsWith('n:dn-')) { const r = danismaKonuCevabi(e.slice(5), s, b, n, bugun); return r ? { ...C(''), ...r.sonuc } : null; } return e.startsWith('bilgi:') ? konu(e.slice(6), s, {}, { b }) : null; };
 export function konuIzi(sonuc, b, metin, s) {

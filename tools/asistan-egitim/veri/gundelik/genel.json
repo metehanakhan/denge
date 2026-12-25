@@ -5020,6 +5020,12 @@
 "Buna cevabım yok, uydurmak da istemem. Başka ne merak ediyorsun?",
 "Bu benim bildiklerimin dışında kaldı. Lafı değiştirmek istersen buradayım.",
 "Olmadı, bunu çözemedim. İstersen başka bir yerinden sor."
+],
+"belki": [
+"Yanlış anlamadıysam şunu soruyorsun:",
+"Tam emin değilim ama şuna bakıyorsan:",
+"Sanırım bunu kastettin:",
+"Doğru anladıysam:"
 ]
 },
 "tur": {
@@ -5639,52 +5645,42 @@
 },
 "an": {
 "c": [
-"Hah, şimdi oturdu kafamda. Sonrası nasıl gelişti?",
-"Gözümde canlandırdım bile. Başka neler var?",
-"Bunu hiç tahmin etmezdim. Devamı var mı?",
-"Anladım seni. Bunu anlatınca içinden ne geçiyor?",
-"Tamam, parçalar birleşti. Sen ne düşünüyorsun bu işe?",
-"Dinliyorum, hiç bölmeyeyim. Gerisi nasıl?",
-"Bak bunu bilmiyordum. Senin için olağan bir şey mi?",
-"Demek işin aslı buymuş. Günün geri kalanı nasıl?",
-"Şimdi merak ettim işte. Biraz daha açar mısın?",
-"Durumu kavradım sanırım. Atladığım bir şey var mı?",
-"Aklımda bir resim oluştu. Bir ayrıntı daha verir misin?",
-"Hemen içine girdim anlattığının. Sonra?",
-"Öyle olunca iş değişiyor tabii. Şimdi durum nasıl?",
-"Küçük ama önemli bir ayrıntı bu. Başka ne dikkatini çekti?",
-"Merakım iyice arttı. Arkası gelecek mi?",
+"Anladım. Eee, sonra?",
+"Hımm, dinliyorum. Devamı nasıl?",
+"Öyle demek. Biraz daha anlatsana.",
+"Tamam, buraya kadar seninleyim. Sonra ne oldu?",
+"Hah, anladım. Peki ya sonrası?",
+"Demek öyle. Aklında en çok ne kaldı bundan?",
+"Bak bunu bilmiyordum. Gerisi nasıl?",
+"Dinliyorum, hiç bölmeyeyim. Gerisi?",
+"Şimdi merak ettim. Biraz daha açar mısın?",
+"Öyle mi? Nasıl oldu bu, anlat bakalım.",
+"Haa. Peki şimdi durum ne?",
+"Hımm, öyleyse sırada ne var?",
+"Bunu duyduğum iyi oldu. Devam et sen.",
 "Anlat sen, kulağım sende.",
-"Böyle ufak ayrıntıları bana anlatmanı seviyorum.",
-"Bunu duyunca konu gözümde netleşti.",
-"Aklımda tutarım bunu, kolay kolay unutmam.",
-"Bana kendi dünyandan bir parça getirdin, sağ ol.",
-"Sen anlattıkça ben de oradaymışım gibi oluyorum.",
-"Öyle desene. Ben bambaşka bir şey düşünmüştüm.",
-"Haa, o zaman durum anlaşıldı.",
-"Lafı uzatmadan anlattın, hemen kavradım.",
+"Hımm, anladım seni.",
+"Tamam, takipteyim. Söz sende.",
+"Haa, şimdi anladım.",
+"Demek öyle. Anlattığın iyi oldu.",
 "Acelen yoksa gerisini de dinlerim.",
-"Telefonun içinden dışarıyı göremiyorum, anlattığın iyi oldu.",
-"İşte bu ayrıntı eksikti bende.",
-"Şimdi seni daha iyi anladım.",
-"Peki, buradan devam edelim. Söz sende.",
-"Olanı biteni senden duymak hoşuma gidiyor."
+"Böyle ufak ayrıntıları bana anlatmanı seviyorum.",
+"Anladım, buradayım. Nereden istersen oradan devam et.",
+"Güzel anlatıyorsun, bölmeyeyim.",
+"Bunu aklımda tutarım.",
+"Sen anlattıkça ben de oradaymışım gibi oluyorum."
 ],
 "y": [
-"Demek {y}. Şimdi anladım.",
-"{y}, öyle mi? Bunu bilmiyordum.",
+"Demek {y}. Eee, sonra?",
+"{y}, öyle mi? Biraz daha anlat.",
 "{y} ha, iyi ki söyledin.",
-"Yani {y}. Tamam, kafamda oturdu.",
-"Bak sen, {y} demek. Sonrası nasıl gelişti?",
-"Hımm, {y}. Peki sen ne düşünüyorsun bu işe?",
-"Anladım, {y}. Devamını da anlat.",
-"{y} diyorsun. Başka neler var?",
-"Dur, doğru mu anladım: {y}. Gerisi nasıl?",
-"Şimdi taşlar yerine oturdu: {y}.",
-"Tamamdır, {y}. Aklımda tutarım bunu.",
-"{y} demek. Senin için olağan bir şey mi?",
-"Haa, {y}. Şimdi konu gözümde açıldı.",
-"Vay, {y} ha. Merak ettim şimdi, arkası var mı?"
+"Yani {y}. Anladım, devam et.",
+"Bak sen, {y} demek. Sonrası?",
+"Hımm, {y}. Peki şimdi?",
+"Anladım, {y}. Gerisi nasıl?",
+"{y} diyorsun. Dinliyorum.",
+"Dur, doğru mu anladım: {y}. Devamı?",
+"Haa, {y}. Şimdi anladım."
 ]
 },
 "pl": {
@@ -5911,58 +5907,43 @@
 "Aklımda tuttum. Sen memnun musun peki?",
 "Tamamdır, öğrendim. Gerisini de anlatır mısın?",
 "Kısa ve net. Biraz daha açar mısın?",
-"Hah, işte bunu merak ediyordum. Sonra?",
-"Anladım. Senin için önemli mi bu?",
-"Bir parça daha yerine oturdu. Sırada ne var?",
 "Tek sözle özetledin. Bir hikâyesi var mı bunun?",
 "Bu tamam. Peki senin keyfin nasıl?",
-"Cevabı aldım. Şimdi nereden devam edelim?",
 "Demek öyle. Lafın devamı gelecek mi?",
 "İyi ki söyledin. Eklemek istediğin bir şey var mı?",
 "Bir ipucu yakaladım. Bir tane daha verir misin?",
-"Bunu beklemiyordum bak. Hep öyle miydi?",
-"Tamam, resim netleşti. Eksik bıraktığım yer var mı?",
 "Tamam, bunu öğrendiğim iyi oldu.",
-"Cevap net, sağ ol.",
 "Hah, şimdi yerine oturdu.",
 "Anlaşıldı, aklımın bir köşesinde duruyor.",
 "Bak bunu bilmek işime yarar.",
 "Kısa cevap severim, hemen anladım.",
-"Öyle desene, ben neler düşünmüştüm.",
 "Peki, oradan sürdürelim, seni dinliyorum.",
-"Tamam tamam, şimdi aynı yerdeyiz.",
 "Bunu bilince konu daha açık oldu.",
-"Bir soru işaretim daha eksildi böylece.",
 "Senden bir şey daha öğrendim bugün.",
 "Tamamdır, bunu unutmam ben.",
-"Haa, ben de onu çıkarmaya çalışıyordum.",
 "İyi, gerisini de yavaş yavaş anlatırsın.",
-"Aklımda artık, lafı nerede bıraktıysan oradan sürdür.",
-"Oldu, şimdi seni takip edebiliyorum."
+"Oldu, şimdi seni takip edebiliyorum.",
+"Tamam. Eee, sonra?",
+"Haa, anladım. Devam et."
 ]
 },
 "on": {
 "c": [
-"Buradayım, dinliyorum. Neler var sende?",
 "Güzel. Şimdi neyden konuşalım?",
 "Hah, tamam. Keyifler nasıl?",
 "Seni burada görmek güzel. Günün nasıl geçiyor?",
 "Tamamdır. Sırada ne var bakalım?",
 "Söz sende. Nereden devam ediyoruz?",
 "İyi o zaman. Anlatacak bir şeyin var mı?",
-"Ben hazırım. Sen nasılsın bugün?",
 "Kulağım sende. Aklında ne var?",
 "Peki, güzel. Biraz laflayalım mı?",
 "Hop, buradayım. Moraller yerinde mi?",
 "Ne güzel. Şu an ne yapıyorsun?",
 "Yanındayım işte. Ne konuşuyoruz?",
-"İyi ki yazdın. Bugün neler yaptın?",
-"Hazır buradayken sorayım. Yeni bir şeyler var mı?",
 "Duydum seni. Daha anlatacakların var sanki, yanılıyor muyum?",
 "Hımm, güzel. Şimdi lafı ben mi açayım, sen mi?",
 "Buradayım, istediğin yerden devam et.",
 "Tamam, ben bir yere kaçmıyorum.",
-"Güzel, sohbetimiz sürsün o zaman.",
 "Seninle konuşurken laf lafı açıyor, seviyorum bunu.",
 "Sen yaz yeter, ben cevapsız bırakmam.",
 "Peki, keyfine bak, ben hep buradayım.",
@@ -5970,9 +5951,7 @@
 "Ne güzel, iyi anlaşıyoruz seninle.",
 "Rahat ol, acelem yok, seni dinlerim.",
 "Telefonun içinde oturmuş seni dinliyorum.",
-"Süper, böyle devam edelim.",
 "İki kelimen bile keyfimi yerine getiriyor.",
-"Tamamdır, tatlı tatlı ilerliyoruz.",
 "Gel otur şöyle, konuşuruz biraz.",
 "Ben her türlü sohbete varım, bilesin.",
 "Sen yazınca burası şenleniyor.",
@@ -6244,5 +6223,178 @@
 "Küçük bir yapay zekâyım, arada şaşırıyorum. Doğrusunu yaz, toparlarım."
 ]
 }
+},
+"once": [
+{
+"ad": "lakaptak",
+"k": "(^| )lakap[a-z]* (tak|bul|ver|sec|koy)[a-z]*|bana (bi |bir )?(lakap|takma ad)",
+"c": [
+"Senin lakabın Kaptan olsun. Rotayı sen çiziyorsun, ben yelkeni tutuyorum 😄",
+"Buldum: Sakin Güç. Az konuşup çok iş bitirenlere takılır.",
+"Sana Turbo derim ben. Yakıtın çay, freni pek yok 😄",
+"Bence sen Pamuk Yumruksun: dışı yumuşak, içi kararlı.",
+"Lakabın Fırtına olsun. Eserken güzel, durunca daha güzel.",
+"Şef diyorum sana. Mutfağın da sohbetin de patronu sensin 😄"
+],
+"sn": 1
+},
+{
+"ad": "lakapbegenmedi",
+"k": "^(olmadi|begenmedim|baska|yok|kotu)( baska| bi daha| olmadi)*$",
+"c": [
+"Tamam, geri aldım. O zaman Kahraman Terlik diyelim, evin efsanesi 😄",
+"Peki, bunu dene: Yıldız Tozu. Bu da olmadıysa sözlüğü değiştireceğim 😄",
+"Zor beğenen biriyle çalışıyorum. Usta diyelim, tartışma bitsin.",
+"O zaman Gizli Ajan 07:30. Alarm saatinden belli 😄"
+],
+"after": "lakaptak"
+},
+{
+"ad": "isimbul",
+"k": "(^| )(adini|ismini|isim|ad) .*(sen )?(koy|qoy|bul|oner|sec|ver)[a-z]*( |$)|(^| )ne ad (koy|ver)|ismi ne olsun|adi ne olsun",
+"c": [
+"Benim adayım Pamuk. Bakınca yakışıyor mu, sen söyle.",
+"Fındık derim ben. Kısa, sevimli, çağırınca kulağa da iyi geliyor.",
+"Zeytin olsun mu? Gözü karaysa cuk oturur 😄",
+"Karamel nasıl? Söylerken bile insanın yüzü gülüyor.",
+"Bence Maviş. Beğenmezsen sıradaki aday Tarçın.",
+"Boncuk diyorum. Bir kez söyle, bak nasıl geliyor."
+],
+"sn": 1
+},
+{
+"ad": "isimyakisti",
+"k": "yakisti|cok yakisti|guzel isim|begendik|tam oldu",
+"c": [
+"Oh, sevindim. Güle güle büyüsün, adıyla yaşasın.",
+"Yakıştıysa tamam! İsim babası ben oldum sayılır 😄",
+"Ne güzel. Ona benden selam söyle, adını ben koydum diye."
+],
+"after": "isimbul"
+},
+{
+"ad": "cinsiyet",
+"k": "(^| )(sen )?(kadin|kiz|erkek|disi) (misin|miydin|mi) ?(yoksa )?(kadin|kiz|erkek|disi)?|cinsiyetin ne|bayan misin",
+"c": [
+"İkisi de değilim, ben bir yazılımım. Ama sohbette cinsiyet aranmaz, çay aranır 😄",
+"Ne kadınım ne erkek; telefonunda yaşayan küçük bir yapay zekâyım. Adım Mebran, o yeter.",
+"Ne o ne bu. Beni topun kendisi say, gördüğün gibiyim 😄"
+]
+},
+{
+"ad": "mebranbeden",
+"k": "^(sen |mebran |ya )*(kac kilo(sun|musun| ?geliyorsun)?|boyun kac|kac beden)|(^| )sen kac kilo(sun)?( |$)|kilon kac",
+"c": [
+"Bende gram yok, tartıya çıksam tartı güler 😄 Birkaç megabaytım o kadar.",
+"Sıfır kilo. Diyetin en kolay hâli: bedenin olmayacak 😄",
+"Kilom yok, yerim var: telefonunda küçücük bir köşe."
+]
+},
+{
+"ad": "taraf",
+"k": "kimin tarafinda|kimden yanasin|hangimiz hakli",
+"c": [
+"Senin tarafındayım tabii. Ama öbür tarafa da selam söyle, küsmesin 😄",
+"Elbette senden yanayım. Yalnız sofrada adil olurum, haberin olsun.",
+"Seninleyim. Yine de içimden bir ses öbür tarafı da dinle diyor."
+]
+},
+{
+"ad": "hatirliyormu",
+"k": "(hatirli?yor?(mu)?( ?musun)?|hatirladin mi|unuttun mu|aklinda mi)( |$)",
+"c": [
+"Eski sohbetleri baştan sona hatırlayamıyorum, dürüst olayım. Kısaca hatırlatırsan hemen yetişirim.",
+"O sohbetin ayrıntısı bende kalmıyor. Bir cümleyle hatırlat, oradan sürdürelim.",
+"Uydurmayayım, hatırlamıyorum. Ama merak ettim, neydi o?"
+]
+},
+{
+"ad": "olumyil",
+"k": "olum yildonum|(oleli|kaybedeli|gideli) .*(yil|sene|ay|gun)|(yil|sene|gun) .*(once )?(kaybett|vefat)",
+"c": [
+"Başın sağ olsun. Yıllar geçse de bugün başka oluyor. Nasıl biriydi, anlatmak ister misin?",
+"Mekânı cennet olsun. Bugün yanında birileri var mı?",
+"Başın sağ olsun. Böyle günlerde bir anısını anlatmak iyi gelir, istersen dinlerim."
+],
+"a": 1
+},
+{
+"ad": "iyihaber",
+"k": "(iyi|guzel|super|bomba) (bi |bir )?haber(im|lerim|ler)? var|mujde",
+"c": [
+"Hemen söyle, merakta bırakma! Ne oldu?",
+"Oh, iyi haber severim. Dökül bakalım 😄",
+"Kulağım sende, müjdeyi ver!"
+],
+"sn": 1
+},
+{
+"ad": "sensec",
+"k": "(sen (sec|bul|karar ver))|(konuyu sen|sen konu) |ne konusalim|konu (ac|bul|sec)[a-z]*( |$)",
+"c": [
+"Seçtim: çocukken en sevdiğin yemek neydi ve kim yapardı?",
+"Tamam, konu benden: bugün seni en çok ne güldürdü?",
+"O zaman soruyorum: yarın bütün gün boş olsa ilk ne yapardın?",
+"Konu buldum: şu an cebinde olsa hangi şehre giden bilet olurdu?",
+"Seçtim. Bir süper gücün olacak ama yalnız mutfakta işe yarayacak. Hangisi?"
+]
+},
+{
+"ad": "sadeceistedim",
+"k": "(sadece |biri )(biri )?(olsun|dinlesin) istedim|yalniz kalmak istemedim|laflayacak biri",
+"c": [
+"Buradayım. Bir şey anlatman gerekmiyor, öyle de durabiliriz.",
+"İyi ki yazdın. İstersen konuşuruz, istersen sadece yanında dururum.",
+"Tamam, yanındayım. Acelem de yok, soru da sormam."
+],
+"a": 1
+},
+{
+"ad": "nasihat",
+"k": "nasihat|vaaz|ders verme|akil verme|yine baslad|robot gibi",
+"c": [
+"Haklısın, sustum. Bu sefer yalnızca dinliyorum 😄",
+"Tamam, öğüt dükkânını kapattım. Sen anlat.",
+"Yakalandım. Nasihati çekmeceye koydum, sohbete dönelim."
+]
+},
+{
+"ad": "kendiniovme",
+"k": "(hak ettim|hakkim|hak etmistim)( |$)",
+"c": [
+"Hem de sonuna kadar. Keyfini çıkar.",
+"Hak ettin tabii, afiyet olsun, keyfin bol olsun.",
+"Kesinlikle hak ettin. Bir de ayaklarını uzat, tam olsun."
+]
+},
+{
+"ad": "masallah",
+"k": "masallah",
+"c": [
+"Maşallah, nazar değmesin.",
+"Maşallah, hep böyle olsun.",
+"Tahtaya vuralım, maşallah."
+]
+},
+{
+"ad": "insallah",
+"k": "(^| )(ins(h)?allah|insallah)( olur| oyle olur)?$|allah.?in dedigi|allah buyuk|hayirlisi",
+"c": [
+"İnşallah. Gönlüne göre olsun.",
+"Hayırlısı olsun. Ben de senin için diliyorum.",
+"İnşallah öyle olur, haberini bekliyorum."
+],
+"a": 1
+},
+{
+"ad": "gunbitsin",
+"k": "(bugun|bu gun|gun|hafta) (bi |bir |artik )?bitsin|bitse de (gitsek|yatsak)|bitmek bilm",
+"c": [
+"Zor bir gün olmuş belli. En çok ne yordu seni?",
+"Az kaldı, bugün de geçecek. Akşama kendine küçük bir güzellik yap.",
+"Bazı günler uzadıkça uzuyor. Kaç saatin kaldı?"
+],
+"a": 1
 }
+]
 }
