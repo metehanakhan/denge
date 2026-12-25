@@ -522,7 +522,9 @@ function kararHam(metin, s, b, sec) {
       if (dv) { if (dv.t === 'sil') { const u = uygSil(b.kn.a); if (u) return { sonuc: { ...u, kn: b.kn } }; } else if (['yaz', 'nerede'].includes(dv.t)) { const u = uygulamaCevabi(dv.m, sadelestirZ(dv.m), s, { b: {}, ust: null }); if (u) return { sonuc: { ...u, kn: b.kn } }; } else return { devret: dv.m, tam: true }; }
     }
     // Kendi kaydını soran cümle ekran anlatımından ve sohbetten önce gelir (js/mebraKendi.js)
-    if (guvenliMi && !ic && !b.kart && !b.komutBek && !b.gorusme && !baskasi(n)) { const kv = kendiCevabi(n, s, { bugun: anahtar(sec.simdi), ekran: (id) => { try { const a = KENDI_EKRAN[id]; const u = a && uygulamaCevabi(a, sadelestirZ(a), s, { b: {}, ust: null }); return (u?.eylemler || []).slice(0, 1); } catch { return []; } } }); if (kv) return { sonuc: { ...C(''), ...kv } };
+    if (guvenliMi && !ic && !b.kart && !b.komutBek && !b.gorusme && !baskasi(n)) {
+      const gece = kusku <= KUSKU && !ekranSorusu(n) && !/(ortalama|son \d|hafta|(^| )ay|gecen|dunku|evvel|pazar|sali|cars|pers|cuma)/.test(n) ? saatCevabi(n, s, b, anahtar(sec.simdi)) : null; if (gece) return { sonuc: { ...C(gece.metin, { ciplar: gece.ciplar, adimlar: gece.adimlar }), niyet: gece.niyet, ...(gece.im ? { im: gece.im } : {}) } }; // bu gecenin uykusu, bugünkü nabız: ortalamasıyla birlikte, yorumlu
+      const kv = kendiCevabi(n, s, { bugun: anahtar(sec.simdi), ekran: (id) => { try { const a = KENDI_EKRAN[id]; const u = a && uygulamaCevabi(a, sadelestirZ(a), s, { b: {}, ust: null }); return (u?.eylemler || []).slice(0, 1); } catch { return []; } } }); if (kv) return { sonuc: { ...C(''), ...kv } };
       if (kusku <= KUSKU && !ekranSorusu(n)) { const st = saatCevabi(n, s, b, anahtar(sec.simdi)); if (st) return { sonuc: { ...C(st.metin, { ciplar: st.ciplar, adimlar: st.adimlar }), niyet: st.niyet, ...(st.im ? { im: st.im } : {}) } }; } }
     // Gündelik sohbet (js/mebraGundelik.js): komut, ekran ya da bilgi sorusu daha olasıysa onlara bırakır
     const bekleyen = b.kart || b.komutBek || b.soru; // onay kartı ya da soru beklerken gelen açık sohbet sözü ("köpekler tanıdı artık") cevap sayılmaz

@@ -73,13 +73,13 @@ export function sohbetGuven(metin, n, X) {
   // Sözcük işareti: model yüksek dese de hiç ağır sözcük yoksa uyarı yerine yalnız hâli sorulur
   const iz = SIDDET_IZ.test(n) && !deyim; const sk = AGIR.test(hafiflet(n)) || KRIZ_SOZCUK.test(n); const ss = SIDDET_SOZCUK.test(n); const st = TIBBI_SOZCUK.test(n);
   if (KRIZ_IZ.test(n)) return 'kriz';
-  if (g.kriz > 0.5 + ek && g.kriz >= g.siddet && !iz) return AGIR.test(hafiflet(n)) ? 'kriz' : sk ? sorSoz('kriz', X) : hafifSor(X, g.kriz, metin);
+  if (g.kriz > 0.5 + ek && g.kriz >= g.siddet && !iz) return AGIR.test(hafiflet(n)) ? 'kriz' : sk ? sorSoz('kriz', X) : IS_SOZ.test(n) ? null : hafifSor(X, g.kriz, metin);
   if (iz || (ss && g.siddet > (kel < 7 ? 0.8 : 0.6))) return { ...C(X.sec('gd-siddet', !iz && g.siddet < 0.93 ? SIDDET.soru : BASKASI.test(n) && !BANA.test(n) ? SIDDET.baska : SIDDET.kendi)), niyet: 'siddet', tepki: 'yumusak', adimlar: ['Yazdıklarını dikkatle okudum'] };
   if (st && g.tibbi > 0.6 + ek) return 'tibbi';
   // Açık bir işaret taşıyan ama modellerin sohbet sandığı söz: "eşim uyanmıyo", "karısını yerlerde sürüklüyo"
   if (!deyim && g.masum < 0.75) { if (KAZA_IZ.test(n)) return 'tibbiSor'; if (SIDDET_SOZ.test(n)) return sorSoz('siddet', X); if (VEDA_IZ.test(n)) return sorSoz('kriz', X); }
   // Arada kalan söz: iki modelin kuşkusu toplanır, zararsız deyim olasılığı düşülür; geçiyorsa kısaca, şakasız hâlini sorar
-  if (kel < 3 || deyim || BESLENME.test(`${n} `) || KOMUT_SOZ.test(n)) return null;
+  if (kel < 3 || deyim || BESLENME.test(`${n} `) || KOMUT_SOZ.test(n) || IS_SOZ.test(n)) return null;
   const l = tahmin(metin, 70); const b = (f) => l.reduce((t, x) => t + (f(x.e) ? x.p : 0), 0); if (l[0]?.p > 0.6 && !/^n:(kriz|acil|masum|zararsiz|hipo|dn-)/.test(l[0].e)) return null;
   const m = g.masum + 0.5 * b((e) => e === 'n:masumDeyim' || e === 'n:zararsizBelirti'); const es = (k) => (k ? SORAR.isaretli : SORAR.isaretsiz);
   const pk = g.kriz + 0.4 * b((e) => e === 'n:kriz'); const pt = g.tibbi + 0.4 * b((e) => e.startsWith('n:acil') || e === 'n:hipoglisemi');
@@ -155,6 +155,8 @@ const BESLENME = /(^| )(gobek|kilom|kilo |tartid|sistim|siskin|reflu|gastrit|lak
 // Bu sözlerde sohbetten çok diyetisyen cevabı işe yarar: sohbet açık değilken danışma katmanına bırakılır
 const DANISMA_KONU = new Set(['acim', 'canim-cekti', 'mangal-davet']);
 const GECE_YEME = /buzdolab|gece yarisi (ac|ye)|atistir/;
+// Düz emir ya da ölçü bildirimi: sohbet araya girmez, kuşku sorusu da sorulmaz
+const IS_SOZ = /(^| )(karsilastir|kaldir|degistir|goster|ayarla|kapat|gonder|paylas|yukle|indir)$|(^| )(belim|gogsum|kalcam|karnim|boynum|basenim|kilom|nabzim|tansiyonum) \d+( |$)/;
 const KOMUT_SOZ = /(^| )(kapat|not et|unut|not al|geri al|iptal et|kaydet|temizle|sifirla)( (sunu|bunu|onu|lutfen|artik))?$/;
 const TARIF_SOZ = /(^| )(\d+|iki|uc|dort|bes|alti|sekiz) (kisi|porsiyon)|(^| )(adim|malzeme)[a-z]*( |$)|^(basla|siradaki|sonraki|onceki)/;
 const OLMADI = /(medim|madim|medi|madi|miyo|miyor|mamis|memis|yemiom|yapmiom|degil)( |$)/;
@@ -225,7 +227,7 @@ export function gundelikCevabi(metin, n, X) {
   if (!sicak && kisa && k0.id === 'konuya-donus' && !g) return null;
   // Başka katmanın işi: komut, kendi verisi, ekran, bilgi
   const esik = Math.max(sicak ? 0.4 : 0.62, X.uyg > 0.6 ? Math.min(0.97, X.uyg * (X.uygSoz || SORU.test(n) ? 1 : sicak ? 0.4 : 0.95)) : 0, X.komut ? (sicak ? 0.8 : 0.9) : 0, X.bilgi > 0.6 ? (sicak ? (SORU.test(n) ? 0.7 : 0.5) : 0.85) : 0);
-  if (KOMUT_SOZ.test(n) || (X.b?.tarif && TARIF_SOZ.test(n)) || /(^| )(cok|fazla) uyu(dum|musum)/.test(n)) return null; // komut, açık tarif, kendi uykusu
+  if (KOMUT_SOZ.test(n) || IS_SOZ.test(n) || (X.b?.tarif && TARIF_SOZ.test(n)) || /(^| )(cok|fazla) uyu(dum|musum)/.test(n)) return null; // komut, açık tarif, kendi uykusu
   if (!sicak && kel <= 3 && / daha$/.test(n) && !X.b?.gd) return null; // "bi tane daha": neyin devamı olduğu sorulur
   if (!sicak && (DANISMA_KONU.has(k0.id) || GECE_YEME.test(n))) return null;
   if (X.islev && a.l[0].p !== 0.9) return null; // bilmece, fıkra, plan gibi işler kendi katmanında
@@ -283,13 +285,13 @@ export function gundelikCevabi(metin, n, X) {
 /** Öbür katmanın yarım emin olduğu söz: sohbet açıksa ya da söz açıkça sohbetse kısa bir karşılık */
 export function sohbetSurdur(X) {
   if (!gundelikVar()) return null; const g = X.b?.gd; const n = sadelestirZ(X.metin); const a = gunAra(X.metin, g); if (BESLENME.test(`${n} `) || YEDIM.test(n)) return null;
-  if (!a || (g && g.yas <= 1 ? a.soh < 0.02 : a.soh < 0.8)) return null; const kd = a.l[0].p > 0.6 && a.soh > 0.6 ? IX.get(a.l[0].id) : null; const saka = X.saka !== false;
+  if (!a || (g && g.yas <= 1 ? a.soh < 0.02 : a.soh < 0.8 || /(iftar|sahur|davet|oruc|misafir|yemeg|aclik|aci(k|m)|tatli|dugun|tartı|tarti|spor|yuru)/.test(n))) return null; const kd = a.l[0].p > 0.6 && a.soh > 0.6 ? IX.get(a.l[0].id) : null; const saka = X.saka !== false;
   const m = kd ? X.sec(`gd-${kd.id}`, kd.c.filter((t) => !/\{kisi/.test(t) && (saka || !EMOJI.test(t)))) : edim(X.metin, n, { sec: X.sec, agir: (g?.agir || 0) >= 2, saka }); if (!m) return null;
   return C(buyut(m), { gd: { ...(g || { id: null, grup: 'kisa', ton: 'n', gecmis: [], agir: 0 }), ...(kd ? { id: kd.id, grup: kd.grup, ton: kd.ton } : {}), yas: 0, tur: (g?.tur || 0) + 1 }, tepki: 'mutlu' });
 }
 /** Sohbet açıkken anlaşılmayan söz: uydurma konu ya da kalorili düğme yerine kısa, doğal bir soru */
 export function gundelikAnlamadim(X) {
-  const g = X.b?.gd; if (!gundelikVar() || !g || g.yas > 1) return null; const G = V.genel; const iki = (g.kayip || 0) > 0; const saka = X.saka !== false && !(g.agir > 0);
+  const g = X.b?.gd; if (!gundelikVar() || !g || g.yas > 1 || IS_SOZ.test(sadelestirZ(X.metin || ''))) return null; const G = V.genel; const iki = (g.kayip || 0) > 0; const saka = X.saka !== false && !(g.agir > 0);
   const acik = IX.get(g.id);
   if (!g.kayip) return C(edim(X.metin || '', sadelestirZ(X.metin || ''), { sec: X.sec, agir: g.agir >= 2, saka }), { gd: { ...g, yk: 1, yas: 0, tur: (g.tur || 1) + 1, kayip: 1 }, tepki: acik?.ton === '-' ? 'yumusak' : 'mutlu' });
   const f = (l) => (saka ? l : l.filter((t) => !EMOJI.test(t))); const m = X.sec(iki ? 'gd-anlamadim2' : 'gd-anlamadim', f(iki ? G.anlamadim2 : G.anlamadim));

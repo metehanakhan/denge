@@ -44,7 +44,7 @@ const yazili = (s, d) => gunler(d).map((t) => ({ t, x: gunToplam(t), g: s.gunler
 export const ekranSorusu = (n) => EKRAN.test(n);
 /** Kendi kaydını soran cümle: { tur, … } ya da null. n: sadeleşmiş metin */
 export function kendiSorusu(n) {
-  const kel = n.split(' ').length; if (kel > 10 || EKRAN.test(n)) return null;
+  const kel = n.split(' ').length; if (kel > 10 || EKRAN.test(n) || /(^| )(gonder|paylas|indir|yazdir|goster|cikti|rapor)[a-z]*( |$)|(^| )ozetle( |$)/.test(n)) return null;
   if (INCELDI.test(n) && !/(kilo|kg)/.test(n)) return { tur: 'inceldi' };
   if (GECTI.test(n) && DONEM.test(n) && kel <= 7 && !/(sinav|toplanti|mac|tatil|mulakat|dugun|is |okul|ders|randevu|bulusma|gorusme|sen|senin|gecen? sene)/.test(n)) return { tur: 'ozet' };
   if (!KAC.test(n) || AGRI.test(n) || (/\d/.test(n) && !/son \d+ (gun|hafta|ay)|vo2/.test(n))) return null;
