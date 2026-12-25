@@ -1,0 +1,26 @@
+✓ [8 sn] eski sürüm açık 
+Performing Streamed Install
+Success
+args: [-p, io.github.denge.saglik, -c, android.intent.category.LAUNCHER, 1]
+ arg: "-p"
+ arg: "io.github.denge.saglik"
+ arg: "-c"
+ arg: "android.intent.category.LAUNCHER"
+ arg: "1"
+data="io.github.denge.saglik"
+data="android.intent.category.LAUNCHER"
+✓ [44 sn] yeni sürüm açıldı 
+✓ [44 sn] kayıtlar aynen duruyor []
+  değişen (beklenen türden) 1 [ 's.gorulenSurum: "1.20.4" > "1.20.5"' ]
+✓ [44 sn] yerel anahtarlar duruyor 
+✓ [44 sn] tur kaydı duruyor {"il":77,"damga":3}
+✓ [44 sn] gün sayısı 45 > 45
+✓ [50 sn] ekran bugun 653
+✓ [58 sn] ekran ogunler 833
+✓ [65 sn] ekran ilerleme 463
+✓ [72 sn] ekran vucut 592
+✓ [80 sn] ekran vucut?bolum=beden 615
+✓ [86 sn] ekran vucut?bolum=saglik 575
+✓ [92 sn] ekran daha 1286
+✓ [95 sn] konsol hatası yok []
+SONUC temiz
