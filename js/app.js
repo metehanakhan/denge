@@ -2,6 +2,7 @@
 import { paketliYukle } from './foods.js';
 import { store, anahtar, gunEkle, aynadanKurtar } from './store.js';
 import { ortak } from './ortak.js';
+import { hesapta } from './bolme.js';
 import { ikon, esc, tarihYaz, gunAdi, tarihSatiri, bildir, tumSayfalariKapat, temaUygula, yaziBoyuUygula, canlandir, acikKatmanVar, devamiDuzenle, simgeYolu, simgeUygula, takvimAc } from './ui.js';
 import * as bugun from './views/bugun.js';
 import { programHazirla, kotuGunMu } from './program.js';
@@ -18,6 +19,11 @@ const mebraTop = () => (mebraYukle ||= import('./mebraTop.js'));
 
 // 1.15.0 §2.8 yerel hata günlüğü: yakalanmayan hatalar ve reddedilen sözler, kırpılmış, yalnız bu cihazda (js/surum.js)
 hataDinle();
+// Google'dan ya da şifre bağlantısından dönüldüyse kimlik adres çubuğunda ve geçmişte kalmasın; üyelik elden alır (aşağıda)
+const uyDonus = /^#(?!\/)./.test(location.hash) ? location.hash : '';
+if (uyDonus) history.replaceState(null, '', location.pathname + location.search + '#/bugun');
+// Üyelik ekranı birazdan açılacak: tanıtım gibi pencereler araya girmesin (sınıfı js/uyelikEkran.js kaldırır)
+try { if (uyDonus || sessionStorage.getItem('kiloa.uyDevam')) document.body.classList.add('uy-katta'); } catch { /* depo yok */ }
 // Yazı boyutu ayarı ilk çizimden önce ölçülür; ayar uygulama arkadayken değişmiş olabilir
 yaziBoyuUygula();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') yaziBoyuUygula(); });
@@ -83,7 +89,7 @@ function menuCiz(rota) {
   yaz(altMenu, oge('bugun') + oge('ogunler') + arti + oge('ilerleme') + oge('vucut'));
   yaz(yanMenu, `<div class="logo"><img src="${simgeYolu(store.get().profil.simge)}" data-logo width="34" height="34" alt=""><span class="logo-ad">Kiloa<small>Kişisel Kilo Koçu</small></span></div>${['bugun', 'ogunler', 'ilerleme', 'vucut', 'daha'].map(oge).join('')}
     <button class="dugme tam yan-arti" data-hizli-ekle>${ikon('arti', 'k')} Hızlı ekle</button>
-    <p class="alt-not">Veriler yalnızca bu cihazda saklanır.</p>`);
+    <p class="alt-not">${hesapta() ? 'Kayıtların bu cihazda ve hesabında saklanır.' : 'Veriler yalnızca bu cihazda saklanır.'}</p>`);
 }
 for (const m of [altMenu, yanMenu]) m.addEventListener('click', (e) => { if (e.target.closest('[data-hizli-ekle]')) import('./hizliEkle.js').then((x) => x.hizliEkleAc()); });
 
@@ -293,6 +299,7 @@ window.addEventListener('denge:hata', (e) => bildir(e.detail));
 tarifleriYenile();
 ciz();
 kokKaydiKur();
+import('./uyelikEkran.js').then((m) => m.baslat(uyDonus)).catch((e) => console.warn('Üyelik açılamadı', e)); // üyelik (js/uyelikAyar.js boşken hiçbir şey yapmaz)
 import('./mebraAnlat.js').then((m) => m.anlatKur()).catch(() => {}); // Mebran anlatsın: [data-anlat] düğmeleri
 import('./guvenliAlan.js').then((m) => m.guvenliAlanKur()).catch(() => {});
 // Güvenlik sınırı kayıtlı hızı Dengeli ile aynı yaptıysa seçimin adı düzelir (calc.js hizDuzeltmesi); hedef ve tarih değişmez

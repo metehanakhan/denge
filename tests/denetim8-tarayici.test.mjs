@@ -41,11 +41,12 @@ async function profilAc(profil, rota, tema = 'koyu', g = 412) {
 const devamUst = () => js(`const b = document.querySelector('.kurulum .k-alt-dugmeler .dugme'); return b ? Math.round(b.getBoundingClientRect().top * 10) / 10 : null;`);
 
 // ---------- D: kurulum ----------
+// Karşılamada "Devam" yok: üyelikle Google ile kayıt ve "Hesapsız başla" var (25 Aralık), D3 ona bakar
 test('D1: "Devam" düğmesi her kurulum ekranında aynı yükseklikte (360 ve 412 px)', { skip: atla, timeout: 120000 }, async () => {
   for (const [g, y] of [[360, 780], [412, 915]]) {
     await kurulumBasla(g, y);
     const ust = {};
-    const once = Object.fromEntries(['hosgeldin', 'ad', 'cinsiyet', 'yas', 'boy', 'kilo', 'hedef', 'gun', 'saglik', 'hiz', 'plan'].map((e) => [e, async () => { await bekle(e === 'plan' ? 1800 : 350); ust[e] = await devamUst(); }]));
+    const once = Object.fromEntries(['ad', 'cinsiyet', 'yas', 'boy', 'kilo', 'hedef', 'gun', 'saglik', 'hiz', 'plan'].map((e) => [e, async () => { await bekle(e === 'plan' ? 1800 : 350); ust[e] = await devamUst(); }]));
     await kurulumuGec({ js, bekle }, { once });
     const degerler = Object.values(ust);
     assert.ok(degerler.every((v) => v != null), `${g}: Devam olmayan ekran: ${JSON.stringify(ust)}`);
@@ -112,15 +113,15 @@ test('K3: 360×640 ekranda Devam son içeriği örtmez (Hedef, Gün, Sağlık; s
 });
 
 // 22 Aralık ilk açılış turu: karşılamanın yeni ana görseli (js/karsilama.js); metin ve düğmeler görselin altında, kaydırma yok
-test('D3: Karşılama tek ekrana sığar: ana görsel, başlık, gizlilik satırı, Başlayalım ve yedek yolu görünür', { skip: atla }, async () => {
+test('D3: Karşılama tek ekrana sığar: ana görsel, başlık, Google ile kayıt, "Hesapsız başla" ve aydınlatma satırı görünür', { skip: atla }, async () => {
   for (const [g, y] of [[360, 640], [360, 780], [412, 915]]) {
     await kurulumBasla(g, y);
     await bekle(1800);
-    const r = await js(`const q = (s) => document.querySelector(s).getBoundingClientRect(), h = q('.k-hos'), d = q('.k-hosgeldin [data-ileri]'), b = q('[data-yedek]');
-      return { gorsel: q('.krs').height, ust: h.top, bosluk: d.top - h.bottom, yedek: b.bottom, kayar: document.documentElement.scrollHeight - innerHeight, yatay: document.documentElement.scrollWidth - innerWidth, gizli: document.querySelector('.krs-gizli').textContent };`);
+    const r = await js(`const q = (s) => document.querySelector(s).getBoundingClientRect(), h = q('.k-hos'), d = q('.k-hosgeldin [data-uy="google"]'), b = q('.k-hosgeldin .uy-bilgi'), u = q('.k-hosgeldin [data-uy="hesapsiz"]');
+      return { gorsel: q('.krs').height, ust: h.top, bosluk: d.top - h.bottom, sira: d.bottom <= u.top && u.bottom <= b.top, alt: b.bottom, kayar: document.documentElement.scrollHeight - innerHeight, yatay: document.documentElement.scrollWidth - innerWidth, bilgi: document.querySelector('.uy-bilgi').textContent };`);
     assert.ok(r.gorsel >= y - 1 && r.ust > 0.3 * y, JSON.stringify(r));
-    assert.ok(r.bosluk >= 0 && r.yedek <= y && r.kayar <= 0 && r.yatay <= 0, `${g}×${y}: ${JSON.stringify(r)}`);
-    assert.match(r.gizli, /telefonunda kalır/);
+    assert.ok(r.bosluk >= 0 && r.sira && r.alt <= y && r.kayar <= 0 && r.yatay <= 0, `${g}×${y}: ${JSON.stringify(r)}`);
+    assert.match(r.bilgi, /Avrupa’daki bir sunucuda.*aydınlatma metnini/);
   }
 });
 

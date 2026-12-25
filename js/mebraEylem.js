@@ -15,6 +15,7 @@ import { kayitModu, suHedefi, besinDeger } from './calc.js';
 import { sadelestir } from './bedenSohbet.js';
 import { ayristir } from './ayristir.js';
 import { FOODS } from './foods.js';
+import './webPush.js';
 import { HATIRLATMA_VARSAYILAN, HATIRLATMALAR, hatirlatmaIzni, hatirlatmaNotu } from './bildirim.js';
 import { KAYIT, TUM_BOLGELER } from './content.js';
 import { sayi, ondalik, ondalikSabit } from './ui.js';

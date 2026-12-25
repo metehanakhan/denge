@@ -531,7 +531,7 @@ function hosgeldin(b) {
       : { gorsel: C.sayiKart(`${sayi(b.hedefBugun)} kcal`, 'günlük bütçen'), baslik: 'Her sabah yeni bir bütçe', metin: 'Bugün ekranı ne kadar yediğini ve bütçenden ne kadar kaldığını gösterir.' },
     { gorsel: C.telefonEkran('liste', { satirlar: [['Yumurta', `${besin('haslanmis-yumurta', 50, 'k')}`], ['Peynir', `${besin('beyaz-peynir', 30, 'k')}`], ['Simit', `${besin('simit', por('simit'), 'k')}`]] }), baslik: 'Sen yaz, Kiloa toplasın', metin: b.ogrenme || b.kayit ? 'Yediğini seçmen yeter. Kalori ve protein kendiliğinden çıkar.' : 'Yediğini seçmen yeter. Kalori, protein ve kalan bütçe kendiliğinden çıkar.' },
     { gorsel: C.tartiMezura(), baslik: 'İki şahit: tartı ve mezura', metin: 'Haftada birkaç kez tartıl, iki haftada bir ölç. Kararı trend çizgisi verir.' },
-    { gorsel: C.kalkan('kilit', 'yalnız bu telefonda'), baslik: 'Anahtarı yalnız sende', metin: 'Hesap yok, bulut yok; verilerin yalnızca telefonunda. Yedeği istediğin zaman kendin alırsın.', eylem: { ad: 'Başlayalım', calistir: () => {} } },
+    { gorsel: C.kalkan('kilit', 'kayıtların senin'), baslik: 'Kayıtların senin', metin: 'Reklama gitmez, satılmaz. Hesapsız kullanırsan yalnız telefonunda durur; hesabında saklamayı sen seçersin.', eylem: { ad: 'Başlayalım', calistir: () => {} } },
   ];
 }
 

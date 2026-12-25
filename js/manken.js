@@ -6,6 +6,7 @@
 // Görünüm: mankenKur(el, secenek) — Ölçüm ekranındaki kart.
 
 import { rehberYolu } from './olcumIcerik.js';
+import { bolmeli } from './bolme.js';
 
 export const YOL = 'img/manken/';
 export const KARE_SAYI = 12;
@@ -412,7 +413,7 @@ const kisaTarih = (a) => { const [, m, g] = a.split('-').map(Number); return `${
 // Ö TUR 1: manken yalnız 4 temel bölgeyi gösterir (öbürleri Ölçülerim listesinde); "Temel 4 / Tümü" ve "Bugün / İlk ölçüm"
 // seçicileri ve kilo kaydırıcısı kalktı. Tek denetim: zaman seçici (İlk · Bugün · Hedef). Bugün'de etiket ilk ölçüden farkı da yazar.
 const hal = { kare: 0, zamanTarih: null, secili: 'bel', tum: false }; // zamanTarih: null = bugün, 'hedef' ya da 'YYYY-AA-GG'
-const HAFIZA = 'denge.manken';
+const HAFIZA = bolmeli('denge.manken');
 // "Çevirmek için sürükle" ipucu: manken bir kez çevrilince bir daha gösterilmez
 const DONDU = 'denge.manken.dondu';
 function donduMu() { try { return localStorage.getItem(DONDU) === '1'; } catch { return false; } }

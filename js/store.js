@@ -1,7 +1,8 @@
 // Denge — veri katmanı. Her şey cihazda, localStorage içinde tek bir JSON olarak durur.
 import { SURUM, surumKarsilastir, HATA_ANAHTAR } from './surum.js';
+import { bolmeli } from './bolme.js';
 
-const KEY = 'denge.v1';
+const KEY = bolmeli('denge.v1'); // üyelikte her hesabın kaydı ayrı durur (js/bolme.js)
 export const SURUM_VERI = 3;
 
 // ---------- Z6-F1 Giysi ölçülerim: alanlar ve normalize (js/giysiOlcu.js yeniden dışa aktarır) ----------
@@ -184,7 +185,7 @@ function idbAyna() {
   if (typeof indexedDB === 'undefined') return null;
   let soz = null;
   const ac = () => new Promise((coz, red) => {
-    const r = indexedDB.open('denge-ayna', 1);
+    const r = indexedDB.open(bolmeli('denge-ayna'), 1);
     r.onupgradeneeded = () => r.result.createObjectStore('durum');
     r.onsuccess = () => coz(r.result);
     r.onerror = () => red(r.error);
@@ -268,6 +269,7 @@ export const store = {
     const veri = obj && obj.uygulama === 'denge' ? obj.veri : obj;
     if (!veri || typeof veri !== 'object' || !veri.profil) throw new Error('Bu dosya bir Kiloa yedeği değil.');
     durum = kayitDuzelt(birlestir(varsayilan(), goc(veri)));
+    durum.esit = { tercih: 'yerel' }; // üyelik: yedekten dönen kayıt hesaptakiyle birleşirken yedekteki geçerli (js/esitle.js)
     // 1.15.0 §2.8: yedekten geri yüklemek kurulum gibi sayılır; bu sürümün "Neler yeni" kartları gösterilmez
     if (!durum.gorulenSurum || surumKarsilastir(durum.gorulenSurum, SURUM) < 0) durum.gorulenSurum = SURUM;
     kaydet();

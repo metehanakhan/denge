@@ -1,4 +1,5 @@
 // Birden çok ekrandan açılan ortak pencereler: tartı, hareket, adım, su.
+import { bolmeli } from './bolme.js';
 import { store, anahtar, gun, gunFarki, kalemleriEkle, kalemleriCikar } from './store.js';
 import { hcSuYaz } from './saglikbag.js';
 import { suHedefi } from './calc.js';
@@ -150,11 +151,15 @@ export async function yedektenGeriYukle(metin) {
 }
 // "Tüm verileri sil": veriler, ilerleme fotoğrafları ve Yaptım fotoğrafları (sıfırlama bir depo hata verse de sürer)
 export async function tumVerileriSil() {
+  // Üye ise önce hesaptan çıkılır, yoksa silinenler hesaptan geri gelir. Sonra sayfa yenilenir (js/bolme.js)
+  const yenile = await import('./uyelik.js').then((m) => m.telefonuBirak()).catch(() => false);
   await Promise.all([
     import('./foto.js').then((m) => m.tumunuSil()).catch(() => {}),
     import('./yaptim.js').then((m) => m.yaptimTumunuSil()).catch(() => {}),
   ]);
   store.sifirla();
+  try { localStorage.removeItem(bolmeli('denge.kurulum')); } catch { /* depo yok */ } // yarım kalmış kurulum cevapları da
+  if (yenile) setTimeout(() => location.reload(), 300);
 }
 
 async function yedekPaylas(fotolarla, parola = '') {

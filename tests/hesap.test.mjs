@@ -1284,7 +1284,8 @@ test('ilk yükleme: index.html modulepreload listesi = app.js statik içe aktarm
     assert.ok(!statik.includes(agir), `${agir} ilk yüklemede olmamalı`);
   }
   // 119/plan: Bugün kartı için js/plan.js (çekirdek, DOM yok) ilk yüklemede; ekranlar (js/views/plan.js) tembel
-  assert.ok(statik.length <= 31, `ilk yükleme ${statik.length} modül`);
+  // Üyelik: js/bolme.js (2 KB) kaydın adını belirler, store.js'ten önce gelmek zorunda; gerisi tembel
+  assert.ok(statik.length <= 32, `ilk yükleme ${statik.length} modül`);
 });
 
 test('beden asistanı: kendi tablon hazır tabloyu ezer, yedekte taşınır; geri bildirim öneriyi kaydırır', async () => {

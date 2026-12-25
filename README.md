@@ -1,6 +1,6 @@
 # Kiloa
 
-Kalori, öğün, su, kilo trendi ve vücut ölçüsünü tek yerde toplayan, **reklamsız, hesapsız ve ücretsiz** sağlık uygulaması. Android telefonda ve tablette uygulama gibi çalışır, internet olmadan da açılır. Tüm veriler yalnızca cihazında kalır.
+Kalori, öğün, su, kilo trendi ve vücut ölçüsünü tek yerde toplayan, **reklamsız ve ücretsiz** sağlık uygulaması. Android telefonda ve tablette uygulama gibi çalışır, internet olmadan da açılır. Hesap açmadan çalışır ve kayıtlar cihazda kalır; isteyen Google hesabıyla üye olup kayıtlarını hesabında saklar.
 
 Neden böyle tasarlandığını, hangi uygulamaların hangi iyi yanını aldığını ve hangi eksiklerini kapattığını [docs/ANALIZ.md](docs/ANALIZ.md) anlatıyor.
 

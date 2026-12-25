@@ -1,7 +1,7 @@
 {
   "name": "Kiloa — Kişisel Kilo Koçu",
   "short_name": "Kiloa",
-  "description": "Kalori, öğün, su, kilo trendi ve vücut ölçüsü takibi. Reklamsız, hesapsız, veriler telefonunda.",
+  "description": "Kalori, öğün, su, kilo trendi ve vücut ölçüsü takibi. Reklamsız ve ücretsiz, hesap açmadan da çalışır.",
   "lang": "tr",
   "id": "./",
   "start_url": "./#/bugun",

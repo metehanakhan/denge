@@ -101,7 +101,7 @@ test('"Önce ana ekrana bakayım": Bugün açılır, kendiliğinden tanıtım ba
 });
 
 test('ad: klavye açıkken soru, kart ve Devam birlikte görünür; kart selam verir; uzun ad sığar; "ileri" tuşu geçirir', ayar, async () => {
-  await basla(); await tikla('[data-ileri]'); await olana(ekran, 'ad'); await bekle(500);
+  await basla(); await tikla('.kurulum [data-uy="hesapsiz"]'); await olana(ekran, 'ad'); await bekle(500);
   assert.equal(await js("return document.activeElement?.id === 'k-ad'"), false, 'klavye kendiliğinden açılmaz');
   const yaz = (v) => js(`const g = document.querySelector('#k-ad'); g.focus(); g.value = ${JSON.stringify(v)}; g.dispatchEvent(new Event('input', { bubbles: true }));`);
   const selam = () => js("return getComputedStyle(document.querySelector('.k-adkart-selam')).opacity");

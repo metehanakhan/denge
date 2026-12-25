@@ -9,6 +9,7 @@ import { store, anahtar } from './store.js';
 import { eklenti, yerel, iphoneWeb } from './surum.js';
 import { sayfaAc, esc } from './ui.js';
 import { simgeKutusu } from './simgeler.js';
+import { pushOlur } from './webPush.js';
 
 // ---------- Kişinin cevabı ----------
 export const cevap = (id, s = store.get()) => s.izin?.[id]?.cevap || null; // 'evet' | 'hayir' | null (hiç sorulmadı)
@@ -38,6 +39,12 @@ export const IZINLER = {
     // Safari dokunuşun içinde ister: burada istekten önce hiçbir şey beklenmez
     iste: () => (ln() ? ln().requestPermissions().then((r) => r.display === 'granted') : Notification.requestPermission().then((r) => r === 'granted')),
   },
+  // Web'de uygulama kapalıyken bildirim: telefonun adresi ve saatler sunucuya gider, bu yüzden ayrı onay (js/webPush.js)
+  sunucu: {
+    ad: 'Kiloa kapalıyken de haber versin mi?', simge: 'zil', neden: 'Bunun için telefonunun bildirim adresi ve hatırlatma saatlerin Supabase’in Avrupa’daki sunucusunda durur. Adın, kilon ve öğünlerin gitmez.', ayar: 'bildirim',
+    async durum() { if (!pushOlur()) return 'yok'; const d = await IZINLER.bildirim.durum(); return d === 'acik' && cevap('sunucu') !== 'evet' ? 'sor' : d; },
+    iste: () => IZINLER.bildirim.iste().then((v) => { cevapYaz('bildirim', v); return v; }),
+  },
   kamera: {
     ad: 'Kamera', simge: 'kamera', neden: 'Barkod okur, ilerleme fotoğrafı çeker.', ayar: 'kamera',
     durum: async () => (navigator.mediaDevices?.getUserMedia ? tarayiciIzni('camera', 'kamera') : 'yok'),
@@ -65,6 +72,11 @@ export function izinIste(id) {
   let ret = true;
   return soz.catch((e) => { ret = !e?.name || /NotAllowed|Security/.test(e.name); return false; }).then((evet) => { if (evet || ret) cevapYaz(id, evet); globalThis.dispatchEvent?.(new CustomEvent('kiloa:izin', { detail: { id, evet } })); return evet; });
 }
+
+/** Hatırlatmanın izni: kapalıyken de gelebiliyorsa sunucu onayıyla birlikte, değilse yalnız bildirim */
+export const hatirlatmaIzinAdi = () => (pushOlur() ? 'sunucu' : 'bildirim');
+/** Kişi kendisi "Aç"a dokundu: sunucuya giden varsa önce ne gittiği yazar, yoksa doğrudan sistemin penceresi */
+export const izinAc = (id) => (id === 'sunucu' ? izinSor(id) : izinIste(id));
 
 export function stil() {
   if (document.querySelector('link[data-izin]')) return Promise.resolve();

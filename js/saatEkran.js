@@ -2,6 +2,7 @@
 // lazım"): saatini seç → adımlar → izin → canlı kontrol. İzin verilmezse, Health Connect yoksa ya da eskiyse ve veri
 // gelmezse ne yapılacağı aynı sayfadadır. "Saatim yok" telefonun kendi adımına götürür. Veri: js/saatMarka.js; tür tür
 // durum (saatten mi telefondan mı, ne eksik): js/saatDurum.js; resimli "Nasıl yapılır?": js/nasilYap.js.
+import { hesapta } from './bolme.js';
 import { yolKartlari } from './yolSecim.js';
 import { store, anahtar, gunFarki } from './store.js';
 import { sayfaAc, ikon, esc, bildir, tarihYaz } from './ui.js';
@@ -53,7 +54,7 @@ const adimHtml = (m, n, yuklu) => `${zincir(m, n)}
   <div class="sb-dip">${nasilDugmesi(m)}<button class="metin-dugme sb-ayrinti" data-degistir>Başka saat seç</button></div>`;
 
 // Neyin neden okunduğu tür tür; istenmeyen kapatılır. Yazma izni istenmez (Bağlantı ayarları'nda açılır).
-const izinHtml = () => `<p>Yalnız bunları okur. Veriler telefonunda kalır.</p>
+const izinHtml = () => `<p>Yalnız bunları okur. ${hesapta() ? 'Veriler telefonunda ve hesabında saklanır.' : 'Veriler telefonunda kalır.'}</p>
   <div class="sb-turler">${SIRA.map((id) => HC_OKU.find((x) => x.id === id)).map((x) => `<label>${simgeKutusu(TUR_SIMGE[x.id], 32)}<span class="esnek"><b>${esc(x.ad)}</b><span>${TUR_KISA[x.id]}</span></span><span class="anahtar-dugme"><input type="checkbox" data-iste="${x.id}" checked><span></span></span></label>`).join('')}</div>
   <button class="dugme tam" data-izin>İzin ver</button>`;
 
