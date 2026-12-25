@@ -54,6 +54,7 @@ export const YERINE_SPOR = [
 ];
 // Evde nasıl yapılır, kaç dakika: tarif listesinde olmayan küçük mutfak işleri. [yiyecek, sorulan (boşsa hepsi), cevap]
 export const NASIL = [
+  [/salata/, /sosu|sos( |$)/, 'Bir yemek kaşığı zeytinyağı, yarım limon, bir çay kaşığı hardal ve az tuz yeter. Daha koyu istersen iki kaşık yoğurt ve sarımsak ekle.'],
   [/yogurt|yogurd/, /maya|yap|tut/, 'Sütü kaynat, parmağını yakmayacak ılıklığa indir (yaklaşık 45 derece). Bir litre süte iki yemek kaşığı yoğurdu ılık sütle açıp karıştır, üstünü sarıp 5-6 saat kıpırdatma. Sonra bir gece buzdolabında dinlendir.'],
   [/kefir/, /maya|yap/, 'Bir yemek kaşığı kefir tanesini iki üç bardak süte koy, üstünü tülbentle ört, oda sıcaklığında 24 saat beklet. Süz, taneleri yeni süte aktar.'],
   [/badem sut|badem icecegi/, null, 'Bir su bardağı çiğ bademi bir gece suda beklet, süz. Dört bardak temiz suyla blenderdan geçir, tülbentten süz. Buzdolabında üç gün dayanır, içmeden çalkala.'],
@@ -71,9 +72,14 @@ export const NASIL = [
   [/yumurta/, /dk|dakika|dakka|sur|hasla/, 'Su kaynadıktan sonra 6 dakikada rafadan kıvamlı, 10-12 dakikada katı olur. Hemen soğuk suya al, kolay soyulur.'],
   [/chia/, /puding|nasil|yap/, 'Üç yemek kaşığı chiayı bir bardak süte ya da yoğurda karıştır, on dakika sonra bir daha karıştır, buzdolabında iki saat beklet. Üstüne meyve koy.'],
   [/airfryer|air fryer|fritoz/, null, 'Airfryer’da patates 190-200 derecede 15-20, tavuk 180-190 derecede 20-25, sebze 180 derecede 10-12 dakika ister. Üst üste yığma, yarısında salla, bir tatlı kaşığı yağ yeter.'],
-  [/enginar/, /dudukl|tencere|dk|dakika|dakka|sur/, 'Enginar düdüklüde yaklaşık 8-10, tencerede kısık ateşte 30-35 dakikada pişer. Limonlu suda bekletirsen kararmaz.'],
+  [/recel|marmelat/, null, 'Şekersiz yapmak için yarım kilo çileği iki kaşık limon suyuyla ezip kısık ateşte 15 dakika koyulaştır, iki kaşık chia ekle, soğuyunca kıvam tutar. Şekeri olmadığı için buzdolabında bir haftada bitir.'],
+  [/mercimek kofte/, /kivam|civik|tut|dagil/, 'Mercimeği suyunu iyice çekene kadar pişir, ince bulguru sıcakken kat ve kapağı kapalı 20 dakika beklet. Yine cıvıksa bir iki kaşık ince bulgur daha ekleyip dinlendir; un koyma.'],
+  [/somon|balik|levrek|cipura/, /kuru|izgara|nasil|yolu/, 'Balığı ve ızgarayı iyice kurula, fırçayla yağla, ızgara çok kızgın olsun. Derili yüzü önce koy, her yüzü 4-6 dakika pişir ve bir kez çevir. Pul pul ayrıldığı an al, fazlası kurutur.'],
+  [/protein bar/, null, 'Zor değil: bir bardak yulaf, üç kaşık fıstık ezmesi, iki kaşık bal ya da dört hurma ve üç kaşık yoğurdu yoğur, tepsiye bas, buzdolabında iki saat beklet, dilimle. Bir dilimi yaklaşık 150-200 kcal eder.'],
+  [/smoothie/, null, 'Bir kişilik ölçü: bir su bardağı süt ya da kefir, yarım muz, bir avuç yeşillik ya da çilek ve iki kaşık yulaf. Blenderdan geçir; yaklaşık 250 kcal eder. Koyuysa su ekle.'],
+  [/pirasa/, /dudukl|tencere|dk|dakika|dakka|sur/, 'Zeytinyağlı pırasa düdüklüde yaklaşık 8-10, tencerede kısık ateşte 30-35 dakika sürer. Havucu önce koyarsan birlikte yumuşar.'],
+  [/enginar/, /dudukl|tencere|dk|dakika|dakka|sur|nasil|pis/, 'Enginar düdüklüde yaklaşık 8-10, tencerede kısık ateşte 30-35 dakikada pişer. Limonlu suda bekletirsen kararmaz.'],
   [/biber|patlican/, /kozle|nasil|olur mu/, 'Fırında çok güzel közlenir: 220 derecede, ara sıra çevirerek 25-30 dakika. Kabuğu kabarınca kapaklı kaba al, 10 dakika bekletince kolay soyulur. Izgara tavada da olur.'],
-  [/salata/, /sosu|sos( |$)/, 'Bir yemek kaşığı zeytinyağı, yarım limon, bir çay kaşığı hardal ve az tuz yeter. Daha koyu istersen iki kaşık yoğurt ve sarımsak ekle.'],
   [/granola|musli/, null, 'Üç bardak yulafı bir avuç çiğ badem ya da cevizle, bir kaşık yağ, iki kaşık bal ya da ezilmiş muz ve tarçınla karıştır. Fırında 160 derecede 20-25 dakika, arada karıştırarak pişir. Kuru meyveyi çıkarınca ekle.'],
   [/humus/, null, 'Bir su bardağı haşlanmış nohutu iki kaşık tahin, yarım limon, bir diş sarımsak, az tuz ve iki üç kaşık soğuk suyla blenderdan geçir. Zor değil, beş dakikada olur.'],
   [/kofte|kiyma|(^| )et( |$)|tavuk|balik|yemek|corba|ekmek/, /buzlu|dondur|durur|dayan|sakla/, 'Buzlukta pişmiş yemek ve köfte iki üç ay, çiğ kıyma ve köfte üç ay kadar iyi kalır. Tek öğünlük paketle, üstüne tarih yaz, buzdolabında çözdür. Buzdolabında pişmişi 3-4 günde bitir.'],

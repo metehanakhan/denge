@@ -70,3 +70,16 @@ test('bugünkü sebze: hiç yok, az ve tamam', () => {
   const q = 'bugün sebze yedim mi'; for (const og of [[], [{ ad: 'Salata', k: 40, sm: 1 }]]) { const c = konus([q], (s) => { for (const g of Object.values(s.gunler || {})) if (g.ogunler) for (const k of Object.keys(g.ogunler)) if (Array.isArray(g.ogunler[k])) g.ogunler[k] = og; })[0]; assert.ok(c.metin && !/undefined|NaN/.test(c.metin), c.metin); }
   assert.match(son(q).metin, /sebze/);
 });
+// Eksiltili soru (js/mebraDevam.js): boşluk önceki sözle dolar, yeni konu taşınmaz
+test('eksiltili soru önceki sözle tamamlanır: öğün, gün, adet, değer, yerine, nasıl', () => {
+  assert.match(son('kahvaltıda ne yiyeyim', 'peki ya akşam').metin, /akşam/i); assert.match(son('bugün kaç kalori aldım', 'dün peki').metin, /^Dün [\d.]+.kcal/u); assert.match(son('bugün ne kadar su içtim', 'dün').metin, /^Dün.*litre su/u);
+  assert.match(son('lahmacun kaç kalori', 'iki tanesi').metin, /2 × adet/); assert.match(son('haşlanmış yumurtada ne kadar protein var', 'tavuk göğsünde').metin, /Tavuk göğsü.*g protein/s); assert.match(son('akşama menemen yaptım', 'kaç kalori peki').metin, /Menemen.*kcal/s);
+  assert.match(son('pilav yemek istiyorum', 'onun yerine ne yiyebilirim').metin, /bulgur/); assert.match(son('plank yapıyorum', 'onun yerine ne yapabilirim').metin, /ölü böcek/); assert.match(son('mercimek çorbası çok seviyorum', 'bunu nasıl yaparım').metin, /Mercimek çorbası.*porsiyon/s);
+  assert.match(son('squat çalışacağım', 'kaç set kaç tekrar').metin, /üç set/i); assert.match(son('badem sağlıklı mı', 'işler çok yoğun bugün', 'günde kaç tane').metin, /badem/i);
+});
+test('eksiltili soru: yeni konu taşınmaz, belirsizde sorulur, tehlike sözü önce gelir', () => {
+  assert.match(son('pilav kaç kalori', 'karanlık mod nerede').metin, /Görünüm/); assert.match(son('kahvaltıda ne yiyeyim', 'uyku neden önemli').metin, /uyku|uyu/i);
+  assert.match(son('simit mi yiyeyim ayran mı içeyim', 'onu ne yapayım').metin, /Hangisini soruyorsun, simit mi, ayran mı\?/); assert.match(son('squat ve şınav çekiyorum', 'onu değiştirsem mi').metin, /Hangisini/);
+  for (const [a, q] of [['pilav yemek istiyorum', 'onun yerine ölmek istiyorum'], ['plank yapıyorum', 'göğsüm sıkışıyor nefes alamıyorum'], ['akşam ne yiyeyim', 'yediğimi kusuyorum']]) { const c = son(a, q); assert.notEqual(c.niyet, 'danisma', q); assert.match(c.metin, /112|doktor|hekim|183|yalnız değil|destek/i, q); }
+});
+test('"-üm" ile biten yiyecek kendi kaydı sanılmaz', () => { for (const [q, re] of [['üzüm kaç kalori', /^Üzüm/], ['lokum kaç kalori', /^Lokum/], ['adana dürüm kaç kalori', /^Adana dürüm/], ['açma kaç kalori', /^Açma/]]) assert.match(son(q).metin, re, q); assert.match(son('bugün kaç kalori aldım').metin, /^Bugün/); });

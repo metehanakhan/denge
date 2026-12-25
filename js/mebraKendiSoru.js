@@ -60,6 +60,7 @@ export function kendiSorusu(n0) {
   if (bolge && (!id || id === 'k' || id === 'f') && olcuSoz && (kisi || zaman || /(olcu|cevre)/.test(n)) && !/(ayri|fark(i|li))/.test(n)) return { tur: 'bolge', id: bolge[0], ad: bolge[2], ne: tur(n) };
   if (!id) return null; const t = tur(n);
   // Kişinin kendi kaydı olduğu belli olmalı: "nabız kaç" yetmez, "nabzım kaç", "dün nabız kaçtı", "kaç adım attım" yeter
+  if (!zaman && /(^| )(uzum|lokum|durum|hosmerim)( [a-z]+){0,2} ?(kac|ne kadar|kalorisi)( |$)/.test(n) && !/(^| )(ben|benim|bugun|aldim|yedim|yemisim|kaldi)( |$)/.test(n)) return null; // “üzüm kaç kalori”: “-üm” burada kişi eki değil
   if (!kisi && !zaman && !['kalan'].includes(t)) return null; if (/(^| )(var|bulunur|olur)( |$)/.test(n) && !zaman && !kisi) return null;
   if (/(^| )[a-z]+(da|de|ta|te) (ne kadar|kac) (kalori|protein|yag|lif|tuz|seker|karbonhidrat)/.test(n) && !zaman) return null; // "yumurtada kaç protein"
   if (/(yemek|menu|tarif|ogun|kahvalti|ogle|aksam yeme)[a-z]*( |$)/.test(n) && ['k', 'c', 'p', 'f', 'l', 's'].includes(id)) return null; // öğün ve yemek soruları kendi katmanında
