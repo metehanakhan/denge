@@ -27,12 +27,21 @@ export async function goster(b) {
   return 'sistem';
 }
 
+// Kapalıyken bildirimin listesi. Bildirim hizmeti ya da internet o an yanıt vermezse dakikada bir, beş kez yeniden denenir
+let pushIs = Promise.resolve(true), yeniden = 0, deneme = 0;
+export const pushSonucu = () => pushIs; // son gönderim ulaştı mı
+function pushYolla(plan) {
+  clearTimeout(yeniden);
+  pushIs = pushGonder(plan).catch((e) => { console.warn('Bildirim kurulamadı', e?.name || '', e?.message || e); return false; });
+  pushIs.then((ok) => { if (ok) deneme = 0; else if (deneme++ < 5) yeniden = setTimeout(webPlanla, 60000); });
+}
+
 let saat = 0;
 export function webPlanla(simdi = new Date()) {
   clearTimeout(saat); saat = 0;
   if (!istedi()) { pushKapat().catch(() => {}); return null; }
   const plan = bildirimPlani(simdi, pushVar() ? 7 : 2), b = siradaki(plan);
-  (pushVar() && plan.length ? pushGonder(plan) : pushKapat()).catch(() => {});
+  if (pushVar() && plan.length) pushYolla(plan); else { pushIs = Promise.resolve(true); pushKapat().catch(() => {}); }
   if (!b) return null;
   saat = setTimeout(() => {
     // Kayıt bu arada girildiyse plan zaten yenilendi; uykudan geç dönen saatli iş hiç göstermez
@@ -65,5 +74,6 @@ export function webBildirimBaslat() {
   // Arka plana geçerken hemen yazılır: iPhone sayfayı donduracağı için bekleyen iş kaybolur
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tazele(); else if (bekler) yap(); else sayiYaz(); });
   navigator.serviceWorker?.addEventListener?.('message', (e) => { if (e.data?.kiloaRota) git(e.data.kiloaRota); });
+  addEventListener('online', tazele);
   tazele();
 }

@@ -906,7 +906,8 @@ export async function hatirlatmaAc() {
     if (!destek) { bildir('Kaydedildi'); return; }
     const verildi = izin === 'acik' || await (hemen || (soz && new Promise((r) => setTimeout(r, 260)).then(soz)));
     if (!verildi && !(web && bildirimAcik())) { bildir('Kaydedildi. Bildirim kapalı.'); return; }
-    if (web) bildirimAcildi(); else await planla();
+    if (web) await bildirimAcildi(); else await planla();
+    if (kapaliyken && izin !== 'yok' && I.cevap('sunucu') === 'evet' && Object.values(yeni).some((x) => x.acik) && !(await W.pushSonucu())) { bildir('Kaydedildi. Sunucuya ulaşamadım, birazdan yeniden deneyeceğim.'); return; }
     bildir('Hatırlatmalar kuruldu');
   });
 }

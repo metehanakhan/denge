@@ -75,15 +75,16 @@ await new Promise((r) => sunucu.listen(0, '127.0.0.1', r)); ADRES = `http://127.
 const ctx = await gerek('playwright').chromium.launchPersistentContext(join(gecici, 'profil'), { headless: false, channel: 'chrome', locale: 'tr-TR', ignoreDefaultArgs: ['--disable-background-networking', '--disable-component-update', '--disable-default-apps', '--disable-sync'], viewport: { width: 420, height: 860 } });
 await ctx.grantPermissions(['notifications'], { origin: ADRES });
 const bos = await ctx.newPage(), p = await ctx.newPage(), js = (k) => p.evaluate(`(async () => { ${k} })()`);
-p.on('console', (m) => { if (m.type() === 'error') console.log('konsol:', m.text().slice(0, 200)); });
+p.on('console', (m) => { if (m.type() === 'error' || /Bildirim kurulamadı/.test(m.text())) console.log('konsol:', m.text().slice(0, 200)); });
 p.on('request', (q) => { if (CANLI && /\/rest\/v1\/rpc\/bildirim_/.test(q.url()) && q.method() === 'POST') istekler.push([q.url().split('/').pop(), q.postDataJSON()]); });
 await p.goto(`${ADRES}/?a=1#/bugun`); await p.waitForTimeout(3000); await profilYukle(js, 'demo'); await p.goto(`${ADRES}/?a=2#/daha`); await p.waitForTimeout(3000);
 await js('await navigator.serviceWorker.ready;');
-const SAYFA = `[...document.querySelectorAll('.sayfa-arka:not(.kapaniyor) .sayfa')].at(-1)`, z = new Date(Date.now() + 130000), saat = `${String(z.getHours()).padStart(2, '0')}:${String(z.getMinutes()).padStart(2, '0')}`;
+const SAYFA = `[...document.querySelectorAll('.sayfa-arka:not(.kapaniyor) .sayfa')].at(-1)`, z = new Date(Date.now() + 190000), saat = `${String(z.getHours()).padStart(2, '0')}:${String(z.getMinutes()).padStart(2, '0')}`;
 await js(`const { store, anahtar } = await import('/js/store.js'), D = await import('/js/views/daha.js'); store.sessiz((s) => { delete s.izin; s.tarti = s.tarti.filter((x) => x.t !== anahtar()); s.hatirlatma = { tarti: { acik: true, saat: '${saat}' }, ogle: { acik: false }, aksam: { acik: false }, haftalik: { acik: false }, olcu: { acik: false }, su: { acik: false } }; });
   await D.hatirlatmaAc(); await new Promise((r) => setTimeout(r, 600)); ${SAYFA}.querySelector('[data-kaydet]').click();`);
 await p.waitForSelector('[data-iz-evet]'); assert.equal(istekler.length, 0, 'onaydan önce hiçbir şey gitmez'); await p.click('[data-iz-evet]');
-for (let i = 0; i < 40 && !istekler.length; i++) await bekle(500);
+const basla = Date.now(); for (let i = 0; i < 200 && !istekler.length; i++) await bekle(500); // yeni profilde Google'a kayıt bazen uzun sürer
+console.log(`abonelik ${Math.round((Date.now() - basla) / 1000)} sn`);
 const [ad, g] = istekler[0] || []; assert.equal(ad, 'bildirim_yaz', 'abonelik kurulmadı'); assert.match(g.p_adres, /^https:\/\/fcm\.googleapis\.com\//); const ilk = Math.min(...g.p_saatler);
 console.log(`✓ gerçek Chrome abone oldu; sunucuya giden: ${Object.keys(g).join(', ')} (${g.p_saatler.length} saat, ilki ${Math.round(ilk - Date.now() / 1000)} sn sonra)`);
 if (CANLI) await bekle(4000);
