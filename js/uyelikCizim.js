@@ -89,7 +89,7 @@ export const baskasininCiz = () => `<div class="kurulum uy-hazir uy-baska"><div 
   </div><div class="k-alt-dugmeler"><button class="dugme tam" data-uy="basla">Kendi hesabımla devam et</button><button type="button" class="metin-dugme" data-uy="oteki">Öteki hesapla gir</button></div></div>`;
 
 // Araçlar'daki giriş: hesapsızda davet, üyede durum
-export const hesapSeridi = (u = null, saklama = true, durum = 'Kayıtların güncel') => `<button type="button" class="uy-serit" data-e="uyelik"><img src="./icons/icon.svg" alt="" width="40" height="40"><span><b>${u ? 'Hesabım' : 'Kayıtların yalnız bu telefonda'}</b><span>${u ? (saklama ? durum : 'Kayıtların yalnız bu telefonda') : 'Hesap aç, kaybolmasınlar'}</span></span>${ikon('sag', 'k')}</button>`;
+export const hesapSeridi = (u = null, saklama = true, durum = 'Kayıtların güncel') => `<button type="button" class="uy-serit" data-e="uyelik"><img src="./icons/icon.svg" alt="" width="40" height="40"><span><b>${u ? 'Hesabım' : 'Kayıtların yalnız telefonda'}</b><span>${u ? (saklama ? durum : 'Kayıtların yalnız bu telefonda') : 'Hesap aç, kaybolmasınlar'}</span></span>${ikon('sag', 'k')}</button>`;
 
 // Hesapsız kullananın sonradan kaydolması (Araçlar'dan açılan sayfanın içi)
 export const hesapAcCiz = ({ gun = 0 } = {}) => `<div class="yigin uy-hesapac"><div class="uy-telefonda">${simgeKutusu('telefon', 52)}<span><b>${gun ? `${sayi(gun)} günlük kaydın` : 'Kayıtların'} yalnız bu telefonda</b><span>Telefon kaybolursa ya da uygulama silinirse gider.</span></span></div>
