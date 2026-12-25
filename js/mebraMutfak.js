@@ -10,6 +10,8 @@
 // (tests/mebra-mutfak.test.mjs). Bulunamayan değer söylenmez, tahmini değer "tahmini" diye yazılır.
 // Güvenlik önce: karar() acil durum, kriz, yeme bozukluğu ve ilaç işaretlerine bakmadan bu dosyayı çağırmaz.
 import { FOODS, paketliDinle } from './foods.js';
+import * as YEMEKLER from './foods.js';
+const PISMEMIS = YEMEKLER.PISMEMIS || new Set(); // çiğ ve pişmemiş ürünler; liste foods.js'te
 import { store, anahtar } from './store.js';
 import { besinDeger, gunHedefi, gunToplam, plan, kayitModu } from './calc.js';
 import { sayi, ondalik, iki } from './ui.js';
@@ -279,7 +281,7 @@ function proteinDurumu(n, s, K) {
 function siralama(n) {
   if (!/(^| )en (cok|yuksek|fazla|az|dusuk|zengin) /.test(n) || !/(hangi|neler|nelerde|besin|yiyecek|ne(de|yde)?( |$)|liste)/.test(n) || KAYIT_SOZ.test(n) || /(gofret|biskuvi|cips|cikolata|bar( |$)|marka|kraker|icecek|dondurma|ben|bugun|hafta|yedi[a-z]*|gun )/.test(n)) return null;
   const o = OGE.find(([, re]) => n.split(' ').some((w) => re.test(w) || re.test(w.replace(/li$|lu$/, '')))); if (!o || ['sk', 's'].includes(o[0])) return null; const az = /en (az|dusuk)/.test(n); if (az && o[0] !== 'k') return null;
-  const l = FOODS.filter((f) => !f.marka && !/(çiğ|toz|kuru |kurutul)/i.test(f.ad) && !['Yağ, Sos & Ek', 'İçecekler', 'Kahve & Çay'].includes(f.kat) && f.k > 0 && (!az || f.kat !== 'Sebze')).sort((a, c) => (az ? 1 : -1) * ((a[o[0]] || 0) - (c[o[0]] || 0)));
+  const l = FOODS.filter((f) => !f.marka && !PISMEMIS.has(f.id) && !/(çiğ|toz|kuru |kurutul)/i.test(f.ad) && !['Yağ, Sos & Ek', 'İçecekler', 'Kahve & Çay'].includes(f.kat) && f.k > 0 && (!az || f.kat !== 'Sebze')).sort((a, c) => (az ? 1 : -1) * ((a[o[0]] || 0) - (c[o[0]] || 0)));
   const kat = new Map(), sec = []; for (const f of l) { const x = kat.get(f.kat) || 0; if (x >= 2) continue; kat.set(f.kat, x + 1); sec.push(f); if (sec.length === 6) break; }
   const yaz = (v) => (o[0] === 'k' ? kc(v) : `${ondalik(v || 0)} g`);
   return C(`100 gramda ${az ? 'en az' : 'en çok'} ${o[2]} içerenlerden bazıları: ${veli(sec.slice(0, 3).map((f) => kucuk(yalin(f.ad))))}.`, { w: { tip: 'besinler', renk: { p: 'var(--protein)', c: 'var(--karb)', f: 'var(--yag)' }[o[0]] || null, satirlar: sec.map((f) => ({ id: f.id, v: f[o[0]] || 0, yazi: yaz(f[o[0]]), alt: `${f.por?.[0]?.[0] || '100 g'}: ${yaz(Math.round((f[o[0]] || 0) * (f.por?.[0]?.[1] || 100) / 10) / 10)}` })) }, niyet: 'urunBilgi', mf: null, ciplar: sec.slice(0, 2).map((f) => `${f.ad} kaç kalori?`), adimlar: [`${l.length} besini sıraladım`, 'Her türden en çok ikisini seçtim'] });
