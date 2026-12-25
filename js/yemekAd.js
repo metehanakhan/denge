@@ -2,6 +2,7 @@
 // ESKI_AD: kayıt → önceki ad. Aramada (yemekSec.js) ve yazıdan tanımada (ayristir.js) eski ad ve parantez içi sözcükleri çalışmaya
 // devam eder; kaydedilmiş öğünler kendi adını sakladığı için değişmez. AD_NOT: seçimi değiştiren ayrıntı, listede ikinci satırda.
 export const ESKI_AD = {
+  'firin-tavuk-baget': 'Fırın tavuk baget',
   'yumurta-beyazi': 'Yumurta beyazı (haşlanmış)', 'sahanda-yumurta': 'Sahanda yumurta (yağda)', 'omlet-sade': 'Omlet (sade)',
   mihlama: 'Mıhlama / kuymak', 'beyaz-peynir': 'Beyaz peynir (tam yağlı)', 'beyaz-peynir-light': 'Beyaz peynir (az yağlı / light)',
   'tahin-pekmez': 'Tahin pekmez (karışık)', 'findik-kremasi': 'Fındık kreması (kakaolu)', 'pogaca-peynirli': 'Poğaça (peynirli)',
@@ -263,6 +264,7 @@ export const ESKI_AD = {
   'faruk-gulluoglu-su-boregi': 'Faruk Güllüoğlu su böreği (porsiyon)', 'biftek-balkabagi': 'Balkabağı püreli biftek',
 };
 export const AD_NOT = {
+  'firin-tavuk-baget': 'Barbekü soslu',
   'sezar-salata': 'Tavuklu, soslu',   'sigara-boregi': 'Peynirli, kızartma', 'yulafli-kahvalti-kasesi': 'Sütlü, meyveli', 'pirinc-haslanmis': 'Yağsız', 'makarna-sade': 'Yağsız, sossuz',
   'makarna-tam-bugday': 'Haşlanmış', 'yulaf-lapasi': 'Şekersiz', 'tavuk-but-izgara': 'Derisiz', 'tavuk-but-derili': 'Derili',
   'dana-kiyma': 'Orta yağlı', 'doner-et': 'Yalnız et', 'doner-tavuk': 'Yalnız et', 'kuzu-ciger': 'Izgara ya da tava', 'ciger-sis': 'Kuyruk yağlı',

@@ -753,7 +753,6 @@
   "saksuka": {"uretim": "Kiloa render (tools/render/yemek2.py)", "lisans": "Kendi üretimimiz", "aciklama": "Kâsede domates soslu şakşuka"},
   "kabak-zeytinyagli": {"uretim": "Kiloa render (tools/render/yemek2.py)", "lisans": "Kendi üretimimiz", "aciklama": "Kâsede zeytinyağlı kabak yemeği"},
   "mac-and-cheese": {"uretim": "Kiloa render (tools/render/yemek2.py)", "lisans": "Kendi üretimimiz", "aciklama": "Kâsede peynirli makarna"},
-  "pilav-hamsili": {"uretim": "Kiloa render (tools/render/yemek2.py)", "lisans": "Kendi üretimimiz", "aciklama": "Tabakta hamsili pilav"},
   "pilav-perde": {"uretim": "Kiloa render (tools/render/yemek2.py)", "lisans": "Kendi üretimimiz", "aciklama": "Tabakta perde pilavı"},
   "pide-kasarli": {"uretim": "Kiloa render (tools/render/yemek2.py)", "lisans": "Kendi üretimimiz", "aciklama": "Kaşarlı pide"},
   "etli-ekmek": {"uretim": "Kiloa render (tools/render/yemek2.py)", "lisans": "Kendi üretimimiz", "aciklama": "Kıymalı etli ekmek"},

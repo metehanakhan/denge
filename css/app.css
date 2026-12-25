@@ -4665,7 +4665,8 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .kt-kcal { margin-top: 4px; }
 .kt-kcal b { font-size: 1rem; font-weight: 700; color: var(--metin); font-variant-numeric: tabular-nums; }
 /* 1206: ekle düğmesi yemeğin önünde değil, kalorinin yanında */
-.kt-kart-ana .kt-kcal, .kt-kart-ana .kt-por { padding-right: calc(var(--dokun) + 14px); }
+.kt-kart-ana .kt-kcal, .kt-kart-ana .kt-por { padding-right: calc(var(--dokun) + 10px); }
+@media (max-width: 340px) { .kt-kart .kt-kart-ana .kt-kcal, .kt-kart .kt-kart-ana .kt-por { padding-right: calc(var(--dokun) + 4px); padding-left: 10px; } .kt-kart .kt-ekle { right: 4px; bottom: 6px; } }
 .kt-ekle { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: var(--dokun); height: var(--dokun); border: 1px solid rgb(var(--k-cizgi) / .9); border-radius: 50%; background: var(--yuzey-dolu); color: var(--vurgu-yazi); }
 .kt-ekle .ikon { width: 20px; height: 20px; }
 .kt-ekle.eklendi { animation: og-eklendi 620ms var(--egri); }

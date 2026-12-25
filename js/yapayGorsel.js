@@ -68,7 +68,7 @@ export const YAPAY = {
   'somon-fume': ['Somon füme, tam üstten'],
   'mezgit-tava': ['Mezgit tava, tam üstten'],
   'imam-bayildi': ['İmam bayıldı, tam üstten'],
-  'turlu': ['Türlü, tam üstten'],
+  'turlu': ['Tabakta etli türlü'],
   'zeytinyagli-kereviz': ['Zeytinyağlı kereviz, tam üstten'],
   'kuru-fasulye-etli': ['Kâsede etli kuru fasulye'],
   'bulgur-pilavi': ['Domatesli bulgur pilavı, tam üstten', 'domatesli-bulgur'],
@@ -177,4 +177,8 @@ export const YAPAY = {
   'istavrit-tava': ['Tabakta istavrit tava'],
   'pide-kiymali': ['Tabakta kıymalı pide'],
   'labne': ['Kâsede labne'],
+  'hamsili-pilav': ['Tabakta hamsili pilav'],
+  'lufer-izgara': ['Tabakta ızgara lüfer'],
+  'firin-tavuk-baget': ['Tabakta soslu fırın tavuk baget'],
+  'tantuni': ['Ahşap tahtada tantuni dürüm'],
 };

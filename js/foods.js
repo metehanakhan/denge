@@ -904,7 +904,8 @@ export const EK2 = [
   { id: 'etli-ekmek', ad: 'Konya etli ekmek', kat: 'Fast Food & Dışarıda', k: 255, p: 11, c: 30, f: 10, l: 1.5, s: 450, sk: 1.5, por: [['1 adet', 300], ['Yarım adet', 150]], arama: 'konya etli ekmek' },
   { id: 'tavuk-sinitzel', ad: 'Tavuk şinitzel', kat: 'Et, Tavuk & Balık', k: 245, p: 17, c: 13, f: 14, l: 0.7, s: 380, sk: 0.8, por: [['1 adet', 150]], arama: 'schnitzel snitzel' },
   { id: 'cordon-bleu', ad: 'Tavuk cordon bleu', kat: 'Et, Tavuk & Balık', k: 255, p: 18, c: 11, f: 15.5, l: 0.5, s: 520, sk: 0.8, por: [['1 adet', 180]], arama: 'kordon blu' },
-  { id: 'firin-tavuk-baget', ad: 'Fırın tavuk baget', kat: 'Et, Tavuk & Balık', k: 200, p: 21, c: 0.5, f: 12.8, l: 0, s: 320, sk: 0.3, por: [['1 adet', 90], ['2 adet', 180]], arama: 'baget tavuk drumstick' },
+  // 1 baget: 90 g fırın baget (Matvaretabellen) + 15 g barbekü sosu (USDA 174523: 172 kcal, karbonhidrat 40,8, şeker 33, sodyum 1027)
+  { id: 'firin-tavuk-baget', ad: 'Soslu fırın tavuk baget', kat: 'Et, Tavuk & Balık', k: 196, p: 18.1, c: 6.3, f: 11.1, l: 0.1, s: 420, sk: 5, por: [['1 adet', 105], ['2 adet', 210]], arama: 'baget tavuk drumstick barbeku soslu bbq' },
   { id: 'kori-soslu-tavuk', ad: 'Köri soslu tavuk', kat: 'Et, Tavuk & Balık', k: 150, p: 13, c: 5, f: 8.5, l: 0.8, s: 340, sk: 2, por: [['1 porsiyon', 250]], arama: 'curry kori tavuk' },
   { id: 'tavuk-tikka-masala', ad: 'Tavuk tikka masala', kat: 'Et, Tavuk & Balık', k: 150, p: 12, c: 6, f: 8.7, l: 1, s: 380, sk: 3, por: [['1 porsiyon', 250]], arama: 'tikka masala hint' },
   { id: 'butter-chicken', ad: 'Tereyağlı Hint tavuğu', kat: 'Et, Tavuk & Balık', k: 175, p: 12, c: 6, f: 11.5, l: 0.8, s: 400, sk: 3.5, por: [['1 porsiyon', 250]], arama: 'butter chicken hint' },

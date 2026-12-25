@@ -168,7 +168,6 @@ export const YEMEK_GORSELLERI = {
   'izgara-sebze': { alt: 'Beyaz tabakta ızgara sebze, tam üstten', foto: 'HaJunkiyada', lisans: 'CC BY-SA 4.0', temsili: true }, // temsilî: fotoğrafta tavuk ve humus da var
   'pide-kusbasili': { dosya: 'pide-kiymali' }, // temsilî: kıymalı pide
   kumpir: { alt: 'Tabakta kumpir ve yeşillik, tam üstten', foto: 'Andy Li', lisans: 'CC0', temsili: true }, // temsilî: fotoğrafta fasulyeli ve kaşarlı fırın patates
-  tantuni: { dosya: 'durum-doner-tavuk' }, // temsilî: aynı görünüş
   'durum-tavuk-sis': { dosya: 'durum-doner-tavuk' }, // temsilî: fotoğraf döner dürüm
   kadayif: { alt: 'Fıstıklı kadayıf, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0', temsili: true }, // temsilî: fotoğraftaki fıstıklı
   sekerpare: { alt: 'Bademli şekerpare, tam üstten', foto: 'August.Kollmann', lisans: 'CC BY-SA 4.0' },
@@ -538,11 +537,9 @@ export const YEMEK_GORSELLERI = {
   'tavuklu-salata-sossuz': { dosya: 'tavuklu-salata' },
   'marul-salatasi': { dosya: 'mevsim-salata' },
   'tabule': { dosya: 'kisir' },
-  'firin-tavuk-baget': { dosya: 'tavuk-but-izgara' },
   'cag-kebabi': { dosya: 'kuzu-sis' },
   'cop-sis': { dosya: 'kuzu-sis' },
   'sac-kavurma': { dosya: 'et-sote' },
-  'lufer-izgara': { dosya: 'levrek-izgara' },
   'meyhane-pilavi': { dosya: 'bulgur-pilavi' },
   'pizza-pepperoni': { dosya: 'pizza-karisik' },
   'fistikli-baklava': { dosya: 'baklava' },
@@ -1134,7 +1131,6 @@ export const URETIM = {
   saksuka: ['Kâsede domates soslu şakşuka', 'saksuka'],
   'kabak-zeytinyagli': ['Kâsede zeytinyağlı kabak yemeği', 'zeytinyagli-kabak'],
   'mac-and-cheese': ['Kâsede peynirli makarna', 'mac-and-cheese'],
-  'pilav-hamsili': ['Tabakta hamsili pilav', 'hamsili-pilav'],
   'pilav-perde': ['Tabakta perde pilavı', 'perde-pilavi'],
   'pide-kasarli': ['Kaşarlı pide', 'pide-kasarli'],
   'etli-ekmek': ['Kıymalı etli ekmek', 'etli-ekmek'],
