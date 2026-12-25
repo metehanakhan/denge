@@ -10,7 +10,7 @@
 // hamilelikte doktora yönlendirir, teşhis koymaz; kendine zarar sinyalinde espri yapmaz, yardım almayı önerir.
 import { kutuTak } from './mebraKutuSec.js';
 import { store, anahtar, gunOku, gunEkle, gunFarki, OGUNLER } from './store.js';
-import { plan, gunHedefi, gunToplam, suHedefi, seriDurumu, kiloOzeti, tahmin, haftalikHiz, kayitModu, ogrenmeHaftasi, kayitGunu, kiloVermeEngeli, hizSecenekleri } from './calc.js';
+import { plan, gunHedefi, gunToplam, suHedefi, seriDurumu, kiloOzeti, tahmin, haftalikHiz, kayitModu, ogrenmeHaftasi, kayitGunu, kiloVermeEngeli, hizSecenekleri, sebzeMeyve, adimKcal } from './calc.js';
 import { tarifler, hafifSatiri } from './tarifler.js';
 import { FOODS, paketliYukle, paketliDinle } from './foods.js';
 import { HAFIF_BAG, yemekGorseli } from './yemekTarifleri.js';
@@ -1460,6 +1460,15 @@ const CEVAP = {
     if (hiz > -0.05) return C('Son haftalarda kilon hemen hemen yerinde duruyor; bu gidişle o tarihte de bugünküne yakın olursun. Önce hızı biraz canlandıralım mı?', { eylemler: [E.ilerleme], adimlar: ['Son üç haftanın hızına baktım'], ciplar: ['Neden kilo vermiyorum?', 'Bugün ne yapayım?'] });
     const alt = Math.max(son + hiz * hf, s.profil.hedefKilo || 0); const ust = Math.max(son + hiz * hf * 0.7, alt); const ad = a.sure || `${hf} hafta`;
     return C(`Bu hızla ${ad} sonra yaklaşık ${kg(alt)}${ust - alt >= 0.5 ? ` ile ${kg(ust)} arası` : ''} olursun. Kilo indikçe hız yavaşlar, o yüzden aralık verdim; kesin söz değil, tahmin.`, { eylemler: [E.ilerleme], adimlar: ['Son üç haftanın hızına baktım', 'Hız yavaşlamasını hesaba kattım'], ciplar: ['Hedefime ne zaman ulaşırım?', 'Kilom nasıl gidiyor?'] });
+  },
+
+  sebzeBugun(s, a, X) {
+    const d = sebzeMeyve(X.gun(0).a); const n = Math.round((d?.toplam ?? d?.porsiyon ?? 0) * 10) / 10; const h = d?.hedef || 5;
+    return C(n <= 0 ? 'Bugün yazdıklarında sebze ya da meyve görünmüyor. Akşama bir kase salata ya da bir elma iyi gider.' : n >= h ? `Bugün ${sayi(n)} porsiyon sebze ve meyve görünüyor, günün ${h} porsiyonu tamam.` : `Bugün yaklaşık ${ondalik(n)} porsiyon sebze ve meyve yemişsin. ${h} porsiyona ${ondalik(Math.max(0, h - n))} kaldı.`, { adimlar: ['Bugünkü öğünlerine baktım'], ciplar: ['Bugün ne yedim?', 'Ne pişireyim?'] });
+  },
+  adimKalori(s, a, X) {
+    const d = X.gun(0); const n = s.gunler?.[d.a]?.adim || 0; if (!n) return C('Bugün için adım kaydın yok; adımın gelince yaktığını da söylerim.', { adimlar: ['Bugünkü adımına baktım'] });
+    return C(`Bugünkü ${sayi(n)} adımın yaklaşık ${kcal(adimKcal(n, s.profil))} yaktırmıştır. Bu bir tahmindir; günlük hedefin hareketini zaten hesaba katar, üstüne ayrıca yemek ekleme.`, { adimlar: ['Bugünkü adımına baktım', 'Kilona göre hesapladım'], ciplar: ['Bugün kaç adım attım?', 'Adımımı nasıl artırırım?'] });
   },
 
   // ---------- Kavramlar (sade dil; KOORDINASYON §8) ----------

@@ -5036,6 +5036,15 @@
 "acilmi": [
 "Ciddi bir şey yok, değil mi? Nefes, bilinç ya da durmayan kanama gibi bir durum varsa 112’yi ara.",
 "Emin olayım: kimseye bir şey olmadı, değil mi? Olduysa önce 112."
+],
+"kesin": [
+"Kesin rakam verirsem uydurmuş olurum; beden her hafta aynı hızda gitmiyor. En dürüst cevap aralık, her tartıda biraz daha daralır.",
+"Tek bir sayı söyleyemem, vücut takvime uymuyor. Ama haftalık ortalamanı izlersek tahmin her hafta netleşir."
+],
+"tek": [
+"“{q}” dedin, orada kaldım. Kalorisini mi soruyorsun, yoksa bir şey mi anlatıyordun?",
+"“{q}” tamam da gerisi eksik kaldı. Ne yapayım onunla?",
+"Tek kelimeden çıkaramadım: “{q}” ile ilgili ne sormak istedin?"
 ]
 },
 "tur": {
