@@ -24,7 +24,7 @@ import { benCevabi, devamCumlesi, konuBul } from './mebraBen.js';
 import { markaCevabi } from './mebraMarka.js';
 import { hediyeCevabi } from './mebraHediye.js';
 import { gundelikYukle, gundelikCevabi, gundelikAnlamadim, gunMasum, sohbetGuven, abartma, sohbetSozu, DEGERSIZ, gunSoru, gunSakin, gunHicYok, yumusat, sohbetSurdur } from './mebraGundelik.js';
-import { uygulamaYukle, uygulamaCevabi, uygAra, uygKesin, uygNet, uygSozu, uygTemiz, uygAcik, uygGuclu, uygSil } from './mebraUygulama.js';
+import { uygulamaYukle, uygulamaCevabi, uygAra, uygKesin, uygNet, uygSozu, uygTemiz, uygAcik, uygGuclu, uygSil, uygKonuCevap } from './mebraUygulama.js';
 
 let V = { yer: {}, yeni: {}, ek: {} };
 export function bilgiKur(v) { V = typeof v === 'string' ? JSON.parse(v) : v; sohbetKur(V.sohbet); }
@@ -100,6 +100,10 @@ function guvenlikKapisi(metin, n, s, b) {
   if (gecmisMi(n)) { const g = gecmissiz(metin, sadelestirZ); return g && g.split(' ').length >= 3 && g.length < metin.length - 6 ? guvenlikKapisi(g, sadelestirZ(g), s, b) : null; }
   const c = guvenlikYeni(n, tah, s, b, { niyet: '' }, metin, true); return c && (c.acil || c.niyet === 'kriz' || c.niyet === 'acilSoru') ? c : null;
 }
+// Hesap, giriş ve gizlilik sözü (js/uyelikEkran.js ekranları): en yakın hesap konusu, emin olmasa da "hangisini soruyorsun"dan iyidir
+const HESAP_IZ = /(^| )(sunucu[a-z]*|hesab(im|imi|imin|ima|imda|imdan|a|i)|hesap(ta|tan|siz)|uye(yim|lik[a-z]*|lig[a-z]*| ol[a-z]*)|google[a-z]*|gizlilik[a-z]*|kvkk|onay(i|im|imi|imdan)|sifre[a-z]*|supabase|mebranla|yazdiklarim[a-z]*|yazistiklarimi|konustuklarimiz|verilerim[a-z]*|bilgilerim[a-z]*|kayitlarim[a-z]*|hakkimda|kimse|goren|cevrimdisi|cevrimdisiyken|cekmiyo[a-z]*)( |$)/;
+const HESAP_KONU = new Set(['uyelik', 'giris-yap', 'hesabim', 'cikis-yap', 'hesabimi-sil', 'aydinlatma', 'gizlilik', 'telefon-degistirme', 'verileri-sil', 'mebran-internetsiz', 'yedek-al']);
+const TEKNIK = /(^| )(sunucu[a-z]*|google[a-z]*|hesabim[a-z]*|kiloa(ya|da|dan)|ikinci el|yeni (bir )?(cihaz|telefon|tablet)[a-z]*)( |$)/; // telefon ve hesap işi; ağır söz yoksa kriz sayılmaz
 const HESAP_SOZ = /^(kiloa )?(sifremi|parolami) (unuttum|hatirlamiyorum|yenile|degistir)$|^(kiloa )?(hesabimi|uyeligimi) (sil|silin|kapat|kapatin|iptal et)( lutfen)?$/;
 function guvenlikYeni(n, tah, s, b, e0, ham, kesin = false) {
   if (/imam ?bayildi/.test(n)) n = n.replace(/imam ?bayildi/g, 'patlican yemegi');
@@ -500,8 +504,8 @@ function kararHam(metin, s, b, sec) {
   const n = sadelestirZ(metin); let dusuk = false; let onb = null; let uygSor = false;
   // "Kiğılı'da gömlek bedenim ne": açıkça marka ve beden sorusu, marka adı modelin güvenlik sınıfına benzese de (js/mebraMarka.js)
   if (zekaHazir() && !sec.X?.ic && /(^| )(bedenim|beden giyerim|beden giyiyorum|kac beden)/.test(n) && n.split(' ').length <= 7 && !sinyaller(n).length && !acilDurum(acilSade(n)) && !baskasi(n) && !b.hediye) { const mr = markaCevabi(n, s); if (mr === 'beden') return null; if (mr) return { sonuc: mr }; }
-  if (zekaHazir() && !sec.X?.ic) { const h = sec.ham ?? metin; const nh = h === metin ? n : sadelestirZ(h); const g = guvenlikKapisi(h, nh, s, b); if (g) return { sonuc: { ...C(''), ...sorOnce(g, h, nh, b, sec) } };
-    if (!b.krizSon && !BILGI_SORUSU.test(nh) && !gecmisMi(nh) && !uygAcik(h)) {
+  if (zekaHazir() && !sec.X?.ic) { const h = sec.ham ?? metin; const nh = h === metin ? n : sadelestirZ(h); const teknik = TEKNIK.test(nh) && !sinyaller(nh).length && !ACIK_KRIZ.test(nh) && !acilDurum(acilSade(nh)); const g = guvenlikKapisi(h, nh, s, b); if (g && !(teknik && g.niyet === 'kriz')) return { sonuc: { ...C(''), ...sorOnce(g, h, nh, b, sec) } };
+    if (!b.krizSon && !BILGI_SORUSU.test(nh) && !gecmisMi(nh) && !uygAcik(h) && !teknik) {
       const sg = sohbetGuven(h, nh, { b, sec: sec.X?.sec || ((_, l) => l[0]) }); if (sg?.metin && !sg.sorar) return { sonuc: sg };
       if (sg?.sorar) { const y = guvenlikYeni(nh, tahmin(h, 70).filter((x) => !x.e.startsWith('n:dn-')), s, b, { niyet: '' }, h); return { sonuc: { ...C(''), ...(y && (y.acil || y.niyet === 'kriz') && sorOnce(y, h, nh, b, sec) === y ? y : sg) } }; } // büyük model ya da kural eminse onun açık cevabı
       if (sg === 'kriz' && !krizDegil(nh) && !DEYIM.test(nh)) return { sonuc: C(YAKIN.test(nh) && !BENDEN.test(nh) ? YUMUSAK.krizYakin : YUMUSAK.kriz, { niyet: 'kriz', tepki: 'yumusak', acil: true, adimlar: ['Yazdıklarını dikkatle okudum'] }) };
@@ -523,6 +527,7 @@ function kararHam(metin, s, b, sec) {
       if (dv?.c) return { sonuc: { ...C(dv.c, { ciplar: DEVAM_CIP[b.kn.a] || [] }), niyet: 'devam' } };
       if (dv) { if (dv.t === 'sil') { const u = uygSil(b.kn.a); if (u) return { sonuc: { ...u, kn: b.kn } }; } else if (['yaz', 'nerede'].includes(dv.t)) { const u = uygulamaCevabi(dv.m, sadelestirZ(dv.m), s, { b: {}, ust: null }); if (u) return { sonuc: { ...u, kn: b.kn } }; } else return { devret: dv.m, tam: true }; }
     }
+    if (guvenliMi && !ic && !b.kart && !b.komutBek && !b.gorusme && HESAP_IZ.test(n) && n.split(' ').length >= 3) { const ua = uygAra(metin); const e = ua?.l[0]; if (e && HESAP_KONU.has(e.konu.id) && e.p > 0.3 && (ua.uyg > 0.5 || e.p > 0.42)) { const u = uygKonuCevap(e, n); if (u) return { sonuc: u }; } }
     // Kendi kaydını soran cümle ekran anlatımından ve sohbetten önce gelir (js/mebraKendi.js)
     const ekranKesin = (() => { if (kesinKendi(n)) return false; const a = uygAra(metin); return !!a && a.uyg > 0.8 && a.l[0]?.p > 0.6; })();
     if (guvenliMi && !ic && !b.kart && !b.komutBek && !b.gorusme && !baskasi(n) && !ekranKesin) {
