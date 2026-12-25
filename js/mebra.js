@@ -1464,7 +1464,8 @@ const CEVAP = {
 
   sebzeBugun(s, a, X) {
     const d = sebzeMeyve(X.gun(0).a); const n = Math.round((d?.toplam ?? d?.porsiyon ?? 0) * 10) / 10; const h = d?.hedef || 5;
-    return C(n <= 0 ? 'Bugün yazdıklarında sebze ya da meyve görünmüyor. Akşama bir kase salata ya da bir elma iyi gider.' : n >= h ? `Bugün ${sayi(n)} porsiyon sebze ve meyve görünüyor, günün ${h} porsiyonu tamam.` : `Bugün yaklaşık ${ondalik(n)} porsiyon sebze ve meyve yemişsin. ${h} porsiyona ${ondalik(Math.max(0, h - n))} kaldı.`, { adimlar: ['Bugünkü öğünlerine baktım'], ciplar: ['Bugün ne yedim?', 'Ne pişireyim?'] });
+    const yazO = (z) => String(Math.round(z * 10) / 10).replace('.', ',');
+    return C(n <= 0 ? 'Bugün yazdıklarında sebze ya da meyve görünmüyor. Akşama bir kase salata ya da bir elma iyi gider.' : n >= h ? `Bugün ${yazO(n)} porsiyon sebze ve meyve görünüyor, günün ${h} porsiyonu tamam.` : `Bugün yaklaşık ${yazO(n)} porsiyon sebze ve meyve yemişsin. ${h} porsiyona ${yazO(Math.max(0, h - n))} kaldı.`, { adimlar: ['Bugünkü öğünlerine baktım'], ciplar: ['Bugün ne yedim?', 'Ne pişireyim?'] });
   },
   adimKalori(s, a, X) {
     const d = X.gun(0); const n = s.gunler?.[d.a]?.adim || 0; if (!n) return C('Bugün için adım kaydın yok; adımın gelince yaktığını da söylerim.', { adimlar: ['Bugünkü adımına baktım'] });

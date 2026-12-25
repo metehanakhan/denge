@@ -66,3 +66,7 @@ test('işe özel karşılık: ne yapıldığını iki kökten tanır, olumsuza o
   const b = (n) => kalipBul(n, V.kalip); for (const n of ['kendime kahve yaptim', 'balik tutuyodu bi amca', 'ise alindim sonunda', 'cama yagmur vuruyo']) assert.ok(b(n)?.l.length, n);
   assert.equal(b('heyecanlaninca kekeliyorum'), null); for (const z of V.kalip) for (const t of [...z[1], ...(z[2] || [])]) assert.doesNotMatch(t, /[—–]|(^|[^\p{L}])(aştın|başarısız|ceza|yasak)([^\p{L}]|$)/iu, t);
 });
+test('bugünkü sebze: hiç yok, az ve tamam', () => {
+  const q = 'bugün sebze yedim mi'; for (const og of [[], [{ ad: 'Salata', k: 40, sm: 1 }]]) { const c = konus([q], (s) => { for (const g of Object.values(s.gunler || {})) if (g.ogunler) for (const k of Object.keys(g.ogunler)) if (Array.isArray(g.ogunler[k])) g.ogunler[k] = og; })[0]; assert.ok(c.metin && !/undefined|NaN/.test(c.metin), c.metin); }
+  assert.match(son(q).metin, /sebze/);
+});
