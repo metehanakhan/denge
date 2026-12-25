@@ -32,7 +32,14 @@ def isin(x, cx, cy, rr):
     return (x[i, j] * (1 - fy) * (1 - fx) + x[i, j + 1] * (1 - fy) * fx + x[i + 1, j] * fy * (1 - fx) + x[i + 1, j + 1] * fy * fx)
 
 
-def tabak_bul(x):
+def tabak_bul(im):
+    """Kareyi 800 pikselde arar (kenar kalınlığı her çözünürlükte aynı kalsın), sonucu özgün ölçüye çevirir."""
+    k = max(1.0, min(im.size) / 800)
+    cx, cy, r, sapma, oran = _bul(np.asarray(im.resize((round(im.width / k), round(im.height / k)), Image.LANCZOS) if k > 1 else im).astype(np.float32))
+    return cx * k, cy * k, r * k, sapma * k, oran
+
+
+def _bul(x):
     """(cx, cy, r, sapma). Sapma: kenarın daireden en çok ayrıldığı yer (piksel); büyükse tabak yuvarlak değil ya da taşan parça var."""
     h, w, _ = x.shape
     cx, cy, k = w / 2, h / 2, min(w, h) / 2
@@ -48,23 +55,71 @@ def tabak_bul(x):
                 while t > 0 and g[a][t - 1] > g[a][t]: t -= 1  # en dıştaki tepe: renkli kenar çizgisinin dışı
                 nokta.append((a, rr[t + 1]))
         n = np.array(nokta); p = np.c_[cx + np.cos(ACI[n[:, 0].astype(int)]) * n[:, 1], cy + np.sin(ACI[n[:, 0].astype(int)]) * n[:, 1]]
-        for _ in range(8):  # aykırı noktaları at: taşan parça, zemindeki kırıntı; içte kalan nokta (çizginin iç kenarı) daha sıkı atılır
-            a, b, r = daire_uydur(p); d = np.hypot(p[:, 0] - a, p[:, 1] - b) - r
-            tut = (d <= max(2.0, 2.5 * np.median(np.abs(d)))) & (d >= -1.2)
-            if tut.all() or tut.sum() < 0.35 * len(ACI): break
-            p = p[tut]
+        # Üç noktadan geçen dairelerden en çok noktayı tutanı (taşan kulp ve parça, çizginin iç kenarı elenir), sonra o noktalarla uydur
+        rng = np.random.default_rng(7); en = (0, None)
+        for _ in range(400):
+            a, b, r = daire_uydur(p[rng.choice(len(p), 3, replace=False)])
+            if not 0.5 * k < r < 1.02 * k: continue
+            t = np.abs(np.hypot(p[:, 0] - a, p[:, 1] - b) - r) < 1.5; puan = t.sum() * (r / k) ** 2
+            if puan > en[0]: en = (puan, t)
+        for _ in range(3):
+            q = p[en[1]]; a, b, r = daire_uydur(q); en = (1, np.abs(np.hypot(p[:, 0] - a, p[:, 1] - b) - r) < 1.5)
+        p = q
         cx, cy = a, b
     d = np.hypot(p[:, 0] - cx, p[:, 1] - cy) - r
     return cx, cy, r, float(np.abs(d).max()), len(p) / len(ACI)
 
 
-def kes(im, cx, cy, r, pay):
+def tabaklar(im, kol, sat):
+    """Izgaradaki tabakların [cx, cy, r, sapma, oran] listesi, soldan sağa, yukarıdan aşağıya. Tabaklar hücreye tam ortalı
+    olmayabilir; önce hepsi birden aranır, sonra her biri kendi çevresinde ince ayarlanır."""
+    if kol * sat == 1: return [tabak_bul(im)]
+    import cv2
+    k = im.width / (400 * kol); L = cv2.GaussianBlur(np.asarray(im.resize((400 * kol, round(im.height / k)), Image.LANCZOS).convert('L')), (0, 0), 1.6)
+    en_az, bul = 260, []
+    for p2 in (60, 50, 42, 35, 28, 22):
+        h = cv2.HoughCircles(L, cv2.HOUGH_GRADIENT, 1, en_az, param1=60, param2=p2, minRadius=120, maxRadius=205)
+        bul = [] if h is None else h[0].tolist()
+        if len(bul) >= kol * sat: break
+    bul = bul[:kol * sat]
+    if len(bul) < kol * sat: sys.exit(f'{kol * sat} tabaktan {len(bul)} tanesi bulundu')
+    r0 = float(np.median([b[2] for b in bul]))
+    satirlar = sorted(bul, key=lambda b: b[1]); sonuc = []
+    for i in range(sat):
+        for x, y, _ in sorted(satirlar[i * kol:(i + 1) * kol]):
+            y2 = r0 * 1.13 * k; kx, ky = round(x * k - y2), round(y * k - y2)
+            cx, cy, r, sapma, oran = tabak_bul(im.crop((kx, ky, round(kx + 2 * y2), round(ky + 2 * y2))))
+            sonuc.append((kx + cx, ky + cy, r, sapma, oran))
+    return sonuc
+
+
+def tasan(x, cx, cy, r):
+    """Kaptan taşan kulp: dairenin dışında, zeminin nötr grisinden renkle ayrılan ve kaba değen parça (yumuşak maske)."""
+    import cv2
+    x = x.astype(np.float32); renk = x.max(2) - x.min(2); h, w = renk.shape
+    yy, xx = np.mgrid[0:h, 0:w]; d = np.hypot(xx - cx, yy - cy)
+    ikili = ((renk > 17) & (d < 1.5 * r) | (d < r)).astype(np.uint8)
+    b = max(3, round(r * 0.022)) | 1
+    ikili = cv2.morphologyEx(ikili, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (b, b)))
+    ikili = cv2.morphologyEx(ikili, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
+    n, e = cv2.connectedComponents(ikili); m = e == e[int(cy), int(cx)]
+    # Yalnız kulbun bulunduğu açılar: kabın kendi kenarını daire keser, renk maskesi orayı tırtıklamasın
+    aci = (np.degrees(np.arctan2(yy - cy, xx - cx)) % 360).astype(int); var = np.zeros(360, bool); var[np.unique(aci[m & (d > 1.07 * r)])] = True
+    var = np.any([np.roll(var, t) for t in range(-2, 3)], axis=0)
+    return cv2.GaussianBlur((m & var[aci]).astype(np.float32), (0, 0), 1.2)
+
+
+def kes(im, cx, cy, r, pay, kulp=False):
     """Tabağı saydam 1200 px kareye oturtur. pay: kenardan içeri kesilen oran (zeminin grisi kenarda kalmasın)."""
     r2 = r * (1 - pay); olcek = G.TABAK * G.S / (2 * r2)
     k = G.S / olcek / 2
-    kare = im.transform((G.S, G.S), Image.AFFINE, (1 / olcek, 0, cx - k, 0, 1 / olcek, cy - k), Image.BICUBIC)
+    cevir = lambda g: g.transform((G.S, G.S), Image.AFFINE, (1 / olcek, 0, cx - k, 0, 1 / olcek, cy - k), Image.BICUBIC)
+    kare = cevir(im)
     if olcek > 1.05: kare = kare.filter(ImageFilter.UnsharpMask(radius=1.1 * olcek, percent=55, threshold=2))
     a = G.daire_maske(G.S, G.S, G.S / 2, G.S / 2, G.TABAK * G.S / 2, yumusak=3.0)
+    if kulp:
+        m = Image.fromarray((tasan(np.asarray(im), cx, cy, r) * 255).astype(np.uint8))
+        e = np.asarray(cevir(m)).astype(np.float32) / 255; a = np.maximum(a, np.clip((e - 0.4) / 0.35, 0, 1))
     rgb, kazanc, par = G.renk_esitle(np.asarray(kare), a, en_az=0.96)  # beyaz tabak grileşmesin
     tabak = Image.fromarray(np.dstack([rgb, (a * 255).astype(np.uint8)]), 'RGBA')
     golge = Image.new('RGBA', (G.S, G.S), (24, 16, 10, 0))
@@ -75,19 +130,17 @@ def kes(im, cx, cy, r, pay):
 
 
 def main():
-    ap = argparse.ArgumentParser(); ap.add_argument('izgara'); ap.add_argument('duzen'); ap.add_argument('idler')
+    ap = argparse.ArgumentParser(); ap.add_argument('izgara'); ap.add_argument('duzen', nargs='?'); ap.add_argument('idler', nargs='?')
     ap.add_argument('--yaz', action='store_true'); ap.add_argument('--cikti', default='/tmp/tabak-kirp'); ap.add_argument('--pay', type=float, default=0.006)
+    ap.add_argument('--kulp', default='', help='kulpu dışarı taşan kaplar (id,id)')
     s = ap.parse_args()
-    kol, sat = (int(v) for v in s.duzen.split('x')); idler = s.idler.split(',')
+    kol, sat = (int(v) for v in s.duzen.split('x')); idler = s.idler.split(','); kulplu = s.kulp.split(',')
     if len(idler) != kol * sat: sys.exit(f'{kol * sat} kare var, {len(idler)} ad verildi')
-    im = Image.open(s.izgara).convert('RGB'); W, H = im.size
+    im = Image.open(s.izgara).convert('RGB')
     kapak = os.path.join(KOK, 'img', 'yemek') if s.yaz else s.cikti
-    for i, ad in enumerate(idler):
+    for ad, (cx, cy, r, sapma, oran) in zip(idler, tabaklar(im, kol, sat)):
         if ad == '-': continue
-        c, r0 = i % kol, i // kol
-        kutu = (round(c * W / kol), round(r0 * H / sat), round((c + 1) * W / kol), round((r0 + 1) * H / sat))
-        h = im.crop(kutu); cx, cy, r, sapma, oran = tabak_bul(np.asarray(h).astype(np.float32))
-        img, olcek = kes(h, cx, cy, r, s.pay)
+        img, olcek = kes(im, cx, cy, r, s.pay, ad in kulplu)
         kb, q = G.kaydet_webp(img, os.path.join(kapak, f'{ad}.webp'), G.S, 120, alfa=95)
         kk, kq = G.kaydet_webp(img, os.path.join(kapak, 'k', f'{ad}.webp'), 400, 25, alfa=95)
         uyari = ' DİKKAT: kenar düzgün bulunamadı, gözle bak' if sapma > 0.02 * r or oran < 0.35 else ''
