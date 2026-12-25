@@ -42,6 +42,16 @@ test('başka yerden gelen dönüş ve vazgeçme oturum açmaz', async () => {
   await googleDon(); const st = JSON.parse(kutu.get('kiloa.giris')).state; yer.hash = `#state=${st}&error=access_denied`; await assert.rejects(U.girisDonusu(), { kod: 'vazgecti' });
   assert.equal(U.oturum(), null); assert.equal(istekler.length, 0);
 });
+test('Android: telefonun hesap seçicisi açılır, sayfa Google\'a gitmez; vazgeçme ve hata ayrılır', async () => {
+  sifirla(); let gelen; const kur = (gir) => { window.Capacitor = { isNativePlatform: () => true, Plugins: { GoogleGiris: { gir } } }; };
+  try {
+    kur(async (x) => { gelen = x; return { kimlik: 'imzali' }; }); const r = await U.googleIleGir();
+    assert.equal(git.length, 0); assert.equal(gelen.istemci, 'g.apps'); assert.equal(istekler[0].g.id_token, 'imzali'); assert.equal(gelen.nonce, createHash('sha256').update(istekler[0].g.nonce).digest('hex')); assert.equal(r.onayGerek, true);
+    sifirla(); kur(async () => { throw Object.assign(new Error('vazgecildi'), { code: 'vazgecti' }); }); await assert.rejects(U.googleIleGir(), { kod: 'vazgecti' });
+    kur(async () => { throw Object.assign(new Error('x'), { code: 'google' }); }); await assert.rejects(U.googleIleGir(), { kod: 'google' });
+    kur(undefined); await assert.rejects(U.googleIleGir(), { kod: 'google' }); assert.equal(git.length, 0); assert.equal(U.oturum(), null);
+  } finally { delete window.Capacitor; }
+});
 test('onay verilmeden hiçbir kayıt gitmez; verince gider, kapatınca telefondaki kalır', async () => {
   sifirla(); store.guncelle((s) => { s.profil.kurulum = true; s.tarti = [{ t: '2026-12-24', kg: 88 }]; });
   await googleDon(); await U.girisDonusu(); U.sahiplen(); await U.simdiEsitle();

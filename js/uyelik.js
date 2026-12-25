@@ -4,7 +4,7 @@
 //
 // Google (web): tarayıcı Google'a gider, imzalı kimlikle (id_token) geri döner; Supabase imzayı ve nonce'u denetler. Gizli
 // istemci anahtarı gerekmez, bu dosyadaki değerlerin hepsi herkese açık olabilir. Android'de Google, WebView içinden girişe
-// izin vermez; orada telefonun kendi hesap seçicisi açılır (eklenti SocialLogin).
+// izin vermez; orada telefonun kendi hesap seçicisi açılır (native/android/giris/GoogleGirisPlugin.java).
 //
 // E-posta (24 Aralık, kullanıcı): şifre kaydolurken belirlenir, kod yalnız ilk kayıtta gelir. Şifre yalnız Supabase'in kendi
 // kimlik sistemindedir; bu dosya onu saklamaz, günlüğe yazmaz, tablolarımıza göndermez.
@@ -72,18 +72,17 @@ const b64u = (b) => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(
 const rastgele = () => b64u(crypto.getRandomValues(new Uint8Array(24)));
 const ozetle = async (m) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(m))), (x) => x.toString(16).padStart(2, '0')).join('');
 export const donusAdresi = () => new URL('./', location.href.split('#')[0].split('?')[0]).href;
-const yerliGiris = () => (globalThis.window?.Capacitor?.isNativePlatform?.() ? window.Capacitor.Plugins?.SocialLogin || null : null);
+const yerliMi = () => !!globalThis.window?.Capacitor?.isNativePlatform?.();
 const kimlikle = async (id_token, nonce) => { oturumYaz(await istek('/auth/v1/token?grant_type=id_token', { provider: 'google', id_token, nonce })); return girisSonu(); };
 
 /** Tek dokunuş. Android'de hesap seçici açılır ve üyelik döner; web'de sayfa Google'a gider (dönüş: girisDonusu). */
 export async function googleIleGir() {
-  const nonce = rastgele(), h = await ozetle(nonce), y = yerliGiris();
-  if (y) {
-    await y.initialize({ google: { webClientId: S.google } });
+  const nonce = rastgele(), h = await ozetle(nonce);
+  if (yerliMi()) {
     let r;
-    try { r = await y.login({ provider: 'google', options: { nonce: h } }); } catch (e) { throw new UyelikHatasi(/cancel|iptal|16/i.test(String(e?.message)) ? 'vazgecti' : 'google'); }
-    if (!r?.result?.idToken) throw new UyelikHatasi('google');
-    return kimlikle(r.result.idToken, nonce);
+    try { r = await window.Capacitor.Plugins.GoogleGiris.gir({ istemci: S.google, nonce: h }); } catch (e) { throw new UyelikHatasi(e?.code === 'vazgecti' ? 'vazgecti' : 'google'); }
+    if (!r?.kimlik) throw new UyelikHatasi('google');
+    return kimlikle(r.kimlik, nonce);
   }
   const state = rastgele();
   yaz(GIRIS, { nonce, state, z: Date.now() });
