@@ -117,7 +117,7 @@ const senaryo = {
     await T.uy('google'); await T.bekle('.uy-onay'); await T.cek('02-onay');
     assert.equal(await T.js('return location.hash'), '#/bugun'); assert.ok(!(await T.js('return JSON.stringify(history.state) + location.href')).includes('id_token'));
     assert.equal(await T.js(`const d = document.querySelector('[data-uy="onayla"]'); return d.disabled || 'kaydir' in d.dataset`), true, 'kutu boşken onaylanmaz'); assert.equal(await T.js(`return document.querySelector('[data-uy-riza]').checked`), false);
-    await T.uy('aydinlatma'); await T.var('Bilgilerin nerede, kimde?'); await T.var('resmikiloa@gmail.com'); await T.cek('03-aydinlatma'); await T.bas('.sayfa-kapat'); await bekle(350);
+    await T.uy('aydinlatma'); await T.var('Bilgilerin nerede, kimde?'); await T.var('Kiloaresmi@gmail.com'); await T.cek('03-aydinlatma'); await T.bas('.sayfa-kapat'); await bekle(350);
     await T.riza(); await T.uy('onayla'); await T.var('Kaydın tamam'); await T.cek('04-hazir');
     assert.equal((await hesapKaydi(X, 'deniz@ornek.com')).say, 0, 'kurulum bitmeden varsayılanlar gitmez');
     await T.uy('basla'); await T.bekle('#k-ad'); assert.equal(await T.js("return document.querySelector('#k-ad').value"), 'Deniz'); assert.ok(!(await T.js("return document.querySelector('.uy-kat')")));
