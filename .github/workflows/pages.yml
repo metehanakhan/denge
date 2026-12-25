@@ -30,6 +30,17 @@ jobs:
           cp -r index.html privacypolicy.html manifest.webmanifest sw.js css js icons img fonts _site/
           mkdir -p _site/medya && cp -r medya/hareket medya/beden _site/medya/  # evde spor ve gövde ölçüsü klipleri (tests/yayin-toplama-tarayici.test.mjs)
           rm -rf _site/icons/*/android  # Android mipmap'leri yalnızca APK için
+      # GEÇİCİ (25 Aralık 2026): Google ile giriş yayından önce gerçek adreste denenir. Canlı uygulama aynen kalır, aday sürüm yalnız
+      # /denge/deneme/ altında durur, hiçbir yerden bağlantı verilmez. Deneme bitince bu iki adım silinir.
+      - uses: actions/checkout@v4
+        with: { ref: claude/uyelik, path: _aday }
+      - name: Giriş denemesi sayfası
+        run: |
+          mkdir -p _site/deneme/medya && cd _aday
+          cp -r index.html privacypolicy.html manifest.webmanifest sw.js css js icons img fonts ../_site/deneme/
+          cp -r medya/hareket medya/rehber ../_site/deneme/medya/
+          rm -rf ../_site/deneme/icons/*/android
+          sed -i 's#<head>#<head><meta name="robots" content="noindex">#' ../_site/deneme/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
