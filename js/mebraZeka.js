@@ -61,6 +61,9 @@ export function tahmin(metin, n = 5, m = M) {
   const t = sadelestirZ(metin);
   if (!t) return [];
   const { d, k, Q, os, C, cs, T } = m;
+  // Bir cevapta aynı cümle modele defalarca sorulur; son hesaplar bellekte durur
+  let bel = BELLEK.get(m); if (!bel) BELLEK.set(m, (bel = new Map()));
+  const eski = bel.get(t); if (eski) return ilkler(eski, m.etiket, n);
   const f = parcalar(t, m.kova, m.ng);
   const h = new Float32Array(d);
   for (const i of f) {
@@ -76,7 +79,14 @@ export function tahmin(metin, n = 5, m = M) {
   let en = -Infinity;
   for (let c = 0; c < k; c++) { let x = 0; const o = c * d; for (let j = 0; j < d; j++) x += C[o + j] * h[j]; z[c] = (x * cs[c] + m.b[c]) / T; if (z[c] > en) en = z[c]; }
   let top = 0; for (let c = 0; c < k; c++) { z[c] = Math.exp(z[c] - en); top += z[c]; }
+  for (let c = 0; c < k; c++) z[c] /= top;
+  if (bel.size >= 12) bel.delete(bel.keys().next().value);
+  bel.set(t, z); return ilkler(z, m.etiket, n);
+}
+const BELLEK = new WeakMap();
+function ilkler(z, etiket, n) {
   const l = [];
-  for (let c = 0; c < k; c++) { const p = z[c] / top; if (l.length < n || p > l[l.length - 1].p) { l.push({ e: m.etiket[c], p }); l.sort((x, y) => y.p - x.p); if (l.length > n) l.pop(); } }
+  if (n >= 60) { for (let c = 0; c < z.length; c++) l.push({ e: etiket[c], p: z[c] }); l.sort((x, y) => y.p - x.p); return l.length > n ? l.slice(0, n) : l; }
+  for (let c = 0; c < z.length; c++) { const p = z[c]; if (l.length < n || p > l[l.length - 1].p) { l.push({ e: etiket[c], p }); l.sort((x, y) => y.p - x.p); if (l.length > n) l.pop(); } }
   return l;
 }

@@ -5045,6 +5045,12 @@
 "“{q}” dedin, orada kaldım. Kalorisini mi soruyorsun, yoksa bir şey mi anlatıyordun?",
 "“{q}” tamam da gerisi eksik kaldı. Ne yapayım onunla?",
 "Tek kelimeden çıkaramadım: “{q}” ile ilgili ne sormak istedin?"
+],
+"caresiz": [
+"Şu an bilmek zorunda değilsin. Bugünü geçirelim yeter, yarın birlikte tek bir küçük adım seçeriz.",
+"Hepsini bir gecede çözmek gerekmiyor. En çok hangisi sıkıyor canını, oradan başlayalım mı?",
+"Böyle zamanda yol görünmez, normal. Yanında konuşabileceğin biri var mı bu akşam?",
+"Tamam, plan yapma şimdi. Önce bir soluklan, sonra aklından geçenleri bana sırasız anlat."
 ]
 },
 "tur": {
@@ -6244,6 +6250,16 @@
 }
 },
 "once": [
+{
+"ad": "icacildi",
+"k": "^(oh |of |valla |vallahi |cok sukur )?(icim (acildi|isindi|rahatladi)|keyfim yerine geldi|keyiflendim)( [a-z]+){0,2}$",
+"c": [
+"Oh, ne güzel. Bugün buna ihtiyacın vardı.",
+"İşte bu, yüzün güldü ya gerisi kolay 😄",
+"Sevindim. O hissi akşama kadar cebinde taşı.",
+"Duydum ya, benim de içim açıldı 😄"
+]
+},
 {
 "ad": "lakaptak",
 "k": "(^| )lakap[a-z]* (tak|bul|ver|sec|koy)[a-z]*|bana (bi |bir )?(lakap|takma ad)",

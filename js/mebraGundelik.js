@@ -57,6 +57,7 @@ const DUYGU_SOZ = [
   ['en', /(^| )(korkuyo[a-z]*|korktum|cok gerildim|geriliyo[a-z]*|endiseleniyo[a-z]*|kaygilan[a-z]*|merak ediyorum hasta|stres oldum|ellerim titri[a-z]*)( |$)/], ['yo', /(^| )(yoruldum|tukendim|pestilim|canim cikti|halim kalmadi|bitkinim|gebermisim)( |$)/],
   ['se', /(^| )(cok mutluyum|cok sevindim|sevincten|oley+|yasasin|basardim|basardik|kazandim|kazandik|mutluluktan)( |$)/],
 ];
+const SEVINC = /(^| )(icim (acildi|isindi|rahatladi)|keyfim yerine geldi|keyiflendim|cok mutluyum|cok sevindim)( |$)/; // sıkıntılı konunun anahtar cevabı sevince verilmez
 export function turBul(metin, onceki = '') {
   if (!gundelikVar()) return null; const o = onceki ? sadelestirZ(onceki).split(' ').filter(Boolean).slice(0, 8).map((w) => `q${[...w].reverse().join('')}`).join(' ') : '';
   const l = tahmin(`${sadelestirZ(metin)} ${o}`, 600, MG).filter((a) => a.e.startsWith('e:')); const t = l.reduce((x, a) => x + a.p, 0); if (!t) return null; const d = {}; for (const a of l) d[a.e.slice(2)] = a.p / t;
@@ -369,7 +370,7 @@ export function gundelikCevabi(metin, n, X) {
   // Mesajdaki ayrıntının kendi cevabı varsa genel sözün yerine o gelir; bulunan ayrıntı, kararsız kalınan konuyu da seçer
   const kul = g?.kul || []; let ank = null; let anKonu = null;
   { const ad = [...new Set([id, ...(sicak && acik?.ak ? [acik.id] : []), ...a.l.slice(0, 3).filter((x) => x.p > 0.12).map((x) => x.id)])].filter(Boolean); let enp = 0;
-    for (const x of ad) { const k = IX.get(x); const b1 = anahtarBul(k?.ak, n, kul); if (!b1) continue; if (sicak && p0 < 0.22 && b1.k.length < 9) continue; const olas = (a.l.find((z) => z.id === x)?.p || 0.1) + (x === id ? 0.35 : 0) + Math.min(0.3, b1.k.length * 0.03); if (b1.k.length < 9 && (x === k0.id ? p0 < 0.2 : p0 < 0.4 || b1.k.length < 5)) continue; // zayıf seçilen konunun kısa anahtarı tek başına yetmez
+    for (const x of ad) { const k = IX.get(x); const b1 = SEVINC.test(n) ? null : anahtarBul(k?.ak, n, kul); if (!b1) continue; if (sicak && p0 < 0.22 && b1.k.length < 9) continue; const olas = (a.l.find((z) => z.id === x)?.p || 0.1) + (x === id ? 0.35 : 0) + Math.min(0.3, b1.k.length * 0.03); if (b1.k.length < 9 && (x === k0.id ? p0 < 0.2 : p0 < 0.4 || b1.k.length < 5)) continue; // zayıf seçilen konunun kısa anahtarı tek başına yetmez
       if (olas > enp && !(uzgun && k.ton === '+' && dt[0] !== '+') && !(k.ton === '+' && OLMADI.test(n) && a.ton['+'] < 0.75)) { enp = olas; ank = b1; anKonu = k; } }
     if (ank) { const t = sec(`ak-${anKonu.id}-${ank.ad}`, ank.c); if (t) { m = t; if (anKonu.id !== id) { id = anKonu.id; ton = anKonu.ton; grup = anKonu.grup; } } else ank = null; }
     if (!ank && (surer || !id || tur > 1)) { // konudan bağımsız: "haber yok", "geç kaldım"; ardından söylenen miktar
@@ -377,7 +378,7 @@ export function gundelikCevabi(metin, n, X) {
       if (b2) { const t = sec(`ak-g-${b2.ad}`, b2.c); if (t) { m = t; ank = b2; } } else if (mk && kel <= 9 && !kul.includes(`#${mk.desen}`)) { const l = G.sayi.filter((x) => x.desen === mk.desen && u(x)).flatMap((x) => x.c); const t = l.length ? sec(`sayi-${mk.desen}`, l) : null; if (t) { m = buyut(t.replace(/\{sayi\}/g, mk.sayi)); ank = { ad: `#${mk.desen}` }; } }
     } }
   // Ne dediği tam seçilemedi ve ayrıntının cevabı da yok: konuya tahmini söz söylemek yerine kendi sözünü tutup sorar; iki kez üst üste yapmaz
-  let yk = 0; let kyn = ank ? 'ak' : 'c'; const { uz2, arti } = havaBul(a, g); const sakin = a.guv.t > 0.12;
+  let yk = 0; let kyn = ank ? 'ak' : 'c'; const sev = SEVINC.test(n); const { uz2, arti } = sev ? { uz2: false, arti: true } : havaBul(a, g); const sakin = a.guv.t > 0.12 && !sev;
   const onceki = g ? X.b?.sonMetin || '' : ''; const tr = turBul(metin, onceki); const yonlu = tr && T_YON.includes(tr.e) && tr.u > 0.3;
   const zx = (enAz) => yonlu ? null : sozCevap(metin, n, { sec: X.sec, agir: uz2, arti, saka: saka && !sakin, sakin: a.guv.t > 0.3, kul, enAz, soruYok: !!g?.sr, kulYaz: (x) => { ank = { ad: x }; } });
   if ((!ank || ank.ad[0] === '#' || (!anKonu && p0 < 0.6)) && !(p0 >= 0.8 && !surer && id === k0.id)) { // cümledeki belirleyici söz, konunun genel sözünden iyidir
@@ -385,7 +386,7 @@ export function gundelikCevabi(metin, n, X) {
   }
   const ters = tr && !ank && kyn !== 'soz' && p0 < 0.85 && ((ton === '+' && tr.eksi > 0.55) || (ton === '-' && tr.arti > 0.55));
   if (ters || (kyn !== 'soz' && !ank && (sicak ? p0 < 0.6 || id !== k0.id : p0 < 0.45 && kel >= 3 && !SORU.test(n)))) {
-    m = edim(metin, n, { sec: X.sec, onceki, soruYok: !!g?.sr && tr?.e !== 'an', agir: dt[0] !== '+' && ((g?.agir || 0) >= 2 || (dt[0] === '-' && dt[1] > 0.85 && uzgun)), arti: dt[0] === '+' && dt[1] > 0.7, saka, sakin: a.guv.t > 0.1, kul: g?.kul, kulYaz: (x) => { ank = { ad: x }; } }); yk = 1; kyn = 'edim';
+    m = edim(metin, n, { sec: X.sec, onceki, soruYok: !!g?.sr && tr?.e !== 'an', agir: !sev && dt[0] !== '+' && ((g?.agir || 0) >= 2 || (dt[0] === '-' && dt[1] > 0.85 && uzgun)), arti: sev || (dt[0] === '+' && dt[1] > 0.7), saka, sakin: a.guv.t > 0.1 && !sev, kul: g?.kul, kulYaz: (x) => { ank = { ad: x }; } }); yk = 1; kyn = 'edim';
   }
   if (!m) return null;
   const degisti = sicak && (g.tur || 0) >= 2 && id && grup !== g.grup && !['hal', 'bot', 'kisa'].includes(grup) && ton !== '-' && !uzgun && p0 > 0.5;
@@ -396,8 +397,8 @@ export function gundelikCevabi(metin, n, X) {
 }
 /** Konusu seçilemeyen söz: önce sözlük, yoksa sözün türüne göre kısa karşılık */
 function karsilik(X, n, a) {
-  const g = X.b?.gd; const h = a ? havaBul(a, g) : { uz2: false, arti: false }; const Y = { sec: X.sec, agir: h.uz2, arti: h.arti, saka: X.saka !== false && !(g?.agir > 0) && !(a?.guv.t > 0.12), sakin: a?.guv.t > 0.3, kul: g?.kul || [], soruYok: !!g?.sr, onceki: g ? X.b?.sonMetin || '' : '' }; const tr = turBul(X.metin || '', Y.onceki);
-  return (tr && T_YON.includes(tr.e) && tr.u > 0.3 ? null : sozCevap(X.metin || '', n, Y)) || edim(X.metin || '', n, { ...Y, agir: (g?.agir || 0) >= 2 });
+  const g = X.b?.gd; const sev = SEVINC.test(n); const h = sev ? { uz2: false, arti: true } : a ? havaBul(a, g) : { uz2: false, arti: false }; const Y = { sec: X.sec, agir: h.uz2, arti: h.arti, saka: X.saka !== false && !(g?.agir > 0) && !(a?.guv.t > 0.12), sakin: a?.guv.t > 0.3, kul: g?.kul || [], soruYok: !!g?.sr, onceki: g ? X.b?.sonMetin || '' : '' }; const tr = turBul(X.metin || '', Y.onceki);
+  return (tr && T_YON.includes(tr.e) && tr.u > 0.3 ? null : sozCevap(X.metin || '', n, Y)) || edim(X.metin || '', n, { ...Y, agir: !sev && (g?.agir || 0) >= 2 });
 }
 // Uygulamanın, beslenmenin ya da kaydın sözü: sohbet açıkken bile öbür katmanlar cevaplar
 const ALAN = /(^| )(kalori|kcal|protein|karbonhidrat|vitamin|diyet|gram|porsiyon|kilom|kilo ver|kilo al|tarti|adimim|kac adim|nabiz|nabzim|tansiyon|su ictim|bardak su|uykum|kac saat uyu|bmi|vki|hedefim|kaydet|kayit|ekle|sil( |$)|goster|ac( |$)|ayar|bildirim|ekran|uygulama|sekme|dugme|profil|hatirlat|mebran|kiloa|tarif|ne pisir|ne yiy|ne yes|yesem|yiyebil|icebil|beden|olcu|rozet|seri|menu|liste|grafik|yedek|hesab|giris|sifre|haftalik|ortalama|motivasyon|motive|fikra|saka yap|bilmece|espri|nefes egz)[a-z]*/;
