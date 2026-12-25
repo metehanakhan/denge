@@ -16,7 +16,7 @@ const bayt = (m: string) => new TextEncoder().encode(m);
 
 // deno-lint-ignore no-explicit-any
 async function anahtarlar(db: any): Promise<{ acik: string; gizli: JsonWebKey; cron: string }> {
-  const oku = async () => (await db.from('ayar').select('acik, gizli, cron_anahtar').eq('id', 1).single()).data;
+  const oku = async () => (await db.from('ayar').select('acik, gizli, cron_anahtar, gecis').eq('id', 1).single()).data;
   let a = await oku();
   if (!a?.acik) {
     const c = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']) as CryptoKeyPair;
@@ -24,6 +24,9 @@ async function anahtarlar(db: any): Promise<{ acik: string; gizli: JsonWebKey; c
     await db.from('ayar').update({ acik: b64u(await crypto.subtle.exportKey('raw', c.publicKey)), gizli: await crypto.subtle.exportKey('jwk', c.privateKey) }).eq('id', 1).is('acik', null);
     a = await oku();
   }
+  // Zamanlayıcının "Verify JWT" kapısından geçtiği yayımlanabilir anahtar (gizli değil)
+  let g = ''; try { g = JSON.parse(Deno.env.get('SUPABASE_PUBLISHABLE_KEYS') ?? '{}').default ?? ''; } catch { /* yok */ }
+  if (g && g !== a.gecis) await db.from('ayar').update({ gecis: g }).eq('id', 1);
   return { acik: a.acik, gizli: a.gizli, cron: a.cron_anahtar };
 }
 async function imza(adres: string, a: { acik: string; gizli: JsonWebKey }) {

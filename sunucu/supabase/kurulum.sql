@@ -24,8 +24,8 @@ create table if not exists public.ayar (
   gizli jsonb,
   cron_anahtar text not null default replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')
 );
--- Projenin yayımlanabilir anahtarı (gizli değil): "Verify JWT" açıkken zamanlayıcı işleve bununla ulaşır. Elle girilmez; uygulamanın
--- Supabase'ten geçmiş isteğinden öğrenilir (bildirim_yaz), anahtar değişirse kendiliğinden yenilenir
+-- Projenin yayımlanabilir anahtarı (gizli değil): "Verify JWT" açıkken zamanlayıcı işleve bununla ulaşır. Elle girilmez;
+-- işlev kendi ortamından okuyup yazar (saatler.ts). Kurulumda ve anahtar değişince işleve bir istek yeter: CANLI=1 bildirim-gercek.mjs
 alter table public.ayar add column if not exists gecis text;
 insert into public.ayar (id) values (1) on conflict do nothing;
 
@@ -42,7 +42,7 @@ grant select, insert, update, delete on public.cihaz, public.saat, public.ayar t
 drop function if exists public.saatleri_yaz(text, timestamptz[]);
 create or replace function public.bildirim_yaz(p_adres text, p_saatler bigint[]) returns int
 language plpgsql security definer set search_path = '' as $$
-declare n int; k text := nullif(current_setting('request.headers', true), '')::jsonb ->> 'apikey';
+declare n int;
 begin
   if p_adres is null or char_length(p_adres) > 1000 or p_adres !~ '^https://(([a-z0-9-]+\.)+push\.apple\.com|fcm\.googleapis\.com|([a-z0-9-]+\.)+push\.services\.mozilla\.com|([a-z0-9-]+\.)+notify\.windows\.com)/[^[:space:]]{8,}$' then raise exception 'adres'; end if;
   if p_saatler is null or cardinality(p_saatler) > 120 then raise exception 'saatler'; end if;
@@ -55,7 +55,6 @@ begin
   insert into public.saat (adres, z) select distinct p_adres, to_timestamp(x) from unnest(p_saatler) x
     where x between extract(epoch from now()) - 60 and extract(epoch from now()) + 8 * 86400;
   get diagnostics n = row_count;
-  if k like 'sb\_publishable\_%' then update public.ayar set gecis = k where id = 1 and gecis is distinct from k; end if;
   return n;
 end $$;
 create or replace function public.bildirim_sil(p_adres text) returns void

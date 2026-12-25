@@ -42,10 +42,13 @@ globalThis.kiloaDb = () => ({
   from: (t) => ({
     select: (s) => ({ eq: (k, v) => ({ single: async () => ({ data: (await sor(`select ${s} from public.${t} where ${k} = $1`, [v]))[0] }) }) }),
     delete: () => ({ eq: (k, v) => sor(`delete from public.${t} where ${k} = $1`, [v]) }),
-    update: (o) => ({ eq: (k, v) => ({ is: (b) => sor(`update public.${t} set ${Object.keys(o).map((x, i) => `${x} = $${i + 2}`).join(', ')} where ${k} = $1 and ${b} is null`, [v, ...Object.values(o).map((x) => (typeof x === 'object' ? JSON.stringify(x) : x))]) }) }),
+    update: (o) => ({ eq: (k, v) => {
+      const yap = (ek) => sor(`update public.${t} set ${Object.keys(o).map((x, n) => `${x} = $${n + 2}`).join(', ')} where ${k} = $1${ek}`, [v, ...Object.values(o).map((x) => (typeof x === 'object' ? JSON.stringify(x) : x))]);
+      return { is: (b) => yap(` and ${b} is null`), then: (r, h) => yap('').then(r, h) };
+    } }),
   }),
 });
-let islev; globalThis.Deno = { env: { get: () => '' }, serve: (f) => { islev = f; } };
+let islev; globalThis.Deno = { env: { get: (k) => (k === 'SUPABASE_PUBLISHABLE_KEYS' ? JSON.stringify({ default: ANAHTAR }) : '') }, serve: (f) => { islev = f; } };
 await writeFile(join(gecici, 'saatler.ts'), (await readFile(join(KOK, 'sunucu/supabase/saatler.ts'), 'utf8')).replace(/^import .*$/m, 'const createClient = (..._a: unknown[]): any => (globalThis as any).kiloaDb();'));
 await import(pathToFileURL(join(gecici, 'saatler.ts')));
 const cagir = async (bas) => { // "Verify JWT" kapısı: yayımlanabilir anahtarı olmayan işleve ulaşamaz

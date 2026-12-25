@@ -34,7 +34,7 @@ Web'de saatli yerel bildirim yok. Bugün çalışan üç şey, hiçbirinde veri 
 - Onay: `js/izin.js` `sunucu`. İlk Kaydet'te ne gittiği yazan tek pencere çıkar, reddeden bir daha görmez; eski bildirim izni bunun yerine geçmez. "Kapalıyken de gelsin" kapatılınca ya da hatırlatmalar kapanınca adres ve saatler sunucudan silinir.
 - Sunucuya giden: bildirim adresi ve gelecek 7 günün saatleri. Hesaba bağlanmaz. Bildirim boş gider, yazısını telefon kendi planından kurar. Dolaylı bilgi: kaydı girilen saat listeden çıkar.
 - Akış: uygulama `bildirim_yaz` / `bildirim_sil` (SQL, yayımlanabilir anahtar) → `kiloa-saatler` dakikada bir bakar, vakti gelen varsa `saatler` işlevini çağırır → işlev boş web push yollar, 404/410 dönen adresi siler. 30 gün açılmayan telefon silinir.
-- "Verify JWT" AÇIK kalır (kullanıcı kapatmaya onay vermedi). Zamanlayıcı geçişi yayımlanabilir anahtarla yapar; anahtar elle girilmez, uygulamanın isteğinden öğrenilir (`ayar.gecis`).
+- "Verify JWT" AÇIK kalır (kullanıcı kapatmaya onay vermedi). Zamanlayıcı geçişi yayımlanabilir anahtarla yapar; anahtar elle girilmez, işlev kendi ortamından yazar (`ayar.gecis`).
 - Kurulum: `kurulum.sql`'i çalıştır, `saatler.ts`'i yükle, uygulamadan bir istek gelince imza çifti oluşur, `ayar.acik`'i `js/webPush.js` ANAHTAR'a koy.
 - Denendi (25 Aralık 2026): SQL bellekteki Postgres'te (`tools/bildirim-sql-deneme.mjs`); gerçek Chrome'da Kiloa kapalıyken gerçek bildirim (`tools/tarayicilar/bildirim-gercek.mjs`, Supabase'in yerinde aynı SQL ve işlev). DENENMEDİ: canlı Supabase, gerçek iPhone.
 - Sınırlar: ayda 500.000 işlev çağrısı, 2 etkin proje (ikisi de dolu), bir hafta kullanılmayan proje durur: https://supabase.com/pricing
