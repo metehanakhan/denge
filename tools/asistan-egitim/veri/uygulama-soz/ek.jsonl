@@ -268,7 +268,6 @@
 {"e": "verileri-sil#0", "q": ["Yanlışlıkla her şeyi sildim, geri getirebilir miyim?", "sildim bütün verileri pişmanım geri gelir mi"]}
 {"e": "verileri-sil#1", "q": ["Verileri silince yedek dosyalarım da silinir mi?", "sıfırlarsam belgelerdeki yedek duruyo mu", "Her şeyi silersem telefondaki eski yedek dosyalarım da gider mi?"]}
 {"e": "verileri-sil#2", "q": ["Sadece bir tartıyı silmek için tüm verileri mi silmem gerekiyor?", "tek bi yemeği silcem bu kırmızı düğme mi"]}
-{"e": "verileri-sil#3", "q": ["Hesabımı kapatmak istiyorum, nasıl yaparım?", "üyeliğimi silin bi hesap silme yeri yok"]}
 {"e": "hesap-ortagi", "q": ["haftalık gidişatımı eşimle paylaşmayı nereden açarım", "hesap verme ortağı nedir", "ortağımın adını nasıl eklerim", "ortağına gönder düğmesi çıkmıyor", "kendi başıma gevşiyorum, arkadaşım haftada bir durumumu görse daha sıkı tutarım", "ortak ekleme", "hesap ortagi nasil aciliyo", "kocama haftalik ozetimi yollicam nasi ayarlaniyo"]}
 {"e": "hesap-ortagi#0", "q": ["Ortağıma giden özette yediklerim de görünüyor mu?", "arkadaşım kaç kalori yediğimi görcek mi", "Hesap verme ortağıma yediklerim de gidiyor mu, sadece kilom mu?"]}
 {"e": "hesap-ortagi#1", "q": ["Özet ortağıma kendiliğinden mi gidiyor?", "pazartesi otomatik mi atıyo ona bişey yapmıcam mı"]}
@@ -463,9 +462,13 @@
 {"e": "mebran-ayarlari#2", "q": ["Asistan ayarlarındaki hareketler satırına dokunamıyorum, neden?", "hareketler satırı basılmıyo mebran ayarında"]}
 {"e": "mebran-ayarlari#3", "q": ["Mebran'ın adını değiştirebilir miyim?", "mebrana başka isim koycam olmuyo mu", "Mebran'ın ismini değiştirip kendi istediğimi koyabilir miyim?"]}
 {"e": "mebran-ayarlari#4", "q": ["Mebran'ın sesli okumasını ayarlarda bulamadım, nerede?", "asistanda ses ayarı yok"]}
-{"e": "hesap-yok", "q": ["üye girişi nereden yapılıyor", "hesap açmayınca kayıtlarım nerede tutuluyor", "nasıl üye olurum", "giriş yap düğmesi göremiyorum", "mail adresimle kayıt olmadım hiç, bilgilerim kaybolur mu", "üyelik var mı", "sifremi unuttum nasil giricem", "üyelik gerekiyor mu"]}
-{"e": "hesap-yok#0", "q": ["Aynı hesapla iki telefondan girebilir miyim?", "telefon ve tablette aynı kayıtlar çıksın hesapla olmaz mı"]}
-{"e": "hesap-yok#1", "q": ["Kiloa ücretli mi, aylık para ödeyecek miyim?", "premium falan var mı reklam çıkıyo mu"]}
+{"e": "giris-yap", "q": ["üye girişi nereden yapılıyor", "giriş yap düğmesi göremiyorum"]}
+{"e": "uyelik#0", "q": ["hesap açmayınca kayıtlarım nerede tutuluyor", "üyelik gerekiyor mu"]}
+{"e": "uyelik", "q": ["nasıl üye olurum", "üyelik var mı"]}
+{"e": "uyelik#1", "q": ["mail adresimle kayıt olmadım hiç, bilgilerim kaybolur mu"]}
+{"e": "giris-yap#0", "q": ["sifremi unuttum nasil giricem"]}
+{"e": "giris-yap#1", "q": ["Aynı hesapla iki telefondan girebilir miyim?", "telefon ve tablette aynı kayıtlar çıksın hesapla olmaz mı"]}
+{"e": "uyelik#2", "q": ["Kiloa ücretli mi, aylık para ödeyecek miyim?", "premium falan var mı reklam çıkıyo mu"]}
 {"e": "tur-baslangic", "q": ["türkiye turunda başlangıç şehrimi nereden değiştiririm", "nereden başlayalım sorusu ne için", "turu memleketimden nasıl başlatırım", "geri dön düğmesi vardı turda kayboldu", "yanlışlıkla ankara'yı seçtim, ben izmir'den yürümek istiyordum", "başka ilden devam et", "turda baslama ilini yanlis sectm", "Türkiye turuna başlayacağım şehri nereden belirliyorum?", "turun başlangıç şehri"]}
 {"e": "tur-baslangic#0", "q": ["Turda başka ile geçince damgalarım silinir mi?", "şehri değiştirsem yarım yolum gider mi turda", "Turda başka bir ile atlarsam eski damgalarım gider mi?"]}
 {"e": "tur-baslangic#1", "q": ["Yeni ile geçtim ama pişman oldum, eski yola dönebilir miyim?", "turda yanlış ile zıpladım geri dön nerde", "Turda yanlışlıkla başka şehre geçtim, eski yoluma nasıl dönerim?"]}
@@ -1434,7 +1437,7 @@
 {"e": "geri-yukle", "q": ["Uygulamayı silip yeniden kurdum, elimde sakladığım dosya var", "Verilerim gitti ama Drive'da bir kopyam duruyor", "Yanlışlıkla her şeyi sildim, geçen haftaki yedeğe dönmek istiyorum", "Dosyayı seçtim, bu Kiloa yedeği değil dedi", "Bilgisayara attığım yedeği yeniden uygulamaya sokmam lazım", "Sakladığım yedeği nasıl açarım?", "Yedekten eski hâline nasıl dönerim?", "Yedekten yükleme satırı nerede?", "yedegi geri yukle"]}
 {"e": "telefon-degistirme", "q": ["Telefonu değiştirdim, kayıtlarım gitti mi?", "Yarın yeni telefonum geliyor, buradakileri kaybetmeyeyim", "Eski telefonu satacağım, içindeki kilolarım öbürüne geçsin", "Tarayıcıda kullanıyordum, uygulamayı indirdim, içi boş", "Kızımın eski telefonuna geçiyorum, baştan mı başlayacağım?", "Verilerimi bir telefondan ötekine nasıl aktarırım?", "Yeni cihaza geçerken sırayla ne yaparım, nasıl taşırım?", "Yeni telefonda kayıtları getirme seçeneği nerede çıkıyor?", "yeni tele gecis"]}
 {"e": "kalici-depolama", "q": ["Chrome'da kullanıyorum, telefon yer açmak için silerse diye korkuyorum", "Tarayıcı kendi kafasına göre kayıtlarımı temizlemesin", "Kapalı, izin için dokun yazan bir satır gördüm, basayım mı?", "Hafızam hep dolu, web'deki kayıtlarım uçar mı?", "Tarayıcı geçmişi boşaltılınca kilolarım kaybolmasın", "Tarayıcının verilerimi silmesini nasıl engellerim?", "Kalıcı depolama iznini nasıl veririm?", "Kalıcı depolama satırı hangi bölümde?", "kalıcı depo ac"]}
-{"e": "verileri-sil", "q": ["Telefonu satıyorum, bana ait tek satır kalmasın", "Baştan temiz bir sayfa açmak istiyorum, eski ne varsa gitsin", "Deneme diye bir sürü saçma şey yazdım, hepsini boşaltayım", "Hesabımı kapatmak istiyorum ama kapatma düğmesi yok", "Uygulamayı ilk indirdiğim güne döndürmek istiyorum", "Bütün kayıtlarımı nasıl yok ederim?", "Uygulamayı nasıl sıfırlarım?", "Her şeyi silen kırmızı düğme nerede?", "kayıtlrın hepsini sil"]}
+{"e": "verileri-sil", "q": ["Telefonu satıyorum, bana ait tek satır kalmasın", "Baştan temiz bir sayfa açmak istiyorum, eski ne varsa gitsin", "Deneme diye bir sürü saçma şey yazdım, hepsini boşaltayım", "Uygulamayı ilk indirdiğim güne döndürmek istiyorum", "Bütün kayıtlarımı nasıl yok ederim?", "Uygulamayı nasıl sıfırlarım?", "Her şeyi silen kırmızı düğme nerede?", "kayıtlrın hepsini sil"]}
 {"e": "hesap-ortagi", "q": ["Ablamla birlikte zayıflıyoruz, haftalık durumumu ona iletmek istiyorum", "Birine hesap verirsem daha disiplinli oluyorum", "Yalnız başıma olmuyor, arkadaşım gidişatımdan haberdar olsun", "Pazartesi özetim için birini seçmiştim, artık istemiyorum", "Karıma her hafta nasıl gittiğimi ulaştırmanın düzenli bir yolu olsa", "Yakınımı ortak olarak nasıl eklerim?", "Pazartesi özetimi ortağıma nasıl gönderirim?", "Hesap verme ortağı satırı nerede?", "ortak eklicem"]}
 {"e": "hafta-paylas", "q": ["Gruba bu haftaki başarımı havalı bir resimle atayım dedim", "Diyet arkadaşlarım haftamı görsün ama kilom yazmasın", "Haftalık hâlimi story yapacağım, hazır bir görsel çıksa", "Yedi günümü tek kare resim hâlinde istiyorum", "Haftamı resim yapınca koyu renkli çıktı, neden acaba?", "Haftamın resmini nasıl oluştururum?", "Haftalık görsele belimi nasıl eklerim?", "Haftamı paylaşacağım simge nerede?", "haftamı resm olarak at"]}
 {"e": "gizlilik", "q": ["Bu bilgileri bir şirket görüyor mu, içim rahat değil", "Kocam bile kilomu bilmiyor, siz kimseye gönderiyor musunuz?", "Vücut fotoğraflarımı internete yüklüyor olmayasınız", "Reklam firmalarına verilerim gidiyor mu diye merak ettim", "Neyi nereye yolluyorsunuz, açık açık yazan bir yer var mı?", "Verilerimin nereye gittiğini nasıl öğrenirim?", "Gizlilik metnini nasıl okurum?", "Gizlilik politikası satırı nerede?", "verilrim güvendemi"]}
@@ -1475,7 +1478,12 @@
 {"e": "mebran-turu", "q": ["Yeni indirdim, neresi neye yarıyor bilmiyorum", "Annem uygulamayı ilk kez kullanacak, adım adım tanıtsan ona", "Kartları tek tek dolaşıp anlatıyordun, onu yarıda kesmiştim", "Öğünler sayfasını bana sen gezdirsen", "Bu ekranda ne var ne yok, kısaca dolaştır beni", "Ekran tanıtımını nasıl başlatırım?", "Tanıtım turundan nasıl çıkarım?", "Mebran ekranı gezdirsin düğmesi nerede?", "ekranı tanıt bana"]}
 {"e": "mebran-internetsiz", "q": ["Uçakta internetsizim, Mebran'a yazsam cevap gelir mi?", "Dolar kaç olmuş, sen bilir misin böyle şeyleri?", "Sorduklarım bir yerlere gidiyor mu, yoksa telefonda mı kalıyor?", "Paketim bitti, asistan çalışmaya devam eder mi?", "Dünkü maçı sordum bilemedin, internete bakmıyor musun?", "Mebran'ı internet yokken nasıl kullanırım?", "Mebran'ın cihazda çalıştığını nasıl anlarım?", "İnternetsiz çalıştığı sohbetin neresinde yazıyor?", "netsz mebran olurmu"]}
 {"e": "mebran-ayarlari", "q": ["Her açılışta dünkü kalorimi söylüyor, sıkıldım", "Akşamları günümü özetlemeni istiyorum, şimdi hiç söylemiyorsun", "Mebran donuk duruyor, hareketlerini açacağım yer var mı?", "Asistanın ayarlarına bakacağım, bulamadım", "Sana başka isim takmak istiyorum", "Mebran'ın günlük özetini nasıl açıp kapatırım?", "Asistanla ilgili seçenekleri nasıl düzenlerim?", "Mebran'ın ayar bölümü nerede?", "günün özti sussun mebran"]}
-{"e": "hesap-yok", "q": ["Mail adresi istemedi, doğru uygulamayı mı indirdim?", "Öbür telefondan aynı hesapla girmek istiyorum", "Parola belirlemedim, sonra giremez miyim?", "Üç gün sonra para isterse diye temkinliyim", "Google ile giriş düğmesi aradım, bulamadım", "Kiloa'ya nasıl üye olurum?", "Uygulamadan nasıl çıkış yaparım?", "Giriş yapma ekranı nerede?", "üyelk acma"]}
+{"e": "uyelik#1", "q": ["Mail adresi istemedi, doğru uygulamayı mı indirdim?"]}
+{"e": "giris-yap", "q": ["Öbür telefondan aynı hesapla girmek istiyorum", "Google ile giriş düğmesi aradım, bulamadım", "Giriş yapma ekranı nerede?"]}
+{"e": "giris-yap#0", "q": ["Parola belirlemedim, sonra giremez miyim?"]}
+{"e": "uyelik#2", "q": ["Üç gün sonra para isterse diye temkinliyim"]}
+{"e": "uyelik", "q": ["Kiloa'ya nasıl üye olurum?", "üyelk acma"]}
+{"e": "cikis-yap", "q": ["Uygulamadan nasıl çıkış yaparım?"]}
 {"e": "tur-baslangic", "q": ["Turda Ankara'dan başladım ama köyüm Sivas'ta, oradan yürümek isterim", "Şu an tatildeyim, turu bulunduğum ilden sürdürsem", "Turda yanlışlıkla başka ile zıpladım, eski yoluma dönmek istiyorum", "Türkiye turu nereden başlayalım diye soruyor, kararsızım", "Turda uzak bir ile sıçramak istiyorum, komşulardan sıkıldım", "Turun başlangıç şehrini nasıl seçerim?", "Turda başka ilden nasıl devam ederim?", "Turda başka ile geçme yazısı nerede?", "turda memlektime gec"]}
 {"e": "tur-gezgin", "q": ["Haritadaki adamcık yerinde sayıyor, halbuki yürüdüm", "Turda yürüyen karakter erkek, ben kadınım", "Turda yol kenarına bir levha dikilmiş", "Haritadaki kişinin kıyafetini değiştirebilir miyim?", "Tur haritasında gezgin yürümüyor, pat diye yer değiştiriyor", "Haritadaki karakteri nasıl yürütürüm?", "Gezginin cinsiyetini nasıl değiştiririm?", "Turda gezginim haritanın neresinde duruyor?", "gezgn yürümüyo"]}
 {"e": "olcum-sekmesi", "q": ["Mezura ve beden işleri hangi sayfada, dolaşıp duruyorum", "Tansiyon yazacağım yer başka sekmedeymiş, hangisi?", "Alt sıranın en sağındaki düğmede neler var?", "Beden kısmında kalmıştım, uygulamayı açınca başka yer geldi", "Kan tahlilim ile beden ölçüm aynı sayfada mı?", "Ölçüm sayfasında bölümler arasında nasıl geçerim?", "Ölçüler bölümünü nasıl açarım?", "Beden ve Sağlık yazıları hangi sekmenin üstünde?", "ölcm sekmesi ac"]}
@@ -1786,7 +1794,7 @@
 {"e": "mebran-internetsiz", "q": ["Köyde çekmiyor, orada da sana soru sorabilir miyim?"]}
 {"e": "mebran-ayarlari#3", "q": ["Asistanın adını değiştirebilir miyim?"]}
 {"e": "mebran-ayarlari", "q": ["mebran ayarlrı nerde"]}
-{"e": "hesap-yok", "q": ["şifremi unutttum nasl girecem"]}
+{"e": "giris-yap#0", "q": ["şifremi unutttum nasl girecem"]}
 {"e": "tur-baslangic", "q": ["Turu İstanbul'dan başlattım ama memleketimden yürümek istiyorum, nasıl değiştiririm?"]}
 {"e": "tur-baslangic", "q": ["yanlıs ile gecdim turda geri dönücem"]}
 {"e": "tur-gezgin", "q": ["Haritadaki yürüyen kişi kıpırdamıyor, onu nasıl yürütürüm?"]}
@@ -2198,7 +2206,11 @@
 {"e": "mebran-turu", "q": ["Uygulamayı anneme kurdum, ekrandaki kutuları sırayla ona anlatan bir şey var mı?", "Yeni başladım, ana ekrandaki kartların ne olduğunu biri göstere göstere anlatsa, mümkün mü?", "İlk gün asistan ekranı dolaştırmıştı, geçmiştim, onu yeniden başlatmak için ne yapmam lazım?", "Hiçbir şeyin yerini bilmiyorum, bana ekranı gezdirecek bir rehber nereden açılır?", "Ölçüm ekranını da böyle dolaştırabilir mi?", "Gezdirmeyi yarıda kesmek istiyorum, neye basayım?", "mebran tur atsn bana"]}
 {"e": "mebran-internetsiz", "q": ["Köyde çekmiyor, orada da asistana soru sorabilir miyim, yanıt verir mi?", "Kotam bitti, Mebran yine de çalışır mı, denemem gereken bir şey var mı?", "Asistana yazdıklarım bir şirkete gidiyor mu, nereden anlarım?", "Uçak modundayken asistanla yazışmak mümkün mü?", "Mebran bugünkü hava durumunu bilir mi?", "Bağlantı yokken barkod okutma da çalışır mı?", "intrnetsiz mebran calısır mı"]}
 {"e": "mebran-ayarlari", "q": ["Asistan her sabah dünkü kalorimi söylüyor, istemiyorum, nasıl kapatırım?", "Akşamları asistan bana günün kısa bir toparlamasını söylesin istiyorum, nereden açılır?", "Mebran'a balık sevmem demiştim, artık yiyorum, hafızasındaki bu bilgiyi nereden silerim?", "Asistanla ilgili seçenekleri değiştireceğim yer neresi?", "Asistanın ismini değiştirebilir miyim, Ayşe yapsam?", "Oradaki hareketler satırına dokunuyorum, bir şey olmuyor, bozuk mu?", "mebran ayarlrı nerde"]}
-{"e": "hesap-yok", "q": ["Uygulamayı açtım, e-posta ya da şifre isteyen bir yer çıkmadı, bir şeyi eksik mi yaptım, nasıl kaydolurum?", "Her uygulama gibi buna da Google'la bağlanayım dedim, öyle bir düğme var mı?", "Şifremi unuttum sanırım, Kiloa'da onu yenileyeceğim yer neresi?", "Annem kimlik bilgilerini vermekten korkuyor, bunu kaydolmadan kullanması mümkün mü?", "Bir süre sonra benden para isteyecek mi?", "Tabletten de aynı kullanıcıyla girsem verilerim orada görünür mü?", "uye olmak istiom nerdn"]}
+{"e": "giris-yap#0", "q": ["Uygulamayı açtım, e-posta ya da şifre isteyen bir yer çıkmadı, bir şeyi eksik mi yaptım, nasıl kaydolurum?", "Şifremi unuttum sanırım, Kiloa'da onu yenileyeceğim yer neresi?"]}
+{"e": "uyelik", "q": ["Her uygulama gibi buna da Google'la bağlanayım dedim, öyle bir düğme var mı?", "uye olmak istiom nerdn"]}
+{"e": "uyelik#0", "q": ["Annem kimlik bilgilerini vermekten korkuyor, bunu kaydolmadan kullanması mümkün mü?"]}
+{"e": "uyelik#2", "q": ["Bir süre sonra benden para isteyecek mi?"]}
+{"e": "giris-yap#1", "q": ["Tabletten de aynı kullanıcıyla girsem verilerim orada görünür mü?"]}
 {"e": "tur-baslangic", "q": ["Oyunda yanlışlıkla Adana'dan yola çıktım, ben aslında Sivas'tan yürümek istiyordum, ne yapmam lazım?", "Memleketime tatile geldim, haritadaki yürüyüşü de buradan sürdürmek istiyorum, mümkün mü?", "İlk açtığımda nereden çıkacağımı sormuştu, doğduğum yeri nasıl seçerim?", "Bulunduğum taraftan sıkıldım, haritada bambaşka bir şehre atlamak olur mu?", "Başka şehre atlarsam topladığım damgalar silinir mi?", "Yanlış şehre geçtim, eski yoluma dönebilir miyim?", "baslangc ilini degistrcem"]}
 {"e": "tur-gezgin", "q": ["Haritada yürüyen kişi erkek çıktı, ben kadınım, bunu nasıl değiştiririm?", "Oyundaki karakter kıpırdamıyor, sadece duruyor, yürüdüğünü görmek için ne yapmam lazım?", "Haritada direkler dikilmiş, üstlerinde şehir adları var, bunlar ne işe yarıyor?", "Yürüyen adamın kıyafetini ya da tipini seçmem mümkün mü?", "Direğe dokununca ne açılıyor?", "Telefonumda animasyonlar kapalı, karakter bu yüzden mi yürümüyor?", "haritadki adam kim nasl degisir"]}
 {"e": "olcum-sekmesi", "q": ["Santimlerimi, giysi numaramı ve tansiyonumu bir arada tutan bir yer varmış, hangisi?", "Mezurayla aldığım değerleri girecek yeri arıyorum, alttaki düğmelerden hangisine basmalıyım?", "Geçen gün bir yerde üç başlık vardı, birinde uyku birinde beden, orayı nasıl bulurum?", "Manken görünen sayfadayım, tahlil bölümüne geçmek için ne yapmam lazım?", "Her açtığımda manken geliyor, son baktığım bölümden başlayamaz mı?", "Kilomu bu sayfaya yazabilir miyim?", "olcum sekmsi nerde"]}
@@ -2554,7 +2566,6 @@
 {"e": "verileri-sil#0", "q": ["sildiklerimi geri alabilir miyim", "yanlışlıkla her şeyi sildim, dönüş var mı"]}
 {"e": "verileri-sil#1", "q": ["verileri silince yedeklerim de silinir mi", "drivea attığım dosya da gider mi silince"]}
 {"e": "verileri-sil#2", "q": ["sadece bir öğünü silmek istiyorum", "tek bir tartıyı silmek için hepsini mi sileceğim"]}
-{"e": "verileri-sil#3", "q": ["hesabımı nasıl kapatırım", "üyeliğimi silmek istiyorum"]}
 {"e": "hesap-ortagi", "q": ["ablam her hafta nasıl gittiğimi görsün, beni sıkıştırsın", "tek başıma gevşiyorum, birine rapor versem iyi olacak", "arkadaşımla söz verdik birbirimize haber vereceğiz, uygulama bunu kolaylaştırır mı", "eşime artık haftalık durumumu yollamak istemiyorum, onu nasıl kapatırım", "hesap verme ortağı nasıl eklenir", "ortağıma özet gönderme nerede", "hesp ortagi nrde", "ortagma gonder cikmyo", "arkdasima haftalk ozet yollicam", "ortağına gönder düğmesi neden görünmüyor"]}
 {"e": "hesap-ortagi#0", "q": ["ortağım yediklerimi görür mü", "ortağıma giden özette neler yazıyor"]}
 {"e": "hesap-ortagi#1", "q": ["özet ortağıma kendiliğinden mi gidiyor", "benden habersiz mesaj atar mı ortağıma"]}
@@ -3040,9 +3051,12 @@
 {"e": "mebran-internetsiz#1", "q": ["Bugünkü hava durumunu sana sorsam söyler misin?"]}
 {"e": "mebran-internetsiz", "q": ["mebran netsz calısırmı"]}
 {"e": "mebran-ayarlari", "q": ["Uygulama açılırken kalori özeti söylüyorsun, bunu nasıl durdururum?"]}
-{"e": "hesap-yok", "q": ["mail adresimle girmek istedim ama hiçbir yerde sormuyor, garip değil mi", "telefonum çalınsa başka cihazdan şifremle girip kayıtlarıma ulaşabilir miyim", "facebook googleyla bağlan diye bir şey aradım, yok", "kullanıcı adı almadan devam ettim, sorun çıkar mı ileride", "kiloaya nasıl üye olunur", "giriş yapma ekranı nerede", "uye olamdm", "giris yap butnu yok", "sfremi unttm kiloada", "oturum açma düğmesi neden görünmüyor"]}
-{"e": "hesap-yok#0", "q": ["hesabım olmadan iki cihazda nasıl görürüm", "üyelik yoksa eşitleme nasıl oluyor"]}
-{"e": "hesap-yok#1", "q": ["kiloa ücretli mi", "abonelik ister mi, reklam çıkar mı"]}
+{"e": "uyelik#1", "q": ["mail adresimle girmek istedim ama hiçbir yerde sormuyor, garip değil mi", "facebook googleyla bağlan diye bir şey aradım, yok", "kullanıcı adı almadan devam ettim, sorun çıkar mı ileride"]}
+{"e": "giris-yap#0", "q": ["telefonum çalınsa başka cihazdan şifremle girip kayıtlarıma ulaşabilir miyim", "sfremi unttm kiloada"]}
+{"e": "uyelik", "q": ["kiloaya nasıl üye olunur", "uye olamdm"]}
+{"e": "giris-yap", "q": ["giriş yapma ekranı nerede", "giris yap butnu yok", "oturum açma düğmesi neden görünmüyor"]}
+{"e": "giris-yap#1", "q": ["hesabım olmadan iki cihazda nasıl görürüm", "üyelik yoksa eşitleme nasıl oluyor"]}
+{"e": "uyelik#2", "q": ["kiloa ücretli mi", "abonelik ister mi, reklam çıkar mı"]}
 {"e": "tur-baslangic", "q": ["geziye izmirden başlamak istiyordum, yanlış yere basmışım", "şu an yürüdüğüm yolu bırakıp memleketimden sürdürsem olur mu", "bana nereden çıkmak istediğimi sordu, düşünmeden geçtim, tekrar seçeyim", "doğudan sıkıldım, bir anda antalyaya atlayabilir miyim", "tur başlangıç ili nasıl seçilir", "başka ilden devam et nerede", "baslngc ilni degstrcem", "baska ile gecmdm turda", "nerden basliyalim ekrni gelmyo", "turda geri dön yazısı neden kayboldu"]}
 {"e": "tur-baslangic#0", "q": ["başka ile geçersem damgalarım silinir mi", "yarım kalan yolum yanar mı ile geçince"]}
 {"e": "tur-baslangic#1", "q": ["başka ile geçtim pişman oldum", "yanlış ile geçtim, eski yoluma nasıl dönerim"]}
@@ -3399,11 +3413,11 @@
 {"e": "tarti-yaz#0", "q": ["dünkü tartıyı bugün ekleyebilir miyim", "kiloyu eski bir güne nasıl yazarım"]}
 {"e": "tarti-yaz#1", "q": ["yanlış yazdığım kiloyu nasıl değiştiririm", "eski tartılarımı nereden düzeltirim"]}
 {"e": "tarti-yaz#2", "q": ["tartıyı ne zaman gireyim ki doğru olsun", "akşam tartılıp yazsam trend bozulur mu"]}
-{"e": "hesap-yok", "q": ["Uygulamaya giriş yapacağım yeri bulamıyorum, üye ol düğmesi nerede?"]}
-{"e": "hesap-yok", "q": ["Bu uygulamayı kullanmak için mail adresiyle üye olmam gerekiyor mu?"]}
-{"e": "hesap-yok#1", "q": ["Bu uygulama paralı mı, sonradan benden ücret keser mi?"]}
-{"e": "hesap-yok#0", "q": ["Hesap açmadan iki telefonda birden aynı kayıtları görebilir miyim?"]}
-{"e": "hesap-yok", "q": ["sifremi unuttum giris yapamiyom dicem ama giris yeri yok"]}
+{"e": "giris-yap", "q": ["Uygulamaya giriş yapacağım yeri bulamıyorum, üye ol düğmesi nerede?"]}
+{"e": "uyelik#1", "q": ["Bu uygulamayı kullanmak için mail adresiyle üye olmam gerekiyor mu?"]}
+{"e": "uyelik#2", "q": ["Bu uygulama paralı mı, sonradan benden ücret keser mi?"]}
+{"e": "giris-yap#1", "q": ["Hesap açmadan iki telefonda birden aynı kayıtları görebilir miyim?"]}
+{"e": "giris-yap#0", "q": ["sifremi unuttum giris yapamiyom dicem ama giris yeri yok"]}
 {"e": "tur-baslangic", "q": ["Turda bambaşka bir şehirden yürümeye devam etmek istiyorum, nasıl geçerim?"]}
 {"e": "tur-baslangic", "q": ["turda memleketimden baslamak istiom nasi secicem"]}
 {"e": "tur-gezgin", "q": ["Turda yürüyen adamı hangi ekranda görüyorum?"]}
@@ -3597,8 +3611,8 @@
 {"e": "tarti-yaz#1", "q": ["Kilomu yanlış yazmışım, 87 yerine 78 olmuş, nasıl düzeltirim?"]}
 {"e": "tarti-yaz", "q": ["82 kilo ciktm nereye yazcam bunu"]}
 {"e": "tarti-yaz", "q": ["kilo ekleme"]}
-{"e": "hesap-yok", "q": ["Üye ol ya da giriş yap düğmesini bulamadım, nasıl kaydolacağım?"]}
-{"e": "hesap-yok#1", "q": ["Uygulama için ayda bir ücret ödeyecek miyim?"]}
+{"e": "giris-yap", "q": ["Üye ol ya da giriş yap düğmesini bulamadım, nasıl kaydolacağım?"]}
+{"e": "uyelik#2", "q": ["Uygulama için ayda bir ücret ödeyecek miyim?"]}
 {"e": "tur-baslangic#0", "q": ["Gezide başka şehre atlarsam topladığım damgalar siliniyor mu?"]}
 {"e": "tur-gezgin", "q": ["haritadaki tabela ne ya"]}
 {"e": "olcum-sekmesi", "q": ["ölcüm sekmsi nerde"]}
@@ -4915,6 +4929,18 @@
 {"e": "nasil-olculur", "q": ["ölçü anlatımında geri nasıl dönerim", "rehberde sağa mı dokunucam", "ölçü rehberi kaydırılıyor mu", "anlatımda model dönüyor", "bul sar oku ne demek", "ölçü anlatımını parmakla geçme", "yanlış düğmesi ne gösteriyor ölçüde", "ölçerken nasıl yapıldığını tekrar görmek istiyorum"]}
 {"e": "nasil-olculur#5", "q": ["kaç ölçünün anlatımı var", "omuzun anlatımı da var mı", "baldır nasıl ölçülüyor anlatım var mı", "her bölge için rehber var mı"]}
 {"e": "giyim-olculeri#3", "q": ["pantolon belini nasıl ölçücem", "iç bacak ölçüsü nasıl alınır", "pantolon belinin videosu var mı", "iç bacağı nerden ölçüyoruz", "pantolon beli rehberi"]}
-{"e": "gizlilik#4", "q": ["kayıtlarım kimde duruyor", "reklam çıkar mı bu uygulamada", "hesap yok reklam yok yazıyo doğru mu", "yazdıklarım telefonda mı kalıyo", "benden veri topluyo musunuz"]}
+{"e": "gizlilik#4", "q": ["reklam çıkar mı bu uygulamada", "hesap yok reklam yok yazıyo doğru mu"]}
 {"e": "bildirim-gelmiyor#4", "q": ["izin vermeyince bir daha hiç sormadı, şimdi açmak istiyorum", "bildirim iznine hayır demiştim, pencere tekrar çıkmıyor", "reddettim izni artık sormuyo nasıl açcam", "izin penceresi bi kere çıktı bi daha gelmedi", "yanlışlıkla izin verme dedim, tekrar nasıl soracak", "bildirim izni sorusu niye yeniden gelmiyor", "izni kapattım pişman oldum nereden açılıyor", "bana hiç izin sormadı bu uygulama", "hayır dedim diye bildirim hiç gelmiyor, geri alınır mı", "ikinci kez sormuyor izin için", "izin sorusunu geçmiştim, sonradan nasıl veririm", "İzin vermedim, sonradan fikrimi değiştirirsem ne yapmalıyım?"]}
 {"e": "iphone-hatirlatma#3", "q": ["iphoneda uygulama simgesindeki kırmızı sayı ne", "ikonun üstünde 3 yazıyor ne demek", "kiloa simgesinde sayı çıkıyor nasıl kaldırırım", "simgede sayı ne işe yarıyor", "uygulamanın üstündeki kırmızı yuvarlak rakam", "simgenin üstündeki rakamı kapatmak istiyorum", "ana ekrandaki ikonda kaç iş kaldığını gösteriyor mu", "rozet sayısı niye 4 oldu", "simgede sayı anahtarını açtım ama sayı görünmüyor", "ikondaki sayı bildirim mi, okunmamış mesaj mı", "iphone simge üstü sayı izni istiyor niye", "Kiloa ikonundaki sayı her gün değişiyor, neyi sayıyor?"]}
+{"e": "gizlilik", "q": ["kayıtlarım nerede duruyor", "kayıtlarım nerede", "verilerim nerede tutuluyor", "yazdıklarım nereye gidiyor", "bilgilerim telefonda mı sunucuda mı", "öğünlerim nereye kaydediliyor", "kayitlarim nerde saklaniyo", "verilerim internete çıkıyor mu"]}
+{"e": "gizlilik#5", "q": ["hesabım olunca fotoğraflarım da gider mi", "sohbetimiz sunucuya gidiyor mu", "oruç tuttuğum bilinir mi", "hangi bilgilerim telefondan hiç çıkmıyor"]}
+{"e": "gizlilik#6", "q": ["kilomu başkaları görebilir mi", "öbür kullanıcılar beni görür mü", "kayıtlarımı kim görüyor", "arkadaşım kilomu görür mü"]}
+{"e": "yedek-al#7", "q": ["üyeyim yine de yedek alayım mı", "hesabım varken yedeğe gerek var mı", "google ile girdim yedek almama gerek kaldı mı"]}
+{"e": "verileri-sil#3", "q": ["tüm verileri silince hesabım da silinir mi", "telefondakileri silersem hesaptakiler kalır mı", "tüm verileri sil dersem sunucudaki de gider mi"]}
+{"e": "iphone-kayit-tasima#3", "q": ["iphoneda hesabım var kopyalamam lazım mı", "safaride üyeyim ana ekrana ekleyince kayıtlar gelir mi"]}
+{"e": "ilk-kurulum#7", "q": ["ilk açılışta hesapsız başlaya bassam sonra üye olabilir miyim", "açılışta google düğmesi çıktı basmak zorunda mıyım"]}
+{"e": "ayarlar#6", "q": ["araçların en üstündeki kayıtların yalnız bu telefonda yazısı ne", "ayarların başındaki hesap satırı ne işe yarıyor"]}
+{"e": "sorun-bildir#0", "q": ["iletişim adresiniz ne", "size nasıl mail atarım", "kiloa ekibine nasıl ulaşırım", "sorun bildirimi kime gidiyor"]}
+{"e": "telefon-degistirme", "q": ["telefon değiştirince hesabımla kayıtlarım gelir mi", "yeni telefon aldım kayıtlarım nasıl gelecek", "hesapsızım telefon değiştireceğim ne yapayım"]}
+{"e": "hesabimi-sil", "q": ["Hesabımı kapatmak istiyorum, nasıl yaparım?", "üyeliğimi silin bi hesap silme yeri yok", "Hesabımı kapatmak istiyorum ama kapatma düğmesi yok", "hesabımı nasıl kapatırım", "üyeliğimi silmek istiyorum", "hesabımı nerden siliyorum", "hesap silme seçeneği gözükmüyo", "kiloada hesabım var mı ki sileyim", "üyeliğimi iptal etmek istiyorum", "hesap kapatma nasıl oluyo burda"]}
+{"e": "gizlilik", "q": ["kayıtlarım kimde duruyor", "yazdıklarım telefonda mı kalıyo", "benden veri topluyo musunuz"]}

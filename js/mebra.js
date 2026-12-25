@@ -989,7 +989,7 @@ const CEVAP = {
     const t = tercihOku();
     const sat = [...t.sev.map((k) => ['Seviyorsun', tarifBilgi(k)?.ad]), ...t.sevme.map((k) => ['Önermem', tarifBilgi(k)?.ad])].filter((x) => x[1]).slice(0, 12);
     if (!sat.length) return C('Henüz bir tercih not etmedim. Bir öneriye “bunu sevmem” ya da “bunu beğendim” dersen hatırlarım.', { ciplar: ['Akşama ne yesem?'] });
-    return C(`${t.sev.length} sevdiğin, ${t.sevme.length} önermeyeceğim yemek var. Yalnız bu telefonda duruyor.`, { w: { tip: 'ozet', baslik: 'Tercihlerin', satirlar: sat }, ciplar: ['Tercihlerimi unut', 'Akşama ne yesem?'] });
+    return C(`${t.sev.length} sevdiğin, ${t.sevme.length} önermeyeceğim yemek var. Önerirken bunlara bakıyorum.`, { w: { tip: 'ozet', baslik: 'Tercihlerin', satirlar: sat }, ciplar: ['Tercihlerimi unut', 'Akşama ne yesem?'] });
   },
   tercihUnut() {
     tercihUnut();
@@ -1558,7 +1558,7 @@ const CEVAP = {
   // ---------- Uygulama rehberi ----------
   rehberFoto() { return C('Ölçüm sekmesindeki Fotoğraf kartında "Çek" düğmesine dokun; önden ve yandan çekersin. Fotoğraflar yalnız bu telefonda kalır. İki tarih seçip "Karşılaştır" ile farkı görürsün; ayda bir çekmek yeterli.', { eylemler: [E.foto, E.olcum], adimlar: ['Fotoğraf rehberini açtım'] }); },
   rehberHatirlatma() { return C(`Hatırlatmalar Araçlar ve ayarlar’da: öğün, su, tartı ve ölçü için saat seçebilirsin. ${hatirlatmaNotu()}`, { eylemler: [E.hatirlatma], adimlar: ['Hatırlatma rehberini açtım'] }); },
-  rehberYedek() { return C('Verilerin yalnız bu telefonda. Yedek almak için Ayarlar\'da "Yedek al"a dokun; bir dosya oluşur. Yeni telefonda aynı yerden "Yedekten geri yükle" ile her şey geri gelir. Arada bir yedek almak iyi olur.', { eylemler: [E.yedek, E.daha], adimlar: ['Yedek rehberini açtım'] }); },
+  rehberYedek() { return C('Yedek almak için Ayarlar\'da "Yedek al"a dokun; bir dosya oluşur. Yeni telefonda aynı yerden "Yedekten geri yükle" ile kayıtların geri gelir. Hesabında saklamayı açtıysan dosyaya gerek kalmadan Google ile girince de gelirler; fotoğrafların için yedek yine gerekir.', { eylemler: [E.yedek, E.daha], adimlar: ['Yedek rehberini açtım'] }); },
   rehberTarti(s) {
     if (kayitModu(s.profil)) return C('Tartını ortadaki + düğmesinden "Tartı" ile yazabilirsin. Hamilelikte tartı sıklığını doktorun önerir.', { eylemler: [E.tarti], adimlar: ['Tartı rehberini açtım'] });
     return C('En doğru sonuç: sabah, tuvaletten sonra, aç karnına ve aynı tartıyla. Haftada en az 3 kez tartıl; her gün de olur, ama tek tek sayılara değil trende bak. Yazmak için ortadaki + düğmesinden "Tartı"ya dokun.', { eylemler: [E.tarti], adimlar: ['Tartı rehberini açtım'] });
@@ -1722,7 +1722,7 @@ const CEVAP = {
     return C(X.sec('gercekMisin', l), { adimlar: ['Ne olduğumu sorduğunu anladım'], ciplar: ['Yapay zekâ mısın?', 'Verilerim nerede?'] });
   },
   hava(s, a, X) {
-    const l = ['İnternete bakmıyorum, her şey telefonunda kalıyor; bu yüzden havayı bilemem. Ama yürüyüş havası her zaman güzeldir: 10 dakikalık bir tur bile sayılır.', 'Havayı bilemiyorum, çünkü internete çıkmıyorum. Pencereden bir bak; güzelse kısa bir yürüyüş, değilse evde biraz esneme.', 'Hava durumu için internete bakmam gerekirdi; ben bakmıyorum. Ama sıcakta suyu, soğukta sıcak bir çorbayı unutma.', 'Ben bulutları göremiyorum, yalnız senin sayılarını. Hava nasıl olursa olsun bir bardak su her zaman iyi fikir.'];
+    const l = ['İnternete bakmıyorum, cevaplarımı telefonunun içinde hazırlıyorum; bu yüzden havayı bilemem. Ama yürüyüş havası her zaman güzeldir: 10 dakikalık bir tur bile sayılır.', 'Havayı bilemiyorum, çünkü internete çıkmıyorum. Pencereden bir bak; güzelse kısa bir yürüyüş, değilse evde biraz esneme.', 'Hava durumu için internete bakmam gerekirdi; ben bakmıyorum. Ama sıcakta suyu, soğukta sıcak bir çorbayı unutma.', 'Ben bulutları göremiyorum, yalnız senin sayılarını. Hava nasıl olursa olsun bir bardak su her zaman iyi fikir.'];
     return C(X.sec('hava', l), { adimlar: ['İnternet gerektiren bir soru olduğunu gördüm'], tepki: 'goz', ciplar: ['Hareket nasıl eklenir?', 'Bugün ne yapayım?'] });
   },
   saat(s, a, X) {
@@ -1740,7 +1740,7 @@ const CEVAP = {
     return C(X.sec('yapayZeka', l), { adimlar: ['Nasıl çalıştığımı anlatacağım'], ciplar: ['Verilerim nerede?', 'Neler yapabilirsin?'] });
   },
   gizlilik(s, a, X) {
-    return C(X.sec('gizlilik', ['Verilerin yalnız bu telefonda saklanır; ben de burada çalışırım. Hiçbir şey internete, bir sunucuya ya da başka birine gitmez. Telefon değiştireceksen Ayarlar\'dan yedek alabilirsin.']), { adimlar: ['Verilerin nerede durduğunu kontrol ettim'], eylemler: [E.yedek], ciplar: ['Yedek nasıl alınır?'] });
+    return C(X.sec('gizlilik', ['Kayıtların bu telefonda durur. Hesap açıp onay verdiysen bir kopyası Avrupa\'daki sunucuda, hesabında saklanır. Fotoğrafların, bu sohbet, oruç ve Ramazan kayıtların hiçbir zaman gitmez.']), { adimlar: ['Verilerin nerede durduğunu kontrol ettim'], eylemler: [{ tip: 'yonetAc', is: 'uyelik', ad: 'Hesabım' }, E.yedek], ciplar: ['Hesap açmak şart mı?', 'Kayıtlarımı kim görür?', 'Yedek nasıl alınır?'] });
   },
   yardim(s, a, X) {
     return C(X.sec('yardim', ['Bugün ne yapacağını, kalan kalorini, suyunu ve öğünlerini söylerim; kalorine uyan tarif bulurum; kilonun gidişini ve hedef tarihini anlatırım; kalori açığı, TDEE gibi kavramları sade dille açıklarım; markalardaki bedenini bulurum; uygulamada bir şeyi nerede yapacağını gösteririm. Sohbet de ederiz.']), { adimlar: ['Yapabildiklerimi sıraladım'], ciplar: ['Bugün ne yapayım?', 'Ne pişireyim?', 'Kilom nasıl gidiyor?', 'Zara\'da bedenim ne?'] });
@@ -2126,7 +2126,7 @@ function kisiselOneriler(s, d) {
 
 // ---------- 7. Dış arayüz ----------
 export function selamMetni(simdi = new Date(), ilk = false) { return B.selamMetni(simdi, ilk); }
-export const karsilamaAlt = (ad = ASISTAN_ADI) => `Ben ${ad}. Günün, yemeğin, tartın ve bedenin için buradayım; hiçbir bilgi telefonundan çıkmaz.`;
+export const karsilamaAlt = (ad = ASISTAN_ADI) => `Ben ${ad}. Günün, yemeğin, tartın ve bedenin için buradayım; konuştuklarımız telefonundan çıkmaz.`;
 export function karsilamaVerisi(s, { simdi = new Date(), ilk = false, ad = ASISTAN_ADI } = {}) {
   const d = gunDurumu(s, anahtar(simdi), simdi);
   const st = seri(s, d.a);
