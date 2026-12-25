@@ -8,7 +8,7 @@
 // Alıcı: uygulamayı yapanın kendi verdiği adres (24 Aralık); yalnız bu dosyada durur.
 import { SURUM, platform, hataKayitlari, hataKirp } from './surum.js';
 
-export const SORUN_ADRESI = 'metehan.akhan.07@gmail.com';
+export const SORUN_ADRESI = 'Kiloaresmi@gmail.com';
 export const SORUN_HATA_SAYISI = 20;
 export const MAILTO_SINIR = 1800;
 export const BILGI_NOTU = 'kişisel veri içermemesi için kısaltıldı; göndermeden önce göz at';
