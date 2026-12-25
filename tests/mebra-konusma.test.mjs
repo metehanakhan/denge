@@ -11,6 +11,7 @@ globalThis.document = { querySelector: () => null, querySelectorAll: () => [], a
 const { store } = await import('../js/store.js'); const D = await import('../js/demo.js'); const M = await import('../js/mebra.js'); const Z = await import('../js/mebraZeka.js'); const G = await import('../js/mebraDiyalog.js'); const U = await import('../js/mebraUygulama.js'); const H = await import('../js/mebraHediye.js');
 const yol = (x) => new URL(`../${x}`, import.meta.url);
 Z.modelKur(oku(yol(Z.MODEL_YOL))); G.bilgiKur(oku(yol(Z.BILGI_YOL), 'utf8')); await U.uygulamaYukle();
+await (await import('../js/mebraGundelik.js')).gundelikYukle(); // uygulamadaki gibi: gündelik sohbet de yüklü
 function konus(l, duzen = () => {}) { store.sifirla(); store.guncelle((s) => { Object.assign(s, D.demoVeri()); duzen(s); }); let b = {}; return l.map((q) => { const r = M.cevapla(q, store.get(), b); b = r.baglam || b; return r; }); }
 const bos = (s) => { s.gunler = {}; s.saglikVeri = {}; s.tarti = s.tarti.slice(0, 1); };
 

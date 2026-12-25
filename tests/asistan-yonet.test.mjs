@@ -18,6 +18,7 @@ const Z = await import('../js/mebraZeka.js'); const G = await import('../js/mebr
 const Y = await import('../js/mebraYonet.js'); const E = await import('../js/mebraEylem.js'); const S = await import('../js/store.js'); const { store } = S;
 const oku = (y) => readFileSync(new URL('../' + y, import.meta.url));
 Z.modelKur(oku(Z.MODEL_YOL)); G.bilgiKur(oku(Z.BILGI_YOL).toString());
+await (await import('../js/mebraGundelik.js')).gundelikYukle(); // uygulamadaki gibi: gündelik sohbet de yüklü
 const { demoVeri } = await import('../js/demo.js'); const { zenginKur, ONKOSUL } = await import('../tools/asistan-egitim/zengin.mjs');
 store.sifirla(); store.guncelle((s) => { Object.assign(s, demoVeri()); });
 zenginKur({ store, S, P: await import('../js/plan.js'), E, T: await import('../js/tarif.js'), B: await import('../js/beden-tablolari.js'), G: await import('../js/giysiOlcu.js') });

@@ -16,8 +16,12 @@ after(async () => { await t?.kapat(); });
 const T = "const T = await import('/js/mebraTop.js'); const W = (ms) => new Promise((r) => setTimeout(r, ms));";
 
 test('%130 yazıda açılış turunun hiçbir durağı yazıya değmez', { skip: atla, timeout: 60000 }, async () => {
+  // Büyük yazı telefonda baştan vardır: sayfa yüklenirken konur (sonradan konursa top yerini küçük yazıya göre seçmiş olur)
+  const { identifier } = await t.cdp('Page.addScriptToEvaluateOnNewDocument', { source: "new MutationObserver((_, g) => { if (document.documentElement) { document.documentElement.style.fontSize = '130%'; g.disconnect(); } }).observe(document, { childList: true }); if (document.documentElement) document.documentElement.style.fontSize = '130%';" });
   await git('/?m=2#/bugun');
-  const r = await js(`${T} document.documentElement.style.fontSize = '130%'; const l = []; let on = null;
+  await t.cdp('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+  assert.equal(await js('return document.documentElement.style.fontSize'), '130%');
+  const r = await js(`${T} const l = []; let on = null;
     for (let i = 0; i < 160 && T.T.durum !== 'kose'; i++) { await W(80); const e = document.querySelector('.mb-top .mb-kure'); if (!e || T.T.durum !== 'tur') continue;
       const b = e.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, dur = on && Math.hypot(x - on[0], y - on[1]) < 2 && b.width > 30; on = [x, y]; if (!dur) continue;
       const q = [...document.querySelectorAll('.kalori-gosterge *')].find((z) => !z.children.length && /^\\d/.test(z.textContent.trim()) && parseFloat(getComputedStyle(z).fontSize) > 30)?.getBoundingClientRect(); if (!q) return 'sayı bulunamadı';
@@ -28,7 +32,8 @@ test('%130 yazıda açılış turunun hiçbir durağı yazıya değmez', { skip:
 
 test('sohbet: büyük top kaydırınca ve klavye açılınca başlığa geçer, yer açılınca döner', { skip: atla, timeout: 60000 }, async () => {
   await js(`${T} await T.sohbetiAc(); for (let i = 0; i < 40 && T.T.mesgul; i++) await W(100); await W(300);`);
-  const olc = (on = '') => js(`${T} ${on} await W(900); const b = document.querySelector('.mb-top .mb-kure').getBoundingClientRect(), a = document.querySelector('.mb-akis').getBoundingClientRect(), y = document.querySelector('.mb-bas-yer').getBoundingClientRect();
+  // Topun durduğu yer (.mb-top) ölçülür: içindeki küre gündüz kendiliğinden zıplar ve esner, ölçüm anına denk gelirse yer yanlış çıkardı
+  const olc = (on = '') => js(`${T} ${on} await W(900); const b = document.querySelector('.mb-top').getBoundingClientRect(), a = document.querySelector('.mb-akis').getBoundingClientRect(), y = document.querySelector('.mb-bas-yer').getBoundingClientRect();
     return { boy: Math.round(b.width), icinde: b.top >= a.top - 3 && b.bottom <= a.bottom, dx: Math.round(b.x + b.width / 2 - y.x - y.width / 2), dy: Math.round(b.y + b.height / 2 - y.y - y.height / 2) };`);
   let o = await olc(); assert.ok(o.boy > 80 && o.icinde, 'karşılamada büyük: ' + JSON.stringify(o));
   o = await olc("document.querySelector('.mb-akis').scrollTop = 120;"); assert.ok((Math.abs(o.dx) < 6 && Math.abs(o.dy) < 16) && o.boy < 45, 'kaydırınca: ' + JSON.stringify(o));

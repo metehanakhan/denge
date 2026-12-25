@@ -232,7 +232,8 @@ async function* coz(b, x, adaylar, ilerle) {
     };
   } else if (x.bayrak & 1) {
     const beklenen = (x.bayrak & 8 ? x.zaman >>> 8 : x.crc >>> 24) & 255;
-    for (const p of adaylar) { const c = zipCrypto(p); if (c(b.slice(0, 12))[11] === beklenen) { sifre = c; break; } }
+    // Tek baytlık denetimden 256'da bir yanlış parola da geçer. Sondaki boşluklu ve boşluksuz hâl birlikte geçerse boşluksuz (son aday) alınır.
+    for (const p of adaylar) { const c = zipCrypto(p); if (c(b.slice(0, 12))[11] === beklenen) sifre = c; }
     if (!sifre) throw new ParolaHatasi();
     bas = 12;
   }

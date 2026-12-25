@@ -53,7 +53,7 @@ function listeKutusu(dn, m) {
 const KORU = /(doktor|hekim|eczac|112|alerji|gebe|hamile|emzir|böbrek|diyabet|insülin|ilaç|araç kullan|baş dönme|bayıl)/i;
 // Kutu varken ekranda cevabın ilk cümlesi, uyarıları ve sorusu kalır; gerisi kutunun "Ayrıntısı" satırında durur
 function bol(k, m) {
-  const c = m.split(/(?<=[.!?…]”?)\s+(?=[“"A-ZÇĞİÖŞÜ0-9])/); if (c.length < 3 || m.length < 170) return k; const kal = c.map((x, i) => i === 0 || (i === 1 && c[0].length < 45) || KORU.test(x) || (i === c.length - 1 && /\?$/.test(x))); if (kal.every(Boolean)) return k;
+  const c = m.replace(/([.!?…]”?)\s+(?=[“"A-ZÇĞİÖŞÜ0-9])/g, '$1\u0000').split('\u0000'); if (c.length < 3 || m.length < 170) return k; const kal = c.map((x, i) => i === 0 || (i === 1 && c[0].length < 45) || KORU.test(x) || (i === c.length - 1 && /\?$/.test(x))); if (kal.every(Boolean)) return k;
   return { ...k, yazi: c.filter((_, i) => kal[i]).join(' '), ayrinti: c.filter((_, i) => !kal[i]).join(' ') };
 }
 /** Danışma cevabı: önce ye / azalt / geç, sonra yiyecekler, sonra kendi kaydının grafiği. Konu ve alt soru modelden gelir, söyleyişten değil. */

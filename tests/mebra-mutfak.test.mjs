@@ -18,6 +18,7 @@ const Y = await import('../js/yemekTarifleri.js');
 const MF = await import('../js/mebraMutfak.js'); const KS = await import('../js/mebraKutuSec.js');
 const kok = new URL('../', import.meta.url);
 Z.modelKur(readFileSync(new URL(Z.MODEL_YOL, kok))); G.bilgiKur(readFileSync(new URL(Z.BILGI_YOL, kok), 'utf8'));
+await (await import('../js/mebraGundelik.js')).gundelikYukle(); // uygulamadaki gibi: gündelik sohbet de yüklü
 
 const SAAT = new Date(); SAAT.setHours(18, 30, 0, 0);
 const kur = (f) => { store.sifirla(); store.guncelle((s) => { Object.assign(s, D.demoVeri()); f?.(s); }); };
@@ -72,7 +73,7 @@ test('yeni sürüm notu eklenince yenilik sorusuna o anlatılır', () => {
   const eski = SURUM_NOTLARI[SURUM]; const c = son('Yenilikler neler');
   assert.match(duz(c), new RegExp(SURUM.replace(/\./g, '\\.')));
   const l = MF.surumMaddeleri(); assert.equal(l.surum, SURUM); assert.ok(l.maddeler.length);
-  SURUM_NOTLARI[SURUM] = [{ ...eski[0], baslik: 'Uçan halı eklendi', metin: 'Artık halı uçuyor.', ad: 'Uçan halı eklendi' }, ...eski.slice(1)];
+  SURUM_NOTLARI[SURUM] = [{ ...eski[0], bekliyor: undefined, baslik: 'Uçan halı eklendi', metin: 'Artık halı uçuyor.', ad: 'Uçan halı eklendi' }, ...eski.slice(1)];
   try { assert.match(duz(son('Yenilikler neler')), /[Uu]çan halı/); } finally { SURUM_NOTLARI[SURUM] = eski; }
 });
 

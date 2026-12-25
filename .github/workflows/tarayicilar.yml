@@ -2,7 +2,7 @@
 name: Tarayıcılar (yayın yok)
 on:
   push:
-    branches: ['claude/izinler-web']
+    branches: ['claude/izinler-web', 'claude/1.20.*-aday']
     paths: ['tools/tarayicilar/**', '.github/workflows/tarayicilar.yml', 'js/**', 'css/**', 'sw.js', 'index.html']
   workflow_dispatch:
 permissions:

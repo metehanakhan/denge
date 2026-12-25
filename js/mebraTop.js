@@ -844,8 +844,10 @@ export function mebraTopuKur(gorunur, { rota = '' } = {}) {
   T.gorunur = !!gorunur;
   top.classList.toggle('gizli', !gorunur && !T.sohbet);
   if (gorunur && !once && T.durum === 'gizli') {
-    if (!T.turBitti && rota === 'bugun' && !azalt()) requestAnimationFrame(() => requestAnimationFrame(acilisTuru));
-    else { const k = kose(); yerlestir(k.x, k.y, 1); T.durum = 'kose'; T.turBitti = true; suzul(); setTimeout(kutlamaHareketi, 1100); }
+    // Tur ilk karelerden sonra başlar; o ana dek top yersizdi ve sol üstte tarihin üstünde tam boy duruyordu (Safari'de açıkça görünüyor)
+    const k = kose();
+    if (!T.turBitti && rota === 'bugun' && !azalt()) { yerlestir(k.x, k.y, 0); requestAnimationFrame(() => requestAnimationFrame(acilisTuru)); }
+    else { yerlestir(k.x, k.y, 1); T.durum = 'kose'; T.turBitti = true; suzul(); setTimeout(kutlamaHareketi, 1100); }
   }
   ruhGuncelle();
   dugmeGuncelle();

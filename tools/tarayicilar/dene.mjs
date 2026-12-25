@@ -47,8 +47,9 @@ async function kos(a) {
   const p = await ctx.newPage(); let yer = '';
   const not = (m) => { const s = `${motor} ${a.ad} ${yer}: ${m}`; if (!kusur.includes(s)) kusur.push(s); };
   p.on('pageerror', (e) => not(`HATA ${String(e.stack || e).split('\n').slice(0, 2).join(' ').slice(0, 260)}`));
-  p.on('console', (m) => { const y = /Failed to load ‘([^’]+)’\. A ServiceWorker/.exec(m.text()); if (y) { yarim.add(y[1]); return; } if (m.type() === 'error' && !/Failed to load resource|openfoodfacts|net::|NetworkError|CORS|interactive-widget/i.test(m.text())) not(`konsol ${m.text().slice(0, 220)}`); });
+  p.on('console', (m) => { const y = /Failed to load ‘([^’]+)’\. A ServiceWorker/.exec(m.text()); if (y) { yarim.add(y[1]); return; } if (m.type() === 'error' && !/Failed to load resource|openfoodfacts|net::|NetworkError|CORS|interactive-widget|Context is stopped/i.test(m.text())) not(`konsol ${m.text().slice(0, 220)}`); });
   // Firefox ekran değişirken yarım kalan isteği hata diye yazar: kusur saymadan önce dosya gerçekten geliyor mu bakılır
+  // WebKit, sayfadan ayrılırken yarım kalan önbellek işini "Context is stopped" diye yazar: kusur değil
   const yarim = new Set();
   p.on('dialog', (d) => d.accept().catch(() => {}));
   const js = (k) => p.evaluate(`(async () => { ${k} })()`);
@@ -64,6 +65,7 @@ async function kos(a) {
         if ((r.right > innerWidth + 2 || r.left < -2) && !kayan(x)) o.push(`dışarıda: ${x.className || x.tagName} "${x.textContent.trim().slice(0, 24)}"`);
         else if (x.matches('.dugme') && x.scrollWidth > x.clientWidth + 2) o.push(`kesik: "${x.textContent.trim().slice(0, 24)}"`);
       }
+      const top = document.querySelector('.mb-top:not(.gizli)')?.getBoundingClientRect(); if (top && top.width > 20 && top.left < 4 && top.top < 4) o.push('Mebran topu sol üst köşede, yersiz');
       return o.slice(0, 5);
     });
     l.forEach(not);

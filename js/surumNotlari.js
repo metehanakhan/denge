@@ -66,11 +66,11 @@ export const SURUM_NOTLARI = {
     { kure: true, baslik: 'Mebran uygulamayı biliyor', metin: 'Sor, yerini göstersin.' },
   ],
   '1.20.5': [
-    { simge: 'olcu', baslik: 'Yeni ölçü rehberi', metin: 'Modelde izle, kaydırarak geç.' },
-    { simge: 'grafik', baslik: 'Ölçülerin modelde', metin: 'Dönen modelde değişimini gör.' },
+    { simge: 'hesap', baslik: 'Google ile hesap', metin: 'Kayıtların, istersen hesabında.', bekliyor: 'üyelik (claude/uyelik)' },
+    { simge: 'olcu', baslik: 'Ölçülerin modelde', metin: 'Rehberi izle, değişimini gör.' },
     { simge: 'hiz', baslik: 'Hızını seç', metin: 'Kalorini ve varış ayını gör.' },
     { simge: 'konum', baslik: 'Dağlar ve göller', metin: 'Türkiye haritasında yerli yerinde.' },
-    { kure: true, baslik: 'Mebran’la sohbet', metin: 'Günlük konuşmayı da öğrendi.', bekliyor: 'Mebran’ın son hâli' },
+    { kure: true, baslik: 'Mebran’la sohbet', metin: 'Günlük konuşmayı da öğrendi.' },
   ],
 };
 // Ekrana çizilecek maddeler: bekleyen iş yazılmaz, ilk NOT_EN_COK

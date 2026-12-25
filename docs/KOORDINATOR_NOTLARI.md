@@ -3070,6 +3070,14 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Kelime bütçesi: keşfet alanları ayrı ölçülür (en çok 12); Bugün'ün geri kalanının sınırı 118, değişmedi.
 - Yeni araçlar: `tools/ust-uste.mjs` (yazı üst üste biniyor mu, çubuğun altında boşluk var mı), `tools/acilis1203-cekim.mjs`. Test: `tests/alt-bar-acilis-tarayici.test.mjs`. Görüntüler: `docs/tasarim/onay/1203-acilis/`. **Denenmedi:** gerçek telefon.
 
+## Mebran: kaçırdığı sorular ve gündelik sohbet (24 Aralık, dal `claude/mebran-kacaklar`, taban v1.20.4) (ONAY BEKLİYOR; yayın yok)
+- Görmediği 1.120 uygulama sorusunda 917'den 981'e. Hatırlatma, hamilelik ve gizlilik açıkları kapatıldı.
+- Gündelik sohbet eklendi: 240 konu, kör puanlamada 100 konuşmanın 96'sında yeni hâli seçildi. Ayrıntı: `docs/tasarim/ASISTAN_EGITIM.md` §7.
+- **iPhone düzeltmesi:** Mebran dosyalarındaki geriye bakan düzenli ifadeler iOS 16.4'ten eski iPhone'larda dosyanın yüklenmesini engelliyordu; hepsi kaldırıldı, sınaması `tests/ios-geriye-bakan.test.mjs`.
+- `claude/olcum-ekrani` b58761cf ve `claude/turkiye-daglar` 7051f0c0 bu dala alındı ve Mebran'a öğretildi.
+- `sw.js` listesine üç yeni dosya eklendi; sürüm adı değişmedi, yayında artırılmalı.
+- **Denenmedi:** tarayıcı sınamaları, gerçek telefon.
+
 ## Mebran: uygulamayı ezbere bilen, konuyu tutan sohbet (24 Aralık, dal `claude/mebran-uygulama-bilgisi`) (ONAY BEKLİYOR; sonraki sürüm)
 
 - **Uygulama bilgisi** `js/mebraUygulama.js`: 277 konu, 981 ayrıntı. Kaynak `tools/asistan-egitim/veri/uygulama/*.jsonl` (konu, yol, ne, nasıl, neden görünmez, ayrıntılar), söyleyişler `veri/uygulama-soz/`. Değişince iki komut: `node tools/asistan-egitim/uygulama-uret.mjs`, sonra `tools/asistan-egitim` içinde `python3 egit-uygulama.py ../../js/zeka/uygulama.bin --tam`. Ana model (`model.bin`) değişmedi; ikinci küçük model 403 KB.

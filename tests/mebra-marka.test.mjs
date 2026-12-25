@@ -12,6 +12,7 @@ const { store } = await import('../js/store.js'); const D = await import('../js/
 const { markaKapsami, bedenHesapla } = await import('../js/bedenHesap.js'); const { markaTani } = await import('../js/mebraMarka.js'); const { sadelestir } = await import('../js/bedenSohbet.js');
 const yol = (x) => new URL(`../${x}`, import.meta.url);
 Z.modelKur(oku(yol(Z.MODEL_YOL))); G.bilgiKur(oku(yol(Z.BILGI_YOL), 'utf8')); await U.uygulamaYukle();
+await (await import('../js/mebraGundelik.js')).gundelikYukle(); // uygulamadaki gibi: gündelik sohbet de yüklü
 function sor(q, cins = 'e') { store.sifirla(); store.guncelle((s) => { Object.assign(s, D.demoVeri()); s.profil.cinsiyet = cins; }); return M.cevapla(q, store.get(), {}); }
 const KISI = { k: { ad: 'kız arkadaşıma', boy: 165, kilo: 58 }, e: { ad: 'erkek kankama', boy: 180, kilo: 85 } }; const URUN = { ust: 'tişört', gomlek: 'gömlek', dis: 'mont', pantolon: 'pantolon', jean: 'jean', elbise: 'elbise' };
 

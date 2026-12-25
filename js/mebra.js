@@ -10,7 +10,7 @@
 // hamilelikte doktora yönlendirir, teşhis koymaz; kendine zarar sinyalinde espri yapmaz, yardım almayı önerir.
 import { kutuTak } from './mebraKutuSec.js';
 import { store, anahtar, gunOku, gunEkle, gunFarki, OGUNLER } from './store.js';
-import { plan, gunHedefi, gunToplam, suHedefi, seriDurumu, kiloOzeti, tahmin, haftalikHiz, kayitModu, ogrenmeHaftasi, kayitGunu, kiloVermeEngeli } from './calc.js';
+import { plan, gunHedefi, gunToplam, suHedefi, seriDurumu, kiloOzeti, tahmin, haftalikHiz, kayitModu, ogrenmeHaftasi, kayitGunu, kiloVermeEngeli, hizSecenekleri } from './calc.js';
 import { tarifler, hafifSatiri } from './tarifler.js';
 import { FOODS, paketliYukle, paketliDinle } from './foods.js';
 import { HAFIF_BAG, yemekGorseli } from './yemekTarifleri.js';
@@ -1486,7 +1486,10 @@ const CEVAP = {
     const hizli = /(hizli|daha az|az yesem|ac kal|atla|yemesem|yemeyecegim|dusur|sok|800|900|1000|ayda \d+ kilo|haftada \d+ kilo)/.test(a.v.n);
     // Diyetisyen denetimi P1-4: hız sorusunda kişinin kilosuna göre güvenli hız (haftada kilonun %0,5–1'i)
     const hizSorusu = /(ayda|haftada) \d+ kilo/.test(a.v.n) && p.kilo && !kiloVermeEngeli(p);
-    const guvenli = hizSorusu ? `Güvenli hız haftada kilonun %0,5–1'i: senin için haftada ${kg(p.kilo * 0.005)}–${kg(p.kilo * 0.01)}, ayda yaklaşık ${kg(p.kilo * 0.02)}–${kg(p.kilo * 0.04)}. Daha hızlısının büyük kısmı su ve kastır, çoğu geri gelir. ` : '';
+    // Kalori sınırı düşük kişide aralığın üstü Profil'de seçilebilen en yüksek hızı geçmez (js/calc.js hizSecenekleri)
+    const enHizli = hizSorusu ? Math.max(0, ...hizSecenekleri({ ...p, mod: 'kayip' }, undefined, { kayitli: true }).filter((x) => !x.kilit).map((x) => x.haftalikKg || 0)) : 0;
+    const dar = enHizli > 0.05 && enHizli < p.kilo * 0.01 - 0.05;
+    const guvenli = hizSorusu ? dar ? `Güvenli hız haftada kilonun %0,5–1'i kadardır; senin kalori sınırınla bu haftada en çok ${kg(enHizli)}, ayda yaklaşık ${kg(enHizli * 4)} eder. Daha hızlısının büyük kısmı su ve kastır, çoğu geri gelir. ` : `Güvenli hız haftada kilonun %0,5–1'i: senin için haftada ${kg(p.kilo * 0.005)}–${kg(p.kilo * 0.01)}, ayda yaklaşık ${kg(p.kilo * 0.02)}–${kg(p.kilo * 0.04)}. Daha hızlısının büyük kısmı su ve kastır, çoğu geri gelir. ` : '';
     // Önek varsa cümle ortasında küçük harf ("… ama erkeklerde"); aç kalma niyetinde önce açlığın etkisi
     const aclik = /(yemeyecegim|ac kal|yemesem|atla)/.test(a.v.n);
     const onek = hizSorusu ? '' : aclik ? 'Aç kalmak ya da öğün atlamak ertesi gün daha çok yedirir. Ayrıca ' : hizli ? 'Daha az yemek ilk günlerde hızlı görünür ama ' : '';
@@ -2187,7 +2190,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
   const ara = baglam.sonGun ? gunFarki(baglam.sonGun, bugun) : 0;
   let sonuc;
   let bYeni = baglam.b || {};
-  if (hazir) sonuc = hazir;
+  if (hazir) { sonuc = hazir; if (hazir.ruhNiyet) { const X = { ...secici(baglam, saat), saat, simdi, b: baglam, ad: ilkAd(s), sira: baglam.sayac || 0, gun: (fark = 0) => gunDurumu(s, gunEkle(bugun, fark), simdi) }; sonuc = { ...A.ruhEkle(hazir, { niyet: hazir.ruhNiyet, v: a.v }, X), ruhNiyet: null }; } }
   else if (a.motor === 'beden') {
     const c = B.cevapla(markaDuzelt(a.yonMetin || metin), s, bYeni, { simdi }); // 120/mebran gece: yönlendirilen soru ("Kilo verince beden ne zaman düşer?")
     bYeni = c.baglam;
@@ -2203,7 +2206,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
   let m = hazir && (hazir.niyet !== 'bilgi' || hazir.acil) ? sonuc.metin : K.kisalt(sonuc.metin, sonuc.niyet, s); // 118/anlama: s.mebra.uzunluk 'kisa' ise ilk cümle (kartlar aynı)
   // Mizah (js/mebraEspri.js): bugünün adımı ve suyu kişinin hedefine göre; danışma cevabının sonunda en çok üç cevapta bir
   const nE = DY.zekaHazir() ? DY.sadeN(metin) : ''; const es = nE && !ic ? ESP.gunSozu(sonuc, nE, s, baglam, { bugun, saat }) || ESP.espriEkle(sonuc.w?.gorsel ? { ...sonuc, w: null } : sonuc, m, nE, s, baglam) : null; if (es) { m = `${m} ${es.metin}`; sonuc = { ...sonuc, metin: m, im: es.im, ...(sonuc.w?.yazi ? { w: { ...sonuc.w, yazi: `${sonuc.w.yazi} ${es.metin}` } } : {}) }; }
-  const us = nE && !ic && ['selam', 'nasilsin'].includes(sonuc.niyet) ? uykuSelam(s, baglam, nE, bugun, saat) : null; if (us) { m = `${m} ${us.metin}`; sonuc = { ...sonuc, metin: m, uykuSoz: bugun, ...(us.im ? { im: us.im } : {}) }; }
+  const us = nE && !ic && (['selam', 'nasilsin'].includes(sonuc.niyet) || (sonuc.niyet === 'gundelik' && /^(gunaydin|merhaba|selam|slm|naber|nasilsin)/.test(nE))) ? uykuSelam(s, baglam, nE, bugun, saat) : null; if (us) { m = `${m} ${us.metin}`; sonuc = { ...sonuc, metin: m, uykuSoz: bugun, ...(us.im ? { im: us.im } : {}) }; }
   if (m !== sonuc.metin) sonuc.teklif = null; // teklif sorusu kesildiyse "evet" ona bağlanmaz
   if (ara >= 2 && !['kriz', 'yemeSinyali', 'moral', 'hakaret', 'saglik', ...SG.SAGLIK_NIYETLERI].includes(sonuc.niyet)) m = `Seni görmeyeli ${ara} gün oldu. ${m}`;
   const yeni = {
@@ -2235,6 +2238,7 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
     ...(DY.zekaHazir() ? { gkEkle: sonuc.gkEkle || null, gkSpor: sonuc.gkSpor || null, gkHasta: hastaBul(DY.sadeN(metin)) || (sonuc.niyet === 'bilgi' ? baglam.gkHasta : null) || null, sonCevap: String(m || '').slice(0, 400), krizSon: sonuc.niyet === 'kriz' ? { yakin: /^Anlattıkların ciddi/.test(m), model: !!sonuc.model, tur: 0 } : !sonuc.krizBitti && baglam.krizSon && (baglam.krizSon.tur || 0) < 2 ? { ...baglam.krizSon, tur: (baglam.krizSon.tur || 0) + 1 } : null } : {}),
     // Son hazırlanan menü/liste/program ya da danışma konusu: devam cümlesi için iki tur daha durur; eski tarif önerisi de aynı listeye girer
     dn: sonuc.dn || (sonuc.w?.tip === 'tarif' && sonuc.gosterilen?.length ? { tip: 'tarifler', kler: sonuc.gosterilen.slice(0, 6), ks: {}, ogun: sonuc.w.ogun || 'ana' } : baglam.dn && (baglam.dn.yas || 0) < 2 && !sonuc.w?.acil ? { ...baglam.dn, yas: (baglam.dn.yas || 0) + 1 } : null), dnSon: sonuc.dnSon || null,
+    gd: sonuc.gd || (baglam.gd && (baglam.gd.yas || 0) < 3 ? { ...baglam.gd, yas: (baglam.gd.yas || 0) + 1 } : null), // açık gündelik sohbet (js/mebraGundelik.js)
     kn: DY.zekaHazir() ? DY.konuIzi(sonuc, baglam, metin, s) : null, ben: sonuc.ben || null, // devam sorusunun konusu; "neymiş haftam", "bir tane daha"
     hediye: sonuc.hediye !== undefined ? sonuc.hediye : baglam.hediye && (baglam.hediye.yas || 0) < 2 ? { ...baglam.hediye, yas: (baglam.hediye.yas || 0) + 1 } : null, // başkası için beden; yalnız sohbette durur
     uyg: sonuc.uyg ? { id: sonuc.uyg, gor: sonuc.uygGor || null, yas: 0 } : baglam.uyg && baglam.uyg.yas < 1 ? { ...baglam.uyg, yas: baglam.uyg.yas + 1 } : null, // son sorulan ekran: "peki nasıl silerim"

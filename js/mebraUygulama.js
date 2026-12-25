@@ -21,12 +21,18 @@ const TUR = [
 ];
 // Güvenlik modelinin kuşkusunu bastıracak kadar açık uygulama sorusu (açık tehlike sözü olan cümleye uygulanmaz, js/mebraDiyalog.js)
 // Bir ekranın kendisi sorulduğu çok açık ("yazışmamda bir kelime aradım bulunamadı"): modelin tek başına güvenlik kuşkusu bunu acil saymaz
+// Modelin kriz ya da acil kuşkusunu yalnız uygulamanın kendi sözü geçen, açık bir ekran sorusu susturur; "her şeyi silip gitmek istiyorum" susturamaz
+const UYG_SOZ = /(^| )(uygulama|bahce|cicek|manken|sablon|plan|simge|yemek ekle|yazisma|konusmam|takvim|arama|isaretle|secenek|logo|ekran|sayfa|kart|bildirim|hatirlat|uyari|ayar|yedek|dosya|mebran|sohbet|cevab|mesaj|harita|gezgin|damga|pasaport|grafik|dugme|buton|sekme|kutu|liste|rapor|ozet|hedef|kalori|aktar|ogun|porsiyon|adim|saatim|saatten|eslestir|senkron|profil|widget|rozet|gorev|barkod|foto|hesaplandi|kaydedil|gonderil|takip et)[a-z]*( |$)/;
 // Derdini anlatıp uygulamada nasıl yapacağını soran: "bunu nereye yazayım", "grafiğini nasıl görürüm", "eklemek istiyorum, nasıl yaparım"
 const NASIL_BEN = /(^| )(nasil|nasi|nereden|nerden|nerede|nerde|nereye)( [a-z]+)? (gor(ur|ebilir|ecegim)|bak(arim|abilir|ayim)|ayarla|bul(urum|abilir|ayim)|gir(erim|ebilir|eyim)|yaz(arim|abilir|ayim|dir)|kaydeder|kaydede|isle(rim|yeyim|yebilir)|gecir(irim|eyim|ebilir)|degistir|duzelt|sil(erim|ebilir|eyim)|ac(arim|abilir|ayim)|kapat|durdur|baslat|takip ed|tutar|ogren(irim|ebilir)|bildir|yolla|paylas|ekle|doldur|sec(erim|ebilir|eyim)|aktar|bagla|konustur|haber ver|listele|kaldir|geri al|yok ed|say(arim|abilir|ayim)|baslar|baslay|don(erim|ebilir)|tasi|kur(arim|abilir|ayim)|isaretle|yukle|indir|gelsin|kestir|oku(rum|yabilir))[a-z]*( |$)|(istiyorum|istiyom|istesem|lazim|bilir miyim|yaziyim)( [a-z]+)? (nasil|nereden)( (yap|ed)[a-z]*)?$/;
 export const nasilBen = (n) => NASIL_BEN.test(n);
 // Güvenlik sözü geçmeyen bir ekran sorusunda modelin zayıf kuşkusu yetmez ("o dosyadan her şeyi geri getirmek istiyorum, nasıl yaparım")
-export const uygNet = (metin, n) => { if (!U || !MU) return false; const { uyg, l } = uygAra(metin); const p = l[0]?.p || 0; return (uyg > 0.98 && p >= 0.4) || (nasilBen(n) && uyg > 0.3 && p > 0.7); };
-export const uygAcik = (metin) => { if (!U || !MU) return false; const { uyg, l } = uygAra(metin); return uyg > 0.98 && (l[0]?.m || 0) >= 0.6 && l[0].p >= 0.8; };
+// Ekran adı geçmeyen açık soruda, tehlike çağrıştıran tek söz bile varsa karar güvenlik katmanında kalır
+const TEHLIKE = /(^| )(intihar|olme|olsem|olec|oleyim|olmus|oldur|yasam|hayat|dunya|dayanam|kaldiram|biktim|bitsin|bitir|bitmek|git(mek|sem|cem|ece|iyo|mis)|veda|elveda|helal|kendi(m|n|si)|zarar|kes(tim|iyo|mek|tik)|ilac|hap(i|lar|im)?( |$)|nefes|kan( |i|li|iyo)|gog(us|su)|bayil|uyus|felc|sanci|agri|titri|yumul|sis(ti|iyo)|zehir|yut(tu|mus)|bogul|bogaz|dus(tu|mus|up)|kaza|uyanm|duymuyo|gormuyo|korku|yalniz|kimse|iz kal|bana ait|ait hic|anlam(i|sizi) yok|yok ol|kaybol|cares|umut|nobet|ates|kus(uyo|tu)|doktor|hastane)[a-z]*/;
+export const uygSozu = (n) => UYG_SOZ.test(n);
+export const uygNet = (metin, n) => { if (!U || !MU) return false; const { uyg, l } = uygAra(metin); const p = l[0]?.p || 0; return UYG_SOZ.test(n) ? uyg > 0.8 && p >= 0.5 : !TEHLIKE.test(n) && ((uyg > 0.9 && p >= 0.6) || (nasilBen(n) && uyg > 0.3 && p > 0.7)); };
+export const uygTemiz = (n) => !TEHLIKE.test(n);
+export const uygAcik = (metin) => { if (!U || !MU) return false; const { uyg, l } = uygAra(metin); return (uyg > 0.98 && (l[0]?.m || 0) >= 0.6 && l[0].p >= 0.8) || (uyg > 0.9 && l[0]?.p >= 0.5 && (UYG_SOZ.test(sadelestirZ(metin)) || (uyg > 0.95 && l[0].p >= 0.6 && !TEHLIKE.test(sadelestirZ(metin))))); };
 export const uygKesin = (metin) => { if (!U || !MU) return false; const { uyg, l } = uygAra(metin); return (uyg > 0.93 && (l[0]?.s || 0) > 0.5) || (uyg > 0.98 && (l[0]?.m || 0) >= 0.6 && l[0].p >= 0.8); };
 export const uygTur = (n0) => { const n = n0.replace(/(^| )(saatim|saati|mezuram|metrem|tartim|health sync|telefonda saat|kayit) yok( |$)/, ' '); for (const [t, re] of TUR) if (re.test(n)) return t; return null; };
 

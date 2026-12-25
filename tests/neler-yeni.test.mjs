@@ -201,6 +201,12 @@ test('hata günlüğü: window.onerror ve reddedilen sözler dinlenir; yedeğe g
 });
 
 // ---------- Sorun bildir
+test('iletişim adresi tek: uygulamanın gittiği hiçbir dosyada eski ya da kişisel adres kalmaz (25 Aralık)', async () => {
+  const { readdirSync, readFileSync, existsSync } = await import('node:fs'); const kok = new URL('../', import.meta.url);
+  const l = ['js', 'css', 'sunucu'].filter((d) => existsSync(new URL(d, kok))).flatMap((d) => readdirSync(new URL(d + '/', kok), { recursive: true }).map((f) => `${d}/${f}`)).filter((f) => /\.(m?js|css|html|json|sql|ts|md)$/.test(f));
+  const kotu = [...l, 'index.html', 'privacypolicy.html', 'manifest.webmanifest', 'README.md'].filter((f) => /resmikiloa|metehan\.akhan/i.test(readFileSync(new URL(f, kok), 'utf8')));
+  assert.deepEqual(kotu, []); assert.equal(B.SORUN_ADRESI, 'Kiloaresmi@gmail.com');
+});
 test('sorun bildir: e-posta taslağında sürüm, platform, ekran ve son 20 hata; kişisel veri yok; alıcı boş', () => {
   store.sifirla();
   store.guncelle((s) => {
