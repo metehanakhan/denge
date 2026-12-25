@@ -6,7 +6,7 @@
 import { SUNUCU as UYELIK } from './uyelikAyar.js';
 import { store } from './store.js';
 import { webPushOlur } from './surum.js';
-const ANAHTAR = null; // bildirim imzasının açık yarısı (base64url, gizli değil): public.ayar.acik
+const ANAHTAR = 'BOmmGisbA4OMcwP2zuXgX8Slh-8rdrCSgBZ3KvdxxhiDdDyRUcQUY7FnP04bpyZmTNiqxipylij18l861IQuC5M'; // bildirim imzasının açık yarısı (base64url, gizli değil): public.ayar.acik
 export let SUNUCU = UYELIK && ANAHTAR ? { adres: UYELIK.adres, anahtar: UYELIK.anahtar, imza: ANAHTAR } : null;
 /** Testler ve deneme sunucusu için */
 export const pushSunucusu = (s) => { SUNUCU = s; son = ''; };
