@@ -189,3 +189,19 @@ test('Şefin menüleri: afişteki öğünün içeriği süzgeçlere doğru girer
   assert.ok(['susam', 'soya', 'kuruyemis'].every((a) => icOku('guc-kasesi').includes(a)) && !icOku('guc-kasesi').includes('gluten'));
   assert.ok(ic('deniz-esintisi').includes('balik') && ic('ege-sabahi').includes('kuruyemis'));
 });
+
+// Kullanıcı (26 Aralık): "resimler ile açıklamalar örtüşmeme durumu söz konusu". Kartta afişin altında duran ilk cümle o afişteki öğünü anlatır.
+test('hazır menü açıklaması: ilk cümle afişteki öğünün yemeklerini sayar, karta sığar', async () => {
+  const { AFIS } = await import('../js/menuAfis.js');
+  const { MENULER } = await import('../js/menuler.js');
+  const { kayitBul } = await import('../js/foods.js');
+  const { tarifBul } = await import('../js/tarifler.js');
+  const kok = (x) => x.toLocaleLowerCase('tr').split(/[^a-zçğıöşü]+/).filter((w) => w.length > 2 && !/^(hafif|light|yağ|tam|şeker|izgara|ızgara|fırında|yağsız|buğday)/.test(w)).map((w) => w.slice(0, 4));
+  for (const m of MENULER) {
+    assert.ok(m.aciklama.length <= 95 && /\.$/.test(m.aciklama), `${m.id}: ${m.aciklama.length}`);
+    const ilk = kok(m.aciklama.split('. ')[0]);
+    const adlar = m.ogunler[AFIS[m.id]].map(([f]) => (f.startsWith('t:') ? tarifBul(f.slice(2)) : kayitBul(f)).ad);
+    const yok = adlar.filter((ad) => !kok(ad).some((w) => ilk.includes(w)));
+    assert.ok(yok.length <= adlar.length / 3, `${m.id}: açıklamada yok: ${yok.join(', ')}`);
+  }
+});

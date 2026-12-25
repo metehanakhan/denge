@@ -73,7 +73,7 @@ export const ESKI_AD = {
   'yesil-mercimek-cig': 'Yeşil mercimek (çiğ, kuru)', 'barbunya-cig': 'Barbunya (çiğ, kuru)', 'pirinc-cig': 'Pirinç (çiğ)',
   'bulgur-cig': 'Bulgur (çiğ, pilavlık)', 'makarna-cig': 'Makarna (çiğ, kuru)', 'bugday-unu': 'Buğday unu (beyaz)',
   'dana-kiyma-cig': 'Dana kıyma (çiğ, orta yağlı)', 'dana-kusbasi-cig': 'Dana kuşbaşı (çiğ)', 'tavuk-gogsu-cig': 'Tavuk göğsü (çiğ, derisiz)',
-  'tavuk-but-cig': 'Tavuk but (çiğ, derisiz)', semizotu: 'Semizotu (çiğ)', 'patates-cig': 'Patates (çiğ)', 'pirasa-cig': 'Pırasa (çiğ)',
+  'tavuk-but-cig': 'Pişmeden tartılmış, derisi hariç', semizotu: 'Semizotu (çiğ)', 'patates-cig': 'Patates (çiğ)', 'pirasa-cig': 'Pırasa (çiğ)',
   'patlican-cig': 'Patlıcan (çiğ)', 'taze-fasulye-cig': 'Taze fasulye (çiğ)', 'asma-yapragi-salamura': 'Asma yaprağı (salamura, süzülmüş)',
   yufka: 'Yufka (taze)', 'tel-kadayif': 'Tel kadayıf (hamur, çiğ)', 'lahana-cig': 'Beyaz lahana (çiğ)', 'balkabagi-cig': 'Bal kabağı (çiğ)',
   'hamsi-cig': 'Hamsi (çiğ, ayıklanmış)', 'mezgit-cig': 'Mezgit fileto (çiğ)', 'somon-cig': 'Somon fileto (çiğ)',
@@ -264,6 +264,8 @@ export const ESKI_AD = {
   'faruk-gulluoglu-su-boregi': 'Faruk Güllüoğlu su böreği (porsiyon)', 'biftek-balkabagi': 'Balkabağı püreli biftek',
 };
 export const AD_NOT = {
+  // Resimde yanında duran ama değere girmeyen eşlikçi açıkça yazılır
+  pankek: 'Tereyağı ve şurup hariç', 'tas-kebabi': 'Pilav hariç', 'cag-kebabi': 'Lavaş hariç',
   'begendili-incik': 'Nohutlu firik pilavıyla', 'kuskonmazli-levrek': 'Kuşkonmaz, rezene ve mor karnabaharla', 'ispanak-pose-yumurta': 'Sarımsaklı yoğurt, pazı, ıspanak, hindiba, 2 poşe yumurta', 'guc-kasesi': 'Siyah pirinç, tatlı patates, avokado, brokoli, edamame, nohut',
   'firin-tavuk-baget': 'Barbekü soslu',
   'sezar-salata': 'Tavuklu, soslu',   'sigara-boregi': 'Peynirli, kızartma', 'yulafli-kahvalti-kasesi': 'Sütlü, meyveli', 'pirinc-haslanmis': 'Yağsız', 'makarna-sade': 'Yağsız, sossuz',
@@ -279,7 +281,7 @@ export const AD_NOT = {
   'antep-fistigi': 'Kavrulmuş, tuzlu', 'yer-fistigi': 'Kavrulmuş, tuzlu', leblebi: 'Tuzsuz', 'ay-cekirdegi': 'Tuzlu, içi', 'kabak-cekirdegi': 'İçi',
   'patlamis-misir': 'Yağlı, tuzlu', 'kuru-fasulye-cig': 'Pişmeden tartılmış', 'nohut-cig': 'Pişmeden tartılmış', 'kirmizi-mercimek-cig': 'Pişmeden tartılmış', 'yesil-mercimek-cig': 'Pişmeden tartılmış',
   'barbunya-cig': 'Pişmeden tartılmış', 'pirinc-cig': 'Pişmeden tartılmış', 'bulgur-cig': 'Pişmeden tartılmış', 'makarna-cig': 'Pişmeden tartılmış', 'dana-kiyma-cig': 'Pişmeden tartılmış, orta yağlı',
-  'dana-kusbasi-cig': 'Pişmeden tartılmış', 'tavuk-gogsu-cig': 'Pişmeden tartılmış, derisiz', 'tavuk-but-cig': 'Pişmeden tartılmış, derisiz', semizotu: 'Çiğ', 'patates-cig': 'Pişmeden tartılmış',
+  'dana-kusbasi-cig': 'Pişmeden tartılmış', 'tavuk-gogsu-cig': 'Pişmeden tartılmış, derisiz', 'tavuk-but-cig': 'Pişmeden tartılmış, derisi hariç', semizotu: 'Çiğ', 'patates-cig': 'Pişmeden tartılmış',
   'pirasa-cig': 'Pişmeden tartılmış', 'patlican-cig': 'Pişmeden tartılmış', 'taze-fasulye-cig': 'Pişmeden tartılmış', 'tel-kadayif': 'Çiğ hamur', 'lahana-cig': 'Çiğ', 'balkabagi-cig': 'Pişmeden tartılmış',
   'hamsi-cig': 'Pişmeden tartılmış, ayıklanmış', 'mezgit-cig': 'Pişmeden tartılmış', 'somon-cig': 'Pişmeden tartılmış', 'karides-cig': 'Pişmeden tartılmış, ayıklanmış', 'hindi-gogsu-cig': 'Pişmeden tartılmış',
   'bamya-cig': 'Pişmeden tartılmış', 'enginar-cig': 'Pişmeden tartılmış', 'makarna-tam-bugday-cig': 'Pişmeden tartılmış', 'latte-buzlu': 'Tam yağlı sütle', cappuccino: 'Tam yağlı sütle',

@@ -965,26 +965,6 @@
       "alt": "Kadehte beyaz şarap, tek ürün"
     },
     {
-      "id": "alabalik-izgara",
-      "no": 37534678,
-      "slug": "grilled-fish-with-rosemary-and-lime-garnish",
-      "foto": "Masuma Rahaman",
-      "mod": "nesne",
-      "alt": "Tabakta ızgara balık, tek ürün",
-      "temsili": true,
-      "not": "temsilî: fotoğrafta ızgara balık, türü belirsiz"
-    },
-    {
-      "id": "cipura-izgara",
-      "no": 36378586,
-      "slug": "grilled-fish-with-herbs-on-white-plate",
-      "foto": "Masuma Rahaman",
-      "mod": "nesne",
-      "alt": "Tabakta ızgara balık, tek ürün",
-      "temsili": true,
-      "not": "temsilî: fotoğrafta ızgara balık, türü belirsiz"
-    },
-    {
       "id": "lavas",
       "no": 31009742,
       "slug": "two-corn-tortillas-on-a-striped-background",
@@ -1087,21 +1067,6 @@
       "foto": "Victoria Bowers",
       "mod": "nesne",
       "alt": "Tahta kaşıkta bulgur, tek ürün"
-    },
-    {
-      "id": "kuzu-sis",
-      "no": 6419704,
-      "slug": "kebabs-on-top-of-green-vegetables-and-sliced-tomatoes",
-      "foto": "Polina Tankilevitch",
-      "mod": "daire",
-      "alt": "Tabakta ızgara şiş kebap ve domates, tam üstten",
-      "temsili": true,
-      "not": "temsilî: fotoğrafta şiş kebap, eti belirsiz",
-      "daire": [
-        0.5749,
-        0.9011,
-        0.2955
-      ]
     },
     {
       "id": "patlican-kozlenmis",

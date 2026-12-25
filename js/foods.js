@@ -77,17 +77,17 @@ const TEMEL = [
   { id: "tavuk-gogsu-haslama", ad: "Haşlanmış tavuk göğsü", kat: "Et, Tavuk & Balık", k: 150, p: 30, c: 0, f: 3.2, l: 0, s: 70, por: [["1 porsiyon", 150], ["1 adet (yarım göğüs)", 120]] },
   { id: "tavuk-but-izgara", ad: "Izgara tavuk but", kat: "Et, Tavuk & Balık", k: 190, p: 26, c: 0, f: 9.5, l: 0, s: 300, por: [["1 adet", 120], ["1 porsiyon", 180]] },
   { id: "tavuk-but-derili", ad: "Fırında tavuk but", kat: "Et, Tavuk & Balık", k: 230, p: 24, c: 0, f: 14.8, l: 0, s: 320, por: [["1 adet", 120], ["1 porsiyon", 180]] },
-  { id: "tavuk-kanat", ad: "Izgara tavuk kanat", kat: "Et, Tavuk & Balık", k: 250, p: 24, c: 0, f: 17, l: 0, s: 350, por: [["1 adet", 30], ["1 porsiyon", 150]] },
-  { id: "tavuk-sis", ad: "Tavuk şiş", kat: "Et, Tavuk & Balık", k: 169, p: 26.8, c: 1.4, f: 5.4, l: 0.2, s: 450, por: [["1 şiş", 90], ["1 porsiyon", 180]] },
+  { id: "tavuk-kanat", ad: "Izgara tavuk kanat", kat: "Et, Tavuk & Balık", k: 250, p: 24, c: 0, f: 17, l: 0, s: 350, por: [["1 adet", 30], ["1 porsiyon (5 adet)", 150]] },
+  { id: "tavuk-sis", ad: "Tavuk şiş", kat: "Et, Tavuk & Balık", k: 169, p: 26.8, c: 1.4, f: 5.4, l: 0.2, s: 450, por: [["1 şiş", 90], ["1 porsiyon (2 şiş)", 180]] },
   { id: "tavuk-pirzola", ad: "Izgara tavuk pirzola", kat: "Et, Tavuk & Balık", k: 200, p: 24, c: 1, f: 11, l: 0, s: 380, por: [["1 porsiyon", 180]] },
   { id: "hindi-gogsu", ad: "Izgara hindi göğsü", kat: "Et, Tavuk & Balık", k: 135, p: 30, c: 0, f: 1.5, l: 0, s: 60, por: [["1 porsiyon", 150]] },
   { id: "kuzu-pirzola", ad: "Izgara kuzu pirzola", kat: "Et, Tavuk & Balık", k: 290, p: 25, c: 0, f: 21, l: 0, s: 350, por: [["1 adet", 40], ["1 porsiyon", 160]] },
   { id: "kuzu-tandir", ad: "Kuzu tandır", kat: "Et, Tavuk & Balık", k: 250, p: 25, c: 0, f: 16.5, l: 0, s: 300, por: [["1 porsiyon", 200]] },
-  { id: "kuzu-sis", ad: "Kuzu şiş kebap", kat: "Et, Tavuk & Balık", k: 230, p: 26, c: 1, f: 13.5, l: 0, s: 400, por: [["1 şiş", 90], ["1 porsiyon", 180]] },
-  { id: "adana-kebap", ad: "Adana kebap", kat: "Et, Tavuk & Balık", k: 290, p: 18, c: 2, f: 23.5, l: 0.2, s: 650, por: [["1 şiş", 90], ["1 porsiyon", 180]] },
+  { id: "kuzu-sis", ad: "Kuzu şiş kebap", kat: "Et, Tavuk & Balık", k: 230, p: 26, c: 1, f: 13.5, l: 0, s: 400, por: [["1 şiş", 90], ["1 porsiyon (2 şiş)", 180]] },
+  { id: "adana-kebap", ad: "Adana kebap", kat: "Et, Tavuk & Balık", k: 290, p: 18, c: 2, f: 23.5, l: 0.2, s: 650, por: [["1 şiş", 90], ["1 porsiyon (2 şiş)", 180]] },
   // Z5a: Urfa kebap, Adana'nın acısız eşi (aynı kuzu kıyması ve kuyruk yağı; pul ve acı biber yok). adana-kebap'tan biber
   // çıkarılarak türetildi; USDA FDC 172544 "Lamb, ground, cooked, broiled" (283 kcal, P 24,8, Y 19,6) ile tutarlı.
-  { id: "urfa-kebap", ad: "Urfa kebap", kat: "Et, Tavuk & Balık", k: 287, p: 18, c: 1, f: 23.5, l: 0.1, s: 640, arama: "acısız kebap", por: [["1 şiş", 90], ["1 porsiyon", 180]] },
+  { id: "urfa-kebap", ad: "Urfa kebap", kat: "Et, Tavuk & Balık", k: 287, p: 18, c: 1, f: 23.5, l: 0.1, s: 640, arama: "acısız kebap", por: [["1 şiş", 90], ["1 porsiyon (2 şiş)", 180]] },
   // Patlıcan kebap: şişte %60 kıyma (urfa-kebap) + %40 közlenmiş patlıcan (patlican-kozlenmis, USDA FDC 169229).
   { id: "patlican-kebap", ad: "Patlıcan kebap", kat: "Et, Tavuk & Balık", k: 186, p: 11.1, c: 3.4, f: 14.2, l: 1.3, s: 390, arama: "patlıcanlı kebap şiş", por: [["1 porsiyon (2 şiş)", 300], ["1 şiş", 150]] },
   { id: "dana-kiyma", ad: "Pişmiş dana kıyma", kat: "Et, Tavuk & Balık", k: 270, p: 26, c: 0, f: 18, l: 0, s: 80, por: [["1 yemek kaşığı", 15], ["1 porsiyon", 100]] },
@@ -139,7 +139,7 @@ const TEMEL = [
   // ---------- Ev Yemekleri ----------
   { id: "zeytinyagli-taze-fasulye", ad: "Zeytinyağlı taze fasulye", kat: "Ev Yemekleri", k: 90, p: 2.1, c: 9.3, f: 5.7, l: 3.1, s: 300, por: [["1 porsiyon", 200], ["1 kepçe", 150]] },
   { id: "etli-taze-fasulye", ad: "Etli taze fasulye", kat: "Ev Yemekleri", k: 105, p: 5, c: 6.5, f: 6.5, l: 2.5, s: 330, por: [["1 porsiyon", 250], ["1 kepçe", 150]] },
-  { id: "karniyarik", ad: "Karnıyarık", kat: "Ev Yemekleri", k: 131, p: 4.7, c: 7.5, f: 9.6, l: 3.2, s: 350, por: [["1 adet", 200], ["1 porsiyon", 250]] },
+  { id: "karniyarik", ad: "Karnıyarık", kat: "Ev Yemekleri", k: 131, p: 4.7, c: 7.5, f: 9.6, l: 3.2, s: 350, por: [["1 adet", 200], ["1 porsiyon", 250], ["2 adet", 400]] },
   { id: "imam-bayildi", ad: "İmam bayıldı", kat: "Ev Yemekleri", k: 128, p: 1.7, c: 10.6, f: 9.5, l: 3.7, s: 300, por: [["1 adet", 180], ["1 porsiyon", 250]] },
   { id: "turlu", ad: "Etli türlü", kat: "Ev Yemekleri", k: 97, p: 5.2, c: 8.5, f: 5.1, l: 2.2, s: 330, por: [["1 porsiyon", 250], ["1 kepçe", 150]] },
   { id: "zeytinyagli-sarma", ad: "Zeytinyağlı yaprak sarma", kat: "Ev Yemekleri", k: 170, p: 3, c: 22, f: 8, l: 3.5, s: 450, por: [["1 adet", 20], ["1 porsiyon (8 adet)", 160]] },
@@ -905,7 +905,7 @@ export const EK2 = [
   { id: 'tavuk-sinitzel', ad: 'Tavuk şinitzel', kat: 'Et, Tavuk & Balık', k: 245, p: 17, c: 13, f: 14, l: 0.7, s: 380, sk: 0.8, por: [['1 adet', 150]], arama: 'schnitzel snitzel' },
   { id: 'cordon-bleu', ad: 'Tavuk cordon bleu', kat: 'Et, Tavuk & Balık', k: 255, p: 18, c: 11, f: 15.5, l: 0.5, s: 520, sk: 0.8, por: [['1 adet', 180]], arama: 'kordon blu' },
   // 1 baget: 90 g fırın baget (Matvaretabellen) + 15 g barbekü sosu (USDA 174523: 172 kcal, karbonhidrat 40,8, şeker 33, sodyum 1027)
-  { id: 'firin-tavuk-baget', ad: 'Soslu fırın tavuk baget', kat: 'Et, Tavuk & Balık', k: 196, p: 18.1, c: 6.3, f: 11.1, l: 0.1, s: 420, sk: 5, por: [['1 adet', 105], ['2 adet', 210]], arama: 'baget tavuk drumstick barbeku soslu bbq' },
+  { id: 'firin-tavuk-baget', ad: 'Soslu fırın tavuk baget', kat: 'Et, Tavuk & Balık', k: 196, p: 18.1, c: 6.3, f: 11.1, l: 0.1, s: 420, sk: 5, por: [['1 adet', 105], ['2 adet', 210], ['3 adet', 315]], arama: 'baget tavuk drumstick barbeku soslu bbq' },
   { id: 'kori-soslu-tavuk', ad: 'Köri soslu tavuk', kat: 'Et, Tavuk & Balık', k: 150, p: 13, c: 5, f: 8.5, l: 0.8, s: 340, sk: 2, por: [['1 porsiyon', 250]], arama: 'curry kori tavuk' },
   { id: 'tavuk-tikka-masala', ad: 'Tavuk tikka masala', kat: 'Et, Tavuk & Balık', k: 150, p: 12, c: 6, f: 8.7, l: 1, s: 380, sk: 3, por: [['1 porsiyon', 250]], arama: 'tikka masala hint' },
   { id: 'butter-chicken', ad: 'Tereyağlı Hint tavuğu', kat: 'Et, Tavuk & Balık', k: 175, p: 12, c: 6, f: 11.5, l: 0.8, s: 400, sk: 3.5, por: [['1 porsiyon', 250]], arama: 'butter chicken hint' },

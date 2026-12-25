@@ -96,7 +96,6 @@ Kullanıcı kararı (6 Aralık gece): birebir fotoğraf Pexels'te yoksa Wikimedi
 | `img/yemek/biber-dolma.webp` | `biber-dolma` | https://commons.wikimedia.org/wiki/File:Etli_biber_dolmas%C4%B1_in_Ankara.jpg | E4024 | CC BY-SA 4.0 | Hafif eğik çekim; tabak elipsi afin dönüşümle yuvarlağa düzeltildi (içerik aynı) |
 | `img/yemek/etli-sarma.webp` | `etli-sarma` | https://commons.wikimedia.org/wiki/File:Etli_yaprak_sarma_and_yogurt.jpg | E4024 | CC BY-SA 4.0 | Hafif eğik çekim; tabak elipsi afin dönüşümle yuvarlağa düzeltildi (içerik aynı) |
 | `img/yemek/sucuklu-yumurta.webp` | `sucuklu-yumurta` | https://commons.wikimedia.org/wiki/File:Sucuk_with_eggs.jpg | E4024 | CC BY-SA 4.0 | Sahanda sucuklu yumurta, tam üstten |
-| `img/yemek/tavuk-sis.webp` | `tavuk-sis` | https://commons.wikimedia.org/wiki/File:Raw_Shish_Taouk.JPG | Miansari66 | CC0 | temsilî: şişlerin eti fotoğraftan kesin anlaşılmıyor |
 | `img/yemek/mercimek-koftesi.webp` | `mercimek-koftesi` | https://commons.wikimedia.org/wiki/File:Mercimekkoftesi.jpg | Ahzaryamed | CC BY-SA 4.0 | Yuvarlak tabakta mercimek köftesi, tam üstten |
 | `img/yemek/revani.webp` | `revani` | https://commons.wikimedia.org/wiki/File:Revani_from_Turkey.jpg | E4024 | CC BY-SA 4.0 | Beyaz tabakta hindistancevizli revani, tam üstten |
 | `img/yemek/kazandibi.webp` | `kazandibi` | https://commons.wikimedia.org/wiki/File:Kazandibi_2023.jpg | Basak | CC BY-SA 4.0 | Bir dilim kazandibi; hafif eğik çekim, tabaktan ayrılıp kadraja alındı (7 Aralık, `tools/tabak-doldur.py`) |
@@ -123,10 +122,7 @@ Kullanıcı isteğiyle 12 salata kaydı eklendi (tarif ve değer: yemekTarifleri
 
 | Dosya | Kayıt (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
 |---|---|---|---|---|---|
-| `img/yemek/tavuk-but-izgara.webp` | `tavuk-but-izgara` | https://www.pexels.com/photo/grilled-chicken-biryani-on-decorative-plate-32986476/ | J KREATOR | Pexels License | temsilî: fotoğrafta pilavlı tavuk |
-| `img/yemek/tavuk-kanat.webp` | `tavuk-kanat` | https://www.pexels.com/photo/top-view-of-bbq-chicken-dish-on-table-12365244/ | Sharan Pagadala | Pexels License | temsilî: barbekü soslu |
 | `img/yemek/dana-biftek.webp` | `dana-biftek` | https://www.pexels.com/photo/food-on-the-plate-9659596/ | Alberta Studios | Pexels License | Beyaz tabakta biftek ve sebze, tam üstten |
-| `img/yemek/levrek-izgara.webp` | `levrek-izgara` | https://www.pexels.com/photo/top-view-of-a-fish-with-cooked-vegetables-dish-on-a-turquoise-plate-19615790/ | Valeria Boltneva | Pexels License | temsilî: balığın türü fotoğraftan kesin değil |
 | `img/yemek/somon-izgara.webp` | `somon-izgara` | https://www.pexels.com/photo/salmon-on-plate-16064365/ | Nadin Sh | Pexels License | Beyaz tabakta ızgara somon, tam üstten |
 | `img/yemek/karides.webp` | `karides` | https://www.pexels.com/photo/shrimps-in-ice-on-plate-19725436/ | Roken Manases | Pexels License | Tabakta buz üstünde karides, tam üstten |
 | `img/yemek/salam.webp` | `salam` | https://www.pexels.com/photo/artistic-plate-of-salami-on-red-background-39718934/ | Valentin Ivantsov | Pexels License | Tabakta dilim salam, tam üstten |
@@ -136,7 +132,6 @@ Kullanıcı isteğiyle 12 salata kaydı eklendi (tarif ve değer: yemekTarifleri
 | Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
 |---|---|---|---|---|---|
 | `img/yemek/omlet-sade.webp` | `omlet-sade` | https://www.pexels.com/photo/egg-omelette-on-white-ceramic-plate-11654228/ | adrian vieriu | Pexels License | Beyaz tabakta omlet ve yeşillik, tam üstten |
-| `img/yemek/omlet-peynirli.webp` | `omlet-peynirli` | https://www.pexels.com/photo/cooked-egg-with-bell-pepper-and-cherry-tomatoes-10159720/ | I Own My Food Art | Pexels License | temsilî: fotoğrafta sebzeli omlet |
 | `img/yemek/trilece.webp` | `trilece` | https://www.pexels.com/photo/delicious-tiramisu-dessert-square-on-plate-32590839/ | Nano Erdozain | Pexels License | temsilî: fotoğrafta tiramisu |
 | `img/yemek/guellac.webp` | `guellac` | https://www.pexels.com/photo/delicious-turkish-dessert-with-pomegranate-garnish-36399799/ | Gözde Z. | Pexels License | Tabakta narlı güllaç, tam üstten |
 | `img/yemek/patlican-kizartmasi.webp` | `patlican-kizartmasi` | https://www.pexels.com/photo/slices-of-fried-eggplant-on-gray-ceramic-plate-5848465/ | Polina Tankilevitch | Pexels License | Gri tabakta patlıcan kızartması, tam üstten |
@@ -146,8 +141,6 @@ Kullanıcı isteğiyle 12 salata kaydı eklendi (tarif ve değer: yemekTarifleri
 | Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
 |---|---|---|---|---|---|
 | `img/yemek/asure.webp` | `asure` | https://www.pexels.com/photo/soup-with-cinnamon-roll-27349437/ | Rukiye Demir | Pexels License | Mavi kâsede incirli aşure, tam üstten |
-| `img/yemek/izgara-kofte.webp` | `izgara-kofte` | https://www.pexels.com/photo/meatballs-and-roasted-vegetables-on-a-plate-5419345/ | Polina Tankilevitch | Pexels License | temsilî: fotoğrafta açık renkli köfte ve közlenmiş sebze |
-| `img/yemek/icli-kofte.webp` | `icli-kofte` | https://www.pexels.com/photo/fried-kibbeh-on-plate-with-sauce-on-bowl-11842176/ | eat kubba | Pexels License | temsilî: fotoğrafta Orta Doğu usulü kibbeh |
 | `img/yemek/makarna-salatasi.webp` | `makarna-salatasi` | https://www.pexels.com/photo/tuna-salad-on-white-bowl-6896393/ | Eiliv Aceron | Pexels License | Kâsede ton balıklı makarna salatası, tam üstten |
 
 ## G4 parti 13, indirme tarihi 7 Aralık 2026
@@ -155,7 +148,6 @@ Kullanıcı isteğiyle 12 salata kaydı eklendi (tarif ve değer: yemekTarifleri
 | Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
 |---|---|---|---|---|---|
 | `img/yemek/gozleme-peynirli.webp` | `gozleme-peynirli` | https://www.pexels.com/photo/food-on-white-ceramic-plate-9026623/ | I Own My Food Art | Pexels License | Beyaz tabakta peynirli gözleme ve yoğurt, tam üstten |
-| `img/yemek/ispanak-zeytinyagli.webp` | `ispanak-zeytinyagli` | https://www.pexels.com/photo/delicious-african-meal-with-rice-and-greens-36825575/ | Elizabeth Ntalalai | Pexels License | temsilî: fotoğrafta pilav, mercimek ve pişmiş yeşillik |
 | `img/yemek/puding.webp` | `puding` | https://www.pexels.com/photo/cup-of-yummy-chocolate-dessert-served-on-wooden-surface-4940755/ | Maria Orlova | Pexels License | temsilî: fotoğrafta kapta çikolatalı tatlı |
 
 ## G4 parti 17: son dört kayıt, indirme tarihi 7 Aralık 2026
@@ -165,7 +157,6 @@ Pexels ve Unsplash'ta yeni sorgularla, Wikimedia Commons'ta İngilizce, Fransız
 | Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
 |---|---|---|---|---|---|
 | `img/yemek/profiterol.webp` | `profiterol` | https://www.pexels.com/photo/plate-with-sweet-snack-with-chocolate-sauce-20545324/ | Nadin Sh | Pexels License | Çikolata soslu üç profiterol; hafif eğik çekim, tabaktan ayrılıp kadraja alındı (7 Aralık, `tools/tabak-doldur.py`) |
-| `img/yemek/hunkar-begendi.webp` | `hunkar-begendi` | https://unsplash.com/photos/a-white-plate-topped-with-mashed-potatoes-and-meat-j259XKsLvgI | Cosmin Ursea | Unsplash License | temsilî: fotoğrafta püre üstünde mantarlı et yahnisi |
 
 ## Temsilî paylaşım (6 Aralık gece, kullanıcı kararı: benzer yemek, temsilî)
 
@@ -398,8 +389,6 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/yemek/lokum-fistikli.webp` | `lokum-fistikli` | https://www.pexels.com/photo/close-up-of-turkish-lokum-17255815/ | Ali Dashti | Pexels License | Fıstıklı lokum, tek ürün |
 | `img/yemek/boza.webp` | `boza` | https://www.pexels.com/photo/milk-cocktail-sprinkled-with-cinnamon-22882578/ | Fernando Capetillo | Pexels License | temsilî: fotoğrafta tarçınlı koyu içecek |
 | `img/yemek/sarap-beyaz.webp` | `sarap-beyaz` | https://www.pexels.com/photo/dynamic-wine-splash-in-clear-glass-30310253/ | Aurelijus U. | Pexels License | Kadehte beyaz şarap, tek ürün |
-| `img/yemek/alabalik-izgara.webp` | `alabalik-izgara` | https://www.pexels.com/photo/grilled-fish-with-rosemary-and-lime-garnish-37534678/ | Masuma Rahaman | Pexels License | temsilî: fotoğrafta ızgara balık, türü belirsiz |
-| `img/yemek/cipura-izgara.webp` | `cipura-izgara` | https://www.pexels.com/photo/grilled-fish-with-herbs-on-white-plate-36378586/ | Masuma Rahaman | Pexels License | temsilî: fotoğrafta ızgara balık, türü belirsiz |
 | `img/yemek/lavas.webp` | `lavas` | https://www.pexels.com/photo/two-corn-tortillas-on-a-striped-background-31009742/ | Brunxs | Pexels License | temsilî: fotoğrafta mısır tortillası |
 | `img/yemek/adana-kebap.webp` | `adana-kebap` | https://www.pexels.com/photo/delicious-plate-of-grilled-kebabs-with-vegetables-32986491/ | J KREATOR | Pexels License | Tabakta Adana kebap, közlenmiş sebze ve patates, tam üstten |
 | `img/yemek/doner-tavuk.webp` | `doner-tavuk` | https://www.pexels.com/photo/delicious-chicken-shawarma-platter-with-sauces-32845317/ | Studio D7 | Pexels License | Tabakta tavuk döner, tam üstten |
@@ -408,7 +397,6 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/yemek/recel.webp` | `recel` | https://www.pexels.com/photo/top-view-of-jar-with-jam-on-table-4963718/ | kaboompics | Pexels License | Kavanozda reçel, tam üstten |
 | `img/yemek/kuru-kayisi.webp` | `kuru-kayisi` | https://www.pexels.com/photo/vintage-plate-with-dried-apricots-on-white-34840275/ | Golboo Maghooli | Pexels License | Desenli tabakta gün kurusu kayısı, tam üstten |
 | `img/yemek/bulgur-cig.webp` | `bulgur-cig` | https://www.pexels.com/photo/brown-wooden-spoon-with-bulgur-10487660/ | Victoria Bowers | Pexels License | Tahta kaşıkta bulgur, tek ürün |
-| `img/yemek/kuzu-sis.webp` | `kuzu-sis` | https://www.pexels.com/photo/kebabs-on-top-of-green-vegetables-and-sliced-tomatoes-6419704/ | Polina Tankilevitch | Pexels License | temsilî: fotoğrafta şiş kebap, eti belirsiz |
 | `img/yemek/patlican-kozlenmis.webp` | `patlican-kozlenmis` | https://www.pexels.com/photo/gourmet-grilled-eggplant-with-pickled-onions-32128378/ | Luca Volpe Productions | Pexels License | Közlenmiş patlıcan, tam üstten |
 | `img/yemek/salgam.webp` | `salgam` | https://www.pexels.com/photo/a-purple-colored-drink-with-ice-cubes-in-a-glass-12987518/ | Srattha Nualsate | Pexels License | temsilî: fotoğrafta mor renkli içecek |
 | `img/yemek/kasar-peyniri.webp` | `kasar-peyniri` | https://www.pexels.com/photo/cheese-in-paper-24871698/ | Arda Anil | Pexels License | temsilî: fotoğrafta delikli sarı peynir |
@@ -532,8 +520,6 @@ Kullanıcı kararı (6 Aralık gece): birebir fotoğraf Pexels'te yoksa Wikimedi
 |---|---|---|---|---|---|
 | `img/yemek/piyaz.webp` | `piyaz` | https://commons.wikimedia.org/wiki/File:Piyaz_01.jpg | Chapultepec | Kamu malı | Tabakta piyaz, tam üstten |
 | `img/yemek/zeytinyagli-enginar.webp` | `zeytinyagli-enginar` | https://commons.wikimedia.org/wiki/File:Enginar.jpg | E4024 | CC BY-SA 4.0 | Beyaz tabakta zeytinyağlı enginar, tam üstten |
-| `img/yemek/firin-sebze.webp` | `firin-sebze` | https://commons.wikimedia.org/wiki/File:Chicken_and_vegetables,_roasted_-_Massachusetts.jpg | Daderot | CC0 | temsilî: fotoğrafta tavuk da var |
-| `img/yemek/izgara-sebze.webp` | `izgara-sebze` | https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Grilled_chicken_with_zucchini_and_root_vegetable_mash.jpg | HaJunkiyada | CC BY-SA 4.0 | temsilî: fotoğrafta tavuk ve humus da var |
 | `img/yemek/kadayif.webp` | `kadayif` | https://commons.wikimedia.org/wiki/File:Cevizli_kadaif.jpg | E4024 | CC BY-SA 4.0 | temsilî: fotoğraftaki fıstıklı |
 | `img/yemek/musakka.webp` | `musakka` | https://commons.wikimedia.org/wiki/File:Patatesli_patl%C4%B1can_oturtma.jpg | E4024 | CC BY-SA 4.0 | Beyaz tabakta musakka, tam üstten |
 | `img/yemek/nohut-salatasi.webp` | `nohut-salatasi` | https://commons.wikimedia.org/wiki/File:Chickpea_Chop_Salad_(9484308160).jpg | Cajsa Lilliehook from Portland | CC BY-SA 2.0 | Beyaz kâsede nohut salatası, tam üstten |
@@ -554,7 +540,6 @@ Bu partide hafif eğik, kadraja taşan tabaklar dikeyde esnetilerek yuvarlaklaş
 | `img/yemek/patates-salatasi.webp` | `patates-salatasi` | https://commons.wikimedia.org/wiki/File:German_potato_salad.jpg | jules | CC BY 2.0 | temsilî: fotoğrafta pastırmalı patates salatası |
 | `img/yemek/kumpir.webp` | `kumpir` | https://commons.wikimedia.org/wiki/File:Baked_Beans_%26_Mature_Cheddar_Jacket_-_Jonny%27s_2026-06-12.jpg | Andy Li | CC0 | temsilî: fotoğrafta fasulyeli ve kaşarlı fırın patates |
 | `img/yemek/kuskus.webp` | `kuskus` | https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Algerian_dairy_couscous_with_turnips_and_fava_beans.jpg | HaJunkiyada | CC BY-SA 4.0 | Tabakta kuskus, tam üstten |
-| `img/yemek/kuzu-tandir.webp` | `kuzu-tandir` | https://commons.wikimedia.org/wiki/File:Kuzu_f%C4%B1r%C4%B1n_(incik).jpg | E4024 | CC BY-SA 4.0 | temsilî: fotoğrafta fırında kuzu |
 | `img/yemek/kuzu-ciger.webp` | `kuzu-ciger` | https://commons.wikimedia.org/wiki/File:Ci%C4%9FerTavaEdirne.JPG | CeeGee | CC BY-SA 4.0 | Tabakta ciğer tava, tam üstten |
 | `img/yemek/kuru-uzum.webp` | `kuru-uzum` | https://commons.wikimedia.org/wiki/File:2023_Rodzynki_(1).jpg | Jacek Halicki | CC BY-SA 4.0 | Tabakta kuru üzüm, tam üstten |
 | `img/yemek/mayonez.webp` | `mayonez` | https://commons.wikimedia.org/wiki/File:Homemade_mayonnaise_(4059871654).jpg | Stacy Spensley | CC BY 2.0 | Cam kâsede mayonez, tam üstten |
@@ -830,6 +815,8 @@ Yemek kaydında yerini üretilen resme bırakan, ama paketli ürünün tür gör
 | `img/urun/tur/barbunya.webp` | `barbunya` | https://www.pexels.com/photo/baked-beans-with-meat-19870148/ | Boryslav Shoot | Pexels License | temsilî: fotoğrafta etli kuru fasulye |
 | `img/urun/tur/tursu.webp` | `tursu` | https://www.pexels.com/photo/close-up-photo-of-pickles-on-a-glass-jar-8599636/ | Polina Tankilevitch | Pexels License | Turşu (karışık), tek ürün |
 | `img/urun/tur/jambon.webp` | `hindi-fume` | https://www.pexels.com/photo/sliced-meat-on-white-background-5491290/ | Adonyi Gábor | Pexels License | temsilî: fotoğrafta dilimli füme et |
+| `img/urun/tur/icli-kofte.webp` | `icli-kofte` | https://www.pexels.com/photo/fried-kibbeh-on-plate-with-sauce-on-bowl-11842176/ | eat kubba | Pexels License | temsilî: fotoğrafta Orta Doğu usulü kibbeh |
+| `img/urun/tur/hunkar-begendi.webp` | `hunkar-begendi` | https://unsplash.com/photos/a-white-plate-topped-with-mashed-potatoes-and-meat-j259XKsLvgI | Cosmin Ursea | Unsplash License | temsilî: fotoğrafta püre üstünde mantarlı et yahnisi |
 
 ## Yapay zekâ ile üretilen yemek resimleri
 
@@ -1033,3 +1020,27 @@ Bu resimler fotoğraf değildir. Uygulamanın sahibi 25 Aralık 2026'dan başlay
 | `img/yemek/hindi-fume.webp` | `hindi-fume` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabakta hindi füme |
 | `img/yemek/kuru-fasulye-haslanmis.webp` | `kuru-fasulye-haslanmis` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabakta haşlanmış kuru fasulye |
 | `img/yemek/nohut-haslanmis.webp` | `nohut-haslanmis` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabakta haşlanmış nohut |
+| `img/yemek/tavuk-gogsu-haslama.webp` | `tavuk-gogsu-haslama` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta haşlanmış tavuk göğsü |
+| `img/yemek/tavuk-but-izgara.webp` | `tavuk-but-izgara` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta ızgara tavuk but |
+| `img/yemek/tavuk-sis.webp` | `tavuk-sis` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta tavuk şiş |
+| `img/yemek/izgara-kofte.webp` | `izgara-kofte` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta ızgara köfte |
+| `img/yemek/karniyarik.webp` | `karniyarik` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta karnıyarık |
+| `img/yemek/dana-kusbasi.webp` | `dana-kusbasi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta dana kuşbaşı sote |
+| `img/yemek/kuzu-sis.webp` | `kuzu-sis` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta kuzu şiş kebap |
+| `img/yemek/cop-sis.webp` | `cop-sis` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta çöp şiş |
+| `img/yemek/omlet-peynirli.webp` | `omlet-peynirli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta peynirli omlet |
+| `img/yemek/hunkar-begendi.webp` | `hunkar-begendi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta hünkar beğendi |
+| `img/yemek/icli-kofte.webp` | `icli-kofte` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta içli köfte |
+| `img/yemek/kuzu-tandir.webp` | `kuzu-tandir` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta kuzu tandır |
+| `img/yemek/cag-kebabi.webp` | `cag-kebabi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta cağ kebabı |
+| `img/yemek/firin-sebze.webp` | `firin-sebze` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta fırında sebze |
+| `img/yemek/ispanak-zeytinyagli.webp` | `ispanak-zeytinyagli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta zeytinyağlı ıspanak |
+| `img/yemek/zeytinyagli-kabak.webp` | `zeytinyagli-kabak` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta zeytinyağlı kabak |
+| `img/yemek/izgara-sebze.webp` | `izgara-sebze` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta ızgara sebze |
+| `img/yemek/tavuk-kanat.webp` | `tavuk-kanat` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta ızgara tavuk kanat |
+| `img/yemek/kinoa.webp` | `kinoa` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta haşlanmış kinoa |
+| `img/yemek/patlican-kebap.webp` | `patlican-kebap` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta patlıcan kebap |
+| `img/yemek/urfa-kebap.webp` | `urfa-kebap` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta urfa kebap |
+| `img/yemek/alabalik-izgara.webp` | `alabalik-izgara` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta ızgara alabalık |
+| `img/yemek/levrek-izgara.webp` | `levrek-izgara` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta ızgara levrek |
+| `img/yemek/cipura-izgara.webp` | `cipura-izgara` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta ızgara çipura |

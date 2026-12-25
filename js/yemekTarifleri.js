@@ -1192,19 +1192,20 @@ export const YEMEK_TARIFLERI = {
     ],
   },
   'zeytinyagli-kabak': {
-    porsiyon: 6, sure: 40, pismisG: 1270,
+    porsiyon: 6, sure: 40, pismisG: 1360,
     gerekce: 'Kabak pişerken bol su bırakır; tencerenin üstündeki suyun bir kısmı buharlaşır, pirinç bir kısmını çeker.',
     malzemeler: [
       m('kabak', 1000, '6 orta kabak'),
       m('sogan', 150, '2 orta soğan'),
+      m('havuc', 100, '1 orta havuç'),
       m('domates', 200, '1 büyük domates'),
       m('pirinc-cig', 30, '2 yemek kaşığı'),
       m('zeytinyagi', 50, '4 yemek kaşığı'),
       m('dereotu', 20, 'yarım demet'),
     ],
     adimlar: [
-      { m: 'Kabakları alacalı soy (kabuğu boyuna bir şerit soyup bir şerit bırak), yarım ay doğra; soğanı ve domatesi küp doğra.', mal: ['kabak', 'sogan', 'domates'] },
-      { m: 'Soğanı zeytinyağında 5 dakika kavur, domatesi ekleyip 2 dakika çevir.', dk: 5, mal: ['zeytinyagi'] },
+      { m: 'Kabakları alacalı soy (kabuğu boyuna bir şerit soyup bir şerit bırak), yarım ay doğra; havucu halka halka, soğanı ve domatesi küp doğra.', mal: ['kabak', 'havuc', 'sogan', 'domates'] },
+      { m: 'Soğanı ve havucu zeytinyağında 5 dakika kavur, domatesi ekleyip 2 dakika çevir.', dk: 5, mal: ['zeytinyagi'] },
       { m: 'Kabakları ve yıkanmış pirinci ekle; yarım su bardağı sıcak su koy.', mal: ['pirinc-cig'] },
       { m: 'Kapağı kapalı, kısık ateşte 20 dakika pişir. Dereotu serpip ılık servis et.', dk: 20, mal: ['dereotu'] },
     ],
@@ -1574,13 +1575,14 @@ export const YEMEK_TARIFLERI = {
     ],
   },
   'sebze-corbasi': {
-    porsiyon: 5, sure: 45, pismisG: 1330,
+    porsiyon: 5, sure: 45, pismisG: 1410,
     gerekce: '1 litre su eklenir; 30 dakika kaynarken yaklaşık 475 g su buharlaşır.',
     malzemeler: [
       m('patates-cig', 200, '1 büyük patates'),
       m('havuc', 150, '2 orta havuç'),
       m('kabak', 150, '1 küçük kabak'),
       m('sogan', 100, '1 orta soğan'),
+      m('bezelye', 80, 'yarım su bardağı bezelye'),
       m('domates', 150, '1 büyük domates'),
       m('zeytinyagi', 25, '2 yemek kaşığı'),
       m('bugday-unu', 15, '1,5 yemek kaşığı'),
@@ -1589,7 +1591,7 @@ export const YEMEK_TARIFLERI = {
     adimlar: [
       { m: 'Tüm sebzeleri küçük küp doğra.', mal: ['patates-cig', 'havuc', 'kabak', 'sogan', 'domates'] },
       { m: 'Soğanı ve havucu zeytinyağında 5 dakika kavur.', dk: 5, mal: ['zeytinyagi'] },
-      { m: 'Unu ve salçayı ekleyip 1 dakika çevir, kalan sebzeleri ekle.', mal: ['bugday-unu', 'domates-salcasi'] },
+      { m: 'Unu ve salçayı ekleyip 1 dakika çevir, kalan sebzeleri ve bezelyeyi ekle.', mal: ['bugday-unu', 'domates-salcasi', 'bezelye'] },
       { m: '1 litre sıcak su ekle, kısık ateşte sebzeler yumuşayana kadar 25 dakika pişir.', dk: 25 },
       { m: 'İstersen yarısını blenderdan geçir; tuzlayıp maydanozla ver.' },
     ],

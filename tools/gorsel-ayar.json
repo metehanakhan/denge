@@ -464,19 +464,6 @@
       "duzeltme": 0.734
     },
     {
-      "id": "tavuk-sis",
-      "kaynak": "commons-raw-shish-taouk-jpg-duz",
-      "url": "https://commons.wikimedia.org/wiki/File:Raw_Shish_Taouk.JPG",
-      "daire": [
-        0.499,
-        0.5065,
-        0.4487
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta üç şiş kebap, tam üstten",
-      "duzeltme": 0.972
-    },
-    {
       "id": "mercimek-koftesi",
       "kaynak": "commons-mercimekkoftesi-jpg",
       "url": "https://commons.wikimedia.org/wiki/File:Mercimekkoftesi.jpg",
@@ -663,18 +650,6 @@
       "duzeltme": 0.777
     },
     {
-      "id": "firin-sebze",
-      "kaynak": "commons-chicken-and-vegetables-roasted-massachusetts-jpg",
-      "url": "https://commons.wikimedia.org/wiki/File:Chicken_and_vegetables,_roasted_-_Massachusetts.jpg",
-      "daire": [
-        0.4993,
-        0.49,
-        0.4775
-      ],
-      "ek": false,
-      "alt": "Tabakta fırında sebze ve tavuk, tam üstten"
-    },
-    {
       "id": "lahana-sarmasi",
       "kaynak": "commons-liat-portal-for-foodie-disorder-stuffed-cabbage-homemade-jpg",
       "url": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Stuffed_cabbage_(homemade).jpg",
@@ -685,18 +660,6 @@
       ],
       "ek": false,
       "alt": "Beyaz kâsede lahana sarması, tam üstten"
-    },
-    {
-      "id": "izgara-sebze",
-      "kaynak": "commons-liat-portal-for-foodie-disorder-grilled-chicken-with-zucchin",
-      "url": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Grilled_chicken_with_zucchini_and_root_vegetable_mash.jpg",
-      "daire": [
-        0.5237,
-        0.8366,
-        0.4523
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta ızgara sebze, tam üstten"
     },
     {
       "id": "kadayif",
@@ -751,31 +714,6 @@
       "alt": "Mavi kâsede yeşil mercimek salatası, tam üstten"
     },
     {
-      "id": "tavuk-but-izgara",
-      "kaynak": "pexels-32986476",
-      "url": "https://images.pexels.com/photos/32986476/pexels-photo-32986476.jpeg",
-      "daire": [
-        0.446,
-        0.55,
-        0.3253
-      ],
-      "ek": false,
-      "alt": "Desenli tabakta pilav üstünde ızgara tavuk, tam üstten"
-    },
-    {
-      "id": "tavuk-kanat",
-      "kaynak": "pexels-12365244-duz",
-      "url": "https://images.pexels.com/photos/12365244/pexels-photo-12365244.jpeg",
-      "daire": [
-        0.5,
-        0.5,
-        0.4608
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta soslu tavuk kanat, tam üstten",
-      "duzeltme": 0.995
-    },
-    {
       "id": "dana-biftek",
       "kaynak": "pexels-9659596-duz",
       "url": "https://images.pexels.com/photos/9659596/pexels-photo-9659596.jpeg",
@@ -787,18 +725,6 @@
       "ek": false,
       "alt": "Beyaz tabakta biftek ve sebze, tam üstten",
       "duzeltme": 0.799
-    },
-    {
-      "id": "levrek-izgara",
-      "kaynak": "pexels-19615790",
-      "url": "https://images.pexels.com/photos/19615790/pexels-photo-19615790.jpeg",
-      "daire": [
-        0.4968,
-        0.7087,
-        0.4864
-      ],
-      "ek": false,
-      "alt": "Turkuaz tabakta ızgara balık ve sebze, tam üstten"
     },
     {
       "id": "somon-izgara",
@@ -852,18 +778,6 @@
       "alt": "Beyaz tabakta omlet ve yeşillik, tam üstten"
     },
     {
-      "id": "omlet-peynirli",
-      "kaynak": "pexels-10159720",
-      "url": "https://images.pexels.com/photos/10159720/pexels-photo-10159720.jpeg",
-      "daire": [
-        0.462,
-        0.5527,
-        0.4196
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta katlanmış omlet ve sebze, tam üstten"
-    },
-    {
       "id": "trilece",
       "kaynak": "pexels-32590839-duz",
       "url": "https://images.pexels.com/photos/32590839/pexels-photo-32590839.jpeg",
@@ -915,30 +829,6 @@
       ]
     },
     {
-      "id": "izgara-kofte",
-      "kaynak": "pexels-5419345",
-      "url": "https://images.pexels.com/photos/5419345/pexels-photo-5419345.jpeg",
-      "ek": false,
-      "alt": "Tabakta köfte ve közlenmiş sebze, tam üstten",
-      "daire": [
-        0.3938,
-        0.3352,
-        0.2687
-      ]
-    },
-    {
-      "id": "icli-kofte",
-      "kaynak": "pexels-11842176",
-      "url": "https://images.pexels.com/photos/11842176/pexels-photo-11842176.jpeg",
-      "ek": false,
-      "alt": "Tabakta içli köfte, tam üstten",
-      "daire": [
-        0.3075,
-        0.557,
-        0.2225
-      ]
-    },
-    {
       "id": "makarna-salatasi",
       "kaynak": "pexels-6896393",
       "url": "https://images.pexels.com/photos/6896393/pexels-photo-6896393.jpeg",
@@ -960,18 +850,6 @@
         0.4978,
         0.4993,
         0.4897
-      ]
-    },
-    {
-      "id": "ispanak-zeytinyagli",
-      "kaynak": "pexels-36825575",
-      "url": "https://images.pexels.com/photos/36825575/pexels-photo-36825575.jpeg",
-      "ek": false,
-      "alt": "Kâsede ıspanak, pilav ve mercimek, tam üstten",
-      "daire": [
-        0.499,
-        0.695,
-        0.485
       ]
     },
     {
@@ -1035,19 +913,6 @@
       ],
       "ek": false,
       "alt": "Tabakta kuskus, tam üstten"
-    },
-    {
-      "id": "kuzu-tandir",
-      "kaynak": "commons-kuzu-f-r-n-incik-jpg-duz",
-      "url": "https://commons.wikimedia.org/wiki/File:Kuzu_f%C4%B1r%C4%B1n_(incik).jpg",
-      "daire": [
-        0.5,
-        0.5,
-        0.461
-      ],
-      "ek": false,
-      "alt": "Tabakta fırın kuzu ve sebze, tam üstten",
-      "duzeltme": 0.832
     },
     {
       "id": "kuzu-ciger",
@@ -1121,18 +986,6 @@
       ],
       "ek": false,
       "alt": "Tabakta kuru fasulye, tam üstten"
-    },
-    {
-      "id": "hunkar-begendi",
-      "kaynak": "unsplash-j259XKsLvgI",
-      "url": "https://images.unsplash.com/photo-1690195127088-4c33687723b5",
-      "daire": [
-        0.5055,
-        0.9615,
-        0.406
-      ],
-      "ek": false,
-      "alt": "Tabakta püre üstünde et yahnisi, tam üstten"
     },
     {
       "id": "kazandibi",
