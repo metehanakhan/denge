@@ -17,7 +17,7 @@ export const alerjenAdi = (id) => AD.get(id) || id;
 // Grup → malzeme kimlikleri. "et" ve "bal" alerjen değil, beslenme biçimi için (vejetaryen, vegan).
 const GRUP = {
   gluten: `beyaz-ekmek tam-bugday-ekmek cavdar-ekmek kepekli-ekmek yulaf-ekmek pide-ekmegi lavas simit yufka galeta bugday-unu tam-bugday-unu tel-kadayif
-    bulgur-cig kuskus makarna-cig makarna-tam-bugday-cig yulaf-ezmesi biskuvi soya-sosu protein-bar`,
+    bulgur-cig kuskus makarna-cig makarna-tam-bugday-cig yulaf-ezmesi biskuvi soya-sosu protein-bar misir-gevregi`,
   sut: `beyaz-peynir lor-peyniri kaymak beyaz-peynir-light kasar-peyniri kasar-light mozzarella labne lor-yagsiz cokelek krema tereyagi sut-tam-yagli sut-yarim-yagli yogurt-tam-yagli
     yogurt-light suzme-yogurt suzme-yogurt-yagsiz ayran kefir biskuvi cikolata-sutlu cikolata-bitter findik-kremasi protein-bar`,
   yumurta: 'haslanmis-yumurta yumurta-beyazi mayonez',
@@ -52,6 +52,8 @@ const YEMEK = {
   'ispanak-pose-yumurta': 'yumurta sut', 'kuskonmazli-levrek': 'balik', 'portakalli-kinoa': '', 'begendili-incik': 'et gluten sut', 'mor-lahana-salatasi': '',
   'guc-kasesi': 'et susam soya kuruyemis', 'dana-biftek': 'et', 'kuzu-pirzola': 'et', edamame: 'soya', 'cipura-izgara': 'balik', 'zeytinyagli-enginar': 'gluten', 'roka-salatasi': 'sut', 'yulafli-kahvalti-kasesi': 'gluten sut',
   baklava: 'gluten sut kuruyemis', sutlac: 'sut', 'firin-sutlac': 'sut', 'coban-salata-sossuz': '', 'tavuk-pirzola': 'et', 'waldorf-salata': 'kereviz kuruyemis yumurta hardal', 'zeytinyagli-kereviz': 'kereviz',
+  // 1206 kahvaltılıklar (şarküteri ve peynir: ürünün kendisi; etiketi yine okunur)
+  'salam-fistikli': 'et kuruyemis', 'salam-tavuk': 'et', 'salam-macar': 'et', 'sosis-kokteyl': 'et', 'jambon-dana': 'et', 'dana-fume': 'et', 'kasar-eski': 'sut', 'cecil-peyniri': 'sut', 'otlu-peynir': 'sut', 'cerkez-peyniri': 'sut', 'recel-cilek': '', 'recel-visne': '', 'recel-kayisi': '', 'recel-incir': '', 'recel-gul': '', 'recel-portakal': '', 'recel-bogurtlen': '', 'recel-ayva': '', 'zeytin-ezmesi': '', 'bal-petek': 'bal', 'misir-gevregi-sutlu': 'gluten sut', 'zeytin-salatasi': 'kuruyemis', 'pogaca-patatesli': 'gluten sut yumurta', 'misir-ekmegi': 'gluten sut yumurta',
 };
 // Tarifte başka malzemenin değeriyle hesaplanan kalemler (yemekTarifleri.js "ad" alanı): içerik gerçek malzemeye göre
 const AD_ILE = {

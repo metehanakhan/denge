@@ -134,3 +134,26 @@ Yerini üretilen resme bıraktı. Hafif tarif tabaklarında (`img/tarif/`) parç
 | `img/yemek/kuzu-ciger.webp` | `kuzu-ciger` | https://commons.wikimedia.org/wiki/File:Ci%C4%9FerTavaEdirne.JPG | CeeGee | CC BY-SA 4.0 | Tabakta ciğer tava, tam üstten |
 | `img/yemek/roka-salatasi.webp` | `roka-salatasi` | https://www.pexels.com/photo/photo-of-salad-on-plate-2750558/ | Anna Tukhfatullina Food Photographer/Stylist | Pexels License | temsilî: fotoğrafta peynir ve ceviz görünmüyor |
 | `img/yemek/mevsim-salata-sossuz.webp` | `mevsim-salata-sossuz` | https://www.pexels.com/photo/top-view-of-bowl-with-mix-of-salads-placed-on-table-4198041/ | kaboompics | Pexels License | Mevsim salata (sossuz), tek ürün |
+| `img/yemek/menemen.webp` | `menemen` | https://www.pexels.com/photo/food-in-a-stainless-pot-3904924/ | Engin Akyurt | Pexels License | Çelik sahanda menemen, tam üstten |
+| `img/yemek/yulaf-lapasi.webp` | `yulaf-lapasi` | https://www.pexels.com/photo/oatmeal-with-sliced-strawberries-7708516/ | Kiro Wang | Pexels License | Beyaz tabakta çilekli yulaf lapası, tam üstten |
+| `img/yemek/sahanda-yumurta.webp` | `sahanda-yumurta` | https://www.pexels.com/photo/sunny-side-up-egg-on-black-frying-pan-8586051/ | Александр Трубицын | Pexels License | Siyah tavada iki sahanda yumurta, tam üstten |
+| `img/yemek/tost-karisik.webp` | `tost-karisik` | https://www.pexels.com/photo/toasted-sandwich-with-cheese-and-ham-on-a-plate-4394139/ | Rulo Davila | Pexels License | Beyaz tabakta peynirli ve jambonlu karışık tost, tam üstten |
+| `img/yemek/sucuklu-yumurta.webp` | `sucuklu-yumurta` | https://commons.wikimedia.org/wiki/File:Sucuk_with_eggs.jpg | E4024 | CC BY-SA 4.0 | Sahanda sucuklu yumurta, tam üstten |
+| `img/yemek/ispanakli-yumurta.webp` | `ispanakli-yumurta`, `ispanakli-yumurta-tava` | https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Green_shakshuka_with_spinach_and_egg.jpg | HaJunkiyada | CC BY-SA 4.0 | Tavada ıspanak yatağında yumurta; tava dairesi kesildi, ekmek ve meyve suyu kadraj dışı (18 Aralık, 1.20.1) |
+| `img/yemek/salam.webp` | `salam` | https://www.pexels.com/photo/artistic-plate-of-salami-on-red-background-39718934/ | Valentin Ivantsov | Pexels License | Tabakta dilim salam, tam üstten |
+| `img/yemek/tereyagi.webp` | `tereyagi` | https://www.pexels.com/photo/sliced-butter-in-white-ceramic-bowl-10165696/ | Vladimír Sládek | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/bazlama.webp` | `bazlama` | https://www.pexels.com/photo/stack-of-bread-17991832/ | Ana Palade | Pexels License | Üst üste bazlamalar |
+| `img/yemek/lor-peyniri.webp` | `lor-peyniri` | https://www.pexels.com/photo/bowl-with-healthy-food-in-kitchen-4198171/ | kaboompics | Pexels License | Lor peyniri, tek ürün |
+| `img/yemek/siyah-zeytin.webp` | `siyah-zeytin` | https://www.pexels.com/photo/kalamata-olives-in-white-bowl-on-marble-surface-34874684/ | Rene Strgar | Pexels License | Siyah zeytin, tek ürün |
+| `img/yemek/bal.webp` | `bal` | https://www.pexels.com/photo/studio-shot-of-honey-with-wooden-stirring-tool-5634205/ | Adonyi Gábor | Pexels License | Bal, tek ürün |
+| `img/yemek/pekmez.webp` | `pekmez` | https://www.pexels.com/photo/close-up-photo-of-a-honey-syrup-in-glass-jar-12833199/ | Jvalenciazz Jhon | Pexels License | temsilî: fotoğrafta bal şurubu (pekmez daha koyu) |
+| `img/yemek/findik-kremasi.webp` | `findik-kremasi` | https://www.pexels.com/photo/bread-nuts-and-sweet-cream-24377088/ | Fatih Doğrul | Pexels License | Fındık kreması (kakaolu), tek ürün |
+| `img/yemek/pastirma.webp` | `pastirma` | https://www.pexels.com/photo/close-up-of-pastirma-beef-26857766/ | Osman Arabacı | Pexels License | Pastırma, tek ürün |
+| `img/yemek/sosis.webp` | `sosis` | https://www.pexels.com/photo/close-up-of-hot-dogs-on-ice-14062146/ | Deane Bayas | Pexels License | temsilî: fotoğrafta sosis (hot dog) |
+| `img/yemek/fistik-ezmesi.webp` | `fistik-ezmesi` | https://www.pexels.com/photo/jar-with-peanut-butter-on-table-5149342/ | ROMAN ODINTSOV | Pexels License | Fıstık ezmesi, tek ürün |
+| `img/yemek/granola.webp` | `granola` | https://www.pexels.com/photo/mixed-cereals-in-glass-bowls-5203504/ | Gilmer Diaz Estela | Pexels License | Granola, tek ürün |
+| `img/yemek/yesil-zeytin.webp` | `yesil-zeytin` | https://www.pexels.com/photo/green-olives-in-white-bowls-on-dark-background-29204840/ | Renee B | Pexels License | Kâsede yeşil zeytin, tam üstten |
+| `img/yemek/krem-peynir.webp` | `krem-peynir` | https://www.pexels.com/photo/bun-with-creamy-cheese-and-mint-4198021/ | kaboompics | Pexels License | temsilî: fotoğrafta kraker üstünde krem peynir |
+| `img/yemek/kaymak.webp` | `kaymak` | https://commons.wikimedia.org/wiki/File:Cream_tea_scone_at_Highdown_Gardens,_Worthing,_West_Sussex,_England.jpg | Acabashi | CC BY-SA 4.0 | temsilî: fotoğrafta İngiliz kaymağı (clotted cream); kâse kırpıldı |
+| `img/yemek/dil-peyniri.webp` | `dil-peyniri` | https://commons.wikimedia.org/wiki/File:Bal%C4%B1kesir_dil_peyniri.jpg | E4024 | CC BY-SA 4.0 | 7 Aralık: daire kesimden ürün dekupesine geçti (eski kesimde tabak dışı görünüyordu) |
+| `img/yemek/kruvasan-cikolatali.webp` | `kruvasan-cikolatali` | https://commons.wikimedia.org/wiki/File:00_Croissant._Yum.jpg | Mark Mitchell | CC BY 2.0 | Tabakta kruvasan, tek ürün |

@@ -134,7 +134,7 @@ const KOC1_ANA = [
     adimlar: ['Eti kendi suyunu çekene kadar kavur, soğanı ekle.', 'Domates, salça ve sıcak suyu ekle, kısık ateşte 60 dakika pişir.', 'Küp patatesi ekle, 20 dakika daha pişir.'],
     hafif: { kiyas: 'Lokanta porsiyonundan', kisa: 'et kendi suyunda, yağ az',
       neden: 'Et kendi yağında ve suyunda pişer, yağ eklemeye neredeyse gerek yok. Patates tabağı doyurur.',
-      klasik: klasik('lokanta porsiyonu (patatessiz)', [m('tas-kebabi', 250)]) } },
+      klasik: klasik('lokanta porsiyonu (patatessiz, pilavsız)', [m('dana-kusbasi-cig', 700), m('sogan', 250), m('domates', 300), m('domates-salcasi', 30), m('tereyagi', 30)], 4) } },
   { id: 'musakka-firin', ad: 'Fırında musakka', eski: 'Fırında musakka (kızartmasız)', tur: 'ana', sure: 70, porsiyon: 5, etiket: ['misafir'],
     malzemeler: [m('patlican-cig', 700, '3 patlıcan'), m('dana-kiyma-cig', 300, '300 g'), m('sogan', 100, '1 soğan'), m('domates', 300, '3 domates'), m('yesil-biber', 100, '4 biber'), m('domates-salcasi', 15, '1 yemek kaşığı'), m('zeytinyagi', 15, '1 yemek kaşığı')],
     adimlar: ['Patlıcanı dilimle, tuzlu suda beklet, kurula, fırça ile az yağ sürüp 200 °C’de 20 dakika pişir.', 'Kıymayı soğan, biber, domates ve salçayla pişir.', 'Patlıcan ve harcı kat kat diz, az suyla 25 dakika fırınla.'],

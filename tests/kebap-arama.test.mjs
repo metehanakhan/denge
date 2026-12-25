@@ -30,9 +30,9 @@ const besin = new Map(FOODS.map((f) => [f.id, f]));
 // Yeni kayıtlar: [id, beklenen porsiyon etiketi ve gramı (ilk seçenek)]
 const YENI = {
   'urfa-kebap': ['1 şiş', 90], 'patlican-kebap': ['1 porsiyon (2 şiş)', 300], 'ciger-sis': ['1 şiş', 40],
-  'adana-porsiyon': ['1 porsiyon (2 şiş)', 410], 'adana-porsiyon-pilavli': ['1 porsiyon (2 şiş)', 510],
+  'adana-porsiyon': ['1 porsiyon', 410], 'adana-porsiyon-pilavli': ['1 porsiyon', 510],
   'adana-durum': ['1 dürüm', 240], 'adana-ekmek': ['1 adet (yarım ekmek)', 250],
-  'urfa-porsiyon': ['1 porsiyon (2 şiş)', 410], 'urfa-porsiyon-pilavli': ['1 porsiyon (2 şiş)', 510],
+  'urfa-porsiyon': ['1 porsiyon', 410], 'urfa-porsiyon-pilavli': ['1 porsiyon', 510],
   'urfa-durum': ['1 dürüm', 240], 'urfa-ekmek': ['1 adet (yarım ekmek)', 250],
   'tavuk-sis-porsiyon': ['1 porsiyon (2 şiş)', 410], 'tavuk-sis-porsiyon-pilavli': ['1 porsiyon (2 şiş)', 510],
   'tavuk-sis-ekmek': ['1 adet (yarım ekmek)', 250],

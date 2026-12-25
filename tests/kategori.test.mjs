@@ -7,14 +7,14 @@ import { existsSync } from 'node:fs';
 
 const depo = {};
 globalThis.localStorage = { getItem: (k) => (k in depo ? depo[k] : null), setItem: (k, v) => { depo[k] = String(v); }, removeItem: (k) => { delete depo[k]; } };
-const { FOODS, PISMEMIS, paketliYukle } = await import('../js/foods.js');
+const { FOODS, pismemis, paketliYukle } = await import('../js/foods.js');
 await paketliYukle();
 const A = await import('../js/katalogAgac.js');
 const ag = A.agacKur(FOODS);
 
 test('her kayıt tam bir birincil rafta; kategorisiz kayıt yok; sayılar toplamı tutar', () => {
   assert.ok(FOODS.length >= 4000, `kayıt ${FOODS.length}`);
-  const LISTE = FOODS.filter((b) => !PISMEMIS.has(b.id)); // çiğ malzeme raflarda yok (1206)
+  const LISTE = FOODS.filter((b) => !pismemis(b)); // çiğ malzeme raflarda yok (1206)
   for (const b of LISTE) {
     const y = ag.yer.get(b.id);
     const u = A.UST_BY.get(y?.ust);
@@ -22,8 +22,7 @@ test('her kayıt tam bir birincil rafta; kategorisiz kayıt yok; sayılar toplam
     assert.ok(u.alt.some(([a]) => a === y.alt), `${b.id}: alt ${y.ust}/${y.alt}`);
     assert.ok(ag.raf.get(y.ust).get(y.alt).includes(b), `${b.id}: rafta yok`);
   }
-  const birincil = A.UST.filter((u) => !u.ikincil).reduce((t, u) => t + ag.sayi.get(u.id), 0);
-  assert.equal(birincil, LISTE.length);
+  assert.equal(ag.yer.size, LISTE.length);
   // Her üst kategori dolu; "Diğer" rafı büyümesin (Atıştırmalık'ta %5'ten az)
   // Yeni raflar (Dondurulmuş) görsel partileriyle dolar: en az 10
   for (const u of A.UST) assert.ok(ag.sayi.get(u.id) >= 20, `${u.id}: ${ag.sayi.get(u.id)}`);
@@ -44,7 +43,7 @@ test('bilinen kayıtlar doğru rafta', () => {
     ['kahve-dunyasi-brownie', 'kafe/kahve-dunyasi'], ['elma', 'meyve/meyve'], ['ayran', 'icecek/sut'], ['yogurt-tam-yagli', 'kahvalti/yogurt'],
     [/^Ülker Çokonat$/, 'atistirmalik/cikolata'], [/^Doritos/, 'atistirmalik/cips'], [/^Ülker Biskrem$/, 'atistirmalik/biskuvi'],
     [/^Coca-Cola/, 'icecek/gazli'], [/^Eti Gong Mısır & Pirinç/, 'atistirmalik/cips'], [/Whey Protein$/, 'diger/takviye'],
-    [/^Algida Magnum/, 'dondurma/cubuk'], [/Kırmızı Mercimek$/, 'tahil/bakliyat'], [/Bademli Icecek/, 'icecek/sut'],
+    [/^Algida Magnum/, 'dondurma/cubuk'], [/Bademli Icecek/, 'icecek/sut'],
   ];
   for (const [k, b] of BEKLENEN) assert.equal(yer(k), b, String(k));
   // Sağlıklı rafı ikincil: ürün kendi rafında da durur; şekerli ya da porsiyonu 250 kcal üstü olan girmez

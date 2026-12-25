@@ -58,10 +58,6 @@
       "malzeme": "kirmizi-biber"
     },
     {
-      "id": "tereyagi",
-      "malzeme": "tereyagi"
-    },
-    {
       "id": "seker",
       "malzeme": "seker"
     },
@@ -144,15 +140,6 @@
       "foto": "Polina Tankilevitch",
       "mod": "nesne",
       "alt": "Dilimlenmiş kepekli ekmek"
-    },
-    {
-      "id": "bazlama",
-      "no": 17991832,
-      "slug": "stack-of-bread",
-      "foto": "Ana Palade",
-      "mod": "nesne",
-      "alt": "Üst üste bazlamalar",
-      "model": "birefnet-general-lite"
     },
     {
       "id": "pirinc-haslanmis",
@@ -388,43 +375,6 @@
       "not": "temsilî: bardakta süt görünümü"
     },
     {
-      "id": "lor-peyniri",
-      "no": 4198171,
-      "slug": "bowl-with-healthy-food-in-kitchen",
-      "foto": "kaboompics",
-      "mod": "nesne"
-    },
-    {
-      "id": "siyah-zeytin",
-      "no": 34874684,
-      "slug": "kalamata-olives-in-white-bowl-on-marble-surface",
-      "foto": "Rene Strgar",
-      "mod": "nesne"
-    },
-    {
-      "id": "bal",
-      "no": 5634205,
-      "slug": "studio-shot-of-honey-with-wooden-stirring-tool",
-      "foto": "Adonyi Gábor",
-      "mod": "nesne"
-    },
-    {
-      "id": "pekmez",
-      "no": 12833199,
-      "slug": "close-up-photo-of-a-honey-syrup-in-glass-jar",
-      "foto": "Jvalenciazz Jhon",
-      "mod": "nesne",
-      "temsili": true,
-      "not": "temsilî: fotoğrafta bal şurubu (pekmez daha koyu)"
-    },
-    {
-      "id": "findik-kremasi",
-      "no": 24377088,
-      "slug": "bread-nuts-and-sweet-cream",
-      "foto": "Fatih Doğrul",
-      "mod": "nesne"
-    },
-    {
       "id": "cay-sekersiz",
       "no": 33168165,
       "slug": "elegant-tea-setup-with-lemons-on-white-table",
@@ -516,22 +466,6 @@
       "slug": "glass-of-wine-in-white-background",
       "foto": "Alexandru Molnar",
       "mod": "nesne"
-    },
-    {
-      "id": "pastirma",
-      "no": 26857766,
-      "slug": "close-up-of-pastirma-beef",
-      "foto": "Osman Arabacı",
-      "mod": "nesne"
-    },
-    {
-      "id": "sosis",
-      "no": 14062146,
-      "slug": "close-up-of-hot-dogs-on-ice",
-      "foto": "Deane Bayas",
-      "mod": "nesne",
-      "temsili": true,
-      "not": "temsilî: fotoğrafta sosis (hot dog)"
     },
     {
       "id": "ton-baligi-suda",
@@ -663,13 +597,6 @@
       "malzeme": "ketcap"
     },
     {
-      "id": "fistik-ezmesi",
-      "no": 5149342,
-      "slug": "jar-with-peanut-butter-on-table",
-      "foto": "ROMAN ODINTSOV",
-      "mod": "nesne"
-    },
-    {
       "id": "cikolata-sutlu",
       "no": 4113290,
       "slug": "brown-chocolate-bars-on-a-white-surface",
@@ -688,13 +615,6 @@
       "no": 11112773,
       "slug": "photo-of-oatmeal-in-a-pot",
       "foto": "Karyna Panchenko",
-      "mod": "nesne"
-    },
-    {
-      "id": "granola",
-      "no": 5203504,
-      "slug": "mixed-cereals-in-glass-bowls",
-      "foto": "Gilmer Diaz Estela",
       "mod": "nesne"
     },
     {
@@ -739,19 +659,6 @@
       ]
     },
     {
-      "id": "yesil-zeytin",
-      "no": 29204840,
-      "slug": "green-olives-in-white-bowls-on-dark-background",
-      "foto": "Renee B",
-      "mod": "daire",
-      "alt": "Kâsede yeşil zeytin, tam üstten",
-      "daire": [
-        0.4889,
-        0.6529,
-        0.4129
-      ]
-    },
-    {
       "id": "leblebi",
       "no": 38731275,
       "slug": "roasted-chickpeas-with-red-beverage-in-sunlight",
@@ -776,22 +683,6 @@
         0.575,
         0.47
       ]
-    },
-    {
-      "id": "krem-peynir",
-      "no": 4198021,
-      "slug": "bun-with-creamy-cheese-and-mint",
-      "foto": "kaboompics",
-      "mod": "daire",
-      "alt": "Kraker üstünde krem peynir, tam üstten",
-      "temsili": true,
-      "not": "temsilî: fotoğrafta kraker üstünde krem peynir",
-      "daire": [
-        0.4849,
-        0.7324,
-        0.3855
-      ],
-      "doldur": true
     },
     {
       "id": "mozzarella",
@@ -1093,34 +984,6 @@
       ],
       "alt": "Sos kabında Dijon hardalı, tam üstten",
       "not": "Fotoğraftaki sos kabı kırpıldı, eğik çekim dikeyde esnetildi"
-    },
-    {
-      "id": "kaymak",
-      "kaynak": "commons-cream-tea-scone-highdown-kase",
-      "sayfa": "https://commons.wikimedia.org/wiki/File:Cream_tea_scone_at_Highdown_Gardens,_Worthing,_West_Sussex,_England.jpg",
-      "foto": "Acabashi",
-      "lisans": "CC BY-SA 4.0",
-      "mod": "daire",
-      "daire": [
-        0.535,
-        0.508,
-        0.385
-      ],
-      "alt": "Kâsede kaymak, tam üstten",
-      "temsili": true,
-      "not": "temsilî: fotoğrafta İngiliz kaymağı (clotted cream); kâse kırpıldı"
-    },
-    {
-      "id": "dil-peyniri",
-      "kaynak": "commons-bal-kesir-dil-peyniri-jpg",
-      "sayfa": "https://commons.wikimedia.org/wiki/File:Bal%C4%B1kesir_dil_peyniri.jpg",
-      "foto": "E4024",
-      "lisans": "CC BY-SA 4.0",
-      "mod": "nesne",
-      "model": "birefnet-general-lite",
-      "tek": true,
-      "alt": "Cam kapta katlanmış dil peyniri",
-      "not": "7 Aralık: daire kesimden ürün dekupesine geçti (eski kesimde tabak dışı görünüyordu)"
     },
     {
       "id": "tahin-helvasi",
@@ -1537,16 +1400,6 @@
       "lisans": "CC BY-SA 4.0",
       "mod": "nesne",
       "alt": "Yaban mersinli muffin, tek ürün"
-    },
-    {
-      "id": "kruvasan-cikolatali",
-      "kaynak": "commons-00-croissant-yum-jpg",
-      "sayfa": "https://commons.wikimedia.org/wiki/File:00_Croissant._Yum.jpg",
-      "foto": "Mark Mitchell",
-      "lisans": "CC BY 2.0",
-      "mod": "nesne",
-      "alt": "Tabakta kruvasan, tek ürün",
-      "tek": true
     },
     {
       "id": "ekler",

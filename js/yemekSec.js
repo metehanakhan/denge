@@ -1,6 +1,6 @@
 // Yemek seçici: arama, kategoriler, son/favori, porsiyon, hızlı ekleme, kendi yemeğin, barkod.
 import { eskiAd, AD_NOT } from './yemekAd.js';
-import { FOODS, PISMEMIS, ilkPorsiyon, ilkPorsiyonSira, kayitBul, EK, PAKETLI, paketliYukle, paketliHazir, paketliDinle } from './foods.js';
+import { FOODS, pismemis, ilkPorsiyon, ilkPorsiyonSira, kayitBul, EK, PAKETLI, paketliYukle, paketliHazir, paketliDinle } from './foods.js';
 const TEMEL_ID = new Set(FOODS.filter((b) => !EK.includes(b) && !PAKETLI.includes(b)).map((b) => b.id));
 import { kocKarti } from './kocKarti.js';
 import { store, gun, uid, OGUNLER, ramazanMi, sablonlar, kalemleriEkle, toplam as kalemToplam, saatEk, kisaOzet, ogunYonelme, kalemleriCikar } from './store.js';
@@ -69,7 +69,9 @@ function sozPuani(k, x) {
   return 0;
 }
 
-// malzeme: tarif hesaplayıcıda malzeme aranır, çiğ kayıt geriye atılmaz
+// malzeme: tarif hesaplayıcıda malzeme aranır, çiğ kayıt da gelir. Yemek aramasında pişmemiş malzeme hiç çıkmaz; "tavuk göğsü çiğ"
+// yazılınca pişmişi gelir (çiğ köfte, çiğ börek, çiğ badem gibi çiğ yenenler kendi adıyla bulunur).
+const CIG_SOZ = new Set(['cig', 'kuru', 'pismemis']);
 export function ara(sorgu, sinir = 80, { malzeme = false } = {}) {
   const kelimeler = sade(sorgu).split(/\s+/).filter(Boolean);
   if (!kelimeler.length) return [];
@@ -77,7 +79,7 @@ export function ara(sorgu, sinir = 80, { malzeme = false } = {}) {
   const son = store.get().son;
   const sonuc = [];
   for (const x of aramaDizini()) {
-    if (!kelimeler.every((k) => x.s.includes(k))) continue;
+    if (!kelimeler.every((k) => x.s.includes(k)) || (!malzeme && pismemis(x.b))) continue;
     let puan = 0;
     for (const k of kelimeler) puan += sozPuani(k, x);
     // Markalı ürünün adı markayla başlar: ad başı bonusu yalnız marka sorulduysa ("cips" Cipso'yu öne almaz)
@@ -92,9 +94,9 @@ export function ara(sorgu, sinir = 80, { malzeme = false } = {}) {
     if (x.temel) puan += 0.5;
     if (x.marka) puan += markaEs ? 3 : -1; // "çay" Çaykur'u öne almaz
     puan -= x.ad.length / 40;
-    if (!malzeme && PISMEMIS.has(x.b.id)) puan -= 8; // çiğ malzeme bulunur ama pişmişinin altında
     sonuc.push({ b: x.b, puan });
   }
+  if (!sonuc.length && !malzeme && kelimeler.length > 1 && kelimeler.some((k) => CIG_SOZ.has(k))) return ara(kelimeler.filter((k) => !CIG_SOZ.has(k)).join(' '), sinir);
   return sonuc.sort((a, b) => b.puan - a.puan).slice(0, sinir).map((x) => x.b);
 }
 
@@ -220,11 +222,22 @@ export const ilkSekme = (ogun) => (sablonlar(ogun).length ? 'sablon' : 'son');
 // miktarı bilmez). Yazıda miktar ya da birden çok yemek varsa aynı satır ayrıştırılır ve listenin üstünde tek dokunuşla
 // eklenecek kart olur. Tek başına ad ("yumurta") aramadır, kart çıkmaz.
 const MIKTAR_SOZU = /(^|\s)(\d+([.,]\d+)?|yar[ıi]m|bir|iki|[üu][çc]|d[öo]rt|be[şs]|[çc]eyrek|bu[çc]uk)(?=\s|$)|[,;+]/i;
+const PISMISI = { 'dana-kiyma-cig': 'dana-kiyma', 'dana-kusbasi-cig': 'dana-kusbasi', 'tavuk-gogsu-cig': 'tavuk-gogsu-izgara', 'tavuk-but-cig': 'tavuk-but-izgara', 'hindi-gogsu-cig': 'hindi-gogsu', 'hamsi-cig': 'hamsi-izgara', 'mezgit-cig': 'mezgit-tava', 'somon-cig': 'somon-izgara', 'karides-cig': 'karides',
+  'kuru-fasulye-cig': 'kuru-fasulye-haslanmis', 'nohut-cig': 'nohut-haslanmis', 'kirmizi-mercimek-cig': 'mercimek-haslanmis', 'yesil-mercimek-cig': 'mercimek-haslanmis', 'barbunya-cig': 'barbunya', 'pirinc-cig': 'pirinc-haslanmis', 'bulgur-cig': 'bulgur-pilavi', 'makarna-cig': 'makarna-sade', 'makarna-tam-bugday-cig': 'makarna-tam-bugday',
+  'patates-cig': 'patates-haslanmis', 'patlican-cig': 'patlican-kozlenmis', 'taze-fasulye-cig': 'taze-fasulye-haslanmis', 'pirasa-cig': 'zeytinyagli-pirasa', 'bamya-cig': 'zeytinyagli-bamya', 'enginar-cig': 'zeytinyagli-enginar' };
+// Yazıyla eklemede pişmemiş malzeme pişmişine çevrilir; karşılığı olmayan (un, nişasta) bulunamadı sayılır
+function pismisiyle(x) {
+  if (!x.besin || !pismemis(x.besin)) return x;
+  const b = kayitBul(PISMISI[x.besin.id]);
+  if (!b) return { bilinmeyen: true, metin: x.metin || x.besin.ad };
+  const g = kalemGram(x);
+  return { ...x, besin: b, por: { ad: 'gram', g: 1 }, mik: Math.round(g) };
+}
 export function aramaKalemleri(sorgu) {
   const m = String(sorgu || '').trim();
   // "yarım yağlı süt" miktar değil, ürün adı
   if (m.length < 3 || !MIKTAR_SOZU.test(m.replace(/yar[ıi]m\s+ya[ğg]l/gi, 'yagl'))) return null;
-  const l = ayristir(m), bulunan = l.filter((x) => x.besin || x.su != null);
+  const l = ayristir(m).map(pismisiyle), bulunan = l.filter((x) => x.besin || x.su != null);
   return l.some((x) => x.besin) ? { kalemler: bulunan, eksik: l.filter((x) => x.bilinmeyen).map((x) => x.metin) } : null;
 }
 const kalemGram = (x) => (x.por.ad === 'gram' ? x.mik : x.por.g * x.mik);
@@ -364,7 +377,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
       else if (sekme === 'favori') { besinler = s.favori.map(besinBul).filter(Boolean); bos = 'Yemeğin sayfasındaki yıldıza dokunarak favori ekle.'; }
       else if (sekme === 'sik') { besinler = sikYenenler(s.gunler, tarih).map(besinBul).filter(Boolean); bos = 'Son 30 günde iki kez ve daha çok yediklerin burada görünecek.'; }
       else if (sekme === 'benim') besinler = s.ozel;
-      else besinler = FOODS.filter((b) => b.kat === sekme && !PISMEMIS.has(b.id));
+      else besinler = FOODS.filter((b) => b.kat === sekme && !pismemis(b));
     }
     const coz = (m) => m.replace(/&[^;]+;/g, (x) => ({ '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" }[x] || x));
     // 119/ogunler: aramada bulunamazsa boş durumun tek düğmesi aranan adla "Kendi yemeğin"i açar
