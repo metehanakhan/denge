@@ -20,9 +20,13 @@ test('C21: kalça halkası her varyantta karın halkasının en az KALCA_PAY cm 
     const gen = liste.map((v) => Math.hypot(...v.elips.kalca.slice(3, 6)));
     for (let i = 1; i < gen.length; i++) assert.ok(gen[i] >= gen[i - 1] - 0.3, `${cins}${i}: ${gen[i - 1]} → ${gen[i]}`);
   }
-  // Veri hatası gerçekten vardı: e08 ve sonrası düzeltildi, düzgün varyantlar aynen kaldı
-  assert.ok(veri.varyantlar.e[8].elips.kalca[1] > veri.varyantlar.e[8].elips.karin[1] - KALCA_PAY);
-  assert.equal(kalcaDuzelt(veri.varyantlar.e)[3], veri.varyantlar.e[3]);
+  // Yeni gövdede (25 Aralık) halkalar baştan doğru yerde: düzeltme hiçbir varyanta dokunmaz
+  for (const c of ['e', 'k']) veri.varyantlar[c].forEach((v, i) => assert.equal(kalcaDuzelt(veri.varyantlar[c])[i], v));
+  // Bir gün yine göbek hizasında bir kalça halkası gelirse en yakın düzgün varyantınkiyle değişir, ötekiler aynen kalır
+  const bozuk = veri.varyantlar.e.map((v, i) => (i === 8 ? { ...v, elips: { ...v.elips, kalca: [v.elips.kalca[0], v.elips.karin[1] - 3.5, ...v.elips.kalca.slice(2)] } } : v));
+  const d = kalcaDuzelt(bozuk);
+  assert.equal(d[8].elips.kalca[1], bozuk[7].elips.kalca[1]);
+  assert.equal(d[3], bozuk[3]);
 });
 
 // İki doğru parçası kesişiyor ya da üst üste biniyor mu (uç noktada değme sayılmaz). Binme (K3): aynı yönde iki parça

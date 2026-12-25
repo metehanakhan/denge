@@ -84,7 +84,7 @@ img.bm-giysi { flex: none; width: 48px; height: 48px; padding: 4px; border: 0; b
 /* ---------- Bedenimi bul ---------- */
 .bb-sayfa .sayfa-govde > .yigin { gap: 16px; }
 .bb-adim { gap: 14px; }
-.bb-baslik { font-size: 1.5rem; text-wrap: balance; }
+.bb-baslik { font-size: min(1.5rem, 5.9vw / var(--yb)); text-wrap: balance; }
 .bb-sahne { position: relative; height: 296px; overflow: hidden; border-radius: var(--r-4); background: linear-gradient(180deg, #18225C, #3A56D0); }
 :root[data-tema="acik"] .bb-sahne { background: linear-gradient(180deg, #E4EAFF, #A6B9FF); }
 .bb-sahne img { position: absolute; left: 50%; max-width: none; opacity: 0; transform: translateX(-50%); transition: opacity 260ms var(--egri); filter: drop-shadow(0 16px 18px rgb(6 10 40 / .34)); }
@@ -92,6 +92,7 @@ img.bm-giysi { flex: none; width: 48px; height: 48px; padding: 4px; border: 0; b
 .bb-sahne img { width: auto; height: 150%; top: -3%; }
 .bb-sahne.karin img, .bb-sahne.gogus img { height: 176%; top: -8%; }
 .bb-sahne.kalca img { height: 176%; top: -38%; }
+.bb-adim .bb-sahne { height: clamp(196px, 31vh, 296px); } /* kısa ekranda "Bilmiyorum" alttaki çubuğun altında kalmasın */
 .bb-secenekler { gap: 10px; }
 .bb-secenek { position: relative; gap: 0; padding: 0 0 10px; border: 0; border-radius: 24px; overflow: hidden; background: linear-gradient(180deg, #2A3670, #1C2450); box-shadow: inset 0 0 0 0 var(--vurgu); }
 :root[data-tema="acik"] .bb-secenek { background: linear-gradient(180deg, #E6ECFF, #D2DCFF); }
@@ -103,7 +104,10 @@ img.bm-giysi { flex: none; width: 48px; height: 48px; padding: 4px; border: 0; b
 .bb-secenek small { padding: 0 4px; }
 .bb-kirp { position: relative; display: block; width: 100%; height: 118px; margin-bottom: 8px; overflow: hidden; }
 .bb-kirp img { position: absolute; left: 50%; width: auto; max-width: none; height: 232px; top: -14px; transform: translateX(-50%); }
-.bb-kirp.kalca img { top: -68px; }
+/* Şekil seçenekleri o bölgeye yakın: Dar, Orta ve Geniş bir bakışta ayrılsın */
+.bb-kirp.gogus img { height: 254px; top: -27px; }
+.bb-kirp.kalca img { height: 280px; top: -86px; }
+.bb-kirp.karin img { height: 286px; top: -58px; }
 .bb-bilmiyorum { justify-self: center; min-height: 44px; }
 .bb-giyilen { display: grid; gap: 16px; }
 .bb-alan { display: grid; gap: 8px; }
@@ -254,6 +258,7 @@ img.bm-giysi { flex: none; width: 48px; height: 48px; padding: 4px; border: 0; b
   .bdn-manken img { height: 92%; }
   .bdn-manken.alt img { height: 120%; }
   .bb-sahne { height: 252px; }
+  .bb-adim .bb-kirp { height: 108px; }
 }
 @media (min-width: 700px) {
   .bdn-sahne, .bdn-manken { min-height: 420px; }

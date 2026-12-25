@@ -1,4 +1,4 @@
-"""Ölçüler sekmesinin çevrilen modeli: python3 tools/giyim/doner.py e07 [--ornek 24] [--kare 0,3] [--cikti KLASÖR]
+"""Ölçüler sekmesinin çevrilen modeli: python3 tools/giyim/doner.py e07 [--ornek 24] [--kare 0,3] [--cikti KLASÖR] [--halka]
 16 vücut seviyesi × kadın, erkek; 12 açı tek şeritte (img/manken/<id>.webp, js/manken.js). Çıktı: <cikti>/<id>/NN.png ve <id>.json
 (kamera, ölçü halkalarının elipsleri; cm, MakeHuman eksenleri). --paketle: kareler → şerit, json'lar → img/manken/manken.json."""
 import glob
@@ -29,61 +29,23 @@ def elips(KP):
     return [round(float(q), 2) for q in (*c, *e[0], *e[1])]
 
 
-def kirisik(gv, b, tur):
-    """Yüksek seviyelerde göğüs, omuz ve kol üstünde ölçü hedeflerinin bıraktığı kat izleri yumuşar (Taubin: hacim korunur)."""
-    if not tur:
-        return
-    import numpy as np
-    me = gv.data
-    n = len(me.vertices)
-    P = np.empty(n * 3)
-    me.vertices.foreach_get('co', P)
-    P = P.reshape(-1, 3)
-    E = np.empty(len(me.edges) * 2, int)
-    me.edges.foreach_get('vertices', E)
-    E = E.reshape(-1, 2)
-    der = np.bincount(E.ravel(), minlength=n).astype(float)
-    H = b['H'] / 100
-    alt, ust = b['kasik'] / 100 + .02 * H, b['eklem']['joint-neck'][1] / 100 if 'joint-neck' in b['eklem'] else .84 * H
-    w = np.clip((P[:, 2] - alt) / (.05 * H), 0, 1) * np.clip((ust - P[:, 2]) / (.03 * H), 0, 1)
-    dirsek = b['kemik']['lowerarm01.L'][0][1] / 100
-    w *= np.where(np.abs(P[:, 0]) > .16 * H, np.clip((P[:, 2] - dirsek + .06 * H) / (.06 * H), 0, 1), 1)
-    gog = b['bolge']['gogus']['merkez'][1] / 100
-    w *= .25 + .75 * np.clip((P[:, 2] - gog + .09 * H) / (.06 * H), 0, 1)  # karın hattı seviyeyi gösterir, ona az dokunulur
-    for i in range(tur * 2):
-        t = np.zeros_like(P)
-        np.add.at(t, E[:, 0], P[E[:, 1]])
-        np.add.at(t, E[:, 1], P[E[:, 0]])
-        P += (t / np.maximum(der, 1)[:, None] - P) * (w * (.55 if i % 2 == 0 else -.565))[:, None]
-    me.vertices.foreach_set('co', P.ravel())
-    me.update()
-
-
 def yap(ad, ornek=24, secili=None, cikti=CIKTI):
     import bpy
     from mathutils import Vector as V
     import giysi as G
     import manken as M
     import rehber as R
-    import importlib.util
-    sp = importlib.util.spec_from_file_location('giyim_uret', os.path.join(KOK, 'uret.py'))
-    U = importlib.util.module_from_spec(sp)
-    sp.loader.exec_module(U)
+    import spor as S
     cins, seviye = ad[0], int(ad[1:])
     G.sahne(ornek, EN, BOY)
     s = bpy.context.scene
     s.render.use_persistent_data = True
     s.cycles.max_bounces = 3
-    for o, k in (('kenar', .22), ('kenar2', .30), ('ana', .92), ('dolgu', 1.5)):  # model döner: arkadaki güçlü ışık göğse vurunca ten beyaza kaçıyordu
-        bpy.data.lights[o].energy *= k
-    b = M.kur(cins, seviye, elpay=5.5, dirsek=28)
-    gv = G.govde_nesne(b, G.ten(b))
-    kirisik(gv, b, max(0, seviye - 5) * (4 if cins == 'e' else 2))
-    G.ayrinti_sil(b, gv, gogus=cins == 'k', gobek=False)
-    if cins == 'k':
-        G.gogus_yumusat(b, gv)
-    # Halkalar: ölçü rehberiyle aynı yerler
-    H, kz = b['H'] / 100, b['kasik'] / 100
+    S.isik()
+    b = M.kur(cins, seviye)
+    gv = S.kisi(b)
+    # Halkalar: ölçü rehberiyle aynı yerler; giysi giyilmeden, tenin üstünden
+    H = b['H'] / 100
     G.carpan(gv)
     el, cevre = {}, {}
     bos = G.duz('bos', '#FFFFFF')
@@ -100,19 +62,12 @@ def yap(ad, ornek=24, secili=None, cikti=CIKTI):
     for bo in ('kol', 'onkol', 'bilek', 'uyluk', 'baldir'):
         if el[bo][0] > 0:
             el[bo] = [-v if i % 3 == 0 else v for i, v in enumerate(el[bo])]
-    G.sac(b, gv, yakin=True)
-    U.sort(G, b, gv, H, kz, cins)
-    eks = -b['eklem']['joint-pelvis'][2] / 100 if 'joint-pelvis' in b['eklem'] else 0
+    if secili != []:
+        S.sac(b, gv)
+        S.giydir(b, gv)
     olcek = H * 1.10
+    tabla, eks = S.tabla(b)
     kam = {'merkez': [0, round(eks, 4), round(H * .505, 4)], 'olcek': round(olcek, 5), 'en': EN, 'boy': BOY, 'yukseklik': YUKSEKLIK, 'acilar': [-30 * k for k in range(12)]}
-    tabla = bpy.data.objects.new('tabla', None)
-    s.collection.objects.link(tabla)
-    tabla.location = (0, eks, 0)
-    bpy.context.view_layer.update()
-    for o in list(s.collection.objects):
-        if o.type not in ('LIGHT', 'CAMERA') and o != tabla and o.parent is None:
-            o.parent = tabla
-            o.matrix_parent_inverse = tabla.matrix_world.inverted()
     G.kamera((0, eks, H * .505), olcek, 0, YUKSEKLIK)
     d = os.path.join(cikti, ad)
     os.makedirs(d, exist_ok=True)
@@ -184,12 +139,14 @@ if __name__ == '__main__':
             v = a[i + 1]
             del a[i:i + 2]
         return v
+    halka = '--halka' in a  # yalnız ölçü halkaları yeniden hesaplanır (kareler yerinde kalır)
+    a = [q for q in a if q != '--halka']
     ornek, kare, cikti = int(al('--ornek', 24)), al('--kare', ''), al('--cikti', CIKTI)
     if a and a[0] == '--veri':
         veri(cikti)
         sys.exit()
     for ad in a:
-        yap(ad, ornek, [int(q) for q in kare.split(',')] if kare else None, cikti)
-        if not kare:
+        yap(ad, ornek, [] if halka else [int(q) for q in kare.split(',')] if kare else None, cikti)
+        if not kare and not halka:
             serit(ad, cikti, os.path.join(cikti, 'serit'))
         print('BITTI', ad, flush=True)

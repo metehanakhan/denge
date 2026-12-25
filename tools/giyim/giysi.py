@@ -455,7 +455,7 @@ def _sac_malzeme(koyu, acik):
     return m
 
 
-def sac(b, gv, yakin=False):
+def sac(b, gv, yakin=False, alin=0.0, percem=False):
     """Saç: kafa derisine oturan koyu taban ve üstünde taranmış tutamlar. Kadında gevşek topuz ve şakakta iki perçem,
     erkekte yana taranmış kısa kesim. Kaş, kirpik çizgisi ve yanak rengi de burada.
     yakin (ölçü rehberi, boyun): şakak ve kulak arkası saçla dolar, saç kulağın çevresinde deriye oturur, gevşek perçem yok."""
@@ -497,7 +497,7 @@ def sac(b, gv, yakin=False):
 
     def ic(p):  # saç çizgisi: alında yüksek ve hafif dalgalı, şakaktan kulağın üstüne ve enseye iner
         geri = max(0, min(1, (p.y - go.y) / (boy * 1.45)))
-        dal = .035 * math.cos(p.x / boy * 5.2)
+        dal = .035 * math.cos(p.x / boy * 5.2) + alin * math.exp(-((abs(p.x) / boy - .44) / .17) ** 2)
         if k and yakin:  # alın çizgisi şakaktan kulağın önüne yumuşakça iner
             return p.z - (go.z + boy * (.52 + dal - .62 * geri ** .8 - .62 * max(0, min(1, (geri - .30) / .5)) ** 1.2))
         if k:
@@ -578,7 +578,7 @@ def sac(b, gv, yakin=False):
                 P.append(M_ + V((q.x * E.x, q.y * E.y, q.z * E.z)))
             teller.append((P, R.uniform(.0010, .0021)))
         # Şakakta gevşek perçemler
-        for y in () if yakin else (1, -1):
+        for y in (1, -1) if percem or not yakin else ():
             for j in range(7):
                 x0, z0 = y * boy * (.70 + .02 * R.random()), go.z + boy * (.40 + .03 * j / 7)
                 P = []
@@ -875,6 +875,10 @@ def yuzeye(o, noktalar, yon=(0, 1, 0), pay=.001):
 def _nesnele(bm, ad, m):
     me = bpy.data.meshes.new(ad)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    # Açık ağda yön tahmini ters çıkabilir (kemer bandı gövdenin içine giriyordu): yüzler dışarı bakmalı
+    or_ = sum((v.co for v in bm.verts), V()) / max(1, len(bm.verts))
+    if sum(f.calc_area() * f.normal.dot(f.calc_center_median() - or_) for f in bm.faces) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
     bm.to_mesh(me)
     bm.free()
     o = bpy.data.objects.new(ad, me)
@@ -1196,15 +1200,16 @@ def pantolon(b, gv, m, tur='jean', dikisli=None, metal=None, kare=26, kemer=None
         N = [(N[i - 1] + N[i] * 2 + N[(i + 1) % n]).normalized() for i in range(n)]
     P = [p - V((0, 0, .004)) + q * .0006 for p, q in zip(P, N)]
     en = .036 * H / 1.7
+    carpan(gv)
     # Karın kemerin üstüne taşıyorsa bant onu izler: üst kenar gövdenin dışında kalacak kadar dışarı yatar
     dg = bpy.context.evaluated_depsgraph_get()
-    t = BVHTree.FromObject(gv.evaluated_get(dg), dg)
+    t = BVHTree.FromObject(bpy.data.objects['kolsuz'].evaluated_get(dg), dg)  # kolsuz: bele değen el bandı itmez
     yat = [0.0] * n
     for i in range(n):
         for k in (.35, .7, 1, 1.15):
             c = P[i] + V((0, 0, en * k))
             q, _n, _i, u = t.ray_cast(c + N[i] * .06, -N[i], .06)
-            if q is not None and .06 - u < a.get('yat', .06):  # daha derini gövde değil, bele değen el
+            if q is not None and .06 - u < a.get('yat', .06):
                 yat[i] = max(yat[i], (.06 - u + .0025) / min(k, 1))
     genis = [max(yat[(i + j) % n] for j in range(-3, 4)) for i in range(n)]
     for _ in range(10):
@@ -1257,15 +1262,15 @@ def _jean_dikis(b, gv, o, bant, P, N, en, ip, metal, kz, H, ust, ek, Y):
         d.data.shade_smooth()
 
 
-def mezura_halka(gv_list, z, en, m, egim=0.0, pay=.003, eks=(0, 0), n=160, yari=.5):
-    """Giysinin/gövdenin dışını saran 3B mezura bandı (z: orta yükseklik; egim: önde aşağı eğim, m)."""
+def mezura_halka(gv_list, z, en, m, egim=0.0, pay=.003, eks=(0, 0), n=160, yari=.5, yan=0.0):
+    """Giysinin/gövdenin dışını saran 3B mezura bandı (z: orta yükseklik; egim: önde aşağı eğim; yan: iki yanda yükselme, m)."""
     dg = bpy.context.evaluated_depsgraph_get()
     T = [BVHTree.FromObject(o.evaluated_get(dg), dg) for o in gv_list]
     P, N = [], []
     for i in range(n):
         a = 2 * math.pi * i / n
         d = V((math.sin(a), -math.cos(a), 0))
-        zz = z - egim * max(-1, min(1, math.cos(a)))
+        zz = z - egim * max(-1, min(1, math.cos(a))) + yan * math.sin(a) ** 2
         en_ = 0
         for t in T:
             for dz in (-.4, 0, .4):

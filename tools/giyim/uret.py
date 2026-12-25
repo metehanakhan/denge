@@ -36,24 +36,20 @@ def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
     from mathutils import Vector as V
     import giysi as G
     import manken as M
+    import spor as S
     G.sahne(ornek, int(EN * kat), int(BOY * kat))
     p = ad.split('-')
     tur = p[0]
     cins, sev = ('e', 5) if tur == 'esya' else (p[1][0], int(p[1][1:] or 3))
     sekil = {}
     if tur in ('karin', 'gogus', 'kalca'):
-        sekil = {tur: {'duz': -1, 'dar': -1, 'orta': 0, 'siskin': .65 if cins == 'k' else 1, 'genis': 1}[p[2]]}  # kadında karın abartılmasın
-    b = M.kur(cins, sev, **sekil, **({'kol': 28, 'geri': 34, 'onkol': 0} if tur == 'karin' else {'elpay': 5.0, 'dirsek': -2.0} if tur == 'kalca' else {'elpay': 6.0} if tur == 'kalip' and p[2] == 'rahat' or tur == 'tur' and p[2] in ('gomlek', 'dis', 'takim') else {}))
-    kil = G.ten(b)
-    gv = G.govde_nesne(b, kil)
-    if tur in ('kalip', 'tur', 'esya') or cins == 'k':
-        G.ayrinti_sil(b, gv, gogus=cins == 'k' or tur in ('kalip', 'tur', 'esya'))
-    if cins == 'k':
-        G.gogus_yumusat(b, gv)
-    elif tur == 'karin' and p[2] != 'duz':
-        G.karin_yuvarla(b, gv)
+        sekil = {tur: {'duz': -1, 'dar': -1, 'orta': 0, 'siskin': 1, 'genis': 1}[p[2]]}
+    b = M.kur(cins, sev, **sekil, **({'kol': 28, 'geri': 34, 'onkol': 0} if tur == 'karin' else {'elpay': 5.0, 'dirsek': -2.0} if tur == 'kalca' else {'elpay': {'dar': 4.5, 'normal': 6.0, 'rahat': 8.0}[p[2]] + (1.5 if cins == 'k' and sev > 3 else 0)} if tur == 'kalip' else {'elpay': 7.0} if tur == 'tur' else {}))
+    S.isik(.45, .50, .95, 1.2)
+    gv = S.kisi(b, giyinik=tur in ('kalip', 'tur', 'esya'))
     if tur != 'esya':
-        G.sac(b, gv)
+        S.sac(b, gv)
+    if tur in ('kalip', 'tur'):
         G.ayakkabi(b, gv, {'takim': 'deri', 'gomlek': 'deri', 'elbise': 'babet'}.get(p[2] if tur == 'tur' else '', 'spor'))
     H = b['H'] / 100
     kz = b['kasik'] / 100
@@ -70,11 +66,14 @@ def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
         G.altina_sok(pan, o)
         tam()
     elif tur in ('karin', 'gogus', 'kalca'):
-        sort(G, b, gv, H, kz, cins)
-        z = {'karin': b['bolge']['karin']['merkez'][1] / 100, 'gogus': b['bolge']['gogus']['merkez'][1] / 100, 'kalca': b['bolge']['kalca']['merkez'][1] / 100}[tur]
+        G.carpan(gv)
+        sort = S.giydir(b, gv, 'dar' if tur == 'kalca' else 'spor')
+        z = b['halka'][tur] / 100 if tur in b['halka'] else b['bolge'][tur]['merkez'][1] / 100
+        if tur == 'gogus':  # üç seçenekte mezura aynı hizada
+            z = .7184 * H
         en = .020
-        _o, KP, KN = G.mezura_halka([G.carpan(gv) and bpy.data.objects['kolsuz']], z, en, G.duz('mez', '#FF7A59', .42), yari=.45, eks=(0, -b['bolge'][tur]['merkez'][2] / 100))
-        G.cizgiler(KP, KN, en, G.duz('cz', '#4A1D10', .7))
+        _o, KP, KN = G.mezura_halka([bpy.data.objects['kolsuz']] + (sort if tur == 'kalca' else []), z, en, G.duz('mez', '#FFC64B', .42), yari=.45, pay=.008 if tur == 'gogus' else .003, eks=(0, -b['bolge'][tur]['merkez'][2] / 100))
+        G.cizgiler(KP, KN, en, G.duz('cz', '#3A2A10', .7))
         tam(-78 if tur == 'karin' else 0)
     elif tur == 'tur':
         TUR[p[2]](G, b, gv, H, kz, kot, ip, mt)
@@ -117,46 +116,6 @@ def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
         bm.free()
     os.makedirs(cikti, exist_ok=True)
     G.cek(os.path.join(cikti, ad + '.png'))
-
-
-def _leke(G, ad, b, gv, H, alt, ust, yan, renk='#2A3040'):
-    """Tene oturan koyu şort ya da üstlük: gövdeden kesilen ince kabuk."""
-    import bmesh
-    bm = G.kabuk(gv)
-    kol = bm.verts.layers.float['kol']
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v[kol] > .35 or v.co.z > ust + .03 or v.co.z < alt - .03], context='VERTS')
-    G.kes(bm, (0, 0, ust), (0, 0, 1))
-    G.kes(bm, (0, 0, alt), (0, 0, -1))
-    if ad == 'ustluk':
-        G.yumusat(bm, 34)
-    bm.normal_update()
-    for v in bm.verts:
-        v.co += v.normal * (.0045 if ad == 'ustluk' else .0018)
-    o = G._nesnele(bm, ad, G.kumas(ad, renk, 'orme'))
-    G.bitir(o, .0016)
-    if ad == 'ustluk':  # yumuşatılan üstlüğün altından ten çıkmasın
-        bm = bmesh.new()
-        bm.from_mesh(gv.data)
-        kol = bm.verts.layers.float['kol']
-        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v[kol] < .30 and alt + .024 < v.co.z < ust - .022], context='VERTS')
-        bm.to_mesh(gv.data)
-        bm.free()
-        gv.data.update()
-    return o
-
-
-def sort(G, b, gv, H, kz, cins):
-    ust = b['bolge']['karin']['merkez'][1] / 100 - .055 * H
-    _leke(G, 'sort', b, gv, H, kz - .055 * H, ust, 0)
-    if cins == 'k':
-        g = b['bolge']['gogus']['merkez'][1] / 100
-        _leke(G, 'ustluk', b, gv, H, g - .062 * H, g + .026 * H, 0)
-
-
-def ustluk(G, b, gv, H, cins):
-    if cins == 'k':
-        g = b['bolge']['gogus']['merkez'][1] / 100
-        _leke(G, 'ustluk', b, gv, H, g - .062 * H, g + .026 * H, 0)
 
 
 def _gomlek(G, b, gv, H, renk, pan, kalip='normal', etek=.012, **k):

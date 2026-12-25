@@ -37,8 +37,7 @@ def yumusak(x):
 
 # ---------------------------------------------------------------- ölçü yerleri
 def boyun_yeri(G, b, gv):
-    """Boynun ön eğrisinden: köprücük çukuru (en içerideki yer) ile çene altı kıvrımı arası. Gırtlak çıkıntısı bunun üst yarısında;
-    erkekte mezura çıkıntının hemen altından, kadında boynun en ince yerinden geçer."""
+    """Mezuranın ortasının yüksekliği (m): kadında boynun en ince yeri; erkekte omuz kasının bittiği, gırtlak çıkıntısının hemen altındaki yer."""
     import bpy
     from mathutils import Vector as V
     dg = bpy.context.evaluated_depsgraph_get()
@@ -51,36 +50,26 @@ def boyun_yeri(G, b, gv):
         z += .002
     i = max(range(5, len(e)), key=lambda i: e[i - 5][1] - e[i][1])  # 1 cm'de en çok öne çıkan yer: çene altı
     cene = e[i - 4][0]
-    cukur = max((q for q in e if q[0] < cene), key=lambda q: q[1])[0]
-    return cukur, cene
+    bos = bpy.data.materials.get('bos') or G.duz('bos', '#FFFFFF')
+    C = []
+    for k in range(18):  # çene altından aşağı: çevre
+        z = cene - .003 * k
+        o, KP, _n = G.mezura_halka([gv], z, .002, bos, pay=0, eks=(0, -b['kemik']['neck02'][0][2] / 100))
+        bpy.data.objects.remove(o, do_unlink=True)
+        C.append((sum((KP[(q + 1) % len(KP)] - KP[q]).length for q in range(len(KP))), z))
+    en = min(C)
+    return en[1] if b['cins'] == 'k' else min(z for c, z in C if c <= en[0] * 1.05)
 
 
 # genlik: sağa sola dönüş (derece); aci0: dönüşün ortası (eksi: modelin sol yanı öne gelir); cerceve: kadrajın eni (m); en: mezura eni;
 # dz: kadraj merkezi (ölçü yerine göre, m); hata: (dz, egim) ölçünün önü dz kadar kayar, egim > 0 arkası yukarı; hata_aci: hatada dönüşün ortası
-def kalca_yeri(G, gv, z0):
-    """Kalçanın arkada en çok çıkıntı yapan yüksekliği (iki yanın ortalaması)."""
-    import bpy
-    from mathutils import Vector as V
-    dg = bpy.context.evaluated_depsgraph_get()
-    t = G.BVHTree.FromObject(gv.evaluated_get(dg), dg)
-    e = []
-    for i in range(-40, 71):
-        z = z0 + i * .002
-        q = [t.ray_cast(V((x, .8, z)), V((0, -1, 0)))[0] for x in (-.075, .075)]
-        if all(q):
-            e.append((sum(p.y for p in q), z))
-    m = max(e)[0]
-    d = [z for y, z in e if y > m - .003]
-    return max(z0 - .02, min(z0 + .06, sum(d) / len(d)))
-
-
 BOLGE = {
-    'boyun': dict(genlik=32, cerceve=.30, en=.015, dz=-.008, yuk=3, kur=dict(bas=16), hata=(-.030, -.004), kadin=dict(olcu=33)),
-    'omuz': dict(genlik=26, cerceve=.62, en=.020, dz=-.03, yuk=6, zarf=1, hata=(0, -.042), hata_aci=-48),
+    'boyun': dict(genlik=32, cerceve=.30, en=.015, dz=-.008, yuk=3, kur=dict(bas=16), olcu=39, hata=(-.022, -.012, .026), kadin=dict(olcu=33, hata=(-.026, -.006, .010))),
+    'omuz': dict(genlik=26, cerceve=.62, en=.020, dz=-.03, yuk=6, zarf=1, kadin=dict(pay=.0028), hata=(0, -.042), hata_aci=-48),
     'gogus': dict(genlik=28, cerceve=.56, en=.020, dz=.0, yuk=6, hata=(0, .042), hata_aci=-48, kadin=dict(pay=.0028, zarf=1)),
     'kol': dict(genlik=26, aci0=-38, cerceve=.40, en=.016, dz=-.01, yuk=4, uzuv='kol', hata=(0, .020), r=.12, kur=dict(dirsek=26, elpay=8)),
     'onkol': dict(genlik=26, aci0=-38, cerceve=.36, en=.015, dz=-.03, yuk=4, uzuv='kol', hata=(-.085, 0), r=.10, kur=dict(dirsek=26, elpay=8)),
-    'bilek': dict(genlik=30, aci0=-45, cerceve=.26, en=.012, dz=-.02, yuk=4, uzuv='kol', hata=(.045, 0), r=.07, kur=dict(dirsek=26, elpay=8)),
+    'bilek': dict(genlik=30, aci0=-45, cerceve=.26, en=.012, dz=-.02, yuk=4, uzuv='kol', hata=(.045, 0), r=.07, olcu=18, kadin=dict(olcu=15), kur=dict(dirsek=26, elpay=8)),
     'bel': dict(genlik=28, cerceve=.54, en=.020, dz=.0, yuk=6, hata=(0, -.042), hata_aci=-62, hata_kur=dict(kol=30, geri=-52, onkol=0)),
     'karin': dict(genlik=28, cerceve=.54, en=.020, dz=.02, yuk=6, hata=(0, -.042), hata_aci=-62, hata_kur=dict(kol=30, geri=-52, onkol=0)),
     'kalca': dict(genlik=28, aci0=-62, cerceve=.58, en=.020, dz=.0, yuk=6, hata=(.085, 0), pay=.0028, zarf=1, kur=dict(kol=30, geri=-52, onkol=0)),
@@ -96,15 +85,15 @@ def yer(G, b, gv, ad):
     ara = lambda p, q, t: [p[i] + (q[i] - p[i]) * t for i in range(3)]
     B = b['bolge'].get(ad)
     if ad == 'boyun':
-        c, u = boyun_yeri(G, b, gv)
-        g = c + .66 * (u - c)  # gırtlak çıkıntısı
         k = b['cins'] == 'k'
-        eg = .010 if k else .021  # önde hafif aşağı: arkada omuz kasının üstünden geçer
-        return dict(z=c + (.45 if k else .47) * (u - c) + eg, egim=eg, isaret=[(0, g if not k else c + .45 * (u - c))], eksen=(0, K('neck02')[1]), girtlak=g)
+        eg = .008 if k else .012  # önde hafif aşağı: arkada omuz kasının üstünden geçer
+        o = boyun_yeri(G, b, gv) + (0 if k else .004)
+        on = o - eg
+        return dict(z=o, egim=eg, isaret=[(0, on + (0 if k else .016))], eksen=(0, K('neck02')[1]), girtlak=on + .016)
     if ad in ('omuz', 'gogus', 'bel', 'karin', 'kalca'):
         z, y = B['merkez'][1] / 100, -B['merkez'][2] / 100
-        if ad == 'kalca':
-            z = kalca_yeri(G, gv, z)
+        if ad in b['halka']:
+            z = b['halka'][ad] / 100
         i = {'omuz': [(90, z), (-90, z)], 'gogus': [] if b['cins'] == 'k' else [(33, z), (-33, z)], 'bel': [(48, z + .045), (48, z - .045)], 'karin': [(0, z)], 'kalca': [(150, z)]}[ad]
         return dict(z=z, egim=0, isaret=i, eksen=(0, y))
     omz, dir_, blk, el = K('upperarm01.L'), K('lowerarm01.L'), K('wrist.L'), K('wrist.L', 1)
@@ -287,7 +276,13 @@ def isaret(G, gv, p, eks, uzak, m_ic, m_dis, r=.0052):
     t = G.BVHTree.FromObject(gv.evaluated_get(dg), dg)
     a = math.radians(p[0])
     d = V((math.sin(a), -math.cos(a), 0))
-    q, nr, _i, _u = t.ray_cast(V((eks[0], eks[1], p[1])) + d * uzak, -d)
+    q, nr, _i, u = t.ray_cast(V((eks[0], eks[1], p[1])) + d * uzak, -d)
+    for o in (o for o in bpy.context.scene.collection.objects if q is not None and o.name in ('ust', 'sort')):  # giysinin görünen yerinde kumaşın üstünde durur
+        e = o.evaluated_get(dg)
+        t2 = G.BVHTree.FromObject(e, dg)
+        q2, n2, i2, u2 = t2.ray_cast(V((eks[0], eks[1], p[1])) + d * uzak, -d)
+        if q2 is not None and u2 < u and min(e.data.attributes['kenar'].data[i].value for i in e.data.polygons[i2].vertices) > 0:
+            q, nr, u, t = q2, n2, u2, t2
     if q is None:
         q, nr, _i, _u = t.find_nearest(V((eks[0], eks[1], p[1])) + d * .12)
     bpy.ops.mesh.primitive_uv_sphere_add(radius=1, segments=40, ring_count=20)
@@ -327,10 +322,7 @@ def ic_bacak(ad, ornek, boy, secili, cikti):
     from mathutils import Vector as V
     import giysi as G
     import manken as M
-    import importlib.util
-    sp = importlib.util.spec_from_file_location('giyim_uret', os.path.join(KOK, 'uret.py'))
-    U = importlib.util.module_from_spec(sp)
-    sp.loader.exec_module(U)
+    import spor as S
     cins, _b, adim = ad.split('-')
     sade = 'sar' if adim == 'kart' else adim
     G.sahne(ornek, boy, boy)
@@ -338,12 +330,11 @@ def ic_bacak(ad, ornek, boy, secili, cikti):
     s.render.use_persistent_data = True
     s.cycles.max_bounces, s.cycles.adaptive_threshold, s.cycles.transparent_max_bounces = 2, .05, 16
     s.cycles.denoising_prefilter = 'FAST'
-    b = M.kur(cins, 5, bacak=-2.0, elpay=8, dirsek=26)
-    gv = G.govde_nesne(b, G.ten(b))
-    G.ayrinti_sil(b, gv, gogus=cins == 'k')
+    S.isik(.35, .40, .92, 1.25)
+    b = M.kur(cins, 5, bacak=.5, elpay=8, dirsek=26)
+    gv = S.kisi(b)
     H, kz = b['H'] / 100, b['kasik'] / 100
-    U._leke(G, 'sort', b, gv, H, kz - .10 * H, b['bolge']['karin']['merkez'][1] / 100 - .024 * H, 0)
-    U.ustluk(G, b, gv, H, cins)
+    S.giydir(b, gv, 'kisa' if cins == 'e' else 'spor')
     hata = sade == 'hata'
     if hata:
         G.ayakkabi(b, gv, 'spor')
@@ -423,10 +414,7 @@ def yap(ad, ornek=16, boy=720, secili=None, cikti=CIKTI):
     from mathutils import Vector as V
     import giysi as G
     import manken as M
-    import importlib.util
-    sp = importlib.util.spec_from_file_location('giyim_uret', os.path.join(KOK, 'uret.py'))  # tools/manken/uret.py ile adı aynı
-    U = importlib.util.module_from_spec(sp)
-    sp.loader.exec_module(U)
+    import spor as S
     G.sahne(ornek, boy, boy)
     s = bpy.context.scene
     s.render.use_persistent_data = True
@@ -436,11 +424,9 @@ def yap(ad, ornek=16, boy=720, secili=None, cikti=CIKTI):
     s.cycles.transparent_max_bounces = 16
     cins, bolge, adim = ad.split('-')
     A = dict(BOLGE[bolge], **(BOLGE[bolge].get('kadin', {}) if cins == 'k' else {}))
+    S.isik(.35, .40, .92, 1.25)
     b = M.kur(cins, 5, **(A.get('hata_kur') if adim == 'hata' and 'hata_kur' in A else A.get('kur', {})))
-    gv = G.govde_nesne(b, G.ten(b))
-    G.ayrinti_sil(b, gv, gogus=cins == 'k', gobek=bolge != 'karin')  # karında göbek deliği görünür kalır
-    if cins == 'k':
-        G.gogus_yumusat(b, gv)
+    gv = S.kisi(b)
     kemer = None
     if bolge == 'pantolonBel':  # kot giyili: mezura kemerin oturduğu yerde
         ip, mt = G.duz('ip', '#D9963F', .7), G.duz('mt', '#C98A4B', .3, 1)
@@ -451,24 +437,13 @@ def yap(ad, ornek=16, boy=720, secili=None, cikti=CIKTI):
         x = yer(G, b, gv, bolge)
     if bolge == 'boyun' and cins == 'e':
         girtlak(gv, x)
-    G.sac(b, gv, yakin=bolge == 'boyun')
-    H, kz = b['H'] / 100, b['kasik'] / 100
-    if bolge == 'uyluk':  # kısa iç çamaşırı: mezura tende
-        U._leke(G, 'sort', b, gv, H, kz + .004, b['bolge']['karin']['merkez'][1] / 100 - .055 * H, 0)
-        U.ustluk(G, b, gv, H, cins)
-    elif bolge == 'kalca':  # yüksek belli şort: kalçanın en çıkıntılı yeri kumaşın ortasında kalır
-        U._leke(G, 'sort', b, gv, H, kz - .055 * H, b['bolge']['karin']['merkez'][1] / 100 - .024 * H, 0)
-        U.ustluk(G, b, gv, H, cins)
-    elif kemer:
-        U.ustluk(G, b, gv, H, cins)
-    else:
-        U.sort(G, b, gv, H, kz, cins)
-    if A['cerceve'] > .3 and bolge in ('uyluk', 'baldir'):
-        G.ayakkabi(b, gv, 'spor')
+    S.sac(b, gv)
+    # Uylukta mezura tende, kalçada kumaşın üstünde: ikisinde de bacağa oturan kısa şort
+    S.giydir(b, gv, 'altsiz' if kemer else 'kisa' if bolge == 'uyluk' else 'dar' if bolge == 'kalca' else 'spor')
     kz0 = x['z']  # kadraj her adımda aynı yerde
     if adim == 'hata':
-        dz, eg = A['hata']
-        x = dict(x, z=x['z'] - x['egim'] + dz + eg, egim=eg)
+        dz, eg, *yan = A['hata']
+        x = dict(x, z=x['z'] - x['egim'] + dz + eg, egim=eg, yan=yan[0] if yan else 0)
     en, eks = A['en'], x['eksen']
     uzak = A.get('r', .5)
     if 'uzuv' in A:
@@ -478,7 +453,7 @@ def yap(ad, ornek=16, boy=720, secili=None, cikti=CIKTI):
         hedef = bpy.data.objects['kolsuz']
     else:
         hedef = gv
-    hedefler = [hedef] + [o for o in s.collection.objects if bolge in ('gogus', 'kalca') and o.name in ('ustluk', 'sort')]  # mezura giysinin üstünden geçer
+    hedefler = [hedef] + [o for o in s.collection.objects if bolge in ('omuz', 'gogus', 'kalca') and o.name in ('ust', 'sort')]  # mezura giysinin üstünden geçer
     if kemer and adim != 'hata':
         hedefler = kemer
     guc = []
@@ -495,7 +470,7 @@ def yap(ad, ornek=16, boy=720, secili=None, cikti=CIKTI):
     if adim != 'bul':
         renk = KIRMIZI if adim == 'hata' else SARI
         mz, mc = G.duz('mezura', renk, .42), G.duz('cizgi', '#3A2A10' if adim != 'hata' else '#5A0E08', .7)
-        o, KP, KN = G.mezura_halka(hedefler, x['z'], en, mz, egim=x['egim'], pay=A.get('pay', .0022), eks=eks, yari=uzak)
+        o, KP, KN = G.mezura_halka(hedefler, x['z'], en, mz, egim=x['egim'], pay=A.get('pay', .0022), eks=eks, yari=uzak, yan=x.get('yan', 0))
         bas = math.radians(-A.get('aci0', 0))  # 0 ucu kameraya bakan yüzde durur
         i0 = round(bas / (2 * math.pi) * len(KP)) % len(KP)
         KP, KN = KP[i0:] + KP[:i0], KN[i0:] + KN[:i0]

@@ -2,7 +2,6 @@
   kot-e-slim            belden aşağı kot kalıbı (js/pantolonKalip.js kimlikleri), kadın ve erkek
   olcu-e-omuzGenisligi  sırttan omuz ucundan omuz ucuna düz mezura (olcu-e-kolBoyu, olcu-e-disBacak)
 Çıktı: <cikti>/<ad>.png (şeffaf); --paketle: img/giyim/<ad>.webp."""
-import importlib.util
 import math
 import os
 import sys
@@ -103,19 +102,15 @@ def yap(ad, ornek=48, kat=1.0, cikti=CIKTI):
     from mathutils import Vector as V
     import giysi as G
     import manken as M
-    sp = importlib.util.spec_from_file_location('giyim_uret', os.path.join(KOK, 'uret.py'))
-    U = importlib.util.module_from_spec(sp)
-    sp.loader.exec_module(U)
+    import spor as S
     tur, cins, ne = ad.split('-', 2)
     en, boy = (640, 860) if tur == 'kot' else (760, 760) if ne != 'disBacak' else (640, 860)
     G.sahne(ornek, int(en * kat), int(boy * kat))
     poz = dict(kol=40, dirsek=10) if tur == 'kot' else dict(elpay=5.5, dirsek=28) if ne == 'omuzGenisligi' else dict(kol=24, dirsek=-14, onkol=0) if ne == 'kolBoyu' else dict(kol=28, geri=34, onkol=0)
     b = M.kur(cins, 3, **poz)
-    gv = G.govde_nesne(b, G.ten(b))
-    G.ayrinti_sil(b, gv, gogus=cins == 'k')
-    if cins == 'k':
-        G.gogus_yumusat(b, gv)
-    G.sac(b, gv)
+    S.isik(.45, .50, .95, 1.2)
+    gv = S.kisi(b)
+    S.sac(b, gv)
     H, kz = b['H'] / 100, b['kasik'] / 100
     J = lambda k, i=0: V(G.bl(np.array(b['kemik'][k][i])))
     kot = lambda: G.kumas('kot', '#1B2D50', 'denim', '#5E82B4')
@@ -124,14 +119,14 @@ def yap(ad, ornek=48, kat=1.0, cikti=CIKTI):
         G.ayakkabi(b, gv, 'spor')
         k = dict(KOT[ne])
         renk = k.pop('renk')
-        G.PANTOLON['kalip'] = dict(k, yat=.006, ust=k['ust'] - (.013 if cins == 'e' else 0))
+        G.PANTOLON['kalip'] = dict(k, ust=k['ust'] - (.013 if cins == 'e' else 0))
         G.pantolon(b, gv, G.kumas('kot', renk[0], 'denim', renk[1]), 'kalip', ip(), mt())
-        U.ustluk(G, b, gv, H, cins)
+        S.giydir(b, gv, 'altsiz')
         G.kamera((0, 0, .305 * H), .665 * H, -22, 4)
     elif ne == 'disBacak':
         G.ayakkabi(b, gv, 'spor')
         pan, bant, (_P, _N, e, ust) = G.pantolon(b, gv, kot(), 'jean', ip(), mt())
-        U.ustluk(G, b, gv, H, cins)
+        S.giydir(b, gv, 'altsiz')
         A = _agac([pan, bant])
         kal, bil = J('upperleg01.L'), J('foot.L')
         P = []
@@ -152,8 +147,7 @@ def yap(ad, ornek=48, kat=1.0, cikti=CIKTI):
         duz_mezura(G, P, [V((1, 0, 0))] * 41, .026)
         G.kamera((0, 0, .305 * H), .665 * H, 62, 4)
     elif ne == 'omuzGenisligi':
-        U.sort(G, b, gv, H, kz, cins)
-        A = _agac([gv])
+        A = _agac([gv] + S.giydir(b, gv)[1 if cins == 'k' else 9:])
         sol, sag = J('upperarm01.L'), J('upperarm01.R')
         P = []
         for k in range(41):
@@ -171,8 +165,7 @@ def yap(ad, ornek=48, kat=1.0, cikti=CIKTI):
         cevir(180)
         G.kamera((0, 0, .775 * H), .52 * H, 0, 8)
     else:
-        U.sort(G, b, gv, H, kz, cins)
-        A = _agac([gv])
+        A = _agac([gv] + S.giydir(b, gv)[1 if cins == 'k' else 9:])
         om, di, bi = J('upperarm01.L'), J('lowerarm01.L'), J('wrist.L')
         ek = [om.lerp(di, k / 22) for k in range(23)] + [di.lerp(bi, k / 20) for k in range(1, 21)]
         P, N = [], []

@@ -1,6 +1,6 @@
 """Giyinik manken: tools/manken gövdesini (MakeHuman CC0) istenen seviye ve şekilde kurar, kollarını indirir.
 
-Saf numpy. Önce: python3 tools/manken/indir.py; python3 tools/manken/uret.py (cikti/geo.json) ve hareket_rig.indir_rig().
+Saf numpy. Gövde: beden.py. Önce: python3 tools/manken/indir.py ve hareket_rig.indir_rig().
 Birim cm, eksenler MakeHuman'daki gibi (y yukarı, z öne, +x mankenin solu).
 """
 import json
@@ -99,16 +99,6 @@ def matris_uygula(M, s, eklem_ad, p):
     return p
 
 
-# Kadın mankeni: MakeHuman'ın kendi (CC0) hedefleriyle ince boyun, dar omuz, oval yüz, göğüs ve bel hattı.
-# Ölçülen çevreler (göğüs, bel, kalça) seviyeden gelir; bunlar oranı ve hattı verir.
-KADIN_EK = {
-    'female-young-averagemuscle-averageweight-idealproportions': .85, 'measure-shoulder-dist-decr': .55, 'torso-vshape-decr': .25,
-    'neck-scale-horiz-decr': .8, 'neck-scale-depth-decr': .6, 
-    'torso-scale-horiz-decr': .35, 'hip-scale-horiz-incr': .25, 'head-fat-decr': .1, 'head-oval': .30, 'chin-width-decr': .5, 'head-scale-horiz-decr': .15,
-    'female-young-averagemuscle-averageweight-maxcup-averagefirmness': .32, 'measure-underbust-circ-decr': .35, 'torso-muscle-pectoral-decr': .5,
-}
-
-
 # Yüz: yumuşak, sıcak bakışlı (gülümseme, daha açık göz, yumuşak çene). İki cins ortak, üstüne kendi farkı.
 YUZ = {
     'l-eye-scale-incr': .95, 'r-eye-scale-incr': .95, 'l-eye-height2-incr': .38, 'r-eye-height2-incr': .38, 'l-eye-corner2-up': .3, 'r-eye-corner2-up': .3,
@@ -118,45 +108,15 @@ YUZ = {
 YUZ_K = {'mouth-upperlip-volume-incr': .45, 'mouth-lowerlip-volume-incr': .45, 'nose-width2-decr': .5, 'nose-width3-decr': .5, 'nose-scale-vert-decr': .2, 'chin-height-decr': .3, 'l-cheek-bones-decr': .2, 'r-cheek-bones-decr': .2}
 
 
-def ekli_govde(g, cins, kilo, olcu, karin, seviye):
-    if cins == 'k':
-        ince = 1.05 - .045 * max(0, seviye - 3)  # dolgun gövdede bel hattı daha yumuşak
-        olcu = dict(olcu, bel=olcu['bel'] - ince, boyun=min(olcu.get('boyun', 0), 0) - .4)
-        karin *= .5
-    v = g.sekil(cins, kilo, olcu, karin, ham=True)
-    for l in (KADIN_EK if cins == 'k' else {}, YUZ, YUZ_K if cins == 'k' else {}):
-        for ad, a in l.items():
-            g._ekle(v, f'ek/{ad}.target', a * (.6 if cins == 'e' and '-eye-' in ad else 1))
-    zemin = v[g.eklem_kose['joint-ground']].mean(axis=0)[1]
-    tepe = v[g.govde_kose, 1].max()
-    v[:, 1] -= zemin
-    return v * (G.BOY[cins] / (tepe - zemin))
+BKI = tuple(20 + 22 * i / 15 for i in range(16))  # img/manken/manken.json seviyeleri
 
 
-def kur(cins, seviye, karin=0.0, gogus=0.0, kalca=0.0, kol=24.0, bacak=4.0, dirsek=6.0, geri=0.0, onkol=16.0, avuc=0.0, parmak=1.0, basparmak=34.0, elpay=2.7, bas=0.0):
+def kur(cins, seviye, karin=0.0, gogus=0.0, kalca=0.0, kol=24.0, bacak=7.0, dirsek=31.0, geri=0.0, onkol=16.0, avuc=0.0, parmak=-.85, basparmak=15.0, elpay=2.8, bas=0.0, acil=6.0, egim=8.0):
     """seviye: 0..15 (BKİ 20..42). karin, gogus, kalca: şekil kaydırması (-1, 0, 1). Döner: sözlük (v, W, eklem, bilgi)."""
-    geo = json.load(open(os.path.join(MANKEN, 'cikti', 'geo.json'), encoding='utf-8'))
-    x = next(q for q in geo['varyantlar'] if q['id'] == f'{cins}{seviye:02d}')
-    olcu = dict(x['olcu'])
-    ek_karin = x['karin']
-    if karin:
-        olcu['bel'] = olcu['bel'] + (0.95 if karin > 0 else 1.15) * karin
-        ek_karin = max(0.0, ek_karin + (0.52 if karin > 0 else 0.22) * karin)
-    if gogus:
-        olcu['gogus'] = olcu['gogus'] + 1.15 * gogus
-    if kalca:
-        kk = 1 - .05 * max(0, seviye - 3)
-        olcu['kalca'] = olcu['kalca'] + .85 * kalca * kk
-        olcu['uyluk'] = olcu['uyluk'] + 0.45 * kalca * kk
+    import beden as S
     g = govde()
-    v = ekli_govde(g, cins, x['kilo'], olcu, ek_karin, seviye)
-    if karin < 0:  # düz karın: ön karın duvarı hafifçe içeri
-        p = v[g.govde_kose]
-        pel = g.eklem(v, 'joint-pelvis')
-        on = np.clip((p[:, 2] - pel[2]) / 10.0, 0, 1)
-        yan = np.exp(-((p[:, 1] - (pel[1] + 13)) / 9.0) ** 2) * np.exp(-(p[:, 0] / 14.0) ** 2)
-        p[:, 2] += 2.2 * karin * on * yan
-        v[g.govde_kose] = p
+    v = S.beden(cins, {'bki': BKI[seviye], 'sekil': {'karin': karin, 'gogus': gogus, 'kalca': kalca}})
+    bolge = {q: {'cevre': x['cevre'], 'merkez': x['merkez'].tolist()} for q, x in G.bolgeler(g, v, cins).items()}
     sk, WW = rig()
     kw = sum(WW[k] for k in WW if k.split('.')[0] in ('upperarm01', 'upperarm02', 'lowerarm01', 'lowerarm02', 'wrist', 'shoulder01') or 'finger' in k or 'metacarpal' in k)
     govdede = np.zeros(len(v), bool)
@@ -180,7 +140,7 @@ def kur(cins, seviye, karin=0.0, gogus=0.0, kalca=0.0, kol=24.0, bacak=4.0, dirs
             for i, k in ((2, .7), (3, .9), (4, 1.05), (5, 1.2)):
                 for j, d in ((1, 16), (2, 24), (3, 14)):
                     aci[f'finger{i}-{j}.{t}'] = [(yan, -y * d * k * parmak)]
-                aci[f'finger{i}-1.{t}'].append((np.cross(yan, f2[1] - f2[0]), y * (i - 3.4) * -5 * parmak))
+                aci[f'finger{i}-1.{t}'].append((np.cross(yan, f2[1] - f2[0]), y * (i - 3.4) * acil))
             # Başparmak ele yaklaşır, parmaklarla aynı yöne iner
             b0, b1 = uc(f'finger1-1.{t}')
             bn = np.cross(b1 - b0, f2[1] - f2[0])
@@ -198,9 +158,9 @@ def kur(cins, seviye, karin=0.0, gogus=0.0, kalca=0.0, kol=24.0, bacak=4.0, dirs
         q = v2[govdede & (v2[:, 1] > o1[1] - 2) & (v2[:, 1] < o0[1] + 6)]
         fark = (o0[0] + o1[0]) / 2 - (q[:, 0].max() + elpay)
         yatik = np.degrees(np.arctan2(o1[0] - o0[0], o0[1] - o1[1]))
-        if abs(fark) < .5 and abs(yatik + 4) < 2:
+        if abs(fark) < .5 and abs(yatik + egim) < 2:
             break
-        bilek = float(np.clip(bilek - .8 * (yatik + 4), -25, 25))
+        bilek = float(np.clip(bilek - .8 * (yatik + egim), -25, 25))
         d = fark * 1.6
         onkol += d
         if onkol < 2:
@@ -216,7 +176,7 @@ def kur(cins, seviye, karin=0.0, gogus=0.0, kalca=0.0, kol=24.0, bacak=4.0, dirs
     bacakW = sum(W[k] for k in W if k.split('.')[0] in ('upperleg01', 'upperleg02', 'lowerleg01', 'lowerleg02', 'foot') or 'toe' in k)
     H = G.BOY[cins]
     e2 = {a: v2[np.array(k)].mean(axis=0) for a, k in s['joints'].items()}
-    kasik = G.kasik_y(g, v2, H)
-    return {'v': v2, 'cins': cins, 'H': H, 'kol': kolW, 'el': elW, 'bacak': bacakW, 'eklem': e2, 'kasik': kasik,
-            'bolge': x['bolge'], 'kose': g.govde_kose, 'yuz': g.govde_yuz, 'gozler': G.goz_kureleri(g, v2), 'iskelet': s, 'g': g,
+    kasik = float(np.mean([e2[s['bones'][f'upperleg01.{t}']['head']][1] for t in 'LR'])) - .047 * H  # bacaklar birbirine değse de kasık hizası
+    return {'v': v2, 'cins': cins, 'bki': BKI[seviye], 'eks': float(v[g.eklem_kose['joint-pelvis'], 2].mean()), 'halka': S.halka(cins, g, v2, H, bolge, kasik), 'H': H, 'kol': kolW, 'el': elW, 'bacak': bacakW, 'eklem': e2, 'kasik': kasik,
+            'bolge': bolge, 'kose': g.govde_kose, 'yuz': g.govde_yuz, 'gozler': G.goz_kureleri(g, v2), 'iskelet': s, 'g': g,
             'kemik': {a: (e2[b['head']], e2[b['tail']]) for a, b in s['bones'].items()}}
