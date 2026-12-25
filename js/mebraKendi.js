@@ -2,7 +2,7 @@
 // "son 10 günde kaç gün hedefi aştım", "geçen ay nasıl geçti"). Cümle üç parçaya ayrılır: hangi ölçü, hangi dönem, ne soruluyor.
 // Cevap yalnız kayıttan gelir; kayıt yoksa bunu söyler ve nereden girileceğini gösterir. Ekranın kendisini soran cümle
 // ("nerede", "nasıl girerim", "ne işe yarar") ve genel bilgi sorusu ("kaç olmalı") buraya girmez. Yorum ve tanı yok.
-import { gunEkle } from './store.js';
+import { gunEkle, gunFarki } from './store.js';
 import { gunToplam, plan, kayitModu, lifHedefi, gunlukSodyumSiniri, vucutYagi, sonOlcumler, suHedefi, adimHedefi, bki, seriDurumu } from './calc.js';
 import { sayi, ondalik, ondalikSabit } from './ui.js';
 import { gunBul, gunAdi } from './mebraKomut.js';
@@ -75,7 +75,19 @@ const nereden = (id) => NEREDEN[id] || (YEMEK.has(id) ? 'Yediklerini yazdıkça 
 const eylem = (id, ekran) => (id === 'yagOran' || id === 'belKalca' ? [{ tip: 'olcu', ad: 'Ölçü gir' }] : ekran(id));
 const CIP = { k: ['Kaç kalorim kaldı?', 'Bu hafta ortalama kaç kalori aldım?'], p: ['Bu hafta ortalama proteinim kaç?', 'Proteinimi nasıl artırırım?'], c: ['Bu hafta ortalama karbonhidratım kaç?', 'Kaç kalorim kaldı?'], f: ['Bu hafta ortalama yağım kaç?', 'Kaç kalorim kaldı?'], l: ['Bu hafta ortalama lifim kaç?', 'Lifi nasıl artırırım?'], s: ['Bu hafta ortalama tuzum kaç?', 'Tuzu nasıl azaltırım?'], su: ['Bu hafta ne kadar su içtim?', 'Suyum ne durumda?'], adim: ['Bu hafta ortalama adımım kaç?', 'Adımımı nasıl artırırım?'], uyku: ['Daha iyi uyumak için ne yapayım?', 'Bu hafta uyku ortalamam kaç?'], kilo: ['Kilom nasıl gidiyor?', 'Toplam kaç cm inceldim?'], tansiyon: ['Tansiyonu doğru nasıl ölçerim?'], yagOran: ['Nasıl ölçerim?'] };
 
-export function kendiCevabi(n, s, { bugun, ekran = () => [] }) {
+// Kendi kutusu olan kısa sorular (kalan kalori yayı, su bardakları, tartı kutusu, bugünkü adım) eski yerinde kalır
+const KUTULU = /^(bugun )?((kac|ne kadar) kalorim kaldi|suyum (ne durumda|kac|nasil)|kilom (kac|nasil|nasil gidiyor|ne durumda)|kac adim attim|protein(im)? ne durumda|haftam nasil gecti)$/;
+/** Cevabın kutusu: kalori, protein, su ve adım yedi sütunla; nabız ve uyku çizgisiyle görünür (js/mebraKutuSec.js kullanır) */
+function kutu(q, s, bugun, d, gun) {
+  const ne = { k: 'k', p: 'p', su: 'su', adim: 'adim' }[q.id]; const bas = gunEkle(bugun, -6);
+  if (ne && (!d || (d.son === bugun && d.bas >= bas)) && (!gun || gun >= bas) && !(ne === 'p' && s.profil?.saglik?.bobrek)) { const i = d ? null : gunFarki(bas, gun || bugun); return { tip: 'hafta', ne, ...(i != null && i >= 0 && i < 7 ? { gun: i } : {}) }; }
+  return null;
+}
+export function kendiCevabi(n, s, X) {
+  if (KUTULU.test(n)) return null; const c = cevap(n, s, X); if (!c || c.w || c.tepki === 'yumusak') return c; const q = kendiSorusu(n); if (q?.tur !== 'olcum') return c;
+  const d = donem(n, X.bugun); const w = /kaydın yok/.test(c.metin) ? null : kutu(q, s, X.bugun, d, d ? null : gunBulTum(n, X.bugun)); return w ? { ...c, w } : c;
+}
+function cevap(n, s, { bugun, ekran = () => [] }) {
   const q = kendiSorusu(n); if (!q) return null; const kayit = kayitModu(s.profil); let d = donem(n, bugun); const hg = d && d.ad === 'geçen hafta' ? gunBulTum(n, bugun) : null; if (hg) d = null; const gun = hg || !d ? hg || gunBulTum(n, bugun) || (/(^| )(bugun|bu (gece|sabah|aksam)|su ana kadar|simdiye kadar|gunluk)( |$)/.test(n) ? bugun : null) : null; const gAd = (t) => buyuk(gunAdi(t, bugun));
   if (q.tur === 'ozet') return ozet(n, s, bugun, d, gun, kayit);
   if (q.tur === 'seri') { const z = seriDurumu(bugun, s); const k = z.seri ?? z.gun ?? 0; return C(k > 0 ? `${sayi(k)} gündür aralıksız kayıt tutuyorsun. Öğün, su ya da tartı, hangisi olursa sayılıyor.` : 'Şu an süren bir serin yok. Bugün bir öğün, su ya da tartı yazarsan ilk gün sayılır.', { ciplar: ['Bu hafta nasıl geçti?'] }); }
@@ -158,15 +170,17 @@ function inceldi(s, bugun, kayit) {
   const { ilk, son, tarih } = sonOlcumler(); const l = BOLGE.map(([id, , ad]) => ({ ad, f: son[id] != null && ilk[id] != null ? yuv(ilk[id] - son[id]) : 0 })).filter((x) => x.f > 0); const say = (s.olcum || []).length; const e = { eylemler: [{ tip: 'olcu', ad: 'Ölçü gir' }] };
   if (say < 2) return C(say ? 'Tek ölçü kaydın var, karşılaştıracak ikinci bir ölçü gerekiyor. İki hafta arayla ölçersen farkı söylerim.' : 'Henüz ölçü kaydın yok. Mezurayla boynunu, belini, karnını ve kalçanı girersen farkı buradan izlerim.', e);
   if (!l.length) return C('İlk ölçünle son ölçün arasında incelen bir bölge görünmüyor. Ölçüler su ve saatle oynar, iki hafta sonra bir daha bakalım.', e);
-  return C(`İlk ölçünden bu yana toplam ${ondalik(yuv(top(l.map((x) => x.f))))} cm inceldin: ${l.sort((a, b) => b.f - a.f).map((x) => `${x.ad} ${ondalik(x.f)} cm`).join(', ')}. Son ölçün ${gunAdi(Object.values(tarih).sort().at(-1), bugun)}.`, { ciplar: ['Kilom nasıl gidiyor?', 'Nasıl ölçerim?'] });
+  const sira = l.sort((a, b) => b.f - a.f); const toplam = `İlk ölçünden bu yana toplam ${ondalik(yuv(top(l.map((x) => x.f))))} cm inceldin`;
+  return C(`İlk ölçünden bu yana toplam ${ondalik(yuv(top(l.map((x) => x.f))))} cm inceldin: ${l.sort((a, b) => b.f - a.f).map((x) => `${x.ad} ${ondalik(x.f)} cm`).join(', ')}. Son ölçün ${gunAdi(Object.values(tarih).sort().at(-1), bugun)}.`, { ...(sira.length > 1 ? { w: { tip: 'ozet', baslik: 'Toplam incelme', satirlar: sira.map((x) => [buyuk(x.ad), `${ondalik(x.f)} cm`]), yazi: `${toplam}.` } } : {}), ciplar: ['Kilom nasıl gidiyor?', 'Nasıl ölçerim?'] });
 }
 function ozet(n, s, bugun, d, gun, kayit) {
   if (!d) { const t = gun || bugun; if (t === bugun) return null; const x = gunToplam(t); const g = s.gunler?.[t]; if (!x.kayit && !g?.adim && !g?.su) return C(`${buyuk(gunAdi(t, bugun))} için kaydın yok.`, { ciplar: ['Bu hafta nasıl geçti?'] }); const l = [x.kayit ? `${sayi(Math.round(x.k))} kcal ve ${sayi(Math.round(x.p))} g protein` : '', g?.su ? `${ondalik(Math.round(g.su / 100) / 10)} litre su` : '', g?.adim ? `${sayi(g.adim)} adım` : ''].filter(Boolean); return C(`${buyuk(gunAdi(t, bugun))} yazdıkların: ${l.join(', ')}.${g?.hareket?.length ? ` Hareket: ${g.hareket.map((h) => `${h.ad.toLocaleLowerCase('tr')} ${h.dk} dk`).join(', ')}.` : ''}`, { ciplar: ['Dün ne yedim?', 'Bu hafta nasıl geçti?'] }); }
   const tum = gunler(d, Object.keys(s.gunler || {}).sort()[0] || d.son); const y = tum.map((t) => ({ t, x: gunToplam(t), g: s.gunler?.[t] })).filter((z) => z.x.kayit); const ad = tum.map((t) => s.gunler?.[t]?.adim || 0).filter(Boolean); const tr = (s.tarti || []).filter((x) => x.t <= d.son); const ilk = tr.filter((x) => x.t < d.bas).at(-1) || tr.find((x) => x.t >= d.bas); const son = tr.filter((x) => x.t >= d.bas).at(-1); const hr = tum.flatMap((t) => s.gunler?.[t]?.hareket || []); const uy = (s.saglikVeri?.uyku || []).filter((x) => x.t >= d.bas && x.t <= d.son && x.saat > 0);
   if (!y.length && !ad.length && !son && !uy.length) return C(`${buyuk(d.ad)} için kaydın yok, bu yüzden nasıl geçtiğini söyleyemiyorum. Bugün bir öğün yazarsan yeni sayfa açılır.`, { ciplar: ['Yemek ekleyeceğim'] });
-  const l = [];
-  if (y.length) l.push(`${y.length} gün öğün yazdın, günde ortalama ${sayi(Math.round(ort(y.map((z) => z.x.k))))} kcal ve ${sayi(Math.round(ort(y.map((z) => z.x.p))))} g protein`);
-  if (!kayit && son && ilk && ilk.t !== son.t) { const f = Math.round((son.kg - ilk.kg) * 10) / 10; l.push(f < 0 ? `tartı ${ondalikSabit(-f)} kg azaldı` : f > 0 ? `tartı ${ondalikSabit(f)} kg arttı` : 'tartı aynı kaldı'); }
-  if (ad.length) l.push(`adım ortalaman ${sayi(Math.round(ort(ad)))}`); if (hr.length) l.push(`${hr.length} hareket kaydın toplam ${sayi(hr.reduce((a, h) => a + (h.dk || 0), 0))} dakika`); if (uy.length) l.push(`uykun ortalama ${saatYaz(ort(uy.map((x) => x.saat)))}`);
-  return C(`${buyuk(d.ad)}: ${l.join('; ')}.${d.son === bugun && tum.length < 4 ? ' Daha başındayız, devamı gelir.' : ''}`, { ciplar: ['Nerede zayıfım?', 'Kilom nasıl gidiyor?', 'Bu hafta ortalama proteinim kaç?'] });
+  const l = []; const sat = [];
+  if (y.length) { const k = sayi(Math.round(ort(y.map((z) => z.x.k)))), p = sayi(Math.round(ort(y.map((z) => z.x.p)))); l.push(`${y.length} gün öğün yazdın, günde ortalama ${k} kcal ve ${p} g protein`); sat.push(['Kayıt', `${y.length} gün`], ['Kalori', `günde ${k} kcal`], ['Protein', `günde ${p} g`]); }
+  if (!kayit && son && ilk && ilk.t !== son.t) { const f = Math.round((son.kg - ilk.kg) * 10) / 10; l.push(f < 0 ? `tartı ${ondalikSabit(-f)} kg azaldı` : f > 0 ? `tartı ${ondalikSabit(f)} kg arttı` : 'tartı aynı kaldı'); sat.push(['Tartı', `${ondalikSabit(ilk.kg)} kg’dan ${ondalikSabit(son.kg)} kg’a`]); }
+  if (ad.length) { l.push(`adım ortalaman ${sayi(Math.round(ort(ad)))}`); sat.push(['Adım', `günde ${sayi(Math.round(ort(ad)))}`]); } if (hr.length) { const dk = sayi(hr.reduce((a, h) => a + (h.dk || 0), 0)); l.push(`${hr.length} hareket kaydın toplam ${dk} dakika`); sat.push(['Hareket', `${dk} dakika`]); } if (uy.length) { const u = saatYaz(ort(uy.map((x) => x.saat))); l.push(`uykun ortalama ${u}`); sat.push(['Uyku', u]); }
+  const ek = d.son === bugun && tum.length < 4 ? ' Daha başındayız, devamı gelir.' : '';
+  return C(`${buyuk(d.ad)}: ${l.join('; ')}.${ek}`, { ...(sat.length > 2 ? { w: { tip: 'ozet', baslik: buyuk(d.ad), satirlar: sat, yazi: `${buyuk(d.ad)} böyle geçti.${ek}` } } : {}), ciplar: ['Nerede zayıfım?', 'Kilom nasıl gidiyor?', 'Bu hafta ortalama proteinim kaç?'] });
 }
