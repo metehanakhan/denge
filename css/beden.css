@@ -105,7 +105,7 @@ img.bm-giysi { flex: none; width: 48px; height: 48px; padding: 4px; border: 0; b
 .bb-kirp { position: relative; display: block; width: 100%; height: 118px; margin-bottom: 8px; overflow: hidden; }
 .bb-kirp img { position: absolute; left: 50%; width: auto; max-width: none; height: 232px; top: -14px; transform: translateX(-50%); }
 /* Şekil seçenekleri o bölgeye yakın: Dar, Orta ve Geniş bir bakışta ayrılsın */
-.bb-kirp.gogus img { height: 280px; top: -34px; }
+.bb-kirp.gogus img { height: 254px; top: -27px; }
 .bb-kirp.kalca img { height: 280px; top: -86px; }
 .bb-kirp.karin img { height: 286px; top: -58px; }
 .bb-bilmiyorum { justify-self: center; min-height: 44px; }

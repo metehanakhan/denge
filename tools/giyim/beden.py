@@ -65,7 +65,7 @@ def kas_gucu(b):
 KASLAR={'e':{'torso-muscle-pectoral-incr':.95,'torso-muscle-dorsi-incr':.55,'torso-vshape-incr':.35,'stomach-tone-incr':1.5,'upperarm-muscle-incr':.75,'upperarm-shoulder-muscle-incr':.60,'lowerarm-muscle-incr':.50,'upperleg-muscle-incr':.75,'lowerleg-muscle-incr':.45},
        'k':{'stomach-tone-incr':1.0,'torso-muscle-dorsi-incr':.12,'upperarm-muscle-incr':.22,'upperarm-shoulder-muscle-incr':.25,'upperleg-muscle-incr':.35,'lowerleg-muscle-incr':.18}}
 # şekil kaydırması 1 olunca çevrelerin farkı (cm)
-SEKIL={'karin':{'bel':5.5,'karin':7.0},'gogus':{'gogus':7.5,'kol':1.0,'bel':4.0,'karin':2.6},'kalca':{'kalca':10.0,'uyluk':4.5}}  # göğüs ve kalça: küçük resimde bir bakışta ayrılsın
+SEKIL={'karin':{'bel':5.5,'karin':7.0},'gogus':{'gogus':9.5,'kol':1.5,'bel':5.5,'karin':3.6},'kalca':{'kalca':10.0,'uyluk':4.5}}  # göğüs ve kalça: küçük resimde bir bakışta ayrılsın
 def hedefler(c,bki,ek={},sekil={}):
     # görünüm yumuşak artar, uçta abartı yok: 33 → 29,4, 40 → 32,5
     b=bki if bki<24 else 24+(bki-24)*(.62 if bki<30 else .62*6/(bki-24)+.48*(bki-30)/(bki-24))
@@ -121,7 +121,7 @@ def profil(p,c,b,H,yr,kas_y,boyun_y,Z,kolW,basW,boyW,A,x0,y0):
         he=pch(yk,[q*H for q in Yh],h); o_=he/en-1; o_=o_*yum(yk,.405*H,.44*H)*(1-yum(yk,.72*H,.76*H)); sx=np.interp(y,yk,egri(yk,list(yk),list(o_),1.2),0,0)
     p[:,0]+=x0*sx*gw*yum(np.abs(x0),.02*H,.06*H)
     if X.get('gogus') and c=='e':  # dar / geniş göğüs: omuz genişliği de değişir; kol olduğu gibi yana kayar
-        om_=.0150*H*X['gogus']; p[:,0]+=np.sign(x0)*om_*np.maximum(np.clip(kolW,0,1),np.clip(np.abs(x0)/(.105*H),0,1)*yum(y,.64*H,.76*H)*(1-basW)*(1-np.clip(boyW,0,1)))
+        om_=.0205*H*X['gogus']; p[:,0]+=np.sign(x0)*om_*np.maximum(np.clip(kolW,0,1),np.clip(np.abs(x0)/(.105*H),0,1)*yum(y,.64*H,.76*H)*(1-basW)*(1-np.clip(boyW,0,1)))
     # dik duruş: baş ve boyun geriye, omuzlar açık
     ge=P.get('dik',3.2 if c=='e' else 2.6); s=ge*yum(y,.66*H,.90*H); om=ge*float(yum(np.array(.815*H),.66*H,.90*H)); kk=np.clip(kolW,0,1); p[:,2]-=s*(1-kk)+om*kk
     return p
