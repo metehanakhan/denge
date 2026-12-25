@@ -588,18 +588,6 @@
       "alt": "Beyaz tabakta roka salatası, tam üstten"
     },
     {
-      "id": "patlican-salatasi",
-      "kaynak": "pexels-4768983",
-      "url": "https://images.pexels.com/photos/4768983/pexels-photo-4768983.jpeg",
-      "daire": [
-        0.315,
-        0.3178,
-        0.272
-      ],
-      "ek": false,
-      "alt": "Tavada narlı patlıcan salatası, tam üstten"
-    },
-    {
       "id": "kinoa-salatasi",
       "kaynak": "pexels-38499046-duz",
       "url": "https://images.pexels.com/photos/38499046/pexels-photo-38499046.jpeg",
@@ -648,18 +636,6 @@
       "ek": false,
       "alt": "Tabakta piyaz, tam üstten",
       "duzeltme": 0.701
-    },
-    {
-      "id": "borulce-salatasi",
-      "kaynak": "commons-mendocino-county-foodies-potluck-and-cookbook-exchange-march",
-      "url": "https://commons.wikimedia.org/wiki/File:Mendocino_County_Foodies_Potluck_and_Cookbook_Exchange_-_March_2024_-_Sarah_Stierch_06.jpg",
-      "daire": [
-        0.4585,
-        0.419,
-        0.321
-      ],
-      "ek": false,
-      "alt": "Kâsede fasulyeli salata, tam üstten"
     },
     {
       "id": "firin-tavuk-patates",
@@ -937,19 +913,6 @@
       "ek": false,
       "alt": "Patlıcan kızartması, tam üstten",
       "doldur": true
-    },
-    {
-      "id": "barbunya",
-      "kaynak": "pexels-19870148-duz",
-      "url": "https://images.pexels.com/photos/19870148/pexels-photo-19870148.jpeg",
-      "daire": [
-        0.5,
-        0.5,
-        0.4608
-      ],
-      "ek": false,
-      "alt": "Desenli tabakta salçalı fasulye, tam üstten",
-      "duzeltme": 0.995
     },
     {
       "id": "asure",

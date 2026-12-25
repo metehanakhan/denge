@@ -3475,20 +3475,6 @@ const YENI_TARIF = {
       { m: 'Çırparken yağı ve limonu azar azar ekle; mayonez gibi açılınca dur.', mal: ['ayicek-yagi', 'limon-suyu'] },
     ],
   },
-  lakerda: {
-    porsiyon: 5, sure: 10, pismisG: 345,
-    gerekce: 'Pişmez; hazır lakerda dilimlenir. Değer, lakerdanın ölçülmüş bileşiminden.',
-    malzemeler: [
-      m('palamut-izgara', 300, '300 g lakerda', 'Lakerda'),
-      m('sogan', 30, 'yarım kırmızı soğan'),
-      m('zeytinyagi', 15, '1 yemek kaşığı'),
-    ],
-    adimlar: [
-      { m: 'Lakerdayı buzlu suda 20 dakika beklet, tuzu hafiflesin. Kurula.', mal: ['palamut-izgara'] },
-      { m: 'Yarım parmak kalınlığında dilimle, tabağa diz.' },
-      { m: 'Üstüne halka soğan ve dereotu koy, zeytinyağını gezdir.', mal: ['sogan', 'zeytinyagi'] },
-    ],
-  },
   'levrek-marin': {
     porsiyon: 6, sure: 20, pismisG: 500,
     gerekce: 'Pişmez; sosun bir kısmı kapta kalır.',

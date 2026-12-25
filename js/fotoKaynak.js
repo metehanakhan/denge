@@ -5,7 +5,6 @@ export const COMMONS = {
   'balik-ekmek': 'Balik_ekmek_Galata_Bridge.JPG',
   'biber-dolma': 'Etli_biber_dolmas%C4%B1_in_Ankara.jpg',
   'bogurtlen': 'Blackberry_(Rubus_fruticosus).jpg',
-  'borulce-salatasi': 'Mendocino_County_Foodies_Potluck_and_Cookbook_Exchange_-_March_2024_-_Sarah_Stierch_06.jpg',
   'can-erigi': 'Rusticani_ancora_acerbi.jpg',
   'carkifelek': 'Passiflora_edulis_fruit_on_white_background.jpg',
   'cheesecake-lotus': 'Lotus_Cheesecake_-_Hundred.jpg',

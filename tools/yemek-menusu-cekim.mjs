@@ -21,7 +21,7 @@ const detay = (id) => async (js) => {
 };
 const YERLER = {
   sokak: raf('fastfood', 'sokak'), burger: raf('fastfood', 'burger'), kebap: raf('fastfood', 'kebap', 700), corba: raf('ev', 'corba'), et: raf('ev', 'et'), ev: raf('ev', null), bakliyat: raf('ev', 'bakliyat'), cay: raf('kahve', null),
-  yoresel: raf('ev', 'yoresel'), yumurta: raf('kahvalti', 'yumurta'), sicak: raf('kahvalti', 'sicak'), simit: raf('ekmek', 'simit'), peynir: raf('sarkuteri', 'peynir'),
+  meze: raf('salata', 'meze'), meze2: raf('salata', 'meze', 900), yoresel: raf('ev', 'yoresel'), yumurta: raf('kahvalti', 'yumurta'), sicak: raf('kahvalti', 'sicak'), simit: raf('ekmek', 'simit'), peynir: raf('sarkuteri', 'peynir'),
   kofte: ara('köfte'), tavuk: ara('tavuk'), 'detay-burger': detay('cheeseburger'), 'detay-corba': detay('mercimek-corbasi'), 'detay-tabak': detay('biftek-balkabagi'), 'detay-ispanak': detay('ispanak-kiymali'),
 };
 const arg = process.argv.slice(2); const secili = Object.entries(YERLER).filter(([a]) => !arg.length || arg.includes(a)); const hata = [];

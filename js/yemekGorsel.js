@@ -145,9 +145,7 @@ export const YEMEK_GORSELLERI = {
   'izgara-kofte': { alt: 'Tabakta köfte ve közlenmiş sebze, tam üstten', foto: 'Polina Tankilevitch', temsili: true },
   'tavuk-sis': { alt: 'Beyaz tabakta üç şiş kebap, tam üstten', foto: 'Miansari66', lisans: 'CC0', temsili: true }, // temsilî: şişlerin eti fotoğraftan kesin anlaşılmıyor
   kavurma: { dosya: 'et-sote' }, // temsilî: et sote
-  barbunya: { alt: 'Desenli tabakta salçalı fasulye, tam üstten', foto: 'Boryslav Shoot', temsili: true },
   piyaz: { alt: 'Tabakta piyaz, tam üstten', foto: 'Chapultepec', lisans: 'Kamu malı' },
-  'borulce-salatasi': { alt: 'Kâsede fasulyeli salata, tam üstten', foto: 'Missvain', lisans: 'CC BY 4.0', temsili: true }, // temsilî: fotoğrafta karışık fasulye salatası
   karniyarik: { dosya: 'imam-bayildi' }, // temsilî: domatesli közlenmiş patlıcan
   'etli-sarma': { alt: 'Beyaz tabakta etli yaprak sarma, yoğurtla, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' }, // Hafif eğik çekim; tabak elipsi afin dönüşümle yuvarlağa düzeltildi (içerik aynı)
   'biber-dolma': { alt: 'Beyaz tabakta etli biber dolması, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' }, // Hafif eğik çekim; tabak elipsi afin dönüşümle yuvarlağa düzeltildi (içerik aynı)
@@ -167,7 +165,6 @@ export const YEMEK_GORSELLERI = {
   'lahana-sarmasi': { alt: 'Beyaz kâsede lahana sarması, tam üstten', foto: 'HaJunkiyada', lisans: 'CC BY-SA 4.0' },
   'coban-salata': { alt: 'Beyaz tabakta çoban salata, tam üstten', foto: 'Mavi Yıldız Restoran Cumalıkızık Bursa' },
   'gavurdagi-salatasi': { alt: 'Cam kâsede cevizli, domatesli salata, tam üstten', foto: 'Levent Tatli', temsili: true },
-  'patlican-salatasi': { alt: 'Tavada narlı patlıcan salatası, tam üstten', foto: 'Denys Gromov' },
   'izgara-sebze': { alt: 'Beyaz tabakta ızgara sebze, tam üstten', foto: 'HaJunkiyada', lisans: 'CC BY-SA 4.0', temsili: true }, // temsilî: fotoğrafta tavuk ve humus da var
   'pide-kiymali': { alt: 'Cam tabakta kıymalı pideler, tam üstten', foto: 'Tuba Şen' },
   'pide-kusbasili': { dosya: 'pide-kiymali' }, // temsilî: kıymalı pide
@@ -289,7 +286,6 @@ export const YEMEK_GORSELLERI = {
   'misir-haslanmis': { alt: 'Mısır (haşlanmış koçan), tek ürün', foto: 'mackling', urun: true, temsili: true },
   'patates-haslanmis': { alt: 'Patates (haşlanmış), tek ürün', foto: 'Maria Orlova', urun: true, temsili: true },
   pancar: { alt: 'Pancar (haşlanmış), tek ürün', foto: 'Eva Bronzini', urun: true, temsili: true },
-  tursu: { alt: 'Turşu (karışık), tek ürün', foto: 'Polina Tankilevitch', urun: true },
   avokado: { alt: 'Avokado, tek ürün', foto: 'Jessica Lewis thepaintedsquare', urun: true },
   'pirasa-cig': { alt: 'Pırasa (çiğ), tek ürün', foto: 'Larisa P.', urun: true },
   'taze-fasulye-cig': { alt: 'Taze fasulye (çiğ), tek ürün', foto: 'kaboompics', urun: true },
@@ -303,9 +299,6 @@ export const YEMEK_GORSELLERI = {
   ketcap: { alt: 'Ketçap, tek ürün', foto: 'Teja J', urun: true },
   // Tarif tabağını paylaşan yemekler (img/tarif)
   'mercimekli-bulgur': { tarif: 'mercimekli-bulgur-pilavi' },
-  'semizotu-salatasi': { tarif: 'semizotu' },
-  'havuc-salatasi-yogurtlu': { tarif: 'yogurtlu-havuc' },
-  'lahana-salatasi': { tarif: 'lahana-salatasi-limonlu' },
   'chia-puding': { tarif: 'cilekli-chia' },
   'kabak-tatlisi': { tarif: 'kabak-tatlisi-az-sekerli' },
   'firin-nohut': { tarif: 'firin-nohut-cerez' },
@@ -538,9 +531,6 @@ export const YEMEK_GORSELLERI = {
   'kinoa-salatasi-sossuz': { dosya: 'kinoa-salatasi' },
   'mercimek-salatasi-sossuz': { dosya: 'yesil-mercimek-salatasi' },
   'nohut-salatasi-sossuz': { dosya: 'nohut-salatasi' },
-  'piyaz-tahinli': { dosya: 'piyaz' },
-  'patates-salatasi-mayonezli': { dosya: 'patates-salatasi' },
-  'makarna-salatasi-yogurtlu': { dosya: 'makarna-salatasi' },
   'roka-parmesan-salatasi': { dosya: 'roka-salatasi' },
   'roka-parmesan-sossuz': { dosya: 'roka-salatasi' },
   'akdeniz-salatasi-sossuz': { dosya: 'akdeniz-salatasi' },
@@ -824,13 +814,8 @@ export const YEMEK_GORSELLERI = {
   'simit-sarayi-mermer-kek': { dosya: 'mermer-kek' },
   'caribou-marble-kek': { dosya: 'mermer-kek' },
   'espressolab-mermer-kek': { dosya: 'mermer-kek' },
-  'ozsut-keskul': { dosya: 'keskul' },
-  'saray-muhallebicisi-su-muhallebisi': { dosya: 'su-muhallebisi' },
-  'saray-muhallebicisi-keskul': { dosya: 'keskul' },
-  'saray-muhallebicisi-krem-sokola': { dosya: 'krem-sokola' },
   'saray-muhallebicisi-profiterol': { dosya: 'profiterol' },
   'saray-muhallebicisi-asure': { dosya: 'asure' },
-  'hafiz-mustafa-sobiyet': { dosya: 'sobiyet' },
   // 120/tatli-meyve son
 };
 // Kendi ürettirdiğimiz resimde "temsilî" ve kaynak yazısı yoktur (kullanıcı, 25 Aralık: "hepsi bize ait"); üretimi docs/LISANSLAR.md'de yazar.
@@ -985,9 +970,9 @@ export const URETIM = {
   'magnolia-muzlu': ['Kâsede muzlu magnolia', 'magnolia-muzlu ozsut-muzlu-mag starbucks-muzlu-magnolya'],
   'magnolia-lotuslu': ['Kâsede karamelize bisküvili magnolia', 'magnolia-lotus'],
   supangle: ['Kâsede supangle', 'supangle ozsut-supangle'],
-  'krem-sokola': ['Kâsede krem şokola', 'krem-sokola'],
-  keskul: ['Kâsede bademli keşkül', 'keskul'],
-  'su-muhallebisi': ['Kâsede su muhallebisi', 'su-muhallebisi'],
+  'krem-sokola': ['Kâsede krem şokola', 'krem-sokola saray-muhallebicisi-krem-sokola'],
+  keskul: ['Kâsede bademli keşkül', 'keskul ozsut-keskul saray-muhallebicisi-keskul'],
+  'su-muhallebisi': ['Kâsede su muhallebisi', 'su-muhallebisi saray-muhallebicisi-su-muhallebisi'],
   overnight: ['Kâsede çiya tohumlu gece yulafı', 'overnight-oats'],
   'granola-yogurt': ['Kâsede granolalı yoğurt', 'granola-yogurt'],
   'chia-puding': ['Kâsede çiyalı puding', 'chia-puding'],
@@ -1113,7 +1098,7 @@ export const URETIM = {
   'vezir-parmagi': ['Şerbetli vezir parmağı', 'vezir-parmagi'],
   'midye-baklava': ['Fıstıklı midye baklava', 'midye-baklava'],
   'dilber-dudagi': ['Şerbetli dilber dudağı', 'dilber-dudagi'],
-  sobiyet: ['Fıstıklı şöbiyet', 'sobiyet'],
+  sobiyet: ['Fıstıklı şöbiyet', 'sobiyet hafiz-mustafa-sobiyet'],
   'bulbul-yuvasi': ['Fıstıklı bülbül yuvası', 'bulbul-yuvasi'],
   tavukgogsu: ['Tavukgöğsü tatlısı, tarçınlı', 'tavuk-gogsu-tatlisi mado-tavuk-gogsu ozsut-tavukgogsu bolulu-hasan-usta-tavukgogsu'],
   'ezme-badem': ['Badem ezmesi parçaları', 'badem-ezmesi cemilzade-badem-ezmesi'],

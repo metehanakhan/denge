@@ -18,7 +18,7 @@ export const alerjenAdi = (id) => AD.get(id) || id;
 const GRUP = {
   gluten: `beyaz-ekmek tam-bugday-ekmek cavdar-ekmek kepekli-ekmek yulaf-ekmek pide-ekmegi lavas simit yufka galeta bugday-unu tam-bugday-unu tel-kadayif
     bulgur-cig kuskus makarna-cig makarna-tam-bugday-cig yulaf-ezmesi biskuvi soya-sosu protein-bar`,
-  sut: `beyaz-peynir kaymak beyaz-peynir-light kasar-peyniri kasar-light mozzarella labne lor-yagsiz cokelek krema tereyagi sut-tam-yagli sut-yarim-yagli yogurt-tam-yagli
+  sut: `beyaz-peynir lor-peyniri kaymak beyaz-peynir-light kasar-peyniri kasar-light mozzarella labne lor-yagsiz cokelek krema tereyagi sut-tam-yagli sut-yarim-yagli yogurt-tam-yagli
     yogurt-light suzme-yogurt suzme-yogurt-yagsiz ayran kefir biskuvi cikolata-sutlu cikolata-bitter findik-kremasi protein-bar`,
   yumurta: 'haslanmis-yumurta yumurta-beyazi mayonez',
   kuruyemis: 'ceviz findik badem antep-fistigi findik-kremasi protein-bar',
@@ -36,7 +36,7 @@ const GRUP = {
 // Listedeki 14 alerjenden hiçbirini taşımayan, bitkisel malzemeler
 const TEMIZ = `armut asma-yapragi-salamura avokado ayicek-yagi balkabagi-cig bamya-cig barbunya-cig bezelye biber-salcasi brokoli cay-sekersiz chia-tohumu cilek
   dereotu domates domates-salcasi elma enginar-cig havuc hurma ispanak-cig kabak karnabahar karpuz ketcap kinoa kiraz kirmizi-biber kirmizi-mercimek-cig
-  kuru-fasulye-cig kuru-fasulye-haslanmis kuru-incir kuru-uzum lahana-cig leblebi limon-suyu mandalina mantar marul maydanoz mercimek-haslanmis
+  kuru-fasulye-cig kuru-fasulye-haslanmis kuru-incir patlican-kozlenmis pancar visne kuru-uzum lahana-cig leblebi limon-suyu mandalina mantar marul maydanoz mercimek-haslanmis
   mevsim-salata-sossuz misir-haslanmis misir-nisastasi muz nar nar-eksisi nohut-cig nohut-haslanmis nohut-unu patates-cig patates-haslanmis patlican-cig pekmez
   pirasa-cig pirinc-cig pirinc-haslanmis portakal roka salatalik sarimsak seker semizotu siyah-zeytin sogan taze-fasulye-cig tursu tuz yesil-biber
   yesil-mercimek-cig yesil-zeytin zeytinyagi`;

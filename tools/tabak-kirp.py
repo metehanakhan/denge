@@ -205,6 +205,21 @@ def _kase_egri(o, cx, cy, R, bant=None):
     return np.convolve(np.r_[r[-24:], r, r[:24]], f / f.sum(), 'valid') / R
 
 
+def hucreler(im, kol, sat):
+    """Kapları ızgarada bulur: sütun ve satır, kabın renginin yatay ve dikey izdüşümünden (Gemini kapları eşit hücrelere dizmiyor)."""
+    import cv2
+    b = im.width / 600; x = np.asarray(im.resize((600, round(im.height / b)), Image.LANCZOS)).astype(np.float32)
+    v = cv2.morphologyEx((cv2.GaussianBlur(x.max(2) - x.min(2), (0, 0), 1.0) > 18).astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    def orta(iz, n):
+        d = np.r_[0, (iz > 2).astype(int), 0]; bas, son = np.nonzero(np.diff(d) == 1)[0], np.nonzero(np.diff(d) == -1)[0]; p = [list(q) for q in zip(bas, son)]
+        while len(p) > n: k = min(range(len(p) - 1), key=lambda i: p[i + 1][0] - p[i][1]); p[k][1] = p[k + 1][1]; del p[k + 1]
+        return [(q[0] + q[1]) / 2 * b for q in p], max(q[1] - q[0] for q in p) * b
+    (X, ex), (Y, ey) = orta(v.sum(0), kol), orta(v.sum(1), sat)
+    if len(X) < kol or len(Y) < sat: X, ex = [(i + 0.5) * im.width / kol for i in range(kol)], im.width / kol * 0.8; Y, ey = [(i + 0.5) * im.height / sat for i in range(sat)], im.height / sat * 0.8
+    gx = min(ex * 0.62, (X[1] - X[0]) / 2 if kol > 1 else 1e9); gy = min(ey * 0.66, (Y[1] - Y[0]) / 2 if sat > 1 else 1e9)
+    return [im.crop((round(max(0, x - gx)), round(max(0, y - gy)), round(min(im.width, x + gx)), round(min(im.height, y + gy)))) for y in Y for x in X]
+
+
 def kaseler(parca):
     """Izgaradaki yandan kâselerin yumuşak maskeleri. Kâseler aynıdır: önce her biri ayrı bulunur, ortanca biçim çıkarılır; sonra o biçim
     her karede en iyi oturduğu yere konur ve kenar onun çevresinde ince ayarlanır. Rengi zemine yakın kâse de böyle bulunur."""
@@ -266,8 +281,7 @@ def main():
     im = Image.open(s.izgara).convert('RGB')
     kapak = os.path.join(KOK, 'img', 'yemek') if s.yaz else s.cikti
     if s.kase:
-        w, h, t = im.width / kol, im.height / sat, 0.03 * im.width / kol
-        parca = [im.crop((round(max(0, i % kol * w - t)), round(i // kol * h), round(min(im.width, i % kol * w + w + t)), round(i // kol * h + h))) for i in range(kol * sat)]
+        parca = hucreler(im, kol, sat)
         maske = kaseler(parca)
     for i, (ad, yer) in enumerate(zip(idler, [None] * len(idler) if s.serbest else tabaklar(im, kol, sat))):
         if ad == '-': continue
