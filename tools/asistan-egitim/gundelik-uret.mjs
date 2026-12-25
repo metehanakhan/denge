@@ -1,4 +1,4 @@
-// Gündelik sohbet cevaplarını tek dosyada toplar: veri/gundelik/{konu.jsonl,genel.json,soz-cevap.jsonl} → js/zeka/gundelik.json
+// Gündelik sohbet cevaplarını tek dosyada toplar: veri/gundelik/{konu.jsonl,genel.json,soz-cevap.jsonl,kalip.jsonl} → js/zeka/gundelik.json
 import { readFileSync, writeFileSync } from 'node:fs';
 import { sadelestirZ } from '../../js/mebraZeka.js';
 const D = new URL('./veri/gundelik/', import.meta.url); const oku = (f) => readFileSync(new URL(f, D), 'utf8'); const satir = (f) => oku(f).trim().split('\n').map((l) => JSON.parse(l));
@@ -10,5 +10,5 @@ function sozluk() {
   const COK = /^(bu (hafta|gece|sefer|aksam)|gecen (sene|yil|hafta)|butun gun|haber ver|keyfi yerin|yolunda git|sen sec|sen konus|hafta basi|her sey|ilk defa|ilk kez|helal olsun)\$?$/;
   return satir('soz-cevap.jsonl').map((x) => ({ ...x, k: x.k.filter((k) => !ATLA.has(k) && !COK.test(k)) })).filter((x) => x.k.length).map((x) => [x.k, x.k.map((k) => Math.round(10 * Math.log(U.length / (say(k) + 3))) / 10), x.n, x.p || [], x.e || []]);
 }
-export const uret = () => JSON.stringify({ konular: satir('konu.jsonl').map(({ id, ton, grup, c, d, dv, ak, k }) => ({ id, ton, grup, c, d, ...(dv ? { dv } : {}), ...(ak ? { ak } : {}), ...(k ? { k } : {}) })), genel: JSON.parse(oku('genel.json')), soz: sozluk() });
+export const uret = () => JSON.stringify({ konular: satir('konu.jsonl').map(({ id, ton, grup, c, d, dv, ak, k }) => ({ id, ton, grup, c, d, ...(dv ? { dv } : {}), ...(ak ? { ak } : {}), ...(k ? { k } : {}) })), genel: JSON.parse(oku('genel.json')), soz: sozluk(), kalip: satir('kalip.jsonl').map((x) => [x.k, x.c, x.y || 0, x.x || 0].slice(0, x.x ? 4 : x.y ? 3 : 2)) });
 if (process.argv[1]?.endsWith('gundelik-uret.mjs')) { const v = uret(); writeFileSync(new URL('../../js/zeka/gundelik.json', import.meta.url), v); console.log(JSON.parse(v).konular.length, 'konu', v.length, 'karakter'); }

@@ -5,6 +5,7 @@
 //  - Konu belli değil ama alanı ya da duygusu belliyse genel söz; hiçbiri belli değilse uydurmaz, kısa bir soruyla netleştirir.
 //  - Üzgün ya da zor bir konuda ve ardından gelen iki turda şaka ve gülücük yok. "Ciddi ol" denmişse hiç yok.
 //  - Beslenme, kayıt, ekran ve sağlık sorusu buraya girmez (sınıf "x"); acil ve kriz kararı her zaman önce verilir.
+import { kalipBul } from './mebraKalip.js';
 import { kendiSorusu } from './mebraKendiSoru.js';
 import { tahmin, modelOku, sadelestirZ } from './mebraZeka.js';
 import { yankila } from './mebraYanki.js';
@@ -297,10 +298,15 @@ export function sozCevap(metin, n, X) {
   let l = X.saka === false || ton === '-' ? z.l.filter((t) => !EMOJI.test(t)) : z.l; if ((X.soruYok || ton === '-') && l.some((t) => !t.endsWith('?'))) l = l.filter((t) => !t.endsWith('?')); if (!l.length) return null;
   X.kulYaz?.(z.ad); return X.sec(`gd-z-${z.ad}-${ton}`, l);
 }
+/** İşe özel kalıp karşılığı (js/mebraKalip.js). Soruda ve üzgün sözde kullanılmaz */
+export function kalipSoz(n, X, enGrup = 1) {
+  if (SORU.test(n) || X.sakin) return null; const k = kalipBul(n, V?.kalip, { kul: X.kul || [], sade: X.saka === false || X.agir }); if (!k || k.g < enGrup) return null;
+  let l = k.l; if (X.soruYok && l.some((t) => !t.endsWith('?'))) l = l.filter((t) => !t.endsWith('?')); X.kulYaz?.(k.ad); return X.sec(`gd-${k.ad}${k.eksi ? '-y' : ''}`, l);
+}
 /** Sohbette kalıcı, tahmin içermeyen karşılık. X: { sec, agir, arti, saka } */
 export function edim(metin, n, X) {
   const E = V.genel.edim; const sakin = X.sakin ?? (gunAra(metin)?.guv.t > 0.1); if (sakin) return turCevabi(metin, { ...X, sakin }) || X.sec('gd-e-sakin', E['a-genel'].slice(0, 4)); // en küçük tehlike kuşkusunda övgü, afiyet ya da plan sözü söylenmez
-  const oz = ozelBul(metin, n, X); if (oz) return oz; const sec = (ad, y) => { const l = X.saka === false ? E[ad].filter((t) => !EMOJI.test(t)) : E[ad]; let t = X.sec(`gd-e-${ad}`, l); for (const [k, v] of Object.entries(y || {})) t = t.replaceAll(`{${k}}`, v); return buyut(t); };
+  const oz = ozelBul(metin, n, X); if (oz) return oz; { const k = kalipSoz(n, X); if (k) return k; } const sec = (ad, y) => { const l = X.saka === false ? E[ad].filter((t) => !EMOJI.test(t)) : E[ad]; let t = X.sec(`gd-e-${ad}`, l); for (const [k, v] of Object.entries(y || {})) t = t.replaceAll(`{${k}}`, v); return buyut(t); };
   const tr = turBul(metin, X.onceki); const yonlu = tr && T_YON.includes(tr.e) && tr.u > 0.3;
   if (SORU.test(n)) {
     const s = String(metin).toLocaleLowerCase('tr').match(/([\p{L}]{3,}) m[ıiuü],? ([\p{L}]{3,}) m[ıiuü]/u); if (s && !KIRLI.test(n)) return sec('s-secim', { a: s[1] }); if (yonlu) { const t = turCevabi(metin, X); if (t) return t; }
@@ -382,7 +388,7 @@ export function gundelikCevabi(metin, n, X) {
   const onceki = g ? X.b?.sonMetin || '' : ''; const tr = turBul(metin, onceki); const yonlu = tr && T_YON.includes(tr.e) && tr.u > 0.3;
   const zx = (enAz) => yonlu ? null : sozCevap(metin, n, { sec: X.sec, agir: uz2, arti, saka: saka && !sakin, sakin: a.guv.t > 0.3, kul, enAz, soruYok: !!g?.sr, kulYaz: (x) => { ank = { ad: x }; } });
   if ((!ank || ank.ad[0] === '#' || (!anKonu && p0 < 0.6)) && !(p0 >= 0.8 && !surer && id === k0.id)) { // cümledeki belirleyici söz, konunun genel sözünden iyidir
-    const t = zx(11); if (t) { m = t; kyn = 'soz'; if (id && id !== k0.id && p0 < 0.6) id = g?.id || id; }
+    const t = (yonlu ? null : kalipSoz(n, { sec: X.sec, agir: uz2, saka: saka && !sakin, sakin: a.guv.t > 0.3, kul, soruYok: !!g?.sr, kulYaz: (x) => { ank = { ad: x }; } }, 2)) || zx(11); if (t) { m = t; kyn = ank?.ad?.startsWith?.('k-') ? 'kalip' : 'soz'; if (id && id !== k0.id && p0 < 0.6) id = g?.id || id; }
   }
   const ters = tr && !ank && kyn !== 'soz' && p0 < 0.85 && ((ton === '+' && tr.eksi > 0.55) || (ton === '-' && tr.arti > 0.55));
   if (ters || (kyn !== 'soz' && !ank && (sicak ? p0 < 0.6 || id !== k0.id : p0 < 0.45 && kel >= 3 && !SORU.test(n)))) {
