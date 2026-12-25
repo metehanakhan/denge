@@ -21,6 +21,9 @@ import { planVar, gunlukIlerleme, yogunDurumu, yogunKapat } from '../plan.js'; /
 
 import { HATIRLATMALAR, OGRENME, ayarlar as hatirlatmaAyarlari, etkinAyarlar, ogrenilenSaatler, elleMi, saatKaydi, ogrenmeyeDon, planla, bildirimDestegi, webBildirimVar, bildirimAcildi } from '../bildirim.js';
 import { hcDestek, hcBagli } from '../saglikbag.js';
+import { hesapta } from '../bolme.js';
+import { serit as hesapSeridi, hesapAc as hesabimAc, uyeMi } from '../uyelikEkran.js';
+import '../webPush.js'; // kapalıyken bildirim gelebiliyor mu
 import { SURUM, DEPO, depoAyarli, yerel, eklenti, platform, iphoneWeb, sonSurum, surumKarsilastir } from '../surum.js';
 export { SURUM };
 
@@ -128,6 +131,7 @@ export function render(kok) {
           <div class="dp-alt"><span>${simgeKutusu('alev', 24)}Günlük hedef <b>${sayi(pl.hedef)} kcal</b></span><span>Başlangıç ${ondalikSabit(bas)} kg</span></div>
         </div>`}
     </section>
+  ${hesapSeridi()}
   <div class="izgara iki daha-izgara">
     <div class="yigin ds-yigin">
       ${(() => {
@@ -216,7 +220,8 @@ export function render(kok) {
     const el = e.target.closest('[data-e]');
     if (el) {
       const x = el.dataset.e;
-      if (x === 'profil') profilAc();
+      if (x === 'uyelik') hesabimAc();
+      else if (x === 'profil') profilAc();
       else if (x === 'hesap') hesapAc();
       else if (x === 'su') suAyarAc();
       else if (x === 'kartlar') kartlarAc();
@@ -253,7 +258,7 @@ export function render(kok) {
       else if (x === 'adim') import('../adimEkran.js').then((m) => m.adimDetayAc());
       else if (x === 'tercih') tercihAc();
       else if (x === 'sil') {
-        if (await onayla('Tüm öğünler, tartılar, ölçüler, fotoğraflar ve ayarlar kalıcı olarak silinecek. Önce yedek almanı öneririz.', { baslik: 'Tüm veriler silinsin mi?', evet: 'Devam' })
+        if (await onayla(uyeMi() ? 'Bu telefondaki öğünler, tartılar, ölçüler, fotoğraflar ve ayarlar silinir, hesabından çıkılır. Hesabındaki kayıtlar durur; onları da silmek istersen önce Hesabım ekranından hesabını sil.' : 'Tüm öğünler, tartılar, ölçüler, fotoğraflar ve ayarlar kalıcı olarak silinecek. Önce yedek almanı öneririz.', { baslik: 'Tüm veriler silinsin mi?', evet: 'Devam' })
           && await onayla('Bu işlem geri alınamaz.', { baslik: 'Son onay', evet: 'Kalıcı olarak sil', tehlike: true })) { await tumVerileriSil(); location.hash = '#/bugun'; }
       }
       return;
@@ -611,7 +616,7 @@ async function tercihAc() {
     const ad = (k) => T.tarifBilgi(k)?.ad;
     const liste = (l, bos) => (l.map(ad).filter(Boolean).length
       ? `<div class="tr-adlar">${l.map(ad).filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : `<p>${bos}</p>`);
-    return `<p class="ikincil">${ASISTAN_ADI} önerilerde bunlara bakar. Yalnız bu telefonda durur.</p>
+    return `<p class="ikincil">${ASISTAN_ADI} önerilerde bunlara bakar. ${hesapta() ? 'Telefonunda ve hesabında durur.' : 'Yalnız bu telefonda durur.'}</p>
       <section class="tr-kutu tr-sev"><h3>${simgeGlif('kalp', 28)}Sevdiklerin</h3>${liste(t.sev, 'Bir öneriye “bunu beğendim” de, buraya eklenir.')}</section>
       <section class="tr-kutu tr-sevme"><h3>${simgeGlif('ogun', 28)}Önerilmeyecekler</h3>${liste(t.sevme, 'Bir öneriye “bunu sevmem” de, bir daha önerilmez.')}</section>
       ${t.sev.length || t.sevme.length ? '<button class="dugme tehlike tam" data-tercih-unut>Tercihlerimi unut</button>' : ''}`;
@@ -705,16 +710,23 @@ const HESAP_KAYNAKLARI = [
   ['Paketli ürünler', 'Open Food Facts (ODbL)'],
 ];
 
+// Hesap yoksa hiçbir kayıt çıkmaz; hesap var, saklama onayı yoksa yalnız ad ve e-posta sunucudadır (js/uyelikMetin.js ile aynı söz)
+const nereyeGider = () => `<p>${hesapta() ? 'Kayıtların bu cihazda durur, onayınla bir kopyası Avrupa’daki sunucuda hesabında saklanır.'
+  : uyeMi() ? 'Kayıtların yalnız bu cihazda durur. Hesabın için adın ve e-postan Avrupa’daki sunucudadır.'
+    : 'Bütün kayıtların yalnız bu cihazda durur. Hesap açar ve onay verirsen bir kopyası Avrupa’daki sunucuda saklanır.'}</p>
+  <p>Fotoğrafların, Mebran’la konuşmaların, oruç ve Ramazan kayıtların hiçbir zaman sunucuya gitmez.</p>
+  <p>Barkod okutunca ya da paketli ürün arayınca yalnız barkod numarası ya da arama kelimesi Open Food Facts’e gider.</p>`;
+
 function hakkindaAc() {
   sayfaAc({
     baslik: 'Hakkında',
     sinif: 'as as-hakkinda',
     icerik: `
       <div class="hk-bas"><img class="marka-logo" src="${simgeYolu(store.get().profil.simge)}" data-logo alt=""><h2>Kiloa</h2><p>Kişisel Kilo Koçu</p><span>Sürüm ${SURUM}</span></div>
-      <div class="hk-gizli"><img src="img/kart/kilit.webp" alt="" width="800" height="728" decoding="async"><p>Hesap yok, reklam yok, kayıtların sende.</p></div>
+      <div class="hk-gizli"><img src="img/kart/kilit.webp" alt="" width="800" height="728" decoding="async"><p>Reklam yok, satış yok, kayıtların senin.</p></div>
       ${icGrup('Gizlilik', `
         <a class="liste-ogesi" href="privacypolicy.html" target="_blank" rel="noopener"><span class="esnek"><b>Gizlilik politikası</b></span>${ikon('sag', 'k')}</a>
-        ${ayrinti('<p>Tüm veriler (ilerleme fotoğrafları dahil) yalnız bu cihazda tutulur, hiçbir sunucuya gönderilmez. Tek istisna barkod ve paketli ürün araması: yalnız barkod numarası ya da arama kelimesi Open Food Facts’e gider.</p>', 'Ne, nereye gider?')}`)}
+        ${ayrinti(nereyeGider(), 'Ne, nereye gider?')}`)}
       ${icGrup('Uygulama', `
         <div class="liste-ogesi"><span class="esnek"><b>Bu cihazdaki sürüm</b></span><span class="ds-deger">${platform().ad}</span></div>
         <button class="liste-ogesi" data-neler-yeni><span class="esnek"><b>Neler yeni</b></span>${ikon('sag', 'k')}</button>
@@ -779,21 +791,26 @@ async function guncellemeDenetle() {
 // ---------- Hatırlatmalar ----------
 const HT_SIMGE = { tarti: 'kilo', ogle: 'ogun', aksam: 'oruc', haftalik: 'haftalik', olcu: 'olcu', su: 'su' };
 export async function hatirlatmaAc() {
-  if (iphoneWeb()) { (await import('../takvimHatirlat.js')).takvimHatirlatAc(); return; } // iPhone'da Takvim'le; Mebran'dan açılınca da
+  if (iphoneWeb() && !webBildirimVar()) { (await import('../takvimHatirlat.js')).takvimHatirlatAc(); return; } // iPhone'da push yoksa Takvim'le; Mebran'dan açılınca da
   const web = webBildirimVar(), destek = bildirimDestegi() || web;
   const I = await import('../izin.js');
   await I.stil();
-  let izin = destek ? await I.izinDurumu('bildirim') : 'yok';
+  const iz = I.hatirlatmaIzinAdi(), kapaliyken = iz === 'sunucu'; // web'de uygulama kapalıyken de gelebiliyor mu
+  const W = web ? await import('../webBildirim.js') : null, rozet = !!W?.sayiVar();
+  let izin = destek ? await I.izinDurumu(iz) : 'yok';
   const ay = hatirlatmaAyarlari();
   // Akıllı hatırlatma: yalnız öğle ve akşam öğrenir. kayit: saklanacak ayar; gosterilen: ekranda yazan saat (öğrenilmiş olabilir)
   const ogrenen = Object.keys(OGRENME.aralik), ogrenilen = ogrenilenSaatler();
   const kayit = Object.fromEntries(ogrenen.map((id) => [id, ay[id]])), gosterilen = Object.fromEntries(ogrenen.map((id) => [id, ay[id].saat]));
+  const bildirimAcik = () => typeof Notification !== 'undefined' && Notification.permission === 'granted';
+  const anahtarSatiri = (simge, ad, nitelik, acik, alt) => `<div class="hatirlatma-satir ht-satir">${simgeKutusu(simge, 40)}<b class="ht-genis">${ad}</b>
+          <label class="anahtar-dugme"><input type="checkbox" role="switch" ${nitelik} ${acik ? 'checked' : ''} aria-label="${ad}"><span></span></label><p class="ht-alt">${alt}</p></div>`;
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Hatırlatmalar',
     sinif: 'tam-boy as as-hatirlatma',
     icerik: `
       <div class="ht-gun" data-ht-gun aria-hidden="true"></div>
-      ${web || !destek ? '<p class="ikincil kucuk ht-apk">Kiloa bu tarayıcıda açıkken gelir.</p>' : ''}
+      ${(web && !kapaliyken) || !destek ? '<p class="ikincil kucuk ht-apk">Kiloa bu tarayıcıda açıkken gelir.</p>' : ''}
       <div data-ht-izin></div>
       <div class="ht-liste">${HATIRLATMALAR.map((h) => `
         <div class="hatirlatma-satir ht-satir" data-ht="${h.id}">
@@ -807,7 +824,10 @@ export async function hatirlatmaAc() {
           ${simgeKutusu('ampul', 40)}<b class="ht-genis">Kayıtlarımdan öğren</b>
           <label class="anahtar-dugme"><input type="checkbox" role="switch" data-ht-akilli ${store.get().hatirlatmaAkilli === true ? 'checked' : ''} aria-label="Kayıtlarımdan öğren"><span></span></label>
           <p class="ht-alt">Öğle ve akşam, yazdığın saate göre</p>
-        </div></div>
+        </div>
+        ${kapaliyken ? anahtarSatiri('zil', 'Kapalıyken de gelsin', 'data-ht-sunucu', izin === 'acik', 'Kayıtların telefonunda kalır') : ''}
+        ${rozet ? anahtarSatiri('takvimOnay', 'Simgede sayı', 'data-ht-sayi', bildirimAcik() && !!store.get().simgeSayi, 'Bugün kalan işin, uygulamayı açmadan') : ''}</div>
+      ${iphoneWeb() ? '<button type="button" class="metin-dugme" data-ht-takvim>Takvimden gelsin</button>' : ''}
       ${destek && !web ? '<button type="button" class="metin-dugme" data-ht-gec>Geç mi geliyor?</button>' : ''}
       <div class="yapiskan-alt"><button class="dugme tam" data-kaydet>Kaydet</button></div>`,
   });
@@ -837,16 +857,33 @@ export async function hatirlatmaAc() {
       ${[6, 12, 18, 24].map((h) => `<text x="${nokta(h)[0].toFixed(1)}" y="132" text-anchor="${h === 24 ? 'end' : 'middle'}">${String(h).padStart(2, '0')}:00</text>`).join('')}</svg>`;
   };
   // İzin kapalıysa tek satır; açmak kişinin dokunuşuyla. Sistem artık sormuyorsa İzinler ekranı ayara götürür.
-  const izinCiz = () => { sayfa.querySelector('[data-ht-izin]').innerHTML = destek && izin !== 'acik' && izin !== 'yok' && (izin === 'ayar' || I.cevap('bildirim') === 'hayir') ? `<div class="iz-serit">${simgeKutusu('zil', 36)}<span>Bildirim kapalı</span><button type="button" class="dugme kucuk-d ikincil-d" data-ht-ac>Aç</button></div>` : ''; };
+  const izinCiz = () => { sayfa.querySelector('[data-ht-izin]').innerHTML = destek && !kapaliyken && izin !== 'acik' && izin !== 'yok' && (izin === 'ayar' || I.cevap('bildirim') === 'hayir') ? `<div class="iz-serit">${simgeKutusu('zil', 36)}<span>Bildirim kapalı</span><button type="button" class="dugme kucuk-d ikincil-d" data-ht-ac>Aç</button></div>` : ''; };
+  // Kapatınca sunucudaki adres ve saatler hemen silinir; açınca önce ne gittiği yazan pencere çıkar
+  async function sunucuAnahtari(d) {
+    if (!d.checked) { I.cevapYaz('sunucu', false); izin = await I.izinDurumu(iz); W.webPlanla(); return; }
+    if (izin === 'ayar') { d.checked = false; bildir(I.tarayiciYolu('bildirim')); return; }
+    const v = await I.izinAc('sunucu');
+    izin = await I.izinDurumu(iz); d.checked = v; if (v) bildirimAcildi();
+  }
+  async function sayiAnahtari(d) {
+    if (d.checked && !bildirimAcik()) {
+      if (Notification.permission === 'denied') { d.checked = false; bildir(I.tarayiciYolu('bildirim')); return; }
+      d.checked = await I.izinIste('bildirim');
+    }
+    W.sayiAyarla(d.checked);
+  }
   izinCiz();
   saatTazele();
   gunCiz();
   sayfa.addEventListener('change', (e) => {
+    if (e.target.matches('[data-ht-sunucu]')) { sunucuAnahtari(e.target); return; }
+    if (e.target.matches('[data-ht-sayi]')) { sayiAnahtari(e.target); return; }
     if (e.target.matches('[data-ht-akilli], [data-saat]')) saatTazele();
     if (e.target.matches('[data-h="su"]')) sayfa.querySelector('[data-ht-su]').hidden = !e.target.checked;
     gunCiz();
   });
   sayfa.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-ht-takvim]')) { kapat(); setTimeout(() => import('../takvimHatirlat.js').then((m) => m.takvimHatirlatAc()), 260); return; }
     if (e.target.closest('[data-ht-gec]')) { kapat(); setTimeout(() => import('../izinEkran.js').then((m) => m.izinlerAc()), 260); return; }
     if (e.target.closest('[data-ht-ac]')) {
       if (izin === 'ayar') { if (web) bildir(I.tarayiciYolu('bildirim')); else import('../yonlendir.js').then((m) => m.yonlendir('bildirim')); return; }
@@ -871,12 +908,14 @@ export async function hatirlatmaAc() {
     }
     const akilli = akilliMi();
     // İlk kez kaydedende telefonun penceresi bir kez açılır (dokunuşun içinde); hayır diyene Kaydet bir daha sormaz
-    const soz = destek && izin === 'sor' && I.cevap('bildirim') !== 'hayir' && Object.values(yeni).some((x) => x.acik) ? I.izinIste('bildirim') : null;
+    const soz = destek && izin === 'sor' && I.cevap('bildirim') !== 'hayir' && I.cevap(iz) !== 'hayir' && Object.values(yeni).some((x) => x.acik) ? () => I.izinAc(iz) : null, hemen = soz && !kapaliyken ? soz() : null;
     store.guncelle((s) => { s.hatirlatma = yeni; s.hatirlatmaAkilli = akilli; });
     kapat();
     if (!destek) { bildir('Kaydedildi'); return; }
-    if (izin !== 'acik' && !(await soz)) { bildir('Kaydedildi. Bildirim kapalı.'); return; }
-    if (web) bildirimAcildi(); else await planla();
+    const verildi = izin === 'acik' || await (hemen || (soz && new Promise((r) => setTimeout(r, 260)).then(soz)));
+    if (!verildi && !(web && bildirimAcik())) { bildir('Kaydedildi. Bildirim kapalı.'); return; }
+    if (web) await bildirimAcildi(); else await planla();
+    if (kapaliyken && izin !== 'yok' && I.cevap('sunucu') === 'evet' && Object.values(yeni).some((x) => x.acik) && !(await W.pushSonucu())) { bildir('Kaydedildi. Sunucuya ulaşamadım, birazdan yeniden deneyeceğim.'); return; }
     bildir('Hatırlatmalar kuruldu');
   });
 }

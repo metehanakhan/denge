@@ -17,6 +17,7 @@ export const SIMGELER = {
   simge: { r1: '#FF9070', r2: '#EE4E2E', govde: '<rect x="3" y="3" width="18" height="18" rx="6"/>', detay: '<path d="M6.5 13c1.8-3 3.6-3 5.5 0s3.7 3 5.5 0" fill="none" stroke-width="2.4" stroke-linecap="round"/>' },
   yedek: { r1: '#5FE0D3', r2: '#14A99A', govde: '<rect x="2.5" y="3.5" width="19" height="5" rx="2"/><path d="M4 10h16v8.5a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/>', detay: '<path d="M12 12.2v5.4M9.6 15.3l2.4 2.4 2.4-2.4" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' },
   kartlar: { r1: '#FF8FC4', r2: '#E8458E', govde: '<rect x="4" y="5.5" width="12.5" height="16" rx="3"/><path d="M19.6 2.3l.8 1.8 1.8.8-1.8.8-.8 1.8-.8-1.8-1.8-.8 1.8-.8z"/>', detay: '<path d="M7.3 10.4h6M7.3 13.9h4" fill="none" stroke-width="1.7" stroke-linecap="round"/>', cizgi: '<path d="M18.6 8.6v9.6a3 3 0 0 1-2 2.8" opacity=".55"/>' },
+  eposta: { r1: '#FFB08F', r2: '#E8553A', govde: '<rect x="2.8" y="5" width="18.4" height="14" rx="3"/>', detay: '<path d="M5.6 8.6l6.4 4.6 6.4-4.6" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' },
   gizlilik: { r1: '#A9BCD9', r2: '#5D7398', govde: '<path d="M12 2.6l7.8 3.1v5.7c0 4.8-3.3 8.6-7.8 10.2-4.5-1.6-7.8-5.4-7.8-10.2V5.7z"/>', detay: '<path d="M8.7 12.1l2.4 2.4 4.3-4.6" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' },
 
   // ---- Aynı dille çizilenler: Daha'nın diğer satırları ----

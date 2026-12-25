@@ -78,6 +78,9 @@ test('android_hazirla.py: seçilebilir simge (3 alias, varsayılan F6), mipmap s
     const r = spawnSync(python, [join(KOK, 'tools', 'android_hazirla.py'), '--surum', '1.5.0', '--kod', '42'], { cwd: d, encoding: 'utf-8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
     assert.equal(r.status, 0, r.stderr || r.stdout);
     assert.match(r.stdout, /3 seçilebilir simge \(varsayılan f6\)/);
+    // Google ile giriş: eklenti kayıtlı, kitaplıklar birer kez eklenir
+    assert.match(await readFile(join(java, 'MainActivity.java'), 'utf8'), /registerPlugin\(GoogleGirisPlugin\.class\)/); await access(join(java, 'GoogleGirisPlugin.java'));
+    { const g = await readFile(join(app, 'build.gradle'), 'utf8'); for (const b of ['androidx.credentials:credentials:', 'credentials-play-services-auth:', 'identity.googleid:googleid:']) assert.equal(g.split(b).length, 2, b); }
     const vg = await readFile(join(d, 'android', 'variables.gradle'), 'utf-8');
     assert.match(vg, /minSdkVersion = 26/, 'Health Connect için minSdk 26');
     assert.match(vg, /targetSdkVersion = 36/, 'Capacitor 8 hedef SDK korunur');

@@ -26,7 +26,7 @@ test('Y-15: 360 ve 412 px, her açıklama tek satır ve kırpılmadan; saat ve a
     await boyut(g, 800, 1, true); await ac('hatirlatma');
     const r = await js(`return [...document.querySelectorAll('.sayfa .ht-satir')].map((s) => { const a = s.querySelector('.ht-alt'), b = s.querySelector('b').getBoundingClientRect(), d = s.querySelector('.anahtar-dugme').getBoundingClientRect();
       return { ad: s.querySelector('b').textContent, sigar: a.scrollWidth <= a.clientWidth && a.getBoundingClientRect().height < 24, ayni: Math.abs((b.top + b.bottom) / 2 - (d.top + d.bottom) / 2) < 4, tekAd: b.height < 30, tasma: d.right > innerWidth - 8 }; })`);
-    assert.equal(r.length, 7);
+    assert.equal(r.length, 8); // sekizinci: "Kapalıyken de gelsin"
     for (const x of r) assert.deepEqual([x.sigar, x.ayni, x.tekAd, x.tasma], [true, true, true, false], `${g} ${x.ad}`);
   }
 });

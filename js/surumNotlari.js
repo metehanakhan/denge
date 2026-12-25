@@ -66,7 +66,7 @@ export const SURUM_NOTLARI = {
     { kure: true, baslik: 'Mebran uygulamayı biliyor', metin: 'Sor, yerini göstersin.' },
   ],
   '1.20.5': [
-    { simge: 'hesap', baslik: 'Google ile hesap', metin: 'Kayıtların, istersen hesabında.', bekliyor: 'üyelik (claude/uyelik)' },
+    { simge: 'hesap', baslik: 'Google ile hesap', metin: 'Kayıtların, istersen hesabında.' },
     { simge: 'olcu', baslik: 'Ölçülerin modelde', metin: 'Rehberi izle, değişimini gör.' },
     { simge: 'hiz', baslik: 'Hızını seç', metin: 'Kalorini ve varış ayını gör.' },
     { simge: 'konum', baslik: 'Dağlar ve göller', metin: 'Türkiye haritasında yerli yerinde.' },

@@ -23,7 +23,7 @@ test('Y-15: açıklama tek satır, en çok 40 karakter; satır başına saat ve 
   }
   const d = oku('js/views/daha.js');
   assert.match(d, /type="checkbox" role="switch" data-h="\$\{h\.id\}"/);
-  const not = d.match(/\$\{web \|\| !destek \? '<p class="[^"]+">([^<]+)<\/p>' : ''\}/);
+  const not = d.match(/\$\{\(web && !kapaliyken\) \|\| !destek \? '<p class="[^"]+">([^<]+)<\/p>' : ''\}/);
   assert.ok(not && not[1].length <= 45, 'tarayıcı notu tek satır');
   assert.ok(!d.includes('Bildirimler APK sürümünde</b>'), 'uyarı kutusu kalktı');
 });

@@ -9,6 +9,7 @@ import { YETERLILIK, tamamlanmis, kontrolSecimi, kontrolKarari } from '../calc.j
 import { planGunu } from '../calc.js'; // Sıra 6: Bugünün planı satırı
 import { aksamAyrilan } from '../calc.js'; // Y6: "+" menüsünde dışarıda yemek seçilince göstergenin altında tek satır
 import { ortak } from '../ortak.js';
+import { hesapta } from '../bolme.js';
 import { ikon, esc, sayi, ondalik, iki, isaretli, mezura, mezuraTitresim, bildir, halkaSvg, sayfaAc, gunKisa, ondalikSabit, renkStili } from '../ui.js';
 import { miniBolge, tartiNoktalari, kiloMetinleri, kiloCipi, grafikYerlestir, adimYolu } from '../charts.js';
 import { kiloOzeti } from '../calc.js';
@@ -384,9 +385,9 @@ export function render(kok) {
   // Sıra 10 (30 günlük yolculuk denetimi, P2): kart kapatılabilir (×); kapatılınca YEDEK_ERTELE gün çıkmaz. Paylaşım
   // penceresi kapatılınca (yedek alınmadı) kart kalıyor ve kapatılamıyordu.
   const ertelendi = !!s.yedekErtele && gunFarki(s.yedekErtele, anahtar()) < YEDEK_ERTELE;
-  const yedekSec = !otoTaze && !ertelendi && yedekGun >= (apk ? 7 : 14) ? {
+  const yedekSec = !otoTaze && !hesapta(7) && !ertelendi && yedekGun >= (apk ? 7 : 14) ? {
     seviye: 'dikkat', simge: 'yedekOnay', ust: 'Yedek', baslik: store.get().sonYedek ? `${yedekGun} gündür yedek almadın` : 'Verilerini yedekle',
-    metin: "Tüm kayıtların yalnızca bu telefonda. Telefon değişirse ya da veriler temizlenirse kaybolur; bir dokunuşla Drive'a ya da WhatsApp'tan kendine gönder.",
+    metin: hesapta() ? 'Son kayıtların bir haftadır hesabına gitmedi. İnternetini denetle ya da yedeğini kendine gönder.' : "Tüm kayıtların yalnızca bu telefonda. Telefon değişirse ya da veriler temizlenirse kaybolur; bir dokunuşla Drive'a ya da WhatsApp'tan kendine gönder.",
     eylemler: [{ ad: 'Şimdi yedekle', birincil: true, attr: 'data-yedek' }], kapatilabilir: 'data-yedek-kapat', sinif: 'genis' } : null;
 
   // Unutulan gün: dün hiç kayıt yoksa sabah sor.

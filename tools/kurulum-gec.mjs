@@ -21,7 +21,7 @@ export async function kurulumuGec({ js, bekle }, d = {}) {
     if (!e) break; // kurulum bitti, Bugün açıldı
     sonuc.ekranlar.push({ ekran: e, soru: await js('return document.querySelectorAll(".kurulum .k-soru").length'), sayac: await js('return document.querySelector(".kurulum .k-sayac")?.textContent.trim() || ""') });
     if (deger.once?.[e]) await deger.once[e](); // ekran işlenmeden önce (ör. görüntü al)
-    if (e === 'hosgeldin') await tikla('[data-ileri]');
+    if (e === 'hosgeldin') await tikla('.kurulum [data-ileri], .kurulum [data-uy="hesapsiz"]'); // üyelik açıkken "Hesapsız başla"
     else if (e === 'ad') { await girdi('#k-ad', deger.ad); await tikla('[data-ileri]'); }
     else if (e === 'cinsiyet') await secVeDevam(`[data-cins="${deger.cins}"]`, e);
     else if (e === 'yas') { await girdi('#k-yas', deger.yas); await tikla('[data-ileri]'); }

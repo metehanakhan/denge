@@ -8,6 +8,7 @@ import { stilYukle, kurulu, ekleAc } from './iphone.js';
 import { simgeKutusu } from './simgeler.js';
 import { izinDurumu, izinIste, tarayiciYolu } from './izin.js';
 import { sayiAyarla, sayiVar, webPlanla } from './webBildirim.js';
+import { SUNUCU } from './webPush.js';
 
 const METIN = {
   tarti: ['Tartı zamanı', 'Tuvaletten sonra, kahvaltıdan önce tartıl.'],
@@ -59,7 +60,7 @@ export async function takvimHatirlatAc() {
   let izin = await izinDurumu('bildirim');
   const sayiCiz = () => {
     const acik = izin === 'acik' && !!store.get().simgeSayi;
-    yer.innerHTML = kurulu() && !sayiVar() ? '' : `<label class="ip-sayi"><span class="ip-rozetli" aria-hidden="true">${simgeKutusu('takvimOnay', 44)}<i>3</i></span><span><b>Simgede sayı</b><small>${kurulu() ? 'Bugün kalan işin, uygulamayı açmadan' : 'Kiloa ana ekranındayken çalışır'}</small></span>${
+    yer.innerHTML = kurulu() && !sayiVar() ? '' : `<label class="ip-sayi"><span class="ip-rozetli" aria-hidden="true">${simgeKutusu('takvimOnay', 44)}<i>3</i></span><span><b>${SUNUCU && !kurulu() ? 'Bildirim ve simgede sayı' : 'Simgede sayı'}</b><small>${kurulu() ? 'Bugün kalan işin, uygulamayı açmadan' : 'Kiloa ana ekranındayken çalışır'}</small></span>${
       kurulu() ? `<span class="anahtar-dugme"><input type="checkbox" role="switch" data-ip-sayi-ac ${acik ? 'checked' : ''} aria-label="Simgede sayı"><span></span></span>` : '<button type="button" class="dugme kucuk-d ikincil-d" data-ip-ekle>Ekle</button>'}</label>`;
   };
   sayiCiz();

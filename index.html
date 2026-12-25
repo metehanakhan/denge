@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Kiloa</title>
-  <meta name="description" content="Kalori, öğün, su, kilo trendi ve vücut ölçüsü takibi. Reklamsız, hesapsız, veriler telefonunda.">
+  <meta name="description" content="Kalori, öğün, su, kilo trendi ve vücut ölçüsü takibi. Reklamsız ve ücretsiz, hesap açmadan da çalışır.">
   <meta name="theme-color" content="#0E1322">
   <meta name="color-scheme" content="dark light">
   <meta name="mobile-web-app-capable" content="yes">
@@ -30,10 +30,12 @@
   <link rel="stylesheet" href="css/beden.css">
   <link rel="stylesheet" href="css/olcum.css">
   <link rel="stylesheet" href="css/ayar.css">
+  <link rel="stylesheet" href="css/uyelik.css">
   <!-- İlk ekranın (Bugün) modülleri: zincirleme değil paralel insin. Diğer ekranlar ilk açılışta tembel yüklenir.
        Liste tests/hesap.test.mjs ile denetlenir: app.js içe aktarma ağacı değişirse burası da güncellenmeli. -->
   <link rel="modulepreload" href="js/app.js">
   <link rel="modulepreload" href="js/store.js">
+  <link rel="modulepreload" href="js/bolme.js">
   <link rel="modulepreload" href="js/ortak.js">
   <link rel="modulepreload" href="js/ui.js">
   <link rel="modulepreload" href="js/mod.js">
@@ -72,11 +74,12 @@
     })();
     // Tema ilk boyamadan önce: Koyu / Açık / Sistem (profil.tema)
     try {
-      var t = (JSON.parse(localStorage.getItem('denge.v1') || '{}').profil || {}).tema || 'koyu';
+      var bl = localStorage.getItem('kiloa.bolme'), kn = 'denge.v1' + (bl ? '.' + bl : ''); // js/bolme.js
+      var t = (JSON.parse(localStorage.getItem(kn) || '{}').profil || {}).tema || 'koyu';
       if (t === 'sistem') t = matchMedia('(prefers-color-scheme: light)').matches ? 'acik' : 'koyu';
       document.documentElement.dataset.tema = t;
       // Seçilen uygulama simgesi (F6 / Mevcut / T6) sekme ikonunda
-      var sm = (JSON.parse(localStorage.getItem('denge.v1') || '{}').profil || {}).simge;
+      var sm = (JSON.parse(localStorage.getItem(kn) || '{}').profil || {}).simge;
       if (sm === 'mevcut' || sm === 't6') document.querySelectorAll('link[rel="icon"]').forEach(function (l) { l.href = 'icons/' + sm + '/' + (l.type === 'image/svg+xml' ? 'icon.svg' : 'favicon-32.png'); });
     } catch (e) { document.documentElement.dataset.tema = 'koyu'; }
   </script>

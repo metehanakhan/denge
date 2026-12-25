@@ -5,7 +5,7 @@ import { store, anahtar, gunEkle, gunFarki, tarihten, gunOku, ramazanMi } from '
 import { modDurumu, ramazanSaatleri } from './mod.js';
 import { suHedefi, sonrakiOlcuGunu, tamamlanmis, kayitGunu } from './calc.js';
 import { gununGorevleri } from './program.js';
-import { eklenti, yerel, iphoneWeb } from './surum.js';
+import { eklenti, yerel, iphoneWeb, webPushOlur } from './surum.js';
 import { planHatirlatmalari } from './plan.js'; // 119/plan: Planım adımları (kod 9: kimlik 900–969)
 
 export const HATIRLATMA_VARSAYILAN = {
@@ -205,17 +205,17 @@ export function bildirimleriBaslat() {
 }
 
 export const bildirimDestegi = () => yerel() && !!LN();
-// Web'de yalnız Kiloa açıkken (js/webBildirim.js). iPhone'da kendi ekranı var (js/takvimHatirlat.js).
-export const webBildirimVar = () => !yerel() && !iphoneWeb() && typeof Notification !== 'undefined' && 'serviceWorker' in navigator;
+// Web'de js/webBildirim.js; kapalıyken de gelmesi js/webPush.js pushOlur. iPhone'da push olamıyorsa Takvim (js/takvimHatirlat.js).
+export const webBildirimVar = () => !yerel() && (!iphoneWeb() || webPushOlur.sor()) && typeof Notification !== 'undefined' && 'serviceWorker' in navigator;
 
 /** Hatırlatma Mebran'dan açılınca: izin bir kez, nedeniyle istenir. Kapatan ya da daha önce hayır diyen pencere görmez. */
 const acikSay = (x) => Object.values(x || {}).filter((v) => v === true || v?.acik).length;
 export function hatirlatmaIzni(once, sonra) {
   if (!acikSay(sonra) || acikSay(sonra) < acikSay(once) || !(bildirimDestegi() || webBildirimVar())) return null;
-  return import('./izin.js').then((I) => I.izinAl('bildirim', { neden: 'Hatırlatman saatinde gelsin diye.' })).then((v) => { if (v) bildirimAcildi(); return v; }).catch(() => false);
+  return import('./izin.js').then((I) => (webPushOlur.sor() ? I.izinAl('sunucu') : I.izinAl('bildirim', { neden: 'Hatırlatman saatinde gelsin diye.' }))).then((v) => { if (v) bildirimAcildi(); return v; }).catch(() => false);
 }
 /** Hatırlatmanın nasıl geldiği, tek cümle (Mebran'ın kartı ve rehberi) */
-export const hatirlatmaNotu = () => (yerel() ? 'Bildirim, ekran kapalıyken de gelir.' : iphoneWeb() ? 'Uygulama kapalıyken gelmesi için Hatırlatmalar’dan takvimine ekle.' : 'Web sürümünde, Kiloa açıkken haber verir.');
+export const hatirlatmaNotu = () => (yerel() || webPushOlur.sor() ? 'Bildirim, ekran kapalıyken de gelir.' : iphoneWeb() ? 'Uygulama kapalıyken gelmesi için Hatırlatmalar’dan takvimine ekle.' : 'Web sürümünde, Kiloa açıkken haber verir.');
 
 // Mebra tarif zamanlayıcısı: süre dolunca ekran kapalıysa haber verir. APK'da yerel bildirim (kimlik 2000–2499; hatırlatıcı
 // planı 100–999'u yönetir, bunlara dokunmaz); web'de izin varsa sayfa arka plandayken Notification. Döner: iptal işlevi.

@@ -1,4 +1,4 @@
-// İzinlerin tek akışı (js/izin.js), web hatırlatmaları (js/webBildirim.js), sunuculu bildirimin kapalı hazırlığı (js/webPush.js)
+// İzinlerin tek akışı (js/izin.js), web hatırlatmaları (js/webBildirim.js), sunuculu bildirim (js/webPush.js)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -68,10 +68,17 @@ test('web hatırlatması: yalnız açan kişide, en erken saat; geç kalan göst
   assert.ok(!W.istedi({ profil: { kurulum: true } })); assert.ok(W.istedi({ profil: { kurulum: true }, hatirlatma: {} })); assert.ok(W.istedi({ profil: { kurulum: true }, plan: { hatirlatma: { x: true } } }));
   assert.ok(W.GEC <= 5 * 60000);
 });
-test('sunuculu bildirim kapalı; açılsa bile sunucuya yalnız adres ve saat gider', () => {
-  assert.equal(P.SUNUCU, null); assert.equal(P.pushVar(), false);
+test('sunuculu bildirim onaysız kapalı; açıkken sunucuya yalnız adres ve saat gider', () => {
+  store.sifirla(); I.cevapYaz('bildirim', true); assert.equal(P.pushVar(), false, 'eski bildirim izni sunucu onayı sayılmaz');
+  const s = P.SUNUCU; P.pushSunucusu(null); assert.equal(P.pushOlur(), false, 'ayar boşken kapalı'); P.pushSunucusu(s);
   const plan = [{ zaman: new Date(1_800_000_030_000), baslik: 'Tartı zamanı', metin: 'gizli', rota: 'bugun' }, { zaman: new Date(1_800_000_031_000), baslik: 'x', metin: 'y', rota: 'z' }];
   const g = P.gonderilecek('https://web.push.apple.com/x', plan);
   assert.deepEqual(Object.keys(g), ['adres', 'saatler']); assert.equal(g.saatler.length, 1); assert.ok(!JSON.stringify(g).includes('Tartı'));
   assert.ok(oku('sw.js').includes(`'${P.PLAN_DEPO}'`) && oku('sw.js').includes(`'${P.PLAN_YOL}'`), 'servis çalışanı aynı planı okur');
+});
+test('kapalıyken bildirim açıksa gizlilik metinleri bunu söyler (yanlış bilgiyle yayın olmaz)', () => {
+  if (!/const ANAHTAR = '/.test(oku('js/webPush.js'))) return;
+  const g = oku('privacypolicy.html'), u = oku('js/uyelikMetin.js');
+  assert.ok(/bildirim adresi/i.test(g) && !g.includes('Bildirimler cihazında yerel olarak planlanır.'), 'privacypolicy.html: "Kapalıyken bildirim" bölümü eksik ya da eski cümle duruyor');
+  assert.ok(/bildirim adresi/i.test(u), 'js/uyelikMetin.js: aydınlatma metninde bildirim adresi ve saatler yok');
 });

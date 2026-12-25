@@ -27,6 +27,7 @@ Yaptıkları:
   - telefonun kendi adım sayacı (js/telefonAdim.js): native/android/adim/TelefonAdimPlugin.java, play-services-fitness
     (Recording API, hesap gerekmez) ve ACTIVITY_RECOGNITION izni; izin yalnız kullanıcı "Telefonum saysın" deyince istenir
   - görsel paylaşma ve galeriye kaydetme (js/paylas.js): native/android/paylas/PaylasPlugin.java, Capacitor'ın kendi FileProvider'ı
+  - Google ile giriş (js/uyelik.js): native/android/giris/GoogleGirisPlugin.java, Google'ın Credential Manager kitaplıkları; izin istemez
 Her adım doğrulanır; beklenen yer bulunamazsa betik hata verir.
 """
 import argparse, json, os, re, shutil, sys
@@ -600,6 +601,7 @@ public class MainActivity extends BridgeActivity {{
         registerPlugin(KiloaWidgetPlugin.class);
         registerPlugin(TelefonAdimPlugin.class);
         registerPlugin(PaylasPlugin.class);
+        registerPlugin(GoogleGirisPlugin.class);
         super.onCreate(savedInstanceState);
         // Sayfa iki parmakla yakınlaşmaz (23 Aralık 2026, kullanıcı); yazı boyutu ayarı (textZoom) etkilenmez
         android.webkit.WebSettings ayar = getBridge().getWebView().getSettings();
@@ -662,6 +664,27 @@ def gorsel_paylasma():
     s = oku(os.path.join('native', 'android', 'paylas', 'PaylasPlugin.java'))
     sart(s.startswith(f'package {WIDGET_PAKET};'), 'PaylasPlugin.java: paket satırı beklenen biçimde değil')
     yaz(os.path.join(JAVA, *paket.split('.'), 'PaylasPlugin.java'), s.replace(f'package {WIDGET_PAKET};', f'package {paket};', 1))
+
+
+# ---------- Google ile giriş ----------
+GIRIS_BAGIMLILIK = ('androidx.credentials:credentials:1.6.0', 'androidx.credentials:credentials-play-services-auth:1.6.0',
+                    'com.google.android.libraries.identity.googleid:googleid:1.2.1')
+
+
+def google_girisi():
+    with open('capacitor.config.json', encoding='utf-8') as f:
+        paket = json.load(f)['appId']
+    s = oku(os.path.join('native', 'android', 'giris', 'GoogleGirisPlugin.java'))
+    sart(s.startswith(f'package {WIDGET_PAKET};'), 'GoogleGirisPlugin.java: paket satırı beklenen biçimde değil')
+    yaz(os.path.join(JAVA, *paket.split('.'), 'GoogleGirisPlugin.java'), s.replace(f'package {WIDGET_PAKET};', f'package {paket};', 1))
+    p = os.path.join(APP, 'build.gradle')
+    g = oku(p)
+    satirlar = ''.join(f'    implementation "{b}"\n' for b in GIRIS_BAGIMLILIK if b not in g)
+    if not satirlar:
+        return
+    g, n = re.subn(r'^dependencies \{\n', lambda m: m.group(0) + satirlar, g, count=1, flags=re.M)
+    sart(n == 1, 'app/build.gradle içinde dependencies bulunamadı')
+    yaz(p, g)
 
 
 # ---------- 120/widget: ana ekran widget'ları ----------
@@ -727,6 +750,7 @@ def main():
     widgetlar()
     telefon_adimi()
     gorsel_paylasma()
+    google_girisi()
     print(f'Android projesi hazır: {g.surum} ({g.kod}), minSdk 26, {len(KULLANILAN_IZINLER)} izin, '
           f'{len(simge_ayar()["simgeler"])} seçilebilir simge (varsayılan {simge_ayar()["varsayilan"]}), '
           f'{len(KISAYOL_SIMGELERI)} kısayol simgesi, {len(WIDGETLAR)} widget')
