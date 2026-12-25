@@ -394,7 +394,7 @@ function serit(id) {
   const img = new Image();
   img.decoding = 'async';
   img.src = YOL + id + '.webp';
-  const soz = img.decode().then(() => img);
+  const soz = img.decode().then(() => img, (e) => { seritler.delete(id); throw e; }); // yüklenemeyen şerit saklanmaz, sonraki açılışta yeniden istenir
   seritler.set(id, { img, soz });
   while (seritler.size > 4) seritler.delete(seritler.keys().next().value);
   return soz;
