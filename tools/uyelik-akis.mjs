@@ -7,6 +7,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { tarayiciAc, bekle, KOK } from './tarayici.mjs';
+import { parcalar, dokun } from './gercek-dokunus.mjs';
 const { PGlite } = await import(process.env.PGLITE || '@electric-sql/pglite');
 const CIKTI = process.env.CIKTI; if (CIKTI) await mkdir(CIKTI, { recursive: true });
 const TEMA = process.env.TEMA || 'koyu', EN = +process.env.EN || 393, BOY = +process.env.BOY || 852;
@@ -91,6 +92,9 @@ async function telefonAc(X, ad) {
   T.var = async (soz, ms = 9000) => { let y = ''; for (let i = 0; i < ms / 60; i++) { y = await T.yazi().catch(() => ''); if (soz instanceof RegExp ? soz.test(y) : y.includes(soz)) return y; await bekle(60); } throw new Error(`${ad}: "${soz}" görünmedi; ekranda: ${y.slice(0, 400)}`); };
   T.bas = async (sec) => { await T.bekle(sec); await t.js(`const l = [...document.querySelectorAll(${JSON.stringify(sec)})].filter((x) => x.getClientRects().length); const e = l.at(-1); if (!e) throw new Error('görünmüyor: ${sec.replace(/'/g, '')}'); if (e.disabled) throw new Error('kapalı: ${sec.replace(/'/g, '')}'); e.click();`); await bekle(60); };
   T.riza = async () => { await T.bekle('.uy-onay'); await t.js(`const l = [...document.querySelectorAll('[data-uy-riza]')]; if (l.length !== 2) throw new Error('kutu sayısı'); l[0].click(); if (!document.querySelector('[data-uy="onayla"]').disabled && !('kaydir' in document.querySelector('[data-uy="onayla"]').dataset)) throw new Error('tek kutuyla açıldı'); l[1].click();`); };
+  // Yazıya gerçekten basar (telefonda dokunuş, FARE=1 ile fare): örtülü ya da karşılanmayan bağlantı burada düşer
+  T.oku = async (alt) => { const sec = `${alt} [data-uy="aydinlatma"]`; await T.bekle(sec); await bekle(500); const n = (await parcalar(t.js, sec)).length; assert.ok(n, `${ad}: bağlantı ekranda yok`);
+    for (let i = 0; i < n; i++) { const p = (await parcalar(t.js, sec))[i]; assert.ok(p.ustte, `${ad}: ${sec} örtülü`); await dokun(t, p, !!process.env.FARE); await T.var('Bilgilerin nerede, kimde?', 4000); await bekle(350); await T.bas('.uy-metin-sayfa .sayfa-kapat'); await bekle(400); await T.bekle(sec); } };
   T.uy = (x) => T.bas(`[data-uy="${x}"]`);
   T.yaz = async (sec, v) => { await T.bekle(sec); await t.js(`const e = [...document.querySelectorAll(${JSON.stringify(sec)})].at(-1); e.focus(); e.value = ${JSON.stringify(v)}; e.dispatchEvent(new Event('input', { bubbles: true }));`); };
   T.cek = async (dosya) => {
@@ -128,6 +132,12 @@ const senaryo = {
     // Bir telefonda yazılan ötekine gelir
     await I.js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { s.tarti.push({ t: '2026-12-24', kg: 81.9 }); s.profil.kilo = 81.9; });`); await eslesene(async () => (await hesapKaydi(X, 'deniz@ornek.com')).yazi.includes('81.9'), 'ikinci telefonun kaydı gitmedi');
     await T.ac('/?r=2#/daha'); await eslesene(() => T.durum('s.tarti.length === 4'), 'birinci telefona gelmedi');
+  },
+  // Aydınlatma metni: karşılama, giriş, onay ve Hesabım; hepsinde gerçek dokunuşla
+  async 'aydinlatma'(X, ac) {
+    const T = await ac('telefon1'); await T.oku('.uy-ilk'); await T.uy('google'); await T.oku('.uy-onay'); assert.equal(await T.js("return [...document.querySelectorAll('[data-uy-riza]')].some((x) => x.checked)"), false, 'metni okumak kutu işaretlemez');
+    await T.riza(); await T.oku('.uy-onay'); assert.equal(await T.js("return [...document.querySelectorAll('[data-uy-riza]')].every((x) => x.checked)"), true, 'metin kapanınca kutular durur');
+    await T.uy('onayla'); await T.uy('basla'); await T.bekle('#k-ad'); await T.kur(80); await T.ac('/?o=2#/daha'); await T.bas('.uy-serit'); await T.oku('.sayfa');
   },
   async 'google-vazgec'(X, ac) { X.google = null; const T = await ac('vazgeçen'); await T.uy('google'); await bekle(1500); await T.bekle('.uy-ilk'); assert.ok(!(await T.js("return !!document.querySelector('.uy-kat')"))); assert.equal(await T.js('return location.hash'), '#/bugun'); },
   async 'eposta-yeni'(X, ac) {
