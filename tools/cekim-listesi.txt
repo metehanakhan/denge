@@ -1,1 +1,1 @@
-node tools/yemek-menusu-cekim.mjs menu-liste menu-sef menu-k3 menu-k9 menu-k16 menu-k24 menu-k36 menu-k46 menu-ocak menu-guc serit detay-guc detay-incik
+node tools/yemek-menusu-cekim.mjs menu-liste menu-sef menu-k3 menu-k9 menu-k16 menu-k24 menu-k36 menu-k46 et et2 rtavuk rbalik rsebze kebap cig detay-balik detay-sis
