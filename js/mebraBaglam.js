@@ -132,12 +132,13 @@ export function baglamli(ic, metin, s, b, sec) {
   const kartBaska = b.kart && !(b.komutBek || b.akis || b.gorusme || b.rutin || b.bilmece || b.krizSon || b.hediye) && adSorusu(n)?.id; // kayıt kartı açıkken başka bir yemeğin değeri soruldu
   // Kart açıkken listede olmayan bir yemek sorulursa karttakinin kalorisi söylenmez
   if (b.kart && ham.niyet === 'kacKalori' && !kartBaska) { const w = icerikSoz(n).filter((x) => x.length > 3); const kd = sadelestirZ(ham.metin); if (w.length && !w.some((x) => kd.includes(x.slice(0, 5)))) { const c = ic(metin, s, { ...b, kart: null, gd: null }, sec); if (c.metin !== ham.metin) return ver(c, { kart: b.kart }); } }
+  const DEG = { p: 'kaç gram protein', c: 'kaç gram karbonhidrat', f: 'kaç gram yağ', l: 'kaç gram lif' }; const adCer = (r) => cerceve(`${r.ad} ${DEG[r.oge] || 'kaç kalori'}`);
   if (!hz && (!bagliDisi || kartBaska)) {
     const r = !['eylem', 'yazKayit', 'komut', 'onay', 'mutfakAdim', 'alerji', 'karsilastir'].includes(ham.niyet) || kartBaska ? adSorusu(n) : null; const ayni = r && ((r.id && !r.m && ham.w?.id === r.id) || (r.tarif && ham.tarif === r.tarif) || (r.menu && ham.w?.id === r.menu) || (r.nedir && ham.metin.toLocaleLowerCase('tr').includes(r.ad.toLocaleLowerCase('tr'))));
     if (r?.icecek && ['danisma', 'bilgi', 'icecekCifti'].includes(ham.niyet)) return ver(ham);
-    if (r && ayni) return ver(ham, { cer: cerceve(`${r.ad} kaç kalori`) });
-    if (!r && ham.w?.tip === 'besin' && icerikSoz(n).some((w) => w.length > 3 && sadelestirZ(ham.metin.split('\n')[0]).includes(w.slice(0, 5)))) return ver(ham);
-    const c = r && !ayni ? adla(metin, b, r) : null; if (c?.metin) return ver(c, r.ad ? { ...(kartBaska ? { kart: b.kart } : {}), q: r.tarif ? `${r.ad} tarifi` : `${r.ad} kaç kalori`, cer: cerceve(`${r.ad} kaç kalori`) } : {});
+    if (r && ayni) return ver(ham, { cer: adCer(r) });
+    if (!r && ham.w?.tip === 'besin' && /(kalori|kcal|protein|(^| )(yag|lif|tuz|seker))/.test(n) && icerikSoz(n).some((w) => w.length > 3 && sadelestirZ(ham.metin.split('\n')[0]).includes(w.slice(0, 5)))) return ver(ham);
+    const c = r && !ayni ? adla(metin, b, r) : null; if (c?.metin) return ver(c, r.ad ? { ...(kartBaska ? { kart: b.kart } : {}), q: r.tarif ? `${r.ad} tarifi` : `${r.ad} kaç kalori`, cer: adCer(r) } : {});
     // "Akşama yuvalama yedim": ad tanınmayıp ekran anlatımına kaymışsa kayda sorulur; "sarma çok severim" ise kayıt değildir
     const y = !r && kel <= 7 && ['uygulama', 'uygulamaSec', 'gundelik', 'bilgi', 'yazKayit', 'bilinmeyen', 'belirsiz', 'netlestir'].includes(ham.niyet) ? yemekSozu(n) : null;
     if (y && ham.niyet !== 'yazKayit' && /(^| )(yedim|yedik)$/.test(n) && !y.kalan.filter((w) => !/^(yedim|yedik|bugun|simdi|az|once|demin)$/.test(w)).length) { const o = OGUN_AD.find((x) => sadelestirZ(metin).startsWith(sadelestirZ(x).slice(0, 4))); const c2 = ic(`${o ? `${o} ` : ''}1 porsiyon ${y.ad} yedim`, s, b, sec); if (c2.niyet === 'yazKayit') return ver(c2, { cer: cerceve(`${y.ad} kaç kalori`) }); }

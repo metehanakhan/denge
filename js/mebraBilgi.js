@@ -12,6 +12,7 @@
 //         e?: eylem anahtarı (mebra.js E), kaynak, tibbi?, satir?: (h) => [[ad, değer]…] }
 // Kalıp: sadeleştirilmiş (küçük harf, aksansız) kelimeler; hepsi soruda (sıra serbest, ek payıyla) geçerse eşleşir.
 import { FOODS, paketliDinle } from './foods.js';
+import { yalinBul } from './yalinAd.js';
 import { sadelestir, kokEslesir } from './bedenSohbet.js';
 import { plan, bmr, bki, bkiSinif, bkiKilo, belBoy, belKalca, vucutYagi, yagDurumu, referansKilo, suHedefi, kayitModu, AKTIVITE, SU_AYAR, KCAL_KG,
   bmrHarrisBenedict, bmrKatchMcArdle, bmrCunningham, trend, sonOlcumler } from './calc.js';
@@ -236,6 +237,7 @@ function parcaBesin(x, besinBul) {
     const ek = a.replace(/(si|su|i|u|yi|yu|ni|nu|li|lu)$/, '');
     for (const z of [a, ek]) if (TAKMA[z] && FOOD.get(TAKMA[z])) return FOOD.get(TAKMA[z]);
   }
+  const yl = yalinBul(y); if (yl) return yl;
   const tam = FOODS.find((z) => sadelestir(z.ad.replace(/\(.*?\)/g, ' ')) === y || sadelestir(z.ad.replace(/\(.*?\)/g, ' ')) === y.replace(/(si|su|i|u|yi|yu)$/, ''));
   if (tam) return tam;
   const f = besinBul?.(y);

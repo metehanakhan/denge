@@ -25,6 +25,7 @@ import { markaDuzelt } from './mebraMarka.js';
 import * as B from './bedenSohbet.js';
 import { acikYaz } from './mebraAcik.js';
 import { baglamli } from './mebraBaglam.js';
+import { yalinBul } from './yalinAd.js';
 import * as DY from './mebraDiyalog.js'; // eğitilmiş anlama modeli, kaynaklı bilgi ve geniş komutlar (docs/tasarim/ASISTAN_EGITIM.md)
 import { hastaBul } from './mebraGunluk.js';
 import { ayristir } from './ayristir.js';
@@ -614,6 +615,7 @@ const TATLI_TAKAS = [
 const porsiyonKcal = ([id, pi, n]) => { const b = FOODS.find((x) => x.id === id); return Math.round((b.k * b.por[pi][1] * n) / 100); };
 const takasCumlesi = ([agir, hafif]) => `Takas fikri: ${agir[3]} yaklaşık ${kcal(porsiyonKcal(agir))}, ${hafif[3]} ${kcal(porsiyonKcal(hafif))}.`;
 export function besinBul(n) {
+  { const y = yalinBul(String(n || '').split(' ').filter((w) => w.length >= 3 && !DOLGU.has(w)).join(' ')); if (y) return y; }
   const mb = markaliBul(n);
   if (mb) return mb;
   const t = String(n || '').split(' ').filter((w) => w.length >= 3 && !DOLGU.has(w));

@@ -7,25 +7,20 @@ import { HALK_AGZI } from './ayristir.js';
 import { MENULER } from './menuler.js';
 import { tarifListesi, tarifDetayi } from './mebraTarif.js';
 import { sadelestirZ } from './mebraZeka.js';
+import { yalin, EK, tutar, CIG, pismisi, yalinTablo } from './yalinAd.js';
+export { tutar, pismisi, yalinTablo };
 
-// Çiğ kayıt yalnız tarif malzemesidir (kullanıcı isteği, 26 Aralık: "ürün aramada göstermememiz lazım"): adı sorulunca pişmişi söylenir
-const PISMISI = { 'dana-kiyma-cig': 'dana-kiyma', 'dana-kusbasi-cig': 'dana-kusbasi', 'tavuk-gogsu-cig': 'tavuk-gogsu-izgara', 'tavuk-but-cig': 'tavuk-but-izgara', 'hindi-gogsu-cig': 'hindi-gogsu', 'hamsi-cig': 'hamsi-izgara', 'mezgit-cig': 'mezgit-tava', 'somon-cig': 'somon-izgara', 'karides-cig': 'karides', 'kuru-fasulye-cig': 'kuru-fasulye', 'nohut-cig': 'nohut-haslanmis', 'kirmizi-mercimek-cig': 'mercimek-corbasi', 'yesil-mercimek-cig': 'mercimek-haslanmis', 'barbunya-cig': 'barbunya', 'pirinc-cig': 'pirinc-haslanmis', 'bulgur-cig': 'bulgur-pilavi', 'makarna-cig': 'makarna-sade', 'makarna-tam-bugday-cig': 'makarna-tam-bugday', 'patates-cig': 'patates-haslanmis', 'patlican-cig': 'patlican-kozlenmis', 'pirasa-cig': 'zeytinyagli-pirasa', 'taze-fasulye-cig': 'zeytinyagli-taze-fasulye', 'bamya-cig': 'zeytinyagli-bamya', 'enginar-cig': 'zeytinyagli-enginar' };
-const CIG = /(^| )(cig|cigken|pismemis|pismeden|haslanmamis|cigi|cigini)( |$)/;
-/** Çiğ kaydın pişmişi; pişmişi listede yoksa kendisi */
-export const pismisi = (f) => (f && PISMEMIS.has(f.id) && FOODS.find((x) => x.id === PISMISI[f.id])) || f;
-const yalin = (x) => x.replace(/ \(.*?\)/g, '').trim();
-const EK = /^(n?[iu]n|n?[iu]|s[iu](n[iu]?n?|yla)?|n?[dt]a(n|ki)?|n?[dt]e(n|ki)?|y?[iu]|y?[ae]|n[ae]|l[ae]r[a-z]{0,5}|y?l[ae]|l[iu]|c[iu]k|m|[iu]m[iu]?|m[iu])$/;
-const tutar = (soz, ad) => { if (soz === ad) return true; for (const k of [ad, ad.replace(/k$/, 'g').replace(/c$/, 'c').replace(/p$/, 'b').replace(/t$/, 'd')]) if (soz.startsWith(k) && k.length >= 3 && EK.test(soz.slice(k.length))) return true; return false; };
 /** Beş harften uzun sözcükte tek harf eksik, fazla, yanlış ya da yer değiştirmiş */
-function yakin(a, b) { if (Math.abs(a.length - b.length) > 1 || Math.min(a.length, b.length) < 5 || a[0] !== b[0]) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++; const x = a.slice(i), y = b.slice(i); return x.slice(1) === y.slice(1) || x === y.slice(1) || x.slice(1) === y || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2)); }
+export function yakin(a, b) { if (Math.abs(a.length - b.length) > 1 || Math.min(a.length, b.length) < 5 || a[0] !== b[0]) return false; let i = 0; while (i < a.length && a[i] === b[i]) i++; const x = a.slice(i), y = b.slice(i); return x.slice(1) === y.slice(1) || x === y.slice(1) || x.slice(1) === y || (x[0] === y[1] && x[1] === y[0] && x.slice(2) === y.slice(2)); }
 
 let DIZIN = null; let boy = 0;
-function dizin() {
+export function dizin() {
   if (DIZIN && boy === FOODS.length) return DIZIN; boy = FOODS.length; const l = []; const gor = new Set();
-  const ekle = (ad, x, oncelik) => { const t = sadelestirZ(yalin(ad)).split(' ').filter(Boolean); const k = `${t.join(' ')}|${x.tip}`; if (!t.length || t.join('').length < 4 || gor.has(k)) return; gor.add(k); l.push({ t, oncelik, ...x }); };
+  const ekle = (ad, x, oncelik) => { const t = sadelestirZ(yalin(ad)).split(' ').filter(Boolean); const k = `${t.join(' ')}|${x.tip}`; if (!t.length || t.join('').length < (oncelik === 4 ? 3 : 4) || gor.has(k)) return; gor.add(k); l.push({ t, oncelik, ...x }); };
   // Parantezli eski adın tamamı da bir addır: "Baklava (fıstıklı)", "Mocha (kremasız)"
   const ekleTam = (ad, x) => { if (/[(/]/.test(ad)) ekle(ad.replace(/[(),/]/g, ' ').replace(/\s+/g, ' '), x, 2); };
   const by = new Map(FOODS.map((f) => [f.id, f])); const tarif = tarifListesi(); const tk = new Set(tarif.map((x) => x.k)); const yemek = (f) => ({ tip: 'yemek', id: f.id, ad: yalin(f.ad), f, tarif: tk.has(`y:${f.id}`) ? `y:${f.id}` : null });
+  for (const [k, f] of yalinTablo()) ekle(k, yemek(f), 4);
   for (const f of FOODS) if (!f.marka && !f.barkod) { ekle(f.ad, yemek(f), 3); ekleTam(f.ad, yemek(f)); }
   for (const [id, ad] of Object.entries(ESKI_AD)) if (by.has(id)) { const x = yemek(by.get(id)); for (const p of yalin(ad).split(' / ')) ekle(p, x, 2); ekleTam(ad, x); }
   for (const [soz, id] of Object.entries(HALK_AGZI)) if (typeof id === 'string' && by.has(id) && soz.length >= 5) ekle(soz, yemek(by.get(id)), 1);
@@ -66,8 +61,10 @@ function yerineSec(f) {
 export function adSorusu(n) {
   const kel = n.split(' ').length; if (kel < 2 || kel > 12) return null;
   const kal = KALORI.test(n), dg = DEGER.find(([, re]) => re.test(n)), tr = TARIF.test(n), ye = YERINE.test(n); if (!kal && !dg && !tr && !ye && !MENU.test(n)) return null;
-  if (/(^| )(yedim|ictim|ekle|kaydet|yazdim|sil|hatirlat)( |$)/.test(n)) return null;
-  const e = adBul(n); if (!e || e.kalan.length || (CIG.test(n) && !e.x.t.includes('cig') && !PISMEMIS.has(e.x.id))) return null; const { x } = e;
+  if (/(^| )(durumda|durumum|alemde)( |$)|(^| )m[iu] .*(^| )m[iu]( |$)|karsilastir|hangisi|(^| )(yedim|ictim|ekle|kaydet|yazdim|sil|hatirlat)( |$)/.test(n)) return null;
+  const e = adBul(n); if (!e || e.kalan.length) return null; let { x } = e;
+  if (x.t.length === 1 && /^(seker|tuz|protein|yag|lif|su)$/.test(x.t[0]) && !(kal && n.startsWith(`${x.t[0]} kac`))) return null; // "şekeri ne kadar": sorulan değer, yemek değil
+  if (CIG.test(n) && !x.t.includes('cig')) { const k = x.t.join(' '); const c = FOODS.find((f) => PISMEMIS.has(f.id) && sadelestirZ(yalin(f.ad)) === k); if (!c) return null; x = { ...x, id: c.id, ad: yalin(c.ad), f: c }; }
   if (x.tip === 'menu') return x.t.length < 2 && !/menu/.test(n) ? null : { menu: x.id, ad: x.ad };
   if (NEDIR.test(n) && x.f && x.tarif) { const d = tarifDetayi(x.tarif); const ml = (d?.malzemeler || d?.malzeme || []).map((z) => (typeof z === 'string' ? z : z.ad)).filter(Boolean).slice(0, 5); return ml.length < 2 ? null : { nedir: true, id: x.id, ad: x.ad, m: `${x.ad} şunlarla yapılır: ${ml.map((z) => yalin(z).toLocaleLowerCase('tr')).join(', ')}. ${x.f.por?.[0]?.[0] || '100 g'} ${porKcal(x.f)} kcal.`, cip: [`${x.ad} tarifi`] }; }
   if (ye && x.f) { const l = yerineSec(x.f); if (!l.length) return null; const p = x.f.por?.[0]?.[0] || '100 g'; return { yer: true, icecek: ICECEK.has(x.f.kat), m: `${x.ad} (${p}) ${porKcal(x.f)} kcal. Yerine benzer ama daha hafif şunlar olur: ${l.map((y) => `${yalin(y.ad).toLocaleLowerCase('tr')} (${y.por?.[0]?.[0] || '100 g'}, ${porKcal(y)} kcal)`).join(', ')}.`, id: x.id, cip: l.filter((y) => tarifListesi().some((z) => z.k === `y:${y.id}`)).slice(0, 2).map((y) => `${yalin(y.ad)} tarifi`) }; }

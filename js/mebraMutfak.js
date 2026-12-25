@@ -10,6 +10,7 @@
 // (tests/mebra-mutfak.test.mjs). Bulunamayan değer söylenmez, tahmini değer "tahmini" diye yazılır.
 // Güvenlik önce: karar() acil durum, kriz, yeme bozukluğu ve ilaç işaretlerine bakmadan bu dosyayı çağırmaz.
 import { FOODS, PISMEMIS, paketliDinle } from './foods.js';
+import { yalinBul } from './yalinAd.js';
 import { store, anahtar } from './store.js';
 import { besinDeger, gunHedefi, gunToplam, plan, kayitModu } from './calc.js';
 import { sayi, ondalik, iki } from './ui.js';
@@ -226,6 +227,7 @@ const temizle = (n, ek = null) => n.split(' ').filter((w) => w && !SORU_SOZ.has(
 // Sorudan kayıt: { b } | { adaylar } | null. Besin öğesi sözü önce adın parçası sayılır ("zeytin yağı"), olmazsa atılır.
 const OLCU_SOZ = /(^| )(?:\d+(?:\.\d+)?|yarim|bir)? ?((?:su|cay|yemek|tatli|kahve) )?(kasi[kg][a-z]*|bardak|bardagi|fincan[a-z]*|avuc|kase|tabak|dilim|kepce|kup|top|kare)(?= |$)/g;
 export function besinAra(n) {
+  { const y = yalinBul(n.split(' ').filter((w) => !/^(kac|kalori[a-z]*|kcal|ne|kadar|gram|gr|var|mi|mu|peki|icinde|nedir|100|g|protein|karbonhidrat|lif|yag|yagi|tuz|tuzu|seker|sekeri|proteini|lifi)$/.test(w)).join(' ')); if (y) return { b: y, kesin: true, ad: 1, benzer: [] }; } // yalın ad: tek kayıt, js/yalinAd.js
   const x0 = BESIN.tamBul(n.split(' ')) || BESIN.tamBul(temizle(n)) || BESIN.tamBul(temizle(n).filter((w) => !/^(kalori[a-z]*|kcal)$/.test(w) && !OGE.some(([, re]) => re.test(w))));
   if (x0) return { b: x0.b, kesin: true, ad: 1, benzer: [] };
   n = n.replace(OLCU_SOZ, ' ').replace(/\s+/g, ' ').trim();

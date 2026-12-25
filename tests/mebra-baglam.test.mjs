@@ -73,7 +73,7 @@ test('bugünkü sebze: hiç yok, az ve tamam', () => {
 // Eksiltili soru (js/mebraDevam.js): boşluk önceki sözle dolar, yeni konu taşınmaz
 test('eksiltili soru önceki sözle tamamlanır: öğün, gün, adet, değer, yerine, nasıl', () => {
   assert.match(son('kahvaltıda ne yiyeyim', 'peki ya akşam').metin, /akşam/i); assert.match(son('bugün kaç kalori aldım', 'dün peki').metin, /^Dün [\d.]+.kcal/u); assert.match(son('bugün ne kadar su içtim', 'dün').metin, /^Dün.*litre su/u);
-  assert.match(son('lahmacun kaç kalori', 'iki tanesi').metin, /2 (× )?adet/); assert.match(son('haşlanmış yumurtada ne kadar protein var', 'tavuk göğsünde').metin, /Tavuk göğsü.*g protein/s); assert.match(son('akşama menemen yaptım', 'kaç kalori peki').metin, /Menemen.*kcal/s);
+  assert.match(son('lahmacun kaç kalori', 'iki tanesi').metin, /2 (× )?adet/); assert.match(son('haşlanmış yumurtada ne kadar protein var', 'tavuk göğsünde').metin, /tavuk göğsü.*g protein/s); assert.match(son('akşama menemen yaptım', 'kaç kalori peki').metin, /Menemen.*kcal/s);
   assert.match(son('pilav yemek istiyorum', 'onun yerine ne yiyebilirim').metin, /bulgur/); assert.match(son('plank yapıyorum', 'onun yerine ne yapabilirim').metin, /ölü böcek/); assert.match(son('mercimek çorbası çok seviyorum', 'bunu nasıl yaparım').metin, /Mercimek çorbası.*porsiyon/s);
   assert.match(son('squat çalışacağım', 'kaç set kaç tekrar').metin, /üç set/i); assert.match(son('badem sağlıklı mı', 'işler çok yoğun bugün', 'günde kaç tane').metin, /badem/i);
 });
@@ -94,4 +94,11 @@ test('ad geçince tarif, yerine, nedir, menü ve devam sorusu o yemekten sürer'
   assert.match(son('acukanın tarifi').metin, /^Acuka: /); assert.match(son('evde keşkek nasıl yapılır').metin, /^Keşkek: /); assert.match(son('boyoz yerine ne yesem').metin, /^Boyoz .*daha hafif/); assert.match(son('topik nedir').metin, /nohut/);
   assert.match(son('ege sofrası menüsünü göster').metin, /^Ege sofrası menüsü/); assert.match(son('tarama çok severim', 'bunun tarifi ne').metin, /^Tarama: /); assert.match(son('barkod tarama nerede').metin, /[Bb]arkod/);
   const c = konus(['kuru fasulye yedim', 'nohut kaç kalori'])[1]; assert.match(c.metin, /nohut/i); assert.equal(son('yaprak sarması çok severim').w?.tip === 'yazKayit', false);
+});
+// Yalın ad sınaması (js/yalinAd.js): kısalan adlar yalın soruyu markaya, çiğ kayda ya da çikolatalıya götürmesin
+test('yalın yemek adı 1.20.5 ile aynı kaydı verir; çiğ kayıt ve marka seçilmez', async () => {
+  const Y = await import('../js/yalinAd.js'), F = await import('../js/foods.js');
+  for (const [k, id] of Object.entries({ yogurt: 'yogurt-tam-yagli', sut: 'sut-tam-yagli', makarna: 'makarna-salcali', nohut: 'nohut-haslanmis', barbunya: 'barbunya', cay: 'cay-sekerli', 'beyaz peynir': 'beyaz-peynir', pogaca: 'pogaca-sade', krep: 'krep', kruvasan: 'kruvasan', dondurma: 'dondurma-vanilyali', karides: 'karides', turlu: 'turlu', 'turk kahvesi': 'turk-kahvesi-sade', gozleme: 'gozleme-kiymali', puding: 'puding-vanilya' })) assert.equal(Y.yalinBul(k)?.id, id, k);
+  for (const [k, f] of Y.yalinTablo()) { assert.ok(!f.marka, k); if (F.PISMEMIS.has(f.id)) assert.equal(Y.pismisi(f), f, k); }
+  assert.match(son('yoğurt kaç kalori').metin, /yoğurt.*150 kcal/i); assert.match(son('süt kaç kalori').metin, /süt.*116 kcal/i); assert.match(son('sütün kalorisi').metin, /116 kcal/); assert.match(son('türlü kaç kalori').metin, /türlü/i);
 });
