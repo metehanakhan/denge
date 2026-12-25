@@ -1,4 +1,5 @@
 // Yemek seçici: arama, kategoriler, son/favori, porsiyon, hızlı ekleme, kendi yemeğin, barkod.
+import { eskiAd, AD_NOT } from './yemekAd.js';
 import { FOODS, ilkPorsiyon, ilkPorsiyonSira, kayitBul, EK, PAKETLI, paketliYukle, paketliHazir, paketliDinle } from './foods.js';
 const TEMEL_ID = new Set(FOODS.filter((b) => !EK.includes(b) && !PAKETLI.includes(b)).map((b) => b.id));
 import { kocKarti } from './kocKarti.js';
@@ -31,11 +32,12 @@ function aramaDizini() {
     dizin = {
       ozelSay: ozel.length,
       liste: tumBesinler().map((b) => {
-        const ad = sade(b.ad);
+        // Kısalan ad (js/yemekAd.js): eski adı ve parantez içi sözleri de aranır, sıralama eski adıyla aynı kalır
+        const ad = sade(eskiAd(b)), yeni = sade(b.ad);
         // Marka kesmesiz de aranır: "lays" → Lay's, "mcvities" → McVitie's
         const markaAd = b.marka ? `${b.marka} ${b.marka.replace(/['’]/g, '')}` : '';
         const ek = sade((b.arama || '') + ' ' + markaAd);
-        return { b, ad, s: ad + ' ' + ek + ' ' + sade(b.kat || ''), ana: sozler(ad.replace(/\(.*?\)/g, ' ')), ic: sozler((ad.match(/\(.*?\)/g) || []).join(' ')), ek: sozler(ek),
+        return { b, ad, yeni, s: ad + ' ' + (yeni === ad ? '' : yeni + ' ') + ek + ' ' + sade(b.kat || ''), ana: sozler(ad.replace(/\(.*?\)/g, ' ')), ic: sozler((ad.match(/\(.*?\)/g) || []).join(' ') + (yeni === ad ? '' : ' ' + yeni)), ek: sozler(ek),
           temel: TEMEL_ID.has(b.id), marka: b.marka ? sozler(sade(markaAd)) : null };
       }),
     };
@@ -80,7 +82,7 @@ export function ara(sorgu, sinir = 80) {
     // Markalı ürünün adı markayla başlar: ad başı bonusu yalnız marka sorulduysa ("cips" Cipso'yu öne almaz)
     const markaEs = x.marka && kelimeler.some((k) => !dizin.genel.has(k) && x.marka.some((w) => w === k || (k.length >= 5 && w.startsWith(k))));
     if (!x.marka || markaEs) {
-      if (x.ad.startsWith(tum)) puan += 4;
+      if (x.ad.startsWith(tum) || x.yeni.startsWith(tum)) puan += 4;
       else if (x.ad.startsWith(kelimeler[0])) puan += 2;
     }
     if (son.includes(x.b.id)) puan += 3;
@@ -88,7 +90,7 @@ export function ara(sorgu, sinir = 80) {
     // geçmiyorsa genel kaydın ("kola", "gofret") arkasında. Marka sorulunca ("ülker", "eti gofret") öne gelir.
     if (x.temel) puan += 0.5;
     if (x.marka) puan += markaEs ? 3 : -1; // "çay" Çaykur'u öne almaz
-    puan -= x.ad.length / 40;
+    puan -= x.yeni.length / 40;
     sonuc.push({ b: x.b, puan });
   }
   return sonuc.sort((a, b) => b.puan - a.puan).slice(0, sinir).map((x) => x.b);

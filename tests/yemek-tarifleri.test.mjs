@@ -13,9 +13,9 @@ globalThis.CustomEvent = class {};
 globalThis.document = { querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, body: { classList: { add() {}, remove() {} }, appendChild() {} }, createElement: () => ({}) };
 
 const KOK = join(dirname(fileURLToPath(import.meta.url)), '..');
-const { FOODS } = await import('../js/foods.js');
+const { FOODS, TEKRAR } = await import('../js/foods.js');
 const { YEMEK_TARIFLERI, YEMEK_GORSELLERI, yemekTarifHesabi, yemekGorseli } = await import('../js/yemekTarifleri.js');
-const besin = new Map(FOODS.map((f) => [f.id, f]));
+const besin = new Map([...FOODS, ...TEKRAR].map((f) => [f.id, f]));
 const KAYNAKLAR = readFileSync(join(KOK, 'docs', 'gorsel', 'KAYNAKLAR.md'), 'utf8');
 
 test('kapsam: LISTE.md içindeki her tarifli kaydın tarifi var (G2 pilotu + G4)', () => {
