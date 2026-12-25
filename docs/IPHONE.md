@@ -9,7 +9,7 @@ Gerçek iPhone'da denenmedi. iOS 26.5 sanal iPhone'da (GitHub'ın Mac'i, `.githu
 | Açılış görseli | hep | ekran boyuna özel resim, manifestten üretilmez | Yoktu, eklendi (11 boy) |
 | Simge | 15.4 | apple-touch-icon | Vardı |
 | Simgede sayı | 16.4 | ana ekran + bildirim izni | Eklendi: Hatırlatmalar > Simgede sayı |
-| Bildirim (uygulama kapalıyken) | 16.4 | ana ekran + izin + **sunucu** | Yok, aşağıda |
+| Bildirim (uygulama kapalıyken) | 16.4 | ana ekran + izin + **sunucu** | Hazır, canlıya kurulmadı (aşağıda) |
 | İnternetsiz çalışma | 11.3 | servis çalışanı | Vardı |
 | Kayıtların silinme riski | – | Safari sekmesi 7 gün kullanılmazsa silinebilir; ana ekrandaki uygulama muaf | Anlatım ve kayıt taşıma eklendi |
 | Dosya ve metin paylaşma | 15 | dokunuş | Vardı |
@@ -29,15 +29,14 @@ Web'de saatli yerel bildirim yok. Bugün çalışan üç şey, hiçbirinde veri 
 | Simgede sayı: bugün kalan iş; bir kez bildirim izni ister | ana ekrandaki uygulama, iOS 16.4+ | js/webBildirim.js |
 | Kiloa açıkken haber: ekrandaysa altta satır, arka sekmedeyse sistem bildirimi | bütün tarayıcılar | js/webBildirim.js |
 
-### Uygulama kapalıyken bildirim (sunucu ister, KAPALI)
-Uygulama tarafı hazır: `js/webPush.js` (`SUNUCU = null` iken hiçbir şey istemez, göndermez) ve `sw.js` `push` / `notificationclick`.
-- Sunucuya giden: telefonun bildirim adresi ve gelecek 7 günün saatleri. Bildirim boş gelir, yazısını telefon kendi planından kurar. Ad, kilo, öğün gitmez. Dolaylı bilgi: kişi kaydını girince o saat listeden çıkar; sunucu yalnız bunu görebilir.
-- Sunucunun arayüzü: `PUT /saatler {adres, saatler:[saniye]}` listeyi bütünüyle değiştirir, `DELETE /saatler {adres}` siler. Dakikada bir çalışan iş, saati gelen adrese boş web push (VAPID imzalı) yollar; 404/410 dönen adresi siler; 7 gün haber gelmeyen kendiliğinden biter.
-- Karar (24 Aralık 2026, kullanıcı): Supabase ücretsiz plan, Buğu'dan ayrı `kiloa` projesi. Aynı gün "Üyelik başlayalım buna döneriz" dedi: üyelikten sonraya kaldı.
-- Kurulu: `sunucu/supabase/kurulum.sql` (tablolar, dakikalık ve gecelik zamanlayıcı) ve `sunucu/supabase/saatler.ts` (işlev adı `saatler`). Liste boşken zamanlayıcı işlevi çağırmaz.
-- DENENMEDİ: işlev hiç çağrılmadı, bildirim uçtan uca gitmedi.
-- "Verify JWT" denetimi AÇIK, kullanıcı kapatmaya onay vermedi. Kapatmak gerekmeyebilir: Supabase belgesine göre bu denetim açık (publishable) anahtarı da kabul eder; o anahtar web sayfasında durabilir ama çağıranı tanıtmaz (https://supabase.com/docs/guides/getting-started/api-keys). Dönünce: uygulama ve zamanlayıcı `apikey` başlığında bu anahtarı yollasın, denensin; işlevin izinli başlıklarına `apikey` eklensin. Panel, eski `anon` anahtarın da geçtiğini yazıyor. Üyelik gelince giriş yapan kişinin anahtarı kullanılabilir.
-- Dönünce ayrıca: çağrı sınırı koy; `js/webPush.js` SUNUCU'yu doldur; iPhone Hatırlatmalar ekranına bağla (`js/takvimHatirlat.js`); gizlilik sayfasını ("sunucusu yoktur") ve CLAUDE.md "bulut yok" kuralını onun onayıyla değiştir.
+### Uygulama kapalıyken bildirim (sunuculu; js/webPush.js ANAHTAR boşken kapalı)
+- Hesap gerekmez. iPhone'da ana ekrandaki uygulama (iOS 16.4+), Android Chrome ve bilgisayar tarayıcıları. iPhone aynı Hatırlatmalar ekranını kullanır; push olamıyorsa ya da kişi isterse Takvim.
+- Onay: `js/izin.js` `sunucu`. İlk Kaydet'te ne gittiği yazan tek pencere çıkar, reddeden bir daha görmez; eski bildirim izni bunun yerine geçmez. "Kapalıyken de gelsin" kapatılınca ya da hatırlatmalar kapanınca adres ve saatler sunucudan silinir.
+- Sunucuya giden: bildirim adresi ve gelecek 7 günün saatleri. Hesaba bağlanmaz. Bildirim boş gider, yazısını telefon kendi planından kurar. Dolaylı bilgi: kaydı girilen saat listeden çıkar.
+- Akış: uygulama `bildirim_yaz` / `bildirim_sil` (SQL, yayımlanabilir anahtar) → `kiloa-saatler` dakikada bir bakar, vakti gelen varsa `saatler` işlevini çağırır → işlev boş web push yollar, 404/410 dönen adresi siler. 30 gün açılmayan telefon silinir.
+- "Verify JWT" AÇIK kalır (kullanıcı kapatmaya onay vermedi). Zamanlayıcı geçişi yayımlanabilir anahtarla yapar; anahtar elle girilmez, uygulamanın isteğinden öğrenilir (`ayar.gecis`).
+- Kurulum: `kurulum.sql`'i çalıştır, `saatler.ts`'i yükle, uygulamadan bir istek gelince imza çifti oluşur, `ayar.acik`'i `js/webPush.js` ANAHTAR'a koy.
+- Denendi (25 Aralık 2026): SQL bellekteki Postgres'te (`tools/bildirim-sql-deneme.mjs`); gerçek Chrome'da Kiloa kapalıyken gerçek bildirim (`tools/tarayicilar/bildirim-gercek.mjs`, Supabase'in yerinde aynı SQL ve işlev). DENENMEDİ: canlı Supabase, gerçek iPhone.
 - Sınırlar: ayda 500.000 işlev çağrısı, 2 etkin proje (ikisi de dolu), bir hafta kullanılmayan proje durur: https://supabase.com/pricing
 
 ## Apple Sağlık ve Apple Watch
