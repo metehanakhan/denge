@@ -285,12 +285,10 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/yemek/kirmizi-biber.webp` | `kirmizi-biber` | https://www.pexels.com/photo/wet-red-bell-pepper-9573478/ | Екатерина | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/tereyagi.webp` | `tereyagi` | https://www.pexels.com/photo/sliced-butter-in-white-ceramic-bowl-10165696/ | Vladimír Sládek | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/seker.webp` | `seker` | https://www.pexels.com/photo/close-up-of-sugar-crystals-in-a-white-bowl-37105582/ | Irma Sjachlan | Pexels License | malzeme setiyle aynı fotoğraf |
-| `img/yemek/dana-kiyma-cig.webp` | `dana-kiyma-cig` | https://www.pexels.com/photo/strands-of-ground-meat-7284305/ | Alexas Fotos | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/sut-tam-yagli.webp` | `sut-tam-yagli` | https://www.pexels.com/photo/a-glass-of-milk-on-a-white-surface-4324359/ | Engin Akyurt | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/pirinc-cig.webp` | `pirinc-cig` | https://www.pexels.com/photo/bowl-of-raw-rice-on-a-white-background-31555433/ | Waskyria Miranda | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/yogurt-tam-yagli.webp` | `yogurt-tam-yagli` | https://www.pexels.com/photo/yogurt-on-a-clay-bowl-with-mint-leaves-5191723/ | mustafa türkeri | Pexels License | malzeme setiyle aynı fotoğraf; arkadaki peçete silindi (tools/urun-parca-sil.py) |
 | `img/yemek/havuc.webp` | `havuc` | https://www.pexels.com/photo/bunch-of-carrots-on-white-table-6740693/ | Dziana Hasanbekava | Pexels License | malzeme setiyle aynı fotoğraf |
-| `img/yemek/tavuk-gogsu-cig.webp` | `tavuk-gogsu-cig` | https://www.pexels.com/photo/raw-chicken-on-white-ceramic-plate-5769381/ | Leeloo The First | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/marul.webp` | `marul` | https://www.pexels.com/photo/fresh-green-lettuce-in-a-white-square-bowl-11287049/ | This Life's Illusions | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/dereotu.webp` | `dereotu` | https://www.pexels.com/photo/green-vegetable-on-white-surface-8599714/ | Polina Tankilevitch | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/ceviz.webp` | `ceviz` | https://www.pexels.com/photo/brown-nuts-on-the-bowl-6958720/ | kaboompics | Pexels License | malzeme setiyle aynı fotoğraf |
@@ -409,7 +407,6 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/yemek/midye-dolma.webp` | `midye-dolma` | https://www.pexels.com/photo/bowl-of-oysters-on-plate-20051293/ | Роман Нагаевский | Pexels License | temsilî: fotoğrafta kremalı midye |
 | `img/yemek/recel.webp` | `recel` | https://www.pexels.com/photo/top-view-of-jar-with-jam-on-table-4963718/ | kaboompics | Pexels License | Kavanozda reçel, tam üstten |
 | `img/yemek/kuru-kayisi.webp` | `kuru-kayisi` | https://www.pexels.com/photo/vintage-plate-with-dried-apricots-on-white-34840275/ | Golboo Maghooli | Pexels License | Desenli tabakta gün kurusu kayısı, tam üstten |
-| `img/yemek/hindi-fume.webp` | `hindi-fume` | https://www.pexels.com/photo/sliced-meat-on-white-background-5491290/ | Adonyi Gábor | Pexels License | temsilî: fotoğrafta dilimli füme et |
 | `img/yemek/bulgur-cig.webp` | `bulgur-cig` | https://www.pexels.com/photo/brown-wooden-spoon-with-bulgur-10487660/ | Victoria Bowers | Pexels License | Tahta kaşıkta bulgur, tek ürün |
 | `img/yemek/kuzu-sis.webp` | `kuzu-sis` | https://www.pexels.com/photo/kebabs-on-top-of-green-vegetables-and-sliced-tomatoes-6419704/ | Polina Tankilevitch | Pexels License | temsilî: fotoğrafta şiş kebap, eti belirsiz |
 | `img/yemek/patlican-kozlenmis.webp` | `patlican-kozlenmis` | https://www.pexels.com/photo/gourmet-grilled-eggplant-with-pickled-onions-32128378/ | Luca Volpe Productions | Pexels License | Közlenmiş patlıcan, tam üstten |
@@ -832,6 +829,7 @@ Yemek kaydında yerini üretilen resme bırakan, ama paketli ürünün tür gör
 | `img/urun/tur/haydari.webp` | `haydari` | https://www.pexels.com/photo/a-bowl-of-yogurt-with-olives-and-mint-leaves-14930619/ | Shameel mukkath | Pexels License | Kâsede naneli süzme yoğurt, tam üstten |
 | `img/urun/tur/barbunya.webp` | `barbunya` | https://www.pexels.com/photo/baked-beans-with-meat-19870148/ | Boryslav Shoot | Pexels License | temsilî: fotoğrafta etli kuru fasulye |
 | `img/urun/tur/tursu.webp` | `tursu` | https://www.pexels.com/photo/close-up-photo-of-pickles-on-a-glass-jar-8599636/ | Polina Tankilevitch | Pexels License | Turşu (karışık), tek ürün |
+| `img/urun/tur/jambon.webp` | `hindi-fume` | https://www.pexels.com/photo/sliced-meat-on-white-background-5491290/ | Adonyi Gábor | Pexels License | temsilî: fotoğrafta dilimli füme et |
 
 ## Yapay zekâ ile üretilen yemek resimleri
 
@@ -1024,3 +1022,14 @@ Bu resimler fotoğraf değildir. Uygulamanın sahibi 25 Aralık 2026'dan başlay
 | `img/yemek/portakalli-kinoa.webp` | `portakalli-kinoa` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Kâsede narenciyeli kinoa salatası |
 | `img/yemek/mor-lahana-salatasi.webp` | `mor-lahana-salatasi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Kâsede mor lahana salatası |
 | `img/yemek/guc-kasesi.webp` | `guc-kasesi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Kâsede tahin soslu antrikot kasesi |
+| `img/yemek/tavuk-gogsu-cig.webp` | `tavuk-gogsu-cig` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabakta tavuk göğsü |
+| `img/yemek/tavuk-but-cig.webp` | `tavuk-but-cig` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabakta tavuk but |
+| `img/yemek/hindi-gogsu-cig.webp` | `hindi-gogsu-cig` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabakta hindi göğsü |
+| `img/yemek/dana-kusbasi-cig.webp` | `dana-kusbasi-cig` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabakta dana kuşbaşı |
+| `img/yemek/dana-kiyma-cig.webp` | `dana-kiyma-cig` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabakta dana kıyma |
+| `img/yemek/somon-cig.webp` | `somon-cig` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabakta somon fileto |
+| `img/yemek/mezgit-cig.webp` | `mezgit-cig` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabakta mezgit fileto |
+| `img/yemek/hamsi-cig.webp` | `hamsi-cig` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabakta hamsi |
+| `img/yemek/hindi-fume.webp` | `hindi-fume` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabakta hindi füme |
+| `img/yemek/kuru-fasulye-haslanmis.webp` | `kuru-fasulye-haslanmis` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabakta haşlanmış kuru fasulye |
+| `img/yemek/nohut-haslanmis.webp` | `nohut-haslanmis` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabakta haşlanmış nohut |

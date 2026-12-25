@@ -1,6 +1,17 @@
 {
  "aciklama": "Gemini'de kare kare üretilen yemek resimleri. yemekler: kayıt → [alt metin, görünüş tarifi, aynı resmi kullanacak öteki kayıtlar]. turlar: menüdeki eski resimlerin yeni takıma geçiş sırası. Metin: node tools/gorsel-istek.mjs",
  "yemekler": {
+    "nohut-haslanmis": ["Tabakta haşlanmış nohut","Haşlanmış nohut"],
+    "kuru-fasulye-haslanmis": ["Tabakta haşlanmış kuru fasulye","Haşlanmış kuru fasulye"],
+    "hindi-fume": ["Tabakta hindi füme","Hindi füme"],
+    "hamsi-cig": ["Tabakta hamsi","Hamsi"],
+    "mezgit-cig": ["Tabakta mezgit fileto","Mezgit fileto"],
+    "somon-cig": ["Tabakta somon fileto","Somon fileto"],
+    "dana-kiyma-cig": ["Tabakta dana kıyma","Dana kıyma"],
+    "dana-kusbasi-cig": ["Tabakta dana kuşbaşı","Dana kuşbaşı"],
+    "hindi-gogsu-cig": ["Tabakta hindi göğsü","Hindi göğsü"],
+    "tavuk-but-cig": ["Tabakta tavuk but","Tavuk but"],
+    "tavuk-gogsu-cig": ["Tabakta tavuk göğsü","Tavuk göğsü"],
     "guc-kasesi": ["Kâsede tahin soslu antrikot kasesi","Tahin soslu antrikot kasesi"],
     "mor-lahana-salatasi": ["Kâsede mor lahana salatası","Mor lahana salatası"],
     "portakalli-kinoa": ["Kâsede narenciyeli kinoa salatası","Narenciyeli kinoa salatası"],

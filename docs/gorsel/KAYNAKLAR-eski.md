@@ -59,3 +59,6 @@ Yerini üretilen resme bıraktı. Hafif tarif tabaklarında (`img/tarif/`) parç
 | `img/yemek/tursu.webp` | `tursu` | https://www.pexels.com/photo/close-up-photo-of-pickles-on-a-glass-jar-8599636/ | Polina Tankilevitch | Pexels License | Turşu (karışık), tek ürün |
 | `img/yemek/borulce-salatasi.webp` | `borulce-salatasi` | https://commons.wikimedia.org/wiki/File:Mendocino_County_Foodies_Potluck_and_Cookbook_Exchange_-_March_2024_-_Sarah_Stierch_06.jpg | Missvain | CC BY 4.0 | temsilî: fotoğrafta karışık fasulye salatası |
 | `img/yemek/pide-kiymali.webp` | `pide-kiymali` | https://www.pexels.com/photo/traditional-turkish-pide-on-glass-plate-37067042/ | Tuba Şen | Pexels License | Pideler cam tabaktan biraz taşıyor; daire tabaktan |
+| `img/yemek/dana-kiyma-cig.webp` | `dana-kiyma-cig` | https://www.pexels.com/photo/strands-of-ground-meat-7284305/ | Alexas Fotos | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/tavuk-gogsu-cig.webp` | `tavuk-gogsu-cig` | https://www.pexels.com/photo/raw-chicken-on-white-ceramic-plate-5769381/ | Leeloo The First | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/hindi-fume.webp` | `hindi-fume` | https://www.pexels.com/photo/sliced-meat-on-white-background-5491290/ | Adonyi Gábor | Pexels License | temsilî: fotoğrafta dilimli füme et |

@@ -46,12 +46,12 @@ const YEMEK = {
   'mercimek-corbasi': 'gluten sut', ezogelin: 'gluten sut', 'sebze-corbasi': 'gluten', 'yayla-corbasi': 'sut yumurta gluten', 'tavuk-suyu-corba': 'et gluten yumurta sut',
   'dugun-corbasi': 'et gluten sut yumurta', 'tavuk-sote': 'et', 'firin-tavuk-sebzeli': 'et', 'firin-tavuk-patates': 'et', 'tavuk-sis': 'et sut', 'haslama-et': 'et sut',
   'izgara-kofte': 'et gluten yumurta', 'etli-nohut': 'et sut', 'etli-sarma': 'et sut', 'etli-taze-fasulye': 'et', 'ispanak-kiymali': 'et sut', 'durum-tavuk-sis': 'et gluten sut yumurta hardal',
-  lahmacun: 'et gluten', 'nohutlu-tavuklu-pilav': 'et sut', 'bulgur-pilavi': 'gluten sut', 'pirinc-pilavi': 'sut', cacik: 'sut', 'kuru-fasulye': 'sut',
+  lahmacun: 'et gluten', 'nohutlu-tavuklu-pilav': 'et sut', 'bulgur-pilavi': 'gluten sut', 'pirinc-pilavi': 'sut', 'sehriyeli-pilav': 'gluten sut', cacik: 'sut', 'kuru-fasulye': 'sut',
   'yesil-mercimek-yemegi': 'gluten', barbunya: '', 'zeytinyagli-taze-fasulye': '', 'zeytinyagli-pirasa': '', 'ispanak-zeytinyagli': '', kisir: 'gluten',
   'coban-salata': '', 'mevsim-salata': '', 'firin-sebze': '', 'izgara-sebze': '', 'tost-kasarli': 'gluten sut', 'gozleme-ispanakli': 'gluten sut',
   'ispanak-pose-yumurta': 'yumurta sut', 'kuskonmazli-levrek': 'balik', 'portakalli-kinoa': '', 'begendili-incik': 'et gluten sut', 'mor-lahana-salatasi': '',
   'guc-kasesi': 'et susam soya kuruyemis', 'dana-biftek': 'et', 'kuzu-pirzola': 'et', edamame: 'soya', 'cipura-izgara': 'balik', 'zeytinyagli-enginar': 'gluten', 'roka-salatasi': 'sut kuruyemis', 'yulafli-kahvalti-kasesi': 'gluten sut',
-  baklava: 'gluten sut kuruyemis', sutlac: 'sut', 'waldorf-salata': 'kereviz kuruyemis yumurta hardal', 'zeytinyagli-kereviz': 'kereviz',
+  baklava: 'gluten sut kuruyemis', sutlac: 'sut', 'firin-sutlac': 'sut', 'coban-salata-sossuz': '', 'tavuk-pirzola': 'et', 'waldorf-salata': 'kereviz kuruyemis yumurta hardal', 'zeytinyagli-kereviz': 'kereviz',
 };
 // Tarifte başka malzemenin değeriyle hesaplanan kalemler (yemekTarifleri.js "ad" alanı): içerik gerçek malzemeye göre
 const AD_ILE = {

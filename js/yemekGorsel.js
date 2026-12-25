@@ -155,8 +155,7 @@ export const YEMEK_GORSELLERI = {
   'zeytinyagli-pirasa': { alt: 'Kâsede zeytinyağlı pırasa, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
   'zeytinyagli-enginar': { alt: 'Beyaz tabakta zeytinyağlı enginar, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0' },
   // Tarif malzemeleri (22 Aralık): çiğ hâlin fotoğrafı yok, aynı malzemenin eldeki fotoğrafı temsilî
-  'makarna-tam-bugday-cig': { dosya: 'makarna-cig' }, 'nohut-unu': { dosya: 'bugday-unu' }, 'karides-cig': { dosya: 'karides' }, 'hindi-gogsu-cig': { dosya: 'tavuk-gogsu-cig' },
-  'somon-cig': { dosya: 'somon-izgara' }, 'hamsi-cig': { dosya: 'hamsi-tava' }, 'mezgit-cig': { dosya: 'levrek-bugulama' }, 'bamya-cig': { dosya: 'bamya-etli' }, 'enginar-cig': { dosya: 'zeytinyagli-enginar' },
+  'makarna-tam-bugday-cig': { dosya: 'makarna-cig' }, 'nohut-unu': { dosya: 'bugday-unu' }, 'bamya-cig': { dosya: 'bamya-etli' }, 'enginar-cig': { dosya: 'zeytinyagli-enginar' }, 'karides-cig': { dosya: 'karides' },
   'hunkar-begendi': { alt: 'Tabakta püre üstünde et yahnisi, tam üstten', foto: 'Cosmin Ursea', kaynak: 'Unsplash', temsili: true },
   'patlican-kizartmasi': { alt: 'Patlıcan kızartması, tam üstten', foto: 'Polina Tankilevitch' },
   'icli-kofte': { alt: 'Tabakta içli köfte, tam üstten', foto: 'eat kubba', temsili: true },
@@ -207,12 +206,10 @@ export const YEMEK_GORSELLERI = {
   'kirmizi-biber': { alt: 'Kırmızı biber (kapya), tek ürün', foto: 'Екатерина', urun: true },
   tereyagi: { alt: 'Tereyağı, tek ürün', foto: 'Vladimír Sládek', urun: true },
   seker: { alt: 'Şeker (toz/küp), tek ürün', foto: 'Irma Sjachlan', urun: true },
-  'dana-kiyma-cig': { alt: 'Dana kıyma (çiğ, orta yağlı), tek ürün', foto: 'Alexas Fotos', urun: true },
   'sut-tam-yagli': { alt: 'Süt (tam yağlı), tek ürün', foto: 'Engin Akyurt', urun: true },
   'pirinc-cig': { alt: 'Pirinç (çiğ), tek ürün', foto: 'Waskyria Miranda', urun: true },
   'yogurt-tam-yagli': { alt: 'Yoğurt (tam yağlı), tek ürün', foto: 'mustafa türkeri', urun: true },
   havuc: { alt: 'Havuç, tek ürün', foto: 'Dziana Hasanbekava', urun: true },
-  'tavuk-gogsu-cig': { alt: 'Tavuk göğsü (çiğ, derisiz), tek ürün', foto: 'Leeloo The First', urun: true },
   marul: { alt: 'Marul / yeşillik, tek ürün', foto: 'This Life\'s Illusions', urun: true },
   dereotu: { alt: 'Dereotu, tek ürün', foto: 'Polina Tankilevitch', urun: true },
   ceviz: { alt: 'Ceviz içi, tek ürün', foto: 'kaboompics', urun: true },
@@ -346,7 +343,6 @@ export const YEMEK_GORSELLERI = {
   'midye-dolma': { alt: 'Tabakta midye, tam üstten', foto: 'Роман Нагаевский', urun: true, temsili: true },
   recel: { alt: 'Kavanozda reçel, tam üstten', foto: 'kaboompics', urun: true },
   'kuru-kayisi': { alt: 'Desenli tabakta gün kurusu kayısı, tam üstten', foto: 'Golboo Maghooli', urun: true },
-  'hindi-fume': { alt: 'Dilimlenmiş füme et, tek ürün', foto: 'Adonyi Gábor', urun: true, temsili: true },
   'bulgur-cig': { alt: 'Tahta kaşıkta bulgur, tek ürün', foto: 'Victoria Bowers', urun: true },
   'kuzu-sis': { alt: 'Tabakta ızgara şiş kebap ve domates, tam üstten', foto: 'Polina Tankilevitch', urun: true, temsili: true },
   'patlican-kozlenmis': { alt: 'Közlenmiş patlıcan, tam üstten', foto: 'Luca Volpe Productions', urun: true },
@@ -482,8 +478,6 @@ export const YEMEK_GORSELLERI = {
   'latte-yagsiz': { dosya: 'latte' }, // temsilî: aynı görünüş
   'kola-zero': { dosya: 'kola' }, // temsilî: aynı görünüş
   'ton-baligi-zeytinyagli': { dosya: 'ton-baligi-suda' }, // temsilî: aynı görünüş
-  'nohut-haslanmis': { dosya: 'nohut-cig' }, // temsilî: kâsede nohut
-  'kuru-fasulye-haslanmis': { dosya: 'kuru-fasulye' }, // temsilî: kuru fasulye yemeği
   'tam-bugday-unu': { dosya: 'bugday-unu' }, // temsilî: beyaz un
   'misir-nisastasi': { dosya: 'bugday-unu' }, // temsilî: beyaz un
   'patlamis-misir-sade': { dosya: 'patlamis-misir' }, // temsilî: aynı görünüş
@@ -513,7 +507,6 @@ export const YEMEK_GORSELLERI = {
   'kuru-fasulye-cig': { alt: 'Tabakta kuru fasulye, tam üstten', foto: 'Valereee', lisans: 'CC BY-SA 4.0' },
   'mayonez-light': { dosya: 'mayonez' }, // temsilî: mayonez
   'nar-eksisi': { dosya: 'pekmez' }, // temsilî: koyu şurup
-  'tavuk-but-cig': { dosya: 'tavuk-gogsu-cig' }, // temsilî: çiğ tavuk göğsü
   'barbunya-cig': { dosya: 'kuru-fasulye-cig' }, // temsilî: kuru fasulye
   krema: { dosya: 'yogurt-tam-yagli' }, // temsilî: kâsede yoğurt
   tahin: { dosya: 'fistik-ezmesi' }, // temsilî: fıstık ezmesi
@@ -1293,6 +1286,8 @@ export const TARIF_GORSELLERI = {
   'mantar-corbasi-hafif': { foto: 'mantar-corbasi' },
   'peynirli-domates-salatasi': { foto: 'akdeniz-salatasi' },
   'pirinc-pilavi-hafif': { foto: 'pirinc-pilavi' },
+  'sehriyeli-pilav-hafif': { foto: 'sehriyeli-pilav' },
+  'firin-patatesli-sebze': { foto: 'firin-sebze' },
   'firin-patates-baharatli': { foto: 'firin-patates' },
   'yan-portakal': { foto: 'portakal' }, 'yan-armut': { foto: 'armut' }, 'yan-hurma': { foto: 'hurma' }, 'yan-kefir': { foto: 'kefir' },
   'yan-suzme': { foto: 'yogurt-tam-yagli' }, 'yan-lor': { foto: 'lor-peyniri' }, 'yan-findik': { foto: 'findik' }, 'yan-leblebi': { foto: 'leblebi' },

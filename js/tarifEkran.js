@@ -134,7 +134,7 @@ export function tarifAc(duzenle = null, { tarih = null, ogun = null } = {}) {
     const q = s2.querySelector('[data-q]');
     const l = s2.querySelector('[data-l]');
     const satir = (b) => `<button class="liste-ogesi" data-b="${esc(b.id)}">${fidFoto(b.id) ? `<img src="${fidFoto(b.id)}" alt="" width="48" height="48" loading="lazy">` : ''}<span class="esnek"><b>${esc(b.ad)}</b><span>100 g = ${sayi(b.k)} kcal</span></span>${ikon('arti', 'k')}</button>`;
-    const cizL = () => { const r = q.value.trim() ? ara(q.value, 40) : []; l.innerHTML = r.map(satir).join('') || '<div class="bos-durum">Aramak için yaz.</div>'; };
+    const cizL = () => { const r = q.value.trim() ? ara(q.value, 40, { malzeme: true }) : []; l.innerHTML = r.map(satir).join('') || '<div class="bos-durum">Aramak için yaz.</div>'; };
     q.addEventListener('input', cizL);
     cizL();
     setTimeout(() => q.focus(), 250);

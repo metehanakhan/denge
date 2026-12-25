@@ -66,10 +66,6 @@
       "malzeme": "seker"
     },
     {
-      "id": "dana-kiyma-cig",
-      "malzeme": "dana-kiyma-cig"
-    },
-    {
       "id": "sut-tam-yagli",
       "malzeme": "sut-tam-yagli"
     },
@@ -85,10 +81,6 @@
     {
       "id": "havuc",
       "malzeme": "havuc"
-    },
-    {
-      "id": "tavuk-gogsu-cig",
-      "malzeme": "tavuk-gogsu-cig"
     },
     {
       "id": "marul",
@@ -1087,16 +1079,6 @@
         0.7886,
         0.4433
       ]
-    },
-    {
-      "id": "hindi-fume",
-      "no": 5491290,
-      "slug": "sliced-meat-on-white-background",
-      "foto": "Adonyi Gábor",
-      "mod": "nesne",
-      "alt": "Dilimlenmiş füme et, tek ürün",
-      "temsili": true,
-      "not": "temsilî: fotoğrafta dilimli füme et"
     },
     {
       "id": "bulgur-cig",

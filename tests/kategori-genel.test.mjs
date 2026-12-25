@@ -49,7 +49,7 @@ test('paketli ürünlerin elle verilen rafı: kimlik var, raf var', () => {
 
 test('raf sayıları ürünlerin toplamını tutar', () => {
   // Bir ürün ikinci bir rafta da görünebilir; asıl yeri tektir ve her ürünün bir yeri vardır
-  const ag = A.agacKur(FOODS); assert.equal(ag.yer.size, FOODS.length);
+  const ag = A.agacKur(FOODS); assert.equal(ag.yer.size, FOODS.filter((b) => !F.PISMEMIS.has(b.id)).length);
   for (const [id, y] of ag.yer) assert.ok(ag.raf.get(y.ust)?.get(y.alt)?.some((b) => b.id === id), id);
 });
 
@@ -63,4 +63,33 @@ test('ilk porsiyon: tek sarma, tek dilim ya da bir kaşıkla açılmaz', () => {
   for (const id of ['zeytinyagli-sarma', 'nohut-haslanmis', 'izgara-kofte', 'midye-dolma', 'yulaf-ezmesi']) { const b = kayitBul(id); assert.equal(ilkPorsiyonSira(b), 1, id); assert.ok(ilkPorsiyon(b).g >= 45, id); }
   const kod = readFileSync(new URL('../js/foods.js', import.meta.url), 'utf8').match(/const PORSIYONLA = new Set\(\(([\s\S]*?)\)\.split/)[1];
   for (const id of kod.match(/[a-z0-9-]{3,}/g)) assert.ok(kayitBul(id)?.por?.[1], `${id}: ikinci porsiyonu yok`);
+});
+
+test('pişmeden yenmeyen hiçbir kayıt yemek listesinde, süzgeçte ya da öneride çıkmaz; aramada pişmişinin altında bulunur', async () => {
+  const { PISMEMIS } = await import('../js/foods.js');
+  const { ESKI_AD, AD_NOT } = await import('../js/yemekAd.js');
+  // Genel kural: kaydın uzun adı "çiğ" ya da "kuru)" diyorsa ya da un, nişasta, hamur ise pişmemiştir; çiğ de yenenler elle ayrılır
+  const CIG_YENEN = new Set('ispanak-cig lahana-cig semizotu kabak mantar cig-kofte cig-kofte-durum cig-borek cig-kuruyemis yer-fistigi-cig pancar kereviz enginar-kalbi yulaf-ezmesi kiymali-borek-tava hindistan-cevizi-rende'.split(' '));
+  const pismemis = (b) => /-cig$/.test(b.id) || /çiğ|\(kuru\)|kuru\)|\bunu\b|nişasta|kadayıf \(hamur/i.test(ESKI_AD[b.id] || b.ad);
+  const eksik = GENEL.filter((b) => pismemis(b) && !CIG_YENEN.has(b.id) && !PISMEMIS.has(b.id)).map((b) => b.id);
+  assert.deepEqual(eksik, [], 'pişmemiş kayıt PISMEMIS listesinde olmalı');
+  for (const id of PISMEMIS) assert.ok(kayitBul(id), `${id}: kayıt durur (tarif, eski günlük, favori)`);
+  const ag = A.agacKur(FOODS), var1 = (l) => l.filter((b) => PISMEMIS.has(b.id)).map((b) => b.id);
+  for (const [u, m] of ag.raf) for (const [a, l] of m) assert.deepEqual(var1(l), [], `${u}/${a}`);
+  for (const k of A.KOLEKSIYON) assert.deepEqual(var1(A.rafListesi(ag, FOODS, { koleksiyon: k.id })), [], k.id);
+  for (const s of A.SUZGEC) assert.deepEqual(var1(A.rafListesi(ag, FOODS, { suzgec: [s.id] })), [], s.id);
+  globalThis.localStorage ??= { getItem: () => null, setItem() {}, removeItem() {} }; globalThis.window ??= globalThis; globalThis.addEventListener ??= () => {}; globalThis.dispatchEvent ??= () => {};
+  globalThis.document ??= { querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, body: { classList: { add() {}, remove() {}, toggle() {} } }, documentElement: { dataset: {}, style: {} }, createElement: () => ({ style: {}, dataset: {}, classList: { add() {}, remove() {} }, setAttribute() {}, append() {} }) };
+  const { yemekOnerileri } = await import('../js/oneri.js');
+  for (const ogun of ['kahvalti', 'ogle', 'aksam', 'ara']) {
+    assert.deepEqual(var1(A.ogunOnerisi(FOODS, ag.yer, ogun, null, 500)), [], ogun);
+    for (let g = 1; g < 20; g++) for (const x of yemekOnerileri({ kalan: 700, proteinAcik: true, ogun, adet: 12, tarih: `2026-11-${String(g).padStart(2, '0')}` })) assert.ok(!PISMEMIS.has(x.b?.id || x.id), `${ogun} ${x.b?.id}`);
+  }
+  const { ara } = await import('../js/yemekSec.js');
+  for (const [soz, pismis, cig] of [['tavuk göğsü', 'tavuk-gogsu-izgara', 'tavuk-gogsu-cig'], ['kıyma', 'dana-kiyma', 'dana-kiyma-cig'], ['pirinç', 'pirinc-haslanmis', 'pirinc-cig'], ['nohut', 'nohut-haslanmis', 'nohut-cig'], ['somon', 'somon-izgara', 'somon-cig'], ['patates', 'patates-haslanmis', 'patates-cig'], ['bulgur', 'bulgur-pilavi', 'bulgur-cig'], ['makarna', 'makarna-sade', 'makarna-cig']]) {
+    const l = ara(soz, 400).map((b) => b.id);
+    assert.ok(l.indexOf(pismis) >= 0 && l.indexOf(cig) > l.indexOf(pismis), `${soz}: ${l.indexOf(pismis)} / ${l.indexOf(cig)}`);
+    assert.match(AD_NOT[cig], /^Pişmeden tartılmış/);
+  }
+  assert.ok(ara('kırmızı mercimek', 200).some((b) => b.id === 'kirmizi-mercimek-cig'));
 });

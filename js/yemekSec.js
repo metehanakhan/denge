@@ -1,6 +1,6 @@
 // Yemek seçici: arama, kategoriler, son/favori, porsiyon, hızlı ekleme, kendi yemeğin, barkod.
 import { eskiAd, AD_NOT } from './yemekAd.js';
-import { FOODS, ilkPorsiyon, ilkPorsiyonSira, kayitBul, EK, PAKETLI, paketliYukle, paketliHazir, paketliDinle } from './foods.js';
+import { FOODS, PISMEMIS, ilkPorsiyon, ilkPorsiyonSira, kayitBul, EK, PAKETLI, paketliYukle, paketliHazir, paketliDinle } from './foods.js';
 const TEMEL_ID = new Set(FOODS.filter((b) => !EK.includes(b) && !PAKETLI.includes(b)).map((b) => b.id));
 import { kocKarti } from './kocKarti.js';
 import { store, gun, uid, OGUNLER, ramazanMi, sablonlar, kalemleriEkle, toplam as kalemToplam, saatEk, kisaOzet, ogunYonelme, kalemleriCikar } from './store.js';
@@ -69,7 +69,8 @@ function sozPuani(k, x) {
   return 0;
 }
 
-export function ara(sorgu, sinir = 80) {
+// malzeme: tarif hesaplayıcıda malzeme aranır, çiğ kayıt geriye atılmaz
+export function ara(sorgu, sinir = 80, { malzeme = false } = {}) {
   const kelimeler = sade(sorgu).split(/\s+/).filter(Boolean);
   if (!kelimeler.length) return [];
   const tum = kelimeler.join(' ');
@@ -91,6 +92,7 @@ export function ara(sorgu, sinir = 80) {
     if (x.temel) puan += 0.5;
     if (x.marka) puan += markaEs ? 3 : -1; // "çay" Çaykur'u öne almaz
     puan -= x.ad.length / 40;
+    if (!malzeme && PISMEMIS.has(x.b.id)) puan -= 8; // çiğ malzeme bulunur ama pişmişinin altında
     sonuc.push({ b: x.b, puan });
   }
   return sonuc.sort((a, b) => b.puan - a.puan).slice(0, sinir).map((x) => x.b);
@@ -362,7 +364,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
       else if (sekme === 'favori') { besinler = s.favori.map(besinBul).filter(Boolean); bos = 'Yemeğin sayfasındaki yıldıza dokunarak favori ekle.'; }
       else if (sekme === 'sik') { besinler = sikYenenler(s.gunler, tarih).map(besinBul).filter(Boolean); bos = 'Son 30 günde iki kez ve daha çok yediklerin burada görünecek.'; }
       else if (sekme === 'benim') besinler = s.ozel;
-      else besinler = FOODS.filter((b) => b.kat === sekme);
+      else besinler = FOODS.filter((b) => b.kat === sekme && !PISMEMIS.has(b.id));
     }
     const coz = (m) => m.replace(/&[^;]+;/g, (x) => ({ '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" }[x] || x));
     // 119/ogunler: aramada bulunamazsa boş durumun tek düğmesi aranan adla "Kendi yemeğin"i açar

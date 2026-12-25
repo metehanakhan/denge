@@ -5,7 +5,7 @@
 // ikincil bir raftır: ürün kendi kategorisinde de kalır. Kural sırası önemlidir: önce marka ve kafe zinciri, sonra ad, en son
 // uygulama kategorisi (foods.js kat). Hiçbir kural tutmazsa üst kategorinin "Diğer" rafı (kategorisiz ürün kalmaz).
 
-import { ilkPorsiyon } from './foods.js';
+import { ilkPorsiyon, PISMEMIS } from './foods.js';
 import { PAKET_YER } from './katalogRaf.js';
 import { eskiAd } from './yemekAd.js';
 
@@ -40,7 +40,7 @@ export const UST = [
     alt: [['yogurt', 'Yoğurt, quark ve kefir'], ['sut', 'Süt ve bitkisel süt'], ['puding', 'Puding ve sütlü'], ['diger', 'Diğer']] },
   // 17 Aralık gece: görsel partisinin yeni rafları (peynir ve şarküteri, hazır yemek, dondurulmuş, tahıl ve kuru gıda; 4×4 ızgara)
   { id: 'sarkuteri', kisa: 'Peynir, salam', ad: 'Peynir ve şarküteri', temsil: ['kasar-peyniri', 'sucuk', 'beyaz-peynir'], ikon: 'ogun',
-    alt: [['peynir', 'Peynir'], ['sarkuteri', 'Sucuk, salam ve sosis'], ['kasap', 'Çiğ et, tavuk ve balık'], ['diger', 'Diğer']] },
+    alt: [['peynir', 'Peynir'], ['sarkuteri', 'Sucuk, salam ve sosis'], ['diger', 'Diğer']] },
   { id: 'meyve', kisa: 'Meyve, sebze', ad: 'Meyve ve sebze', temsil: ['elma', 'muz', 'domates'], ikon: 'yaprak',
     alt: [['meyve', 'Meyve'], ['kuru', 'Kuru meyve'], ['sebze', 'Sebze']] },
   { id: 'tahil', kisa: 'Tahıl, bakliyat', ad: 'Tahıl, bakliyat ve kuru gıda', temsil: ['bulgur-cig', 'kirmizi-mercimek-cig', 'makarna-cig'], ikon: 'ekmek',
@@ -152,7 +152,8 @@ const YER = new Map(Object.entries({
   'meyve/kuru': 'elma-cipsi muz-cipsi hurma hurma-medjool goji-uzumu',
   'meyve/sebze': 'sebze-cubuklari',
   'sarkuteri/sarkuteri': 'hindi-fume',
-  'sarkuteri/kasap': 'dana-kiyma-cig dana-kusbasi-cig tavuk-gogsu-cig tavuk-but-cig hindi-gogsu-cig hamsi-cig mezgit-cig somon-cig karides-cig',
+  // Çiğ malzemenin yeri yalnız adı içindir: raflara girmez (agacKur, foods.js PISMEMIS)
+  'tahil/diger': 'dana-kiyma-cig dana-kusbasi-cig tavuk-gogsu-cig tavuk-but-cig hindi-gogsu-cig hamsi-cig mezgit-cig somon-cig karides-cig',
   'tahil/un': 'nohut-unu tel-kadayif',
   'diger/yag': 'krema',
   'diger/sos': 'seker',
@@ -384,6 +385,7 @@ export function agacKur(besinler) {
   const raf = new Map(UST.map((u) => [u.id, new Map(u.alt.map(([a]) => [a, []]))]));
   const yer = new Map();
   for (const b of besinler) {
+    if (PISMEMIS.has(b.id)) continue; // çiğ malzeme hiçbir rafta, süzgeçte ve öneride yok
     const y = yerBul(b);
     const r = raf.get(y.ust);
     (r.get(y.alt) || r.get('diger') || [...r.values()].at(-1)).push(b);
@@ -432,7 +434,7 @@ export function ogunOnerisi(besinler, yer, ogun, kalan = null, n = 8, secenek = 
   const sinir = kalan == null ? Infinity : Math.max(80, kalan);
   const l = besinler.filter((b) => {
     const y = yer.get(b.id);
-    if (!y || y.alt === 'kasap' || PISMEMIS.has(b.id)) return false; // çiğ malzeme öğün önerisi değil
+    if (!y) return false; // ağaçta olmayan (çiğ malzeme) öneri değil
     const r = raf.has(y.ust) || raf.has(y.alt) || (raf.has('saglikli') && saglikliAltlar(b, y).length);
     // Ana öğünde genel yemekler (paketli ürün ara öğünde)
     return r && (ogun === 'ara' || b.barkod === undefined) && porsiyonKcal(b) <= sinir && porsiyonKcal(b) >= 30;
@@ -449,9 +451,7 @@ export const TUR = {
   urun: ['atistirmalik', 'icecek', 'sut', 'kahvalti', 'sarkuteri', 'ekmek', 'tahil', 'diger', 'hazir', 'dondurma', 'tatli', 'meyve'],
 };
 const MARKET_GENEL = new Set(['tahil', 'diger', 'sut', 'hazir']);
-// Pişmeden yenmeyen malzemeler (25 Aralık): yemek listelerinde durmaz; evde tartıp pişiren Market ürünleri'nde ya da aramada bulur
-const PISMEMIS = new Set('patates-cig pirasa-cig patlican-cig taze-fasulye-cig asma-yapragi-salamura balkabagi-cig bamya-cig enginar-cig'.split(' '));
-const marketGenel = (b, y) => MARKET_GENEL.has(y.ust) || y.alt === 'kasap' || PISMEMIS.has(b.id);
+const marketGenel = (b, y) => MARKET_GENEL.has(y.ust);
 export const turUygun = (b, y, tur) => !tur || !y || (tur === 'urun' ? b.barkod !== undefined || marketGenel(b, y) : b.barkod === undefined && !marketGenel(b, y));
 const turOnbellek = new WeakMap();
 export function turSayi(ag, ust, tur) {

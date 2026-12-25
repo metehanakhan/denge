@@ -7,14 +7,15 @@ import { existsSync } from 'node:fs';
 
 const depo = {};
 globalThis.localStorage = { getItem: (k) => (k in depo ? depo[k] : null), setItem: (k, v) => { depo[k] = String(v); }, removeItem: (k) => { delete depo[k]; } };
-const { FOODS, paketliYukle } = await import('../js/foods.js');
+const { FOODS, PISMEMIS, paketliYukle } = await import('../js/foods.js');
 await paketliYukle();
 const A = await import('../js/katalogAgac.js');
 const ag = A.agacKur(FOODS);
 
 test('her kayıt tam bir birincil rafta; kategorisiz kayıt yok; sayılar toplamı tutar', () => {
   assert.ok(FOODS.length >= 4000, `kayıt ${FOODS.length}`);
-  for (const b of FOODS) {
+  const LISTE = FOODS.filter((b) => !PISMEMIS.has(b.id)); // çiğ malzeme raflarda yok (1206)
+  for (const b of LISTE) {
     const y = ag.yer.get(b.id);
     const u = A.UST_BY.get(y?.ust);
     assert.ok(u && !u.ikincil, `${b.id}: üst ${y?.ust}`);
@@ -22,7 +23,7 @@ test('her kayıt tam bir birincil rafta; kategorisiz kayıt yok; sayılar toplam
     assert.ok(ag.raf.get(y.ust).get(y.alt).includes(b), `${b.id}: rafta yok`);
   }
   const birincil = A.UST.filter((u) => !u.ikincil).reduce((t, u) => t + ag.sayi.get(u.id), 0);
-  assert.equal(birincil, FOODS.length);
+  assert.equal(birincil, LISTE.length);
   // Her üst kategori dolu; "Diğer" rafı büyümesin (Atıştırmalık'ta %5'ten az)
   // Yeni raflar (Dondurulmuş) görsel partileriyle dolar: en az 10
   for (const u of A.UST) assert.ok(ag.sayi.get(u.id) >= 20, `${u.id}: ${ag.sayi.get(u.id)}`);

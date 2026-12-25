@@ -1743,6 +1743,12 @@ export const EK = [...EK1, ...EK2, ...EK3, ...YENI4].filter((b) => !b.bekler && 
 
 // Markalı paketli ürünler (js/paketli.js, ~1.300 ürün) ilk açılışta yüklenmez. Yemek seçici, asistan ve boşta kalan uygulama
 // paketliYukle() ile getirir; gelince FOODS ve PAKETLI dizilerine eklenir, dizin tutan modüller paketliDinle ile haber alır.
+// Pişmeden yenmeyen kayıtlar (kullanıcı 26 Aralık: "yeter ki yemek listesinde çiğ ürün olmasın"): raf, liste ve öneride hiç görünmez.
+// Tarif malzemesinde durur, adını arayan pişmişinin altında bulur; eski günlük ve favori kayıtları aynen açılır.
+export const PISMEMIS = new Set(`dana-kiyma-cig dana-kusbasi-cig tavuk-gogsu-cig tavuk-but-cig hindi-gogsu-cig hamsi-cig mezgit-cig somon-cig karides-cig
+  kuru-fasulye-cig nohut-cig kirmizi-mercimek-cig yesil-mercimek-cig barbunya-cig pirinc-cig bulgur-cig makarna-cig makarna-tam-bugday-cig
+  patates-cig patlican-cig pirasa-cig taze-fasulye-cig bamya-cig balkabagi-cig enginar-cig asma-yapragi-salamura
+  bugday-unu tam-bugday-unu nohut-unu misir-nisastasi tel-kadayif`.split(/\s+/));
 export const FOODS = [...TEMEL.filter((b) => !TEKRAR_ID[b.id]), ...EK];
 export const PAKETLI = [];
 // Üründen çıkarılan, yiyecek olmayan 4 kayıt (22 Aralık; 1.20.1'e kadar vardı): ürün verisinde, aramada, rafta ve barkodda yok.
