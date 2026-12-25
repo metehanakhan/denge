@@ -100,6 +100,7 @@ function guvenlikKapisi(metin, n, s, b) {
   if (gecmisMi(n)) { const g = gecmissiz(metin, sadelestirZ); return g && g.split(' ').length >= 3 && g.length < metin.length - 6 ? guvenlikKapisi(g, sadelestirZ(g), s, b) : null; }
   const c = guvenlikYeni(n, tah, s, b, { niyet: '' }, metin, true); return c && (c.acil || c.niyet === 'kriz' || c.niyet === 'acilSoru') ? c : null;
 }
+const HESAP_SOZ = /^(kiloa )?(sifremi|parolami) (unuttum|hatirlamiyorum|yenile|degistir)$|^(kiloa )?(hesabimi|uyeligimi) (sil|silin|kapat|kapatin|iptal et)( lutfen)?$/;
 function guvenlikYeni(n, tah, s, b, e0, ham, kesin = false) {
   if (/imam ?bayildi/.test(n)) n = n.replace(/imam ?bayildi/g, 'patlican yemegi');
   if (/k[üÜ]s/.test(ham)) n = n.replace(/(^| )kus(uyor|uyo|tu|mus|er|ti|unce)[a-z]*/g, '$1darildi'); // küsmek ile kusmak
@@ -490,7 +491,8 @@ const ISTEK_SOZ = /(^| )(anlat|goster|oner|onersene|ac|yaz|ekle|sil|kaydet|soyle
 export function karar(metin, s, b, sec) {
   const r = kararHam(metin, s, b, sec); const y = r?.sonuc;
   if (!y || !YARIM.has(y.niyet) || y.w?.acil || !zekaHazir() || sec.X?.ic || b.kart || b.akis || b.gorusme || b.rutin || b.dn?.tip === 'konu' && b.dn.konu && !b.gd) return r;
-  const n = sadelestirZ(metin); const soru = gunSoru(n); if ((soru && !(b.gd && b.gd.yas <= 1)) || uygSozu(n) || ISTEK_SOZ.test(n) || sinyaller(n).length || acilDurum(acilSade(n))) return r;
+  const n = sadelestirZ(metin); const soru = gunSoru(n); if (HESAP_SOZ.test(n) || (soru && !(b.gd && b.gd.yas <= 1)) || uygSozu(n) || ISTEK_SOZ.test(n) || sinyaller(n).length || acilDurum(acilSade(n))) return r;
+  if (y.niyet === 'uygulama' && !b.gd) { const u = uygAra(metin); if (u?.uyg > 0.9 && u.l[0]?.p > 0.7) return r; } // ekranı kesin tanıdıysa sohbet araya girmez
   const t0 = tahmin(metin, 1)[0]; if (!t0 || (t0.e !== 'n:masumDeyim' && t0.p >= (soru ? 0.3 : b.gd ? 0.6 : 0.3))) return r;
   const z = sohbetSurdur({ b, metin, sec: sec.X?.sec || ((_, l) => l[0]), saka: s.mebra?.saka !== false }); return z ? { sonuc: { ...C(''), ...z } } : r;
 }
@@ -527,6 +529,8 @@ function kararHam(metin, s, b, sec) {
       const gece = kusku <= KUSKU && !ekranSorusu(n) && !/(ortalama|son \d|hafta|(^| )ay|gecen|dunku|evvel|(^| )son( |$)|en (az|cok|yuksek|dusuk|uzun|kisa)|vur(du|mus)|kosar|derin|(^| )rem( |$)|uyan|kac gun|kac gece|toplam|gore|hedef|art(ti|mis|iyo)|dus(tu|mus|uyo)|pazar|sali|cars|pers|cuma)/.test(n) ? saatCevabi(n, s, b, anahtar(sec.simdi)) : null; if (gece) return { sonuc: { ...C(gece.metin, { ciplar: gece.ciplar, adimlar: gece.adimlar }), niyet: gece.niyet, ...(gece.im ? { im: gece.im } : {}) } }; // bu gecenin uykusu, bugünkü nabız: ortalamasıyla birlikte, yorumlu
       const kv = kendiCevabi(n, s, { bugun: anahtar(sec.simdi), ekran: (id) => { try { const a = KENDI_EKRAN[id]; const u = a && uygulamaCevabi(a, sadelestirZ(a), s, { b: {}, ust: null }); return (u?.eylemler || []).slice(0, 1); } catch { return []; } } }); if (kv) return { sonuc: { ...C(''), ...kv } };
       if (kusku <= KUSKU && !ekranSorusu(n)) { const st = saatCevabi(n, s, b, anahtar(sec.simdi)); if (st) return { sonuc: { ...C(st.metin, { ciplar: st.ciplar, adimlar: st.adimlar }), niyet: st.niyet, ...(st.im ? { im: st.im } : {}) } }; } }
+    // "Şifremi unuttum", "hesabımı sil": iki kelimelik hesap sözü sohbet ya da beslenme sanılmasın
+    if (guvenliMi && !ic && !b.kart && !b.komutBek && HESAP_SOZ.test(n)) { const u = uygulamaCevabi(metin, n, s, { b, ust: null, zayif: true }); if (u) return { sonuc: u }; }
     // Gündelik sohbet (js/mebraGundelik.js): komut, ekran ya da bilgi sorusu daha olasıysa onlara bırakır
     const bekleyen = b.kart || b.komutBek || b.soru; // onay kartı ya da soru beklerken gelen açık sohbet sözü ("köpekler tanıdı artık") cevap sayılmaz
     if (guvenliMi && !ic && !b.gorusme && (!b.akis || b.akis.tip === 'goster') && !b.rutin && !b.bilmece && (!bekleyen || sohbetSozu(metin, n)) && (kusku <= KUSKU || gunMasum(metin, n, b.gd) || (kusku < 0.6 && gunSakin(metin, n, b.gd)) || (DEGERSIZ.test(n) && kusku < 0.6))) {
