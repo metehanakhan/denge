@@ -174,4 +174,7 @@ export const YAPAY = {
   'zahter-salatasi': ['Yeşil tabakta zahter salatası'],
   'visneli-sarma': ['Yeşil tabakta vişneli yaprak sarma'],
   'kuru-cacik': ['Yeşil tabakta kuru cacık'],
+  'istavrit-tava': ['Tabakta istavrit tava'],
+  'pide-kiymali': ['Tabakta kıymalı pide'],
+  'labne': ['Kâsede labne'],
 };

@@ -426,18 +426,6 @@
       "alt": "Beyaz tabakta çoban salata, tam üstten"
     },
     {
-      "id": "pide-kiymali",
-      "kaynak": "pexels-37067042",
-      "url": "https://images.pexels.com/photos/37067042/pexels-photo-37067042.jpeg",
-      "daire": [
-        0.5,
-        0.723,
-        0.488
-      ],
-      "ek": false,
-      "alt": "Cam tabakta kıymalı pideler, tam üstten"
-    },
-    {
       "id": "sucuklu-yumurta",
       "kaynak": "commons-sucuk-with-eggs-jpg",
       "url": "https://commons.wikimedia.org/wiki/File:Sucuk_with_eggs.jpg",

@@ -166,7 +166,6 @@ export const YEMEK_GORSELLERI = {
   'coban-salata': { alt: 'Beyaz tabakta çoban salata, tam üstten', foto: 'Mavi Yıldız Restoran Cumalıkızık Bursa' },
   'gavurdagi-salatasi': { alt: 'Cam kâsede cevizli, domatesli salata, tam üstten', foto: 'Levent Tatli', temsili: true },
   'izgara-sebze': { alt: 'Beyaz tabakta ızgara sebze, tam üstten', foto: 'HaJunkiyada', lisans: 'CC BY-SA 4.0', temsili: true }, // temsilî: fotoğrafta tavuk ve humus da var
-  'pide-kiymali': { alt: 'Cam tabakta kıymalı pideler, tam üstten', foto: 'Tuba Şen' },
   'pide-kusbasili': { dosya: 'pide-kiymali' }, // temsilî: kıymalı pide
   kumpir: { alt: 'Tabakta kumpir ve yeşillik, tam üstten', foto: 'Andy Li', lisans: 'CC0', temsili: true }, // temsilî: fotoğrafta fasulyeli ve kaşarlı fırın patates
   tantuni: { dosya: 'durum-doner-tavuk' }, // temsilî: aynı görünüş
@@ -503,7 +502,6 @@ export const YEMEK_GORSELLERI = {
   yufka: { dosya: 'lavas' }, // temsilî: tabakta lavaş
   'dana-kusbasi': { dosya: 'tas-kebabi' }, // temsilî: etli yahni
   kaju: { dosya: 'karisik-kuruyemis' }, // temsilî: karışık kuruyemiş
-  labne: { dosya: 'haydari' }, // temsilî: naneli süzme yoğurt
   'kasar-light': { dosya: 'kasar-peyniri' }, // temsilî: sarı peynir
   'proteinli-puding': { dosya: 'puding' }, // temsilî: çikolatalı puding
   kuskus: { alt: 'Tabakta kuskus, tam üstten', foto: 'HaJunkiyada', lisans: 'CC BY-SA 4.0' },
@@ -544,7 +542,6 @@ export const YEMEK_GORSELLERI = {
   'cag-kebabi': { dosya: 'kuzu-sis' },
   'cop-sis': { dosya: 'kuzu-sis' },
   'sac-kavurma': { dosya: 'et-sote' },
-  'istavrit-tava': { dosya: 'hamsi-tava' },
   'lufer-izgara': { dosya: 'levrek-izgara' },
   'meyhane-pilavi': { dosya: 'bulgur-pilavi' },
   'pizza-pepperoni': { dosya: 'pizza-karisik' },
