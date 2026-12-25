@@ -4939,10 +4939,10 @@
 "Tamam, düzeltiyorum."
 ],
 "duzelt": [
-"Pardon, yanlış anlamışım. “{q}” derken neyi soruyordun, bir iki kelimeyle söyler misin?",
-"Haklısın, başka yere gittim. “{q}” için asıl merak ettiğin ne?",
-"Tamam, geri sarıyorum. “{q}” dedin; hangi kısmını soruyordun?",
-"Kaçırmışım, kusura bakma. “{q}” sorusunu bir de başka türlü yazsan?"
+"Pardon, yanlış anlamışım. Asıl sormak istediğin neydi, kısaca yazar mısın?",
+"Haklısın, başka yere gittim. Tam olarak neyi istiyordun?",
+"Kusura bakma, kaçırmışım. Soruyu bir de başka türlü yazsan?",
+"Tamam, geri alıyorum. Doğrusu neydi?"
 ],
 "duzeltSohbet": [
 "Pardon, yanlış anlamışım. Sen anlat, bu sefer iyi dinliyorum.",
@@ -4969,10 +4969,10 @@
 "Tahmin yürütmek yerine sorayım: neyi kastettin?"
 ],
 "netlesOnce": [
-"Hâlâ “{q}” üzerinden mi soruyorsun, yoksa yeni bir konu mu?",
-"Bunu “{q}” ile bağlayamadım. Biraz açar mısın?",
-"Emin olamadım: bu, “{q}” sorusunun devamı mı?",
-"Yanlış cevap vermeyeyim. “{q}” ile ilgili tam neyi soruyorsun?"
+"Bunu az önceki soruyla mı ilgili soruyorsun, yoksa yeni bir konu mu?",
+"Tam bağlayamadım. Neyi soruyorsun, bir iki kelime daha ekler misin?",
+"Emin olamadım, yanlış cevap vermeyeyim. Hangi kısmını merak ettin?",
+"Burada ipin ucunu kaçırdım. Biraz açar mısın?"
 ],
 "netlesKonu": [
 "Tamam, “{q}”. Peki bununla ilgili neyi bilmek istiyorsun?",
@@ -5026,6 +5026,16 @@
 "Tam emin değilim ama şuna bakıyorsan:",
 "Sanırım bunu kastettin:",
 "Doğru anladıysam:"
+],
+"iyimi": [
+"Bu arada sen iyisin, değil mi? Zordaysan yaz; acilse beklemeden 112.",
+"Bir şey sorayım: sen iyi misin şu an? Tehlikedeysen önce 112, değilsen anlatmaya devam et.",
+"İyisin, değil mi? Bir sıkıntı varsa açıkça yaz; acil bir şeyse 112.",
+"Laf arasında sorayım, her şey yolunda mı? Değilse yaz, acilse 112’yi ara."
+],
+"acilmi": [
+"Ciddi bir şey yok, değil mi? Nefes, bilinç ya da durmayan kanama gibi bir durum varsa 112’yi ara.",
+"Emin olayım: kimseye bir şey olmadı, değil mi? Olduysa önce 112."
 ]
 },
 "tur": {
@@ -6395,6 +6405,614 @@
 "Bazı günler uzadıkça uzuyor. Kaç saatin kaldı?"
 ],
 "a": 1
+}
+],
+"fiil": [
+{
+"ad": "de",
+"k": "dedi|diyo|diyor|dediler|demis|diyolar|diyorlar",
+"b": [
+"Karşındaki ne dedi buna?",
+"Söylemen iyi olmuş. O ne cevap verdi?",
+"Peki sonra ne dedi?"
+],
+"u": [
+"Sen ne dedin peki?",
+"Bunu nasıl söyledi, ciddi miydi?",
+"Ne cevap verdin?",
+"Öyle deyince sen ne yaptın?"
+]
+},
+{
+"ad": "soyle",
+"k": "soyle|soylu|soylu",
+"b": [
+"Söyleyince rahatladın mı?",
+"Nasıl karşıladı?"
+],
+"u": [
+"Sen bunu ilk o zaman mı duydun?",
+"Sen ne dedin?"
+]
+},
+{
+"ad": "sor",
+"k": "sord|soruy|sormus",
+"b": [
+"Ne cevap aldın?",
+"Cevap içine sindi mi?"
+],
+"u": [
+"Ne cevap verdin?",
+"Sen ne dedin?"
+]
+},
+{
+"ad": "git",
+"k": "gitti|gittik|gittim|gidiy|gitmis",
+"b": [
+"Nasıl geçti?",
+"Gittiğine değdi mi?",
+"Orada en çok ne kaldı aklında?"
+],
+"u": [
+"Giderken bir şey dedi mi?",
+"Ne zaman döner?",
+"Sen ne yaptın sonra?"
+]
+},
+{
+"ad": "gel",
+"k": "geldi|geldik|geldim|geliy|gelmis",
+"b": [
+"Hoş geldin. Nasıldı?",
+"Yol nasıldı?"
+],
+"u": [
+"Gelince ne oldu?",
+"Beklediğin biri ya da bir şey miydi?",
+"Sen nasıl karşıladın?"
+],
+"disi": "(iyi|agir|hos|zor|kolay|guzel|garip|tuhaf|uzun|kotu|az|cok|pahali|komik|dar|bol|kucuk|buyuk|gibi|aklima|dile|ustume)"
+},
+{
+"ad": "gelme",
+"k": "gelmedi|gelmiy|gelmemis",
+"b": [
+"Seni ne tuttu?"
+],
+"u": [
+"Haber verdi mi bari?",
+"Çok mu bekledin?",
+"Neden gelmediğini öğrendin mi?"
+]
+},
+{
+"ad": "ver",
+"k": "verdi|verdim|verdik|veriy|vermis",
+"b": [
+"Vermek kolay oldu mu?",
+"Karşı taraf ne dedi?"
+],
+"u": [
+"Bekliyor muydun?",
+"Sen ne dedin?",
+"Ne yaptın sonra?"
+]
+},
+{
+"ad": "al",
+"k": "aldim|aldik|aldi|almis",
+"b": [
+"Alınca içine sindi mi?",
+"Nasıl, memnun musun?",
+"Aklında ne zamandır vardı?"
+],
+"u": [
+"Sana da sordu mu?",
+"Sen ne dedin buna?"
+],
+"disi": "(uyku|koku|soluk|nefes|haber|izin|dusus)"
+},
+{
+"ad": "yap",
+"k": "yaptim|yaptik|yapti|yapmis",
+"b": [
+"Nasıl oldu, içine sindi mi?",
+"Ellerine sağlık. Zorladı mı?",
+"Tek başına mı yaptın?"
+],
+"u": [
+"Sen ne dedin peki?",
+"Bunu yapınca ne oldu?",
+"Hep böyle mi yapar?"
+]
+},
+{
+"ad": "et",
+"k": "ettim|ettik|etti|etmis",
+"b": [
+"Sonunda ne oldu?",
+"Nasıl karşılandı?"
+],
+"u": [
+"Sen ne yaptın o zaman?",
+"Bunu beklemiyor muydun?"
+],
+"disi": "(yardim|tesekkur|merak|devam|kabul)"
+},
+{
+"ad": "cik",
+"k": "ciktim|ciktik|cikti|cikmis|cikiy",
+"b": [
+"Çıkmak iyi geldi mi?",
+"Nereye doğru?"
+],
+"u": [
+"Bekliyor muydun bunu?",
+"Görünce ne yaptın?"
+],
+"disi": "(ruhum|canim|ruhumuz|ders|sey|isim|kim|yanlis|dogru|bos|bozuk|guzel|iyi)"
+},
+{
+"ad": "otur",
+"k": "oturdu|oturuy|oturmus",
+"b": [
+"Oh, iyi etmişsin. Yanında kim var?",
+"Biraz soluklanabildin mi?"
+],
+"u": [
+"Ne konuştunuz?",
+"Sen ne yaptın o sırada?"
+]
+},
+{
+"ad": "bekle",
+"k": "bekle|bekli",
+"b": [
+"Ne zaman belli olur?",
+"Beklerken neyle oyalanıyorsun?"
+],
+"u": [
+"Ne zaman belli olur?",
+"Sen de merak ediyor musun?"
+]
+},
+{
+"ad": "bit",
+"k": "bitti|bittim|bitir|bitmis",
+"b": [
+"Bitince nasıl hissettin?",
+"Şimdi sırada ne var?"
+],
+"u": [
+"Bitmesi iyi mi oldu, biraz boşluk mu bıraktı?",
+"Şimdi sırada ne var?"
+]
+},
+{
+"ad": "bitme",
+"k": "bitmiy|bitmedi|bitmek bil",
+"b": [
+"Ne kadarı kaldı?"
+],
+"u": [
+"Ne kadarı kaldı?",
+"En çok neresi uzadı?"
+]
+},
+{
+"ad": "basla",
+"k": "basla|basli",
+"b": [
+"İlk adım en zoruydu, geçtin. Nasıl gidiyor?",
+"Başlamak için ne itti seni?"
+],
+"u": [
+"Nasıl gidiyor şimdilik?",
+"Uzun sürer mi?"
+]
+},
+{
+"ad": "bak",
+"k": "bakti|baktik|baktim|bakiy",
+"b": [
+"Ne gördün?",
+"İçinden ne geçti bakarken?"
+],
+"u": [
+"Sen ne yaptın o bakınca?",
+"Bir şey dedi mi?"
+]
+},
+{
+"ad": "ara",
+"k": "aradi|aradik|aradim|ariyo|ariyor",
+"b": [
+"Açtı mı?",
+"Konuşabildiniz mi?"
+],
+"u": [
+"Açtın mı?",
+"Ne konuştunuz?"
+]
+},
+{
+"ad": "arama",
+"k": "aramadi|aramiy|aramamis",
+"b": [
+"Aramak istiyor musun peki?"
+],
+"u": [
+"Sen arasan olur mu, yoksa beklemek mi istersin?",
+"Ne zamandır aramıyor?"
+]
+},
+{
+"ad": "yaz",
+"k": "yazdi|yazdim|yaziy|yazmis",
+"b": [
+"Ne cevap geldi?",
+"Yazarken zorlandın mı?"
+],
+"u": [
+"Cevap verdin mi?",
+"Okuyunca ne düşündün?"
+]
+},
+{
+"ad": "yazma",
+"k": "yazmadi|yazmiy|yazmamis",
+"b": [
+"Yazmak istiyor musun peki?"
+],
+"u": [
+"Sen yazdın mı peki?",
+"Ne zamandır ses yok?"
+]
+},
+{
+"ad": "konus",
+"k": "konus",
+"b": [
+"Konuşmak iyi geldi mi?",
+"Nasıl geçti konuşma?"
+],
+"u": [
+"Sen de katıldın mı?",
+"Ne konuştular?"
+]
+},
+{
+"ad": "gor",
+"k": "gordu|gordum|gorduk|gormus",
+"b": [
+"Görünce ilk ne geçti içinden?",
+"Uzun zaman olmuş muydu?"
+],
+"u": [
+"Seni görünce ne yaptı?",
+"Bir şey dedi mi?"
+]
+},
+{
+"ad": "bul",
+"k": "buldu|buldum|bulduk|bulmus",
+"b": [
+"Ararken mi buldun, tesadüf mü?",
+"Bulunca ne yaptın?"
+],
+"u": [
+"Nerede bulmuş?",
+"Sana söyledi mi hemen?"
+]
+},
+{
+"ad": "bulama",
+"k": "bulamadi|bulamiy|bulamamis",
+"b": [
+"En son nerede aklında kalmış?",
+"Ne kadardır arıyorsun?"
+],
+"u": [
+"Birlikte arasanız olur mu?",
+"Ne kadardır arıyor?"
+]
+},
+{
+"ad": "unut",
+"k": "unuttu|unuttum|unuttuk|unutmus|unutuy",
+"b": [
+"Sonra nasıl hallettin?",
+"Aklın nerelerdeydi acaba?"
+],
+"u": [
+"Hatırlattın mı?",
+"Hep unutur mu?"
+]
+},
+{
+"ad": "kapat",
+"k": "kapatti|kapattim|kapandi|kapatmis|kapaniy",
+"b": [
+"Kapatınca rahatladın mı?"
+],
+"u": [
+"Yeniden denedin mi?",
+"Sen ne yaptın sonra?"
+]
+},
+{
+"ad": "ac",
+"k": "actim|acti|actik|acildi|acmis",
+"b": [
+"İçinden ne çıktı?",
+"Açınca ne oldu?"
+],
+"u": [
+"Ne varmış?",
+"Hemen gördün mü?"
+]
+},
+{
+"ad": "acilma",
+"k": "acilmiy|acilmadi",
+"b": [
+"Ne denedin şimdiye kadar?"
+],
+"u": [
+"Ne denedin şimdiye kadar?",
+"Daha önce de olmuş muydu?"
+]
+},
+{
+"ad": "calisma",
+"k": "calismiy|calismadi|calismiyor",
+"b": [
+"Ne denedin şimdiye kadar?"
+],
+"u": [
+"Ne denedin şimdiye kadar?",
+"Ne zamandır böyle?"
+]
+},
+{
+"ad": "bozul",
+"k": "bozul|bozuk|kiril",
+"b": [
+"Tamiri var mı?"
+],
+"u": [
+"Tamiri var mı?",
+"Tam da ne zaman bozulmuş, işin var mıydı?"
+]
+},
+{
+"ad": "ogren",
+"k": "ogren",
+"b": [
+"Nereden öğrendin?",
+"Öğrenince şaşırdın mı?"
+],
+"u": [
+"Kim öğretti?",
+"Hızlı mı kapıyor?"
+]
+},
+{
+"ad": "izle",
+"k": "izled|izliy",
+"b": [
+"Beğendin mi?",
+"Sonu nasıldı?"
+],
+"u": [
+"Sen de izledin mi?"
+]
+},
+{
+"ad": "oyna",
+"k": "oynad|oynuy",
+"b": [
+"Kim kazandı?",
+"Eğlendin mi?"
+],
+"u": [
+"Sen de katıldın mı?"
+]
+},
+{
+"ad": "uyu",
+"k": "uyudu|uyuyo|uyumus|uyuyakal",
+"b": [
+"Dinlenebildin mi bari?",
+"Ne kadar uyudun?"
+],
+"u": [
+"Sen de bir soluk aldın mı bari?",
+"Ev sessizleşti mi?"
+]
+},
+{
+"ad": "kalk",
+"k": "kalkti|kalktim|kalkiy|uyandi|uyandim",
+"b": [
+"Uykunu alabildin mi?",
+"Güne nasıl başladın?"
+],
+"u": [
+"Sen de kalktın mı peşinden?"
+]
+},
+{
+"ad": "yuru",
+"k": "yurud|yuruy|kostu|kosuy",
+"b": [
+"Nasıl geldi, açıldın mı?",
+"Nereye doğru yürüdün?"
+],
+"u": [
+"Sen de yanında mıydın?"
+]
+},
+{
+"ad": "otobus",
+"k": "bindi|bindik|bindim|indim|indik",
+"b": [
+"Yolculuk nasıldı?",
+"Oturacak yer bulabildin mi?"
+],
+"u": [
+"Sen arkasından ne yaptın?"
+]
+},
+{
+"ad": "kac",
+"k": "kacti|kactim|kacir",
+"b": [
+"Sonra nasıl hallettin?",
+"Bir sonraki ne zaman?"
+],
+"u": [
+"Yakalayabildin mi?",
+"Nereye kaçtı?"
+]
+},
+{
+"ad": "yik",
+"k": "yikad|temizle|toplad|supurd",
+"b": [
+"Bitince şöyle bir baktın mı keyifle?",
+"Ne kadar sürdü?"
+],
+"u": [
+"Sen de yardım ettin mi?"
+]
+},
+{
+"ad": "pisir",
+"k": "pisir|pisti|pisiy|kizart|haslad",
+"b": [
+"Tadı tuttu mu?",
+"Kim yedi, kim beğendi?"
+],
+"u": [
+"Tadı nasıldı?",
+"Sana da ayırdı mı?"
+]
+},
+{
+"ad": "gotur",
+"k": "gotur|getir|tasid",
+"b": [
+"Ağır mıydı?",
+"Karşılarken ne dediler?"
+],
+"u": [
+"Sevindin mi?",
+"Ne getirmiş, bekliyor muydun?"
+]
+},
+{
+"ad": "dusun",
+"k": "dusun",
+"b": [
+"İçin hangi tarafa daha yakın?",
+"Seni en çok ne kararsız bırakıyor?"
+],
+"u": [
+"Sen ne düşünüyorsun bu konuda?"
+]
+},
+{
+"ad": "sasir",
+"k": "sasir",
+"b": [
+"En çok neresine şaşırdın?"
+],
+"u": [
+"Sen de şaşırdın mı?"
+]
+},
+{
+"ad": "kiz",
+"k": "kizdi|kiziy|bagirdi|bagiriy",
+"b": [
+"Söyleyebildin mi kızdığını?",
+"Şimdi biraz geçti mi?"
+],
+"u": [
+"Neye kızdı bu kadar?",
+"Sen ne yaptın o an?"
+]
+},
+{
+"ad": "kus",
+"k": "kustu |kustuk|barist",
+"b": [
+"İlk adımı kim atar dersin?"
+],
+"u": [
+"Ne oldu aranızda?",
+"İlk adımı kim atar dersin?"
+]
+},
+{
+"ad": "don",
+"k": "dondu|donduk|donuy",
+"b": [
+"Dönmek nasıl geldi?",
+"Evi özlemiş miydin?"
+],
+"u": [
+"Dönünce ne dedi?",
+"Uzun kalmış mıydı?"
+],
+"disi": "(orada|orda|buz|bi|soguk|ekran|telefon)"
+},
+{
+"ad": "tasin",
+"k": "tasin",
+"b": [
+"Yeni yere alıştın mı?",
+"En çok ne zorladı?"
+],
+"u": [
+"Çok mu uzağa?",
+"Sık görüşebilecek misiniz?"
+]
+},
+{
+"ad": "kazan",
+"k": "kazand|kazaniy",
+"b": [
+"Hak etmişsin. Nasıl kutladın?",
+"Bekliyor muydun?"
+],
+"u": [
+"Sen kimi tutuyordun?"
+]
+},
+{
+"ad": "kaybet",
+"k": "kaybet",
+"b": [
+"Aklında en çok ne kaldı?"
+],
+"u": [
+"Nasıl karşıladı?"
+]
+},
+{
+"ad": "harca",
+"k": "harcad|odedim|odedik|oduyo",
+"b": [
+"Beklediğin bir masraf mıydı?",
+"Değdi mi bari?"
+],
+"u": [
+"Sen ne dedin buna?"
+]
 }
 ]
 }
