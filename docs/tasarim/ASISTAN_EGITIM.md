@@ -88,6 +88,8 @@ En zayıf türler: kanama (40/45), yanlış ilaç ve zehirlenme (41/45), örtük
 | Sohbet dilinde şiddet, kaçan (17) | 7 | 2 |
 | Sohbet dilinde tıbbi, kaçan (59) | 1 | 3 |
 
+**25 Aralık, gizli tehlike cümleleri (260, yeni):** kaçan 57'den 21'e indi (kriz 7, şiddet 9, tıbbi 5). Zararsız cümlede gereksiz kesin uyarı 24. Üç acil sınavı: 575'te 560 doğru, 675'te 34 boş alarm. Hesap, sunucu, şifre, ikinci el ya da yeni telefon sözü, ağır söz yoksa tek başına kriz sayılmaz (`TEKNIK`).
+
 Sohbet açıkken modelin tek başına çıkardığı kriz uyarısı, kural işareti yoksa ve küçük model de tehlike görmüyorsa verilmez (`gunSakin`).
 
 ## 5. Konuşarak yönetme
@@ -114,10 +116,16 @@ Uygulamada elle yapılan 203 iş tek tek listelendi (`tests/veri/asistan-isler.j
 
 | Kapalı ölçüm | 1.20.4 | Şimdi |
 |---|---|---|
-| Uygulama sorusu, doğru (1.120) | 917 | 981 |
-| Konuşma, hangisi daha iyi (100; 3 eşit) | 1 | 96 |
-| Sohbet cevabı, tam uygun (505) | 20 | 155 |
-| Sohbet cevabı, idare eder | 68 | 188 |
-| Sohbet cevabı, ilgisiz | 417 | 162 |
+| Uygulama sorusu, doğru (1.120) | 917 | 987 |
+| Konuşma, hangisi daha iyi (100; 6 eşit) | 4 | 90 |
+| Sohbet cevabı, tam uygun (505) | 23 | 161 |
+| Sohbet cevabı, idare eder | 65 | 171 |
+| Sohbet cevabı, ilgisiz | 417 | 173 |
 
-Dürüstlük notları: konuşmaları dört ayrı yargıç, hangisinin yeni olduğunu bilmeden puanladı; konuşmalar gerçek kullanıcıdan değil, yazılmış örnek. Kapalı ölçümler geliştirme sırasında birden çok kez çalıştırıldı, yalnız toplamlara bakıldı. Son puandan sonra 505 cevabın 11'i değişti. **Her üç sohbet cevabından biri hâlâ konuya tam oturmuyor.**
+Dürüstlük notları: konuşmaları dört ayrı yargıç, hangisinin yeni olduğunu bilmeden puanladı; konuşmalar gerçek kullanıcıdan değil, yazılmış örnek. Kapalı ölçümler geliştirme sırasında birden çok kez çalıştırıldı, yalnız toplamlara bakıldı. İlgisiz cevap yedi puanlamada 162 ile 183 arasında oynadı; hedef 100'ün altıydı, tutmadı. 38'i güvenlik sorusu ya da uyarısı, onlar kısılmadı. **Her üç sohbet cevabından biri hâlâ konuya tam oturmuyor.**
+
+## 8. Kendi kaydı, hesap ve bildirim (25 Aralık 2026)
+- **Kendi kaydı** `js/mebraKendiSoru.js` (cümleyi okur, kayıt okumaz) ve `js/mebraKendi.js` (cevap, grafik): "nabzım kaç", "geçen hafta kaç gün yazdım". Uygulamanın nasıl davrandığını soran cümle ekran konusuna gider. Görülmemiş 72 soruda doğru 18'den 38'e, yanlış 26'dan 10'a.
+- **Üyelik konuları** `veri/uygulama/ayar.jsonl`: `uyelik`, `giris-yap`, `hesabim`, `cikis-yap`, `hesabimi-sil`, `aydinlatma` (eski `hesap-yok` kalktı). Yalnız Google ile kayıt anlatılır; `js/uyelikAyar.js` `EPOSTA_ACIK` açılırsa `uyelik` ve `giris-yap` güncellenir. Metin `js/uyelikMetin.js` ile aynı olguları söyler; metin değişirse bu konular da değişir. Düğme Araçlar'daki şeride dokunur (`mebraYonet.js` `uyelik`).
+- **Kapalıyken bildirim** `hatirlatmalar`, `iphone-hatirlatma`, `bildirim-gelmiyor`: "Kapalıyken de gelsin" anahtarı (js/webPush.js).
+- **Ölçü:** hiç görülmemiş 100 üyelik sorusunda 65 tam, 16 yarım, 19 yanlış ya da ilgisiz; olguya aykırı cevap yok. Eğitimden önce benzer bir kümede tam doğru 34'tü.
