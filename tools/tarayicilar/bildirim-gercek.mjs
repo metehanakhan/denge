@@ -21,7 +21,13 @@ const canliRpc = async (ad, g) => { const { SUNUCU } = await import('../../js/uy
 if (CANLI && /const ANAHTAR = null;/.test(await readFile(join(KOK, 'js/webPush.js'), 'utf8'))) {
   const a = 'https://fcm.googleapis.com/fcm/send/kiloa-kurulum-denemesi';
   console.log('yaz', await canliRpc('bildirim_yaz', { p_adres: a, p_saatler: [Math.floor(Date.now() / 1000) - 5] }), 'kötü adres', await canliRpc('bildirim_yaz', { p_adres: 'https://ornek.com/xxxxxxxxxxxx', p_saatler: [] }), 'iç işlev', await canliRpc('vakti_gelen', {}));
-  await bekle(100000); console.log('sil', await canliRpc('bildirim_sil', { p_adres: a })); process.exit(0);
+  { // "Verify JWT" kapısından yayımlanabilir anahtar hangi başlıkla geçiyor: 401 'yetki' işlevin kendi cevabıdır, kapı geçilmiş demektir
+    const { SUNUCU } = await import('../../js/uyelikAyar.js'), k = SUNUCU.anahtar;
+    for (const [ad, b] of [['apikey', { apikey: k }], ['Authorization', { Authorization: `Bearer ${k}` }], ['ikisi', { apikey: k, Authorization: `Bearer ${k}` }], ['uydurma', { apikey: 'sb_publishable_uydurma' }]]) {
+      const y = await fetch(`${SUNUCU.adres}/functions/v1/saatler`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...b }, body: '{}' }); console.log('kapı', ad, y.status, (await y.text()).slice(0, 160));
+    }
+  }
+  console.log('sil', await canliRpc('bildirim_sil', { p_adres: a })); process.exit(0);
 }
 // ---------- Veritabanı ----------
 const db = new PGlite();
