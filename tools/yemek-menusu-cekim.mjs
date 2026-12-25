@@ -30,7 +30,7 @@ const menuDetay = (id, kaydir = 0) => async (js) => {
 };
 const serit = async (js) => { await js(`const k = [...${son}.querySelectorAll('.mn-kart')].find((x) => x.querySelector('.menu-afis')); k?.scrollIntoView({ block: 'center', inline: 'center' }); return !!k;`); await bekle(700); };
 const YERLER = {
-  'menu-liste': menuler(), ...Object.fromEntries([3, 9, 16, 24, 36, 46].map((n) => [`menu-k${n}`, menuler(`${son}.querySelectorAll('.menu-kart')[${n}].scrollIntoView({ block: 'start' }); return 1;`)])), 'menu-sef': menuler(`${son}.querySelector('[data-tur-sec="sef"]').click(); return 1;`), 'menu-afissiz': menuler(`${son}.querySelectorAll('.menu-kart:not(:has(.menu-afis))')[0].scrollIntoView({ block: 'start' }); return 1;`),
+  'menu-liste': menuler(), ...Object.fromEntries([3, 9, 16, 24, 36, 46].map((n) => [`menu-k${n}`, menuler(`${son}.querySelectorAll('.menu-kart')[${n}].scrollIntoView({ block: 'start' }); return 1;`)])), 'menu-sef': menuler(`${son}.querySelector('[data-tur-sec="sef"]').click(); return 1;`),
   'menu-ocak': menuDetay('ocak-basi'), 'menu-ocak2': menuDetay('ocak-basi', 620), 'menu-guc': menuDetay('guc-kasesi-gunu'), 'menu-balikci': menuDetay('balikci'), serit, 'detay-guc': detay('guc-kasesi'), 'detay-incik': detay('begendili-incik'),
   sokak: raf('fastfood', 'sokak'), burger: raf('fastfood', 'burger'), kebap: raf('fastfood', 'kebap', 700), corba: raf('ev', 'corba'), et: raf('ev', 'et'), ev: raf('ev', null), bakliyat: raf('ev', 'bakliyat'),
   meze: raf('salata', 'meze'), meze2: raf('salata', 'meze', 900), yoresel: raf('ev', 'yoresel'), yumurta: raf('kahvalti', 'yumurta'), sicak: raf('kahvalti', 'sicak'), simit: raf('ekmek', 'simit'), peynir: raf('sarkuteri', 'peynir'),

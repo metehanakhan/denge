@@ -59,6 +59,11 @@ export const AFIS = {
   'bitkisel-hafta-sonu': 'ogle',
   'yirmi-dakika': 'aksam',
   'ogrenci-evi': 'aksam',
+  'glutensiz-is-etsiz': 'aksam',
+  'balik-gunu': 'aksam',
+  'ramazan-hafif': 'aksam',
+  'tencere-gunu': 'ogle',
+  'butce-ev': 'aksam',
 };
 export const afisYolu = (id) => (AFIS[id] ? `img/menu/${id}.webp` : null);
 export const afisImg = (id) => `<img class="menu-afis" src="${afisYolu(id)}" alt="" width="1040" height="650" loading="lazy" decoding="async">`;

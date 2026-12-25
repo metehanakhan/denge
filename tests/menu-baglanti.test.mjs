@@ -172,7 +172,7 @@ test('afiş: menüsü ve öğünü gerçek, dosyası var, 1040×650 ve en çok 1
     assert.ok(afisSahnesi(m).includes(afisYolu(id)));
   }
   assert.deepEqual(readdirSync(new URL('../img/menu/', import.meta.url)).map((x) => x.replace('.webp', '')).sort(), Object.keys(AFIS).sort(), 'kaydı olmayan afiş dosyası yok');
-  assert.equal(afisSahnesi({ id: 'pideci' }), '');
+  assert.equal(afisSahnesi({ id: 'yok' }), '');
   const K = await import('../js/katalogEkran.js');
   await K.gorselHazir();
   const html = (og) => { K.menuSetleri(og, '2026-12-22', { ...store.get(), profil: { ...store.get().profil, ...P } }); return K.menuSeridiHtml(og, '2026-12-22'); };
@@ -186,6 +186,6 @@ test('Şefin menüleri: afişteki öğünün içeriği süzgeçlere doğru girer
   assert.ok(icOku('kuskonmazli-levrek').includes('balik') && !icOku('kuskonmazli-levrek').includes('sut'));
   assert.deepEqual(icOku('portakalli-kinoa'), []);
   assert.ok(['gluten', 'sut'].every((a) => icOku('begendili-incik').includes(a)));
-  assert.ok(['susam', 'hardal', 'soya'].every((a) => icOku('guc-kasesi').includes(a)) && !icOku('guc-kasesi').includes('gluten'));
+  assert.ok(['susam', 'soya', 'kuruyemis'].every((a) => icOku('guc-kasesi').includes(a)) && !icOku('guc-kasesi').includes('gluten'));
   assert.ok(ic('deniz-esintisi').includes('balik') && ic('ege-sabahi').includes('kuruyemis'));
 });

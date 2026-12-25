@@ -1718,13 +1718,13 @@ const YENI4 = [
   { id: 'zahter-salatasi', ad: 'Zahter salatası', kat: 'Sebze', k: 105, p: 1.3, c: 6.9, f: 8.5, l: 1.9, s: 210, por: [['1 porsiyon', 110]], arama: 'taze kekik hatay zahter salata' },
   { id: 'kuru-cacik', ad: 'Kuru cacık', kat: 'Sebze', k: 104, p: 6, c: 4.8, f: 6.8, l: 0.2, s: 230, por: [['1 porsiyon', 95], ['1 yemek kaşığı', 30]], arama: 'koyu cacik suzme yogurtlu meze' },
   { id: 'visneli-sarma', ad: 'Vişneli yaprak sarma', kat: 'Sebze', k: 177, p: 2.9, c: 23.9, f: 8.3, l: 3, s: 610, por: [['1 porsiyon (5 adet)', 110], ['1 adet', 22]], arama: 'visneli sarma zeytinyagli yaprak meze' },
-  // 1206: Şefin menüleri; değer tariften hesap (kuşkonmaz, rezene, kapari, mor lahana, tatlı patates, siyah pirinç ve kuzu incik USDA değeriyle)
-  { id: 'ispanak-pose-yumurta', ad: 'Ispanaklı poşe yumurta', kat: 'Kahvaltılık', k: 122, p: 8.4, c: 3.5, f: 8.3, l: 1, s: 200, por: [['1 porsiyon', 270]], arama: 'pose yumurta ispanak yogurtlu ege kahvaltisi' },
-  { id: 'kuskonmazli-levrek', ad: 'Kuşkonmazlı levrek', kat: 'Et, Tavuk & Balık', k: 114, p: 12.7, c: 3.4, f: 6, l: 1.7, s: 230, por: [['1 porsiyon', 330], ['Yarım porsiyon', 165]], arama: 'levrek fileto kuskonmaz rezene kapari citir balik' },
-  { id: 'portakalli-kinoa', ad: 'Portakallı kinoa salatası', kat: 'Sebze', k: 113, p: 2.8, c: 16.2, f: 4.4, l: 2.5, s: 90, por: [['1 porsiyon', 210], ['Yarım porsiyon', 105]], arama: 'kinoa portakal nar salata' },
-  { id: 'begendili-incik', ad: 'Beğendili kuzu incik', kat: 'Ev Yemekleri', k: 193, p: 12.6, c: 14.1, f: 9.6, l: 2.6, s: 230, por: [['1 porsiyon', 390], ['Yarım porsiyon', 195]], arama: 'kuzu incik begendi patlican bulgur pilavi nohutlu' },
+  // 1206: Şefin menüleri; değer tariften hesap (kuşkonmaz, rezene, kapari, pazı, hindiba, mor lahana, tatlı patates, siyah pirinç ve antrikot USDA değeriyle)
+  { id: 'ispanak-pose-yumurta', ad: 'Ege usulü otlu çılbır', kat: 'Kahvaltılık', k: 121, p: 8.1, c: 3.7, f: 8.3, l: 1, s: 220, por: [['1 porsiyon', 270]], arama: 'pose yumurta ispanakli pazi hindiba yogurtlu ege kahvaltisi' },
+  { id: 'kuskonmazli-levrek', ad: 'Kaparili çıtır levrek', kat: 'Et, Tavuk & Balık', k: 114, p: 12.7, c: 3.4, f: 6, l: 1.7, s: 230, por: [['1 porsiyon', 330], ['Yarım porsiyon', 165]], arama: 'levrek fileto kuskonmazli kuskonmaz rezene mor karnabahar balik' },
+  { id: 'portakalli-kinoa', ad: 'Narenciyeli kinoa salatası', kat: 'Sebze', k: 113, p: 2.8, c: 16.2, f: 4.4, l: 2.5, s: 90, por: [['1 porsiyon', 210], ['Yarım porsiyon', 105]], arama: 'kinoa portakalli nar dereotu salata' },
+  { id: 'begendili-incik', ad: 'Beğendili dana incik', kat: 'Ev Yemekleri', k: 174, p: 13.7, c: 14.5, f: 7.1, l: 2.7, s: 230, por: [['1 porsiyon', 390], ['Yarım porsiyon', 195]], arama: 'dana incik kemikli begendi koz patlican firik pilavi nohutlu' },
   { id: 'mor-lahana-salatasi', ad: 'Mor lahana salatası', kat: 'Sebze', k: 70, p: 1.4, c: 7.2, f: 4.7, l: 2, s: 150, por: [['1 porsiyon', 110]], arama: 'kirmizi lahana salata mor' },
-  { id: 'guc-kasesi', ad: 'Biftekli avokado kasesi', kat: 'Ev Yemekleri', k: 164, p: 10.4, c: 15.3, f: 7.3, l: 3, s: 200, por: [['1 kase', 450], ['Yarım kase', 225]], arama: 'biftekli bowl siyah pirinc avokado tatli patates edamame nohut kase' },
+  { id: 'guc-kasesi', ad: 'Tahin soslu antrikot kasesi', kat: 'Ev Yemekleri', k: 180, p: 9.2, c: 15.1, f: 9.7, l: 3.1, s: 160, por: [['1 kase', 425], ['Yarım kase', 215]], arama: 'antrikot biftek bowl siyah pirinc avokado tatli patates edamame nohut brokoli zerdecal' },
 ];
 export const BEKLEYEN = YENI4.filter((b) => b.bekler);
 // ==================== 1206/yemek-menusu son ====================

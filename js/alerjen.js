@@ -50,12 +50,12 @@ const YEMEK = {
   'yesil-mercimek-yemegi': 'gluten', barbunya: '', 'zeytinyagli-taze-fasulye': '', 'zeytinyagli-pirasa': '', 'ispanak-zeytinyagli': '', kisir: 'gluten',
   'coban-salata': '', 'mevsim-salata': '', 'firin-sebze': '', 'izgara-sebze': '', 'tost-kasarli': 'gluten sut', 'gozleme-ispanakli': 'gluten sut',
   'ispanak-pose-yumurta': 'yumurta sut', 'kuskonmazli-levrek': 'balik', 'portakalli-kinoa': '', 'begendili-incik': 'et gluten sut', 'mor-lahana-salatasi': '',
-  'guc-kasesi': 'et susam hardal soya', 'dana-biftek': 'et', edamame: 'soya', 'cipura-izgara': 'balik', 'zeytinyagli-enginar': 'gluten', 'roka-salatasi': 'sut kuruyemis', 'yulafli-kahvalti-kasesi': 'gluten sut',
+  'guc-kasesi': 'et susam soya kuruyemis', 'dana-biftek': 'et', 'kuzu-pirzola': 'et', edamame: 'soya', 'cipura-izgara': 'balik', 'zeytinyagli-enginar': 'gluten', 'roka-salatasi': 'sut kuruyemis', 'yulafli-kahvalti-kasesi': 'gluten sut',
   baklava: 'gluten sut kuruyemis', sutlac: 'sut', 'waldorf-salata': 'kereviz kuruyemis yumurta hardal', 'zeytinyagli-kereviz': 'kereviz',
 };
 // Tarifte başka malzemenin değeriyle hesaplanan kalemler (yemekTarifleri.js "ad" alanı): içerik gerçek malzemeye göre
 const AD_ILE = {
-  'Mısır unu': '', 'Kuru erişte': 'gluten yumurta', 'Güllaç yaprağı': 'gluten', 'Kuyruk yağı ya da tereyağı': 'et sut',
+  'Dana antrikot': 'et', 'Mısır unu': '', 'Kuru erişte': 'gluten yumurta', 'Güllaç yaprağı': 'gluten', 'Kuyruk yağı ya da tereyağı': 'et sut',
 };
 
 const bol = (s) => s.split(/\s+/).filter(Boolean);

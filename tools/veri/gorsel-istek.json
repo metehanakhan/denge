@@ -1,12 +1,12 @@
 {
  "aciklama": "Gemini'de kare kare üretilen yemek resimleri. yemekler: kayıt → [alt metin, görünüş tarifi, aynı resmi kullanacak öteki kayıtlar]. turlar: menüdeki eski resimlerin yeni takıma geçiş sırası. Metin: node tools/gorsel-istek.mjs",
  "yemekler": {
-    "guc-kasesi": ["Kâsede biftekli avokado kasesi","Biftekli avokado kasesi"],
+    "guc-kasesi": ["Kâsede tahin soslu antrikot kasesi","Tahin soslu antrikot kasesi"],
     "mor-lahana-salatasi": ["Kâsede mor lahana salatası","Mor lahana salatası"],
-    "portakalli-kinoa": ["Kâsede portakallı kinoa salatası","Portakallı kinoa salatası"],
-    "begendili-incik": ["Tabakta beğendili kuzu incik","Beğendili kuzu incik"],
-    "kuskonmazli-levrek": ["Tabakta kuşkonmazlı levrek","Kuşkonmazlı levrek"],
-    "ispanak-pose-yumurta": ["Tabakta ıspanaklı poşe yumurta","Ispanaklı poşe yumurta"],
+    "portakalli-kinoa": ["Kâsede narenciyeli kinoa salatası","Narenciyeli kinoa salatası"],
+    "begendili-incik": ["Tabakta beğendili dana incik","Beğendili dana incik"],
+    "kuskonmazli-levrek": ["Tabakta kaparili çıtır levrek","Kaparili çıtır levrek"],
+    "ispanak-pose-yumurta": ["Tabakta Ege usulü otlu çılbır","Ege usulü otlu çılbır"],
     "labne": ["Kâsede labne","Labne"],
     "kuru-cacik": ["Yeşil tabakta kuru cacık","Kuru cacık"],
     "visneli-sarma": ["Yeşil tabakta vişneli yaprak sarma","Vişneli yaprak sarma"],

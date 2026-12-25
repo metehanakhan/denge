@@ -167,16 +167,16 @@ export const MENULER = [
   },
   // 1206: Şefin menüleri; afişteki öğün (js/menuAfis.js) kendi yemek kayıtlarıyla, günün ötekileri uygulamadaki yemeklerle
   {
-    id: 'ege-sabahi', tur: 'sef', ad: 'Ege sabahı', aciklama: 'Ispanaklı poşe yumurtayla kahvaltı, öğlen enginar ve tavuk, akşam ızgara çipura.',
+    id: 'ege-sabahi', tur: 'sef', ad: 'Ege sabahı', aciklama: 'Otlu çılbırla kahvaltı, öğlen enginar ve tavuk, akşam çipura. Yüksek proteinli.',
     ogunler: {
-      kahvalti: [['ispanak-pose-yumurta', 0, 1], ['domates', 0, 1, S], ['ceviz', 0, 2], ['siyah-zeytin', 0, 0.5, S], ['avokado', 0, 0.5], ['tam-bugday-ekmek', 0, 1]],
+      kahvalti: [['ispanak-pose-yumurta', 0, 1], ['domates', 0, 1, S], ['ceviz', 0, 1], ['findik', 0, 0.5], ['siyah-zeytin', 0, 0.5, S], ['avokado', 0, 0.5], ['tam-bugday-ekmek', 0, 1]],
       ogle: [['tavuk-gogsu-izgara', 0, 0.75], ['zeytinyagli-enginar', 0, 1], ['bulgur-pilavi', 0, 1], ['cacik', 1, 1, S]],
       aksam: [['cipura-izgara', 0, 1], ['patates-haslanmis', 0, 1], ['roka-salatasi', 0, 1, S]],
       ara: [['kefir', 0, 1], ['portakal', 0, 1, S], ['badem', 0, 1]],
     },
   },
   {
-    id: 'deniz-esintisi', tur: 'sef', ad: 'Deniz esintisi', aciklama: 'Yumurtalı kahvaltı, öğlen etli nohut, akşam kuşkonmazlı levrek ve portakallı kinoa.',
+    id: 'deniz-esintisi', tur: 'sef', ad: 'Deniz esintisi', aciklama: 'Öğlen etli nohut, akşam kaparili levrek ve narenciyeli kinoa. Yüksek proteinli.',
     ogunler: {
       kahvalti: [['haslanmis-yumurta', 0, 2, S], ['beyaz-peynir-light', 0, 1], ['salatalik', 0, 1, S], ['tam-bugday-ekmek', 0, 2], ['cay-sekersiz', 0, 2, S]],
       ogle: [['etli-nohut', 0, 1], ['pirinc-pilavi', 0, 0.75], ['yogurt-light', 0, 1, S]],
@@ -185,16 +185,16 @@ export const MENULER = [
     },
   },
   {
-    id: 'ocak-basi', tur: 'sef', ad: 'Ocak başı', aciklama: 'Omletli kahvaltı, öğlen mercimek ve tavuk şiş, akşam beğendili kuzu incik.',
+    id: 'ocak-basi', tur: 'sef', ad: 'Ocak başı', aciklama: 'Öğlen mercimek ve tavuk şiş, akşam beğendili dana incik. Yüksek proteinli.',
     ogunler: {
       kahvalti: [['omlet-peynirli', 0, 1], ['domates', 0, 1, S], ['tam-bugday-ekmek', 0, 2], ['cay-sekersiz', 0, 2, S]],
       ogle: [['mercimek-corbasi', 0, 1], ['tavuk-sis', 1, 1], ['bulgur-pilavi', 0, 0.75], ['mevsim-salata', 0, 1, S]],
-      aksam: [['begendili-incik', 0, 1], ['mor-lahana-salatasi', 0, 1], ['yogurt-light', 0, 0.5]],
+      aksam: [['begendili-incik', 0, 1], ['mor-lahana-salatasi', 0, 1], ['yogurt-tam-yagli', 0, 0.5]],
       ara: [['suzme-yogurt-yagsiz', 0, 1], ['mandalina', 0, 2, S], ['badem', 0, 1]],
     },
   },
   {
-    id: 'guc-kasesi-gunu', tur: 'sef', ad: 'Biftekli kase günü', aciklama: 'Yulaflı kahvaltı, öğlen biftekli avokado kasesi, akşam somon ve sebze.',
+    id: 'guc-kasesi-gunu', tur: 'sef', ad: 'Antrikot kasesi günü', aciklama: 'Öğlen antrikot kasesi: protein ve lif kaynağı. Akşam somon ve fırın sebze.',
     ogunler: {
       kahvalti: [['yulafli-kahvalti-kasesi', 0, 1], ['haslanmis-yumurta', 0, 1, S], ['badem', 0, 1]],
       ogle: [['guc-kasesi', 0, 1], ['ayran', 0, 1]],
