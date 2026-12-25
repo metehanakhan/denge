@@ -27,7 +27,7 @@ const EK = [
   ['bir tutam tuz', [['tuz', 1]]],
   ['2 top dondurma', [['dondurma', 100]]],
   ['ikindide çay simit', [['cay-sekersiz', 100], ['simit', 110]], 'ara'],
-  ['1 tas kebabı', [['tas-kebabi', 250]]],
+  ['1 tas kebabı', [['tas-kebabi', 430]]],
   ['tavuk dürüm, ayran', [['durum-doner-tavuk', 280], ['ayran', 200]]],
   ['bir parça baklava', [['baklava', 35]]],
   ['iki yaprak sarma', [['zeytinyagli-sarma', 40]]],

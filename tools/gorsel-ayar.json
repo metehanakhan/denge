@@ -2,54 +2,6 @@
   "_aciklama": "Yemek fotoğrafı tek tip set ayarları (KOC_PAKETI §5.2). daire: tabağın merkezi ve yarıçapı, kaynak genişliğine oranla [cx, cy, r]. ek: rembg'nin tabağa değen eşlikçilerini (limon gibi) de tut. Kaynak ve lisans: docs/gorsel/KAYNAKLAR.md.",
   "yemekler": [
     {
-      "id": "kisir",
-      "kaynak": "pexels-37146143",
-      "url": "https://images.pexels.com/photos/37146143/pexels-photo-37146143.jpeg",
-      "daire": [
-        0.452,
-        0.29,
-        0.255
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta kısır, tam üstten"
-    },
-    {
-      "id": "mucver",
-      "kaynak": "pexels-38163967",
-      "url": "https://images.pexels.com/photos/38163967/pexels-photo-38163967.jpeg",
-      "daire": [
-        0.507,
-        0.7055,
-        0.525
-      ],
-      "ek": false,
-      "alt": "Tabakta halka hâlinde mücver, ortada yoğurt kâsesi, tam üstten"
-    },
-    {
-      "id": "zeytinyagli-sarma",
-      "kaynak": "pexels-31928139",
-      "url": "https://images.pexels.com/photos/31928139/pexels-photo-31928139.jpeg",
-      "daire": [
-        0.5572,
-        0.7689,
-        0.44
-      ],
-      "ek": false,
-      "alt": "Desenli tabakta limonlu zeytinyağlı yaprak sarma, tam üstten"
-    },
-    {
-      "id": "tavuk-sote",
-      "kaynak": "pexels-27588097",
-      "url": "https://images.pexels.com/photos/27588097/pexels-photo-27588097.jpeg",
-      "daire": [
-        0.5093,
-        0.3198,
-        0.25
-      ],
-      "ek": false,
-      "alt": "Desenli tabakta biberli tavuk sote, tam üstten"
-    },
-    {
       "id": "sutlac",
       "kaynak": "pexels-39806860",
       "url": "https://images.pexels.com/photos/39806860/pexels-photo-39806860.jpeg",
@@ -84,30 +36,6 @@
       ],
       "ek": false,
       "alt": "Yeşil tabakta dört dilim fıstıklı havuç dilimi baklava, tam üstten"
-    },
-    {
-      "id": "manti",
-      "kaynak": "pexels-8415382",
-      "url": "https://images.pexels.com/photos/8415382/pexels-photo-8415382.jpeg",
-      "daire": [
-        0.5482,
-        0.8994,
-        0.3484
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta yoğurtlu ve soslu mantı, tam üstten"
-    },
-    {
-      "id": "cig-kofte",
-      "kaynak": "pexels-38163965",
-      "url": "https://images.pexels.com/photos/38163965/pexels-photo-38163965.jpeg",
-      "daire": [
-        0.5142,
-        0.5023,
-        0.489
-      ],
-      "ek": false,
-      "alt": "Tabakta çiğ köfte, ortada limon ve nane, tam üstten"
     },
     {
       "id": "menemen",
@@ -146,18 +74,6 @@
       "alt": "Tabakta karışık pizza, tam üstten"
     },
     {
-      "id": "patates-kizartmasi",
-      "kaynak": "pexels-32986485",
-      "url": "https://images.pexels.com/photos/32986485/pexels-photo-32986485.jpeg",
-      "daire": [
-        0.5168,
-        0.4943,
-        0.2393
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta patates kızartması, tam üstten"
-    },
-    {
       "id": "pizza-margarita",
       "kaynak": "pexels-24786266",
       "url": "https://images.pexels.com/photos/24786266/pexels-photo-24786266.jpeg",
@@ -180,18 +96,6 @@
       ],
       "ek": false,
       "alt": "Beyaz tabakta hamburger, tam üstten"
-    },
-    {
-      "id": "makarna-salcali",
-      "kaynak": "pexels-5419339",
-      "url": "https://images.pexels.com/photos/5419339/pexels-photo-5419339.jpeg",
-      "daire": [
-        0.4208,
-        0.3098,
-        0.2678
-      ],
-      "ek": false,
-      "alt": "Kâsede domates soslu penne makarna, tam üstten"
     },
     {
       "id": "yulaf-lapasi",
@@ -256,18 +160,6 @@
       "alt": "Siyah tavada iki sahanda yumurta, tam üstten"
     },
     {
-      "id": "krep",
-      "kaynak": "pexels-6758325",
-      "url": "https://images.pexels.com/photos/6758325/pexels-photo-6758325.jpeg",
-      "daire": [
-        0.3353,
-        0.4058,
-        0.2107
-      ],
-      "ek": false,
-      "alt": "Tabakta katlanmış krepler, tam üstten"
-    },
-    {
       "id": "tavuk-nugget",
       "kaynak": "pexels-20535805",
       "url": "https://images.pexels.com/photos/20535805/pexels-photo-20535805.jpeg",
@@ -291,30 +183,6 @@
       "ek": false,
       "alt": "Peynirli ve jambonlu karışık tost, tam üstten",
       "doldur": true
-    },
-    {
-      "id": "mevsim-salata",
-      "kaynak": "pexels-11485200",
-      "url": "https://images.pexels.com/photos/11485200/pexels-photo-11485200.jpeg",
-      "daire": [
-        0.5168,
-        0.3203,
-        0.2846
-      ],
-      "ek": false,
-      "alt": "Siyah tabakta yeşil mevsim salata, tam üstten"
-    },
-    {
-      "id": "firin-patates",
-      "kaynak": "pexels-9862291",
-      "url": "https://images.pexels.com/photos/9862291/pexels-photo-9862291.jpeg",
-      "daire": [
-        0.4973,
-        0.3758,
-        0.3524
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta fırın patates, tam üstten"
     },
     {
       "id": "kurabiye",
@@ -351,18 +219,6 @@
       ],
       "ek": false,
       "alt": "Kâsede fıstıklı muhallebi, tam üstten"
-    },
-    {
-      "id": "pirinc-pilavi",
-      "kaynak": "pexels-30635681",
-      "url": "https://images.pexels.com/photos/30635681/pexels-photo-30635681.jpeg",
-      "daire": [
-        0.4913,
-        0.3308,
-        0.306
-      ],
-      "ek": false,
-      "alt": "Beyaz kâsede pirinç pilavı, yeşil soğanla, tam üstten"
     },
     {
       "id": "firin-tavuk-sebzeli",
@@ -414,18 +270,6 @@
       "doldur": true
     },
     {
-      "id": "coban-salata",
-      "kaynak": "pexels-37206681",
-      "url": "https://images.pexels.com/photos/37206681/pexels-photo-37206681.jpeg",
-      "daire": [
-        0.496,
-        0.34,
-        0.229
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta çoban salata, tam üstten"
-    },
-    {
       "id": "sucuklu-yumurta",
       "kaynak": "commons-sucuk-with-eggs-jpg",
       "url": "https://commons.wikimedia.org/wiki/File:Sucuk_with_eggs.jpg",
@@ -436,44 +280,6 @@
       ],
       "ek": false,
       "alt": "Sahanda sucuklu yumurta, tam üstten"
-    },
-    {
-      "id": "etli-sarma",
-      "kaynak": "commons-etli-yaprak-sarma-and-yogurt-jpg-duz",
-      "url": "https://commons.wikimedia.org/wiki/File:Etli_yaprak_sarma_and_yogurt.jpg",
-      "daire": [
-        0.5,
-        0.5,
-        0.4607
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta etli yaprak sarma, yoğurtla, tam üstten",
-      "duzeltme": 0.837
-    },
-    {
-      "id": "biber-dolma",
-      "kaynak": "commons-etli-biber-dolmas-in-ankara-jpg-duz",
-      "url": "https://commons.wikimedia.org/wiki/File:Etli_biber_dolmas%C4%B1_in_Ankara.jpg",
-      "daire": [
-        0.5,
-        0.5,
-        0.4608
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta etli biber dolması, tam üstten",
-      "duzeltme": 0.734
-    },
-    {
-      "id": "mercimek-koftesi",
-      "kaynak": "commons-mercimekkoftesi-jpg",
-      "url": "https://commons.wikimedia.org/wiki/File:Mercimekkoftesi.jpg",
-      "daire": [
-        0.5272,
-        0.3873,
-        0.3809
-      ],
-      "ek": false,
-      "alt": "Yuvarlak tabakta mercimek köftesi, tam üstten"
     },
     {
       "id": "sekerpare",
@@ -501,68 +307,6 @@
       "alt": "Beyaz tabakta hindistancevizli revani, tam üstten"
     },
     {
-      "id": "sezar-salata",
-      "kaynak": "pexels-12557610-duz",
-      "url": "https://images.pexels.com/photos/12557610/pexels-photo-12557610.jpeg",
-      "daire": [
-        0.5,
-        0.5,
-        0.4608
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta tavuklu Sezar salata, krutonlu, tam üstten",
-      "duzeltme": 0.957
-    },
-    {
-      "id": "ton-balikli-salata",
-      "kaynak": "pexels-20272474",
-      "url": "https://images.pexels.com/photos/20272474/pexels-photo-20272474.jpeg",
-      "daire": [
-        0.5485,
-        0.3338,
-        0.2305
-      ],
-      "ek": false,
-      "alt": "Tabakta mısırlı ton balıklı salata, tam üstten"
-    },
-    {
-      "id": "tavuklu-salata",
-      "kaynak": "pexels-31245925",
-      "url": "https://images.pexels.com/photos/31245925/pexels-photo-31245925.jpeg",
-      "daire": [
-        0.4956,
-        0.7314,
-        0.4757
-      ],
-      "ek": false,
-      "alt": "Kâsede ızgara tavuklu salata, tam üstten"
-    },
-    {
-      "id": "akdeniz-salatasi",
-      "kaynak": "pexels-14016727-duz",
-      "url": "https://images.pexels.com/photos/14016727/pexels-photo-14016727.jpeg",
-      "daire": [
-        0.5,
-        0.5,
-        0.4607
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta beyaz peynirli Akdeniz salatası, tam üstten",
-      "duzeltme": 0.991
-    },
-    {
-      "id": "roka-salatasi",
-      "kaynak": "pexels-2750558",
-      "url": "https://images.pexels.com/photos/2750558/pexels-photo-2750558.jpeg",
-      "daire": [
-        0.5405,
-        0.6075,
-        0.341
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta roka salatası, tam üstten"
-    },
-    {
       "id": "kinoa-salatasi",
       "kaynak": "pexels-38499046-duz",
       "url": "https://images.pexels.com/photos/38499046/pexels-photo-38499046.jpeg",
@@ -574,92 +318,6 @@
       "ek": false,
       "alt": "Beyaz kâsede nohutlu kinoa salatası, tam üstten",
       "duzeltme": 0.93
-    },
-    {
-      "id": "avokadolu-salata",
-      "kaynak": "pexels-5115057",
-      "url": "https://images.pexels.com/photos/5115057/pexels-photo-5115057.jpeg",
-      "daire": [
-        0.5004,
-        0.6924,
-        0.4738
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta avokadolu yeşil salata, tam üstten"
-    },
-    {
-      "id": "gavurdagi-salatasi",
-      "kaynak": "pexels-11638556",
-      "url": "https://images.pexels.com/photos/11638556/pexels-photo-11638556.jpeg",
-      "daire": [
-        0.4993,
-        0.346,
-        0.2854
-      ],
-      "ek": false,
-      "alt": "Cam kâsede cevizli, domatesli salata, tam üstten"
-    },
-    {
-      "id": "piyaz",
-      "kaynak": "commons-piyaz-01-jpg-duz",
-      "url": "https://commons.wikimedia.org/wiki/File:Piyaz_01.jpg",
-      "daire": [
-        0.5,
-        0.5,
-        0.4609
-      ],
-      "ek": false,
-      "alt": "Tabakta piyaz, tam üstten",
-      "duzeltme": 0.701
-    },
-    {
-      "id": "firin-tavuk-patates",
-      "kaynak": "commons-liat-portal-for-foodie-disorder-homemade-roasted-chicken-wit",
-      "url": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Homemade_Roasted_Chicken_with_Vegetables.jpg",
-      "daire": [
-        0.523,
-        0.6345,
-        0.5035
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta fırında tavuk ve patates, tam üstten"
-    },
-    {
-      "id": "zeytinyagli-pirasa",
-      "kaynak": "commons-pirasa-jpg",
-      "url": "https://commons.wikimedia.org/wiki/File:PIRASA.jpg",
-      "daire": [
-        0.4085,
-        0.2825,
-        0.2725
-      ],
-      "ek": false,
-      "alt": "Kâsede zeytinyağlı pırasa, tam üstten"
-    },
-    {
-      "id": "zeytinyagli-enginar",
-      "kaynak": "commons-enginar-jpg-duz",
-      "url": "https://commons.wikimedia.org/wiki/File:Enginar.jpg",
-      "daire": [
-        0.5,
-        0.5,
-        0.4609
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta zeytinyağlı enginar, tam üstten",
-      "duzeltme": 0.777
-    },
-    {
-      "id": "lahana-sarmasi",
-      "kaynak": "commons-liat-portal-for-foodie-disorder-stuffed-cabbage-homemade-jpg",
-      "url": "https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Stuffed_cabbage_(homemade).jpg",
-      "daire": [
-        0.5,
-        0.546,
-        0.49
-      ],
-      "ek": false,
-      "alt": "Beyaz kâsede lahana sarması, tam üstten"
     },
     {
       "id": "kadayif",
@@ -676,19 +334,6 @@
       "doldur": true
     },
     {
-      "id": "musakka",
-      "kaynak": "commons-patatesli-patl-can-oturtma-jpg-duz",
-      "url": "https://commons.wikimedia.org/wiki/File:Patatesli_patl%C4%B1can_oturtma.jpg",
-      "daire": [
-        0.5,
-        0.5,
-        0.4612
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta musakka, tam üstten",
-      "duzeltme": 0.948
-    },
-    {
       "id": "nohut-salatasi",
       "kaynak": "commons-chickpea-chop-salad-9484308160-jpg-duz",
       "url": "https://commons.wikimedia.org/wiki/File:Chickpea_Chop_Salad_(9484308160).jpg",
@@ -702,57 +347,6 @@
       "duzeltme": 0.96
     },
     {
-      "id": "yesil-mercimek-salatasi",
-      "kaynak": "commons-mediterranean-lentil-salad-2-28981797105-jpg",
-      "url": "https://commons.wikimedia.org/wiki/File:Mediterranean_Lentil_Salad_2_(28981797105).jpg",
-      "daire": [
-        0.5,
-        0.243,
-        0.233
-      ],
-      "ek": false,
-      "alt": "Mavi kâsede yeşil mercimek salatası, tam üstten"
-    },
-    {
-      "id": "dana-biftek",
-      "kaynak": "pexels-9659596-duz",
-      "url": "https://images.pexels.com/photos/9659596/pexels-photo-9659596.jpeg",
-      "daire": [
-        0.5,
-        0.5,
-        0.4607
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta biftek ve sebze, tam üstten",
-      "duzeltme": 0.799
-    },
-    {
-      "id": "somon-izgara",
-      "kaynak": "pexels-16064365-duz",
-      "url": "https://images.pexels.com/photos/16064365/pexels-photo-16064365.jpeg",
-      "daire": [
-        0.5,
-        0.5,
-        0.4607
-      ],
-      "ek": false,
-      "alt": "Izgara somon, limon ve sos, tam üstten",
-      "duzeltme": 0.969,
-      "doldur": true
-    },
-    {
-      "id": "karides",
-      "kaynak": "pexels-19725436",
-      "url": "https://images.pexels.com/photos/19725436/pexels-photo-19725436.jpeg",
-      "daire": [
-        0.51,
-        0.334,
-        0.2268
-      ],
-      "ek": false,
-      "alt": "Tabakta buz üstünde karides, tam üstten"
-    },
-    {
       "id": "salam",
       "kaynak": "pexels-39718934-duz",
       "url": "https://images.pexels.com/photos/39718934/pexels-photo-39718934.jpeg",
@@ -764,18 +358,6 @@
       "ek": false,
       "alt": "Tabakta dilim salam, tam üstten",
       "duzeltme": 0.985
-    },
-    {
-      "id": "omlet-sade",
-      "kaynak": "pexels-11654228",
-      "url": "https://images.pexels.com/photos/11654228/pexels-photo-11654228.jpeg",
-      "daire": [
-        0.486,
-        0.326,
-        0.2786
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta omlet ve yeşillik, tam üstten"
     },
     {
       "id": "trilece",
@@ -804,19 +386,6 @@
       "alt": "Tabakta narlı güllaç, tam üstten"
     },
     {
-      "id": "patlican-kizartmasi",
-      "kaynak": "pexels-5848465",
-      "url": "https://images.pexels.com/photos/5848465/pexels-photo-5848465.jpeg",
-      "daire": [
-        0.526,
-        0.3287,
-        0.2349
-      ],
-      "ek": false,
-      "alt": "Patlıcan kızartması, tam üstten",
-      "doldur": true
-    },
-    {
       "id": "asure",
       "kaynak": "pexels-27349437",
       "url": "https://images.pexels.com/photos/27349437/pexels-photo-27349437.jpeg",
@@ -841,18 +410,6 @@
       ]
     },
     {
-      "id": "gozleme-peynirli",
-      "kaynak": "pexels-9026623",
-      "url": "https://images.pexels.com/photos/9026623/pexels-photo-9026623.jpeg",
-      "ek": false,
-      "alt": "Beyaz tabakta peynirli gözleme ve yoğurt, tam üstten",
-      "daire": [
-        0.4978,
-        0.4993,
-        0.4897
-      ]
-    },
-    {
       "id": "puding",
       "kaynak": "pexels-4940755",
       "url": "https://images.pexels.com/photos/4940755/pexels-photo-4940755.jpeg",
@@ -863,31 +420,6 @@
         0.304,
         0.165
       ]
-    },
-    {
-      "id": "zeytinyagli-taze-fasulye",
-      "kaynak": "commons-etsiz-taze-fasulye-jpg-duz",
-      "url": "https://commons.wikimedia.org/wiki/File:Etsiz_taze_fasulye.jpg",
-      "daire": [
-        0.51,
-        0.4054,
-        0.33
-      ],
-      "ek": false,
-      "alt": "Tabakta zeytinyağlı taze fasulye, tam üstten",
-      "duzeltme": 0.74
-    },
-    {
-      "id": "patates-salatasi",
-      "kaynak": "commons-german-potato-salad-jpg",
-      "url": "https://commons.wikimedia.org/wiki/File:German_potato_salad.jpg",
-      "daire": [
-        0.45,
-        0.45,
-        0.42
-      ],
-      "ek": false,
-      "alt": "Tabakta patates salatası, tam üstten"
     },
     {
       "id": "kumpir",
@@ -913,18 +445,6 @@
       ],
       "ek": false,
       "alt": "Tabakta kuskus, tam üstten"
-    },
-    {
-      "id": "kuzu-ciger",
-      "kaynak": "commons-ci-ertavaedirne-jpg",
-      "url": "https://commons.wikimedia.org/wiki/File:Ci%C4%9FerTavaEdirne.JPG",
-      "daire": [
-        0.4353,
-        0.3553,
-        0.2548
-      ],
-      "ek": false,
-      "alt": "Tabakta ciğer tava, tam üstten"
     },
     {
       "id": "kuru-uzum",
@@ -1024,6 +544,18 @@
       ],
       "ek": false,
       "alt": "Tavada ıspanak yatağında yumurta, tam üstten"
+    },
+    {
+      "id": "pide-kiymali",
+      "kaynak": "pexels-37067042",
+      "url": "https://images.pexels.com/photos/37067042/pexels-photo-37067042.jpeg",
+      "daire": [
+        0.5,
+        0.723,
+        0.488
+      ],
+      "ek": false,
+      "alt": "Cam tabakta kıymalı pideler, tam üstten"
     }
   ]
 }

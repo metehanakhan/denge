@@ -29,7 +29,7 @@ const GRUP = {
   soya: 'soya-sosu biskuvi cikolata-sutlu cikolata-bitter findik-kremasi protein-bar',
   hardal: 'hardal mayonez',
   sulfit: 'kuru-kayisi',
-  et: `dana-kiyma-cig dana-kusbasi-cig tavuk-gogsu-cig tavuk-but-cig tavuk-gogsu-izgara tavuk-gogsu-haslama tavuk-but-izgara hindi-gogsu-cig doner-et doner-tavuk
+  et: `dana-kiyma-cig dana-kusbasi-cig tavuk-gogsu-cig tavuk-but-cig tavuk-gogsu-izgara tavuk-gogsu-haslama tavuk-gogsu-firin tavuk-but-izgara hindi-gogsu-cig doner-et doner-tavuk
     sucuk sosis`,
   bal: 'bal',
 };
@@ -50,7 +50,7 @@ const YEMEK = {
   'yesil-mercimek-yemegi': 'gluten', barbunya: '', 'zeytinyagli-taze-fasulye': '', 'zeytinyagli-pirasa': '', 'ispanak-zeytinyagli': '', kisir: 'gluten',
   'coban-salata': '', 'mevsim-salata': '', 'firin-sebze': '', 'izgara-sebze': '', 'tost-kasarli': 'gluten sut', 'gozleme-ispanakli': 'gluten sut',
   'ispanak-pose-yumurta': 'yumurta sut', 'kuskonmazli-levrek': 'balik', 'portakalli-kinoa': '', 'begendili-incik': 'et gluten sut', 'mor-lahana-salatasi': '',
-  'guc-kasesi': 'et susam soya kuruyemis', 'dana-biftek': 'et', 'kuzu-pirzola': 'et', edamame: 'soya', 'cipura-izgara': 'balik', 'zeytinyagli-enginar': 'gluten', 'roka-salatasi': 'sut kuruyemis', 'yulafli-kahvalti-kasesi': 'gluten sut',
+  'guc-kasesi': 'et susam soya kuruyemis', 'dana-biftek': 'et', 'kuzu-pirzola': 'et', edamame: 'soya', 'cipura-izgara': 'balik', 'zeytinyagli-enginar': 'gluten', 'roka-salatasi': 'sut', 'yulafli-kahvalti-kasesi': 'gluten sut',
   baklava: 'gluten sut kuruyemis', sutlac: 'sut', 'firin-sutlac': 'sut', 'coban-salata-sossuz': '', 'tavuk-pirzola': 'et', 'waldorf-salata': 'kereviz kuruyemis yumurta hardal', 'zeytinyagli-kereviz': 'kereviz',
 };
 // Tarifte başka malzemenin değeriyle hesaplanan kalemler (yemekTarifleri.js "ad" alanı): içerik gerçek malzemeye göre

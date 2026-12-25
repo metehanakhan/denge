@@ -208,11 +208,11 @@ export const EK_MENULER = [
       aksam: [t('karides-guvec-hafif'), t('pirinc-pilavi-hafif', 0.75), t('yesil-salata', 1, S)],
       ara: [t('cevizli-hurma', 0.5), t('yan-suzme')],
     } },
-  { id: 'dunya-mutfagi', tur: 'mutfak', ad: 'Dünya mutfağından', aciklama: 'Baharatlı tavuk, karnabahar, pilav ve yoğurtlu havuç. Öğlen tavada yumurtalı pilav.',
+  { id: 'dunya-mutfagi', tur: 'mutfak', ad: 'Dünya mutfağından', aciklama: 'Baharatlı tavuk, karnabahar, şehriyeli pilav, yoğurtlu havuç. Öğlen tavada yumurtalı pilav.',
     ogunler: {
       kahvalti: [t('avokadolu-yumurta'), t('yan-elma', 0.5, S)],
       ogle: [t('yumurtali-sebzeli-pilav'), t('lahana-salatasi-limonlu')],
-      aksam: [t('yogurtlu-baharatli-tavuk'), t('pirinc-pilavi-hafif', 0.75), t('yogurtlu-havuc', 0.5)],
+      aksam: [t('yogurtlu-baharatli-tavuk'), t('sehriyeli-pilav-hafif', 0.75), t('yogurtlu-havuc', 0.5)],
       ara: [t('cilekli-chia'), t('yan-portakal', 0.5, S)],
     } },
   // ---------- Ramazan ----------

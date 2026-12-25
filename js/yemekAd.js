@@ -265,7 +265,8 @@ export const ESKI_AD = {
 };
 export const AD_NOT = {
   // Resimde yanında duran ama değere girmeyen eşlikçi açıkça yazılır
-  pankek: 'Tereyağı ve şurup hariç', 'tas-kebabi': 'Pilav hariç', 'cag-kebabi': 'Lavaş hariç',
+  pankek: 'Tereyağı ve şurup hariç', 'tas-kebabi': 'Pilavlı', 'cag-kebabi': 'Lavaş hariç', 'patlican-kizartmasi': 'Domates soslu', 'kalamar-tava': 'Tartar sos hariç', 'midye-tava': 'Tarator hariç',
+  'ic-pilav': 'Ciğerli', karbonara: 'Dana fümeli', 'patlican-kozlenmis': 'Yağsız',
   'begendili-incik': 'Nohutlu firik pilavıyla', 'kuskonmazli-levrek': 'Kuşkonmaz, rezene ve mor karnabaharla', 'ispanak-pose-yumurta': 'Sarımsaklı yoğurt, pazı, ıspanak, hindiba, 2 poşe yumurta', 'guc-kasesi': 'Siyah pirinç, tatlı patates, avokado, brokoli, edamame, nohut',
   'firin-tavuk-baget': 'Barbekü soslu',
   'sezar-salata': 'Tavuklu, soslu',   'sigara-boregi': 'Peynirli, kızartma', 'yulafli-kahvalti-kasesi': 'Sütlü, meyveli', 'pirinc-haslanmis': 'Yağsız', 'makarna-sade': 'Yağsız, sossuz',
@@ -273,7 +274,7 @@ export const AD_NOT = {
   'dana-kiyma': 'Orta yağlı', 'doner-et': 'Yalnız et', 'doner-tavuk': 'Yalnız et', 'kuzu-ciger': 'Izgara ya da tava', 'ciger-sis': 'Kuyruk yağlı',
   'ton-baligi-zeytinyagli': 'Yağı süzülmüş', 'ton-baligi-suda': 'Suda, süzülmüş', 'firin-tavuk-sebzeli': 'Az yağlı',
   'ispanak-zeytinyagli': 'Pirinçli', mucver: 'Kızartma', 'icli-kofte': 'Kızartma', 'firin-sebze': 'Zeytinyağlı', 'coban-salata': 'Zeytinyağlı',
-  'mevsim-salata': 'Zeytinyağlı', 'akdeniz-salatasi': 'Beyaz peynirli', 'roka-salatasi': 'Peynirli', 'patates-salatasi': 'Zeytinyağlı',
+  'mevsim-salata': 'Zeytinyağlı', 'akdeniz-salatasi': 'Beyaz peynirli', 'roka-salatasi': 'Parmesanlı', 'patates-salatasi': 'Zeytinyağlı',
   'patlican-salatasi': 'Zeytinyağlı', 'ispanak-cig': 'Çiğ', 'firin-patates': 'Az yağlı', 'izgara-sebze': 'Zeytinyağlı', 'suzme-yogurt': 'Tam yağlı',
   krema: '%35 yağlı', 'cay-sekerli': '1 küp şeker', latte: 'Tam yağlı sütle', limonata: 'Şekerli', 'buzlu-cay': 'Hazır, şekerli',
   salep: 'Sütlü, şekerli', 'adana-porsiyon': 'Lavaşlı', 'urfa-porsiyon': 'Lavaşlı', 'tavuk-sis-porsiyon': 'Lavaşlı', 'kuzu-sis-porsiyon': 'Lavaşlı',

@@ -139,11 +139,11 @@ export const MENULER = [
     },
   },
   {
-    id: 'dugun', tur: 'misafir', disari: ['aksam'], ad: 'Davet / düğün günü', aciklama: 'Et haşlama, düğün çorbası, cacık ve fırın sütlaç. Gündüz hafif: yumurta ve haşlanmış tavuk.',
+    id: 'dugun', tur: 'misafir', disari: ['aksam'], ad: 'Davet / düğün günü', aciklama: 'Sebzeli et haşlama, düğün çorbası, şehriyeli pilav ve cacık. Öğlen haşlanmış tavuk.',
     ogunler: {
       kahvalti: [['haslanmis-yumurta', 0, 2, S], ['lor-yagsiz', 1, 0.5], ['domates', 0, 1, S], ['tam-bugday-ekmek', 0, 2]],
       ogle: [['tavuk-gogsu-haslama', 0, 1], ['bulgur-pilavi', 0, 0.75], ['mevsim-salata-sossuz', 0, 1, S], ['yogurt-light', 0, 1, S]],
-      aksam: [['dugun-corbasi', 0, 0.5], ['haslama-et', 0, 1], ['cacik', 1, 1, S], ['firin-sutlac', 0, 0.5, S]],
+      aksam: [['dugun-corbasi', 0, 0.5], ['haslama-et', 0, 1], ['cacik', 1, 1, S], ['t:sehriyeli-pilav-hafif', 0, 0.5]],
       ara: [['kefir', 0, 1], ['portakal', 0, 1, S]],
     },
   },
