@@ -3,7 +3,7 @@
 // Manken şeritleri (img/manken/*.webp, ~250 KB) önceden indirilmez: yalnızca gereken 2 varyant, ilk görüntülemede
 // aşağıdaki fetch işleyicisiyle önbelleğe girer (çevrimdışıyken de açılır). Yemek fotoğrafları (img/yemek/) da öyle:
 // zeminler önceden, her yemeğin fotoğrafı ilk açılışta. Spor klipleri (medya/hareket/) de öyle: ilk izlemede iner, sonra internetsiz.
-const SURUM = 'denge-v1.20.5';
+const SURUM = 'denge-v1.20.6';
 const DOSYALAR = [
   './',
   './index.html',
@@ -408,6 +408,10 @@ const HAREKET = '?v=2';
 // 1.16.3: yemek fotoğrafları da kalıcı önbellekte (js/yemekOnbellek.js); önce önbellek, arka planda yenilenir (aynı adla
 // değişen fotoğraf bir sonraki açılışta gelir). Sürüm güncellemesinde silinmez.
 const YEMEK = 'kiloa-yemek-1';
+// Yemek resimleri aynı adla yenilenince artar (1.20.6: 144 resim). Bundan önce saklanmış resim eski sayılır: internet varsa
+// yenisi gösterilir ve saklanır, yoksa eldeki kalır. Böylece yeni ad eski resmin yanında görünmez.
+const RESIM_YENI = Date.parse('2026-12-26T00:00:00Z');
+const resimTaze = (r) => Date.parse(r.headers.get('date') || '') >= RESIM_YENI;
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
@@ -432,7 +436,7 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(caches.open(YEMEK).then(async (c) => {
       const v = await c.match(e.request, { ignoreSearch: true });
       const ag = fetch(e.request).then((r) => { if (r.ok) c.put(e.request, r.clone()); return r; }).catch(() => v);
-      if (v) { e.waitUntil(ag.catch(() => {})); return v; }
+      if (v && resimTaze(v)) { e.waitUntil(ag.catch(() => {})); return v; }
       return ag;
     }).catch(() => fetch(e.request)));
     return;

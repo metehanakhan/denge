@@ -31,7 +31,7 @@ const eskiKullanici = (ek = {}) => ({ profil: { kurulum: true }, tur: { ...TUR }
 const DOLU = Object.fromEntries(Object.entries(N.SURUM_NOTLARI).map(([v, l]) => [v, l.map(({ bekliyor, ...m }) => m)]));
 test('neler yeni: her sürümde 3–5 madde, toplam ≤ 40 kelime (ekran adı dahil), orta nokta ve emoji yok, sayının yanında birim', async () => {
   const { SIMGELER } = await import('../js/simgeler.js');
-  assert.ok(N.SURUM_NOTLARI['1.20.5'], '1.20.5 notu var');
+  assert.ok(N.SURUM_NOTLARI['1.20.6'], '1.20.6 notu var');
   for (const notlar of [N.SURUM_NOTLARI, DOLU]) for (const v of Object.keys(notlar)) {
     assert.match(v, /^\d+\.\d+\.\d+$/);
     const maddeler = N.gorunenMaddeler(notlar[v]);
@@ -52,19 +52,19 @@ test('neler yeni: işi henüz sürümde olmayan madde (bekliyor) ekranda görün
   const notlar = { '2.0.0': [m('var'), m('yok', 'claude/bir-dal')], '2.1.0': [m('yok', 'claude/bir-dal')] };
   assert.deepEqual(N.nelerYeniNotu('1.0.0', '2.0.0', notlar).maddeler.map((x) => x.baslik), ['var']);
   assert.equal(N.nelerYeniNotu('2.0.0', '2.1.0', notlar), null);
-  for (const x of N.nelerYeniNotu(null, '1.20.5').maddeler) assert.ok(!x.bekliyor);
+  for (const x of N.nelerYeniNotu(null, '1.20.6').maddeler) assert.ok(!x.bekliyor);
 });
 
 test('neler yeni: tek ekran, mezura şeridi, adla karşılama, tek düğme; ad kaçışlı', async () => {
   const [{ simgeKutusu }, { kure }, { dalga }, { esc }] = await Promise.all([import('../js/simgeler.js'), import('../js/mebranGiris.js'), import('../js/views/kurulum.js'), import('../js/ui.js')]);
   const ek = { simgeKutusu, kure, dalga, esc };
-  const not = { surum: '1.20.5', maddeler: N.gorunenMaddeler(DOLU['1.20.5']) };
+  const not = { surum: '1.20.6', maddeler: N.gorunenMaddeler(DOLU['1.20.6']) };
   const h = N.nelerYeniHtml(not, { ad: '<b>Deniz', ...ek });
   assert.match(h, /class="k-dalga"/); assert.match(h, /Kiloa yenilendi/); assert.match(h, /Hoş geldin &lt;b&gt;Deniz/);
   assert.equal((h.match(/<li /g) || []).length, not.maddeler.length);
   assert.equal((h.match(/<button/g) || []).length, 1, 'tek düğme');
   assert.match(h, /mbr-kure/, 'asistan maddesi Mebran küresiyle');
-  assert.match(N.nelerYeniHtml(not, ek), /Sürüm 1\.20\.5/, 'ad yoksa sürüm');
+  assert.match(N.nelerYeniHtml(not, ek), /Sürüm 1\.20\.6/, 'ad yoksa sürüm');
   assert.ok(!/undefined|NaN/.test(h));
   // Sonradan yeniden açılır
   assert.match(oku('js/views/daha.js'), /data-neler-yeni[\s\S]*nelerYeniAc\(\)/);
@@ -325,4 +325,22 @@ test('sorun bildir: mailto ≤ 1.800 karakter, en eski kayıtlar düşer, yüzde
   // Az kayıtla hepsi girer
   const kisa = decodeURIComponent(B.sorunAdresi({ ...o, hatalar: hatalar.slice(0, 2).map((h) => ({ ...h, m: 'RangeError: kısa' })) }).split('body=')[1]);
   assert.ok(kisa.includes('Son hatalar (2 kayıt, en yeni üstte):'));
+});
+
+// 1.20.6: aynı adla yenilenen yemek resmi güncelleyen telefonda ilk bakışta da yenisi olmalı; internet yoksa eldeki kalır
+test('yemek resimleri: yayından önce saklanan resim önce ağdan yenilenir, tazesi önbellekten gelir, ağ yoksa eski gösterilir', async () => {
+  const { default: vm } = await import('node:vm');
+  const kayit = new Map(), dinle = {}, YENI = 'Mon, 28 Dec 2026 10:00:00 GMT', ESKI = 'Fri, 25 Dec 2026 08:00:00 GMT';
+  const yanit = (govde, date) => new Response(govde, { headers: date ? { date } : {} });
+  const c = { match: async (r) => kayit.get(new URL(r.url ?? r).pathname)?.clone(), put: async (r, y) => { kayit.set(new URL(r.url ?? r).pathname, y); }, keys: async () => [], add: async () => {} };
+  let ag = async () => yanit('yeni', YENI);
+  const ctx = { self: { addEventListener: (t, f) => { dinle[t] = f; } }, caches: { open: async () => c }, location: { origin: 'https://o.rnek' }, fetch: (r) => ag(r), URL, Response, Date, Promise, Set, Map, console };
+  vm.runInNewContext(oku('sw.js'), ctx);
+  const iste = async () => { let y; const is = []; dinle.fetch({ request: new Request('https://o.rnek/img/yemek/x.webp'), respondWith: (p) => { y = p; }, waitUntil: (p) => is.push(p) }); const t = await (await y).text(); await Promise.allSettled(is); return t; };
+  kayit.set('/img/yemek/x.webp', yanit('eski', ESKI));
+  assert.equal(await iste(), 'yeni', 'eski resim yerine ağdaki');
+  ag = async () => { throw new Error('ağ yok'); };
+  assert.equal(await iste(), 'yeni', 'taze kayıt internetsiz de gelir');
+  kayit.set('/img/yemek/x.webp', yanit('eski', ESKI));
+  assert.equal(await iste(), 'eski', 'internet yokken eldeki resim');
 });

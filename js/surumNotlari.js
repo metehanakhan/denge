@@ -72,6 +72,12 @@ export const SURUM_NOTLARI = {
     { simge: 'konum', baslik: 'Dağlar ve göller', metin: 'Türkiye haritasında yerli yerinde.' },
     { kure: true, baslik: 'Mebran’la sohbet', metin: 'Günlük konuşmayı da öğrendi.' },
   ],
+  '1.20.6': [
+    { simge: 'ogun', baslik: 'Yemeklerin yeni yüzü', metin: 'Resimler ve adlar yenilendi.' },
+    { simge: 'tencere', baslik: 'Kahvaltılar ve mezeler', metin: 'Menüde artık çok daha fazlası var.' },
+    { simge: 'haftalik', baslik: 'Hazır menüler', metin: 'Şefin menüleriyle günün sofrasını seç.' },
+    { kure: true, baslik: 'Mebran’la uzun sohbet', metin: 'Önceki sorunu hesaba katıyor.' },
+  ],
 };
 // Ekrana çizilecek maddeler: bekleyen iş yazılmaz, ilk NOT_EN_COK
 export const gorunenMaddeler = (maddeler = []) => maddeler.filter((m) => !m.bekliyor).slice(0, NOT_EN_COK);
