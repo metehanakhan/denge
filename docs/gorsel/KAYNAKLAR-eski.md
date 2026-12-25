@@ -1,0 +1,32 @@
+# Yemek kaydından kalkan fotoğraflar
+
+Yerini üretilen resme bıraktı. Hafif tarif tabaklarında (`img/tarif/`) parçaları durduğu için kaynağı ve lisansı burada tutulur.
+
+| Dosya (artık yok) | Yemek | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
+|---|---|---|---|---|---|
+| `img/yemek/mercimek-corbasi.webp` | Mercimek çorbası (`mercimek-corbasi`) | https://www.pexels.com/photo/delicious-red-lentil-soup-with-croutons-and-lemon-40135526/ | mehmetakifarts | Pexels License | 4785×3840 | Kruton kâsesi ve kaşık kadraj dışında kaldı |
+| `img/yemek/tavuk-kofte.webp` | `tavuk-kofte` | https://www.pexels.com/photo/meatballs-and-roasted-vegetables-on-a-plate-5419345/ | Polina Tankilevitch | Pexels License | temsilî: köftenin eti belirtilmemiş, açık renkli yuvarlak köfte |
+| `img/yemek/ispanakli-borek.webp` | `ispanakli-borek` | https://www.pexels.com/photo/freshly-baked-spiral-savory-pie-with-seeds-36070856/ | Nur Tok | Pexels License | Aynı fotoğrafçının ıspanaklı peynirli börek serisi (36070855); tepsi kenarı kadraj dışı, daire börekten |
+| `img/yemek/su-boregi.webp` | `su-boregi` | https://commons.wikimedia.org/wiki/File:SuboregiTR.jpg | E4024 | CC BY-SA 3.0 | Yuvarlak tepside su böreği, tam üstten |
+| `img/yemek/tas-kebabi.webp` | `tas-kebabi` | https://www.pexels.com/photo/stew-dish-with-meat-and-chili-8321980/ | Pexels User | Pexels License | temsilî: fotoğrafta etli yahni |
+| `img/yemek/hamsi-tava.webp` | `hamsi-tava` | https://www.pexels.com/photo/flavorful-fried-anchovies-with-peppers-on-a-plate-39351530/ | Yuen Tou Zan | Pexels License | Beyaz kâsede biberli hamsi tava, tam üstten |
+| `img/yemek/bulgur-pilavi.webp` | `bulgur-pilavi` | https://www.pexels.com/photo/healthy-bulgur-salad-on-white-plate-37146143/ | Melike | Pexels License | temsilî: fotoğrafta bulgur salatası |
+| `img/yemek/haslama-et.webp` | `haslama-et` | https://www.pexels.com/photo/traditional-indonesian-soup-served-in-a-bowl-on-a-wooden-table-12211596/ | Rendy Ramdani | Pexels License | temsilî: fotoğrafta Endonezya usulü etli çorba |
+| `img/yemek/imam-bayildi.webp` | `imam-bayildi` | https://www.pexels.com/photo/gourmet-roasted-eggplant-dish-with-herbs-38431254/ | Anat Landa | Pexels License | temsilî: fotoğrafta domates soslu közlenmiş patlıcan |
+| `img/yemek/turlu.webp` | `turlu` | https://www.pexels.com/photo/a-plate-of-food-with-meat-and-peppers-on-it-27588093/ | Collab Media | Pexels License | temsilî: fotoğrafta etli ve biberli sebze yahnisi |
+| `img/yemek/sigara-boregi.webp` | `sigara-boregi` | https://www.pexels.com/photo/meal-on-plate-with-bowl-in-heart-shape-15648990/ | Thiago Matos | Pexels License | temsilî: fotoğrafta börek ruloları |
+| `img/yemek/dugun-corbasi.webp` | `dugun-corbasi` | https://www.pexels.com/photo/top-view-of-three-bowls-of-egg-drop-soup-39851689/ | Jahra Tasfia Reza | Pexels License | temsilî: fotoğrafta yumurtalı çorba |
+| `img/yemek/haslanmis-yumurta.webp` | `haslanmis-yumurta` | https://www.pexels.com/photo/eggs-over-white-surface-7333136/ | Evgeniy Alekseyev | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/yemek/beyaz-peynir.webp` | `beyaz-peynir` | https://www.pexels.com/photo/dairy-food-cubes-on-plate-19460144/ | Patrick | Pexels License | Beyaz peynir (tam yağlı), tek ürün |
+| `img/yemek/sucuk.webp` | `sucuk` | https://www.pexels.com/photo/cooked-food-on-round-ceramic-plate-7276769/ | Ahmed Bhutta | Pexels License | temsilî: fotoğrafta ızgara ince sucuk/sosis |
+| `img/yemek/levrek-bugulama.webp` | `levrek-bugulama` | https://commons.wikimedia.org/wiki/File:Levrek_bugulama.jpg | E4024 | CC BY-SA 4.0 | 1.20.1 ad ve görsel uyumu; Kaynak 1920 px (Commons küçük boy; asıl 2560). Tabak hafif açılı ve üst kenarı kadraja değiyor; daire tabağın iç kısmını (yemek + kenar) çerçeveler, kadraj dışına taşmaz. |
+| `img/yemek/cilbir.webp` | `cilbir` | https://commons.wikimedia.org/wiki/File:%D0%A7%D0%B8%D0%BB%D0%B1%D0%B8%D1%80_%D1%98%D0%B0%D1%98%D1%86%D0%B0.jpg | Deodora333 | CC BY-SA 4.0 | 1.20.1 ad ve görsel uyumu; Tabak köşeleri yuvarlatılmış kare; dairenin dışında solda üstte başka bir kâse var |
+| `img/yemek/pogaca-sade.webp` | `pogaca-sade` | https://commons.wikimedia.org/wiki/File:Three_po%C4%9Fa%C3%A7as.jpg | E4024 | CC BY-SA 4.0 | Beyaz tabakta poğaçalar, tam üstten |
+| `img/yemek/pisi.webp` | `pisi` | https://commons.wikimedia.org/wiki/File:%C4%B0krama_haz%C4%B1r_pi%C5%9Fi.jpg | Honacan at Turkish Wikipedia | CC BY-SA 3.0 | Beyaz tabakta pişiler, tam üstten |
+| `img/yemek/tavuklu-pilav-ev.webp` | `tavuklu-pilav-ev` | https://commons.wikimedia.org/wiki/File:Arroz-con-Pollo.jpg | Kobako | CC BY-SA 2.5 | Beyaz tabakta tavuklu pilav, tam üstten |
+| `img/yemek/simit.webp` | `simit` | https://commons.wikimedia.org/wiki/File:Simit_(rectangular).jpg | E4024 | CC BY-SA 4.0 | Beyaz tabakta simit, tam üstten |
+| `img/yemek/nohutlu-tavuklu-pilav.webp` | `nohutlu-tavuklu-pilav` | https://commons.wikimedia.org/wiki/File:Muhallebici.jpg | E4024 | CC BY-SA 4.0 | temsilî: nohut görünmüyor |
+| `img/yemek/mihlama.webp` | `mihlama` | https://commons.wikimedia.org/wiki/File:Kuymak_in_a_sahan.jpg | E4024 | CC BY-SA 4.0 | Sahanda mıhlama, tam üstten |
+| `img/yemek/acma.webp` | `acma` | https://commons.wikimedia.org/wiki/File:A%C3%A7ma_from_Turkey.jpg | E4024 | CC BY-SA 4.0 | Tabakta açma, tam üstten |
+| `img/yemek/iskembe-corbasi.webp` | `iskembe-corbasi` | https://commons.wikimedia.org/wiki/File:Shkembe-chorba.jpg | Kiril Kapustin | CC BY 2.5 | Kâsede işkembe çorbası, tam üstten |
+| `img/yemek/irmik-helvasi.webp` | `irmik-helvasi` | https://commons.wikimedia.org/wiki/File:Irmik_helvas%C4%B1_in_Ankara.jpg | E4024 | CC BY-SA 4.0 | Tabakta irmik helvası, tam üstten |

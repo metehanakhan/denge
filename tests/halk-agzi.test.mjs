@@ -16,7 +16,7 @@ const GEMINI = [
 ];
 const EK = [
   ['bi kase yayla çorbası', [['yayla-corbasi', 250]]],
-  ['sabah 2 rafadan, bir dilim ezine, 5 zeytin', [['haslanmis-yumurta', 100], ['ezine-peyniri', 30], ['siyah-zeytin', 20]], 'kahvalti'],
+  ['sabah 2 rafadan, bir dilim ezine, 5 zeytin', [['yumurta-rafadan', 100], ['ezine-peyniri', 30], ['siyah-zeytin', 20]], 'kahvalti'],
   ['bir çay bardağı süt', [['sut-yarim-yagli', 100]]],
   ['bir tabak kuru pilav, bi ayran', [['kuru-fasulye', 250], ['pirinc-pilavi', 150], ['ayran', 200]]],
   ['kuşlukta bir avuç çerez', [['karisik-kuruyemis', 30]], 'ara'],

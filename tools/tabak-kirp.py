@@ -94,19 +94,31 @@ def tabaklar(im, kol, sat):
 
 
 def tasan(x, cx, cy, r):
-    """Kaptan taşan kulp: dairenin dışında, zeminin nötr grisinden renkle ayrılan ve kaba değen parça (yumuşak maske)."""
+    """Kaptan taşan kulp: dairenin dışında, zeminin nötr ve düz grisinden renk ve dokuyla ayrılan, kaba değen parça (yumuşak maske).
+    Gölge de zemin gibi nötr ve düzdür, bu yüzden kulba karışmaz."""
     import cv2
-    x = x.astype(np.float32); renk = x.max(2) - x.min(2); h, w = renk.shape
-    yy, xx = np.mgrid[0:h, 0:w]; d = np.hypot(xx - cx, yy - cy)
-    ikili = ((renk > 17) & (d < 1.5 * r) | (d < r)).astype(np.uint8)
-    b = max(3, round(r * 0.022)) | 1
-    ikili = cv2.morphologyEx(ikili, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (b, b)))
-    ikili = cv2.morphologyEx(ikili, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)))
-    n, e = cv2.connectedComponents(ikili); m = e == e[int(cy), int(cx)]
-    # Yalnız kulbun bulunduğu açılar: kabın kendi kenarını daire keser, renk maskesi orayı tırtıklamasın
-    aci = (np.degrees(np.arctan2(yy - cy, xx - cx)) % 360).astype(int); var = np.zeros(360, bool); var[np.unique(aci[m & (d > 1.07 * r)])] = True
-    var = np.any([np.roll(var, t) for t in range(-2, 3)], axis=0)
-    return cv2.GaussianBlur((m & var[aci]).astype(np.float32), (0, 0), 1.2)
+    h, w = x.shape[:2]; y0, y1, x0, x1 = (max(0, int(v)) for v in (cy - 1.55 * r, cy + 1.55 * r, cx - 1.55 * r, cx + 1.55 * r))
+    k = x[y0:y1, x0:x1].astype(np.float32); yy, xx = np.mgrid[y0:y0 + k.shape[0], x0:x0 + k.shape[1]]
+    d = np.hypot(xx - cx, yy - cy) / r; bos = np.zeros((h, w), np.float32)
+    L = k.mean(2); renk = cv2.GaussianBlur(k[..., 0] - k[..., 2], (0, 0), 1.0)
+    doku = np.sqrt(np.maximum(cv2.GaussianBlur(L * L, (0, 0), 1.6) - cv2.GaussianBlur(L, (0, 0), 1.6) ** 2, 0))
+    tohum = (renk > 13) & (d > 1.05) & (d < 1.5)
+    n, e, ist, _ = cv2.connectedComponentsWithStats(cv2.morphologyEx(tohum.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)))
+    buyuk = [t for t in range(1, n) if ist[t, cv2.CC_STAT_AREA] > 0.004 * r * r]
+    if not buyuk: return bos
+    # Yalnız kulbun bulunduğu açılar: kabın kendi kenarını daire keser
+    aci = (np.degrees(np.arctan2(yy - cy, xx - cx)) % 360).astype(int); var = np.zeros(360, bool); var[np.unique(aci[np.isin(e, buyuk)])] = True
+    var = np.any([np.roll(var, t) for t in range(-9, 10)], axis=0)[aci]
+    oz = np.dstack([L, 128 + renk * 5, doku * 9]).clip(0, 255).astype(np.uint8)
+    m = np.full(L.shape, cv2.GC_PR_BGD, np.uint8); m[(renk > 7) & (d < 1.5)] = cv2.GC_PR_FGD; m[np.isin(e, buyuk) & tohum] = cv2.GC_FGD
+    m[(np.abs(renk) < 3) & (doku < 1.3)] = cv2.GC_BGD; m[~var | (d > 1.5)] = cv2.GC_BGD; m[(d < 1.0) & var & (d > 0.93)] = cv2.GC_PR_FGD; m[d <= 0.93] = cv2.GC_BGD
+    cv2.setRNGSeed(7); cv2.grabCut(oz, m, None, np.zeros((1, 65)), np.zeros((1, 65)), 6, cv2.GC_INIT_WITH_MASK)
+    f = (((m == cv2.GC_FGD) | (m == cv2.GC_PR_FGD)) | (d < 1.0)).astype(np.uint8)
+    f = cv2.morphologyEx(f, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+    n, e = cv2.connectedComponents(f); f = (e == e[int(cy) - y0, int(cx) - x0]) & var
+    f = cv2.erode(f.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3)), iterations=2) | (f & (d < 1.004)).astype(np.uint8)  # zeminin grisi kenarda ışımasın
+    bos[y0:y1, x0:x1] = cv2.GaussianBlur(f.astype(np.float32), (0, 0), 1.1)
+    return bos
 
 
 def kes(im, cx, cy, r, pay, kulp=False):
@@ -133,16 +145,20 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('izgara'); ap.add_argument('duzen', nargs='?'); ap.add_argument('idler', nargs='?')
     ap.add_argument('--yaz', action='store_true'); ap.add_argument('--cikti', default='/tmp/tabak-kirp'); ap.add_argument('--pay', type=float, default=0.006)
     ap.add_argument('--kulp', default='', help='kulpu dışarı taşan kaplar (id,id)')
-    s = ap.parse_args()
-    kol, sat = (int(v) for v in s.duzen.split('x')); idler = s.idler.split(','); kulplu = s.kulp.split(',')
+    s = ap.parse_args([' ' + v if v.startswith('-,') else v for v in sys.argv[1:]])
+    kol, sat = (int(v) for v in s.duzen.split('x')); idler = s.idler.strip().split(','); kulplu = s.kulp.split(',')
     if len(idler) != kol * sat: sys.exit(f'{kol * sat} kare var, {len(idler)} ad verildi')
     im = Image.open(s.izgara).convert('RGB')
     kapak = os.path.join(KOK, 'img', 'yemek') if s.yaz else s.cikti
     for ad, (cx, cy, r, sapma, oran) in zip(idler, tabaklar(im, kol, sat)):
         if ad == '-': continue
         img, olcek = kes(im, cx, cy, r, s.pay, ad in kulplu)
-        kb, q = G.kaydet_webp(img, os.path.join(kapak, f'{ad}.webp'), G.S, 120, alfa=95)
-        kk, kq = G.kaydet_webp(img, os.path.join(kapak, 'k', f'{ad}.webp'), 400, 25, alfa=95)
+        for alfa in (95, 70):
+            kb, q = G.kaydet_webp(img, os.path.join(kapak, f'{ad}.webp'), G.S, 119, alfa=alfa)
+            if kb <= 118: break
+        for alfa in (95, 80, 65, 50):
+            kk, kq = G.kaydet_webp(img, os.path.join(kapak, 'k', f'{ad}.webp'), 400, 24.5, alfa=alfa)
+            if kk <= 24: break
         uyari = ' DİKKAT: kenar düzgün bulunamadı, gözle bak' if sapma > 0.02 * r or oran < 0.35 else ''
         print(f'{ad}: tabak {2 * r:.0f} px, büyütme {olcek:.2f}, sapma {sapma:.1f} px, kenar %{oran * 100:.0f}, kapak {kb} KB (q{q}), küçük {kk} KB{uyari}')
 

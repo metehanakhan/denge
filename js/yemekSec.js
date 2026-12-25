@@ -1,5 +1,5 @@
 // Yemek seçici: arama, kategoriler, son/favori, porsiyon, hızlı ekleme, kendi yemeğin, barkod.
-import { FOODS, kayitBul, EK, PAKETLI, paketliYukle, paketliHazir, paketliDinle } from './foods.js';
+import { FOODS, ilkPorsiyon, ilkPorsiyonSira, kayitBul, EK, PAKETLI, paketliYukle, paketliHazir, paketliDinle } from './foods.js';
 const TEMEL_ID = new Set(FOODS.filter((b) => !EK.includes(b) && !PAKETLI.includes(b)).map((b) => b.id));
 import { kocKarti } from './kocKarti.js';
 import { store, gun, uid, OGUNLER, ramazanMi, sablonlar, kalemleriEkle, toplam as kalemToplam, saatEk, kisaOzet, ogunYonelme, kalemleriCikar } from './store.js';
@@ -118,9 +118,7 @@ export function sikYenenler(gunler, bugun, n = 12) {
   return [...say].filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]).slice(0, n).map(([id]) => id);
 }
 
-function varsayilanPorsiyon(b) {
-  return b.por?.length ? { ad: b.por[0][0], g: b.por[0][1] } : { ad: '100 g', g: 100 };
-}
+const varsayilanPorsiyon = ilkPorsiyon;
 
 // 119/ogunler: satırın küçük görseli. Fotoğraf kaydı (yemekGorsel.js) ilk yüklemede yok; seçici açılınca tembel yüklenir ve
 // liste yeniden çizilir. Fotoğrafsız yemekte kategorisine uygun sade simge. Kalori yoğunluğu görselin köşesinde küçük nokta
@@ -658,7 +656,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
 export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, onBitti }) {
   const eller = elOlculeri(besin).map((x) => ({ ad: x.etiket, g: x.g, el: x.tur }));
   const porlar = [...(besin.por || []).map(([ad, g]) => ({ ad, g })), ...eller, { ad: 'gram', g: 1 }];
-  let secili = 0;
+  let secili = ilkPorsiyonSira(besin);
   let miktar = 1;
   if (kayit) {
     const i = porlar.findIndex((p) => p.ad === kayit.por);

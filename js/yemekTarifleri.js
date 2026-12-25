@@ -12,6 +12,7 @@
 //       (açık tencere ~240 ml / 10 dk, düdüklü ~15 ml / 10 dk). Saatte ~100 g düdüklü, dakikada ~24 g açık kaynama alındı.
 // Fotoğraf kaynakları: docs/gorsel/KAYNAKLAR.md. Dosya: img/yemek/<id>.webp (kapak), img/yemek/k/<id>.webp (küçük).
 import { tarifHesapla } from './tarif.js';
+import { BEKLEYEN } from './foods.js';
 import { YEMEK_GORSELLERI, yemekGorseli } from './yemekGorsel.js';
 export { YEMEK_GORSELLERI, yemekGorseli };
 
@@ -295,7 +296,7 @@ export const YEMEK_TARIFLERI = {
     ],
   },
   'pogaca-sade': {
-    porsiyon: 12, sure: 50, pismisG: 850,
+    porsiyon: 12, sure: 50, pismisG: 785,
     ayrica: ['1 paket kabartma tozu'],
     gerekce: 'Fırında hamur yaklaşık %12 su kaybeder.',
     malzemeler: [
@@ -304,12 +305,11 @@ export const YEMEK_TARIFLERI = {
       m('ayicek-yagi', 90, '7 yemek kaşığı'),
       m('yogurt-tam-yagli', 100, '4 yemek kaşığı'),
       m('haslanmis-yumurta', 50, '1 yumurta (sarısı üstüne)'),
-      m('yesil-zeytin', 80, '15 çekirdeksiz zeytin'),
     ],
     adimlar: [
       { m: 'Sütü, yağı, yoğurdu ve yumurtanın beyazını çırp; 1 paket kabartma tozu ve tuz ekle.', mal: ['sut-tam-yagli', 'ayicek-yagi', 'yogurt-tam-yagli', 'haslanmis-yumurta'] },
       { m: 'Unu azar azar ekleyip ele yapışmayan yumuşak bir hamur yoğur.', mal: ['bugday-unu'] },
-      { m: 'Zeytinleri doğrayıp hamura yedir. Hamurdan 12 beze koparıp yuvarla.', mal: ['yesil-zeytin'] },
+      { m: 'Hamurdan 12 beze kopar, avucunda yuvarlayıp hafifçe uzat.' },
       { m: 'Tepsiye diz, üstüne yumurta sarısı sür.' },
       { m: '180 °C fırında üstü kızarana kadar 25 dakika pişir.', dk: 25 },
     ],
@@ -2888,6 +2888,504 @@ export const YEMEK_TARIFLERI = {
     ],
   },
 };
+// ==================== 1206/yemek-menusu ====================
+// Yeni yemeklerin tarifleri. Resmini bekleyen yöresel yemeğin tarifi BEKLEYEN_TARIF'te durur; ekranlar ve Mebran onu görmez.
+const YENI_TARIF = {
+  'yumurta-rafadan': {
+    porsiyon: 2, sure: 5, pismisG: 200,
+    gerekce: 'Yumurta kabuğunda pişer, ağırlığı değişmez.',
+    malzemeler: [
+      m('haslanmis-yumurta', 200, '4 yumurta', 'Yumurta'),
+    ],
+    adimlar: [
+      { m: 'Yumurtaları oda sıcaklığına getir. Küçük tencerede suyu kaynat.', mal: ['haslanmis-yumurta'] },
+      { m: 'Yumurtaları kaşıkla yavaşça bırak, 4 dakika haşla. Beyazı tutar, sarısı akıcı kalır.', dk: 4 },
+      { m: 'Soğuk suya alıp 1 dakika beklet, hemen soyup tuzla ye.', dk: 1 },
+    ],
+  },
+  'yumurta-kayisi': {
+    porsiyon: 2, sure: 8, pismisG: 200,
+    gerekce: 'Yumurta kabuğunda pişer, ağırlığı değişmez.',
+    malzemeler: [
+      m('haslanmis-yumurta', 200, '4 yumurta', 'Yumurta'),
+    ],
+    adimlar: [
+      { m: 'Yumurtaları oda sıcaklığına getir. Küçük tencerede suyu kaynat.', mal: ['haslanmis-yumurta'] },
+      { m: 'Yumurtaları kaşıkla bırak, 6 dakika haşla. Sarısı kıvamlı ve yumuşak kalır.', dk: 6 },
+      { m: 'Soğuk suya alıp 2 dakika beklet, soyup ikiye böl.', dk: 2 },
+    ],
+  },
+  'yumurta-cirpma': {
+    porsiyon: 1, sure: 6, pismisG: 172,
+    gerekce: 'Kısık ateşte pişerken yaklaşık %12 su kaybeder.',
+    malzemeler: [
+      m('haslanmis-yumurta', 150, '3 yumurta', 'Yumurta'),
+      m('sut-tam-yagli', 30, '2 yemek kaşığı'),
+      m('tereyagi', 14, '1 yemek kaşığı'),
+    ],
+    adimlar: [
+      { m: 'Yumurtaları sütle ve bir tutam tuzla çırp.', mal: ['haslanmis-yumurta', 'sut-tam-yagli'] },
+      { m: 'Tereyağını kısık ateşte erit, yumurtayı dök.', mal: ['tereyagi'] },
+      { m: 'Kenardan ortaya spatulayla çekerek 3 dakika pişir. Hâlâ nemliyken ocaktan al.', dk: 3 },
+    ],
+  },
+  'omlet-mantarli': {
+    porsiyon: 1, sure: 12, pismisG: 180,
+    gerekce: 'Mantar suyunu bırakır; toplam yaklaşık %18 su kaybeder.',
+    malzemeler: [
+      m('haslanmis-yumurta', 100, '2 yumurta', 'Yumurta'),
+      m('mantar', 90, '6 mantar'),
+      m('sut-tam-yagli', 15, '1 yemek kaşığı'),
+      m('tereyagi', 14, '1 yemek kaşığı'),
+      m('maydanoz', 4, '1 yemek kaşığı, kıyılmış'),
+    ],
+    adimlar: [
+      { m: 'Mantarları dilimle, tereyağının yarısında suyunu çekene kadar 4 dakika sotele, kenara al.', dk: 4, mal: ['mantar', 'tereyagi'] },
+      { m: 'Yumurtaları süt ve tuzla çırp. Kalan yağı eritip karışımı tavaya dök.', mal: ['haslanmis-yumurta', 'sut-tam-yagli'] },
+      { m: 'Altı tutunca mantarı bir yarısına yay, ikiye katla, 1 dakika daha pişir. Maydanoz serp.', dk: 1, mal: ['maydanoz'] },
+    ],
+  },
+  'kiymali-yumurta': {
+    porsiyon: 2, sure: 20, pismisG: 370,
+    gerekce: 'Kıyma kavrulurken yaklaşık %30 fire verir, soğan suyunu bırakır.',
+    malzemeler: [
+      m('dana-kiyma-cig', 150, '150 g'),
+      m('sogan', 60, '1 küçük soğan'),
+      m('domates-salcasi', 10, 'yarım yemek kaşığı'),
+      m('ayicek-yagi', 10, '2 tatlı kaşığı'),
+      m('haslanmis-yumurta', 200, '4 yumurta', 'Yumurta'),
+    ],
+    adimlar: [
+      { m: 'Yağda ince doğranmış soğanı 3 dakika kavur.', dk: 3, mal: ['ayicek-yagi', 'sogan'] },
+      { m: 'Kıymayı ekle, suyunu çekene kadar 7 dakika kavur. Salçayı, tuzu ve karabiberi kat.', dk: 7, mal: ['dana-kiyma-cig', 'domates-salcasi'] },
+      { m: 'Kaşıkla dört yuva aç, yumurtaları içine kır.', mal: ['haslanmis-yumurta'] },
+      { m: 'Kapağını kapat, kısık ateşte yumurtanın beyazı tutana kadar 4 dakika pişir.', dk: 4 },
+    ],
+  },
+  'sosisli-yumurta': {
+    porsiyon: 1, sure: 10, pismisG: 175,
+    gerekce: 'Sosis kızarırken biraz su kaybeder, yağı tavada kalır.',
+    malzemeler: [
+      m('sosis', 80, '2 sosis'),
+      m('tereyagi', 7, 'yarım yemek kaşığı'),
+      m('haslanmis-yumurta', 100, '2 yumurta', 'Yumurta'),
+    ],
+    adimlar: [
+      { m: 'Sosisleri verev dilimle.', mal: ['sosis'] },
+      { m: 'Sahanda tereyağını erit, sosisleri 3 dakika kızart.', dk: 3, mal: ['tereyagi'] },
+      { m: 'Yumurtaları aralarına kır, beyazı tutana kadar kısık ateşte 3 dakika pişir.', dk: 3, mal: ['haslanmis-yumurta'] },
+    ],
+  },
+  'bal-kaymak-tabagi': {
+    porsiyon: 2, sure: 5, pismisG: 100,
+    gerekce: 'Pişmez; malzemelerin toplamı.',
+    malzemeler: [
+      m('kaymak', 60, '4 yemek kaşığı'),
+      m('bal', 40, '2 yemek kaşığı'),
+    ],
+    adimlar: [
+      { m: 'Kaymağı dolaptan servis etmeden hemen önce çıkar.', mal: ['kaymak'] },
+      { m: 'Rulo yapıp ya da kaşıkla alıp tabağa koy.' },
+      { m: 'Üstüne balı gezdir, sıcak ekmekle ye.', mal: ['bal'] },
+    ],
+  },
+  'kahvalti-tabagi': {
+    porsiyon: 1, sure: 10, pismisG: 300,
+    gerekce: 'Pişmez; malzemelerin toplamı.',
+    malzemeler: [
+      m('beyaz-peynir', 40, '2 dilim'),
+      m('kasar-peyniri', 30, '2 ince dilim'),
+      m('siyah-zeytin', 20, '5 zeytin'),
+      m('yesil-zeytin', 20, '5 zeytin'),
+      m('domates', 70, 'yarım domates'),
+      m('salatalik', 70, 'yarım salatalık'),
+      m('haslanmis-yumurta', 50, '1 yumurta'),
+    ],
+    adimlar: [
+      { m: 'Yumurtayı istediğin kıvamda haşla, soyup ikiye böl.', dk: 8, mal: ['haslanmis-yumurta'] },
+      { m: 'Domatesi ve salatalığı dilimle.', mal: ['domates', 'salatalik'] },
+      { m: 'Peynirleri ve zeytinleri tabağa diz, ekmek ve çayla ye. Ekmeği ayrıca say.', mal: ['beyaz-peynir', 'kasar-peyniri', 'siyah-zeytin', 'yesil-zeytin'] },
+    ],
+  },
+  'ayvalik-tostu': {
+    porsiyon: 1, sure: 12, pismisG: 290,
+    gerekce: 'Tost makinesinde ekmek ve domates biraz su kaybeder.',
+    malzemeler: [
+      m('beyaz-ekmek', 120, '1 büyük tost ekmeği', 'Ayvalık tostu ekmeği'),
+      m('sucuk', 40, '4 ince dilim'),
+      m('kasar-peyniri', 50, '2 dilim'),
+      m('domates', 50, '2–3 dilim'),
+      m('tursu', 25, '2 yemek kaşığı, dilimli'),
+      m('ketcap', 10, '2 tatlı kaşığı'),
+      m('mayonez', 10, '2 tatlı kaşığı'),
+    ],
+    adimlar: [
+      { m: 'Sucukları kuru tavada 2 dakika çevir.', dk: 2, mal: ['sucuk'] },
+      { m: 'Ekmeği yatay kes. Kaşarı, sucuğu, domatesi ve turşuyu diz.', mal: ['beyaz-ekmek', 'kasar-peyniri', 'domates', 'tursu'] },
+      { m: 'Tost makinesinde kaşar eriyene kadar 5 dakika bastır.', dk: 5 },
+      { m: 'Açıp ketçap ve mayonez sür, kapatıp ikiye böl.', mal: ['ketcap', 'mayonez'] },
+    ],
+  },
+  acuka: {
+    porsiyon: 9, sure: 15, pismisG: 360,
+    gerekce: 'Pişmez; malzemelerin toplamı.',
+    malzemeler: [
+      m('biber-salcasi', 120, '6 yemek kaşığı'),
+      m('domates-salcasi', 60, '3 yemek kaşığı'),
+      m('ceviz', 80, '1 su bardağından biraz az, dövülmüş'),
+      m('zeytinyagi', 60, '4,5 yemek kaşığı'),
+      m('beyaz-ekmek', 30, '1 dilimin içi'),
+      m('sarimsak', 10, '2 diş'),
+    ],
+    adimlar: [
+      { m: 'Cevizi iri, sarımsağı ince döv.', mal: ['ceviz', 'sarimsak'] },
+      { m: 'Salçaları, ufalanmış ekmek içini ve zeytinyağını karıştır.', mal: ['biber-salcasi', 'domates-salcasi', 'beyaz-ekmek', 'zeytinyagi'] },
+      { m: 'Cevizi, sarımsağı, kimyonu ve pul biberi kat. Kavanozda buzdolabında bir hafta dayanır.' },
+    ],
+  },
+  murtuga: {
+    porsiyon: 4, sure: 20, pismisG: 440,
+    gerekce: 'Un kavrulurken ve yumurta pişerken yaklaşık %8 su kaybeder.',
+    malzemeler: [
+      m('tereyagi', 110, '8 yemek kaşığı'),
+      m('bugday-unu', 120, '1 su bardağı'),
+      m('haslanmis-yumurta', 250, '5 yumurta', 'Yumurta'),
+    ],
+    adimlar: [
+      { m: 'Tereyağını geniş sahanda erit.', mal: ['tereyagi'] },
+      { m: 'Unu ekle, kısık ateşte rengi dönüp kokusu çıkana kadar 8 dakika kavur.', dk: 8, mal: ['bugday-unu'] },
+      { m: 'Çırpılmış ve tuzlanmış yumurtayı gezdirerek dök, tutmasını bekle.', dk: 2, mal: ['haslanmis-yumurta'] },
+      { m: 'Kaşıkla iri parçalara böl, her yanı kızarana kadar 4 dakika çevir. Balla da yenir.', dk: 4 },
+    ],
+  },
+  boyoz: {
+    porsiyon: 12, sure: 180, pismisG: 780,
+    gerekce: 'Hamura 250 ml su girer; fırında yaklaşık %17 su kaybeder.',
+    malzemeler: [
+      m('bugday-unu', 500, '4 su bardağı'),
+      m('ayicek-yagi', 135, '10 yemek kaşığı'),
+      m('tahin', 45, '3 yemek kaşığı'),
+    ],
+    adimlar: [
+      { m: 'Unu, 250 ml suyu, tahini ve tuzu 10 dakika yoğur. Yumuşak bir hamur olsun.', dk: 10, mal: ['bugday-unu', 'tahin'] },
+      { m: 'Tepsiye yağın yarısını dök. Hamuru 12 beze yapıp yağın içinde 60 dakika dinlendir.', dk: 60, mal: ['ayicek-yagi'] },
+      { m: 'Her bezeyi elinle zar gibi aç, katlayıp yeniden 30 dakika yağda dinlendir.', dk: 30 },
+      { m: 'Tekrar aç, kenarlarını ortada toplayıp yuvarla. Tepsiye diz, kalan yağı sür.' },
+      { m: '220 °C fırında üstü kızarana kadar 22 dakika pişir. Haşlanmış yumurtayla yenir.', dk: 22 },
+    ],
+  },
+  'pogaca-kasarli': {
+    porsiyon: 12, sure: 50, pismisG: 924,
+    ayrica: ['1 paket kabartma tozu'],
+    gerekce: 'Fırında hamur yaklaşık %11 su kaybeder.',
+    malzemeler: [
+      m('bugday-unu', 500, '4 su bardağı'),
+      m('sut-tam-yagli', 125, 'yarım su bardağı + 2 yemek kaşığı'),
+      m('ayicek-yagi', 100, 'yarım su bardağı'),
+      m('yogurt-tam-yagli', 100, '4 yemek kaşığı'),
+      m('haslanmis-yumurta', 50, '1 yumurta (sarısı üstüne)', 'Yumurta'),
+      m('kasar-peyniri', 150, '1,5 su bardağı, rendelenmiş'),
+      m('susam', 15, '1,5 yemek kaşığı'),
+    ],
+    adimlar: [
+      { m: 'Sütü, yağı, yoğurdu ve yumurtanın beyazını çırp; 1 paket kabartma tozu ve tuz ekle.', mal: ['sut-tam-yagli', 'ayicek-yagi', 'yogurt-tam-yagli', 'haslanmis-yumurta'] },
+      { m: 'Unu azar azar ekleyip ele yapışmayan yumuşak bir hamur yoğur.', mal: ['bugday-unu'] },
+      { m: 'Hamurdan 12 beze kopar, açıp ortasına rendelenmiş kaşar koy, kapatıp iki ucunu sivrilt.', mal: ['kasar-peyniri'] },
+      { m: 'Tepsiye diz, yumurta sarısı sür, bol susam serp.', mal: ['susam'] },
+      { m: '180 °C fırında üstü kızarana kadar 25 dakika pişir.', dk: 25 },
+    ],
+  },
+  'pogaca-zeytinli': {
+    porsiyon: 12, sure: 50, pismisG: 900,
+    ayrica: ['1 paket kabartma tozu'],
+    gerekce: 'Fırında hamur yaklaşık %11 su kaybeder.',
+    malzemeler: [
+      m('bugday-unu', 500, '4 su bardağı'),
+      m('sut-tam-yagli', 150, '¾ su bardağı'),
+      m('ayicek-yagi', 90, '7 yemek kaşığı'),
+      m('yogurt-tam-yagli', 100, '4 yemek kaşığı'),
+      m('haslanmis-yumurta', 50, '1 yumurta (sarısı üstüne)', 'Yumurta'),
+      m('siyah-zeytin', 110, '6 yemek kaşığı ezme', 'Siyah zeytin ezmesi'),
+      m('susam', 10, '1 yemek kaşığı'),
+    ],
+    adimlar: [
+      { m: 'Sütü, yağı, yoğurdu ve yumurtanın beyazını çırp; 1 paket kabartma tozu ekle.', mal: ['sut-tam-yagli', 'ayicek-yagi', 'yogurt-tam-yagli', 'haslanmis-yumurta'] },
+      { m: 'Unu azar azar ekleyip ele yapışmayan yumuşak bir hamur yoğur. Zeytin tuzlu, tuzu az koy.', mal: ['bugday-unu'] },
+      { m: 'Hamurdan 12 beze kopar, açıp içine zeytin ezmesi sür, kapat.', mal: ['siyah-zeytin'] },
+      { m: 'Tepsiye diz, yumurta sarısı sür, susam serp.', mal: ['susam'] },
+      { m: '180 °C fırında üstü kızarana kadar 25 dakika pişir.', dk: 25 },
+    ],
+  },
+  'karalahana-corbasi': {
+    porsiyon: 7, sure: 70, pismisG: 1900,
+    gerekce: '1,6 litre su eklenir; kaynarken yaklaşık 450 g su buharlaşır.',
+    malzemeler: [
+      m('ispanak-cig', 400, '1 bağ', 'Karalahana'),
+      m('barbunya-cig', 90, 'yarım su bardağı'),
+      m('misir-haslanmis', 90, '6 yemek kaşığı'),
+      m('bugday-unu', 40, '4 yemek kaşığı', 'Mısır unu'),
+      m('sogan', 100, '1 orta soğan'),
+      m('tereyagi', 42, '3 yemek kaşığı'),
+    ],
+    adimlar: [
+      { m: 'Akşamdan ıslatılmış barbunyayı 1,6 litre suda 35 dakika haşla.', dk: 35, mal: ['barbunya-cig'] },
+      { m: 'Lahananın kalın damarını çıkar, ince kıy. Mısırla tencereye ekle, 15 dakika pişir.', dk: 15, mal: ['ispanak-cig', 'misir-haslanmis'] },
+      { m: 'Mısır ununu bir bardak soğuk suyla aç, karıştırarak çorbaya kat. 10 dakika kaynat.', dk: 10, mal: ['bugday-unu'] },
+      { m: 'Soğanı tereyağında kavur, pul biberle çorbanın üstüne dök.', dk: 5, mal: ['sogan', 'tereyagi'] },
+    ],
+  },
+  yuvalama: {
+    porsiyon: 6, sure: 120, pismisG: 2600,
+    gerekce: 'Et ve nohut 1,5 litre suda haşlanır, suyun bir kısmı köfteye ve yoğurda kalır.',
+    malzemeler: [
+      m('pirinc-cig', 280, '1,5 su bardağı', 'Çekilmiş pirinç'),
+      m('dana-kiyma-cig', 200, '200 g'),
+      m('dana-kusbasi-cig', 300, '300 g'),
+      m('nohut-cig', 95, 'yarım su bardağı'),
+      m('yogurt-tam-yagli', 750, '3 su bardağı + 12 yemek kaşığı'),
+      m('haslanmis-yumurta', 50, '1 yumurta', 'Yumurta'),
+      m('tereyagi', 42, '3 yemek kaşığı'),
+    ],
+    adimlar: [
+      { m: 'Islatılmış nohudu ve kuşbaşıyı 1,5 litre suda yumuşayana kadar 60 dakika haşla.', dk: 60, mal: ['nohut-cig', 'dana-kusbasi-cig'] },
+      { m: 'Çekilmiş pirinci, kıymayı, tuzu ve karabiberi yoğur. Nohut büyüklüğünde yuvarla.', mal: ['pirinc-cig', 'dana-kiyma-cig'] },
+      { m: 'Köfteleri haşlama suyuna at, 15 dakika pişir.', dk: 15 },
+      { m: 'Yoğurdu yumurtayla çırp, sıcak suyla ılıştır. Tencereye katıp karıştırarak 5 dakika pişir.', dk: 5, mal: ['yogurt-tam-yagli', 'haslanmis-yumurta'] },
+      { m: 'Tereyağını kuru naneyle kızdır, üstüne gezdir.', mal: ['tereyagi'] },
+    ],
+  },
+  lebeniye: {
+    porsiyon: 7, sure: 80, pismisG: 2350,
+    gerekce: '1,3 litre su eklenir; buğday suyu çeker, kaynarken yaklaşık 400 g su buharlaşır.',
+    malzemeler: [
+      m('yogurt-tam-yagli', 800, '4 su bardağı'),
+      m('bulgur-cig', 100, '9 yemek kaşığı', 'Aşurelik buğday'),
+      m('nohut-cig', 60, '5 yemek kaşığı'),
+      m('dana-kiyma-cig', 250, '250 g'),
+      m('haslanmis-yumurta', 50, '1 yumurta', 'Yumurta'),
+      m('bugday-unu', 20, '2 yemek kaşığı'),
+      m('tereyagi', 28, '2 yemek kaşığı'),
+    ],
+    adimlar: [
+      { m: 'Akşamdan ıslatılmış buğdayı ve nohudu 1,3 litre suda 45 dakika haşla.', dk: 45, mal: ['bulgur-cig', 'nohut-cig'] },
+      { m: 'Kıymayı tuz ve karabiberle yoğur, fındık büyüklüğünde köfte yap.', mal: ['dana-kiyma-cig'] },
+      { m: 'Köfteleri tencereye at, 12 dakika pişir.', dk: 12 },
+      { m: 'Yoğurdu, yumurtayı ve unu çırp, sıcak suyla ılıştır. Karıştırarak ekleyip 8 dakika pişir.', dk: 8, mal: ['yogurt-tam-yagli', 'haslanmis-yumurta', 'bugday-unu'] },
+      { m: 'Tereyağını kuru naneyle kızdırıp üstüne gezdir.', mal: ['tereyagi'] },
+    ],
+  },
+  'ayran-asi': {
+    porsiyon: 8, sure: 60, pismisG: 2000,
+    gerekce: 'Buğday ve nohut haşlanınca yaklaşık 2,4 katına çıkar; 450 ml soğuk su eklenir.',
+    malzemeler: [
+      m('yogurt-tam-yagli', 1000, '5 su bardağı'),
+      m('bulgur-cig', 150, '14 yemek kaşığı', 'Aşurelik buğday'),
+      m('nohut-cig', 80, '7 yemek kaşığı'),
+      m('dereotu', 15, 'yarım demet'),
+    ],
+    adimlar: [
+      { m: 'Akşamdan ıslatılmış buğdayı ve nohudu bol suda yumuşayana kadar 45 dakika haşla, süz, soğut.', dk: 45, mal: ['bulgur-cig', 'nohut-cig'] },
+      { m: 'Yoğurdu 450 ml soğuk su ve tuzla pürüzsüz olana kadar çırp.', mal: ['yogurt-tam-yagli'] },
+      { m: 'Buğdayı, nohudu ve kıyılmış dereotunu kat. Buzdolabında 30 dakika soğut.', dk: 30, mal: ['dereotu'] },
+    ],
+  },
+  'balik-corbasi': {
+    porsiyon: 7, sure: 45, pismisG: 1850,
+    gerekce: '1,2 litre su eklenir; kaynarken yaklaşık 300 g su buharlaşır.',
+    malzemeler: [
+      m('mezgit-cig', 500, '4 fileto', 'Beyaz etli balık fileto'),
+      m('patates-cig', 150, '1 orta patates'),
+      m('havuc', 105, '1,5 havuç'),
+      m('sogan', 80, '1 küçük soğan'),
+      m('zeytinyagi', 27, '2 yemek kaşığı'),
+      m('bugday-unu', 20, '2 yemek kaşığı'),
+      m('haslanmis-yumurta', 50, '1 yumurta', 'Yumurta'),
+      m('limon-suyu', 30, '2 yemek kaşığı'),
+      m('maydanoz', 10, '2,5 yemek kaşığı, kıyılmış'),
+    ],
+    adimlar: [
+      { m: 'Balığı 1,2 litre suda defneyle 10 dakika haşla. Balığı al, kılçığını ayıkla, suyunu süz.', dk: 10, mal: ['mezgit-cig'] },
+      { m: 'Soğanı zeytinyağında kavur, küp havuç ve patatesi ekle. Balık suyunu koy, 15 dakika pişir.', dk: 15, mal: ['sogan', 'zeytinyagi', 'havuc', 'patates-cig'] },
+      { m: 'Unu, yumurtayı ve limon suyunu çırp, sıcak suyla ılıştırıp karıştırarak çorbaya kat.', mal: ['bugday-unu', 'haslanmis-yumurta', 'limon-suyu'] },
+      { m: 'Balığı ekle, 3 dakika ısıt. Maydanoz serp.', dk: 3, mal: ['maydanoz'] },
+    ],
+  },
+  'anali-kizli': {
+    porsiyon: 6, sure: 120, pismisG: 2350,
+    gerekce: '1,6 litre su eklenir; bulgur ve nohut suyu çeker, yaklaşık 350 g su buharlaşır.',
+    malzemeler: [
+      m('bulgur-cig', 320, '2 su bardağı ince köftelik bulgur'),
+      m('dana-kiyma-cig', 350, '350 g (150 g hamura, 200 g içe)'),
+      m('sogan', 150, '2 orta soğan'),
+      m('nohut-cig', 95, 'yarım su bardağı'),
+      m('domates-salcasi', 40, '2 yemek kaşığı'),
+      m('biber-salcasi', 20, '1 yemek kaşığı'),
+      m('tereyagi', 42, '3 yemek kaşığı'),
+    ],
+    adimlar: [
+      { m: 'Islatılmış nohudu 1,6 litre suda 45 dakika haşla.', dk: 45, mal: ['nohut-cig'] },
+      { m: '200 g kıymayı bir soğanla kavur, soğut. Bu iç harçtır.', dk: 10, mal: ['sogan'] },
+      { m: 'Bulguru sıcak suyla ıslat. Kalan kıyma ve soğanla, ele yapışmayan bir hamur olana kadar yoğur.', dk: 15, mal: ['bulgur-cig', 'dana-kiyma-cig'] },
+      { m: 'Hamurun yarısıyla ceviz büyüklüğünde içli köfte, kalanıyla nohut büyüklüğünde boş köfte yap.' },
+      { m: 'Salçaları yağda kavurup nohutlu suya kat. Köfteleri at, 15 dakika pişir. Kuru nane serp.', dk: 15, mal: ['domates-salcasi', 'biber-salcasi', 'tereyagi'] },
+    ],
+  },
+  'biftek-balkabagi': {
+    porsiyon: 2, sure: 45, pismisG: 790,
+    gerekce: 'Et mühürlenince yaklaşık %25, fırında kabak ve sebze yaklaşık %25 su kaybeder.',
+    malzemeler: [
+      m('dana-kusbasi-cig', 400, '2 dilim bonfile', 'Dana bonfile'),
+      m('balkabagi-cig', 400, '3 kase küp'),
+      m('havuc', 105, '1,5 havuç'),
+      m('sogan', 110, '6 arpacık soğan', 'Arpacık soğan'),
+      m('tereyagi', 28, '2 yemek kaşığı'),
+      m('zeytinyagi', 13.5, '1 yemek kaşığı'),
+    ],
+    adimlar: [
+      { m: 'Küp doğranmış kabağı, havucu ve soğanları zeytinyağıyla 200 °C fırında 30 dakika pişir.', dk: 30, mal: ['balkabagi-cig', 'havuc', 'sogan', 'zeytinyagi'] },
+      { m: 'Kabağı tereyağının yarısı ve tuzla pürüzsüz püre yap.', mal: ['tereyagi'] },
+      { m: 'Eti oda sıcaklığına getir, kurula. Çok kızgın tavada her yüzünü 3 dakika mühürle.', dk: 6, mal: ['dana-kusbasi-cig'] },
+      { m: 'Kalan tereyağını ve biberiyeyi ekle, eriyen yağı 1 dakika etin üstüne gezdir.', dk: 1 },
+      { m: 'Eti 5 dakika dinlendir, dilimle. Püre, havuç ve soğanla ver.', dk: 5 },
+    ],
+  },
+  'kayseri-yaglama': {
+    porsiyon: 6, sure: 75, pismisG: 1740,
+    gerekce: 'Hamura 220 ml su girer; kıyma ve domates pişerken su kaybeder.',
+    malzemeler: [
+      m('bugday-unu', 400, '3 su bardağı + 4 yemek kaşığı'),
+      m('dana-kiyma-cig', 500, '500 g'),
+      m('sogan', 200, '2 orta soğan'),
+      m('domates', 240, '2 domates'),
+      m('domates-salcasi', 40, '2 yemek kaşığı'),
+      m('tereyagi', 56, '4 yemek kaşığı'),
+      m('yogurt-tam-yagli', 400, '2 su bardağı'),
+      m('sarimsak', 10, '2 diş'),
+    ],
+    adimlar: [
+      { m: 'Unu, tuzu ve 220 ml ılık suyu yoğur, 10 beze yapıp 20 dakika dinlendir.', dk: 20, mal: ['bugday-unu'] },
+      { m: 'Bezeleri ince aç, yağsız tavada her yüzünü 1 dakika pişir.', dk: 20 },
+      { m: 'Soğanı tereyağında kavur, kıymayı ekle. Salça ve rendelenmiş domatesle 15 dakika pişir.', dk: 15, mal: ['sogan', 'tereyagi', 'dana-kiyma-cig', 'domates-salcasi', 'domates'] },
+      { m: 'Yufkaları üst üste dizerken aralarına kıymalı sos yay, dörde kes.' },
+      { m: 'Sarımsaklı yoğurtla servis et.', mal: ['yogurt-tam-yagli', 'sarimsak'] },
+    ],
+  },
+  keskek: {
+    porsiyon: 8, sure: 180, pismisG: 2400,
+    gerekce: 'Buğday yaklaşık 3,5 katı su çeker; uzun pişerken bir kısmı buharlaşır.',
+    malzemeler: [
+      m('bulgur-cig', 400, '2,5 su bardağı', 'Aşurelik buğday'),
+      m('dana-kusbasi-cig', 600, '600 g'),
+      m('tereyagi', 84, '6 yemek kaşığı'),
+      m('domates-salcasi', 10, 'yarım yemek kaşığı'),
+    ],
+    adimlar: [
+      { m: 'Buğdayı akşamdan ıslat. Eti 2 litre suda köpüğünü alarak 60 dakika haşla, didikle.', dk: 60, mal: ['dana-kusbasi-cig'] },
+      { m: 'Buğdayı et suyuna koy, kısık ateşte suyunu çekip lapa olana kadar 60 dakika pişir.', dk: 60, mal: ['bulgur-cig'] },
+      { m: 'Eti ekle. Tahta kaşıkla döverek 20 dakika karıştır, macun gibi olsun.', dk: 20 },
+      { m: 'Tereyağını salça ve pul biberle kızdır, üstüne gezdir.', mal: ['tereyagi', 'domates-salcasi'] },
+    ],
+  },
+  tirit: {
+    porsiyon: 6, sure: 110, pismisG: 1800,
+    gerekce: 'Et haşlanınca yaklaşık %35 fire verir; ekmek yaklaşık 550 ml et suyu çeker.',
+    malzemeler: [
+      m('dana-kusbasi-cig', 600, '600 g', 'Kuzu ya da dana eti'),
+      m('pide-ekmegi', 400, '1 büyük pide'),
+      m('yogurt-tam-yagli', 400, '2 su bardağı'),
+      m('tereyagi', 56, '4 yemek kaşığı'),
+      m('sogan', 100, '1 orta soğan'),
+      m('sarimsak', 10, '2 diş'),
+    ],
+    adimlar: [
+      { m: 'Eti soğanla 1,5 litre suda yumuşayana kadar 60 dakika haşla, didikle. Suyunu süz.', dk: 60, mal: ['dana-kusbasi-cig', 'sogan'] },
+      { m: 'Pideyi kuşbaşı doğra, fırında 8 dakika kızart.', dk: 8, mal: ['pide-ekmegi'] },
+      { m: 'Pideyi geniş tabağa yay, sıcak et suyunu gezdir. Islansın ama dağılmasın.' },
+      { m: 'Sarımsaklı yoğurdu ve didilmiş eti üstüne koy.', mal: ['yogurt-tam-yagli', 'sarimsak'] },
+      { m: 'Tereyağını kırmızı biberle kızdırıp gezdir.', mal: ['tereyagi'] },
+    ],
+  },
+  'karalahana-sarmasi': {
+    porsiyon: 6, sure: 90, pismisG: 1250,
+    gerekce: 'Pirinç suyu çeker, kıyma fire verir; tencerede az su kalır.',
+    malzemeler: [
+      m('ispanak-cig', 500, '36 yaprak', 'Karalahana'),
+      m('dana-kiyma-cig', 300, '300 g'),
+      m('pirinc-cig', 120, '9 yemek kaşığı'),
+      m('sogan', 150, '2 orta soğan'),
+      m('domates-salcasi', 20, '1 yemek kaşığı'),
+      m('tereyagi', 42, '3 yemek kaşığı'),
+      m('maydanoz', 12, '3 yemek kaşığı, kıyılmış'),
+    ],
+    adimlar: [
+      { m: 'Yaprakları kaynar tuzlu suda 4 dakika haşla, soğuk suya al, kalın damarını incelt.', dk: 4, mal: ['ispanak-cig'] },
+      { m: 'Kıymayı, pirinci, rendelenmiş soğanı, salçayı ve maydanozu yoğur.', mal: ['dana-kiyma-cig', 'pirinc-cig', 'sogan', 'domates-salcasi', 'maydanoz'] },
+      { m: 'Yapraklara birer tatlı kaşığı iç koyup sıkıca sar, tencereye diz.' },
+      { m: 'Üstüne tereyağını ve 2 su bardağı sıcak suyu koy, tabak kapatıp 45 dakika pişir.', dk: 45, mal: ['tereyagi'] },
+    ],
+  },
+  'pideli-kofte': {
+    porsiyon: 4, sure: 45, pismisG: 1240,
+    gerekce: 'Köfte pişerken yaklaşık %30 fire verir; pide biraz et suyu çeker.',
+    malzemeler: [
+      m('dana-kiyma-cig', 500, '500 g'),
+      m('beyaz-ekmek', 40, '1 kalın dilimin içi'),
+      m('sogan', 80, '1 küçük soğan'),
+      m('pide-ekmegi', 300, '1 pide'),
+      m('domates', 240, '2 domates'),
+      m('domates-salcasi', 20, '1 yemek kaşığı'),
+      m('tereyagi', 42, '3 yemek kaşığı'),
+      m('yogurt-tam-yagli', 200, '1 su bardağı'),
+    ],
+    adimlar: [
+      { m: 'Kıymayı, ekmek içini, rendelenmiş soğanı, tuzu ve kimyonu yoğur. 30 dakika dinlendir.', dk: 30, mal: ['dana-kiyma-cig', 'beyaz-ekmek', 'sogan'] },
+      { m: 'Yassı köfteler yap, ızgarada her yüzünü 4 dakika pişir.', dk: 8 },
+      { m: 'Domatesi rendele, salçayla 6 dakika pişir.', dk: 6, mal: ['domates', 'domates-salcasi'] },
+      { m: 'Pideyi kare doğra, ızgarada ısıtıp tabağa yay. Köfteyi ve sosu üstüne koy.', mal: ['pide-ekmegi'] },
+      { m: 'Kızdırılmış tereyağını gezdir, yoğurdu yanına koy.', mal: ['tereyagi', 'yogurt-tam-yagli'] },
+    ],
+  },
+  'tokat-kebabi': {
+    porsiyon: 4, sure: 90, pismisG: 1640,
+    gerekce: 'Et ve sebzeler fırında yaklaşık %25 su kaybeder.',
+    malzemeler: [
+      m('dana-kiyma-cig', 800, '800 g', 'Kuzu kuşbaşı'),
+      m('patlican-cig', 500, '2 orta patlıcan'),
+      m('patates-cig', 450, '3 orta patates'),
+      m('domates', 240, '2 domates'),
+      m('yesil-biber', 150, '6 sivri biber'),
+      m('sarimsak', 40, '8 diş'),
+    ],
+    adimlar: [
+      { m: 'Eti tuzla. Patlıcanı ve patatesi kalın halka doğra.', mal: ['dana-kiyma-cig', 'patlican-cig', 'patates-cig'] },
+      { m: 'Şişe sırayla et, patlıcan ve patates diz. Biberi, domatesi ve sarımsağı ayrı şişlere tak.', mal: ['yesil-biber', 'domates', 'sarimsak'] },
+      { m: 'Şişleri derin tepsiye yan yana koy, 200 °C fırında 55 dakika pişir. Arada çevir.', dk: 55 },
+      { m: 'Tepside biriken et suyunu üstüne gezdir, lavaşla ver.' },
+    ],
+  },
+  'kabak-cicegi-dolmasi': {
+    porsiyon: 4, sure: 60, pismisG: 840,
+    gerekce: 'Pirinç suyu çeker; kısık ateşte az su buharlaşır.',
+    malzemeler: [
+      m('kabak', 200, '24 kabak çiçeği', 'Kabak çiçeği'),
+      m('pirinc-cig', 156, '12 yemek kaşığı'),
+      m('sogan', 200, '2 orta soğan'),
+      m('domates', 120, '1 domates'),
+      m('zeytinyagi', 54, '4 yemek kaşığı'),
+      m('dereotu', 15, 'yarım demet'),
+      m('limon-suyu', 15, '1 yemek kaşığı'),
+    ],
+    adimlar: [
+      { m: 'Çiçekleri sabah açıkken topla ya da al, içindeki tepeciği çıkar, yavaşça yıka.', mal: ['kabak'] },
+      { m: 'Rendelenmiş soğanı ve domatesi, pirinci, zeytinyağının yarısını, dereotunu ve naneyi karıştır.', mal: ['sogan', 'domates', 'pirinc-cig', 'zeytinyagi', 'dereotu'] },
+      { m: 'Çiçekleri yarısına kadar doldur, yapraklarını üstüne katla. Tencereye sık diz.' },
+      { m: 'Kalan yağı, limon suyunu ve 1 su bardağı suyu ekle, kısık ateşte 30 dakika pişir.', dk: 30, mal: ['limon-suyu'] },
+    ],
+  },
+};
+export const BEKLEYEN_TARIF = {};
+for (const [id, t] of Object.entries(YENI_TARIF)) (BEKLEYEN.some((b) => b.id === id) ? BEKLEYEN_TARIF : YEMEK_TARIFLERI)[id] = t;
+// ==================== 1206/yemek-menusu son ====================
 
 
 // Kaydın hafif hâli (tarifler.js). KOÇ PAKETİ 1 tarifleri (sarma, lahmacun, sütlaç) A'nın Sıra 5 dalı birleşince görünür;
@@ -2902,6 +3400,6 @@ export const yemekTarifi = (id) => YEMEK_TARIFLERI[id] || null;
 
 // Tarifin hesabı (tarif.js ile aynı yol): porsiyon, 100 g ve toplam.
 export function yemekTarifHesabi(id) {
-  const t = YEMEK_TARIFLERI[id];
+  const t = YEMEK_TARIFLERI[id] || BEKLEYEN_TARIF[id];
   return t ? tarifHesapla({ malzemeler: t.malzemeler, porsiyon: t.porsiyon, pismisG: t.pismisG }) : null;
 }

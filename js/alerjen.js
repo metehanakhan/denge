@@ -18,12 +18,12 @@ export const alerjenAdi = (id) => AD.get(id) || id;
 const GRUP = {
   gluten: `beyaz-ekmek tam-bugday-ekmek cavdar-ekmek kepekli-ekmek yulaf-ekmek pide-ekmegi lavas simit yufka galeta bugday-unu tam-bugday-unu tel-kadayif
     bulgur-cig kuskus makarna-cig makarna-tam-bugday-cig yulaf-ezmesi biskuvi soya-sosu protein-bar`,
-  sut: `beyaz-peynir beyaz-peynir-light kasar-peyniri kasar-light mozzarella labne lor-yagsiz cokelek krema tereyagi sut-tam-yagli sut-yarim-yagli yogurt-tam-yagli
+  sut: `beyaz-peynir kaymak beyaz-peynir-light kasar-peyniri kasar-light mozzarella labne lor-yagsiz cokelek krema tereyagi sut-tam-yagli sut-yarim-yagli yogurt-tam-yagli
     yogurt-light suzme-yogurt suzme-yogurt-yagsiz ayran kefir biskuvi cikolata-sutlu cikolata-bitter findik-kremasi protein-bar`,
   yumurta: 'haslanmis-yumurta yumurta-beyazi mayonez',
   kuruyemis: 'ceviz findik badem antep-fistigi findik-kremasi protein-bar',
   yerfistigi: 'fistik-ezmesi yer-fistigi',
-  susam: 'tahin humus simit',
+  susam: 'tahin humus simit susam',
   balik: 'hamsi-cig hamsi-izgara mezgit-cig somon-cig somon-izgara levrek-izgara uskumru-izgara ton-baligi-suda',
   kabuklu: 'karides-cig',
   soya: 'soya-sosu biskuvi cikolata-sutlu cikolata-bitter findik-kremasi protein-bar',

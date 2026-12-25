@@ -99,7 +99,7 @@ test('fotoğraf: her tarifli pilot yemeğin kapağı ve küçüğü var, boyut s
 });
 
 test('lisans kaydı %100: her fotoğraf KAYNAKLAR.md\'de kaynak sayfa, fotoğrafçı ve lisansla', () => {
-  for (const id of Object.keys(YEMEK_GORSELLERI).filter((i) => !YEMEK_GORSELLERI[i].eksik && !YEMEK_GORSELLERI[i].dosya && !YEMEK_GORSELLERI[i].tarif)) {
+  for (const id of Object.keys(YEMEK_GORSELLERI).filter((i) => !YEMEK_GORSELLERI[i].yapay && !YEMEK_GORSELLERI[i].eksik && !YEMEK_GORSELLERI[i].dosya && !YEMEK_GORSELLERI[i].tarif)) {
     const satir = KAYNAKLAR.split('\n').find((s) => s.includes(`img/yemek/${id}.webp`));
     assert.ok(satir, id + ': KAYNAKLAR.md satırı yok');
     assert.match(satir, /https:\/\/www\.pexels\.com\/photo\/[a-z0-9-]+-\d+\/|https:\/\/unsplash\.com\/photos\/|https:\/\/commons\.wikimedia\.org\//, id + ': izinli kaynak sayfa');
@@ -125,7 +125,7 @@ test('temsilî paylaşım: dosya alanı fotoğraflı bir kayda bağlanır, etike
 test('ayar dosyası ile görsel kaydı aynı yemekleri kapsar', () => {
   const ayar = JSON.parse(readFileSync(join(KOK, 'tools', 'gorsel-ayar.json'), 'utf8'));
   const urun = JSON.parse(readFileSync(join(KOK, 'tools', 'urun-ayar.json'), 'utf8')).urunler.map((u) => u.id);
-  assert.deepEqual([...ayar.yemekler.map((y) => y.id), ...urun].sort(), Object.keys(YEMEK_GORSELLERI).filter((i) => !YEMEK_GORSELLERI[i].eksik && !YEMEK_GORSELLERI[i].dosya && !YEMEK_GORSELLERI[i].tarif && !YEMEK_GORSELLERI[i].kume).sort());
+  assert.deepEqual([...ayar.yemekler.map((y) => y.id), ...urun].sort(), Object.keys(YEMEK_GORSELLERI).filter((i) => !YEMEK_GORSELLERI[i].yapay && !YEMEK_GORSELLERI[i].eksik && !YEMEK_GORSELLERI[i].dosya && !YEMEK_GORSELLERI[i].tarif && !YEMEK_GORSELLERI[i].kume).sort());
   for (const id of urun) assert.ok(YEMEK_GORSELLERI[id].urun, id + ': ürün seti kaydı urun: true');
   for (const y of ayar.yemekler) assert.match(y.url, /^https:\/\/images\.pexels\.com\/photos\/\d+\/|^https:\/\/images\.unsplash\.com\/photo-[0-9a-f-]+$|^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
 });

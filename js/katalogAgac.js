@@ -5,6 +5,9 @@
 // ikincil bir raftır: ürün kendi kategorisinde de kalır. Kural sırası önemlidir: önce marka ve kafe zinciri, sonra ad, en son
 // uygulama kategorisi (foods.js kat). Hiçbir kural tutmazsa üst kategorinin "Diğer" rafı (kategorisiz ürün kalmaz).
 
+import { ilkPorsiyon } from './foods.js';
+import { PAKET_YER } from './katalogRaf.js';
+
 const kucuk = (x) => String(x || '').toLocaleLowerCase('tr');
 const PAKETLI_KAT = new Set(['Paketli Atıştırmalık']);
 
@@ -76,11 +79,11 @@ const AD = {
   bar: R('bar\\b|bar$| bar |barı|protein'),
   kahve: R('kahve|latte|espresso|americano|cappuccino|mocha|macchiato|frappe|nescafe|nescafé|cold brew|filtre|türk kahvesi|flat white|cortado|affogato'),
   cay: R('çay|cay|ıhlamur|adaçayı|papatya|rezene|kuşburnu|nane|melisa|hibiskus|bitki|ice tea|iced tea|fuse tea|lipton|matcha|rooibos|zencefil|tea'),
-  gazli: R('(?<!çi)kola(?!ta)|(?<!ho)cola(?!te)|gazoz|soda|fanta|sprite|pepsi|7up|gazlı|(?<!izo)tonik|schweppes|uludağ|sarıyer|çamlıca|frutti'),
+  gazli: R('kola(?!t)|(^|[^o])cola(?!t)|gazoz|soda|fanta|sprite|pepsi|7up|gazlı|(^|[^o])tonik|schweppes|uludağ|sarıyer|çamlıca|frutti'),
   meyveSuyu: R('meyve suyu|nektar|suyu|smoothie|limonata|şalgam|cappy|dimes|meysu'), enerji: R('enerji|energy|red bull|monster|(^|\\s)burn(\\s|$)|izotonik|sporcu içece|redbull|hotline|power'),
   suyu: R('maden suyu|su$|^su |mineralli|sparkling|soda|kızılay|beypazarı|uludağ maden|sırma|erikli|hayat su|damla su'),
   sutIcecek: R('süt|ayran|kefir|boza|salep|sütlü'), yogurt: R('yoğur[td]|yogurt|skyr|cacık|haydari'), puding: R('puding|muhallebi|sütlaç|kazandibi|keşkül'),
-  kuruMeyve: R('kuru(?!yemiş)|(?<!trabzon )hurma(?!sı)|kurutulmuş|gün kurusu|cipsi|pestil|köme'), yag: R('yağ|tereyağ|margarin'), sos: R('sos|ketçap|mayonez|hardal|salça|baharat|tuz|şeker$|toz şeker|sirke'),
+  kuruMeyve: R('kuru(?!yemiş)|(^|[^n] )hurma(?!sı)|kurutulmuş|gün kurusu|cipsi|pestil|köme'), yag: R('yağ|tereyağ|margarin'), sos: R('sos|ketçap|mayonez|hardal|salça|baharat|tuz|şeker$|toz şeker|sirke'),
 };
 const varMi = (re, ad) => re.test(ad);
 const SARKUTERI = /sucuk|salam|sosis|jambon|pastırma|füme|kavurma|hindi dilim|dilimlenmiş hindi|piliç dilim|sujuk/;
@@ -155,7 +158,7 @@ const YER = new Map(Object.entries({
 
 // Birincil yer
 export function yerBul(b) {
-  const e = b.barkod === undefined && YER.get(b.id);
+  const e = b.barkod === undefined ? YER.get(b.id) : PAKET_YER.get(b.id);
   return e ? { ust: e[0], alt: e[1] } : duzenle(yerBul0(b), kucuk(b.ad), b);
 }
 // Alt raf birleştirmeleri ve yeni kutucuklar (1.20.1)
@@ -355,7 +358,7 @@ function atistirmalikAlt(ad, varsayilan = 'diger') {
 }
 
 // Varsayılan porsiyon (yemek seçicinin ilk porsiyonu) ve onun değerleri
-export const porsiyon = (b) => (b.por?.length ? { ad: b.por[0][0], g: b.por[0][1] } : { ad: '100 g', g: 100 });
+export const porsiyon = ilkPorsiyon;
 export const porsiyonKcal = (b) => Math.round((b.k * porsiyon(b).g) / 100);
 
 // Sağlıklı atıştırmalık rafı (ikincil): atıştırmalık, kuruyemiş, meyve ya da süt ürünü; bir porsiyonu ≤ 250 kcal; şekeri

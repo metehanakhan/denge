@@ -5,7 +5,7 @@ export const KATEGORILER = ["Kahvaltılık", "Ekmek & Tahıl", "Et, Tavuk & Bal�
 const TEMEL = [
   // ---------- Kahvaltılık ----------
   { id: "haslanmis-yumurta", ad: "Haşlanmış yumurta", kat: "Kahvaltılık", k: 155, p: 12.6, c: 1.1, f: 10.6, l: 0, s: 124, por: [["1 adet (orta)", 50], ["1 adet (büyük)", 60]] },
-  { id: "yumurta-beyazi", ad: "Yumurta beyazı (haşlanmış)", kat: "Kahvaltılık", k: 52, p: 10.9, c: 0.7, f: 0.2, l: 0, s: 166, por: [["1 adet yumurtanın beyazı", 33], ["3 yumurtanın beyazı", 100]] },
+  { id: "yumurta-beyazi", ad: "Yumurta beyazı (haşlanmış)", kat: "Kahvaltılık", k: 52, p: 10.9, c: 0.7, f: 0.2, l: 0, s: 166, por: [["1 yumurta beyazı", 33], ["3 yumurta beyazı", 100]] },
   { id: "sahanda-yumurta", ad: "Sahanda yumurta (yağda)", kat: "Kahvaltılık", k: 196, p: 13.6, c: 0.8, f: 15.3, l: 0, s: 207, por: [["1 adet", 50], ["2 yumurtalı porsiyon", 110]] },
   { id: "omlet-sade", ad: "Omlet (sade)", kat: "Kahvaltılık", k: 162, p: 10.9, c: 2, f: 11.9, l: 0, s: 160, por: [["2 yumurtalı", 110], ["3 yumurtalı", 165]] },
   { id: "omlet-peynirli", ad: "Peynirli omlet", kat: "Kahvaltılık", k: 220, p: 14, c: 1.5, f: 17.5, l: 0, s: 420, por: [["2 yumurtalı", 130], ["3 yumurtalı", 190]] },
@@ -31,7 +31,7 @@ const TEMEL = [
   { id: "findik-kremasi", ad: "Fındık kreması (kakaolu)", kat: "Kahvaltılık", k: 540, p: 6, c: 57.5, f: 31, l: 3.4, s: 40, por: [["1 tatlı kaşığı", 8], ["1 yemek kaşığı", 15]] },
   { id: "simit", ad: "Simit", kat: "Kahvaltılık", k: 345, p: 11.5, c: 57.2, f: 10, l: 3, s: 520, por: [["1 adet", 110], ["Yarım simit", 55]] },
   { id: "pogaca-peynirli", ad: "Poğaça (peynirli)", kat: "Kahvaltılık", k: 368, p: 10.5, c: 43, f: 17.5, l: 1.5, s: 600, por: [["1 adet", 80], ["1 küçük adet", 50]] },
-  { id: "pogaca-sade", ad: "Poğaça (sade / zeytinli)", kat: "Kahvaltılık", k: 351, p: 8.3, c: 46.4, f: 15.2, l: 1.9, s: 580, por: [["1 adet", 75]] },
+  { id: "pogaca-sade", ad: "Sade poğaça", kat: "Kahvaltılık", k: 359, p: 8.8, c: 49.8, f: 14.3, l: 1.7, s: 420, por: [["1 adet", 65]] },
   { id: "acma", ad: "Açma", kat: "Kahvaltılık", k: 370, p: 7.5, c: 45, f: 18, l: 1.5, s: 520, por: [["1 adet", 90]] },
   { id: "su-boregi", ad: "Su böreği", kat: "Kahvaltılık", k: 267, p: 8.2, c: 23.8, f: 15.5, l: 0.9, s: 550, por: [["1 dilim", 150], ["Küçük dilim", 100]] },
   { id: "ispanakli-borek", ad: "Ispanaklı börek (tepsi)", kat: "Kahvaltılık", k: 230, p: 7, c: 23, f: 12, l: 1.8, s: 480, por: [["1 dilim", 150], ["Küçük dilim", 100]] },
@@ -1671,12 +1671,57 @@ const ZINCIR3 = [
 ];
 export const EK3 = [...MEYVE3, ...SMOOTHIE3, ...TATLI3, ...ZINCIR3];
 // ==================== 120/tatli-meyve son ====================
-export const EK = [...EK1, ...EK2, ...EK3];
+// ==================== 1206/yemek-menusu ====================
+// Yeni yemekler (kullanıcı 25 Aralık). Değerler js/yemekTarifleri.js'teki ev tarifinin malzemelerinden hesaplandı; tuz tahmindir.
+// bekler: 1 yazılı kayıt menüye girmez: yöresel yemek yalnız kendi resmi ve tarifi varken görünür ("resmi olan tarifi olan").
+const YENI4 = [
+  { id: 'yumurta-rafadan', ad: 'Rafadan yumurta', kat: 'Kahvaltılık', k: 155, p: 12.6, c: 1.1, f: 10.6, l: 0, s: 124, por: [['1 adet (orta)', 50], ['2 adet', 100]], arama: 'rafadan az pismis yumurta sivi' },
+  { id: 'yumurta-kayisi', ad: 'Kayısı yumurta', kat: 'Kahvaltılık', k: 155, p: 12.6, c: 1.1, f: 10.6, l: 0, s: 124, por: [['1 adet (orta)', 50], ['2 adet', 100]], arama: 'kayisi kivami yumurta orta pismis' },
+  { id: 'yumurta-cirpma', ad: 'Çırpılmış yumurta', kat: 'Kahvaltılık', k: 206, p: 11.6, c: 1.8, f: 16.4, l: 0, s: 190, por: [['2 yumurtalı', 115], ['3 yumurtalı', 172]], arama: 'scrambled egg karistirilmis yumurta' },
+  { id: 'omlet-mantarli', ad: 'Mantarlı omlet', kat: 'Kahvaltılık', k: 161, p: 8.9, c: 2.3, f: 12.7, l: 0.6, s: 230, por: [['2 yumurtalı', 180], ['3 yumurtalı', 265]], arama: 'mantar omlet' },
+  { id: 'kiymali-yumurta', ad: 'Kıymalı yumurta', kat: 'Kahvaltılık', k: 204, p: 14.7, c: 2.7, f: 14.5, l: 0.4, s: 360, por: [['1 porsiyon', 185], ['Küçük porsiyon', 120]], arama: 'kiyma yumurta sahan' },
+  { id: 'sosisli-yumurta', ad: 'Sosisli yumurta', kat: 'Kahvaltılık', k: 215, p: 12.3, c: 2.5, f: 16.7, l: 0, s: 480, por: [['1 porsiyon', 175]], arama: 'sosis yumurta sahan' },
+  { id: 'bal-kaymak-tabagi', ad: 'Bal kaymak tabağı', kat: 'Kahvaltılık', k: 464, p: 1.1, c: 34.5, f: 36, l: 0, s: 40, por: [['1 porsiyon', 50], ['1 tabak (paylaşmalık)', 100]], arama: 'kaymak bal' },
+  { id: 'kahvalti-tabagi', ad: 'Kahvaltı tabağı', kat: 'Kahvaltılık', k: 148, p: 7.7, c: 2.7, f: 11.6, l: 0.8, s: 620, por: [['1 tabak', 300]], arama: 'serpme kahvalti tabagi' },
+  { id: 'ayvalik-tostu', ad: 'Ayvalık tostu', kat: 'Fast Food & Dışarıda', k: 266, p: 10.4, c: 26.4, f: 12.9, l: 1.4, s: 720, por: [['1 adet', 290], ['Yarım tost', 145]], arama: 'ayvalik tost sucuklu kasarli' },
+  { id: 'acuka', ad: 'Acuka', kat: 'Kahvaltılık', k: 373, p: 6.5, c: 20.1, f: 31.6, l: 4.3, s: 420, por: [['1 yemek kaşığı', 20], ['1 porsiyon', 40]], arama: 'cevizli biber ezmesi kahvaltilik sos' },
+  { id: 'murtuga', ad: 'Murtuğa', kat: 'Kahvaltılık', k: 371, p: 10.3, c: 21.4, f: 27, l: 0.7, s: 180, por: [['1 porsiyon', 110], ['1 yemek kaşığı', 25]], arama: 'van kahvaltisi murtuga unlu yumurta' },
+  { id: 'boyoz', ad: 'Boyoz', kat: 'Ekmek & Tahıl', k: 418, p: 8.1, c: 49.7, f: 21.5, l: 2.2, s: 420, por: [['1 adet', 65], ['2 adet', 130]], arama: 'izmir boyozu' },
+  { id: 'pogaca-kasarli', ad: 'Kaşarlı poğaça', kat: 'Ekmek & Tahıl', k: 379, p: 11.7, c: 42.8, f: 18.2, l: 1.7, s: 480, por: [['1 adet', 77], ['2 adet', 154]], arama: 'kasarli pogaca susamli' },
+  { id: 'pogaca-zeytinli', ad: 'Zeytinli poğaça', kat: 'Ekmek & Tahıl', k: 364, p: 8.1, c: 44.7, f: 17.5, l: 1.9, s: 640, por: [['1 adet', 75], ['2 adet', 150]], arama: 'zeytinli pogaca zeytin ezmeli' },
+  { id: 'karalahana-corbasi', ad: 'Karalahana çorbası', kat: 'Çorbalar', k: 49, p: 2.1, c: 6.5, f: 2.1, l: 2.1, s: 300, por: [['1 kase', 250], ['1 kepçe', 200]], arama: 'karadeniz lahana corbasi kara lahana' },
+  { id: 'yuvalama', ad: 'Yuvalama', kat: 'Ev Yemekleri', k: 121, p: 6.7, c: 12.4, f: 5, l: 0.9, s: 320, por: [['1 kase', 350], ['1 porsiyon', 430]], arama: 'gaziantep yuvalama yuvarlama bayram yogurtlu' },
+  { id: 'lebeniye', ad: 'Lebeniye', kat: 'Çorbalar', k: 87, p: 4.7, c: 7.5, f: 4.3, l: 0.9, s: 300, por: [['1 kase', 300], ['1 kepçe', 200]], arama: 'lebeniye yogurtlu kofteli corba' },
+  { id: 'ayran-asi', ad: 'Ayran aşı', kat: 'Çorbalar', k: 77, p: 3.6, c: 11.2, f: 2.3, l: 1.4, s: 180, por: [['1 kase', 250], ['1 kepçe', 200]], arama: 'ayran corbasi soguk yogurtlu bugday' },
+  { id: 'balik-corbasi', ad: 'Balık çorbası', kat: 'Çorbalar', k: 56, p: 5.7, c: 3.3, f: 2.1, l: 0.5, s: 300, por: [['1 kase', 250], ['1 kepçe', 200]], arama: 'balik corbasi terbiyeli' },
+  { id: 'anali-kizli', ad: 'Analı kızlı', kat: 'Ev Yemekleri', k: 111, p: 5.3, c: 13.7, f: 4.2, l: 2.1, s: 340, por: [['1 kase', 350], ['1 porsiyon', 400]], arama: 'anali kizli bulgur kofteli' },
+  { id: 'biftek-balkabagi', ad: 'Balkabağı püreli biftek', kat: 'Ev Yemekleri', k: 146, p: 11.4, c: 5.9, f: 8.9, l: 0.9, s: 260, por: [['1 porsiyon', 395], ['Yarım porsiyon', 200]], arama: 'balkabagi pureli biftek bonfile muhurlenmis arpacik sogan havuc steak' },
+  { id: 'kayseri-yaglama', ad: 'Kayseri yağlaması', kat: 'Ev Yemekleri', k: 195, p: 9.2, c: 21, f: 8.3, l: 1.1, s: 380, por: [['1 porsiyon', 290], ['1 kat (yarım yufka)', 70]], arama: 'yaglama sebit kayseri' },
+  { id: 'keskek', ad: 'Keşkek', kat: 'Ev Yemekleri', k: 123, p: 7.1, c: 12.5, f: 5.2, l: 1.3, s: 260, por: [['1 porsiyon', 300], ['1 kepçe', 150]], arama: 'keskek dugun yemegi bugday et' },
+  { id: 'tirit', ad: 'Tirit', kat: 'Ev Yemekleri', k: 156, p: 10, c: 13.9, f: 6.7, l: 0.6, s: 360, por: [['1 porsiyon', 300]], arama: 'tirit etli ekmekli yogurtlu' },
+  { id: 'karalahana-sarmasi', ad: 'Karalahana sarması', kat: 'Ev Yemekleri', k: 126, p: 6.6, c: 10.2, f: 6.6, l: 1.3, s: 330, por: [['1 porsiyon (6 adet)', 210], ['1 adet', 35]], arama: 'karadeniz lahana sarmasi kara lahana etli' },
+  { id: 'pideli-kofte', ad: 'Pideli köfte', kat: 'Ev Yemekleri', k: 206, p: 11, c: 17.3, f: 10.1, l: 1, s: 480, por: [['1 porsiyon', 310]], arama: 'bursa pideli kofte' },
+  { id: 'tokat-kebabi', ad: 'Tokat kebabı', kat: 'Ev Yemekleri', k: 142, p: 10.3, c: 8.2, f: 7.5, l: 1.9, s: 260, por: [['1 porsiyon', 410]], arama: 'tokat kebabi kuzu patlican patates sarimsak' },
+  { id: 'kabak-cicegi-dolmasi', ad: 'Kabak çiçeği dolması', kat: 'Ev Yemekleri', k: 138, p: 2, c: 17.9, f: 6.7, l: 1.1, s: 280, por: [['1 porsiyon (6 adet)', 210], ['1 adet', 35]], arama: 'ege kabak cicegi zeytinyagli dolma' },
+];
+export const BEKLEYEN = YENI4.filter((b) => b.bekler);
+// ==================== 1206/yemek-menusu son ====================
+// Aynı yemeğin ikinci kaydı: listede, rafta ve aramada tek kayıt görünsün diye ayrılır; kimliği silinmez, eskiden güne ya da
+// favoriye eklenmişse kayitBul ile açılır. Yanındaki açıklama aynı yemeğin görünen kaydıdır.
+const TEKRAR_ID = {
+  'ispanakli-yumurta-tava': 'ispanakli-yumurta', 'avokado-tost': 'avokadolu-ekmek', 'yumurtali-ekmek': 'french-toast',
+  'zeytinyagli-barbunya': 'barbunya', 'ekmek-kadayifi': 'kaymakli-ekmek-kadayifi', 'affogato-tatli': 'affogato',
+  'meyveli-pasta': 'yas-pasta', 'elmali-tarcinli-kek': 'elmali-kek', 'banana-bread': 'muzlu-kek', 'kruvasan-sade': 'kruvasan',
+  'tarcinli-rulo': 'cinnamon-roll',
+};
+const HEPSI = [...TEMEL, ...EK1, ...EK2, ...EK3, ...YENI4.filter((b) => !b.bekler)];
+export const TEKRAR = HEPSI.filter((b) => TEKRAR_ID[b.id]).map((b) => ({ ...b, ayni: TEKRAR_ID[b.id] }));
+export const EK = [...EK1, ...EK2, ...EK3, ...YENI4].filter((b) => !b.bekler && !TEKRAR_ID[b.id]);
 
 
 // Markalı paketli ürünler (js/paketli.js, ~1.300 ürün) ilk açılışta yüklenmez. Yemek seçici, asistan ve boşta kalan uygulama
 // paketliYukle() ile getirir; gelince FOODS ve PAKETLI dizilerine eklenir, dizin tutan modüller paketliDinle ile haber alır.
-export const FOODS = [...TEMEL, ...EK];
+export const FOODS = [...TEMEL.filter((b) => !TEKRAR_ID[b.id]), ...EK];
 export const PAKETLI = [];
 // Üründen çıkarılan, yiyecek olmayan 4 kayıt (22 Aralık; 1.20.1'e kadar vardı): ürün verisinde, aramada, rafta ve barkodda yok.
 // Burada yalnız eskiden favoriye ya da güne ekleyenin kaydı açılsın diye ad ve değerleri durur; yeni kayıt eklenmez.
@@ -1686,7 +1731,20 @@ export const KALDIRILAN = [
   { id: 'target-kuromi-cift-sleeve-top-kumbara', ad: 'Target Kuromi Çift Sleeve Top Kumbara', kat: 'Paketli Atıştırmalık', k: 373, p: 0, c: 93, f: 0, l: 0.1, s: 0, por: [['1 paket (10 g)', 10]] },
   { id: 'unibon-barbie-petbox-kitty-surprize', ad: 'Unibon Barbie Petbox Kitty Surprize', kat: 'Paketli Atıştırmalık', k: 400, p: 1.8, c: 96, f: 1.6, l: 0.1, s: 4, por: [['1 paket (10 g)', 10]] },
 ];
-export const kayitBul = (id) => FOODS.find((b) => b.id === id) || KALDIRILAN.find((b) => b.id === id) || null;
+// 1206/yemek-menusu: ilk porsiyonu tek adet, dilim ya da kaşık olan ama öyle yenmeyen yemekler. Listede, tek dokunuşla
+// eklemede ve porsiyon ekranında ikinci porsiyonla ("1 porsiyon (8 adet)") açılır; por[0] yazıdan tanımanın birimi olarak kalır.
+const PORSIYONLA = new Set(('izgara-kofte tavuk-kofte tavuk-kanat dana-kiyma dana-kiyma-yagsiz kavurma pastirma sucuk salam hindi-fume '
+  + 'somon-fume nohut-haslanmis kuru-fasulye-haslanmis mercimek-haslanmis zeytinyagli-sarma etli-sarma lahana-sarmasi '
+  + 'mercimek-koftesi kuru-patlican-dolmasi haydari humus acili-ezme muhammara tavuk-nugget cig-kofte midye-dolma tulumba lokma '
+  + 'falafel cop-sis balik-kofte kestane-kebap yulaf-ezmesi granola lor-peyniri lor-yagsiz kuzu-pirzola biber-dolma mucver '
+  + 'kabak-dolmasi domates-dolmasi zeytinyagli-biber-dolma hasanpasa-kofte kadinbudu-kofte').split(' '));
+export const ilkPorsiyonSira = (b) => (PORSIYONLA.has(b.id) && b.por?.[1] ? 1 : 0);
+export function ilkPorsiyon(b) {
+  const p = b.por?.[ilkPorsiyonSira(b)];
+  return p ? { ad: p[0], g: p[1] } : { ad: '100 g', g: 100 };
+}
+
+export const kayitBul = (id) => FOODS.find((b) => b.id === id) || TEKRAR.find((b) => b.id === id) || KALDIRILAN.find((b) => b.id === id) || null;
 const paketliDinleyici = [];
 let paketliSoz = null;
 export function paketliYukle() {
