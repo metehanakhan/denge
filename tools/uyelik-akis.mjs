@@ -69,7 +69,7 @@ async function telefonAc(X, ad) {
   const yanit = (id, s, govde, tur = 'application/json', bas = []) => t.cdp('Fetch.fulfillRequest', { requestId: id, responseCode: s, responseHeaders: [{ name: 'content-type', value: tur }, { name: 'cache-control', value: 'no-store' }, ...bas], body: Buffer.from(govde).toString('base64') }).catch(() => {});
   t.olaylarDinle('Fetch.requestPaused', async ({ requestId, request }) => {
     const u = new URL(request.url);
-    if (u.pathname.endsWith('/js/uyelikAyar.js')) { const m = await readFile(join(KOK, 'js', 'uyelikAyar.js'), 'utf8'); return yanit(requestId, 200, m.replace('SUNUCU = null', "SUNUCU = { adres: location.origin + '/__sb', anahtar: 'deneme', google: 'deneme-istemci' }"), 'text/javascript'); }
+    if (u.pathname.endsWith('/js/uyelikAyar.js')) { const m = await readFile(join(KOK, 'js', 'uyelikAyar.js'), 'utf8'); return yanit(requestId, 200, m.replace('EPOSTA_ACIK = false', `EPOSTA_ACIK = ${!!X.epostaAcik}`).replace(/SUNUCU = \{[^}]*\}/, "SUNUCU = { adres: location.origin + '/__sb', anahtar: 'deneme', google: 'deneme-istemci' }"), 'text/javascript'); }
     if (u.host === 'accounts.google.com') {
       const q = u.searchParams; assert.equal(q.get('response_type'), 'id_token'); assert.match(q.get('nonce'), /^[0-9a-f]{64}$/);
       const son = X.google ? `id_token=${Buffer.from(`${X.google.eposta}|${X.google.ad}`).toString('base64url')}` : 'error=access_denied';
@@ -131,6 +131,7 @@ const senaryo = {
   },
   async 'google-vazgec'(X, ac) { X.google = null; const T = await ac('vazgeçen'); await T.uy('google'); await bekle(1500); await T.bekle('.uy-ilk'); assert.ok(!(await T.js("return !!document.querySelector('.uy-kat')"))); assert.equal(await T.js('return location.hash'), '#/bugun'); },
   async 'eposta-yeni'(X, ac) {
+    X.epostaAcik = true;
     const T = await ac('telefon1'); await T.uy('eposta'); await T.var('E-postanla kaydol'); await T.cek('10-kayit');
     await T.yaz('[data-uy-adres]', 'ece@ornek'); await T.yaz('[data-uy-sifre]', 'kisa'); assert.equal(await T.js(`return document.querySelector('[data-uy="kaydol"]').disabled`), true);
     await T.yaz('[data-uy-adres]', 'Ece@Ornek.com'); await T.yaz('[data-uy-sifre]', 'sakin limon 42'); await T.uy('kaydol'); await T.var('Kodu yaz'); await T.cek('11-kod'); await T.var('ece@ornek.com');
@@ -148,6 +149,7 @@ const senaryo = {
     await I.yaz('[data-uy-sifre]', 'sakin limon 42'); await I.uy('gir'); await I.bekle('.uy-onay'); assert.equal(X.posta.length, n, 'girişte kod gelmez');
   },
   async 'sifre-unuttum'(X, ac) {
+    X.epostaAcik = true;
     await X.db.query(`insert into auth.users (email, email_confirmed_at, sifre, raw_app_meta_data) values ('can@ornek.com', now(), 'eski sifre 1', '{"provider":"email"}')`);
     const T = await ac('telefon1'); await T.uy('girise'); await T.yaz('[data-uy-adres]', 'can@ornek.com'); await T.uy('unuttum'); await T.var('Şifreni yenileyelim'); await T.cek('20-unut'); await T.uy('sifre-iste'); await T.var('bizde kayıtlıysa'); await T.cek('21-sifir');
     await T.yaz('[data-uy-kod]', X.posta.at(-1).kod); await T.var('Yeni şifreni belirle'); await T.cek('22-yeni'); await T.yaz('[data-uy-sifre]', 'yepyeni sifre'); await T.uy('sifre-yaz'); await T.var('Şifren yenilendi'); await T.cek('23-yenilendi'); await T.uy('basla'); await T.bekle('.uy-onay');
@@ -157,13 +159,14 @@ const senaryo = {
     const U = await ac('telefon3'); await U.ac(`/?b=2#sifre=${anahtar}`); await U.yaz('[data-uy-sifre]', 'ucuncu sifre'); await U.uy('sifre-yaz'); await U.var('Bu bağlantı kullanılmış'); await U.cek('25-baglanti-bitti');
   },
   async 'kayitli-adres'(X, ac) {
+    X.epostaAcik = true;
     const T = await ac('telefon1'); await T.uy('google'); await T.bekle('.uy-onay'); await T.riza(); await T.uy('onayla'); await T.uy('basla'); await T.kur(77.7); await eslesene(async () => (await hesapKaydi(X, 'deniz@ornek.com')).gun === 3, 'gitmedi');
     await X.db.query(`update public.uye set kayit = now() - interval '9 days'`);
     const I = await ac('telefon2'); await I.uy('eposta'); await I.yaz('[data-uy-adres]', 'deniz@ornek.com'); await I.yaz('[data-uy-sifre]', 'sakin limon 42'); await I.uy('kaydol'); await I.var('Kodu yaz'); await I.yaz('[data-uy-kod]', X.posta.at(-1).kod); await I.var('Seni tanıyoruz'); await I.cek('30-kayitli');
     assert.equal((await X.db.query('select * from auth.users')).rows.length, 1, 'ikinci hesap açılmaz'); assert.equal(await I.durum('s.tarti.length'), 3);
   },
   async 'hesapsizdan'(X, ac) {
-    const T = await ac('telefon1'); await T.uy('hesapsiz'); await T.bekle('#k-ad'); await T.kur(90, 5); await T.ac('/#/daha'); await T.var('Hesap aç, kaybolmasınlar'); await T.bas('.uy-serit'); await T.var('5 günlük kaydın'); await T.cek('40-hesap-ac'); await T.uy('google'); await T.bekle('.uy-onay'); await T.riza(); await T.uy('onayla'); await T.var('Kayıtların hesabında'); await T.cek('41-eklendi'); assert.equal((await hesapKaydi(X, 'deniz@ornek.com')).gun, 5);
+    const T = await ac('telefon1'); await T.uy('hesapsiz'); await T.bekle('#k-ad'); await T.kur(90, 5); await T.ac('/#/daha'); await T.var('Hesap aç, kaybolmasınlar'); await T.bas('.uy-serit'); await T.var('5 günlük kaydın'); await T.cek('40-hesap-ac'); await T.uy('google'); await T.bekle('.uy-onay'); await T.riza(); await T.uy('onayla'); await T.var('Kartın da doldu'); await T.cek('41-eklendi'); assert.equal((await hesapKaydi(X, 'deniz@ornek.com')).gun, 5);
     // İkinci telefonda da hesapsız kayıt var: sorulur, "benim" deyince birleşir
     await X.db.query(`update public.uye set kayit = now() - interval '9 days'`);
     const I = await ac('telefon2'); await I.kur(88, 2, 'Baska'); await I.js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { s.gunler['2026-11-01'] = { su: 900 }; });`); await bekle(300); await I.ac('/#/daha'); await I.bas('.uy-serit'); await I.uy('google'); await I.var('Bu telefondaki kayıtlar senin mi?'); await I.cek('42-sahipsiz'); await I.uy('benim'); await I.var('Kayıtların birleşti'); await I.cek('43-birlesti'); assert.equal(await I.durum("Object.keys(s.gunler).filter((g) => g < '2026-12-21').length"), 6);
@@ -193,19 +196,30 @@ const senaryo = {
     await T.ac('/?y=1#/daha'); await T.bas('.uy-serit'); await T.var('Hesabımda sakla'); assert.ok(!(await T.yazi()).includes('Yönetici'), 'yetkisiz üye düğmeyi görmez'); await T.js(`const m = await import('/js/uyelik.js'); let k = ''; try { await m.yoneticiOzet(); } catch (e) { k = e.kod; } if (k !== 'yetki-yok') throw new Error('sunucu geçirdi: ' + k);`);
     await X.db.exec(`insert into public.yonetici select uid from public.uye; insert into auth.users (email, email_confirmed_at, last_sign_in_at) select 'kisi' || i || '@ornek.com', now(), now() from generate_series(1, 60) i; update public.uye set ad = case when no % 7 = 0 then null else 'Kişi ' || no end, cinsiyet = case when no % 7 = 0 then null when no % 2 = 0 then 'k' else 'e' end, kayit = now() - no * interval '9 hours', son = now() - no * interval '15 hours' where no > 1`);
     await T.ac('/?y=2#/daha'); await T.bas('.uy-serit'); await T.uy('yonetici'); await T.bekle('.uy-uye'); assert.equal(await T.js("return document.querySelectorAll('.uy-uye').length"), 25); const y = await T.var('61'); assert.ok(!/82,5/.test(y)); await T.cek('80-yonetici');
-    await T.bas('[data-uy-cins="k"]'); await T.var('kişi bulundu'); assert.ok(await T.js("return [...document.querySelectorAll('.uy-uye .cins')].every((x) => x.textContent === 'Kadın')")); await T.bas('[data-uy-durum="aktif"]'); await bekle(400); await T.cek('81-kadin-aktif'); await T.uy('temizle'); await bekle(400);
+    await T.bas('[data-uy-cins="k"]'); await T.var('kişi bulundu'); assert.ok(await T.js("return [...document.querySelectorAll('.uy-uye .cins')].every((x) => x.textContent === 'Kadın')")); await T.bas('[data-uy-esit="aktif"]'); await bekle(400); await T.cek('81-kadin-aktif'); await T.uy('temizle'); await bekle(400);
     await T.uy('sonraki'); await eslesene(() => T.js("return document.querySelector('.uy-sayfa span').textContent.startsWith('26')"), 'sayfa'); await T.uy('onceki'); await bekle(300);
     await T.yaz('[data-uy-ara]', 'kisi 12'); await T.var('1 kişi bulundu'); assert.equal(await T.js("return document.activeElement.dataset.uyAra !== undefined"), true, 'yazarken odak kaçmaz'); await T.bas('[data-uye]'); await T.var('Kaydoldu'); await T.cek('82-kisi'); await T.bas('.sayfa-kapat'); await bekle(350);
     await T.uy('temizle'); await T.bas('[data-uy-sekme="gecmis"]'); await T.var('Kim ne zaman geldi'); await T.cek('83-gecmis'); await T.js('history.back()'); await bekle(300); assert.equal(await T.js("return !!document.querySelector('.uy-kat')"), false, 'geri tuşu kapatır');
   },
   async 'internetsiz'(X, ac) {
+    X.epostaAcik = true;
     const T = await ac('telefon1'); await T.uy('google'); await T.bekle('.uy-onay'); await T.riza(); X.kapali = true; await T.uy('onayla'); await T.var('İnternete ulaşılamadı'); await T.cek('70-onay-ag'); X.kapali = false; await T.uy('onayla'); await T.var('Kaydın tamam'); await T.uy('basla'); await T.kur(84);
     await eslesene(async () => (await hesapKaydi(X, 'deniz@ornek.com')).gun === 3, 'gitmedi');
     X.kapali = true; await T.js(`const { store } = await import('/js/store.js'); store.guncelle((s) => { s.gunler['2026-12-01'] = { su: 750 }; });`); await bekle(4600); await T.ac('/#/daha'); await T.var('Gönderilmeyi bekliyor').catch(() => {}); assert.equal(await T.durum("s.gunler['2026-12-01'].su"), 750); await T.bas('.uy-serit'); await T.cek('71-bekliyor'); assert.ok(await T.js("return !!localStorage.getItem('kiloa.oturum')")); X.kapali = false; await T.js("dispatchEvent(new Event('online'))"); await eslesene(async () => (await hesapKaydi(X, 'deniz@ornek.com')).gun === 4, 'internet gelince gitmedi');
     // Yeni telefon, kayıtlar inerken internet kesilir
     const I = await ac('telefon2'); await I.uy('girise'); X.kapali = true; await I.yaz('[data-uy-adres]', 'deniz@ornek.com'); await I.yaz('[data-uy-sifre]', 'herhangi'); await I.uy('gir'); await I.var('İnternete ulaşılamadı'); await I.cek('72-giris-ag'); X.kapali = false;
   },
+  // E-posta kapalıyken hiçbir ekranda e-posta kaydı, şifre ya da kod sözü kalmaz
+  async 'yalniz-google'(X, ac) {
+    const T = await ac('telefon1'), temiz = async () => assert.doesNotMatch(await T.yazi(), /şifre(?!li)|kod yolla|E-posta ile/i);
+    await T.bekle('.uy-ilk'); await temiz(); assert.ok(!(await T.js(`return !!document.querySelector('[data-uy="eposta"]')`)));
+    await T.uy('girise'); await T.var('Tekrar hoş geldin'); await temiz(); await T.cek('90-google-giris'); await T.js('history.back()'); await bekle(350); await T.bekle('.uy-ilk'); assert.ok(!(await T.js("return !!document.querySelector('.uy-kat')")));
+    X.google = null; await T.uy('girise'); await T.uy('google'); await bekle(1500); await T.bekle('.uy-ilk'); X.google = { eposta: 'deniz@ornek.com', ad: 'Deniz Yılmaz' };
+    await T.uy('girise'); await T.uy('google'); await T.bekle('.uy-onay'); await temiz(); await T.uy('aydinlatma'); await T.var('Bilgilerin nerede, kimde?'); await temiz();
+    const U = await ac('telefon2'); await U.kur(80); await U.ac('/#/daha'); await U.bas('.uy-serit'); await U.var('günlük kaydın'); await U.cek('91-hesap-ac'); assert.doesNotMatch(await U.yazi(), /E-posta ile|şifre/i);
+  },
   async 'geri-tusu'(X, ac) {
+    X.epostaAcik = true;
     const T = await ac('telefon1'), geri = async () => { await T.js('history.back()'); await bekle(350); };
     await T.uy('girise'); await T.uy('unuttum'); await T.var('Şifreni yenileyelim'); await geri(); await T.var('E-postan ve şifrenle gir'); await geri(); await T.bekle('.uy-ilk'); assert.ok(!(await T.js("return !!document.querySelector('.uy-kat')")));
     await T.uy('google'); await T.bekle('.uy-onay'); await geri(); await geri(); await T.bekle('.uy-kat .uy-onay'); await T.uy('telefonda'); await geri(); await T.var('Kaydın tamam'); await T.uy('basla'); await T.bekle('#k-ad'); await geri(); await T.bekle('#k-ad');

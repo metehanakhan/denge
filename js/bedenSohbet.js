@@ -529,7 +529,7 @@ const CEVAP = {
     ]), { ciplar: ['Verilerim nerede?', 'Neler yapabilirsin?', ...kisiselCipler(s, a.baglam).slice(0, 2)] });
   },
   gizlilik(s, a, X) {
-    return C(X.sec('gizlilik', ['Ölçülerin ve bu sohbet yalnız bu telefonda durur; hiçbir yere gönderilmez.', 'Hiçbir şey internete gitmez: ölçülerin de sohbetin de bu cihazda.', 'Verilerin sende kalır; hesap ya da sunucu yok. İstersen sohbeti silebilirsin.']), { eylemler: [{ tip: 'temizle', ad: 'Sohbeti temizle' }] });
+    return C(X.sec('gizlilik', ['Bu sohbet yalnız telefonunda durur. Ölçülerin de öyle; hesabında saklamayı seçtiysen bir kopyası oradadır.', 'Konuştuklarımız internete gitmez. Ölçülerini hesabında saklamayı yalnız sen seçersin.', 'Bu sohbeti kimse görmez, telefonundan çıkmaz. İstersen silebilirsin.']), { eylemler: [{ tip: 'temizle', ad: 'Sohbeti temizle' }] });
   },
   alakasiz(s, a, X) {
     const saka = /(saka|fikra)/.test(a.v.n);
@@ -1070,7 +1070,7 @@ export function karsilamaVerisi(s, { simdi = new Date(), ilk = false, ad = ASIST
     { baslik: 'Yapay zekâ mısın?', alt: 'Verilerin nerede kalıyor', soru: 'Yapay zekâ mısın?' },
   ].filter(Boolean);
   for (const y of yedek) if (l.length < 4 && !l.some((x) => x.soru === y.soru)) l.push(y);
-  return { selam: selamMetni(simdi, ilk), alt: `Ben ${ad}. Bedenini ölçülerinden ve profilinden buluyorum; hiçbir bilgi telefonundan çıkmaz.`, oneriler: l.slice(0, 4) };
+  return { selam: selamMetni(simdi, ilk), alt: `Ben ${ad}. Bedenini ölçülerinden ve profilinden buluyorum; bu sohbet telefonundan çıkmaz.`, oneriler: l.slice(0, 4) };
 }
 
 export function acilis(s, baglam = {}, { simdi = new Date() } = {}) {

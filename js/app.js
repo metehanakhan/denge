@@ -2,6 +2,7 @@
 import { paketliYukle } from './foods.js';
 import { store, anahtar, gunEkle, aynadanKurtar } from './store.js';
 import { ortak } from './ortak.js';
+import { hesapta } from './bolme.js';
 import { ikon, esc, tarihYaz, gunAdi, tarihSatiri, bildir, tumSayfalariKapat, temaUygula, yaziBoyuUygula, canlandir, acikKatmanVar, devamiDuzenle, simgeYolu, simgeUygula, takvimAc } from './ui.js';
 import * as bugun from './views/bugun.js';
 import { programHazirla, kotuGunMu } from './program.js';
@@ -88,7 +89,7 @@ function menuCiz(rota) {
   yaz(altMenu, oge('bugun') + oge('ogunler') + arti + oge('ilerleme') + oge('vucut'));
   yaz(yanMenu, `<div class="logo"><img src="${simgeYolu(store.get().profil.simge)}" data-logo width="34" height="34" alt=""><span class="logo-ad">Kiloa<small>Kişisel Kilo Koçu</small></span></div>${['bugun', 'ogunler', 'ilerleme', 'vucut', 'daha'].map(oge).join('')}
     <button class="dugme tam yan-arti" data-hizli-ekle>${ikon('arti', 'k')} Hızlı ekle</button>
-    <p class="alt-not">Veriler yalnızca bu cihazda saklanır.</p>`);
+    <p class="alt-not">${hesapta() ? 'Kayıtların bu cihazda ve hesabında saklanır.' : 'Veriler yalnızca bu cihazda saklanır.'}</p>`);
 }
 for (const m of [altMenu, yanMenu]) m.addEventListener('click', (e) => { if (e.target.closest('[data-hizli-ekle]')) import('./hizliEkle.js').then((x) => x.hizliEkleAc()); });
 

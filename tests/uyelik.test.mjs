@@ -28,7 +28,7 @@ const ag = async (u, o) => {
 const S = { adres: 'https://s.co', anahtar: 'acik', google: 'g.apps' };
 const googleDon = async (id) => { await U.googleIleGir(); const q = new URL(git.at(-1)).searchParams; if (id) cevap['grant_type=id_token'] = { d: oturumCevabi(id) }; yer.hash = `#state=${encodeURIComponent(q.get('state'))}&id_token=kimlik`; return q; };
 
-test('sunucu ayarlı değilken üyelik kapalıdır', () => { assert.equal(U.uyelikVar(), false); assert.equal(U.oturum(), null); U.uyelikBaslat(); });
+test('sunucu ayarlı değilken üyelik kapalıdır', () => { U.sunucuAyarla(null); assert.equal(U.uyelikVar(), false); assert.equal(U.oturum(), null); U.uyelikBaslat(); });
 test('Google: tek dokunuş, dönüşte nonce denetlenir, kimlik adresten silinir', async () => {
   sifirla(); U.sunucuAyarla(S, ag);
   const q = await googleDon();

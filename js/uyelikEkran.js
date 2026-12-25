@@ -5,6 +5,7 @@
 // Sırada ne var, her seferinde telefondaki duruma bakılarak bulunur (surdur): uygulama yarıda kapansa da kaldığı adımdan sürer.
 import * as U from './uyelik.js';
 import * as C from './uyelikCizim.js';
+import { EPOSTA_ACIK } from './uyelikAyar.js';
 import { store } from './store.js';
 import { bolmeli } from './bolme.js';
 import { ortak } from './ortak.js';
@@ -69,6 +70,7 @@ const kodda = () => ['kod', 'sifir'].includes(K?.f.asama);
 function form(yeni = {}, { odakla = false, yon = 1 } = {}) {
   const k = katman(), once = k.f.asama;
   Object.assign(k.f, yeni);
+  if (!EPOSTA_ACIK) { goster('ggiris', C.googleGirisCiz({ durum: k.f.durum }), { geri: () => kapat() }); return; }
   const f = k.f, geri = { kayit: () => kapat(), giris: () => kapat(), unut: () => form({ asama: 'giris', durum: null }, { yon: -1 }), kod: () => { U.bekleyeniBirak(); form({ asama: 'kayit', durum: null, kod: '' }, { yon: -1 }); }, sifir: () => { U.bekleyeniBirak(); form({ asama: 'unut', durum: null, kod: '' }, { yon: -1 }); }, yeni: null }[f.asama];
   const etkin = document.activeElement, odak = odakla || kodda() ? ALAN[f.asama] : k.el.contains(etkin) && once === f.asama ? ['uyAdres', 'uySifre', 'uyKod'].filter((x) => x in etkin.dataset).map((x) => ({ uyAdres: '[data-uy-adres]', uySifre: '[data-uy-sifre]', uyKod: '[data-uy-kod]' })[x])[0] : null;
   goster(`eposta-${f.asama}`, C.epostaCiz({ ...f, kalan: kodda() ? U.kodaKalan() : 0 }), { geri, odak, yon });
@@ -270,13 +272,13 @@ async function ilkAdim(donus) {
       await yerles(await U.girisDonusu(donus), 'google');
       return;
     }
-    const anahtar = U.baglantiAnahtari(donus);
+    const anahtar = EPOSTA_ACIK && U.baglantiAnahtari(donus);
     if (anahtar) { form({ ...FORM(), asama: 'yeni', anahtar }); return; }
     if (kaldi?.girise) { form({ ...FORM(), asama: 'giris' }); return; }
     if (kaldi && U.oturum()) { surdur(kaldi); return; }
-    if (U.sifreBekliyor()) { form({ ...FORM(), asama: 'yeni', eposta: U.bekleyenKod()?.eposta || '' }); return; }
+    if (EPOSTA_ACIK && U.sifreBekliyor()) { form({ ...FORM(), asama: 'yeni', eposta: U.bekleyenKod()?.eposta || '' }); return; }
     if (U.yerlesmeli()) { await yerles(await U.girisSonu()); return; }
-    const b = U.oturum() ? null : U.bekleyenKod();
+    const b = U.oturum() || !EPOSTA_ACIK ? null : U.bekleyenKod();
     if (b && Date.now() - b.z < 36e5) { form({ ...FORM(), asama: b.kip === 'sifir' ? 'sifir' : 'kod', eposta: b.eposta }); return; }
     if (U.onayGerek()) surdur({});
   } catch (e) {

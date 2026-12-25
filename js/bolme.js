@@ -31,3 +31,9 @@ export function sahipsizBolme() {
   const l = bolmeler(), e = etkinBolme();
   return Object.keys(l).find((a) => a !== e && !l[a].uid && (() => { try { return !!JSON.parse(al(a ? `denge.v1.${a}` : 'denge.v1') || 'null')?.profil?.kurulum; } catch { return false; } })()) ?? null;
 }
+
+// Kayıtlar hesapta da saklanıyor mu (üye ve onaylı)? gun verilirse son eşitleme o kadar taze olmalı. Yalnız yazılar ve yedek
+// hatırlatması için; js/uyelik.js'i ilk yüklemeye sokmadan okur (anahtarları orada tanımlı).
+export function hesapta(gun = 0) {
+  try { const u = JSON.parse(al('kiloa.uye') || 'null'); return !!al('kiloa.oturum') && !!u?.saklama && (!gun || Date.now() - (u.sonEsit || 0) < gun * 864e5); } catch { return false; }
+}

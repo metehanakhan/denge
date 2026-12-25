@@ -13,6 +13,7 @@ import { hizKartVerisi, hizKartlari, hizAciklama, hizYoluCiz, hizSecildi, hizGec
 import { SURUM } from '../surum.js';
 import { bolmeli } from '../bolme.js';
 import { oturum } from '../uyelik.js';
+import { hesapta } from '../bolme.js';
 import { uyelikAcik, uyelikIslemi, karsilamaDurumu, DUZEN } from '../uyelikEkran.js';
 import { karsilamaCiz } from '../uyelikCizim.js';
 import { gunCubuklari, karsilamaGorseli, mezuraHalka, mezuraSimge, planYolu } from '../karsilama.js';
@@ -261,7 +262,7 @@ function govde(t) {
     ${altDugmeler(devam())}`;
   if (e === 'kilo') return `${baslik('Şu an kaç kilosun?', 'Burası başlangıç noktan. Tahmini yazabilirsin, ilk sabah tartısında düzeltiriz.')}
     ${orta(cetvel({ id: 'k-kilo', birim: 'kg', min: 35, max: 250, adim: 0.1, deger: t.kilo || 90, yon: 'yatay', etiket: 'Kilo' }))}
-    <p class="k-not k-kilit">${ikon('kilit', 'k')}<span>Yalnızca bu telefonda kalır.</span></p>
+    <p class="k-not k-kilit">${ikon('kilit', 'k')}<span>${hesapta() ? 'Telefonunda ve hesabında saklanır.' : 'Yalnızca bu telefonda kalır.'}</span></p>
     ${altDugmeler(devam())}`;
   if (e === 'hedef') {
     // Diyetisyen denetimi P0-1: kilo BKİ 18,5 sınırındaysa hedef = şimdiki kilo (korumak); cetvel yok
@@ -297,7 +298,7 @@ function govde(t) {
     // Hamilelik satırı kadında en üstte: küçük telefonda da kaydırmadan görünür. "Hiçbiri" listenin sonunda.
     const sorular = SAGLIK_SORULARI.filter((q) => !q.kadin || t.cinsiyet === 'k').sort((a, b) => !!b.kadin - !!a.kadin);
     const hicbiri = !sorular.some((q) => t.saglik?.[q.id]);
-    return `${baslik('Bir sağlık durumun var mı?', 'Telefonundan çıkmaz; sadece hedefini güvenli ayarlamak için.')}
+    return `${baslik('Bir sağlık durumun var mı?', 'Telefonundan çıkmaz; sadece hedefini güvenli ayarlamak için.').replace('Telefonundan çıkmaz; sadece', hesapta() ? 'Telefonunda ve hesabında saklanır;' : '$&')}
     <div class="k-saglik-liste">${sorular.map((q) => `<button class="k-saglik-satir" data-saglik="${q.id}" aria-pressed="${!!t.saglik?.[q.id]}">${simgeKutusu(SAGLIK_SIMGE[q.id], 32)}<span>${q.satir || q.ad}</span><i class="k-kutu" aria-hidden="true">${SEKIL.tik}</i></button>`).join('')}</div>
     <button class="k-kart k-hicbiri" data-saglik-yok aria-pressed="${hicbiri && t.saglikSoruldu ? 'true' : 'false'}"><b>Hiçbiri</b></button>
     ${altDugmeler(devam(!hicbiri || !!t.saglikSoruldu))}`;
