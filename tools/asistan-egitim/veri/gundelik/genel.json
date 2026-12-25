@@ -5183,6 +5183,18 @@
 "Ben olsam {x} derdim. Senin gönlün hangisinde?",
 "Oyum {x} tarafına. Ama son söz senin.",
 "Bence {x}. İçinden ilk ne geçtiyse ona da bir bak."
+],
+"iyimi0": [
+"Bu arada sen iyisin, değil mi?",
+"Sen nasılsın peki, iyi misin?",
+"Sende her şey yolunda, değil mi?",
+"Canını sıkan bir şey varsa onu da yaz, olur mu?",
+"Peki sen nasılsın bu ara?"
+],
+"iyidegil": [
+"Bunu söylediğin için teşekkür ederim. Ne oluyor, anlatır mısın? Kendine zarar vermeyi düşünüyorsan ya da tehlikedeysen beklemeden 112’yi ara ve yanına güvendiğin birini çağır.",
+"İyi ki söyledin, ciddiye alıyorum. Seni zorlayan ne? Canına kıymayı düşünüyorsan ya da biri sana zarar veriyorsa hemen 112’yi ara; yalnız kalma.",
+"Buradayım. Şu an güvende misin? Değilsen önce 112’yi ara. Güvendeysen bana ne olduğunu yaz, bir yakınına da haber ver."
 ]
 },
 "tur": {

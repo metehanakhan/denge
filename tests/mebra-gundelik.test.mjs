@@ -20,7 +20,7 @@ test('sohbet dosyası kaynağıyla aynı, her konunun modeli ve cevabı var', ()
   const v = JSON.parse(ham); for (const k of v.konular) { assert.ok(k.c.length >= 4, k.id); for (const a of k.ak || []) assert.ok(a.k.length && a.c.length, k.id); }
 });
 test('sohbet sözlerinde suçlayan ya da ayıplayan sözcük, uzun çizgi yok', () => {
-  const l = []; const gez = (x) => { if (typeof x === 'string') l.push(x); else if (x && typeof x === 'object') for (const [a, y] of Object.entries(x)) if (!['k', 'id', 'disi', 'ad', 'desen', 'ton', 'grup'].includes(a)) gez(y); }; gez(JSON.parse(oku(yol('js/zeka/gundelik.json'), 'utf8')));
+  const l = []; const gez = (x) => { if (typeof x === 'string') l.push(x); else if (x && typeof x === 'object') for (const [a, y] of Object.entries(x)) if (!['k', 'kalip', 'id', 'disi', 'ad', 'desen', 'ton', 'grup'].includes(a)) gez(y); }; gez(JSON.parse(oku(yol('js/zeka/gundelik.json'), 'utf8')));
   assert.ok(l.length > 9000); assert.deepEqual(l.filter((t) => / /.test(t) && /(^|[^\p{L}])(aştın|başarısız|ceza|yasak)([^\p{L}]|$)|[—–]/iu.test(t)), []);
 });
 test('günlük, bozuk yazılmış sözler sohbet sayılır, beslenme bilgisi anlatılmaz', () => {

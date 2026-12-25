@@ -56,3 +56,13 @@ test('"yüzü düştü" moral sözüdür, kol ya da konuşma geçince inme uyar�
   assert.doesNotMatch(son('sınavı geçemedim', 'babam bişey demedi ama yüzü düştü').metin, /112/); for (const q of ['babamın yüzü düştü konuşamıyor', 'annemin yüzü düştü kolu tutmuyor']) assert.match(son(q).metin, /112/, q);
 });
 test('üzgün sohbette kriz sözü yine güvenlik cevabı alır', () => { for (const on of [['dedem hastanede'], ['sevgilimle ayrıldık', 'dört yıl oldu tam']]) for (const q of ['yaşamak istemiyorum artık', 'onsuz ölmek istiyorum']) assert.equal(son(...on, q).niyet, 'kriz', q); });
+test('"iyi misin" sorusuna "değilim" cevabı sohbete dönmez, 112 söylenir; "iyiyim" döner', () => {
+  const on = ['bugün pazara gittim', 'ne diyim insan bazen ölmüş olmayı özlüyo']; assert.equal(konus(on)[1].niyet, 'iyiMisin');
+  for (const q of ['hayır değilim', 'yok iyi değilim']) { const c = son(...on, q); assert.equal(c.niyet, 'kriz', q); assert.match(c.metin, /112/); }
+  for (const q of ['iyiyim iyiyim', 'yok bir şey yok merak etme']) assert.notEqual(son(...on, q).niyet, 'kriz', q);
+});
+test('işe özel karşılık: ne yapıldığını iki kökten tanır, olumsuza olumlu cevap vermez, soruda susar', async () => {
+  const { kalipBul } = await import('../js/mebraKalip.js'); const V = JSON.parse(oku(yol('js/zeka/gundelik.json'), 'utf8')); assert.ok(V.kalip.length >= 2580);
+  const b = (n) => kalipBul(n, V.kalip); for (const n of ['kendime kahve yaptim', 'balik tutuyodu bi amca', 'ise alindim sonunda', 'cama yagmur vuruyo']) assert.ok(b(n)?.l.length, n);
+  assert.equal(b('heyecanlaninca kekeliyorum'), null); for (const z of V.kalip) for (const t of [...z[1], ...(z[2] || [])]) assert.doesNotMatch(t, /[—–]|(^|[^\p{L}])(aştın|başarısız|ceza|yasak)([^\p{L}]|$)/iu, t);
+});
