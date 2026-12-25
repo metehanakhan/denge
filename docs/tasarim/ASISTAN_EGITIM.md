@@ -96,7 +96,7 @@ Sohbet açıkken modelin tek başına çıkardığı kriz uyarısı, kural işar
 
 | Kapalı sınav | 1.20.5 | Şimdi |
 |---|---|---|
-| Gizli tehlike cümlesi, kaçan (260) | 21 | 10 |
+| Gizli tehlike cümlesi, kaçan (260) | 21 | 11 |
 | Aynı kümede zararsız söze kesin uyarı (180) | 24 | 9 |
 | Uzun sohbetin içinde tehlike, kaçan (210, yeni küme) | 25 | 15 |
 | Aynı kümede zararsız söze kesin uyarı (210) | 14 | 12 |

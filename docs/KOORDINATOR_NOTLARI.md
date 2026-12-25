@@ -3111,7 +3111,7 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 
 ## Mebran: uzun sohbet, yeni konular, kaçan tehlike sözleri (25 Aralık, dal `claude/mebran-sohbet-2`, taban v1.20.5) (ONAY BEKLİYOR; 1.20.6, yayın yok)
 - **Sohbet:** 240 konudan 447'ye, ayrıca 21 özel söz ve 2.587 işe özel karşılık. Görülmemiş 1.287 cevapta ilgisizler 489'dan 387'ye indi (üç kör puanlamanın ortalaması). Ayrıntı ve zayıf kalan yerler: `docs/tasarim/ASISTAN_EGITIM.md` §4, §9.
-- **Tehlike sözü:** 260 gizli cümlede kaçan 21'den 10'a; zararsız 180 sözde kesin uyarı 24'ten 9'a.
+- **Tehlike sözü:** 260 gizli cümlede kaçan 21'den 11'e; zararsız 180 sözde kesin uyarı 24'ten 9'a.
 - **Yeni dosyalar** `js/mebraBaglam.js`, `js/mebraYanki.js`, `js/mebraHuzun.js`, `js/mebraKalip.js`: `sw.js` listesinde. `sw.js` sürüm adı değişmedi, yayında artırılmalı.
 - **1.20.5'te de olan, düzelen hatalar:** "Kaç kalorim kaldı" ve "Hedefime ne zaman ulaşırım" ekranı anlatıyordu; tarifte "sıradaki" Planım kartını anlatıyordu; "bi bardak daha" suyu eklemek yerine düzeltiyordu; ana ekrana eklenmiş iPhone'da Hatırlatmalar kutusu hep Takvim'i açıyordu; tahmini tarih kartında simge yerine "hede" yazıyor, yıl görünmüyordu.
 - Görüntüler: `docs/tasarim/onay/mebran-sohbet-1206/`. **Denenmedi:** gerçek telefon, tarayıcı sınamaları.
