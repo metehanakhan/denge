@@ -1,5 +1,6 @@
 // Yemek seçici: arama, kategoriler, son/favori, porsiyon, hızlı ekleme, kendi yemeğin, barkod.
-import { FOODS, kayitBul, EK, PAKETLI, paketliYukle, paketliHazir, paketliDinle } from './foods.js';
+import { eskiAd, AD_NOT } from './yemekAd.js';
+import { FOODS, PISMEMIS, ilkPorsiyon, ilkPorsiyonSira, kayitBul, EK, PAKETLI, paketliYukle, paketliHazir, paketliDinle } from './foods.js';
 const TEMEL_ID = new Set(FOODS.filter((b) => !EK.includes(b) && !PAKETLI.includes(b)).map((b) => b.id));
 import { kocKarti } from './kocKarti.js';
 import { store, gun, uid, OGUNLER, ramazanMi, sablonlar, kalemleriEkle, toplam as kalemToplam, saatEk, kisaOzet, ogunYonelme, kalemleriCikar } from './store.js';
@@ -31,11 +32,12 @@ function aramaDizini() {
     dizin = {
       ozelSay: ozel.length,
       liste: tumBesinler().map((b) => {
-        const ad = sade(b.ad);
+        // Kısalan ad (js/yemekAd.js): eski adı ve parantez içi sözleri de aranır, sıralama eski adıyla aynı kalır
+        const ad = sade(eskiAd(b)), yeni = sade(b.ad);
         // Marka kesmesiz de aranır: "lays" → Lay's, "mcvities" → McVitie's
         const markaAd = b.marka ? `${b.marka} ${b.marka.replace(/['’]/g, '')}` : '';
         const ek = sade((b.arama || '') + ' ' + markaAd);
-        return { b, ad, s: ad + ' ' + ek + ' ' + sade(b.kat || ''), ana: sozler(ad.replace(/\(.*?\)/g, ' ')), ic: sozler((ad.match(/\(.*?\)/g) || []).join(' ')), ek: sozler(ek),
+        return { b, ad, yeni, s: ad + ' ' + (yeni === ad ? '' : yeni + ' ') + ek + ' ' + sade(b.kat || ''), ana: sozler(ad.replace(/\(.*?\)/g, ' ')), ic: sozler((ad.match(/\(.*?\)/g) || []).join(' ') + ' ').concat(yeni === ad ? [] : sozler(yeni).filter((w) => !ad.includes(w))), ek: sozler(ek),
           temel: TEMEL_ID.has(b.id), marka: b.marka ? sozler(sade(markaAd)) : null };
       }),
     };
@@ -67,7 +69,8 @@ function sozPuani(k, x) {
   return 0;
 }
 
-export function ara(sorgu, sinir = 80) {
+// malzeme: tarif hesaplayıcıda malzeme aranır, çiğ kayıt geriye atılmaz
+export function ara(sorgu, sinir = 80, { malzeme = false } = {}) {
   const kelimeler = sade(sorgu).split(/\s+/).filter(Boolean);
   if (!kelimeler.length) return [];
   const tum = kelimeler.join(' ');
@@ -80,7 +83,7 @@ export function ara(sorgu, sinir = 80) {
     // Markalı ürünün adı markayla başlar: ad başı bonusu yalnız marka sorulduysa ("cips" Cipso'yu öne almaz)
     const markaEs = x.marka && kelimeler.some((k) => !dizin.genel.has(k) && x.marka.some((w) => w === k || (k.length >= 5 && w.startsWith(k))));
     if (!x.marka || markaEs) {
-      if (x.ad.startsWith(tum)) puan += 4;
+      if (x.ad.startsWith(tum) || (kelimeler.length > 1 && x.yeni.startsWith(tum))) puan += 4;
       else if (x.ad.startsWith(kelimeler[0])) puan += 2;
     }
     if (son.includes(x.b.id)) puan += 3;
@@ -89,6 +92,7 @@ export function ara(sorgu, sinir = 80) {
     if (x.temel) puan += 0.5;
     if (x.marka) puan += markaEs ? 3 : -1; // "çay" Çaykur'u öne almaz
     puan -= x.ad.length / 40;
+    if (!malzeme && PISMEMIS.has(x.b.id)) puan -= 8; // çiğ malzeme bulunur ama pişmişinin altında
     sonuc.push({ b: x.b, puan });
   }
   return sonuc.sort((a, b) => b.puan - a.puan).slice(0, sinir).map((x) => x.b);
@@ -118,9 +122,7 @@ export function sikYenenler(gunler, bugun, n = 12) {
   return [...say].filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]).slice(0, n).map(([id]) => id);
 }
 
-function varsayilanPorsiyon(b) {
-  return b.por?.length ? { ad: b.por[0][0], g: b.por[0][1] } : { ad: '100 g', g: 100 };
-}
+const varsayilanPorsiyon = ilkPorsiyon;
 
 // 119/ogunler: satırın küçük görseli. Fotoğraf kaydı (yemekGorsel.js) ilk yüklemede yok; seçici açılınca tembel yüklenir ve
 // liste yeniden çizilir. Fotoğrafsız yemekte kategorisine uygun sade simge. Kalori yoğunluğu görselin köşesinde küçük nokta
@@ -176,7 +178,7 @@ function besinSatir(b, { ekle = false } = {}) {
   const p = varsayilanPorsiyon(b);
   const kcal = Math.round((b.k * p.g) / 100);
   const ic = `${besinKucuk(b)}
-    <span class="esnek">${tuzlu(b) ? `<b class="ad-ekli"><span class="ad">${esc(b.ad)}</span><span class="rozet tuzlu">tuzlu</span></b>` : `<b>${esc(b.ad)}</b>`}<span>${esc(p.ad)}${p.ad.includes('g') && /\d/.test(p.ad) ? '' : `, ${sayi(p.g)} g`}${b.marka ? ', ' + esc(b.marka) : ''}</span></span>
+    <span class="esnek">${tuzlu(b) ? `<b class="ad-ekli"><span class="ad">${esc(b.ad)}</span><span class="rozet tuzlu">tuzlu</span></b>` : `<b>${esc(b.ad)}</b>`}<span>${AD_NOT[b.id] ? esc(AD_NOT[b.id]) + ', ' : ''}${esc(p.ad)}${p.ad.includes('g') && /\d/.test(p.ad) ? '' : `, ${sayi(p.g)} g`}${b.marka ? ', ' + esc(b.marka) : ''}</span></span>
     <span class="sag-deger">${sayi(kcal)}<span class="birim">kcal</span></span>`;
   if (!ekle) return `<button class="liste-ogesi besin-satir" data-besin="${esc(b.id)}">${ic}</button>`;
   return `<div class="liste-ogesi besin-satir ekli"><button class="bs-ana" data-besin="${esc(b.id)}">${ic}</button>
@@ -362,7 +364,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
       else if (sekme === 'favori') { besinler = s.favori.map(besinBul).filter(Boolean); bos = 'Yemeğin sayfasındaki yıldıza dokunarak favori ekle.'; }
       else if (sekme === 'sik') { besinler = sikYenenler(s.gunler, tarih).map(besinBul).filter(Boolean); bos = 'Son 30 günde iki kez ve daha çok yediklerin burada görünecek.'; }
       else if (sekme === 'benim') besinler = s.ozel;
-      else besinler = FOODS.filter((b) => b.kat === sekme);
+      else besinler = FOODS.filter((b) => b.kat === sekme && !PISMEMIS.has(b.id));
     }
     const coz = (m) => m.replace(/&[^;]+;/g, (x) => ({ '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'" }[x] || x));
     // 119/ogunler: aramada bulunamazsa boş durumun tek düğmesi aranan adla "Kendi yemeğin"i açar
@@ -658,7 +660,7 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
 export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, onBitti }) {
   const eller = elOlculeri(besin).map((x) => ({ ad: x.etiket, g: x.g, el: x.tur }));
   const porlar = [...(besin.por || []).map(([ad, g]) => ({ ad, g })), ...eller, { ad: 'gram', g: 1 }];
-  let secili = 0;
+  let secili = ilkPorsiyonSira(besin);
   let miktar = 1;
   if (kayit) {
     const i = porlar.findIndex((p) => p.ad === kayit.por);
@@ -681,7 +683,7 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
         <button class="ikon-dugme" data-favori aria-label="Favori" aria-pressed="${favori}">${ikon('yildiz')}</button>
       </div>
       <div class="por-makro" data-por-makro></div>
-      <p class="por-meta">${tuzlu(besin) ? '<span class="rozet tuzlu">tuzlu</span>' : ''}<span class="por-yog"><i class="yogunluk ${yogunluk(besin)}"></i>${YOGUNLUK_AD[yogunluk(besin)]}</span><span>100 g, ${sayi(besin.k)} kcal${besin.marka ? ', ' + esc(besin.marka) : ''}</span></p>
+      <p class="por-meta">${tuzlu(besin) ? '<span class="rozet tuzlu">tuzlu</span>' : ''}<span class="por-yog"><i class="yogunluk ${yogunluk(besin)}"></i>${YOGUNLUK_AD[yogunluk(besin)]}</span>${AD_NOT[besin.id] ? `<span>${esc(AD_NOT[besin.id])}</span>` : ''}<span>100 g, ${sayi(besin.k)} kcal${besin.marka ? ', ' + esc(besin.marka) : ''}</span></p>
       ${besin.yk ? `<p class="por-atif">${YAKLASIK_NOT}</p>` : 'barkod' in besin ? `<p class="por-atif" data-por-atif>${degerKaynagi(besin)}</p>` : kaynakSatiri(besin)}
       <div class="alan"><span class="etiket">Porsiyon</span><div class="cip-sira" data-porlar></div></div>
       ${eller.length ? `<div class="alan"><div class="satir arasi"><span class="etiket">Tartın yoksa elinle ölç</span><button class="metin-dugme kucuk" data-el-rehber>Nasıl?</button></div><div class="el-kartlar" data-eller></div></div>` : ''}

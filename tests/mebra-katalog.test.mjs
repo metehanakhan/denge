@@ -40,8 +40,8 @@ test('kafe zinciri ürünü: yaklaşık olduğu söylenir, Open Food Facts denme
 });
 
 test('"yedim" cümlesi: soslu ve sossuz ayrı, dilim pasta kayda geçer', () => {
-  for (const [q, ad] of [['öğlen sossuz sezar salata yedim', 'Sezar salata (tavuklu, sossuz, krutonsuz)'], ['çoban salata sossuz yedim', 'Çoban salatası (sossuz, yağsız)'],
-    ['sezar salata yedim', 'Sezar salata (tavuklu)'], ['1 dilim çilekli pasta yedim', 'Çilekli pasta (dilim)'], ['1 paket çokonat yedim', 'Ülker Çokonat']]) {
+  for (const [q, ad] of [['öğlen sossuz sezar salata yedim', 'Sossuz Sezar salata'], ['çoban salata sossuz yedim', 'Sossuz çoban salatası'],
+    ['sezar salata yedim', 'Sezar salata'], ['1 dilim çilekli pasta yedim', 'Çilekli pasta'], ['1 paket çokonat yedim', 'Ülker Çokonat']]) {
     const c = sor(q);
     assert.equal(c.niyet, 'yazKayit', q);
     assert.ok(c.metin.includes(ad), `${q}: ${c.metin}`);

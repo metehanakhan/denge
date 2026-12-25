@@ -18,10 +18,6 @@
       "malzeme": "tuz"
     },
     {
-      "id": "haslanmis-yumurta",
-      "malzeme": "haslanmis-yumurta"
-    },
-    {
       "id": "limon-suyu",
       "malzeme": "limon-suyu"
     },
@@ -70,10 +66,6 @@
       "malzeme": "seker"
     },
     {
-      "id": "dana-kiyma-cig",
-      "malzeme": "dana-kiyma-cig"
-    },
-    {
       "id": "sut-tam-yagli",
       "malzeme": "sut-tam-yagli"
     },
@@ -89,10 +81,6 @@
     {
       "id": "havuc",
       "malzeme": "havuc"
-    },
-    {
-      "id": "tavuk-gogsu-cig",
-      "malzeme": "tavuk-gogsu-cig"
     },
     {
       "id": "marul",
@@ -400,13 +388,6 @@
       "not": "temsilî: bardakta süt görünümü"
     },
     {
-      "id": "beyaz-peynir",
-      "no": 19460144,
-      "slug": "dairy-food-cubes-on-plate",
-      "foto": "Patrick",
-      "mod": "nesne"
-    },
-    {
       "id": "lor-peyniri",
       "no": 4198171,
       "slug": "bowl-with-healthy-food-in-kitchen",
@@ -597,15 +578,6 @@
       "temsili": true
     },
     {
-      "id": "patates-haslanmis",
-      "no": 4947359,
-      "slug": "delicious-baked-potatoes-with-greenery",
-      "foto": "Maria Orlova",
-      "mod": "nesne",
-      "not": "temsilî: fotoğrafta fırın patates",
-      "temsili": true
-    },
-    {
       "id": "pancar",
       "no": 5758605,
       "slug": "close-up-shot-of-beetroots-on-white-surface",
@@ -613,13 +585,6 @@
       "mod": "nesne",
       "not": "temsilî: pancarlar çiğ",
       "temsili": true
-    },
-    {
-      "id": "tursu",
-      "no": 8599636,
-      "slug": "close-up-photo-of-pickles-on-a-glass-jar",
-      "foto": "Polina Tankilevitch",
-      "mod": "nesne"
     },
     {
       "id": "avokado",
@@ -658,18 +623,6 @@
       "mod": "nesne",
       "not": "temsilî: küçük kabaklar",
       "temsili": true
-    },
-    {
-      "id": "mevsim-salata-sossuz",
-      "no": 4198041,
-      "slug": "top-view-of-bowl-with-mix-of-salads-placed-on-table",
-      "foto": "kaboompics",
-      "mod": "daire",
-      "daire": [
-        0.5344,
-        0.8134,
-        0.2143
-      ]
     },
     {
       "id": "ay-cekirdegi",
@@ -786,34 +739,6 @@
       ]
     },
     {
-      "id": "kalamar-tava",
-      "no": 6036950,
-      "slug": "tasty-calamari-rings-on-plate-surrounded-with-aromatic-seasonings",
-      "foto": "Nikita Krasnov",
-      "mod": "daire",
-      "alt": "Siyah tabakta kalamar tava, tam üstten",
-      "daire": [
-        0.4973,
-        0.7534,
-        0.4334
-      ]
-    },
-    {
-      "id": "pilav-ustu-doner",
-      "no": 6412317,
-      "slug": "meal-on-ceramic-plate-beside-art-cafe-latte",
-      "foto": "A graphics",
-      "mod": "daire",
-      "alt": "Tabakta pilav üstü döner ve patates, tam üstten",
-      "temsili": true,
-      "not": "temsilî: fotoğrafta patatesli döner tabağı",
-      "daire": [
-        0.4369,
-        0.6229,
-        0.2776
-      ]
-    },
-    {
       "id": "yesil-zeytin",
       "no": 29204840,
       "slug": "green-olives-in-white-bowls-on-dark-background",
@@ -925,14 +850,6 @@
       "not": "temsilî: fotoğrafta dilimli somun ekmek"
     },
     {
-      "id": "sardalya-izgara",
-      "no": 34038236,
-      "slug": "appetizing-sardines-with-lemon-on-ceramic-plate",
-      "foto": "HACI HÜSEYİN EROL",
-      "mod": "nesne",
-      "alt": "Desenli tabakta sardalya ve limon, tam üstten"
-    },
-    {
       "id": "whey-protein",
       "no": 12625114,
       "slug": "photo-of-a-white-powder-and-a-scoop-lying-on-the-blue-background",
@@ -991,26 +908,6 @@
       "alt": "Kadehte beyaz şarap, tek ürün"
     },
     {
-      "id": "alabalik-izgara",
-      "no": 37534678,
-      "slug": "grilled-fish-with-rosemary-and-lime-garnish",
-      "foto": "Masuma Rahaman",
-      "mod": "nesne",
-      "alt": "Tabakta ızgara balık, tek ürün",
-      "temsili": true,
-      "not": "temsilî: fotoğrafta ızgara balık, türü belirsiz"
-    },
-    {
-      "id": "cipura-izgara",
-      "no": 36378586,
-      "slug": "grilled-fish-with-herbs-on-white-plate",
-      "foto": "Masuma Rahaman",
-      "mod": "nesne",
-      "alt": "Tabakta ızgara balık, tek ürün",
-      "temsili": true,
-      "not": "temsilî: fotoğrafta ızgara balık, türü belirsiz"
-    },
-    {
       "id": "lavas",
       "no": 31009742,
       "slug": "two-corn-tortillas-on-a-striped-background",
@@ -1025,45 +922,6 @@
         0.3898
       ],
       "doldur": true
-    },
-    {
-      "id": "adana-kebap",
-      "no": 32986491,
-      "slug": "delicious-plate-of-grilled-kebabs-with-vegetables",
-      "foto": "J KREATOR",
-      "mod": "daire",
-      "alt": "Tabakta Adana kebap, közlenmiş sebze ve patates, tam üstten",
-      "daire": [
-        0.4748,
-        0.5438,
-        0.2507
-      ]
-    },
-    {
-      "id": "doner-tavuk",
-      "no": 32845317,
-      "slug": "delicious-chicken-shawarma-platter-with-sauces",
-      "foto": "Studio D7",
-      "mod": "daire",
-      "alt": "Tabakta tavuk döner, tam üstten",
-      "daire": [
-        0.3869,
-        0.5549,
-        0.3327
-      ]
-    },
-    {
-      "id": "kuzu-pirzola",
-      "no": 13304044,
-      "slug": "close-up-shot-of-delicious-grilled-meat-on-brown-ceramic-plate",
-      "foto": "Razane Adra",
-      "mod": "daire",
-      "alt": "Tabakta ızgara kuzu pirzola, tam üstten",
-      "daire": [
-        0.535,
-        0.475,
-        0.435
-      ]
     },
     {
       "id": "midye-dolma",
@@ -1107,66 +965,12 @@
       ]
     },
     {
-      "id": "hindi-fume",
-      "no": 5491290,
-      "slug": "sliced-meat-on-white-background",
-      "foto": "Adonyi Gábor",
-      "mod": "nesne",
-      "alt": "Dilimlenmiş füme et, tek ürün",
-      "temsili": true,
-      "not": "temsilî: fotoğrafta dilimli füme et"
-    },
-    {
       "id": "bulgur-cig",
       "no": 10487660,
       "slug": "brown-wooden-spoon-with-bulgur",
       "foto": "Victoria Bowers",
       "mod": "nesne",
       "alt": "Tahta kaşıkta bulgur, tek ürün"
-    },
-    {
-      "id": "kuzu-sis",
-      "no": 6419704,
-      "slug": "kebabs-on-top-of-green-vegetables-and-sliced-tomatoes",
-      "foto": "Polina Tankilevitch",
-      "mod": "daire",
-      "alt": "Tabakta ızgara şiş kebap ve domates, tam üstten",
-      "temsili": true,
-      "not": "temsilî: fotoğrafta şiş kebap, eti belirsiz",
-      "daire": [
-        0.5749,
-        0.9011,
-        0.2955
-      ]
-    },
-    {
-      "id": "sucuk",
-      "no": 7276769,
-      "slug": "cooked-food-on-round-ceramic-plate",
-      "foto": "Ahmed Bhutta",
-      "mod": "daire",
-      "alt": "Tabakta ızgara sucuk, turşu ve domates, tam üstten",
-      "temsili": true,
-      "not": "temsilî: fotoğrafta ızgara ince sucuk/sosis",
-      "daire": [
-        0.503,
-        0.88,
-        0.385
-      ]
-    },
-    {
-      "id": "patlican-kozlenmis",
-      "no": 32128378,
-      "slug": "gourmet-grilled-eggplant-with-pickled-onions",
-      "foto": "Luca Volpe Productions",
-      "mod": "daire",
-      "alt": "Közlenmiş patlıcan, tam üstten",
-      "daire": [
-        0.5149,
-        0.5969,
-        0.5077
-      ],
-      "doldur": true
     },
     {
       "id": "salgam",
@@ -1182,16 +986,6 @@
         0.3158,
         0.2649
       ]
-    },
-    {
-      "id": "kasar-peyniri",
-      "no": 24871698,
-      "slug": "cheese-in-paper",
-      "foto": "Arda Anil",
-      "mod": "nesne",
-      "alt": "Sarı peynir dilimi, tek ürün",
-      "temsili": true,
-      "not": "temsilî: fotoğrafta delikli sarı peynir"
     },
     {
       "id": "raki",
@@ -2633,55 +2427,6 @@
       "tek": true
     },
     {
-      "id": "kizarmis-pilav",
-      "kaynak": "commons-e-kizarmis-pilav",
-      "sayfa": "https://commons.wikimedia.org/wiki/File:Fried_rice_in_home.jpg",
-      "foto": "Peachyeung316",
-      "lisans": "CC BY-SA 4.0",
-      "mod": "daire",
-      "alt": "Mavi tabakta yumurtalı, yeşil fasulyeli kızarmış pilav",
-      "not": "1.20.1 ad ve görsel uyumu; Tabak tam görünüyor ama açı eğik (üstten ~45°), daire tabağı yaklaşık sarar; tabağın üstünde bir kaşık var. 2400 px genişliğe küçültüldü.",
-      "daire": [
-        0.446,
-        0.357,
-        0.385
-      ]
-    },
-    {
-      "id": "california-roll",
-      "kaynak": "pexels-10692544",
-      "sayfa": "https://www.pexels.com/photo/sushi-roll-on-white-ceramic-plate-10692544/",
-      "foto": "Yang Hao",
-      "mod": "nesne",
-      "alt": "Beyaz tabakta balık yumurtalı dört dilim California roll",
-      "not": "1.20.1 ad ve görsel uyumu; Siyah zemin üstünde beyaz tabak; tabak eğik açıdan, nesne olarak tabakla birlikte kesilebilir.",
-      "tek": true
-    },
-    {
-      "id": "taco",
-      "kaynak": "pexels-6400028",
-      "sayfa": "https://www.pexels.com/photo/cooked-food-on-the-plate-6400028/",
-      "foto": "alleksana",
-      "mod": "daire",
-      "alt": "Gri tabakta kıymalı iki taco, yanında avokado ve domates, tam üstten",
-      "not": "1.20.1 ad ve görsel uyumu; Yeşil zemin; tabağın kenarından biber ve maydanoz biraz taşıyor.",
-      "daire": [
-        0.4882,
-        0.3382,
-        0.21
-      ]
-    },
-    {
-      "id": "quesadilla-tavuklu",
-      "kaynak": "pexels-13243944",
-      "sayfa": "https://www.pexels.com/photo/quesadilla-on-a-white-plate-13243944/",
-      "foto": "Nidhin K S",
-      "mod": "nesne",
-      "alt": "Beyaz tabakta üçgen dilimlenmiş quesadilla ve sos",
-      "not": "1.20.1 ad ve görsel uyumu; Siyah zeminde beyaz tabak (hafif eğik). Dolgu kapalı, tavuk görünmüyor; daha iyisi bulunursa değiştirilebilir.",
-      "tek": true
-    },
-    {
       "id": "falafel-durum",
       "kaynak": "pexels-13778610",
       "sayfa": "https://www.pexels.com/photo/cooked-food-on-blue-ceramic-plate-13778610/",
@@ -2693,43 +2438,6 @@
         0.5614,
         0.5321,
         0.3423
-      ]
-    },
-    {
-      "id": "sushi-maki",
-      "kaynak": "commons-e-susi-maki",
-      "sayfa": "https://commons.wikimedia.org/wiki/File:Maki_Sushi_(26545027206).jpg",
-      "foto": "Tim Reckmann from Hamm, Deutschland",
-      "lisans": "CC BY 2.0",
-      "mod": "nesne",
-      "alt": "Beyaz zeminde avokadolu ve tamagolu altı parça maki suşi",
-      "not": "1.20.1 ad ve görsel uyumu; Beyaz sade zemin.",
-      "tek": true
-    },
-    {
-      "id": "nigiri-somon",
-      "kaynak": "commons-e-somonlu-nigiri",
-      "sayfa": "https://commons.wikimedia.org/wiki/File:Nigiri_Sushi_(25966163204).jpg",
-      "foto": "Tim Reckmann from Hamm, Deutschland",
-      "lisans": "CC BY 2.0",
-      "mod": "nesne",
-      "alt": "Beyaz zeminde bir parça somonlu nigiri",
-      "not": "1.20.1 ad ve görsel uyumu; Beyaz sade zemin.",
-      "tek": true
-    },
-    {
-      "id": "levrek-bugulama",
-      "kaynak": "commons-e-levrek-bugulama",
-      "sayfa": "https://commons.wikimedia.org/wiki/File:Levrek_bugulama.jpg",
-      "foto": "E4024",
-      "lisans": "CC BY-SA 4.0",
-      "mod": "daire",
-      "alt": "Beyaz çukur tabakta domatesli suyunda levrek buğulama, havuç, patates ve maydanozla",
-      "not": "1.20.1 ad ve görsel uyumu; Kaynak 1920 px (Commons küçük boy; asıl 2560). Tabak hafif açılı ve üst kenarı kadraja değiyor; daire tabağın iç kısmını (yemek + kenar) çerçeveler, kadraj dışına taşmaz.",
-      "daire": [
-        0.478,
-        0.345,
-        0.343
       ]
     },
     {
@@ -2745,119 +2453,6 @@
         0.469,
         0.337,
         0.33
-      ]
-    },
-    {
-      "id": "ahtapot-izgara",
-      "kaynak": "pexels-39022473",
-      "sayfa": "https://www.pexels.com/photo/grilled-octopus-dish-with-greens-on-white-plate-39022473/",
-      "foto": "Deane Bayas",
-      "mod": "nesne",
-      "alt": "Siyah zeminde beyaz tabakta soslu ızgara ahtapot kolları, roka ile",
-      "not": "1.20.1 ad ve görsel uyumu; Tabak oval olduğu için daire yerine nesne: düz siyah zeminde tek tabak, çevrede başka nesne yok.",
-      "tek": true
-    },
-    {
-      "id": "karnabahar-kizartmasi",
-      "kaynak": "pexels-30615721",
-      "sayfa": "https://www.pexels.com/photo/crispy-cauliflower-appetizer-with-herb-dip-30615721/",
-      "foto": "dytmeri",
-      "mod": "daire",
-      "alt": "Hasır desenli yuvarlak tabakta karnabahar kızartması ve yanında yoğurtlu sos, tam üstten",
-      "not": "1.20.1 ad ve görsel uyumu; Görsel dikey (1792x4032); tabak ortada tam görünüyor.",
-      "daire": [
-        0.5,
-        1.063,
-        0.491
-      ]
-    },
-    {
-      "id": "biber-kizartmasi",
-      "kaynak": "pexels-38681383",
-      "sayfa": "https://www.pexels.com/photo/delicious-spanish-padron-peppers-on-plate-38681383/",
-      "foto": "Gonzalo Guzmán García",
-      "mod": "daire",
-      "alt": "Toprak kâsede kızarmış yeşil biberler, tam üstten",
-      "not": "1.20.1 ad ve görsel uyumu; Padrón biberi; görünüş Türk usulü biber kızartmasıyla aynı (kızarmış küçük yeşil biber).",
-      "daire": [
-        0.4935,
-        0.3235,
-        0.285
-      ]
-    },
-    {
-      "id": "tutmac-corbasi",
-      "kaynak": "commons-e-tutmac-corbasi",
-      "sayfa": "https://commons.wikimedia.org/wiki/File:Tutma%C3%A7_soup.jpg",
-      "foto": "E4024",
-      "lisans": "CC BY-SA 4.0",
-      "mod": "daire",
-      "alt": "Beyaz kâsede tutmaç çorbası, kaşıkta erişte ve nohut",
-      "not": "1.20.1 ad ve görsel uyumu; Çekim eğik ve kâse üst kenarı kadraja değiyor; daire kâsenin içindeki çorbaya oturtuldu",
-      "daire": [
-        0.474,
-        0.296,
-        0.25
-      ]
-    },
-    {
-      "id": "arabasi-corbasi",
-      "kaynak": "commons-e-arabasi-corbasi",
-      "sayfa": "https://commons.wikimedia.org/wiki/File:Araba%C5%9F%C4%B1_%C3%A7orbas%C4%B1.jpg",
-      "foto": "E4024",
-      "lisans": "CC BY-SA 4.0",
-      "mod": "daire",
-      "alt": "Beyaz kâsede tavuklu arabaşı çorbası",
-      "not": "1.20.1 ad ve görsel uyumu; Eğik çekim; daire kâsenin iç kısmına (çorba yüzeyi) oturtuldu",
-      "daire": [
-        0.48,
-        0.28,
-        0.26
-      ]
-    },
-    {
-      "id": "beyran",
-      "kaynak": "commons-e-beyran-corbasi",
-      "sayfa": "https://commons.wikimedia.org/wiki/File:Beyran_soup.jpg",
-      "foto": "E4024",
-      "lisans": "CC BY-SA 4.0",
-      "mod": "daire",
-      "alt": "Bakır kâsede kuzu etli beyran çorbası, kaşıkta didiklenmiş et",
-      "not": "1.20.1 ad ve görsel uyumu; Kâse kadrajdan taşıyor; daire iç kenardaki çorbaya oturtuldu",
-      "daire": [
-        0.555,
-        0.33,
-        0.31
-      ]
-    },
-    {
-      "id": "cilbir",
-      "kaynak": "commons-e-cilbir",
-      "sayfa": "https://commons.wikimedia.org/wiki/File:%D0%A7%D0%B8%D0%BB%D0%B1%D0%B8%D1%80_%D1%98%D0%B0%D1%98%D1%86%D0%B0.jpg",
-      "foto": "Deodora333",
-      "lisans": "CC BY-SA 4.0",
-      "mod": "daire",
-      "alt": "Beyaz tabakta yoğurt üstünde iki haşlanmış yumurta ve pul biberli tereyağı: çılbır, üstten",
-      "not": "1.20.1 ad ve görsel uyumu; Tabak köşeleri yuvarlatılmış kare; dairenin dışında solda üstte başka bir kâse var",
-      "daire": [
-        0.5,
-        0.8,
-        0.47
-      ]
-    },
-    {
-      "id": "babagannus",
-      "kaynak": "commons-e-babagannus",
-      "sayfa": "https://commons.wikimedia.org/wiki/File:Baba_ganoush-Jordanie.jpg",
-      "foto": "Ji-Elle",
-      "lisans": "CC BY-SA 4.0",
-      "mod": "daire",
-      "alt": "Beyaz tabakta zeytinyağı ve sumak serpilmiş babagannuş, üstten",
-      "not": "1.20.1 ad ve görsel uyumu; Tabak hafif oval (eğik çekim); daire tabağı kapsar, üst kenarda biraz masa girer. Kaynak 3840x3184.",
-      "daire": [
-        0.51,
-        0.406,
-        0.415
       ]
     },
     {

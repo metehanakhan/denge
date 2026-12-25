@@ -2,6 +2,7 @@
 // "2 çay 1 şekerli" = 2 çay + 2 şeker: "şekerli" önceki içeceği niteler, "1'er/birer" her biri için demektir.
 // Tamamen yerel; ağ gerekmez. Sonuç kullanıcıya onay listesi olarak gösterilir, her satır düzeltilebilir.
 import { FOODS, paketliDinle } from './foods.js';
+import { eskiAd } from './yemekAd.js';
 import { sade } from './ui.js';
 
 const HARF = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' };
@@ -52,7 +53,7 @@ const EL_BIRIM = new Set(['avucici', 'yumruk', 'basparmak']);
 
 // Gündelik dilde söylenen kısa adlar → varsayılan besin.
 const ESANLAM = {
-  yumurta: 'haslanmis-yumurta', 'haslanmis yumurta': 'haslanmis-yumurta', 'rafadan yumurta': 'haslanmis-yumurta',
+  yumurta: 'haslanmis-yumurta', 'haslanmis yumurta': 'haslanmis-yumurta', 'rafadan yumurta': 'yumurta-rafadan',
   cay: 'cay-sekersiz', 'sade cay': 'cay-sekersiz', 'sekerli cay': 'cay-sekerli', 'sekersiz cay': 'cay-sekersiz',
   kahve: 'turk-kahvesi-sade', 'turk kahvesi': 'turk-kahvesi-sade', 'sade kahve': 'turk-kahvesi-sade', 'sade turk kahvesi': 'turk-kahvesi-sade',
   'sekerli kahve': 'turk-kahvesi-sekerli', 'sekerli turk kahvesi': 'turk-kahvesi-sekerli', 'orta sekerli kahve': 'turk-kahvesi-sekerli',
@@ -73,13 +74,13 @@ const ESANLAM = {
 // Yalnız listede karşılığı olanlar; belirsiz tek kelimeler ("kuru", "pide", "sigara") bilerek yok.
 export const HALK_AGZI = {
   // Yumurta ve kahvaltılık
-  'kati yumurta': 'haslanmis-yumurta', 'haslama yumurta': 'haslanmis-yumurta', rafadan: 'haslanmis-yumurta',
+  'kati yumurta': 'haslanmis-yumurta', 'haslama yumurta': 'haslanmis-yumurta', rafadan: 'yumurta-rafadan', 'kayisi yumurta': 'yumurta-kayisi', 'cirpilmis yumurta': 'yumurta-cirpma', 'scrambled egg': 'yumurta-cirpma',
   sahanda: 'sahanda-yumurta', 'yagda yumurta': 'sahanda-yumurta', 'tavada yumurta': 'sahanda-yumurta',
   kuymak: 'mihlama', muhlama: 'mihlama', sucuklu: 'sucuklu-yumurta', 'ezine peyniri': 'ezine-peyniri', ezine: 'ezine-peyniri',
   'tam yagli peynir': 'beyaz-peynir', 'light peynir': 'beyaz-peynir-light', 'az yagli peynir': 'beyaz-peynir-light',
   tulum: 'tulum-peyniri', cecil: 'dil-peyniri', 'cecil peyniri': 'dil-peyniri', 'tel peynir': 'dil-peyniri', 'eski kasar': 'kasar-peyniri',
   'cikolata kremasi': 'findik-kremasi', 'kakaolu krema': 'findik-kremasi', 'peynirli pogaca': 'pogaca-peynirli',
-  'zeytinli pogaca': 'pogaca-sade', 'sade pogaca': 'pogaca-sade', gevrek: 'simit', 'susamli simit': 'simit',
+  'zeytinli pogaca': 'pogaca-zeytinli', 'kasarli pogaca': 'pogaca-kasarli', 'sade pogaca': 'pogaca-sade', gevrek: 'simit', 'susamli simit': 'simit',
   'peynirli gozleme': 'gozleme-peynirli', 'patatesli gozleme': 'gozleme-patatesli', 'ispanakli gozleme': 'gozleme-ispanakli',
   // Çay ve kahve
   'demli cay': 'cay-sekersiz', 'acik cay': 'cay-sekersiz', 'koyu cay': 'cay-sekersiz', 'tavsan kani': 'cay-sekersiz',
@@ -94,7 +95,7 @@ export const HALK_AGZI = {
   'doner ekmek': 'yarim-ekmek-doner', durum: 'durum-doner-et', 'et durum': 'durum-doner-et', 'doner durum': 'durum-doner-et',
   'tavuk durum': 'durum-doner-tavuk', 'sokak pilavi': 'nohutlu-tavuklu-pilav', 'nohutlu pilav': 'nohutlu-pilav',
   'seyyar pilav': 'nohutlu-tavuklu-pilav', burger: 'hamburger', 'islak burger': 'islak-hamburger',
-  margarita: 'pizza-margarita', 'ayvalik tostu': 'tost-karisik', 'sucuklu tost': 'tost-karisik',
+  margarita: 'pizza-margarita', 'ayvalik tostu': 'ayvalik-tostu', 'sucuklu tost': 'tost-karisik',
   'kizartma patates': 'patates-kizartmasi', 'citir patates': 'patates-kizartmasi',
   nugget: 'tavuk-nugget', sosisli: 'sosisli-sandvic', midye: 'midye-dolma', cigkofte: 'cig-kofte',
   'kiymali pide': 'pide-kiymali', 'kasarli pide': 'pide-kasarli', 'kusbasili pide': 'pide-kusbasili',
@@ -177,13 +178,14 @@ function dizinle(anahtar, id, kosullu = false) {
 }
 for (const [a, id] of Object.entries(ESANLAM)) dizinle(a, id);
 for (const f of FOODS) {
-  dizinle(norm(f.ad.replace(/\(.*?\)/g, '')), f.id);
-  dizinle(norm(f.ad), f.id);
+  dizinle(norm(eskiAd(f).replace(/\(.*?\)/g, '')), f.id);
+  dizinle(norm(eskiAd(f)), f.id);
   dizinle(f.id.replace(/-/g, ' '), f.id);
 }
+for (const f of FOODS) dizinle(norm(f.ad), f.id); // 1206: kısalan yeni ad; eski ad önce dizinlendiği için var olan eşleşmeler değişmez
 // Soslu ve sossuz porsiyon ayrı kayıt (17 Aralık ikinci dalga): "sossuz sezar salata", "çoban salata sossuz", "tavuksuz sezar"
 for (const f of FOODS) {
-  const ic = norm((f.ad.match(/\((.*?)\)/) || [])[1] || ''), ad = norm(f.ad.replace(/\(.*?\)/g, ''));
+  const ic = norm((eskiAd(f).match(/\((.*?)\)/) || [])[1] || ''), ad = norm(eskiAd(f).replace(/\(.*?\)/g, ''));
   for (const w of ['sossuz', 'tavuksuz']) if (ic.split(/[\s,]+/).includes(w)) { dizinle(`${w} ${ad}`, f.id); dizinle(`${ad} ${w}`, f.id); }
 }
 // Halk ağzı en sonda: listedeki besin adlarıyla çakışırsa besin adı kazanır (var olan eşleşmeler değişmez)

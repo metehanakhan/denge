@@ -73,7 +73,7 @@ def ek_bilesenler(m, daire, cx, cy, r):
     return tut
 
 
-def renk_esitle(rgb, a):
+def renk_esitle(rgb, a, en_az=0.85):
     """Beyaz dengesi yalnız nötr alandan (tabak, porselen): yemeğin kendi rengi gri-dünyaya çekilmez.
     Nötr alan ön planın %3'ünden azsa beyaz dengesine dokunulmaz. Sonra ortalama parlaklık hedefe (±%15)."""
     x = rgb.astype(np.float32) / 255.0
@@ -86,7 +86,7 @@ def renk_esitle(rgb, a):
         kazanc = (ort.mean() / np.maximum(ort, 1e-3)) ** 0.6
         x = x * kazanc
     L = (x[on] @ np.array([0.2126, 0.7152, 0.0722])).mean()
-    k = float(np.clip(HEDEF_L / max(L, 1e-3), 0.85, 1.15))
+    k = float(np.clip(HEDEF_L / max(L, 1e-3), en_az, 1.15))
     x = np.clip(x * k, 0, 1)
     return (x * 255 + 0.5).astype(np.uint8), kazanc, k
 
@@ -118,11 +118,11 @@ def hazirla(y):
     return sonuc, {'kazanc': [round(float(v), 3) for v in kazanc], 'parlaklik': round(k, 3)}
 
 
-def kaydet_webp(img, yol, boyut, sinir_kb):
+def kaydet_webp(img, yol, boyut, sinir_kb, alfa=70):
     os.makedirs(os.path.dirname(yol), exist_ok=True)
     x = img.resize((boyut, boyut), Image.LANCZOS) if img.width != boyut else img
     for q in (82, 76, 70, 64, 58, 52, 46, 40, 34):  # 40 ve 34: çok dokulu yemek (ıspanak) sınırı aşmasın
-        x.save(yol, 'WEBP', quality=q, method=6, alpha_quality=70)
+        x.save(yol, 'WEBP', quality=q, method=6, alpha_quality=alfa)
         if os.path.getsize(yol) <= sinir_kb * 1024:
             break
     return os.path.getsize(yol) // 1024, q

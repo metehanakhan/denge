@@ -14,7 +14,9 @@ globalThis.location = { hash: '#/bugun', search: '', href: 'http://yerel/#/bugun
 globalThis.navigator ??= {};
 globalThis.document = { querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, createElement: () => ({ style: {} }) };
 
-const { FOODS, EK3, KATEGORILER } = await import('../js/foods.js');
+const { FOODS, EK3: EK3_HEPSI, KATEGORILER, TEKRAR } = await import('../js/foods.js');
+// Aynı yemeğin ikinci kaydı listede ve aramada çıkmaz (js/foods.js TEKRAR; tests/kategori-genel.test.mjs denetler)
+const EK3 = EK3_HEPSI.filter((x) => !TEKRAR.some((t) => t.id === x.id));
 const { ara } = await import('../js/yemekSec.js');
 const { yemekGorseli, GORSEL_BEKLEYEN } = await import('../js/yemekGorsel.js');
 const A = await import('../js/katalogAgac.js');

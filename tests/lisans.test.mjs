@@ -79,7 +79,7 @@ test('lisans: Creative Commons fotoğrafların hepsinde fotoğrafçı, kaynak ad
   const satirlar = new Map(oku('docs/gorsel/KAYNAKLAR.md').split('\n').map((s) => s.split('|').map((x) => x.trim()))
     .filter((h) => /^`img\/yemek\/[a-z0-9-]+\.webp`$/.test(h[1] || '')).map((h) => [h[1].slice(11, -6), h]));
   const cc = readdirSync(yol('img/yemek/')).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)).filter((id) => /^CC BY/.test(satirlar.get(id)?.[5] || ''));
-  assert.ok(cc.length > 100);
+  assert.ok(cc.length > 0, 'CC fotoğraf kalmadıysa bu sınama ve künye altyapısı kaldırılabilir'); // sayı, sahibin ürettiği resimler geldikçe azalır (1206)
   for (const id of cc) {
     const g = YEMEK_GORSELLERI[id]; const h = satirlar.get(id);
     assert.ok(g?.foto && h[4].includes(g.foto), `${id}: fotoğrafçı`);

@@ -24,6 +24,7 @@ globalThis.document = { querySelector: () => null, querySelectorAll: () => [], a
 const { FOODS, KATEGORILER } = await import('../js/foods.js');
 const { ara } = await import('../js/yemekSec.js');
 const { ayristir } = await import('../js/ayristir.js');
+const { eskiAd } = await import('../js/yemekAd.js');
 const besin = new Map(FOODS.map((f) => [f.id, f]));
 
 // Yeni kayıtlar: [id, beklenen porsiyon etiketi ve gramı (ilk seçenek)]
@@ -37,9 +38,9 @@ const YENI = {
   'tavuk-sis-ekmek': ['1 adet (yarım ekmek)', 250],
   'kuzu-sis-porsiyon': ['1 porsiyon (2 şiş)', 410], 'kuzu-sis-porsiyon-pilavli': ['1 porsiyon (2 şiş)', 510],
   'kuzu-sis-durum': ['1 dürüm', 240],
-  'ciger-porsiyon': ['1 porsiyon (5 şiş)', 430], 'ciger-durum': ['1 dürüm', 270],
+  'ciger-porsiyon': ['1 porsiyon', 430], 'ciger-durum': ['1 dürüm', 270],
   'kanat-porsiyon': ['1 porsiyon (8 kanat)', 470], 'pirzola-porsiyon': ['1 porsiyon (4 pirzola)', 390],
-  'kofte-porsiyon': ['1 porsiyon (6 köfte)', 400], 'kofte-durum': ['1 dürüm', 250],
+  'kofte-porsiyon': ['1 porsiyon', 400], 'kofte-durum': ['1 dürüm', 250],
   'beyti-sarma': ['1 porsiyon', 420], 'ali-nazik': ['1 porsiyon', 380], 'tavuk-iskender': ['1 porsiyon', 335],
   'yarim-ekmek-tavuk-doner': ['1 adet', 285], 'pilav-ustu-tavuk-doner': ['1 porsiyon', 350],
 };
@@ -114,7 +115,7 @@ test('arama: her sorguda beklenen kayıt ilk 3 sonuçta (Türkçe harf ve büyü
 
 test('arama: "dürüm" ve "porsiyon" ilk 3 sonucu hep o biçimden; "tavuk şiş" sosis getirmez', () => {
   assert.ok(ara('dürüm', 3).every((b) => /dürüm/i.test(b.ad)), 'dürüm');
-  assert.ok(ara('porsiyon', 3).every((b) => /porsiyon/i.test(b.ad)), 'porsiyon');
+  assert.ok(ara('porsiyon', 3).every((b) => /porsiyon/i.test(eskiAd(b))), 'porsiyon');
   assert.ok(!ara('tavuk şiş', 5).some((b) => b.id === 'sosis'), 'sosis şiş değildir');
 });
 

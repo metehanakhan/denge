@@ -18,25 +18,25 @@ export const alerjenAdi = (id) => AD.get(id) || id;
 const GRUP = {
   gluten: `beyaz-ekmek tam-bugday-ekmek cavdar-ekmek kepekli-ekmek yulaf-ekmek pide-ekmegi lavas simit yufka galeta bugday-unu tam-bugday-unu tel-kadayif
     bulgur-cig kuskus makarna-cig makarna-tam-bugday-cig yulaf-ezmesi biskuvi soya-sosu protein-bar`,
-  sut: `beyaz-peynir beyaz-peynir-light kasar-peyniri kasar-light mozzarella labne lor-yagsiz cokelek krema tereyagi sut-tam-yagli sut-yarim-yagli yogurt-tam-yagli
+  sut: `beyaz-peynir lor-peyniri kaymak beyaz-peynir-light kasar-peyniri kasar-light mozzarella labne lor-yagsiz cokelek krema tereyagi sut-tam-yagli sut-yarim-yagli yogurt-tam-yagli
     yogurt-light suzme-yogurt suzme-yogurt-yagsiz ayran kefir biskuvi cikolata-sutlu cikolata-bitter findik-kremasi protein-bar`,
   yumurta: 'haslanmis-yumurta yumurta-beyazi mayonez',
   kuruyemis: 'ceviz findik badem antep-fistigi findik-kremasi protein-bar',
   yerfistigi: 'fistik-ezmesi yer-fistigi',
-  susam: 'tahin humus simit',
+  susam: 'tahin humus simit susam',
   balik: 'hamsi-cig hamsi-izgara mezgit-cig somon-cig somon-izgara levrek-izgara uskumru-izgara ton-baligi-suda',
   kabuklu: 'karides-cig',
   soya: 'soya-sosu biskuvi cikolata-sutlu cikolata-bitter findik-kremasi protein-bar',
   hardal: 'hardal mayonez',
   sulfit: 'kuru-kayisi',
-  et: `dana-kiyma-cig dana-kusbasi-cig tavuk-gogsu-cig tavuk-but-cig tavuk-gogsu-izgara tavuk-gogsu-haslama tavuk-but-izgara hindi-gogsu-cig doner-et doner-tavuk
+  et: `dana-kiyma-cig dana-kusbasi-cig tavuk-gogsu-cig tavuk-but-cig tavuk-gogsu-izgara tavuk-gogsu-haslama tavuk-gogsu-firin tavuk-but-izgara hindi-gogsu-cig doner-et doner-tavuk
     sucuk sosis`,
   bal: 'bal',
 };
 // Listedeki 14 alerjenden hiçbirini taşımayan, bitkisel malzemeler
 const TEMIZ = `armut asma-yapragi-salamura avokado ayicek-yagi balkabagi-cig bamya-cig barbunya-cig bezelye biber-salcasi brokoli cay-sekersiz chia-tohumu cilek
   dereotu domates domates-salcasi elma enginar-cig havuc hurma ispanak-cig kabak karnabahar karpuz ketcap kinoa kiraz kirmizi-biber kirmizi-mercimek-cig
-  kuru-fasulye-cig kuru-fasulye-haslanmis kuru-incir kuru-uzum lahana-cig leblebi limon-suyu mandalina mantar marul maydanoz mercimek-haslanmis
+  kuru-fasulye-cig kuru-fasulye-haslanmis kuru-incir patlican-kozlenmis pancar visne kuru-uzum lahana-cig leblebi limon-suyu mandalina mantar marul maydanoz mercimek-haslanmis
   mevsim-salata-sossuz misir-haslanmis misir-nisastasi muz nar nar-eksisi nohut-cig nohut-haslanmis nohut-unu patates-cig patates-haslanmis patlican-cig pekmez
   pirasa-cig pirinc-cig pirinc-haslanmis portakal roka salatalik sarimsak seker semizotu siyah-zeytin sogan taze-fasulye-cig tursu tuz yesil-biber
   yesil-mercimek-cig yesil-zeytin zeytinyagi`;
@@ -45,15 +45,17 @@ const YEMEK = {
   menemen: 'yumurta', 'omlet-sade': 'yumurta sut', 'omlet-peynirli': 'yumurta sut', 'sahanda-yumurta': 'yumurta sut', 'yulaf-lapasi': 'gluten sut',
   'mercimek-corbasi': 'gluten sut', ezogelin: 'gluten sut', 'sebze-corbasi': 'gluten', 'yayla-corbasi': 'sut yumurta gluten', 'tavuk-suyu-corba': 'et gluten yumurta sut',
   'dugun-corbasi': 'et gluten sut yumurta', 'tavuk-sote': 'et', 'firin-tavuk-sebzeli': 'et', 'firin-tavuk-patates': 'et', 'tavuk-sis': 'et sut', 'haslama-et': 'et sut',
-  'izgara-kofte': 'et gluten yumurta', 'etli-nohut': 'et sut', 'etli-sarma': 'et sut', 'etli-taze-fasulye': 'et', 'ispanak-kiymali': 'et', 'durum-tavuk-sis': 'et gluten sut yumurta hardal',
-  lahmacun: 'et gluten', 'nohutlu-tavuklu-pilav': 'et sut', 'bulgur-pilavi': 'gluten sut', 'pirinc-pilavi': 'sut', cacik: 'sut', 'kuru-fasulye': 'sut',
+  'izgara-kofte': 'et gluten yumurta', 'etli-nohut': 'et sut', 'etli-sarma': 'et sut', 'etli-taze-fasulye': 'et', 'ispanak-kiymali': 'et sut', 'durum-tavuk-sis': 'et gluten sut yumurta hardal',
+  lahmacun: 'et gluten', 'nohutlu-tavuklu-pilav': 'et sut', 'bulgur-pilavi': 'gluten sut', 'pirinc-pilavi': 'sut', 'sehriyeli-pilav': 'gluten sut', cacik: 'sut', 'kuru-fasulye': 'sut',
   'yesil-mercimek-yemegi': 'gluten', barbunya: '', 'zeytinyagli-taze-fasulye': '', 'zeytinyagli-pirasa': '', 'ispanak-zeytinyagli': '', kisir: 'gluten',
   'coban-salata': '', 'mevsim-salata': '', 'firin-sebze': '', 'izgara-sebze': '', 'tost-kasarli': 'gluten sut', 'gozleme-ispanakli': 'gluten sut',
-  baklava: 'gluten sut kuruyemis', sutlac: 'sut', 'waldorf-salata': 'kereviz kuruyemis yumurta hardal', 'zeytinyagli-kereviz': 'kereviz',
+  'ispanak-pose-yumurta': 'yumurta sut', 'kuskonmazli-levrek': 'balik', 'portakalli-kinoa': '', 'begendili-incik': 'et gluten sut', 'mor-lahana-salatasi': '',
+  'guc-kasesi': 'et susam soya kuruyemis', 'dana-biftek': 'et', 'kuzu-pirzola': 'et', edamame: 'soya', 'cipura-izgara': 'balik', 'zeytinyagli-enginar': 'gluten', 'roka-salatasi': 'sut', 'yulafli-kahvalti-kasesi': 'gluten sut',
+  baklava: 'gluten sut kuruyemis', sutlac: 'sut', 'firin-sutlac': 'sut', 'coban-salata-sossuz': '', 'tavuk-pirzola': 'et', 'waldorf-salata': 'kereviz kuruyemis yumurta hardal', 'zeytinyagli-kereviz': 'kereviz',
 };
 // Tarifte başka malzemenin değeriyle hesaplanan kalemler (yemekTarifleri.js "ad" alanı): içerik gerçek malzemeye göre
 const AD_ILE = {
-  'Mısır unu': '', 'Kuru erişte': 'gluten yumurta', 'Güllaç yaprağı': 'gluten', 'Kuyruk yağı ya da tereyağı': 'et sut',
+  'Dana antrikot': 'et', 'Mısır unu': '', 'Kuru erişte': 'gluten yumurta', 'Güllaç yaprağı': 'gluten', 'Kuyruk yağı ya da tereyağı': 'et sut',
 };
 
 const bol = (s) => s.split(/\s+/).filter(Boolean);

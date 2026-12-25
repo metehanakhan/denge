@@ -16,7 +16,7 @@ globalThis.navigator ??= {};
 globalThis.document = { querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, createElement: () => ({ style: {} }) };
 
 const { FOODS, KATEGORILER } = await import('../js/foods.js');
-const { EK, EK2, PAKETLI, paketliYukle } = await import('../js/foods.js');
+const { EK, EK2, PAKETLI, TEKRAR, paketliYukle } = await import('../js/foods.js');
 const { ara } = await import('../js/yemekSec.js');
 const { manifestKaydi } = await import('../tools/paketli-uret.mjs');
 const { sadeAs } = await import('../tools/paketli-ortak.mjs');
@@ -139,7 +139,7 @@ test('ürün manifesti: her barkod katalogda, adıyla ve markasıyla bulunur; kc
 test('ikinci dalga: her yeni kayıt aramada çıkar; kcal, lif ve şeker dolu; zincir ürünü yaklaşık', () => {
   assert.ok(EK2.length >= 250, `yeni kayıt ${EK2.length}`);
   const hata = [];
-  for (const f of EK2) {
+  for (const f of EK2.filter((x) => !TEKRAR.some((t) => t.id === x.id))) { // aynı yemeğin ikinci kaydı aramada çıkmaz (js/foods.js TEKRAR)
     if (!(f.k > 0)) hata.push(`${f.id}: kcal yok`);
     if (typeof f.l !== 'number') hata.push(`${f.id}: lif yok`);
     if (typeof f.sk !== 'number') hata.push(`${f.id}: şeker yok`);

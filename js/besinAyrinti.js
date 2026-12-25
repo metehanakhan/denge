@@ -2,7 +2,8 @@
 // Sıra: fotoğraf → ad ve 4 kutu → porsiyon ölçekleyici → malzemeler → hazırlanış ("Adım adım pişir") → hafif hâli →
 // altta sabit öğün seçici ve "Akşam yemeğine ekle". Kalori ve makrolar kaydın kendi 100 g değerinden (öğüne eklenen de odur); malzeme gramları
 // tarifin tamamından porsiyona oranlanır.
-import { FOODS } from './foods.js';
+import { FOODS, ilkPorsiyon } from './foods.js';
+import { AD_NOT } from './yemekAd.js';
 import { store, gun, uid, OGUNLER, saatEk, ogunYonelme, kalemleriCikar } from './store.js';
 import { besinDeger } from './calc.js';
 import { kaynakNotu } from './besinKaynak.js';
@@ -122,7 +123,7 @@ export const olcuOlcekle = (metin, oran) => olcuOlcekleAyrinti(metin, oran).meti
 const malzemeSatiri = (x, oran) => {
   const ad = x.ad || malzemeAdi(x.fid);
   const olcu = olcuOlcekle(x.o, oran);
-  const not = x.ad ? `hesapta ${malzemeAdi(x.fid).toLocaleLowerCase('tr')}` : '';
+  const not = x.ad && !x.gercek ? `hesapta ${malzemeAdi(x.fid).toLocaleLowerCase('tr')}` : '';
   const foto = !x.ad && MALZEME_FOTOLARI.has(x.fid);
   return `<li><span class="ba-mf${foto ? ' foto' : ''}" aria-hidden="true">${foto ? `<img src="img/malzeme/${x.fid}.webp" alt="" width="56" height="56" loading="lazy" decoding="async">` : esc(ad.charAt(0).toLocaleUpperCase('tr'))}</span>
         <span class="ba-mm"><b>${esc(ad)}</b><span>${esc([olcu, not].filter(Boolean).join(', '))}</span></span>
@@ -133,7 +134,10 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
   const t = yemekTarifi(besin.id);
   const g = yemekGorseli(besin.id);
   const h = t ? yemekTarifHesabi(besin.id) : null;
-  const porsiyonG = h ? Math.round(h.porsiyonG / 5) * 5 : (besin.por?.[0]?.[1] || 100);
+  // Porsiyon listedekiyle aynıdır (1206: cheeseburger listede 554, burada 660 kcal yazıyordu); malzemeler tarifin pişmiş ağırlığından
+  // bu porsiyona oranlanır. tam: tarifin tamamı kaç porsiyon eder.
+  const { ad: porsiyonAd, g: porsiyonG } = ilkPorsiyon(besin);
+  const tam = t ? (t.porsiyon * h.porsiyonG) / porsiyonG : 0;
   const hafifId = HAFIF_BAG[besin.id];
   const hafif = hafifId ? tarifBul(hafifId) : null;
   let n = 1; // porsiyon sayısı (yarım da olur)
@@ -146,12 +150,12 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
       <p class="ba-alt ikincil kucuk">Lif ${ondalik(d.l)} g, sodyum ${sayi(d.s)} mg${besin.yk ? '. Yaklaşık değer: zincirin kendi tablosu değil, benzer tariflerin ortalaması' : `. ${kaynakNotu(besin.id)}`}</p>`;
   };
   const malzemeler = () => {
-    const oran = n / t.porsiyon;
+    const oran = n / tam;
     // Hesaba girmeyen küçük malzemeler (maya, kabartma tozu): alışveriş için listede görünür, ölçeklenmez.
     const ayrica = t.ayrica?.length ? `<li class="ba-ayrica"><span>Ayrıca, tarifin tamamı için: ${esc(t.ayrica.join(', '))}</span></li>` : '';
     return t.malzemeler.map((x) => malzemeSatiri(x, oran)).join('') + ayrica;
   };
-  const porYazi = () => `${guzelSayi(n)} porsiyon`;
+  const porYazi = () => (n === tam ? 'Tarifin tamamı' : `${guzelSayi(n)} porsiyon`);
   // Öğün seçici yapışkan altta, düğmenin hemen üstünde: uzun tarif sayfasında da hangi öğüne yazılacağı görünür (17 Aralık)
   const ekleYazi = () => `${ogunYonelme(ogun)} ekle (${sayi(besinDeger(besin, n * porsiyonG).k)} kcal)`;
   const hafifKutu = () => {
@@ -182,7 +186,7 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
           <div class="foto-atif" data-foto-atif hidden><p>${esc(fotoAltyazi(g))}</p><button type="button" class="baglanti" data-foto-kaynaklari>Tüm fotoğraf kaynakları</button></div>` : ''}
       </figure>` : ''}
       <div class="ba-baslik ba-favorili">
-        <p class="ikincil">${esc(besin.kat || '')}${t ? `, ${t.sure} dakika` : ''}. 1 porsiyon ≈ ${sayi(porsiyonG)} g</p>
+        <p class="ikincil">${esc(besin.kat || '')}${t ? `, ${t.sure} dakika` : ''}. ${esc(besin.kat && AD_NOT[besin.id] ? AD_NOT[besin.id] + '. ' : '')}${porsiyonAd.startsWith('1 porsiyon') ? '1 porsiyon' : `1 porsiyon: ${esc(porsiyonAd)}`}, ${sayi(porsiyonG)} g</p>
         <button class="ikon-dugme" data-favori aria-label="Favori" aria-pressed="${store.get().favori.includes(besin.id)}">${ikon('yildiz')}</button>
       </div>
       <div class="td-ust" data-kutular aria-live="polite">${kutular()}</div>
@@ -198,13 +202,13 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
       <section aria-labelledby="ba-malz">
         <h3 class="pl-baslik" id="ba-malz">Malzemeler</h3>
         <div class="satir arasi ba-malz-ust"><span class="ikincil" data-malz-n>${porYazi()} için</span>
-          <button class="metin-dugme kucuk" data-tencere>Tarifin tamamı (${t.porsiyon} porsiyon)</button></div>
+          <button class="metin-dugme kucuk" data-tencere>Tarifin tamamı (${sayi(Math.round((tam * porsiyonG) / 10) * 10)} g)</button></div>
         <ul class="ba-malzeme" data-malzemeler>${malzemeler()}</ul>
       </section>
       <section aria-labelledby="ba-haz">
         <h3 class="pl-baslik" id="ba-haz">Hazırlanışı</h3>
         <ol class="ba-adimlar">${t.adimlar.map((a) => `<li><p>${esc(a.m)}</p>${a.dk ? `<span class="rozet">${ikon('saat', 'k')} ${a.dk} dk</span>` : ''}</li>`).join('')}</ol>
-        <p class="ikincil kucuk">Adımlardaki su ve süreler ${t.porsiyon} porsiyonluk tarif içindir.</p>
+        <p class="ikincil kucuk">Adımlardaki su ve süreler tarifin tamamı içindir.</p>
         <button class="dugme ikincil-d tam" data-adim-adim>${ikon('kitap', 'k')} Adım adım pişir</button>
       </section>` : ''}
       ${hafifKutu()}
@@ -235,13 +239,13 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
     if (e.target.closest('[data-foto-kaynaklari]')) { import('./yemekGorsel.js').then((m) => m.fotoKaynaklariAc()); return; }
     const k = (s) => e.target.closest(s);
     const dn = k('[data-n]');
-    if (dn) { n = Math.min(t ? Math.max(8, t.porsiyon) : 8, Math.max(0.5, n + +dn.dataset.n)); titret(); guncelle(); return; }
+    if (dn) { n = Math.min(Math.max(8, Math.ceil(tam)), Math.max(0.5, Math.round((n + +dn.dataset.n) * 2) / 2)); titret(); guncelle(); return; }
     const fv = k('[data-favori]');
     if (fv) { const ekli = favoriDegistir(besin.id); fv.setAttribute('aria-pressed', String(ekli)); titret(); bildir(ekli ? 'Favorilere eklendi' : 'Favorilerden çıkarıldı'); return; }
-    if (k('[data-tencere]')) { n = t.porsiyon; guncelle(); sayfa.querySelector('[data-malzemeler]').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+    if (k('[data-tencere]')) { n = tam; guncelle(); sayfa.querySelector('[data-malzemeler]').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
     const o = k('[data-ogun]');
     if (o) { ogun = o.dataset.ogun; sayfa.querySelectorAll('[data-ogun]').forEach((x) => x.setAttribute('aria-pressed', x === o)); guncelle(); return; }
-    if (k('[data-adim-adim]')) { adimAdimAc(besin, t, n); return; }
+    if (k('[data-adim-adim]')) { adimAdimAc(besin, t, n, n / tam); return; }
     if (k('[data-hafif]')) { const { tarifDetayAc } = await import('./haftalikEkran.js'); tarifDetayAc(hafif.id, { tarih, ogun }); return; }
     if (k('[data-baska]')) { kapat(); setTimeout(() => porsiyonAc(besin, { tarih, ogun, onBitti }), 240); return; }
     if (k('[data-kaydet]')) {
@@ -262,8 +266,7 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
 
 // ---------- Adım adım pişir (§5.1) ----------
 // Tam ekran, adım başına bir sayfa, büyük yazı; o adımın malzemeleri ölçekli; süre varsa zamanlayıcı; ekran kararmaz.
-export function adimAdimAc(besin, t, n = 1) {
-  const oran = n / t.porsiyon;
+export function adimAdimAc(besin, t, n = 1, oran = n / t.porsiyon) {
   let i = 0;
   let sayac = null, kalan = 0;
   let kilit = null;

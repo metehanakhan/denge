@@ -10,6 +10,7 @@ import { besinIcerik, icerikBul, icerikBirlestir, butceDostu, tercihUyar, tercih
 import { EK_MENULER, EK_MENU_TURLERI } from './menulerEk.js';
 
 export const MENU_TURLERI = [
+  { id: 'sef', ad: 'Şefin menüleri' },
   { id: 'ev', ad: 'Evde' },
   { id: 'is', ad: 'İş yeri' },
   { id: 'disarida', ad: 'Dışarıda' },
@@ -21,34 +22,34 @@ export const MENU_TURLERI = [
 const S = true;
 export const MENULER = [
   {
-    id: 'klasik-ev', tur: 'ev', ad: 'Klasik ev günü', aciklama: 'Yumurtalı kahvaltı, öğlen tavuk sote, akşam kuru fasulye pilav.',
+    id: 'klasik-ev', tur: 'ev', ad: 'Klasik ev günü', aciklama: 'Kuru fasulye, şehriyeli pilav, çoban salata ve ayran. Kahvaltı yumurtalı, öğlen tavuk sote.',
     ogunler: {
       kahvalti: [['haslanmis-yumurta', 0, 2, S], ['beyaz-peynir-light', 0, 2], ['domates', 0, 1, S], ['salatalik', 0, 1, S], ['siyah-zeytin', 0, 1, S], ['tam-bugday-ekmek', 0, 2], ['cay-sekersiz', 0, 2, S]],
       ogle: [['mercimek-corbasi', 0, 1], ['tavuk-sote', 0, 1], ['bulgur-pilavi', 0, 1], ['cacik', 1, 1, S]],
-      aksam: [['kuru-fasulye', 0, 1], ['pirinc-pilavi', 0, 0.75], ['coban-salata', 0, 1, S], ['ayran', 0, 1, S]],
+      aksam: [['kuru-fasulye', 0, 1], ['sehriyeli-pilav', 0, 0.75], ['coban-salata', 0, 1, S], ['ayran', 0, 1, S]],
       ara: [['elma', 0, 1, S], ['badem', 1, 1]],
     },
   },
   {
-    id: 'menemen-zeytinyagli', tur: 'ev', ad: 'Menemen ve zeytinyağlı', aciklama: 'Menemenle kahvaltı, öğlen taze fasulye ve köfte, akşam fırın tavuk.',
+    id: 'menemen-zeytinyagli', tur: 'ev', ad: 'Menemen ve zeytinyağlı', aciklama: 'Menemen, beyaz peynir, zeytin, ekmek ve çay. Öğlen taze fasulye ve köfte, akşam fırın tavuk.',
     ogunler: {
-      kahvalti: [['menemen', 0, 1], ['beyaz-peynir', 1, 1, S], ['tam-bugday-ekmek', 0, 2], ['cay-sekersiz', 0, 2, S]],
+      kahvalti: [['menemen', 0, 1], ['beyaz-peynir', 1, 1, S], ['siyah-zeytin', 0, 0.5, S], ['tam-bugday-ekmek', 0, 2], ['cay-sekersiz', 0, 1, S]],
       ogle: [['zeytinyagli-taze-fasulye', 0, 1], ['izgara-kofte', 1, 0.75], ['yogurt-light', 0, 1, S], ['kepekli-ekmek', 0, 1]],
       aksam: [['firin-tavuk-sebzeli', 0, 1], ['bulgur-pilavi', 0, 1], ['mevsim-salata', 0, 1, S]],
       ara: [['suzme-yogurt-yagsiz', 0, 1], ['cilek', 0, 1, S], ['badem', 1, 0.5]],
     },
   },
   {
-    id: 'etli-nohut', tur: 'ev', ad: 'Etli nohut günü', aciklama: 'Peynirli omlet, öğlen etli nohut pilav, akşam ızgara levrek.',
+    id: 'etli-nohut', tur: 'ev', ad: 'Etli nohut günü', aciklama: 'Etli nohut, şehriyeli pilav ve cacık. Kahvaltıda peynirli omlet, akşam ızgara levrek.',
     ogunler: {
       kahvalti: [['omlet-peynirli', 0, 1], ['domates', 0, 1, S], ['salatalik', 0, 1, S], ['cavdar-ekmek', 0, 2]],
-      ogle: [['etli-nohut', 0, 1], ['pirinc-pilavi', 0, 0.75], ['cacik', 1, 1, S]],
+      ogle: [['etli-nohut', 0, 1], ['sehriyeli-pilav', 0, 0.75], ['cacik', 1, 1, S]],
       aksam: [['ezogelin', 0, 1, S], ['levrek-izgara', 0, 1], ['roka', 1, 1, S], ['patates-haslanmis', 0, 1]],
       ara: [['kefir', 0, 1], ['ceviz', 1, 0.5]],
     },
   },
   {
-    id: 'bakliyat', tur: 'ev', ad: 'Bütçe dostu bakliyat günü', butce: true, aciklama: 'Ucuz, doyurucu ve lifli: yeşil mercimek, kıymalı ıspanak, barbunya.',
+    id: 'bakliyat', tur: 'ev', ad: 'Bütçe dostu bakliyat günü', butce: true, aciklama: 'Yeşil mercimek, bulgur pilavı ve yoğurt. Akşam kıymalı ıspanak ve barbunya.',
     ogunler: {
       kahvalti: [['haslanmis-yumurta', 0, 2, S], ['yulaf-ekmek', 0, 2], ['domates', 0, 1, S], ['salatalik', 0, 1, S], ['cay-sekersiz', 0, 2, S]],
       ogle: [['yesil-mercimek-yemegi', 0, 1], ['bulgur-pilavi', 0, 0.75], ['yogurt-light', 0, 1, S]],
@@ -57,7 +58,7 @@ export const MENULER = [
     },
   },
   {
-    id: 'firin-tavuk', tur: 'ev', ad: 'Fırın tavuk ve sebze', aciklama: 'Hafif öğle, akşam tepside patatesli tavuk.',
+    id: 'firin-tavuk', tur: 'ev', ad: 'Fırın tavuk ve sebze', aciklama: 'Tepside tavuk ve patates, mevsim salatası ve ayran. Öğlen çorba ve zeytinyağlı pırasa.',
     ogunler: {
       kahvalti: [['omlet-sade', 0, 1], ['lor-yagsiz', 1, 0.5], ['domates', 0, 1, S], ['kepekli-ekmek', 0, 2]],
       ogle: [['tavuk-suyu-corba', 0, 1, S], ['zeytinyagli-pirasa', 0, 1], ['suzme-yogurt-yagsiz', 0, 1], ['tam-bugday-ekmek', 0, 1]],
@@ -66,16 +67,16 @@ export const MENULER = [
     },
   },
   {
-    id: 'yanina-gotur', tur: 'is', ad: 'İşe yanında götür', aciklama: 'Akşamdan hazırlanan kutu: tavuk ve kısır. Kahvaltı yulaf.',
+    id: 'yanina-gotur', tur: 'is', ad: 'İşe yanında götür', aciklama: 'Izgara tavuk göğsü, kısır, çoban salata ve ayran. Akşam ızgara köfte ve fırın sebze.',
     ogunler: {
       kahvalti: [['yulaf-lapasi', 0, 1], ['muz', 0, 1, S], ['ceviz', 1, 0.5]],
-      ogle: [['tavuk-gogsu-izgara', 0, 1], ['kisir', 0, 1], ['mevsim-salata-sossuz', 0, 1, S], ['ayran', 0, 1, S]],
+      ogle: [['tavuk-gogsu-izgara', 0, 1], ['kisir', 0, 1], ['coban-salata-sossuz', 1, 1, S], ['ayran', 0, 1, S]],
       aksam: [['izgara-kofte', 1, 1], ['firin-sebze', 0, 1], ['yogurt-light', 0, 1, S], ['tam-bugday-ekmek', 0, 1]],
       ara: [['suzme-yogurt-yagsiz', 0, 1], ['elma', 0, 1, S]],
     },
   },
   {
-    id: 'esnaf-lokantasi', tur: 'is', disari: ['ogle'], ad: 'Esnaf lokantası', aciklama: 'Çorba + sebze yemeği + bulgur, yanında ayran. Ekmeği tek dilim.',
+    id: 'esnaf-lokantasi', tur: 'is', disari: ['ogle'], ad: 'Esnaf lokantası', aciklama: 'Etli taze fasulye, bulgur pilavı, mercimek çorbası ve ayran. Akşam ızgara tavuk but.',
     ogunler: {
       kahvalti: [['haslanmis-yumurta', 0, 2, S], ['lor-yagsiz', 1, 0.5], ['domates', 0, 1, S], ['tam-bugday-ekmek', 0, 2], ['cay-sekersiz', 0, 2, S]],
       ogle: [['mercimek-corbasi', 0, 1], ['etli-taze-fasulye', 0, 1], ['bulgur-pilavi', 0, 1], ['ayran', 0, 1, S]],
@@ -84,7 +85,7 @@ export const MENULER = [
     },
   },
   {
-    id: 'ofis-hafif-aksam', tur: 'is', disari: ['ogle'], ad: 'Ofis günü, hafif akşam', aciklama: 'Öğlen tavuk şiş dürüm, akşam ızgara somon.',
+    id: 'ofis-hafif-aksam', tur: 'is', disari: ['ogle'], ad: 'Ofis günü, hafif akşam', aciklama: 'Izgara somon, bulgur pilavı, sebze çorbası ve salata. Öğlen tavuk şiş dürüm.',
     ogunler: {
       kahvalti: [['simit', 1, 1], ['beyaz-peynir-light', 0, 2], ['domates', 0, 1, S], ['salatalik', 0, 1, S], ['cay-sekersiz', 0, 2, S]],
       ogle: [['durum-tavuk-sis', 0, 1], ['ayran', 0, 1, S]],
@@ -93,7 +94,7 @@ export const MENULER = [
     },
   },
   {
-    id: 'yogun-gun', tur: 'is', disari: ['kahvalti', 'ogle'], ad: 'Yoğun gün / vardiya', aciklama: 'Ayaküstü tost, öğlen nohutlu pilav, akşam ızgara hamsi.',
+    id: 'yogun-gun', tur: 'is', disari: ['kahvalti', 'ogle'], ad: 'Yoğun gün / vardiya', aciklama: 'Nohutlu tavuklu pilav ve ayran. Kahvaltıda kaşarlı tost, akşam ızgara hamsi.',
     ogunler: {
       kahvalti: [['tost-kasarli', 0, 1], ['ayran', 0, 1, S]],
       ogle: [['nohutlu-tavuklu-pilav', 0, 1], ['ayran', 0, 1, S]],
@@ -102,25 +103,25 @@ export const MENULER = [
     },
   },
   {
-    id: 'kebapci', tur: 'disarida', disari: ['aksam'], ad: 'Kebapçıda akıllı seçim', aciklama: 'Akşam tavuk şiş, salata ve yarım lavaş; Adana yerine şiş.',
+    id: 'kebapci', tur: 'disarida', disari: ['aksam'], ad: 'Kebapçıda akıllı seçim', aciklama: 'Lavaş üstünde tavuk şiş, çoban salata ve ayran. Öğlen kuru fasulye ve pilav.',
     ogunler: {
       kahvalti: [['omlet-sade', 0, 1], ['beyaz-peynir', 1, 1, S], ['domates', 0, 1, S], ['kepekli-ekmek', 0, 2]],
       ogle: [['kuru-fasulye', 0, 1], ['pirinc-pilavi', 0, 0.5], ['tursu', 0, 1, S]],
-      aksam: [['tavuk-sis', 1, 1], ['coban-salata', 0, 1, S], ['ayran', 0, 1, S], ['lavas', 1, 1]],
+      aksam: [['tavuk-sis', 1, 1], ['coban-salata', 0, 1, S], ['ayran', 0, 1, S], ['lavas', 0, 1]],
       ara: [['elma', 0, 1, S], ['yer-fistigi', 0, 0.5]],
     },
   },
   {
-    id: 'balikci', tur: 'disarida', disari: ['aksam'], ad: 'Balıkçıda akşam', aciklama: 'Izgara levrek, roka, haşlanmış patates; kızartma ve meze yerine salata.',
+    id: 'balikci', tur: 'disarida', disari: ['aksam'], ad: 'Balıkçıda akşam', aciklama: 'Izgara levrek, roka ve haşlanmış patates. Kahvaltıda menemen, öğlen ızgara tavuk.',
     ogunler: {
       kahvalti: [['menemen', 0, 1], ['tam-bugday-ekmek', 0, 2], ['cay-sekersiz', 0, 2, S]],
       ogle: [['tavuk-gogsu-izgara', 0, 1], ['bulgur-pilavi', 0, 1], ['cacik', 1, 1, S]],
-      aksam: [['levrek-izgara', 0, 1], ['roka', 1, 2, S], ['patates-haslanmis', 0, 1], ['mevsim-salata', 0, 1, S]],
+      aksam: [['levrek-izgara', 0, 1], ['roka', 1, 2, S], ['patates-haslanmis', 0, 1]],
       ara: [['suzme-yogurt-yagsiz', 0, 1], ['kiraz', 0, 1]],
     },
   },
   {
-    id: 'pideci', tur: 'disarida', disari: ['ogle', 'aksam'], ad: 'Pideci ve dönerci', aciklama: 'Öğlen lahmacun bol yeşillikle, akşam tavuk döner bulgurla. Çorba ve ayran yerine salata ve yoğurt: dışarıdaki yemek zaten tuzlu.',
+    id: 'pideci', tur: 'disarida', disari: ['ogle', 'aksam'], ad: 'Pideci ve dönerci', aciklama: 'Lahmacun, mevsim salatası ve yoğurt. Akşam tavuk döner ve bulgur pilavı.',
     ogunler: {
       kahvalti: [['haslanmis-yumurta', 0, 2, S], ['beyaz-peynir-light', 0, 1], ['cavdar-ekmek', 0, 2], ['salatalik', 0, 1, S]],
       ogle: [['lahmacun', 0, 1], ['mevsim-salata-sossuz', 0, 1, S], ['yogurt-light', 0, 1, S]],
@@ -129,39 +130,76 @@ export const MENULER = [
     },
   },
   {
-    id: 'misafirlik', tur: 'misafir', disari: ['aksam'], ad: 'Akşam misafirliği', aciklama: 'Gün içinde hafif ve proteinli; akşam sofrasında sarma, salata ve bir dilim tatlı.',
+    id: 'misafirlik', tur: 'misafir', disari: ['aksam'], ad: 'Akşam misafirliği', aciklama: 'Etli yaprak sarma, kısır, çoban salata, baklava ve çay. Öğlen çorba ve ızgara tavuk.',
     ogunler: {
       kahvalti: [['yulaf-lapasi', 0, 1], ['muz', 0, 1, S], ['badem', 1, 0.5]],
       ogle: [['mercimek-corbasi', 0, 1], ['tavuk-gogsu-izgara', 0, 1], ['mevsim-salata', 0, 1, S]],
-      aksam: [['etli-sarma', 1, 1], ['coban-salata', 0, 1, S], ['kisir', 0, 0.5], ['baklava', 0, 1, S], ['cay-sekersiz', 0, 2, S]],
+      aksam: [['etli-sarma', 1, 1], ['coban-salata', 0, 1, S], ['kisir', 0, 0.5], ['baklava', 0, 1, S], ['cay-sekersiz', 0, 1, S]],
       ara: [['elma', 0, 1, S], ['suzme-yogurt-yagsiz', 0, 1]],
     },
   },
   {
-    id: 'dugun', tur: 'misafir', disari: ['aksam'], ad: 'Davet / düğün günü', aciklama: 'Gün içinde hafif ve az tuzlu; akşam küçük kase düğün çorbası, haşlama et, cacık ve küçük sütlaç; pilavı atla.',
+    id: 'dugun', tur: 'misafir', disari: ['aksam'], ad: 'Davet / düğün günü', aciklama: 'Sebzeli et haşlama, düğün çorbası, şehriyeli pilav ve cacık. Öğlen haşlanmış tavuk.',
     ogunler: {
       kahvalti: [['haslanmis-yumurta', 0, 2, S], ['lor-yagsiz', 1, 0.5], ['domates', 0, 1, S], ['tam-bugday-ekmek', 0, 2]],
       ogle: [['tavuk-gogsu-haslama', 0, 1], ['bulgur-pilavi', 0, 0.75], ['mevsim-salata-sossuz', 0, 1, S], ['yogurt-light', 0, 1, S]],
-      aksam: [['dugun-corbasi', 0, 0.5], ['haslama-et', 0, 1], ['cacik', 1, 1, S], ['sutlac', 0, 0.5, S]],
+      aksam: [['dugun-corbasi', 0, 0.5], ['haslama-et', 0, 1], ['cacik', 1, 1, S], ['t:sehriyeli-pilav-hafif', 0, 0.5]],
       ara: [['kefir', 0, 1], ['portakal', 0, 1, S]],
     },
   },
   {
-    id: 'serpme', tur: 'hafta-sonu', ad: 'Hafta sonu serpme kahvaltı', aciklama: 'Geç ve keyifli kahvaltı; öğlen hafif, akşam köfte ve fırın sebze.',
+    id: 'serpme', tur: 'hafta-sonu', ad: 'Hafta sonu serpme kahvaltı', aciklama: 'Sahanda yumurta, peynir çeşitleri, zeytin, bal, ekmek ve çay. Akşam köfte ve fırın sebze.',
     ogunler: {
-      kahvalti: [['sahanda-yumurta', 1, 1, S], ['beyaz-peynir', 0, 1], ['kasar-light', 0, 1], ['yesil-zeytin', 0, 1, S], ['domates', 0, 1, S], ['salatalik', 0, 1, S], ['bal', 0, 1, S], ['tam-bugday-ekmek', 0, 1], ['cay-sekersiz', 0, 3, S]],
+      kahvalti: [['sahanda-yumurta', 0, 3], ['beyaz-peynir', 0, 1], ['kasar-light', 0, 1], ['yesil-zeytin', 0, 1, S], ['domates', 0, 1, S], ['salatalik', 0, 1, S], ['bal', 0, 1, S], ['tam-bugday-ekmek', 0, 2], ['cay-sekersiz', 0, 1, S]],
       ogle: [['mercimek-corbasi', 0, 1], ['gozleme-ispanakli', 1, 1], ['ayran', 0, 1, S]],
       aksam: [['izgara-kofte', 1, 1], ['firin-sebze', 0, 1], ['yogurt-light', 0, 1, S]],
       ara: [['karpuz', 0, 1, S], ['leblebi', 0, 1]],
     },
   },
   {
-    id: 'pazar-mangal', tur: 'hafta-sonu', ad: 'Pazar kahvaltısı ve mangal', aciklama: 'Menemenli kahvaltı, akşam tavuk şiş ve közlenmiş sebze.',
+    id: 'pazar-mangal', tur: 'hafta-sonu', ad: 'Pazar kahvaltısı ve mangal', aciklama: 'Izgara tavuk pirzola, közlenmiş sebze, çoban salata ve lavaş. Kahvaltıda menemen.',
     ogunler: {
       kahvalti: [['menemen', 0, 1], ['beyaz-peynir-light', 0, 1], ['yesil-zeytin', 0, 1, S], ['domates', 0, 1, S], ['cavdar-ekmek', 0, 2], ['cay-sekersiz', 0, 2, S]],
       ogle: [['yayla-corbasi', 0, 1], ['kisir', 0, 1], ['ayran', 0, 1, S]],
-      aksam: [['tavuk-sis', 1, 1], ['izgara-sebze', 0, 1], ['coban-salata', 0, 1, S], ['lavas', 1, 1]],
+      aksam: [['tavuk-pirzola', 0, 0.75], ['izgara-sebze', 0, 1], ['coban-salata', 0, 1, S], ['lavas', 0, 1]],
       ara: [['suzme-yogurt-yagsiz', 0, 1], ['cilek', 0, 1, S], ['findik', 1, 0.5]],
+    },
+  },
+  // 1206: Şefin menüleri; afişteki öğün (js/menuAfis.js) kendi yemek kayıtlarıyla, günün ötekileri uygulamadaki yemeklerle
+  {
+    id: 'ege-sabahi', tur: 'sef', ad: 'Ege sabahı', aciklama: 'Otlu çılbır, domates, zeytin, ceviz, avokado ve ekmek. Akşam ızgara çipura.',
+    ogunler: {
+      kahvalti: [['ispanak-pose-yumurta', 0, 1], ['domates', 0, 1, S], ['ceviz', 0, 1], ['siyah-zeytin', 0, 0.5, S], ['avokado', 0, 0.5], ['tam-bugday-ekmek', 0, 2]],
+      ogle: [['tavuk-gogsu-izgara', 0, 0.75], ['zeytinyagli-enginar', 0, 1], ['bulgur-pilavi', 0, 1], ['cacik', 1, 1, S]],
+      aksam: [['cipura-izgara', 0, 1], ['patates-haslanmis', 0, 1], ['roka-salatasi', 0, 1, S]],
+      ara: [['kefir', 0, 1], ['portakal', 0, 1, S], ['badem', 0, 1]],
+    },
+  },
+  {
+    id: 'deniz-esintisi', tur: 'sef', ad: 'Deniz esintisi', aciklama: 'Kaparili çıtır levrek ve narenciyeli kinoa salatası. Öğlen etli nohut.',
+    ogunler: {
+      kahvalti: [['haslanmis-yumurta', 0, 2, S], ['beyaz-peynir-light', 0, 1], ['salatalik', 0, 1, S], ['tam-bugday-ekmek', 0, 2], ['cay-sekersiz', 0, 2, S]],
+      ogle: [['etli-nohut', 0, 1], ['pirinc-pilavi', 0, 0.75], ['yogurt-light', 0, 1, S]],
+      aksam: [['kuskonmazli-levrek', 0, 1], ['portakalli-kinoa', 0, 1]],
+      ara: [['suzme-yogurt-yagsiz', 0, 1], ['cilek', 0, 1, S], ['ceviz', 0, 2]],
+    },
+  },
+  {
+    id: 'ocak-basi', tur: 'sef', ad: 'Ocak başı', aciklama: 'Beğendili dana incik, nohutlu firik, mor lahana salatası ve yoğurt. Öğlen tavuk şiş.',
+    ogunler: {
+      kahvalti: [['omlet-peynirli', 0, 1], ['domates', 0, 1, S], ['tam-bugday-ekmek', 0, 2], ['cay-sekersiz', 0, 2, S]],
+      ogle: [['mercimek-corbasi', 0, 1], ['tavuk-sis', 1, 1], ['bulgur-pilavi', 0, 0.75], ['mevsim-salata', 0, 1, S]],
+      aksam: [['begendili-incik', 0, 1], ['mor-lahana-salatasi', 0, 1], ['yogurt-tam-yagli', 0, 0.5]],
+      ara: [['suzme-yogurt-yagsiz', 0, 1], ['mandalina', 0, 2, S], ['badem', 0, 1]],
+    },
+  },
+  {
+    id: 'guc-kasesi-gunu', tur: 'sef', ad: 'Antrikot kasesi günü', aciklama: 'Tahin soslu antrikot, siyah pirinç, avokado, brokoli ve nohut. Akşam ızgara somon.',
+    ogunler: {
+      kahvalti: [['yulafli-kahvalti-kasesi', 0, 1], ['haslanmis-yumurta', 0, 1, S], ['badem', 0, 1]],
+      ogle: [['guc-kasesi', 0, 1], ['avokado', 0, 0.5]],
+      aksam: [['somon-izgara', 0, 1], ['firin-sebze', 0, 1], ['patates-haslanmis', 0, 1]],
+      ara: [['kefir', 0, 1], ['muz', 0, 1], ['ceviz', 0, 2]],
     },
   },
   ...EK_MENULER,
@@ -176,7 +214,7 @@ const tarifSatiri = (id) => {
   if (!t) return null;
   const o = 100 / t.porsiyonG, d = t.deger;
   return { id: 't:' + id, tarif: id, ad: t.ad, kat: 'Ev Yemekleri', k: d.k * o, p: d.p * o, c: d.c * o, f: d.f * o, l: d.l * o, s: d.s * o,
-    por: [['1 porsiyon', t.porsiyonG]], tuzPay: d.s > 0 ? Math.min(1, ((TARIF_TUZ[id] || 0) * TUZ_NA) / t.porsiyon / d.s) : 0 };
+    por: [[t.porAd || '1 porsiyon', t.porsiyonG]], tuzPay: d.s > 0 ? Math.min(1, ((TARIF_TUZ[id] || 0) * TUZ_NA) / t.porsiyon / d.s) : 0 };
 };
 const besin = (id) => {
   if (!besinBy.has(id) && id.startsWith('t:')) { const b = tarifSatiri(id.slice(2)); if (b) besinBy.set(id, b); }

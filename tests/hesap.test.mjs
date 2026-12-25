@@ -304,7 +304,7 @@ test('hazır menüler: en az 14 gün, her öğün bütçesinin ±%12, toplam hed
   const m = await import('../js/menuler.js');
   sifirla();
   assert.ok(m.MENULER.length >= 14);
-  assert.deepEqual(new Set(m.MENULER.map((x) => x.tur)), new Set(['ev', 'is', 'disarida', 'misafir', 'hafta-sonu', 'mutfak', 'ramazan']));
+  assert.deepEqual(new Set(m.MENULER.map((x) => x.tur)), new Set(['sef', 'ev', 'is', 'disarida', 'misafir', 'hafta-sonu', 'mutfak', 'ramazan']));
   for (const hedef of [1500, 2020, 2600]) {
     for (const menu of m.MENULER) {
       const o = m.menuOlcekle(menu, hedef, store.get().profil);
@@ -1285,7 +1285,8 @@ test('ilk yükleme: index.html modulepreload listesi = app.js statik içe aktarm
   }
   // 119/plan: Bugün kartı için js/plan.js (çekirdek, DOM yok) ilk yüklemede; ekranlar (js/views/plan.js) tembel
   // Üyelik: js/bolme.js (2 KB) kaydın adını belirler, store.js'ten önce gelmek zorunda; gerisi tembel
-  assert.ok(statik.length <= 32, `ilk yükleme ${statik.length} modül`);
+  // 1206: js/yemekAd.js kısalan yemek adlarının eskilerini tutar; yazıdan tanıma (ayristir.js) onsuz çalışmaz
+  assert.ok(statik.length <= 33, `ilk yükleme ${statik.length} modül`);
 });
 
 test('beden asistanı: kendi tablon hazır tabloyu ezer, yedekte taşınır; geri bildirim öneriyi kaydırır', async () => {

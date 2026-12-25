@@ -486,6 +486,19 @@
     "s": 520
    }
   },
+  "lakerda": {
+   "sinif": "tk",
+   "kaynak": "Ormancı ve Çolakoğlu 2015, Cogent Food & Agriculture 1(1)",
+   "alan": {
+    "k": 215,
+    "p": 14.6,
+    "c": 0.8,
+    "f": 17.4,
+    "l": 0.1,
+    "s": 1050
+   },
+   "not": "protein ve yağ çalışmadan, kcal bileşimden; sodyum Türkiye etiketinden (3 g tuz / 100 g)"
+  },
   "cokelek": {
    "sinif": "tk",
    "kaynak": "Şanlı ve Anlı 2020, Gıda 45(1), 139-149",
@@ -709,7 +722,7 @@
   "firin-tavuk-baget": {
    "sinif": "yb",
    "kaynak": "Norveç besin tablosu (Matvaretabellen)",
-   "not": "Chicken, leg (thigh and drumstick), with skin, roasted (no 03.244)"
+   "not": "Chicken, leg (thigh and drumstick), with skin, roasted (no 03.244), 90 g; üstüne 15 g barbekü sosu (USDA 174523)"
   },
   "fistik-ezmesi": {
    "sinif": "te",
