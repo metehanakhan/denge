@@ -65,7 +65,7 @@ def kas_gucu(b):
 KASLAR={'e':{'torso-muscle-pectoral-incr':.95,'torso-muscle-dorsi-incr':.55,'torso-vshape-incr':.35,'stomach-tone-incr':1.5,'upperarm-muscle-incr':.75,'upperarm-shoulder-muscle-incr':.60,'lowerarm-muscle-incr':.50,'upperleg-muscle-incr':.75,'lowerleg-muscle-incr':.45},
        'k':{'stomach-tone-incr':1.0,'torso-muscle-dorsi-incr':.12,'upperarm-muscle-incr':.22,'upperarm-shoulder-muscle-incr':.25,'upperleg-muscle-incr':.35,'lowerleg-muscle-incr':.18}}
 # şekil kaydırması 1 olunca çevrelerin farkı (cm)
-SEKIL={'karin':{'bel':5.5,'karin':7.0},'gogus':{'gogus':6.5},'kalca':{'kalca':6.0,'uyluk':2.4}}
+SEKIL={'karin':{'bel':5.5,'karin':7.0},'gogus':{'gogus':7.5,'kol':1.0,'bel':4.0,'karin':2.6},'kalca':{'kalca':10.0,'uyluk':4.5}}  # göğüs ve kalça: küçük resimde bir bakışta ayrılsın
 def hedefler(c,bki,ek={},sekil={}):
     # görünüm yumuşak artar, uçta abartı yok: 33 → 29,4, 40 → 32,5
     b=bki if bki<24 else 24+(bki-24)*(.62 if bki<30 else .62*6/(bki-24)+.48*(bki-30)/(bki-24))
@@ -110,16 +110,18 @@ def profil(p,c,b,H,yr,kas_y,boyun_y,Z,kolW,basW,boyW,A,x0,y0):
     he=egri(Yk,list(Yk),list(pch(Yk,[k[0] for k in K],[k[1] for k in K])),1.6); d=np.interp(y,Yk,he-once,0,0); of=np.interp(y,Yk,once)
     w=np.clip((p[:,2]-Z)/np.maximum(of-Z,4),0,1)**.8*(1-np.clip(kolW*1.5,0,1))*(1-basW); p[:,2]+=d*w
     # yan hat: erkekte kaburga dar, bel simidi yumuşak dolgun; kadında bel oturur, kalça yuvarlanır
-    S=P.get('yan') or ([(.50*H,0),(.545*H,.010*yag),(.592*H,.095*yag+.03*kr),(.645*H,.022*yag),(.695*H,-.035*yag),(zg,-.03*yag+.045*X.get('gogus',0)),(zg+.06*H,.02*X.get('gogus',0))] if c=='e' else [(.42*H,0),(.450*H,.012*fit),(.500*H,.018+.030*yag+.050*fit),(.540*H,.012+.012*yag+.030*fit),(.600*H,-.026-.008*yag-.012*fit),(.645*H,-.055-.012*yag-.020*fit),(.695*H,-.022-.015*yag),(zg,-.02*yag),(zg+.05*H,0)])
+    S=P.get('yan') or ([(.50*H,0),(.545*H,.010*yag),(.592*H,.095*yag+.03*kr),(.645*H,.022*yag),(.695*H,-.035*yag+.030*X.get('gogus',0)),(zg,-.03*yag+.045*X.get('gogus',0)),(zg+.06*H,.02*X.get('gogus',0))] if c=='e' else [(.42*H,0),(.450*H,.012*fit),(.500*H,.018+.030*yag+.050*fit),(.540*H,.012+.012*yag+.030*fit),(.600*H,-.026-.008*yag-.012*fit),(.645*H,-.055-.012*yag-.020*fit),(.695*H,-.022-.015*yag),(zg,-.02*yag),(zg+.05*H,0)])
     gw=(1-np.clip(kolW*1.5,0,1))*(1-basW)
     if c=='e' or P.get('yan'):
         sx=egri(y,[k[0] for k in S],[k[1] for k in S],.012*H)
     else:  # kadında önden yan hat tek yumuşak eğri: en dar yer bel, en geniş yer kalça ekleminin hemen altı
         yk=np.arange(.40*H,.78*H,.5); en=np.array([np.abs(p[gv&(np.abs(p[:,1]-q)<1.8),0]).max() for q in yk]); en=egri(yk,list(yk),list(en),1.0)
         Yh=[.42,.45,.49,.52,.56,.60,.64,.69,.72]; T3=[[.200,.209,.214,.208,.186,.155,.137,.160,.178],[.239,.254,.266,.260,.236,.199,.172,.182,.192],[.268,.286,.300,.294,.269,.229,.199,.204,.210]]
-        h=[float(pch(np.array([b],float),[17,20.3,28.0,33.4,37],[T3[0][i]*.97,T3[0][i],T3[1][i],T3[2][i],T3[2][i]*1.05])[0])*H/2*(1+.075*X.get('kalca',0)*(.4,.7,1,.95,.6,.2,0,0,0)[i]+.035*X.get('karin',0)*(0,0,0,.2,.6,1,1,.4,0)[i]) for i in range(9)]
+        h=[float(pch(np.array([b],float),[17,20.3,28.0,33.4,37],[T3[0][i]*.97,T3[0][i],T3[1][i],T3[2][i],T3[2][i]*1.05])[0])*H/2*(1+.13*X.get('kalca',0)*(.4,.7,1,.95,.6,.2,0,0,0)[i]+.035*X.get('karin',0)*(0,0,0,.2,.6,1,1,.4,0)[i]) for i in range(9)]
         he=pch(yk,[q*H for q in Yh],h); o_=he/en-1; o_=o_*yum(yk,.405*H,.44*H)*(1-yum(yk,.72*H,.76*H)); sx=np.interp(y,yk,egri(yk,list(yk),list(o_),1.2),0,0)
     p[:,0]+=x0*sx*gw*yum(np.abs(x0),.02*H,.06*H)
+    if X.get('gogus') and c=='e':  # dar / geniş göğüs: omuz genişliği de değişir; kol olduğu gibi yana kayar
+        om_=.0150*H*X['gogus']; p[:,0]+=np.sign(x0)*om_*np.maximum(np.clip(kolW,0,1),np.clip(np.abs(x0)/(.105*H),0,1)*yum(y,.64*H,.76*H)*(1-basW)*(1-np.clip(boyW,0,1)))
     # dik duruş: baş ve boyun geriye, omuzlar açık
     ge=P.get('dik',3.2 if c=='e' else 2.6); s=ge*yum(y,.66*H,.90*H); om=ge*float(yum(np.array(.815*H),.66*H,.90*H)); kk=np.clip(kolW,0,1); p[:,2]-=s*(1-kk)+om*kk
     return p

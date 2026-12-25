@@ -69,8 +69,10 @@ def yap(ad, ornek=40, kat=1.0, cikti=CIKTI):
         G.carpan(gv)
         sort = S.giydir(b, gv, 'dar' if tur == 'kalca' else 'spor')
         z = b['halka'][tur] / 100 if tur in b['halka'] else b['bolge'][tur]['merkez'][1] / 100
+        if tur == 'gogus':  # üç seçenekte mezura aynı hizada
+            z = .7184 * H
         en = .020
-        _o, KP, KN = G.mezura_halka([bpy.data.objects['kolsuz']] + (sort if tur == 'kalca' else []), z, en, G.duz('mez', '#FFC64B', .42), yari=.45, eks=(0, -b['bolge'][tur]['merkez'][2] / 100))
+        _o, KP, KN = G.mezura_halka([bpy.data.objects['kolsuz']] + (sort if tur == 'kalca' else []), z, en, G.duz('mez', '#FFC64B', .42), yari=.45, pay=.008 if tur == 'gogus' else .003, eks=(0, -b['bolge'][tur]['merkez'][2] / 100))
         G.cizgiler(KP, KN, en, G.duz('cz', '#3A2A10', .7))
         tam(-78 if tur == 'karin' else 0)
     elif tur == 'tur':
