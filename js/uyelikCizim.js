@@ -4,7 +4,7 @@
 import { esc, ikon, sayi, ondalik } from './ui.js';
 import { simgeKutusu } from './simgeler.js';
 import { karsilamaGorseli, mezuraHalka } from './karsilama.js';
-import { YEDEK_GUN } from './uyelikAyar.js';
+import { EPOSTA_ACIK, YEDEK_GUN } from './uyelikAyar.js';
 import { AYDINLATMA, ALT_YAZI, GIRIS, KAYIT_SATIRI, RIZA, SILINDI } from './uyelikMetin.js';
 
 const G = '<svg class="uy-g" viewBox="0 0 256 262" aria-hidden="true"><path fill="#4285f4" d="M255.878 133.451c0-10.734-.871-18.567-2.756-26.69H130.55v48.448h71.947c-1.45 12.04-9.283 30.172-26.69 42.356l-.244 1.622l38.755 30.023l2.685.268c24.659-22.774 38.875-56.282 38.875-96.027"/><path fill="#34a853" d="M130.55 261.1c35.248 0 64.839-11.605 86.453-31.622l-41.196-31.913c-11.024 7.688-25.82 13.055-45.257 13.055c-34.523 0-63.824-22.773-74.269-54.25l-1.531.13l-40.298 31.187l-.527 1.465C35.393 231.798 79.49 261.1 130.55 261.1"/><path fill="#fbbc05" d="M56.281 156.37c-2.756-8.123-4.351-16.827-4.351-25.82c0-8.994 1.595-17.697 4.206-25.82l-.073-1.73L15.26 71.312l-1.335.635C5.077 89.644 0 109.517 0 130.55s5.077 40.905 13.925 58.602z"/><path fill="#eb4335" d="M130.55 50.479c24.514 0 41.05 10.589 50.479 19.438l36.844-35.974C195.245 12.91 165.798 0 130.55 0C79.49 0 35.393 29.301 13.925 71.947l42.211 32.783c10.59-31.477 39.891-54.251 74.414-54.251"/></svg>';
@@ -20,7 +20,7 @@ export const karsilamaCiz = (durum = null, duzen = 'ust') => { const G2 = duzen 
   <div class="k-govde"><div class="k-hos"><h1 class="karsilama k-soru">Hoş <span>geldin</span></h1>
     <p class="k-alt">Diyet listesi yok.<br>Her gün küçük bir adım var.</p></div></div>
   <div class="k-alt-dugmeler">${durum ? hataYaz(durum) : ''}${googleDugme()}
-    <button type="button" class="dugme uy-ikinci" data-uy="eposta">E-posta ile kayıt ol</button>
+    ${EPOSTA_ACIK ? '<button type="button" class="dugme uy-ikinci" data-uy="eposta">E-posta ile kayıt ol</button>' : ''}
     ${G2 ? `<button type="button" class="uy-ucuncu" data-uy="hesapsiz">Hesapsız başla${ikon('sag', 'k')}</button>${kayitSatiri}` : '<p class="uy-hesabin">Hesabın var mı?<button type="button" data-uy="girise">Giriş yap</button></p>' + kayitSatiri}</div></div>`; };
 
 const ust = '<div class="k-ust"><button class="k-geri" data-uy="geri" aria-label="Geri">' + ikon('sol') + '</button></div>';
@@ -94,7 +94,7 @@ export const hesapSeridi = (u = null, saklama = true, durum = 'Kayıtların gün
 // Hesapsız kullananın sonradan kaydolması (Araçlar'dan açılan sayfanın içi)
 export const hesapAcCiz = ({ gun = 0 } = {}) => `<div class="yigin uy-hesapac"><div class="uy-telefonda">${simgeKutusu('telefon', 52)}<span><b>${gun ? `${sayi(gun)} günlük kaydın` : 'Kayıtların'} yalnız bu telefonda</b><span>Telefon kaybolursa ya da uygulama silinirse gider.</span></span></div>
   <p>Hesap açınca kayıtların olduğu gibi hesabına taşınır. Soruları yeniden sormayız.</p>
-  ${googleDugme()}<button type="button" class="dugme ikincil-d tam" data-uy="eposta">E-posta ile kayıt ol</button><button type="button" class="metin-dugme uy-orta" data-uy="girise">Hesabım var, giriş yap</button>${kayitSatiri}</div>`;
+  ${googleDugme()}${EPOSTA_ACIK ? '<button type="button" class="dugme ikincil-d tam" data-uy="eposta">E-posta ile kayıt ol</button>' : ''}<button type="button" class="metin-dugme uy-orta" data-uy="girise">Hesabım var, giriş yap</button>${kayitSatiri}</div>`;
 
 // E-posta (24 Aralık, kullanıcı): kaydolurken şifre belirlenir, kod yalnız ilk kayıtta bir kez gelir; sonra hep e-posta ve şifre.
 // Adres ve şifre bir zarfın üstüne yazılır, kod mektuptan okunur.
@@ -106,7 +106,7 @@ export const UY_HATA = {
   kod: 'Bu kod tutmadı. Son gelen e-postadaki kodu yaz.', bitti: 'Bu kodun süresi doldu. Yeni kod iste.', cok: 'Çok sık denedin. Biraz bekleyip yeniden dene.',
   ag: 'İnternete ulaşılamadı. Bağlantını kontrol edip yeniden dene.', adres: 'Bu adres eksik görünüyor. Örnek: ad@gmail.com',
   giris: 'E-posta ya da şifre tutmadı. Google ile kaydolduysan Google düğmesini kullan.', kisa: `Şifren en az ${SIFRE_EN_AZ} karakter olsun.`, kolay: 'Bu şifre çok kolay bulunur. Başka bir şey seç.', baska: 'Şu an olmadı. Biraz sonra yeniden dene.',
-  baglanti: 'Bu bağlantı kullanılmış ya da süresi dolmuş. Adresini yaz, yenisini yollayalım.', eski: 'Hesabındaki kayıtlar daha yeni bir Kiloa sürümünden. Önce bu telefondaki uygulamayı güncelle.', google: 'Google girişi tamamlanmadı. Yeniden dene ya da e-postanla kaydol.',
+  baglanti: 'Bu bağlantı kullanılmış ya da süresi dolmuş. Adresini yaz, yenisini yollayalım.', eski: 'Hesabındaki kayıtlar daha yeni bir Kiloa sürümünden. Önce bu telefondaki uygulamayı güncelle.', google: `Google girişi tamamlanmadı. ${EPOSTA_ACIK ? 'Yeniden dene ya da e-postanla kaydol.' : 'Biraz sonra yeniden dene.'}`,
 };
 export const sureYaz = (sn) => `${Math.floor(sn / 60)}:${String(sn % 60).padStart(2, '0')}`;
 const hataYaz = (d) => `<p class="uy-hata" role="alert"${d ? '' : ' hidden'}>${d ? `${ikon('bilgi', 'k')}<span>${UY_HATA[d]}</span>` : ''}</p>`;
@@ -133,6 +133,11 @@ export function epostaCiz({ asama = 'kayit', eposta = '', sifre = '', acik = fal
   </form><div class="k-alt-dugmeler"><button class="dugme tam" data-uy="${bitti ? 'yeniden' : B[4]}"${mesgul || !(bitti || B[5]) ? ' disabled' : ''}>${mesgul ? 'Bir saniye…' : bitti ? 'Yeni kod yolla' : B[3]}</button>
     ${asama === 'kayit' ? baglanti('Hesabın var mı?', 'Giriş yap', 'girise') + kayitSatiri : asama === 'giris' ? `${baglanti('Hesabın yok mu?', 'Kaydol', 'kayda')}${baglanti('Yedek dosyan mı var?', 'Geri yükle', 'yedek').replace('uy-yeniden', 'uy-yeniden uy-yedek')}` : ''}</div></div>`;
 }
+
+/** Giriş ekranı, e-posta kapalıyken: Google ve yedek dosyası */
+export const googleGirisCiz = ({ durum = null } = {}) => `<div class="kurulum uy-eposta uy-ggiris">${ust}<div class="k-govde"><h1 class="k-soru">Tekrar hoş geldin</h1><p class="k-neden">Kaydolduğun Google hesabını seç, kayıtların geri gelsin.</p>
+    <div class="uy-sahne">${kart({ eposta: 'Google hesabın', tarih: null, sade: true })}</div>${hataYaz(durum)}
+  </div><div class="k-alt-dugmeler">${googleDugme('Google ile giriş yap')}${baglanti('Yedek dosyan mı var?', 'Geri yükle', 'yedek')}</div></div>`;
 
 /** Şifre yenilendi. baglanti: e-postadaki bağlantıdan, tarayıcıda açıldı */
 export const yenilendiCiz = ({ baglanti: b = false } = {}) => `<div class="kurulum uy-hazir uy-yenilendi"><div class="k-ust k-ust-bos"></div><div class="k-govde">

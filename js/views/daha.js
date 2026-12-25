@@ -21,6 +21,7 @@ import { planVar, gunlukIlerleme, yogunDurumu, yogunKapat } from '../plan.js'; /
 
 import { HATIRLATMALAR, OGRENME, ayarlar as hatirlatmaAyarlari, etkinAyarlar, ogrenilenSaatler, elleMi, saatKaydi, ogrenmeyeDon, planla, bildirimDestegi, webBildirimVar, bildirimAcildi } from '../bildirim.js';
 import { hcDestek, hcBagli } from '../saglikbag.js';
+import { hesapta } from '../bolme.js';
 import { serit as hesapSeridi, hesapAc as hesabimAc, uyeMi } from '../uyelikEkran.js';
 import '../webPush.js'; // kapalıyken bildirim gelebiliyor mu
 import { SURUM, DEPO, depoAyarli, yerel, eklenti, platform, iphoneWeb, sonSurum, surumKarsilastir } from '../surum.js';
@@ -615,7 +616,7 @@ async function tercihAc() {
     const ad = (k) => T.tarifBilgi(k)?.ad;
     const liste = (l, bos) => (l.map(ad).filter(Boolean).length
       ? `<div class="tr-adlar">${l.map(ad).filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join('')}</div>` : `<p>${bos}</p>`);
-    return `<p class="ikincil">${ASISTAN_ADI} önerilerde bunlara bakar. Yalnız bu telefonda durur.</p>
+    return `<p class="ikincil">${ASISTAN_ADI} önerilerde bunlara bakar. ${hesapta() ? 'Telefonunda ve hesabında durur.' : 'Yalnız bu telefonda durur.'}</p>
       <section class="tr-kutu tr-sev"><h3>${simgeGlif('kalp', 28)}Sevdiklerin</h3>${liste(t.sev, 'Bir öneriye “bunu beğendim” de, buraya eklenir.')}</section>
       <section class="tr-kutu tr-sevme"><h3>${simgeGlif('ogun', 28)}Önerilmeyecekler</h3>${liste(t.sevme, 'Bir öneriye “bunu sevmem” de, bir daha önerilmez.')}</section>
       ${t.sev.length || t.sevme.length ? '<button class="dugme tehlike tam" data-tercih-unut>Tercihlerimi unut</button>' : ''}`;
@@ -709,16 +710,23 @@ const HESAP_KAYNAKLARI = [
   ['Paketli ürünler', 'Open Food Facts (ODbL)'],
 ];
 
+// Hesap yoksa hiçbir kayıt çıkmaz; hesap var, saklama onayı yoksa yalnız ad ve e-posta sunucudadır (js/uyelikMetin.js ile aynı söz)
+const nereyeGider = () => `<p>${hesapta() ? 'Kayıtların bu cihazda durur, onayınla bir kopyası Avrupa’daki sunucuda hesabında saklanır.'
+  : uyeMi() ? 'Kayıtların yalnız bu cihazda durur. Hesabın için adın ve e-postan Avrupa’daki sunucudadır.'
+    : 'Bütün kayıtların yalnız bu cihazda durur. Hesap açar ve onay verirsen bir kopyası Avrupa’daki sunucuda saklanır.'}</p>
+  <p>Fotoğrafların, Mebran’la konuşmaların, oruç ve Ramazan kayıtların hiçbir zaman sunucuya gitmez.</p>
+  <p>Barkod okutunca ya da paketli ürün arayınca yalnız barkod numarası ya da arama kelimesi Open Food Facts’e gider.</p>`;
+
 function hakkindaAc() {
   sayfaAc({
     baslik: 'Hakkında',
     sinif: 'as as-hakkinda',
     icerik: `
       <div class="hk-bas"><img class="marka-logo" src="${simgeYolu(store.get().profil.simge)}" data-logo alt=""><h2>Kiloa</h2><p>Kişisel Kilo Koçu</p><span>Sürüm ${SURUM}</span></div>
-      <div class="hk-gizli"><img src="img/kart/kilit.webp" alt="" width="800" height="728" decoding="async"><p>Hesap yok, reklam yok, kayıtların sende.</p></div>
+      <div class="hk-gizli"><img src="img/kart/kilit.webp" alt="" width="800" height="728" decoding="async"><p>Reklam yok, satış yok, kayıtların senin.</p></div>
       ${icGrup('Gizlilik', `
         <a class="liste-ogesi" href="privacypolicy.html" target="_blank" rel="noopener"><span class="esnek"><b>Gizlilik politikası</b></span>${ikon('sag', 'k')}</a>
-        ${ayrinti('<p>Tüm veriler (ilerleme fotoğrafları dahil) yalnız bu cihazda tutulur, hiçbir sunucuya gönderilmez. Tek istisna barkod ve paketli ürün araması: yalnız barkod numarası ya da arama kelimesi Open Food Facts’e gider.</p>', 'Ne, nereye gider?')}`)}
+        ${ayrinti(nereyeGider(), 'Ne, nereye gider?')}`)}
       ${icGrup('Uygulama', `
         <div class="liste-ogesi"><span class="esnek"><b>Bu cihazdaki sürüm</b></span><span class="ds-deger">${platform().ad}</span></div>
         <button class="liste-ogesi" data-neler-yeni><span class="esnek"><b>Neler yeni</b></span>${ikon('sag', 'k')}</button>

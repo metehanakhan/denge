@@ -1,5 +1,6 @@
 // Daha > Health Connect (Prompt S): bağlantı, tür başına aç/kapat, son eşitleme, "Hangi veri geliyor?" tanılaması,
 // Huawei saat kurulum yardımı ve telefon + saat birlikteyken uygulama önceliği kartı. Tembel yüklenir.
+import { hesapta } from './bolme.js';
 import { store } from './store.js';
 import { sayfaAc, ikon, esc, bildir, sayi, ayrinti } from './ui.js';
 import { simgeKutusu } from './simgeler.js';
@@ -134,7 +135,7 @@ export async function hcAc({ adimTani = false } = {}) {
           ${s.telAdim?.hata ? `<div class="oneri">${ikon('bilgi')}<div><b>${s.telAdim.hata === 'izin' ? 'Adım izni kapanmış' : 'Telefonun adımı okunamadı'}</b><p>${s.telAdim.hata === 'izin' ? 'Ayarlar › İzinler › Fiziksel aktivite’yi aç.' : 'Biraz sonra yeniden denenir.'}</p></div></div>` : ''}
           <div class="ikili-eylem"><button class="dugme hayalet" data-kes>Bağlantıyı kes</button><button class="dugme" data-senk>${ikon('yenile', 'k')} Şimdi eşitle</button></div>`
         : `<button class="dugme tam" data-baglan>${ikon('saat', 'k')} Saatini bağla</button>`}
-      <p class="ikincil">Saatin ve tartının verileri Health Connect’ten gelir, telefonunda kalır. ${soruBag('oncelik', 'Hangi değer geçerli, ne zaman eşitlenir?')}</p>
+      <p class="ikincil">Saatin ve tartının verileri Health Connect’ten gelir, ${hesapta() ? 'telefonunda ve hesabında saklanır' : 'telefonunda kalır'}. ${soruBag('oncelik', 'Hangi değer geçerli, ne zaman eşitlenir?')}</p>
       ${!destek ? '<p class="ikincil kucuk">Bağlanmak için Android uygulamasını kur.</p>' : bagli ? '' : '<p class="ikincil kucuk">İzin ekranında istemediğin türü kapatabilirsin. Android 14’ten eski telefonda önce Play Store’dan “Health Connect”i kur.</p>'}
       ${bagli ? `<div><button class="satir arasi metin-dugme hc-tani-ac" data-tani aria-expanded="${taniAcik}"><b>Hangi veri geliyor?</b>${ikon(taniAcik ? 'eksi' : 'arti', 'k')}</button>
         ${taniAcik ? `<p class="ikincil kucuk">Son 7 günde gelen kayıtlar</p><div class="liste">${okuListe.filter((x) => turAcik(s, 'oku', x.id)).map((x) => taniSatiri(x, s)).join('')}</div>` : ''}</div>` : ''}

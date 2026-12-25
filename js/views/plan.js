@@ -487,7 +487,7 @@ export function iceAktarAc() {
   const { sayfa, kapat } = sayfaAc({
     baslik: 'Planını içe aktar', sinif: 'tam-boy pl-sayfa pl-ice as as-plan',
     icerik: `<div class="pl-govde">
-      <p class="pl-aciklama">Planının dosyasını seç ya da metnini yapıştır; yalnız bu telefonda kalır.</p>
+      <p class="pl-aciklama">Planının dosyasını seç ya da metnini yapıştır; dosya hiçbir yere gönderilmez.</p>
       <label class="pl-dosya rk" style="${renk('takvimOnay')}">${simgeGlif('depo', 48)}<b>Dosya seç</b><input type="file" accept=".md,.txt,.markdown,text/markdown,text/plain" data-pl-dosya></label>
       <label class="pl-etiket" for="pl-yapistir">ya da metni yapıştır</label>
       <textarea id="pl-yapistir" class="pl-metin" data-pl-yapistir rows="7" placeholder="Planın metni"></textarea>

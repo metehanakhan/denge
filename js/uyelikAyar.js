@@ -7,6 +7,9 @@ export const SUNUCU = {
   google: '518959354146-05orihb96fhri0mclpoki6pgdrk7jupm.apps.googleusercontent.com'
 };
 export const SORUMLU = { ad: null, eposta: 'resmikiloa@gmail.com' }; // ad: uygulama sahibi istemedi, yazılırsa metne kendiliğinden girer
+// E-posta ve şifreyle kayıt (25 Aralık 2026): kod maili kurulana kadar kapalı, yalnız Google görünür. Kod maili hazır olunca true yapılır:
+// ekranlar ve aydınlatma metni kendiliğinden döner. Aynı gün privacypolicy.html'e şifre ve kod e-postası satırları eklenir.
+export const EPOSTA_ACIK = false;
 export const EPOSTA_HIZMETI = 'Google (Gmail)'; // kod e-postaları resmikiloa@gmail.com'dan gider (24 Aralık, kullanıcı)
 export const ONAY_METNI = '2026-12-25'; // aydınlatma metninin sürümü; metnin anlamı değişirse artar, onay yeniden istenir
 export const YEDEK_GUN = 7; // sunucudaki yedeğin ömrü (sunucu/supabase/uyelik.sql yedek.kayit)
