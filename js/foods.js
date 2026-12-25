@@ -4,7 +4,7 @@
 export const KATEGORILER = ["Kahvaltılık", "Ekmek & Tahıl", "Et, Tavuk & Balık", "Baklagil", "Ev Yemekleri", "Çorbalar", "Sebze", "Meyve", "Süt Ürünleri", "İçecekler", "Kahve & Çay", "Fast Food & Dışarıda", "Tatlılar", "Kek & Kurabiye", "Kuruyemiş & Atıştırmalık", "Paketli Atıştırmalık", "Yağ, Sos & Ek"];
 const TEMEL = [
   // ---------- Kahvaltılık ----------
-  { id: "haslanmis-yumurta", ad: "Haşlanmış yumurta", kat: "Kahvaltılık", k: 155, p: 12.6, c: 1.1, f: 10.6, l: 0, s: 124, por: [['1 adet (orta)', 50], ['1 adet (büyük)', 60], ['2 adet', 100]] },
+  { id: "haslanmis-yumurta", ad: "Haşlanmış yumurta", kat: "Kahvaltılık", k: 155, p: 12.6, c: 1.1, f: 10.6, l: 0, s: 124, por: [['1 adet (orta)', 50], ['1 adet (büyük)', 60]] },
   { id: "yumurta-beyazi", ad: "Haşlanmış yumurta beyazı", kat: "Kahvaltılık", k: 52, p: 10.9, c: 0.7, f: 0.2, l: 0, s: 166, por: [["1 yumurta beyazı", 33], ["3 yumurta beyazı", 100]] },
   { id: "sahanda-yumurta", ad: "Sahanda yumurta", kat: "Kahvaltılık", k: 196, p: 13.6, c: 0.8, f: 15.3, l: 0, s: 207, por: [["1 adet", 50], ["2 yumurtalı porsiyon", 110]] },
   { id: "omlet-sade", ad: "Sade omlet", kat: "Kahvaltılık", k: 162, p: 10.9, c: 2, f: 11.9, l: 0, s: 160, por: [["2 yumurtalı", 110], ["3 yumurtalı", 165]] },
