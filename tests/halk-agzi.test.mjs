@@ -162,3 +162,11 @@ test('ölçü sözcüğü tek başına "anlaşılamadı"; "ince belli bardakta �
 test('sözlük sayısı gerçek: HALK_SAYI parçaların toplamı', () => {
   assert.equal(HALK_SAYI, Object.keys(HALK_AGZI).length + Object.keys(BILESIK).length + Object.keys(OGUN_ADI).length + HALK_BIRIM.length + 3);
 });
+
+test('fırın ürünleri (1206): küt böreği halk arasındaki adlarıyla da bulunur; açma ve kır pidesi içine göre ayrılır', async () => {
+  const { ayristir } = await import('../js/ayristir.js'); const { ara } = await import('../js/yemekSec.js');
+  const id = (q) => (ayristir(q).kalemler || ayristir(q)).map((x) => x.besin?.id);
+  for (const q of ['kürt böreği', 'küt böreği', 'sade börek']) { assert.deepEqual(id(q), ['kut-boregi'], q); assert.equal(ara(q, 5)[0]?.id, 'kut-boregi', q); }
+  assert.deepEqual(id('1 zeytinli açma'), ['acma-zeytinli']); assert.deepEqual(id('1 açma'), ['acma']);
+  assert.deepEqual(id('1 peynirli kır pidesi'), ['kir-pidesi-peynirli']); assert.deepEqual(id('kıymalı pide'), ['pide-kiymali']);
+});

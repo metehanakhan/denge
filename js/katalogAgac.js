@@ -118,7 +118,7 @@ const YER = new Map(Object.entries({
   'kahvalti/gevrek': 'misir-gevregi misir-gevregi-sutlu chia-puding smoothie-bowl yogurt-bal-ceviz granola-yogurt',
   'kahvalti/yogurt': 'yogurt-tam-yagli yogurt-light suzme-yogurt suzme-yogurt-yagsiz meyveli-yogurt',
   'kahvalti/krem': 'tahin fistik-ezmesi acuka labne krem-peynir krem-peynir-light',
-  'ekmek/simit': 'kruvasan kruvasan-peynirli gevrek-kurabiye pogaca-cikolatali tahinli-corek paskalya-coregi boyoz pogaca-kasarli pogaca-zeytinli',
+  'ekmek/simit': 'kruvasan kruvasan-peynirli gevrek-kurabiye pogaca-cikolatali tahinli-corek paskalya-coregi boyoz pogaca-kasarli pogaca-zeytinli acma-zeytinli acma-kasarli acma-peynirli acma-cikolatali pogaca-dereotlu kir-pidesi-kiymali kir-pidesi-peynirli kir-pidesi-patatesli',
   'ev/corba': 'karalahana-corbasi yuvalama lebeniye ayran-asi balik-corbasi',
   'ev/et': 'begendili-incik hunkar-begendi et-sote',
   'ev/sebze': 'firin-patates izgara-sebze zeytinyagli-taze-fasulye zeytinyagli-taze-bakla',
