@@ -5,6 +5,7 @@
 import { FOODS } from './foods.js';
 import { norm, sayiOku, birimOku, porsiyonBul, ifadeBul, besinler } from './ayristir.js';
 import { besinDeger } from './calc.js';
+import { cesitler } from './yalinAd.js';
 import { dizin, tutar, yakin, pismisi } from './mebraAdlar.js';
 import { sayilariCevir, komutCevabi, KART_DUZELT } from './mebraKomut.js';
 import { gunEkle } from './store.js';
@@ -27,7 +28,7 @@ const ANLATI = /^[a-z]{2,}(dim|dum|dik|duk|tim|tum|tik|tuk|mistim|mustum|mistik|
 const AYIR = new Set(['ve', 'ile', 'arti', 'ayrica', 'sonra', 'ardindan', 'sonrasinda', 'yaninda', 'yanina', 'yaninada', 'yanindada', 'ustune', 'uzerine', 'ustunede', 'birde', 'bide', 'hemde', 'derken']);
 const DUR = new Set(('ben bugun bugunku simdi iste ya yani hani gibi falan filan felan da de ki bir bi var vardi oldu olarak icin en son cok az biraz azicik azcik birazcik guzel kucuk buyuk orta boy sadece yalniz sirf tam kadar civari yaklasik tahminen herhalde galiba sanirim evde disarida disarda ofiste iste isyerinde okulda '
   + 'annemin annemde arkadasla arkadaslarla esimle ailece restoranda lokantada kafede kahvecide yemek yemegi ogun ogunde ise o bu sey bisey bisi birsey olsun hepsi hepsini kaydet kaydeder misin yaz ekle girer gir lutfen mebran kanka hocam selam merhaba bana sana kaydimi gunumu yediklerim yedigim ictigim ictiklerim sunlar soyle saat saatte once ilk baslarken doymadim doydum aciktim acikinca canim cekti cekince '
-  + 'gelince geldim gelirken giderken donunce eve isten spordan tane tanesi yine gene hala artik ama fakat cunku diye beraber birlikte karisik ev yapimi yapimi taze sicak soguk sade daha pek bayagi epey hafif hafiften agir kase aceleyle hizlica hemen kendime kendim benim bizim annem anam babam esim komsu kardesim arkadas arkadaslar cocuklarla cocuk misafir misafire pazara markete firindan lokantada esnaf lokantasinda sirkette yerinde kafeteryada masada tabakta elimi canim agzima vakti toplam gune iyi kotu fena degil valla vallahi yalan yok neyse neyseki sukur iki yemekten kahvaltidan sonrasinda oncesinde kadar cikista cikinca baska hicbir hic dunden kalan kalanindan hesap serpme cift biri birisi gec kalkinca sahilde pisman yola yolda molada otelde mezelerden acik bufe erkenden telefon bak bende yemekhane yemekhanede kizlarla ondan bundan sundan tatildi haliyle sinirden yorgunluktan ayaktayim ayakustu beri koca kocaman dolapta varsa sayilir bilmem bildigin bizimki colugu coluk onu bunu henuz cocuk babaannem gelen artik ilik soguk demli acik ekstra mangal bgn idare tok unutmusum yazmayi hcbir mahalle komsuda dugunde partide sinemada maclarda istemeden dayanamayip dayanamadim itiraf edeyim allah ne verdiyse tatli niyetine niyetiyle tatlisiz icinde icine kahvaltiyi yemegimi de ta olan mi').split(' '));
+  + 'gelince geldim gelirken giderken donunce eve isten spordan tane tanesi yine gene hala artik ama fakat cunku diye beraber birlikte karisik ev yapimi yapimi taze sicak soguk sade daha pek bayagi epey hafif hafiften agir kase aceleyle hizlica hemen kendime kendim benim bizim annem anam babam esim komsu kardesim arkadas arkadaslar cocuklarla cocuk misafir misafire pazara markete firindan lokantada esnaf lokantasinda sirkette yerinde kafeteryada masada tabakta elimi canim agzima vakti toplam gune iyi kotu fena degil valla vallahi yalan yok neyse neyseki sukur iki yemekten kahvaltidan sonrasinda oncesinde kadar cikista cikinca baska hicbir hic dunden kalan kalanindan hesap serpme cift biri birisi gec kalkinca sahilde pisman yola yolda molada otelde mezelerden acik bufe erkenden telefon bak bende yemekhane yemekhanede kizlarla ondan bundan sundan tatildi haliyle sinirden yorgunluktan ayaktayim ayakustu beri koca kocaman dolapta varsa cikar cikart sil kaldir tasi koy yap olsun olmasin olacak duzelt degistir al kaydir sayilir bilmem bildigin bizimki colugu coluk onu bunu henuz cocuk babaannem gelen artik ilik soguk demli acik ekstra mangal bgn idare tok unutmusum yazmayi hcbir mahalle komsuda dugunde partide sinemada maclarda istemeden dayanamayip dayanamadim itiraf edeyim allah ne verdiyse tatli niyetine niyetiyle tatlisiz icinde icine kahvaltiyi yemegimi de ta olan mi').split(' '));
 /** Birden çok anlamı olan genel ad: en çok yenen seçilir, kartta değiştirilebilir */
 const GENEL = { balik: 'levrek-izgara', yulaf: 'yulaf-ezmesi',  pasta: 'cikolatali-pasta', kek: 'kek', kurabiye: null, dondurma: null, meyve: null, tatli: null, sandvic: null, pizza: null, hamburger: null, makarna: 'makarna-sade', corba: 'mercimek-corbasi', borek: 'su-boregi', salata: 'coban-salata' };
 /** "Tavuk pilav" = tavuklu pilav: ilk sözün -lı eki düşmüş sayılır, ama "peynir ekmek" iki ayrı yiyecektir */
@@ -64,6 +65,7 @@ function ilkDizin() { const d = dizin(); if (ILK && ilkBoy === d.length) return 
 function yemekBul(w, i) {
   let en = null; const koy = (id, n, p) => { const pu = n * 10 + p; if (!en || pu > en.pu) en = { id, n, pu, kesin: p >= 2 }; };
   if (/^\d/.test(w[i])) return null;
+  for (const [k, c] of cesitler()) { const s = k.split(' '); if (s.every((q, j) => w[i + j] && (w[i + j] === q || tutar(w[i + j], q)))) koy(c[0].id, s.length, 5); } // "kır pidesi": çeşidi kartta seçilir
   const y = ifadeBul(w, i); if (y && !y.id.includes('+') && !(y.n === 1 && w[i].length < 3)) koy(y.id, y.n, 6);
   for (const x of ilkDizin().get(w[i].slice(0, 2)) || []) {
     const L = x.t.length; if (i + L > w.length) continue; let p = 0, ok = true; const bas = x.t[L - 1];
@@ -137,7 +139,7 @@ export function gunCoz(metin) {
     }
     if (/^(litre|lt)$/.test(s)) { ev.push({ t: 'Q', adet: 1, birim: { birim: 'g', gram: 1000, n: 1, anahtar: 'litre' } }); i++; continue; }
     const br = birimOku(w, i); if (br && !(y && y.n > br.n) && br.anahtar.length > 2) { ev.push({ t: 'Q', adet: 1, birim: br }); i += br.n; continue; }
-    if (y && !(y.n === 1 && DUR.has(s) && !(s in GENEL))) { const g = y.n === 1 && GENEL[s]; ev.push({ t: 'F', id: g || y.id, soz: w.slice(i, i + y.n).join(' '), n: y.n, genel: y.n === 1 && (s in GENEL || TURLU.has(s)), kesin: y.kesin }); i += y.n; continue; }
+    if (y && !(y.n === 1 && DUR.has(s) && !(s in GENEL))) { const g = y.n === 1 && GENEL[s]; ev.push({ t: 'F', id: g || y.id, soz: w.slice(i, i + y.n).join(' '), n: y.n, genel: (y.n === 1 && (s in GENEL || TURLU.has(s))) || cesitler().has(w.slice(i, i + y.n).join(' ')), kesin: y.kesin }); i += y.n; continue; }
     if (s in GENEL) { const id = genelSec(s); if (id) { ev.push({ t: 'F', id, soz: s, n: 1, genel: true, kesin: true }); i++; continue; } }
     if (/^(izgara|haslama|kizartma|kavurma|tava|bugulama)$/.test(s) && ev.at(-1)?.t === 'F') { i++; continue; }
     if (!DUR.has(s) && s.length > 2 && !/^\d/.test(s)) ev.push(ANLATI.test(s) ? { t: 'V', anlati: true } : { t: 'U', soz: s }); i++;
@@ -203,7 +205,7 @@ export function gunIslemleri(w) {
 export const gunKcal = (w) => w.kalemler.reduce((a, k) => a + k.k, 0);
 const kisa = (x) => `${Math.round(x * 100) / 100}`.replace('.', ',');
 /** "2 adet", "1,5 porsiyon", "150 g" */
-export function miktarYaz(k) { if (k.por === 'gram') return `${sayi(k.mik)} g`; const m = k.por.match(/^(\d+) (.*)$/); return m ? `${kisa(k.mik * +m[1])} ${m[2]}` : k.mik === 1 ? k.por.toLocaleLowerCase('tr') : `${kisa(k.mik)} × ${k.por.toLocaleLowerCase('tr')}`; }
+export function miktarYaz(k) { if (k.por === 'gram') return `${sayi(k.mik)} g`; const m = k.por.match(/^(\d+) (.*)$/); return m ? `${kisa(k.mik * +m[1])} ${m[2].replace(/ \(.*\)$/, '')}` : k.mik === 1 ? k.por.toLocaleLowerCase('tr') : `${kisa(k.mik)} × ${k.por.toLocaleLowerCase('tr')}`; }
 function ozet(w) { const og = OGUN_SIRA.filter((o) => w.kalemler.some((k) => k.ogun === o)); const l = [w.kalemler.length ? `${w.kalemler.length} yiyecek içecek` : null, w.su ? `${litre(w.su)} su` : null, w.adim ? `${sayi(w.adim)} adım` : null, w.hareket?.length ? 'hareketin' : null, w.uyku ? 'uykun' : null].filter(Boolean); return { og, l }; }
 /** Bütün gün cevabı: { niyet, metin, w } */
 export function gunCevabi(o, s, { bugun, eski = null, metin = null } = {}) {
@@ -213,7 +215,7 @@ export function gunCevabi(o, s, { bugun, eski = null, metin = null } = {}) {
 }
 /** Kart açıkken yazılan düzeltme: "sarmayı çıkar", "çorba 2 kase", "pastayı ara öğüne al", "bir de ayran içtim", "su 2 litre" */
 KART_DUZELT.gunKart = (ham, n0, k, s) => {
-  const w = structuredClone(k.w); if (!w) return null; const n = sadelestirZ(ham); if (n.split(' ').length > 10 || /(kac|nasil|neden|nedir|ne|mi|mu|yiyeyim|yesem)( |$)/.test(n) || AGIR.test(n)) return null; const o = gunCoz(ham); if (o.anlasilmayan.length || gunSozu(ham, o)) return null; const son = (x) => norm(x.replace(/ \(.*\)/, '')).split(' ');
+  const w = structuredClone(k.w); if (!w) return null; const n = sadelestirZ(ham); if (n.split(' ').length > 10 || /(^| )(kac|nasil|neden|nedir|ne|mi|mu|yiyeyim|yesem)( |$)/.test(n) || AGIR.test(n)) return null; const o = gunCoz(ham); if (o.anlasilmayan.length || gunSozu(ham, o)) return null; const son = (x) => norm(x.replace(/ \(.*\)/, '')).split(' ');
   const bul = (z) => { const i = w.kalemler.findIndex((x) => x.fid === z.fid); if (i >= 0) return i; const a = norm(z.soz || z.ad).split(' ').map((q) => q.slice(0, 5)); return w.kalemler.findIndex((x) => { const b = [...son(x.ad), ...norm(x.soz || '').split(' ')].map((q) => q.slice(0, 5)); return a.every((q) => b.includes(q)); }); };
   const don = (m) => (w.kalemler.length || w.su || w.adim || w.uyku || w.hareket?.length ? { ...gunCevabi({ ...w, eid: `g${Date.now().toString(36)}${(no++).toString(36)}` }, s, { bugun: w.bugun, eski: true, metin: m }), islem: { dugme: 'vazgec', eid: k.eid } } : null); const top = () => `Toplam ${sayi(gunKcal(w))} kcal.`;
   const kl = o.kalemler; const og = o.ogunler.filter((x) => x !== 'gun').at(-1);

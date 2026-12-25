@@ -16,10 +16,17 @@ export const tutar = (soz, ad) => { if (soz === ad) return true; for (const k of
  *  Çiğ kayıt ve paketli marka yalın soruda seçilmez. Soru, karşılaştırma ve gün girişi buradan geçer. */
 // Aynı yalın adı taşıyan birkaç kayıttan hangisi: 1.20.5'te söylenen (ad sınaması, 26 Aralık)
 const ONCE = { dondurma: 'dondurma-vanilyali', gozleme: 'gozleme-kiymali', makarna: 'makarna-salcali', muffin: 'muffin-sade', pogaca: 'pogaca-sade', puding: 'puding-vanilya', misir: 'misir-koçan-koz', waffle: 'waffle-sade', 'tavuk but': 'tavuk-but-derili', 'hindistan cevizi': 'hindistan-cevizi-taze', 'portakalli gazli icecek': 'gazli-portakal', cay: 'cay-sekerli', 'kuru fasulye': 'kuru-fasulye', 'taze fasulye': 'zeytinyagli-taze-fasulye', smoothie: 'smoothie-muz', cookie: 'cookie', 'tel kadayif': 'kadayif', 'sut': 'sut-tam-yagli', yogurt: 'yogurt-tam-yagli', kruvasan: 'kruvasan', 'makarna salatasi': 'makarna-salatasi-yogurtlu' };
+/** Yeni fırın ürünlerinin halk ağzı adları > listedeki ad (sade) */
+const TAKMA = { 'kurt boregi': 'kut boregi', 'kut borek': 'kut boregi', 'kurt borek': 'kut boregi', 'sade borek': 'kut boregi', 'sekerli borek': 'kut boregi', 'pudra sekerli borek': 'kut boregi', 'bosnak boregi': 'kiymali bosnak boregi', 'bosnak borek': 'kiymali bosnak boregi', 'kiymali bosnak borek': 'kiymali bosnak boregi', 'gul borek': 'gul boregi', 'dereotlu pogaca': 'dereotlu peynirli pogaca', 'peynirli dereotlu pogaca': 'dereotlu peynirli pogaca', 'ay corek': 'ay coregi', 'zeytinli acmasi': 'zeytinli acma' };
+/** Çeşidi sorulan adlar: "kır pidesi" tek kayıt değildir, "kıymalı pide" ile karışmaz */
+const CESITLI = ['kir pidesi']; let CES = null, cesBoy = 0;
+export function cesitler() { if (CES && cesBoy === FOODS.length) return CES; cesBoy = FOODS.length; CES = new Map(); for (const k of CESITLI) { const l = FOODS.filter((f) => !f.marka && !f.barkod && sadelestirZ(yalin(f.ad)).endsWith(` ${k}`)); if (l.length > 1) CES.set(k, l); } return CES; }
 let YALIN = null, yalinBoy = 0;
 export function yalinTablo() {
   if (YALIN && yalinBoy === FOODS.length) return YALIN; yalinBoy = FOODS.length; YALIN = new Map(); const l = FOODS.filter((f) => !f.marka && !f.barkod); const koy = (ad, f) => { const k = sadelestirZ(yalin(ad)); if (k.length >= 3 && !YALIN.has(k)) YALIN.set(k, pismisi(f)); };
   const pis = l.filter((f) => !PISMEMIS.has(f.id)), cig = l.filter((f) => PISMEMIS.has(f.id));
+  // Halk ağzı: hedef adı listede varsa bağlanır, yoksa söylenmez
+  for (const [a, h] of Object.entries(TAKMA)) { const f = l.find((x) => sadelestirZ(yalin(x.ad)) === h); if (f) YALIN.set(a, f); }
   for (const [k, id] of Object.entries(ONCE)) { const f = l.find((x) => x.id === id); if (f) YALIN.set(k, f); }
   for (const f of pis) koy(f.ad, f); for (const f of pis) for (const p of (ESKI_AD[f.id] ? yalin(ESKI_AD[f.id]).split(' / ') : [])) koy(p, f); for (const x of TEKRAR) { const f = l.find((y) => y.id === x.ayni); if (f) koy(x.ad, f); }
   for (const f of cig) { koy(f.ad, f); koy(ESKI_AD[f.id] || f.ad, f); }

@@ -7,7 +7,7 @@ import { HALK_AGZI } from './ayristir.js';
 import { MENULER } from './menuler.js';
 import { tarifListesi, tarifDetayi } from './mebraTarif.js';
 import { sadelestirZ } from './mebraZeka.js';
-import { yalin, EK, tutar, CIG, pismisi, yalinTablo } from './yalinAd.js';
+import { yalin, EK, tutar, CIG, pismisi, yalinTablo, cesitler } from './yalinAd.js';
 export { tutar, pismisi, yalinTablo };
 
 /** Beş harften uzun sözcükte tek harf eksik, fazla, yanlış ya da yer değiştirmiş */
@@ -62,6 +62,8 @@ export function adSorusu(n) {
   const kel = n.split(' ').length; if (kel < 2 || kel > 12) return null;
   const kal = KALORI.test(n), dg = DEGER.find(([, re]) => re.test(n)), tr = TARIF.test(n), ye = YERINE.test(n); if (!kal && !dg && !tr && !ye && !MENU.test(n)) return null;
   if (/(^| )(durumda|durumum|alemde)( |$)|(^| )m[iu] .*(^| )m[iu]( |$)|karsilastir|hangisi|(^| )(yedim|ictim|ekle|kaydet|yazdim|sil|hatirlat)( |$)/.test(n)) return null;
+  for (const [k, l] of cesitler()) { const s = k.split(' '); const w = n.split(' '); const j = w.findIndex((_, i) => s.every((q, z) => w[i + z] && (tutar(w[i + z], q) || yakin(w[i + z], q)))); if (j < 0 || (j > 0 && l.some((f) => tutar(sadelestirZ(yalin(f.ad)).split(' ')[0], w[j - 1]) || w[j - 1] === sadelestirZ(yalin(f.ad)).split(' ')[0] || yakin(w[j - 1], sadelestirZ(yalin(f.ad)).split(' ')[0])))) continue; if ([...w.slice(0, j), ...w.slice(j + s.length)].some((x) => !DOLGU.has(x) && !/^\d+$/.test(x))) continue;
+    return { cesit: true, ad: yalin(l[0].ad), m: `${l.length} çeşidi var: ${l.map((f) => `${yalin(f.ad).toLocaleLowerCase('tr')} (${f.por?.[0]?.[0] || '100 g'}, ${porKcal(f)} kcal)`).join(', ')}. Hangisini soruyorsun?`, cip: l.slice(0, 3).map((f) => `${yalin(f.ad)} ${tr && !kal ? 'tarifi' : 'kaç kalori'}`) }; }
   const e = adBul(n); if (!e || e.kalan.length) return null; let { x } = e;
   if (x.t.length === 1 && /^(seker|tuz|protein|yag|lif|su)$/.test(x.t[0]) && !(kal && n.startsWith(`${x.t[0]} kac`))) return null; // "şekeri ne kadar": sorulan değer, yemek değil
   if (CIG.test(n) && !x.t.includes('cig')) { const k = x.t.join(' '); const c = FOODS.find((f) => PISMEMIS.has(f.id) && sadelestirZ(yalin(f.ad)) === k); if (!c) return null; x = { ...x, id: c.id, ad: yalin(c.ad), f: c }; }

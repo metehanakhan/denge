@@ -100,5 +100,5 @@ test('yalın yemek adı 1.20.5 ile aynı kaydı verir; çiğ kayıt ve marka se�
   const Y = await import('../js/yalinAd.js'), F = await import('../js/foods.js');
   for (const [k, id] of Object.entries({ yogurt: 'yogurt-tam-yagli', sut: 'sut-tam-yagli', makarna: 'makarna-salcali', nohut: 'nohut-haslanmis', barbunya: 'barbunya', cay: 'cay-sekerli', 'beyaz peynir': 'beyaz-peynir', pogaca: 'pogaca-sade', krep: 'krep', kruvasan: 'kruvasan', dondurma: 'dondurma-vanilyali', karides: 'karides', turlu: 'turlu', 'turk kahvesi': 'turk-kahvesi-sade', gozleme: 'gozleme-kiymali', puding: 'puding-vanilya' })) assert.equal(Y.yalinBul(k)?.id, id, k);
   for (const [k, f] of Y.yalinTablo()) { assert.ok(!f.marka, k); if (F.PISMEMIS.has(f.id)) assert.equal(Y.pismisi(f), f, k); }
-  assert.match(son('yoğurt kaç kalori').metin, /yoğurt.*150 kcal/i); assert.match(son('süt kaç kalori').metin, /süt.*116 kcal/i); assert.match(son('sütün kalorisi').metin, /116 kcal/); assert.match(son('türlü kaç kalori').metin, /türlü/i);
+  assert.match(son('yoğurt kaç kalori').metin, /yoğurt.*150.kcal/iu); assert.match(son('süt kaç kalori').metin, /süt.*116.kcal/iu); assert.match(son('sütün kalorisi').metin, /116.kcal/u); assert.match(son('türlü kaç kalori').metin, /türlü/i);
 });
