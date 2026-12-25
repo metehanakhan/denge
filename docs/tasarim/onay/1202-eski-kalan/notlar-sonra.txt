@@ -1,0 +1,3 @@
+8 görüntü, 2 not
+beden-kalip-sonra-gece: kenar dışı: Regular | kenar dışı: Athletic | kenar dışı: Relaxed | kenar dışı: Baggy
+beden-kalip-sonra-gun: kenar dışı: Regular | kenar dışı: Athletic | kenar dışı: Relaxed | kenar dışı: Baggy
