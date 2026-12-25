@@ -264,9 +264,19 @@ export const ESKI_AD = {
   'faruk-gulluoglu-su-boregi': 'Faruk Güllüoğlu su böreği (porsiyon)', 'biftek-balkabagi': 'Balkabağı püreli biftek',
 };
 export const AD_NOT = {
+  'dana-fume': 'Dilimlenmiş füme et',
+  'zeytin-salatasi': 'Cevizli',
+  'misir-gevregi-sutlu': 'Tam yağlı sütle',
+  'misir-gevregi': 'Sütsüz',
+  labne: 'Üstündeki yağ hariç',
+  'kori-soslu-tavuk': 'Mantarlı, biberli',
+  karides: 'Tereyağı hariç',
+  'biber-kizartmasi': 'Domates soslu',
+  'cig-kofte': 'Marul hariç',
+  'somon-fume': 'Krem peynir hariç',
   // Resimde yanında duran ama değere girmeyen eşlikçi açıkça yazılır
   pankek: 'Tereyağı ve şurup hariç', 'tas-kebabi': 'Pilavlı', 'cag-kebabi': 'Lavaş hariç', 'patlican-kizartmasi': 'Domates soslu', 'kalamar-tava': 'Tartar sos hariç', 'midye-tava': 'Tarator hariç',
-  'ic-pilav': 'Ciğerli', karbonara: 'Dana fümeli', 'patlican-kozlenmis': 'Yağsız',
+  'ic-pilav': 'Ciğerli', karbonara: 'Dana fümeli', 'patlican-kozlenmis': 'Üstündeki yağ hariç',
   'begendili-incik': 'Nohutlu firik pilavıyla', 'kuskonmazli-levrek': 'Kuşkonmaz, rezene ve mor karnabaharla', 'ispanak-pose-yumurta': 'Sarımsaklı yoğurt, pazı, ıspanak, hindiba, 2 poşe yumurta', 'guc-kasesi': 'Siyah pirinç, tatlı patates, avokado, brokoli, edamame, nohut',
   'firin-tavuk-baget': 'Barbekü soslu',
   'sezar-salata': 'Tavuklu, soslu',   'sigara-boregi': 'Peynirli, kızartma', 'yulafli-kahvalti-kasesi': 'Sütlü, meyveli', 'pirinc-haslanmis': 'Yağsız', 'makarna-sade': 'Yağsız, sossuz',

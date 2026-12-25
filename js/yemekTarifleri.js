@@ -46,7 +46,7 @@ export const YEMEK_TARIFLERI = {
     gerekce: 'Rendelenmiş kabağın suyu sıkılınca yaklaşık 300 g su gider; kızartırken yağ çeker, nem kaybeder.',
     malzemeler: [
       m('kabak', 800, '3 orta kabak'), m('havuc', 60, '1 küçük havuç'), m('sogan', 60, '1 küçük soğan'),
-      m('haslanmis-yumurta', 150, '3 yumurta'), m('beyaz-peynir', 100, '1 kibrit kutusundan biraz büyük'),
+      m('haslanmis-yumurta', 150, '3 yumurta', 'Yumurta'), m('beyaz-peynir', 100, '1 kibrit kutusundan biraz büyük'),
       m('bugday-unu', 100, '6 yemek kaşığı (tepeleme)'), m('dereotu', 15, 'yarım demet'), m('maydanoz', 15, 'yarım demet'),
       m('ayicek-yagi', 45, 'kızartma yağından çekilen, ~3,5 yemek kaşığı'),
     ],
@@ -194,7 +194,7 @@ export const YEMEK_TARIFLERI = {
     porsiyon: 1, sure: 6, pismisG: 105,
     gerekce: 'Yumurta pişerken biraz su kaybeder; tereyağı tavada kalıp yumurtayla yenir.',
     malzemeler: [
-      m('haslanmis-yumurta', 100, '2 yumurta'),
+      m('haslanmis-yumurta', 100, '2 yumurta', 'Yumurta'),
       m('tereyagi', 8, '1 tatlı kaşığı'),
     ],
     adimlar: [
@@ -208,7 +208,7 @@ export const YEMEK_TARIFLERI = {
     porsiyon: 1, sure: 8, pismisG: 125,
     gerekce: 'Yumurta ve süt pişerken yaklaşık 9 g su buharlaşır.',
     malzemeler: [
-      m('haslanmis-yumurta', 100, '2 yumurta'),
+      m('haslanmis-yumurta', 100, '2 yumurta', 'Yumurta'),
       m('sut-tam-yagli', 30, '2 yemek kaşığı'),
       m('tereyagi', 4, '1 çay kaşığı (tepeleme)'),
     ],
@@ -223,7 +223,7 @@ export const YEMEK_TARIFLERI = {
     porsiyon: 1, sure: 8, pismisG: 127,
     gerekce: 'Yumurta pişerken az su kaybeder; kaşar eriyip içinde kalır.',
     malzemeler: [
-      m('haslanmis-yumurta', 100, '2 yumurta'),
+      m('haslanmis-yumurta', 100, '2 yumurta', 'Yumurta'),
       m('kasar-peyniri', 25, '3,5 yemek kaşığı rendelenmiş'),
       m('tereyagi', 5, '1 tatlı kaşığı (silme)'),
     ],
@@ -240,7 +240,7 @@ export const YEMEK_TARIFLERI = {
     malzemeler: [
       m('domates', 400, '3 orta domates'),
       m('yesil-biber', 120, '6 sivri biber'),
-      m('haslanmis-yumurta', 150, '3 yumurta'),
+      m('haslanmis-yumurta', 150, '3 yumurta', 'Yumurta'),
       m('zeytinyagi', 25, '2 yemek kaşığı'),
     ],
     adimlar: [
@@ -255,7 +255,7 @@ export const YEMEK_TARIFLERI = {
     gerekce: 'Sucuk ve yumurta pişerken su kaybeder; sucuğun bıraktığı yağ sahanda kalıp yenir.',
     malzemeler: [
       m('sucuk', 50, '8 ince dilim'),
-      m('haslanmis-yumurta', 100, '2 yumurta'),
+      m('haslanmis-yumurta', 100, '2 yumurta', 'Yumurta'),
     ],
     adimlar: [
       { m: 'Sucuğun kabuğunu soy, ince dilimle.', mal: ['sucuk'] },
@@ -288,7 +288,7 @@ export const YEMEK_TARIFLERI = {
       m('sut-tam-yagli', 125, 'yarım su bardağı + 2 yemek kaşığı'),
       m('ayicek-yagi', 100, 'yarım su bardağı'),
       m('yogurt-tam-yagli', 100, '4 yemek kaşığı'),
-      m('haslanmis-yumurta', 50, '1 yumurta (sarısı üstüne)'),
+      m('haslanmis-yumurta', 50, '1 yumurta (sarısı üstüne)', 'Yumurta'),
       m('beyaz-peynir', 150, '2 kibrit kutusu kadar'),
     ],
     adimlar: [
@@ -308,7 +308,7 @@ export const YEMEK_TARIFLERI = {
       m('sut-tam-yagli', 150, '¾ su bardağı'),
       m('ayicek-yagi', 90, '7 yemek kaşığı'),
       m('yogurt-tam-yagli', 100, '4 yemek kaşığı'),
-      m('haslanmis-yumurta', 50, '1 yumurta (sarısı üstüne)'),
+      m('haslanmis-yumurta', 50, '1 yumurta (sarısı üstüne)', 'Yumurta'),
     ],
     adimlar: [
       { m: 'Sütü, yağı, yoğurdu ve yumurtanın beyazını çırp; 1 paket kabartma tozu ve tuz ekle.', mal: ['sut-tam-yagli', 'ayicek-yagi', 'yogurt-tam-yagli', 'haslanmis-yumurta'] },
@@ -327,7 +327,7 @@ export const YEMEK_TARIFLERI = {
       m('sut-tam-yagli', 250, '1 su bardağı (ılık)'),
       m('ayicek-yagi', 60, '4,5 yemek kaşığı'),
       m('seker', 25, '2 yemek kaşığı'),
-      m('haslanmis-yumurta', 50, '1 yumurta'),
+      m('haslanmis-yumurta', 50, '1 yumurta', 'Yumurta'),
       m('tereyagi', 100, '7 yemek kaşığı (oda sıcaklığında)'),
     ],
     adimlar: [
@@ -343,7 +343,7 @@ export const YEMEK_TARIFLERI = {
     gerekce: 'Haşlanan yufkalar ağırlığının yarısı kadar su çeker; fırında bir kısmı buharlaşır.',
     malzemeler: [
       m('bugday-unu', 500, '4 su bardağı'),
-      m('haslanmis-yumurta', 250, '5 yumurta'),
+      m('haslanmis-yumurta', 250, '5 yumurta', 'Yumurta'),
       m('beyaz-peynir', 250, '3 kibrit kutusu kadar'),
       m('maydanoz', 20, '10 dal'),
       m('tereyagi', 125, '9 yemek kaşığı (eritilmiş)'),
@@ -365,7 +365,7 @@ export const YEMEK_TARIFLERI = {
       m('ispanak-cig', 500, '1 orta bağ'),
       m('sogan', 100, '1 orta soğan'),
       m('beyaz-peynir', 100, '1 kibrit kutusu kadar'),
-      m('haslanmis-yumurta', 100, '2 yumurta'),
+      m('haslanmis-yumurta', 100, '2 yumurta', 'Yumurta'),
       m('sut-tam-yagli', 200, '1 su bardağı'),
       m('ayicek-yagi', 80, 'yarım su bardağı'),
     ],
@@ -384,7 +384,7 @@ export const YEMEK_TARIFLERI = {
       m('yufka', 360, '3 yufka'),
       m('dana-kiyma-cig', 250, '250 g orta yağlı kıyma'),
       m('sogan', 150, '2 küçük soğan'),
-      m('haslanmis-yumurta', 100, '2 yumurta'),
+      m('haslanmis-yumurta', 100, '2 yumurta', 'Yumurta'),
       m('sut-tam-yagli', 150, '¾ su bardağı'),
       m('ayicek-yagi', 70, '5 yemek kaşığı'),
     ],
@@ -403,7 +403,7 @@ export const YEMEK_TARIFLERI = {
       m('yufka', 360, '3 yufka'),
       m('patates-cig', 500, '4 orta patates'),
       m('sogan', 100, '1 orta soğan'),
-      m('haslanmis-yumurta', 100, '2 yumurta'),
+      m('haslanmis-yumurta', 100, '2 yumurta', 'Yumurta'),
       m('sut-tam-yagli', 150, '¾ su bardağı'),
       m('ayicek-yagi', 80, 'yarım su bardağı'),
     ],
@@ -422,7 +422,7 @@ export const YEMEK_TARIFLERI = {
       m('yufka', 240, '2 yufka'),
       m('beyaz-peynir', 150, '2 kibrit kutusu kadar'),
       m('maydanoz', 20, '10 dal'),
-      m('haslanmis-yumurta', 50, '1 yumurta'),
+      m('haslanmis-yumurta', 50, '1 yumurta', 'Yumurta'),
       m('ayicek-yagi', 40, '3 yemek kaşığı (kızartma yağından çekilen)'),
     ],
     adimlar: [
@@ -494,7 +494,7 @@ export const YEMEK_TARIFLERI = {
     malzemeler: [
       m('bugday-unu', 200, '1,5 su bardağı'),
       m('sut-tam-yagli', 500, '2,5 su bardağı'),
-      m('haslanmis-yumurta', 100, '2 yumurta'),
+      m('haslanmis-yumurta', 100, '2 yumurta', 'Yumurta'),
       m('tereyagi', 20, '1,5 yemek kaşığı (eritilmiş)'),
       m('ayicek-yagi', 10, '2 tatlı kaşığı (tavaya)'),
     ],
@@ -608,7 +608,7 @@ export const YEMEK_TARIFLERI = {
     gerekce: 'Mantı haşlanırken su çeker, kıyma fire verir; üstüne yoğurt ve sos eklenir.',
     malzemeler: [
       m('bugday-unu', 400, '3,5 su bardağı'),
-      m('haslanmis-yumurta', 50, '1 yumurta'),
+      m('haslanmis-yumurta', 50, '1 yumurta', 'Yumurta'),
       m('dana-kiyma-cig', 200, '200 g orta yağlı kıyma'),
       m('sogan', 80, '1 küçük soğan'),
       m('yogurt-tam-yagli', 400, '2 su bardağı'),
@@ -660,7 +660,7 @@ export const YEMEK_TARIFLERI = {
       m('tavuk-but-cig', 500, '500 g derisiz but (kıyma)', 'Tavuk but kıyması'),
       m('beyaz-ekmek', 50, '2 dilim bayat ekmek içi'),
       m('sogan', 70, '1 küçük soğan'),
-      m('haslanmis-yumurta', 50, '1 yumurta'),
+      m('haslanmis-yumurta', 50, '1 yumurta', 'Yumurta'),
       m('zeytinyagi', 10, '1 yemek kaşığı'),
     ],
     adimlar: [
@@ -690,7 +690,7 @@ export const YEMEK_TARIFLERI = {
     porsiyon: 5, sure: 120, pismisG: 1210,
     gerekce: 'Et haşlanınca yaklaşık %35 fire verir; suyun çoğu buharlaşır, tabaklara 270 g kadar et suyu kalır.',
     malzemeler: [
-      m('dana-kusbasi-cig', 600, '600 g kuşbaşı ya da kemiksiz döş'),
+      m('dana-kusbasi-cig', 600, '5 parça kemikli incik (kemiksiz 600 g)', 'Dana incik'),
       m('patates-cig', 300, '2 orta patates'),
       m('havuc', 150, '2 küçük havuç'),
       m('sogan', 100, '1 orta soğan'),
@@ -714,7 +714,7 @@ export const YEMEK_TARIFLERI = {
       { m: 'Eti tencereye al, kapağı kapalı orta ateşte kendi suyunu bırakıp çekene kadar 30 dakika pişir.', dk: 30, mal: ['dana-kusbasi-cig'] },
       { m: 'Kısık ateşe al, et yumuşayana kadar kapağı kapalı 45 dakika daha pişir.', dk: 45 },
       { m: 'Yağı ve tuzu ekle; kapağı açık, karıştırarak 15 dakika kavur.', dk: 15, mal: ['tereyagi'] },
-      { m: 'Sıcak servis et ya da yağıyla kavanoza basıp serin yerde sakla.' },
+      { m: 'Sıcak servis et ya da yağıyla kalıba bas; dolapta donunca dilimle.' },
     ],
   },
   'hamsi-tava': {
@@ -875,7 +875,7 @@ export const YEMEK_TARIFLERI = {
       m('maydanoz', 40, '1 küçük demet'),
       m('zeytinyagi', 60, '4,5 yemek kaşığı'),
       m('limon-suyu', 30, '2 yemek kaşığı'),
-      m('haslanmis-yumurta', 100, '2 yumurta'),
+      m('haslanmis-yumurta', 100, '2 yumurta', 'Yumurta'),
     ],
     adimlar: [
       { m: 'Fasulyeyi bir gece ıslat; 50 dakika, kabuğu çatlamadan yumuşayana kadar haşla. Süzüp soğut.', dk: 50, mal: ['kuru-fasulye-cig'] },
@@ -955,13 +955,14 @@ export const YEMEK_TARIFLERI = {
       m('yesil-biber', 60, '3 sivri biber'),
       m('seker', 10, '2 çay kaşığı'),
       m('maydanoz', 20, 'yarım demet'),
+      m('antep-fistigi', 20, '2 yemek kaşığı', 'Çam fıstığı'),
     ],
     adimlar: [
       { m: 'Patlıcanları alacalı soy (kabuğu boyuna bir şerit soyup bir şerit bırak). Tuzlu suda 20 dakika beklet ve kurula.', dk: 20, mal: ['patlican-cig'] },
       { m: 'Zeytinyağının yarısında patlıcanları her yanı yumuşayana kadar 8 dakika kızart.', dk: 8, mal: ['zeytinyagi'] },
       { m: 'Yarım ay doğranmış soğanı ve sarımsağı kalan yağda 10 dakika kavur; domates, biber, şeker ve maydanozu ekle.', dk: 10, mal: ['sogan', 'sarimsak', 'domates', 'yesil-biber', 'seker', 'maydanoz'] },
       { m: 'Patlıcanları yarıp içini harçla doldur, tencereye diz ve yarım su bardağı su ekle.' },
-      { m: 'Kapağı kapalı, kısık ateşte 35 dakika pişir. Soğuk servis et.', dk: 35 },
+      { m: 'Kapağı kapalı, kısık ateşte 35 dakika pişir. Üstüne kavrulmuş çam fıstığı serp, soğuk servis et.', dk: 35, mal: ['antep-fistigi'] },
     ],
   },
   turlu: {
@@ -975,12 +976,12 @@ export const YEMEK_TARIFLERI = {
       m('patates-cig', 300, '2 orta patates'),
       m('sogan', 150, '2 orta soğan'),
       m('domates', 300, '2 büyük domates'),
-      m('yesil-biber', 100, '5 sivri biber'),
+      m('kirmizi-biber', 100, '1 kapya biber'),
       m('domates-salcasi', 20, '1,5 yemek kaşığı'),
       m('ayicek-yagi', 50, '4 yemek kaşığı'),
     ],
     adimlar: [
-      { m: 'Bütün sebzeleri iri küp doğra; patlıcanı tuzlu suda 15 dakika beklet.', dk: 15, mal: ['patlican-cig', 'kabak', 'taze-fasulye-cig', 'patates-cig', 'yesil-biber'] },
+      { m: 'Bütün sebzeleri iri küp doğra; patlıcanı tuzlu suda 15 dakika beklet.', dk: 15, mal: ['patlican-cig', 'kabak', 'taze-fasulye-cig', 'patates-cig', 'kirmizi-biber'] },
       { m: 'Kuşbaşıyı yağda 15 dakika kavur, soğanı ekleyip 5 dakika daha çevir.', dk: 15, mal: ['dana-kusbasi-cig', 'ayicek-yagi', 'sogan'] },
       { m: 'Salçayı ve rendelenmiş domatesi ekleyip 3 dakika pişir.', dk: 3, mal: ['domates-salcasi', 'domates'] },
       { m: 'Sebzeleri kat kat yerleştir, 1 su bardağı sıcak su ekle. Kısık ateşte 40 dakika pişir.', dk: 40 },
@@ -1144,12 +1145,12 @@ export const YEMEK_TARIFLERI = {
     ],
   },
   'zeytinyagli-pirasa': {
-    porsiyon: 7, sure: 50, pismisG: 1500,
-    gerekce: 'Pırasa ve havuç kendi suyunda pişer; eklenen 1,5 su bardağı suyun bir kısmını pirinç çeker, kalanı buharlaşır.',
+    porsiyon: 7, sure: 50, pismisG: 1600,
+    gerekce: 'Pırasa ve havuç kendi suyunda pişer; eklenen 2 su bardağı suyun bir kısmını pirinç çeker, kalanı buharlaşır.',
     malzemeler: [
       m('pirasa-cig', 1000, '1 kg pırasa (ayıklanmış)'),
       m('havuc', 150, '2 orta havuç'),
-      m('pirinc-cig', 40, '3 yemek kaşığı'),
+      m('pirinc-cig', 80, 'yarım su bardağı'),
       m('zeytinyagi', 60, '4,5 yemek kaşığı'),
       m('seker', 5, '1 çay kaşığı'),
       m('limon-suyu', 30, '2 yemek kaşığı'),
@@ -1157,7 +1158,7 @@ export const YEMEK_TARIFLERI = {
     adimlar: [
       { m: 'Pırasayı ikiye yarıp aralarını yıka, 2 cm boyunda doğra. Havucu halka doğra.', mal: ['pirasa-cig', 'havuc'] },
       { m: 'Zeytinyağında havucu 3 dakika, pırasayı ekleyip 5 dakika çevir.', dk: 5, mal: ['zeytinyagi'] },
-      { m: 'Yıkanmış pirinci, şekeri ve 1,5 su bardağı sıcak suyu ekle.', mal: ['pirinc-cig', 'seker'] },
+      { m: 'Yıkanmış pirinci, şekeri ve 2 su bardağı sıcak suyu ekle.', mal: ['pirinc-cig', 'seker'] },
       { m: 'Kapağı kapalı, kısık ateşte 30 dakika pişir. Limon suyunu gezdir, soğuk servis et.', dk: 30, mal: ['limon-suyu'] },
     ],
   },
@@ -1185,20 +1186,20 @@ export const YEMEK_TARIFLERI = {
     ],
   },
   'zeytinyagli-kabak': {
-    porsiyon: 6, sure: 40, pismisG: 1250,
+    porsiyon: 6, sure: 40, pismisG: 1320,
     gerekce: 'Kabak pişerken bol su bırakır; tencerenin üstündeki suyun bir kısmı buharlaşır, pirinç bir kısmını çeker.',
     malzemeler: [
       m('kabak', 1000, '6 orta kabak'),
       m('sogan', 150, '2 orta soğan'),
       m('havuc', 100, '1 orta havuç'),
-      m('pirinc-cig', 30, '2 yemek kaşığı'),
+      m('pirinc-cig', 60, '4 yemek kaşığı'),
       m('zeytinyagi', 50, '4 yemek kaşığı'),
       m('dereotu', 20, 'yarım demet'),
     ],
     adimlar: [
       { m: 'Kabakları alacalı soy (kabuğu boyuna bir şerit soyup bir şerit bırak), yarım ay doğra; havucu halka halka, soğanı küp doğra.', mal: ['kabak', 'havuc', 'sogan'] },
       { m: 'Soğanı ve havucu zeytinyağında 5 dakika kavur.', dk: 5, mal: ['zeytinyagi'] },
-      { m: 'Kabakları ve yıkanmış pirinci ekle; 1 su bardağı sıcak su koy.', mal: ['pirinc-cig'] },
+      { m: 'Kabakları ve yıkanmış pirinci ekle; 1,5 su bardağı sıcak su koy.', mal: ['pirinc-cig'] },
       { m: 'Kapağı kapalı, kısık ateşte 20 dakika pişir. Dereotu serpip ılık servis et.', dk: 20, mal: ['dereotu'] },
     ],
   },
@@ -1222,33 +1223,31 @@ export const YEMEK_TARIFLERI = {
     ],
   },
   'kiymali-patates': {
-    porsiyon: 6, sure: 45, pismisG: 1400,
+    porsiyon: 6, sure: 45, pismisG: 1300,
     gerekce: 'Kıyma fire verir; patates eklenen suyun bir kısmını çeker, kalanı sulu sos olarak kalır.',
     malzemeler: [
       m('patates-cig', 900, '6 orta patates'),
       m('dana-kiyma-cig', 200, '200 g orta yağlı kıyma'),
       m('sogan', 150, '2 orta soğan'),
-      m('yesil-biber', 100, '5 sivri biber'),
       m('domates', 150, '1 orta domates'),
       m('domates-salcasi', 30, '2 yemek kaşığı'),
       m('ayicek-yagi', 40, '3 yemek kaşığı'),
     ],
     adimlar: [
       { m: 'Patatesleri soyup küp doğra, kararmasın diye suda beklet.', mal: ['patates-cig'] },
-      { m: 'Soğanı ve biberi yağda kavur, kıymayı ekleyip 8 dakika pişir.', dk: 8, mal: ['sogan', 'yesil-biber', 'ayicek-yagi', 'dana-kiyma-cig'] },
+      { m: 'Soğanı yağda kavur, kıymayı ekleyip 8 dakika pişir.', dk: 8, mal: ['sogan', 'ayicek-yagi', 'dana-kiyma-cig'] },
       { m: 'Salçayı ve rendelenmiş domatesi ekleyip 2 dakika çevir.', dk: 2, mal: ['domates-salcasi', 'domates'] },
       { m: 'Patatesi ve 2 su bardağı sıcak su ekle. Kapağı kapalı, kısık ateşte 25 dakika pişir.', dk: 25 },
     ],
   },
   'hunkar-begendi': {
-    porsiyon: 5, sure: 120, pismisG: 1550,
+    porsiyon: 5, sure: 120, pismisG: 1500,
     gerekce: 'Et %30 fire verir; közlenen patlıcan kabuk ve suyuyla %40 azalır, beğendideki sütün bir kısmı buharlaşır.',
     malzemeler: [
       m('dana-kusbasi-cig', 600, '600 g kuşbaşı (dana ya da kuzu)'),
       m('sogan', 150, '2 orta soğan'),
       m('domates', 200, '2 orta domates'),
       m('domates-salcasi', 15, '1 yemek kaşığı'),
-      m('yesil-biber', 60, '3 sivri biber'),
       m('tereyagi', 80, '5,5 yemek kaşığı (ete 2, beğendiye 3,5)'),
       m('patlican-cig', 800, '4 orta topan patlıcan'),
       m('bugday-unu', 40, '2 yemek kaşığı (tepeleme)'),
@@ -1256,7 +1255,7 @@ export const YEMEK_TARIFLERI = {
       m('kasar-peyniri', 80, '1 su bardağı rendelenmiş'),
     ],
     adimlar: [
-      { m: 'Kuşbaşıyı 2 yemek kaşığı tereyağında 15 dakika kavur. Doğranmış soğanı, biberi, domatesi ve salçayı ekle.', dk: 15, mal: ['dana-kusbasi-cig', 'tereyagi', 'sogan', 'yesil-biber', 'domates', 'domates-salcasi'] },
+      { m: 'Kuşbaşıyı 2 yemek kaşığı tereyağında 15 dakika kavur. Doğranmış soğanı, domatesi ve salçayı ekle.', dk: 15, mal: ['dana-kusbasi-cig', 'tereyagi', 'sogan', 'domates', 'domates-salcasi'] },
       { m: '1 su bardağı sıcak su ekle, kısık ateşte 60 dakika et yumuşayana kadar pişir.', dk: 60 },
       { m: 'Patlıcanları ocak ateşinde ara ara çevirerek, içleri yumuşayana kadar 15–20 dakika közle. Kabuklarını soy, limonlu suya at, sonra ince doğra.', dk: 20, mal: ['patlican-cig'] },
       { m: 'Kalan tereyağında unu 2 dakika kavur, sütü azar azar ekleyip koyulaştır.', dk: 2, mal: ['bugday-unu', 'sut-tam-yagli'] },
@@ -1501,7 +1500,7 @@ export const YEMEK_TARIFLERI = {
     malzemeler: [
       m('pirinc-cig', 80, 'yarım su bardağı (~6 yemek kaşığı)'),
       m('yogurt-tam-yagli', 500, '2,5 su bardağı'),
-      m('haslanmis-yumurta', 50, '1 yumurta'),
+      m('haslanmis-yumurta', 50, '1 yumurta', 'Yumurta'),
       m('bugday-unu', 30, '3 yemek kaşığı'),
       m('tereyagi', 25, '1,5 yemek kaşığı'),
     ],
@@ -1530,18 +1529,17 @@ export const YEMEK_TARIFLERI = {
   },
   'tavuk-suyu-corba': {
     porsiyon: 6, sure: 60, pismisG: 1400,
-    gerekce: '1,8 litre suda tavuk haşlanırken ve şehriye pişerken yaklaşık 770 g su buharlaşır.',
+    gerekce: '1,8 litre suda tavuk haşlanırken ve şehriye pişerken yaklaşık 720 g su buharlaşır.',
     malzemeler: [
       m('tavuk-but-cig', 200, '2 kemikli but (200 g eti)'),
       m('makarna-cig', 80, 'yarım su bardağı tel şehriye', 'Tel şehriye'),
-      m('havuc', 50, '1 küçük havuç'),
       m('tereyagi', 20, '1,5 yemek kaşığı'),
       m('limon-suyu', 20, '1,5 yemek kaşığı'),
     ],
     adimlar: [
       { m: 'Butları 1,8 litre suda köpüğünü alarak 40 dakika haşla. Çıkarıp didikle, kemiklerini at; suyunu süz.', dk: 40, mal: ['tavuk-but-cig'] },
       { m: 'Tereyağında şehriyeyi pembeleşene kadar 2 dakika kavur.', dk: 2, mal: ['tereyagi', 'makarna-cig'] },
-      { m: 'Şehriyeyi, rendelenmiş havucu ve tavuğu süzülmüş suya ekle.', mal: ['havuc'] },
+      { m: 'Şehriyeyi ve didiklenmiş tavuğu süzülmüş suya ekle.' },
       { m: 'Şehriye yumuşayana kadar 10 dakika pişir. Tuzla, limon suyuyla ver.', dk: 10, mal: ['limon-suyu'] },
     ],
   },
@@ -1553,7 +1551,7 @@ export const YEMEK_TARIFLERI = {
       m('dana-kusbasi-cig', 500, '500 g', 'Temizlenmiş işkembe'),
       m('tereyagi', 40, '3 yemek kaşığı'),
       m('bugday-unu', 40, '4 yemek kaşığı'),
-      m('haslanmis-yumurta', 50, '1 yumurta (terbiye)'),
+      m('haslanmis-yumurta', 50, '1 yumurta (terbiye)', 'Yumurta'),
       m('sut-tam-yagli', 200, '1 su bardağı'),
       m('limon-suyu', 40, '1 limonun suyu'),
       m('sarimsak', 20, '4 diş'),
@@ -1596,7 +1594,7 @@ export const YEMEK_TARIFLERI = {
       m('tereyagi', 40, '3 yemek kaşığı'),
       m('bugday-unu', 50, '5 yemek kaşığı'),
       m('yogurt-tam-yagli', 200, '1 su bardağı'),
-      m('haslanmis-yumurta', 50, '1 yumurta'),
+      m('haslanmis-yumurta', 50, '1 yumurta', 'Yumurta'),
       m('limon-suyu', 30, '2 yemek kaşığı'),
     ],
     adimlar: [
@@ -1971,17 +1969,18 @@ export const YEMEK_TARIFLERI = {
     ],
   },
   'tavuk-burger': {
-    porsiyon: 4, sure: 35, pismisG: 740,
+    porsiyon: 4, sure: 35, pismisG: 770,
     gerekce: 'Tavuk kızarırken yaklaşık %25 su kaybeder; kaplama 30 g kadar yağ çeker.',
     malzemeler: [
       m('tavuk-gogsu-cig', 320, '1 bütün göğüs (2 yarım)'),
       m('bugday-unu', 20, '2 yemek kaşığı'),
-      m('haslanmis-yumurta', 50, '1 yumurta'),
+      m('haslanmis-yumurta', 50, '1 yumurta', 'Yumurta'),
       m('galeta', 40, '4 yemek kaşığı galeta unu', 'Galeta unu'),
       m('ayicek-yagi', 30, 'kızartma yağından çekilen, ~2,5 yemek kaşığı'),
       m('beyaz-ekmek', 240, '4 hamburger ekmeği', 'Hamburger ekmeği'),
       m('marul', 30, '4 yaprak'),
       m('domates', 60, 'yarım orta domates'),
+      m('tursu', 30, '8 dilim salatalık turşusu', 'Salatalık turşusu'),
       m('mayonez', 30, '2 yemek kaşığı'),
     ],
     adimlar: [
@@ -1989,7 +1988,7 @@ export const YEMEK_TARIFLERI = {
       { m: 'Parçaları sırayla una, çırpılmış yumurtaya ve galeta ununa bulayıp kapla.', mal: ['bugday-unu', 'haslanmis-yumurta', 'galeta'] },
       { m: 'Tavada yarım parmak yağı kızdır, tavukların her yüzünü 4 dakika kızart. Kâğıt havluya al.', dk: 4, mal: ['ayicek-yagi'] },
       { m: 'Ekmekleri kesip tavada 1 dakika ısıt, alt yarılarına mayonez sür.', mal: ['beyaz-ekmek', 'mayonez'] },
-      { m: 'Marul, tavuk ve domates dilimlerini yerleştir, üst ekmeği kapatıp sıcak servis et.', mal: ['marul', 'domates'] },
+      { m: 'Marul, tavuk, turşu ve domates dilimlerini yerleştir, üst ekmeği kapatıp sıcak servis et.', mal: ['marul', 'tursu', 'domates'] },
     ],
   },
   'islak-hamburger': {
@@ -2072,18 +2071,17 @@ export const YEMEK_TARIFLERI = {
     ],
   },
   'tost-karisik': {
-    porsiyon: 1, sure: 10, pismisG: 160,
+    porsiyon: 1, sure: 10, pismisG: 150,
     gerekce: 'Sucuk yağını bırakır, ekmek az nem kaybeder; çiğ toplamdan yaklaşık 5 g eksilir.',
     malzemeler: [
       m('beyaz-ekmek', 90, '2 dilim tost ekmeği', 'Tost ekmeği'),
       m('kasar-peyniri', 30, '2 ince dilim'),
-      m('sucuk', 20, '6 ince dilim'),
-      m('domates', 20, '2 ince dilim'),
+      m('sucuk', 30, '8 ince dilim'),
       m('tereyagi', 5, '1 tatlı kaşığı'),
     ],
     adimlar: [
       { m: 'Tost makinesini ısıt. Sucuk dilimlerini kuru tavada 1 dakika çevir.', mal: ['sucuk'] },
-      { m: 'Ekmeklerin dış yüzüne ince tereyağı sür. İçine kaşar, sucuk ve domatesi diz.', mal: ['beyaz-ekmek', 'tereyagi', 'kasar-peyniri', 'domates'] },
+      { m: 'Ekmeklerin dış yüzüne ince tereyağı sür. İçine kaşar ve sucuğu diz.', mal: ['beyaz-ekmek', 'tereyagi', 'kasar-peyniri'] },
       { m: 'Kaşar eriyene kadar 4 dakika bas, ikiye kesip servis et.', dk: 4 },
     ],
   },
@@ -2127,7 +2125,7 @@ export const YEMEK_TARIFLERI = {
     malzemeler: [
       m('tavuk-gogsu-cig', 400, '1 büyük bütün göğüs'),
       m('bugday-unu', 40, '4 yemek kaşığı'),
-      m('haslanmis-yumurta', 100, '2 yumurta'),
+      m('haslanmis-yumurta', 100, '2 yumurta', 'Yumurta'),
       m('galeta', 80, '1 su bardağı galeta unu', 'Galeta unu'),
       m('ayicek-yagi', 60, 'kızartma yağından çekilen, ~4,5 yemek kaşığı'),
     ],
@@ -2339,7 +2337,7 @@ export const YEMEK_TARIFLERI = {
     malzemeler: [
       m('tereyagi', 250, '250 g (oda sıcaklığında)'),
       m('seker', 570, '120 g pudra şekeri (hamur) + 2 su bardağı + 3 yemek kaşığı (şerbet)'),
-      m('haslanmis-yumurta', 50, '1 yumurta'),
+      m('haslanmis-yumurta', 50, '1 yumurta', 'Yumurta'),
       m('bugday-unu', 460, '2,5 su bardağı un + 1 su bardağı irmik', 'Un ve irmik'),
       m('badem', 30, '35 adet'),
       m('limon-suyu', 10, '2 tatlı kaşığı (şerbet)'),
@@ -2359,7 +2357,7 @@ export const YEMEK_TARIFLERI = {
       m('tereyagi', 30, '2 yemek kaşığı'),
       m('bugday-unu', 220, '2 su bardağı'),
       m('misir-nisastasi', 20, '2 yemek kaşığı'),
-      m('haslanmis-yumurta', 150, '3 yumurta'),
+      m('haslanmis-yumurta', 150, '3 yumurta', 'Yumurta'),
       m('ayicek-yagi', 150, 'kızartma yağından çekilen, ~1 su bardağı'),
       m('seker', 600, '3 su bardağı (şerbet)'),
       m('limon-suyu', 10, '2 tatlı kaşığı (şerbet)'),
@@ -2377,7 +2375,7 @@ export const YEMEK_TARIFLERI = {
     ayrica: ['1 paket kabartma tozu'],
     gerekce: 'Şerbet kaynarken yaklaşık 150 g su buharlaşır; kek fırında yaklaşık %12 nem kaybeder.',
     malzemeler: [
-      m('haslanmis-yumurta', 200, '4 yumurta'),
+      m('haslanmis-yumurta', 200, '4 yumurta', 'Yumurta'),
       m('seker', 650, '1 su bardağı (kek) + 2 su bardağı + 4 yemek kaşığı (şerbet)'),
       m('bugday-unu', 290, '1 su bardağı irmik + 1 su bardağı un', 'İrmik ve un'),
       m('yogurt-tam-yagli', 120, '1 çay bardağı + 2 yemek kaşığı'),
@@ -2508,7 +2506,7 @@ export const YEMEK_TARIFLERI = {
     ayrica: ['1 paket kabartma tozu', '1 paket vanilin'],
     gerekce: 'Fırında kek yaklaşık %10 nem kaybeder.',
     malzemeler: [
-      m('haslanmis-yumurta', 150, '3 yumurta'),
+      m('haslanmis-yumurta', 150, '3 yumurta', 'Yumurta'),
       m('seker', 200, '1 su bardağı'),
       m('ayicek-yagi', 100, 'yarım su bardağı'),
       m('sut-tam-yagli', 200, '1 su bardağı'),
@@ -2529,7 +2527,7 @@ export const YEMEK_TARIFLERI = {
     malzemeler: [
       m('tereyagi', 200, '200 g (oda sıcaklığında)'),
       m('seker', 150, '1 su bardağı pudra şekeri'),
-      m('haslanmis-yumurta', 50, '1 yumurta'),
+      m('haslanmis-yumurta', 50, '1 yumurta', 'Yumurta'),
       m('bugday-unu', 400, '3,5 su bardağı'),
     ],
     adimlar: [
@@ -2546,7 +2544,7 @@ export const YEMEK_TARIFLERI = {
     malzemeler: [
       m('tereyagi', 125, '125 g'),
       m('bugday-unu', 180, '1,5 su bardağı (2 yemek kaşığı krema, kalanı hamur)'),
-      m('haslanmis-yumurta', 200, '4 yumurta'),
+      m('haslanmis-yumurta', 200, '4 yumurta', 'Yumurta'),
       m('sut-tam-yagli', 500, '2,5 su bardağı (krema)'),
       m('seker', 100, 'yarım su bardağı (krema)'),
       m('misir-nisastasi', 20, '2 yemek kaşığı (krema)'),
@@ -2566,7 +2564,7 @@ export const YEMEK_TARIFLERI = {
     ayrica: ['1 paket kabartma tozu'],
     gerekce: 'Kek fırında yaklaşık %12 nem kaybeder; sütlü karışımın tamamını çeker.',
     malzemeler: [
-      m('haslanmis-yumurta', 200, '4 yumurta'),
+      m('haslanmis-yumurta', 200, '4 yumurta', 'Yumurta'),
       m('seker', 330, '¾ su bardağı (kek) + yarım su bardağı (süt) + 7 yemek kaşığı (karamel)'),
       m('bugday-unu', 150, '1 su bardağı + 3 yemek kaşığı'),
       m('sut-tam-yagli', 600, '3 su bardağı'),
@@ -2588,7 +2586,7 @@ export const YEMEK_TARIFLERI = {
       m('tereyagi', 80, '80 g (eritilmiş)'),
       m('labne', 600, '3 kutu labne'),
       m('seker', 190, '¾ su bardağı (dolgu) + 3 yemek kaşığı (sos)'),
-      m('haslanmis-yumurta', 150, '3 yumurta'),
+      m('haslanmis-yumurta', 150, '3 yumurta', 'Yumurta'),
       m('krema', 200, '200 ml sıvı krema'),
       m('bugday-unu', 20, '2 yemek kaşığı'),
       m('limon-suyu', 20, '1 yemek kaşığı + 1 tatlı kaşığı'),
@@ -2609,7 +2607,7 @@ export const YEMEK_TARIFLERI = {
     malzemeler: [
       m('bugday-unu', 250, '2 su bardağı'),
       m('sut-tam-yagli', 300, '1,5 su bardağı'),
-      m('haslanmis-yumurta', 100, '2 yumurta'),
+      m('haslanmis-yumurta', 100, '2 yumurta', 'Yumurta'),
       m('seker', 40, '3 yemek kaşığı'),
       m('tereyagi', 70, '70 g (eritilmiş)'),
       m('findik-kremasi', 150, '10 yemek kaşığı'),
@@ -2986,7 +2984,7 @@ const YENI_TARIF = {
       m('yesil-zeytin', 20, '5 zeytin'),
       m('domates', 70, 'yarım domates'),
       m('salatalik', 70, 'yarım salatalık'),
-      m('haslanmis-yumurta', 50, '1 yumurta'),
+      m('haslanmis-yumurta', 50, '1 yumurta', 'Yumurta'),
     ],
     adimlar: [
       { m: 'Yumurtayı istediğin kıvamda haşla, soyup ikiye böl.', dk: 8, mal: ['haslanmis-yumurta'] },
@@ -2995,7 +2993,7 @@ const YENI_TARIF = {
     ],
   },
   'ayvalik-tostu': {
-    porsiyon: 1, sure: 12, pismisG: 290,
+    porsiyon: 1, sure: 12, pismisG: 275,
     gerekce: 'Tost makinesinde ekmek ve domates biraz su kaybeder.',
     malzemeler: [
       m('beyaz-ekmek', 120, '1 büyük tost ekmeği', 'Ayvalık tostu ekmeği'),
@@ -3003,14 +3001,12 @@ const YENI_TARIF = {
       m('kasar-peyniri', 50, '2 dilim'),
       m('domates', 50, '2–3 dilim'),
       m('tursu', 25, '2 yemek kaşığı, dilimli'),
-      m('ketcap', 10, '2 tatlı kaşığı'),
-      m('mayonez', 10, '2 tatlı kaşığı'),
     ],
     adimlar: [
       { m: 'Sucukları kuru tavada 2 dakika çevir.', dk: 2, mal: ['sucuk'] },
       { m: 'Ekmeği yatay kes. Kaşarı, sucuğu, domatesi ve turşuyu diz.', mal: ['beyaz-ekmek', 'kasar-peyniri', 'domates', 'tursu'] },
       { m: 'Tost makinesinde kaşar eriyene kadar 5 dakika bastır.', dk: 5 },
-      { m: 'Açıp ketçap ve mayonez sür, kapatıp ikiye böl.', mal: ['ketcap', 'mayonez'] },
+      { m: 'İkiye bölüp sıcak ye.' },
     ],
   },
   acuka: {
@@ -3122,19 +3118,18 @@ const YENI_TARIF = {
     ],
   },
   yuvalama: {
-    porsiyon: 6, sure: 120, pismisG: 2600,
-    gerekce: 'Et ve nohut 1,5 litre suda haşlanır, suyun bir kısmı köfteye ve yoğurda kalır.',
+    porsiyon: 6, sure: 120, pismisG: 2400,
+    gerekce: 'Nohut 1,5 litre suda haşlanır, suyun bir kısmı köfteye ve yoğurda kalır.',
     malzemeler: [
       m('pirinc-cig', 280, '1,5 su bardağı', 'Çekilmiş pirinç'),
       m('dana-kiyma-cig', 200, '200 g'),
-      m('dana-kusbasi-cig', 300, '300 g'),
       m('nohut-cig', 95, 'yarım su bardağı'),
       m('yogurt-tam-yagli', 750, '3 su bardağı + 12 yemek kaşığı'),
       m('haslanmis-yumurta', 50, '1 yumurta', 'Yumurta'),
       m('tereyagi', 42, '3 yemek kaşığı'),
     ],
     adimlar: [
-      { m: 'Islatılmış nohudu ve kuşbaşıyı 1,5 litre suda yumuşayana kadar 60 dakika haşla.', dk: 60, mal: ['nohut-cig', 'dana-kusbasi-cig'] },
+      { m: 'Islatılmış nohudu 1,5 litre suda yumuşayana kadar 60 dakika haşla.', dk: 60, mal: ['nohut-cig'] },
       { m: 'Çekilmiş pirinci, kıymayı, tuzu ve karabiberi yoğur. Nohut büyüklüğünde yuvarla.', mal: ['pirinc-cig', 'dana-kiyma-cig'] },
       { m: 'Köfteleri haşlama suyuna at, 15 dakika pişir.', dk: 15 },
       { m: 'Yoğurdu yumurtayla çırp, sıcak suyla ılıştır. Tencereye katıp karıştırarak 5 dakika pişir.', dk: 5, mal: ['yogurt-tam-yagli', 'haslanmis-yumurta'] },
@@ -3601,7 +3596,7 @@ const YENI_TARIF = {
     ],
   },
   mutebbel: {
-    porsiyon: 6, sure: 35, pismisG: 590,
+    porsiyon: 6, sure: 35, pismisG: 630,
     gerekce: 'Köz patlıcanın içi tartılır; başka malzeme pişmez.',
     malzemeler: [
       m('patlican-kozlenmis', 400, '3 közlenmiş patlıcanın içi'),
@@ -3610,11 +3605,12 @@ const YENI_TARIF = {
       m('limon-suyu', 20, 'yarım limon'),
       m('zeytinyagi', 25, '2 yemek kaşığı'),
       m('sarimsak', 5, '1 diş'),
+      m('nar', 40, '4 yemek kaşığı nar tanesi'),
     ],
     adimlar: [
       { m: 'Patlıcanı közle, kabuğunu soy, süzgeçte 10 dakika beklet, ince kıy.', dk: 25, mal: ['patlican-kozlenmis'] },
       { m: 'Tahin, yoğurt, limon ve ezilmiş sarımsağı çırp.', mal: ['tahin', 'suzme-yogurt', 'limon-suyu', 'sarimsak'] },
-      { m: 'Patlıcanı kat, üstüne zeytinyağı ve nar tanesi ekle.', mal: ['zeytinyagi'] },
+      { m: 'Patlıcanı kat, üstüne zeytinyağı ve nar tanesi ekle.', mal: ['zeytinyagi', 'nar'] },
     ],
   },
   'pembe-sultan': {
@@ -3650,20 +3646,20 @@ const YENI_TARIF = {
     ],
   },
   'zahter-salatasi': {
-    porsiyon: 5, sure: 15, pismisG: 555,
+    porsiyon: 5, sure: 15, pismisG: 545,
     gerekce: 'Pişmez; malzemelerin toplamı.',
     malzemeler: [
       m('maydanoz', 100, '2 demet taze zahter', 'Taze zahter'),
-      m('domates', 200, '2 küçük domates'),
+      m('domates', 260, '2 orta domates'),
       m('sogan', 100, '1 soğan'),
-      m('nar', 80, 'yarım nar'),
       m('zeytinyagi', 45, '3 yemek kaşığı'),
-      m('limon-suyu', 30, '1 limon'),
+      m('limon-suyu', 20, 'yarım limon'),
+      m('nar-eksisi', 20, '1 yemek kaşığı'),
     ],
     adimlar: [
       { m: 'Zahterin yapraklarını ayıkla, yıka, iri kıy. Acıysa tuzlu suda 10 dakika beklet.', mal: ['maydanoz'] },
       { m: 'Domatesi ve soğanı küçük doğra.', mal: ['domates', 'sogan'] },
-      { m: 'Zeytinyağı, limon ve nar taneleriyle karıştır, bekletmeden servis et.', mal: ['zeytinyagi', 'limon-suyu', 'nar'] },
+      { m: 'Zeytinyağı, limon ve nar ekşisiyle karıştır, bekletmeden servis et.', mal: ['zeytinyagi', 'limon-suyu', 'nar-eksisi'] },
     ],
   },
   'kuru-cacik': {
@@ -3701,6 +3697,73 @@ const YENI_TARIF = {
       { m: 'İçi yapraklara koy, sıkmadan parmak kalınlığında sar.' },
       { m: 'Tencereye vişneyle kat kat diz.', mal: ['visne'] },
       { m: 'Üstünü geçmeyecek kadar su ekle, tabakla bastır, kısık ateşte pişir; soğuk servis et.', dk: 45 },
+    ],
+  },
+  'misir-gevregi-sutlu': {
+    porsiyon: 1, sure: 2, pismisG: 235,
+    gerekce: 'Pişmez; malzemelerin toplamı.',
+    malzemeler: [
+      m('misir-gevregi', 35, '1 su bardağı'),
+      m('sut-tam-yagli', 200, '1 su bardağı'),
+    ],
+    adimlar: [
+      { m: 'Mısır gevreğini kâseye al.', mal: ['misir-gevregi'] },
+      { m: 'Üstüne soğuk sütü dök.', mal: ['sut-tam-yagli'] },
+      { m: 'Gevrekler yumuşamadan ye.' },
+    ],
+  },
+  'zeytin-salatasi': {
+    porsiyon: 6, sure: 10, pismisG: 300,
+    gerekce: 'Pişmez; malzemelerin toplamı.',
+    malzemeler: [
+      m('yesil-zeytin', 200, '50 kırma zeytin', 'Kırma yeşil zeytin'),
+      m('kirmizi-biber', 50, 'yarım kapya biber'),
+      m('ceviz', 25, '3 yemek kaşığı'),
+      m('zeytinyagi', 25, '2 yemek kaşığı'),
+    ],
+    adimlar: [
+      { m: 'Kırma zeytini suda çalkala, süz.', mal: ['yesil-zeytin'] },
+      { m: 'Kapya biberi küçük doğra, cevizi iri kır.', mal: ['kirmizi-biber', 'ceviz'] },
+      { m: 'Hepsini zeytinyağı ve kekikle karıştır, 10 dakika beklet.', dk: 10, mal: ['zeytinyagi'] },
+    ],
+  },
+  'pogaca-patatesli': {
+    porsiyon: 12, sure: 60, pismisG: 1020,
+    ayrica: ['1 paket kabartma tozu'],
+    gerekce: 'Fırında hamur yaklaşık %11 su kaybeder; iç harç önceden pişer.',
+    malzemeler: [
+      m('bugday-unu', 500, '4 su bardağı'),
+      m('sut-tam-yagli', 125, 'yarım su bardağı + 2 yemek kaşığı'),
+      m('ayicek-yagi', 100, 'yarım su bardağı'),
+      m('yogurt-tam-yagli', 100, '4 yemek kaşığı'),
+      m('haslanmis-yumurta', 50, '1 yumurta (sarısı üstüne)', 'Yumurta'),
+      m('patates-haslanmis', 270, '2 orta patates'),
+    ],
+    adimlar: [
+      { m: 'Sütü, yağı, yoğurdu ve yumurtanın beyazını çırp; 1 paket kabartma tozu ve tuz ekle.', mal: ['sut-tam-yagli', 'ayicek-yagi', 'yogurt-tam-yagli', 'haslanmis-yumurta'] },
+      { m: 'Unu azar azar ekleyip ele yapışmayan yumuşak bir hamur yoğur.', mal: ['bugday-unu'] },
+      { m: 'Haşlanmış patatesi tuz, karabiber ve pul biberle ez.', mal: ['patates-haslanmis'] },
+      { m: 'Hamurdan 12 beze kopar, açıp ortasına patates koy, kapat. Tepsiye diz, yumurta sarısı sür.' },
+      { m: '180 °C fırında üstü kızarana kadar 25 dakika pişir.', dk: 25 },
+    ],
+  },
+  'misir-ekmegi': {
+    porsiyon: 10, sure: 50, pismisG: 700,
+    ayrica: ['1 paket kabartma tozu'],
+    gerekce: 'Fırında hamur yaklaşık %14 su kaybeder.',
+    malzemeler: [
+      m('bugday-unu', 280, '2 su bardağı mısır unu', 'Mısır unu'),
+      m('tam-bugday-unu', 90, 'yarım su bardağı + 2 yemek kaşığı'),
+      m('yogurt-tam-yagli', 200, '1 su bardağı'),
+      m('sut-tam-yagli', 100, 'yarım su bardağı'),
+      m('haslanmis-yumurta', 100, '2 yumurta', 'Yumurta'),
+      m('ayicek-yagi', 45, '3 yemek kaşığı'),
+    ],
+    adimlar: [
+      { m: 'Fırını 190 °C\'ye ısıt, yuvarlak bir kalıbı yağla.' },
+      { m: 'Yumurtayı, yoğurdu, sütü ve yağı çırp.', mal: ['haslanmis-yumurta', 'yogurt-tam-yagli', 'sut-tam-yagli', 'ayicek-yagi'] },
+      { m: 'Mısır ununu, tam buğday ununu, 1 paket kabartma tozunu ve tuzu ekle, karıştır.', mal: ['bugday-unu', 'tam-bugday-unu'] },
+      { m: 'Kalıba dök, üstü çatlayıp kızarana kadar 35 dakika pişir. Ilınınca dilimle.', dk: 35 },
     ],
   },
 };

@@ -5,7 +5,7 @@
 // ikincil bir raftır: ürün kendi kategorisinde de kalır. Kural sırası önemlidir: önce marka ve kafe zinciri, sonra ad, en son
 // uygulama kategorisi (foods.js kat). Hiçbir kural tutmazsa üst kategorinin "Diğer" rafı (kategorisiz ürün kalmaz).
 
-import { ilkPorsiyon, PISMEMIS } from './foods.js';
+import { ilkPorsiyon, pismemis } from './foods.js';
 import { PAKET_YER } from './katalogRaf.js';
 import { eskiAd } from './yemekAd.js';
 
@@ -17,7 +17,7 @@ export const UST = [
   // 18 Aralık (1.20.1, kullanıcı: "kategorize etmeyi ve resim uyuşmasını baştan geçirsin"): 16 kutucuk; Dondurulmuş Hazır yemeğe
   // katıldı, Ekmek ve Dondurma kendi kutucuğunda; Sağlıklı bir süzgeç (ikincil; ızgarada yok, "Hazır listeler"de)
   { id: 'kahvalti', kisa: 'Kahvaltılık', ad: 'Kahvaltılık', temsil: ['menemen', 'beyaz-peynir', 'haslanmis-yumurta'], ikon: 'ogun',
-    alt: [['yumurta', 'Yumurta'], ['sicak', 'Sıcak kahvaltılık'], ['tost', 'Tost ve ekmek üstü'], ['gevrek', 'Yulaf, gevrek ve kase'], ['yogurt', 'Yoğurt'], ['recel', 'Reçel, bal ve pekmez'], ['krem', 'Krem ve sürülebilir'], ['zeytin', 'Zeytin'], ['diger', 'Diğer']] },
+    alt: [['yumurta', 'Yumurta'], ['sicak', 'Sıcak kahvaltılık'], ['peynir', 'Peynir'], ['sarkuteri', 'Sucuk, salam ve pastırma'], ['zeytin', 'Zeytin'], ['recel', 'Reçel, bal ve pekmez'], ['krem', 'Krem ve sürülebilir'], ['hamur', 'Poğaça, simit ve börek'], ['tost', 'Tost ve ekmek üstü'], ['gevrek', 'Yulaf, gevrek ve kase'], ['yogurt', 'Yoğurt'], ['diger', 'Diğer']] },
   { id: 'ekmek', kisa: 'Ekmek, unlu', ad: 'Ekmek ve unlu mamul', temsil: ['tam-bugday-ekmek', 'simit', 'lavas'], ikon: 'ekmek',
     alt: [['ekmek', 'Ekmek'], ['simit', 'Simit, poğaça ve açma'], ['lavas', 'Lavaş, yufka ve pide'], ['galeta', 'Galeta ve gevrek ekmek'], ['diger', 'Diğer']] },
   { id: 'ev', kisa: 'Ev yemekleri', ad: 'Ev yemekleri', temsil: ['mercimek-corbasi', 'karniyarik', 'kuru-fasulye'], ikon: 'ogun',
@@ -43,8 +43,9 @@ export const UST = [
     alt: [['peynir', 'Peynir'], ['sarkuteri', 'Sucuk, salam ve sosis'], ['diger', 'Diğer']] },
   { id: 'meyve', kisa: 'Meyve, sebze', ad: 'Meyve ve sebze', temsil: ['elma', 'muz', 'domates'], ikon: 'yaprak',
     alt: [['meyve', 'Meyve'], ['kuru', 'Kuru meyve'], ['sebze', 'Sebze']] },
-  { id: 'tahil', kisa: 'Tahıl, bakliyat', ad: 'Tahıl, bakliyat ve kuru gıda', temsil: ['bulgur-cig', 'kirmizi-mercimek-cig', 'makarna-cig'], ikon: 'ekmek',
-    alt: [['bakliyat', 'Bakliyat'], ['pirinc', 'Pirinç ve bulgur'], ['makarna', 'Makarna ve erişte'], ['un', 'Un ve irmik'], ['diger', 'Diğer']] },
+// Derleme: içindekilerin asıl rafı Ev yemekleri ve Hazır yemek'te kalır; çiğ pirinç, makarna ve bakliyat burada da görünmez (26 Aralık)
+  { id: 'tahil', kisa: 'Pilav, makarna', ad: 'Pilav, makarna ve bakliyat', temsil: ['pirinc-pilavi', 'spagetti-bolonez', 'nohut-haslanmis'], ikon: 'ekmek', derleme: true,
+    alt: [['pilav', 'Pilav'], ['makarna', 'Makarna, erişte ve mantı'], ['bakliyat', 'Fasulye, nohut ve mercimek']] },
   { id: 'diger', kisa: 'Sos, konserve', ad: 'Sos, yağ ve konserve', temsil: ['domates-salcasi', 'zeytinyagi', 'siyah-zeytin'], ikon: 'damla',
     alt: [['konserve', 'Konserve'], ['salca', 'Salça ve turşu'], ['yag', 'Yağ'], ['sos', 'Sos ve baharat'], ['takviye', 'Protein tozu'], ['diger', 'Diğer']] },
   { id: 'kafe', kisa: 'Kafe zincirleri', ad: 'Kafe ve zincirler', temsil: ['starbucks-cheesecake', 'simit-sarayi-simit', 'latte'], ikon: 'damla',
@@ -113,14 +114,14 @@ const ZINCIR = { Starbucks: 'starbucks', 'Kahve Dünyası': 'kahve-dunyasi', 'Si
 const YER = new Map(Object.entries({
   'kahvalti/yumurta': 'ispanak-pose-yumurta sucuklu-yumurta pastirmali-yumurta kavurmali-yumurta kiymali-yumurta sosisli-yumurta yumurta-rafadan yumurta-kayisi yumurta-cirpma omlet-mantarli',
   'kahvalti/sicak': 'mihlama murtuga pisi krep pankek yumurtali-ekmek french-toast sigara-boregi bal-kaymak-tabagi kahvalti-tabagi',
-  'kahvalti/tost': 'tost-kasarli tost-karisik simit-tost ayvalik-tostu avokadolu-ekmek avokado-tost fistik-ezmeli-ekmek bagel-krem-peynirli',
-  'kahvalti/gevrek': 'misir-gevregi chia-puding smoothie-bowl yogurt-bal-ceviz granola-yogurt',
+  'kahvalti/tost': 'tost-kasarli tost-karisik simit-tost ayvalik-tostu avokadolu-ekmek avokado-tost fistik-ezmeli-ekmek bagel-krem-peynirli kruvasan-sandvic',
+  'kahvalti/gevrek': 'misir-gevregi misir-gevregi-sutlu chia-puding smoothie-bowl yogurt-bal-ceviz granola-yogurt',
   'kahvalti/yogurt': 'yogurt-tam-yagli yogurt-light suzme-yogurt suzme-yogurt-yagsiz meyveli-yogurt',
   'kahvalti/krem': 'tahin fistik-ezmesi acuka labne krem-peynir krem-peynir-light',
-  'ekmek/simit': 'kruvasan gevrek-kurabiye pogaca-cikolatali tahinli-corek paskalya-coregi boyoz pogaca-kasarli pogaca-zeytinli',
+  'ekmek/simit': 'kruvasan kruvasan-peynirli gevrek-kurabiye pogaca-cikolatali tahinli-corek paskalya-coregi boyoz pogaca-kasarli pogaca-zeytinli',
   'ev/corba': 'karalahana-corbasi yuvalama lebeniye ayran-asi balik-corbasi',
   'ev/et': 'begendili-incik hunkar-begendi et-sote',
-  'ev/sebze': 'firin-patates izgara-sebze',
+  'ev/sebze': 'firin-patates izgara-sebze zeytinyagli-taze-fasulye zeytinyagli-taze-bakla',
   'ev/bakliyat': 'etli-nohut zeytinyagli-barbunya mercimek-koftesi',
   'ev/pilav': 'kinoa pirinc-haslanmis kremali-tavuklu-makarna',
   'ev/borek': 'kiymali-borek-tava',
@@ -136,14 +137,14 @@ const YER = new Map(Object.entries({
   'tatli/pasta': 'snickers-pasta paris-brest pasta-dondurma elmali-turta milfoy',
   'tatli/kek': 'kek havuclu-kek islak-kek mermer-kek limonlu-kek portakalli-kek cevizli-kek muzlu-kek elmali-kek yogurtlu-kek tahinli-kek yulafli-kek tava-keki pandispanya muffin-cikolatali muffin-yabanmersini cupcake madlen kek-glutensiz muffin-sade muffin-muzlu muffin-kepekli muffin-limonlu muffin-frambuazli muffin-havuclu muffin-hindistan banana-bread limonlu-hashasli-kek findikli-kek-dilim elmali-tarcinli-kek cake-pop brownie brownie-beyaz-cikolatali brownie-cevizli brownie-fit red-velvet-cupcake',
   'tatli/kurabiye': 'red-velvet-cookie',
-  'tatli/hamur': 'ay-coregi cevizli-corek donut berliner kruvasan-cikolatali kruvasan-sade kruvasan-peynirli kruvasan-bademli kruvasan-cilekli kruvasan-fistikli kruvasan-sandvic cruffin cinnamon-roll tarcinli-rulo scone scone-uzumlu donut-cilekli donut-cikolatali donut-karamelli',
+  'tatli/hamur': 'ay-coregi cevizli-corek donut berliner kruvasan-cikolatali kruvasan-sade kruvasan-bademli kruvasan-cilekli kruvasan-fistikli cruffin cinnamon-roll tarcinli-rulo scone scone-uzumlu donut-cilekli donut-cikolatali donut-karamelli',
   'tatli/waffle': 'waffle waffle-sade waffle-muzlu-cikolatali krep-cikolatali krep-muzlu krep-meyveli pankek-akcaagac pankek-meyveli pankek-cikolatali pankek-protein',
   'tatli/helva': 'irmik-helvasi un-helvasi tahin-helvasi lokum lokum-fistikli kaymakli-lokum pismaniye cezerye kestane-sekeri cevizli-sucuk badem-ezmesi fistik-ezmesi-tatli',
   'icecek/meyve-suyu': 'smoothie-muz smoothie-tropikal',
   'icecek/sut': 'milkshake',
   'icecek/enerji': 'sporcu-icecegi',
   'icecek/cay': 'kusburnu-cayi kombucha',
-  'icecek/kahve': 'affogato',
+  'icecek/kahve': 'affogato frappe-karamel',
   'icecek/alkol': 'bira raki sarap-kirmizi sarap-beyaz',
   'atistirmalik/kuruyemis': 'antep-fistigi yer-fistigi leblebi-tuzlu ay-cekirdegi',
   'atistirmalik/cikolata': 'cikolata-sutlu cikolata-bitter',
@@ -151,7 +152,7 @@ const YER = new Map(Object.entries({
   'meyve/meyve': 'uzum erik trabzon-hurmasi frenk-uzumu frenk-uzumu-siyah uzum-siyah uzum-yesil uzum-kirmizi can-erigi',
   'meyve/kuru': 'elma-cipsi muz-cipsi hurma hurma-medjool goji-uzumu',
   'meyve/sebze': 'sebze-cubuklari',
-  'sarkuteri/sarkuteri': 'hindi-fume',
+  'sarkuteri/sarkuteri': 'hindi-fume kavurma salam-fistikli salam-tavuk salam-macar sosis-kokteyl jambon-dana dana-fume',
   // Çiğ malzemenin yeri yalnız adı içindir: raflara girmez (agacKur, foods.js PISMEMIS)
   'tahil/diger': 'dana-kiyma-cig dana-kusbasi-cig tavuk-gogsu-cig tavuk-but-cig hindi-gogsu-cig hamsi-cig mezgit-cig somon-cig karides-cig',
   'tahil/un': 'nohut-unu tel-kadayif',
@@ -159,10 +160,23 @@ const YER = new Map(Object.entries({
   'diger/sos': 'seker',
 }).flatMap(([y, l]) => l.split(' ').map((id) => [id, y.split('/')])));
 
+// Pişirmeden yenen ya da suyla hazır olan tahıl ürünü "tahıl" adında bir rafta kalmaz (o raf derleme): noodle ve taze makarna hazır yemeğe, tohum kuruyemişe
+const hazirTahil = (y, ad, b) => (y.ust !== 'tahil' || pismemis(b) ? y : /chia|keten/.test(ad) ? { ust: 'atistirmalik', alt: 'kuruyemis' } : /freeze/.test(ad) ? { ust: 'meyve', alt: 'kuru' } : /filiz/.test(ad) ? { ust: 'diger', alt: 'konserve' } : { ust: 'hazir', alt: 'makarna' });
+// Derleme raflar: kaydın asıl yerinin yanında bir de burada görünür. Kahvaltılık'ta peynir, şarküteri ve hamur işi yalnız genel yemeklerden (markalılar kendi rafında)
+const KAHVALTI_BOREK = /börek|böreği|gözleme/;
+export function derlemeYeri(b, y) {
+  const r = `${y.ust}/${y.alt}`, ad = kucuk(b.ad), paketli = b.barkod !== undefined;
+  if (!paketli && r === 'sarkuteri/peynir') return ['kahvalti', 'peynir'];
+  if (!paketli && r === 'sarkuteri/sarkuteri') return ['kahvalti', 'sarkuteri'];
+  if (!paketli && (r === 'ekmek/simit' || (r === 'ev/borek' && KAHVALTI_BOREK.test(ad)))) return ['kahvalti', 'hamur'];
+  if (r === 'ev/pilav' || r === 'hazir/makarna') return ['tahil', MAKARNA.test(ad) || /mantı|risotto|gnocchi|fettuccine|karbonara|lasagn/.test(ad) && !/risotto/.test(ad) ? 'makarna' : 'pilav'];
+  if (r === 'ev/bakliyat') return ['tahil', 'bakliyat'];
+  return null;
+}
 // Birincil yer
 export function yerBul(b) {
   const e = b.barkod === undefined ? YER.get(b.id) : PAKET_YER.get(b.id);
-  return e ? { ust: e[0], alt: e[1] } : duzenle(yerBul0(b), kucuk(eskiAd(b)), b);
+  return e ? { ust: e[0], alt: e[1] } : hazirTahil(duzenle(yerBul0(b), kucuk(eskiAd(b)), b), kucuk(eskiAd(b)), b);
 }
 // Alt raf birleştirmeleri ve yeni kutucuklar (1.20.1)
 const SPOR_ICECEK = /whey|protein (shake|içece|drink|milk)|proteinli içecek|sporcu|isotonic|izotonik|powerade|gatorade|amino|bcaa/;
@@ -385,11 +399,12 @@ export function agacKur(besinler) {
   const raf = new Map(UST.map((u) => [u.id, new Map(u.alt.map(([a]) => [a, []]))]));
   const yer = new Map();
   for (const b of besinler) {
-    if (PISMEMIS.has(b.id)) continue; // çiğ malzeme hiçbir rafta, süzgeçte ve öneride yok
+    if (pismemis(b)) continue; // çiğ malzeme hiçbir rafta, süzgeçte ve öneride yok
     const y = yerBul(b);
     const r = raf.get(y.ust);
     (r.get(y.alt) || r.get('diger') || [...r.values()].at(-1)).push(b);
     yer.set(b.id, y);
+    const d = derlemeYeri(b, y); if (d) raf.get(d[0]).get(d[1]).push(b);
     for (const a of saglikliAltlar(b, y)) raf.get('saglikli').get(a).push(b);
   }
   const sayi = new Map([...raf].map(([u, m]) => [u, u === 'saglikli' ? new Set([...m.values()].flat()).size : [...m.values()].reduce((t, l) => t + l.length, 0)]));

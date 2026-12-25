@@ -2705,6 +2705,234 @@
    "sinif": "yb",
    "kaynak": "Norveç besin tablosu (Matvaretabellen)",
    "not": "Oil, olive (no 08.019)"
+  },
+  "salam-fistikli": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 3 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 214,
+    "p": 11,
+    "c": 5,
+    "f": 17,
+    "l": 0,
+    "s": 720
+   }
+  },
+  "salam-tavuk": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 2 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 202,
+    "p": 11.3,
+    "c": 4.6,
+    "f": 15.1,
+    "l": 0,
+    "s": 720
+   }
+  },
+  "salam-macar": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 10 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 199,
+    "p": 10,
+    "c": 5,
+    "f": 15,
+    "l": 0,
+    "s": 754
+   }
+  },
+  "sosis-kokteyl": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 9 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 206,
+    "p": 10.6,
+    "c": 5,
+    "f": 15,
+    "l": 0,
+    "s": 680
+   }
+  },
+  "jambon-dana": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 4 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 100,
+    "p": 13,
+    "c": 5,
+    "f": 3,
+    "l": 0,
+    "s": 794
+   }
+  },
+  "dana-fume": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 7 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 176,
+    "p": 25,
+    "c": 1,
+    "f": 8,
+    "l": 0,
+    "s": 800
+   }
+  },
+  "kasar-eski": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 14 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 362,
+    "p": 27.1,
+    "c": 1.6,
+    "f": 28.4,
+    "l": 0,
+    "s": 980
+   }
+  },
+  "cecil-peyniri": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 5 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 335,
+    "p": 25,
+    "c": 1.5,
+    "f": 25.3,
+    "l": 0,
+    "s": 880
+   }
+  },
+  "otlu-peynir": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 2 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 314,
+    "p": 20.8,
+    "c": 0.1,
+    "f": 26,
+    "l": 0,
+    "s": 800
+   }
+  },
+  "cerkez-peyniri": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 2 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 329,
+    "p": 25.2,
+    "c": 2.8,
+    "f": 24.1,
+    "l": 0,
+    "s": 720
+   }
+  },
+  "recel-cilek": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 5 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 280,
+    "p": 0.3,
+    "c": 70.5,
+    "f": 0,
+    "l": 1,
+    "s": 0
+   }
+  },
+  "recel-visne": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 4 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 300,
+    "p": 0.5,
+    "c": 74.4,
+    "f": 0,
+    "l": 1,
+    "s": 0
+   }
+  },
+  "recel-kayisi": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 3 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 286,
+    "p": 0.4,
+    "c": 70.6,
+    "f": 0,
+    "l": 1,
+    "s": 0
+   }
+  },
+  "recel-incir": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 2 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 244,
+    "p": 0.5,
+    "c": 60.3,
+    "f": 0,
+    "l": 1,
+    "s": 0
+   }
+  },
+  "recel-gul": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 2 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 233,
+    "p": 0.7,
+    "c": 57.5,
+    "f": 0,
+    "l": 1,
+    "s": 0
+   }
+  },
+  "recel-portakal": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 4 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 250,
+    "p": 0.4,
+    "c": 59.3,
+    "f": 0,
+    "l": 1,
+    "s": 0
+   }
+  },
+  "recel-bogurtlen": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 2 ürünün etiketi (ortanca)",
+   "alan": {
+    "k": 229,
+    "p": 1,
+    "c": 55.4,
+    "f": 0,
+    "l": 1,
+    "s": 0
+   }
+  },
+  "recel-ayva": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 1 ürünün etiketi",
+   "alan": {
+    "k": 291,
+    "p": 0.3,
+    "c": 72,
+    "f": 0,
+    "l": 1,
+    "s": 0
+   }
+  },
+  "zeytin-ezmesi": {
+   "sinif": "te",
+   "kaynak": "Türkiye'de satılan 1 ürünün etiketi",
+   "alan": {
+    "k": 281,
+    "p": 3.1,
+    "c": 4.4,
+    "f": 27.3,
+    "l": 2.7,
+    "s": 1600
+   }
   }
  }
 }
