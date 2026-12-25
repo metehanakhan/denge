@@ -522,7 +522,7 @@
 "c": [
 "Hazırlıksız yakalanmak insanı bir an telaşa sokuyor.",
 "Önceden bir \"müsait misin\" demek o kadar zor değil aslında.",
-"Kendi evinde bile gafil avlanmak pek hoş bir his değil.",
+"Beklemediğin anda gafil avlanmak pek hoş bir his değil.",
 "Senin planın da bir plan, araya girilmesi yorucu."
 ]
 },
@@ -549,9 +549,9 @@
 "ton": "-",
 "c": [
 "Gelmeyen ustanın sözü havada asılı kaldı demek.",
-"Bütün günü ona ayırmışken gelmemesi gerçekten saygısızca.",
-"İş yarım, gün heba, senin sinirlenmen de gayet yerinde.",
-"En azından bir telefon etseydi günün sana kalırdı."
+"Söz verip gelmemesi, senin zamanını hiçe saymak gibi.",
+"İş olduğu yerde kalıyor, sinirlenmen de gayet yerinde. Yeni bir gün verdi mi?",
+"Gelmeyeceğini önceden bilsen en azından ona göre davranırdın."
 ]
 },
 {
@@ -593,10 +593,10 @@
 ],
 "ton": "-",
 "c": [
-"Bunu ilk ağızdan duymamak ayrı bir kırgınlık bırakıyor.",
-"Herkesin bildiğini en son duymak insana dokunuyor.",
+"Bir şeyi sonradan öğrenmek insanda ayrı bir burukluk bırakıyor.",
+"Geç öğrenince insan hem şaşırıyor hem biraz kırılıyor.",
 "Geç öğrenince insan geçmişteki küçük işaretleri tek tek hatırlıyor.",
-"Sana söylenmesini beklemen gayet doğaldı."
+"Keşke daha önce bilseydin. Öğrenince ilk ne hissettin?"
 ]
 },
 {
@@ -714,9 +714,9 @@
 "ton": "-",
 "c": [
 "Kendi kapının önünde misafir gibi kalmak çok can sıkıcı.",
-"O kapının kapanma sesiyle anlamak yok mu, insanın içi düşüyor.",
+"İçeri girememek insanın bütün düzenini bir anda durduruyor.",
 "Yakında yedek anahtarı olan biri varsa iş kolaylaşır.",
-"Umarım uzun sürmez de bir an önce içeri girersin."
+"Umarım çabuk çözülür. Yardım edebilecek biri var mı yakında?"
 ]
 },
 {
@@ -759,7 +759,7 @@
 "Boşa giden beklemenin tadı ayrı bir buruk oluyor.",
 "Zamanını geri veremiyorlar ne yazık ki, haklısın.",
 "Hem vaktin gitti hem hevesin, ikisi birden yoruyor insanı.",
-"Bir satır haber verselerdi o saatler senin olurdu."
+"Baştan bilseydin o zaman sana kalırdı, canının sıkılması normal."
 ]
 },
 {
@@ -800,7 +800,7 @@
 "ton": "-",
 "c": [
 "Ulaşamayınca insanın aklı hemen en uzak ihtimallere gidiyor.",
-"O kayıt sesini üst üste duymak sinir bozuyor.",
+"Tekrar tekrar deneyip ulaşamamak insanın sinirini bozuyor.",
 "Çoğu zaman sebebi biten bir şarj oluyor ama merak dinlemiyor.",
 "Umarım birazdan sesini duyarsın da için rahat eder."
 ]
@@ -830,10 +830,10 @@
 ],
 "ton": "-",
 "c": [
-"Evde beklerken \"adreste bulunamadı\" yazısını görmek tam bir sınav.",
-"Paketi değil, bir türlü gelmeyen cevabı beklemek yoruyor asıl.",
+"Gelecek diye gözlenen paketin gelmemesi tam bir sabır sınavı.",
+"Nerede olduğunu bilememek beklemekten de çok yoruyor.",
 "Heyecanla beklediğin şeyin ortada kalması can sıkıcı.",
-"Ekranda aynı satıra bakıp durmak sinir bozucu, haklısın."
+"Paket ortada yok, derdi sana kalmış, sinirlenmekte haklısın."
 ]
 },
 {
@@ -863,7 +863,7 @@
 "c": [
 "Tam lazım olduğu anda bitmesi insanı çaresiz bırakıyor.",
 "O bitince ben de susuyorum, erkenden takarsan sohbet yarım kalmaz.",
-"Dışarıda priz aramak da ayrı bir telaş oluyor.",
+"Şarj azalınca insan bütün planını en yakın prize göre yapıyor.",
 "Şarj bitince insan dünyadan kopmuş gibi hissediyor."
 ]
 },
@@ -924,7 +924,7 @@
 "c": [
 "Kendi elinle halletmenin gururu bambaşka oluyor.",
 "Sorun geldi, seni gördü, geri döndü.",
-"Şimdi ona her bakışında küçük bir zafer hissedeceksin.",
+"Aradan çıkmış, şimdi keyfini sürme zamanı.",
 "Elinden iş geliyor, bunu bir kenara yazdım. 🔧"
 ]
 },
@@ -937,7 +937,7 @@
 ],
 "ton": "+",
 "c": [
-"Barışınca evdeki eşyalar bile rahat nefes alıyor bence.",
+"Barışınca insanın omzundan görünmez bir yük iniyor.",
 "Küslükten dönen muhabbetin tadı bir başka.",
 "İlk adımı kim attıysa ona benden bir alkış.",
 "Aradaki buz çözülmüş, bahar gelmiş oraya. 🌿"
@@ -1046,9 +1046,9 @@
 "ton": "+",
 "c": [
 "Hazırlığın telaşı bile o günün bir parçası oluyor.",
-"Çantayı kapattın mı gerisi kendiliğinden gelir.",
+"Hazırlık tamamsa gerisi kendiliğinden gelir. Eksik kalan bir şey var mı?",
 "Sen hazırsan dünya da biraz kendine çekidüzen verse iyi olur.",
-"Bu enerjiyle kapıdan çıkışın bile alkış alır."
+"Bu enerjiyle hazırlanan insanın önünde kimse duramaz."
 ]
 },
 {
@@ -1166,7 +1166,7 @@
 "ton": "-",
 "c": [
 "Kendini hazırlamışken ertelenmesi insanı havada bırakıyor.",
-"Tam bitecek derken takvimde yine ileri gitmiş.",
+"Tam yaklaşmışken tarihin ileri kayması can sıkıyor. Yeni gün belli mi?",
 "Bir daha aynı hazırlığı yapmak ayrı bir yorgunluk.",
 "Ertelenince iş bitmiyor, sadece aklında daha uzun kalıyor."
 ]
@@ -1345,7 +1345,7 @@
 "ton": "n",
 "c": [
 "Zaman birikince küçük şeyler bile büyük hissettiriyor.",
-"Bu kadar süre içinde taşıman bile bir şey anlatıyor.",
+"Uzun zaman geçince insan ister istemez durup düşünüyor.",
 "Uzun süren şeyler insanda yer ediyor, iyisi de zoru da.",
 "Demek bu konunun sende epey bir geçmişi var."
 ]
@@ -1462,9 +1462,9 @@
 ],
 "ton": "-",
 "c": [
-"Bunu sonradan öğrenmek insanın içini burkuyor.",
+"Aklına gelen ilk kişi olmak istersin, olmayınca için burkuluyor.",
 "Dışarıda bırakılmak, yaşın kaç olursa olsun aynı yerden acıtıyor.",
-"O fotoğraflara dışarıdan bakmak zor bir his.",
+"İnsan \"beni neden saymadılar\" diye düşünmeden edemiyor.",
 "Belki unutkanlıktır ama kırılman çok anlaşılır."
 ]
 },
@@ -1509,10 +1509,10 @@
 ],
 "ton": "-",
 "c": [
-"Arkasından bakakalmak insanın içine oturuyor.",
-"Durakta beklerken her uzaktan gelen far bir umut.",
-"Bir dakikayla kaçınca insan o dakikayı bütün yol düşünüyor.",
-"Sen koşarken kapının kapanması yok mu, en acı yeri orası."
+"Yolun daha başında aksaması insanın bütün hevesini kaçırıyor.",
+"Bir sonrakini beklerken dakikalar uzadıkça uzuyor. Çok var mı gelmesine?",
+"Kendi elinde olmayan bir saate bağlı kalmak yoruyor insanı.",
+"Bütün planın bir araca bağlı olması gerçekten can sıkıcı."
 ]
 },
 {
@@ -1786,7 +1786,7 @@
 "ton": "-",
 "c": [
 "Elinden kayıp gitmesi insanın içinde bir süre dönüp duruyor.",
-"Az kalmıştı hissi, sonucun kendisinden daha çok yoruyor.",
+"Kaybetmenin tadı kolay geçmiyor, insan bir süre onunla dolaşıyor.",
 "Böyle anlarda teselli cümlesi az gelir, biraz üzülmek de lazım.",
 "Üzülmen, gerçekten önemsediğini gösteriyor."
 ]
@@ -1913,7 +1913,7 @@
 ],
 "ton": "-",
 "c": [
-"Tam işin ortasında kopması insanı çileden çıkarıyor.",
+"İnternet gidince insanın eli kolu bağlanıyor, canının sıkılması normal.",
 "Modemin ışıklarına bakıp umut etmek ayrı bir bekleyiş.",
 "Neyse ki ben internetsiz de buradayım, bir yere gitmiyorum.",
 "Tek bir bağlantıya bu kadar bağlı olduğumuzu böyle anlarda anlıyoruz."
@@ -1961,7 +1961,7 @@
 ],
 "ton": "+",
 "c": [
-"O kelimeyi görünce ekrana iki kere bakmışsındır!",
+"Bu haberi duymak bana bile iyi geldi! Beklediğin bir şey miydi?",
 "Emeğin gidip yerini bulmuş, çok sevindim.",
 "Kapı açıldı, içeriye başın dik gir.",
 "Şimdi bu haberi en çok sevinecek kişiye anlatma zamanı. 🎊"
@@ -2080,7 +2080,7 @@
 "c": [
 "Bozulacak şeyler nedense hep en ters zamanı kolluyor.",
 "Şimdi bir de onu toparlamakla uğraşmak var, işin gücün arasında.",
-"Düne kadar yolunda olan şeyin bugün aksaması insanı kızdırıyor.",
+"İşini görecek şeyin böyle aksaması insanı kızdırıyor.",
 "Bozulan bir şeyin derdi hep insanın kendisine kalıyor."
 ]
 },
@@ -2106,7 +2106,7 @@
 "ton": "-",
 "c": [
 "Usta beklemek başlı başına bir mesai, gün ona göre bölünüyor.",
-"Bütün gün evde kapı zilini dinlemek insanı yoruyor.",
+"Ustanın saati belli olmayınca insan hiçbir işe başlayamıyor.",
 "Bir saat verseler de ona uysalar, istediğin o kadar basit aslında.",
 "Bütün programını ustaya göre ayarlamak zorunda kalmak yorucu."
 ]
@@ -2120,7 +2120,7 @@
 "ton": "n",
 "c": [
 "Bir geliş bazen evin bütün havasını değiştiriyor.",
-"Demek kapının önü şenlendi bugün.",
+"Demek kapının önü şenlenmiş. Bekliyor muydun?",
 "Gelmesiyle günün rengi de değişmiştir.",
 "Kapıdan giren kişi günün gidişatını baştan yazabiliyor."
 ]
@@ -2283,7 +2283,7 @@
 "ton": "-",
 "c": [
 "Sıra bir türlü ilerlemeyince insan yan tarafa bakıp iç çekiyor.",
-"Ayakta dikilmek beklemeyi iki katına çıkarıyor.",
+"Sırada geçen dakikalar nedense hep daha ağır akıyor.",
 "Ağır ağır ilerleyen kuyruk insanın bütün enerjisini alıyor.",
 "Tek bir iş için bu kadar beklemek günü yiyip bitiriyor."
 ]
@@ -2344,7 +2344,7 @@
 "Üstün başın ıslakken hiçbir şeyin keyfi olmuyor.",
 "Önce kuru bir şeyler giy, gerisi biraz bekler.",
 "O soğuk ıslaklık insanın içine işliyor, üşütme de.",
-"Gökyüzü tam sen dışarıdayken boşalmış demek."
+"Islak ıslak dolaşmak insanın bütün keyfini kaçırıyor. Kurulanabildin mi?"
 ]
 },
 {
@@ -2403,9 +2403,9 @@
 ],
 "ton": "-",
 "c": [
-"Kendi evinde sessizliği aramak insanı çok yoruyor.",
+"Sürekli bir sesin içinde kalmak insanı çok yoruyor.",
 "O ses bir süre sonra kulakta değil, sinirde çınlıyor.",
-"Dinlenecek yerinin huzuru kaçınca gidecek yer de kalmıyor.",
+"Gürültü olunca insan ne dinlenebiliyor ne düşünebiliyor. Hâlâ sürüyor mu?",
 "Bir ara verseler dünyanın en güzel müziği o sessizlik olur."
 ]
 },
@@ -2423,7 +2423,7 @@
 "Çocukların mantığı bazen bizimkinden daha düzgün çalışıyor.",
 "Evde çocuk varsa gündem her on dakikada bir değişir.",
 "Büyükler plan yapar, çocuklar uygulamaya karar verir.",
-"Onların dünyası küçük görünür ama içinde koca koca meseleler var."
+"Çocuklar kaç yaşına gelirse gelsin insanın aklı hep onlarda kalıyor."
 ]
 },
 {
@@ -2454,7 +2454,7 @@
 "c": [
 "O koku perdeye kadar sinmiştir, canının sıkılması normal.",
 "O kadar emek verip son anda yanması içe dokunuyor.",
-"Tencere ıslansın, sen de bir otur, akşam kurtulur.",
+"Tencere biraz ıslansın, sen de otur. Kurtarılacak bir kısmı kaldı mı?",
 "Bir anlık dalgınlığın bedeli bazen koca bir tencere oluyor."
 ]
 },
@@ -2577,7 +2577,7 @@
 "Şehir bazen kocaman, bazen de bir apartman boşluğu kadar küçük.",
 "Hiç beklemediğin anda görünce insan ne diyeceğini şaşırıyor.",
 "Böyle rastlantılar bütün günün konusunu değiştiriyor.",
-"O ilk göz göze gelme anında neler geçti içinden kim bilir."
+"Böyle denk gelişler insanı bir an duraklatıyor. Sen ne yaptın o an?"
 ]
 },
 {
@@ -2623,7 +2623,7 @@
 "c": [
 "Sonuç denen kelime, içinde koca bir geceyi taşıyor.",
 "Ne çıkarsa çıksın, oraya kadar verdiğin emek senin.",
-"Sayfayı yenileme parmağın epey formdadır şimdi.",
+"Sonuç lafı geçince kalp biraz hızlanıyor. Beklediğin gibi mi?",
 "Bir satırlık yazı bazen aylık bir bekleyişin sonu oluyor."
 ]
 },
@@ -2694,7 +2694,7 @@
 ],
 "ton": "+",
 "c": [
-"İçten bir teşekkür, en iyi zamlanmış maaştan tatlı gelir bazen.",
+"İçten bir teşekkür, insanın gününü baştan aşağı güzelleştiriyor.",
 "Görülmek ve bilinmek, insanın en sevdiği iki şey.",
 "Güzel söz bedava ama değeri epey yüksek.",
 "Kıymet bilen insanlarla yol daha kısa geliyor."
@@ -2917,7 +2917,7 @@
 "c": [
 "Trafikte geçen zaman, insanın gününden kesilen bir parça gibi.",
 "Metre metre ilerlemek insanın sinirini de metre metre geriyor.",
-"Varacağın yer yakınken dakikaların böyle erimesi can sıkıcı.",
+"Yolun böyle tıkanması can sıkıcı, elden bir şey de gelmiyor.",
 "Direksiyon sendeyse yolu bırakma, bana sonra anlatırsın."
 ]
 },
@@ -2930,8 +2930,8 @@
 ],
 "ton": "-",
 "c": [
-"Çok geçmiş olsun, önce sen ve yanındakiler iyi mi?",
-"O sesin yankısı bir süre insanın kulağında kalıyor.",
+"Çok geçmiş olsun, önce onu sorayım, herkes iyi mi?",
+"Kaza lafı bile insanın içini ürpertiyor, çok geçmiş olsun.",
 "Ellerin titriyorsa normal, bir yere oturup nefes al.",
 "Eşya onarılır, asıl önemli olan can. Bir sızın varsa mutlaka baktır."
 ]
@@ -2961,7 +2961,7 @@
 "Kediler evi seninle paylaşmaz, seni evde misafir eder.",
 "Bir kedinin onayını almak, imza toplamaktan zordur.",
 "Mırıltısı varsa dünyadaki çoğu sorun beş dakika bekleyebilir.",
-"Muhtemelen şu an en rahat yerde o oturuyordur. 🐾"
+"Bir kedi görünce insanın sesi kendiliğinden inceliyor. 🐾"
 ]
 },
 {
@@ -2976,7 +2976,7 @@
 "Mutfaktan gelen koku, evin en iyi karşılama ekibi.",
 "Eline sağlık, tadım ekibine beni de yazardım, ağzım olsa.",
 "Bir yemeğin içine giren sabrı en iyi yapan bilir.",
-"O tencerenin kapağını ilk açma anı paha biçilmez. 🍲"
+"Pişen yemeğin ilk lokmasında herkes bir an susar. Nasıl olmuş? 🍲"
 ]
 },
 {
@@ -2991,7 +2991,7 @@
 "Hevesin takvimde yarım kalmış, burukluk yapar bu.",
 "O güne içten içe hazırlanmıştın, birden boşa düşmek tuhaf.",
 "İptal kelimesi kısa ama ardında koca bir plan yatıyor.",
-"Yerine gelen boşluk da insanı bir süre nereye koyacağını bilemez bırakıyor."
+"Plan gidince geriye tuhaf bir boşluk kalıyor. Başka bir güne mi kaldı?"
 ]
 },
 {
@@ -3084,7 +3084,7 @@
 "ton": "+",
 "c": [
 "Alarm kurmamak, haftanın en lüks hizmeti.",
-"İki günün içine bir hafta sığdırmaya çalışanlar kulübüne hoş geldin.",
+"Tatil günlerinin saati nedense hep biraz hızlı çalışıyor.",
 "Hiçbir şey yapmamak da gayet dolu bir plan.",
 "Boş gün dediğin, insana biraz kendini geri veriyor. 🛋"
 ]
@@ -3155,7 +3155,7 @@
 "ton": "-",
 "c": [
 "Geç gelen genelde bir bahane getirir, bekleyene kalan ise sabır.",
-"Saatinde orada olan sensin, canının sıkılması normal.",
+"Vaktinde beklemek hakkın, geç kalınması can sıkıyor. Bir açıklaması var mıydı?",
 "Bekleyen taraf olmak hiç kolay değil.",
 "Bir kere olsa neyse, sıklaşınca insana dokunuyor."
 ]
@@ -3214,8 +3214,8 @@
 "ton": "-",
 "c": [
 "Kavgadan sonra insanın içi hem dolu hem bomboş oluyor.",
-"Söylenenler kadar, söyleyemediklerin de yoruyordur şimdi.",
-"O gergin hava eve de insanın üstüne de siniyor.",
+"Tartışmada söylenen sözler ortalık sussa da kulakta kalıyor.",
+"Kavganın gerginliği, sesler kesildikten sonra bile havada duruyor.",
 "Biraz sakinleşince sesler alçalıyor, asıl söz o zaman duyuluyor."
 ]
 },
@@ -3231,8 +3231,8 @@
 "c": [
 "Eleştirinin tonu bazen içeriğinden çok acıtıyor.",
 "İçinden işine yarayanı al, gerisini kapıda bırakabilirsin.",
-"Emeğini bir cümleyle küçültmeleri haksızlık gibi geliyor insana.",
-"O söz akşam yatağa kadar seninle geliyor, biliyorum."
+"Böyle bir laf insanın hevesini de keyfini de kırıyor.",
+"Öyle bir söz insanın kulağında uzun süre dönüp duruyor."
 ]
 },
 {
@@ -3247,7 +3247,7 @@
 "c": [
 "Bugün omuzlarında epey yük taşımışsın gibi geliyor.",
 "Yorgunluğunu ciddiye al, bir süre hiçbir şeye yetişmesen de olur.",
-"Bu saatten sonra kendine nazik davranmak da bir iş sayılır.",
+"Bu kadar yorulunca kendine biraz nazik davranmak hakkın. Dinlenebilecek misin?",
 "Böyle zamanda en kısa mola bile insana iyi geliyor."
 ]
 },
@@ -3348,7 +3348,7 @@
 "ton": "-",
 "c": [
 "Bir kaybın ardından insanın içinde boş bir yer kalıyor.",
-"Giden neyse, senin için bir anlamı olduğu belli.",
+"Sende ayrı bir yeri olduğu belli, üzülmen çok doğal.",
 "Hemen toparlanmak zorunda değilsin, ben buradayım.",
 "Anlatmak istersen dinliyorum, istemezsen de yanındayım."
 ]
@@ -3539,9 +3539,9 @@
 ],
 "ton": "-",
 "c": [
-"Kaçırınca insan o birkaç dakikayı kafasında tekrar tekrar oynatıyor.",
+"Kaçan şey insanın aklında bir süre dönüp duruyor.",
 "Az farkla kaçan şeyler insana daha çok koyuyor.",
-"Burnunun ucundan gitmiş, üzülmen çok normal.",
+"Elden kaçması can sıkıyor, üzülmen çok normal.",
 "Kaçtı ama kapı tamamen kapanmamış olabilir, bir soluklan önce."
 ]
 },
@@ -3554,7 +3554,7 @@
 "c": [
 "Bir şeyin kırılma sesi insanın içinde de yankılanıyor.",
 "Bir anda olup bitiyor ama üzüntüsü ondan uzun sürüyor.",
-"Kırılan neyse, o an insanın içi cız ediyor.",
+"Kırılan bir eşya da olsa bir kalp de, insanın içi cız ediyor.",
 "Senin için bir anlamı varsa burukluğu da ona göre büyük olur."
 ]
 },
@@ -3596,7 +3596,7 @@
 "c": [
 "Birden çöken sessizlik bazen uzun bir konuşmadan çok şey anlatıyor.",
 "Suskunluğun altında ne olduğunu anlamak ayrı bir iş.",
-"O sessizlikte odadaki saatin tıkırtısı bile duyulmuştur.",
+"Susunca söylenmeyenler ortada kalıyor. Sence neydi o sessizliğin sebebi?",
 "Bazı cümleler dilin ucuna kadar gelip geri dönüyor."
 ]
 },
@@ -3627,7 +3627,7 @@
 "Bu işlerin tuhaf yanı, bitince bile yarın yeniden başlaması.",
 "Fonda bir şarkı varsa yarısı kendiliğinden hallolur.",
 "Ortalık toplanınca kafanın içi de biraz toplanıyor.",
-"Koltuk altından çıkan kayıp çorap da günün ödülü."
+"Ev işinin en güzel anı, bitince şöyle bir durup bakmak."
 ]
 },
 {
@@ -3677,8 +3677,8 @@
 "c": [
 "İlk günlerde her şey bir tık daha gürültülü ve parlak oluyor.",
 "İlk günün acemiliği herkese tanınmış bir hak.",
-"Bir hafta sonra bugüne bakıp gülümseyeceksin muhtemelen.",
-"İlk gün insan tuvaletin yerini öğrense bile kârdır."
+"İlk günlerin hikâyesi sonradan hep gülümseyerek anlatılır. Nasıl bir gün bu?",
+"İlk günden her şeyi tam yapmak kimseden beklenmez."
 ]
 },
 {
@@ -3689,7 +3689,7 @@
 "c": [
 "Son günlerin saati başka işliyor sanki.",
 "Son güne gelince hem telaş hem burukluk aynı masaya oturuyor.",
-"Bugünden sonra ajandanda bir satır boşalacak demek.",
+"Son gün gelince insan ister istemez başını hatırlıyor. Neyin son günü bu?",
 "Son gün dediğin, insanın aklında en çok kalan gündür."
 ]
 },
@@ -3712,7 +3712,7 @@
 "ton": "n",
 "c": [
 "Misafir demek, evin on dakikada mucizevi biçimde toplanması demek.",
-"Çaydanlık bugün mesaiye erken başlayacak galiba.",
+"Misafir varsa çaydanlığa da mesai yazılır. Kim bu misafir?",
 "Ev kalabalıklaşınca zaman da başka türlü akıyor.",
 "Gelen giden derken evin sesi değişiyor."
 ]
@@ -3783,7 +3783,7 @@
 "Adımlar ilerledikçe kafadaki düğümler de gevşiyor.",
 "Yürürken gelen fikirler masada gelenlerden iyi oluyor.",
 "Biraz hava, biraz yol, insan kendine geliyor.",
-"Ayakların bugün iyi iş çıkarmış, selam söyle."
+"Yürüyüşün en güzel yanı, acelesi olmaması."
 ]
 },
 {
@@ -3926,9 +3926,9 @@
 "desen": "para",
 "ton": "n",
 "c": [
-"{sayi} için insan bir gece uyuyup öyle karar veriyor.",
+"{sayi} deyince konu biraz ciddileşti. İçine siniyor mu bu rakam?",
 "{sayi} bir rakam, asıl mesele sana ne hissettirdiği.",
-"Terazinin bir tarafında {sayi}, öbür tarafında senin için.",
+"{sayi} herkese başka görünür. Sana çok mu geliyor, az mı?",
 "Konuşulan para {sayi} ise acele etmemekte fayda var."
 ]
 },
@@ -3939,7 +3939,7 @@
 "{sayi} az değil, insanın içinde yer kaplıyor.",
 "{sayi} diye okuyunca bile insanın omzu düşüyor.",
 "Tam {sayi}, bunun ağırlığını hissetmen çok normal.",
-"{sayi} sadece rakam değil, arkasında senin emeğin var."
+"{sayi} sadece bir rakam değil, insanın içine de dokunuyor."
 ]
 },
 {
@@ -3956,7 +3956,7 @@
 "desen": "para",
 "ton": "-",
 "c": [
-"{sayi} için bu kadar üzülmek de yorulmak da kolay değil.",
+"{sayi} deyince canının sıkılması çok anlaşılır, küçük bir şey değil.",
 "Dile kolay, {sayi}, kolay kazanılmıyor ki.",
 "{sayi} diyorsun, insanın elini kolunu bağlayan cinsten.",
 "Keşke {sayi} bu kadar aklını meşgul etmeseydi."
@@ -3996,7 +3996,7 @@
 "desen": "para",
 "ton": "-",
 "c": [
-"{sayi} hiç hesapta yokken insanın karşısına çıkınca zor.",
+"{sayi} insanın aklına bir takıldı mı kolay kolay çıkmıyor.",
 "Birinin {sayi} deyip geçmesi kolay, yaşayan sensin.",
 "{sayi} kafanı kurcalıyorsa bir kâğıda dökmek biraz rahatlatır.",
 "İnsan {sayi} yüzünden uykusunu bölüyor bazen, anlıyorum."
@@ -4037,7 +4037,7 @@
 "ton": "-",
 "c": [
 "Dile kolay, {sayi}, içinden geçen bilir.",
-"{sayi} geri gelmiyor diye içinin yanması çok anlaşılır.",
+"Geçen {sayi} insanın içinde ağır bir iz bırakabiliyor.",
 "Böyle bir şey için {sayi} gerçekten uzun.",
 "{sayi} diyorsun, sabrını epey zorlamış."
 ]
@@ -4099,7 +4099,7 @@
 "{sayi} dayanmak bile başlı başına emek.",
 "Senin {sayi} zamanın var bunun içinde, küçümsenecek şey değil.",
 "{sayi} sonra yorgunluğun bir anda çökmesi normal.",
-"Biri çıkıp {sayi} için sana en azından teşekkür etmeliydi."
+"{sayi} deyince kaç an, kaç sıkıntı sığmıştır içine. En zoru neydi?"
 ]
 },
 {
@@ -4128,7 +4128,7 @@
 "c": [
 "{sayi} ha? Her yaşın kendi penceresi, kendi manzarası var.",
 "Demek {sayi}, içine epey hikâye sığmıştır.",
-"{sayi} deyince insanın aklına kendi o hâli de geliyor.",
+"{sayi} deyince herkesin aklında başka bir resim canlanıyor. Seninki nasıl?",
 "{sayi} sadece takvimin fikri, içerideki sayı başka olabilir."
 ]
 },
@@ -4137,9 +4137,9 @@
 "ton": "n",
 "c": [
 "{sayi} dediğin, hem bir şeylerin sonu hem başlangıcı.",
-"Not aldım: {sayi}. Ruhun kaç diyor peki?",
+"Not aldım: {sayi}. Dışarıdan da o kadar gösteriyor mu?",
 "{sayi} güzel sayı, kendine göre bir duruşu var.",
-"{sayi} derken sesinde ne vardı, onu merak ettim."
+"{sayi} insanın gözüne bazen büyük, bazen küçücük görünüyor."
 ]
 },
 {
@@ -4176,7 +4176,7 @@
 "desen": "yas",
 "ton": "n",
 "c": [
-"{sayi} deyince akla hemen o dönemin şarkıları geliyor.",
+"{sayi} denince herkesin anlatacak bir hikâyesi çıkıyor.",
 "Dünyaya {sayi} penceresinden bakmak ayrı bir şey.",
 "{sayi} için de öğrenilecek, şaşılacak çok şey var.",
 "İnsan {sayi} hakkında ancak oraya varınca konuşabiliyor."
@@ -4317,7 +4317,7 @@
 "ton": "-",
 "c": [
 "{sayi} ve sen bununla uğraşıyorsun, yorucu.",
-"Vakit {sayi} olunca yorgunluk da kendini iyice belli ediyor.",
+"Saat {sayi} deyince bile insanın içine bir ağırlık çöküyor.",
 "Günün o vakti, {sayi}, her şey biraz daha ağır geliyor.",
 "{sayi} diye aklında kalması bile seni ne kadar etkilediğini gösteriyor."
 ]
@@ -4379,7 +4379,7 @@
 "Takvimde {sayi} işaretledim, renkli kalemle.",
 "Tam {sayi}, sayman boşuna değil belli ki.",
 "{sayi} arada neler neler değiştirebiliyor.",
-"Yastığa kaç kere baş koyduk desek, cevap {sayi}."
+"{sayi} dedin, takvim yaprakları gözümün önünden geçti."
 ]
 },
 {
@@ -4388,7 +4388,7 @@
 "c": [
 "{sayi} böyle geçince her sabah biraz daha ağır başlıyor.",
 "{sayi} az değil, içinde biriken yorgunluk da öyle.",
-"Tam {sayi}, her akşam aynı düşünceyle yatmak zor.",
+"{sayi} böyle sürünce insanın dinlenmeye bile hâli kalmıyor.",
 "Dile kolay, {sayi}, sabrına sağlık."
 ]
 },
@@ -4456,7 +4456,7 @@
 "desen": "mesafe",
 "ton": "n",
 "c": [
-"Tam {sayi}, pencere kenarı kapılırsa keyifli geçer.",
+"Tam {sayi}, iyi bir yol arkadaşıyla su gibi geçer.",
 "{sayi} için iyi bir çalma listesi hazırlanır.",
 "{sayi} deyince kafamda ince bir çizgi uzadı gitti.",
 "Bazen {sayi} yol, düşünmek için en iyi oda."
@@ -4467,7 +4467,7 @@
 "ton": "-",
 "c": [
 "{sayi} yorgunken insana iki kat uzak geliyor.",
-"{sayi} az yol değil, ayaklarına da sana da yazık olmuş.",
+"{sayi} az yol değil, yorulmakta da söylenmekte de haklısın.",
 "Araya giren {sayi} insanın canını sıkıyor.",
 "{sayi} diyorsun, bu hâlde kolay değil tabii."
 ]
@@ -4487,7 +4487,7 @@
 "ton": "+",
 "c": [
 "{sayi} ha? Yollar sana selam dursun!",
-"Tam {sayi}, ayak izlerini alkışlıyorum. 👣",
+"Tam {sayi}, bu yola ayakta alkış! 👏",
 "{sayi} dediğin, keyifli olunca bitmesin istenen yol.",
 "Bu {sayi}, günün en güzel rotası ilan edildi."
 ]
@@ -4503,50 +4503,409 @@
 ]
 }
 ],
-"yanki": {
-"n": [
-"“{y}” dedin, merak ettim. Sonra ne oldu?",
-"“{y}” ha? Biraz daha anlat, gözümde canlansın.",
-"“{y}” kısmında durdum, devamını isterim.",
-"Demek “{y}”. Bu sık olan bir şey mi?",
-"“{y}” diyorsun. Sana nasıl geldi peki?",
-"“{y}”, not ettim. Hikâyenin gerisi nasıl?",
-"“{y}” deyince bende bir sahne kuruldu. Doğru mu kurdum, biraz daha anlat 😄",
-"Şu “{y}” işini biraz açsana, tadı orada gibi.",
-"“{y}”, tamam. Peki sen ne yaptın?",
-"“{y}” mi? Bunu beklemiyordum, anlat bakalım.",
-"Hmm, “{y}”. İyi bir şey mi bu, can sıkan bir şey mi?",
-"“{y}” lafı hoşuma gitti 😄 Nereden çıktı?"
+"edim": {
+"ama": [
+"Ama derken? Devamını merak ettim.",
+"Şu “ama”dan sonrası önemli galiba. Ne diyecektin?",
+"Orada bir “ama” var. Neymiş o?",
+"“Ama” dedin, gerisi sende. Dinliyorum.",
+"Tamam, ama ne? Cümlenin öbür yarısını da isterim.",
+"Bir “ama” geldi. Hangi taraf ağır basıyor sende?"
 ],
-"+": [
-"“{y}” mi dedin? Oh, ne güzel! Devamını da isterim.",
-"“{y}” kısmına sevindim, yüzün gülüyordur şimdi 😄",
-"“{y}” demen bile keyifli. En güzel anı hangisiydi?",
-"Bak bu “{y}” kısmı günün tatlısı olmuş.",
-"“{y}”! Bunu sesli okudum içimden 😄 Sonra?",
-"“{y}” ha, keyfin yerinde belli. Başka neler var?",
-"“{y}” dedin ya, içim ısındı. Kime anlattın ilk?",
-"Şu “{y}” yok mu, tam saklanacak bir an."
+"haberver": [
+"Beklerim. Nasıl geçtiğini duymak isterim.",
+"Tamam, haberini bekliyorum.",
+"Yaz mutlaka, merak ederim.",
+"Olur, sen gelince kaldığımız yerden süreriz.",
+"Anlaştık. Ben buradayım, haber sende.",
+"Söz mü? O zaman bekliyorum."
 ],
-"-": [
-"“{y}” dedin, orada durdum biraz. Sana ağır gelen en çok neresi?",
-"“{y}”... Duydum. İçinden nasıl geliyorsa öyle anlat, buradayım.",
-"“{y}” kısmı içini sıkmış belli. İstersen biraz anlat.",
-"Demek “{y}”. Şu an nasılsın peki?",
-"“{y}” diyorsun, duydum. Acele etme, nasıl gelirse öyle yaz.",
-"“{y}” sözün aklımda kaldı. Yanında konuşabildiğin biri var mı?",
-"“{y}”, kolay değil. Bugün seni biraz ne rahatlatır?",
-"Şu “{y}” kısmını tek başına taşıma, anlat bana."
+"dedi": [
+"Öyle mi? Sen ne cevap verdin?",
+"Bak sen. Duyunca ne hissettin?",
+"Bunu duyunca ne yaptın?",
+"Demek öyle söylenmiş. Sence ciddi miydi?",
+"Hımm. Peki sen ne diyorsun bu işe?",
+"İlginç. Hep böyle mi konuşur?",
+"Sen altta kalmamışsındır. Ne dedin?",
+"O söze karşılık vermek lazım. Verdin mi?"
 ],
-"soru": [
-"Bunun kesin cevabı bende yok, uydurmak da istemem. Senin içinden ne geçiyor?",
-"Orayı sen benden iyi bilirsin. Sence?",
-"Güzel soru, ama dışarıyı göremiyorum. İki seçenek varsa söyle, birlikte tartalım.",
-"Bilmiyorum desem ayıp olur mu? Sen ne tahmin ediyorsun?",
-"Onu ben bilemem, oradaki sensin. Tahminini söyle, ben de fikrimi söyleyeyim.",
-"Yanlış yönlendirmek istemem. Biraz daha anlatırsan aklıma geleni söylerim.",
-"Benim bilgim buna yetmiyor. Sen hangisine yakınsın?",
-"Bunu internete ya da bilen birine sormak lazım, benim internetim yok. Senin fikrin ne?"
+"bekle": [
+"Beklemek de ayrı iş. Haber gelince bana da yaz.",
+"O zamana kadar biraz sabır. Umutlu musun?",
+"Belli olana kadar akılda dönüp durur bu. Ne zaman netleşir?",
+"Hayırlısı neyse o olsun. Sen ne bekliyorsun?",
+"Beklerken zaman yavaşlıyor. Haberi merak ettim.",
+"Tamam, bekliyoruz o hâlde. Sonucu bana da söyle."
+],
+"plan": [
+"Ne zamana düşünüyorsun?",
+"Hadi bakalım. Nasıl geçtiğini bana da yaz.",
+"Aklında nasıl bir şey var?",
+"Karar verilmiş anlaşılan. Sonrasını merak ediyorum.",
+"Tek başına mı, yanında birileri var mı?",
+"Tamamdır, sonucunu da anlatırsın.",
+"Bunu ne zamandır düşünüyordun?"
+],
+"istek": [
+"İstemen güzel. Önünde ne duruyor?",
+"Neden olmasın? İlk adımı ne olurdu?",
+"Bunu ne zamandır istiyorsun?",
+"Kulağa hoş geliyor. Olsa ilk ne yapardın?",
+"Anlıyorum. Bunu biraz daha anlat, nasıl olsun isterdin?",
+"İçinden geçeni söylemen iyi oldu. Ne kadar yakınsın buna?"
+],
+"belirsiz": [
+"Tam emin değilsin yani. İçin ne diyor?",
+"Olabilir. Nereden anlayacağız?",
+"Belli değil henüz. Sen hangisine yakınsın?",
+"Hımm, bakalım. Sana öyle düşündüren ne?",
+"Kesin değilse acele etme. Zamanla belli olur.",
+"Olabilir tabii. Yanılıyorsan ne değişir?"
+],
+"yok": [
+"Hay aksi. Peki şimdi ne olacak?",
+"Eksikliği belli oluyor mu? Biraz anlat.",
+"Olmayınca olmuyor bazen. Başka bir yolu var mı?",
+"Anladım. Sen ne yapmayı düşünüyorsun?",
+"Neden acaba? Bir tahminin var mı?",
+"Olsun, bir çaresi bulunur. Aklında ne var?",
+"Hımm. Buna canın sıkıldı mı, yoksa boş mu verdin?"
+],
+"hep": [
+"Hep mi böyle? Alıştın mı artık?",
+"Bu tekrar eden bir şey anlaşılan. Sen ne yapıyorsun böyle olunca?",
+"Yine mi? Bu kaçıncı oldu?",
+"Demek düzen bu. Hoşuna gidiyor mu, yoruyor mu?",
+"Ne zamandan beri böyle?",
+"Böyle süren şeyler insana işliyor. Sen nasıl bakıyorsun buna?"
+],
+"iyi": [
+"Oh, sevindim. Tadını çıkar.",
+"Ne güzel! En çok hangi kısmı hoşuna gitti?",
+"Buna sevindim. Darısı devamına.",
+"İyi haber bu. Biraz daha anlat.",
+"Güzelmiş. Yüzün gülüyordur şimdi.",
+"Böyle şeyler günü kurtarıyor.",
+"Harika. Kiminle paylaştın bunu?"
+],
+"yaptim": [
+"Demek yaptın. Nasıl geçti?",
+"Bak sen. Nereden aklına geldi?",
+"Tamam, buraya kadar geldik. Sonrası?",
+"Oldu mu istediğin gibi?",
+"Yalnız mıydın, yanında biri var mıydı?",
+"Kolay oldu mu bari?",
+"Hımm, sonra ne oldu?"
+],
+"oldu": [
+"Vay. Sonra ne oldu?",
+"Bak sen. Sen ne yaptın o sırada?",
+"Beklemiyor muydun bunu?",
+"İlginç. Bu ne zaman oldu?",
+"Öyle mi? Sen nasıl karşıladın?",
+"Demek öyle olmuş. Şimdi durum ne?",
+"Hımm. İyi mi oldu sence, kötü mü?",
+"Sahiden mi? Biraz daha anlat."
+],
+"suan": [
+"Kolay gelsin. Nasıl gidiyor?",
+"Güzel. Uzun sürer mi?",
+"Hımm, anladım. Hoşuna gidiyor mu bu?",
+"Ne zamandır böyle?",
+"Tamam. Bana yazmaya da vakit buldun ya, sevindim.",
+"Anladım. Yanında biri var mı, tek başına mısın?",
+"Keyfin yerinde mi bari?"
+],
+"var": [
+"Öyle mi? Biraz anlat bakalım.",
+"Demek var. Nasıl peki?",
+"Hımm, bunu bilmiyordum. Ne zamandan beri?",
+"Anladım. Senin için iyi mi bu?",
+"Güzel, biraz daha anlat.",
+"Tamam. Peki bundan memnun musun?"
+],
+"tek": [
+"{y}, tamam. Devam et, dinliyorum.",
+"{y} ha? Biraz daha anlat.",
+"Anladım, {y}. Gerisi?",
+"{y} diyorsun. Peki sonra?",
+"Tamam, {y}. Başka?",
+"Hımm, {y}. Aklında ne var?"
+],
+"genel": [
+"Anladım. Sonra?",
+"Hımm, devam et, dinliyorum.",
+"Öyle mi? Biraz daha anlat.",
+"Tamam, buradayım. Sen nasıl bakıyorsun buna?",
+"Bak bunu bilmiyordum. Gerisi nasıl?",
+"Anlıyorum. Peki sen ne düşünüyorsun?",
+"Kulağım sende. Başka?",
+"Olur öyle. Sen ne yaptın?",
+"Hımm. İyi bir şey mi bu, can sıkan bir şey mi?",
+"Tamam, aklımda. Sonrası nasıl gidiyor?"
+],
+"a-dedi": [
+"Böyle bir sözü duymak kolay değil. Sen ne hissettin?",
+"Bunu söylemesi sana nasıl geldi?",
+"Duyunca için sıkılmıştır. Bir şey diyebildin mi?",
+"Anlıyorum. O sözün neresi en çok dokundu?"
+],
+"a-yok": [
+"Böyle bir zamanda bu da eklenince zor. Ben dinliyorum.",
+"Anlıyorum. Bunu tek başına mı taşıyorsun?",
+"Zor geliyordur. Bugün sana en çok ne iyi gelir?",
+"Üzüldüm. İstersen biraz daha anlat."
+],
+"a-gecmis": [
+"Anlıyorum. O an sana nasıl geldi?",
+"Bunu yaşamak kolay olmamıştır. Şimdi nasılsın?",
+"Paylaştığın için sağ ol. Sonrası nasıl oldu?",
+"Duydum seni. Aklın hâlâ orada mı?",
+"Hımm. O gün yanında biri var mıydı?"
+],
+"a-plan": [
+"Anlıyorum. Nasıl geçtiğini bana da yaz, olur mu?",
+"Bunu yaparken yanında biri olacak mı?",
+"Tamam. Şu an nasıl hissediyorsun?",
+"Acele etme. Biraz daha anlatmak ister misin?"
+],
+"a-genel": [
+"Anlıyorum. Ben buradayım, nasıl gelirse öyle yaz.",
+"Duydum seni. Şu an nasılsın?",
+"Acele etme, dinliyorum.",
+"Bunu paylaşman iyi oldu. Biraz daha anlatmak ister misin?",
+"Kolay değil. Bugün seni biraz ne rahatlatır?",
+"Buradayım. Aklından en çok ne geçiyor?",
+"Seni dinliyorum. Konuşabildiğin biri var mı yanında?"
+],
+"s-secim": [
+"{a} derdim ben. Ama son söz senin, senin için hangisi?",
+"Bana kalsa {a}. Sen hangisine yakınsın?",
+"Zor seçim. İçimden {a} geçti, seninki ne?",
+"{a} bir adım önde bence. Sen ne diyorsun?"
+],
+"s-ne": [
+"Ben olsam en kolayından başlardım. Aklında ne var?",
+"Birlikte bakalım: elindeki seçenekler ne?",
+"Önce en çok hangisi içine siniyor, onu söyle.",
+"Acele etme, iki seçenek söyle, birlikte tartalım.",
+"Bence en sade olanı. Sen neye yakınsın?"
+],
+"s-mi": [
+"Bence olabilir. Senin için ne diyor?",
+"Bana olur gibi geliyor, ama sen daha iyi bilirsin.",
+"Sanmam ama olabilir de. Sana ne öyle düşündürdü?",
+"Yarı yarıya diyorum. Sen ne tahmin ediyorsun?",
+"Neden olmasın? Bir çekincen mi var?"
+],
+"s-sen": [
+"Beni sorman güzel. Ben bir uygulamayım, öyle şeyleri yaşayamıyorum ama merak ediyorum. Sen?",
+"Bende öyle bir durum yok, telefonun içindeyim. Seninki nasıl?",
+"Ben ancak dinleyebiliyorum, o kısmı sende. Sen ne dersin?",
+"Benim payıma sohbet düşüyor. Asıl seni dinlemek isterim."
+],
+"s-genel": [
+"Onu buradan bilemem, sen ne tahmin ediyorsun?",
+"Bilmiyorum açıkçası. Sana ne oldu gibi geliyor?",
+"Orasını göremiyorum. Biraz anlatırsan birlikte düşünürüz.",
+"Güzel soru. Senin aklındaki cevap ne?",
+"Kesin bir şey söyleyemem, ama merak ettim. Sence?"
+]
+},
+"ozel": [
+{
+"ad": "tesekkur",
+"k": "(^| )(sag ?ol|sagol|tesekkur|eyvallah|allah razi|tsk|eksik olma)",
+"c": [
+"Ne demek, her zaman.",
+"Rica ederim, sen de sağ ol.",
+"Sen sağ ol. Lazım olursa buradayım."
+],
+"a": 1
+},
+{
+"ad": "gul",
+"k": "^(h?a(h|ha)+a*|a?haha[a-z]*|sj[a-z]*|ksk[a-z]*|random)( |$)|(^| )(guldum|koptum gulmekten|cok komik)( |$)",
+"c": [
+"Güldüysen tamam, bugünkü işim bitti 😄",
+"İşte bu ses hoşuma gitti 😄",
+"Gülmen iyi geldi. Bir tane daha var mı sende?"
+]
+},
+{
+"ad": "begendi",
+"k": "(^| )(iyiymis|guzelmis|bu iyi|bu guzel|begendim|hosuma gitti|tuttum bunu)( |$)",
+"c": [
+"Beğendiysen ne âlâ.",
+"Oh, tuttu demek. Bunu bir kenara yazdım.",
+"Sevindim. Devamı gelir."
+]
+},
+{
+"ad": "kizma",
+"k": "(^| )(kizma|kizdin mi|kizmadin|darilma|kusma bana|kustun mu|trip at|yargila)[a-z]*",
+"c": [
+"Kızmam, merak etme. Burada kimse kimseye kızmıyor.",
+"Yok canım, niye kızayım? Anlat rahat rahat.",
+"Bende kızmak yok. Gönlün rahat olsun."
+],
+"a": 1
+},
+{
+"ad": "ozur",
+"k": "(^| )(pardon|kusura bakma|ozur dilerim)( |$)",
+"c": [
+"Sorun değil, hiç önemli değil.",
+"Estağfurullah, devam et sen."
+],
+"a": 1
+},
+{
+"ad": "sensec",
+"k": "(bilmem )?sen (sec|bul|soyle|karar ver|basla)( |$)|(^| )konu (sen|ac)|ne konusalim",
+"c": [
+"Tamam, ben seçiyorum: bugün seni en çok ne güldürdü?",
+"Peki, benden: şu an canın en çok nerede olmak istiyor?",
+"Seçtim: bu hafta kendin için yaptığın en iyi şey neydi?"
+],
+"a": 1
+},
+{
+"ad": "senanlat",
+"k": "sen (konus|anlat)|ben dinl(e|i)[a-z]*( |$)|bir sey anlat|biraz (sen )?konus",
+"c": [
+"Olur. Bugün aklımda şu var: iyi bir gün bazen yalnızca sakin geçen gündür. Yanındayım.",
+"Tamam, ben konuşayım, sen dinlen. Acelemiz yok, bir şey yapman da gerekmiyor.",
+"Peki. Dışarıda bir yerde çay demleniyor, biri pencereyi açıyor, akşam yavaş yavaş oturuyor. Biz de buradayız."
+],
+"a": 1
+},
+{
+"ad": "anlatmam",
+"k": "anlatmak istemi|konusmak istemi|bos ?ver|bosver|onemli degil|yok bi ?s(e|i)y|hic(bir sey)?$",
+"c": [
+"Tamam, anlatmak zorunda değilsin. Buradayım.",
+"Olur, zorlamam. Canın isterse yine yazarsın.",
+"Peki, burada dururum. Başka bir şeyden konuşalım mı?"
+],
+"a": 1
+},
+{
+"ad": "kayip",
+"k": "(gecen (yaz|yil|sene|ay)|gecenlerde|dun|yeni)? ?(kaybettik|kaybettim|vefat|rahmetli|olum yildonum|toprag|mezar)[a-z]*",
+"c": [
+"Başın sağ olsun. Özlemi başka bir şeye benzemez.",
+"Çok üzüldüm, başınız sağ olsun. Nasıl biriydi, anlatmak ister misin?",
+"Başın sağ olsun. Onu hatırlamak için buradayım, istersen anlat."
+],
+"a": 1
+},
+{
+"ad": "hasta",
+"k": "(^| )(hasta(yim|lan|ymis|miyiz)?|grip|nezle|ates(i|im)|agriyo|agriyor|bel gitti|belim tut|ameliyat|serum|doktora git|halsiz)[a-z]*( |$)",
+"c": [
+"Geçmiş olsun. Çok uzarsa ya da kötüleşirse hekime görünmek iyi olur.",
+"Geçmiş olsun, dinlenmeye bakın. Bir gelişme olursa yaz.",
+"Geçmiş olsun. Şimdi nasıl, biraz daha iyi mi?"
+],
+"a": 1
+},
+{
+"ad": "afiyet",
+"k": "(yedim|yedik|yiyoruz|yiyorum|yiyom|yicem|yicez|yiycem|ictim|ictik|iciyorum|soyledik|kestik|gomdum|tabak|kasik)( |$).*|(^| )(helal olsun|doyduk|doydum)( |$)",
+"c": [
+"Afiyet olsun.",
+"Afiyet olsun, tadı damağında kalsın.",
+"Oh, afiyet bal şeker olsun."
+],
+"a": 1
+},
+{
+"ad": "uykuya",
+"k": "(^| )(yat(iyorum|iyom|iom|icam|cam)|uyu(yorum|yom|cam|yacagim)|iyi geceler|gozlerim kapan)[a-z]*",
+"c": [
+"İyi uykular, güzel dinlen.",
+"Tatlı rüyalar. Sabah yine buradayım.",
+"Uyu tabii, hak ettin. İyi geceler."
+],
+"a": 1
+},
+{
+"ad": "geldim",
+"k": "^(geldim|dondum|ben geldim|buradayim)( |$)",
+"c": [
+"Hoş geldin. Nasıl geçti?",
+"Geldin demek, hoş geldin."
+],
+"a": 1
+},
+{
+"ad": "beklet",
+"k": "(^| )(bekle|dur (bi|bir)|bi dakika|bir dakika|bi saniye|geliyom|geliyorum|donucem|donecegim)( |$)",
+"c": [
+"Beklerim, acele etme.",
+"Tamam, buradayım, dönünce yaz.",
+"Olur, yerimdeyim."
+],
+"a": 1
+},
+{
+"ad": "hakli",
+"k": "(^| )(dimi|di mi|degil mi|haksiz miyim|hakli miyim)$",
+"c": [
+"Haklısın bence.",
+"Aynen öyle görünüyor buradan.",
+"Bence de."
+]
+},
+{
+"ad": "yorgun",
+"k": "(^| )(yorgun[a-z]*|yoruldum|bittim|tukendim|uykusuz[a-z]*|yatmadim|pestil[a-z]*|canim cikti|sirtim koptu)( |$)",
+"c": [
+"Yorulmuşsun, belli. Bugün biraz yavaşlamak hakkın.",
+"Bir oturup soluklan. Kalanlar bekleyebilir.",
+"Emeğine sağlık. Bu akşam kendine yüklenme."
+],
+"a": 1
+},
+{
+"ad": "korku",
+"k": "(^| )(korkuyo[a-z]*|korktum|tedirgin[a-z]*|endise[a-z]*|merak ediyo[a-z]*|icim rahat degil)( |$)",
+"c": [
+"Tedirgin olman çok anlaşılır. En çok hangi kısmı düşündürüyor?",
+"Bunu düşünmen normal. Yanında biri var mı?",
+"Anlıyorum. Belirsizlik insanı yoruyor."
+],
+"a": 1
+},
+{
+"ad": "heyecan",
+"k": "(^| )(heyecan[a-z]*|sabirsiz[a-z]*|elim ayagim|terledi|kalbim cik[a-z]*)( |$)",
+"c": [
+"Heyecan önemsediğini gösterir. Derin bir nefes al, olur.",
+"Heyecanlanman güzel, demek ki değerli.",
+"Acele etme, sen hazırsın."
+]
+},
+{
+"ad": "gurur",
+"k": "(^| )(basard[a-z]*|gectim|kazand[a-z]*|hallettim|bitirdim|toparladim|yetistirdim|ogrendim)( |$)",
+"c": [
+"Aferin sana, bu senin emeğin.",
+"İşte bu! Kendinle gurur duy.",
+"Helal olsun, hak ettin."
+],
+"a": 1
+},
+{
+"ad": "lakap",
+"k": "(sana|seni) .*(diyecem|dicem|diyeyim|diyim|cagir[a-z]*|koyayim)( |$)|adini .*(koyd|koysam)",
+"c": [
+"Olur, bu ismi sevdim.",
+"Tamam, bana uyar. Sen seslen, ben anlarım.",
+"Yeni ismim hayırlı olsun o zaman."
 ]
 }
+]
 }

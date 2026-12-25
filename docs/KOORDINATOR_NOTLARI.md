@@ -3099,3 +3099,12 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - **Doğruluk** (kadın ve erkek yan yana): docs/beden/DOGRULUK.md. Tablolar: docs/beden/KAYNAK_TABLOLAR.md.
 - **Görseller:** img/giyim/ (giyinik manken, kadın ve erkek, üç yapı, üç kalıp); üretim tools/giyim/uret.py, paketle.py. Stiller css/beden.css.
 - Görüntüler: docs/tasarim/onay/bedenim/ (`node tools/bedenim-cekim.mjs`).
+
+## Mebran: üyelik, kendi kaydı, izinler (25 Aralık, dal `claude/mebran-kacaklar`) (ONAY BEKLİYOR; sonraki sürüm)
+- **Birleştirme sırası:** bu dalın üyelik cevapları `claude/uyelik` ekranlarını anlatır, ikisi birlikte yayınlanmalı. fc87e9da ile deneme birleşimi çakışmasız; `tests/mebra-uygulama.test.mjs` orada geçiyor.
+- "Hesabım" düğmesi Araçlar'daki `[data-e="uyelik"]` şeridine dokunur; şeridin adı değişirse `js/mebraYonet.js` `uyelik` değişmeli.
+- `js/bedenSohbet.js` ve sınaması üyelik dalındaki hâliyle alındı.
+- "Sorun bildir" cevabı Kiloaresmi@gmail.com der; adres `js/sorunBildir.js`te üyelik dalından gelir.
+- Yönetici ekranı bilerek anlatılmaz.
+- Ölçüler: `docs/tasarim/ASISTAN_EGITIM.md` §4, §7, §8. **Denenmedi:** gerçek telefon, tarayıcı sınamaları.
+

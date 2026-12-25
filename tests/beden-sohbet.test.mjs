@@ -341,7 +341,7 @@ test('karşılama: saatine göre selam (ilkte "Hoş geldin"), tek alt satır, ki
   const yeni = S.karsilamaVerisi(kur('yeni'), SAAT);
   assert.equal(yeni.oneriler.length, 4);
   assert.equal(yeni.oneriler[0].baslik, 'Bedenimi bul'); // ölçü yok: önce mezurasız yol
-  assert.equal(yeni.alt, `Ben ${S.ASISTAN_ADI}. Bedenini ölçülerinden ve profilinden buluyorum; hiçbir bilgi telefonundan çıkmaz.`);
+  assert.equal(yeni.alt, `Ben ${S.ASISTAN_ADI}. Bedenini ölçülerinden ve profilinden buluyorum; bu sohbet telefonundan çıkmaz.`);
   const yapay = S.karsilamaVerisi(kur(), SAAT);
   assert.match(yapay.oneriler[0].baslik, /bedenim$/); // ölçü var: favori markada üst bedeni
   assert.ok(yapay.oneriler.some((o) => o.baslik === 'Neden standart büyük?')); // standartla farkı var
