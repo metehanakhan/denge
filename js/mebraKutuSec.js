@@ -76,6 +76,7 @@ function gorselKutu(sonuc, s) {
     case 'danismaMenu': return dn?.gunler?.length && m.includes('\n') ? { tip: 'plan', gunler: dn.gunler.map((g) => ({ ad: g.ad, o: g.o.map((o) => ({ ogun: o.ogun, p: o.p.map(({ k, ad, kcal }) => ({ ...(k ? { k } : {}), ad, kcal })) })) })), yazi: kisaYazi(m), ...(dn.gunler.length > 1 ? { gun: Math.max(0, dn.gunler.findIndex((g) => g.ad === sonuc.dnSon)) } : {}) } : null;
     case 'danismaProgram': return dn?.tip === 'program' ? programKutusu(m) : null;
     case 'danismaListe': return dn?.tip === 'market' ? marketKutusu(m) : dn?.tip === 'kalem' ? listeKutusu(dn, m) : null;
+    case 'kendiVerin': { const ne = /dinlenme nabz/.test(m) && !/kaydın yok/.test(m) ? 'nabiz' : /(gece|gecenin|uyku).*(uyumuşsun|ortalama)/.test(m) ? 'uyku' : null; return ne && !/(geçen (ay|hafta)|bu ay)/i.test(m) && geceler(s, ne, anahtar()) ? { tip: 'seri', ne } : null; }
     case 'saatVeri': { const ne = /^Dinlenme nabzın/.test(m) ? 'nabiz' : /uyumuşsun|uyku kaydı/.test(m) ? 'uyku' : null; return ne && geceler(s, ne, anahtar()) ? { tip: 'seri', ne } : null; }
     // Spor (js/mebraSpor.js): ağrı sorusu yazı kalır; hareketin adımları kutuda numaralı durduğu için ekrandaki yazıdan düşer
     case 'sporHareket': { const id = sonuc.eylemler?.[0]?.id; const h = hareketAra(sadelestirZ(m.split(/ şöyle yapılır| şu bölgeleri/)[0])); const nasil = h?.teknik?.join(' '); return id && h?.id === id && m.includes(nasil) ? { tip: 'spor', hareket: id, yazi: m.replace(nasil, '').replace(/ {2,}/g, ' ').trim() } : null; }

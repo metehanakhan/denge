@@ -141,6 +141,8 @@ const cumle = (m) => String(m || '').trim().replace(/([^.!?…”])$/, '$1.');
 // Ekranı açan düğme: js/mebraYonet.js EKRAN işi; kendiliğinden açmaz, kullanıcı dokunur
 const dugme = (k) => (k.ac ? [{ tip: 'yonetAc', is: k.ac, ...(k.acEk || {}), ...(k.acEk?.ad ? {} : { ad: `${kisaAd(k)}` }), kaynak: 'uygulama' }] : []);
 const SORU = [['uyku', 'Dün gece nasıl uyudum?'], ['adim', 'Bugün kaç adım attım?'], ['su-', 'Bugün ne kadar su içtim?'], ['kilo', 'Kilom nasıl gidiyor?'], ['tarti', 'Kilom nasıl gidiyor?'], ['protein', 'Bugün ne kadar protein aldım?'], ['kalori', 'Bugün kaç kalorim kaldı?'], ['ogun', 'Bugün ne yedim?'], ['tansiyon', 'Son tansiyonum kaçtı?'], ['olcu', 'Son bel ölçüm kaçtı?']];
+/** Bulunmuş bir eşleşmenin cevabı: uygAra satırı ve sadeleşmiş cümle */
+export const uygKonuCevap = (e, n) => { const l = e.ay >= 0 ? e.ay : -1; return uygCevap(e.konu, uygTur(n) || 'nedir', l); };
 function uygCevap(k, tur, ay = -1, yan = -1) {
   const a = ay >= 0 ? k.ayrinti[ay] : null; let m; let t = tur;
   if (a) m = cumle(a.m);

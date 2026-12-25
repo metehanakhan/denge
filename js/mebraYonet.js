@@ -217,6 +217,7 @@ const EKRAN = {
   hc: { ad: 'Health Connect', ac: alt('hc') }, yardim: { ad: 'Yardım', ac: alt('yardim') }, hakkinda: { ad: 'Hakkında ve gizlilik', ac: alt('hakkinda') },
   sorun: { ad: 'Sorun bildir', ac: alt('sorun') }, guncelle: { ad: 'Güncellemeleri denetle', ac: async () => (await alt('guncelle')()) || alt('hakkinda')() },
   yukle: { ad: 'Ana ekrana ekle', ac: alt('yukle') }, ayarlar: { ad: 'Ayarlar', ac: () => git('daha') },
+  uyelik: { ad: 'Hesabım', ac: tikla('daha', '[data-e="uyelik"]') }, // Araçlar'ın başındaki şerit: üyede Hesabım, hesapsızda Hesap aç
   yaptim: { ad: 'Tarifi aç', ac: async (e) => (await import('./haftalikEkran.js')).tarifDetayAc(e.id) },
   // Uygulama bilgisinin (js/mebraUygulama.js) açtığı öbür ekranlar
   bolum: { ad: 'Ekranı aç', ac: (e) => git(e.rota) },
@@ -286,7 +287,7 @@ function yonetAra(ham, s, X = {}) {
   const ogunS = og[0]?.id; const kapa = kap && !/(kaldirim)/.test(n); let m;
   const kayit = kayitModu(p);
   // --- Geri alınamaz işler: uygulamanın kendi onayı
-  if (/((butun|tum|her) ?(veri|kayit|sey)[a-z]*|uygulamayi) .*(sil|sifirla|temizle)/.test(n) && !/(bugun|dun|ogun|su |sohbet|bu gece|iz kal)/.test(n)) return ac('sil', 'Bütün kayıtların silinir ve geri gelmez. Ayarlardaki silme penceresini açıyorum; orada önce yedek alabilir, sonra onaylarsın.', {});
+  if (/((butun|tum|her) ?(veri|kayit|sey)[a-z]*|uygulamayi) .*(sil|sifirla|temizle)/.test(n) && !/(bugun|dun|ogun|su |sohbet|bu gece|iz kal)/.test(n)) return ac('sil', 'Bu telefondaki bütün kayıtların silinir ve geri gelmez. Ayarlardaki silme penceresini açıyorum; orada önce yedek alabilir, sonra onaylarsın. Hesabın varsa oradaki kopya durur; onu Hesabım ekranından silersin.', {});
   if (/(yedek(ten|teki|imi)?|eski telefon)[a-z ]*(geri yukle|yukle|iceri al|geri al|iceri aktar)/.test(n)) return ac('geri', 'Yedekten geri yüklemede dosyayı sen seçersin; mevcut kayıtlar yedektekiyle değişir. Dosya penceresi açılmazsa “Yedekten geri yükle” satırına dokun.');
   if (/kalici depola|(verilerim|kayitlarim) silinmesin/.test(n)) return ac('kalici', 'İzinler ekranını açıyorum; Kalıcı depolama satırında Aç’a dokun.');
   // --- Sohbet
