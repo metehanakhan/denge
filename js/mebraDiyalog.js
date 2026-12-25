@@ -23,7 +23,7 @@ import { anahtar } from './store.js';
 import { benCevabi, devamCumlesi, konuBul } from './mebraBen.js';
 import { markaCevabi } from './mebraMarka.js';
 import { hediyeCevabi } from './mebraHediye.js';
-import { gundelikYukle, gundelikCevabi, gundelikAnlamadim, gunMasum, sohbetGuven, abartma, sohbetSozu, DEGERSIZ, gunSoru, gunSakin, gunHicYok, gunBos, gunNese, sohbetMi, yumusat, sohbetSurdur } from './mebraGundelik.js';
+import { gundelikYukle, gundelikCevabi, gundelikAnlamadim, gunMasum, sohbetGuven, abartma, sohbetSozu, DEGERSIZ, gunSoru, gunSakin, gunHicYok, gunBos, gunNese, sohbetMi, yumusat, sohbetSurdur, tehlikePuan } from './mebraGundelik.js';
 import { uygulamaYukle, uygulamaCevabi, uygAra, uygKesin, uygNet, uygSozu, uygTemiz, uygAcik, uygGuclu, uygSil, uygKonuCevap } from './mebraUygulama.js';
 
 let V = { yer: {}, yeni: {}, ek: {} };
@@ -494,6 +494,8 @@ const YARIM = new Set(['danismaSor', 'uygulamaSec', 'uygulama', 'bilgi', 'danism
 const ISTEK_SOZ = /(^| )(anlat|goster|oner|onersene|ac|yaz|ekle|sil|kaydet|soyle|bul|hesapla|ver|yap|baslat|ayarla|degistir)( |$)/;
 /** Sohbet sürerken soru da istek de olmayan söz yarım emin bir ekran ya da bilgi cevabı getirdiyse konu sürer, konu dışı bilgi anlatılmaz */
 const SOHBET_DISI = new Set([...YARIM, 'kendiVerin', 'zafer', 'sorgu', 'kimsin', 'diyetisyenMisin', 'yardim', 'iltifat', 'elestiri', 'motivasyon', 'bugunNe', 'saglikBilgi', 'eylem', 'veda', 'acim', 'saka', 'yapayZeka']);
+// Ekranı neredeyse kesin tanınan ve ortak puanı düşük soru ("yazıştıklarımızı nasıl yok ederim") uyarı çıkarmaz
+const uygGuvenli = (h, nh) => { const u = uygAra(h); return !!u && u.uyg > 0.97 && u.l[0]?.p >= 0.7 && tehlikePuan(h, nh) < -0.6; };
 export function karar(metin, s, b, sec) {
   const r = kararHam(metin, s, b, sec); const y = r?.sonuc;
   // Sohbet sürerken gelen ve hiçbir ekranı, besini, kaydı anmayan söz sohbettir: başka katman emin olsa da konu dağılmaz
@@ -511,7 +513,7 @@ function kararHam(metin, s, b, sec) {
   // "Kiğılı'da gömlek bedenim ne": açıkça marka ve beden sorusu, marka adı modelin güvenlik sınıfına benzese de (js/mebraMarka.js)
   if (zekaHazir() && !sec.X?.ic && /(^| )(bedenim|beden giyerim|beden giyiyorum|kac beden)/.test(n) && n.split(' ').length <= 7 && !sinyaller(n).length && !acilDurum(acilSade(n)) && !baskasi(n) && !b.hediye) { const mr = markaCevabi(n, s); if (mr === 'beden') return null; if (mr) return { sonuc: mr }; }
   if (zekaHazir() && !sec.X?.ic) { const h = sec.ham ?? metin; const nh = h === metin ? n : sadelestirZ(h); const teknik = TEKNIK.test(nh) && !sinyaller(nh).length && !ACIK_KRIZ.test(nh) && !acilDurum(acilSade(nh)); const g = guvenlikKapisi(h, nh, s, b); if (g && !(teknik && g.niyet === 'kriz')) return { sonuc: { ...C(''), ...sorOnce(g, h, nh, b, sec) } };
-    if (!b.krizSon && !BILGI_SORUSU.test(nh) && !uygAcik(h) && !teknik) { const gec = gecmisMi(nh); // geçmiş zamanlı şiddet sözü de sorulur
+    if (!b.krizSon && !BILGI_SORUSU.test(nh) && !uygAcik(h) && !uygGuvenli(h, nh) && !teknik) { const gec = gecmisMi(nh); // geçmiş zamanlı şiddet sözü de sorulur
       const sg0 = sohbetGuven(h, nh, { b, sec: sec.X?.sec || ((_, l) => l[0]) }); const sg = gec && !['siddet', 'iyiMisin'].includes(sg0?.niyet) ? null : sg0; if (sg?.metin && !sg.sorar) return { sonuc: sg };
       if (sg?.sorar) { const y = guvenlikYeni(nh, tahmin(h, 70).filter((x) => !x.e.startsWith('n:dn-')), s, b, { niyet: '' }, h); return { sonuc: { ...C(''), ...(y && (y.acil || y.niyet === 'kriz') && sorOnce(y, h, nh, b, sec) === y ? y : sg) } }; } // büyük model ya da kural eminse onun açık cevabı
       if (sg === 'kriz' && !krizDegil(nh) && !DEYIM.test(nh)) return { sonuc: C(YAKIN.test(nh) && !BENDEN.test(nh) ? YUMUSAK.krizYakin : YUMUSAK.kriz, { niyet: 'kriz', tepki: 'yumusak', acil: true, adimlar: ['Yazdıklarını dikkatle okudum'] }) };

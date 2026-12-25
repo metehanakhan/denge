@@ -6283,7 +6283,7 @@
 },
 {
 "ad": "mebranbeden",
-"k": "^(sen |mebran |ya )*(kac kilo(sun|musun| ?geliyorsun)?|boyun kac|kac beden)|(^| )sen kac kilo(sun)?( |$)|kilon kac",
+"k": "^(sen |mebran |ya )*(kac kilo(sun|musun)|kac kilo ?geliyorsun)|^(sen|senin) .*(boyun|kilon) kac|^sen kac (kilo|beden)|^kilon kac",
 "c": [
 "Bende gram yok, tartıya çıksam tartı güler 😄 Birkaç megabaytım o kadar.",
 "Sıfır kilo. Diyetin en kolay hâli: bedenin olmayacak 😄",

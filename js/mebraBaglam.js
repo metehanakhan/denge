@@ -88,7 +88,7 @@ export function baglamli(ic, metin, s, b, sec) {
     if (o) { const l = saka0 ? o.c : o.c.filter((t) => !EMOJI.test(t)); return ver(yeni(X(`o-${o.ad}`, l.length ? l : o.c), { niyet: 'gundelik', tepki: o.a ? 'yumusak' : 'mutlu', gd: { ...(b.gd || { id: null, grup: 'kisa', ton: 'n', gecmis: [], agir: 0, tur: 0 }), yas: 0, sr: 0 } }), { once: o.ad }); }
     // Oyun ve şakada "bir tane daha", "bu kötüydü": aynı türden yenisi gelir
     if (b.egl && (b.sayac || 0) - b.egl.s <= 2 && kel <= 6 && /(^| )((bi|bir) (tane )?daha|(baska|baskasini|yenisini)( |$)|temel(li)? olsun|kotuydu|olmadi bu|begenmedim|daha komik)/.test(n)) { const c = ic(/temel|fikra/.test(n) ? 'Fıkra anlat' : b.egl.q, s, b, sec); return ver(/kotu|olmadi|begenmedi/.test(n) ? { ...c, metin: `Tamam, telafi ediyorum. ${c.metin}` } : c); } }
-  const dene = (q, esik = 0.3) => { const c = ic(q, s, { ...b, gd: null }, sec); if (guvenli(c) || SOR.has(c.niyet) || c.w?.tip === 'eylemOnay' || c.w?.tip === 'yazKayit' || !BILGI.has(c.niyet)) return null; const u = uyum(q, c); if (BAK.has(c.niyet) && !(u.p >= esik || (u.o >= 2 && u.p >= 0.08))) return null; return (b.sonlar || []).includes(c.metin.slice(0, 80)) ? null : c; };
+  const dene = (q, esik = 0.3) => { let c; try { c = ic(q, s, { ...b, gd: null }, sec); } catch { return null; } if (guvenli(c) || SOR.has(c.niyet) || c.w?.tip === 'eylemOnay' || c.w?.tip === 'yazKayit' || !BILGI.has(c.niyet)) return null; const u = uyum(q, c); if (BAK.has(c.niyet) && !(u.p >= esik || (u.o >= 2 && u.p >= 0.08))) return null; return (b.sonlar || []).includes(c.metin.slice(0, 80)) ? null : c; };
   // Devam sorusu: tek başına ve önceki soruyla birlikte okunur; ikisinin birlikte gösterdiği, daha önce anlatılmamış konu seçilir
   const verilen = new Set(iz.map((x) => x.e).filter(Boolean));
   const sec2 = (q0) => {
@@ -130,7 +130,7 @@ export function baglamli(ic, metin, s, b, sec) {
 
   // 4. Sohbet sözüne verilmiş ekran, kayıt ya da bilgi cevabı: söz sohbetse sohbet sürer
   const gs = gunAra(metin, acikGd ? b.gd : null); const tr = turBul(metin, b.sonMetin || '');
-  if (gs && tr && SOHBETE.has(ham.niyet) && !SAGLIK.test(n) && gs.guv.t < 0.3 && gs.ham >= (SOR.has(ham.niyet) ? 0.5 : 0.62) && tr.yon < 0.35 && !ISTEK.test(n) && (kel > 1 || iz.length || acikGd) && !((tahmin(metin, 1)[0]?.p || 0) >= 0.6 && /^(bilgi:|n:dn-)/.test(tahmin(metin, 1)[0].e))) {
+  if (gs && tr && SOHBETE.has(ham.niyet) && !SAGLIK.test(n) && !(ham.niyet === 'uygulama' && (uygAra(metin)?.uyg || 0) > 0.97 && uygAra(metin).l[0].p >= 0.8) && gs.guv.t < 0.3 && gs.ham >= (SOR.has(ham.niyet) ? 0.5 : 0.62) && tr.yon < 0.35 && !ISTEK.test(n) && (kel > 1 || iz.length || acikGd) && !((tahmin(metin, 1)[0]?.p || 0) >= 0.6 && /^(bilgi:|n:dn-)/.test(tahmin(metin, 1)[0].e))) {
     const z = sohbetSurdur({ b, metin, kesin: true, sec: (ad, l) => X(ad, l), saka }); if (z) return ver(yeni(z.metin, { ...z }));
   }
   // Anlama modeli bir konudan emin ama cevap başka yerden geldiyse o konu anlatılır
