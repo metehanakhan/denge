@@ -1,8 +1,8 @@
-# Kapalıyken web bildiriminin gerçek yolu: gerçek Chrome, Google'ın bildirim hizmeti; Supabase'in yerinde aynı SQL ve işlev. Yayın yapmaz, canlıya dokunmaz.
+# Kapalıyken web bildiriminin gerçek yolu: gerçek Chrome, Google'ın bildirim hizmeti; Supabase'in yerinde aynı SQL ve işlev. Yayın yapmaz. Yalnız claude/bildirim-canli dalında canlı Supabase'e uydurma kayıt yazar ve siler.
 name: Kapalıyken bildirim (yayın yok)
 on:
   push:
-    branches: ['claude/bildirim']
+    branches: ['claude/bildirim', 'claude/bildirim-canli']
     paths: ['tools/tarayicilar/bildirim-gercek.mjs', '.github/workflows/bildirim.yml', 'sunucu/supabase/kurulum.sql', 'sunucu/supabase/saatler.ts', 'js/webPush.js']
   workflow_dispatch:
 permissions:
@@ -21,6 +21,6 @@ jobs:
           node-version: 22
       - name: Playwright ve bellekteki Postgres (depoya eklenmez)
         run: mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && npm i --silent playwright@1.66.1 @electric-sql/pglite
-      - name: Dene
-        env: { TZ: Europe/Istanbul }
+      - name: Dene (claude/bildirim-canli dalında gerçek Supabase ile)
+        env: { TZ: Europe/Istanbul, CANLI: "${{ github.ref_name == 'claude/bildirim-canli' && '1' || '' }}" }
         run: PW="$RUNNER_TEMP/pw" xvfb-run -a node tools/tarayicilar/bildirim-gercek.mjs

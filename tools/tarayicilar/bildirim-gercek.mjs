@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Kapalıyken bildirimin gerçek yolu: gerçek Chrome abone olur, Kiloa sekmesi kapanır, bildirim Google'ın hizmetinden (FCM) gelir.
 // Supabase'in yerinde aynı SQL (kurulum.sql, bellekteki Postgres) ve aynı işlev (saatler.ts) yerelde koşar; canlıya dokunmaz.
+// CANLI=1: veritabanı ve işlev yerine gerçek Supabase (js/uyelikAyar.js SUNUCU). js/webPush.js ANAHTAR boşsa yalnız uydurma bir
+// adresle zamanlayıcı uyandırılır (imza çifti oluşsun diye); doluysa kapalı uygulamaya gerçek bildirim beklenir. Kayıtlarını siler.
 //   PW=<playwright ve pglite kurulu klasör> xvfb-run node tools/tarayicilar/bildirim-gercek.mjs      (.github/workflows/bildirim.yml)
 import { createRequire } from 'node:module';
 import { pathToFileURL, fileURLToPath } from 'node:url';
@@ -11,9 +13,16 @@ import { join, extname, dirname } from 'node:path';
 import assert from 'node:assert/strict';
 import { profilYukle } from '../profiller.mjs';
 const KOK = join(dirname(fileURLToPath(import.meta.url)), '..', '..'), gerek = createRequire(join(process.env.PW, 'x.js'));
+const CANLI = !!process.env.CANLI;
 const { PGlite } = await import(pathToFileURL(join(process.env.PW, 'node_modules/@electric-sql/pglite/dist/index.js')));
 const ANAHTAR = 'sb_publishable_deneme', gecici = await mkdtemp(join(tmpdir(), 'kiloa-push-')), bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 
+const canliRpc = async (ad, g) => { const { SUNUCU } = await import('../../js/uyelikAyar.js'); const y = await fetch(`${SUNUCU.adres}/rest/v1/rpc/${ad}`, { method: 'POST', headers: { apikey: SUNUCU.anahtar, 'Content-Type': 'application/json' }, body: JSON.stringify(g) }); return [y.status, await y.text()]; };
+if (CANLI && /const ANAHTAR = null;/.test(await readFile(join(KOK, 'js/webPush.js'), 'utf8'))) {
+  const a = 'https://fcm.googleapis.com/fcm/send/kiloa-kurulum-denemesi';
+  console.log('yaz', await canliRpc('bildirim_yaz', { p_adres: a, p_saatler: [Math.floor(Date.now() / 1000) - 5] }), 'kötü adres', await canliRpc('bildirim_yaz', { p_adres: 'https://ornek.com/xxxxxxxxxxxx', p_saatler: [] }), 'iç işlev', await canliRpc('vakti_gelen', {}));
+  await bekle(100000); console.log('sil', await canliRpc('bildirim_sil', { p_adres: a })); process.exit(0);
+}
 // ---------- Veritabanı ----------
 const db = new PGlite();
 await db.exec(`create role anon; create role authenticated; create role service_role bypassrls; grant usage on schema public to anon, authenticated, service_role;
@@ -55,8 +64,8 @@ const sunucu = createServer(async (i, y) => {
     }
     let v = await readFile(join(KOK, yol.endsWith('/') ? yol + 'index.html' : yol)); const cevir = (f) => { v = Buffer.from(f(v.toString())); };
     if (yol === '/js/app.js') cevir((m) => m.replace(/const yerelTest = .*/, 'const yerelTest = false;'));
-    if (yol === '/js/uyelikAyar.js') cevir((m) => m.replace(/export const SUNUCU = [\s\S]*?;/, `export const SUNUCU = { adres: '${ADRES}', anahtar: '${ANAHTAR}' };`));
-    if (yol === '/js/webPush.js') cevir((m) => m.replace(/const ANAHTAR = .*/, `const ANAHTAR = '${acik}';`));
+    if (!CANLI && yol === '/js/uyelikAyar.js') cevir((m) => m.replace(/export const SUNUCU = [\s\S]*?;/, `export const SUNUCU = { adres: '${ADRES}', anahtar: '${ANAHTAR}' };`));
+    if (!CANLI && yol === '/js/webPush.js') cevir((m) => m.replace(/const ANAHTAR = .*/, `const ANAHTAR = '${acik}';`));
     y.writeHead(200, { 'content-type': TUR[extname(yol.endsWith('/') ? '.html' : yol)] || (yol.endsWith('/') ? TUR['.html'] : 'application/octet-stream') }); y.end(v);
   } catch (e) { y.writeHead(e.code === 'ENOENT' ? 404 : 400); y.end(String(e.message)); }
 });
@@ -67,6 +76,7 @@ const ctx = await gerek('playwright').chromium.launchPersistentContext(join(geci
 await ctx.grantPermissions(['notifications'], { origin: ADRES });
 const bos = await ctx.newPage(), p = await ctx.newPage(), js = (k) => p.evaluate(`(async () => { ${k} })()`);
 p.on('console', (m) => { if (m.type() === 'error') console.log('konsol:', m.text().slice(0, 200)); });
+p.on('request', (q) => { if (CANLI && /\/rest\/v1\/rpc\/bildirim_/.test(q.url()) && q.method() === 'POST') istekler.push([q.url().split('/').pop(), q.postDataJSON()]); });
 await p.goto(`${ADRES}/?a=1#/bugun`); await p.waitForTimeout(3000); await profilYukle(js, 'demo'); await p.goto(`${ADRES}/?a=2#/daha`); await p.waitForTimeout(3000);
 await js('await navigator.serviceWorker.ready;');
 const SAYFA = `[...document.querySelectorAll('.sayfa-arka:not(.kapaniyor) .sayfa')].at(-1)`, z = new Date(Date.now() + 130000), saat = `${String(z.getHours()).padStart(2, '0')}:${String(z.getMinutes()).padStart(2, '0')}`;
@@ -76,14 +86,16 @@ await p.waitForSelector('[data-iz-evet]'); assert.equal(istekler.length, 0, 'ona
 for (let i = 0; i < 40 && !istekler.length; i++) await bekle(500);
 const [ad, g] = istekler[0] || []; assert.equal(ad, 'bildirim_yaz', 'abonelik kurulmadı'); assert.match(g.p_adres, /^https:\/\/fcm\.googleapis\.com\//); const ilk = Math.min(...g.p_saatler);
 console.log(`✓ gerçek Chrome abone oldu; sunucuya giden: ${Object.keys(g).join(', ')} (${g.p_saatler.length} saat, ilki ${Math.round(ilk - Date.now() / 1000)} sn sonra)`);
+if (CANLI) await bekle(4000);
 await p.close(); console.log('✓ Kiloa kapatıldı');
 let sonuc = null;
-for (let i = 0; i < 60 && !sonuc; i++) { // dakikalık zamanlayıcının yerine 5 saniyede bir
+if (CANLI) { await bekle(Math.max(0, ilk * 1000 - Date.now())); console.log('vakit geldi, gerçek zamanlayıcı bekleniyor'); }
+for (let i = 0; i < 60 && !sonuc && !CANLI; i++) { // dakikalık zamanlayıcının yerine 5 saniyede bir
   await db.exec('truncate net.istek'); await db.exec((await sor(`select komut from cron.job where ad = 'kiloa-saatler'`))[0].komut);
   const l = await sor('select headers from net.istek'); if (l.length) sonuc = await cagir(l[0].headers); else await bekle(5000);
 }
-console.log('işlevin cevabı', JSON.stringify(sonuc)); assert.deepEqual(sonuc, [200, { gitti: 1, bitti: 0, olmadi: 0 }]);
+if (!CANLI) console.log('işlevin cevabı', JSON.stringify(sonuc)); if (!CANLI) assert.deepEqual(sonuc, [200, { gitti: 1, bitti: 0, olmadi: 0 }]);
 await bos.goto(`${ADRES}/privacypolicy.html`); let b = [];
-for (let i = 0; i < 30 && !b.length; i++) { await bekle(1000); b = await bos.evaluate(async () => (await (await navigator.serviceWorker.getRegistration('/')).getNotifications()).map((n) => [n.title, n.body, n.data?.rota])); }
-console.log('gelen bildirim', JSON.stringify(b)); assert.equal(b.length, 1); assert.equal(b[0][0], 'Tartı zamanı'); console.log('✓ Kiloa kapalıyken bildirim geldi, yazısını telefon kurdu');
+for (let i = 0; i < 100 && !b.length; i++) { await bekle(1000); b = await bos.evaluate(async () => (await (await navigator.serviceWorker.getRegistration('/')).getNotifications()).map((n) => [n.title, n.body, n.data?.rota])); }
+console.log('gelen bildirim', JSON.stringify(b), `${Math.round(Date.now() / 1000 - ilk)} sn içinde`); if (CANLI) console.log('sil', await canliRpc('bildirim_sil', { p_adres: g.p_adres })); assert.equal(b.length, 1); assert.equal(b[0][0], 'Tartı zamanı'); console.log('✓ Kiloa kapalıyken bildirim geldi, yazısını telefon kurdu');
 await ctx.close(); sunucu.close(); process.exit(0);
