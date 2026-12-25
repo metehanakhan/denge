@@ -1447,7 +1447,7 @@ const CEVAP = {
     const simdi = X.simdi;
     const aralik = tt.iyimser && tt.kotumser ? ` (${tarihMetni(tt.iyimser, simdi)} ile ${tarihMetni(tt.kotumser, simdi)} arası)` : '';
     return C(`Bu gidişle ${kg(p.hedefKilo)} hedefine yaklaşık ${tarihMetni(tt.tarih, simdi)} civarı varırsın${aralik}. ${kg(tt.kalan)} kaldı. Tarih, kayıtlarına göre her hafta güncellenir.`, {
-      kartlar: [{ tip: 'bilgi', mono: 'hedef', baslik: 'Tahmini tarih', alt: `${kg(tt.kalan)} kaldı`, deger: `${tt.tarih.getDate()} ${AYLAR[tt.tarih.getMonth()].slice(0, 3)}`, birim: '' }],
+      kartlar: [{ tip: 'bilgi', mono: 'kg', baslik: 'Tahmini tarih', alt: `${kg(tt.kalan)} kaldı`, deger: `${tt.tarih.getDate()} ${AYLAR[tt.tarih.getMonth()].slice(0, 3)}`, birim: String(tt.tarih.getFullYear()) }],
       adimlar: adim, eylemler: [E.ilerleme], ciplar: ['Kilom nasıl gidiyor?', 'Daha hızlı verebilir miyim?'],
     });
   },
