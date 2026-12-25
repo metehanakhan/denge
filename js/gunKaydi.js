@@ -211,7 +211,7 @@ function ozet(w) { const og = OGUN_SIRA.filter((o) => w.kalemler.some((k) => k.o
 export function gunCevabi(o, s, { bugun, eski = null, metin = null } = {}) {
   const w = o.tip === 'gunKart' ? o : gunKarti(o, s, bugun); const { og, l } = ozet(w); const gunu = w.t === w.bugun ? 'Gününü' : 'Dününü';
   const v = s.gunler?.[w.t]?.ogun; const bak = []; if (!eski && og.some((x) => v?.[x]?.length)) bak.push('Daha önce yazdıkların duruyor, bunlar üstüne eklenir.'); if (!eski && (w.anlasilmayan.length || w.kalemler.some((k) => k.yakin))) bak.push('Emin olamadığım yerleri kartta gösterdim.');
-  const top = gunKcal(w); return { niyet: 'yazKayit', metin: [metin || `${gunu} öğünlere ayırdım: ${l.join(', ')}, toplam ${sayi(top)} kcal.`, ...bak, eski ? null : 'Doğruysa “Kaydet”e dokun; bir satırı düzeltmek için üstüne dokun.'].filter(Boolean).join(' '), w, kartlar: [], ciplar: ['Kaydet', 'Vazgeç'], eylemler: [], tepki: 'mutlu', adimlar: ['Cümleni öğünlere böldüm', 'Miktarları yemeklere bağladım', 'Toplamı hesapladım'] };
+  const top = gunKcal(w); return { niyet: 'yazKayit', metin: [metin || `${gunu} öğünlere ayırdım: ${l.join(', ')}, toplam ${sayi(top)} kcal.`, ...bak, eski ? null : 'Doğruysa “Kaydet” düğmesine dokun; bir satırı düzeltmek için üstüne dokun.'].filter(Boolean).join(' '), w, kartlar: [], ciplar: ['Kaydet', 'Vazgeç'], eylemler: [], tepki: 'mutlu', adimlar: ['Cümleni öğünlere böldüm', 'Miktarları yemeklere bağladım', 'Toplamı hesapladım'] };
 }
 /** Kart açıkken yazılan düzeltme: "sarmayı çıkar", "çorba 2 kase", "pastayı ara öğüne al", "bir de ayran içtim", "su 2 litre" */
 KART_DUZELT.gunKart = (ham, n0, k, s) => {

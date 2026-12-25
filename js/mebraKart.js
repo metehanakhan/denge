@@ -1245,7 +1245,8 @@ function wEylemOnay(w, x) {
   };
   return k;
 }
-Object.assign(KARTLAR, { eylemOnay: wEylemOnay, gunKart: wGunKart });
+Object.assign(KARTLAR, { eylemOnay: wEylemOnay });
+Object.assign(KARTLAR, { gunKart: wGunKart });
 // ==== 118/eylem sonu ====
 
 // ==== 119/mebran-plan ====
