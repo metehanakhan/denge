@@ -5,15 +5,15 @@
 // gelir; yazısını servis çalışanı (sw.js 'push') telefondaki plandan kurar. Kilo, öğün, ad hiçbir zaman gitmez.
 import { SUNUCU as UYELIK } from './uyelikAyar.js';
 import { store } from './store.js';
-import { webPushOlur } from './surum.js';
-const ANAHTAR = null; // bildirim imzasının açık yarısı (base64url, gizli değil): public.ayar.acik
+import { webPushOlur, yerel } from './surum.js';
+const ANAHTAR = 'BOmmGisbA4OMcwP2zuXgX8Slh-8rdrCSgBZ3KvdxxhiDdDyRUcQUY7FnP04bpyZmTNiqxipylij18l861IQuC5M'; // bildirim imzasının açık yarısı (base64url, gizli değil): public.ayar.acik
 export let SUNUCU = UYELIK && ANAHTAR ? { adres: UYELIK.adres, anahtar: UYELIK.anahtar, imza: ANAHTAR } : null;
 /** Testler ve deneme sunucusu için */
 export const pushSunucusu = (s) => { SUNUCU = s; son = ''; };
 export const PLAN_DEPO = 'kiloa-plan', PLAN_YOL = './_kiloa-plan'; // sw.js ile aynı
 const kurulu = () => navigator.standalone === true || !!globalThis.matchMedia?.('(display-mode: standalone)').matches;
 /** Bu tarayıcıda kapalıyken bildirim gelebilir mi (izin verilmiş olması gerekmez). iPhone'da yalnız ana ekrandaki uygulamada */
-export const pushOlur = (sunucu = SUNUCU) => !!sunucu && 'PushManager' in globalThis && typeof Notification !== 'undefined' && 'serviceWorker' in navigator && (kurulu() || !/iPhone|iPad|iPod/.test(navigator.userAgent));
+export const pushOlur = (sunucu = SUNUCU) => !!sunucu && !yerel() && 'PushManager' in globalThis && typeof Notification !== 'undefined' && 'serviceWorker' in navigator && (kurulu() || !/iPhone|iPad|iPod/.test(navigator.userAgent));
 webPushOlur.sor = () => pushOlur();
 const izinli = (sunucu) => pushOlur(sunucu) && Notification.permission === 'granted';
 /** Kişi sunucuya adres ve saat gitmesini de onayladı mı (js/izin.js 'sunucu'). Eski bildirim izni bunun yerine geçmez */

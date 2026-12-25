@@ -9,7 +9,7 @@ Gerçek iPhone'da denenmedi. iOS 26.5 sanal iPhone'da (GitHub'ın Mac'i, `.githu
 | Açılış görseli | hep | ekran boyuna özel resim, manifestten üretilmez | Yoktu, eklendi (11 boy) |
 | Simge | 15.4 | apple-touch-icon | Vardı |
 | Simgede sayı | 16.4 | ana ekran + bildirim izni | Eklendi: Hatırlatmalar > Simgede sayı |
-| Bildirim (uygulama kapalıyken) | 16.4 | ana ekran + izin + **sunucu** | Hazır, canlıya kurulmadı (aşağıda) |
+| Bildirim (uygulama kapalıyken) | 16.4 | ana ekran + izin + **sunucu** | Hazır, sunucu kurulu; gerçek iPhone'da denenmedi (aşağıda) |
 | İnternetsiz çalışma | 11.3 | servis çalışanı | Vardı |
 | Kayıtların silinme riski | – | Safari sekmesi 7 gün kullanılmazsa silinebilir; ana ekrandaki uygulama muaf | Anlatım ve kayıt taşıma eklendi |
 | Dosya ve metin paylaşma | 15 | dokunuş | Vardı |
@@ -36,7 +36,7 @@ Web'de saatli yerel bildirim yok. Bugün çalışan üç şey, hiçbirinde veri 
 - Akış: uygulama `bildirim_yaz` / `bildirim_sil` (SQL, yayımlanabilir anahtar) → `kiloa-saatler` dakikada bir bakar, vakti gelen varsa `saatler` işlevini çağırır → işlev boş web push yollar, 404/410 dönen adresi siler. 30 gün açılmayan telefon silinir.
 - "Verify JWT" AÇIK kalır (kullanıcı kapatmaya onay vermedi). Zamanlayıcı geçişi yayımlanabilir anahtarla yapar; anahtar elle girilmez, işlev kendi ortamından yazar (`ayar.gecis`).
 - Kurulum: `kurulum.sql`'i çalıştır, `saatler.ts`'i yükle, uygulamadan bir istek gelince imza çifti oluşur, `ayar.acik`'i `js/webPush.js` ANAHTAR'a koy.
-- Denendi (25 Aralık 2026): SQL bellekteki Postgres'te (`tools/bildirim-sql-deneme.mjs`); gerçek Chrome'da Kiloa kapalıyken gerçek bildirim (`tools/tarayicilar/bildirim-gercek.mjs`, Supabase'in yerinde aynı SQL ve işlev). DENENMEDİ: canlı Supabase, gerçek iPhone.
+- Denendi (25 Aralık 2026): canlı Supabase ile uçtan uca, gerçek Chrome'da Kiloa kapalıyken gerçek zamanlayıcıdan bildirim geldi, deneme kaydı silindi (`tools/tarayicilar/bildirim-gercek.mjs`, `claude/bildirim-canli` dalı); SQL ayrıca bellekteki Postgres'te (`tools/bildirim-sql-deneme.mjs`). DENENMEDİ: gerçek iPhone ve Apple'ın bildirim hizmeti.
 - Sınırlar: ayda 500.000 işlev çağrısı, 2 etkin proje (ikisi de dolu), bir hafta kullanılmayan proje durur: https://supabase.com/pricing
 
 ## Apple Sağlık ve Apple Watch
