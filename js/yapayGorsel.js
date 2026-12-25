@@ -181,4 +181,10 @@ export const YAPAY = {
   'lufer-izgara': ['Tabakta ızgara lüfer'],
   'firin-tavuk-baget': ['Tabakta soslu fırın tavuk baget'],
   'tantuni': ['Ahşap tahtada tantuni dürüm'],
+  'ispanak-pose-yumurta': ['Tabakta ıspanaklı poşe yumurta'],
+  'kuskonmazli-levrek': ['Tabakta kuşkonmazlı levrek'],
+  'begendili-incik': ['Tabakta beğendili kuzu incik'],
+  'portakalli-kinoa': ['Kâsede portakallı kinoa salatası'],
+  'mor-lahana-salatasi': ['Kâsede mor lahana salatası'],
+  'guc-kasesi': ['Kâsede biftekli güç kasesi'],
 };

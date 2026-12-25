@@ -49,6 +49,8 @@ const YEMEK = {
   lahmacun: 'et gluten', 'nohutlu-tavuklu-pilav': 'et sut', 'bulgur-pilavi': 'gluten sut', 'pirinc-pilavi': 'sut', cacik: 'sut', 'kuru-fasulye': 'sut',
   'yesil-mercimek-yemegi': 'gluten', barbunya: '', 'zeytinyagli-taze-fasulye': '', 'zeytinyagli-pirasa': '', 'ispanak-zeytinyagli': '', kisir: 'gluten',
   'coban-salata': '', 'mevsim-salata': '', 'firin-sebze': '', 'izgara-sebze': '', 'tost-kasarli': 'gluten sut', 'gozleme-ispanakli': 'gluten sut',
+  'ispanak-pose-yumurta': 'yumurta sut', 'kuskonmazli-levrek': 'balik', 'portakalli-kinoa': '', 'begendili-incik': 'et gluten sut', 'mor-lahana-salatasi': '',
+  'guc-kasesi': 'et susam hardal soya', 'dana-biftek': 'et', edamame: 'soya', 'cipura-izgara': 'balik', 'zeytinyagli-enginar': 'gluten', 'roka-salatasi': 'sut kuruyemis', 'yulafli-kahvalti-kasesi': 'gluten sut',
   baklava: 'gluten sut kuruyemis', sutlac: 'sut', 'waldorf-salata': 'kereviz kuruyemis yumurta hardal', 'zeytinyagli-kereviz': 'kereviz',
 };
 // Tarifte başka malzemenin değeriyle hesaplanan kalemler (yemekTarifleri.js "ad" alanı): içerik gerçek malzemeye göre

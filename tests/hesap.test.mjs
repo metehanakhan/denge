@@ -304,7 +304,7 @@ test('hazır menüler: en az 14 gün, her öğün bütçesinin ±%12, toplam hed
   const m = await import('../js/menuler.js');
   sifirla();
   assert.ok(m.MENULER.length >= 14);
-  assert.deepEqual(new Set(m.MENULER.map((x) => x.tur)), new Set(['ev', 'is', 'disarida', 'misafir', 'hafta-sonu', 'mutfak', 'ramazan']));
+  assert.deepEqual(new Set(m.MENULER.map((x) => x.tur)), new Set(['sef', 'ev', 'is', 'disarida', 'misafir', 'hafta-sonu', 'mutfak', 'ramazan']));
   for (const hedef of [1500, 2020, 2600]) {
     for (const menu of m.MENULER) {
       const o = m.menuOlcekle(menu, hedef, store.get().profil);

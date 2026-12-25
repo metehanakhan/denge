@@ -18,6 +18,8 @@ export { YEMEK_GORSELLERI, yemekGorseli };
 
 // ad: veritabanında karşılığı olmayan malzemenin gösterilen adı (hesap fid'in değerleriyle; ekranda "hesapta …" yazar).
 const m = (fid, g, o = '', ad = null) => (ad ? { fid, g, o, ad } : { fid, g, o });
+// Yemeğin değeri malzemenin kendi USDA değeriyle hesaplandı (foods.js); fid yalnız uygulamadaki en yakın kayıt, sayfada "hesapta …" yazmaz
+const mg = (fid, g, o, ad) => ({ fid, g, o, ad, gercek: 1 });
 
 // adim: { m: metin, dk?: zamanlayıcı dakikası, mal?: o adımda kullanılan malzeme id'leri }
 // ayrica: hesaba girmeyen küçük malzemeler (maya, kabartma tozu, vanilin, isot; porsiyon başına 1–5 kcal), tarifin tamamı için.
@@ -3473,6 +3475,127 @@ const YENI_TARIF = {
       { m: 'Ekmek içini suyla ıslat, sıkıp suyunu süz.', mal: ['beyaz-ekmek'] },
       { m: 'Balık yumurtasını rendelenmiş soğan ve ekmekle çırp.', mal: ['hamsi-cig', 'sogan'] },
       { m: 'Çırparken yağı ve limonu azar azar ekle; mayonez gibi açılınca dur.', mal: ['ayicek-yagi', 'limon-suyu'] },
+    ],
+  },
+  // 1206: Şefin menüleri (afişteki tabaklar)
+  'ispanak-pose-yumurta': {
+    porsiyon: 2, sure: 20, pismisG: 540,
+    gerekce: 'Ispanak sönünce ağırlığının üçte birini bırakır; yumurta ve yoğurt değişmez.',
+    malzemeler: [
+      m('haslanmis-yumurta', 200, '4 yumurta', 'Yumurta'),
+      m('ispanak-cig', 240, 'yarım demet'),
+      m('suzme-yogurt', 160, '6 yemek kaşığı'),
+      m('zeytinyagi', 13.5, '1 yemek kaşığı'),
+      m('sarimsak', 5, '1 diş'),
+    ],
+    adimlar: [
+      { m: 'Yoğurdu ezilmiş sarımsakla çırp, iki tabağa yay.', mal: ['suzme-yogurt', 'sarimsak'] },
+      { m: 'Ispanağı yağın yarısıyla geniş tavada 3 dakika çevir, sönünce ateşten al.', dk: 3, mal: ['ispanak-cig', 'zeytinyagi'] },
+      { m: 'Suyu kaynat, kısık ateşe al, 1 yemek kaşığı sirke ekle. Yumurtaları birer birer kır, 4 dakika pişir.', dk: 4, mal: ['haslanmis-yumurta'] },
+      { m: 'Ispanağı yoğurdun üstüne, yumurtaları ortasına koy. Kalan yağı ve pul biberi gezdir.' },
+    ],
+  },
+  'kuskonmazli-levrek': {
+    porsiyon: 2, sure: 25, pismisG: 660,
+    gerekce: 'Balık ve sebzeler tavada yaklaşık %20 su bırakır.',
+    malzemeler: [
+      m('levrek-izgara', 320, '2 kalın fileto', 'Levrek fileto'),
+      mg('ispanak-cig', 240, '14 kuşkonmaz', 'Kuşkonmaz'),
+      mg('lahana-cig', 120, 'yarım rezene kökü', 'Rezene'),
+      mg('karnabahar', 80, '4 küçük çiçek', 'Mor karnabahar'),
+      mg('tursu', 16, '2 tatlı kaşığı', 'Kapari'),
+      m('zeytinyagi', 27, '2 yemek kaşığı'),
+      m('limon-suyu', 20, 'yarım limon'),
+    ],
+    adimlar: [
+      { m: 'Kuşkonmazı, rezeneyi ve karnabaharı kaynar suda 3 dakika haşla, süz.', dk: 3, mal: ['ispanak-cig', 'lahana-cig', 'karnabahar'] },
+      { m: 'Filetonun derisini kurula. Yağın yarısını kızdır, balığı derili yüzü altta 6 dakika pişir.', dk: 6, mal: ['levrek-izgara', 'zeytinyagi'] },
+      { m: 'Balığı çevir, 2 dakika daha pişir. Eti kolayca pul pul ayrılınca al.', dk: 2 },
+      { m: 'Aynı tavada sebzeleri kalan yağla 4 dakika kızart.', dk: 4 },
+      { m: 'Kapariyi ve limonu tavaya ekle, sosu balığın üstüne gezdir.', mal: ['tursu', 'limon-suyu'] },
+    ],
+  },
+  'portakalli-kinoa': {
+    porsiyon: 2, sure: 25, pismisG: 420,
+    gerekce: 'Kinoa haşlanmış tartılır; başka malzeme pişmez.',
+    malzemeler: [
+      m('kinoa', 220, '1,5 su bardağı'),
+      m('portakal', 100, 'yarım portakal'),
+      m('nar', 40, '4 yemek kaşığı tane'),
+      m('salatalik', 30, '1 küçük parça'),
+      m('dereotu', 5, 'birkaç dal'),
+      m('zeytinyagi', 13.5, '1 yemek kaşığı'),
+      m('limon-suyu', 15, '1 yemek kaşığı'),
+    ],
+    adimlar: [
+      { m: 'Yarım su bardağı kinoayı yıka, iki katı suyla 15 dakika haşla, soğut.', dk: 15, mal: ['kinoa'] },
+      { m: 'Portakalın kabuğunu ve zarını soy, dilimle.', mal: ['portakal'] },
+      { m: 'Salatalığı küçük doğra. Kinoayı nar, salatalık ve portakalla karıştır.', mal: ['nar', 'salatalik'] },
+      { m: 'Limon ve zeytinyağını gezdir, üstüne dereotu koy.', mal: ['limon-suyu', 'zeytinyagi', 'dereotu'] },
+    ],
+  },
+  'begendili-incik': {
+    porsiyon: 4, sure: 100, pismisG: 1560,
+    gerekce: 'Et yaklaşık %30 fire verir; bulgur suyunu çeker, közlenen patlıcan kabuk ve suyuyla %40 azalır.',
+    malzemeler: [
+      mg('dana-kiyma-cig', 760, '4 dilim kemikli incik (1,2 kg)', 'Kuzu incik'),
+      m('sogan', 110, '1 orta soğan'),
+      m('domates-salcasi', 15, '1 yemek kaşığı'),
+      m('patlican-cig', 600, '3 orta patlıcan'),
+      m('sut-tam-yagli', 200, '1 su bardağı'),
+      m('kasar-peyniri', 40, 'yarım su bardağı rendelenmiş'),
+      m('bugday-unu', 20, '1 yemek kaşığı (tepeleme)'),
+      m('tereyagi', 30, '2 yemek kaşığı'),
+      m('bulgur-cig', 160, '1 su bardağı'),
+      m('nohut-haslanmis', 100, 'yarım su bardağı'),
+    ],
+    adimlar: [
+      { m: 'İncikleri kendi yağında her yüzü 4 dakika mühürle. Soğanı ve salçayı ekleyip çevir.', dk: 8, mal: ['dana-kiyma-cig', 'sogan', 'domates-salcasi'] },
+      { m: 'Üstünü aşacak kadar sıcak su ekle, düdüklüde 45 dakika, et kemikten ayrılana kadar pişir.', dk: 45 },
+      { m: 'Patlıcanları közle, kabuğunu soy, ince doğra.', dk: 20, mal: ['patlican-cig'] },
+      { m: 'Unu tereyağının yarısında kavur, sütü ekle. Patlıcanı ve kaşarı katıp 5 dakika karıştır.', dk: 5, mal: ['bugday-unu', 'sut-tam-yagli', 'kasar-peyniri', 'tereyagi'] },
+      { m: 'Bulguru ve nohudu kalan tereyağında çevir, 1,5 su bardağı et suyuyla 12 dakika pişir, demlendir.', dk: 12, mal: ['bulgur-cig', 'nohut-haslanmis'] },
+      { m: 'Tabağa beğendiyi ve pilavı yan yana al, inciği suyuyla üstüne koy.' },
+    ],
+  },
+  'mor-lahana-salatasi': {
+    porsiyon: 4, sure: 10, pismisG: 440,
+    gerekce: 'Pişmez; ovulan lahananın suyu salatada kalır.',
+    malzemeler: [
+      mg('taze-fasulye-cig', 400, 'çeyrek mor lahana', 'Mor lahana'),
+      m('zeytinyagi', 20, '1,5 yemek kaşığı'),
+      m('limon-suyu', 30, '2 yemek kaşığı'),
+      m('maydanoz', 8, 'birkaç dal'),
+    ],
+    adimlar: [
+      { m: 'Lahanayı ince kıy, bir tutam tuzla 2 dakika ov.', dk: 2, mal: ['taze-fasulye-cig'] },
+      { m: 'Limonu ve zeytinyağını ekle, karıştır.', mal: ['limon-suyu', 'zeytinyagi'] },
+      { m: '5 dakika beklet, üstüne maydanoz koy.', dk: 5, mal: ['maydanoz'] },
+    ],
+  },
+  'guc-kasesi': {
+    porsiyon: 2, sure: 45, pismisG: 900,
+    gerekce: 'Et pişmiş tartılır; siyah pirinç yaklaşık 2,5 kat ağırlaşır, tatlı patates fırında %25 azalır.',
+    malzemeler: [
+      mg('dana-biftek', 220, '2 orta biftek', 'Dana biftek'),
+      mg('pirinc-cig', 80, '6 yemek kaşığı', 'Siyah pirinç'),
+      mg('patates-cig', 160, '1 küçük tatlı patates', 'Tatlı patates'),
+      mg('brokoli', 140, '6 dal', 'Brokolini'),
+      m('avokado', 80, 'yarım avokado'),
+      m('nohut-haslanmis', 60, '4 yemek kaşığı'),
+      m('edamame', 50, '3 yemek kaşığı'),
+      m('tahin', 20, '1 yemek kaşığı (tepeleme)'),
+      m('hardal', 10, '2 tatlı kaşığı'),
+      m('zeytinyagi', 10, '2 tatlı kaşığı'),
+      m('limon-suyu', 15, '1 yemek kaşığı'),
+    ],
+    adimlar: [
+      { m: 'Siyah pirinci 30 dakika haşla, süz.', dk: 30, mal: ['pirinc-cig'] },
+      { m: 'Tatlı patatesi dilimle, nohutla birlikte yağla, 200 derece fırında 25 dakika pişir.', dk: 25, mal: ['patates-cig', 'nohut-haslanmis', 'zeytinyagi'] },
+      { m: 'Brokoliniyi ve edamameyi kaynar suda 3 dakika haşla.', dk: 3, mal: ['brokoli', 'edamame'] },
+      { m: 'Bifteği kızgın tavada her yüzü 3 dakika pişir. İçi en az 63 derece olsun, 5 dakika dinlendir, dilimle.', dk: 6, mal: ['dana-biftek'] },
+      { m: 'Tahini, hardalı ve limonu 2 yemek kaşığı suyla çırp.', mal: ['tahin', 'hardal', 'limon-suyu'] },
+      { m: 'Hepsini kâseye yan yana diz, avokadoyu ekle, sosu gezdir.', mal: ['avokado'] },
     ],
   },
   'levrek-marin': {

@@ -2,7 +2,7 @@
 
 ## Yemek resimleri — uygulama sahibinin ürettiği resimler
 
-`js/yapayGorsel.js` içinde kayıtlı yemek resimlerini uygulamanın sahibi Google Gemini ile kendisi üretti ve uygulama için verdi (25 Aralık 2026'dan beri). Kesimi ve boyutları `tools/tabak-kirp.py` ile bu depoda yapılır. Üçüncü taraf fotoğrafı değildir; ekranda kaynak satırı ve "temsilî" yazısı taşımaz. Dosya dosya liste: `docs/gorsel/KAYNAKLAR.md` ("Yapay zekâ üretimi" satırları).
+`js/yapayGorsel.js` içinde kayıtlı yemek resimlerini uygulamanın sahibi Google Gemini ile kendisi üretti ve uygulama için verdi (25 Aralık 2026'dan beri). Kesimi ve boyutları `tools/tabak-kirp.py` ile bu depoda yapılır. Üçüncü taraf fotoğrafı değildir; ekranda kaynak satırı ve "temsilî" yazısı taşımaz. Dosya dosya liste: `docs/gorsel/KAYNAKLAR.md` ("Yapay zekâ üretimi" satırları). Hazır menülerin afiş fotoğrafları (`img/menu/`, kayıt `js/menuAfis.js`) da aynı yolla üretildi, kendi üretimimizdir.
 
 Uygulamada hâlâ duran Pexels, Unsplash ve Wikimedia Commons fotoğrafları kendi lisanslarıyla ve ekrandaki künyeleriyle kalır; yerlerine yeni resim geldikçe dosyaları ve künyeleri birlikte kalkar. CC BY ve CC BY-SA fotoğrafta künye, fotoğraf uygulamada olduğu sürece zorunludur.
 

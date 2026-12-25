@@ -123,7 +123,7 @@ export const olcuOlcekle = (metin, oran) => olcuOlcekleAyrinti(metin, oran).meti
 const malzemeSatiri = (x, oran) => {
   const ad = x.ad || malzemeAdi(x.fid);
   const olcu = olcuOlcekle(x.o, oran);
-  const not = x.ad ? `hesapta ${malzemeAdi(x.fid).toLocaleLowerCase('tr')}` : '';
+  const not = x.ad && !x.gercek ? `hesapta ${malzemeAdi(x.fid).toLocaleLowerCase('tr')}` : '';
   const foto = !x.ad && MALZEME_FOTOLARI.has(x.fid);
   return `<li><span class="ba-mf${foto ? ' foto' : ''}" aria-hidden="true">${foto ? `<img src="img/malzeme/${x.fid}.webp" alt="" width="56" height="56" loading="lazy" decoding="async">` : esc(ad.charAt(0).toLocaleUpperCase('tr'))}</span>
         <span class="ba-mm"><b>${esc(ad)}</b><span>${esc([olcu, not].filter(Boolean).join(', '))}</span></span>

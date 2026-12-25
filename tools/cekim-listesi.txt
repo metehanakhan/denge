@@ -1,1 +1,1 @@
-node tools/yemek-menusu-cekim.mjs
+node tools/yemek-menusu-cekim.mjs menu-liste menu-sef menu-afissiz menu-ocak menu-ocak2 menu-guc menu-balikci serit detay-guc detay-incik

@@ -111,7 +111,7 @@ const ZINCIR = { Starbucks: 'starbucks', 'Kahve Dünyası': 'kahve-dunyasi', 'Si
 // Kuralın yanlış ya da belirsiz kaldığı genel kayıtlar burada kimliğiyle durur ve kuraldan önce gelir. Her satır: raf → kayıtlar.
 // Yeni genel yemek eklenince tests/kategori-genel.test.mjs rafını denetler.
 const YER = new Map(Object.entries({
-  'kahvalti/yumurta': 'sucuklu-yumurta pastirmali-yumurta kavurmali-yumurta kiymali-yumurta sosisli-yumurta yumurta-rafadan yumurta-kayisi yumurta-cirpma omlet-mantarli',
+  'kahvalti/yumurta': 'ispanak-pose-yumurta sucuklu-yumurta pastirmali-yumurta kavurmali-yumurta kiymali-yumurta sosisli-yumurta yumurta-rafadan yumurta-kayisi yumurta-cirpma omlet-mantarli',
   'kahvalti/sicak': 'mihlama murtuga pisi krep pankek yumurtali-ekmek french-toast sigara-boregi bal-kaymak-tabagi kahvalti-tabagi',
   'kahvalti/tost': 'tost-kasarli tost-karisik simit-tost ayvalik-tostu avokadolu-ekmek avokado-tost fistik-ezmeli-ekmek bagel-krem-peynirli',
   'kahvalti/gevrek': 'misir-gevregi chia-puding smoothie-bowl yogurt-bal-ceviz granola-yogurt',
@@ -119,13 +119,14 @@ const YER = new Map(Object.entries({
   'kahvalti/krem': 'tahin fistik-ezmesi acuka labne krem-peynir krem-peynir-light',
   'ekmek/simit': 'kruvasan gevrek-kurabiye pogaca-cikolatali tahinli-corek paskalya-coregi boyoz pogaca-kasarli pogaca-zeytinli',
   'ev/corba': 'karalahana-corbasi yuvalama lebeniye ayran-asi balik-corbasi',
-  'ev/et': 'hunkar-begendi et-sote',
+  'ev/et': 'begendili-incik hunkar-begendi et-sote',
   'ev/sebze': 'firin-patates izgara-sebze',
   'ev/bakliyat': 'etli-nohut zeytinyagli-barbunya mercimek-koftesi',
   'ev/pilav': 'kinoa pirinc-haslanmis kremali-tavuklu-makarna',
   'ev/borek': 'kiymali-borek-tava',
   'ev/yoresel': 'kayseri-yaglama keskek tirit karalahana-sarmasi hamsili-pilav perde-pilavi pideli-kofte tokat-kebabi kabak-cicegi-dolmasi anali-kizli icli-kofte testi-kebabi comlek-kebabi',
-  'salata/salata': 'kisir',
+  'salata/salata': 'portakalli-kinoa mor-lahana-salatasi kisir',
+  'salata/bowl': 'guc-kasesi',
   'salata/meze': 'cacik kuru-cacik girit-ezmesi kopoglu cerkez-tavugu topik tarama lakerda levrek-marin mutebbel pembe-sultan kabak-borani zahter-salatasi visneli-sarma haydari humus fava babagannus muhammara atom-meze deniz-borulcesi acili-ezme patlican-salatasi patlican-kozlenmis rus-salatasi rus-salatasi-yogurtlu kozlenmis-biber-salatasi semizotu-salatasi havuc-salatasi-yogurtlu ahtapot-salatasi tursu humus-havuc-tabagi',
   'fastfood/kebap': 'adana-kebap urfa-kebap kuzu-sis ciger-sis cag-kebabi cop-sis sis-kofte patlican-kebap doner-et doner-tavuk iskender tavuk-sis kanat-porsiyon pirzola-porsiyon kofte-porsiyon',
   'fastfood/sokak': 'nohutlu-tavuklu-pilav kofte-ekmek kokorec misir-koçan-koz sosisli-sandvic kestane-kebap cig-kofte-durum',
