@@ -13,7 +13,6 @@ Kural: `docs/besin/KOC_PAKETI.md` §5.2. Yalnız Unsplash (ücretsiz "Unsplash L
 | Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Özgün boyut | Not |
 |---|---|---|---|---|---|---|
 | `img/yemek/sutlac.webp` | Sütlaç (`sutlac`) | https://www.pexels.com/photo/delicious-baked-rice-pudding-dessert-top-view-39806860/ | Cafer Caner Şavli | Pexels License | 6000×4000 | Fırın sütlaç, toprak kâsede; tabak hafif eğik çekildiği için daire kenarın biraz içinden |
-| `img/yemek/pide-kiymali.webp` | `pide-kiymali` | https://www.pexels.com/photo/traditional-turkish-pide-on-glass-plate-37067042/ | Tuba Şen | Pexels License | Pideler cam tabaktan biraz taşıyor; daire tabaktan |
 | `img/yemek/lahmacun.webp` | Lahmacun (`lahmacun`) | https://www.pexels.com/photo/traditional-turkish-lahmacun-with-lemon-garnish-37417603/ | Husien Bisky | Pexels License | 3840×2560 | Yuvarlak tahta tabak yerine |
 | `img/yemek/baklava.webp` | Baklava, fıstıklı (`baklava`) | https://www.pexels.com/photo/turkish-tea-and-baklava-20202751/ | Sarah Al-Ameri | Pexels License | 3200×2133 indirildi | G2b-a: fıstıklı havuç dilimi; tabak fotoğrafın altına yakın, daire kenarın biraz içinden. İndirme 6 Aralık 2026 |
 
@@ -1185,3 +1184,17 @@ Bu resimler fotoğraf değildir. Uygulamanın sahibi 25 Aralık 2026'dan başlay
 | `img/yemek/patatesli-yumurta.webp` | `patatesli-yumurta` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Bakır sahanda patatesli yumurta |
 | `img/yemek/menemen.webp` | `menemen` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Bakır sahanda menemen |
 | `img/yemek/menemen-peynirli.webp` | `menemen-peynirli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Bakır sahanda peynirli menemen |
+| `img/yemek/acma-zeytinli.webp` | `acma-zeytinli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ahşap tahtada zeytinli açma; aynı resim: `starbucks-zeytinli-acma`, `caribou-zeytinli-acma` |
+| `img/yemek/acma-kasarli.webp` | `acma-kasarli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ahşap tahtada kaşarlı açma |
+| `img/yemek/acma-peynirli.webp` | `acma-peynirli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ahşap tahtada peynirli açma |
+| `img/yemek/acma-cikolatali.webp` | `acma-cikolatali` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ahşap tahtada çikolatalı açma; aynı resim: `simit-sarayi-cikolatali-acma` |
+| `img/yemek/pogaca-dereotlu.webp` | `pogaca-dereotlu` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ahşap tahtada dereotlu peynirli poğaça |
+| `img/yemek/pogaca-cikolatali.webp` | `pogaca-cikolatali` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ahşap tahtada çikolatalı poğaça |
+| `img/yemek/ay-coregi.webp` | `ay-coregi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ahşap tahtada bademli ay çöreği; aynı resim: `simit-sarayi-ay-coregi` |
+| `img/yemek/bosnak-boregi.webp` | `bosnak-boregi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ahşap tahtada kıymalı Boşnak böreği |
+| `img/yemek/gul-boregi.webp` | `gul-boregi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ahşap tahtada gül böreği |
+| `img/yemek/kir-pidesi-kiymali.webp` | `kir-pidesi-kiymali` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ahşap tahtada kıymalı kır pidesi |
+| `img/yemek/kir-pidesi-peynirli.webp` | `kir-pidesi-peynirli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ahşap tahtada peynirli kır pidesi |
+| `img/yemek/kir-pidesi-patatesli.webp` | `kir-pidesi-patatesli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ahşap tahtada patatesli kır pidesi |
+| `img/yemek/kut-boregi.webp` | `kut-boregi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ahşap tahtada pudra şekerli küt böreği |
+| `img/yemek/pide-kiymali.webp` | `pide-kiymali` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ahşap tahtada kıymalı pide |

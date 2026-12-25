@@ -111,7 +111,6 @@ export const YEMEK_GORSELLERI = {
   // G4: fotoğrafı henüz bulunmayan tarifli kayıtlar (EKSIK.md); ayrıntı sayfası tabak çizimiyle açılır
   // Tarif malzemeleri (22 Aralık): çiğ hâlin fotoğrafı yok, aynı malzemenin eldeki fotoğrafı temsilî
   'makarna-tam-bugday-cig': { dosya: 'makarna-cig' }, 'nohut-unu': { dosya: 'bugday-unu' }, 'bamya-cig': { dosya: 'bamya-etli' }, 'enginar-cig': { dosya: 'zeytinyagli-enginar' }, 'karides-cig': { dosya: 'karides' },
-  'pide-kiymali': { alt: 'Cam tabakta kıymalı pideler, tam üstten', foto: 'Tuba Şen' },
   kumpir: { alt: 'Tabakta kumpir ve yeşillik, tam üstten', foto: 'Andy Li', lisans: 'CC0', temsili: true }, // temsilî: fotoğrafta fasulyeli ve kaşarlı fırın patates
   'durum-tavuk-sis': { dosya: 'durum-doner-tavuk' }, // temsilî: fotoğraf döner dürüm
   kadayif: { alt: 'Fıstıklı kadayıf, tam üstten', foto: 'E4024', lisans: 'CC BY-SA 4.0', temsili: true }, // temsilî: fotoğraftaki fıstıklı
@@ -562,7 +561,6 @@ export const YEMEK_GORSELLERI = {
   'starbucks-yuvarlak-kruvasan': { dosya: 'kruvasan-cikolatali' },
   'starbucks-peynirli-kruvasan': { dosya: 'kruvasan-cikolatali' },
   'starbucks-dereotlu-scone': { dosya: 'pogaca-sade' },
-  'starbucks-zeytinli-acma': { dosya: 'acma' },
   'starbucks-peynirli-simit': { dosya: 'simit' },
   'starbucks-misto-cookie': { dosya: 'cookie' },
   'starbucks-triple-chocolate-cookie': { dosya: 'cookie' },
@@ -592,7 +590,6 @@ export const YEMEK_GORSELLERI = {
   'caribou-profiterol-pasta': { dosya: 'profiterol' },
   'caribou-tart-frutti': { dosya: 'meyveli-tart' },
   'caribou-anne-pogacasi': { dosya: 'pogaca-sade' },
-  'caribou-zeytinli-acma': { dosya: 'acma' },
   'espressolab-peynir-dolgulu-kruvasan': { dosya: 'kruvasan-cikolatali' },
   'espressolab-uc-cikolatali-kruvasan': { dosya: 'kruvasan-cikolatali' },
   'espressolab-levain-kuki': { dosya: 'cookie' },

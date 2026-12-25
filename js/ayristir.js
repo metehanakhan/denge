@@ -78,7 +78,7 @@ export const HALK_AGZI = {
   sahanda: 'sahanda-yumurta', 'yagda yumurta': 'sahanda-yumurta', 'tavada yumurta': 'sahanda-yumurta',
   kuymak: 'mihlama', muhlama: 'mihlama', sucuklu: 'sucuklu-yumurta', 'ezine peyniri': 'ezine-peyniri', ezine: 'ezine-peyniri',
   'tam yagli peynir': 'beyaz-peynir', 'light peynir': 'beyaz-peynir-light', 'az yagli peynir': 'beyaz-peynir-light',
-  tulum: 'tulum-peyniri', cecil: 'cecil-peyniri', 'cecil peyniri': 'cecil-peyniri', 'tel peynir': 'dil-peyniri', 'eski kasar': 'kasar-eski',
+  tulum: 'tulum-peyniri', cecil: 'cecil-peyniri', 'cecil peyniri': 'cecil-peyniri', 'kurt boregi': 'kut-boregi', 'kurt borek': 'kut-boregi', 'kut borek': 'kut-boregi', 'sade borek': 'kut-boregi', 'tel peynir': 'dil-peyniri', 'eski kasar': 'kasar-eski',
   'cikolata kremasi': 'findik-kremasi', 'kakaolu krema': 'findik-kremasi', 'peynirli pogaca': 'pogaca-peynirli',
   'zeytinli pogaca': 'pogaca-zeytinli', 'kasarli pogaca': 'pogaca-kasarli', 'sade pogaca': 'pogaca-sade', gevrek: 'simit', 'susamli simit': 'simit',
   'peynirli gozleme': 'gozleme-peynirli', 'patatesli gozleme': 'gozleme-patatesli', 'ispanakli gozleme': 'gozleme-ispanakli',
