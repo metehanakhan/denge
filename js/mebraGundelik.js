@@ -219,13 +219,13 @@ const KAYIP = /(^| )(kaybett|kaybim|kaybi|oldu( |$)|olmus( |$)|olen |vefat|rahme
 export const DEGERSIZ = /(^| )(kendimi( [a-z]+){0,2} (ise yaramaz|degersiz|yetersiz|basarisiz|aptal|gereksiz)|(ise yaramaz|degersiz|yetersiz)( biri)?(yim| hissediyo[a-z]*|im gibi))/;
 export const gunSoru = (n) => SORU.test(n);
 // Beslenme ve sağlık sözü: sohbet açık değilken buraya girmez, açıkken de öbür katman biraz bile tanıyorsa ona bırakılır
-const BESLENME = /(^| )(nedir |faydasi|faydalari|zararlari|zararli m|kimlere uygun|aralikli|gobek|kilom|kilo |tartid|sistim|siskin|reflu|gastrit|laktoz|gluten|kolesterol|tansiyon|insulin|diyabet|kemik erim|ilac|hap |diyet|kalori|protein|vitamin|lif |su ic|ac kal|son kullanma|kuflu|kuflen|bozulmus|cig )|(yemis|icmis) bulun|(cocuk|bebek)[a-z]* .*(yiyebil|yer mi|icebil|yedi mi|icicek|icecek)|(siir|odev|mektup|dilekce|kod|kompozisyon) (yaz|yap)/;
+const BESLENME = /buzdolabi[a-z]* (basinda|onunde)|(^| )(nedir |faydasi|faydalari|zararlari|zararli m|kimlere uygun|aralikli|gobek|kilom|kilo |tartid|sistim|siskin|reflu|gastrit|laktoz|gluten|kolesterol|tansiyon|insulin|diyabet|kemik erim|ilac|hap |diyet|kalori|protein|vitamin|lif |su ic|ac kal|son kullanma|kuflu|kuflen|bozulmus|cig )|(yemis|icmis) bulun|(cocuk|bebek)[a-z]* .*(yiyebil|yer mi|icebil|yedi mi|icicek|icecek)|(siir|odev|mektup|dilekce|kod|kompozisyon) (yaz|yap)/;
 // Bu sözlerde sohbetten çok diyetisyen cevabı işe yarar: sohbet açık değilken danışma katmanına bırakılır
 const DANISMA_KONU = new Set(['acim', 'canim-cekti', 'mangal-davet']);
 const GECE_YEME = /buzdolab|gece yarisi (ac|ye)|atistir/;
 // Düz emir ya da ölçü bildirimi: sohbet araya girmez, kuşku sorusu da sorulmaz
 const IS_SOZ = /(^| )(karsilastir|kaldir|degistir|goster|ayarla|kapat|gonder|paylas|yukle|indir)$|(^| )(kumas|kalip)[a-z]* .*olsun$|(^| )(belim|gogsum|kalcam|karnim|boynum|basenim|kilom|nabzim|tansiyonum) \d+( |$)/;
-const KOMUT_SOZ = /(^| )(kapat|not et|unut|not al|geri al|iptal et|kaydet|temizle|sifirla)( (sunu|bunu|onu|lutfen|artik))?$/;
+const KOMUT_SOZ = /(^| )(kontrol|tarti|olcu)[a-z]* gun[a-z]*( [a-z]+){0,3} (olsun|yap|degis)[a-z]*( |$)|(^| )(kapat|not et|unut|not al|geri al|iptal et|kaydet|temizle|sifirla)( (sunu|bunu|onu|lutfen|artik))?$/;
 const TARIF_SOZ = /(^| )(\d+|iki|uc|dort|bes|alti|sekiz) (kisi|porsiyon)|(^| )(adim|malzeme)[a-z]*( |$)|^(basla|siradaki|sonraki|onceki)/;
 const OLMADI = /(medim|madim|medi|madi|miyo|miyor|mamis|memis|yemiom|yapmiom|degil)( |$)/;
 const YANIT = /^(peki|onu |bunu |sunu |obur|oteki|digeri|ama |hayir|evet|benim |bende )/;
@@ -330,8 +330,9 @@ export function gundelikCevabi(metin, n, X) {
   if (!sicak && kisa && !(g && g.yas <= 2) && (X.b?.dn || X.b?.soru || X.b?.kart || X.b?.komutBek || kel > 3) && !['konuya-donus', 'beni-dinle', 'sasirma', 'gulme'].includes(k0.id)) return null; // "evet", "tamam": sohbet açık değilse önceki cevabın sahibi bakar
   if (!sicak && kisa && k0.id === 'konuya-donus' && !g) return null;
   // Başka katmanın işi: komut, kendi verisi, ekran, bilgi
-  const esik = Math.max(sicak ? 0.4 : 0.62, X.uyg > 0.6 ? Math.min(0.97, X.uyg * (X.uygSoz || SORU.test(n) ? 1 : sicak ? 0.4 : 0.95)) : 0, X.komut ? (sicak ? 0.8 : 0.9) : 0, X.bilgi > 0.6 ? (sicak ? (SORU.test(n) ? 0.7 : 0.5) : 0.85) : 0);
+  const esik = Math.max(sicak ? 0.4 : 0.62, X.uyg > 0.6 ? Math.min(0.97, X.uyg * (X.uygSoz || SORU.test(n) ? 1 : sicak ? 0.4 : 0.95)) : 0, X.komut ? (sicak ? 0.8 : 0.9) : 0, X.bilgi > 0.5 ? (sicak ? (SORU.test(n) ? 0.7 : 0.5) : 0.85) : 0);
   if (KOMUT_SOZ.test(n) || IS_SOZ.test(n) || (X.b?.tarif && TARIF_SOZ.test(n)) || /(^| )(cok|fazla) uyu(dum|musum)/.test(n)) return null; // komut, açık tarif, kendi uykusu
+  if (/(^| )(doktor|hekim|diyetisyen|insan|robot|gercek)( [a-z]+)? m[iu]s[iu]n( |$)/.test(n)) return null; // kim olduğunu soran söz kendi yerinde cevaplanır
   if (!sicak && kel <= 3 && / daha$/.test(n) && !X.b?.gd) return null; // "bi tane daha": neyin devamı olduğu sorulur
   if (!sicak && (DANISMA_KONU.has(k0.id) || GECE_YEME.test(n))) return null;
   if (X.islev && a.l[0].p !== 0.9) return null; // bilmece, fıkra, plan gibi işler kendi katmanında
