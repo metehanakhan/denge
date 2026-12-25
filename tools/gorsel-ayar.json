@@ -50,18 +50,6 @@
       "alt": "Desenli tabakta biberli tavuk sote, tam üstten"
     },
     {
-      "id": "domates-corbasi",
-      "kaynak": "pexels-12338625",
-      "url": "https://images.pexels.com/photos/12338625/pexels-photo-12338625.jpeg",
-      "daire": [
-        0.5107,
-        0.8895,
-        0.383
-      ],
-      "ek": false,
-      "alt": "Yeşil kâsede domates çorbası, tam üstten"
-    },
-    {
       "id": "sutlac",
       "kaynak": "pexels-39806860",
       "url": "https://images.pexels.com/photos/39806860/pexels-photo-39806860.jpeg",
@@ -120,18 +108,6 @@
       ],
       "ek": false,
       "alt": "Tabakta çiğ köfte, ortada limon ve nane, tam üstten"
-    },
-    {
-      "id": "kuru-fasulye",
-      "kaynak": "pexels-10468384",
-      "url": "https://images.pexels.com/photos/10468384/pexels-photo-10468384.jpeg",
-      "daire": [
-        0.4823,
-        0.3923,
-        0.2172
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta kuru fasulye, tam üstten"
     },
     {
       "id": "menemen",
@@ -280,42 +256,6 @@
       "alt": "Beyaz tabakta çikolatalı ve çilekli waffle, tam üstten"
     },
     {
-      "id": "mantar-corbasi",
-      "kaynak": "pexels-5419047",
-      "url": "https://images.pexels.com/photos/5419047/pexels-photo-5419047.jpeg",
-      "daire": [
-        0.5,
-        0.729,
-        0.37
-      ],
-      "ek": false,
-      "alt": "Beyaz kâsede kremalı mantar çorbası, tam üstten"
-    },
-    {
-      "id": "brokoli-corbasi",
-      "kaynak": "pexels-4190977",
-      "url": "https://images.pexels.com/photos/4190977/pexels-photo-4190977.jpeg",
-      "daire": [
-        0.5138,
-        0.3458,
-        0.2397
-      ],
-      "ek": false,
-      "alt": "Beyaz kâsede brokoli çorbası, tam üstten"
-    },
-    {
-      "id": "sebze-corbasi",
-      "kaynak": "pexels-16077409",
-      "url": "https://images.pexels.com/photos/16077409/pexels-photo-16077409.jpeg",
-      "daire": [
-        0.505,
-        0.695,
-        0.444
-      ],
-      "ek": false,
-      "alt": "Beyaz kâsede sebze çorbası, tam üstten"
-    },
-    {
       "id": "sahanda-yumurta",
       "kaynak": "pexels-8586051",
       "url": "https://images.pexels.com/photos/8586051/pexels-photo-8586051.jpeg",
@@ -338,18 +278,6 @@
       ],
       "ek": false,
       "alt": "Tabakta katlanmış krepler, tam üstten"
-    },
-    {
-      "id": "yesil-mercimek-yemegi",
-      "kaynak": "pexels-35763746",
-      "url": "https://images.pexels.com/photos/35763746/pexels-photo-35763746.jpeg",
-      "daire": [
-        0.5258,
-        0.3713,
-        0.2653
-      ],
-      "ek": false,
-      "alt": "Siyah kâsede yeşil mercimek yemeği, tam üstten"
     },
     {
       "id": "tavuk-nugget",
@@ -437,18 +365,6 @@
       "alt": "Kâsede fıstıklı muhallebi, tam üstten"
     },
     {
-      "id": "tavuk-suyu-corba",
-      "kaynak": "pexels-9044318",
-      "url": "https://images.pexels.com/photos/9044318/pexels-photo-9044318.jpeg",
-      "daire": [
-        0.5,
-        0.676,
-        0.47
-      ],
-      "ek": false,
-      "alt": "Beyaz kâsede şehriyeli tavuk suyu çorbası, tam üstten"
-    },
-    {
       "id": "pirinc-pilavi",
       "kaynak": "pexels-30635681",
       "url": "https://images.pexels.com/photos/30635681/pexels-photo-30635681.jpeg",
@@ -471,19 +387,6 @@
       ],
       "ek": false,
       "alt": "Beyaz tabakta sebzeli fırın tavuk, tam üstten"
-    },
-    {
-      "id": "sosisli-sandvic",
-      "kaynak": "pexels-4113467",
-      "url": "https://images.pexels.com/photos/4113467/pexels-photo-4113467.jpeg",
-      "daire": [
-        0.5415,
-        0.8071,
-        0.4049
-      ],
-      "ek": false,
-      "alt": "İki sosisli sandviç, tam üstten",
-      "doldur": true
     },
     {
       "id": "et-sote",
@@ -583,18 +486,6 @@
       "ek": false,
       "alt": "Beyaz tabakta etli biber dolması, tam üstten",
       "duzeltme": 0.734
-    },
-    {
-      "id": "tarhana",
-      "kaynak": "commons-rk-1905-1680846-tarhana-suppe-jpg",
-      "url": "https://commons.wikimedia.org/wiki/File:RK_1905_1680846_Tarhana-Suppe.jpg",
-      "daire": [
-        0.4992,
-        0.3727,
-        0.3256
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta tarhana çorbası, tam üstten"
     },
     {
       "id": "tavuk-sis",
@@ -1133,18 +1024,6 @@
       ]
     },
     {
-      "id": "nohut-yemegi",
-      "kaynak": "pexels-12896844",
-      "url": "https://images.pexels.com/photos/12896844/pexels-photo-12896844.jpeg",
-      "ek": false,
-      "alt": "Kâsede nohut yemeği, tam üstten",
-      "daire": [
-        0.494,
-        0.322,
-        0.25
-      ]
-    },
-    {
       "id": "kiymali-bezelye",
       "kaynak": "pexels-34429590",
       "url": "https://images.pexels.com/photos/34429590/pexels-photo-34429590.jpeg",
@@ -1190,18 +1069,6 @@
         0.4978,
         0.4993,
         0.4897
-      ]
-    },
-    {
-      "id": "yayla-corbasi",
-      "kaynak": "pexels-4669274",
-      "url": "https://images.pexels.com/photos/4669274/pexels-photo-4669274.jpeg",
-      "ek": false,
-      "alt": "Kırmızı kâsede yoğurtlu çorba, tam üstten",
-      "daire": [
-        0.517,
-        0.316,
-        0.272
       ]
     },
     {

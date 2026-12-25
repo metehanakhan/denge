@@ -7,6 +7,7 @@
 
 import { ilkPorsiyon } from './foods.js';
 import { PAKET_YER } from './katalogRaf.js';
+import { eskiAd } from './yemekAd.js';
 
 const kucuk = (x) => String(x || '').toLocaleLowerCase('tr');
 const PAKETLI_KAT = new Set(['Paketli Atıştırmalık']);
@@ -159,7 +160,7 @@ const YER = new Map(Object.entries({
 // Birincil yer
 export function yerBul(b) {
   const e = b.barkod === undefined ? YER.get(b.id) : PAKET_YER.get(b.id);
-  return e ? { ust: e[0], alt: e[1] } : duzenle(yerBul0(b), kucuk(b.ad), b);
+  return e ? { ust: e[0], alt: e[1] } : duzenle(yerBul0(b), kucuk(eskiAd(b)), b);
 }
 // Alt raf birleştirmeleri ve yeni kutucuklar (1.20.1)
 const SPOR_ICECEK = /whey|protein (shake|içece|drink|milk)|proteinli içecek|sporcu|isotonic|izotonik|powerade|gatorade|amino|bcaa/;
@@ -215,7 +216,7 @@ function duzenle(y0, ad, b) {
   return y;
 }
 function yerBul0(b) {
-  const ad = kucuk(b.ad), kat = b.kat;
+  const ad = kucuk(eskiAd(b)), kat = b.kat; // kurallar kısalmamış adla çalışır: "çiğ", "haşlanmış" gibi sözler rafı belirler
   const paketli = b.barkod !== undefined; // js/paketli.js (Open Food Facts ya da market etiketi)
   // Kafe zinciri (yk) ve zincir adı taşıyan genel kayıtlar
   if (b.yk || (b.marka && !paketli)) return { ust: 'kafe', alt: ZINCIR[b.marka] || 'diger' };

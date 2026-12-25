@@ -2745,51 +2745,6 @@
       ]
     },
     {
-      "id": "tutmac-corbasi",
-      "kaynak": "commons-e-tutmac-corbasi",
-      "sayfa": "https://commons.wikimedia.org/wiki/File:Tutma%C3%A7_soup.jpg",
-      "foto": "E4024",
-      "lisans": "CC BY-SA 4.0",
-      "mod": "daire",
-      "alt": "Beyaz kâsede tutmaç çorbası, kaşıkta erişte ve nohut",
-      "not": "1.20.1 ad ve görsel uyumu; Çekim eğik ve kâse üst kenarı kadraja değiyor; daire kâsenin içindeki çorbaya oturtuldu",
-      "daire": [
-        0.474,
-        0.296,
-        0.25
-      ]
-    },
-    {
-      "id": "arabasi-corbasi",
-      "kaynak": "commons-e-arabasi-corbasi",
-      "sayfa": "https://commons.wikimedia.org/wiki/File:Araba%C5%9F%C4%B1_%C3%A7orbas%C4%B1.jpg",
-      "foto": "E4024",
-      "lisans": "CC BY-SA 4.0",
-      "mod": "daire",
-      "alt": "Beyaz kâsede tavuklu arabaşı çorbası",
-      "not": "1.20.1 ad ve görsel uyumu; Eğik çekim; daire kâsenin iç kısmına (çorba yüzeyi) oturtuldu",
-      "daire": [
-        0.48,
-        0.28,
-        0.26
-      ]
-    },
-    {
-      "id": "beyran",
-      "kaynak": "commons-e-beyran-corbasi",
-      "sayfa": "https://commons.wikimedia.org/wiki/File:Beyran_soup.jpg",
-      "foto": "E4024",
-      "lisans": "CC BY-SA 4.0",
-      "mod": "daire",
-      "alt": "Bakır kâsede kuzu etli beyran çorbası, kaşıkta didiklenmiş et",
-      "not": "1.20.1 ad ve görsel uyumu; Kâse kadrajdan taşıyor; daire iç kenardaki çorbaya oturtuldu",
-      "daire": [
-        0.555,
-        0.33,
-        0.31
-      ]
-    },
-    {
       "id": "babagannus",
       "kaynak": "commons-e-babagannus",
       "sayfa": "https://commons.wikimedia.org/wiki/File:Baba_ganoush-Jordanie.jpg",

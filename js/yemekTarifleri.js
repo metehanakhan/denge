@@ -121,18 +121,20 @@ export const YEMEK_TARIFLERI = {
     ],
   },
   'domates-corbasi': {
-    porsiyon: 6, sure: 35, pismisG: 1350, // 25 dakikada yaklaşık 370 g su buharlaşır
+    porsiyon: 6, sure: 35, pismisG: 1410, // 25 dakikada yaklaşık 370 g su buharlaşır; kaşar serviste eklenir
     gerekce: 'Kaynarken yaklaşık 370 g su buharlaşır.',
     malzemeler: [
       m('domates', 800, '6 orta domates'), m('bugday-unu', 50, '5 yemek kaşığı'), m('tereyagi', 30, '2 yemek kaşığı'),
       m('zeytinyagi', 10, '2 tatlı kaşığı'), m('domates-salcasi', 30, '2 yemek kaşığı'), m('sut-tam-yagli', 200, '1 su bardağı'),
+      m('kasar-peyniri', 60, 'yarım su bardağı rendelenmiş'),
     ],
     adimlar: [
       { m: 'Domateslerin kabuğunu soy, rendele.', mal: ['domates'] },
       { m: 'Tereyağı ve zeytinyağını erit, unu kısık ateşte 3 dakika kokusu çıkana kadar kavur.', dk: 3, mal: ['tereyagi', 'zeytinyagi', 'bugday-unu'] },
       { m: 'Salçayı ekle, 1 dakika çevir. Domatesi ve 3 su bardağı sıcak suyu çırparak ekle.', mal: ['domates-salcasi'] },
       { m: 'Kaynayınca kısık ateşte 20 dakika pişir, blenderdan geçir.', dk: 20 },
-      { m: 'Ocaktan almadan sütü azar azar ekle, tuzla. Bir taşım daha kaynat; üstüne kuru nane ya da fesleğenle ver.', mal: ['sut-tam-yagli'] },
+      { m: 'Ocaktan almadan sütü azar azar ekle, tuzla. Bir taşım daha kaynat, kâselere paylaştır.', mal: ['sut-tam-yagli'] },
+      { m: 'Her kâseye 1 yemek kaşığı rendelenmiş kaşar ve biraz kuru nane serp.', mal: ['kasar-peyniri'] },
     ],
   },
   sutlac: {
@@ -2156,7 +2158,7 @@ export const YEMEK_TARIFLERI = {
     adimlar: [
       { m: 'Sosisleri boyuna çiz, az yağlı tavada her yanı kızarana kadar 4 dakika çevir.', dk: 4, mal: ['sosis', 'ayicek-yagi'] },
       { m: 'Ekmeği yandan kes, tavada iç yüzünü 1 dakika ısıt.', mal: ['beyaz-ekmek'] },
-      { m: 'İçine mayonez sür, sosisleri ve turşuyu yerleştir, üstüne ketçap gezdir.', mal: ['mayonez', 'tursu', 'ketcap'] },
+      { m: 'İçine mayonez ve ketçap sür, turşuyu diz, sosisleri yerleştir.', mal: ['mayonez', 'tursu', 'ketcap'] },
     ],
   },
   'cig-kofte': {
