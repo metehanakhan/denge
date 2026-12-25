@@ -12,6 +12,7 @@ import { gunluk, krizDevam, GUNLUK_SINIF } from './mebraGunluk.js';
 import { kendiCevabi, ekranSorusu, kesinKendi } from './mebraKendi.js'; // "nabzım kaç", "bu ay nasıl geçti": önce kendi kaydı
 import { saatCevabi } from './mebraSaat.js'; // saatten gelen uyku, nabız, egzersiz
 import { sporCevabi, sporHazir } from './mebraSpor.js'; // evdeki hareketler ve hazır antrenmanlar (js/antrenmanKutuphane.js)
+import { gunIslemleri } from './gunKaydi.js';
 import { mutfak, mutfakBaglam, mutfakKacin } from './mebraMutfak.js'; // ürün, tarif, menü ve yenilikler: uygulamanın verisinden canlı
 import { acilDurum, sekerDurumu, ACIL_NOT, ACIL_SORU, acilSade, ACIK_KRIZ, krizDegil, NEDEN_YAZ, DEYIM, YARDIM, gecmisMi, BILGI_SORUSU, oksijenDurumu, OKSIJEN, OKSIJEN_BILGI, gecmissiz } from './mebraAcil.js';
 import { komutCevabi, kartIslet, yemekAnlatimi, sorguEk, besinKalemleri, kartDurumu, KOMUT_IPUCU, sayilariCevir, ekAyir } from './mebraKomut.js';
@@ -628,7 +629,7 @@ function kararIc(metin, s, b, { simdi = new Date(), eskiAnla, X, kayitCumlesi })
   };
   if (b.kart && n.split(' ').length > 2 && !/^(yok|hayir|degil|onu|bunu|tamam|evet|olmadi|yanlis|duzelt)( |$)/.test(n)) { const y = yonet(); if (y && y.sonuc?.w?.eylem?.is !== 'hareketDegis' && !y.devret) return y; }
   // Bekleyen ya da az önce uygulanan kart: onay, vazgeç, geri al ve düzeltme her şeyden önce gelir
-  if (b.kart) { const k = kartIslet(metin, s, { bugun: anahtar(simdi), saat: simdi.getHours(), b }); if (k?.eylem) return { anla: { ...e0, niyet: 'eylem', eylem: k.eylem, motor: 'mebra', akis: undefined } }; if (k) return son(k, k.w?.tip === 'yazKayit' ? 'yazKayit' : k.w?.tip === 'eylemOnay' ? 'eylem' : 'komut'); }
+  if (b.kart) { const k = kartIslet(metin, s, { bugun: anahtar(simdi), saat: simdi.getHours(), b }); if (k?.eylem) return { anla: { ...e0, niyet: 'eylem', eylem: k.eylem, motor: 'mebra', akis: undefined } }; if (k) return son(k, ['yazKayit', 'gunKart'].includes(k.w?.tip) ? 'yazKayit' : k.w?.tip === 'eylemOnay' ? 'eylem' : 'komut'); }
   if (e0.niyet === 'yemeSinyali') return null;
   if (/(bana|benim|benimle|yuzume|arkamdan)/.test(n) && /(dedi|diyor|diyo|dediler|soyledi|dalga|laf (at|soy)|guldu|gulduler)/.test(n) && /(sisman|sisko|gobek|kilolu|tombul|fil |ayi|domuz|balina|tosun|top gibi)/.test(n)) return son({ niyet: 'incindim', ...YENI.incindim(s, XX) });
 
@@ -764,6 +765,7 @@ export function baglamEki(sonuc, b, metin = '') {
   const w = sonuc.w; let kart = sonuc.kart === undefined ? null : sonuc.kart;
   if (w?.tip === 'eylemOnay') kart = { eid: w.eid, eylem: w.eylem, satirlar: w.satirlar, baslik: w.baslik, durum: 'bekliyor', ...(sonuc.hatYeni ? { hatYeni: sonuc.hatYeni } : {}) };
   else if (w?.tip === 'yazKayit') { w.eid ||= `y${Date.now().toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}`; kart = { tip: 'yazKayit', eid: w.eid, kalemler: w.kalemler, su: w.su, ogun: w.ogun, durum: 'bekliyor' }; }
+  else if (w?.tip === 'gunKart') kart = { tip: 'gunKart', eid: w.eid, w, eylem: { tur: 'toplu', gun: true, islemler: gunIslemleri(w) }, durum: 'bekliyor' };
   const id = sonuc.dk?.id || null;
   return { dk: sonuc.dk || (sonuc.bilgiId ? { id: V.yer[sonuc.bilgiId] || sonuc.bilgiId, gor: [] } : null), dkGor: id && !(b.dkGor || []).includes(id) ? [...(b.dkGor || []), id].slice(-30) : b.dkGor || [], kart, komutBek: sonuc.komutBek || null, sonOgun: sonuc.sonOgun || null,
     sonMetin: String(metin).slice(0, 160), cip: (sonuc.ciplar || []).slice(0, 6), mf: mutfakBaglam(sonuc, b), mfKacin: mutfakKacin(metin, b),

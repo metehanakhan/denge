@@ -177,12 +177,12 @@ function topluYollar(s, e) {
 }
 const SAYI_ARALIK = { boy: [120, 230], yas: [18, 100] };
 function topluDenetle(s, e) {
-  if (!Array.isArray(e.islemler) || !e.islemler.length || e.islemler.length > 12) return 'bilinmeyen';
+  if (!Array.isArray(e.islemler) || !e.islemler.length || e.islemler.length > (e.gun ? 60 : 12)) return 'bilinmeyen';
   for (const o of e.islemler) {
     if (o.id && ['kalemSil', 'kalemDegis', 'kalemTasi'].includes(o.op) && !(s.gunler?.[o.t]?.ogun?.[o.ogun] || []).some((x) => x.id === o.id)) return 'yok';
     if (o.op === 'tarti' && !(o.kg >= 30 && o.kg <= 350)) return 'sinir';
     if (o.op === 'olcu' && !(o.cm >= 25 && o.cm <= 200)) return 'sinir';
-    if (o.op === 'su' && !(Math.abs(o.ml) > 0 && Math.abs(o.ml) <= 3000)) return 'sinir';
+    if (o.op === 'su' && !(Math.abs(o.ml) > 0 && Math.abs(o.ml) <= (e.gun ? 6000 : 3000))) return 'sinir';
     if (o.op === 'adim' && !(o.adim >= 0 && o.adim <= 100000)) return 'sinir';
     if (o.op === 'hareket' && !(o.kayit?.dk > 0 && o.kayit.dk <= 600)) return 'sinir';
     if (o.op === 'uyku' && !(o.kayit?.saat > 0 && o.kayit.saat <= 20)) return 'sinir';
@@ -675,6 +675,8 @@ export const ONAYLA = /^(evet|onayla|onayliyorum|onay|tamam|tmm|ok|okey|olur|yap
 export const VAZGEC = /(^| )(vazgec[a-z]*|bosver|bos ver|iptal|istemiyorum|gerek yok|kalsin|yapma|silme|ekleme|yazma|dur|hayir|olmaz|dokunma)( |$)/;
 export const GERIAL = /(^| )(geri al[a-z]*|geri getir[a-z]*|eski haline|geri koy|geri gelsin|yaptigini geri)( |$)/;
 const DUZELT = /^(yok|hayir|pardon|yanlis|yanlis oldu|aslinda|dur|ay|yo|ya|sey|duzelt|duzeltiyorum|oyle degil|o degil|degil)( |$)|(degil|degildi|diil)( |$)|(olacakti|olsun|olsa|miydi|idi)( |$)|^\d+(\.\d+)?( |$)/;
+/** Kendi düzeltmesini bilen kartlar (js/gunKaydi.js bütün gün kartı) */
+export const KART_DUZELT = {};
 function kartCevap(ham, n0, s, b, X) {
   const k = b.kart; if (!k) return null;
   const { bugun } = X; const durum = k.durum || 'bekliyor'; const n = sayiN(n0.replace(/(\d)(tu|ti|di|du|ydi|ydu|tane|dir)( |$)/g, '$1$3')).replace(/(^| )\d+(?:\.\d+)?(?: [a-z]+)? (?:degil|degildi|yerine) (?=.*\d)/, '$1');
@@ -710,6 +712,7 @@ function kartCevap(ham, n0, s, b, X) {
   // Soru: "kaç dilimdi o" → karttaki kalemi söyle, kart bekler
   if (/(kac|ne kadar) ?(dilim|tane|adet|gram|kalori|porsiyon)?[a-z]*( o| bu)?$/.test(n0) && k.satirlar?.length) return C(`${k.satirlar.map((x) => `${x.ad}: ${x.once || x.sonra}`).join('; ')}. ${durum === 'bekliyor' ? 'Onaylıyor musun?' : ''}`.trim(), { kart: k, ciplar: durum === 'bekliyor' ? ['Onayla', 'Vazgeç'] : [] });
 
+  if (KART_DUZELT[k.tip]) return durum === 'bekliyor' ? KART_DUZELT[k.tip](ham, n0, k, s) : null;
   if (k.tip === 'yazKayit') {
     const og = ogunBul(n0).filter((x) => YONELME.test(x.w) || /(yemegi|ogun)/.test(n0));
     let kl = structuredClone(k.kalemler || []); let ogun = k.ogun; let degisti = false;
@@ -762,7 +765,7 @@ function sonYazilan(s, k, bugun) {
 }
 // Kart durumunu sohbet geçmişinden oku (Onayla'ya dokunuldu mu?)
 export function kartIslet(ham, s, X) { const n0 = sadelestirZ(ham); const b = X.b || {}; return n0 && b.kart ? kartCevap(ham, n0, s, { ...b, kart: kartDurumu(s, b.kart) }, X) : null; }
-export function kartDurumu(s, k) { if (!k?.eid) return k; const m = [...(s.mebra?.sohbet?.mesajlar || [])].reverse().find((x) => x.w?.eid === k.eid); return m?.w ? { ...k, durum: m.w.yazildi ? 'uygulandi' : m.w.durum || k.durum } : k; }
+export function kartDurumu(s, k) { if (!k?.eid) return k; const m = [...(s.mebra?.sohbet?.mesajlar || [])].reverse().find((x) => x.w?.eid === k.eid); return m?.w ? { ...k, ...(m.w.tip === 'gunKart' ? { w: m.w } : {}), durum: m.w.yazildi ? 'uygulandi' : m.w.durum || k.durum } : k; }
 
 // ---------- 9. Ana giriş: komut ya da sorgu ise cevap; değilse null ----------
 // X: { bugun, saat, et: model tahmini (ilk), b: bağlam, kayitCumlesi }

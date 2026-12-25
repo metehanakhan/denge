@@ -19,6 +19,8 @@ import { tarifAra, tarifBilgi, sureYaz } from './mebraTarif.js';
 import { SEVER } from './mebraBen.js';
 import { adSorusu, yemekSozu, icerikSoz } from './mebraAdlar.js';
 import { mutfakAd } from './mebraMutfak.js';
+import { gunSozu, gunCevabi } from './gunKaydi.js';
+import { anahtar } from './store.js';
 
 const DURAK = new Set('peki yani bile olarak olur olsa olmaz olsun oldu olmus gibi kadar zaman bunlar bunun bunu sunu onun onu ona hepsi hic artik biraz simdi sonra tane var yok evet hayir iyi kotu daha cok icin bana benim beni sana senin seni nasil neden niye ara aslinda hangi hangisi hangisini mesela acaba sence bence galiba belki yine gene hala sadece tamam ama fakat ancak ile bir iki gun gunde bugun yarin dun sabah aksam gece var mi miyim musun misin olabilir istiyorum istemiyorum yapayim yapsam yapmali diye dedim dedi diyorum sordum soruyorum lutfen acik falan filan boyle soyle oyle neyse iste bide birde bi sey seyi kac nerede nereye nerden ne kim'.split(' '));
 export const kokler = (n) => [...new Set(n.split(' ').filter((w) => w.length > 2 && !DURAK.has(w) && !/^\d+$/.test(w)).map((w) => w.slice(0, w.length > 6 ? 5 : w.length > 4 ? 4 : w.length)))];
@@ -126,6 +128,9 @@ export function baglamli(ic, metin, s, b, sec) {
   const besinKalori = ham.niyet === 'bilgi' && !ham.acil && /(^| )(kalorili|kalorisi|kac kalori)[a-z]*( |$)/.test(n); // "mantar kaloriliymiş": zehirli mantar uyarısı değil, kalorisi
   // "Cookie damla çikolatalı kaç kalori" yeme bozukluğu işareti değildir: sözün tamamı bir yemek adı ve kalori sorusuysa
   const adli = ham.niyet === 'yemeSinyali' && !ham.w?.acil && /(^| )(kac kalori|kalorisi)( |$)/.test(n) && adSorusu(n)?.id;
+  // Bütün gün tek cümlede ("sabah 2 yumurta, öğlen pilav, akşam çorba, 2 litre su"): öğün öğün tek onay kartı (js/gunKaydi.js). Güvenlik sözü geçtiyse
+  // yalnız cümlenin tamamı yemek, su ve hareket olarak okunduysa kayda gidilir
+  if (kel >= 6 && !hz && !b.akis && !b.gorusme && !(b.kart?.tip === 'gunKart' && b.kart.durum !== 'uygulandi' && ham.w?.tip === 'gunKart')) { const o = gunSozu(metin); const artik = o ? o.anlasilmayan.join(' ') : ''; if (o && (!guvenli(ham) || !artik || (!KATI.test(n) && !guvenli(ic(artik, s, { ...b, kart: null, gd: null }, sec)) && tehlikePuan(artik, sadelestirZ(artik)) < 0))) return ver(ic(metin, s, b, { ...sec, zorla: gunCevabi(o, s, { bugun: anahtar(sec.simdi || new Date()) }) })); }
   if ((guvenli(ham) && !besinKalori && !adli) || !n) return ver(ham);
   // Adı eksiksiz söylenen yemek, tarif, menü: "tarama kaç kalori", "acukanın tarifi", "boyoz yerine ne yesem" (js/mebraAdlar.js)
   const adla = (q, bb, r = adSorusu(sadelestirZ(q))) => { const k = r && (r.m ? { niyet: 'danisma', metin: r.m, kartlar: [], ciplar: r.cip || [], eylemler: [], adimlar: r.nedir ? ['Tarifteki malzemelere baktım'] : ['Yemek listeme baktım', 'Aynı kümeden daha hafiflerini seçtim'], tepki: null } : mutfakAd(r, q, s, bb, { simdi: sec.simdi })); return k ? ic(q, s, bb, { ...sec, zorla: k }) : null; };
