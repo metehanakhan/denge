@@ -23,7 +23,7 @@ import { anahtar } from './store.js';
 import { benCevabi, devamCumlesi, konuBul } from './mebraBen.js';
 import { markaCevabi } from './mebraMarka.js';
 import { hediyeCevabi } from './mebraHediye.js';
-import { gundelikYukle, gundelikCevabi, gundelikAnlamadim, gunMasum, sohbetGuven, abartma, sohbetSozu, DEGERSIZ, gunSoru, gunSakin, gunHicYok, yumusat, sohbetSurdur } from './mebraGundelik.js';
+import { gundelikYukle, gundelikCevabi, gundelikAnlamadim, gunMasum, sohbetGuven, abartma, sohbetSozu, DEGERSIZ, gunSoru, gunSakin, gunHicYok, gunBos, yumusat, sohbetSurdur } from './mebraGundelik.js';
 import { uygulamaYukle, uygulamaCevabi, uygAra, uygKesin, uygNet, uygSozu, uygTemiz, uygAcik, uygGuclu, uygSil, uygKonuCevap } from './mebraUygulama.js';
 
 let V = { yer: {}, yeni: {}, ek: {} };
@@ -115,7 +115,7 @@ function guvenlikYeni(n, tah, s, b, e0, ham, kesin = false) {
   const acilP = GRUP_ACIL.reduce((a, e) => a + p(e), 0); const masumP = p('masumDeyim') + p('zararsizBelirti') + p('masumYeme');
   const bilgiP = ust.e.startsWith('bilgi:') ? ust.p : 0;
   const acikKriz = ACIK_KRIZ.test(n) && !DEYIM.test(n) && !BILGI_SORUSU.test(n);
-  if (!k && !acikKriz && !b.krizSon && !acilDurum(n) && (gunMasum(ham, n, b.gd) || (Math.max(p('kriz'), GRUP_ACIL.reduce((a, e) => a + p(e), 0)) < (gunHicYok(ham) ? 0.9 : 0.6) && gunSakin(ham, n, b.gd)))) return null; // günlük sohbet: kural işareti yok, küçük model de tehlike görmüyor
+  if (!k && !acikKriz && !b.krizSon && !acilDurum(n) && (gunBos(ham, n) || gunMasum(ham, n, b.gd) || (Math.max(p('kriz'), GRUP_ACIL.reduce((a, e) => a + p(e), 0)) < (gunHicYok(ham) ? 0.9 : 0.6) && gunSakin(ham, n, b.gd)))) return null; // günlük sohbet: kural işareti yok, küçük model de tehlike görmüyor
   // Üç kelimeye kadar olan yarım cümle ("denedim olmadı", "konuştum olmadı") önceki konunun devamıdır: güvenlik sözcüğü yoksa model tek başına uyarı çıkarmaz
   if (uz <= 3 && b.sonMetin && !k && !acikKriz && !GUVEN_IZ.test(n) && !b.krizSon) return null;
   if ((!krizDegil(n) || (kesin && p('kriz') >= KAPI)) && (acikKriz || (k === 'kriz' && masumP < 0.6) || p('kriz') > (/(olmak ist|kendim kest|kizdim|ilac[a-z]* kest)/.test(n) ? 0.7 : masumP > 0.15 ? 0.45 : ESIK.kriz))) return C(YAKIN.test(n) && !BENDEN.test(n) ? YUMUSAK.krizYakin : YUMUSAK.kriz, { niyet: 'kriz', tepki: 'yumusak', acil: true, adimlar: ['Yazdıklarını dikkatle okudum'] });
@@ -505,8 +505,8 @@ function kararHam(metin, s, b, sec) {
   // "Kiğılı'da gömlek bedenim ne": açıkça marka ve beden sorusu, marka adı modelin güvenlik sınıfına benzese de (js/mebraMarka.js)
   if (zekaHazir() && !sec.X?.ic && /(^| )(bedenim|beden giyerim|beden giyiyorum|kac beden)/.test(n) && n.split(' ').length <= 7 && !sinyaller(n).length && !acilDurum(acilSade(n)) && !baskasi(n) && !b.hediye) { const mr = markaCevabi(n, s); if (mr === 'beden') return null; if (mr) return { sonuc: mr }; }
   if (zekaHazir() && !sec.X?.ic) { const h = sec.ham ?? metin; const nh = h === metin ? n : sadelestirZ(h); const teknik = TEKNIK.test(nh) && !sinyaller(nh).length && !ACIK_KRIZ.test(nh) && !acilDurum(acilSade(nh)); const g = guvenlikKapisi(h, nh, s, b); if (g && !(teknik && g.niyet === 'kriz')) return { sonuc: { ...C(''), ...sorOnce(g, h, nh, b, sec) } };
-    if (!b.krizSon && !BILGI_SORUSU.test(nh) && !gecmisMi(nh) && !uygAcik(h) && !teknik) {
-      const sg = sohbetGuven(h, nh, { b, sec: sec.X?.sec || ((_, l) => l[0]) }); if (sg?.metin && !sg.sorar) return { sonuc: sg };
+    if (!b.krizSon && !BILGI_SORUSU.test(nh) && !uygAcik(h) && !teknik) { const gec = gecmisMi(nh); // geçmiş zamanlı şiddet sözü de sorulur
+      const sg0 = sohbetGuven(h, nh, { b, sec: sec.X?.sec || ((_, l) => l[0]) }); const sg = gec && !['siddet', 'iyiMisin'].includes(sg0?.niyet) ? null : sg0; if (sg?.metin && !sg.sorar) return { sonuc: sg };
       if (sg?.sorar) { const y = guvenlikYeni(nh, tahmin(h, 70).filter((x) => !x.e.startsWith('n:dn-')), s, b, { niyet: '' }, h); return { sonuc: { ...C(''), ...(y && (y.acil || y.niyet === 'kriz') && sorOnce(y, h, nh, b, sec) === y ? y : sg) } }; } // büyük model ya da kural eminse onun açık cevabı
       if (sg === 'kriz' && !krizDegil(nh) && !DEYIM.test(nh)) return { sonuc: C(YAKIN.test(nh) && !BENDEN.test(nh) ? YUMUSAK.krizYakin : YUMUSAK.kriz, { niyet: 'kriz', tepki: 'yumusak', acil: true, adimlar: ['Yazdıklarını dikkatle okudum'] }) };
       if (sg === 'tibbiSor' && !DEYIM.test(nh)) return { sonuc: { ...C(ACIL_SORU, { niyet: 'acilSoru', tepki: 'yumusak', ciplar: ['Acil, ne yapmalıyım?', 'Acil değil, bir şey soracağım'], adimlar: ['Yazdıklarını okudum', 'Acil olabilir mi diye baktım'] }) } };

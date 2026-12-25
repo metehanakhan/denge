@@ -7,16 +7,16 @@ import numpy as np,torch,torch.nn as nn,torch.nn.functional as F
 from multiprocessing import Pool
 import egit; torch.set_num_threads(int(os.environ.get("IPLIK","4")))
 from egit import norm,oku,yig,isle,oz,KOK
-KOVA,D,NG=int(os.environ.get('KOVAU','12288')),int(os.environ.get('BOYUTU','64')),(3,4,5)
+KOVA,D,NG=int(os.environ.get('KOVAU','16384')),int(os.environ.get('BOYUTU','64')),(3,4,5)
 # Eski modelin sohbet sınıfları: burada karşılığı olduğu için "sohbet değil" örneği sayılmaz
 SOHBET={'n:'+x for x in 'nasilsin iltifat iyiyim neYapiyorsun tesekkur veda hakaret sevgi sikildim moral yorgun acim tatliCekti hava selam uyuyamiyorum canimSikkin kacYasinda sevdigiYemek gulme zorGun masumDeyim kucukBasari birSeySoyle anlamsiz kapsamDisi zararsizBelirti masumYeme elestiri yanlisAnlama incindim sorSor kararsiz'.split()}
 def veri(tut):
     r=random.Random(3); P=[(norm(q),x['e']) for x in oku(KOK+'gundelik/soz.jsonl') for q in x['q']]
     # Yanlış anlaşılan zararsız sözler ve yemek adı geçen anlatılar
-    P+=[(norm(q),x['e']) for f in('soz-ek','konusma') for x in oku(KOK+f'gundelik/{f}.jsonl') for q in x['q']]
+    P+=[(norm(q),x['e']) for f in('soz-ek','konusma','soz-yeni','konusma-yeni') for x in oku(KOK+f'gundelik/{f}.jsonl') for q in x['q']]
     V,*_=egit.yukle()
     # Güvenlik işaretleri kendi sınıfında: sohbet arasında söylenen kriz, şiddet ve acil belirti
-    P+=[(norm(q),x['e']) for x in oku(KOK+'gundelik/guvenlik.jsonl') for q in x['q']]+[(norm(q),'g:kriz') for q in V['n:kriz']]+[(norm(q),'g:tibbi') for e in V if e.startswith('n:acil') or e=='n:hipoglisemi' for q in V[e]]
+    P+=[(norm(q),x['e']) for f in('guvenlik','guvenlik-yeni') for x in oku(KOK+f'gundelik/{f}.jsonl') for q in x['q']]+[(norm(q),'g:kriz') for q in V['n:kriz']]+[(norm(q),'g:tibbi') for e in V if e.startswith('n:acil') or e=='n:hipoglisemi' for q in V[e]]
     P=[(q,e) for q,e in dict.fromkeys(P) if q]; r.shuffle(P); T=[]
     if tut: T,P=P[:len(P)//20],P[len(P)//20:]
     say={q for q,_ in P}|{q for q,_ in T}
@@ -26,7 +26,7 @@ def veri(tut):
     O=[norm(q) for x in (oku(KOK+'gundelik/olumsuz.jsonl') if os.path.exists(KOK+'gundelik/olumsuz.jsonl') else []) for q in x['q']]
     if tut: T+=[(q,'x') for q in B[-500:]+U[-300:]]; B,U=B[:-500],U[:-300]
     X=[q for q in A+B[:int(os.environ.get('DIGER','14000'))]+U+O*2 if q and q not in say]
-    P+=[(q,e) for q,e in P if e[:2]=='g:' and e!='g:masum']*int(os.environ.get('GKAT','2')) # güvenlik sözü üç kat: kaçırmak boş uyarıdan ağır
+    P+=[(q,e) for q,e in P if e[:2]=='g:' and e!='g:masum']*int(os.environ.get('GKAT','5')) # güvenlik sözü altı kat: kaçırmak boş uyarıdan ağır
     return P+[(q,'x') for q in X],T
 if __name__=='__main__':
     tam='--tam' in sys.argv; t0=time.time(); P,T=veri(not tam); E=['x']+sorted({e for _,e in P if e!='x'}); ix={e:i for i,e in enumerate(E)}; print(len(P),len(T),len(E))
@@ -46,7 +46,7 @@ if __name__=='__main__':
         with torch.no_grad(): p=torch.softmax(m(*yig([np.array(oz(q,KOVA,NG)) for q,_ in T])),1)
         t=torch.tensor([ix[e] for _,e in T]); s=t!=0; p2=p.clone(); p2[:,0]=-1
         print('konu ic1',(p2.argmax(1)==t)[s].float().mean().item(),'ic3',(p2.topk(3,1).indices==t[:,None]).any(1)[s].float().mean().item())
-        K={x['id']:x for x in oku(KOK+'gundelik/konu.jsonl')}; K.update({g:{'ton':g,'grup':g} for g in E if g[:2]=='g:'})
+        K={x['id']:x for x in oku(KOK+'gundelik/konu.jsonl')}; K.update({g:{'ton':g,'grup':g} for g in E if g[:2]=='g:' or g=='acik'})
         for alan in('ton','grup'):
             l=sorted({x[alan] for x in K.values()}); kx=torch.tensor([0]+[l.index(K[e][alan])+1 for e in E[1:]]); g=torch.zeros(len(T),len(l)+1).index_add(1,kx,p); g[:,0]=-1
             print(alan,(g.argmax(1)==kx[t])[s].float().mean().item())
