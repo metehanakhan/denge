@@ -1023,4 +1023,4 @@ Bu resimler fotoğraf değildir. Uygulamanın sahibi 25 Aralık 2026'dan başlay
 | `img/yemek/begendili-incik.webp` | `begendili-incik` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabakta beğendili kuzu incik |
 | `img/yemek/portakalli-kinoa.webp` | `portakalli-kinoa` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Kâsede portakallı kinoa salatası |
 | `img/yemek/mor-lahana-salatasi.webp` | `mor-lahana-salatasi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Kâsede mor lahana salatası |
-| `img/yemek/guc-kasesi.webp` | `guc-kasesi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Kâsede biftekli güç kasesi |
+| `img/yemek/guc-kasesi.webp` | `guc-kasesi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Kâsede biftekli avokado kasesi |

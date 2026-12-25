@@ -194,7 +194,7 @@ export const MENULER = [
     },
   },
   {
-    id: 'guc-kasesi-gunu', tur: 'sef', ad: 'Güç kasesi', aciklama: 'Yulaflı kahvaltı, öğlen biftekli kase, akşam ızgara somon ve sebze.',
+    id: 'guc-kasesi-gunu', tur: 'sef', ad: 'Biftekli kase günü', aciklama: 'Yulaflı kahvaltı, öğlen biftekli avokado kasesi, akşam somon ve sebze.',
     ogunler: {
       kahvalti: [['yulafli-kahvalti-kasesi', 0, 1], ['haslanmis-yumurta', 0, 1, S], ['badem', 0, 1]],
       ogle: [['guc-kasesi', 0, 1], ['ayran', 0, 1]],

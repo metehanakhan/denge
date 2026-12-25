@@ -186,5 +186,5 @@ export const YAPAY = {
   'begendili-incik': ['Tabakta beğendili kuzu incik'],
   'portakalli-kinoa': ['Kâsede portakallı kinoa salatası'],
   'mor-lahana-salatasi': ['Kâsede mor lahana salatası'],
-  'guc-kasesi': ['Kâsede biftekli güç kasesi'],
+  'guc-kasesi': ['Kâsede biftekli avokado kasesi'],
 };

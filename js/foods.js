@@ -1724,7 +1724,7 @@ const YENI4 = [
   { id: 'portakalli-kinoa', ad: 'Portakallı kinoa salatası', kat: 'Sebze', k: 113, p: 2.8, c: 16.2, f: 4.4, l: 2.5, s: 90, por: [['1 porsiyon', 210], ['Yarım porsiyon', 105]], arama: 'kinoa portakal nar salata' },
   { id: 'begendili-incik', ad: 'Beğendili kuzu incik', kat: 'Ev Yemekleri', k: 193, p: 12.6, c: 14.1, f: 9.6, l: 2.6, s: 230, por: [['1 porsiyon', 390], ['Yarım porsiyon', 195]], arama: 'kuzu incik begendi patlican bulgur pilavi nohutlu' },
   { id: 'mor-lahana-salatasi', ad: 'Mor lahana salatası', kat: 'Sebze', k: 70, p: 1.4, c: 7.2, f: 4.7, l: 2, s: 150, por: [['1 porsiyon', 110]], arama: 'kirmizi lahana salata mor' },
-  { id: 'guc-kasesi', ad: 'Biftekli güç kasesi', kat: 'Ev Yemekleri', k: 164, p: 10.4, c: 15.3, f: 7.3, l: 3, s: 200, por: [['1 kase', 450], ['Yarım kase', 225]], arama: 'biftek bowl siyah pirinc avokado tatli patates edamame nohut kase' },
+  { id: 'guc-kasesi', ad: 'Biftekli avokado kasesi', kat: 'Ev Yemekleri', k: 164, p: 10.4, c: 15.3, f: 7.3, l: 3, s: 200, por: [['1 kase', 450], ['Yarım kase', 225]], arama: 'biftekli bowl siyah pirinc avokado tatli patates edamame nohut kase' },
 ];
 export const BEKLEYEN = YENI4.filter((b) => b.bekler);
 // ==================== 1206/yemek-menusu son ====================
