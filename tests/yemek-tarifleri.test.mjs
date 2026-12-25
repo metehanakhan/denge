@@ -113,12 +113,12 @@ test('lisans kaydı %100: her fotoğraf KAYNAKLAR.md\'de kaynak sayfa, fotoğraf
   assert.match(KAYNAKLAR, /indirme tarihi 6 Aralık 2026/);
 });
 
-test('temsilî paylaşım: dosya alanı fotoğraflı bir kayda bağlanır, etiket temsilî', () => {
+test('paylaşım: dosya alanı resimli bir kayda bağlanır; fotoğrafsa temsilî yazar, sahibinin ürettiği resimse yazı yok', () => {
   for (const [id, g] of Object.entries(YEMEK_GORSELLERI).filter(([i, x]) => x.dosya && !yemekGorseli(i).render)) { // bardak içecekler kendi görselimizde (tests/lisans.test.mjs)
     const h = YEMEK_GORSELLERI[g.dosya];
     assert.ok(h && !h.eksik && !h.dosya, id + ': paylaşılan dosya fotoğraflı ve kendisi paylaşım değil');
     const y = yemekGorseli(id);
-    assert.ok(y.temsili && y.kapak === `img/yemek/${g.dosya}.webp` && y.foto === h.foto, id + ': temsilî ve aynı künye');
+    assert.ok(!!y.temsili === !h.yapay && y.kapak === `img/yemek/${g.dosya}.webp` && y.foto === h.foto, id + ': temsilî ve aynı künye');
   }
 });
 

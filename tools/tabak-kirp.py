@@ -255,7 +255,7 @@ def kes_serbest(im, en=0.9, boy=0.86, kase=None):
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('izgara'); ap.add_argument('duzen', nargs='?'); ap.add_argument('idler', nargs='?')
-    ap.add_argument('--yaz', action='store_true'); ap.add_argument('--cikti', default='/tmp/tabak-kirp'); ap.add_argument('--pay', type=float, default=0.006)
+    ap.add_argument('--yaz', action='store_true'); ap.add_argument('--en', type=float, default=0.84, help='--kase: kabın kareye oranı (sığ meze tabağı 0.78)'); ap.add_argument('--cikti', default='/tmp/tabak-kirp'); ap.add_argument('--pay', type=float, default=0.006)
     ap.add_argument('--kulp', default='', help='kulpu dışarı taşan kaplar (id,id)')
     ap.add_argument('--serbest', action='store_true', help='tahta, kâğıt ya da yandan kâse: daire aranmaz, sunumun kendi kenarı kesilir')
     ap.add_argument('--kase', action='store_true', help='yandan görülen kâse: düzgün kenar eğrisi')
@@ -273,13 +273,13 @@ def main():
         if ad == '-': continue
         if s.serbest:
             w, h = im.width / kol, im.height / sat; x, y = i % kol * w, i // kol * h; t = 0.03 * w  # sunum hücre çizgisini az aşabilir
-            img, olcek, boy = (kes_serbest(parca[i], en=0.84, kase=maske[i]) if s.kase else kes_serbest(im.crop((round(max(0, x - t)), round(y), round(min(im.width, x + w + t)), round(y + h))))); r, sapma, oran = boy[0] / 2, 0, 1
+            img, olcek, boy = (kes_serbest(parca[i], en=s.en, kase=maske[i]) if s.kase else kes_serbest(im.crop((round(max(0, x - t)), round(y), round(min(im.width, x + w + t)), round(y + h))))); r, sapma, oran = boy[0] / 2, 0, 1
         else:
             cx, cy, r, sapma, oran = yer; img, olcek = kes(im, cx, cy, r, s.pay, ad in kulplu)
-        for alfa in (95, 70):
+        for alfa in (95, 88):  # 88'in altında gölge basamaklanır
             kb, q = G.kaydet_webp(img, os.path.join(kapak, f'{ad}.webp'), G.S, 119, alfa=alfa)
             if kb <= 118: break
-        for alfa in (95, 80, 65, 50):
+        for alfa in (95, 88, 82):
             kk, kq = G.kaydet_webp(img, os.path.join(kapak, 'k', f'{ad}.webp'), 400, 24.5, alfa=alfa)
             if kk <= 24: break
         uyari = ' DİKKAT: kenar düzgün bulunamadı, gözle bak' if sapma > 0.02 * r or oran < 0.35 else ''

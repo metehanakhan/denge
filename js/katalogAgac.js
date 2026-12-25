@@ -126,7 +126,7 @@ const YER = new Map(Object.entries({
   'ev/borek': 'kiymali-borek-tava',
   'ev/yoresel': 'kayseri-yaglama keskek tirit karalahana-sarmasi hamsili-pilav perde-pilavi pideli-kofte tokat-kebabi kabak-cicegi-dolmasi anali-kizli icli-kofte testi-kebabi comlek-kebabi',
   'salata/salata': 'kisir',
-  'salata/meze': 'cacik haydari humus fava babagannus muhammara atom-meze deniz-borulcesi acili-ezme patlican-salatasi patlican-kozlenmis rus-salatasi rus-salatasi-yogurtlu kozlenmis-biber-salatasi semizotu-salatasi havuc-salatasi-yogurtlu ahtapot-salatasi tursu humus-havuc-tabagi',
+  'salata/meze': 'cacik girit-ezmesi kopoglu cerkez-tavugu topik tarama lakerda levrek-marin mutebbel pembe-sultan kabak-borani zahter-salatasi kuru-cacik visneli-sarma haydari humus fava babagannus muhammara atom-meze deniz-borulcesi acili-ezme patlican-salatasi patlican-kozlenmis rus-salatasi rus-salatasi-yogurtlu kozlenmis-biber-salatasi semizotu-salatasi havuc-salatasi-yogurtlu ahtapot-salatasi tursu humus-havuc-tabagi',
   'fastfood/kebap': 'adana-kebap urfa-kebap kuzu-sis ciger-sis cag-kebabi cop-sis sis-kofte patlican-kebap doner-et doner-tavuk iskender tavuk-sis kanat-porsiyon pirzola-porsiyon kofte-porsiyon',
   'fastfood/sokak': 'nohutlu-tavuklu-pilav kofte-ekmek kokorec misir-koçan-koz sosisli-sandvic kestane-kebap cig-kofte-durum',
   'fastfood/dunya': 'ramen kori-soslu-tavuk tavuk-tikka-masala butter-chicken kung-pao-tavuk',

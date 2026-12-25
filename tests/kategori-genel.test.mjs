@@ -48,9 +48,9 @@ test('paketli ürünlerin elle verilen rafı: kimlik var, raf var', () => {
 });
 
 test('raf sayıları ürünlerin toplamını tutar', () => {
-  const ag = A.agacKur(FOODS); let n = 0;
-  for (const u of A.UST) for (const l of ag.raf.get(u.id).values()) n += l.length;
-  assert.equal(n, FOODS.length);
+  // Bir ürün ikinci bir rafta da görünebilir; asıl yeri tektir ve her ürünün bir yeri vardır
+  const ag = A.agacKur(FOODS); assert.equal(ag.yer.size, FOODS.length);
+  for (const [id, y] of ag.yer) assert.ok(ag.raf.get(y.ust)?.get(y.alt)?.some((b) => b.id === id), id);
 });
 
 test('aynı yemek iki kez listelenmez; gizlenen ikinci kaydın kimliği açılır', () => {

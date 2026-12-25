@@ -12,6 +12,7 @@ import { urunGorseli, katIkonu, gorselYukle } from './yemekSec.js';
 import { ambalajSvg } from './ambalaj.js';
 import { aracSimgesi } from './simgeler.js';
 import * as A from './katalogAgac.js';
+import { AD_NOT } from './yemekAd.js';
 
 export { A };
 // Önerilen sıralamada görselli kayıt önce: türün ortak görseli ya da yemek fotoğrafı
@@ -200,8 +201,8 @@ function kartHtml(b, ogun) {
   const k = A.porsiyonKcal(b);
   return `<div class="kt-kart">
     <button class="kt-kart-ana" data-besin="${esc(b.id)}">${gorselHtml(b, 'kt-foto')}
-      <b class="kt-ad">${esc(b.ad)}</b><span class="kt-alt">${esc(b.marka || rafAdi(b))}</span>
-      <span class="kt-kcal"><b>${sayi(k)}</b> kcal, ${esc(A.kisaPorsiyon(b))}</span></button>
+      <b class="kt-ad">${esc(b.ad)}</b><span class="kt-alt">${esc(b.marka || AD_NOT[b.id] || rafAdi(b))}</span>
+      <span class="kt-kcal"><b>${sayi(k)}</b> kcal</span><span class="kt-alt kt-por">${esc(A.kisaPorsiyon(b))}</span></button>
     <button class="kt-ekle" data-hizli-ekle="${esc(b.id)}" aria-label="${esc(b.ad)}, ${esc(p.ad)}, ${sayi(k)} kcal: ${esc(ogunYonelme(ogun).toLocaleLowerCase('tr'))} ekle">${ikon('arti', 'k')}</button>
   </div>`;
 }

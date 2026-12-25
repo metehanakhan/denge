@@ -24,6 +24,7 @@ globalThis.document = { querySelector: () => null, querySelectorAll: () => [], a
 const { FOODS, KATEGORILER } = await import('../js/foods.js');
 const { ara } = await import('../js/yemekSec.js');
 const { ayristir } = await import('../js/ayristir.js');
+const { eskiAd } = await import('../js/yemekAd.js');
 const besin = new Map(FOODS.map((f) => [f.id, f]));
 
 // Yeni kayıtlar: [id, beklenen porsiyon etiketi ve gramı (ilk seçenek)]
@@ -114,7 +115,7 @@ test('arama: her sorguda beklenen kayıt ilk 3 sonuçta (Türkçe harf ve büyü
 
 test('arama: "dürüm" ve "porsiyon" ilk 3 sonucu hep o biçimden; "tavuk şiş" sosis getirmez', () => {
   assert.ok(ara('dürüm', 3).every((b) => /dürüm/i.test(b.ad)), 'dürüm');
-  assert.ok(ara('porsiyon', 3).every((b) => /porsiyon/i.test(b.ad)), 'porsiyon');
+  assert.ok(ara('porsiyon', 3).every((b) => /porsiyon/i.test(eskiAd(b))), 'porsiyon');
   assert.ok(!ara('tavuk şiş', 5).some((b) => b.id === 'sosis'), 'sosis şiş değildir');
 });
 

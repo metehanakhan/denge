@@ -44,3 +44,13 @@ Yerini üretilen resme bıraktı. Hafif tarif tabaklarında (`img/tarif/`) parç
 | `img/yemek/yesil-mercimek-yemegi.webp` | `yesil-mercimek-yemegi` | https://www.pexels.com/photo/hearty-lentil-dish-with-fresh-vegetables-35763746/ | Vural Yavas | Pexels License | Siyah kâsede yeşil mercimek yemeği, tam üstten |
 | `img/yemek/nohut-yemegi.webp` | `nohut-yemegi` | https://www.pexels.com/photo/chickpeas-in-white-ceramic-bowl-12896844/ | Denis Liendo | Pexels License | temsilî: fotoğrafta mantarlı nohut |
 | `img/yemek/arabasi-corbasi.webp` | `arabasi-corbasi` | https://commons.wikimedia.org/wiki/File:Araba%C5%9F%C4%B1_%C3%A7orbas%C4%B1.jpg | E4024 | CC BY-SA 4.0 | 1.20.1 ad ve görsel uyumu; Eğik çekim; daire kâsenin iç kısmına (çorba yüzeyi) oturtuldu |
+| `img/yemek/kiymali-bezelye.webp` | `kiymali-bezelye` | https://www.pexels.com/photo/bowl-of-savory-minced-meat-and-vegetable-stew-34429590/ | Laura oliveira | Pexels License | Kâsede kıymalı bezelye ve patates, tam üstten |
+| `img/yemek/etli-taze-fasulye.webp` | `etli-taze-fasulye` | https://commons.wikimedia.org/wiki/File:Etli_taze_fasulye.jpg | E4024 | CC BY-SA 4.0 | Tabakta etli taze fasulye, tam üstten |
+| `img/yemek/bamya-etli.webp` | `bamya-etli` | https://commons.wikimedia.org/wiki/File:Etli_bamya.jpg | E4024 | CC BY-SA 4.0 | Tabakta etli bamya, tam üstten |
+| `img/yemek/sulu-kofte.webp` | `sulu-kofte` | https://commons.wikimedia.org/wiki/File:Izmir_k%C3%B6fte_(meatballs).jpg | E4024 | CC BY-SA 4.0 | temsilî: fotoğraf İzmir köfte (köfte ve patates salçalı suda) |
+| `img/yemek/ispanak-kiymali.webp` | `ispanak-kiymali` | https://commons.wikimedia.org/wiki/File:Ispanak_dish.jpg | E4024 | CC BY-SA 4.0 | Tabakta yoğurtlu ıspanak yemeği, tam üstten |
+| `img/yemek/humus.webp` | `humus` | https://www.pexels.com/photo/creamy-hummus-with-chickpeas-and-crackers-30312756/ | Ruken Kobatan | Pexels License | Kâsede nohutlu humus, tam üstten |
+| `img/yemek/haydari.webp` | `haydari` | https://www.pexels.com/photo/a-bowl-of-yogurt-with-olives-and-mint-leaves-14930619/ | Shameel mukkath | Pexels License | Kâsede naneli süzme yoğurt, tam üstten |
+| `img/yemek/babagannus.webp` | `babagannus` | https://commons.wikimedia.org/wiki/File:Baba_ganoush-Jordanie.jpg | Ji-Elle | CC BY-SA 4.0 | 1.20.1 ad ve görsel uyumu; Tabak hafif oval (eğik çekim); daire tabağı kapsar, üst kenarda biraz masa girer. Kaynak 3840x3184. |
+| `img/yemek/acili-ezme.webp` | `acili-ezme` | https://commons.wikimedia.org/wiki/File:Ezme_plate.jpg | E4024 | CC BY-SA 4.0 | Beyaz tabakta acılı ezme, tam üstten |
+| `img/yemek/fava.webp` | `fava` | https://commons.wikimedia.org/wiki/File:Fava_amb_carxofa.jpg | E4024 | CC BY-SA 4.0 | temsilî: fotoğrafta enginarlı fava |

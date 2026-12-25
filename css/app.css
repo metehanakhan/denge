@@ -4664,8 +4664,9 @@ body.mebra-acik.mb-rh-acik .mb-top { opacity: 0; visibility: hidden; transition:
 .kt-alt, .kt-kcal { padding-inline: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .75rem; color: var(--metin-2); }
 .kt-kcal { margin-top: 4px; }
 .kt-kcal b { font-size: 1rem; font-weight: 700; color: var(--metin); font-variant-numeric: tabular-nums; }
-.kt-ekle { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: var(--dokun); height: var(--dokun); border: 1px solid rgb(var(--k-cizgi) / .9); border-radius: 50%; background: var(--yuzey-dolu); color: var(--vurgu-yazi); box-shadow: 0 2px 8px rgb(0 0 0 / .18); }
-:root[data-tema="acik"] .kt-ekle { box-shadow: 0 2px 8px rgb(20 40 30 / .12); }
+/* 1206: ekle düğmesi yemeğin önünde değil, kalorinin yanında */
+.kt-kart-ana .kt-kcal, .kt-kart-ana .kt-por { padding-right: calc(var(--dokun) + 14px); }
+.kt-ekle { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; width: var(--dokun); height: var(--dokun); border: 1px solid rgb(var(--k-cizgi) / .9); border-radius: 50%; background: var(--yuzey-dolu); color: var(--vurgu-yazi); }
 .kt-ekle .ikon { width: 20px; height: 20px; }
 .kt-ekle.eklendi { animation: og-eklendi 620ms var(--egri); }
 .kt-daha { display: grid; justify-items: center; min-height: 1px; padding: 12px 0 4px; }

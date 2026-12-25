@@ -1,5 +1,11 @@
 # Üçüncü taraf varlıklar ve lisanslar
 
+## Yemek resimleri — uygulama sahibinin ürettiği resimler
+
+`js/yapayGorsel.js` içinde kayıtlı yemek resimlerini uygulamanın sahibi Google Gemini ile kendisi üretti ve uygulama için verdi (25 Aralık 2026'dan beri). Kesimi ve boyutları `tools/tabak-kirp.py` ile bu depoda yapılır. Üçüncü taraf fotoğrafı değildir; ekranda kaynak satırı ve "temsilî" yazısı taşımaz. Dosya dosya liste: `docs/gorsel/KAYNAKLAR.md` ("Yapay zekâ üretimi" satırları).
+
+Uygulamada hâlâ duran Pexels, Unsplash ve Wikimedia Commons fotoğrafları kendi lisanslarıyla ve ekrandaki künyeleriyle kalır; yerlerine yeni resim geldikçe dosyaları ve künyeleri birlikte kalkar. CC BY ve CC BY-SA fotoğrafta künye, fotoğraf uygulamada olduğu sürece zorunludur.
+
 ## Onest — arayüz yazı tipi (SIL Open Font License 1.1)
 
 Uygulamanın gövde yazıları ve rakamları Onest değişken yazı tipiyle (kalınlık 100–900) gösterilir (Prompt R, Archivo'nun yerine).

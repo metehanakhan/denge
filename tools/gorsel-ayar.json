@@ -122,18 +122,6 @@
       "alt": "Çelik sahanda menemen, tam üstten"
     },
     {
-      "id": "humus",
-      "kaynak": "pexels-30312756",
-      "url": "https://images.pexels.com/photos/30312756/pexels-photo-30312756.jpeg",
-      "daire": [
-        0.5074,
-        0.6452,
-        0.355
-      ],
-      "ek": false,
-      "alt": "Kâsede nohutlu humus, tam üstten"
-    },
-    {
       "id": "kunefe",
       "kaynak": "pexels-36543156",
       "url": "https://images.pexels.com/photos/36543156/pexels-photo-36543156.jpeg",
@@ -747,18 +735,6 @@
       "alt": "Beyaz tabakta ızgara sebze, tam üstten"
     },
     {
-      "id": "acili-ezme",
-      "kaynak": "commons-ezme-plate-jpg",
-      "url": "https://commons.wikimedia.org/wiki/File:Ezme_plate.jpg",
-      "daire": [
-        0.4127,
-        0.302,
-        0.3085
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta acılı ezme, tam üstten"
-    },
-    {
       "id": "kadayif",
       "kaynak": "commons-cevizli-kadaif-jpg-duz",
       "url": "https://commons.wikimedia.org/wiki/File:Cevizli_kadaif.jpg",
@@ -771,18 +747,6 @@
       "alt": "Fıstıklı kadayıf, tam üstten",
       "duzeltme": 0.75,
       "doldur": true
-    },
-    {
-      "id": "sulu-kofte",
-      "kaynak": "commons-izmir-k-fte-meatballs-jpg",
-      "url": "https://commons.wikimedia.org/wiki/File:Izmir_k%C3%B6fte_(meatballs).jpg",
-      "daire": [
-        0.488,
-        0.374,
-        0.364
-      ],
-      "ek": false,
-      "alt": "Beyaz kâsede İzmir köfte, tam üstten"
     },
     {
       "id": "musakka",
@@ -936,18 +900,6 @@
       "alt": "Beyaz tabakta katlanmış omlet ve sebze, tam üstten"
     },
     {
-      "id": "haydari",
-      "kaynak": "pexels-14930619",
-      "url": "https://images.pexels.com/photos/14930619/pexels-photo-14930619.jpeg",
-      "daire": [
-        0.581,
-        0.3033,
-        0.2605
-      ],
-      "ek": false,
-      "alt": "Kâsede naneli süzme yoğurt, tam üstten"
-    },
-    {
       "id": "trilece",
       "kaynak": "pexels-32590839-duz",
       "url": "https://images.pexels.com/photos/32590839/pexels-photo-32590839.jpeg",
@@ -1024,18 +976,6 @@
       ]
     },
     {
-      "id": "kiymali-bezelye",
-      "kaynak": "pexels-34429590",
-      "url": "https://images.pexels.com/photos/34429590/pexels-photo-34429590.jpeg",
-      "ek": false,
-      "alt": "Kâsede kıymalı bezelye ve patates, tam üstten",
-      "daire": [
-        0.495,
-        0.327,
-        0.308
-      ]
-    },
-    {
       "id": "icli-kofte",
       "kaynak": "pexels-11842176",
       "url": "https://images.pexels.com/photos/11842176/pexels-photo-11842176.jpeg",
@@ -1096,19 +1036,6 @@
       ]
     },
     {
-      "id": "fava",
-      "kaynak": "commons-fava-amb-carxofa-jpg-duz",
-      "url": "https://commons.wikimedia.org/wiki/File:Fava_amb_carxofa.jpg",
-      "daire": [
-        0.505,
-        0.4041,
-        0.375
-      ],
-      "ek": false,
-      "alt": "Tabakta dereotlu fava, tam üstten",
-      "duzeltme": 0.73
-    },
-    {
       "id": "zeytinyagli-taze-fasulye",
       "kaynak": "commons-etsiz-taze-fasulye-jpg-duz",
       "url": "https://commons.wikimedia.org/wiki/File:Etsiz_taze_fasulye.jpg",
@@ -1120,45 +1047,6 @@
       "ek": false,
       "alt": "Tabakta zeytinyağlı taze fasulye, tam üstten",
       "duzeltme": 0.74
-    },
-    {
-      "id": "etli-taze-fasulye",
-      "kaynak": "commons-etli-taze-fasulye-jpg-duz",
-      "url": "https://commons.wikimedia.org/wiki/File:Etli_taze_fasulye.jpg",
-      "daire": [
-        0.505,
-        0.4267,
-        0.375
-      ],
-      "ek": false,
-      "alt": "Tabakta etli taze fasulye, tam üstten",
-      "duzeltme": 0.75
-    },
-    {
-      "id": "ispanak-kiymali",
-      "kaynak": "commons-ispanak-dish-jpg-duz",
-      "url": "https://commons.wikimedia.org/wiki/File:Ispanak_dish.jpg",
-      "daire": [
-        0.485,
-        0.4177,
-        0.33
-      ],
-      "ek": false,
-      "alt": "Tabakta yoğurtlu ıspanak yemeği, tam üstten",
-      "duzeltme": 0.79
-    },
-    {
-      "id": "bamya-etli",
-      "kaynak": "commons-etli-bamya-jpg-duz",
-      "url": "https://commons.wikimedia.org/wiki/File:Etli_bamya.jpg",
-      "daire": [
-        0.54,
-        0.4384,
-        0.41
-      ],
-      "ek": false,
-      "alt": "Tabakta etli bamya, tam üstten",
-      "duzeltme": 0.73
     },
     {
       "id": "patates-salatasi",

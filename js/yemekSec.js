@@ -37,7 +37,7 @@ function aramaDizini() {
         // Marka kesmesiz de aranır: "lays" → Lay's, "mcvities" → McVitie's
         const markaAd = b.marka ? `${b.marka} ${b.marka.replace(/['’]/g, '')}` : '';
         const ek = sade((b.arama || '') + ' ' + markaAd);
-        return { b, ad, yeni, s: ad + ' ' + (yeni === ad ? '' : yeni + ' ') + ek + ' ' + sade(b.kat || ''), ana: sozler(ad.replace(/\(.*?\)/g, ' ')), ic: sozler((ad.match(/\(.*?\)/g) || []).join(' ') + (yeni === ad ? '' : ' ' + yeni)), ek: sozler(ek),
+        return { b, ad, yeni, s: ad + ' ' + (yeni === ad ? '' : yeni + ' ') + ek + ' ' + sade(b.kat || ''), ana: sozler(ad.replace(/\(.*?\)/g, ' ')), ic: sozler((ad.match(/\(.*?\)/g) || []).join(' ') + ' ').concat(yeni === ad ? [] : sozler(yeni).filter((w) => !ad.includes(w))), ek: sozler(ek),
           temel: TEMEL_ID.has(b.id), marka: b.marka ? sozler(sade(markaAd)) : null };
       }),
     };
@@ -82,7 +82,7 @@ export function ara(sorgu, sinir = 80) {
     // Markalı ürünün adı markayla başlar: ad başı bonusu yalnız marka sorulduysa ("cips" Cipso'yu öne almaz)
     const markaEs = x.marka && kelimeler.some((k) => !dizin.genel.has(k) && x.marka.some((w) => w === k || (k.length >= 5 && w.startsWith(k))));
     if (!x.marka || markaEs) {
-      if (x.ad.startsWith(tum) || x.yeni.startsWith(tum)) puan += 4;
+      if (x.ad.startsWith(tum) || (kelimeler.length > 1 && x.yeni.startsWith(tum))) puan += 4;
       else if (x.ad.startsWith(kelimeler[0])) puan += 2;
     }
     if (son.includes(x.b.id)) puan += 3;
@@ -90,7 +90,7 @@ export function ara(sorgu, sinir = 80) {
     // geçmiyorsa genel kaydın ("kola", "gofret") arkasında. Marka sorulunca ("ülker", "eti gofret") öne gelir.
     if (x.temel) puan += 0.5;
     if (x.marka) puan += markaEs ? 3 : -1; // "çay" Çaykur'u öne almaz
-    puan -= x.yeni.length / 40;
+    puan -= x.ad.length / 40;
     sonuc.push({ b: x.b, puan });
   }
   return sonuc.sort((a, b) => b.puan - a.puan).slice(0, sinir).map((x) => x.b);
@@ -176,7 +176,7 @@ function besinSatir(b, { ekle = false } = {}) {
   const p = varsayilanPorsiyon(b);
   const kcal = Math.round((b.k * p.g) / 100);
   const ic = `${besinKucuk(b)}
-    <span class="esnek">${tuzlu(b) ? `<b class="ad-ekli"><span class="ad">${esc(b.ad)}</span><span class="rozet tuzlu">tuzlu</span></b>` : `<b>${esc(b.ad)}</b>`}<span>${esc(p.ad)}${p.ad.includes('g') && /\d/.test(p.ad) ? '' : `, ${sayi(p.g)} g`}${b.marka ? ', ' + esc(b.marka) : ''}</span></span>
+    <span class="esnek">${tuzlu(b) ? `<b class="ad-ekli"><span class="ad">${esc(b.ad)}</span><span class="rozet tuzlu">tuzlu</span></b>` : `<b>${esc(b.ad)}</b>`}<span>${AD_NOT[b.id] ? esc(AD_NOT[b.id]) + ', ' : ''}${esc(p.ad)}${p.ad.includes('g') && /\d/.test(p.ad) ? '' : `, ${sayi(p.g)} g`}${b.marka ? ', ' + esc(b.marka) : ''}</span></span>
     <span class="sag-deger">${sayi(kcal)}<span class="birim">kcal</span></span>`;
   if (!ekle) return `<button class="liste-ogesi besin-satir" data-besin="${esc(b.id)}">${ic}</button>`;
   return `<div class="liste-ogesi besin-satir ekli"><button class="bs-ana" data-besin="${esc(b.id)}">${ic}</button>
@@ -681,7 +681,7 @@ export function porsiyonAc(besin, { tarih, ogun = ogunTahmin(), kayit = null, on
         <button class="ikon-dugme" data-favori aria-label="Favori" aria-pressed="${favori}">${ikon('yildiz')}</button>
       </div>
       <div class="por-makro" data-por-makro></div>
-      <p class="por-meta">${tuzlu(besin) ? '<span class="rozet tuzlu">tuzlu</span>' : ''}<span class="por-yog"><i class="yogunluk ${yogunluk(besin)}"></i>${YOGUNLUK_AD[yogunluk(besin)]}</span><span>100 g, ${sayi(besin.k)} kcal${besin.marka ? ', ' + esc(besin.marka) : ''}</span></p>
+      <p class="por-meta">${tuzlu(besin) ? '<span class="rozet tuzlu">tuzlu</span>' : ''}<span class="por-yog"><i class="yogunluk ${yogunluk(besin)}"></i>${YOGUNLUK_AD[yogunluk(besin)]}</span>${AD_NOT[besin.id] ? `<span>${esc(AD_NOT[besin.id])}</span>` : ''}<span>100 g, ${sayi(besin.k)} kcal${besin.marka ? ', ' + esc(besin.marka) : ''}</span></p>
       ${besin.yk ? `<p class="por-atif">${YAKLASIK_NOT}</p>` : 'barkod' in besin ? `<p class="por-atif" data-por-atif>${degerKaynagi(besin)}</p>` : kaynakSatiri(besin)}
       <div class="alan"><span class="etiket">Porsiyon</span><div class="cip-sira" data-porlar></div></div>
       ${eller.length ? `<div class="alan"><div class="satir arasi"><span class="etiket">Tartın yoksa elinle ölç</span><button class="metin-dugme kucuk" data-el-rehber>Nasıl?</button></div><div class="el-kartlar" data-eller></div></div>` : ''}

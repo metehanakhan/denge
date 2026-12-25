@@ -263,7 +263,7 @@ export const ESKI_AD = {
   'faruk-gulluoglu-su-boregi': 'Faruk Güllüoğlu su böreği (porsiyon)', 'biftek-balkabagi': 'Balkabağı püreli biftek',
 };
 export const AD_NOT = {
-  'sigara-boregi': 'Peynirli, kızartma', 'yulafli-kahvalti-kasesi': 'Sütlü, meyveli', 'pirinc-haslanmis': 'Yağsız', 'makarna-sade': 'Yağsız, sossuz',
+  'sezar-salata': 'Tavuklu, soslu',   'sigara-boregi': 'Peynirli, kızartma', 'yulafli-kahvalti-kasesi': 'Sütlü, meyveli', 'pirinc-haslanmis': 'Yağsız', 'makarna-sade': 'Yağsız, sossuz',
   'makarna-tam-bugday': 'Haşlanmış', 'yulaf-lapasi': 'Şekersiz', 'tavuk-but-izgara': 'Derisiz', 'tavuk-but-derili': 'Derili',
   'dana-kiyma': 'Orta yağlı', 'doner-et': 'Yalnız et', 'doner-tavuk': 'Yalnız et', 'kuzu-ciger': 'Izgara ya da tava', 'ciger-sis': 'Kuyruk yağlı',
   'ton-baligi-zeytinyagli': 'Yağı süzülmüş', 'ton-baligi-suda': 'Suda, süzülmüş', 'firin-tavuk-sebzeli': 'Az yağlı',

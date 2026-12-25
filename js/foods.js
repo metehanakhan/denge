@@ -151,7 +151,7 @@ const TEMEL = [
   { id: "firin-tavuk-patates", ad: "Fırında tavuk patates", kat: "Ev Yemekleri", k: 140, p: 11.2, c: 10.7, f: 6, l: 1.5, s: 350, por: [["1 porsiyon", 300]] },
   { id: "etli-nohut", ad: "Etli nohut", kat: "Ev Yemekleri", k: 148, p: 10.2, c: 18, f: 5.2, l: 5.7, s: 400, por: [["1 porsiyon", 250], ["1 kepçe", 150]] },
   { id: "kisir", ad: "Kısır", kat: "Ev Yemekleri", k: 162, p: 3.1, c: 21, f: 7.7, l: 2.6, s: 450, por: [["1 porsiyon", 150], ["1 yemek kaşığı", 25]] },
-  { id: "ispanak-kiymali", ad: "Kıymalı ıspanak", kat: "Ev Yemekleri", k: 85, p: 5.5, c: 5.6, f: 5, l: 2, s: 300, por: [["1 porsiyon", 250], ["1 kepçe", 150]] },
+  { id: "ispanak-kiymali", ad: "Kıymalı ıspanak", kat: "Ev Yemekleri", k: 84, p: 5.2, c: 5.7, f: 4.8, l: 1.7, s: 300, por: [["1 porsiyon", 250], ["1 kepçe", 150]] },
   { id: "ispanak-zeytinyagli", ad: "Zeytinyağlı ıspanak", kat: "Ev Yemekleri", k: 80, p: 3, c: 7.9, f: 4.5, l: 2.2, s: 300, por: [["1 porsiyon", 250], ["1 kepçe", 150]] },
   { id: "zeytinyagli-pirasa", ad: "Zeytinyağlı pırasa", kat: "Ev Yemekleri", k: 91, p: 1.3, c: 12.9, f: 4.2, l: 1.5, s: 300, por: [["1 porsiyon", 200], ["1 kepçe", 150]] },
   { id: "zeytinyagli-enginar", ad: "Zeytinyağlı enginar", kat: "Ev Yemekleri", k: 89, p: 1.5, c: 10.7, f: 4.8, l: 2.4, s: 300, por: [["1 adet", 150], ["1 porsiyon", 200]] },
@@ -191,7 +191,7 @@ const TEMEL = [
   { id: "mevsim-salata", ad: "Mevsim salatası", kat: "Sebze", k: 64, p: 1.1, c: 3.9, f: 5, l: 1.1, s: 180, por: [["1 porsiyon", 150], ["1 kase", 200]] },
   { id: "mevsim-salata-sossuz", ad: "Sossuz mevsim salatası", kat: "Sebze", k: 18, p: 1.2, c: 3, f: 0.2, l: 1.8, s: 20, por: [["1 porsiyon", 150], ["1 kase", 200]] },
   // Salatalar (6 Aralık gece, kullanıcı isteği): değerler tariften (yemekTarifleri.js), malzemelerin TürKomp/USDA kayıtlarıyla
-  { id: "sezar-salata", ad: "Tavuklu Sezar salata", kat: "Sebze", k: 149, p: 12.9, c: 6.8, f: 7.5, l: 0.8, s: 278, por: [["1 porsiyon", 290], ["Yarım porsiyon", 145]] },
+  { id: "sezar-salata", ad: "Sezar salata", kat: "Sebze", k: 149, p: 12.9, c: 6.8, f: 7.5, l: 0.8, s: 278, por: [["1 porsiyon", 290], ["Yarım porsiyon", 145]] },
   { id: "ton-balikli-salata", ad: "Ton balıklı salata", kat: "Sebze", k: 88, p: 8.6, c: 4.8, f: 3.9, l: 1.2, s: 305, por: [["1 porsiyon", 285], ["1 kase", 230]] },
   { id: "tavuklu-salata", ad: "Izgara tavuklu salata", kat: "Sebze", k: 73, p: 8.2, c: 3.2, f: 2.8, l: 0.9, s: 126, por: [["1 porsiyon", 380], ["Yarım porsiyon", 190]] },
   { id: "akdeniz-salatasi", ad: "Akdeniz salatası", kat: "Sebze", k: 103, p: 3.1, c: 3.6, f: 8.5, l: 1, s: 279, por: [["1 porsiyon", 265], ["1 kase", 210]] },
@@ -636,7 +636,7 @@ const EK1 = [
   { id: 'domates-dolmasi', ad: 'Etli domates dolması', kat: 'Ev Yemekleri', k: 110, p: 5, c: 10, f: 5.5, l: 1.5, s: 320, por: [['1 adet', 150], ['1 porsiyon', 300]] },
   { id: 'kuru-patlican-dolmasi', ad: 'Kuru patlıcan dolması', kat: 'Ev Yemekleri', k: 140, p: 6, c: 14, f: 6.5, l: 3, s: 350, por: [['1 adet', 60], ['1 porsiyon', 250]], arama: 'antep dolma' },
   { id: 'zeytinyagli-biber-dolma', ad: 'Zeytinyağlı biber dolması', kat: 'Ev Yemekleri', k: 150, p: 2.5, c: 19, f: 7.3, l: 2, s: 330, por: [['1 adet', 80], ['1 porsiyon', 240]] },
-  { id: 'kapuska', ad: 'Etli kapuska', kat: 'Ev Yemekleri', k: 75, p: 4.5, c: 5.5, f: 4, l: 2.2, s: 300, por: [['1 porsiyon', 250]], arama: 'lahana yemeği' },
+  { id: 'kapuska', ad: 'Kıymalı kapuska', kat: 'Ev Yemekleri', k: 75, p: 4.5, c: 5.5, f: 4, l: 2.2, s: 300, por: [['1 porsiyon', 250]], arama: 'lahana yemeği' },
   { id: 'zeytinyagli-bamya', ad: 'Zeytinyağlı bamya', kat: 'Ev Yemekleri', k: 70, p: 1.8, c: 7, f: 4.2, l: 3.2, s: 250, por: [['1 porsiyon', 200]] },
   { id: 'zeytinyagli-kereviz', ad: 'Zeytinyağlı kereviz', kat: 'Ev Yemekleri', k: 80, p: 1.2, c: 8, f: 5, l: 2, s: 280, por: [['1 porsiyon', 200]] },
   { id: 'izmir-kofte', ad: 'İzmir köfte', kat: 'Ev Yemekleri', k: 145, p: 8, c: 9, f: 8.5, l: 1.3, s: 380, por: [['1 porsiyon', 300], ['Küçük porsiyon', 200]] },
@@ -1703,6 +1703,20 @@ const YENI4 = [
   { id: 'pideli-kofte', ad: 'Pideli köfte', kat: 'Ev Yemekleri', k: 206, p: 11, c: 17.3, f: 10.1, l: 1, s: 480, por: [['1 porsiyon', 310]], arama: 'bursa pideli kofte' },
   { id: 'tokat-kebabi', ad: 'Tokat kebabı', kat: 'Ev Yemekleri', k: 142, p: 10.3, c: 8.2, f: 7.5, l: 1.9, s: 260, por: [['1 porsiyon', 410]], arama: 'tokat kebabi kuzu patlican patates sarimsak' },
   { id: 'kabak-cicegi-dolmasi', ad: 'Kabak çiçeği dolması', kat: 'Ev Yemekleri', k: 138, p: 2, c: 17.9, f: 6.7, l: 1.1, s: 280, por: [['1 porsiyon (6 adet)', 210], ['1 adet', 35]], arama: 'ege kabak cicegi zeytinyagli dolma' },
+  // 1206: yeni mezeler; değer tariften hesap, lakerdada Ormancı ve Çolakoğlu 2015 (Cogent Food & Agriculture 1(1): protein 14,6, yağ 17,4), sodyum Türkiye etiketi
+  { id: 'girit-ezmesi', ad: 'Girit ezmesi', kat: 'Sebze', k: 330, p: 14.5, c: 4.8, f: 28, l: 1.1, s: 680, por: [['1 porsiyon', 80], ['1 yemek kaşığı', 25]], arama: 'girit ezme peynirli fistikli meze', bekler: 1 },
+  { id: 'kopoglu', ad: 'Köpoğlu', kat: 'Sebze', k: 116, p: 3.4, c: 7.1, f: 8.7, l: 2.6, s: 220, por: [['1 porsiyon', 145]], arama: 'kopoglu yogurtlu patlican kizartma meze', bekler: 1 },
+  { id: 'cerkez-tavugu', ad: 'Çerkez tavuğu', kat: 'Sebze', k: 223, p: 15.7, c: 9.3, f: 14.2, l: 1.5, s: 310, por: [['1 porsiyon', 105], ['1 yemek kaşığı', 30]], arama: 'cerkez tavuk cevizli meze', bekler: 1 },
+  { id: 'topik', ad: 'Topik', kat: 'Sebze', k: 177, p: 6.4, c: 22.9, f: 7.8, l: 5.7, s: 270, por: [['1 adet', 120]], arama: 'topik nohutlu tahinli ermeni mezesi', bekler: 1 },
+  { id: 'tarama', ad: 'Tarama', kat: 'Sebze', k: 359, p: 5.4, c: 13.9, f: 31.7, l: 0.7, s: 350, por: [['1 porsiyon', 45], ['1 yemek kaşığı', 15]], arama: 'tarama balik yumurtasi mezesi', bekler: 1 },
+  { id: 'lakerda', ad: 'Lakerda', kat: 'Sebze', k: 215, p: 14.6, c: 0.8, f: 17.4, l: 0.1, s: 1050, por: [['1 porsiyon', 70], ['1 dilim', 25]], arama: 'lakerda torik palamut tuzlu balik mezesi', bekler: 1 },
+  { id: 'levrek-marin', ad: 'Levrek marin', kat: 'Sebze', k: 185, p: 19.1, c: 0.9, f: 12, l: 0.2, s: 470, por: [['1 porsiyon', 85]], arama: 'levrek marine cig balik mezesi', bekler: 1 },
+  { id: 'mutebbel', ad: 'Mütebbel', kat: 'Sebze', k: 143, p: 3.8, c: 9.9, f: 10.7, l: 2.9, s: 220, por: [['1 porsiyon', 100], ['1 yemek kaşığı', 25]], arama: 'mutebbel mutabbal patlicanli tahinli meze', bekler: 1 },
+  { id: 'pembe-sultan', ad: 'Pembe sultan', kat: 'Sebze', k: 120, p: 5.2, c: 6.8, f: 8.1, l: 1.2, s: 200, por: [['1 porsiyon', 110], ['1 yemek kaşığı', 30]], arama: 'pancarli yogurt pembe sultan meze', bekler: 1 },
+  { id: 'kabak-borani', ad: 'Kabak borani', kat: 'Sebze', k: 116, p: 4.2, c: 5.3, f: 9.2, l: 1.3, s: 220, por: [['1 porsiyon', 120]], arama: 'borani kabakli yogurtlu cevizli meze', bekler: 1 },
+  { id: 'zahter-salatasi', ad: 'Zahter salatası', kat: 'Sebze', k: 105, p: 1.3, c: 6.9, f: 8.5, l: 1.9, s: 210, por: [['1 porsiyon', 110]], arama: 'taze kekik hatay zahter salata', bekler: 1 },
+  { id: 'kuru-cacik', ad: 'Kuru cacık', kat: 'Sebze', k: 104, p: 6, c: 4.8, f: 6.8, l: 0.2, s: 230, por: [['1 porsiyon', 95], ['1 yemek kaşığı', 30]], arama: 'koyu cacik suzme yogurtlu meze', bekler: 1 },
+  { id: 'visneli-sarma', ad: 'Vişneli yaprak sarma', kat: 'Sebze', k: 177, p: 2.9, c: 23.9, f: 8.3, l: 3, s: 610, por: [['1 porsiyon (5 adet)', 110], ['1 adet', 22]], arama: 'visneli sarma zeytinyagli yaprak meze', bekler: 1 },
 ];
 export const BEKLEYEN = YENI4.filter((b) => b.bekler);
 // ==================== 1206/yemek-menusu son ====================

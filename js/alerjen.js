@@ -45,7 +45,7 @@ const YEMEK = {
   menemen: 'yumurta', 'omlet-sade': 'yumurta sut', 'omlet-peynirli': 'yumurta sut', 'sahanda-yumurta': 'yumurta sut', 'yulaf-lapasi': 'gluten sut',
   'mercimek-corbasi': 'gluten sut', ezogelin: 'gluten sut', 'sebze-corbasi': 'gluten', 'yayla-corbasi': 'sut yumurta gluten', 'tavuk-suyu-corba': 'et gluten yumurta sut',
   'dugun-corbasi': 'et gluten sut yumurta', 'tavuk-sote': 'et', 'firin-tavuk-sebzeli': 'et', 'firin-tavuk-patates': 'et', 'tavuk-sis': 'et sut', 'haslama-et': 'et sut',
-  'izgara-kofte': 'et gluten yumurta', 'etli-nohut': 'et sut', 'etli-sarma': 'et sut', 'etli-taze-fasulye': 'et', 'ispanak-kiymali': 'et', 'durum-tavuk-sis': 'et gluten sut yumurta hardal',
+  'izgara-kofte': 'et gluten yumurta', 'etli-nohut': 'et sut', 'etli-sarma': 'et sut', 'etli-taze-fasulye': 'et', 'ispanak-kiymali': 'et sut', 'durum-tavuk-sis': 'et gluten sut yumurta hardal',
   lahmacun: 'et gluten', 'nohutlu-tavuklu-pilav': 'et sut', 'bulgur-pilavi': 'gluten sut', 'pirinc-pilavi': 'sut', cacik: 'sut', 'kuru-fasulye': 'sut',
   'yesil-mercimek-yemegi': 'gluten', barbunya: '', 'zeytinyagli-taze-fasulye': '', 'zeytinyagli-pirasa': '', 'ispanak-zeytinyagli': '', kisir: 'gluten',
   'coban-salata': '', 'mevsim-salata': '', 'firin-sebze': '', 'izgara-sebze': '', 'tost-kasarli': 'gluten sut', 'gozleme-ispanakli': 'gluten sut',

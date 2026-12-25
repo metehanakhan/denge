@@ -20,9 +20,9 @@ const detay = (id) => async (js) => {
   await js(`const { FOODS } = await import('/js/foods.js'); (await import('/js/besinAyrinti.js')).besinAyrintiAc(FOODS.find((x) => x.id === '${id}'), { tarih: (await import('/js/store.js')).anahtar(), ogun: 'aksam' }); return 1;`); await bekle(900);
 };
 const YERLER = {
-  sokak: raf('fastfood', 'sokak'), burger: raf('fastfood', 'burger'), kebap: raf('fastfood', 'kebap', 700), corba: raf('ev', 'corba'), et: raf('ev', 'et'),
+  sokak: raf('fastfood', 'sokak'), burger: raf('fastfood', 'burger'), kebap: raf('fastfood', 'kebap', 700), corba: raf('ev', 'corba'), et: raf('ev', 'et'), ev: raf('ev', null), bakliyat: raf('ev', 'bakliyat'), cay: raf('kahve', null),
   yoresel: raf('ev', 'yoresel'), yumurta: raf('kahvalti', 'yumurta'), sicak: raf('kahvalti', 'sicak'), simit: raf('ekmek', 'simit'), peynir: raf('sarkuteri', 'peynir'),
-  kofte: ara('köfte'), tavuk: ara('tavuk'), 'detay-burger': detay('cheeseburger'), 'detay-corba': detay('mercimek-corbasi'), 'detay-tabak': detay('biftek-balkabagi'),
+  kofte: ara('köfte'), tavuk: ara('tavuk'), 'detay-burger': detay('cheeseburger'), 'detay-corba': detay('mercimek-corbasi'), 'detay-tabak': detay('biftek-balkabagi'), 'detay-ispanak': detay('ispanak-kiymali'),
 };
 const arg = process.argv.slice(2); const secili = Object.entries(YERLER).filter(([a]) => !arg.length || arg.includes(a)); const hata = [];
 for (const g of [360, 320]) {

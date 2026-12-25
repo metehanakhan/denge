@@ -176,7 +176,7 @@ const tarifSatiri = (id) => {
   if (!t) return null;
   const o = 100 / t.porsiyonG, d = t.deger;
   return { id: 't:' + id, tarif: id, ad: t.ad, kat: 'Ev Yemekleri', k: d.k * o, p: d.p * o, c: d.c * o, f: d.f * o, l: d.l * o, s: d.s * o,
-    por: [['1 porsiyon', t.porsiyonG]], tuzPay: d.s > 0 ? Math.min(1, ((TARIF_TUZ[id] || 0) * TUZ_NA) / t.porsiyon / d.s) : 0 };
+    por: [[t.porAd || '1 porsiyon', t.porsiyonG]], tuzPay: d.s > 0 ? Math.min(1, ((TARIF_TUZ[id] || 0) * TUZ_NA) / t.porsiyon / d.s) : 0 };
 };
 const besin = (id) => {
   if (!besinBy.has(id) && id.startsWith('t:')) { const b = tarifSatiri(id.slice(2)); if (b) besinBy.set(id, b); }
