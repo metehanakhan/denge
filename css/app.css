@@ -3783,7 +3783,7 @@ mark.mb-bul.su-an { display: inline-block; background: var(--vurgu); color: #FFF
 .mb-gk-ogun b { font-size: 14px; color: var(--metin-guclu); }
 .mb-gk-liste { list-style: none; margin: 0; padding: 0; }
 .mb-gk-ek { margin-top: 12px; padding-top: 4px; border-top: 1px solid var(--cizgi); }
-.mb-gk-bas { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 6px 0; border: 0; background: none; color: var(--metin); font: inherit; font-size: 14px; text-align: left; }
+.mb-gk-bas { width: 100%; min-height: 56px; display: flex; align-items: center; gap: 10px; padding: 6px 0; border: 0; background: none; color: var(--metin); font: inherit; font-size: 14px; text-align: left; }
 button.mb-gk-bas { cursor: pointer; }
 button.mb-gk-bas:disabled { cursor: default; }
 .mb-gk-ad { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
@@ -3806,7 +3806,15 @@ button.mb-gk-bas:disabled { cursor: default; }
 .mb-gk-sec small { color: var(--metin-2); font-size: 12px; margin-right: 2px; }
 .mb-gk-sec button { min-height: 40px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--cizgi); background: transparent; color: var(--metin); font: inherit; font-size: 13px; cursor: pointer; }
 .mb-gk-kalan { margin: 12px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--mb-balon); font-size: 13px; line-height: 1.45; color: var(--metin); }
-.mb-gk-yorum:empty { display: none; }
+.mb-gk-yorum:empty, .mb-gk-son:empty { display: none; }
+.mb-gk-bas .mb-gk-foto, .mb-gk-simge { flex: none; width: 44px; height: 44px; } .mb-gk-simge { display: grid; place-items: center; } .mb-gk-simge.mb-ac-bardak { height: 44px; } .mb-gk-simge.mb-ac-bardak svg { width: 26px; height: 38px; }
+.mb-gk-satir.emin { margin: 2px -8px; padding: 0 8px; border-radius: 14px; background: color-mix(in srgb, #E0A030 9%, transparent); }
+.mb-gk-son { padding-top: 12px; border-top: 1px solid var(--cizgi); } .mb-gk-toplam { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 8px; font-size: 14px; color: var(--metin); } .mb-gk-toplam b { font-size: 16px; color: var(--metin-guclu); font-variant-numeric: tabular-nums; }
+@media (max-width: 340px) { .mb-gk-bas { gap: 8px; } .mb-gk-bas .mb-gk-foto { width: 34px; height: 34px; } .mb-gk-bas:has(.mb-gk-emin) > b { font-size: 13px; } }
+/* Aşağı in düğmesi yapışan Kaydet'in üstünde durur */
+.mb-sohbet:has(.mb-w-gk[data-durum="bekliyor"]) .mb-asagi { translate: 0 -76px; }
+/* Uzun günde Kaydet ve Vazgeç kartın altına yapışır: kaydırırken de görünür */
+.mb-w-gk[data-durum="bekliyor"] .mb-gk-alt { position: sticky; bottom: 0; z-index: 1; margin: 0 -14px -14px; padding: 10px 14px 14px; border-radius: 0 0 18px 18px; flex-wrap: nowrap; background: linear-gradient(var(--mb-kart), var(--mb-kart)), var(--mb-sayfa); }
 .mb-w-gk[data-durum="vazgecildi"], .mb-w-gk[data-durum="geriAlindi"] { opacity: .78; }
 @media (prefers-reduced-motion: reduce) { .mb-gk-ok { transition: none; } }
 

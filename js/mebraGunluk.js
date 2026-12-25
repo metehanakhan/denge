@@ -360,8 +360,8 @@ export function gunluk(metin, n, s, b, { bugun, saat = 12, X, akista = false, ta
 
 /** Bütün gün kaydedilince kartın altındaki kısa söz (js/mebraGunKart.js); %K kalan kalori */
 export const GUN_YORUM = {
-  yer: ['Bir çırpıda bütün gün 😄 %K yerin var.', 'Eline sağlık, günlük tuttun resmen 😄 %K payın duruyor.', 'Hepsi yerine oturdu 👌 %K daha yerin var.'],
-  tam: ['Tam kıvamında bir gün 👌 %K payın kaldı.', 'Gün neredeyse dört dörtlük, %K kaldı 😄'],
+  yer: ['Bir çırpıda bütün gün 😄', 'Eline sağlık, günlük tuttun resmen 😄', 'Hepsi yerine oturdu 👌'],
+  tam: ['Tam kıvamında bir gün 👌', 'Gün neredeyse dört dörtlük 😄'],
   bol: ['Bugün sofra bereketliymiş 😄 Olur öyle, yarın kaldığın yerden.', 'Yazdın ya, işin yarısı bu 👏 Bir gün tek başına bir şey bozmaz.'],
   kayit: ['Bir çırpıda bütün gün 😄 Hepsi yerli yerinde.', 'Eline sağlık, günün artık kayıtlı 👌'], su: 'Suyu da ihmal etmemişsin 💧',
 };

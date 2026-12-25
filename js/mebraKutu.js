@@ -86,6 +86,10 @@ export function ekleAlani(kok, w, x, kalemler) {
   return alan;
 }
 
+// Su bardağı (açılıştaki su kutusu ve gün kartı): doluluk kaptaki --dolu ile (0..1)
+let bardakNo = 0;
+export function bardakSvg() { const no = `mbb${++bardakNo}`; return `<svg viewBox="0 0 50 74"><clipPath id="${no}"><path d="M4 4H46L41 64Q40.4 70 34.500 70H15.500Q9.600 70 9 64Z"/></clipPath><path class="cam" d="M4 4H46L41 64Q40.4 70 34.500 70H15.500Q9.600 70 9 64Z"/><g clip-path="url(#${no})"><g class="mb-ac-dalga"><path class="arka" d="M-14 6Q-5 -1 4 6T22 6T40 6T58 6V84H-14Z"/><path d="M-4 9Q5 3 14 9T32 9T50 9T68 9V84H-4Z"/></g></g><path class="isik" d="M12 14L14.800 52"/><path class="agiz" d="M3 4H47"/></svg>`; }
+
 // ---------- Günün kabı: yenen dolu, bu besin çizgili ışıkla eklenmiş, kalanı boş ----------
 export function gunKabi(kcal, yazildi) {
   const d0 = durum(); if (d0.kayit || d0.ogrenme || !(d0.hedef > 0)) return null;

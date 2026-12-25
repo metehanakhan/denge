@@ -66,7 +66,8 @@ function yemekBul(w, i) {
   let en = null; const koy = (id, n, p) => { const pu = n * 10 + p; if (!en || pu > en.pu) en = { id, n, pu, kesin: p >= 2 }; };
   if (/^\d/.test(w[i])) return null;
   for (const [k, c] of cesitler()) { const s = k.split(' '); if (s.every((q, j) => w[i + j] && (w[i + j] === q || tutar(w[i + j], q)))) koy(c[0].id, s.length, 5); } // "kır pidesi": çeşidi kartta seçilir
-  const y = ifadeBul(w, i); if (y && !y.id.includes('+') && !(y.n === 1 && w[i].length < 3)) koy(y.id, y.n, 6);
+  let y = ifadeBul(w, i); for (let b = (y?.n || 0) - 1; b > 0 && y?.id.includes('+'); b--) y = ifadeBul(w.slice(i, i + b), 0); // "döner ayran" ikilisi günde iki ayrı satırdır
+  if (y && !y.id.includes('+') && !(y.n === 1 && w[i].length < 3)) koy(y.id, y.n, 6);
   for (const x of ilkDizin().get(w[i].slice(0, 2)) || []) {
     const L = x.t.length; if (i + L > w.length) continue; let p = 0, ok = true; const bas = x.t[L - 1];
     for (let j = 0; j < L && ok; j++) { const s = w[i + j], t = x.t[j]; if (s === t) p += 3; else if (t.length > 2 && tutar(s, t)) p += 2; else if (L > 1 && j < L - 1 && s.length >= 2 && liAt(t) === s && (LI_BAS.test(bas) || (/^ekme/.test(bas) && EKMEK_ON.test(s)))) p += 1.5; else if (s.length >= 5 && !FIIL.test(s) && yakin(s, t)) p += 1; else ok = false; }
@@ -88,8 +89,8 @@ function genelSec(w) { if (!(w in GENEL)) return null; if (GENEL[w]) return GENE
 
 export function kalemYap(id, q, ogun) {
   const f = pismisi(besinler.get(id)); if (!f) return null; let b = q?.birim || null; const adet = q?.adet ?? 1;
-  // Fincan ölçüsü olmayan kahvede kupa sayılır; "1 tabak çorba" kasedir
-  if (b?.birim === 'fincan' && !f.por.some(([a]) => /fincan/i.test(a))) { const k = f.por.find(([a]) => /kupa|bardak/i.test(a)); if (k) return kur(f, k[0], k[1], adet, ogun); }
+  // Kaydında fincan ölçüsü olmayan sıcak içecekte fincan, listedeki hazır kahvenin fincanı kadardır (kupadan büyük olamaz)
+  if (b?.birim === 'fincan' && !f.por.some(([a]) => /fincan/i.test(a))) { const k = f.por.find(([a]) => /kupa|bardak/i.test(a)); const fg = besinler.get('hazir-kahve-2si1')?.por.find(([a]) => /fincan/i.test(a))?.[1]; if (k) return fg ? kur(f, '1 fincan', Math.min(fg, k[1]), adet, ogun) : kur(f, k[0], k[1], adet, ogun); }
   if (b && ['yaprak', 'dis', 'kare', 'top', 'parca'].includes(b.birim) && !f.por.some(([a]) => norm(a).includes(b.birim))) b = { ...b, birim: 'adet' };
   // "3 adet" ama kayıt yalnız "1 porsiyon (6 adet)" diyorsa tek adedin gramı bulunur
   if (b?.birim === 'adet' || (!b && adet > 1)) { const tek = f.por.find(([a]) => /^1 (adet|tane)/i.test(a)); const cok = f.por.find(([a]) => /(\d+) (adet|tane)/i.test(a) && !/^1 (adet|tane)/i.test(a)); if (!tek && cok) { const k = +cok[0].match(/(\d+) (adet|tane)/i)[1]; if (k > 1) return kur(f, '1 adet', cok[1] / k, adet, ogun); } }
@@ -211,7 +212,7 @@ function ozet(w) { const og = OGUN_SIRA.filter((o) => w.kalemler.some((k) => k.o
 export function gunCevabi(o, s, { bugun, eski = null, metin = null } = {}) {
   const w = o.tip === 'gunKart' ? o : gunKarti(o, s, bugun); const { og, l } = ozet(w); const gunu = w.t === w.bugun ? 'Gününü' : 'Dününü';
   const v = s.gunler?.[w.t]?.ogun; const bak = []; if (!eski && og.some((x) => v?.[x]?.length)) bak.push('Daha önce yazdıkların duruyor, bunlar üstüne eklenir.'); if (!eski && (w.anlasilmayan.length || w.kalemler.some((k) => k.yakin))) bak.push('Emin olamadığım yerleri kartta gösterdim.');
-  const top = gunKcal(w); return { niyet: 'yazKayit', metin: [metin || `${gunu} öğünlere ayırdım: ${l.join(', ')}, toplam ${sayi(top)} kcal.`, ...bak, eski ? null : 'Doğruysa “Kaydet” düğmesine dokun; bir satırı düzeltmek için üstüne dokun.'].filter(Boolean).join(' '), w, kartlar: [], ciplar: ['Kaydet', 'Vazgeç'], eylemler: [], tepki: 'mutlu', adimlar: ['Cümleni öğünlere böldüm', 'Miktarları yemeklere bağladım', 'Toplamı hesapladım'] };
+  const top = gunKcal(w); return { niyet: 'yazKayit', metin: [metin || `${gunu} öğünlere ayırdım: ${l.join(', ')}, toplam ${sayi(top)} kcal.`, ...bak, eski ? null : 'Doğruysa “Kaydet” düğmesine dokun; bir satırı düzeltmek için üstüne dokun.'].filter(Boolean).join(' '), w, kartlar: [], ciplar: [], eylemler: [], tepki: 'mutlu', adimlar: ['Cümleni öğünlere böldüm', 'Miktarları yemeklere bağladım', 'Toplamı hesapladım'] };
 }
 /** Kart açıkken yazılan düzeltme: "sarmayı çıkar", "çorba 2 kase", "pastayı ara öğüne al", "bir de ayran içtim", "su 2 litre" */
 KART_DUZELT.gunKart = (ham, n0, k, s) => {
