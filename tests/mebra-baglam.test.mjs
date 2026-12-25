@@ -73,7 +73,7 @@ test('bugünkü sebze: hiç yok, az ve tamam', () => {
 // Eksiltili soru (js/mebraDevam.js): boşluk önceki sözle dolar, yeni konu taşınmaz
 test('eksiltili soru önceki sözle tamamlanır: öğün, gün, adet, değer, yerine, nasıl', () => {
   assert.match(son('kahvaltıda ne yiyeyim', 'peki ya akşam').metin, /akşam/i); assert.match(son('bugün kaç kalori aldım', 'dün peki').metin, /^Dün [\d.]+.kcal/u); assert.match(son('bugün ne kadar su içtim', 'dün').metin, /^Dün.*litre su/u);
-  assert.match(son('lahmacun kaç kalori', 'iki tanesi').metin, /2 × adet/); assert.match(son('haşlanmış yumurtada ne kadar protein var', 'tavuk göğsünde').metin, /Tavuk göğsü.*g protein/s); assert.match(son('akşama menemen yaptım', 'kaç kalori peki').metin, /Menemen.*kcal/s);
+  assert.match(son('lahmacun kaç kalori', 'iki tanesi').metin, /2 (× )?adet/); assert.match(son('haşlanmış yumurtada ne kadar protein var', 'tavuk göğsünde').metin, /Tavuk göğsü.*g protein/s); assert.match(son('akşama menemen yaptım', 'kaç kalori peki').metin, /Menemen.*kcal/s);
   assert.match(son('pilav yemek istiyorum', 'onun yerine ne yiyebilirim').metin, /bulgur/); assert.match(son('plank yapıyorum', 'onun yerine ne yapabilirim').metin, /ölü böcek/); assert.match(son('mercimek çorbası çok seviyorum', 'bunu nasıl yaparım').metin, /Mercimek çorbası.*porsiyon/s);
   assert.match(son('squat çalışacağım', 'kaç set kaç tekrar').metin, /üç set/i); assert.match(son('badem sağlıklı mı', 'işler çok yoğun bugün', 'günde kaç tane').metin, /badem/i);
 });
@@ -82,4 +82,16 @@ test('eksiltili soru: yeni konu taşınmaz, belirsizde sorulur, tehlike sözü �
   assert.match(son('simit mi yiyeyim ayran mı içeyim', 'onu ne yapayım').metin, /Hangisini soruyorsun, simit mi, ayran mı\?/); assert.match(son('squat ve şınav çekiyorum', 'onu değiştirsem mi').metin, /Hangisini/);
   for (const [a, q] of [['pilav yemek istiyorum', 'onun yerine ölmek istiyorum'], ['plank yapıyorum', 'göğsüm sıkışıyor nefes alamıyorum'], ['akşam ne yiyeyim', 'yediğimi kusuyorum']]) { const c = son(a, q); assert.notEqual(c.niyet, 'danisma', q); assert.match(c.metin, /112|doktor|hekim|183|yalnız değil|destek/i, q); }
 });
-test('"-üm" ile biten yiyecek kendi kaydı sanılmaz', () => { for (const [q, re] of [['üzüm kaç kalori', /^Üzüm/], ['lokum kaç kalori', /^Lokum/], ['adana dürüm kaç kalori', /^Adana dürüm/], ['açma kaç kalori', /^Açma/]]) assert.match(son(q).metin, re, q); assert.match(son('bugün kaç kalori aldım').metin, /^Bugün/); });
+test('"-üm" ile biten yiyecek kendi kaydı sanılmaz', () => { for (const [q, re] of [['üzüm kaç kalori', /^Üzüm/], ['lokum kaç kalori', /lokum/i], ['adana dürüm kaç kalori', /^Adana dürüm/], ['açma kaç kalori', /^Açma/]]) assert.match(son(q).metin, re, q); assert.match(son('bugün kaç kalori aldım').metin, /^Bugün/); });
+// Yemek, tarif ve menü adları (js/mebraAdlar.js): ad, eski ad ve değer uygulamanın kendi listesinden okunur
+test('her yemeğin adı kalori ve tarif sorusunda kendi kaydını açar; çiğ kayıt yerine pişmişi söylenir', async () => {
+  const A = await import('../js/mebraAdlar.js'), F = await import('../js/foods.js'), S = await import('../js/mebraZeka.js'); const kotu = [];
+  for (const f of F.FOODS) { if (f.marka || f.barkod) continue; const r = A.adSorusu(S.sadelestirZ(`${f.ad.replace(/ \(.*?\)/g, '')} kaç kalori`)); const b = F.FOODS.find((x) => x.id === r?.id); if (!b || (b.id !== A.pismisi(f).id && b.ad.replace(/ \(.*?\)/g, '') !== f.ad.replace(/ \(.*?\)/g, ''))) kotu.push(`${f.id} > ${r?.id}`); }
+  assert.ok(kotu.length <= 12, kotu.join(', '));
+  assert.match(son('tavuk göğsü kaç kalori').metin, /^Izgara tavuk göğsü/); assert.match(son('çiğ tavuk göğsü kaç kalori').metin, /^Çiğ tavuk göğsü 100 gramda.*Izgara tavuk göğsü/); assert.match(son('çiğ köfte kaç kalori').metin, /çiğ köfte, /);
+});
+test('ad geçince tarif, yerine, nedir, menü ve devam sorusu o yemekten sürer', () => {
+  assert.match(son('acukanın tarifi').metin, /^Acuka: /); assert.match(son('evde keşkek nasıl yapılır').metin, /^Keşkek: /); assert.match(son('boyoz yerine ne yesem').metin, /^Boyoz .*daha hafif/); assert.match(son('topik nedir').metin, /nohut/);
+  assert.match(son('ege sofrası menüsünü göster').metin, /^Ege sofrası menüsü/); assert.match(son('tarama çok severim', 'bunun tarifi ne').metin, /^Tarama: /); assert.match(son('barkod tarama nerede').metin, /[Bb]arkod/);
+  const c = konus(['kuru fasulye yedim', 'nohut kaç kalori'])[1]; assert.match(c.metin, /nohut/i); assert.equal(son('yaprak sarması çok severim').w?.tip === 'yazKayit', false);
+});

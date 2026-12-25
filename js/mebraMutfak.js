@@ -9,9 +9,7 @@
 // (foods.js, tarifler.js, yemekTarifleri.js, menuler.js); sonradan eklenen kayıt eğitim gerektirmeden bulunur
 // (tests/mebra-mutfak.test.mjs). Bulunamayan değer söylenmez, tahmini değer "tahmini" diye yazılır.
 // Güvenlik önce: karar() acil durum, kriz, yeme bozukluğu ve ilaç işaretlerine bakmadan bu dosyayı çağırmaz.
-import { FOODS, paketliDinle } from './foods.js';
-import * as YEMEKLER from './foods.js';
-const PISMEMIS = YEMEKLER.PISMEMIS || new Set(); // çiğ ve pişmemiş ürünler; liste foods.js'te
+import { FOODS, PISMEMIS, paketliDinle } from './foods.js';
 import { store, anahtar } from './store.js';
 import { besinDeger, gunHedefi, gunToplam, plan, kayitModu } from './calc.js';
 import { sayi, ondalik, iki } from './ui.js';
@@ -567,6 +565,13 @@ export function mutfak(ham, s, b, { simdi = new Date(), kusku = false, yalnizAle
     return komut ? tarifDevam(ham, n, b, K, X) : null;
   }
   return tarifDevam(ham, n, b, K, X) || listeDevam(ham, n, b, K, X) || menuSorusu(ham, n, s, b, K) || yenilik(n, K) || hatirla(n, K, b) || proteinDurumu(n, s, K) || siralama(n) || secmeSorusu(ham, n, b, K, X) || tarifSorusu(ham, n, b, K, X) || urunSorusu(ham, n, b, K, X);
+}
+/** Adı eksiksiz söylenen yemek, tarif ya da menü (js/mebraAdlar.js): kayıt bellidir, aramaya gerek kalmaz */
+export function mutfakAd(r, ham, s, b, { simdi = new Date(), rast = Math.random } = {}) {
+  const n = sayilariCevir(sadelestirZ(ham)); const K = kisiOku(s, n, b.mfKacin || []); oturumKacin(K.yazilan);
+  if (r.tarif) return tarifAc(r.tarif, K, { saat: simdi.getHours(), rast }, { kisi: kisiBul(n) || null });
+  if (r.menu) { const m = MENULER.find((x) => x.id === r.menu); return m ? menuAc(m, s, K) : null; }
+  const f = r.id && FOODS.find((x) => x.id === r.id); return f ? besinBilgisi(f, n, K, { oge: r.oge || null }) : null;
 }
 /** Sonraki turun bağlamı: araya başka soru girerse tarif sekiz tur, liste ve ürün iki tur daha hatırlanır. */
 /** Bu sohbette söylenen alerji ("fıstık alerjim var") sohbet boyunca taşınır. */

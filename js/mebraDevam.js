@@ -5,6 +5,7 @@
 import { besinKalemleri } from './mebraKomut.js';
 import { sadelestirZ } from './mebraZeka.js';
 import { tarifAra } from './mebraTarif.js';
+import { yemekSozu } from './mebraAdlar.js';
 import { YERINE, YERINE_SPOR, NASIL, HAREKET_OLCU, DINLENME, YANINA } from './mebraDevamSoz.js';
 
 const DOLGU = /(^| )(peki|ya|yani|hani|ee|e|acaba|bi|bir|de|da|o|bu|su|onu|bunu|sunu|onun|bunun|sunun|onlar|bunlar|onlari|bunlari|onlarin|bunlarin|onda|bunda|ona|buna|ondan|bundan|simdi|bana|sence|ama|tamam|hmm|hm|iyi|olur|olsun|mu|mi|icin|ne|nasil|diyelim|desem|kanka|hocam|mebran|soyle|ki|ise|gene|yine|var|kendi|kendim|anladim|sey|bide|ha|he|ok|tmm|aa|aynisi|ayni|soru|dersin|desen|diyorsun|konuda|bari|diger|boyle|oyle|aynisini|aynisindan|fikir|oneri|onerin|lazim|isterim|istiyorum|ver|versene|yaz|yazsana|soylesene|bak|bakalim|zaman|sonra|bir sey|bisey|bisi|biseyler|napayim|napcam|napicam|yapayim|yapsam|yapayim|gider|ustune|ayarla|hazirla|evde|dahil|mesela|gelince|olunca|kadardi|kadar|nasildi|kacti|misin|miyim|bence|cok|daha|az|en)(?= |$)/g;
@@ -49,7 +50,7 @@ export function cerceve(metin) {
   if (v && !/(icmeli|almali|atmali|uyumali|yurumeli|lazim|gerek|olmali)/.test(n)) { c.veri = v[0]; c.gun = g || 'bugün'; }
   if (o) c.ogun = o; if (ONER.test(n) && !v) c.oner = true;
   const hl = HAREKET.filter(([, re]) => re.test(n)); const h = hl[0]; if (h) c.hareket = h[0]; if (hl.length > 1) c.karisik = hl.map(([a]) => a);
-  if (!c.veri) { let ad = yemekler(metin); if (!ad.length) { const x = tarifAra(n)[0]; if (x && x.kapsam === 1 && x.ad.split(' ')[0].length >= 5 && !/^(su|salata|corba|yemek)/.test(sadelestirZ(x.ad))) ad = [x.ad.replace(/ \(.*\)$/, '')]; } if (ad.length && ad.length <= 3) { c.yemek = ad; } }
+  if (!c.veri) { let ad = yemekler(metin); { const y = yemekSozu(n); if (y && (!ad.length || (y.t.length > 1 && !/(^| )(ve|ile)( |$)|,/.test(metin) && ad.every((x) => sadelestirZ(x).split(' ').some((w) => y.t.some((z) => z.slice(0, 4) === w.slice(0, 4))))))) ad = [y.ad]; } if (!ad.length) { const x = tarifAra(n)[0]; if (x && x.kapsam === 1 && x.ad.split(' ')[0].length >= 5 && !/^(su|salata|corba|yemek)/.test(sadelestirZ(x.ad))) ad = [x.ad.replace(/ \(.*\)$/, '')]; } if (ad.length && ad.length <= 3) { c.yemek = ad; } }
   if (h && c.yemek) { c.karisik = [h[0], ...c.yemek]; delete c.yemek; }
   if (/(kac kalori|kalorisi|kalorili)/.test(n)) c.deger = 'kalori'; else { const d = n.match(/(protein|karbonhidrat|(^| )lif|(^| )yag)[a-z]* (kac|ne kadar|var mi)|(kac gram|ne kadar|kac gr) (protein|karbonhidrat|lif|yag)/); if (d) c.deger = /protein/.test(d[0]) ? 'protein' : /karbon/.test(d[0]) ? 'karbonhidrat' : /lif/.test(d[0]) ? 'lif' : 'yağ'; }
   if (/(^| )\d{1,2} (kilo|kg) (ver|zayif|in|at)/.test(n)) c.kiloHedef = true; const mk = n.match(/(^| )((?:bir|yarim|iki|uc|dort|bes|\d+) (?:gram|gr|avuc|kase|dilim|bardak|tabak|porsiyon|adet|tane|yemek kasigi))( |$)/); if (mk) c.miktar = mk[2]; if (/^ne (icin|zaman)/.test(n)) delete c.oner;

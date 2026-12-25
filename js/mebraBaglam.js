@@ -16,6 +16,9 @@ import { gundelikVar, gundelikGenel, gunAra, turBul, tehlikePuan, sohbetSurdur, 
 import { besinKalemleri } from './mebraKomut.js';
 import { cerceve, tamamla, cerSec, KARTTA } from './mebraDevam.js';
 import { tarifAra, tarifBilgi, sureYaz } from './mebraTarif.js';
+import { SEVER } from './mebraBen.js';
+import { adSorusu, yemekSozu, icerikSoz } from './mebraAdlar.js';
+import { mutfakAd } from './mebraMutfak.js';
 
 const DURAK = new Set('peki yani bile olarak olur olsa olmaz olsun oldu olmus gibi kadar zaman bunlar bunun bunu sunu onun onu ona hepsi hic artik biraz simdi sonra tane var yok evet hayir iyi kotu daha cok icin bana benim beni sana senin seni nasil neden niye ara aslinda hangi hangisi hangisini mesela acaba sence bence galiba belki yine gene hala sadece tamam ama fakat ancak ile bir iki gun gunde bugun yarin dun sabah aksam gece var mi miyim musun misin olabilir istiyorum istemiyorum yapayim yapsam yapmali diye dedim dedi diyorum sordum soruyorum lutfen acik falan filan boyle soyle oyle neyse iste bide birde bi sey seyi kac nerede nereye nerden ne kim'.split(' '));
 export const kokler = (n) => [...new Set(n.split(' ').filter((w) => w.length > 2 && !DURAK.has(w) && !/^\d+$/.test(w)).map((w) => w.slice(0, w.length > 6 ? 5 : w.length > 4 ? 4 : w.length)))];
@@ -75,6 +78,7 @@ const HAYVAN = /(^| )(kedi|kopek|kopeg|veteriner|mama|papagan|muhabbet kus|kusum
 const KATI = /(\d{2,3}|oksijen|nab(i|z)|kalb|kalp|tansiyon|nefes|bilinc|bayil|uyanm|kaniy|kan(ama|iyo)|gogs|gogus|zehir|yuttu|felc|uyus|havale|morar|parma[gk]|dudak|dudag|kopan|kopmus|alet|cesed|olmus|vurul|bicak|yandi|yanik|yakti|yaktim|su topla|hasla(n|d)|kabardi|kustu|kusuyo|ates|bulandi|bulan[ıi]yo|kombi|soba|sofben|gaz|bas(im|i|lari) don|sisti|agri|sanci|hareketsiz|titri|bogul)/;
 
 /** ic: js/mebra.js içindeki asıl cevap üretici. Aynı imza, aynı dönüş */
+const OGUN_AD = ['kahvaltıya', 'öğlene', 'akşama', 'ara öğüne'];
 export function baglamli(ic, metin, s, b, sec) {
   { const m = metin.replace(/kendim için (sormadım|sormuyorum|sormuyom|değil(di)?|demedim|istemiyorum)[ ,.]*/iu, '').trim(); if (m.split(' ').length >= 2 && m.length > 5) metin = m; } // “kendim için sormadım, eşim için”: kendine dair söz değil
   if (/yüz(ü|üm|ümüz|leri) (hemen |birden )?düştü/iu.test(metin) && yuzDustu(sadelestirZ(metin))) metin = metin.replace(/yüz(ü|üm|ümüz|leri) (hemen |birden )?düştü/iu, 'üzüldü');
@@ -120,7 +124,25 @@ export function baglamli(ic, metin, s, b, sec) {
     }
   }
   const besinKalori = ham.niyet === 'bilgi' && !ham.acil && /(^| )(kalorili|kalorisi|kac kalori)[a-z]*( |$)/.test(n); // "mantar kaloriliymiş": zehirli mantar uyarısı değil, kalorisi
-  if ((guvenli(ham) && !besinKalori) || !n) return ver(ham);
+  // "Cookie damla çikolatalı kaç kalori" yeme bozukluğu işareti değildir: sözün tamamı bir yemek adı ve kalori sorusuysa
+  const adli = ham.niyet === 'yemeSinyali' && !ham.w?.acil && /(^| )(kac kalori|kalorisi)( |$)/.test(n) && adSorusu(n)?.id;
+  if ((guvenli(ham) && !besinKalori && !adli) || !n) return ver(ham);
+  // Adı eksiksiz söylenen yemek, tarif, menü: "tarama kaç kalori", "acukanın tarifi", "boyoz yerine ne yesem" (js/mebraAdlar.js)
+  const adla = (q, bb, r = adSorusu(sadelestirZ(q))) => { const k = r && (r.m ? { niyet: 'danisma', metin: r.m, kartlar: [], ciplar: r.cip || [], eylemler: [], adimlar: r.nedir ? ['Tarifteki malzemelere baktım'] : ['Yemek listeme baktım', 'Aynı kümeden daha hafiflerini seçtim'], tepki: null } : mutfakAd(r, q, s, bb, { simdi: sec.simdi })); return k ? ic(q, s, bb, { ...sec, zorla: k }) : null; };
+  const kartBaska = b.kart && !(b.komutBek || b.akis || b.gorusme || b.rutin || b.bilmece || b.krizSon || b.hediye) && adSorusu(n)?.id; // kayıt kartı açıkken başka bir yemeğin değeri soruldu
+  // Kart açıkken listede olmayan bir yemek sorulursa karttakinin kalorisi söylenmez
+  if (b.kart && ham.niyet === 'kacKalori' && !kartBaska) { const w = icerikSoz(n).filter((x) => x.length > 3); const kd = sadelestirZ(ham.metin); if (w.length && !w.some((x) => kd.includes(x.slice(0, 5)))) { const c = ic(metin, s, { ...b, kart: null, gd: null }, sec); if (c.metin !== ham.metin) return ver(c, { kart: b.kart }); } }
+  if (!hz && (!bagliDisi || kartBaska)) {
+    const r = !['eylem', 'yazKayit', 'komut', 'onay', 'mutfakAdim', 'alerji', 'karsilastir'].includes(ham.niyet) || kartBaska ? adSorusu(n) : null; const ayni = r && ((r.id && !r.m && ham.w?.id === r.id) || (r.tarif && ham.tarif === r.tarif) || (r.menu && ham.w?.id === r.menu) || (r.nedir && ham.metin.toLocaleLowerCase('tr').includes(r.ad.toLocaleLowerCase('tr'))));
+    if (r?.icecek && ['danisma', 'bilgi', 'icecekCifti'].includes(ham.niyet)) return ver(ham);
+    if (r && ayni) return ver(ham, { cer: cerceve(`${r.ad} kaç kalori`) });
+    if (!r && ham.w?.tip === 'besin' && icerikSoz(n).some((w) => w.length > 3 && sadelestirZ(ham.metin.split('\n')[0]).includes(w.slice(0, 5)))) return ver(ham);
+    const c = r && !ayni ? adla(metin, b, r) : null; if (c?.metin) return ver(c, r.ad ? { ...(kartBaska ? { kart: b.kart } : {}), q: r.tarif ? `${r.ad} tarifi` : `${r.ad} kaç kalori`, cer: cerceve(`${r.ad} kaç kalori`) } : {});
+    // "Akşama yuvalama yedim": ad tanınmayıp ekran anlatımına kaymışsa kayda sorulur; "sarma çok severim" ise kayıt değildir
+    const y = !r && kel <= 7 && ['uygulama', 'uygulamaSec', 'gundelik', 'bilgi', 'yazKayit', 'bilinmeyen', 'belirsiz', 'netlestir'].includes(ham.niyet) ? yemekSozu(n) : null;
+    if (y && ham.niyet !== 'yazKayit' && /(^| )(yedim|yedik)$/.test(n) && !y.kalan.filter((w) => !/^(yedim|yedik|bugun|simdi|az|once|demin)$/.test(w)).length) { const o = OGUN_AD.find((x) => sadelestirZ(metin).startsWith(sadelestirZ(x).slice(0, 4))); const c2 = ic(`${o ? `${o} ` : ''}1 porsiyon ${y.ad} yedim`, s, b, sec); if (c2.niyet === 'yazKayit') return ver(c2, { cer: cerceve(`${y.ad} kaç kalori`) }); }
+    if (y?.f && /(^| )(sever(im|iz)|seviyorum|bayil(irim|iyorum)|favorim|hastasiyim)$/.test(n) && !/(degil|sevmem|sevmiyorum|annem|babam|esim)/.test(n)) { const m = X('ad-sever', SEVER); return ver(yeni(m.replace('%A', y.ad).replace('%P', y.por).replace('%K', y.kcal), { niyet: 'danisma', tepki: 'mutlu', ciplar: [y.tarif ? `${y.ad} tarifi` : null, `${y.ad} yerine ne yesem`].filter(Boolean), adimlar: ['Yemek listeme baktım'] }), { cer: cerceve(`${y.ad} kaç kalori`) }); }
+  }
   // Eksiltili soru: "peki ya akşam", "onun yerine", "kaç kalori peki", "bunu nasıl yaparım" önceki sözün çerçevesiyle tam soruya çevrilir (js/mebraDevam.js)
   if (!hz && !bagliDisi && !b.mf?.k && (!['yazKayit', 'komut', 'onay'].includes(ham.niyet) || (b.kart && KARTTA.test(n) && kel <= 6)) && !/^(mutfak|pisir)/.test(ham.niyet) && !(ham.w?.tip === 'besin' && b.mf?.tip === 'besin' && /(^| )(protein[a-z]*|seker[a-z]*|tuz[a-z]*|yagi|lifi|\d+ ?gram[a-z]*)( |$)/.test(n) && !besinAdi(metin.replace(/(şeker|seker|tuz|yağ|yag|protein)\S*/giu, '')))) {
     const son = b.cer && (b.sayac || 0) - b.cer.s <= 4 ? b.cer : null; const cer0 = cerSec(n, son, (b.cerler || []).filter((x) => (b.sayac || 0) - x.s <= 6)); const cer = cer0 ? { ...cer0, uzun: [...(b.cerler || []).filter((x) => (b.sayac || 0) - x.s <= 3), son].filter(Boolean).map((x) => x.soz).join(' ') } : null;
@@ -136,7 +158,7 @@ export function baglamli(ic, metin, s, b, sec) {
       if (en && en.pu >= 0.09) return { c: yeni(en.y.metin, { ...en.y, adimlar: ['Az önceki konuya döndüm', 'Sorduğun kısmı buldum'] }), q: `${q0} ${metin}`, e: en.e };
       const eb = iz.map((x) => x.e).filter((e) => e?.startsWith('bilgi:')).at(-1); const c2 = eb && ortak(k0, konuyuAc(eb, s, { ...b, gd: null }, n)?.metin || '') ? konununCumlesi(eb.slice(6), n) : null; if (c2?.metin && !(b.sonlar || []).some((x) => x.includes(c2.metin.slice(0, 40)))) return { c: yeni(c2.metin, { ...c2 }), q: `${q0} ${metin}`, e: eb };
       return sonIz && izYas <= 2 ? { c: yeni(X('bukadar', G.bukadar)), q: sonIz.q } : null; };
-    const r = tamamla(metin, cer, { tarif: b.cerTarif || null }); const d = r && devamCevabi(r, (q) => ic(q, s, { ...b, gd: null, ...(r.temiz ? { dk: null, dn: null } : {}) }, sec), konuDevami); if (d?.c) return ver(d.c, { q: d.q, cer: d.f || cer, ...(d.e ? { e: d.e } : {}) });
+    const r = tamamla(metin, cer, { tarif: b.cerTarif || null }); const d = r && devamCevabi(r, (q) => { const bb = { ...b, gd: null, ...(r.temiz ? { dk: null, dn: null } : {}) }; return adla(q, bb) || ic(q, s, bb, sec); }, konuDevami); if (d?.c) return ver(d.c, { q: d.q, cer: d.f || cer, ...(d.e ? { e: d.e } : {}) });
     if (d?.m) return ver(yeni(d.m, { niyet: r.sor ? 'netlestir' : 'danisma', adimlar: ['Az önceki sözüne baktım'] }), { cer: r.f || cer });
     // Birlikte okuma: söz tek başına bir konu göstermiyor ama önceki sözle birlikte açıkça bir konuyu soruyorsa o konu anlatılır
     if (!r && cer?.soz && (b.sayac || 0) - cer.s <= (cer === son ? 2 : 6) && kel <= 9 && !SAGLIK.test(n) && !hz && !['eylem', 'mutfakAdim'].includes(ham.niyet) && (gunSoru(n) || /[?]\s*$/.test(metin)) && !EKRAN_SOZ.test(n) && !/(^| )(su|adim|uyku|kilo|kilom|protein|kalori hedef)[a-z]*( |$)/.test(n)) {
