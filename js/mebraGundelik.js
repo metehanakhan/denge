@@ -7,6 +7,7 @@
 //  - Beslenme, kayıt, ekran ve sağlık sorusu buraya girmez (sınıf "x"); acil ve kriz kararı her zaman önce verilir.
 import { kendiSorusu } from './mebraKendiSoru.js';
 import { tahmin, modelOku, sadelestirZ } from './mebraZeka.js';
+import { yankila } from './mebraYanki.js';
 
 export const GUNDELIK_YOL = 'js/zeka/gundelik.json';
 export const GUNDELIK_MODEL = 'js/zeka/gundelik.bin';
@@ -27,13 +28,42 @@ export const gunKonu = (id) => IX?.get(id) || null;
 /** { soh: sohbet olasılığı, l: [{ id, p }], ton: { '+', '-', n }, grup: { is: p, … } }; son: açık sohbet (b.gd) */
 export function gunAra(metin, son = null) {
   if (!gundelikVar()) return null;
-  const l = tahmin(metin, 460, MG); const pg = (e) => l.find((a) => a.e === e)?.p || 0; const guv = { kriz: pg('g:kriz'), siddet: pg('g:siddet'), tibbi: pg('g:tibbi'), masum: pg('g:masum') };
+  const l0 = tahmin(metin, 600, MG); const tk = l0.reduce((t, a) => (a.e[1] === ':' && a.e[0] === 'e' ? t : t + a.p), 0) || 1; const l = l0.filter((a) => !a.e.startsWith('e:')).map((a) => ({ e: a.e, p: a.p / tk })); const pg = (e) => l.find((a) => a.e === e)?.p || 0; const guv = { kriz: pg('g:kriz'), siddet: pg('g:siddet'), tibbi: pg('g:tibbi'), masum: pg('g:masum') };
   guv.acik = pg('acik'); guv.t = guv.kriz + guv.siddet + guv.tibbi; const x = pg('x') + Math.min(guv.t, 1 - pg('x')); let top = 0; const w = [];
   const sicak = son && son.yas === 0 ? 1 : 0;
   for (const a of l) { const k = IX.get(a.e); if (!k) continue; let p = a.p; if (sicak) p *= a.e === son.id ? 5 : k.grup === son.grup ? 2 : k.grup === 'kisa' ? 1.5 : 1; w.push({ id: a.e, p }); top += p; }
   const cok = top + 0.7 * (guv.masum || 0) + guv.acik; const soh = cok / (cok + x * (sicak ? (SORU.test(sadelestirZ(metin)) ? 0.6 : 0.4) : 1)); const ton = { '+': 0, '-': 0, n: 0 }; const grup = {};
   for (const a of w) { a.p /= top; const k = IX.get(a.id); ton[k.ton] += a.p; grup[k.grup] = (grup[k.grup] || 0) + a.p; }
   w.sort((a, b) => b.p - a.p); return { soh, guv, ham: 1 - x, l: w.slice(0, 5), ton, grup };
+}
+// ---------- Sözün türü ----------
+// Konu bilinmese de ne yapıldığı bilinir: sevinç, küçük aksilik, komik an, plan, fikir sorma… (veri/gundelik/edim.jsonl ile öğretildi).
+const T_ARTI = ['se', 'gu', 'ra']; const T_EKSI = ['ko', 'uz', 'en', 'kz', 'yo']; const T_ORTA = ['an', 'pl', 'ay', 'ni', 'ce', 'ca', 'ak', 'ks', 'on', 'rt']; const T_YON = ['fi', 'bs', 'mi', 'is', 'mt', 'mg', 'dz', 'ka'];
+/** Seçilen türün cevabı asıl türe ne kadar uyar */
+function uyar(s, t) {
+  if (s === t) return 1; const a = (l) => l.includes(s) && l.includes(t);
+  if (a(T_ARTI)) return 0.75; if (a(T_EKSI)) return s === 'ko' ? 0.2 : 0.55; if (T_YON.includes(s)) return -0.35;
+  if (T_YON.includes(t)) return s === 'an' ? -0.15 : -0.35;
+  if (s === 'an') return { ks: 0.5, ak: 0.55, ko: 0.05, uz: 0.3, en: 0.4, kz: 0.45, yo: 0.4, se: 0.45, gu: 0.5, ra: 0.45, on: 0.5, rt: 0.3 }[t] ?? 0.7;
+  if ((T_ARTI.includes(s) && T_EKSI.includes(t)) || (T_EKSI.includes(s) && T_ARTI.includes(t))) return -0.8;
+  if (s === 'ks') return T_EKSI.includes(t) ? -0.7 : t === 'ak' ? 0.35 : 0.3; if (s === 'ak') return t === 'kz' || t === 'yo' ? 0.6 : T_EKSI.includes(t) ? 0.35 : T_ARTI.includes(t) ? -0.5 : 0.2;
+  if (T_ARTI.includes(s)) return t === 'ks' ? 0.45 : t === 'pl' || t === 'ca' ? 0.3 : 0.1; if (T_EKSI.includes(s)) return t === 'ak' ? 0.45 : t === 'ks' ? -0.4 : 0.05;
+  return 0.15;
+}
+/** { e: tür, p: olasılığı, u: beklenen uyum, eksi, arti, d } ; onceki: kullanıcının bir önceki sözü */
+export function turBul(metin, onceki = '') {
+  if (!gundelikVar()) return null; const o = onceki ? sadelestirZ(onceki).split(' ').filter(Boolean).slice(0, 8).map((w) => `q${[...w].reverse().join('')}`).join(' ') : '';
+  const l = tahmin(`${sadelestirZ(metin)} ${o}`, 600, MG).filter((a) => a.e.startsWith('e:')); const t = l.reduce((x, a) => x + a.p, 0); if (!t) return null; const d = {}; for (const a of l) d[a.e.slice(2)] = a.p / t;
+  let en = null; for (const s of Object.keys(d)) { const u = Object.entries(d).reduce((x, [k, p]) => x + p * uyar(s, k), 0); if (!en || u > en.u) en = { e: s, u }; }
+  const top = (l2) => l2.reduce((x, k) => x + (d[k] || 0), 0); return { ...en, p: d[en.e], arti: top(T_ARTI), eksi: top(T_EKSI), yon: top(T_YON), d };
+}
+/** Türe göre karşılık; fırsat oldukça kullanıcının kendi sözünü ikinci kişiyle tutar. X: { sec, saka, agir, kul, kulYaz, onceki, soruYok } */
+export function turCevabi(metin, X) {
+  const T = V.genel.tur; if (!T) return null; const t = turBul(metin, X.onceki); if (!t) return null; let e = t.e;
+  if (X.agir && (T_ARTI.includes(e) ? t.arti < 0.6 : ['ks', 'an', 'pl', 'ca', 'ay'].includes(e))) e = 'uz'; if (X.sakin && !T_EKSI.includes(e)) e = t.eksi > 0.2 ? 'uz' : 'an'; // tehlike kuşkusunda neşe yok
+  const x = T[e]; if (!x) return null; const son = (X.kul || []).at(-1) || ''; const y = x.y && !son.startsWith('^y') && !X.sakin ? yankila(metin) : null;
+  const suz = (l) => { let r = X.saka === false || X.agir ? l.filter((z) => !EMOJI.test(z)) : l; if (X.soruYok) { const q = r.filter((z) => !z.trim().endsWith('?')); if (q.length) r = q; } return r; };
+  X.kulYaz?.(y ? `^y${e}` : `^${e}`); return y ? buyut(X.sec(`gd-ty-${e}`, suz(x.y)).replace('{y}', y)) : X.sec(`gd-t-${e}`, suz(x.c));
 }
 // Kriz ve acil kuşkusunu yumuşatabilecek alanlar: işten, yoldan, maçtan söz eden cümle. Duygu, ilişki, aile, sağlık buraya girmez.
 const HAFIF_ALAN = ['is', 'okul', 'yol', 'ev', 'para', 'eglence', 'hayvan', 'yemek', 'hava', 'kutlama', 'bot'];
@@ -242,20 +272,22 @@ function ozelBul(metin, n, X) {
 /** Söz sözlüğünden karşılık; yoksa null. X: { sec, agir, arti, saka, sakin, kul, enAz, ton } */
 export function sozCevap(metin, n, X) {
   if (/(^| )(sen|senin|sana|sende|seni)( |$)|m[iu](sin|sun)( |$)/.test(n) && SORU.test(n)) return null; // Mebran'a sorulan soru sözlükten değil, kendi yerinden
-  const ton = X.ton || (X.agir || X.sakin ? '-' : X.arti ? '+' : 'n'); const z = sozBul(n, ton, X.kul || [], X.enAz ?? 6); if (!z) return null;
+  const ton = X.ton || (X.agir || X.sakin ? '-' : X.arti ? '+' : 'n'); const z = sozBul(n, ton, X.kul || [], X.enAz ?? 9.5); if (!z) return null;
   let l = X.saka === false || ton === '-' ? z.l.filter((t) => !EMOJI.test(t)) : z.l; if ((X.soruYok || ton === '-') && l.some((t) => !t.endsWith('?'))) l = l.filter((t) => !t.endsWith('?')); if (!l.length) return null;
   X.kulYaz?.(z.ad); return X.sec(`gd-z-${z.ad}-${ton}`, l);
 }
 /** Sohbette kalıcı, tahmin içermeyen karşılık. X: { sec, agir, arti, saka } */
 export function edim(metin, n, X) {
-  const E = V.genel.edim; if (X.sakin ?? (gunAra(metin)?.guv.t > 0.1)) return X.sec('gd-e-sakin', E['a-genel'].slice(0, 4)); // en küçük tehlike kuşkusunda övgü, afiyet ya da plan sözü söylenmez
+  const E = V.genel.edim; const sakin = X.sakin ?? (gunAra(metin)?.guv.t > 0.1); if (sakin) return turCevabi(metin, { ...X, sakin }) || X.sec('gd-e-sakin', E['a-genel'].slice(0, 4)); // en küçük tehlike kuşkusunda övgü, afiyet ya da plan sözü söylenmez
   const oz = ozelBul(metin, n, X); if (oz) return oz; const sec = (ad, y) => { const l = X.saka === false ? E[ad].filter((t) => !EMOJI.test(t)) : E[ad]; let t = X.sec(`gd-e-${ad}`, l); for (const [k, v] of Object.entries(y || {})) t = t.replaceAll(`{${k}}`, v); return buyut(t); };
+  const tr = turBul(metin, X.onceki); const yonlu = tr && T_YON.includes(tr.e) && tr.u > 0.3;
   if (SORU.test(n)) {
-    const s = String(metin).toLocaleLowerCase('tr').match(/([\p{L}]{3,}) m[ıiuü],? ([\p{L}]{3,}) m[ıiuü]/u); if (s && !KIRLI.test(n)) return sec('s-secim', { a: s[1] });
+    const s = String(metin).toLocaleLowerCase('tr').match(/([\p{L}]{3,}) m[ıiuü],? ([\p{L}]{3,}) m[ıiuü]/u); if (s && !KIRLI.test(n)) return sec('s-secim', { a: s[1] }); if (yonlu) { const t = turCevabi(metin, X); if (t) return t; }
     if (/(^| )(sen|senin|sana|sende|seni)( |$)|m[iu](sin|sun)( |$)/.test(n)) return sec('s-sen');
     if (/(^| )(ne|nasil|nasi|naap|nap|hangi)[a-z]* .*(s[ae]m|cam|cem|cagim|cegim|lim|sak|sek)( |$)/.test(n)) return sec('s-ne');
     return sec(/(^| )m[iu]( |$)/.test(n) ? 's-mi' : 's-genel');
   }
+  { const t = turCevabi(metin, X); if (t) return t; }
   const son = String(metin).split(/[.!?\n]+/).map((x) => x.trim()).filter((x) => /\p{L}{2}/u.test(x)).pop() || metin; const ns = sadelestirZ(son).trim() || n;
   let t = EDIM.find(([, r]) => r.test(ns))?.[0] || EDIM.find(([, r]) => r.test(n))?.[0] || null;
   if (X.agir) return sec(AGIR_EDIM[t] || 'a-genel');
@@ -325,12 +357,14 @@ export function gundelikCevabi(metin, n, X) {
     } }
   // Ne dediği tam seçilemedi ve ayrıntının cevabı da yok: konuya tahmini söz söylemek yerine kendi sözünü tutup sorar; iki kez üst üste yapmaz
   let yk = 0; let kyn = ank ? 'ak' : 'c'; const { uz2, arti } = havaBul(a, g); const sakin = a.guv.t > 0.12;
-  const zx = (enAz) => sozCevap(metin, n, { sec: X.sec, agir: uz2, arti, saka: saka && !sakin, sakin: a.guv.t > 0.3, kul, enAz, soruYok: !!g?.sr, kulYaz: (x) => { ank = { ad: x }; } });
+  const onceki = g ? X.b?.sonMetin || '' : ''; const tr = turBul(metin, onceki); const yonlu = tr && T_YON.includes(tr.e) && tr.u > 0.3;
+  const zx = (enAz) => yonlu ? null : sozCevap(metin, n, { sec: X.sec, agir: uz2, arti, saka: saka && !sakin, sakin: a.guv.t > 0.3, kul, enAz, soruYok: !!g?.sr, kulYaz: (x) => { ank = { ad: x }; } });
   if ((!ank || ank.ad[0] === '#' || (!anKonu && p0 < 0.6)) && !(p0 >= 0.8 && !surer && id === k0.id)) { // cümledeki belirleyici söz, konunun genel sözünden iyidir
-    const t = zx(p0 >= 0.6 && id === k0.id ? 7.4 : 6); if (t) { m = t; kyn = 'soz'; if (id && id !== k0.id && p0 < 0.6) id = g?.id || id; }
+    const t = zx(9.5); if (t) { m = t; kyn = 'soz'; if (id && id !== k0.id && p0 < 0.6) id = g?.id || id; }
   }
-  if (kyn !== 'soz' && !ank && (sicak ? p0 < 0.6 || id !== k0.id : p0 < 0.45 && kel >= 3 && !SORU.test(n))) {
-    m = edim(metin, n, { sec: X.sec, agir: dt[0] !== '+' && ((g?.agir || 0) >= 2 || (dt[0] === '-' && dt[1] > 0.85 && uzgun)), arti: dt[0] === '+' && dt[1] > 0.7, saka, sakin: a.guv.t > 0.1, kul: g?.kul, kulYaz: (x) => { ank = { ad: x }; } }); yk = 1; kyn = 'edim';
+  const ters = tr && !ank && kyn !== 'soz' && p0 < 0.85 && ((ton === '+' && tr.eksi > 0.55) || (ton === '-' && tr.arti > 0.55));
+  if (ters || (kyn !== 'soz' && !ank && (sicak ? p0 < 0.6 || id !== k0.id : p0 < 0.45 && kel >= 3 && !SORU.test(n)))) {
+    m = edim(metin, n, { sec: X.sec, onceki, soruYok: !!g?.sr && tr?.e !== 'an', agir: dt[0] !== '+' && ((g?.agir || 0) >= 2 || (dt[0] === '-' && dt[1] > 0.85 && uzgun)), arti: dt[0] === '+' && dt[1] > 0.7, saka, sakin: a.guv.t > 0.1, kul: g?.kul, kulYaz: (x) => { ank = { ad: x }; } }); yk = 1; kyn = 'edim';
   }
   if (!m) return null;
   const degisti = sicak && (g.tur || 0) >= 2 && id && grup !== g.grup && !['hal', 'bot', 'kisa'].includes(grup) && ton !== '-' && !uzgun && p0 > 0.5;
@@ -341,8 +375,8 @@ export function gundelikCevabi(metin, n, X) {
 }
 /** Konusu seçilemeyen söz: önce sözlük, yoksa sözün türüne göre kısa karşılık */
 function karsilik(X, n, a) {
-  const g = X.b?.gd; const h = a ? havaBul(a, g) : { uz2: false, arti: false }; const Y = { sec: X.sec, agir: h.uz2, arti: h.arti, saka: X.saka !== false && !(g?.agir > 0) && !(a?.guv.t > 0.12), sakin: a?.guv.t > 0.3, kul: g?.kul || [], soruYok: !!g?.sr };
-  return sozCevap(X.metin || '', n, Y) || edim(X.metin || '', n, { ...Y, agir: (g?.agir || 0) >= 2 });
+  const g = X.b?.gd; const h = a ? havaBul(a, g) : { uz2: false, arti: false }; const Y = { sec: X.sec, agir: h.uz2, arti: h.arti, saka: X.saka !== false && !(g?.agir > 0) && !(a?.guv.t > 0.12), sakin: a?.guv.t > 0.3, kul: g?.kul || [], soruYok: !!g?.sr, onceki: g ? X.b?.sonMetin || '' : '' }; const tr = turBul(X.metin || '', Y.onceki);
+  return (tr && T_YON.includes(tr.e) && tr.u > 0.3 ? null : sozCevap(X.metin || '', n, Y)) || edim(X.metin || '', n, { ...Y, agir: (g?.agir || 0) >= 2 });
 }
 // Uygulamanın, beslenmenin ya da kaydın sözü: sohbet açıkken bile öbür katmanlar cevaplar
 const ALAN = /(^| )(kalori|kcal|protein|karbonhidrat|vitamin|diyet|gram|porsiyon|kilom|kilo ver|kilo al|tarti|adimim|kac adim|nabiz|nabzim|tansiyon|su ictim|bardak su|uykum|kac saat uyu|bmi|vki|hedefim|kaydet|kayit|ekle|sil( |$)|goster|ac( |$)|ayar|bildirim|ekran|uygulama|sekme|dugme|profil|hatirlat|mebran|kiloa|tarif|ne pisir|ne yiy|ne yes|yesem|yiyebil|icebil|beden|olcu|rozet|seri|menu|liste|grafik|yedek|hesab|giris|sifre|haftalik|ortalama|motivasyon|motive|fikra|saka yap|bilmece|espri|nefes egz)[a-z]*/;
