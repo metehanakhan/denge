@@ -1,6 +1,11 @@
 // Üyeliğin ayarları. SUNUCU ya da SORUMLU.eposta boşken üyelik bütünüyle kapalıdır: hiçbir ekran çıkmaz, hiçbir istek atılmaz.
 // Buradaki değerlerin hepsi herkese açık olabilir; gizli anahtar buraya YAZILMAZ (depo herkese açık).
-export const SUNUCU = null; // { adres: 'https://….supabase.co', anahtar: 'sb_publishable_…', google: '….apps.googleusercontent.com' }
+// anahtar "publishable" türündedir, herkese açık olabilir: satır güvenliği yüzünden tek başına hiçbir kayda ulaşamaz. null yapılırsa üyelik kapanır.
+export const SUNUCU = {
+  adres: 'https://ivhsectqcfkzxtoyhsrp.supabase.co',
+  anahtar: 'sb_publishable_p9UF8Ik1FFbgRqrweEp2ew_L49m_F25',
+  google: '518959354146-05orihb96fhri0mclpoki6pgdrk7jupm.apps.googleusercontent.com'
+};
 export const SORUMLU = { ad: null, eposta: 'resmikiloa@gmail.com' }; // ad: uygulama sahibi istemedi, yazılırsa metne kendiliğinden girer
 export const EPOSTA_HIZMETI = 'Google (Gmail)'; // kod e-postaları resmikiloa@gmail.com'dan gider (24 Aralık, kullanıcı)
 export const ONAY_METNI = '2026-12-25'; // aydınlatma metninin sürümü; metnin anlamı değişirse artar, onay yeniden istenir
