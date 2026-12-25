@@ -28,8 +28,9 @@ test('güncellemeden sonra bir kez açılır, sığar, Başla ile kapanır, sonr
   assert.equal((await js(`${N} return N.nelerYeniKontrol({ surum: '1.20.6' });`)).durum, 'goruldu');
 });
 
+// Not kısaysa öncekiyle 5'e tamamlanır: en dolu hâl ölçülür
 test('en dolu hâlinde de (5 madde) küçük telefonda kaydırmadan sığar; geri tuşu kapatır', { skip: atla, timeout: 90000 }, async () => {
-  await js(`${N} N.nelerYeniAc({ surum: '1.20.6', notlar: { '1.20.6': [...N.SURUM_NOTLARI['1.20.6'], ...N.SURUM_NOTLARI['1.20.5']].slice(0, N.NOT_EN_COK).map(({ bekliyor, ...m }) => m) } }); // not kısaysa öncekiyle 5'e tamamlanır: en dolu hâl ölçülür`);
+  await js(`${N} N.nelerYeniAc({ surum: '1.20.6', notlar: { '1.20.6': [...N.SURUM_NOTLARI['1.20.6'], ...N.SURUM_NOTLARI['1.20.5']].slice(0, N.NOT_EN_COK).map(({ bekliyor, ...m }) => m) } });`);
   await bul('.ny-sayfa'); await bekle(1800);
   const o = await js(`const g = document.querySelector('.ny-sayfa .sayfa-govde'); return { n: g.querySelectorAll('.ny-liste li').length, tasma: g.scrollHeight - g.clientHeight }`);
   assert.equal(o.n, 5); assert.ok(o.tasma <= 1, JSON.stringify(o));
