@@ -13,6 +13,8 @@ export const eklenti = (ad) => (yerel() ? window.Capacitor?.Plugins?.[ad] || nul
 
 // iPhone'da web sürümü mü? Orada bildirim, Health Connect ve APK yok; ayarlar kendi ekranlarını açar (js/iphone.js)
 export const iphoneWeb = () => !yerel() && /iPhone|iPad|iPod/.test(globalThis.navigator?.userAgent || '');
+/** Web'de uygulama kapalıyken bildirim gelebilir mi: yanıtı js/webPush.js yüklenince verir (ilk yüklemede yeri yok) */
+export const webPushOlur = { sor: () => false };
 
 export function platform() {
   if (yerel()) return { id: 'apk', ad: 'Android uygulaması' };

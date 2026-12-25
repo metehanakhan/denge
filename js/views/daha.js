@@ -22,6 +22,7 @@ import { planVar, gunlukIlerleme, yogunDurumu, yogunKapat } from '../plan.js'; /
 import { HATIRLATMALAR, OGRENME, ayarlar as hatirlatmaAyarlari, etkinAyarlar, ogrenilenSaatler, elleMi, saatKaydi, ogrenmeyeDon, planla, bildirimDestegi, webBildirimVar, bildirimAcildi } from '../bildirim.js';
 import { hcDestek, hcBagli } from '../saglikbag.js';
 import { serit as hesapSeridi, hesapAc as hesabimAc, uyeMi } from '../uyelikEkran.js';
+import '../webPush.js'; // kapalıyken bildirim gelebiliyor mu
 import { SURUM, DEPO, depoAyarli, yerel, eklenti, platform, iphoneWeb, sonSurum, surumKarsilastir } from '../surum.js';
 export { SURUM };
 
