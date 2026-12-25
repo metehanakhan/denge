@@ -73,7 +73,7 @@ test('yeni sürüm notu eklenince yenilik sorusuna o anlatılır', () => {
   const eski = SURUM_NOTLARI[SURUM]; const c = son('Yenilikler neler');
   assert.match(duz(c), new RegExp(SURUM.replace(/\./g, '\\.')));
   const l = MF.surumMaddeleri(); assert.equal(l.surum, SURUM); assert.ok(l.maddeler.length);
-  SURUM_NOTLARI[SURUM] = [{ ...eski[0], baslik: 'Uçan halı eklendi', metin: 'Artık halı uçuyor.', ad: 'Uçan halı eklendi' }, ...eski.slice(1)];
+  SURUM_NOTLARI[SURUM] = [{ ...eski[0], bekliyor: undefined, baslik: 'Uçan halı eklendi', metin: 'Artık halı uçuyor.', ad: 'Uçan halı eklendi' }, ...eski.slice(1)];
   try { assert.match(duz(son('Yenilikler neler')), /[Uu]çan halı/); } finally { SURUM_NOTLARI[SURUM] = eski; }
 });
 
