@@ -11,17 +11,20 @@ import { sayilariCevir } from './mebraKomut.js';
 export const OGUN_SIRA = ['kahvalti', 'ogle', 'aksam', 'ara'];
 const OGUNLER = [
   ['ara', /^(ara ogun(de|le|leri|lerde|um|umde)?|atistirmalik( olarak)?|ikindi(de|leyin|n)?|ikindi (vakti|cayi|cayinda)|kusluk(ta)?|gece(leyin|si)?|yatmadan( once)?|yatarken|aralarda|arada|ogleden sonra|ogleden sonrasi)( |$)/],
+  ['ara', /^ara(?= ayracsoz)/],
   ['gun', /^(gun ic(inde|i)|gun boyu(nca)?|butun gun|tum gun|gunluk|gun toplami?|gunde|toplamda)( |$)/],
   ['kahvalti', /^(kahvalti(da|de|ya|yi|m|mda|mi|sinda|lik)?( olarak| icin)?|sabah(leyin|tan|ki|lari)?( kahvaltisi(nda|na)?| kahvaltida| kalkinca| uyaninca| ac karnina)?|sahur(da)?|brunch(ta)?)( |$)/],
   ['ogle', /^((ogle|oglen|oglenleyin|oyle|oylen)( yeme[gk](i|inde|ine|imde|im|imi|e)?| arasi(nda)?| ogunu(nde)?)|ogle(n|ne|nde|nleyin|yin|de|ye|leri|nki)?|oglende|oyleyin|oylen)( |$)/],
   ['aksam', /^((aksam)( yeme[gk](i|inde|ine|imde|im|imi|e)?| ogunu(nde)?| ustu)|aksam(leyin|a|da|ki|lari|uzeri)?|iftar(da|a)?)( |$)/],
 ];
 const FIIL = /^(ye(dim|dik|mistim|misim|mistik|yip|diydim|rken|dm)|yi(dim|yip)|yedi|ic(tim|tik|mistim|misim|ip|dim|dik|tm)|atistir(dim|dik|ip|mistim)|goturdum|gomdum|gomduk|mideye|indirdim|aldim|aldik|tukettim|yuttum|hupletttim|huplettim|yuvarladim|tikindim|kemirdim|bitirdim|yaptim|yaptik)$/;
-const OLUMSUZ = /^(yemedim|yemedik|icmedim|icmedik|yemeden|icmeden|atladim|gectim|yapmadim|yoktu|yiyemedim|icemedim|almadim)$/;
+const OLUMSUZ = /^(yemedim|yemedik|icmedim|icmedik|yemeden|icmeden|atladim|gectim|yapmadim|yapmdim|yoktu|yiyemedim|icemedim|almadim|surmedim|dokunmadim|biraktim|birakmistim|istemedim|istemedi)$/;
+/** Anlatı fiili ("hallettim", "koyduk", "gitmiştir"): yemek değildir, "anlayamadım" diye de gösterilmez; sınır sayılır */
+const ANLATI = /^[a-z]{2,}(dim|dum|dik|duk|tim|tum|tik|tuk|mistim|mustum|mistik|mistir|mustur|misim|musum|mis|mus|yordum|iyorum|uyorum|uyordum|ydik|ydim|ydi|ydu|acti|yapti|yapmis|koydu|yakti|verdi|geldi|gitti|yedi|sonra)$/;
 const AYIR = new Set(['ve', 'ile', 'arti', 'ayrica', 'sonra', 'ardindan', 'sonrasinda', 'yaninda', 'yanina', 'yaninada', 'yanindada', 'ustune', 'uzerine', 'ustunede', 'birde', 'bide', 'hemde', 'derken']);
 const DUR = new Set(('ben bugun bugunku simdi iste ya yani hani gibi falan filan felan da de ki bir bi var vardi oldu olarak icin en son cok az biraz azicik azcik birazcik guzel kucuk buyuk orta boy sadece yalniz sirf tam kadar civari yaklasik tahminen herhalde galiba sanirim evde disarida disarda ofiste iste isyerinde okulda '
-  + 'annemin annemde arkadasla arkadaslarla esimle ailece restoranda lokantada kafede kahvecide yemek yemegi ogun ogunde ise o bu su sey bisey bisi birsey olsun hepsi hepsini kaydet kaydeder misin yaz ekle girer gir lutfen mebran kanka hocam selam merhaba bana sana kaydimi gunumu yediklerim yedigim ictigim ictiklerim sunlar soyle saat saatte once ilk baslarken doymadim doydum aciktim acikinca canim cekti cekince '
-  + 'gelince geldim gelirken giderken donunce eve isten spordan tane tanesi yine gene hala artik ama fakat cunku diye beraber birlikte karisik ev yapimi yapimi taze sicak soguk sade istemeden dayanamayip dayanamadim itiraf edeyim allah ne verdiyse tatli niyetine niyetiyle tatlisiz icinde icine kahvaltiyi yemegimi aksami oglenki de ta olan mi').split(' '));
+  + 'annemin annemde arkadasla arkadaslarla esimle ailece restoranda lokantada kafede kahvecide yemek yemegi ogun ogunde ise o bu sey bisey bisi birsey olsun hepsi hepsini kaydet kaydeder misin yaz ekle girer gir lutfen mebran kanka hocam selam merhaba bana sana kaydimi gunumu yediklerim yedigim ictigim ictiklerim sunlar soyle saat saatte once ilk baslarken doymadim doydum aciktim acikinca canim cekti cekince '
+  + 'gelince geldim gelirken giderken donunce eve isten spordan tane tanesi yine gene hala artik ama fakat cunku diye beraber birlikte karisik ev yapimi yapimi taze sicak soguk sade daha pek bayagi epey hafif hafiften agir kase aceleyle hizlica hemen kendime kendim benim bizim annem anam babam esim komsu kardesim arkadas arkadaslar cocuklarla cocuk misafir misafire pazara markete firindan lokantada esnaf lokantasinda sirkette yerinde kafeteryada masada tabakta elimi canim agzima vakti toplam gune iyi kotu fena degil valla vallahi yalan yok neyse neyseki sukur iki yemekten kahvaltidan sonrasinda oncesinde kadar cikista cikinca baska hicbir hic dunden kalan kalanindan hesap serpme cift mangal bgn idare tok unutmusum yazmayi hcbir mahalle komsuda dugunde partide sinemada maclarda istemeden dayanamayip dayanamadim itiraf edeyim allah ne verdiyse tatli niyetine niyetiyle tatlisiz icinde icine kahvaltiyi yemegimi aksami oglenki de ta olan mi').split(' '));
 /** Birden çok anlamı olan genel ad: en çok yenen seçilir, kartta değiştirilebilir */
 const GENEL = { pasta: 'cikolatali-pasta', kek: 'kek', kurabiye: null, dondurma: null, meyve: null, tatli: null, sandvic: null, pizza: null, hamburger: null, makarna: 'makarna-sade', corba: 'mercimek-corbasi', borek: 'su-boregi', salata: 'coban-salata' };
 /** "Tavuk pilav" = tavuklu pilav: ilk sözün -lı eki düşmüş sayılır, ama "peynir ekmek" iki ayrı yiyecektir */
@@ -29,21 +32,39 @@ const LI_BAS = /^(pilav|borek|makarna|pide|gozleme|pogaca|corba|salata|sandvic|w
 const EKMEK_ON = /^(kepek|yulaf|bugday|misir|cavdar)/;
 const liAt = (t) => t.replace(/(li|lu)$/, '');
 
-const YAZIM = ['yedim', 'ictim', 'dilim', 'porsiyon', 'bardak', 'tabak', 'fincan', 'kahvaltida', 'aksam', 'oglen', 'litre', 'yemegi', 'yarim'];
+/** Bilinen sözler: ölçü, öğün, fiil, dolgu ve bütün yemek adlarının sözleri; yazım düzeltmesi yalnız bunlara döner */
+let SOZLUK = null; const OLCULER = 'porsiyon dilim bardak bardagi fincan tabak kase adet tane kasik kasigi avuc kutu sise litre paket gram kupa kepce yarim ceyrek bucuk saat dakika adim'.split(' ');
+const OGUN_SOZ = 'kahvalti kahvaltida sabah ogle oglen oglende aksam aksama ikindi gece yemegi yemeginde ustune yanina yaninda sadece'.split(' '); const FIIL_SOZ = 'yedim ictim uyudum yurudum yapmadim yemedim'.split(' ');
+const SIK = 'ekmek yumurta peynir zeytin domates salatalik cay kahve ayran yogurt pilav makarna corba corbasi mercimek tavuk kofte salata salatasi pizza borek simit pogaca omlet menemen iskender lahmacun kebap doner durum dolma dolmasi sarma sarmasi yaprak ispanak ispanakli karniyarik balik somon ceviz badem muz elma sut kek kurabiye biskuvi baklava cacik nohut fasulye bulgur tost gozleme kunefe izgara firin filtre mevsim sezar coban kola su suyu yulaf ezmesi izmir domates tarhana ezogelin'.split(' ');
+const iskelet = (w) => w[0] + w.slice(1).replace(/[aeiou]/g, '').replace(/(.)\1/g, '$1');
+function sozluk() { if (SOZLUK) return SOZLUK; const s = { oncelik: [...OLCULER, ...OGUN_SOZ, ...FIIL_SOZ, ...SIK], hepsi: new Set([...OLCULER, ...OGUN_SOZ, ...FIIL_SOZ, ...SIK, ...DUR]) }; for (const x of dizin()) if (x.f) for (const w of x.t) s.hepsi.add(w); s.isk = new Map(); for (const w of [...s.oncelik, ...s.hepsi]) if (w.length > 2 && !DUR.has(w) && !s.isk.has(iskelet(w))) s.isk.set(iskelet(w), w); return (SOZLUK = s); }
+const EKSIZ = [/n[iu]n$/, /[iu]n$/, /yl[ae]$/, /l[ae]$/, /yd[iu]$/, /n[dt][ae]n$/, /[dt][ae]n$/, /n[dt][ae]$/, /[dt][ae]$/, /y[iuae]$/, /[iu]$/, /n[iua]$/, /l[ae]r$/];
+const tanir = (w) => sozluk().hepsi.has(w) || !!ifadeBul([w], 0);
 const bilinen = new Map();
-/** Yalnız ölçü, öğün ve fiil sözlerinde yazım düzeltme ("dşlim", "yedın"); yemek adları kendi eşleşmesinde düzelir */
-const duzeltSoz = (w) => { if (bilinen.has(w)) return bilinen.get(w); let r = w; if (w.length >= 4 && !YAZIM.includes(w) && !FIIL.test(w)) { const y = YAZIM.find((z) => yakin(w, z) || (w.length === 4 && z.length === 5 && w[0] === z[0] && yakin(`${w}x`, `${z}x`))); if (y && !ifadeBul([w], 0)) r = y; } if (bilinen.size > 4000) bilinen.clear(); bilinen.set(w, r); return r; };
+/** Yazım düzeltme ("dşlim", "mercmek", "ayrn", "salta") ve ek çözme ("ekmekle", "dolmasından"): söz zaten biliniyorsa dokunulmaz */
+const duzeltSoz = (w) => {
+  if (bilinen.has(w)) return bilinen.get(w); if (bilinen.size > 4000) bilinen.clear(); const don = (r) => { bilinen.set(w, r); return r; };
+  if (w.length < 3 || /\d/.test(w) || w === 'ayracsoz' || FIIL.test(w) || OLUMSUZ.test(w) || DUR.has(w) || AYIR.has(w) || tanir(w) || sayiOku([w], 0) || OGUNLER.some(([, re]) => re.test(w))) return don(w);
+  let v = w; if (!/l[iu]$/.test(w)) for (let k = 0; k < 2; k++) for (const re of EKSIZ) { const y = v.replace(re, ''); if (y !== v && y.length >= 3 && (tanir(y) || SIK.includes(y))) return don(y); } for (const re of EKSIZ) { const y = w.replace(re, ''); if (y !== w && y.length >= 4) for (const r2 of EKSIZ) { const z = y.replace(r2, ''); if (z !== y && z.length >= 3 && SIK.includes(z)) return don(z); } }
+  const s = sozluk(); if (w.length >= 3) { const c = s.oncelik.find((x) => (x.length >= 4 && Math.abs(x.length - w.length) <= 1 && yakinKisa(w, x)) || (x.length - w.length >= 0 && x.length - w.length <= 2 && iskelet(x) === iskelet(w) && iskelet(x).length >= 3)); if (c) return don(c); }
+  if (ANLATI.test(w) || /l[iu]$/.test(w)) return don(w); if (w.length >= 5) { const c = s.isk.get(iskelet(w)); if (c && iskelet(w).length >= 4 && Math.abs(c.length - w.length) <= 2) return don(c); for (const x of s.hepsi) if (x[0] === w[0] && !DUR.has(x) && yakin(w, x)) return don(x); }
+  return don(w);
+};
+/** Dört harfli sözde de tek harf eksik, fazla, yanlış ya da yer değiştirmiş; ilk harf aynı */
+function yakinKisa(a, b) { if (a[0] !== b[0] || Math.min(a.length, b.length) < 3) return false; if (Math.min(a.length, b.length) >= 5) return yakin(a, b); if (a.length === b.length) { if (a.length < 4) return false; const d = [...a].map((c, i) => (c === b[i] ? -1 : i)).filter((i) => i >= 0); return (d.length === 2 && d[1] === d[0] + 1 && a[d[0]] === b[d[1]] && a[d[1]] === b[d[0]]); } const [k, u] = a.length < b.length ? [a, b] : [b, a]; for (let i = 1; i < u.length; i++) if (u.slice(0, i) + u.slice(i + 1) === k) return u.length >= 4 && a.length < b.length; return false; }
 
 let ILK = null, ilkBoy = 0;
 function ilkDizin() { const d = dizin(); if (ILK && ilkBoy === d.length) return ILK; ilkBoy = d.length; ILK = new Map(); for (const x of d) { if (x.tip !== 'yemek' || !x.f) continue; const k = x.t[0].slice(0, 2); (ILK.get(k) || ILK.set(k, []).get(k)).push(x); } return ILK; }
 /** w[i]'den başlayan en uzun ve en kesin yemek adı: { id, n, kesin } */
 function yemekBul(w, i) {
   let en = null; const koy = (id, n, p) => { const pu = n * 10 + p; if (!en || pu > en.pu) en = { id, n, pu, kesin: p >= 2 }; };
+  if (/^\d/.test(w[i])) return null;
   const y = ifadeBul(w, i); if (y && !y.id.includes('+') && !(y.n === 1 && w[i].length < 3)) koy(y.id, y.n, 6);
   for (const x of ilkDizin().get(w[i].slice(0, 2)) || []) {
     const L = x.t.length; if (i + L > w.length) continue; let p = 0, ok = true; const bas = x.t[L - 1];
     for (let j = 0; j < L && ok; j++) { const s = w[i + j], t = x.t[j]; if (s === t) p += 3; else if (t.length > 2 && tutar(s, t)) p += 2; else if (L > 1 && j < L - 1 && s.length >= 2 && liAt(t) === s && (LI_BAS.test(bas) || (/^ekme/.test(bas) && EKMEK_ON.test(s)))) p += 1.5; else if (s.length >= 5 && !FIIL.test(s) && yakin(s, t)) p += 1; else ok = false; }
     if (ok) koy(x.id, L, p / L);
+    else if (L === 3 && w[i] === x.t[0] && x.t[0].length > 3 && w[i + 1] && (w[i + 1] === x.t[1] || tutar(w[i + 1], x.t[1])) && /^(gogsu|parca|fileto|tava|yemegi)/.test(bas)) koy(x.id, 2, 1); // "ızgara hindi"
   }
   // Arada kalan sıfat: "sarma yaprak" değil; "közlenmiş biber" gibi tanınmayan ilk söz çağıranda "tam karşılığı yok" olur
   return en;
@@ -74,23 +95,28 @@ export const kayitla = (k, id) => { const f = besinler.get(id); if (!f) return k
 /** Düğme adımı: gramda 10, küçük sayıda yarım */
 export const adimla = (k, yon) => { const a = k.por === 'gram' ? 10 : k.mik < 2 || k.mik % 1 ? 0.5 : 1; return miktarla(k, Math.max(a === 10 ? 10 : 0.5, Math.round((k.mik + yon * (yon < 0 && k.mik === 2 ? 0.5 : a)) * 100) / 100)); };
 
-const HAREKET = /(?:^| )((?:\d+(?:\.\d+)?|yarim|bir bucuk) ?(?:dakika|dk|dakka|saat|sa)(?: boyunca| kadar)? (?:tempolu |hafif |hizli )?(?:yuru|kos|yuz|bisiklet|spor|fitness|pilates|yoga|dans|agirlik|antrenman|futbol|basketbol|voleybol|tenis|ip atla|egzersiz|zumba|kosu)[a-z]*(?: (?:yaptim|bindim|surdum|yuruyusu|yuruyus|oynadim|bandinda|yurudum|kostum|calistim|cevirdim|attim))*)(?= |$)/;
+const HAREKET = /(?:^| )((?:\d+(?:\.\d+)?|yarim|bir bucuk) ?(?:dakika|dk|dakka|saat|sa)(?: boyunca| kadar)? (?:tempolu |hafif |hizli )?(?:yuru|kos|yuz|bisiklet|spor|fitness|pilates|yoga|dans|agirlik|antrenman|futbol|basketbol|voleybol|tenis|ip atla|egzersiz|zumba|kosu|hali saha|mac|top kos)[a-z]*(?: (?:yaptim|bindim|surdum|yuruyusu|yuruyus|oynadim|bandinda|yurudum|kostum|calistim|cevirdim|attim|top|kosturduk|yaptik|yuruduk))*)(?= |$)/;
 const ADIM = /(?:^| )((\d+(?:\.\d+)?)( bin)? ?adim(?: (?:attim|yurudum|atmisim|yapmisim|yaptim))?)(?= |$)/;
 const UYKU = /(?:^| )((?:dun gece |gece )?(\d+(?:\.\d+)?)( bucuk)? ?(?:saat|sa)(?: (\d+) ?(?:dakika|dk))? (?:uyudum|uyumusum|uyku|uyudm|uyuyabildim))(?= |$)/;
 
 /** Cümlenin tamamı: { kalemler, su, hareket: [söz], adim, uyku, anlasilmayan, ogunler, fiil } */
 export function gunCoz(metin) {
   const o = { kalemler: [], su: 0, hareket: [], adim: null, uyku: null, anlasilmayan: [], ogunler: [], atlanan: [] };
-  let n = ` ${norm(String(metin).replace(/(\d)[.,](\d)/g, '$1.$2').replace(/½|1\/2/g, ' yarım ').replace(/(\d)\.(?=\s|$)/g, '$1 ; ').replace(/[.;:!?\n]+(?=\s|$)|\n/g, ' ayracsoz ').replace(/[,+&/]/g, ' ayracsoz ').replace(/['’]/g, ' '))} `.replace(/(\d)([a-z]{2,})/g, '$1 $2').replace(/([a-z]{3,})(\d)/g, '$1 $2');
+  let n = ` ${norm(String(metin).replace(/(\d{1,3})\.(\d{3})(?!\d)/g, '$1$2').replace(/yok( |$)/gi, 'yok ').replace(/(\d)[.,](\d)/g, '$1.$2').replace(/½|1\/2/g, ' yarım ').replace(/(\d)\.(?=\s|$)/g, '$1 ; ').replace(/[.;:!?\n]+(?=\s|$)|\n/g, ' ayracsoz ').replace(/[,+&/]/g, ' ayracsoz ').replace(/['’]/g, ' '))} `.replace(/(\d)([a-z]{2,})/g, '$1 $2').replace(/([a-z]{3,})(\d)/g, '$1 $2');
+  n = n.replace(/(^| )uyku( ayracsoz)? (\d+(?:\.\d+)?) saat/g, '$1$3 saat uyku').replace(/(^| )adim( ayracsoz)? (\d{3,})(?= |$)/g, '$1$3 adim');
+  n = n.replace(/(^| )((?:pilates|yoga|yuruyus|kosu|spor|fitness|bisiklet|yuzme)[a-z]*)((?: [a-z]+){0,3}) (\d+) (dakika|dk|saat)(?= |$)/g, (h, a, b, c, d, e) => `${a}${d} ${e} ${b.replace(/l[ae]$/, '')}`);
   const al = (re, f) => { for (let i = 0; i < 4; i++) { const m = n.match(re); if (!m) return; f(m); n = `${n.slice(0, m.index)} ayracsoz ${n.slice(m.index + m[0].length)} `; } };
   const sc = (x) => sayilariCevir(x); n = ` ${n.trim()} `; { const c = n.replace(/(^| )(bir|iki|uc|dort|bes|alti|yedi|sekiz|dokuz|on|yirmi|otuz|kirk|elli)(?= (bucuk |bin |yuz )?(saat|dakika|dk|adim|bin adim|litre|lt))/g, (h) => h); n = ` ${c.trim().split(' ').length && /(saat|dakika|dk|adim|litre|lt)/.test(c) ? c.replace(/((?:(?:bir|iki|uc|dort|bes|alti|yedi|sekiz|dokuz|on|yirmi|otuz|kirk|elli|altmis|yetmis|seksen|doksan|yuz|bin|bucuk|yarim) )+)(?=saat|sa |dakika|dk|adim|litre|lt)/g, (h) => `${sc(h.trim())} `) : c} `; }
   al(UYKU, (m) => { o.uyku = { soz: m[1].trim(), saat: +m[2] + (m[3] ? 0.5 : 0) + (m[4] ? +m[4] / 60 : 0) }; }); al(ADIM, (m) => { o.adim = Math.round(+m[2] * (m[3] ? 1000 : 1)); }); al(HAREKET, (m) => { o.hareket.push(m[1].trim()); });
   const w = n.trim().split(/\s+/).map(duzeltSoz); const ev = []; let i = 0; let fiil = 0;
   while (i < w.length) {
     const s = w[i]; const kalan = w.slice(i, i + 4).join(' ');
-    if (s === 'ayracsoz' || (AYIR.has(s) && !(s === 'ile' && false))) { ev.push({ t: 'S', sert: s === 'ayracsoz' }); i++; continue; }
+    if (s === 'ayracsoz' || (AYIR.has(s) && !(s === 'ile' && false))) { ev.push({ t: 'S', sert: s === 'ayracsoz', soz: s }); i++; continue; }
     const y = yemekBul(w, i); const og = OGUNLER.map(([id, re]) => ({ id, m: kalan.match(re) })).filter((x) => x.m).sort((a, b) => b.m[0].length - a.m[0].length)[0];
     if (og && !(y && y.n > og.m[0].trim().split(' ').length)) { ev.push({ t: 'O', id: og.id }); i += og.m[0].trim().split(' ').length; continue; }
+    if (s === 'su' || s === 'suyu' || s === 'sular') { const q0 = ev.at(-1)?.t === 'Q' ? ev.at(-1) : null; const uzunAd = y && y.n > 1 && y.kesin; if (!uzunAd) { if ((q0 && !q0.bitti) || /^(ic|tuket)/.test(w[i + 1] || '') || s !== 'su' || sayiOku(w, i + 1)) ev.push({ t: 'F', id: '__su', soz: 'su', n: 1, kesin: true }); i++; continue; } }
+    if (/^(dun|dunku)$/.test(s) && w[i + 1] !== 'kalan') { ev.push({ t: 'G', gun: -1 }); i++; continue; } if (/^bugun(ku)?$/.test(s)) { ev.push({ t: 'G', gun: 0 }); i++; continue; }
+    if (s === 'kuru' && !(y && y.n > 1)) { ev.push({ t: 'F', id: 'kuru-fasulye', soz: 'kuru', n: 1, kesin: true }); i++; continue; }
     if (OLUMSUZ.test(s)) { ev.push({ t: 'N' }); i++; continue; } if (FIIL.test(s)) { ev.push({ t: 'V' }); fiil++; i++; continue; }
     if (s === 'bir' && /^(sey|seyler|kac|de|da|tek)$/.test(w[i + 1] || '')) { if (/^(de|da)$/.test(w[i + 1])) ev.push({ t: 'S' }); i += 2; continue; }
     if (s === 'saat' && /^\d/.test(w[i + 1] || '')) { i += /^(te|ta|de|da|gibi|bucuk)$/.test(w[i + 2] || '') ? 3 : 2; continue; }
@@ -104,13 +130,15 @@ export function gunCoz(metin) {
     const br = birimOku(w, i); if (br && !(y && y.n > br.n) && br.anahtar.length > 2) { ev.push({ t: 'Q', adet: 1, birim: br }); i += br.n; continue; }
     if (y && !(y.n === 1 && DUR.has(s) && !(s in GENEL))) { const g = y.n === 1 && GENEL[s]; ev.push({ t: 'F', id: g || y.id, soz: w.slice(i, i + y.n).join(' '), n: y.n, genel: y.n === 1 && s in GENEL, kesin: y.kesin }); i += y.n; continue; }
     if (s in GENEL) { const id = genelSec(s); if (id) { ev.push({ t: 'F', id, soz: s, n: 1, genel: true, kesin: true }); i++; continue; } }
-    if (!DUR.has(s) && s.length > 2 && !/^\d/.test(s)) ev.push({ t: 'U', soz: s }); i++;
+    if (!DUR.has(s) && s.length > 2 && !/^\d/.test(s)) ev.push(ANLATI.test(s) ? { t: 'V', anlati: true } : { t: 'U', soz: s }); i++;
   }
+  // "Yoğurtlu makarna", "kabak çorbası": -lı sıfat ya da iyelikli tamlama tek yemektir, iki ayrı yemek değil
+  for (let k = 0; k + 1 < ev.length; k++) { const a = ev[k], b = ev[k + 1]; if (a.t !== 'F' || b.t !== 'F' || a.n > 1 || a.id === '__su' || b.id === '__su') continue; const s = a.soz, z = b.soz; const sifat = /l[iu]$/.test(s) && !(s === 'sucuklu'); const tamlama = b.n === 1 && /^(corbasi|salatasi|yemegi|boregi|kebabi|kavurmasi|puresi|dolmasi|sarmasi|tatlisi|kizartmasi|ekmegi|sotesi|guveci|pilavi|suyu|receli)$/.test(z); if (sifat || tamlama) { b.on = `${a.on ? `${a.on} ` : ''}${s}`; ev.splice(k, 1); k--; } }
   // Tanınmayan söz bir yemeğin hemen önündeyse o yemeğin niteliğidir ("beğendili tavuk sote"): en yakını alınır, tam karşılığı olmadığı söylenir
-  for (let k = 0; k < ev.length; k++) if (ev[k].t === 'U') { let j = k; const l = []; while (ev[j]?.t === 'U') l.push(ev[j++].soz); if (ev[j]?.t === 'F' && l.length <= 2 && ev[j].id !== '__su') { ev[j].on = l.join(' '); ev.splice(k, j - k); } else k = j - 1; }
+  for (let k = 0; k < ev.length; k++) if (ev[k].t === 'U') { let j = k; const l = []; while (ev[j]?.t === 'U') l.push(ev[j++].soz); if (ev[j]?.t === 'F' && l.length <= 2 && ev[j].id !== '__su') { ev[j].on = [l.join(' '), ev[j].on].filter(Boolean).join(' '); ev.splice(k, j - k); } else k = j - 1; }
   // Yemek adının ardından gelen tanınmayan tek söz de adın parçası sayılmaz; anlaşılmayanlara yazılır
-  { let t = []; for (const e of ev) { if (e.t === 'U') t.push(e.soz); else if (t.length) { o.anlasilmayan.push(t.join(' ')); t = []; } } if (t.length) o.anlasilmayan.push(t.join(' ')); }
-  const l = ev.filter((e) => e.t !== 'U');
+  { let t = []; for (const [k, e] of ev.entries()) { if (e.t === 'U') { const q = ev[k - 1]; if (!t.length && q?.t === 'Q' && q.birim && !q.bitti) { q.bitti = true; t.push(`${String(q.adet).replace('.', ',')} ${q.birim.anahtar}`); } t.push(e.soz); } else if (t.length) { o.anlasilmayan.push(t.join(' ')); t = []; } } if (t.length) o.anlasilmayan.push(t.join(' ')); }
+  const l = ev.filter((e) => !['U', 'G'].includes(e.t)); { let g = 0; for (const e of ev) { if (e.t === 'G') g = e.gun; else if (e.t === 'F') e.gun = g; } o.gun = ev.some((e) => e.t === 'F') && ev.filter((e) => e.t === 'F').every((e) => e.gun === -1) ? -1 : 0; }
   // Yenmeyenler: "ekmek yemedim", "öğlen bir şey yemedim"
   for (let k = 0; k < l.length; k++) if (l[k].t === 'N') { let j = k - 1; while (j >= 0 && ['F', 'Q'].includes(l[j].t)) j--; if (l[j]?.t === 'O') o.atlanan.push(l[j].id); l.splice(j + 1, k - j); k = j + 1; }
   // Miktarın sahibi
@@ -119,12 +147,12 @@ export function gunCoz(metin) {
     let bas = 0; const kes = (son) => { const d = l.slice(bas, son).filter((e) => e.t === 'F' || e.t === 'Q'); if (d.length >= 2 && d.length % 2 === 0 && d.every((e, j) => e.t === (j % 2 ? 'Q' : 'F'))) for (let j = 0; j < d.length; j += 2) { d[j].q = d[j + 1]; d[j + 1].bitti = true; } bas = son + 1; };
     for (let k = 0; k <= l.length; k++) if (k === l.length || l[k].t === 'O' || (l[k].t === 'S' && l[k].sert)) kes(k); }
   for (let k = 0; k < l.length; k++) { const q = l[k]; if (q.t !== 'Q' || q.bitti) continue; let g = k - 1; let fiilli = false; while (g >= 0 && l[g].t === 'V') { g--; fiilli = true; } const once = F(l[g]) && !l[g].q ? l[g] : null; const sonra = l[k + 1];
-    if (F(sonra) && !sonra.q) { if (once && fiilli && uyar(once, q) && !uyar(sonra, q)) { once.q = q; q.bitti = true; } else { sonra.q = q; q.bitti = true; if (once && fiilli && !uyar(sonra, q)) sonra.belirsiz = true; } }
+    if (F(sonra) && !sonra.q) { if (once && uyar(once, q) && !uyar(sonra, q)) { once.q = q; q.bitti = true; } else { sonra.q = q; q.bitti = true; if (once && fiilli && !uyar(sonra, q)) sonra.belirsiz = true; } }
     else if (once) { once.q = q; q.bitti = true; } else if (sonra?.t === 'Q' && !q.birim && !sonra.birim) q.bitti = true; }
   for (const q of l) if (q.t === 'Q' && !q.bitti && q.birim) o.anlasilmayan.push(`${String(q.adet).replace('.', ',')} ${q.birim.anahtar}`);
   // Öğün: söz bir sonraki öğün sözüne dek geçerli; cümle yemekle başlayıp öğünle bitiyorsa ("tost yedim öğlen") öğün geriye bakar
-  const ilkO = l.findIndex((e) => e.t === 'O'), ilkF = l.findIndex((e) => F(e)), sonOnemli = l.filter((e) => ['O', 'F'].includes(e.t)).at(-1); const geriye = ilkO > ilkF && ilkF >= 0 && sonOnemli?.t === 'O';
-  let simdi = null; if (geriye) { let bekle = []; for (const e of l) { if (F(e)) bekle.push(e); else if (e.t === 'O') { for (const z of bekle) z.ogun = e.id; bekle = []; } } } else for (const e of l) { if (e.t === 'O') simdi = e.id; else if (F(e)) e.ogun = simdi; }
+  const ilkO = l.findIndex((e) => e.t === 'O'), ilkF = l.findIndex((e) => F(e)), sonOnemli = l.filter((e) => e.t === 'O' || (F(e) && e.id !== '__su')).at(-1); const geriye = ilkO > ilkF && ilkF >= 0 && sonOnemli?.t === 'O';
+  let simdi = null; if (geriye) { let bekle = []; let sonO = null; for (const [k, e] of l.entries()) { if (F(e)) { if (sonO && /^(yanin|ustun|uzerin)/.test(l[k - 1]?.soz || '') ) e.ogun = sonO; else bekle.push(e); } else if (e.t === 'O') { sonO = e.id; for (const z of bekle) z.ogun = e.id; bekle = []; } } } else for (const e of l) { if (e.t === 'O') simdi = e.id; else if (F(e)) e.ogun = simdi; }
   const f0 = l.filter(F); { const ilk = f0.find((e) => e.ogun)?.ogun; for (const e of f0) if (!e.ogun) { e.ogun = ilk === 'ogle' ? 'kahvalti' : null; e.ogunsuz = true; } }
   o.ogunler = [...new Set(l.filter((e) => e.t === 'O').map((e) => e.id))]; o.fiil = fiil;
   for (const e of f0) {
