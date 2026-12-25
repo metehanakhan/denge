@@ -205,8 +205,9 @@ let karsilamaHata = null;
 export const karsilamaDurumu = () => karsilamaHata;
 const karsilamayaYaz = (d) => { karsilamaHata = d; if (K) form({ durum: d, mesgul: false }); else if (!store.get().profil.kurulum) ortak.yenile(); else bildir(C.UY_HATA[d]); };
 
-/** Karşılama ve "Hesap aç" sayfasındaki düğmeler: google | eposta | girise */
+/** Karşılama ve "Hesap aç" sayfasındaki düğmeler ve yazı bağlantısı: google | eposta | girise | aydinlatma */
 export function uyelikIslemi(ad) {
+  if (ad === 'aydinlatma') { aydinlatmaAc(); return; } // karşılamadaki yazı da buradan geçer: onaydan önce okunabilmeli
   karsilamaHata = null;
   if (ad === 'google') google(karsilamayaYaz);
   else if (ad === 'eposta') form({ ...FORM(), asama: 'kayit' });
@@ -322,6 +323,7 @@ function hesapAcAc() {
   const { sayfa, kapat: kapa } = sayfaAc({ baslik: 'Hesap aç', icerik: C.hesapAcCiz({ gun: gunSay() }) });
   sayfa.addEventListener('click', async (e) => {
     const x = e.target.closest('[data-uy]')?.dataset.uy; if (!x) return;
+    if (x === 'aydinlatma') { aydinlatmaAc(); return; } // sayfa açık kalır, metin üstünde açılır
     if (x === 'google' && !globalThis.window?.Capacitor?.isNativePlatform?.()) { uyelikIslemi(x); return; }
     kapa(); await gecmisOtursun(); uyelikIslemi(x);
   });
