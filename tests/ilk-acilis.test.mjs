@@ -109,7 +109,7 @@ test('ilk gün ekranı yalnız hiç öğünü olmayana; kaydı olan eski hikâye
   assert.match(src, /if \(ilkGunMu\(\)\) import\('\.\/ilkGun\.js[\s\S]*?hikayeAcId\('hosgeldin'/);
   assert.match(oku('sw.js'), /'\.\/js\/ilkGun\.js'/);
   assert.match(oku('sw.js'), /'\.\/js\/karsilama\.js', '\.\/img\/yemek\/avokadolu-salata\.webp'/);
-  assert.match(oku('docs/gorsel/KAYNAKLAR.md'), /`img\/yemek\/avokadolu-salata\.webp`[^\n]*pexels\.com[^\n]*\| Pexels License \|/);
+  assert.match(oku('docs/gorsel/KAYNAKLAR.md'), /`img\/yemek\/avokadolu-salata\.webp`[^\n]*Yapay zekâ üretimi[^\n]*\| Kendi üretimimiz \|/);
 });
 
 test('ad ve cinsiyet: tabak yalnız karşılamada; isim kartı ve mezuradan simgeler; klavye kendiliğinden açılmaz', async () => {

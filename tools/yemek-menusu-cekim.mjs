@@ -29,9 +29,12 @@ const menuDetay = (id, kaydir = 0) => async (js) => {
   if (kaydir) { await js(`${son}.querySelector('.sayfa-govde').scrollBy(0, ${kaydir}); return 1;`); await bekle(300); }
 };
 const serit = async (js) => { await js(`const k = [...${son}.querySelectorAll('.mn-kart')].find((x) => x.querySelector('.menu-afis')); k?.scrollIntoView({ block: 'center', inline: 'center' }); return !!k;`); await bekle(700); };
+const market = async (js) => { await js(`${son}.querySelector('[data-tur="urun"]').click(); return 1;`); await bekle(900); };
 const YERLER = {
   'menu-liste': menuler(), ...Object.fromEntries([3, 9, 16, 24, 36, 46].map((n) => [`menu-k${n}`, menuler(`${son}.querySelectorAll('.menu-kart')[${n}].scrollIntoView({ block: 'start' }); return 1;`)])), 'menu-sef': menuler(`${son}.querySelector('[data-tur-sec="sef"]').click(); return 1;`),
   'menu-ocak': menuDetay('ocak-basi'), 'menu-ocak2': menuDetay('ocak-basi', 620), 'menu-guc': menuDetay('guc-kasesi-gunu'), 'menu-balikci': menuDetay('balikci'), serit, 'detay-guc': detay('guc-kasesi'), 'detay-incik': detay('begendili-incik'),
+  katalog: async () => {}, katalog2: async (js) => { await market(js); await js(`${son}.querySelector('.kt-kutu[data-kat-ac="tahil"]').scrollIntoView({ block: 'center' }); return 1;`); await bekle(400); },
+  kpeynir: raf('kahvalti', 'peynir'), ksark: raf('kahvalti', 'sarkuteri'), krecel: raf('kahvalti', 'recel'), khamur: raf('kahvalti', 'hamur'), ktost: raf('kahvalti', 'tost'), pilav: async (js) => { await market(js); await raf('tahil', null)(js); }, apirinc: ara('pirinç'), acig: ara('tavuk göğsü çiğ'), 'detay-menemen': detay('menemen'), 'detay-otlu': detay('otlu-peynir'), 'detay-tas': detay('tas-kebabi'), 'menu-dugun': menuDetay('dugun'),
   sokak: raf('fastfood', 'sokak'), burger: raf('fastfood', 'burger'), kebap: raf('fastfood', 'kebap', 700), corba: raf('ev', 'corba'), et: raf('ev', 'et'), ev: raf('ev', null), bakliyat: raf('ev', 'bakliyat'),
   meze: raf('salata', 'meze'), meze2: raf('salata', 'meze', 900), yoresel: raf('ev', 'yoresel'), yumurta: raf('kahvalti', 'yumurta'), sicak: raf('kahvalti', 'sicak'), simit: raf('ekmek', 'simit'), peynir: raf('sarkuteri', 'peynir'),
   rtavuk: raf('ev', 'tavuk'), rbalik: raf('ev', 'balik'), rsebze: raf('ev', 'sebze'), et2: raf('ev', 'et', 900), cig: ara('dana kuşbaşı'), 'detay-balik': detay('levrek-izgara'), 'detay-sis': detay('kuzu-sis'),

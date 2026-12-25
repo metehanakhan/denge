@@ -16,7 +16,7 @@ globalThis.navigator ??= {};
 globalThis.document = { querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, createElement: () => ({ style: {} }) };
 
 const { FOODS, KATEGORILER } = await import('../js/foods.js');
-const { EK, EK2, PAKETLI, TEKRAR, paketliYukle } = await import('../js/foods.js');
+const { EK, EK2, PAKETLI, TEKRAR, paketliYukle, pismemis } = await import('../js/foods.js');
 const { ara } = await import('../js/yemekSec.js');
 const { manifestKaydi } = await import('../tools/paketli-uret.mjs');
 const { sadeAs } = await import('../tools/paketli-ortak.mjs');
@@ -127,9 +127,12 @@ test('ürün manifesti: her barkod katalogda, adıyla ve markasıyla bulunur; kc
     if (!f) { hata.push(`${u.barkod || u.ad}: katalogda yok`); continue; }
     if (!Number.isFinite(f.k) || !Number.isFinite(f.l)) hata.push(`${f.id}: kcal ya da lif boş`);
     if (u.barkod && (u.lifKaynak === 'tahmin' || u.lif == null) && !f.lt) hata.push(`${f.id}: lif tahmini ama "yaklaşık" bayrağı yok`);
-    if (!ara(f.ad, 200).includes(f)) hata.push(`${f.id}: adıyla aranınca yok`);
+    // Paketli kuru pirinç, makarna ve bakliyat yemek aramasında çıkmaz (26 Aralık); tarif malzemesi aramasında ve barkodda durur
+    const nerede = { malzeme: pismemis(f) };
+    if (nerede.malzeme && ara(f.ad, 200).includes(f)) hata.push(`${f.id}: çiğ ürün yemek aramasında`);
+    if (!ara(f.ad, 200, nerede).includes(f)) hata.push(`${f.id}: adıyla aranınca yok`);
     const kisa = `${f.marka} ${f.ad.slice(f.marka.length).trim().split(' ')[0] || ''}`.trim();
-    if (!ara(kisa, 400).includes(f)) hata.push(`${f.id}: "${kisa}" aranınca yok`);
+    if (!ara(kisa, 400, nerede).includes(f)) hata.push(`${f.id}: "${kisa}" aranınca yok`);
   }
   assert.deepEqual(hata, []);
 });

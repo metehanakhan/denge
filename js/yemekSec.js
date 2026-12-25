@@ -241,7 +241,7 @@ export function aramaKalemleri(sorgu) {
   return l.some((x) => x.besin) ? { kalemler: bulunan, eksik: l.filter((x) => x.bilinmeyen).map((x) => x.metin) } : null;
 }
 const kalemGram = (x) => (x.por.ad === 'gram' ? x.mik : x.por.g * x.mik);
-const kalemMiktar = (x) => (x.por.ad === 'gram' ? `${sayi(x.mik)} g` : /^1\s+/.test(x.por.ad) ? `${ondalik(x.mik)} ${x.por.ad.replace(/^1\s+/, '')}` : `${ondalik(x.mik)} × ${x.por.ad}`);
+const kalemMiktar = (x) => (x.por.ad === 'gram' ? `${sayi(x.mik)} g` : x.mik === 1 ? x.por.ad : /^1\s+/.test(x.por.ad) ? `${ondalik(x.mik)} ${x.por.ad.replace(/^1\s+/, '')}` : `${ondalik(x.mik)} × ${x.por.ad}`);
 function aramaKartHtml(a, ogun) {
   const k = a.kalemler.reduce((t, x) => t + (x.besin ? besinDeger(x.besin, kalemGram(x)).k : 0), 0);
   return `<div class="ye-anla" data-anla-kart>
