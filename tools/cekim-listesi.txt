@@ -1,1 +1,1 @@
-node tools/yemek-menusu-cekim.mjs katalog katalog2 yumurta kpeynir ksark krecel khamur ktost pilav apirinc acig detay-menemen detay-otlu detay-tas menu-dugun meze
+node tools/yemek-menusu-cekim.mjs katalog2 pilav acig yumurta

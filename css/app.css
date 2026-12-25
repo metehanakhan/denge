@@ -7596,3 +7596,5 @@ ol.mbk-adimlar li::before { content: counter(adim); width: 24px; height: 24px; b
 @media (forced-colors: active) { .ac-cubuk, .ay-nokta { fill: CanvasText; } .ay-dolu { stroke: CanvasText; } }
 .ba-favorili { display: flex; align-items: center; justify-content: space-between; gap: 10px; } .ba-favorili > p { min-width: 0; margin: 0; } .ba-favorili > .ikon-dugme { flex: none; }
 .mk-izgara .veri-kutu .vk-ad { gap: 5px; font-size: min(.8125rem, 3.5vw / var(--yb)); }
+/* 320 px: iki satıra sığmayan yemek adı ("Izgara tavuk göğsü") ayırt edici sözcüğünü yitirmesin */
+@media (max-width: 340px) { .liste-ogesi .esnek b:not(.ad-ekli), .kt-ad { -webkit-line-clamp: 3; line-clamp: 3; } }
