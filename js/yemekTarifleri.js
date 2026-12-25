@@ -2156,7 +2156,7 @@ export const YEMEK_TARIFLERI = {
     adimlar: [
       { m: 'Sosisleri boyuna çiz, az yağlı tavada her yanı kızarana kadar 4 dakika çevir.', dk: 4, mal: ['sosis', 'ayicek-yagi'] },
       { m: 'Ekmeği yandan kes, tavada iç yüzünü 1 dakika ısıt.', mal: ['beyaz-ekmek'] },
-      { m: 'İçine mayonez sür, sosisleri ve turşuyu yerleştir, üstüne ketçap gezdir.', mal: ['mayonez', 'tursu', 'ketcap'] },
+      { m: 'İçine mayonez ve ketçap sür, turşuyu diz, sosisleri yerleştir.', mal: ['mayonez', 'tursu', 'ketcap'] },
     ],
   },
   'cig-kofte': {

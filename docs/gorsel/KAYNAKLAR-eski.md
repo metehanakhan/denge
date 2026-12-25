@@ -30,3 +30,7 @@ Yerini üretilen resme bıraktı. Hafif tarif tabaklarında (`img/tarif/`) parç
 | `img/yemek/acma.webp` | `acma` | https://commons.wikimedia.org/wiki/File:A%C3%A7ma_from_Turkey.jpg | E4024 | CC BY-SA 4.0 | Tabakta açma, tam üstten |
 | `img/yemek/iskembe-corbasi.webp` | `iskembe-corbasi` | https://commons.wikimedia.org/wiki/File:Shkembe-chorba.jpg | Kiril Kapustin | CC BY 2.5 | Kâsede işkembe çorbası, tam üstten |
 | `img/yemek/irmik-helvasi.webp` | `irmik-helvasi` | https://commons.wikimedia.org/wiki/File:Irmik_helvas%C4%B1_in_Ankara.jpg | E4024 | CC BY-SA 4.0 | Tabakta irmik helvası, tam üstten |
+| `img/yemek/domates-corbasi.webp` | Domates çorbası (`domates-corbasi`) | https://www.pexels.com/photo/orange-soup-in-green-ceramic-bowl-12338625/ | Özlem | Pexels License | 2592×4608 | Pexels açıklaması "creamy tomato soup" |
+| `img/yemek/tavuk-suyu-corba.webp` | `tavuk-suyu-corba` | https://www.pexels.com/photo/noodles-with-soup-in-a-bowl-9044318/ | Rafał Nawrocki | Pexels License | Beyaz kâsede şehriyeli tavuk suyu çorbası, tam üstten |
+| `img/yemek/sosisli-sandvic.webp` | `sosisli-sandvic` | https://www.pexels.com/photo/hot-dogs-on-ceramic-plate-4113467/ | alleksana | Pexels License | Beyaz tabakta iki sosisli sandviç, tam üstten |
+| `img/yemek/yayla-corbasi.webp` | `yayla-corbasi` | https://www.pexels.com/photo/hot-soup-on-red-ceramic-bowl-4669274/ | Denys Gromov | Pexels License | Kırmızı kâsede yoğurtlu çorba, tam üstten |

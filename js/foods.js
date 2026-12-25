@@ -316,7 +316,7 @@ const TEMEL = [
   { id: "hamburger", ad: "Hamburger", kat: "Fast Food & Dışarıda", k: 256, p: 13.5, c: 22.1, f: 12.3, l: 1.2, s: 480, por: [["1 adet", 200]] },
   { id: "cheeseburger", ad: "Cheeseburger", kat: "Fast Food & Dışarıda", k: 264, p: 14.4, c: 20.4, f: 13.4, l: 1.1, s: 600, por: [["1 adet", 210]] },
   { id: "tavuk-burger", ad: "Tavuk burger", kat: "Fast Food & Dışarıda", k: 251, p: 14.5, c: 25.4, f: 9.8, l: 1.3, s: 550, por: [["1 adet", 180]] },
-  { id: "islak-hamburger", ad: "Islak hamburger", kat: "Fast Food & Dışarıda", k: 280, p: 11, c: 30, f: 13, l: 1.2, s: 550, por: [["1 adet", 120]] },
+  { id: "islak-hamburger", ad: "Islak hamburger", kat: "Fast Food & Dışarıda", k: 280, p: 11, c: 30, f: 13, l: 1.2, s: 550, por: [["1 adet", 120], ["2 adet", 240]] },
   { id: "pizza-karisik", ad: "Pizza (karışık)", kat: "Fast Food & Dışarıda", k: 265, p: 11, c: 30, f: 11, l: 1.8, s: 600, por: [["1 dilim", 110], ["Orta boy (bütün)", 800]] },
   { id: "pizza-margarita", ad: "Pizza (margarita)", kat: "Fast Food & Dışarıda", k: 250, p: 10.5, c: 31, f: 9.5, l: 1.8, s: 550, por: [["1 dilim", 100], ["Orta boy (bütün)", 700]] },
   { id: "tost-kasarli", ad: "Kaşarlı tost", kat: "Fast Food & Dışarıda", k: 319, p: 12.8, c: 40.8, f: 11.2, l: 1.9, s: 700, por: [["1 adet", 130]] },
