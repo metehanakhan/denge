@@ -2,6 +2,7 @@
 // Ölçüler ev ölçüsü ve yaklaşıktır; pişme süreleri ocağa ve parçanın kalınlığına göre değişir.
 // Yerine ne: [ad, tanıyan kök, cevap]. Ölçüler ev ölçüsü ve yaklaşıktır
 export const YERINE = [
+  [/kinoa/, 'Kinoanın yerine bulgur, karabuğday ya da yeşil mercimek koy; hepsi çok daha ucuz. Proteini için yanına yoğurt, nohut ya da bir yumurta ekle.'],
   [/(^| )un($|u|un| )|unla/, 'Un yerine yulafı blenderdan geçirip un yapabilirsin; nohut unu ya da karabuğday unu da olur. Bunlar hamuru daha gevşek yapar, sütü azar azar ekle.'],
   [/sogan/, 'Soğanın yerine taze soğan, pırasanın beyazı ya da bir diş sarımsak olur. Hiçbiri yoksa koymadan da yapabilirsin, biber ve domates tadı taşır.'],
   [/bulgur/, 'Bulgurun yerine haşlanmış patates, esmer pirinç, karabuğday ya da nohut olur. Dört beş yemek kaşığı benzer bir porsiyondur. Salataya da köfteye de haşlanmış yeşil mercimek yakışır.'],

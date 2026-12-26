@@ -5,12 +5,13 @@ import { besinKalemleri } from './mebraKomut.js';
 import { sadelestirZ } from './mebraZeka.js';
 import { yemekSozu } from './mebraAdlar.js';
 import { FOODS } from './foods.js';
+import { YERINE } from './mebraDevamSoz.js';
 import { gunEkle } from './store.js';
 import { sayi, ondalik } from './ui.js';
 
 const kucuk = (x) => x.toLocaleLowerCase('tr'); const buyuk = (x) => `${x[0].toLocaleUpperCase('tr')}${x.slice(1)}`;
 /** Sözdeki yiyecek kayıtları, sırasıyla */
-function besinler(m) { let l = []; try { l = besinKalemleri(m).map((x) => FOODS.find((f) => f.id === (x.fid || x.id) || f.ad === x.ad)).filter(Boolean); } catch { l = []; } if (!l.length) { const y = yemekSozu(sadelestirZ(m)); if (y?.f) l = [y.f]; } return [...new Set(l)]; }
+function besinler(m, tek = false) { let l = []; try { l = besinKalemleri(m).map((x) => FOODS.find((f) => f.id === (x.fid || x.id) || f.ad === x.ad)).filter((f) => f && !/^(seker|tuz|su)$/.test(f.id)); } catch { l = []; } if (!l.length) { const y = yemekSozu(sadelestirZ(m)); if (y?.f) l = [y.f]; } if (!l.length && !tek) return besinler(m.replace(/(\p{L}{3,}?)(n?[dt][ae]|n?[ıiuü]n)(?=[\s?.,]|$)/giu, '$1'), true); return [...new Set(l)]; }
 
 /** Bir günde ne kadarı uygun: ev ölçüsü, sağlıklı yetişkin için */
 const MAKUL = [
@@ -42,7 +43,7 @@ const MAKUL = [
   [/kreatin/, 'Kreatinle günde 3-5 gram yeter. Suyu çok abartma, günlük hedefine bir iki bardak ekle ve idrarının açık sarı kalmasına bak. Böbrek hastalığın varsa önce doktoruna sor.'],
   [/protein tozu|whey/, 'Bir ölçek, çoğu üründe 20-25 gram protein eder ve günde bir tanesi yeter. Yemekle hedefini tutturuyorsan hiç gerekmez.'],
   [/maden suyu|soda/, 'Günde bir iki şişe maden suyu çoğu kişiye sorun olmaz. Tansiyon ya da böbrek hastalığında sodyumu düşük olanı seç.'],
-];
+].map(([re, m]) => [new RegExp(`(^| )(?:${re.source})`), m]);
 const NE_KADAR = /(^| )(gunde (kac|ne kadar)|kac (tane|adet|fincan|bardak|dilim|kasik|kase|avuc|gram|kare)( [a-z]+)?|ne kadar( [a-z]+)?|her gun( [a-z]+){0,3}|fazlasi( [a-z]+)?|(siniri|ustu) (ne|kac))$/;
 const MIKTAR_FIIL = /^(ne kadar|ne kadar (yani|yesem|icsem|icmeliyim|yemeliyim|yiyebilirim|icebilirim|yiyeyim|iceyim|normal|uygun|olmali|yenir|icilir))$/;
 
@@ -58,7 +59,7 @@ const OGE = [
   [/cinko/, 'Çinko et, kabak çekirdeği, nohut, mercimek, yumurta, peynir ve kuruyemişte bulunur.', 'Et yemiyorsan kabak çekirdeği, nohut, mercimek, yumurta, peynir ve kaju çinko verir.'],
   [/folat|folik/, 'Folat mercimek, nohut, ıspanak, marul, brokoli, portakal ve yumurtada bulunur.', null],
   [/c vitamin/, 'C vitamini biber, maydanoz, kivi, portakal, çilek ve brokolide çoktur. Çiğ ya da az pişmiş ye.', null],
-  [/iyot/, 'İyot iyotlu tuz, balık, süt ürünleri ve yumurtada bulunur.', null],
+  [/(^| )iyot/, 'İyot iyotlu tuz, balık, süt ürünleri ve yumurtada bulunur.', null],
   [/probiyotik|prebiyotik/, 'Probiyotik yoğurt, kefir ve canlı mayalı turşuda bulunur. Prebiyotik ise soğan, sarımsak, pırasa, muz, yulaf ve baklagilin lifidir.', null],
   [/(^| )lif/, 'Lif baklagil, yulaf, bulgur, tam buğday, sebze, kabuklu meyve ve kuruyemişte bulunur.', null],
 ];
@@ -87,9 +88,10 @@ function kiyas(a, b, n) {
   if (/karbon|seker/.test(n)) return `${buyuk(a.c <= b.c ? A : B)} daha az karbonhidratlı. 100 gramda ${A} ${y(a, 'c')}, ${B} ${y(b, 'c')} karbonhidrat var; meyvede bunun neredeyse tamamı şekerdir.`;
   if (/(^| )yag/.test(n)) return `${buyuk(a.f <= b.f ? A : B)} daha az yağlı. 100 gramda ${A} ${y(a, 'f')}, ${B} ${y(b, 'f')} yağ var.`;
   if (/hafif|az kalori|kalori/.test(n)) return `${buyuk(a.k <= b.k ? A : B)} daha hafif: ${kc}. Porsiyonu da say, küçük olan her zaman az kalori demek değil.`;
+  if (/zeytinyag/.test(a.id + b.id) && /tereyag/.test(a.id + b.id)) return 'Günlük pişirmede zeytinyağını seç: yağı kalp için daha uygun, tereyağında doymuş yağ yüksek. Kalorileri yakın, ikisini de kaşıkla ölç; tereyağını lezzet için arada bir çay kaşığı kullan.';
   const tok = (x) => x.p * 4 + x.l * 6 - x.k / 90; const [i, d] = tok(a) >= tok(b) ? [a, b] : [b, a]; const I = i === a ? A : B, D = d === a ? A : B;
   if (/tok|doyur|tut(ar|uyor)/.test(n)) return `${buyuk(I)} daha uzun tutar, çünkü protein ve lifi daha yüksek: 100 gramda ${y(i, 'p')} protein, ${y(i, 'l')} lif; ${D} için bu ${y(d, 'p')} ve ${y(d, 'l')}.${i.k > d.k * 1.6 ? ` Kalorisi yüksek olduğu için küçük bir avuçta kal.` : ''}`;
-  if (/neden|niye|nicin|sebep/.test(n)) return i.p > d.p + 0.5 || i.l > d.l + 0.5 ? `Çünkü ${I} besleyici tarafta: 100 gramda ${y(i, 'p')} protein, ${y(i, 'l')} lif var. ${buyuk(D)} için bu ${y(d, 'p')} protein ve ${y(d, 'l')} lif${d.c > i.c + 5 ? `, karbonhidratı da daha yüksek (${y(d, 'c')})` : ''}.` : `İkisi birbirine yakın: ${kc}. Farkı çoğunlukla porsiyon ve yanına koyduğun belirler.`;
+  if (/neden|niye|nicin|sebep/.test(n)) { const art = [['p', 'protein'], ['l', 'lif']].filter(([z]) => i[z] > d[z] + 0.5); return art.length ? `Çünkü ${I} daha besleyici: 100 gramda ${art.map(([z, ad]) => `${y(i, z)} ${ad}`).join(' ve ')} var, ${D} için bu ${art.map(([z]) => (d[z] ? y(d, z) : 'sıfır')).join(' ve ')}.${d.c > i.c + 5 ? ` ${buyuk(D)} karbonhidratta da yüksek, ${y(d, 'c')}.` : ''}` : `İkisi birbirine yakın: ${kc}. Farkı çoğunlukla porsiyon ve yanına koyduğun belirler.`; }
   return `${kc}. Protein ${y(a, 'p')} ve ${y(b, 'p')}, lif ${y(a, 'l')} ve ${y(b, 'l')}. Tok kalmak istiyorsan ${I}, daha hafif olsun istiyorsan ${a.k <= b.k ? A : B}.`;
 }
 
@@ -121,7 +123,7 @@ export function tamamlaEk(metin, f, g) {
   }
   // "Emin misin", "çok geldi bana"
   if (/(^| )(emin misin|emin mi|gercekten mi|cidden mi|ciddi misin|dogru mu bu|yanlis olmasin|cok geldi|az geldi|inanmadim|inanmam)( |$)/.test(n)) {
-    if (/(insan|robot|yapay|gercek|bot) ?(misin|mi|zeka)?/.test(o)) return { q: 'sen insan mısın' };
+    if (/(insan|robot|yapay|gercek|bot) ?(misin|mi|zeka)?/.test(o)) return { m: 'Eminim, insan değilim; telefonunda çalışan bir asistanım. Gerçekçi bulduysan bunu iltifat sayarım.', tepki: 'mutlu' };
     if (y1 && (f.deger || /kalori|kcal/.test(o))) { const b = besinler(y1)[0]; const neden = b ? (b.f >= 25 ? ' Sayıyı yükselten yağı: yağın her gramı 9 kcal.' : b.k <= 60 ? ' Suyu çok olduğu için düşük çıkar.' : ' Porsiyonun büyükse sayı da büyür, tartarsan daha doğru olur.') : ''; return b ? { m: `Eminim, listeme bir daha baktım: ${kucuk(b.ad)} 100 gramda ${sayi(b.k)} kcal.${neden}`, f } : null; }
     if (/(zayiflat|yag yak|detoks|kilo ver|incelt|eritir|hizlandir)/.test(genis)) return { m: 'Eminim. Hızlı giden ilk kilolar çoğunlukla sudur, eski düzene dönünce geri gelir. Yağı yakan şey günlük kalori açığı ve harekettir, tek bir içecek değil.' };
     return null; }
@@ -134,15 +136,16 @@ export function tamamlaEk(metin, f, g) {
   // Şekeri, kahveyi bırakınca baş ağrısı ne kadar sürer
   if (/(surer|gecer|gecmez|devam eder|kac gun)/.test(n) && /(bas|basim)/.test(genis) && /(seker|kahve|kafein|cay)[a-z]* (birak|kes|azalt)/.test(genis)) return { m: 'Çoğu kişide iki üç gün, en çok bir hafta içinde geçer. Suyunu artır, öğün atlama, birden kesmek yerine azaltarak git. Bir haftayı geçerse ya da çok şiddetliyse doktoruna görün.' };
   // Bir günde ne kadar
-  { const mk = NE_KADAR.test(k) || MIKTAR_FIIL.test(k); if (mk && !/(kalori|kcal|protein|sure|surer|dakika|dk|saat|para|lira|adim|su icti|kisi)/.test(n) && !(f?.veri) && !tarifli) { const x = MAKUL.find(([re]) => re.test(n)) || MAKUL.find(([re]) => re.test(o)) || MAKUL.find(([re]) => re.test(genis)); if (x) return { m: x[1] }; } }
+  { const mk = NE_KADAR.test(k) || MIKTAR_FIIL.test(k); if (mk && !(/ne kadar/.test(k) && !/gunde/.test(k) && (f?.deger || yeni.length)) && !/(kalori|kcal|protein|karbon|(^| )yag|(^| )lif|sure|surer|dakika|dk|saat|para|lira|adim|su icti|kisi)/.test(n) && !(f?.veri) && !tarifli) { const x = MAKUL.find(([re]) => re.test(n)) || MAKUL.find(([re]) => re.test(o)) || MAKUL.find(([re]) => re.test(genis)); if (x) return { m: x[1] }; } }
   if (/ikisi (birden|bir arada|birlikte)( olur mu| yenir mi| yesem)?/.test(n)) { const l = besinler(genis); if (l.length >= 2) { const x = MAKUL.find(([re]) => re.test(genis)); return { m: `Olur, birlikte yenir; yalnız ikisini de tam porsiyon alma, yarı yarıya böl. ${/kabiz/.test(genis) ? 'Kabızlık için yanında bolca su iç, üç dört kuru kayısı ve bir iki kuru incir yeter.' : x ? x[1] : ''}`.trim() }; } }
   // Sayı: "20 olsa", "porsiyonu bir buçuk", "yarısını yesem"
   if (y1 && (f.deger || /kalori|kcal/.test(genis)) && !yeni.length) { const m = k.match(/^(?:porsiyonu? )?(\d+(?:[.,]\d+)?|iki|uc|dort|bes|alti|on|yarim|yarisi(?:ni)?|bucuk|(?:bir|iki) bucuk)( porsiyon[a-z]*| tane[a-z]*| adet)?( [a-z]+){0,2}$/) || k.replace(/^bucuk/, 'bir bucuk').match(/^(?:porsiyonu? )((?:bir )?bucuk)()/) || n.match(/(?:^| )((?:bir|iki) bucuk)( porsiyon[a-z]*)?( [a-z]+)?$/);
     if (m && !/(kisi|dakika|dk|saat|gun|yas)/.test(n) && /(olsa|yesem|yersem|yaptim|yedim|olursa|icsem|ekledim|porsiyon|yapsam|yarisi)/.test(n)) { const ham = m[1]; const x = /yari/.test(ham) ? 0.5 : /bucuk/.test(ham) ? (/iki/.test(ham) ? 2.5 : 1.5) : oku(ham); const b = /porsiyon/.test(n) || /porsiyon/.test(f.miktar || '') || (!/(tane|adet)/.test(`${n} ${genis}`) && x <= 3) ? 'porsiyon' : 'adet'; if (x) return x === 0.5 ? null : { q: `${String(x).replace('.', ',')} ${b} ${y1} kaç kalori`, f: { ...f, deger: f.deger || 'kalori' } }; } }
   // Tarif sürerken: kişi, süre, kızartmadan, çocuk, kaza
   if (tarifli && (y1 || g.tarifAd)) { const ad = g.tarifAd || y1; const ks = n.match(/(\d+|iki|uc|dort|bes|alti|sekiz|on) ?(kisi[a-z]*)/);
-    if (ks && oku(ks[1])) return { q: `${oku(ks[1])} kişilik ${ad} tarifi`, tarifTaze: true };
+    if (ks && oku(ks[1])) return g.tarifAcik ? { q: `${oku(ks[1])} kişiyiz`, kart: true } : { q: `${oku(ks[1])} kişilik ${ad} tarifi`, tarifTaze: true };
     if (/(ne kadar|kac (dakika|dk|saat))( [a-z]+)? ?(sur|pis|tut)/.test(n) && kel <= 5 && !yeni.length) return { q: `${ad} nasıl yapılır`, sure: true, tarifTaze: true };
+    { const m = n.match(/(^| )([a-z]{3,}?)(s[iu]z)( olsun| yap[a-z]*| olur mu| olsa)?$/) || n.match(/(^| )([a-z]{3,}) (?:de |da )?(yok|yokmus|kalmamis|bitmis|koymasam|koymayayim|sevmem|sevmiyorum)( evde| ki)?$/); if (m && g.ham !== 'mutfakTarif' && !/^(ben|sen|vakit|zaman|tuz|yag|evde|hic)$/.test(m[2])) { const x = [[/biber/, 'Biberin tadını pul biber, kekik ve bolca maydanoz tamamlar; varsa bir iki dilim kabak da kıvam verir.'], [/domates/, 'Domatesin yerine bir yemek kaşığı salçayı yarım bardak suyla açıp koy.'], ...YERINE].find(([re]) => re.test(m[2])); if (x) return { m: `Olur, onsuz da pişer; tadı biraz değişir. ${x[1]}` }; } }
     if (/kizart(ma|mas|mad)[a-z]*/.test(n) && /(ma(dan|sam|yayim)|istem|firin|olmaz)/.test(n)) return { m: `Kızartmadan da olur. Karışımı yağlı kağıt serili tepsiye kaşıkla yay, üstüne fırçayla çok az yağ sür, 200 derecede 20-25 dakika pişir, yarısında çevir. Yapışmaz tavada bir tatlı kaşığı yağla da olur.` };
     if (/(cocug|cocuk|bebe[gk]|\d ?yas)/.test(n)) return { m: 'İki yaşından küçükse şekerli tatlı ve kek vermemek en iyisi, büyükse arada küçük bir dilim olur. Bütün fındık ve ceviz boğaza kaçabilir, iyice öğüt; bal bir yaşından önce hiç verilmez. Tuzu da az koy.' };
   }
@@ -153,8 +156,10 @@ export function tamamlaEk(metin, f, g) {
   // Yanına ne gider: önceki sözde yanı konuşuluyorsa kısıtla birlikte
   { const yan = /(yanina|yaninda|esli[kg]|neyle)/.test(n) ? n : /(yanina|yaninda)/.test(o) && /(s[iu]z( |$)|olmasin|istemi|koyma)/.test(n) ? o : null; if (yan && /(^| )(ne|nasil|bisey|bir sey|bi sey|birsey|baska|neyle|gider|ister)( |$)|s[iu]z/.test(`${n} ${yan}`) && !/(atsam|pisir|pisse)/.test(n)) { const pilavsiz = /pilav[a-z]*s[iu]z|pilav[a-z]* (olmasin|istemi)/.test(n); const corba = /corba/.test(genis) || /mercimek ol/.test(genis); const bak = /fasulye|nohut|mercimek|barbunya/.test(genis) && !corba; if (pilavsiz || corba || bak) return { m: corba ? 'Yanına protein iyi gider: bir haşlanmış yumurta, bir parça beyaz peynir ya da ızgara köfte. Bir dilim tam buğday ekmeği ve salata eklersen akşam yemeği tamam olur.' : `Yanına cacık ya da yoğurt, bol yeşil salata ve biraz turşu yakışır. ${pilavsiz ? 'Pilavsız da eksik kalmaz; baklagilin kendi karbonhidratı var, istersen bir ince dilim tam buğday ekmeği yeter.' : 'Pilav koyacaksan dört beş kaşıkta kal.'}` }; } }
   // Ucuzu
-  if (/(ucuz|hesapli|param|butce|para yet|pahali)/.test(n) && (f?.oner || f?.yemek || /(yesem|yiyeyim|yemek|spor)/.test(o))) return { m: 'Ucuz ve proteinli seçenekler: iki haşlanmış yumurta ve ekmek, lorlu makarna, yoğurtlu mercimek, nohutlu bulgur ya da bir kutu ton balığı. Spordan sonraysa yoğurda yulaf ve muz karıştır, en hesaplısı o.' };
+  if (/(ucuz|hesapli|param|butce|para yet|pahali)/.test(n) && (f?.oner || f?.yemek || /(yesem|yiyeyim|yemek|spor)/.test(o))) { const x = YERINE.find(([re]) => re.test(n.replace(/balik/, '')) || re.test(o)); if (x && /(^| )(ucuz|hesapli|pahali)/.test(n + o) && !/(et|ete|para)( |$)/.test(n)) return { m: x[1] }; return { m: 'Ucuz ve proteinli seçenekler: iki haşlanmış yumurta ve ekmek, lorlu makarna, yoğurtlu mercimek, nohutlu bulgur ya da bir kutu ton balığı. Spordan sonraysa yoğurda yulaf ve muz karıştır, en hesaplısı o.' }; }
   // Kendi kayıtları
+  if (f?.veri && /hedef[a-z]* (ne|ne kadar|kac)( [a-z]+)? ?(kald|var)[a-z]*$/.test(n)) { const q = { protein: 'bugün kaç gram protein aldım', su: 'bugün ne kadar su içtim', adim: 'bugün kaç adım attım', kalori: 'kaç kalorim kaldı' }[f.veri]; if (q) return { q }; }
+  if (/(^| )(koruma|bakim)[a-z]*( modu[a-z]*)? ?(yap|gec|al|istiyorum|nasil)/.test(n) && /(hedef|kilo|mod)/.test(o)) return { q: 'bakım moduna nasıl geçerim' };
   if (/^(dunku|dunkunu|dunkileri|dunkulerini|dunku yediklerimi|dun)( de)?( goster[a-z]*| say| soyle| yaz)?$/.test(k) && /(yedik|yedigim|ne yedim|yazdik|ogunleri)/.test(o)) return { q: 'dün ne yedim' };
   if (/(^| )o gun(de|u)? (ne|neler) (yedi|yemis|yaz)/.test(n)) { const m = kucuk(g.cevap || '').match(/(dün|bugün|pazartesi|salı|çarşamba|perşembe|cumartesi|cuma|pazar)/); if (m) return { q: `${m[1]} ne yedim` }; }
   if (/^(kac(ti|mis|taydi)?|ne kadar(di|mis)?|kac kilo(ydum|ymusum)?)$/.test(k) && /(kilomu|tarti|kilom)/.test(o)) return { q: 'Kilom kaç' };

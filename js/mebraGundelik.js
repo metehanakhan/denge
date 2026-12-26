@@ -5,6 +5,7 @@
 //  - Konu belli değil ama alanı ya da duygusu belliyse genel söz; hiçbiri belli değilse uydurmaz, kısa bir soruyla netleştirir.
 //  - Üzgün ya da zor bir konuda ve ardından gelen iki turda şaka ve gülücük yok. "Ciddi ol" denmişse hiç yok.
 //  - Beslenme, kayıt, ekran ve sağlık sorusu buraya girmez (sınıf "x"); acil ve kriz kararı her zaman önce verilir.
+import { konuYukle } from './mebraKonu.js';
 import { kalipBul } from './mebraKalip.js';
 import { kendiSorusu } from './mebraKendiSoru.js';
 import { tahmin, modelOku, sadelestirZ } from './mebraZeka.js';
@@ -16,6 +17,7 @@ let V = null; let MG = null; let IX = null;
 export const gundelikVar = () => !!V && !!MG;
 export function gundelikKur(v, m) { V = typeof v === 'string' ? JSON.parse(v) : v; MG = modelOku(m); IX = new Map(V.konular.map((k) => [k.id, k])); return V; }
 export async function gundelikYukle() {
+  konuYukle().catch(() => {}); // devam sorularının konu tablosu, beklenmez
   if (gundelikVar()) return V;
   if (globalThis.process?.versions?.node) { const { readFileSync } = await import('node:fs'); return gundelikKur(readFileSync(new URL('./zeka/gundelik.json', import.meta.url), 'utf8'), readFileSync(new URL('./zeka/gundelik.bin', import.meta.url))); }
   const al = async (yol) => { const r = await fetch(yol); if (!r.ok) throw new Error('sohbet bilgisi alınamadı'); return r; };
