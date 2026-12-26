@@ -1,0 +1,17 @@
+name: Sayım kartı (geçici, yayın yok)
+on: { push: { branches: ['claude/1206-sayim'] } }
+permissions: { contents: write }
+jobs:
+  dene:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: mkdir -p "$RUNNER_TEMP/c"; export C="$RUNNER_TEMP/c"; node --test --test-reporter=tap tests/mebra-sayim-tarayici.test.mjs tests/mebra-gun-tarayici.test.mjs
+        env: { TZ: Europe/Istanbul }
+      - if: always()
+        run: |
+          cd "$RUNNER_TEMP/c"; git init -q -b c; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A; git commit -q --allow-empty -m "Sayım kartı"; git push -q -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" HEAD:refs/heads/cekim/1206-sayim
