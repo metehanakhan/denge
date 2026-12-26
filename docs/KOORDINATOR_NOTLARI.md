@@ -16,6 +16,7 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
    - Bitmiş promptların ayrıntısını yeniden okuma; YOL_HARITASI'ndan yalnızca sıradaki promptun bölümünü oku.
 
 ## Koordinatör notları
+- **MEBRAN SAYIM KARTI ONAY BEKLİYOR (claude/mebran-sohbet-2, 26 Aralık).** Raf listesi kartı ve sayma şakaları; görüntüler `docs/tasarim/onay/mebran-sayim/`. Aynı dalda konu tablosu, gün cümlesi ikinci tur ve ad öğrenimi var (ayrıntı `docs/tasarim/ASISTAN_EGITIM.md` §11). Yayın, etiket ve birleştirme yok; 1.20.6 birleştirmesini bekler.
 - **İZİNLER VE WEB BİLDİRİMİ ONAY BEKLİYOR (claude/izinler-web, 24 Aralık).** Yayın, etiket ve birleştirme yok; v1.20.4 üstünden.
   - Kullanıcı: "Güzel yan iş olarak web uyumlululu iphone bildirimi önem ver ve uygulama da almamız gereken gerekli izinleri kullanıcıya hatırlat iste kullanıcı vermezse karşısına çıkarma tekrar tekrar düşmesin önüne".
   - Her izin yerinde ve bir kez istenir, ret kayıtla birlikte durur; Araçlar > İzinler ekranı. Kural ve tablo: docs/IZINLER.md. Yeni izin yalnız js/izin.js üzerinden istenir.
@@ -3115,4 +3116,5 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - **Yeni dosyalar** `js/mebraBaglam.js`, `js/mebraYanki.js`, `js/mebraHuzun.js`, `js/mebraKalip.js`: `sw.js` listesinde. `sw.js` sürüm adı değişmedi, yayında artırılmalı.
 - **1.20.5'te de olan, düzelen hatalar:** "Kaç kalorim kaldı" ve "Hedefime ne zaman ulaşırım" ekranı anlatıyordu; tarifte "sıradaki" Planım kartını anlatıyordu; "bi bardak daha" suyu eklemek yerine düzeltiyordu; ana ekrana eklenmiş iPhone'da Hatırlatmalar kutusu hep Takvim'i açıyordu; tahmini tarih kartında simge yerine "hede" yazıyor, yıl görünmüyordu.
 - **Yemek adları ve gün kaydı (26 Aralık):** yeni ve değişen bütün yemek adları, yalın adlar ve halk ağzı tanınır; bütün gün tek cümleyle yazılınca öğün öğün onay kartı çıkar (ürün resmi, su, toplam ve kalan; Kaydet, Geri al). Ayrıntı ve ölçüm: `docs/tasarim/ASISTAN_EGITIM.md` §10. Yeni dosyalar `js/mebraDevam.js`, `js/mebraAdlar.js`, `js/yalinAd.js`, `js/gunKaydi.js`, `js/mebraGunKart.js`: `sw.js` listesinde. Dal `claude/yemek-menusu`nü içerir.
+- **Kısa cevapların kaynak denetimi (26 Aralık):** `docs/tasarim/KISA_CEVAP_KAYNAK.md`. Saklama, pişme, gebelik, bebek ve hastalık cevaplarında ölçü değiştirilecekse önce oradaki kaynağa bakılır; `tests/mebra-konu.test.mjs` sınırları korur.
 - Görüntüler: `docs/tasarim/onay/mebran-sohbet-1206/`, `docs/tasarim/onay/mebran-gun/`. **Denenmedi:** gerçek telefon.

@@ -73,11 +73,11 @@ export const SURUM_NOTLARI = {
     { kure: true, baslik: 'Mebran’la sohbet', metin: 'Günlük konuşmayı da öğrendi.' },
   ],
   '1.20.6': [
-    { simge: 'ogun', baslik: 'Yemeklerin yeni yüzü', metin: 'Resimler ve adlar yenilendi.' },
-    { simge: 'tencere', baslik: 'Kahvaltı, fırın, meze', metin: 'Beğendililer de menüde.' },
+    { simge: 'ogun', baslik: 'Yemeklerin yeni yüzü', metin: 'Yüzlerce resim yenilendi.' },
+    { simge: 'tencere', baslik: 'Tatlılar ve içecekler', metin: 'Kahvaltı ve meze de çoğaldı.' },
     { simge: 'haftalik', baslik: 'Hazır menüler', metin: 'Şefin menüleriyle sofranı seç.' },
     { kure: true, baslik: 'Gününü tek cümlede yaz', metin: 'Mebran resimli karta döker.' },
-    { kure: true, baslik: 'Mebran’la uzun sohbet', metin: 'Önceki sorunu hesaba katar.' },
+    { kure: true, baslik: 'Mebran artık sayıyor', metin: '“Kaç tatlı var?” diye sor.' },
   ],
 };
 // Ekrana çizilecek maddeler: bekleyen iş yazılmaz, ilk NOT_EN_COK

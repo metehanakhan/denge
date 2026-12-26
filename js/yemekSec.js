@@ -271,7 +271,7 @@ function sablonSatir(t) {
   </div>`;
 }
 
-export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
+export function yemekEkleAc({ tarih, ogun = ogunTahmin(), raf = null }) {
   ambalajYukle(); // markalı ürün kartları için (tembel, bir kez)
   // Y5a: seçili öğünün şablonu varsa ilk sekme "Şablonlarım" (tekrarlanan öğün 2 dokunuş: aç + Ekle)
   let sekme = ilkSekme(ogun);
@@ -666,6 +666,8 @@ export function yemekEkleAc({ tarih, ogun = ogunTahmin() }) {
   setTimeout(() => { if (window.innerWidth >= 900) aramaGirdi.focus(); }, 250);
   // Ayrıntı sayfası modülleri arkadan önceden yüklensin: yemeğe dokununca sayfa beklemeden açılır (ilk yükleme listesi değişmez).
   setTimeout(() => { import('./yemekGorsel.js').then(() => import('./besinAyrinti.js')).catch(() => {}); }, 300);
+  // Mebran'ın sayım kartından gelen raf: ekran açılır açılmaz o kategori sayfası (js/mebraSayimKart.js)
+  if (raf) import('./katalogEkran.js').then((Y) => Y.agacYukle().then(() => Y.kategoriAc({ ust: raf.ust, alt: raf.alt || null, tur: raf.tur || null, ogunAl: () => ogun, besinAc, hizliEkle: besinEkle }))).catch(() => {});
   return { kapat };
 }
 

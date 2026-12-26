@@ -2,6 +2,7 @@
 // Ölçüler ev ölçüsü ve yaklaşıktır; pişme süreleri ocağa ve parçanın kalınlığına göre değişir.
 // Yerine ne: [ad, tanıyan kök, cevap]. Ölçüler ev ölçüsü ve yaklaşıktır
 export const YERINE = [
+  [/kinoa/, 'Kinoanın yerine bulgur, karabuğday ya da yeşil mercimek koy; hepsi çok daha ucuz. Proteini için yanına yoğurt, nohut ya da bir yumurta ekle.'],
   [/(^| )un($|u|un| )|unla/, 'Un yerine yulafı blenderdan geçirip un yapabilirsin; nohut unu ya da karabuğday unu da olur. Bunlar hamuru daha gevşek yapar, sütü azar azar ekle.'],
   [/sogan/, 'Soğanın yerine taze soğan, pırasanın beyazı ya da bir diş sarımsak olur. Hiçbiri yoksa koymadan da yapabilirsin, biber ve domates tadı taşır.'],
   [/bulgur/, 'Bulgurun yerine haşlanmış patates, esmer pirinç, karabuğday ya da nohut olur. Dört beş yemek kaşığı benzer bir porsiyondur. Salataya da köfteye de haşlanmış yeşil mercimek yakışır.'],
@@ -57,8 +58,8 @@ export const NASIL = [
   [/salata/, /sosu|sos( |$)/, 'Bir yemek kaşığı zeytinyağı, yarım limon, bir çay kaşığı hardal ve az tuz yeter. Daha koyu istersen iki kaşık yoğurt ve sarımsak ekle.'],
   [/yogurt|yogurd/, /maya|yap|tut/, 'Sütü kaynat, parmağını yakmayacak ılıklığa indir (yaklaşık 45 derece). Bir litre süte iki yemek kaşığı yoğurdu ılık sütle açıp karıştır, üstünü sarıp 5-6 saat kıpırdatma. Sonra bir gece buzdolabında dinlendir.'],
   [/kefir/, /maya|yap/, 'Bir yemek kaşığı kefir tanesini iki üç bardak süte koy, üstünü tülbentle ört, oda sıcaklığında 24 saat beklet. Süz, taneleri yeni süte aktar.'],
-  [/badem sut|badem icecegi/, null, 'Bir su bardağı çiğ bademi bir gece suda beklet, süz. Dört bardak temiz suyla blenderdan geçir, tülbentten süz. Buzdolabında üç gün dayanır, içmeden çalkala.'],
-  [/yulaf sut|yulaf icecegi/, null, 'Bir bardak yulafı dört bardak soğuk suyla yarım dakika blenderdan geçir, tülbentten süz. Uzun çekersen sümüksü olur. Buzdolabında üç gün dayanır.'],
+  [/badem sut|badem icecegi/, null, 'Bir su bardağı çiğ bademi bir gece suda beklet, süz. Dört bardak temiz suyla blenderdan geçir, tülbentten süz. Buzdolabında tut, az yapıp bekletmeden bitir, içmeden çalkala.'],
+  [/yulaf sut|yulaf icecegi/, null, 'Bir bardak yulafı dört bardak soğuk suyla yarım dakika blenderdan geçir, tülbentten süz. Uzun çekersen sümüksü olur. Buzdolabında tut, az yapıp bekletmeden bitir.'],
   [/kinoa/, null, 'Kinoayı süzgeçte iyice yıka, yoksa acı kalır. Bir ölçü kinoaya iki ölçü su koy, kısık ateşte 15 dakika pişir, kapağı kapalı 5 dakika dinlendir.'],
   [/karabugday/, null, 'Karabuğdayı yıka, bir ölçüye iki ölçü su koy, kısık ateşte 12-15 dakika pişir. Altını kapatıp 5 dakika dinlendirince tane tane olur.'],
   [/taze fasulye|yesil fasulye/, /dudukl|tencere|dk|dakika|dakka|saat|sur/, 'Zeytinyağlı taze fasulye düdüklüde yaklaşık 10 dakika, tencerede kısık ateşte 35-45 dakika sürer. Kılçığını ayıklayıp ince doğrarsan daha çabuk yumuşar.'],

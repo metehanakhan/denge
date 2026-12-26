@@ -7,7 +7,7 @@
 //  - Üzüntü, pes etme, ağrı, hastalık, yorgunluk, yeme bozukluğu, acil durum ve hamilelikte hiç şaka yok.
 //  - Aynı söz son 24 şaka içinde yinelenmez; konu şakası en erken üç cevapta bir gelir. "Ciddi ol" denince kapanır, hatırlanır.
 import { sayi } from './ui.js';
-import { kayitModu, kiloVermeEngeli, adimHedefi, suHedefi } from './calc.js';
+import { kayitModu, kiloVermeEngeli, adimHedefi, suHedefi, etkinHedefKilo } from './calc.js';
 
 export const SAKA_KAPAT = /^(lutfen |bana |artik |bundan sonra |tamam |yeter )*((hic )?(saka|espri|dalga)( yapma| etme| gecme| istemiyorum| yapmayi birak| yapma artik)|(biraz )?ciddi (ol|konus|cevap ver)|ciddiyet|sakayi birak|espriyi birak|dalga gecme)( benimle| lutfen| artik| ya| tamam mi)*$/;
 export const SAKA_AC = /^(lutfen |artik |bana |tamam )*(saka|espri) (yapabilirsin|yap artik|yine yap|yapmaya basla|serbest|ac)|^(yine |tekrar )(saka|espri|takil)|^(ciddi olma|bana takil|biraz takil|gazla beni|gaz ver)/;
@@ -85,4 +85,27 @@ export function gunSozu(sonuc, n, s, b, { bugun, saat }) {
   if (sonuc.niyet === 'sorgu' && /adim/.test(n) && /bugun|kac adim attim/.test(n) && g.adim >= 0) { let h = 0; try { h = adimHedefi(bugun, s).hedef; } catch { h = 0; } const x = g.adim || 0; const r = adimSozu(x, h, s, b, n, { bugun: true, saat }); if (!r) return null; const f = Math.max(0, h - x); return { im: r.im, metin: `Hedefin ${sayi(h)}. ${r.metin}${r.kademe === 'az' && f ? ` Şaka bir yana, ${sayi(Math.min(f, 2000))} adım, yani ${Math.round(Math.min(f, 2000) / 100)} dakikalık bir yürüyüş günü toparlar.` : ''}` }; }
   if (sonuc.niyet === 'su' && sonuc.w?.tip === 'su') { const r = suSozu(g.su || 0, suHedefi(s.profil, g), s, b, n, { bugun: true, saat }); return r && { im: r.im, metin: r.metin }; }
   return null;
+}
+
+// ---------- Sayma şakaları (kullanıcının kendi sözleri, 26 Aralık; js/mebraSayim.js) ---------- {n}: listedeki sayı, {k}: kalan, {x}: bugünkü adım
+// İğne tembelliğe ve duruma batar; bedene, kiloya, görünüşe değil. Adımlı söz yalnız bugün adım kaydı varsa ve kilo vermek isteyene; "az" sözü günün sonuna doğru.
+const SAYIM = {
+  sonda: ['Oturup tek tek saymamı istiyorsan çayı koy, sabaha anca biter 😅 Hangi raftan başlayayım?', 'Oturup tek tek saymamı istiyorsan sen de birden başla, {N} kadar say bakalım, kim önce bitirecek 😂', 'İnanmıyorsan sayabilirsin, ben burada beklerim; zaten başka yere gidemiyorum 😄 Hangi raftan başlayalım?'],
+  hepsi: ['Hepsini mi? {n} ad ediyor 😄 Çayı koy, sabaha anca biter. Raftan rafa gidelim, hangisinden başlayayım?', '{n} adı bir nefeste sayarsam ikimiz de mavi ekran veririz 😂 Bir raf seç, oradan başlayayım.', 'Oturup tek tek saymamı istiyorsan sen de birden başla, {N} kadar say bakalım, kim önce bitirecek 😂 Ya da bir raf seç, kolayından gidelim.'],
+  israr: ['Saymamı izlemek kalori yaktırmıyor, haberin olsun 😏 Bir raf seç, sayarken sen de iki tur at.', 'Israrını sevdim ama {n} ad bu 😅 Raf seçmeden başlamam.'],
+  sayarken: ['{a}... {k} kaldı, sen devam et ben çay koyuyorum 😂', '{a} dedin, {k} kaldı. Çay demlendi, sen hâlâ buradasın 😄', '{a}, güzel gidiyorsun. {k} kaldı, bu hızla torunlara devredersin 😂', '{a}... {k} kaldı. Parmaklar yetmeyince söyle, ayak ödünç alırız 😅'],
+  adimGenel: ['Benim sayacağım kadar adım atsan gün içinde, kiloyla derdin kalmazdı 😂'],
+  adimAz: ['Ben {n} ürün sayacağım, sen bugün {x} adım atmışsın. Aramızda çalışan benim yani 😏', 'Bana saydırdığın kadar yürüseydin bu uygulamaya ihtiyacın kalmazdı 😂'],
+  adimCok: ['Bugün benim sayacağımdan çok adım atmışsın. Hayırdır, asansör mü bozuldu? 😏', 'Bugün benim sayacağımdan çok adım atmışsın, ben saymayı bırakıyorum, sen kazandın 😂'],
+  kazandin: ['{n}! Bitirdin mi gerçekten? 😄 Ben daha çayın altını yakmamıştım.'],
+  bitti: ['Bir solukta {n} ad, alkışı hak ettim bence 😄'],
+};
+const YE = { 0: 'e', 1: 'e', 2: 'ye', 3: 'e', 4: 'e', 5: 'e', 6: 'ya', 7: 'ye', 8: 'e', 9: 'a' }, YE10 = { 1: 'a', 2: 'ye', 3: 'a', 4: 'a', 5: 'ye', 6: 'a', 7: 'e', 8: 'e', 9: 'a' };
+/** 5406 > "5.406’ya" */
+export const sayiyaKadar = (x) => `${sayi(x)}’${x % 10 ? YE[x % 10] : x % 100 ? YE10[(x % 100) / 10] : 'e'}`;
+export function sayimEspri(tur, { s, b = {}, n = '', bugun, saat = 12, N, m = 0, kalan = 0, okunan = [], son = [], kisi = false }) {
+  if (!sakaVar(s, b, n) || b.hz) return null; const x = s.gunler?.[bugun]?.adim || 0; const p = s.profil || {}; const verir = p.kilo > 0 && p.hedefKilo > 0 && p.kilo - etkinHedefKilo(p) > 0.5 && !p.saglik?.sakatlik;
+  let l = SAYIM[tur] || []; if (tur === 'sonda' || tur === 'israr' || kisi) { if (x > 0 && verir) l = [...l, ...(x > N ? SAYIM.adimCok : saat >= 16 && x < N * 0.6 ? [...SAYIM.adimAz, ...SAYIM.adimGenel] : saat >= 16 ? SAYIM.adimGenel : [])]; if (tur === 'hepsi') l = SAYIM.hepsi; }
+  const a = okunan.map((t, i) => (i ? t : t[0].toLocaleUpperCase('tr') + t.slice(1))).join(', '); if (tur === 'sayarken' && m <= 3) l = l.slice(0, 1);
+  const y = l.filter((t) => !son.includes(karma(t))); const h = y.length ? y : l; const t = h[(karma(n) + (b.sayac || 0) + saat) % h.length]; return t ? { metin: doldur(t, { n: N, N: sayiyaKadar(N), k: kalan, x, a }), im: karma(t) } : null;
 }

@@ -326,7 +326,7 @@ const DOSYALAR = [
   './js/mebraIcerik.js', './js/mebraKatkiSozluk.js', './js/mebraBilgiGunluk.js', './js/mebraSohbet.js', // 120/mebran: ürün içeriği, katkı (E-kodu) ve etiket bilgisi
   './js/mebraSenaryo.js', // 120/mebran: senaryo zincirleri ve birbirine bağlı çipler
   './js/mebraZeka.js', './js/mebraDiyalog.js', './js/mebraUygulama.js', './js/mebraGundelik.js', './js/mebraBaglam.js', './js/mebraYanki.js', './js/mebraHuzun.js',
- './js/mebraDevam.js', './js/mebraAdlar.js', './js/yalinAd.js', './js/gunKaydi.js', './js/mebraGunKart.js', './js/mebraDevamSoz.js', './js/mebraKalip.js', './js/mebraKendi.js', './js/mebraKendiSoru.js', './js/mebraBen.js', './js/mebraHediye.js', './js/mebraBanka.js', './js/mebraSpor.js', './js/mebraEspri.js', './js/mebraGuvenlik.js', './js/mebraAcik.js', './js/mebraAcil.js', './js/mebraYonet.js', './js/mebraGunluk.js', './js/mebraMutfak.js', './js/mebraKutu.js', './js/mebraKutuSec.js', './js/mebraKutuGorsel.js', './js/mebraIcecek.js', './js/mebraOgut.js', './js/mebraSaat.js', './js/mebraDanisma.js', './js/mebraUretec.js', './js/mebraKomut.js', './js/mebraHesap.js', './js/zeka/model.bin', './js/zeka/bilgi.json', './js/zeka/uygulama.bin', './js/zeka/uygulama.json', './js/zeka/gundelik.bin', './js/zeka/gundelik.json', // eğitilmiş anlama modeli, bilgi bankası ve sohbetten yönetim
+ './js/mebraDevam.js', './js/mebraAdlar.js', './js/yalinAd.js', './js/gunKaydi.js', './js/mebraGunKart.js', './js/mebraSayim.js', './js/mebraSayimKart.js', './js/mebraDevamSoz.js', './js/mebraDevamEk.js', './js/mebraKonu.js', './js/mebraSabitSoz.js', './js/mebraKalip.js', './js/mebraKendi.js', './js/mebraKendiSoru.js', './js/mebraBen.js', './js/mebraHediye.js', './js/mebraBanka.js', './js/mebraSpor.js', './js/mebraEspri.js', './js/mebraGuvenlik.js', './js/mebraAcik.js', './js/mebraAcil.js', './js/mebraYonet.js', './js/mebraGunluk.js', './js/mebraMutfak.js', './js/mebraKutu.js', './js/mebraKutuSec.js', './js/mebraKutuGorsel.js', './js/mebraIcecek.js', './js/mebraOgut.js', './js/mebraSaat.js', './js/mebraDanisma.js', './js/mebraUretec.js', './js/mebraKomut.js', './js/mebraHesap.js', './js/zeka/model.bin', './js/zeka/bilgi.json', './js/zeka/uygulama.bin', './js/zeka/uygulama.json', './js/zeka/gundelik.bin', './js/zeka/konu.json', './js/zeka/gundelik.json', // eğitilmiş anlama modeli, bilgi bankası ve sohbetten yönetim
   './js/yemekOnbellek.js',
   './js/bedenSohbet.js',
   './js/rapor.js',
@@ -415,7 +415,7 @@ const HAREKET = '?v=2';
 const YEMEK = 'kiloa-yemek-1';
 // Yemek resimleri aynı adla yenilenince artar (1.20.6: 144 resim). Bundan önce saklanmış resim eski sayılır: internet varsa
 // yenisi gösterilir ve saklanır, yoksa eldeki kalır. Böylece yeni ad eski resmin yanında görünmez.
-const RESIM_YENI = Date.parse('2026-12-26T00:00:00Z');
+const RESIM_YENI = Date.parse('2026-12-26T06:00:00Z');
 const resimTaze = (r) => Date.parse(r.headers.get('date') || '') >= RESIM_YENI;
 
 self.addEventListener('fetch', (e) => {
