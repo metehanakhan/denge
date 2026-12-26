@@ -12,8 +12,8 @@ const yaz = (m) => { const o = G.gunCoz(m); return { ...o, d: Object.fromEntries
 const ONUN = 'bugün kahvaltıda 2 yumurta yedim 2 dşlim kepek ekmeği öğlen 1 fincan filtre kahve içtim gün içinde 3 litre su içtim öğlen yemeği Tavuk pilav yedim 1.5 porsiyon akşam yemeği domates çorbası Beğendili tavuk sote yedim yaprak sarması yedim 3 adet 1 dilim pasta yedim';
 
 test('kullanıcının kendi cümlesi: her yemek doğru öğünde ve miktarda, 3 litre su ayrı', () => {
-  const o = yaz(ONUN); assert.deepEqual(o.d, { kahvalti: ['haslanmis-yumurta 2 adet', 'kepekli-ekmek 2 dilim'], ogle: ['filtre-kahve 1 fincan', o.d.ogle[1]], aksam: ['domates-corbasi 1 kase', 'tavuk-sote 1 porsiyon', 'zeytinyagli-sarma 3 adet', 'cikolatali-pasta 1 dilim'] });
-  assert.match(o.d.ogle[1], /1,5 porsiyon$/); assert.equal(o.su, 3000); assert.deepEqual(o.anlasilmayan, []); assert.equal(o.kalemler.find((k) => k.fid === 'tavuk-sote').yakin, 'beğendili tavuk sote'); assert.ok(o.kalemler.at(-1).sec.length >= 4);
+  const o = yaz(ONUN); assert.deepEqual(o.d, { kahvalti: ['haslanmis-yumurta 2 adet', 'kepekli-ekmek 2 dilim'], ogle: ['filtre-kahve 1 fincan', o.d.ogle[1]], aksam: ['domates-corbasi 1 kase', 'begendili-tavuk-sote 1 porsiyon', 'zeytinyagli-sarma 3 adet', 'cikolatali-pasta 1 dilim'] });
+  assert.match(o.d.ogle[1], /1,5 porsiyon$/); assert.equal(o.su, 3000); assert.deepEqual(o.anlasilmayan, []); assert.equal(o.kalemler.find((k) => k.fid === 'begendili-tavuk-sote').yakin, undefined); assert.equal(yaz('akşam vişneli tavuk sote yedim').kalemler[0].yakin, 'vişneli tavuk sote'); assert.ok(o.kalemler.at(-1).sec.length >= 4);
 });
 test('miktar önde de arkada da; öğün sözü sonda; yenmeyen yazılmaz; hareket, adım, uyku ayrılır', () => {
   assert.deepEqual(yaz('sabah simit çay öğlen sarma 5 tane yedim akşam 2 kase mercimek çorbası').d, { kahvalti: ['simit 1 adet', 'cay-sekersiz 1 çay bardağı'], ogle: ['zeytinyagli-sarma 5 adet'], aksam: ['mercimek-corbasi 2 kase'] });
