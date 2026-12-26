@@ -12,6 +12,8 @@ const U = await import('../js/uyelik.js');
 const { store } = await import('../js/store.js');
 const { sahteSunucu } = await import('../tools/uyelik-senaryo.mjs');
 let taban = null; U.depoAyarla({ oku: async () => taban && structuredClone(taban), yaz: async (t) => { taban = structuredClone(t); }, sil: async () => { taban = null; } });
+// nonce rastgele harf ve rakamdır, içinde şans eseri 88 geçebilir: kilo aranırken sayılmaz
+const gidenYazi = () => JSON.stringify(istekler, (k, v) => (k === 'nonce' ? undefined : v));
 const istekler = []; let cevap = {}; let uye, esit = sahteSunucu();
 const sifirla = () => { kutu.clear(); taban = null; istekler.length = 0; git.length = 0; cevap = {}; esit = sahteSunucu(); uye = { no: 1, kayit: '2026-12-24', saklama: false, metin: null }; store.sifirla(); };
 const oturumCevabi = (id = 'u1', omur = 3600) => ({ access_token: 'a-' + id, refresh_token: 'r', expires_in: omur, user: { id, email: id + '@ornek.com', user_metadata: { full_name: 'Deniz Yılmaz', given_name: 'Deniz' } } });
@@ -55,7 +57,7 @@ test('Android: telefonun hesap seçicisi açılır, sayfa Google\'a gitmez; vazg
 test('onay verilmeden hiçbir kayıt gitmez; verince gider, kapatınca telefondaki kalır', async () => {
   sifirla(); store.guncelle((s) => { s.profil.kurulum = true; s.tarti = [{ t: '2026-12-24', kg: 88 }]; });
   await googleDon(); await U.girisDonusu(); U.sahiplen(); await U.simdiEsitle();
-  assert.ok(!istekler.some((x) => x.yol.endsWith('/esitle'))); assert.ok(!JSON.stringify(istekler).includes('88'));
+  assert.ok(!istekler.some((x) => x.yol.endsWith('/esitle'))); assert.ok(!gidenYazi().includes('88'));
   await U.onayVer(); assert.ok(istekler.some((x) => x.yol.endsWith('/esitle') && x.g.p_degisen.some((y) => y.a === 'tarti'))); assert.equal(U.esitDurumu().is, 'tamam');
   await U.onayGeriAl(); assert.equal(U.uye().saklama, false); assert.deepEqual(store.get().tarti, [{ t: '2026-12-24', kg: 88 }]); assert.equal(taban, null);
 });
@@ -116,7 +118,7 @@ test('başka hesaba bağlı kayıt: sorulmaz, birleşmez, gitmez; sahibi girince
   sifirla(); kur(); await gir('u1'); U.sahiplen(); await U.onayVer(); assert.equal(B.bolmeSahibi(), 'u1'); assert.equal(await U.cikis(), false); assert.equal(U.oturum(), null); assert.equal(store.get().profil.kurulum, true, 'çıkınca telefonda kalır');
   uye = { ...uye, no: 2, saklama: false, metin: null }; istekler.length = 0;
   const r = await gir('u2'); assert.equal(r.yer, 'baskasinin'); assert.equal(r.yenile, true); assert.equal(U.bilgiAl(), 'baskasinin'); assert.equal(U.bilgiAl(), null);
-  assert.notEqual(B.etkinBolme(), ''); assert.equal(B.bolmeSahibi(''), 'u1'); assert.equal(B.bolmeSahibi(), 'u2'); assert.ok(!JSON.stringify(istekler).includes('88'), 'u1 kaydı hiçbir isteğe girmez');
+  assert.notEqual(B.etkinBolme(), ''); assert.equal(B.bolmeSahibi(''), 'u1'); assert.equal(B.bolmeSahibi(), 'u2'); assert.ok(!gidenYazi().includes('88'), 'u1 kaydı hiçbir isteğe girmez');
   const u2 = B.etkinBolme(); assert.equal(await U.cikis(), false, 'hesapsız kayıt yoksa u1 bölmesi açılmaz'); assert.equal(B.etkinBolme(), u2);
   const d = await gir('u1'); assert.equal(d.yenile, true); assert.equal(B.etkinBolme(), ''); // sahibi girdi
 });

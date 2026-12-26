@@ -14,127 +14,6 @@
       "alt": "Toprak kâsede fırın sütlaç, üstünde fındık, tam üstten"
     },
     {
-      "id": "lahmacun",
-      "kaynak": "pexels-37417603",
-      "url": "https://images.pexels.com/photos/37417603/pexels-photo-37417603.jpeg",
-      "daire": [
-        0.4778,
-        0.3248,
-        0.292
-      ],
-      "ek": false,
-      "alt": "Yuvarlak tahtada dilimlenmiş lahmacun, limon ve maydanozla, tam üstten"
-    },
-    {
-      "id": "baklava",
-      "kaynak": "pexels-20202751",
-      "url": "https://images.pexels.com/photos/20202751/pexels-photo-20202751.jpeg",
-      "daire": [
-        0.652,
-        0.366,
-        0.288
-      ],
-      "ek": false,
-      "alt": "Yeşil tabakta dört dilim fıstıklı havuç dilimi baklava, tam üstten"
-    },
-    {
-      "id": "kunefe",
-      "kaynak": "pexels-36543156",
-      "url": "https://images.pexels.com/photos/36543156/pexels-photo-36543156.jpeg",
-      "daire": [
-        0.5043,
-        0.9237,
-        0.4773
-      ],
-      "ek": false,
-      "alt": "Koyu tabakta fıstıklı künefe, tam üstten"
-    },
-    {
-      "id": "pizza-karisik",
-      "kaynak": "pexels-18637736",
-      "url": "https://images.pexels.com/photos/18637736/pexels-photo-18637736.jpeg",
-      "daire": [
-        0.5099,
-        0.7981,
-        0.4184
-      ],
-      "ek": false,
-      "alt": "Tabakta karışık pizza, tam üstten"
-    },
-    {
-      "id": "pizza-margarita",
-      "kaynak": "pexels-24786266",
-      "url": "https://images.pexels.com/photos/24786266/pexels-photo-24786266.jpeg",
-      "daire": [
-        0.5053,
-        0.8947,
-        0.4315
-      ],
-      "ek": false,
-      "alt": "Ahşap tabakta margarita pizza, tam üstten"
-    },
-    {
-      "id": "hamburger",
-      "kaynak": "pexels-16241419",
-      "url": "https://images.pexels.com/photos/16241419/pexels-photo-16241419.jpeg",
-      "daire": [
-        0.4943,
-        0.4928,
-        0.4262
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta hamburger, tam üstten"
-    },
-    {
-      "id": "yulafli-kahvalti-kasesi",
-      "kaynak": "pexels-9027530",
-      "url": "https://images.pexels.com/photos/9027530/pexels-photo-9027530.jpeg",
-      "daire": [
-        0.5039,
-        0.5024,
-        0.4768
-      ],
-      "ek": false,
-      "alt": "Kâsede kuruyemiş ve meyveli yulaf, tam üstten"
-    },
-    {
-      "id": "cheesecake",
-      "kaynak": "pexels-39398359",
-      "url": "https://images.pexels.com/photos/39398359/pexels-photo-39398359.jpeg",
-      "daire": [
-        0.4987,
-        0.7486,
-        0.483
-      ],
-      "ek": false,
-      "alt": "Bir dilim vişneli cheesecake, tam üstten",
-      "doldur": true
-    },
-    {
-      "id": "waffle",
-      "kaynak": "pexels-5711390",
-      "url": "https://images.pexels.com/photos/5711390/pexels-photo-5711390.jpeg",
-      "daire": [
-        0.4559,
-        1.0075,
-        0.4803
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta çikolatalı ve çilekli waffle, tam üstten"
-    },
-    {
-      "id": "tavuk-nugget",
-      "kaynak": "pexels-20535805",
-      "url": "https://images.pexels.com/photos/20535805/pexels-photo-20535805.jpeg",
-      "daire": [
-        0.5183,
-        0.3563,
-        0.3033
-      ],
-      "ek": false,
-      "alt": "Siyah tabakta tavuk nugget ve ketçap, tam üstten"
-    },
-    {
       "id": "kurabiye",
       "kaynak": "pexels-8189338",
       "url": "https://images.pexels.com/photos/8189338/pexels-photo-8189338.jpeg",
@@ -145,92 +24,6 @@
       ],
       "ek": false,
       "alt": "Cam tabakta çikolatalı kurabiyeler, tam üstten"
-    },
-    {
-      "id": "kek",
-      "kaynak": "pexels-33309797",
-      "url": "https://images.pexels.com/photos/33309797/pexels-photo-33309797.jpeg",
-      "daire": [
-        0.5009,
-        0.6941,
-        0.4241
-      ],
-      "ek": false,
-      "alt": "Tabakta bir dilim kek, tam üstten"
-    },
-    {
-      "id": "muhallebi",
-      "kaynak": "pexels-20692141",
-      "url": "https://images.pexels.com/photos/20692141/pexels-photo-20692141.jpeg",
-      "daire": [
-        0.461,
-        0.8723,
-        0.2414
-      ],
-      "ek": false,
-      "alt": "Kâsede fıstıklı muhallebi, tam üstten"
-    },
-    {
-      "id": "firin-tavuk-sebzeli",
-      "kaynak": "pexels-36480176",
-      "url": "https://images.pexels.com/photos/36480176/pexels-photo-36480176.jpeg",
-      "daire": [
-        0.4778,
-        0.572,
-        0.3804
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta sebzeli fırın tavuk, tam üstten"
-    },
-    {
-      "id": "durum-doner-tavuk",
-      "kaynak": "pexels-32538756",
-      "url": "https://images.pexels.com/photos/32538756/pexels-photo-32538756.jpeg",
-      "daire": [
-        0.513,
-        0.338,
-        0.282
-      ],
-      "ek": false,
-      "alt": "Tabakta tavuk dürüm ve patates kızartması, tam üstten"
-    },
-    {
-      "id": "tulumba",
-      "kaynak": "pexels-5939293",
-      "url": "https://images.pexels.com/photos/5939293/pexels-photo-5939293.jpeg",
-      "daire": [
-        0.4933,
-        0.6933,
-        0.4356
-      ],
-      "ek": false,
-      "alt": "Tulumba tatlısı ve fıstık sosu, tam üstten",
-      "doldur": true
-    },
-    {
-      "id": "sekerpare",
-      "kaynak": "commons-ekerpare-mit-mandel-jpg",
-      "url": "https://commons.wikimedia.org/wiki/File:%C5%9Eekerpare_mit_Mandel.jpg",
-      "daire": [
-        0.4863,
-        0.6161,
-        0.45
-      ],
-      "ek": false,
-      "alt": "Bademli şekerpare, tam üstten",
-      "doldur": true
-    },
-    {
-      "id": "revani",
-      "kaynak": "commons-revani-from-turkey-jpg",
-      "url": "https://commons.wikimedia.org/wiki/File:Revani_from_Turkey.jpg",
-      "daire": [
-        0.5447,
-        0.3127,
-        0.3131
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta hindistancevizli revani, tam üstten"
     },
     {
       "id": "kinoa-salatasi",
@@ -246,20 +39,6 @@
       "duzeltme": 0.93
     },
     {
-      "id": "kadayif",
-      "kaynak": "commons-cevizli-kadaif-jpg-duz",
-      "url": "https://commons.wikimedia.org/wiki/File:Cevizli_kadaif.jpg",
-      "daire": [
-        0.5,
-        0.5,
-        0.4607
-      ],
-      "ek": false,
-      "alt": "Fıstıklı kadayıf, tam üstten",
-      "duzeltme": 0.75,
-      "doldur": true
-    },
-    {
       "id": "nohut-salatasi",
       "kaynak": "commons-chickpea-chop-salad-9484308160-jpg-duz",
       "url": "https://commons.wikimedia.org/wiki/File:Chickpea_Chop_Salad_(9484308160).jpg",
@@ -273,44 +52,6 @@
       "duzeltme": 0.96
     },
     {
-      "id": "trilece",
-      "kaynak": "pexels-32590839-duz",
-      "url": "https://images.pexels.com/photos/32590839/pexels-photo-32590839.jpeg",
-      "daire": [
-        0.5,
-        0.5,
-        0.4607
-      ],
-      "ek": false,
-      "alt": "Kare kesilmiş sütlü tatlı, tam üstten",
-      "duzeltme": 0.992,
-      "doldur": true
-    },
-    {
-      "id": "guellac",
-      "kaynak": "pexels-36399799",
-      "url": "https://images.pexels.com/photos/36399799/pexels-photo-36399799.jpeg",
-      "daire": [
-        0.5129,
-        0.5947,
-        0.4914
-      ],
-      "ek": false,
-      "alt": "Tabakta narlı güllaç, tam üstten"
-    },
-    {
-      "id": "asure",
-      "kaynak": "pexels-27349437",
-      "url": "https://images.pexels.com/photos/27349437/pexels-photo-27349437.jpeg",
-      "ek": false,
-      "alt": "Mavi kâsede incirli aşure, tam üstten",
-      "daire": [
-        0.4845,
-        0.6705,
-        0.3715
-      ]
-    },
-    {
       "id": "makarna-salatasi",
       "kaynak": "pexels-6896393",
       "url": "https://images.pexels.com/photos/6896393/pexels-photo-6896393.jpeg",
@@ -321,31 +62,6 @@
         0.74,
         0.41
       ]
-    },
-    {
-      "id": "puding",
-      "kaynak": "pexels-4940755",
-      "url": "https://images.pexels.com/photos/4940755/pexels-photo-4940755.jpeg",
-      "ek": false,
-      "alt": "Kapta çikolatalı puding, tam üstten",
-      "daire": [
-        0.424,
-        0.304,
-        0.165
-      ]
-    },
-    {
-      "id": "kumpir",
-      "kaynak": "commons-baked-beans-mature-cheddar-jacket-jonny-s-2026-06-12-jpg-duz",
-      "url": "https://commons.wikimedia.org/wiki/File:Baked_Beans_%26_Mature_Cheddar_Jacket_-_Jonny%27s_2026-06-12.jpg",
-      "daire": [
-        0.475,
-        0.527,
-        0.365
-      ],
-      "ek": false,
-      "alt": "Tabakta kumpir ve yeşillik, tam üstten",
-      "duzeltme": 0.74
     },
     {
       "id": "kuskus",
@@ -419,20 +135,6 @@
       ],
       "ek": false,
       "alt": "Tabakta kuru fasulye, tam üstten"
-    },
-    {
-      "id": "kazandibi",
-      "kaynak": "commons-kazandibi-2023-jpg",
-      "url": "https://commons.wikimedia.org/wiki/File:Kazandibi_2023.jpg",
-      "alt": "Bir dilim kazandibi",
-      "doldur": "commons-kazandibi-2023-jpg"
-    },
-    {
-      "id": "profiterol",
-      "kaynak": "pexels-20545324",
-      "url": "https://images.pexels.com/photos/20545324/pexels-photo-20545324.jpeg",
-      "alt": "Çikolata soslu üç profiterol",
-      "doldur": "pexels-20545324"
     },
     {
       "id": "yulaf-muzlu-cevizli",

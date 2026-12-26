@@ -291,8 +291,8 @@ def main():
         else:
             cx, cy, r, sapma, oran = yer; img, olcek = kes(im, cx, cy, r, s.pay, ad in kulplu)
         for alfa in (95, 88):  # 88'in altında gölge basamaklanır
-            kb, q = G.kaydet_webp(img, os.path.join(kapak, f'{ad}.webp'), G.S, 119, alfa=alfa)
-            if kb <= 118: break
+            kb, q = G.kaydet_webp(img, os.path.join(kapak, f'{ad}.webp'), 800, 90, alfa=alfa)  # kaynak kare zaten 250-450 px: 800 üstü ayrıntı katmıyor
+            if kb <= 89: break
         for alfa in (95, 88, 82):
             kk, kq = G.kaydet_webp(img, os.path.join(kapak, 'k', f'{ad}.webp'), 400, 24.5, alfa=alfa)
             if kk <= 24: break

@@ -13,8 +13,6 @@ Kural: `docs/besin/KOC_PAKETI.md` §5.2. Yalnız Unsplash (ücretsiz "Unsplash L
 | Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Özgün boyut | Not |
 |---|---|---|---|---|---|---|
 | `img/yemek/sutlac.webp` | Sütlaç (`sutlac`) | https://www.pexels.com/photo/delicious-baked-rice-pudding-dessert-top-view-39806860/ | Cafer Caner Şavli | Pexels License | 6000×4000 | Fırın sütlaç, toprak kâsede; tabak hafif eğik çekildiği için daire kenarın biraz içinden |
-| `img/yemek/lahmacun.webp` | Lahmacun (`lahmacun`) | https://www.pexels.com/photo/traditional-turkish-lahmacun-with-lemon-garnish-37417603/ | Husien Bisky | Pexels License | 3840×2560 | Yuvarlak tahta tabak yerine |
-| `img/yemek/baklava.webp` | Baklava, fıstıklı (`baklava`) | https://www.pexels.com/photo/turkish-tea-and-baklava-20202751/ | Sarah Al-Ameri | Pexels License | 3200×2133 indirildi | G2b-a: fıstıklı havuç dilimi; tabak fotoğrafın altına yakın, daire kenarın biraz içinden. İndirme 6 Aralık 2026 |
 
 Notlar:
 - **Uygulamadan çıkarılanlar (G2b, koordinatör "eşleşmiyor"):** baklava (cevizli; https://www.pexels.com/photo/pastry-dessert-with-syrup-on-white-ceramic-plate-8635161/, Stefan Lakic) ve zeytinyağlı taze fasulye (https://www.pexels.com/photo/pasta-dish-with-asparagus-16497892/, Kübra Doğu). Dosyalar silindi; bkz. `EKSIK.md`.
@@ -26,13 +24,6 @@ Hepsi Pexels License; kaynak sayfa adresleri açılıp "Free Stock Photo / Ücre
 
 | Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
 |---|---|---|---|---|---|
-| `img/yemek/kunefe.webp` | `kunefe` | https://www.pexels.com/photo/delicious-traditional-kunafa-dessert-slices-36543156/ | Mohamed Olwy | Pexels License | Koyu tabakta fıstıklı künefe, tam üstten |
-| `img/yemek/pizza-karisik.webp` | `pizza-karisik` | https://www.pexels.com/photo/pizza-on-plate-18637736/ | Alper Tunga Danyıldız | Pexels License | Tabakta karışık pizza, tam üstten |
-| `img/yemek/pizza-margarita.webp` | `pizza-margarita` | https://www.pexels.com/photo/homemade-pizza-against-wooden-boards-24786266/ | Rene Strgar | Pexels License | Ahşap tabakta margarita pizza, tam üstten |
-| `img/yemek/hamburger.webp` | `hamburger` | https://www.pexels.com/photo/top-view-of-hamburger-16241419/ | Ardiansyah Putra | Pexels License | Beyaz tabakta hamburger, tam üstten |
-| `img/yemek/yulafli-kahvalti-kasesi.webp` | `yulafli-kahvalti-kasesi` | https://www.pexels.com/photo/an-oatmeal-tops-with-nuts-and-fresh-fruits-9027530/ | I Own My Food Art | Pexels License | Kâsede kuruyemiş ve meyveli yulaf, tam üstten |
-| `img/yemek/cheesecake.webp` | `cheesecake` | https://www.pexels.com/photo/delicious-slice-of-cherry-cheesecake-on-plate-39398359/ | ALHawraa | Pexels License | Tabakta bir dilim vişneli cheesecake, tam üstten |
-| `img/yemek/waffle.webp` | `waffle` | https://www.pexels.com/photo/strawberry-and-banana-on-white-ceramic-plate-5711390/ | Diva Plavalaguna | Pexels License | Beyaz tabakta çikolatalı ve çilekli waffle, tam üstten |
 
 ## G4 parti 2, indirme tarihi 6 Aralık 2026
 
@@ -40,10 +31,7 @@ Hepsi Pexels License. Elenenler: tavuk şiş adayı (25856528, başlığı "chic
 
 | Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
 |---|---|---|---|---|---|
-| `img/yemek/tavuk-nugget.webp` | `tavuk-nugget` | https://www.pexels.com/photo/fried-meat-with-a-bowl-of-dipping-sauce-20535805/ | Nadin Sh | Pexels License | Siyah tabakta tavuk nugget ve ketçap, tam üstten |
 | `img/yemek/kurabiye.webp` | `kurabiye` | https://www.pexels.com/photo/chocolate-chips-cookies-on-a-glass-plate-8189338/ | Judy Lai | Pexels License | Cam tabakta çikolatalı kurabiyeler, tam üstten |
-| `img/yemek/kek.webp` | `kek` | https://www.pexels.com/photo/close-up-of-slice-of-iced-pound-cake-on-plate-33309797/ | James Collington | Pexels License | Tabakta bir dilim kek, tam üstten |
-| `img/yemek/muhallebi.webp` | `muhallebi` | https://www.pexels.com/photo/top-view-of-creamy-desserts-with-pistachios-20692141/ | Zehra Yılmaz | Pexels License | Kâsede fıstıklı muhallebi, tam üstten |
 
 ## G4 parti 3, indirme tarihi 6 Aralık 2026
 
@@ -51,8 +39,6 @@ Hepsi Pexels License. Elenen: kumpir (40747414, tahtada oval; daire kesimle bozu
 
 | Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
 |---|---|---|---|---|---|
-| `img/yemek/firin-tavuk-sebzeli.webp` | `firin-tavuk-sebzeli` | https://www.pexels.com/photo/roasted-chicken-leg-with-vegetables-on-a-plate-36480176/ | Masuma Rahaman | Pexels License | Beyaz tabakta sebzeli fırın tavuk, tam üstten (temsilî: kayıt tavuk göğsü, fotoğraf but) |
-| `img/yemek/durum-doner-tavuk.webp` | `durum-doner-tavuk` | https://www.pexels.com/photo/delicious-chicken-wrap-with-fries-on-plate-32538756/ | Cristhian David Duarte | Pexels License | Tabakta tavuk dürüm ve patates kızartması, tam üstten |
 
 ## G4 parti 4, indirme tarihi 6 Aralık 2026
 
@@ -60,7 +46,6 @@ Tatlılar ve çorbalar Türkçe adlarla tarandı (aşure, irmik helvası, tulumb
 
 | Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
 |---|---|---|---|---|---|
-| `img/yemek/tulumba.webp` | `tulumba` | https://www.pexels.com/photo/brown-cookies-on-white-ceramic-plate-5939293/ | elif tekkaya | Pexels License | Pexels başlığı otomatik ("cookies"); fotoğraf tulumba, fıstık sosuyla |
 
 ## G4 parti 5, indirme tarihi 6 Aralık 2026
 
@@ -75,10 +60,7 @@ Kullanıcı kararı (6 Aralık gece): birebir fotoğraf Pexels'te yoksa Wikimedi
 
 | Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
 |---|---|---|---|---|---|
-| `img/yemek/revani.webp` | `revani` | https://commons.wikimedia.org/wiki/File:Revani_from_Turkey.jpg | E4024 | CC BY-SA 4.0 | Beyaz tabakta hindistancevizli revani, tam üstten |
-| `img/yemek/kazandibi.webp` | `kazandibi` | https://commons.wikimedia.org/wiki/File:Kazandibi_2023.jpg | Basak | CC BY-SA 4.0 | Bir dilim kazandibi; hafif eğik çekim, tabaktan ayrılıp kadraja alındı (7 Aralık, `tools/tabak-doldur.py`) |
 | `img/yemek/yulaf-muzlu-cevizli.webp` | `yulaf-muzlu-cevizli` (hafif tarif "Muzlu cevizli yulaf lapası") | https://www.pexels.com/photo/flat-lay-photography-of-delicious-oatmeal-on-white-ceramic-bowl-7655885/ | Cup of Couple | Pexels License | Muz, ceviz ve yaban mersini; tam üstten, kâse kadrajda tam (18 Aralık, 1.20.1 ad ve görsel uyumu) |
-| `img/yemek/sekerpare.webp` | `sekerpare` | https://commons.wikimedia.org/wiki/File:%C5%9Eekerpare_mit_Mandel.jpg | August.Kollmann | CC BY-SA 4.0 | Beyaz tabakta bademli şekerpare, tam üstten |
 
 ## G4 parti 7: salatalar ve mezeler, indirme tarihi 7 Aralık 2026
 
@@ -97,21 +79,17 @@ Kullanıcı isteğiyle 12 salata kaydı eklendi (tarif ve değer: yemekTarifleri
 
 | Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
 |---|---|---|---|---|---|
-| `img/yemek/trilece.webp` | `trilece` | https://www.pexels.com/photo/delicious-tiramisu-dessert-square-on-plate-32590839/ | Nano Erdozain | Pexels License | temsilî: fotoğrafta tiramisu |
-| `img/yemek/guellac.webp` | `guellac` | https://www.pexels.com/photo/delicious-turkish-dessert-with-pomegranate-garnish-36399799/ | Gözde Z. | Pexels License | Tabakta narlı güllaç, tam üstten |
 
 ## G4 parti 11, indirme tarihi 7 Aralık 2026
 
 | Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
 |---|---|---|---|---|---|
-| `img/yemek/asure.webp` | `asure` | https://www.pexels.com/photo/soup-with-cinnamon-roll-27349437/ | Rukiye Demir | Pexels License | Mavi kâsede incirli aşure, tam üstten |
 | `img/yemek/makarna-salatasi.webp` | `makarna-salatasi` | https://www.pexels.com/photo/tuna-salad-on-white-bowl-6896393/ | Eiliv Aceron | Pexels License | Kâsede ton balıklı makarna salatası, tam üstten |
 
 ## G4 parti 13, indirme tarihi 7 Aralık 2026
 
 | Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
 |---|---|---|---|---|---|
-| `img/yemek/puding.webp` | `puding` | https://www.pexels.com/photo/cup-of-yummy-chocolate-dessert-served-on-wooden-surface-4940755/ | Maria Orlova | Pexels License | temsilî: fotoğrafta kapta çikolatalı tatlı |
 
 ## G4 parti 17: son dört kayıt, indirme tarihi 7 Aralık 2026
 
@@ -119,7 +97,6 @@ Pexels ve Unsplash'ta yeni sorgularla, Wikimedia Commons'ta İngilizce, Fransız
 
 | Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
 |---|---|---|---|---|---|
-| `img/yemek/profiterol.webp` | `profiterol` | https://www.pexels.com/photo/plate-with-sweet-snack-with-chocolate-sauce-20545324/ | Nadin Sh | Pexels License | Çikolata soslu üç profiterol; hafif eğik çekim, tabaktan ayrılıp kadraja alındı (7 Aralık, `tools/tabak-doldur.py`) |
 
 ## Temsilî paylaşım (6 Aralık gece, kullanıcı kararı: benzer yemek, temsilî)
 
@@ -236,7 +213,6 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/yemek/kabak.webp` | `kabak` | https://www.pexels.com/photo/three-white-squash-are-sitting-on-a-white-surface-26926784/ | Rahime Gül | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/kirmizi-biber.webp` | `kirmizi-biber` | https://www.pexels.com/photo/wet-red-bell-pepper-9573478/ | Екатерина | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/seker.webp` | `seker` | https://www.pexels.com/photo/close-up-of-sugar-crystals-in-a-white-bowl-37105582/ | Irma Sjachlan | Pexels License | malzeme setiyle aynı fotoğraf |
-| `img/yemek/sut-tam-yagli.webp` | `sut-tam-yagli` | https://www.pexels.com/photo/a-glass-of-milk-on-a-white-surface-4324359/ | Engin Akyurt | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/pirinc-cig.webp` | `pirinc-cig` | https://www.pexels.com/photo/bowl-of-raw-rice-on-a-white-background-31555433/ | Waskyria Miranda | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/yogurt-tam-yagli.webp` | `yogurt-tam-yagli` | https://www.pexels.com/photo/yogurt-on-a-clay-bowl-with-mint-leaves-5191723/ | mustafa türkeri | Pexels License | malzeme setiyle aynı fotoğraf; arkadaki peçete silindi (tools/urun-parca-sil.py) |
 | `img/yemek/havuc.webp` | `havuc` | https://www.pexels.com/photo/bunch-of-carrots-on-white-table-6740693/ | Dziana Hasanbekava | Pexels License | malzeme setiyle aynı fotoğraf |
@@ -247,11 +223,7 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/yemek/mantar.webp` | `mantar` | https://www.pexels.com/photo/mushrooms-in-clear-glass-bowl-5950414/ | alleksana | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/ispanak-cig.webp` | `ispanak-cig` | https://www.pexels.com/photo/spinach-leaves-on-a-gray-surface-4506881/ | Bogdan Krupin | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/kirmizi-mercimek-cig.webp` | `kirmizi-mercimek-cig` | https://www.pexels.com/photo/red-lentils-in-white-ceramic-bowl-8108209/ | MART PRODUCTION | Pexels License | malzeme setiyle aynı fotoğraf |
-| `img/yemek/beyaz-ekmek.webp` | `beyaz-ekmek` | https://www.pexels.com/photo/stack-of-bread-slices-19953729/ | Tika Sofyan | Pexels License | malzeme setiyle aynı fotoğraf |
 | `img/yemek/makarna-cig.webp` | `makarna-cig` | https://www.pexels.com/photo/uncooked-spaghetti-noodles-on-white-surface-4518806/ | Polina Tankilevitch | Pexels License | malzeme setiyle aynı fotoğraf |
-| `img/yemek/tam-bugday-ekmek.webp` | `tam-bugday-ekmek` | https://www.pexels.com/photo/two-slices-of-brown-bread-on-a-white-surface-8599727/ | Polina Tankilevitch | Pexels License | İki dilim tam buğday ekmeği |
-| `img/yemek/cavdar-ekmek.webp` | `cavdar-ekmek` | https://www.pexels.com/photo/a-brown-bread-on-white-surface-8599726/ | Polina Tankilevitch | Pexels License | Bir dilim çavdar ekmeği |
-| `img/yemek/kepekli-ekmek.webp` | `kepekli-ekmek` | https://www.pexels.com/photo/slices-of-brown-bread-on-white-surface-8599724/ | Polina Tankilevitch | Pexels License | Dilimlenmiş kepekli ekmek |
 | `img/yemek/pirinc-haslanmis.webp` | `pirinc-haslanmis` | https://www.pexels.com/photo/a-bowl-of-cooked-rice-8923092/ | Robert Moutongoh | Pexels License | Kâsede haşlanmış pirinç, tam üstten |
 | `img/yemek/elma.webp` | `elma` | https://www.pexels.com/photo/red-and-orange-apple-fruit-102104/ | mali maeder | Pexels License | Elma, tek ürün |
 | `img/yemek/muz.webp` | `muz` | https://www.pexels.com/photo/banana-on-white-background-19811296/ | wutthichai charoenburi | Pexels License | Muz, tek ürün |
@@ -281,18 +253,8 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/yemek/biskuvi.webp` | `biskuvi` | https://www.pexels.com/photo/star-shaped-cookies-on-white-surface-9421572/ | Леся Терехова | Pexels License | temsilî: fotoğrafta yıldız kurabiye |
 | `img/yemek/pirinc-patlagi.webp` | `pirinc-patlagi` | https://www.pexels.com/photo/close-up-photograph-of-rice-cakes-6103070/ | Eva Bronzini | Pexels License | Pirinç patlağı, tek ürün |
 | `img/yemek/protein-bar.webp` | `protein-bar` | https://www.pexels.com/photo/close-up-photo-of-chocolate-with-nuts-13111782/ | Towfiqu barbhuiya | Pexels License | temsilî: fotoğrafta fındıklı çikolata |
-| `img/yemek/kefir.webp` | `kefir` | https://www.pexels.com/photo/a-glass-of-fresh-milk-on-a-white-surface-4324320/ | Engin Akyurt | Pexels License | temsilî: bardakta süt görünümü |
-| `img/yemek/cay-sekersiz.webp` | `cay-sekersiz` | https://www.pexels.com/photo/elegant-tea-setup-with-lemons-on-white-table-33168165/ | Zulfugar Karimov | Pexels License | Çay (şekersiz), tek ürün |
-| `img/yemek/turk-kahvesi-sade.webp` | `turk-kahvesi-sade` | https://www.pexels.com/photo/coffee-and-candy-23894811/ | Ayşegül | Pexels License | Türk kahvesi (sade), tek ürün |
-| `img/yemek/filtre-kahve.webp` | `filtre-kahve` | https://www.pexels.com/photo/cup-of-coffee-on-white-background-25482738/ | Márcio Carvalho | Pexels License | Filtre kahve / americano (sade), tek ürün |
-| `img/yemek/latte.webp` | `latte` | https://www.pexels.com/photo/minimalist-latte-art-in-white-cup-37029786/ | Kunal Lakhotia | Pexels License | Latte (tam yağlı süt), tek ürün |
-| `img/yemek/kola.webp` | `kola` | https://www.pexels.com/photo/a-glass-of-iced-cola-8879617/ | Ron Lach | Pexels License | Kola, tek ürün |
 | `img/yemek/meyve-suyu.webp` | `meyve-suyu` | https://www.pexels.com/photo/refreshing-glass-of-yellow-fruit-juice-isolated-35020135/ | César O'neill | Pexels License | Meyve suyu (nektar), tek ürün |
 | `img/yemek/soda.webp` | `soda` | https://www.pexels.com/photo/glass-of-drink-with-ice-12987476/ | Srattha Nualsate | Pexels License | Soda / maden suyu (sade), tek ürün |
-| `img/yemek/meyveli-soda.webp` | `meyveli-soda` | https://www.pexels.com/photo/a-glass-of-soda-with-sliced-limes-9996446/ | Engin Akyurt | Pexels License | Meyveli soda, tek ürün |
-| `img/yemek/limonata.webp` | `limonata` | https://www.pexels.com/photo/glass-of-lemonade-with-lemon-slices-on-a-cutting-board-21574959/ | Laura Chouette | Pexels License | Limonata (şekerli), tek ürün |
-| `img/yemek/buzlu-cay.webp` | `buzlu-cay` | https://www.pexels.com/photo/a-clear-drinking-glass-with-brown-liquid-6176530/ | Deybson Mallony | Pexels License | Soğuk çay (hazır, şekerli), tek ürün |
-| `img/yemek/salep.webp` | `salep` | https://www.pexels.com/photo/cozy-autumn-coffee-with-cinnamon-sticks-30707095/ | elif tas | Pexels License | temsilî: fotoğrafta tarçınlı sıcak içecek |
 | `img/yemek/bira.webp` | `bira` | https://www.pexels.com/photo/a-mug-of-beer-in-close-up-shot-13031239/ | Adonyi Gábor | Pexels License | Bira, tek ürün |
 | `img/yemek/sarap-kirmizi.webp` | `sarap-kirmizi` | https://www.pexels.com/photo/glass-of-wine-in-white-background-7597560/ | Alexandru Molnar | Pexels License | Şarap (kırmızı), tek ürün |
 | `img/yemek/ton-baligi-suda.webp` | `ton-baligi-suda` | https://www.pexels.com/photo/canned-tuna-12001951/ | Towfiqu barbhuiya | Pexels License | Ton balığı konserve (suda, süzülmüş), tek ürün |
@@ -312,8 +274,6 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/yemek/patlamis-misir.webp` | `patlamis-misir` | https://www.pexels.com/photo/a-glass-bowl-filled-with-popcorn-13005062/ | Srattha Nualsate | Pexels License | Patlamış mısır (yağlı, tuzlu), tek ürün |
 | `img/yemek/ayicek-yagi.webp` | `ayicek-yagi` | https://www.pexels.com/photo/clear-glass-with-yellow-liquid-1022403/ | Mareefe | Pexels License | temsilî: bardakta sarı yağ |
 | `img/yemek/ketcap.webp` | `ketcap` | https://www.pexels.com/photo/ketchup-in-cute-ceramic-bowl-10519486/ | Teja J | Pexels License | malzeme setiyle aynı fotoğraf |
-| `img/yemek/cikolata-sutlu.webp` | `cikolata-sutlu` | https://www.pexels.com/photo/brown-chocolate-bars-on-a-white-surface-4113290/ | alleksana | Pexels License | Çikolata (sütlü), tek ürün |
-| `img/yemek/cikolata-bitter.webp` | `cikolata-bitter` | https://www.pexels.com/photo/chocolate-bars-on-white-background-6167331/ | Vie Studio | Pexels License | Çikolata (bitter %70), tek ürün |
 | `img/yemek/yulaf-ezmesi.webp` | `yulaf-ezmesi` | https://www.pexels.com/photo/photo-of-oatmeal-in-a-pot-11112773/ | Karyna Panchenko | Pexels License | Yulaf ezmesi (kuru), tek ürün |
 | `img/yemek/mercimek-haslanmis.webp` | `mercimek-haslanmis` | https://www.pexels.com/photo/hearty-lentil-dish-with-fresh-vegetables-35763746/ | Vural Yavas | Pexels License | temsilî: fotoğrafta sebzeli mercimek yemeği |
 | `img/yemek/misir-gevregi.webp` | `misir-gevregi` | https://www.pexels.com/photo/cereal-served-on-breakfast-17997905/ | Salah Özil | Pexels License | Kâsede sütlü mısır gevreği, tam üstten |
@@ -321,123 +281,43 @@ Ekmek, meyve, peynir, içecek gibi tabakta servis edilmeyen kayıtlar malzeme se
 | `img/yemek/leblebi.webp` | `leblebi` | https://www.pexels.com/photo/roasted-chickpeas-with-red-beverage-in-sunlight-38731275/ | Mustafa Akın | Pexels License | Kâsede leblebi, tam üstten |
 | `img/yemek/yer-fistigi.webp` | `yer-fistigi` | https://www.pexels.com/photo/top-view-of-roasted-red-peanuts-in-white-bowl-36720927/ | Elizabeth Ntalalai | Pexels License | Kâsede kavrulmuş yer fıstığı, tam üstten |
 | `img/yemek/mozzarella.webp` | `mozzarella` | https://www.pexels.com/photo/tomatoes-and-cheese-on-a-plate-14840767/ | Manuel Mouzo | Pexels License | temsilî: fotoğrafta burrata |
-| `img/yemek/dondurma.webp` | `dondurma` | https://www.pexels.com/photo/sweet-ice-cream-on-ceramic-bowl-8104733/ | solod_sha Content creator | Pexels License | Kâsede dondurma ve ahududu, tam üstten |
-| `img/yemek/galeta.webp` | `galeta` | https://www.pexels.com/photo/snacks-on-a-glass-container-10838787/ | Polverini Lian | Pexels License | Bardakta susamlı galeta, tek ürün |
-| `img/yemek/pide-ekmegi.webp` | `pide-ekmegi` | https://www.pexels.com/photo/persian-flatbread-on-a-wooden-shovel-7405058/ | Furkan Tumer | Pexels License | temsilî: fotoğrafta İran barbarisi, pideye çok benzer |
-| `img/yemek/yulaf-ekmek.webp` | `yulaf-ekmek` | https://www.pexels.com/photo/sliced-bread-on-gray-surface-1775043/ | Mariana Kurnyk | Pexels License | temsilî: fotoğrafta dilimli somun ekmek |
 | `img/yemek/whey-protein.webp` | `whey-protein` | https://www.pexels.com/photo/photo-of-a-white-powder-and-a-scoop-lying-on-the-blue-background-12625114/ | Towfiqu barbhuiya | Pexels License | Ölçü kaşığında protein tozu, tek ürün |
 | `img/yemek/ayva.webp` | `ayva` | https://www.pexels.com/photo/yellow-fruit-quince-14045574/ | Sylwester Ficek | Pexels License | Yapraklı ayva, tek ürün |
 | `img/yemek/asma-yapragi-salamura.webp` | `asma-yapragi-salamura` | https://www.pexels.com/photo/pile-of-sarma-near-vine-leaf-on-table-5626933/ | tugay aydın | Pexels License | Asma yaprağı, tek ürün |
-| `img/yemek/lokum.webp` | `lokum` | https://www.pexels.com/photo/biscuits-and-sweets-on-brown-wooden-table-6184992/ | Mahmood Zaraei | Pexels License | Pudra şekerli lokum, tek ürün |
-| `img/yemek/lokum-fistikli.webp` | `lokum-fistikli` | https://www.pexels.com/photo/close-up-of-turkish-lokum-17255815/ | Ali Dashti | Pexels License | Fıstıklı lokum, tek ürün |
-| `img/yemek/boza.webp` | `boza` | https://www.pexels.com/photo/milk-cocktail-sprinkled-with-cinnamon-22882578/ | Fernando Capetillo | Pexels License | temsilî: fotoğrafta tarçınlı koyu içecek |
 | `img/yemek/sarap-beyaz.webp` | `sarap-beyaz` | https://www.pexels.com/photo/dynamic-wine-splash-in-clear-glass-30310253/ | Aurelijus U. | Pexels License | Kadehte beyaz şarap, tek ürün |
-| `img/yemek/lavas.webp` | `lavas` | https://www.pexels.com/photo/two-corn-tortillas-on-a-striped-background-31009742/ | Brunxs | Pexels License | temsilî: fotoğrafta mısır tortillası |
-| `img/yemek/midye-dolma.webp` | `midye-dolma` | https://www.pexels.com/photo/bowl-of-oysters-on-plate-20051293/ | Роман Нагаевский | Pexels License | temsilî: fotoğrafta kremalı midye |
 | `img/yemek/recel.webp` | `recel` | https://www.pexels.com/photo/top-view-of-jar-with-jam-on-table-4963718/ | kaboompics | Pexels License | Kavanozda reçel, tam üstten |
 | `img/yemek/kuru-kayisi.webp` | `kuru-kayisi` | https://www.pexels.com/photo/vintage-plate-with-dried-apricots-on-white-34840275/ | Golboo Maghooli | Pexels License | Desenli tabakta gün kurusu kayısı, tam üstten |
 | `img/yemek/bulgur-cig.webp` | `bulgur-cig` | https://www.pexels.com/photo/brown-wooden-spoon-with-bulgur-10487660/ | Victoria Bowers | Pexels License | Tahta kaşıkta bulgur, tek ürün |
-| `img/yemek/salgam.webp` | `salgam` | https://www.pexels.com/photo/a-purple-colored-drink-with-ice-cubes-in-a-glass-12987518/ | Srattha Nualsate | Pexels License | temsilî: fotoğrafta mor renkli içecek |
 | `img/yemek/raki.webp` | `raki` | https://www.pexels.com/photo/glass-of-hot-drink-with-anise-5946641/ | Charlotte May | Pexels License | temsilî: fotoğrafta anasonlu sıcak içecek |
 | `img/yemek/seftali.webp` | `seftali` | https://www.pexels.com/photo/freshly-picked-peaches-in-metal-bowl-outdoors-38695710/ | Sibel Ö. | Pexels License | Kâsede şeftali, tam üstten |
 | `img/yemek/biber-salcasi.webp` | `biber-salcasi` | https://www.pexels.com/photo/indonesian-sambal-with-lime-on-wooden-table-37079579/ | Wahyu Prabowo | Pexels License | temsilî: fotoğrafta acı biber ezmesi (sambal) |
 | `img/yemek/yesil-mercimek-cig.webp` | `yesil-mercimek-cig` | https://www.pexels.com/photo/grains-on-the-table-7421306/ | Vie Studio | Pexels License | temsilî: fotoğrafta maş fasulyesi |
 | `img/yemek/enerji-icecegi.webp` | `enerji-icecegi` | https://www.pexels.com/photo/white-soda-can-on-white-surfance-9462402/ | Леся Терехова | Pexels License | temsilî: fotoğrafta etiketsiz kutu içecek |
 | `img/yemek/gofret.webp` | `gofret` | https://commons.wikimedia.org/wiki/File:2023_Wafle_waniliowe_Wawel_bez_dodatku_cukru_(2).jpg | Jacek Halicki | CC BY-SA 4.0 | Gofret, tek ürün |
-| `img/yemek/kakaolu-sut.webp` | `kakaolu-sut` | https://commons.wikimedia.org/wiki/File:Chocolate_milk.JPG | stevepb | CC0 | Bardakta kakaolu süt, tek ürün |
-| `img/yemek/balik-ekmek.webp` | `balik-ekmek` | https://commons.wikimedia.org/wiki/File:Balik_ekmek_Galata_Bridge.JPG | Benreis | CC BY 3.0 | Balık ekmek, tek ürün |
 | `img/yemek/hardal.webp` | `hardal` | https://commons.wikimedia.org/wiki/File:Bitterballen_with_Dijon_mustard_-_Taproom_%E2%80%98t_Blauwe_Theehuis_2024-11-26.jpg | Andy Li | CC0 | Fotoğraftaki sos kabı kırpıldı, eğik çekim dikeyde esnetildi |
-| `img/yemek/tahin-helvasi.webp` | `tahin-helvasi` | https://commons.wikimedia.org/wiki/File:Tahin_helva.jpg | E4024 | CC BY-SA 4.0 | 7 Aralık: daire kesimden ürün dekupesine geçti (eski kesimde tabak dışı görünüyordu) |
-| `img/yemek/cheesecake-lotus.webp` | `cheesecake-lotus` | https://commons.wikimedia.org/wiki/File:Lotus_Cheesecake_-_Hundred.jpg | Francesc Fort | CC BY-SA 4.0 | 1.20.1 ad ve görsel uyumu; Üstten değil, ~55° açıdan çekilmiş; tabak tam görünür ama elips, dairenin üst/alt kenarında biraz ahşap masa kalır. Bisküvinin logolu yüzü görünmüyor (Pexels'teki adaylarda 'Lotus' yazısı vardı, elendi). |
-| `img/yemek/sundae.webp` | `sundae` | https://www.pexels.com/photo/rich-chocolate-ice-cream-in-glass-bowl-38371322/ | Jahra Tasfia Reza | Pexels License | 1.20.1 ad ve görsel uyumu; Koyu, sade zemin; cam kâse rembg'de dikkat ister. Çikolata sosu belirgin akıntı değil, çikolatalı dondurma ve parçalar baskın. |
-| `img/yemek/cheesecake-karamelli.webp` | `cheesecake-karamelli` | https://www.pexels.com/photo/delicious-cake-on-plate-on-table-15526782/ | Pouyan Moujoodi | Pexels License | 1.20.1 ad ve görsel uyumu; Tabak tam ama çok yandan (elips), daireye uygun değil; nesne olarak tabakla birlikte kesilmeli, zemin düz ahşap. Üstte kurutulmuş portakal dilimi süsü var. Yedek: Commons 'Ricotta cheesecake with caramel sauce.jpg' (stu_spivack, CC BY-SA 2.0), sosu pembemsi. |
 | `img/yemek/cookie-fistik-ezmeli.webp` | `cookie-fistik-ezmeli` | https://commons.wikimedia.org/wiki/File:Peanut_butter_cookies_(5044666692).jpg | Aimee Plesa from Springboro OH, USA | CC BY 2.0 | 1.20.1 ad ve görsel uyumu; 1600 px; zemin beyaz tabak (kadrajı dolduruyor). Üç kurabiye üst üste. |
 | `img/yemek/muffin-sade.webp` | `muffin-sade` | https://commons.wikimedia.org/wiki/File:Plain_vanilla_muffin_in_Tuntorp.jpg | W.carter | CC BY-SA 4.0 | 1.20.1 ad ve görsel uyumu; Zemin buruşuk açık renk pişirme kâğıdı; muffin koyu, ayrım iyi ama zemin dokulu. |
 | `img/yemek/muffin-frambuazli.webp` | `muffin-frambuazli` | https://commons.wikimedia.org/wiki/File:2020-02-25_14_30_04_A_Great_Harvest_Bread_Company_Raspberry_Choc-Chip_Muffin_in_the_Dulles_section_of_Sterling,_Loudoun_County,_Virginia.jpg | Famartin | CC BY-SA 4.0 | 1.20.1 ad ve görsel uyumu; Düz açık gri zemin; frambuaz görünür, az miktarda çikolata parçası da var. Görselde logo yok. |
 | `img/yemek/elmali-tarcinli-kek.webp` | `elmali-tarcinli-kek` | https://www.pexels.com/photo/piece-of-pie-with-apples-and-cinnamon-on-a-plate-17880798/ | Samar Hameed | Pexels License | 1.20.1 ad ve görsel uyumu; Tabak tam üstten ve tam görünür; daire tabağın kenarına oturuyor (görselin üstündeki tepsi ve elma daire dışında kalıyor). |
 | `img/yemek/affogato-tatli.webp` | `affogato-tatli` | https://www.pexels.com/photo/an-affogato-drink-on-ceramic-cup-with-saucer-14704659/ | mohammad khorram | Pexels License | 1.20.1 ad ve görsel uyumu; Siyah sade zemin, tek fincan. |
-| `img/yemek/portakal-suyu.webp` | `portakal-suyu` | https://www.pexels.com/photo/glass-of-orange-juice-with-straw-19814164/ | Wart Oxana | Pexels License | 1.20.1 ad ve görsel uyumu; Açık krem sade zemin, tek bardak. |
 | `img/yemek/kuru-armut.webp` | `kuru-armut` | https://commons.wikimedia.org/wiki/File:Ged%C3%B6rrte_Birne_(Seckel_pear).jpg | Joris Egger | CC BY-SA 3.0 | 1.20.1 ad ve görsel uyumu; Kâse tam görünür, beyaz örtü üstünde; daire kâse ağzına göre. |
-| `img/yemek/cheesecake-limonlu.webp` | `cheesecake-limonlu` | https://www.pexels.com/photo/lemon-cheesecake-slice-on-artistic-plate-close-up-28377757/ | Zehra K. | Pexels License | 1.20.1 ad ve görsel uyumu; Kaynak, alttaki dergileri dışarıda bırakmak için dilime kırpıldı (x500-2200, y1300-2440 / 2400x3600 aslı). Zemin tabağın beyaz benekli yüzeyi. |
-| `img/yemek/cheesecake-yaban-mersinli.webp` | `cheesecake-yaban-mersinli` | https://commons.wikimedia.org/wiki/File:Cheesecake_with_blueberry_topping.jpg | Chris Gladis | CC BY 2.0 | 1.20.1 ad ve görsel uyumu; Dilim folyo kâğıt üstünde; folyonun alt ucu kadraja değiyor, dilimin kendisi tam. |
-| `img/yemek/cheesecake-oreo.webp` | `cheesecake-oreo` | https://www.pexels.com/photo/close-up-shot-of-a-delicious-sliced-cake-on-white-ceramic-plate-13922384/ | Angela Khebou | Pexels License | 1.20.1 ad ve görsel uyumu; Kaynak tabağa kırpıldı (x330-1900, y330-1600 / 2400x1600 aslı); üst köşelerde başka tabakların kenarı kısmen kalıyor, rembg sonrası kontrol edilmeli. Bisküvi parçalarında marka yazısı görünmüyor. |
 | `img/yemek/banana-bread.webp` | `banana-bread` | https://www.pexels.com/photo/sliced-brown-bread-on-white-surface-5419311/ | Polina Tankilevitch | Pexels License | 1.20.1 ad ve görsel uyumu; Somun ve iki dilim birlikte (tek ürün); üstte ceviz var. Kaynak 2000x3000. |
 | `img/yemek/san-sebastian-cikolatali.webp` | `san-sebastian-cikolatali` | https://www.pexels.com/photo/slice-of-san-sebastian-cheesecake-with-chocolate-25746354/ | Melike B | Pexels License | 1.20.1 ad ve görsel uyumu; Kaynak, üstteki fincanı çıkarmak için kırpıldı (y1050-3300 / 2400x3600 aslı); tabak kenarları kadraj dışında, zemin beyaz. |
 | `img/yemek/brownie-cevizli.webp` | `brownie-cevizli` | https://www.pexels.com/photo/delicious-walnut-brownie-on-white-plate-33813613/ | Ashwin Kumar | Pexels License | 1.20.1 ad ve görsel uyumu; Brownie dikdörtgen beyaz tabakta; çevresinde birkaç ceviz ve kırıntı var. |
-| `img/yemek/waffle-sade.webp` | `waffle-sade` | https://www.pexels.com/photo/golden-belgian-waffle-on-white-background-32123671/ | Markus Winkler | Pexels License | 1.20.1 ad ve görsel uyumu; Liège tipi tek waffle, sos ve meyve yok. |
-| `img/yemek/dondurma-cikolatali.webp` | `dondurma-cikolatali` | https://www.pexels.com/photo/ice-cream-in-bowl-9227710/ | DS stories | Pexels License | 1.20.1 ad ve görsel uyumu; Bej sade zemin. |
-| `img/yemek/dondurma-limonlu.webp` | `dondurma-limonlu` | https://www.pexels.com/photo/refreshing-lemon-sorbet-in-elegant-glass-28376175/ | Alexandr Zhukovskyi | Pexels License | 1.20.1 ad ve görsel uyumu; Koyu zemin; solda bulanık bir tabak var ve kadeh ayağında okunmayacak kadar küçük kabartma yazı var. İki top (tek porsiyon). rembg sonrası kontrol edilmeli. |
 | `img/yemek/simit-sarayi-sade-cookie.webp` | `simit-sarayi-sade-cookie` | https://www.pexels.com/photo/crisp-sugar-cookie-on-simple-background-31116122/ | Kate L. | Pexels License | 1.20.1 ad ve görsel uyumu; Damla çikolatasız, sade cookie; üstten. |
 | `img/yemek/simit-sarayi-cikolatali-ekler.webp` | `simit-sarayi-cikolatali-ekler` | https://www.pexels.com/photo/chocolate-eclair-on-minimalist-background-36673065/ | Max Griss | Pexels License | 1.20.1 ad ve görsel uyumu; Ekler siyah-yeşil ince bir karton altlık üstünde; rembg altlığı da alabilir. |
 | `img/yemek/cikolatali-bar.webp` | `cikolatali-bar` | https://www.pexels.com/photo/stacked-sliced-chocolate-bars-4187498/ | Polina Tankilevitch | Pexels License | 1.20.1 ad ve görsel uyumu; Ambalaj ve marka yok; kesitte karamel, fıstık ve nuga görünüyor. Dört parça üst üste. |
-| `img/yemek/cookie-lotus.webp` | `cookie-lotus` | https://www.pexels.com/photo/delicious-homemade-cookie-with-caramel-topping-40864555/ | Mirlind Krasniqi | Pexels License | 1.20.1 ad ve görsel uyumu; Lotus kreması ve kırıntısı görünümünde; bütün bisküvi ya da marka kabartması yok. |
 | `img/yemek/tarif-peynirli-ekmek.webp` | `tarif-peynirli-ekmek` | https://www.pexels.com/photo/toast-with-cheese-and-vegetables-5150320/ | Roman Odintsov | Pexels License | 1.20.1 ad ve görsel uyumu; Üstte fesleğen yaprağı ve altta az miktarda yeşil sebze ezmesi var; tabak kadrajda kesik, rembg ekmeği tabaktan ayırmalı. |
 | `img/yemek/arabica-visneli-brownie.webp` | `arabica-visneli-brownie` | https://www.pexels.com/photo/delicious-chocolate-cherry-brownie-close-up-39527510/ | Arda Kaykısız | Pexels License | 1.20.1 ad ve görsel uyumu; Üstteki ikinci tabağı çıkarmak için kırpıldı (y850-3200 / 2400x3200 aslı). Tabak desenli; brownie koyu, ayrışma kolay olmalı. Üstte iri beyaz çikolata diskleri de var. |
-| `img/yemek/cheesecake-frambuazli.webp` | `cheesecake-frambuazli` | https://www.pexels.com/photo/delicious-berry-cheesecake-on-elegant-plate-38058470/ | Nati | Pexels License | 1.20.1 ad ve görsel uyumu; üstte birkaç yaban mersini de var; tabak dışındaki çilek ve gül daire dışında kalır |
-| `img/yemek/dondurmali-waffle.webp` | `dondurmali-waffle` | https://www.pexels.com/photo/waffle-on-white-ceramic-plate-9592625/ | April Miyako | Pexels License | 1.20.1 ad ve görsel uyumu; cam kâsenin kulpu tabak kenarından biraz taşıyor |
-| `img/yemek/cheesecake-cilekli.webp` | `cheesecake-cilekli` | https://www.pexels.com/photo/cheesecake-in-bowl-17749747/ | Nadin Sh | Pexels License | 1.20.1 ad ve görsel uyumu; dilimden bir parça kaşıkla alınmış; çilek sos olarak görünür, taze çilek yok |
-| `img/yemek/cheesecake-mango.webp` | `cheesecake-mango` | https://www.pexels.com/photo/close-up-photo-of-a-slice-of-cake-7552455/ | Hanna Pad | Pexels License | 1.20.1 ad ve görsel uyumu; açık gri sade zemin; dilim küçük tabağın üstünde |
-| `img/yemek/cookie-yulafli-uzumlu.webp` | `cookie-yulafli-uzumlu` | https://www.pexels.com/photo/close-up-photo-of-an-oatmeal-cookie-with-raisins-8837035/ | Terrance Barksdale | Pexels License | 1.20.1 ad ve görsel uyumu; arkasında ikinci bir kurabiye kısmen görünüyor |
-| `img/yemek/kruvasan-bademli.webp` | `kruvasan-bademli` | https://www.pexels.com/photo/almond-croissant-on-white-round-surface-4828336/ | Polina Tankilevitch | Pexels License | 1.20.1 ad ve görsel uyumu; kruvasan beyaz silindir kaide üstünde, açık gri zemin; ürün kadrajda küçük (yaklaşık 700 px) |
-| `img/yemek/tart-cikolatali.webp` | `tart-cikolatali` | https://www.pexels.com/photo/gourmet-chocolate-tart-on-elegant-plate-32333752/ | Dilpreetkaur Matta | Pexels License | 1.20.1 ad ve görsel uyumu |
-| `img/yemek/waffle-muzlu-cikolatali.webp` | `waffle-muzlu-cikolatali` | https://www.pexels.com/photo/waffle-with-banana-and-cream-18857717/ | Rodrigo kokama | Pexels License | 1.20.1 ad ve görsel uyumu; muz belirgin; çikolata sosu yerine karamelimsi sos var |
-| `img/yemek/dondurma-fistikli.webp` | `dondurma-fistikli` | https://www.pexels.com/photo/delicious-pistachio-ice-cream-in-ceramic-bowl-39641643/ | Valeria Boltneva | Pexels License | 1.20.1 ad ve görsel uyumu; koyu ahşap sade zemin; dondurma rengi açık, fıstık parçaları belirgin |
 | `img/yemek/dondurma-kulah-top.webp` | `dondurma-kulah-top` | https://www.pexels.com/photo/ice-cream-with-chocolate-syrup-and-sprinkles-5796721/ | Claudio Ruiz | Pexels License | 1.20.1 ad ve görsel uyumu; açık mavi-beyaz sade zemin; üst top mavi renkli |
-| `img/yemek/cevizli-baklava.webp` | `cevizli-baklava` | https://www.pexels.com/photo/pastry-dessert-with-syrup-on-white-ceramic-plate-8635161/ | Stefan Lakic | Pexels License | 1.20.1 ad ve görsel uyumu; kaynak açıklaması cevizli Sırp baklavası; üçgen yufka dilimleri, Türk usulü baklava dilimi değil; tabak dışındaki cevizler daire dışında kalır, çatal ucu taşar |
 | `img/yemek/tarif-suzme-kase.webp` | `tarif-suzme-kase` | https://www.pexels.com/photo/slices-of-strawberries-in-white-bowl-7508116/ | elif tekkaya | Pexels License | 1.20.1 ad ve görsel uyumu; çilekler baskın, yoğurt aralardan görünüyor |
-| `img/yemek/mate-cayi.webp` | `mate-cayi` | https://commons.wikimedia.org/wiki/File:Mate_calabaza_fondo_blanco.jpg | Jorge Alfonso Hernández | Kamu malı | 1.20.1 ad ve görsel uyumu; Beyaz zemin; altta hafif kâğıt kıvrımı gölgesi var. Uyarı: listede bu türe bağlı adların çoğu (Beyti sarma, domates dolması, şehriye çorbası, caprese, söğüş) mate değil; bu görsel yalnızca 'Mate çayı' için uygun, diğer adlar yanlış eşlenmiş olabilir. |
-| `img/yemek/espresso.webp` | `espresso` | https://www.pexels.com/photo/white-ceramic-coffee-cup-on-white-saucer-129207/ | Nao Triponez | Pexels License | 1.20.1 ad ve görsel uyumu; Tabak kadrajda küçük (yarıçap ~270 px); kırpım ~540 px olur. |
-| `img/yemek/cappuccino.webp` | `cappuccino` | https://www.pexels.com/photo/coffee-cup-with-latte-art-froth-on-white-surface-544113/ | Tirachard Kumtanom | Pexels License | 1.20.1 ad ve görsel uyumu; Köpük üstünde birkaç küçük şeker/fındık kırıntısı var. |
-| `img/yemek/flat-white.webp` | `flat-white` | https://www.pexels.com/photo/flat-white-coffee-with-heart-latte-art-39472214/ | Khushal K | Pexels License | 1.20.1 ad ve görsel uyumu; Kaşık ve fincan kulpu daire dışına taşıyor; tabak tam. |
-| `img/yemek/latte-buzlu.webp` | `latte-buzlu` | https://www.pexels.com/photo/glass-of-iced-latte-with-ice-cubes-20220698/ | Su La Pyae | Pexels License | 1.20.1 ad ve görsel uyumu; Beyaz masa, arka plan koyu gri bulanık. |
-| `img/yemek/chai-latte.webp` | `chai-latte` | https://www.pexels.com/photo/chai-latte-with-cinnamon-on-rustic-table-35024895/ | Merve Arlı | Pexels License | 1.20.1 ad ve görsel uyumu; Daire fincan ağzına oturuyor; mavi kulp dışarıda kalır. |
-| `img/yemek/matcha-latte.webp` | `matcha-latte` | https://www.pexels.com/photo/heart-shaped-latte-art-on-matcha-green-tea-34334882/ | Maria Eduarda Godoi | Pexels License | 1.20.1 ad ve görsel uyumu; Tabak yok; daire fincan ağzına oturuyor, ahşap masa. |
-| `img/yemek/frappe-sade.webp` | `frappe-sade` | https://www.pexels.com/photo/iced-coffee-with-foam-in-glass-in-indoor-setting-36582476/ | Essam Mohammad | Pexels License | 1.20.1 ad ve görsel uyumu; Arkada bulanık beyaz saksılar var; bardak tek ve net. |
-| `img/yemek/mocha-kremali.webp` | `mocha-kremali` | https://www.pexels.com/photo/a-glass-with-coffee-with-whipped-cream-and-chocolate-on-top-17506136/ | Franco Monsalvo | Pexels License | 1.20.1 ad ve görsel uyumu; Bardak dantelli fincan tabağında, yanında kaşık; zemin sade bej. |
-| `img/yemek/frappe-karamel.webp` | `frappe-karamel` | https://www.pexels.com/photo/glass-of-coffee-with-whipped-cream-22222987/ | Lucas Durães | Pexels License | 1.20.1 ad ve görsel uyumu; Arka plan bulanık mutfak tezgâhı. |
-| `img/yemek/sicak-cikolata.webp` | `sicak-cikolata` | https://www.pexels.com/photo/chocolate-drink-with-whipped-cream-15149193/ | Doğu Tuncer | Pexels License | 1.20.1 ad ve görsel uyumu; Koyu mermer masa, bulanık koyu arka plan. |
-| `img/yemek/cortado.webp` | `cortado` | https://www.pexels.com/photo/clear-drinking-glass-with-coffee-on-brown-wooden-table-4011869/ | Vova Kras | Pexels License | 1.20.1 ad ve görsel uyumu; Kısa Gibraltar bardağında cortado; ahşap masa, arka plan bulanık pencere. Espresso macchiato için de yakın görünüm. |
-| `img/yemek/earl-grey.webp` | `earl-grey` | https://www.pexels.com/photo/black-tea-in-glass-cup-7565516/ | Karen Laårk Boshoff | Pexels License | 1.20.1 ad ve görsel uyumu; Poşet etiketi boş (yazısız); zemin yeşil, altta mermer desenli yuvarlak altlık. |
-| `img/yemek/karamel-macchiato.webp` | `karamel-macchiato` | https://www.pexels.com/photo/caramel-iced-coffee-served-in-glass-on-wooden-table-22702617/ | Amanda Soucha | Pexels License | 1.20.1 ad ve görsel uyumu; Bardak cam tabakta, yanında kaşık; önde dağınık kahve çekirdekleri var (kesimde dışarıda bırakılmalı). |
-| `img/yemek/hazir-kahve-3u1.webp` | `hazir-kahve-3u1` | https://www.pexels.com/photo/close-up-of-a-cup-of-coffee-with-foamed-milk-19406138/ | Gülşah Aydoğan | Pexels License | 1.20.1 ad ve görsel uyumu; Ahşap masa; arka plan bulanık (saksı, raf). |
-| `img/yemek/papatya-cayi.webp` | `papatya-cayi` | https://www.pexels.com/photo/tea-with-flowers-petals-17125154/ | hello aesthe | Pexels License | 1.20.1 ad ve görsel uyumu; daire fincan ağzı; kulp dışarıda kalır |
-| `img/yemek/nane-limon.webp` | `nane-limon` | https://www.pexels.com/photo/clear-glass-mug-with-lemon-juice-5648017/ | Visions of Asia | Pexels License | 1.20.1 ad ve görsel uyumu; beyaz sade zemin |
-| `img/yemek/kusburnu-cayi.webp` | `kusburnu-cayi` | https://www.pexels.com/photo/white-teacup-with-red-fruits-beside-220704/ | Pixabay | Pexels License | 1.20.1 ad ve görsel uyumu; siyah düz zemin |
-| `img/yemek/kekik-cayi.webp` | `kekik-cayi` | https://www.pexels.com/photo/clear-glass-bowl-with-herbs-and-tea-3604314/ | Olena Bohovyk | Pexels License | 1.20.1 ad ve görsel uyumu; daire cam kâsenin ağzı; çevrede kekik dalları |
-| `img/yemek/tarcin-cayi.webp` | `tarcin-cayi` | https://www.pexels.com/photo/mug-of-tea-on-table-in-sunlight-5946743/ | Charlotte May | Pexels License | 1.20.1 ad ve görsel uyumu; açık renk sade zemin, örgü altlık üstünde |
-| `img/yemek/zencefil-cayi.webp` | `zencefil-cayi` | https://www.pexels.com/photo/ginger-honey-tea-in-a-glass-cup-34928359/ | Masuma Rahaman | Pexels License | 1.20.1 ad ve görsel uyumu; yanında küçük bal kaşığı da var; sade açık zemin |
-| `img/yemek/zencefil-limon-bal.webp` | `zencefil-limon-bal` | https://www.pexels.com/photo/ginger-lemon-tea-with-honey-for-a-healthy-boost-36689348/ | Lusynda <3 | Pexels License | 1.20.1 ad ve görsel uyumu; etiketsiz bal kavanozu; zemin açık kumaş |
-| `img/yemek/hibiskus-cayi.webp` | `hibiskus-cayi` | https://www.pexels.com/photo/refreshing-hibiscus-tea-with-vibrant-flowers-38293144/ | Masuma Rahaman | Pexels License | 1.20.1 ad ve görsel uyumu; daire cam fincanın dış ağzı |
-| `img/yemek/yasemin-cayi.webp` | `yasemin-cayi` | https://www.pexels.com/photo/cup-of-tasty-herbal-tea-served-on-wooden-table-7138778/ | Julia Filirovska | Pexels License | 1.20.1 ad ve görsel uyumu; daire cam fincanın ağzı |
-| `img/yemek/biberiye-cayi.webp` | `biberiye-cayi` | https://www.pexels.com/photo/herbal-tea-with-fresh-rosemary-on-white-table-38348897/ | Masuma Rahaman | Pexels License | 1.20.1 ad ve görsel uyumu; daire çift cidarlı cam fincanın dış ağzı |
-| `img/yemek/bubble-tea.webp` | `bubble-tea` | https://www.pexels.com/photo/fruit-shake-with-tapioca-pearls-on-tall-glass-11160112/ | Shameel mukkath | Pexels License | 1.20.1 ad ve görsel uyumu; siyah zemin; sağ altta kesik bir tapyoka kâsesi var |
-| `img/yemek/milkshake.webp` | `milkshake` | https://www.pexels.com/photo/glass-with-chocolate-cocktail-18142621/ | Denys Gromov | Pexels License | 1.20.1 ad ve görsel uyumu; gri sade zemin |
-| `img/yemek/nar-suyu.webp` | `nar-suyu` | https://www.pexels.com/photo/glass-of-pomegranate-juice-with-lemon-slice-18142601/ | Denys Gromov | Pexels License | 1.20.1 ad ve görsel uyumu; gri sade zemin; bardak ağzında limon dilimi |
-| `img/yemek/havuc-suyu.webp` | `havuc-suyu` | https://www.pexels.com/photo/red-cocktail-with-fruit-18142602/ | Denys Gromov | Pexels License | 1.20.1 ad ve görsel uyumu; gri sade zemin; Pexels başlığı 'Red Cocktail with Fruit' ama görünen turuncu havuç suyu |
-| `img/yemek/tonik.webp` | `tonik` | https://www.pexels.com/photo/glass-of-cold-drink-with-lemon-4021993/ | Karolina Grabowska (Kaboompics) | Pexels License | 1.20.1 ad ve görsel uyumu; Tonik için markasız berrak içecek + limon seçildi (tonik şişeleri hep markalı). Bardak tabanında çok soluk, okunmaz kabartma yazı var; uygulama boyutunda seçilmez. Sayfadaki ad kaboompics (karola-g). |
-| `img/yemek/falafel-durum.webp` | `falafel-durum` | https://www.pexels.com/photo/cooked-food-on-blue-ceramic-plate-13778610/ | Karina Ustiuzhanina | Pexels License | 1.20.1 ad ve görsel uyumu; Dürüm henüz sarılmamış, açık lavaş üzerinde iki falafel. Tabak tam. |
-| `img/yemek/karides-guvec.webp` | `karides-guvec` | https://commons.wikimedia.org/wiki/File:Karides_güveç_from_the_Turkish_cuisine.jpg | E4024 | CC BY-SA 4.0 | 1.20.1 ad ve görsel uyumu; Kaynak 1920 px (Commons küçük boy; asıl 2560). Fotoğraf biraz loş. |
 | `img/yemek/muz-cipsi.webp` | `muz-cipsi` | https://commons.wikimedia.org/wiki/File:Banana_Chips_from_India.jpg | Barthateslisa | CC BY-SA 4.0 | 1.20.1 ad ve görsel uyumu; Kaynak 1920x2560 (Commons küçük boyutu). Tabak hafif oval; daire dış kenara oturuyor. |
 | `img/yemek/jole-seker.webp` | `jole-seker` | https://commons.wikimedia.org/wiki/File:Gummy_bears_(6101051794).jpg | David O'Hare | CC BY 2.0 | 1.20.1 ad ve görsel uyumu; Kaynak 3840 px küçültülmüş sürüm. Yığının alt ucundaki yeşil ayıcık kadrajın alt kenarına değiyor. |
 | `img/yemek/sakiz-sekerli.webp` | `sakiz-sekerli` | https://commons.wikimedia.org/wiki/File:Kaugummis.jpg | Pascua Theus | CC BY-SA 2.5 | 1.20.1 ad ve görsel uyumu; Kaynak 1280 px (asıl 1300 px). Siyah kumaş zemin, ürünle güçlü zıtlık. |
 | `img/yemek/draje.webp` | `draje` | https://commons.wikimedia.org/wiki/File:Smarties_Schokolinsen_(24722845410).jpg | Anka Albrecht | CC BY 2.0 | 1.20.1 ad ve görsel uyumu; Kaynak 1920 px. Drajelerde baskı ya da logo yok. |
 | `img/yemek/findikli-cikolata.webp` | `findikli-cikolata` | https://www.pexels.com/photo/pile-of-chocolate-bar-1693027/ | Susanne Jutzeler | Pexels License | 1.20.1 ad ve görsel uyumu; Zemin açık gri; altta koyu desenli altlık ve kenarlarda el yazısı desenli kumaş var (marka değil), rembg ile çikolata yığını ayrılmalı. |
-| `img/yemek/havuclu-pasta.webp` | `havuclu-pasta` | https://www.pexels.com/photo/artistic-slice-of-carrot-cake-on-marble-table-34952091/ | mohammad mohebbi | Pexels License | 1.20.1 ad ve görsel uyumu; Tabak gri mermer tezgâhta, yandan yakın açı; dilim ve tabak tam kadrajda. |
-| `img/yemek/burma-kadayif.webp` | `burma-kadayif` | https://www.pexels.com/photo/close-up-of-kadayif-baklava-17255923/ | Ali Dashti | Pexels License | 1.20.1 ad ve görsel uyumu; Düz koyu kırmızı zemin; üç parça yan yana, biri kesitten fıstık dolgusunu gösteriyor. Ürün kadrajın alt yarısında. |
-| `img/yemek/krem-brule.webp` | `krem-brule` | https://www.pexels.com/photo/white-ceramic-bowl-with-brown-pudding-10165701/ | Vladimír Sládek | Pexels License | 1.20.1 ad ve görsel uyumu; Açık gri sade zemin; kap beyaz olduğundan kesimde kenar dikkat ister. |
-| `img/yemek/dondurmali-brownie.webp` | `dondurmali-brownie` | https://www.pexels.com/photo/decadent-dessert-with-ice-cream-and-brownie-36032861/ | neilstha firman | Pexels License | 1.20.1 ad ve görsel uyumu; Kaynak brownie ve tabak içine kırpıldı (x330-1470, y390-1700 / 2400x1800 aslı); zemin beyaz tabak, üst köşelerde az ahşap. |
-| `img/yemek/pismaniye.webp` | `pismaniye` | https://commons.wikimedia.org/wiki/File:Pismaniye_3_(Piotr_Kuczynski).jpg | Pkuczynski | CC BY 3.0 | 1.20.1 ad ve görsel uyumu; Kaynak iki parçaya kırpıldı (x96-1752, y264-1176 / 1920x1440 küçültmesi). Zemin düz ahşap, ürün beyaz; iki parça var (biri bütün, biri açılmış), başka nesne yok. |
-| `img/yemek/dondurmali-sufle.webp` | `dondurmali-sufle` | https://commons.wikimedia.org/wiki/File:Petit_gâteau_with_vanilla_ice_cream_and_caramel_sauce,_São_Paulo.jpg | Wilfredo Rodríguez (Wilfredor) | CC0 | 1.20.1 ad ve görsel uyumu; Tabak kare olduğu için daire değil nesne; koyu ahşap zeminde beyaz tabak, tabakla birlikte kesilmeli. |
 | `img/yemek/uc-sutlu-pasta.webp` | `uc-sutlu-pasta` | https://www.pexels.com/photo/delicious-tres-leches-cake-with-cherries-in-quito-ecuador-37228442/ | Cristian Arteaga | Pexels License | 1.20.1 ad ve görsel uyumu; Dikdörtgen tabak açık gri ahşap zeminde; tabakla birlikte kesilmeli. |
-| `img/yemek/banana-split.webp` | `banana-split` | https://www.pexels.com/photo/photo-of-a-plate-with-banana-split-4875225/ | Piriyonel Piri | Pexels License | 1.20.1 ad ve görsel uyumu; Oval kâse koyu sade zeminde; iki külah yukarı uzanıyor, kâseyle birlikte kesilmeli. |
 | `img/yemek/kartopu-pasta.webp` | `kartopu-pasta` | https://www.pexels.com/photo/piece-of-cake-sprinkles-with-coconut-shrims-5149337/ | Roman Odintsov | Pexels License | 1.20.1 ad ve görsel uyumu; Koyu yeşil tabak zemin; beyaz dilim zıt, yalnız dilim kesilmeli. |
-| `img/yemek/mermer-kek.webp` | `mermer-kek` | https://www.pexels.com/photo/delicious-chocolate-and-vanilla-marble-cake-slice-34360287/ | Plus Minus | Pexels License | 1.20.1 ad ve görsel uyumu; Üstü çikolata kaplı; arka planda bulanık başka bir hamur işi var, dilim keskin ve tam. |
-| `img/yemek/kurabiye-yulafli.webp` | `kurabiye-yulafli` | https://www.pexels.com/photo/close-up-photo-of-an-oatmeal-cookie-with-raisins-8837035/ | Terrance Barksdale | Pexels License | 1.20.1 ad ve görsel uyumu; Önde tek kurabiye, arkasında ikinci kurabiyenin kenarı görünür; zemin düz siyah. |
-| `img/yemek/zencefilli-kurabiye.webp` | `zencefilli-kurabiye` | https://www.pexels.com/photo/delicious-gingerbread-snowflake-cookie-with-white-icing-41565459/ | A G | Pexels License | 1.20.1 ad ve görsel uyumu |
-| `img/yemek/fistikli-kurabiye.webp` | `fistikli-kurabiye` | https://www.pexels.com/photo/stack-of-pistachio-cookies-on-marble-surface-41241615/ | Tharun Thejas | Pexels License | 1.20.1 ad ve görsel uyumu; Birkaç kurabiye yığın hâlinde (aynı ürün); çevrede fıstık kırıntıları var. |
-| `img/yemek/kurabiye-kakaolu.webp` | `kurabiye-kakaolu` | https://www.pexels.com/photo/stack-of-delicious-homemade-chocolate-cookies-30957062/ | Tomris | Pexels License | 1.20.1 ad ve görsel uyumu; Altı kurabiyelik küçük yığın; zemin düz açık gri. |
-| `img/yemek/kurabiye-cevizli.webp` | `kurabiye-cevizli` | https://www.pexels.com/photo/close-up-of-cookies-with-walnuts-17741887/ | Fabiano Pimentel | Pexels License | 1.20.1 ad ve görsel uyumu; Ortada üst üste kurabiye yığını, yanlarda başka cevizli kurabiyeler; arka plan bulanık pembe. Gerekirse ortadaki yığına kırp. |
-| `img/yemek/limonlu-kurabiye.webp` | `limonlu-kurabiye` | https://www.pexels.com/photo/delicious-lemon-cookies-flat-lay-on-dark-background-29493827/ | Hilal Bülbül | Pexels License | 1.20.1 ad ve görsel uyumu; Tabak dışında da kurabiye ve limon var; daire kırpması tabağı alır. HoughCircles + gözle doğrulandı. |
 
 ## G4 parti 8, indirme tarihi 6 Aralık 2026 (Wikimedia Commons)
 
@@ -445,7 +325,6 @@ Kullanıcı kararı (6 Aralık gece): birebir fotoğraf Pexels'te yoksa Wikimedi
 
 | Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
 |---|---|---|---|---|---|
-| `img/yemek/kadayif.webp` | `kadayif` | https://commons.wikimedia.org/wiki/File:Cevizli_kadaif.jpg | E4024 | CC BY-SA 4.0 | temsilî: fotoğraftaki fıstıklı |
 | `img/yemek/nohut-salatasi.webp` | `nohut-salatasi` | https://commons.wikimedia.org/wiki/File:Chickpea_Chop_Salad_(9484308160).jpg | Cajsa Lilliehook from Portland | CC BY-SA 2.0 | Beyaz kâsede nohut salatası, tam üstten |
 
 ## G4 parti 16 (Commons, Türk mutfağı ve ürünler), indirme tarihi 7 Aralık 2026 (Wikimedia Commons)
@@ -456,7 +335,6 @@ Bu partide hafif eğik, kadraja taşan tabaklar dikeyde esnetilerek yuvarlaklaş
 
 | Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
 |---|---|---|---|---|---|
-| `img/yemek/kumpir.webp` | `kumpir` | https://commons.wikimedia.org/wiki/File:Baked_Beans_%26_Mature_Cheddar_Jacket_-_Jonny%27s_2026-06-12.jpg | Andy Li | CC0 | temsilî: fotoğrafta fasulyeli ve kaşarlı fırın patates |
 | `img/yemek/kuskus.webp` | `kuskus` | https://commons.wikimedia.org/wiki/File:Liat_Portal_for_Foodie_Disorder_-_Algerian_dairy_couscous_with_turnips_and_fava_beans.jpg | HaJunkiyada | CC BY-SA 4.0 | Tabakta kuskus, tam üstten |
 | `img/yemek/kuru-uzum.webp` | `kuru-uzum` | https://commons.wikimedia.org/wiki/File:2023_Rodzynki_(1).jpg | Jacek Halicki | CC BY-SA 4.0 | Tabakta kuru üzüm, tam üstten |
 | `img/yemek/mayonez.webp` | `mayonez` | https://commons.wikimedia.org/wiki/File:Homemade_mayonnaise_(4059871654).jpg | Stacy Spensley | CC BY 2.0 | Cam kâsede mayonez, tam üstten |
@@ -641,21 +519,6 @@ Tek ürün setiyle aynı işlem (`tools/urun-hazirla.py`, mod `nesne`): arka pla
 | `img/yemek/kuru-ananas.webp` | `kuru-ananas` | https://commons.wikimedia.org/wiki/File:Candied_pineapple_rings.jpg | Sebastian Koppehel | CC BY 4.0 | Kuru ananas halkaları, tek ürün |
 | `img/yemek/kuru-visne.webp` | `kuru-visne` | https://commons.wikimedia.org/wiki/File:Dried_cherries.JPG | Geoff | CC BY-SA 3.0 | Tabakta kuru vişne, tek ürün |
 | `img/yemek/meyve-salatasi.webp` | `meyve-salatasi` | https://commons.wikimedia.org/wiki/File:By_Carlos_Barretta_stk_002058_(11100618293).jpg | Zé Carlos Barretta | CC BY 2.0 | Beyaz kâsede meyve salatası, tam üstten |
-| `img/yemek/smoothie-cilek-muz.webp` | `smoothie-cilek-muz` | https://commons.wikimedia.org/wiki/File:Cafe_Tiramisu_(6832292244).jpg | Mack Male | CC BY-SA 2.0 | Bardakta pembe meyveli smoothie, tek ürün |
-| `img/yemek/brownie.webp` | `brownie` | https://commons.wikimedia.org/wiki/File:Brownie_(1).jpg | Renee Comet (Photographer) | Kamu malı | Bir dilim brownie, tek ürün |
-| `img/yemek/muffin-cikolatali.webp` | `muffin-cikolatali` | https://commons.wikimedia.org/wiki/File:02116jfMuffins_in_Philippinesfvf_06.jpg | Judgefloro | CC0 | Çikolatalı muffin, tek ürün |
-| `img/yemek/muffin-yabanmersini.webp` | `muffin-yabanmersini` | https://commons.wikimedia.org/wiki/File:2021-03-23_14_11_38_Blueberry_muffin_from_Costco_in_the_Dulles_section_of_Sterling,_Loudoun_County,_Virginia.jpg | Famartin | CC BY-SA 4.0 | Yaban mersinli muffin, tek ürün |
-| `img/yemek/ekler.webp` | `ekler` | https://commons.wikimedia.org/wiki/File:023_Maclair_pistachio_raspberry.jpg | Maxperryplatypus | CC BY-SA 4.0 | Ekler, tek ürün |
-| `img/yemek/makaron.webp` | `makaron` | https://commons.wikimedia.org/wiki/File:Beige_macaron,_March_2010.jpg | seblinux78 | CC BY-SA 2.0 | Makaron, tek ürün |
-| `img/yemek/tiramisu.webp` | `tiramisu` | https://commons.wikimedia.org/wiki/File:A_serving_of_tiramisu_at_Harkema_in_Amsterdam.jpg | Jacob Bøtter | CC BY 2.0 | Bir dilim tiramisu, tek ürün |
-| `img/yemek/meyveli-tart.webp` | `meyveli-tart` | https://commons.wikimedia.org/wiki/File:Blueberry_Strawberry_Fruit_Tart_1_2016-05-23.jpg | FASTILY | CC BY-SA 4.0 | Meyveli tart, tek ürün |
-| `img/yemek/red-velvet.webp` | `red-velvet` | https://commons.wikimedia.org/wiki/File:Red_cheese_velvet_cake.jpg | Wind Hashira | CC BY-SA 4.0 | Bir dilim red velvet pasta, tek ürün |
-| `img/yemek/cookie.webp` | `cookie` | https://commons.wikimedia.org/wiki/File:2019-12-23_23_03_39_A_white_chocolate_macadamia_nut_cookie_in_the_Dulles_section_of_Sterling,_Loudoun_County,_Virginia.jpg | Famartin | CC BY-SA 4.0 | Damla çikolatalı cookie, tek ürün |
-| `img/yemek/krem-karamel.webp` | `krem-karamel` | https://commons.wikimedia.org/wiki/File:Cr%C3%A8me_caramel_1.jpg | snowpea&bokchoi | CC BY 2.0 | Krem karamel, tek ürün |
-| `img/yemek/san-sebastian.webp` | `san-sebastian` | https://commons.wikimedia.org/wiki/File:San_Sebastian_Cheesecake.jpg | Stolbovsky | CC BY-SA 3.0 | Bir dilim San Sebastian cheesecake, tek ürün |
-| `img/yemek/milfoy.webp` | `milfoy` | https://commons.wikimedia.org/wiki/File:Bon_mille-feuille.jpg | Thomon | CC BY-SA 4.0 | Milföy tatlısı, tek ürün |
-| `img/yemek/tart-limon.webp` | `tart-limon` | https://commons.wikimedia.org/wiki/File:Kentucky_Derby_Party_lemon_tarts,_2009.jpg | Kimberly Vardeman | CC BY 2.0 | Limonlu tartlar, tek ürün |
-| `img/yemek/panna-cotta.webp` | `panna-cotta` | https://commons.wikimedia.org/wiki/File:Croatia_Panna_Cotta_2012_roberta_f.jpg | Roberta F. | CC BY-SA 3.0 | Meyve soslu panna cotta, tek ürün |
 | `img/yemek/cupcake.webp` | `cupcake` | https://commons.wikimedia.org/wiki/File:500px_photo_(192476401).jpeg | Sergio Suazo | CC0 | Kremalı cupcake'ler, tek ürün |
 <!-- 120/tatli-meyve son -->
 ## "Tabağın dengesi" örnek tabağı (18 Aralık 2026, üçüncü sürüm: çizim)
@@ -753,6 +616,35 @@ Yemek kaydında yerini üretilen resme bırakan, ama paketli ürünün tür gör
 | `img/urun/tur/granola.webp` | `granola` | https://www.pexels.com/photo/mixed-cereals-in-glass-bowls-5203504/ | Gilmer Diaz Estela | Pexels License | Granola, tek ürün |
 | `img/urun/tur/yesil-zeytin.webp` | `yesil-zeytin` | https://www.pexels.com/photo/green-olives-in-white-bowls-on-dark-background-29204840/ | Renee B | Pexels License | Kâsede yeşil zeytin, tam üstten |
 | `img/urun/tur/krem-peynir.webp` | `krem-peynir` | https://www.pexels.com/photo/bun-with-creamy-cheese-and-mint-4198021/ | kaboompics | Pexels License | temsilî: fotoğrafta kraker üstünde krem peynir |
+| `img/urun/tur/baklava.webp` | Baklava, fıstıklı (`baklava`) | https://www.pexels.com/photo/turkish-tea-and-baklava-20202751/ | Sarah Al-Ameri | Pexels License | 3200×2133 indirildi | G2b-a: fıstıklı havuç dilimi; tabak fotoğrafın altına yakın, daire kenarın biraz içinden. İndirme 6 Aralık 2026 |
+| `img/urun/tur/muhallebi.webp` | `muhallebi` | https://www.pexels.com/photo/top-view-of-creamy-desserts-with-pistachios-20692141/ | Zehra Yılmaz | Pexels License | Kâsede fıstıklı muhallebi, tam üstten |
+| `img/urun/tur/puding-cikolatali.webp` | `puding` | https://www.pexels.com/photo/cup-of-yummy-chocolate-dessert-served-on-wooden-surface-4940755/ | Maria Orlova | Pexels License | temsilî: fotoğrafta kapta çikolatalı tatlı |
+| `img/urun/tur/profiterol.webp` | `profiterol` | https://www.pexels.com/photo/plate-with-sweet-snack-with-chocolate-sauce-20545324/ | Nadin Sh | Pexels License | Çikolata soslu üç profiterol; hafif eğik çekim, tabaktan ayrılıp kadraja alındı (7 Aralık, `tools/tabak-doldur.py`) |
+| `img/urun/tur/salep.webp` | `salep` | https://www.pexels.com/photo/cozy-autumn-coffee-with-cinnamon-sticks-30707095/ | elif tas | Pexels License | temsilî: fotoğrafta tarçınlı sıcak içecek |
+| `img/urun/tur/cikolata-sutlu.webp` | `cikolata-sutlu` | https://www.pexels.com/photo/brown-chocolate-bars-on-a-white-surface-4113290/ | alleksana | Pexels License | Çikolata (sütlü), tek ürün |
+| `img/urun/tur/cikolata-bitter.webp` | `cikolata-bitter` | https://www.pexels.com/photo/chocolate-bars-on-white-background-6167331/ | Vie Studio | Pexels License | Çikolata (bitter %70), tek ürün |
+| `img/urun/tur/dondurma-orman.webp` | `dondurma` | https://www.pexels.com/photo/sweet-ice-cream-on-ceramic-bowl-8104733/ | solod_sha Content creator | Pexels License | Kâsede dondurma ve ahududu, tam üstten |
+| `img/urun/tur/lokum.webp` | `lokum` | https://www.pexels.com/photo/biscuits-and-sweets-on-brown-wooden-table-6184992/ | Mahmood Zaraei | Pexels License | Pudra şekerli lokum, tek ürün |
+| `img/urun/tur/lokum-fistikli.webp` | `lokum-fistikli` | https://www.pexels.com/photo/close-up-of-turkish-lokum-17255815/ | Ali Dashti | Pexels License | Fıstıklı lokum, tek ürün |
+| `img/urun/tur/boza.webp` | `boza` | https://www.pexels.com/photo/milk-cocktail-sprinkled-with-cinnamon-22882578/ | Fernando Capetillo | Pexels License | temsilî: fotoğrafta tarçınlı koyu içecek |
+| `img/urun/tur/waffle.webp` | `waffle-sade` | https://www.pexels.com/photo/golden-belgian-waffle-on-white-background-32123671/ | Markus Winkler | Pexels License | 1.20.1 ad ve görsel uyumu; Liège tipi tek waffle, sos ve meyve yok. |
+| `img/urun/tur/dondurma-cikolatali.webp` | `dondurma-cikolatali` | https://www.pexels.com/photo/ice-cream-in-bowl-9227710/ | DS stories | Pexels License | 1.20.1 ad ve görsel uyumu; Bej sade zemin. |
+| `img/urun/tur/dondurma-sade.webp` | `dondurmali-waffle` | https://www.pexels.com/photo/waffle-on-white-ceramic-plate-9592625/ | April Miyako | Pexels License | 1.20.1 ad ve görsel uyumu; cam kâsenin kulpu tabak kenarından biraz taşıyor |
+| `img/urun/tur/dondurma-fistikli.webp` | `dondurma-fistikli` | https://www.pexels.com/photo/delicious-pistachio-ice-cream-in-ceramic-bowl-39641643/ | Valeria Boltneva | Pexels License | 1.20.1 ad ve görsel uyumu; koyu ahşap sade zemin; dondurma rengi açık, fıstık parçaları belirgin |
+| `img/urun/tur/kek-mozaik.webp` | `mermer-kek` | https://www.pexels.com/photo/delicious-chocolate-and-vanilla-marble-cake-slice-34360287/ | Plus Minus | Pexels License | 1.20.1 ad ve görsel uyumu; Üstü çikolata kaplı; arka planda bulanık başka bir hamur işi var, dilim keskin ve tam. |
+| `img/urun/tur/kurabiye-yulafli.webp` | `kurabiye-yulafli` | https://www.pexels.com/photo/close-up-photo-of-an-oatmeal-cookie-with-raisins-8837035/ | Terrance Barksdale | Pexels License | 1.20.1 ad ve görsel uyumu; Önde tek kurabiye, arkasında ikinci kurabiyenin kenarı görünür; zemin düz siyah. |
+| `img/urun/tur/kurabiye-zencefilli.webp` | `zencefilli-kurabiye` | https://www.pexels.com/photo/delicious-gingerbread-snowflake-cookie-with-white-icing-41565459/ | A G | Pexels License | 1.20.1 ad ve görsel uyumu |
+| `img/urun/tur/kurabiye-kakaolu.webp` | `kurabiye-kakaolu` | https://www.pexels.com/photo/stack-of-delicious-homemade-chocolate-cookies-30957062/ | Tomris | Pexels License | 1.20.1 ad ve görsel uyumu; Altı kurabiyelik küçük yığın; zemin düz açık gri. |
+| `img/urun/tur/brownie.webp` | `brownie` | https://commons.wikimedia.org/wiki/File:Brownie_(1).jpg | Renee Comet (Photographer) | Kamu malı | Bir dilim brownie, tek ürün |
+| `img/urun/tur/kek-kakaolu.webp` | `muffin-cikolatali` | https://commons.wikimedia.org/wiki/File:02116jfMuffins_in_Philippinesfvf_06.jpg | Judgefloro | CC0 | Çikolatalı muffin, tek ürün |
+| `img/urun/tur/pizza-karisik.webp` | `pizza-karisik` | https://www.pexels.com/photo/pizza-on-plate-18637736/ | Alper Tunga Danyıldız | Pexels License | Tabakta karışık pizza, tam üstten |
+| `img/urun/tur/pizza-margarita.webp` | `pizza-margarita` | https://www.pexels.com/photo/homemade-pizza-against-wooden-boards-24786266/ | Rene Strgar | Pexels License | Ahşap tabakta margarita pizza, tam üstten |
+| `img/urun/tur/nugget.webp` | `tavuk-nugget` | https://www.pexels.com/photo/fried-meat-with-a-bowl-of-dipping-sauce-20535805/ | Nadin Sh | Pexels License | Siyah tabakta tavuk nugget ve ketçap, tam üstten |
+| `img/urun/tur/ekmek-beyaz.webp` | `beyaz-ekmek` | https://www.pexels.com/photo/stack-of-bread-slices-19953729/ | Tika Sofyan | Pexels License | malzeme setiyle aynı fotoğraf |
+| `img/urun/tur/ekmek-tam-bugday.webp` | `tam-bugday-ekmek` | https://www.pexels.com/photo/two-slices-of-brown-bread-on-a-white-surface-8599727/ | Polina Tankilevitch | Pexels License | İki dilim tam buğday ekmeği |
+| `img/urun/tur/ekmek-cavdar.webp` | `cavdar-ekmek` | https://www.pexels.com/photo/a-brown-bread-on-white-surface-8599726/ | Polina Tankilevitch | Pexels License | Bir dilim çavdar ekmeği |
+| `img/urun/tur/grissini.webp` | `galeta` | https://www.pexels.com/photo/snacks-on-a-glass-container-10838787/ | Polverini Lian | Pexels License | Bardakta susamlı galeta, tek ürün |
+| `img/urun/tur/lavas.webp` | `lavas` | https://www.pexels.com/photo/two-corn-tortillas-on-a-striped-background-31009742/ | Brunxs | Pexels License | temsilî: fotoğrafta mısır tortillası |
 
 ## Yapay zekâ ile üretilen yemek resimleri
 
@@ -761,12 +653,12 @@ Bu resimler fotoğraf değildir. Uygulamanın sahibi 25 Aralık 2026'dan başlay
 | Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Üreten | Lisans | Not |
 |---|---|---|---|---|---|
 | `img/yemek/yumurta-rafadan.webp` | `yumurta-rafadan` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Turkuaz kâsede rafadan yumurta |
-| `img/yemek/yumurta-kayisi.webp` | `yumurta-kayisi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Sarısı kıvamlı kayısı yumurta, tam üstten |
+| `img/yemek/yumurta-kayisi.webp` | `yumurta-kayisi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Turkuaz kâsede kayısı yumurta |
 | `img/yemek/haslanmis-yumurta.webp` | `haslanmis-yumurta` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Turkuaz kâsede haşlanmış yumurta |
-| `img/yemek/yumurta-beyazi.webp` | `yumurta-beyazi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Haşlanmış yumurta beyazı, tam üstten |
+| `img/yemek/yumurta-beyazi.webp` | `yumurta-beyazi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Turkuaz kâsede haşlanmış yumurta beyazı |
 | `img/yemek/hindi-gogsu.webp` | `hindi-gogsu` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Dilimlenmiş ızgara hindi göğsü, tam üstten |
 | `img/yemek/nohutlu-tavuklu-pilav.webp` | `nohutlu-tavuklu-pilav` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Nohutlu tavuklu pilav, tam üstten; aynı resim: `tavuklu-pilav-ev` |
-| `img/yemek/pogaca-kasarli.webp` | `pogaca-kasarli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Üstü susamlı kaşarlı poğaça, tam üstten; aynı resim: `simit-sarayi-pogaca-kasarli`, `starbucks-kasarli-pogaca` |
+| `img/yemek/pogaca-kasarli.webp` | `pogaca-kasarli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ceviz tahtada kaşarlı poğaça; aynı resim: `simit-sarayi-pogaca-kasarli`, `starbucks-kasarli-pogaca` |
 | `img/yemek/pogaca-zeytinli.webp` | `pogaca-zeytinli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ahşap tahtada zeytinli poğaça |
 | `img/yemek/acma.webp` | `acma` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ahşap tahtada açma; aynı resim: `simit-sarayi-acma` |
 | `img/yemek/mihlama.webp` | `mihlama` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Bakır sahanda mıhlama |
@@ -829,7 +721,7 @@ Bu resimler fotoğraf değildir. Uygulamanın sahibi 25 Aralık 2026'dan başlay
 | `img/yemek/turlu.webp` | `turlu` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabakta etli türlü |
 | `img/yemek/zeytinyagli-kereviz.webp` | `zeytinyagli-kereviz` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Zeytinyağlı kereviz, tam üstten |
 | `img/yemek/kuru-fasulye-etli.webp` | `kuru-fasulye-etli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Kâsede etli kuru fasulye |
-| `img/yemek/bulgur-pilavi.webp` | `bulgur-pilavi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Domatesli bulgur pilavı, tam üstten; aynı resim: `domatesli-bulgur` |
+| `img/yemek/bulgur-pilavi.webp` | `bulgur-pilavi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Domatesli bulgur pilavı, tam üstten |
 | `img/yemek/makarna-sade.webp` | `makarna-sade` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Sade makarna, tam üstten; aynı resim: `makarna-tam-bugday` |
 | `img/yemek/eriste.webp` | `eriste` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tereyağlı erişte, tam üstten |
 | `img/yemek/sehriyeli-pilav.webp` | `sehriyeli-pilav` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta şehriyeli pirinç pilavı |
@@ -1200,4 +1092,306 @@ Bu resimler fotoğraf değildir. Uygulamanın sahibi 25 Aralık 2026'dan başlay
 | `img/yemek/begendili-tavuk-sis.webp` | `begendili-tavuk-sis` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta beğendili tavuk şiş |
 | `img/yemek/begendili-kuzu-tandir.webp` | `begendili-kuzu-tandir` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta beğendili kuzu tandır |
 | `img/yemek/palamut-tava.webp` | `palamut-tava` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta palamut tava |
-| `img/yemek/et-sote.webp` | `et-sote` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta arpacık soğanlı et sote; aynı resim: `dana-kusbasi`, `sac-kavurma` |
+| `img/yemek/et-sote.webp` | `et-sote` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta arpacık soğanlı et sote; aynı resim: `dana-kusbasi`, `` |
+| `img/yemek/fistikli-baklava.webp` | `fistikli-baklava` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta fıstıklı baklava; aynı resim: `baklava` |
+| `img/yemek/kunefe.webp` | `kunefe` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta künefe |
+| `img/yemek/san-sebastian.webp` | `san-sebastian` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta San Sebastian cheesecake |
+| `img/yemek/vezir-parmagi.webp` | `vezir-parmagi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta vezir parmağı |
+| `img/yemek/kunefe-kaymakli.webp` | `kunefe-kaymakli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta kaymaklı künefe |
+| `img/yemek/dilber-dudagi.webp` | `dilber-dudagi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta dilber dudağı |
+| `img/yemek/ayva-tatlisi.webp` | `ayva-tatlisi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta kaymaklı ayva tatlısı |
+| `img/yemek/cevizli-baklava.webp` | `cevizli-baklava` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta cevizli baklava |
+| `img/yemek/sobiyet.webp` | `sobiyet` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta şöbiyet |
+| `img/yemek/fistikli-sarma.webp` | `fistikli-sarma` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta fıstıklı baklava sarması |
+| `img/yemek/havuc-dilimi-baklava.webp` | `havuc-dilimi-baklava` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta havuç dilimi baklava |
+| `img/yemek/midye-baklava.webp` | `midye-baklava` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta midye baklava |
+| `img/yemek/kuru-baklava.webp` | `kuru-baklava` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta kuru baklava |
+| `img/yemek/soguk-baklava.webp` | `soguk-baklava` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta fıstıklı soğuk baklava |
+| `img/yemek/sutlu-nuriye.webp` | `sutlu-nuriye` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta sütlü nuriye |
+| `img/yemek/bulbul-yuvasi.webp` | `bulbul-yuvasi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta bülbül yuvası |
+| `img/yemek/burma-kadayif.webp` | `burma-kadayif` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta fıstıklı burma kadayıf |
+| `img/yemek/kadayif.webp` | `kadayif` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta cevizli tel kadayıf |
+| `img/yemek/katmer.webp` | `katmer` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta fıstıklı katmer |
+| `img/yemek/sekerpare.webp` | `sekerpare` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta şekerpare |
+| `img/yemek/tulumba.webp` | `tulumba` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta tulumba tatlısı |
+| `img/yemek/revani.webp` | `revani` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta revani |
+| `img/yemek/kalburabasti.webp` | `kalburabasti` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta kalburabastı |
+| `img/yemek/lokma.webp` | `lokma` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta lokma tatlısı |
+| `img/yemek/halka-tatli.webp` | `halka-tatli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta halka tatlı |
+| `img/yemek/kemalpasa.webp` | `kemalpasa` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta kaymaklı Kemalpaşa tatlısı |
+| `img/yemek/sambali.webp` | `sambali` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta şambali; aynı resim: `sam-tatlisi` |
+| `img/yemek/hanim-gobegi.webp` | `hanim-gobegi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta hanım göbeği |
+| `img/yemek/laz-boregi.webp` | `laz-boregi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta Laz böreği |
+| `img/yemek/kabak-tatlisi.webp` | `kabak-tatlisi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta cevizli kabak tatlısı |
+| `img/yemek/incir-tatlisi.webp` | `incir-tatlisi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta cevizli incir tatlısı |
+| `img/yemek/kaymakli-ekmek-kadayifi.webp` | `kaymakli-ekmek-kadayifi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta kaymaklı ekmek kadayıfı |
+| `img/yemek/kadayif-dolmasi.webp` | `kadayif-dolmasi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta kadayıf dolması |
+| `img/yemek/cikolatali-baklava.webp` | `cikolatali-baklava` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta çikolatalı baklava |
+| `img/yemek/kunefe-dondurmali.webp` | `kunefe-dondurmali` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta dondurmalı künefe |
+| `img/yemek/dondurmali-baklava.webp` | `dondurmali-baklava` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta dondurmalı baklava |
+| `img/yemek/dondurmali-irmik-helvasi.webp` | `dondurmali-irmik-helvasi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta dondurmalı irmik helvası |
+| `img/yemek/dondurmali-kadayif.webp` | `dondurmali-kadayif` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta dondurmalı sıcak kadayıf |
+| `img/yemek/hosmerim.webp` | `hosmerim` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta höşmerim |
+| `img/yemek/peynir-tatlisi.webp` | `peynir-tatlisi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta tahinli Hayrabolu peynir tatlısı |
+| `img/yemek/cikolatali-pasta.webp` | `cikolatali-pasta` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta çikolatalı pasta |
+| `img/yemek/yas-pasta.webp` | `yas-pasta` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta meyveli yaş pasta |
+| `img/yemek/cilekli-pasta.webp` | `cilekli-pasta` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta çilekli pasta |
+| `img/yemek/frambuazli-pasta.webp` | `frambuazli-pasta` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta frambuazlı pasta |
+| `img/yemek/muzlu-pasta.webp` | `muzlu-pasta` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta muzlu pasta |
+| `img/yemek/karamelli-pasta.webp` | `karamelli-pasta` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta karamelli pasta |
+| `img/yemek/red-velvet.webp` | `red-velvet` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta Red velvet pasta |
+| `img/yemek/kara-orman-pastasi.webp` | `kara-orman-pastasi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta kara orman pastası |
+| `img/yemek/fistikli-pasta.webp` | `fistikli-pasta` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta fıstıklı pasta |
+| `img/yemek/havuclu-kek.webp` | `havuclu-kek` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta kremalı havuçlu kek; aynı resim: `havuclu-pasta` |
+| `img/yemek/opera-pasta.webp` | `opera-pasta` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta opera pasta |
+| `img/yemek/mozaik-pasta.webp` | `mozaik-pasta` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta mozaik pasta |
+| `img/yemek/cheesecake.webp` | `cheesecake` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta cheesecake |
+| `img/yemek/cheesecake-limonlu.webp` | `cheesecake-limonlu` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta limonlu cheesecake |
+| `img/yemek/cheesecake-cilekli.webp` | `cheesecake-cilekli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta çilekli cheesecake |
+| `img/yemek/cheesecake-frambuazli.webp` | `cheesecake-frambuazli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta frambuazlı cheesecake |
+| `img/yemek/cheesecake-yaban-mersinli.webp` | `cheesecake-yaban-mersinli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta yaban mersinli cheesecake |
+| `img/yemek/cheesecake-visneli.webp` | `cheesecake-visneli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta vişneli cheesecake |
+| `img/yemek/cheesecake-mango.webp` | `cheesecake-mango` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta mangolu cheesecake |
+| `img/yemek/cheesecake-lotus.webp` | `cheesecake-lotus` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta Lotuslu cheesecake |
+| `img/yemek/cheesecake-karamelli.webp` | `cheesecake-karamelli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta karamelli cheesecake |
+| `img/yemek/cheesecake-cikolatali.webp` | `cheesecake-cikolatali` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta çikolatalı cheesecake |
+| `img/yemek/cheesecake-oreo.webp` | `cheesecake-oreo` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta Oreo’lu cheesecake |
+| `img/yemek/cheesecake-fistikli.webp` | `cheesecake-fistikli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta fıstıklı cheesecake |
+| `img/yemek/kek.webp` | `kek` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta sade kek; aynı resim: `kek-glutensiz`, `yogurtlu-kek` |
+| `img/yemek/islak-kek.webp` | `islak-kek` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta kakaolu ıslak kek |
+| `img/yemek/mermer-kek.webp` | `mermer-kek` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta mermer kek |
+| `img/yemek/limonlu-kek.webp` | `limonlu-kek` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta limonlu kek |
+| `img/yemek/brownie.webp` | `brownie` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta brownie; aynı resim: `brownie-fit` |
+| `img/yemek/muffin-cikolatali.webp` | `muffin-cikolatali` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta çikolatalı muffin |
+| `img/yemek/muffin-yabanmersini.webp` | `muffin-yabanmersini` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta yaban mersinli muffin |
+| `img/yemek/cookie.webp` | `cookie` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta damla çikolatalı cookie |
+| `img/yemek/kurabiye-un.webp` | `kurabiye-un` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta un kurabiyesi |
+| `img/yemek/kurabiye-tuzlu.webp` | `kurabiye-tuzlu` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta tuzlu kurabiye |
+| `img/yemek/acibadem-kurabiyesi.webp` | `acibadem-kurabiyesi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta acıbadem kurabiyesi |
+| `img/yemek/donut-cikolatali.webp` | `donut-cikolatali` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta çikolatalı donut |
+| `img/yemek/meyveli-tart.webp` | `meyveli-tart` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta meyveli tart; aynı resim: `tartolet` |
+| `img/yemek/tart-cilekli.webp` | `tart-cilekli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta çilekli tart |
+| `img/yemek/tart-cikolatali.webp` | `tart-cikolatali` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta çikolatalı tart |
+| `img/yemek/tart-limon.webp` | `tart-limon` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta limonlu tart |
+| `img/yemek/tart-fistikli.webp` | `tart-fistikli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta Antep fıstıklı tart |
+| `img/yemek/tart-frambuazli.webp` | `tart-frambuazli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta frambuazlı tart |
+| `img/yemek/ekler.webp` | `ekler` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta ekler |
+| `img/yemek/ekler-fistikli.webp` | `ekler-fistikli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta fıstıklı ekler |
+| `img/yemek/ekler-karamelli.webp` | `ekler-karamelli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta karamelli ekler |
+| `img/yemek/milfoy.webp` | `milfoy` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta kremalı milföy |
+| `img/yemek/elmali-turta.webp` | `elmali-turta` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta elmalı turta |
+| `img/yemek/makaron.webp` | `makaron` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta Fransız makaronu |
+| `img/yemek/waffle-sade.webp` | `waffle-sade` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta sade waffle |
+| `img/yemek/waffle.webp` | `waffle` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta çikolatalı meyveli waffle |
+| `img/yemek/waffle-muzlu-cikolatali.webp` | `waffle-muzlu-cikolatali` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta muzlu çikolatalı waffle |
+| `img/yemek/dondurmali-waffle.webp` | `dondurmali-waffle` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta dondurmalı waffle |
+| `img/yemek/krep-cikolatali.webp` | `krep-cikolatali` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta çikolatalı krep |
+| `img/yemek/krep-muzlu.webp` | `krep-muzlu` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta muzlu çikolatalı krep |
+| `img/yemek/pankek-akcaagac.webp` | `pankek-akcaagac` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta Akçaağaç şuruplu pankek |
+| `img/yemek/pankek-meyveli.webp` | `pankek-meyveli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta ballı meyveli pankek |
+| `img/yemek/pankek-cikolatali.webp` | `pankek-cikolatali` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta muzlu çikolatalı pankek |
+| `img/yemek/sufle.webp` | `sufle` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta çikolatalı sufle |
+| `img/yemek/dondurmali-brownie.webp` | `dondurmali-brownie` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta dondurmalı brownie |
+| `img/yemek/trilece.webp` | `trilece` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta trileçe; aynı resim: `karamelli-trilece` |
+| `img/yemek/kazandibi.webp` | `kazandibi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta kazandibi |
+| `img/yemek/fistikli-kazandibi.webp` | `fistikli-kazandibi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta fıstıklı kazandibi |
+| `img/yemek/tavuk-gogsu-tatlisi.webp` | `tavuk-gogsu-tatlisi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta tavuk göğsü tatlısı |
+| `img/yemek/guellac.webp` | `guellac` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta güllaç |
+| `img/yemek/krem-karamel.webp` | `krem-karamel` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta krem karamel |
+| `img/yemek/panna-cotta.webp` | `panna-cotta` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta panna cotta |
+| `img/yemek/krem-brule.webp` | `krem-brule` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta krem brüle |
+| `img/yemek/su-muhallebisi.webp` | `su-muhallebisi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta su muhallebisi |
+| `img/yemek/irmik-tatlisi.webp` | `irmik-tatlisi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta sütlü irmik tatlısı |
+| `img/yemek/cikolatali-trilece.webp` | `cikolatali-trilece` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta çikolatalı trileçe |
+| `img/yemek/banana-split.webp` | `banana-split` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta banana split |
+| `img/yemek/maras-dondurma.webp` | `maras-dondurma` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mavi gri tabakta Maraş dondurması |
+| `img/yemek/lokum.webp` | `lokum` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta sade lokum |
+| `img/yemek/lokum-fistikli.webp` | `lokum-fistikli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta fıstıklı lokum |
+| `img/yemek/kaymakli-lokum.webp` | `kaymakli-lokum` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta kaymaklı lokum |
+| `img/yemek/tahin-helvasi.webp` | `tahin-helvasi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta tahin helvası |
+| `img/yemek/cezerye.webp` | `cezerye` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta cezerye |
+| `img/yemek/cevizli-sucuk.webp` | `cevizli-sucuk` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta cevizli sucuk |
+| `img/yemek/kestane-sekeri.webp` | `kestane-sekeri` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta kestane şekeri |
+| `img/yemek/pismaniye.webp` | `pismaniye` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta pişmaniye |
+| `img/yemek/badem-ezmesi.webp` | `badem-ezmesi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta badem ezmesi |
+| `img/yemek/cikolata-sutlu.webp` | `cikolata-sutlu` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta sütlü çikolata |
+| `img/yemek/cikolata-bitter.webp` | `cikolata-bitter` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta bitter çikolata |
+| `img/yemek/dondurmali-sufle.webp` | `dondurmali-sufle` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta dondurmalı sufle |
+| `img/yemek/kurabiye-cevizli.webp` | `kurabiye-cevizli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta cevizli kurabiye |
+| `img/yemek/kurabiye-yulafli.webp` | `kurabiye-yulafli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta yulaflı kurabiye; aynı resim: `cookie-yulafli-uzumlu` |
+| `img/yemek/kurabiye-kakaolu.webp` | `kurabiye-kakaolu` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta kakaolu kurabiye |
+| `img/yemek/kurabiye-hindistan.webp` | `kurabiye-hindistan` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta hindistan cevizli kurabiye |
+| `img/yemek/kurabiye-marmelatli.webp` | `kurabiye-marmelatli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta marmelatlı kurabiye |
+| `img/yemek/tahinli-kurabiye.webp` | `tahinli-kurabiye` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta tahinli kurabiye |
+| `img/yemek/zencefilli-kurabiye.webp` | `zencefilli-kurabiye` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta zencefilli kurabiye |
+| `img/yemek/fistikli-kurabiye.webp` | `fistikli-kurabiye` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta fıstıklı kurabiye |
+| `img/yemek/limonlu-kurabiye.webp` | `limonlu-kurabiye` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta limonlu kurabiye |
+| `img/yemek/red-velvet-cookie.webp` | `red-velvet-cookie` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta Red velvet cookie |
+| `img/yemek/cookie-beyaz-cikolatali.webp` | `cookie-beyaz-cikolatali` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta beyaz çikolatalı cookie |
+| `img/yemek/cookie-lotus.webp` | `cookie-lotus` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi tabakta Lotuslu cookie |
+| `img/yemek/muhallebi.webp` | `muhallebi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ayaklı cam kupta muhallebi |
+| `img/yemek/puding.webp` | `puding` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ayaklı cam kupta çikolatalı puding |
+| `img/yemek/keskul.webp` | `keskul` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ayaklı cam kupta keşkül |
+| `img/yemek/supangle.webp` | `supangle` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ayaklı cam kupta supangle |
+| `img/yemek/asure.webp` | `asure` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ayaklı cam kupta aşure |
+| `img/yemek/magnolia-muzlu.webp` | `magnolia-muzlu` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ayaklı cam kupta muzlu magnolia |
+| `img/yemek/magnolia-lotus.webp` | `magnolia-lotus` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ayaklı cam kupta Lotuslu magnolia |
+| `img/yemek/tiramisu.webp` | `tiramisu` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ayaklı cam kupta tiramisu |
+| `img/yemek/fistikli-muhallebi.webp` | `fistikli-muhallebi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ayaklı cam kupta Antep fıstıklı muhallebi |
+| `img/yemek/zerde.webp` | `zerde` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ayaklı cam kupta zerde |
+| `img/yemek/profiterol.webp` | `profiterol` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ayaklı cam kupta profiterol |
+| `img/yemek/kup-griye.webp` | `kup-griye` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ayaklı cam kupta kup griye |
+| `img/yemek/dondurma.webp` | `dondurma` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ayaklı cam kupta kaymaklı dondurma; aynı resim: `dondurma-sade` |
+| `img/yemek/dondurma-vanilyali.webp` | `dondurma-vanilyali` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ayaklı cam kupta vanilyalı dondurma |
+| `img/yemek/dondurma-cikolatali.webp` | `dondurma-cikolatali` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ayaklı cam kupta çikolatalı dondurma |
+| `img/yemek/dondurma-cilekli.webp` | `dondurma-cilekli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ayaklı cam kupta çilekli dondurma |
+| `img/yemek/dondurma-fistikli.webp` | `dondurma-fistikli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ayaklı cam kupta Antep fıstıklı dondurma |
+| `img/yemek/dondurma-karamelli.webp` | `dondurma-karamelli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ayaklı cam kupta karamelli dondurma |
+| `img/yemek/dondurma-findikli.webp` | `dondurma-findikli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ayaklı cam kupta fındıklı dondurma |
+| `img/yemek/dondurma-limonlu.webp` | `dondurma-limonlu` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ayaklı cam kupta limonlu sorbe |
+| `img/yemek/dondurma-meyveli.webp` | `dondurma-meyveli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ayaklı cam kupta meyveli sorbe |
+| `img/yemek/sundae.webp` | `sundae` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ayaklı cam kupta çikolata soslu sundae; aynı resim: `dondurma-kup` |
+| `img/yemek/dondurma-kup-meyveli.webp` | `dondurma-kup-meyveli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ayaklı cam kupta meyveli dondurma kupu |
+| `img/yemek/cheesecake-cup.webp` | `cheesecake-cup` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ayaklı cam kupta bardakta cheesecake |
+| `img/yemek/turk-kahvesi-sade.webp` | `turk-kahvesi-sade` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı fincanda sade Türk kahvesi; aynı resim: `turk-kahvesi-sekerli`, `turk-kahvesi-sutlu`, `turk-kahvesi-cok-sekerli`, `dibek-kahvesi` |
+| `img/yemek/filtre-kahve.webp` | `filtre-kahve` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı fincanda filtre kahve; aynı resim: `granul-kahve` |
+| `img/yemek/espresso.webp` | `espresso` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı fincanda espresso |
+| `img/yemek/americano.webp` | `americano` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı fincanda americano |
+| `img/yemek/latte.webp` | `latte` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı fincanda latte; aynı resim: `latte-yagsiz`, `latte-yarim-yagli`, `latte-yulaf`, `latte-badem`, `latte-soya`, `latte-laktozsuz`, `latte-hindistan`, `granul-kahve-sutlu`, `hazir-kahve-3u1`, `hazir-kahve-2si1` |
+| `img/yemek/cappuccino.webp` | `cappuccino` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı fincanda cappuccino; aynı resim: `cappuccino-yagsiz`, `cappuccino-yulaf` |
+| `img/yemek/flat-white.webp` | `flat-white` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı fincanda flat white; aynı resim: `flat-white-yulaf` |
+| `img/yemek/cortado.webp` | `cortado` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı küçük cam bardakta cortado |
+| `img/yemek/espresso-macchiato.webp` | `espresso-macchiato` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı fincanda espresso macchiato |
+| `img/yemek/karamel-macchiato.webp` | `karamel-macchiato` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı cam kupada karamel macchiato |
+| `img/yemek/mocha-kremali.webp` | `mocha-kremali` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı cam kupada kremalı mocha |
+| `img/yemek/sicak-cikolata.webp` | `sicak-cikolata` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı fincanda sıcak çikolata; aynı resim: `mocha` |
+| `img/yemek/matcha-latte.webp` | `matcha-latte` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı fincanda matcha latte |
+| `img/yemek/chai-latte.webp` | `chai-latte` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı fincanda chai tea latte |
+| `img/yemek/beyaz-mocha.webp` | `beyaz-mocha` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı cam kupada beyaz çikolatalı mocha |
+| `img/yemek/menengic-kahvesi.webp` | `menengic-kahvesi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı fincanda sütlü menengiç kahvesi |
+| `img/yemek/cay-sekersiz.webp` | `cay-sekersiz` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı ince belli bardakta şekersiz çay; aynı resim: `cay-sekerli`, `cay-iki-sekerli`, `earl-grey`, `rooibos` |
+| `img/yemek/cay-limonlu.webp` | `cay-limonlu` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı ince belli bardakta limonlu çay |
+| `img/yemek/cay-sutlu.webp` | `cay-sutlu` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı cam kupada sütlü çay |
+| `img/yemek/yesil-cay.webp` | `yesil-cay` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı cam kupada yeşil çay; aynı resim: `yesil-cay-balli`, `mate-cayi`, `beyaz-cay`, `melisa-cayi`, `rezene-cayi`, `kekik-cayi`, `yasemin-cayi`, `biberiye-cayi`, `ekinezya-cayi`, `lavanta-cayi` |
+| `img/yemek/ihlamur.webp` | `ihlamur` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı cam kupada ıhlamur |
+| `img/yemek/adacayi.webp` | `adacayi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı cam kupada adaçayı |
+| `img/yemek/papatya-cayi.webp` | `papatya-cayi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı cam kupada papatya çayı |
+| `img/yemek/nane-limon.webp` | `nane-limon` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı cam kupada nane limon çayı |
+| `img/yemek/kusburnu-cayi.webp` | `kusburnu-cayi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı cam kupada kuşburnu çayı |
+| `img/yemek/zencefil-cayi.webp` | `zencefil-cayi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı cam kupada zencefil çayı; aynı resim: `zencefil-limon-bal` |
+| `img/yemek/hibiskus-cayi.webp` | `hibiskus-cayi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı cam kupada hibiskus çayı; aynı resim: `meyve-cayi` |
+| `img/yemek/kis-cayi.webp` | `kis-cayi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Tabaklı cam kupada kış çayı; aynı resim: `tarcin-cayi` |
+| `img/yemek/kola.webp` | `kola` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta kola; aynı resim: `kola-zero` |
+| `img/yemek/gazoz.webp` | `gazoz` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta gazoz; aynı resim: `tonik`, `gazli-limon` |
+| `img/yemek/gazli-portakal.webp` | `gazli-portakal` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta portakallı gazoz |
+| `img/yemek/limonata.webp` | `limonata` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta limonata |
+| `img/yemek/buzlu-cay.webp` | `buzlu-cay` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta soğuk çay; aynı resim: `soguk-cay-sekersiz`, `kombucha` |
+| `img/yemek/ayran.webp` | `ayran` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta ayran; aynı resim: `ayran-light` |
+| `img/yemek/salgam.webp` | `salgam` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta şalgam suyu |
+| `img/yemek/portakal-suyu.webp` | `portakal-suyu` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta taze portakal suyu |
+| `img/yemek/nar-suyu.webp` | `nar-suyu` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta taze nar suyu |
+| `img/yemek/havuc-suyu.webp` | `havuc-suyu` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta taze havuç suyu |
+| `img/yemek/salep.webp` | `salep` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Kulplu cam bardakta salep |
+| `img/yemek/boza.webp` | `boza` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta boza |
+| `img/yemek/latte-buzlu.webp` | `latte-buzlu` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta buzlu latte |
+| `img/yemek/americano-buzlu.webp` | `americano-buzlu` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta buzlu americano |
+| `img/yemek/cold-brew.webp` | `cold-brew` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta cold brew |
+| `img/yemek/frappe-karamel.webp` | `frappe-karamel` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta karamelli frappuccino |
+| `img/yemek/frappe-mocha.webp` | `frappe-mocha` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta mocha frappuccino |
+| `img/yemek/frappe-sade.webp` | `frappe-sade` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta kahveli frappuccino |
+| `img/yemek/milkshake.webp` | `milkshake` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta çikolatalı milkshake |
+| `img/yemek/bubble-tea.webp` | `bubble-tea` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta sütlü bubble tea |
+| `img/yemek/affogato.webp` | `affogato` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ayaklı cam kupta affogato |
+| `img/yemek/muzlu-sut.webp` | `muzlu-sut` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta şekerli muzlu süt |
+| `img/yemek/kefir-meyveli.webp` | `kefir-meyveli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta meyveli kefir |
+| `img/yemek/kakaolu-sut.webp` | `kakaolu-sut` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta kakaolu süt |
+| `img/yemek/smoothie-muz.webp` | `smoothie-muz` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta muzlu smoothie |
+| `img/yemek/smoothie-yesil.webp` | `smoothie-yesil` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta yeşil smoothie |
+| `img/yemek/smoothie-cilek-muz.webp` | `smoothie-cilek-muz` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta çilekli muzlu smoothie |
+| `img/yemek/smoothie-yaban-mersini.webp` | `smoothie-yaban-mersini` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta yaban mersinli smoothie |
+| `img/yemek/smoothie-mango.webp` | `smoothie-mango` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta mangolu smoothie |
+| `img/yemek/smoothie-tropikal.webp` | `smoothie-tropikal` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta tropikal smoothie |
+| `img/yemek/smoothie-orman-meyveli.webp` | `smoothie-orman-meyveli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta orman meyveli smoothie |
+| `img/yemek/elma-suyu.webp` | `elma-suyu` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta elma suyu |
+| `img/yemek/vişne-nektari.webp` | `vişne-nektari` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta vişne nektarı |
+| `img/yemek/meyveli-soda.webp` | `meyveli-soda` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta meyveli soda |
+| `img/yemek/sut-tam-yagli.webp` | `sut-tam-yagli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta tam yağlı süt; aynı resim: `sut-yarim-yagli`, `sut-yagsiz`, `proteinli-sut` |
+| `img/yemek/sporcu-icecegi.webp` | `sporcu-icecegi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta sporcu içeceği |
+| `img/yemek/magnolia-cilekli.webp` | `magnolia-cilekli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ayaklı cam kupta çilekli magnolia |
+| `img/yemek/kefir.webp` | `kefir` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Cam bardakta sade kefir |
+| `img/yemek/durum-doner-tavuk.webp` | `durum-doner-tavuk` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Zeytin tahtasında tavuk döner dürüm |
+| `img/yemek/durum-tavuk-sis.webp` | `durum-tavuk-sis` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Zeytin tahtasında tavuk şiş dürüm |
+| `img/yemek/kuzu-sis-durum.webp` | `kuzu-sis-durum` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Zeytin tahtasında kuzu şiş dürüm |
+| `img/yemek/ciger-durum.webp` | `ciger-durum` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Zeytin tahtasında ciğer dürüm |
+| `img/yemek/kofte-durum.webp` | `kofte-durum` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Zeytin tahtasında köfte dürüm |
+| `img/yemek/falafel-durum.webp` | `falafel-durum` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Zeytin tahtasında falafel dürüm |
+| `img/yemek/tavuk-wrap.webp` | `tavuk-wrap` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Zeytin tahtasında tavuk wrap |
+| `img/yemek/burrito-tavuklu.webp` | `burrito-tavuklu` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Zeytin tahtasında tavuklu burrito |
+| `img/yemek/yarim-ekmek-tavuk-doner.webp` | `yarim-ekmek-tavuk-doner` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Zeytin tahtasında yarım ekmek tavuk döner |
+| `img/yemek/adana-ekmek.webp` | `adana-ekmek` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Zeytin tahtasında yarım ekmek Adana; aynı resim: `urfa-ekmek` |
+| `img/yemek/balik-ekmek.webp` | `balik-ekmek` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Zeytin tahtasında balık ekmek |
+| `img/yemek/hamburger.webp` | `hamburger` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Zeytin tahtasında hamburger |
+| `img/yemek/club-sandvic.webp` | `club-sandvic` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Zeytin tahtasında club sandviç |
+| `img/yemek/lahmacun.webp` | `lahmacun` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Zeytin tahtasında lahmacun |
+| `img/yemek/pide-kasarli.webp` | `pide-kasarli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Zeytin tahtasında kaşarlı pide |
+| `img/yemek/etli-ekmek.webp` | `etli-ekmek` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Zeytin tahtasında Konya etli ekmek |
+| `img/yemek/pizza-margarita.webp` | `pizza-margarita` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Zeytin tahtasında margarita pizza |
+| `img/yemek/pizza-karisik.webp` | `pizza-karisik` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Zeytin tahtasında karışık pizza |
+| `img/yemek/pizza-pepperoni.webp` | `pizza-pepperoni` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Zeytin tahtasında pepperoni pizza |
+| `img/yemek/pizza-sebzeli.webp` | `pizza-sebzeli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Zeytin tahtasında sebzeli pizza |
+| `img/yemek/kumpir.webp` | `kumpir` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Zeytin tahtasında karışık kumpir |
+| `img/yemek/midye-dolma.webp` | `midye-dolma` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Zeytin tahtasında midye dolma |
+| `img/yemek/durum-doner-et.webp` | `durum-doner-et` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Zeytin tahtasında et döner dürüm |
+| `img/yemek/beyaz-ekmek.webp` | `beyaz-ekmek` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ceviz tahtada beyaz ekmek |
+| `img/yemek/tam-bugday-ekmek.webp` | `tam-bugday-ekmek` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ceviz tahtada tam buğday ekmeği |
+| `img/yemek/cavdar-ekmek.webp` | `cavdar-ekmek` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ceviz tahtada çavdar ekmeği |
+| `img/yemek/kepekli-ekmek.webp` | `kepekli-ekmek` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ceviz tahtada kepekli ekmek |
+| `img/yemek/yulaf-ekmek.webp` | `yulaf-ekmek` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ceviz tahtada yulaf ekmeği |
+| `img/yemek/lavas.webp` | `lavas` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ceviz tahtada lavaş |
+| `img/yemek/pide-ekmegi.webp` | `pide-ekmegi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ceviz tahtada Ramazan pidesi |
+| `img/yemek/galeta.webp` | `galeta` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ceviz tahtada galeta; aynı resim: `galeta-tam` |
+| `img/yemek/grissini.webp` | `grissini` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ceviz tahtada grissini |
+| `img/yemek/paskalya-coregi.webp` | `paskalya-coregi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ceviz tahtada paskalya çöreği |
+| `img/yemek/gevrek-kurabiye.webp` | `gevrek-kurabiye` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ceviz tahtada kandil simidi |
+| `img/yemek/tam-tahilli-kraker.webp` | `tam-tahilli-kraker` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ceviz tahtada tam tahıllı kraker |
+| `img/yemek/fistik-ezmeli-ekmek.webp` | `fistik-ezmeli-ekmek` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ceviz tahtada fıstık ezmeli muzlu ekmek |
+| `img/yemek/kruvasan-peynirli.webp` | `kruvasan-peynirli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ceviz tahtada peynirli kruvasan |
+| `img/yemek/kruvasan-bademli.webp` | `kruvasan-bademli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ceviz tahtada bademli kruvasan |
+| `img/yemek/kruvasan-cilekli.webp` | `kruvasan-cilekli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ceviz tahtada çilekli kremalı kruvasan |
+| `img/yemek/kruvasan-fistikli.webp` | `kruvasan-fistikli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ceviz tahtada fıstık kremalı kruvasan |
+| `img/yemek/kruvasan-sandvic.webp` | `kruvasan-sandvic` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ceviz tahtada hindi fümeli kruvasan sandviç |
+| `img/yemek/cinnamon-roll.webp` | `cinnamon-roll` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ceviz tahtada tarçınlı rulo |
+| `img/yemek/scone.webp` | `scone` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ceviz tahtada sade scone |
+| `img/yemek/scone-uzumlu.webp` | `scone-uzumlu` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ceviz tahtada üzümlü scone |
+| `img/yemek/kuzu-kapama.webp` | `kuzu-kapama` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mat gri tabakta marullu kuzu kapama |
+| `img/yemek/sac-kavurma.webp` | `sac-kavurma` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mat gri tabakta sac kavurma |
+| `img/yemek/ciger-sis.webp` | `ciger-sis` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mat gri tabakta ciğer şiş |
+| `img/yemek/halep-isi-kebap.webp` | `halep-isi-kebap` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mat gri tabakta Halep işi kebap |
+| `img/yemek/urfa-porsiyon.webp` | `urfa-porsiyon` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mat gri tabakta Urfa kebap tabağı |
+| `img/yemek/pirzola-porsiyon.webp` | `pirzola-porsiyon` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mat gri tabakta kuzu pirzola tabağı |
+| `img/yemek/kanat-porsiyon.webp` | `kanat-porsiyon` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mat gri tabakta tavuk kanat tabağı |
+| `img/yemek/fajita-tavuk.webp` | `fajita-tavuk` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mat gri tabakta tavuk fajita |
+| `img/yemek/tavuk-tikka-masala.webp` | `tavuk-tikka-masala` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mat gri tabakta pilavlı tavuk tikka masala |
+| `img/yemek/kung-pao-tavuk.webp` | `kung-pao-tavuk` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mat gri tabakta kung pao tavuk |
+| `img/yemek/tavuk-nugget.webp` | `tavuk-nugget` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mat gri tabakta tavuk nugget |
+| `img/yemek/domatesli-bulgur.webp` | `domatesli-bulgur` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Mat gri tabakta domatesli bulgur pilavı |
+| `img/yemek/yulafli-kahvalti-kasesi.webp` | `yulafli-kahvalti-kasesi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi taş kâsede yulaflı kahvaltı kasesi |
+| `img/yemek/overnight-oats.webp` | `overnight-oats` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi taş kâsede gece yulafı |
+| `img/yemek/chia-puding.webp` | `chia-puding` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi taş kâsede chia puding |
+| `img/yemek/granola-yogurt.webp` | `granola-yogurt` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi taş kâsede granolalı yoğurt kasesi |
+| `img/yemek/smoothie-bowl.webp` | `smoothie-bowl` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi taş kâsede smoothie kasesi |
+| `img/yemek/acai-bowl.webp` | `acai-bowl` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi taş kâsede Açaí kasesi |
+| `img/yemek/tavuklu-kinoa-bowl.webp` | `tavuklu-kinoa-bowl` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi taş kâsede tavuklu kinoa bowl |
+| `img/yemek/somonlu-poke-bowl.webp` | `somonlu-poke-bowl` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi taş kâsede somonlu poke bowl |
+| `img/yemek/ton-balikli-poke-bowl.webp` | `ton-balikli-poke-bowl` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi taş kâsede ton balıklı poke bowl |
+| `img/yemek/falafel-bowl.webp` | `falafel-bowl` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi taş kâsede falafel bowl |
+| `img/yemek/burrito-bowl.webp` | `burrito-bowl` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi taş kâsede tavuklu burrito bowl |
+| `img/yemek/vegan-bowl.webp` | `vegan-bowl` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Krem rengi taş kâsede vegan bowl |
+| `img/yemek/tavuk-guvec.webp` | `tavuk-guvec` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Toprak güveçte tavuk güveç |
+| `img/yemek/sebzeli-guvec.webp` | `sebzeli-guvec` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Toprak güveçte sebzeli güveç |
+| `img/yemek/karides-guvec.webp` | `karides-guvec` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Toprak güveçte karides güveç |
+| `img/yemek/comlek-kebabi.webp` | `comlek-kebabi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Toprak güveçte çömlek kebabı |
+| `img/yemek/testi-kebabi.webp` | `testi-kebabi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Toprak güveçte testi kebabı |
+| `img/yemek/firin-tavuk-sebzeli.webp` | `firin-tavuk-sebzeli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Toprak güveçte fırında sebzeli tavuk |
+| `img/yemek/firin-sutlac.webp` | `firin-sutlac` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Toprak güveçte fırın sütlaç |
+| `img/yemek/mac-and-cheese.webp` | `mac-and-cheese` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Toprak güveçte peynirli makarna |

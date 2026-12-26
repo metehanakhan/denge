@@ -115,7 +115,7 @@ const KOC1_ANA = [
     adimlar: ['Tavuğu ince şeritle; yoğurt, salça, kimyon ve kekikle 15 dakika marine et.', 'Kızgın tavada az yağla 6–7 dakika pişir.', 'Lavaşa sebzelerle sar.'],
     hafif: { kiyas: 'Dükkândakinden', kisa: 'tavuk yağsız marine edildi',
       neden: 'Yoğurtlu baharatlı marine, döner tadını yağsız verir. Sos yerine domates ve sumaklı soğan.',
-      klasik: klasik('dükkân tavuk dürüm, 1 adet', [m('durum-doner-tavuk', 280)]) } },
+      klasik: klasik('dükkân tavuk dürüm, 1 adet', [m('durum-doner-tavuk', 300)]) } },
   { id: 'hunkar-hafif', ad: 'Hafif hünkâr beğendi', eski: 'Hünkâr beğendi (hafif beğendi)', tur: 'ana', sure: 90, porsiyon: 5, etiket: ['protein', 'misafir'],
     malzemeler: [m('dana-kusbasi-cig', 400, '400 g'), m('sogan', 100, '1 soğan'), m('domates', 200, '2 domates'), m('domates-salcasi', 15, '1 yemek kaşığı'), m('zeytinyagi', 10, '2 tatlı kaşığı'), m('patlican-cig', 1000, '4 büyük patlıcan (közlenecek)'), m('sut-yarim-yagli', 300, '1,5 su bardağı'), m('tam-bugday-unu', 30, '2 yemek kaşığı'), m('kasar-light', 40, '2 dilim'), m('tereyagi', 10, '2 tatlı kaşığı')],
     adimlar: ['Eti soğanla kendi suyunda pişir; domates, salça ve yağı ekleyip 60 dakika kısık ateşte pişir.', 'Patlıcanları közle, kabuğunu soy, ince doğra.', 'Tereyağında unu kavur, sütü ekle, koyulaşınca patlıcan ve kaşarı karıştır. Beğendinin üstüne et.'],
