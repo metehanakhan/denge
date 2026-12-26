@@ -162,7 +162,7 @@ const TEMEL = [
   { id: "hunkar-begendi", ad: "Hünkar beğendi", kat: "Ev Yemekleri", k: 163, p: 11.5, c: 7.8, f: 9.8, l: 2, s: 450, por: [["1 porsiyon", 300]] },
   { id: "iskender", ad: "İskender kebap", kat: "Ev Yemekleri", k: 227, p: 14, c: 13.1, f: 13.2, l: 0.7, s: 650, por: [["1 porsiyon", 350], ["Yarım porsiyon", 200]] },
   { id: "tas-kebabi", ad: "Tas kebabı", kat: "Ev Yemekleri", k: 136, p: 9.9, c: 13.1, f: 4.9, l: 0.7, s: 380, por: [["1 porsiyon", 430]] },
-  { id: "et-sote", ad: "Et sote", kat: "Ev Yemekleri", k: 180, p: 20, c: 3, f: 10, l: 0.8, s: 400, por: [["1 porsiyon", 200]] },
+  { id: "et-sote", ad: "Et sote", kat: "Ev Yemekleri", k: 173, p: 17.1, c: 4.2, f: 9.8, l: 1.1, s: 400, por: [["1 porsiyon", 225], ["Yarım porsiyon", 113]], arama: 'dana kusbasi sote haslama kavurma arpacik sogan biber' },
   { id: "sulu-kofte", ad: "Patatesli sulu köfte", kat: "Ev Yemekleri", k: 110, p: 5.3, c: 10.2, f: 5.3, l: 1.1, s: 350, por: [["1 porsiyon", 300], ["1 kepçe", 200]] },
   { id: "mucver", ad: "Mücver", kat: "Ev Yemekleri", k: 187, p: 7.5, c: 14, f: 11.3, l: 1.8, s: 350, por: [["1 adet", 50], ["1 porsiyon (4 adet)", 200]] },
   { id: "patlican-kizartmasi", ad: "Patlıcan kızartması", kat: "Ev Yemekleri", k: 174, p: 1.3, c: 7.1, f: 16.4, l: 3.4, s: 200, por: [["1 porsiyon", 150], ["1 dilim", 30]] },
@@ -1764,6 +1764,12 @@ const YENI4 = [
   { id: 'kir-pidesi-peynirli', ad: 'Peynirli kır pidesi', kat: 'Kahvaltılık', k: 296, p: 10.8, c: 35.5, f: 12.4, l: 1.3, s: 620, por: [['1 adet', 135], ['Yarım', 68]], arama: 'kir pidesi kapali pide peynir' },
   { id: 'kir-pidesi-patatesli', ad: 'Patatesli kır pidesi', kat: 'Kahvaltılık', k: 234, p: 5.3, c: 38.5, f: 6.9, l: 2.1, s: 420, por: [['1 adet', 135], ['Yarım', 68]], arama: 'kir pidesi kapali pide patates' },
   { id: 'kut-boregi', ad: 'Küt böreği', kat: 'Kahvaltılık', k: 406, p: 6.3, c: 48.1, f: 21.5, l: 1.6, s: 300, por: [['1 porsiyon', 145], ['Yarım porsiyon', 73]], arama: 'kurt boregi kut borek sade borek pudra sekerli' },
+  // Beğendililer ve palamut tava (26 Aralık; beğendi hünkar beğendi tarifiyle aynı oranda)
+  { id: 'begendili-tavuk-sote', ad: 'Beğendili tavuk sote', kat: 'Ev Yemekleri', k: 144, p: 12, c: 7.4, f: 7.3, l: 2, s: 400, por: [['1 porsiyon', 300], ['Yarım porsiyon', 150]], arama: 'begendi koz patlican tavuk hunkar' },
+  { id: 'begendili-kofte', ad: 'Beğendili köfte', kat: 'Ev Yemekleri', k: 183, p: 11.4, c: 9.2, f: 11.2, l: 1.9, s: 560, por: [['1 porsiyon', 335], ['Yarım porsiyon', 168]], arama: 'begendi koz patlican kofte hunkar 6 kofte' },
+  { id: 'begendili-tavuk-sis', ad: 'Beğendili tavuk şiş', kat: 'Ev Yemekleri', k: 142, p: 13.4, c: 6.6, f: 6.7, l: 1.8, s: 400, por: [['1 porsiyon', 320], ['Yarım porsiyon', 160]], arama: 'begendi koz patlican tavuk sis hunkar' },
+  { id: 'begendili-kuzu-tandir', ad: 'Beğendili kuzu tandır', kat: 'Ev Yemekleri', k: 183, p: 13.2, c: 6.6, f: 11.6, l: 1.7, s: 330, por: [['1 porsiyon', 310], ['Yarım porsiyon', 155]], arama: 'begendi koz patlican kuzu tandir kemiksiz hunkar' },
+  { id: 'palamut-tava', ad: 'Palamut tava', kat: 'Et, Tavuk & Balık', k: 239, p: 20.1, c: 5.4, f: 15.6, l: 0.5, s: 280, por: [['1 porsiyon (3 dilim)', 250], ['1 dilim', 75]], arama: 'palamut kizartma misir unu balik' },
 ];
 export const BEKLEYEN = YENI4.filter((b) => b.bekler);
 // ==================== 1206/yemek-menusu son ====================
@@ -1773,7 +1779,7 @@ const TEKRAR_ID = {
   'ispanakli-yumurta-tava': 'ispanakli-yumurta', 'avokado-tost': 'avokadolu-ekmek', 'yumurtali-ekmek': 'french-toast',
   'zeytinyagli-barbunya': 'barbunya', 'ekmek-kadayifi': 'kaymakli-ekmek-kadayifi', 'affogato-tatli': 'affogato',
   'meyveli-pasta': 'yas-pasta', 'elmali-tarcinli-kek': 'elmali-kek', 'banana-bread': 'muzlu-kek', 'kruvasan-sade': 'kruvasan',
-  'tarcinli-rulo': 'cinnamon-roll',
+  'tarcinli-rulo': 'cinnamon-roll', 'dana-kusbasi': 'et-sote',
 };
 const HEPSI = [...TEMEL, ...EK1, ...EK2, ...EK3, ...YENI4.filter((b) => !b.bekler)];
 export const TEKRAR = HEPSI.filter((b) => TEKRAR_ID[b.id]).map((b) => ({ ...b, ayni: TEKRAR_ID[b.id] }));

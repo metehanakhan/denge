@@ -2,7 +2,7 @@
 // Sıra: fotoğraf → ad ve 4 kutu → porsiyon ölçekleyici → malzemeler → hazırlanış ("Adım adım pişir") → hafif hâli →
 // altta sabit öğün seçici ve "Akşam yemeğine ekle". Kalori ve makrolar kaydın kendi 100 g değerinden (öğüne eklenen de odur); malzeme gramları
 // tarifin tamamından porsiyona oranlanır.
-import { FOODS, ilkPorsiyon } from './foods.js';
+import { FOODS, TEKRAR, ilkPorsiyon } from './foods.js';
 import { AD_NOT } from './yemekAd.js';
 import { store, gun, uid, OGUNLER, saatEk, ogunYonelme, kalemleriCikar } from './store.js';
 import { besinDeger } from './calc.js';
@@ -13,7 +13,7 @@ import { TABAK_CIZIMI, MALZEME_FOTOLARI, fotoAltyazi, fotoYeri } from './yemekGo
 import { tarifBul } from './tarifler.js';
 
 const besinBy = new Map(FOODS.map((f) => [f.id, f]));
-const malzemeAdi = (fid) => (besinBy.get(fid)?.ad || fid).replace(/\s*\(.*\)$/, '');
+const malzemeAdi = (fid) => ((besinBy.get(fid) || TEKRAR.find((f) => f.id === fid))?.ad || fid).replace(/\s*\(.*\)$/, '');
 
 // Fotoğrafın sağ altındaki kısa kaynak (18 Aralık): "Wikimedia Commons, Ad Soyad" ya da "Pexels"; dokununca tam atıf
 const fotoKisa = (g) => (g.lisans ? `Wikimedia Commons, ${g.foto}` : fotoYeri(g));

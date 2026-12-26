@@ -52,7 +52,6 @@ Hepsi Pexels License. Elenen: kumpir (40747414, tahtada oval; daire kesimle bozu
 | Dosya | Yemek (`foods.js` id) | Kaynak sayfa | Fotoğrafçı | Lisans | Not |
 |---|---|---|---|---|---|
 | `img/yemek/firin-tavuk-sebzeli.webp` | `firin-tavuk-sebzeli` | https://www.pexels.com/photo/roasted-chicken-leg-with-vegetables-on-a-plate-36480176/ | Masuma Rahaman | Pexels License | Beyaz tabakta sebzeli fırın tavuk, tam üstten (temsilî: kayıt tavuk göğsü, fotoğraf but) |
-| `img/yemek/et-sote.webp` | `et-sote` | https://www.pexels.com/photo/a-plate-of-food-with-meat-and-peppers-on-it-27588093/ | Collab Media | Pexels License | Desenli tabakta biberli et sote, tam üstten |
 | `img/yemek/durum-doner-tavuk.webp` | `durum-doner-tavuk` | https://www.pexels.com/photo/delicious-chicken-wrap-with-fries-on-plate-32538756/ | Cristhian David Duarte | Pexels License | Tabakta tavuk dürüm ve patates kızartması, tam üstten |
 
 ## G4 parti 4, indirme tarihi 6 Aralık 2026
@@ -191,7 +190,6 @@ Birebir fotoğrafı olmayan yemek, görünüşü çok yakın bir yemeğin fotoğ
 | `gozleme-patatesli` | `gozleme-peynirli` fotoğrafı | fotoğrafta peynirli gözleme |
 | `gozleme-ispanakli` | `gozleme-peynirli` fotoğrafı | fotoğrafta peynirli gözleme |
 | `yufka` | `lavas` fotoğrafı | fotoğrafta tabakta lavaş |
-| `dana-kusbasi` | `tas-kebabi` fotoğrafı | fotoğrafta etli yahni |
 | `kelle-paca` | `haslama-et` fotoğrafı | fotoğrafta etli et suyu çorbası |
 | `kaju` | `karisik-kuruyemis` fotoğrafı | fotoğrafta karışık kuruyemiş |
 | `hindi-gogsu` | `hindi-fume` fotoğrafı | fotoğrafta dilimli füme et |
@@ -963,7 +961,6 @@ Bu resimler fotoğraf değildir. Uygulamanın sahibi 25 Aralık 2026'dan başlay
 | `img/yemek/tavuk-sis.webp` | `tavuk-sis` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta tavuk şiş |
 | `img/yemek/izgara-kofte.webp` | `izgara-kofte` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta ızgara köfte |
 | `img/yemek/karniyarik.webp` | `karniyarik` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta karnıyarık |
-| `img/yemek/dana-kusbasi.webp` | `dana-kusbasi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta dana kuşbaşı sote |
 | `img/yemek/kuzu-sis.webp` | `kuzu-sis` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta kuzu şiş kebap |
 | `img/yemek/cop-sis.webp` | `cop-sis` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta çöp şiş |
 | `img/yemek/omlet-peynirli.webp` | `omlet-peynirli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta peynirli omlet |
@@ -1198,3 +1195,9 @@ Bu resimler fotoğraf değildir. Uygulamanın sahibi 25 Aralık 2026'dan başlay
 | `img/yemek/kir-pidesi-patatesli.webp` | `kir-pidesi-patatesli` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ahşap tahtada patatesli kır pidesi |
 | `img/yemek/kut-boregi.webp` | `kut-boregi` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ahşap tahtada pudra şekerli küt böreği |
 | `img/yemek/pide-kiymali.webp` | `pide-kiymali` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Ahşap tahtada kıymalı pide |
+| `img/yemek/begendili-tavuk-sote.webp` | `begendili-tavuk-sote` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta beğendili tavuk sote |
+| `img/yemek/begendili-kofte.webp` | `begendili-kofte` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta beğendili köfte |
+| `img/yemek/begendili-tavuk-sis.webp` | `begendili-tavuk-sis` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta beğendili tavuk şiş |
+| `img/yemek/begendili-kuzu-tandir.webp` | `begendili-kuzu-tandir` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta beğendili kuzu tandır |
+| `img/yemek/palamut-tava.webp` | `palamut-tava` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta palamut tava |
+| `img/yemek/et-sote.webp` | `et-sote` | Yapay zekâ üretimi | Uygulamanın sahibi (Gemini) | Kendi üretimimiz | Gri tabakta arpacık soğanlı et sote; aynı resim: `dana-kusbasi`, `sac-kavurma` |

@@ -1,1 +1,1 @@
-node tools/yemek-menusu-cekim.mjs detay-kir detay-kut afirin akir ekmekler
+node tools/yemek-menusu-cekim.mjs detay-etsote detay-bkofte detay-palamut detay-kir afirin

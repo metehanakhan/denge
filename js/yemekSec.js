@@ -222,7 +222,7 @@ export const ilkSekme = (ogun) => (sablonlar(ogun).length ? 'sablon' : 'son');
 // miktarı bilmez). Yazıda miktar ya da birden çok yemek varsa aynı satır ayrıştırılır ve listenin üstünde tek dokunuşla
 // eklenecek kart olur. Tek başına ad ("yumurta") aramadır, kart çıkmaz.
 const MIKTAR_SOZU = /(^|\s)(\d+([.,]\d+)?|yar[ıi]m|bir|iki|[üu][çc]|d[öo]rt|be[şs]|[çc]eyrek|bu[çc]uk)(?=\s|$)|[,;+]/i;
-const PISMISI = { 'dana-kiyma-cig': 'dana-kiyma', 'dana-kusbasi-cig': 'dana-kusbasi', 'tavuk-gogsu-cig': 'tavuk-gogsu-izgara', 'tavuk-but-cig': 'tavuk-but-izgara', 'hindi-gogsu-cig': 'hindi-gogsu', 'hamsi-cig': 'hamsi-izgara', 'mezgit-cig': 'mezgit-tava', 'somon-cig': 'somon-izgara', 'karides-cig': 'karides',
+const PISMISI = { 'dana-kiyma-cig': 'dana-kiyma', 'dana-kusbasi-cig': 'et-sote', 'tavuk-gogsu-cig': 'tavuk-gogsu-izgara', 'tavuk-but-cig': 'tavuk-but-izgara', 'hindi-gogsu-cig': 'hindi-gogsu', 'hamsi-cig': 'hamsi-izgara', 'mezgit-cig': 'mezgit-tava', 'somon-cig': 'somon-izgara', 'karides-cig': 'karides',
   'kuru-fasulye-cig': 'kuru-fasulye-haslanmis', 'nohut-cig': 'nohut-haslanmis', 'kirmizi-mercimek-cig': 'mercimek-haslanmis', 'yesil-mercimek-cig': 'mercimek-haslanmis', 'barbunya-cig': 'barbunya', 'pirinc-cig': 'pirinc-haslanmis', 'bulgur-cig': 'bulgur-pilavi', 'makarna-cig': 'makarna-sade', 'makarna-tam-bugday-cig': 'makarna-tam-bugday',
   'patates-cig': 'patates-haslanmis', 'patlican-cig': 'patlican-kozlenmis', 'taze-fasulye-cig': 'taze-fasulye-haslanmis', 'pirasa-cig': 'zeytinyagli-pirasa', 'bamya-cig': 'zeytinyagli-bamya', 'enginar-cig': 'zeytinyagli-enginar' };
 // Yazıyla eklemede pişmemiş malzeme pişmişine çevrilir; karşılığı olmayan (un, nişasta) bulunamadı sayılır

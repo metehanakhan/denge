@@ -107,7 +107,7 @@ export const HALK_AGZI = {
   tandir: 'kuzu-tandir', kebap: 'adana-kebap', kebab: 'adana-kebap', adana: 'adana-kebap', urfa: 'urfa-kebap',
   'tavuk kebap': 'tavuk-sis', 'tavuk kebabi': 'tavuk-sis', 'haslama patates': 'patates-haslanmis', 'kahvalti gevregi': 'misir-gevregi',
   'urfa kebap': 'urfa-kebap', beyti: 'beyti-sarma', 'ali nazik': 'ali-nazik', 'sis durum': 'kuzu-sis-durum', 'sis kebap': 'kuzu-sis', pirzola: 'kuzu-pirzola', 'arnavut cigeri': 'kuzu-ciger',
-  biftek: 'dana-biftek', bonfile: 'dana-biftek', kiyma: 'dana-kiyma', kusbasi: 'dana-kusbasi', kanat: 'tavuk-kanat',
+  biftek: 'dana-biftek', bonfile: 'dana-biftek', kiyma: 'dana-kiyma', kusbasi: 'et-sote', kanat: 'tavuk-kanat',
   'ton baligi': 'ton-baligi-zeytinyagli', spagetti: 'makarna-sade', 'salcali makarna': 'makarna-salcali',
   'sade makarna': 'makarna-sade',
   // Çorba ve salata

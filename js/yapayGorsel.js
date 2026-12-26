@@ -203,7 +203,6 @@ export const YAPAY = {
   'tavuk-sis': ['Gri tabakta tavuk şiş'],
   'izgara-kofte': ['Gri tabakta ızgara köfte'],
   'karniyarik': ['Gri tabakta karnıyarık'],
-  'dana-kusbasi': ['Gri tabakta dana kuşbaşı sote'],
   'kuzu-sis': ['Gri tabakta kuzu şiş kebap'],
   'cop-sis': ['Gri tabakta çöp şiş'],
   'omlet-peynirli': ['Gri tabakta peynirli omlet'],
@@ -438,4 +437,10 @@ export const YAPAY = {
   'kir-pidesi-patatesli': ['Ahşap tahtada patatesli kır pidesi'],
   'kut-boregi': ['Ahşap tahtada pudra şekerli küt böreği'],
   'pide-kiymali': ['Ahşap tahtada kıymalı pide'],
+  'begendili-tavuk-sote': ['Gri tabakta beğendili tavuk sote'],
+  'begendili-kofte': ['Gri tabakta beğendili köfte'],
+  'begendili-tavuk-sis': ['Gri tabakta beğendili tavuk şiş'],
+  'begendili-kuzu-tandir': ['Gri tabakta beğendili kuzu tandır'],
+  'palamut-tava': ['Gri tabakta palamut tava'],
+  'et-sote': ['Gri tabakta arpacık soğanlı et sote', 'dana-kusbasi sac-kavurma'],
 };

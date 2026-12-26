@@ -170,3 +170,13 @@ test('fırın ürünleri (1206): küt böreği halk arasındaki adlarıyla da bu
   assert.deepEqual(id('1 zeytinli açma'), ['acma-zeytinli']); assert.deepEqual(id('1 açma'), ['acma']);
   assert.deepEqual(id('1 peynirli kır pidesi'), ['kir-pidesi-peynirli']); assert.deepEqual(id('kıymalı pide'), ['pide-kiymali']);
 });
+
+test('et sote (1206): "Dana kuşbaşı sote" kaydı Et sote ile birleşti; eski kimlik geçmişte ve eski tarifte kendi değeriyle durur', async () => {
+  const { ayristir } = await import('../js/ayristir.js'); const { ara } = await import('../js/yemekSec.js');
+  const { FOODS, kayitBul } = await import('../js/foods.js'); const { tarifHesapla } = await import('../js/tarif.js');
+  assert.ok(!FOODS.some((b) => b.id === 'dana-kusbasi')); assert.equal(kayitBul('dana-kusbasi').k, 215);
+  for (const q of ['dana kuşbaşı sote', 'et sote', 'dana kuşbaşı']) assert.equal(ara(q, 5)[0]?.id, 'et-sote', q);
+  assert.equal((ayristir('1 porsiyon et sote').kalemler || ayristir('1 porsiyon et sote'))[0].besin.id, 'et-sote');
+  assert.equal(tarifHesapla({ malzemeler: [{ fid: 'dana-kusbasi', g: 100 }], porsiyon: 1 }).toplam.k, 215);
+  for (const [q, id] of [['beğendili köfte', 'begendili-kofte'], ['beğendili tavuk sote', 'begendili-tavuk-sote'], ['palamut tava', 'palamut-tava'], ['ızgara palamut', 'palamut-izgara']]) assert.equal(ara(q, 5)[0]?.id, id, q);
+});
