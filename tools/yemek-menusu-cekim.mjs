@@ -38,6 +38,9 @@ const YERLER = {
   sokak: raf('fastfood', 'sokak'), burger: raf('fastfood', 'burger'), kebap: raf('fastfood', 'kebap', 700), corba: raf('ev', 'corba'), et: raf('ev', 'et'), ev: raf('ev', null), bakliyat: raf('ev', 'bakliyat'),
   meze: raf('salata', 'meze'), meze2: raf('salata', 'meze', 900), yoresel: raf('ev', 'yoresel'), yumurta: raf('kahvalti', 'yumurta'), sicak: raf('kahvalti', 'sicak'), simit: raf('ekmek', 'simit'), peynir: raf('sarkuteri', 'peynir'),
   rtavuk: raf('ev', 'tavuk'), rbalik: raf('ev', 'balik'), rsebze: raf('ev', 'sebze'), et2: raf('ev', 'et', 900), cig: ara('dana kuşbaşı'), 'detay-balik': detay('levrek-izgara'), 'detay-sis': detay('kuzu-sis'),
+  tserbet: raf('tatli', 'serbetli'), tpasta: raf('tatli', 'pasta', 500), tkurabiye: raf('tatli', 'kurabiye'), tsutlu: raf('tatli', 'sutlu'), twaffle: raf('tatli', 'waffle'), dkap: raf('dondurma', null),
+  ikahve: raf('icecek', 'kahve'), icay: raf('icecek', 'cay'), igazli: raf('icecek', 'gazli'), isuyu: raf('icecek', 'meyve-suyu'), bowl: raf('salata', 'bowl'), pizza: raf('fastfood', 'pizza'), durum: ara('dürüm'),
+  'detay-kola': detay('kola'), 'detay-kup': detay('dondurma-kup-meyveli'), 'detay-cay': detay('cay-sekersiz'), 'detay-ciger': detay('ciger-sis'), 'detay-latte': detay('latte'), 'detay-midye': detay('midye-dolma'),
   kofte: ara('köfte'), tavuk: ara('tavuk'), 'detay-burger': detay('cheeseburger'), 'detay-corba': detay('mercimek-corbasi'), 'detay-tabak': detay('biftek-balkabagi'), 'detay-ispanak': detay('ispanak-kiymali'), 'detay-baget': detay('firin-tavuk-baget'), bes: ara('tantuni'), lufer: ara('lüfer'),
 };
 const arg = process.argv.slice(2); const secili = Object.entries(YERLER).filter(([a]) => !arg.length || arg.includes(a)); const hata = [];

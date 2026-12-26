@@ -29,7 +29,7 @@ const besin = new Map(FOODS.map((f) => [f.id, f]));
 
 // Yeni kayıtlar: [id, beklenen porsiyon etiketi ve gramı (ilk seçenek)]
 const YENI = {
-  'urfa-kebap': ['1 şiş', 90], 'patlican-kebap': ['1 porsiyon (2 şiş)', 300], 'ciger-sis': ['1 şiş', 40],
+  'urfa-kebap': ['1 şiş', 90], 'patlican-kebap': ['1 porsiyon (2 şiş)', 300], 'ciger-sis': ['1 şiş', 80],
   'adana-porsiyon': ['1 porsiyon', 410], 'adana-porsiyon-pilavli': ['1 porsiyon', 510],
   'adana-durum': ['1 dürüm', 240], 'adana-ekmek': ['1 adet (yarım ekmek)', 250],
   'urfa-porsiyon': ['1 porsiyon', 410], 'urfa-porsiyon-pilavli': ['1 porsiyon', 510],
@@ -38,8 +38,8 @@ const YENI = {
   'tavuk-sis-ekmek': ['1 adet (yarım ekmek)', 250],
   'kuzu-sis-porsiyon': ['1 porsiyon (2 şiş)', 410], 'kuzu-sis-porsiyon-pilavli': ['1 porsiyon (2 şiş)', 510],
   'kuzu-sis-durum': ['1 dürüm', 240],
-  'ciger-porsiyon': ['1 porsiyon', 430], 'ciger-durum': ['1 dürüm', 270],
-  'kanat-porsiyon': ['1 porsiyon (8 kanat)', 470], 'pirzola-porsiyon': ['1 porsiyon (4 pirzola)', 390],
+  'ciger-porsiyon': ['1 porsiyon (2 şiş)', 380], 'ciger-durum': ['1 dürüm', 270],
+  'kanat-porsiyon': ['1 porsiyon (8 kanat)', 390], 'pirzola-porsiyon': ['1 porsiyon (3 pirzola)', 290],
   'kofte-porsiyon': ['1 porsiyon', 400], 'kofte-durum': ['1 dürüm', 250],
   'beyti-sarma': ['1 porsiyon', 420], 'ali-nazik': ['1 porsiyon', 380], 'tavuk-iskender': ['1 porsiyon', 335],
   'yarim-ekmek-tavuk-doner': ['1 adet', 285], 'pilav-ustu-tavuk-doner': ['1 porsiyon', 350],
@@ -138,5 +138,5 @@ test('tek satır kayıt: "urfa" artık Urfa kebap; porsiyon 180 g, "1 şiş urfa
   assert.equal(ayristir('adana dürüm')[0].besin.id, 'adana-durum');
   const [c] = ayristir('2 şiş ciğer şiş');
   assert.equal(c.besin.id, 'ciger-sis');
-  assert.equal(c.gram, 80);
+  assert.equal(c.gram, 160);  // resimdeki iri şiş 80 g
 });
