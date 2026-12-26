@@ -158,3 +158,4 @@ Yerini üretilen resme bıraktı. Hafif tarif tabaklarında (`img/tarif/`) parç
 | `img/yemek/dil-peyniri.webp` | `dil-peyniri` | https://commons.wikimedia.org/wiki/File:Bal%C4%B1kesir_dil_peyniri.jpg | E4024 | CC BY-SA 4.0 | 7 Aralık: daire kesimden ürün dekupesine geçti (eski kesimde tabak dışı görünüyordu) |
 | `img/yemek/kruvasan-cikolatali.webp` | `kruvasan-cikolatali` | https://commons.wikimedia.org/wiki/File:00_Croissant._Yum.jpg | Mark Mitchell | CC BY 2.0 | Tabakta kruvasan, tek ürün |
 | `img/yemek/pide-kiymali.webp` | `pide-kiymali` | https://www.pexels.com/photo/traditional-turkish-pide-on-glass-plate-37067042/ | Tuba Şen | Pexels License | Pideler cam tabaktan biraz taşıyor; daire tabaktan |
+| `img/yemek/et-sote.webp` | `et-sote` | https://www.pexels.com/photo/a-plate-of-food-with-meat-and-peppers-on-it-27588093/ | Collab Media | Pexels License | Desenli tabakta biberli et sote, tam üstten |

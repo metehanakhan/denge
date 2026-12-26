@@ -1,9 +1,9 @@
 // Tarif hesaplayıcı: malzemelerden tencerenin toplamı, porsiyon ve 100 g değeri.
 // Türk ev yemeğinin kalorisini asıl belirleyen tencereye giren yağdır; sihirbaz bunu ayrıca sorar.
-import { FOODS } from './foods.js';
+import { FOODS, TEKRAR } from './foods.js';
 import { store, uid, anahtar } from './store.js';
 
-const besinBy = new Map(FOODS.map((f) => [f.id, f]));
+const besinBy = new Map([...TEKRAR, ...FOODS].map((f) => [f.id, f])); // TEKRAR: listeden kalkan ama eski tarifte ve kayıtta duran kimlikler
 const besin = (id) => besinBy.get(id) || store.get().ozel.find((x) => x.id === id) || null;
 
 // Yağ, salça ve tereyağı adımı (zorunlu soru).

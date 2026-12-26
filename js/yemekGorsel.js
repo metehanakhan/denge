@@ -105,7 +105,6 @@ export const YEMEK_GORSELLERI = {
   kek: { alt: 'Tabakta bir dilim kek, tam üstten', foto: 'James Collington' },
   muhallebi: { alt: 'Kâsede fıstıklı muhallebi, tam üstten', foto: 'Zehra Yılmaz' },
   'firin-tavuk-sebzeli': { alt: 'Beyaz tabakta sebzeli fırın tavuk, tam üstten', foto: 'Masuma Rahaman', temsili: true }, // kayıt göğüs, fotoğraf but
-  'et-sote': { alt: 'Desenli tabakta biberli et sote, tam üstten', foto: 'Collab Media' },
   'durum-doner-tavuk': { alt: 'Tabakta tavuk dürüm ve patates kızartması, tam üstten', foto: 'Cristhian David Duarte' },
   tulumba: { alt: 'Tulumba tatlısı ve fıstık sosu, tam üstten', foto: 'elif tekkaya' },
   // G4: fotoğrafı henüz bulunmayan tarifli kayıtlar (EKSIK.md); ayrıntı sayfası tabak çizimiyle açılır
@@ -410,7 +409,6 @@ export const YEMEK_GORSELLERI = {
   'yunan-salatasi-sossuz': { dosya: 'akdeniz-salatasi' },
   'avokadolu-salata-sossuz': { dosya: 'avokadolu-salata' },
   'tavuklu-salata-sossuz': { dosya: 'tavuklu-salata' },
-  'sac-kavurma': { dosya: 'et-sote' },
   'pizza-pepperoni': { dosya: 'pizza-karisik' },
   'fistikli-baklava': { dosya: 'baklava' },
   'kuru-baklava': { dosya: 'baklava' },
@@ -692,7 +690,7 @@ for (const [id, [alt, pay = '']] of Object.entries(YAPAY)) {
 export const GORSEL_BEKLEYEN = new Set(['kalkan-tava']);
 // Hazır menü kalemi (js/menuler.js) ya da besin kaydı: küçük görsel yolu. Tarif kaleminde tarifin görseli
 // Kalemin görselinde ne var: tarifin vitrin nesneleri ya da tek fotoğraf (bir günün üç öğünü birbirine benzemesin)
-const AYNI_KARE = { turlu: 'et-sote', 'bulgur-pilavi': 'kisir', 'tavuk-kofte': 'izgara-kofte' }; // aynı fotoğraftan kesilmiş iki dosya
+const AYNI_KARE = { 'bulgur-pilavi': 'kisir', 'tavuk-kofte': 'izgara-kofte' }; // aynı fotoğraftan kesilmiş iki dosya
 const kare = (id) => AYNI_KARE[id] || id;
 export const gorselParcalari = (b) => (b?.tarif ? (TARIF_TABAK[b.tarif] && [`tabak:${b.tarif}`]) || TARIF_VITRIN[b.tarif] || (TARIF_GORSELLERI[b.tarif] ? [TARIF_GORSELLERI[b.tarif].foto] : []) : b?.id ? (YEMEK_GORSELLERI[b.id]?.tarif ? gorselParcalari(YEMEK_GORSELLERI[b.id]) : [URETIM_ID.get(b.id) || YEMEK_GORSELLERI[b.id]?.dosya || b.id]) : []).map(kare);
 export const kalemGorseli = (b) => (b?.tarif ? tarifGorseli(b.tarif) : yemekGorseli(b?.id))?.kucuk || null;

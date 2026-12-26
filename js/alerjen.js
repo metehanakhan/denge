@@ -55,6 +55,7 @@ const YEMEK = {
   // 1206 kahvaltılıklar (şarküteri ve peynir: ürünün kendisi; etiketi yine okunur)
   'salam-fistikli': 'et kuruyemis', 'salam-tavuk': 'et', 'salam-macar': 'et', 'sosis-kokteyl': 'et', 'jambon-dana': 'et', 'dana-fume': 'et', 'kasar-eski': 'sut', 'cecil-peyniri': 'sut', 'otlu-peynir': 'sut', 'cerkez-peyniri': 'sut', 'recel-cilek': '', 'recel-visne': '', 'recel-kayisi': '', 'recel-incir': '', 'recel-gul': '', 'recel-portakal': '', 'recel-bogurtlen': '', 'recel-ayva': '', 'zeytin-ezmesi': '', 'bal-petek': 'bal', 'misir-gevregi-sutlu': 'gluten sut', 'zeytin-salatasi': 'kuruyemis', 'pogaca-patatesli': 'gluten sut yumurta', 'misir-ekmegi': 'gluten sut yumurta',
   'acma-zeytinli': 'gluten sut yumurta', 'acma-kasarli': 'gluten sut yumurta', 'acma-peynirli': 'gluten sut yumurta', 'pogaca-dereotlu': 'gluten sut yumurta', 'gul-boregi': 'gluten sut yumurta', 'kir-pidesi-peynirli': 'gluten sut yumurta', 'acma-cikolatali': 'gluten sut yumurta soya', 'bosnak-boregi': 'gluten sut', 'kir-pidesi-kiymali': 'gluten sut', 'kir-pidesi-patatesli': 'gluten sut', 'kut-boregi': 'gluten sut',
+  'begendili-tavuk-sote': 'gluten sut', 'begendili-kofte': 'et gluten sut', 'begendili-tavuk-sis': 'gluten sut', 'begendili-kuzu-tandir': 'et gluten sut', 'palamut-tava': 'balik gluten',
 };
 // Tarifte başka malzemenin değeriyle hesaplanan kalemler (yemekTarifleri.js "ad" alanı): içerik gerçek malzemeye göre
 const AD_ILE = {

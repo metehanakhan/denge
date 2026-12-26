@@ -264,6 +264,7 @@ export const ESKI_AD = {
   'faruk-gulluoglu-su-boregi': 'Faruk Güllüoğlu su böreği (porsiyon)', 'biftek-balkabagi': 'Balkabağı püreli biftek',
 };
 export const AD_NOT = {
+  'begendili-kofte': '6 köfte', 'begendili-tavuk-sis': 'Közlenmiş biberle', 'palamut-tava': 'Roka ve limonla', 'et-sote': 'Arpacık soğanlı, biberli',
   'bosnak-boregi': 'Kıymalı', 'gul-boregi': 'Peynirli', 'kut-boregi': 'İçi boş, pudra şekerli',
   'dana-fume': 'Dilimlenmiş füme et',
   'zeytin-salatasi': 'Cevizli',
