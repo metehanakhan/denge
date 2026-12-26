@@ -30,7 +30,7 @@ export const UST = [
     alt: [['corba', 'Çorba'], ['makarna', 'Makarna, pilav ve mantı'], ['et', 'Et, tavuk ve köfte'], ['durum', 'Dürüm, sandviç ve çiğ köfte'], ['pizza', 'Pizza ve börek'], ['meze', 'Meze ve salata'], ['donuk', 'Dondurulmuş'], ['diger', 'Diğer']] },
   { id: 'atistirmalik', kisa: 'Atıştırmalık', ad: 'Atıştırmalık', temsil: ['cips', 'gofret', 'biskuvi'], ikon: 'yildiz',
     alt: [['cips', 'Cips ve kraker'], ['cikolata', 'Çikolata ve gofret'], ['biskuvi', 'Bisküvi ve kek'], ['kuruyemis', 'Kuruyemiş ve tohum'], ['seker', 'Şekerleme'], ['bar', 'Bar ve enerji topu'], ['diger', 'Diğer']] },
-  { id: 'tatli', kisa: 'Tatlılar', ad: 'Tatlılar', temsil: ['baklava', 'sutlac', 'cheesecake'], ikon: 'yildiz',
+  { id: 'tatli', kisa: 'Tatlılar', ad: 'Tatlılar', temsil: ['fistikli-baklava', 'sutlac', 'cheesecake'], ikon: 'yildiz',
     alt: [['sutlu', 'Sütlü'], ['serbetli', 'Şerbetli'], ['pasta', 'Pasta, cheesecake ve tart'], ['kek', 'Kek ve muffin'], ['kurabiye', 'Kurabiye'], ['hamur', 'Kruvasan, çörek ve donut'], ['waffle', 'Waffle, krep ve pankek'], ['helva', 'Helva ve lokum'], ['diger', 'Dondurmalı ve diğer']] },
   { id: 'dondurma', kisa: 'Dondurma', ad: 'Dondurma', temsil: ['dondurma'], ikon: 'yildiz',
     alt: [['cubuk', 'Çubuk ve külah'], ['kap', 'Kap ve kutu']] },

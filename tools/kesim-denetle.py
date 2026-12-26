@@ -9,6 +9,9 @@ import cv2
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IDLER = re.findall(r"^  '?([a-z0-9çğıöşü-]+)'?: \[", open(os.path.join(KOK, 'js', 'yapayGorsel.js'), encoding='utf8').read(), re.M)
+# Cam bardak ve kupun boş camı saydamdır: parıltıları ayrı parça görünür, tabaklısında kap yukarı uzar
+CAM = set(re.findall(r"^  '?([a-z0-9çğıöşü-]+)'?: \['[^']*(?:cam|ince belli) ", open(os.path.join(KOK, 'js', 'yapayGorsel.js'), encoding='utf8').read(), re.M | re.I))
+YAN = set(re.findall(r"^  '?([a-z0-9çğıöşü-]+)'?: \['[^']*(?:tabakta|fincanda) ", open(os.path.join(KOK, 'js', 'yapayGorsel.js'), encoding='utf8').read(), re.M | re.I))  # yandan tabak ve fincan: gri kap, delikli kulp
 
 
 def olc(ad):
@@ -38,13 +41,14 @@ def main():
         print(f"{t}: {len(g)} resim, en %{a('en')[0] * 100:.1f}-{a('en')[1] * 100:.1f}, taban çizgisi %{a('taban')[0] * 100:.1f}-{a('taban')[1] * 100:.1f}, pürüz {a('puruz')[0]:.3f}-{a('puruz')[1]:.3f}")
     for o in L:
         n = []
-        if abs(o['x']) > 0.006 or abs(o['y']) > {'tabak': 0.006, 'kase': 0.006, 'tahta': 0.08, 'kulplu': 0.03}[o['tur']]: n.append(f"ortada değil ({o['x'] * 100:+.1f}, {o['y'] * 100:+.1f})")
-        if 60 < o['delik'] < 20000:  # kulpun halkası doğal delik
+        cam, yan = o['ad'] in CAM, o['ad'] in YAN
+        if not cam and abs(o['x']) > 0.006 or not cam and abs(o['y']) > {'tabak': 0.006, 'kase': 0.006, 'tahta': 0.08, 'kulplu': 0.03}[o['tur']]: n.append(f"ortada değil ({o['x'] * 100:+.1f}, {o['y'] * 100:+.1f})")
+        if 60 < o['delik'] < 20000 and not (cam or yan):  # kulpun halkası doğal delik
             n.append(f"delik {o['delik']} px")
         if o['kesik'] > 4: n.append(f"gölge kenarda kesik ({o['kesik']})")
-        if o['kopuk'] > 60: n.append(f"kopuk parça {o['kopuk']} px")
-        if o['tur'] == 'tahta' and o['gri'] > 0.02 or o['tur'] == 'kase' and o['gri'] > 0.06: n.append(f"kenarda gri %{o['gri'] * 100:.0f}")
-        if o['puruz'] > (1.02 if o['tur'] in ('tabak', 'kase') else 1.12): n.append(f"pürüz {o['puruz']:.3f}")
+        if o['kopuk'] > 60 and not cam: n.append(f"kopuk parça {o['kopuk']} px")
+        if not (cam or yan) and (o['tur'] == 'tahta' and o['gri'] > 0.02 or o['tur'] == 'kase' and o['gri'] > 0.06): n.append(f"kenarda gri %{o['gri'] * 100:.0f}")
+        if o['puruz'] > (1.02 if o['tur'] in ('tabak', 'kase') else 1.12) + (0.02 if yan else 0.1 if cam else 0): n.append(f"pürüz {o['puruz']:.3f}")
         if n: kotu.append(o['ad']); print(f"  {o['ad']} ({o['tur']}): {', '.join(n)}")
     print(f'{len(L)} resim, {len(kotu)} tanesine gözle bak')
     if '--pafta' in sys.argv:

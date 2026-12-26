@@ -27,15 +27,15 @@ KAPAK = {
     'fastfood': ['adana-durum', 'pizza-margarita', 'cheeseburger'],
     'hazir': [('manti', .30, .62, .54), ('patates-kizartmasi', .72, .60, .52), ('izgara-kofte', .50, .98, .60)],
     'atistirmalik': [('karisik-kuruyemis', .36, .62, .58), ('tur/gofret', .74, .60, .46), ('tur/kurabiye-damla', .76, .92, .40), ('cips', .40, .98, .66)],
-    'tatli': [('sutlac', .30, .62, .52), ('tur/tiramisu', .72, .62, .48), ('baklava', .50, .98, .60)],
-    'dondurma': [('waffle', .66, .66, .56), ('dondurma', .40, .98, .72)],
-    'icecek': [('tur/icecek-kola', .24, .70, .56), ('tur/icecek-karisik', .52, .62, .54), ('tur/icecek-limonata', .80, .72, .52), ('tur/icecek-soguk-cay', .46, .99, .62)],
-    'sut': ['sut-tam-yagli', 'kefir', 'yogurt-tam-yagli'],
+    'tatli': [('tiramisu', .28, .62, .50), ('cheesecake-cilekli', .72, .60, .52), ('fistikli-baklava', .50, .98, .66)],
+    'dondurma': [('dondurmali-waffle', .66, .62, .60), ('dondurma-kup-meyveli', .40, .98, .66)],
+    'icecek': [('kola', .22, .72, .64), ('portakal-suyu', .50, .66, .62), ('limonata', .78, .72, .64), ('buzlu-cay', .48, .99, .68)],
+    'sut': ['sut-tam-yagli', 'kefir-meyveli', 'yogurt-tam-yagli'],
     'sarkuteri': ['salam', 'gravyer', 'sucuk'],
     'meyve': ['muz', 'domates', 'elma'],
     'tahil': ['spagetti-bolonez', 'nohut-haslanmis', 'pirinc-pilavi'],
     'diger': ['zeytinyagi', 'ketcap', 'tursu'],
-    'kafe': ['tur/icecek-sutlu-kahve', 'muffin-cikolatali', 'tur/kruvasan'],
+    'kafe': ['latte', 'muffin-cikolatali', 'cay-sekersiz'],
 }
 # "ad*1.3": tabaksız gevşek nesne (cips, bisküvi) dolu alanı az olduğundan büyütülür
 # (merkez x, taban y, en uzun kenar) kesir olarak; nesne sayısına göre
