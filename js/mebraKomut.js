@@ -4,6 +4,7 @@
 // bardaktı"), yazarak onay / vazgeç / geri al ve kayıtlardan okuyan sorgular ("dün akşam ne yedim").
 // Kural: burada hiçbir şey yazılmaz. Her değişiklik onay kartıyla (w.tip 'eylemOnay') gelir, mebraEylem.eylemUygula ile
 // uygulanır ve "Geri al" önceki hâli birebir koyar. Hedef kilo, kalori hedefi ve hız burada değişmez (ekrana götürülür).
+import { pismisi } from './yalinAd.js';
 import { store, anahtar, gun, gunEkle, gunFarki, uid, saatEk, tartiKaydet, kalemKopya, OGUNLER } from './store.js';
 import { besinDeger, HAREKETLER, hareketKcal, adimKcal, kayitModu, suHedefi } from './calc.js';
 import { ayristir } from './ayristir.js';
@@ -124,8 +125,7 @@ function kalemAra(s, n, { t, ogun, bugun }) {
 }
 const olcekle = (k, oran) => { const y = { ...k, g: Math.round(k.g * oran), mik: Math.round(k.mik * oran * 100) / 100 }; for (const a of ['k', 'p', 'c', 'f', 'l', 's']) if (k[a] != null) y[a] = a === 'k' || a === 's' ? Math.round(k[a] * oran) : Math.round(k[a] * oran * 10) / 10; return y; };
 // "Bulgur yedim" pişmiş hâlidir; çiğ kayıt yalnız "çiğ" ya da "kuru" yazılınca
-const CIG_PISMIS = { 'bulgur-cig': 'bulgur-pilavi', 'pirinc-cig': 'pirinc-haslanmis', 'makarna-cig': 'makarna-sade', 'yesil-mercimek-cig': 'mercimek-haslanmis', 'nohut-cig': 'nohut-haslanmis' };
-const PISMIS = (x, m) => { const y = CIG_PISMIS[x.besin.id]; const f = y && !/(çiğ|cig|kuru)/i.test(m) && FOODS.find((b) => b.id === y); return f ? { ...x, besin: f, por: x.por.ad === 'gram' ? x.por : { ad: f.por[0][0], g: f.por[0][1] } } : x; };
+const PISMIS = (x, m) => { const f = !/(çiğ|cig|kuru)/i.test(m) && pismisi(x.besin); return f && f !== x.besin ? { ...x, besin: f, por: x.por.ad === 'gram' ? x.por : { ad: f.por[0][0], g: f.por[0][1] } } : x; };
 export function besinKalemleri(metin) {
   return ayristir(metin).filter((x) => x.besin && !/(^|-)su$/.test(x.besin.id || '')).map((x) => PISMIS(x, metin)).map((x) => { const g = x.por.ad === 'gram' ? x.mik : x.por.g * x.mik; return { fid: x.besin.id, ad: x.besin.ad, g: Math.round(g), por: x.por.ad, mik: Math.round(x.mik * 100) / 100, ...besinDeger(x.besin, g) }; });
 }
@@ -177,12 +177,12 @@ function topluYollar(s, e) {
 }
 const SAYI_ARALIK = { boy: [120, 230], yas: [18, 100] };
 function topluDenetle(s, e) {
-  if (!Array.isArray(e.islemler) || !e.islemler.length || e.islemler.length > 12) return 'bilinmeyen';
+  if (!Array.isArray(e.islemler) || !e.islemler.length || e.islemler.length > (e.gun ? 60 : 12)) return 'bilinmeyen';
   for (const o of e.islemler) {
     if (o.id && ['kalemSil', 'kalemDegis', 'kalemTasi'].includes(o.op) && !(s.gunler?.[o.t]?.ogun?.[o.ogun] || []).some((x) => x.id === o.id)) return 'yok';
     if (o.op === 'tarti' && !(o.kg >= 30 && o.kg <= 350)) return 'sinir';
     if (o.op === 'olcu' && !(o.cm >= 25 && o.cm <= 200)) return 'sinir';
-    if (o.op === 'su' && !(Math.abs(o.ml) > 0 && Math.abs(o.ml) <= 3000)) return 'sinir';
+    if (o.op === 'su' && !(Math.abs(o.ml) > 0 && Math.abs(o.ml) <= (e.gun ? 6000 : 3000))) return 'sinir';
     if (o.op === 'adim' && !(o.adim >= 0 && o.adim <= 100000)) return 'sinir';
     if (o.op === 'hareket' && !(o.kayit?.dk > 0 && o.kayit.dk <= 600)) return 'sinir';
     if (o.op === 'uyku' && !(o.kayit?.saat > 0 && o.kayit.saat <= 20)) return 'sinir';
@@ -675,6 +675,8 @@ export const ONAYLA = /^(evet|onayla|onayliyorum|onay|tamam|tmm|ok|okey|olur|yap
 export const VAZGEC = /(^| )(vazgec[a-z]*|bosver|bos ver|iptal|istemiyorum|gerek yok|kalsin|yapma|silme|ekleme|yazma|dur|hayir|olmaz|dokunma)( |$)/;
 export const GERIAL = /(^| )(geri al[a-z]*|geri getir[a-z]*|eski haline|geri koy|geri gelsin|yaptigini geri)( |$)/;
 const DUZELT = /^(yok|hayir|pardon|yanlis|yanlis oldu|aslinda|dur|ay|yo|ya|sey|duzelt|duzeltiyorum|oyle degil|o degil|degil)( |$)|(degil|degildi|diil)( |$)|(olacakti|olsun|olsa|miydi|idi)( |$)|^\d+(\.\d+)?( |$)/;
+/** Kendi düzeltmesini bilen kartlar (js/gunKaydi.js bütün gün kartı) */
+export const KART_DUZELT = {};
 function kartCevap(ham, n0, s, b, X) {
   const k = b.kart; if (!k) return null;
   const { bugun } = X; const durum = k.durum || 'bekliyor'; const n = sayiN(n0.replace(/(\d)(tu|ti|di|du|ydi|ydu|tane|dir)( |$)/g, '$1$3')).replace(/(^| )\d+(?:\.\d+)?(?: [a-z]+)? (?:degil|degildi|yerine) (?=.*\d)/, '$1');
@@ -710,6 +712,7 @@ function kartCevap(ham, n0, s, b, X) {
   // Soru: "kaç dilimdi o" → karttaki kalemi söyle, kart bekler
   if (/(kac|ne kadar) ?(dilim|tane|adet|gram|kalori|porsiyon)?[a-z]*( o| bu)?$/.test(n0) && k.satirlar?.length) return C(`${k.satirlar.map((x) => `${x.ad}: ${x.once || x.sonra}`).join('; ')}. ${durum === 'bekliyor' ? 'Onaylıyor musun?' : ''}`.trim(), { kart: k, ciplar: durum === 'bekliyor' ? ['Onayla', 'Vazgeç'] : [] });
 
+  if (KART_DUZELT[k.tip]) return durum === 'bekliyor' ? KART_DUZELT[k.tip](ham, n0, k, s) : null;
   if (k.tip === 'yazKayit') {
     const og = ogunBul(n0).filter((x) => YONELME.test(x.w) || /(yemegi|ogun)/.test(n0));
     let kl = structuredClone(k.kalemler || []); let ogun = k.ogun; let degisti = false;
@@ -740,7 +743,7 @@ function kartCevap(ham, n0, s, b, X) {
   if (eski === 'orucBasla' && !uyg && EY.ORUC_PLANLARI.includes(m)) return { eylem: { tur: 'orucBasla', plan: m } };
   if (m != null && uz <= 8 && (DUZELT.test(n0) || uz <= 3)) {
     const suE = tek?.op === 'su' ? tek : eski === 'suEkle' ? { t: k.eylem.tarih, ml: k.eylem.ml } : null;
-    if (suE) { const bardak = s.profil.bardak || 250; const v = (/(litre|lt)/.test(n) ? m * 1000 : /(ml|cc)/.test(n) ? m : m * bardak) * Math.sign(suE.ml); const fark = uyg ? v - suE.ml : v; const o = s.gunler?.[suE.t]?.su || 0; if (!fark) return C('Zaten öyle yazılı.', { kart: k }); return yeniKart([{ op: { op: 'su', t: suE.t, ml: fark }, baslik: 'Suyu düzelt', ad: `${buyuk(gunAdi(suE.t, bugun))} su`, once: ml(o), sonra: ml(Math.max(0, o + fark)), cumle: `suyu ${ml(Math.abs(v))} olarak düzeltiyorum` }]); }
+    if (suE) { const bardak = s.profil.bardak || 250; const v = (/(litre|lt)/.test(n) ? m * 1000 : /(ml|cc)/.test(n) ? m : m * bardak) * Math.sign(suE.ml); const daha = suE.ml > 0 && /(^| )(daha|tekrar|yine)( |$)/.test(n0); const fark = daha ? (uyg ? v : suE.ml + v) : uyg ? v - suE.ml : v; const o = s.gunler?.[suE.t]?.su || 0; if (!fark) return C('Zaten öyle yazılı.', { kart: k }); return yeniKart([{ op: { op: 'su', t: suE.t, ml: fark }, baslik: daha ? 'Su ekle' : 'Suyu düzelt', ad: `${buyuk(gunAdi(suE.t, bugun))} su`, once: ml(o), sonra: ml(Math.max(0, o + fark)), cumle: daha ? `suyuna ${uyg ? `${ml(v)} daha` : `toplam ${ml(fark)}`} ekliyorum` : `suyu ${ml(Math.abs(v))} olarak düzeltiyorum` }]); }
     const tE = tek?.op === 'tarti' ? tek : eski === 'tartiYaz' ? { t: k.eylem.tarih } : null;
     if (tE && m >= 30 && m <= 350) return yeniKart([{ op: { op: 'tarti', t: tE.t, kg: m }, baslik: 'Tartı kaydı', ad: `${buyuk(gunAdi(tE.t, bugun))} tartı`, once: '', sonra: `${ondalikSabit(m)} kg`, cumle: `${gunAdi(tE.t, bugun)} tartısını ${ondalikSabit(m)} kg yazıyorum; tek kayıt kalır` }]);
     if (tek?.op === 'adim') return yeniKart([{ op: { ...tek, adim: m }, baslik: 'Adım kaydı', ad: 'Adım', once: '', sonra: sayi(m), cumle: `adımı ${sayi(m)} yazıyorum` }]);
@@ -762,7 +765,7 @@ function sonYazilan(s, k, bugun) {
 }
 // Kart durumunu sohbet geçmişinden oku (Onayla'ya dokunuldu mu?)
 export function kartIslet(ham, s, X) { const n0 = sadelestirZ(ham); const b = X.b || {}; return n0 && b.kart ? kartCevap(ham, n0, s, { ...b, kart: kartDurumu(s, b.kart) }, X) : null; }
-export function kartDurumu(s, k) { if (!k?.eid) return k; const m = [...(s.mebra?.sohbet?.mesajlar || [])].reverse().find((x) => x.w?.eid === k.eid); return m?.w ? { ...k, durum: m.w.yazildi ? 'uygulandi' : m.w.durum || k.durum } : k; }
+export function kartDurumu(s, k) { if (!k?.eid) return k; const m = [...(s.mebra?.sohbet?.mesajlar || [])].reverse().find((x) => x.w?.eid === k.eid); return m?.w ? { ...k, ...(m.w.tip === 'gunKart' ? { w: m.w } : {}), durum: m.w.yazildi ? 'uygulandi' : m.w.durum || k.durum } : k; }
 
 // ---------- 9. Ana giriş: komut ya da sorgu ise cevap; değilse null ----------
 // X: { bugun, saat, et: model tahmini (ilk), b: bağlam, kayitCumlesi }

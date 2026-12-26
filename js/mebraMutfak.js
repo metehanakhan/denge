@@ -9,7 +9,8 @@
 // (foods.js, tarifler.js, yemekTarifleri.js, menuler.js); sonradan eklenen kayıt eğitim gerektirmeden bulunur
 // (tests/mebra-mutfak.test.mjs). Bulunamayan değer söylenmez, tahmini değer "tahmini" diye yazılır.
 // Güvenlik önce: karar() acil durum, kriz, yeme bozukluğu ve ilaç işaretlerine bakmadan bu dosyayı çağırmaz.
-import { FOODS, paketliDinle } from './foods.js';
+import { FOODS, PISMEMIS, paketliDinle } from './foods.js';
+import { yalinBul } from './yalinAd.js';
 import { store, anahtar } from './store.js';
 import { besinDeger, gunHedefi, gunToplam, plan, kayitModu } from './calc.js';
 import { sayi, ondalik, iki } from './ui.js';
@@ -226,6 +227,7 @@ const temizle = (n, ek = null) => n.split(' ').filter((w) => w && !SORU_SOZ.has(
 // Sorudan kayıt: { b } | { adaylar } | null. Besin öğesi sözü önce adın parçası sayılır ("zeytin yağı"), olmazsa atılır.
 const OLCU_SOZ = /(^| )(?:\d+(?:\.\d+)?|yarim|bir)? ?((?:su|cay|yemek|tatli|kahve) )?(kasi[kg][a-z]*|bardak|bardagi|fincan[a-z]*|avuc|kase|tabak|dilim|kepce|kup|top|kare)(?= |$)/g;
 export function besinAra(n) {
+  { const y = yalinBul(n.split(' ').filter((w) => !/^(kac|kalori[a-z]*|kcal|ne|kadar|gram|gr|var|mi|mu|peki|icinde|nedir|100|g|protein|karbonhidrat|lif|yag|yagi|tuz|tuzu|seker|sekeri|proteini|lifi)$/.test(w)).join(' ')); if (y) return { b: y, kesin: true, ad: 1, benzer: [] }; } // yalın ad: tek kayıt, js/yalinAd.js
   const x0 = BESIN.tamBul(n.split(' ')) || BESIN.tamBul(temizle(n)) || BESIN.tamBul(temizle(n).filter((w) => !/^(kalori[a-z]*|kcal)$/.test(w) && !OGE.some(([, re]) => re.test(w))));
   if (x0) return { b: x0.b, kesin: true, ad: 1, benzer: [] };
   n = n.replace(OLCU_SOZ, ' ').replace(/\s+/g, ' ').trim();
@@ -279,7 +281,7 @@ function proteinDurumu(n, s, K) {
 function siralama(n) {
   if (!/(^| )en (cok|yuksek|fazla|az|dusuk|zengin) /.test(n) || !/(hangi|neler|nelerde|besin|yiyecek|ne(de|yde)?( |$)|liste)/.test(n) || KAYIT_SOZ.test(n) || /(gofret|biskuvi|cips|cikolata|bar( |$)|marka|kraker|icecek|dondurma|ben|bugun|hafta|yedi[a-z]*|gun )/.test(n)) return null;
   const o = OGE.find(([, re]) => n.split(' ').some((w) => re.test(w) || re.test(w.replace(/li$|lu$/, '')))); if (!o || ['sk', 's'].includes(o[0])) return null; const az = /en (az|dusuk)/.test(n); if (az && o[0] !== 'k') return null;
-  const l = FOODS.filter((f) => !f.marka && !/(çiğ|toz|kuru |kurutul)/i.test(f.ad) && !['Yağ, Sos & Ek', 'İçecekler', 'Kahve & Çay'].includes(f.kat) && f.k > 0 && (!az || f.kat !== 'Sebze')).sort((a, c) => (az ? 1 : -1) * ((a[o[0]] || 0) - (c[o[0]] || 0)));
+  const l = FOODS.filter((f) => !f.marka && !PISMEMIS.has(f.id) && !/(çiğ|toz|kuru |kurutul)/i.test(f.ad) && !['Yağ, Sos & Ek', 'İçecekler', 'Kahve & Çay'].includes(f.kat) && f.k > 0 && (!az || f.kat !== 'Sebze')).sort((a, c) => (az ? 1 : -1) * ((a[o[0]] || 0) - (c[o[0]] || 0)));
   const kat = new Map(), sec = []; for (const f of l) { const x = kat.get(f.kat) || 0; if (x >= 2) continue; kat.set(f.kat, x + 1); sec.push(f); if (sec.length === 6) break; }
   const yaz = (v) => (o[0] === 'k' ? kc(v) : `${ondalik(v || 0)} g`);
   return C(`100 gramda ${az ? 'en az' : 'en çok'} ${o[2]} içerenlerden bazıları: ${veli(sec.slice(0, 3).map((f) => kucuk(yalin(f.ad))))}.`, { w: { tip: 'besinler', renk: { p: 'var(--protein)', c: 'var(--karb)', f: 'var(--yag)' }[o[0]] || null, satirlar: sec.map((f) => ({ id: f.id, v: f[o[0]] || 0, yazi: yaz(f[o[0]]), alt: `${f.por?.[0]?.[0] || '100 g'}: ${yaz(Math.round((f[o[0]] || 0) * (f.por?.[0]?.[1] || 100) / 10) / 10)}` })) }, niyet: 'urunBilgi', mf: null, ciplar: sec.slice(0, 2).map((f) => `${f.ad} kaç kalori?`), adimlar: [`${l.length} besini sıraladım`, 'Her türden en çok ikisini seçtim'] });
@@ -565,6 +567,13 @@ export function mutfak(ham, s, b, { simdi = new Date(), kusku = false, yalnizAle
     return komut ? tarifDevam(ham, n, b, K, X) : null;
   }
   return tarifDevam(ham, n, b, K, X) || listeDevam(ham, n, b, K, X) || menuSorusu(ham, n, s, b, K) || yenilik(n, K) || hatirla(n, K, b) || proteinDurumu(n, s, K) || siralama(n) || secmeSorusu(ham, n, b, K, X) || tarifSorusu(ham, n, b, K, X) || urunSorusu(ham, n, b, K, X);
+}
+/** Adı eksiksiz söylenen yemek, tarif ya da menü (js/mebraAdlar.js): kayıt bellidir, aramaya gerek kalmaz */
+export function mutfakAd(r, ham, s, b, { simdi = new Date(), rast = Math.random } = {}) {
+  const n = sayilariCevir(sadelestirZ(ham)); const K = kisiOku(s, n, b.mfKacin || []); oturumKacin(K.yazilan);
+  if (r.tarif) return tarifAc(r.tarif, K, { saat: simdi.getHours(), rast }, { kisi: kisiBul(n) || null });
+  if (r.menu) { const m = MENULER.find((x) => x.id === r.menu); return m ? menuAc(m, s, K) : null; }
+  const f = r.id && FOODS.find((x) => x.id === r.id); return f ? besinBilgisi(f, n, K, { oge: r.oge || null }) : null;
 }
 /** Sonraki turun bağlamı: araya başka soru girerse tarif sekiz tur, liste ve ürün iki tur daha hatırlanır. */
 /** Bu sohbette söylenen alerji ("fıstık alerjim var") sohbet boyunca taşınır. */

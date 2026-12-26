@@ -10,7 +10,7 @@
 // hamilelikte doktora yönlendirir, teşhis koymaz; kendine zarar sinyalinde espri yapmaz, yardım almayı önerir.
 import { kutuTak } from './mebraKutuSec.js';
 import { store, anahtar, gunOku, gunEkle, gunFarki, OGUNLER } from './store.js';
-import { plan, gunHedefi, gunToplam, suHedefi, seriDurumu, kiloOzeti, tahmin, haftalikHiz, kayitModu, ogrenmeHaftasi, kayitGunu, kiloVermeEngeli, hizSecenekleri } from './calc.js';
+import { plan, gunHedefi, gunToplam, suHedefi, seriDurumu, kiloOzeti, tahmin, haftalikHiz, kayitModu, ogrenmeHaftasi, kayitGunu, kiloVermeEngeli, hizSecenekleri, sebzeMeyve, adimKcal } from './calc.js';
 import { tarifler, hafifSatiri } from './tarifler.js';
 import { FOODS, paketliYukle, paketliDinle } from './foods.js';
 import { HAFIF_BAG, yemekGorseli } from './yemekTarifleri.js';
@@ -24,6 +24,8 @@ import { istekBul, tarifAra, tarifEsle, tarifAdaylari, tarifDetayi, sureYaz, TAR
 import { markaDuzelt } from './mebraMarka.js';
 import * as B from './bedenSohbet.js';
 import { acikYaz } from './mebraAcik.js';
+import { baglamli } from './mebraBaglam.js';
+import { yalinBul } from './yalinAd.js';
 import * as DY from './mebraDiyalog.js'; // eğitilmiş anlama modeli, kaynaklı bilgi ve geniş komutlar (docs/tasarim/ASISTAN_EGITIM.md)
 import { hastaBul } from './mebraGunluk.js';
 import { ayristir } from './ayristir.js';
@@ -613,6 +615,7 @@ const TATLI_TAKAS = [
 const porsiyonKcal = ([id, pi, n]) => { const b = FOODS.find((x) => x.id === id); return Math.round((b.k * b.por[pi][1] * n) / 100); };
 const takasCumlesi = ([agir, hafif]) => `Takas fikri: ${agir[3]} yaklaşık ${kcal(porsiyonKcal(agir))}, ${hafif[3]} ${kcal(porsiyonKcal(hafif))}.`;
 export function besinBul(n) {
+  { const y = yalinBul(String(n || '').split(' ').filter((w) => w.length >= 3 && !DOLGU.has(w)).join(' ')); if (y) return y; }
   const mb = markaliBul(n);
   if (mb) return mb;
   const t = String(n || '').split(' ').filter((w) => w.length >= 3 && !DOLGU.has(w));
@@ -1446,9 +1449,29 @@ const CEVAP = {
     const simdi = X.simdi;
     const aralik = tt.iyimser && tt.kotumser ? ` (${tarihMetni(tt.iyimser, simdi)} ile ${tarihMetni(tt.kotumser, simdi)} arası)` : '';
     return C(`Bu gidişle ${kg(p.hedefKilo)} hedefine yaklaşık ${tarihMetni(tt.tarih, simdi)} civarı varırsın${aralik}. ${kg(tt.kalan)} kaldı. Tarih, kayıtlarına göre her hafta güncellenir.`, {
-      kartlar: [{ tip: 'bilgi', mono: 'hedef', baslik: 'Tahmini tarih', alt: `${kg(tt.kalan)} kaldı`, deger: `${tt.tarih.getDate()} ${AYLAR[tt.tarih.getMonth()].slice(0, 3)}`, birim: '' }],
+      kartlar: [{ tip: 'bilgi', mono: 'kg', baslik: 'Tahmini tarih', alt: `${kg(tt.kalan)} kaldı`, deger: `${tt.tarih.getDate()} ${AYLAR[tt.tarih.getMonth()].slice(0, 3)}`, birim: String(tt.tarih.getFullYear()) }],
       adimlar: adim, eylemler: [E.ilerleme], ciplar: ['Kilom nasıl gidiyor?', 'Daha hızlı verebilir miyim?'],
     });
+  },
+
+  // "Üç ay sonra kaç kilo olurum": bugünkü hızla kaba tahmin; hız düştükçe gerçek sayı biraz yukarıda kalır
+  ileriKilo(s, a, X) {
+    if (kayitModu(s.profil)) return C(`${HAMILE_KILO} Bu dönemde tahmin yapmıyorum.`, { adimlar: ['Kayıt modunu gördüm'] });
+    const hf = Math.min(52, a.hafta || 4); const hiz = haftalikHiz(21); const son = kiloOzeti(s)?.trend ?? s.tarti?.at(-1)?.kg;
+    if (hiz == null || !son) return C('Bunu söyleyebilmem için birkaç haftalık tartı lazım. Haftada üç kez tartılırsan tahmin edebilirim.', { eylemler: [E.tarti], adimlar: ['Tartı kayıtlarına baktım'] });
+    if (hiz > -0.05) return C('Son haftalarda kilon hemen hemen yerinde duruyor; bu gidişle o tarihte de bugünküne yakın olursun. Önce hızı biraz canlandıralım mı?', { eylemler: [E.ilerleme], adimlar: ['Son üç haftanın hızına baktım'], ciplar: ['Neden kilo vermiyorum?', 'Bugün ne yapayım?'] });
+    const alt = Math.max(son + hiz * hf, s.profil.hedefKilo || 0); const ust = Math.max(son + hiz * hf * 0.7, alt); const ad = a.sure || `${hf} hafta`;
+    return C(`Bu hızla ${ad} sonra yaklaşık ${kg(alt)}${ust - alt >= 0.5 ? ` ile ${kg(ust)} arası` : ''} olursun. Kilo indikçe hız yavaşlar, o yüzden aralık verdim; kesin söz değil, tahmin.`, { eylemler: [E.ilerleme], adimlar: ['Son üç haftanın hızına baktım', 'Hız yavaşlamasını hesaba kattım'], ciplar: ['Hedefime ne zaman ulaşırım?', 'Kilom nasıl gidiyor?'] });
+  },
+
+  sebzeBugun(s, a, X) {
+    const d = sebzeMeyve(X.gun(0).a); const n = Math.round((d?.toplam ?? d?.porsiyon ?? 0) * 10) / 10; const h = d?.hedef || 5;
+    const yazO = (z) => String(Math.round(z * 10) / 10).replace('.', ',');
+    return C(n <= 0 ? 'Bugün yazdıklarında sebze ya da meyve görünmüyor. Akşama bir kase salata ya da bir elma iyi gider.' : n >= h ? `Bugün ${yazO(n)} porsiyon sebze ve meyve görünüyor, günün ${h} porsiyonu tamam.` : `Bugün yaklaşık ${yazO(n)} porsiyon sebze ve meyve yemişsin. ${h} porsiyona ${yazO(Math.max(0, h - n))} kaldı.`, { adimlar: ['Bugünkü öğünlerine baktım'], ciplar: ['Bugün ne yedim?', 'Ne pişireyim?'] });
+  },
+  adimKalori(s, a, X) {
+    const d = X.gun(0); const n = s.gunler?.[d.a]?.adim || 0; if (!n) return C('Bugün için adım kaydın yok; adımın gelince yaktığını da söylerim.', { adimlar: ['Bugünkü adımına baktım'] });
+    return C(`Bugünkü ${sayi(n)} adımın yaklaşık ${kcal(adimKcal(n, s.profil))} yaktırmıştır. Bu bir tahmindir; günlük hedefin hareketini zaten hesaba katar, üstüne ayrıca yemek ekleme.`, { adimlar: ['Bugünkü adımına baktım', 'Kilona göre hesapladım'], ciplar: ['Bugün kaç adım attım?', 'Adımımı nasıl artırırım?'] });
   },
 
   // ---------- Kavramlar (sade dil; KOORDINASYON §8) ----------
@@ -2171,7 +2194,7 @@ export const birimBag = (m) => B.birimBag(String(m ?? '')).replace(/(\d) (kcal|g
 const EVET_SORU = /(?:^|\s)\S*(?:m[ıiuü]|m[ıiuü]s[ıiuü]n|m[ıiuü]y[ıiuü]m|m[ıiuü]y[ıiuü]z)\s*\?\s*$/;
 const guvenliAcil = (c) => ['kriz', 'yemeSinyali'].includes(c.niyet) || !!c.w?.acil || !!c.acil;
 // Bir kullanıcı mesajına cevap (saf: s ve baglam değişmez). simdi: saat (kalıp seçimi, selam, zaman soruları)
-export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false } = {}) {
+function cevaplaIc(metin, s, baglam = {}, { simdi = new Date(), ic = false, zorla = null, yonelt = null } = {}) {
   const ham = metin; // güvenlik kapısı yazılanı olduğu gibi okur; söyleyiş düzeltmesi acil sözü yutmasın
   if (DY.zekaHazir()) metin = soyleyis(acikYaz(DY.siraCoz(metin, baglam), baglam));
   const saat = simdi.getHours();
@@ -2181,9 +2204,9 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
   if (DY.zekaHazir()) {
     let e0 = null; const eskiAnla = () => (e0 ||= anla(metin, baglam, s));
     const sx = secici(baglam, saat);
-    const k = DY.karar(metin, s, baglam, { simdi, ham, eskiAnla, X: { ...sx, saat, simdi, ic }, kayitCumlesi });
-    if (k?.devret && k.tam) return cevapla(k.devret, s, { ...baglam, kn: null, uyg: null }, { simdi }); // devam sorusunun tam hâli baştan işlenir (js/mebraBen.js)
-    if (k?.devret && !ic) { const r = cevapla(k.devret, s, baglam, { simdi, ic: true }); if (k.on && !r.w?.acil && r.niyet !== 'kriz') r.metin = birimBag(k.on) + r.metin + (k.son ? birimBag(k.son) : ''); if (k.ben && r.baglam) r.baglam.ben = k.ben; return k.yoksa && !r.w ? { ...r, ...k.yoksa, w: undefined, eylemler: [] } : r; } // js/mebraYonet.js: aynı iş, bilinen söyleyişle
+    const k = zorla ? { sonuc: zorla } : yonelt && CEVAP[yonelt.niyet] ? { anla: { ...eskiAnla(), motor: 'zeka', akis: null, ...yonelt } } : DY.karar(metin, s, baglam, { simdi, ham, eskiAnla, X: { ...sx, saat, simdi, ic }, kayitCumlesi });
+    if (k?.devret && k.tam) return cevaplaIc(k.devret, s, { ...baglam, kn: null, uyg: null }, { simdi }); // devam sorusunun tam hâli baştan işlenir (js/mebraBen.js)
+    if (k?.devret && !ic) { const r = cevaplaIc(k.devret, s, baglam, { simdi, ic: true }); if (k.on && !r.w?.acil && r.niyet !== 'kriz') r.metin = birimBag(k.on) + r.metin + (k.son ? birimBag(k.son) : ''); if (k.ben && r.baglam) r.baglam.ben = k.ben; return k.yoksa && !r.w ? { ...r, ...k.yoksa, w: undefined, eylemler: [] } : r; } // js/mebraYonet.js: aynı iş, bilinen söyleyişle
     if (k?.sonuc) { hazir = { ...k.sonuc, son: sx.son, kul: sx.kul }; a = { niyet: hazir.niyet, motor: 'zeka', puan: 0, v: eskiAnla().v }; } else a = k?.anla || eskiAnla();
   } else a = anla(metin, baglam, s);
   // Uzun aradan sonra: "Seni görmeyeli N gün oldu" (gündelik ve güvenlik niyetlerinde değil)
@@ -2272,6 +2295,9 @@ export function cevapla(metin, s, baglam = {}, { simdi = new Date(), ic = false 
     ...(['kriz', 'yemeSinyali'].includes(sonuc.niyet) ? { sinyal: { tur: sonuc.niyet, t: simdi.getTime() } } : {}),
   };
 }
+/** Bir mesaja cevap: üretilen cevap konuşmanın bütününe göre bir kez daha okunur (js/mebraBaglam.js) */
+export { cevaplaIc as cevaplaHam };
+export const cevapla = (metin, s, baglam = {}, sec = {}) => baglamli(cevaplaIc, metin, s, baglam, sec);
 // Cevap altındaki eylemlerin hangileri: kriz ve yeme sinyalinde "başka türlü söyle" yok
 export const yenidenSoylenir = (niyet) => !['kriz', 'yemeSinyali', 'pisir'].includes(niyet) && !OYUN_YENIDEN_YOK.has(niyet); // 118/oyun: tur cevabı yeniden sorulmaz
 // "Başka türlü söyle": aynı soru, aynı niyet, oturumda kullanılmamış başka kalıp. Konuşmanın bağlamı (son niyet,

@@ -236,3 +236,6 @@ export function devamCumlesi(n, k, s, bugun) {
   }
   return null;
 }
+
+/** "Yaprak sarması çok severim": kayıt değil zevk; %A ad, %P porsiyon, %K kalori besin listesinden */
+export const SEVER = ['%A güzel seçim 😋 %P %K kcal; ölçüsünü bilince her zaman yeri var.', 'Zevkin yerinde 😄 %A, %P %K kcal.', '%A deyince akan sular durur 😅 %P %K kcal.'];

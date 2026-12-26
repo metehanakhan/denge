@@ -86,7 +86,13 @@ export async function uygulamaYukle() {
 
 // Sorunun her sözü için sözlükteki en yakın sözler; sonuç: [{ i: söz no, b: benzerlik }]
 function esle(q) { const l = []; for (let i = 0; i < U.soz.length; i++) { const b = benzer(q, U.soz[i]); if (b > 0) l.push([i, b]); } return new Map(l); }
+const SOZ_BEL = new Map(); let sozU = null; // aynı cümle bir cevapta birkaç kez aranır
 function sozAra(metin) {
+  if (sozU !== U) { SOZ_BEL.clear(); sozU = U; }
+  let r = SOZ_BEL.get(metin); if (r) return r;
+  r = sozAraHesap(metin); if (SOZ_BEL.size >= 8) SOZ_BEL.delete(SOZ_BEL.keys().next().value); SOZ_BEL.set(metin, r); return r;
+}
+function sozAraHesap(metin) {
   const q = [...new Set(kelimeler(metin))]; if (!q.length) return [];
   const E = q.map(esle); const enIdf = Math.log(1 + U.V.konular.length);
   const w = q.map((x, i) => { let t = 0; let b = 0; for (const [j, s] of E[i]) if (s > b || (s === b && U.idf[j] < t)) { b = s; t = U.idf[j]; } return b ? t : enIdf * 0.75; });

@@ -20,7 +20,7 @@ const M = await import('../js/mebra.js');
 const { FOODS, PAKETLI, paketliYukle } = await import('../js/foods.js');
 await paketliYukle();
 store.sifirla();
-store.guncelle((s) => { Object.assign(s, D.demoVeri()); });
+store.guncelle((s) => { Object.assign(s, D.demoVeri({ bugun: new Date('2026-12-07T14:00:00') })); }); // sınama saatiyle aynı gün: gerçek takvime göre kalan kalori değişmesin
 const s = store.get();
 const SAAT = { simdi: new Date('2026-12-07T14:00:00') };
 // Cevap katmanı sayı ile birim arasına bölünmez boşluk koyar; karşılaştırmada düz boşluk

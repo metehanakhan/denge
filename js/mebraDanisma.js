@@ -389,6 +389,8 @@ function bankaDevam(n0, s, b, { bugun, tah, esik = ESIK_DEVAM }) {
   return v.top < 0.15 || v.disi.p > v.top ? null : { sonra: v };
 }
 function sorAyir(v, dn) { const l = [v.k, ...v.yakin].filter((k) => k && sohbetSoru(k)).slice(0, 3); return l.length >= 2 ? { sonuc: { metin: `Seni doğru anlayayım: “${sohbetSoru(l[0])}” mi demek istedin, yoksa “${sohbetSoru(l[1])}” mi?`, niyet: 'danismaSor', dn, ciplar: l.map(sohbetSoru), adimlar: ['Az önceki konuya döndüm', 'İki olası soru buldum'] } } : null; }
+/** Seçilmiş danışma konusunun cevabı (js/mebraBaglam.js konuşmanın öncesine bakıp konuyu kendisi bulduysa) */
+export const danismaKonuCevabi = (k, s, b, n, bugun = anahtar()) => (engel(s, b) ? null : bankaCevabi(k, kisi(s, bugun), b.dn?.konu === k.split('.')[0] ? b.dn : {}, [], n));
 export function danismaZayif(metin, n0, s, b, { bugun = anahtar(), tah = [] } = {}) { if (engel(s, b) || KOMUTSU.test(n0)) return null; if (!(b.dn?.tip === 'konu' && b.dn.konu)) { const l = tah.filter((x) => x.e.startsWith('n:dn-') && sohbetMetni(x.e.slice(5), kisi(s, bugun))); const u = l[0]; return u?.p >= 0.15 && n0.split(' ').length >= 3 && !/\.(basardim|basari|hedefeulasti)$/.test(u.e) ? bankaCevabi(u.e.slice(5), kisi(s, bugun), {}, l.slice(1, 5).map((x) => x.e.slice(5)), n0) : null; } const x = bankaDevam(n0, s, b, { bugun, tah, esik: 0.07 }); return x?.sonuc ? x : x?.sonra ? sorAyir(x.sonra, b.dn) : null; }
 export function danismaTakip(metin, n0, s, b, { bugun = anahtar(), saat = 12, tah = [] } = {}) {
   const dn = b.dn; if (dn?.tip !== 'konu' || engel(s, b)) return null; const bd = bankaDevam(n0, s, b, { bugun, tah }); if (bd && !bd.sonra) return bd.gec ? null : bd;

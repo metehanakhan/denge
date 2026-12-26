@@ -12,6 +12,7 @@
 //         e?: eylem anahtarı (mebra.js E), kaynak, tibbi?, satir?: (h) => [[ad, değer]…] }
 // Kalıp: sadeleştirilmiş (küçük harf, aksansız) kelimeler; hepsi soruda (sıra serbest, ek payıyla) geçerse eşleşir.
 import { FOODS, paketliDinle } from './foods.js';
+import { yalinBul } from './yalinAd.js';
 import { sadelestir, kokEslesir } from './bedenSohbet.js';
 import { plan, bmr, bki, bkiSinif, bkiKilo, belBoy, belKalca, vucutYagi, yagDurumu, referansKilo, suHedefi, kayitModu, AKTIVITE, SU_AYAR, KCAL_KG,
   bmrHarrisBenedict, bmrKatchMcArdle, bmrCunningham, trend, sonOlcumler } from './calc.js';
@@ -229,13 +230,14 @@ function temizle(x) {
 // Bir parça → besin: önce takma ad (tam ya da son kelimeleri), sonra foods.js adlarında en iyi eşleşme (çiğ olanlar sona)
 function parcaBesin(x, besinBul) {
   const y = temizle(x);
-  if (!y) return null;
+  if (!y || /^(daha |cok |az |en )*(yagli|yagsiz|sekerli|sekersiz|tuzlu|tuzsuz|etli|etsiz|hafif|light)$/.test(y)) return null; // nitelik yemek adı değildir: "yağlı" Tam yağlı süte gitmesin
   const tk = y.split(' ');
   for (let i = 0; i < tk.length; i++) {
     const a = tk.slice(i).join(' ');
     const ek = a.replace(/(si|su|i|u|yi|yu|ni|nu|li|lu)$/, '');
     for (const z of [a, ek]) if (TAKMA[z] && FOOD.get(TAKMA[z])) return FOOD.get(TAKMA[z]);
   }
+  const yl = yalinBul(y); if (yl) return yl;
   const tam = FOODS.find((z) => sadelestir(z.ad.replace(/\(.*?\)/g, ' ')) === y || sadelestir(z.ad.replace(/\(.*?\)/g, ' ')) === y.replace(/(si|su|i|u|yi|yu)$/, ''));
   if (tam) return tam;
   const f = besinBul?.(y);
