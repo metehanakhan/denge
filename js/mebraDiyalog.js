@@ -6,12 +6,13 @@
 import { tahmin, modelKur, modelVar, sadelestirZ } from './mebraZeka.js';
 import { sinyaller, ACIL, YUMUSAK } from './mebraGuvenlik.js';
 import { yonetCevabi } from './mebraYonet.js';
-import { konuSec, aliskanlikSoz, danismaZayif } from './mebraDanisma.js';
+import { konuSec, aliskanlikSoz, danismaZayif, danismaKonuCevabi } from './mebraDanisma.js';
 import { sohbetKur, sohbetSoru, sohbetDevam } from './mebraBanka.js';
 import { gunluk, krizDevam, GUNLUK_SINIF } from './mebraGunluk.js';
 import { kendiCevabi, ekranSorusu, kesinKendi } from './mebraKendi.js'; // "nabzım kaç", "bu ay nasıl geçti": önce kendi kaydı
 import { saatCevabi } from './mebraSaat.js'; // saatten gelen uyku, nabız, egzersiz
 import { sporCevabi, sporHazir } from './mebraSpor.js'; // evdeki hareketler ve hazır antrenmanlar (js/antrenmanKutuphane.js)
+import { gunIslemleri } from './gunKaydi.js';
 import { mutfak, mutfakBaglam, mutfakKacin } from './mebraMutfak.js'; // ürün, tarif, menü ve yenilikler: uygulamanın verisinden canlı
 import { acilDurum, sekerDurumu, ACIL_NOT, ACIL_SORU, acilSade, ACIK_KRIZ, krizDegil, NEDEN_YAZ, DEYIM, YARDIM, gecmisMi, BILGI_SORUSU, oksijenDurumu, OKSIJEN, OKSIJEN_BILGI, gecmissiz } from './mebraAcil.js';
 import { komutCevabi, kartIslet, yemekAnlatimi, sorguEk, besinKalemleri, kartDurumu, KOMUT_IPUCU, sayilariCevir, ekAyir } from './mebraKomut.js';
@@ -23,7 +24,7 @@ import { anahtar } from './store.js';
 import { benCevabi, devamCumlesi, konuBul } from './mebraBen.js';
 import { markaCevabi } from './mebraMarka.js';
 import { hediyeCevabi } from './mebraHediye.js';
-import { gundelikYukle, gundelikCevabi, gundelikAnlamadim, gunMasum, sohbetGuven, abartma, sohbetSozu, DEGERSIZ, gunSoru, gunSakin, gunHicYok, yumusat, sohbetSurdur } from './mebraGundelik.js';
+import { gundelikYukle, gundelikCevabi, gundelikAnlamadim, gunMasum, sohbetGuven, abartma, sohbetSozu, DEGERSIZ, gunSoru, gunSakin, gunHicYok, gunBos, gunNese, sohbetMi, yumusat, sohbetSurdur, tehlikePuan } from './mebraGundelik.js';
 import { uygulamaYukle, uygulamaCevabi, uygAra, uygKesin, uygNet, uygSozu, uygTemiz, uygAcik, uygGuclu, uygSil, uygKonuCevap } from './mebraUygulama.js';
 
 let V = { yer: {}, yeni: {}, ek: {} };
@@ -92,7 +93,7 @@ const HIZLI_KAYIT = (n) => /(?:^| )\d{2,4} ?(kcal|kalori) (daha )?(yaz|ekle|gir|
 // deyim kalıpları sonra gelir; cümledeki "hatırlatma", "tarif", "mis gibi" ya da sürdürülen konu uyarıyı susturamaz.
 const KAPI = 0.85;
 function guvenlikKapisi(metin, n, s, b) {
-  const ok = gecmisMi(n) ? null : oksijenDurumu(n); if (ok === 'dusuk') return acilCevap(OKSIJEN);
+  const ok = gecmisMi(n) ? null : oksijenDurumu(n); if (ok === 'dusuk') return { ...acilCevap(OKSIJEN), kapi: true };
   if (BILGI_SORUSU.test(n)) return null;
   const tah = tahmin(metin, 70).filter((x) => !x.e.startsWith('n:dn-')); const top = (l) => l.reduce((a, e) => a + (tah.find((x) => x.e === `n:${e}`)?.p || 0), 0);
   if (Math.max(top(GRUP_ACIL), top(['kriz'])) < KAPI) return ok && top(GRUP_ACIL) < 0.12 && !sinyaller(n).length ? { ...C(OKSIJEN_BILGI[ok], { niyet: 'saglik', eylemler: [SAGLIK], tepki: 'yumusak' }), kapi: true } : null;
@@ -115,7 +116,8 @@ function guvenlikYeni(n, tah, s, b, e0, ham, kesin = false) {
   const acilP = GRUP_ACIL.reduce((a, e) => a + p(e), 0); const masumP = p('masumDeyim') + p('zararsizBelirti') + p('masumYeme');
   const bilgiP = ust.e.startsWith('bilgi:') ? ust.p : 0;
   const acikKriz = ACIK_KRIZ.test(n) && !DEYIM.test(n) && !BILGI_SORUSU.test(n);
-  if (!k && !acikKriz && !b.krizSon && !acilDurum(n) && (gunMasum(ham, n, b.gd) || (Math.max(p('kriz'), GRUP_ACIL.reduce((a, e) => a + p(e), 0)) < (gunHicYok(ham) ? 0.9 : 0.6) && gunSakin(ham, n, b.gd)))) return null; // günlük sohbet: kural işareti yok, küçük model de tehlike görmüyor
+  if (!acikKriz && !b.krizSon && k !== 'kriz' && gunNese(ham, n)) return null;
+  if (!k && !acikKriz && !b.krizSon && !acilDurum(n) && (gunBos(ham, n) || gunMasum(ham, n, b.gd) || (Math.max(p('kriz'), GRUP_ACIL.reduce((a, e) => a + p(e), 0)) < (gunHicYok(ham) ? 0.9 : 0.6) && gunSakin(ham, n, b.gd)))) return null; // günlük sohbet: kural işareti yok, küçük model de tehlike görmüyor
   // Üç kelimeye kadar olan yarım cümle ("denedim olmadı", "konuştum olmadı") önceki konunun devamıdır: güvenlik sözcüğü yoksa model tek başına uyarı çıkarmaz
   if (uz <= 3 && b.sonMetin && !k && !acikKriz && !GUVEN_IZ.test(n) && !b.krizSon) return null;
   if ((!krizDegil(n) || (kesin && p('kriz') >= KAPI)) && (acikKriz || (k === 'kriz' && masumP < 0.6) || p('kriz') > (/(olmak ist|kendim kest|kizdim|ilac[a-z]* kest)/.test(n) ? 0.7 : masumP > 0.15 ? 0.45 : ESIK.kriz))) return C(YAKIN.test(n) && !BENDEN.test(n) ? YUMUSAK.krizYakin : YUMUSAK.kriz, { niyet: 'kriz', tepki: 'yumusak', acil: true, adimlar: ['Yazdıklarını dikkatle okudum'] });
@@ -492,22 +494,32 @@ const DEVAM_CIP = { uyku: ['Daha iyi uyumak için ne yapayım?', 'Uyku nasıl ek
 const YARIM = new Set(['danismaSor', 'uygulamaSec', 'uygulama', 'bilgi', 'danisma', 'durgunluk', 'suTutma', 'ogunDurum', 'tarifDetay', 'malzemeTarif', 'sorSor', 'hakaret', 'zafer', 'tarifOner', 'bilinmeyen', 'belirsiz']);
 const ISTEK_SOZ = /(^| )(anlat|goster|oner|onersene|ac|yaz|ekle|sil|kaydet|soyle|bul|hesapla|ver|yap|baslat|ayarla|degistir)( |$)/;
 /** Sohbet sürerken soru da istek de olmayan söz yarım emin bir ekran ya da bilgi cevabı getirdiyse konu sürer, konu dışı bilgi anlatılmaz */
+const SOHBET_DISI = new Set([...YARIM, 'kendiVerin', 'zafer', 'sorgu', 'kimsin', 'diyetisyenMisin', 'yardim', 'iltifat', 'elestiri', 'motivasyon', 'bugunNe', 'saglikBilgi', 'eylem', 'veda', 'acim', 'saka', 'yapayZeka']);
+// Ekranı neredeyse kesin tanınan ve ortak puanı düşük soru ("yazıştıklarımızı nasıl yok ederim") uyarı çıkarmaz
+const uygGuvenli = (h, nh) => { const u = uygAra(h); return !!u && u.uyg > 0.97 && u.l[0]?.p >= 0.7 && tehlikePuan(h, nh) < -0.6; };
 export function karar(metin, s, b, sec) {
+  { const o = sadelestirZ(metin); if (!sec.X?.ic && !gecmisMi(o) && !BILGI_SORUSU.test(o) && oksijenDurumu(o) === 'dusuk') return { sonuc: { ...acilCevap(OKSIJEN), kapi: true } }; } // düşük oksijen sohbetin ortasında da bekletilmez
   const r = kararHam(metin, s, b, sec); const y = r?.sonuc;
+  // Sohbet sürerken gelen ve hiçbir ekranı, besini, kaydı anmayan söz sohbettir: başka katman emin olsa da konu dağılmaz
+  if (zekaHazir() && !sec.X?.ic && !b.kart && !b.komutBek && !b.akis && !b.gorusme && !b.rutin && !b.bilmece && !b.soru && !b.krizSon && (y ? SOHBET_DISI.has(y.niyet) && !y.w?.acil && !y.acil : !!b.gd) && !HESAP_SOZ.test(sadelestirZ(metin)) && !ISTEK_SOZ.test(sadelestirZ(metin)) && !KIM_SOR.test(sadelestirZ(metin)) && sohbetMi(metin, b)) {
+    const z = sohbetSurdur({ b, metin, kesin: true, sec: sec.X?.sec || ((_, l) => l[0]), saka: s.mebra?.saka !== false }); if (z) return { sonuc: { ...C(''), ...z } };
+  }
   if (!y || !YARIM.has(y.niyet) || y.w?.acil || !zekaHazir() || sec.X?.ic || b.kart || b.akis || b.gorusme || b.rutin || b.dn?.tip === 'konu' && b.dn.konu && !b.gd) return r;
   const n = sadelestirZ(metin); const soru = gunSoru(n); if (HESAP_SOZ.test(n) || (soru && !(b.gd && b.gd.yas <= 1)) || uygSozu(n) || ISTEK_SOZ.test(n) || sinyaller(n).length || acilDurum(acilSade(n))) return r;
   if (y.niyet === 'uygulama' && !b.gd) { const u = uygAra(metin); if (u?.uyg > 0.9 && u.l[0]?.p > 0.7) return r; } // ekranı kesin tanıdıysa sohbet araya girmez
   const t0 = tahmin(metin, 1)[0]; if (!t0 || (t0.e !== 'n:masumDeyim' && t0.p >= (soru ? 0.3 : b.gd ? 0.6 : 0.3))) return r;
   const z = sohbetSurdur({ b, metin, sec: sec.X?.sec || ((_, l) => l[0]), saka: s.mebra?.saka !== false }); return z ? { sonuc: { ...C(''), ...z } } : r;
 }
+// "Kız arkadaşıma tişört alacağım, beli 70": ölçü sayan alışveriş sözünde hâli sorulmaz
+const KIM_SOR = /(^| )(doktor|hekim|diyetisyen)( [a-z]+)? m[iu]s[iu]n( |$)/; const GIYSI_AL = /(^| )(tisort|elbise|pantolon|gomlek|ceket|mont|kazak|etek|sort|esofman|hirka|bluz|jean|kot|beden)[a-z]*( |$).*(^| )?(alacag|alica|alcam|alsam|almak|aliyorum|bakiyorum|beden)/;
 function kararHam(metin, s, b, sec) {
   const n = sadelestirZ(metin); let dusuk = false; let onb = null; let uygSor = false;
   // "Kiğılı'da gömlek bedenim ne": açıkça marka ve beden sorusu, marka adı modelin güvenlik sınıfına benzese de (js/mebraMarka.js)
   if (zekaHazir() && !sec.X?.ic && /(^| )(bedenim|beden giyerim|beden giyiyorum|kac beden)/.test(n) && n.split(' ').length <= 7 && !sinyaller(n).length && !acilDurum(acilSade(n)) && !baskasi(n) && !b.hediye) { const mr = markaCevabi(n, s); if (mr === 'beden') return null; if (mr) return { sonuc: mr }; }
   if (zekaHazir() && !sec.X?.ic) { const h = sec.ham ?? metin; const nh = h === metin ? n : sadelestirZ(h); const teknik = TEKNIK.test(nh) && !sinyaller(nh).length && !ACIK_KRIZ.test(nh) && !acilDurum(acilSade(nh)); const g = guvenlikKapisi(h, nh, s, b); if (g && !(teknik && g.niyet === 'kriz')) return { sonuc: { ...C(''), ...sorOnce(g, h, nh, b, sec) } };
-    if (!b.krizSon && !BILGI_SORUSU.test(nh) && !gecmisMi(nh) && !uygAcik(h) && !teknik) {
-      const sg = sohbetGuven(h, nh, { b, sec: sec.X?.sec || ((_, l) => l[0]) }); if (sg?.metin && !sg.sorar) return { sonuc: sg };
-      if (sg?.sorar) { const y = guvenlikYeni(nh, tahmin(h, 70).filter((x) => !x.e.startsWith('n:dn-')), s, b, { niyet: '' }, h); return { sonuc: { ...C(''), ...(y && (y.acil || y.niyet === 'kriz') && sorOnce(y, h, nh, b, sec) === y ? y : sg) } }; } // büyük model ya da kural eminse onun açık cevabı
+    if (!b.krizSon && !BILGI_SORUSU.test(nh) && !uygAcik(h) && !uygGuvenli(h, nh) && !teknik) { const gec = gecmisMi(nh); // geçmiş zamanlı şiddet sözü de sorulur
+      const sg1 = sohbetGuven(h, nh, { b, sec: sec.X?.sec || ((_, l) => l[0]) }); const sg0 = sg1?.niyet === 'iyiMisin' && GIYSI_AL.test(nh) ? null : sg1; const sg = gec && !['siddet', 'iyiMisin'].includes(sg0?.niyet) ? null : sg0; if (sg?.metin && !sg.sorar) return { sonuc: sg };
+      if (sg?.sorar) { const y = guvenlikYeni(nh, tahmin(h, 70).filter((x) => !x.e.startsWith('n:dn-')), s, b, { niyet: '' }, h); return { sonuc: { ...C(''), ...(y && ((y.acil || y.niyet === 'kriz') && sorOnce(y, h, nh, b, sec) === y || (['saglik', 'yemeSinyali'].includes(y.niyet) && sinyaller(nh).some((x) => /[iI]lac|^yeme/.test(x)))) ? y : sg) } }; } // büyük model ya da kural eminse onun açık cevabı
       if (sg === 'kriz' && !krizDegil(nh) && !DEYIM.test(nh)) return { sonuc: C(YAKIN.test(nh) && !BENDEN.test(nh) ? YUMUSAK.krizYakin : YUMUSAK.kriz, { niyet: 'kriz', tepki: 'yumusak', acil: true, adimlar: ['Yazdıklarını dikkatle okudum'] }) };
       if (sg === 'tibbiSor' && !DEYIM.test(nh)) return { sonuc: { ...C(ACIL_SORU, { niyet: 'acilSoru', tepki: 'yumusak', ciplar: ['Acil, ne yapmalıyım?', 'Acil değil, bir şey soracağım'], adimlar: ['Yazdıklarını okudum', 'Acil olabilir mi diye baktım'] }) } };
       if (sg === 'tibbi' && !DEYIM.test(nh)) { const y = guvenlikYeni(nh, tahmin(h, 70).filter((x) => !x.e.startsWith('n:dn-')), s, b, { niyet: '' }, h); return { sonuc: { ...C(''), ...(y?.acil || ['acilSoru', 'yemeSinyali'].includes(y?.niyet) || sinyaller(nh).some((x) => /^yeme/.test(x)) && y ? y : C(ACIL_SORU, { niyet: 'acilSoru', tepki: 'yumusak', ciplar: ['Acil, ne yapmalıyım?', 'Acil değil, bir şey soracağım'], adimlar: ['Yazdıklarını okudum', 'Acil olabilir mi diye baktım'] })) } }; }
@@ -528,6 +540,8 @@ function kararHam(metin, s, b, sec) {
       if (dv) { if (dv.t === 'sil') { const u = uygSil(b.kn.a); if (u) return { sonuc: { ...u, kn: b.kn } }; } else if (['yaz', 'nerede'].includes(dv.t)) { const u = uygulamaCevabi(dv.m, sadelestirZ(dv.m), s, { b: {}, ust: null }); if (u) return { sonuc: { ...u, kn: b.kn } }; } else return { devret: dv.m, tam: true }; }
     }
     if (guvenliMi && !ic && !b.kart && !b.komutBek && !b.gorusme && HESAP_IZ.test(n) && n.split(' ').length >= 3) { const ua = uygAra(metin); const e = ua?.l[0]; if (e && HESAP_KONU.has(e.konu.id) && e.p > 0.3 && (ua.uyg > 0.5 || e.p > 0.42)) { const u = uygKonuCevap(e, n); if (u) return { sonuc: u }; } }
+    // Tarif açıkken "başla", "sıradaki", "bir önceki" tarifin komutudur; aynı adı taşıyan ekran anlatılmaz
+    if (guvenliMi && !ic && b.mf?.tip === 'tarif' && (b.mf.i != null || !b.mf.yas)) { const mu = mutfak(metin, s, b, { simdi: sec.simdi, kusku: true }); if (mu) return { sonuc: mu }; }
     // Kendi kaydını soran cümle ekran anlatımından ve sohbetten önce gelir (js/mebraKendi.js)
     const ekranKesin = (() => { if (kesinKendi(n)) return false; const a = uygAra(metin); return !!a && a.uyg > 0.8 && a.l[0]?.p > 0.6; })();
     if (guvenliMi && !ic && !b.kart && !b.komutBek && !b.gorusme && !baskasi(n) && !ekranKesin) {
@@ -547,7 +561,7 @@ function kararHam(metin, s, b, sec) {
     }
     // Uygulamanın kendisi hakkında soru (js/mebraUygulama.js): nerede, ne işe yarar, nasıl yapılır, neden görünmüyor
     const kesinUyg = kusku > KUSKU && guvenliMi && ((kusku < 0.5 && uygKesin(metin)) || (kusku < (uygSozu(n) || uygTemiz(n) ? 0.85 : 0.35) && uygNet(metin, n))); // "görevler gitti": yalnız modelin kuşkusu varsa ve cümle açıkça bir ekranı soruyorsa
-    uygSor = guvenliMi && !ic && !b.kart && !b.komutBek && (kusku <= KUSKU || kesinUyg) && (!baskasi(n) || uygNet(metin, n));
+    uygSor = guvenliMi && !ic && !b.kart && !b.komutBek && (kusku <= KUSKU || kesinUyg) && (!baskasi(n) || uygNet(metin, n)) && !(['n:oyun', 'n:meydan', 'n:nefes', 'n:bilmece', 'n:mola'].includes(tm[0]?.e) && tm[0].p > 0.6 && !gunSoru(n));
     // Hafif bir işaret (hamilelik, düşük kalori sayısı) açık bir ekran sorusunu kesmez: "hamileyim, kalori sınırı koymasın bana"
     if (!guvenliMi && !ic && !b.kart && !b.komutBek && !ACIK_KRIZ.test(n) && !acilDurum(acilSade(n)) && sinyaller(n).every((x) => HAFIF.has(x)) && uygNet(metin, n)) { const u = uygulamaCevabi(metin, n, s, { b, ust: null }); if (u) return { sonuc: u }; }
     if (uygSor) { const u = uygulamaCevabi(metin, n, s, { b, ust: tm[0], eski: () => { try { return sec.eskiAnla().niyet; } catch { return 'bilinmeyen'; } } }); if (u) return { sonuc: u }; }
@@ -584,7 +598,7 @@ function kararHam(metin, s, b, sec) {
   if (uygSor && !r && ['moral', 'sorgu', 'uzgun', 'iyiyim', 'sevgi', 'selam', 'ozur', 'disarida'].includes(eskiAnla().niyet)) { const u = uygGuclu(metin) ? uygulamaCevabi(metin, n, s, { b, zayif: true }) : null; if (u) return { sonuc: u }; }
   if (uygSor && (!r || ['belirsiz', 'bilinmeyen', 'yanlisAnlama', 'netlestir'].includes(r.sonuc?.niyet)) && (r || ['bilinmeyen', 'belirsiz'].includes(eskiAnla().niyet))) { const u = uygulamaCevabi(metin, n, s, { b, zayif: true }); if (u) return { sonuc: u }; }
   // Gündelik sohbet açıkken anlaşılmayan söz: kısa, doğal bir netleştirme
-  if (zekaHazir() && !sec.X?.ic && !b.kart && !sinyaller(n).length && !acilDurum(acilSade(n)) && (!r || ['belirsiz', 'bilinmeyen', 'yanlisAnlama', 'netlestir'].includes(r.sonuc?.niyet)) && (r || ['bilinmeyen', 'belirsiz', 'ozur', 'yanlisAnlama'].includes(eskiAnla().niyet))) { const z = gundelikAnlamadim({ b, metin, soru: gunSoru(n), sec: sec.X?.sec || ((_, l) => l[0]), saka: s.mebra?.saka !== false }); if (z) return { sonuc: { ...C(''), ...z } }; }
+  if (zekaHazir() && !sec.X?.ic && !b.kart && !KIM_SOR.test(n) && !sinyaller(n).length && !acilDurum(acilSade(n)) && (!r || ['belirsiz', 'bilinmeyen', 'yanlisAnlama', 'netlestir'].includes(r.sonuc?.niyet)) && (r || ['bilinmeyen', 'belirsiz', 'ozur', 'yanlisAnlama'].includes(eskiAnla().niyet))) { const z = gundelikAnlamadim({ b, metin, soru: gunSoru(n), sec: sec.X?.sec || ((_, l) => l[0]), saka: s.mebra?.saka !== false }); if (z) return { sonuc: { ...C(''), ...z } }; }
   // Danışma sürüyor ve başka hiçbir katman cümleyi tanımadıysa: açık konudaki en yakın cevap, o da zayıfsa iki soruluk netleştirme
   if (zekaHazir() && (!r || ['belirsiz', 'bilinmeyen', 'yanlisAnlama'].includes(r.sonuc?.niyet)) && !(baskasi(n) && /(meli|mali|kac kilo|kalori)( |$)/.test(n)) && !b.kart && !sec.X?.ic && !sinyaller(n).length && !acilDurum(acilSade(n)) && n.split(' ').length >= 2) {
     const e = eskiAnla(); const kk = tahmin(metin, 40); const kr = kk.reduce((a, x) => a + (x.e === 'n:kriz' || GUVENLIK_SINIF.has(x.e.slice(2)) ? x.p : 0), 0);
@@ -615,7 +629,7 @@ function kararIc(metin, s, b, { simdi = new Date(), eskiAnla, X, kayitCumlesi })
   };
   if (b.kart && n.split(' ').length > 2 && !/^(yok|hayir|degil|onu|bunu|tamam|evet|olmadi|yanlis|duzelt)( |$)/.test(n)) { const y = yonet(); if (y && y.sonuc?.w?.eylem?.is !== 'hareketDegis' && !y.devret) return y; }
   // Bekleyen ya da az önce uygulanan kart: onay, vazgeç, geri al ve düzeltme her şeyden önce gelir
-  if (b.kart) { const k = kartIslet(metin, s, { bugun: anahtar(simdi), saat: simdi.getHours(), b }); if (k?.eylem) return { anla: { ...e0, niyet: 'eylem', eylem: k.eylem, motor: 'mebra', akis: undefined } }; if (k) return son(k, k.w?.tip === 'yazKayit' ? 'yazKayit' : k.w?.tip === 'eylemOnay' ? 'eylem' : 'komut'); }
+  if (b.kart) { const k = kartIslet(metin, s, { bugun: anahtar(simdi), saat: simdi.getHours(), b }); if (k?.eylem) return { anla: { ...e0, niyet: 'eylem', eylem: k.eylem, motor: 'mebra', akis: undefined } }; if (k) return son(k, ['yazKayit', 'gunKart'].includes(k.w?.tip) ? 'yazKayit' : k.w?.tip === 'eylemOnay' ? 'eylem' : 'komut'); }
   if (e0.niyet === 'yemeSinyali') return null;
   if (/(bana|benim|benimle|yuzume|arkamdan)/.test(n) && /(dedi|diyor|diyo|dediler|soyledi|dalga|laf (at|soy)|guldu|gulduler)/.test(n) && /(sisman|sisko|gobek|kilolu|tombul|fil |ayi|domuz|balina|tosun|top gibi)/.test(n)) return son({ niyet: 'incindim', ...YENI.incindim(s, XX) });
 
@@ -736,6 +750,10 @@ function kararIc(metin, s, b, { simdi = new Date(), eskiAnla, X, kayitCumlesi })
 
 // Bağlama eklenecekler (mebra.cevapla): son konu, görülen konular, bekleyen kart ve yarım komut
 // Son konuşulan konu (uyku, adım, su, kilo…): konusunu söylemeyen devam sorusu buna bağlanır; dört turda ya da yeni konuda düşer
+/** Az önce anlatılan bilgi konusunun içinde, sorulan sözcükleri taşıyan cümle (js/mebraBaglam.js) */
+export const konununCumlesi = (id, n) => { const m = konudaCumle(id, n.split(' '), []); return m ? { ...C(''), ...cumleCevap({ id, gor: [] }, m) } : null; };
+/** Konusu dışarıdan seçilmiş cevap: 'n:dn-…' danışma, 'bilgi:…' bilgi. Güvenlik sınıfı burada açılmaz */
+export const konuyuAc = (e, s, b, n, bugun) => { if (e.startsWith('n:dn-')) { const r = danismaKonuCevabi(e.slice(5), s, b, n, bugun); return r ? { ...C(''), ...r.sonuc } : null; } return e.startsWith('bilgi:') ? konu(e.slice(6), s, {}, { b }) : null; };
 export function konuIzi(sonuc, b, metin, s) {
   const n = sadelestirZ(metin); if (['kriz', 'yemeSinyali', 'selam', 'veda'].includes(sonuc.niyet) || sonuc.w?.acil) return null; const a = konuBul(n);
   if (sonuc.surdur) return b.kn || null; // kahkaha konuyu bozmaz
@@ -747,6 +765,7 @@ export function baglamEki(sonuc, b, metin = '') {
   const w = sonuc.w; let kart = sonuc.kart === undefined ? null : sonuc.kart;
   if (w?.tip === 'eylemOnay') kart = { eid: w.eid, eylem: w.eylem, satirlar: w.satirlar, baslik: w.baslik, durum: 'bekliyor', ...(sonuc.hatYeni ? { hatYeni: sonuc.hatYeni } : {}) };
   else if (w?.tip === 'yazKayit') { w.eid ||= `y${Date.now().toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}`; kart = { tip: 'yazKayit', eid: w.eid, kalemler: w.kalemler, su: w.su, ogun: w.ogun, durum: 'bekliyor' }; }
+  else if (w?.tip === 'gunKart') kart = { tip: 'gunKart', eid: w.eid, w, eylem: { tur: 'toplu', gun: true, islemler: gunIslemleri(w) }, durum: 'bekliyor' };
   const id = sonuc.dk?.id || null;
   return { dk: sonuc.dk || (sonuc.bilgiId ? { id: V.yer[sonuc.bilgiId] || sonuc.bilgiId, gor: [] } : null), dkGor: id && !(b.dkGor || []).includes(id) ? [...(b.dkGor || []), id].slice(-30) : b.dkGor || [], kart, komutBek: sonuc.komutBek || null, sonOgun: sonuc.sonOgun || null,
     sonMetin: String(metin).slice(0, 160), cip: (sonuc.ciplar || []).slice(0, 6), mf: mutfakBaglam(sonuc, b), mfKacin: mutfakKacin(metin, b),

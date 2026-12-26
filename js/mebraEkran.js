@@ -15,6 +15,7 @@ import { olcekliTarif } from './mebraMutfak.js';
 import { onbellegeAl } from './yemekOnbellek.js';
 import * as C from './mebraCanli.js';
 import { isaretSec, sesDurumu, sesDugmeleri, sesliAcik, tercihYaz } from './mebraCanli.js';
+import { bardakSvg } from './mebraKutu.js';
 import { menuAc, menuKapat, okuyucu, uzunBas, tesekkur, vurgula } from './mebraEtkilesim.js';
 import { sesKaynagi, sesleYaz, dinliyorMu, IZIN_NOTU, AYAR_DUGMESI } from './ses.js';
 import { rehberKur } from './mebraRehber.js'; // 118/sorular: hazır soru rehberi
@@ -301,12 +302,10 @@ function kur() {
     return b;
   }
   // Su kutusu: solda kalan bardak, sağda içilen kadar dolan bardak (su yazının üstüne hiç gelmez). Kutuya dokununca soru sorulur; + ve − günün suyunu hemen yazar
-  let bardakNo = 0;
   function suKutusu(o) {
     const k = el('div', 'mb-ac-su'); k.dataset.kutu = 'su';
     const bardak = el('span', 'mb-ac-bardak'); bardak.setAttribute('aria-hidden', 'true');
-    const no = `mbb${++bardakNo}`;
-    bardak.innerHTML = `<svg viewBox="0 0 50 74"><clipPath id="${no}"><path d="M4 4H46L41 64Q40.4 70 34.500 70H15.500Q9.600 70 9 64Z"/></clipPath><path class="cam" d="M4 4H46L41 64Q40.4 70 34.500 70H15.500Q9.600 70 9 64Z"/><g clip-path="url(#${no})"><g class="mb-ac-dalga"><path class="arka" d="M-14 6Q-5 -1 4 6T22 6T40 6T58 6V84H-14Z"/><path d="M-4 9Q5 3 14 9T32 9T50 9T68 9V84H-4Z"/></g></g><path class="isik" d="M12 14L14.800 52"/><path class="agiz" d="M3 4H47"/></svg>`;
+    bardak.innerHTML = bardakSvg();
     const ana = el('button', 'mb-ac-su-ana'); ana.type = 'button'; ana.addEventListener('click', () => sor(o.soru));
     const ad = el('span', 'mb-ac-su-ad', 'Su'), n = el('b'), birim = el('span', 'mb-ac-su-birim');
     const yazi = el('span', 'mb-ac-su-yazi'); yazi.append(ad, n, birim); ana.append(yazi, bardak);

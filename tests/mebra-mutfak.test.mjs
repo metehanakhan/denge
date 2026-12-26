@@ -34,6 +34,7 @@ test('katalogdaki her ürün ve besin kendi adıyla bulunur (binlerce kayıt, e�
   for (const b of F.FOODS) {
     if (adlar.has(b.ad)) continue; adlar.add(b.ad); n++;
     const r = MF.besinAra(Z.sadelestirZ(b.ad)); const l = r?.adaylar || (r ? [r.b] : []);
+    if (F.PISMEMIS.has(b.id) && r?.b && !F.PISMEMIS.has(r.b.id)) continue; // çiğ kayıt sorulmaz, pişmişi söylenir (26 Aralık)
     if (!l.some((x) => kume(x.ad) === kume(b.ad))) kacan.push(`${b.ad} → ${l.map((x) => x.ad).join(' | ') || '-'}`);
   }
   assert.ok(n > 5000, `yalnız ${n} kayıt denendi`);

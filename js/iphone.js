@@ -111,6 +111,8 @@ export function iphoneBaslat() {
   stilYukle();
   // Ayarlardaki satırlar (js/views/daha.js) Android'i anlatır; iPhone'da kendi ekranı açılır
   const EKRAN = { yukle: () => ekleAc(), hatirlatma: () => import('./takvimHatirlat.js').then((m) => m.takvimHatirlatAc()), hc: () => import('./saatEkran.js').then((m) => m.saatBaglaAc({ secili: 'apple', nasil: true })) };
+  // Ana ekrandaki Kiloa bildirim gösterebilir (iOS 16.4); orada Hatırlatmalar'ın kendi ekranı açılır, takvim yolu onun altında durur
+  if (kurulu()) delete EKRAN.hatirlatma;
   document.addEventListener('click', (e) => { const ac = EKRAN[e.target.closest('[data-e]')?.dataset.e]; if (ac) { e.stopPropagation(); e.preventDefault(); ac(); } }, true);
   if (kurulu()) { document.documentElement.classList.add('iphone-kurulu'); return; }
   const oku = () => { try { return JSON.parse(localStorage.getItem(ANAHTAR)); } catch { return null; } };

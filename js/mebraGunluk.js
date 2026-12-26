@@ -357,3 +357,11 @@ export function gunluk(metin, n, s, b, { bugun, saat = 12, X, akista = false, ta
   if (/^(sen )?(vejetaryen|vegan|diyette|diyet yapiyor|acikmaz|aciktin|tok|ac) ?(misin|mi|musun)?$/.test(n) && /(sen|misin|musun)/.test(n)) return c(C('Ben yemek yemiyorum; ne vejetaryenim ne de acıkırım, pille çalışıyorum. Ama senin tabağın ilgimi çekiyor: et yemiyorsan söyle, önerilerimi ona göre seçeyim.', { niyet: 'benNeYerim', ciplar: ['Et yemiyorum', 'Akşama ne yesem?', 'Vejetaryen beslenme'] }));
   return null;
 }
+
+/** Bütün gün kaydedilince kartın altındaki kısa söz (js/mebraGunKart.js); %K kalan kalori */
+export const GUN_YORUM = {
+  yer: ['Bir çırpıda bütün gün 😄', 'Eline sağlık, günlük tuttun resmen 😄', 'Hepsi yerine oturdu 👌'],
+  tam: ['Tam kıvamında bir gün 👌', 'Gün neredeyse dört dörtlük 😄'],
+  bol: ['Bugün sofra bereketliymiş 😄 Olur öyle, yarın kaldığın yerden.', 'Yazdın ya, işin yarısı bu 👏 Bir gün tek başına bir şey bozmaz.'],
+  kayit: ['Bir çırpıda bütün gün 😄 Hepsi yerli yerinde.', 'Eline sağlık, günün artık kayıtlı 👌'], su: 'Suyu da ihmal etmemişsin 💧',
+};

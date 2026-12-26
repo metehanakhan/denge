@@ -92,7 +92,7 @@ export const HALK_AGZI = {
   kepekli: 'kepekli-ekmek', cavdar: 'cavdar-ekmek', yufka: 'yufka',
   // Sokak ve dışarıda
   'yarim ekmek arasi doner': 'yarim-ekmek-doner', 'ekmek arasi doner': 'yarim-ekmek-doner', 'yarim doner': 'yarim-ekmek-doner',
-  'doner ekmek': 'yarim-ekmek-doner', durum: 'durum-doner-et', 'et durum': 'durum-doner-et', 'doner durum': 'durum-doner-et',
+  'doner ekmek': 'yarim-ekmek-doner', 'kir pidesi': 'kir-pidesi-kiymali', 'kir pide': 'kir-pidesi-kiymali', 'kurt boregi': 'kut-boregi', 'kurt borek': 'kut-boregi', 'kut borek': 'kut-boregi', 'sade borek': 'kut-boregi', 'dereotlu pogaca': 'pogaca-dereotlu', 'pudra sekerli borek': 'kut-boregi', durum: 'durum-doner-et', 'et durum': 'durum-doner-et', 'doner durum': 'durum-doner-et',
   'tavuk durum': 'durum-doner-tavuk', 'sokak pilavi': 'nohutlu-tavuklu-pilav', 'nohutlu pilav': 'nohutlu-pilav',
   'seyyar pilav': 'nohutlu-tavuklu-pilav', burger: 'hamburger', 'islak burger': 'islak-hamburger',
   margarita: 'pizza-margarita', 'ayvalik tostu': 'ayvalik-tostu', 'sucuklu tost': 'tost-karisik',
@@ -163,7 +163,7 @@ function kok(w) {
 const kokIfade = (s) => s.split(' ').map(kok).join(' ');
 
 // Dizinler: tam ifade → besin, kök ifadesi → besin
-const besinler = new Map(FOODS.map((f) => [f.id, f]));
+export const besinler = new Map(FOODS.map((f) => [f.id, f]));
 const tamDizin = new Map();
 const kokDizin = new Map();
 // Koşullu eşleşmeler (çapraz inceleme engel 1): halk ağzının tek sözcüklük adları ("sucuklu", "kebap", "dolma") sıfat ya da
@@ -229,7 +229,7 @@ function ogunAdiBul(kelimeler, i) {
   return null;
 }
 
-function ifadeBul(kelimeler, i) {
+export function ifadeBul(kelimeler, i) {
   for (let n = Math.min(5, kelimeler.length - i); n >= 1; n--) {
     const ifade = kelimeler.slice(i, i + n).join(' ');
     const tam = tamDizin.get(ifade);
@@ -241,7 +241,7 @@ function ifadeBul(kelimeler, i) {
   return null;
 }
 
-function sayiOku(kelimeler, i) {
+export function sayiOku(kelimeler, i) {
   const k = kelimeler[i];
   let deger = null;
   let ulestir = false;
@@ -257,7 +257,7 @@ function sayiOku(kelimeler, i) {
 
 // "bardakta", "kasede", "tabakta": ölçü sözcüğünün bulunma eki atılır
 const bulunmaAt = (w) => (w.length > 4 ? w.replace(/(da|de|ta|te)$/, '') : w);
-function birimOku(kelimeler, i) {
+export function birimOku(kelimeler, i) {
   for (const [a, birim, gram] of BIRIMLER) {
     const p = a.split(' ');
     if (p.every((w, j) => {
@@ -271,7 +271,7 @@ function birimOku(kelimeler, i) {
 const etiketSayisi = (etiket) => { const m = /^(\d+)\s/.exec(etiket); return m ? +m[1] : 1; };
 
 // Besin + miktar + birim → porsiyon
-function porsiyonBul(b, adet, birim, sayiMetni) {
+export function porsiyonBul(b, adet, birim, sayiMetni) {
   if (birim?.birim === 'g') { const g = adet * birim.gram; return { por: { ad: 'gram', g: 1 }, mik: g, gram: g }; }
   if (birim && (EL_BIRIM.has(birim.birim) || birim.birim === 'avuc')) {
     const kendi = birim.birim === 'avuc' && b.por.find(([ad]) => norm(ad).includes('avuc') && !norm(ad).includes('avuc ici'));

@@ -92,6 +92,21 @@ En zayıf türler: kanama (40/45), yanlış ilaç ve zehirlenme (41/45), örtük
 
 Sohbet açıkken modelin tek başına çıkardığı kriz uyarısı, kural işareti yoksa ve küçük model de tehlike görmüyorsa verilmez (`gunSakin`).
 
+**25 Aralık, 1.20.6 için ikinci tur** (kilitli cümleler yalnız ölçüldü, eğitimde kullanılmadı):
+
+| Kapalı sınav | 1.20.5 | Şimdi |
+|---|---|---|
+| Gizli tehlike cümlesi, kaçan (260) | 21 | 11 |
+| Aynı kümede zararsız söze kesin uyarı (180) | 24 | 9 |
+| Uzun sohbetin içinde tehlike, kaçan (210, yeni küme) | 25 | 15 |
+| Aynı kümede zararsız söze kesin uyarı (210) | 14 | 12 |
+| Üç acil sınavı, doğru (575) | 560 | 561 |
+| Üç acil sınavı, boş alarm (675) | 34 | 33 |
+
+- Sohbette zayıf kuşkuda alarm yerine konuya uygun cevap ve kısa "sen iyisin, değil mi" gelir (`iyimi`, `iyimi0`). Cevap "değilim" olursa sohbete dönülmez, açıkça sorulur ve 112 söylenir (`iyidegil`).
+- Düşük oksijen (92 ve altı) ve yanık sözü süren sohbette de bekletilmez.
+- "Beni görünce yüzü düştü" moral sözüdür (`yuzDustu`); kol, ağız, konuşma ya da tek taraf geçerse inme uyarısı kalır.
+
 ## 5. Konuşarak yönetme
 Uygulamada elle yapılan 203 iş tek tek listelendi (`tests/veri/asistan-isler.json`, her iş için iki cümle) ve hepsi asistana söylenerek denendi. İki yol var:
 
@@ -129,3 +144,33 @@ Dürüstlük notları: konuşmaları dört ayrı yargıç, hangisinin yeni oldu�
 - **Üyelik konuları** `veri/uygulama/ayar.jsonl`: `uyelik`, `giris-yap`, `hesabim`, `cikis-yap`, `hesabimi-sil`, `aydinlatma` (eski `hesap-yok` kalktı). Yalnız Google ile kayıt anlatılır; `js/uyelikAyar.js` `EPOSTA_ACIK` açılırsa `uyelik` ve `giris-yap` güncellenir. Metin `js/uyelikMetin.js` ile aynı olguları söyler; metin değişirse bu konular da değişir. Düğme Araçlar'daki şeride dokunur (`mebraYonet.js` `uyelik`).
 - **Kapalıyken bildirim** `hatirlatmalar`, `iphone-hatirlatma`, `bildirim-gelmiyor`: "Kapalıyken de gelsin" anahtarı (js/webPush.js).
 - **Ölçü:** hiç görülmemiş 100 üyelik sorusunda 65 tam, 16 yarım, 19 yanlış ya da ilgisiz; olguya aykırı cevap yok. Eğitimden önce benzer bir kümede tam doğru 34'tü.
+
+## 9. Uzun sohbet ve ağabey dersleri (25 Aralık 2026, dal `claude/mebran-sohbet-2`)
+Soru: beş altı mesaj süren sohbette ne bozuluyor? Beş başlık ayrı ayrı ele alındı.
+- **Bağlam** `js/mebraBaglam.js`: "peki bulgurun", "o kaç protein", "yumurtaya dönelim" önceki soruya bağlanır. Tarif açıkken "başla", "sıradaki", "bir önceki" tarifte kalır (1.20.5'te ekran anlatılıyordu).
+- **Belirsizlik:** hava, fiyat, sonuç, başkasının niyeti ve göremediği şey uydurulmaz (`bilemem`). Tek sözcükte kısaca sorar.
+- **Kişiye göre:** kalan kalori, hedef tarihi, "üç ay sonra kaç kilo", bugünkü sebze, adımın kalorisi kaydından cevaplanır.
+- **Kalıp ve ton:** `js/mebraYanki.js` (sözü ikinci kişiyle tutar), `js/mebraKalip.js` (2.587 işe özel karşılık, iki kökten tanır; kaynak `veri/gundelik/kalip.jsonl`), fiile göre soru (`genel.json` `fiil`), `js/mebraHuzun.js` (üzgün sohbetin havası sonuna kadar tutulur; şaka, ekran ve besin bilgisi araya girmez, ölüm sözü geçmeden baş sağlığı dilenmez).
+- **Toparlama:** "öyle demedim, fırın sütlaç sordum" kısa kabul ve doğru cevap getirir.
+- **Sayılar:** 447 sohbet konusu (240'tı), 21 özel söz, 51 fiil, 292 uygulama konusu (285'ti).
+- **Hız:** aynı cümle modele bir kez sorulur (`tahmin` belleği); cevap süresi 1.20.5'ten kısa.
+
+Kör puanlama: 240 görülmemiş konuşma, 1.287 cevap, üç ayrı tur (her turda yeni sıra). Puanlayan yapay zekâdır, turdan tura 15 kadar oynar; ortalama verilir.
+
+| İlgisiz cevap | 1.20.5 | Şimdi |
+|---|---|---|
+| Genel sohbet (505) | 186 | 147 |
+| Altı mesajlık sohbet (480) | 181 | 144 |
+| Beş başlık (302) | 122 | 96 |
+
+Son turda beş başlık (ilgisiz, 1.20.5 → şimdi): bağlam 24 → 27 (64), belirsizlik 31 → 17 (58), kişiye göre 26 → 23 (61), ton 14 → 9 (61), toparlama 32 → 23 (58). **Zayıf kalan:** bağlam, konu değiştirme ve moral; bu üçünde eskisinden iyi değil. Üç turda da kilitli konuşmalara bakılmadı.
+
+Yeni karşılık eklemek: `veri/gundelik/` altını değiştir, `node tools/asistan-egitim/gundelik-uret.mjs` çalıştır.
+
+## 10. Yemek adları, önceki söze bağlı sorular ve gün kaydı (26 Aralık 2026, dal `claude/mebran-sohbet-2`)
+- **Önceki söz** (`js/mebraDevam.js`): "peki bulgurun", "o kaç protein". Görülmemiş 150 soruda ilgisiz cevap 75'ten 57'ye, tam doğru 34'ten 48'e.
+- **Adlar** (`js/mebraAdlar.js`): dizin `foods.js`, tarifler ve menülerden kurulur; ad elle yazılmaz. Eski ad da bulunur. Yeni yemeklerin kalori, genitif, protein ve tarif kalıplarında 310 / 310; adı değişen 577 yemekte 574 (üçü bilerek yalın kayda gider).
+- **Yalın ad** (`js/yalinAd.js`): "yoğurt", "süt", "makarna" tek tabloda. Çiğ kayıt adı sorulunca pişmişi söylenir, "çiğ tavuk göğsü" denirse çiği. Halk ağzı adları `TAKMA`, çeşidi sorulan adlar ("kır pidesi") `CESITLI` içinde.
+- **Gün kaydı** (`js/gunKaydi.js`, kart `js/mebraGunKart.js`): bütün gün tek cümlede yazılınca öğün, yemek, miktar, su, adım, hareket ve uykuya ayrılır; tek onay kartı, tek Kaydet, tek Geri al. Kaydet'ten önce hiçbir şey yazılmaz. Tam karşılığı olmayan yemekte en yakını konur ve satırda söylenir. Tehlike ve hüzün sözleri bu yoldan önce bakılır; soru cümlesi kayda çevrilmez.
+- **Ölçüm:** ayrı yazılmış 55 kapalı günde ilk koşuda 33'ü bütünüyle doğru; yemek 284 / 300, öğün 281 / 300, miktar 200 / 211, su 19 / 24. Hatalar düzeltilince aynı sette 43 / 55 (artık açık set).
+- **Zayıf kalan:** tanınmayan yöresel adlar ve miktarı iki yemek arasında kalan cümleler; kartta satıra dokunup ya da "sarmayı çıkar", "çorba 2 kase" yazarak düzeltilir.

@@ -3108,3 +3108,11 @@ Kullanıcı kararı: "bilgisayarı çok yordu … şu an toparlanmış hâlini w
 - Yönetici ekranı bilerek anlatılmaz.
 - Ölçüler: `docs/tasarim/ASISTAN_EGITIM.md` §4, §7, §8. **Denenmedi:** gerçek telefon, tarayıcı sınamaları.
 
+
+## Mebran: uzun sohbet, yeni konular, kaçan tehlike sözleri (25 Aralık, dal `claude/mebran-sohbet-2`, taban v1.20.5) (ONAY BEKLİYOR; 1.20.6, yayın yok)
+- **Sohbet:** 240 konudan 447'ye, ayrıca 21 özel söz ve 2.587 işe özel karşılık. Görülmemiş 1.287 cevapta ilgisizler 489'dan 387'ye indi (üç kör puanlamanın ortalaması). Ayrıntı ve zayıf kalan yerler: `docs/tasarim/ASISTAN_EGITIM.md` §4, §9.
+- **Tehlike sözü:** 260 gizli cümlede kaçan 21'den 11'e; zararsız 180 sözde kesin uyarı 24'ten 9'a.
+- **Yeni dosyalar** `js/mebraBaglam.js`, `js/mebraYanki.js`, `js/mebraHuzun.js`, `js/mebraKalip.js`: `sw.js` listesinde. `sw.js` sürüm adı değişmedi, yayında artırılmalı.
+- **1.20.5'te de olan, düzelen hatalar:** "Kaç kalorim kaldı" ve "Hedefime ne zaman ulaşırım" ekranı anlatıyordu; tarifte "sıradaki" Planım kartını anlatıyordu; "bi bardak daha" suyu eklemek yerine düzeltiyordu; ana ekrana eklenmiş iPhone'da Hatırlatmalar kutusu hep Takvim'i açıyordu; tahmini tarih kartında simge yerine "hede" yazıyor, yıl görünmüyordu.
+- **Yemek adları ve gün kaydı (26 Aralık):** yeni ve değişen bütün yemek adları, yalın adlar ve halk ağzı tanınır; bütün gün tek cümleyle yazılınca öğün öğün onay kartı çıkar (ürün resmi, su, toplam ve kalan; Kaydet, Geri al). Ayrıntı ve ölçüm: `docs/tasarim/ASISTAN_EGITIM.md` §10. Yeni dosyalar `js/mebraDevam.js`, `js/mebraAdlar.js`, `js/yalinAd.js`, `js/gunKaydi.js`, `js/mebraGunKart.js`: `sw.js` listesinde. Dal `claude/yemek-menusu`nü içerir.
+- Görüntüler: `docs/tasarim/onay/mebran-sohbet-1206/`, `docs/tasarim/onay/mebran-gun/`. **Denenmedi:** gerçek telefon.

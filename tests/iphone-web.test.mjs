@@ -136,3 +136,4 @@ test('takvim dosyasını servis çalışanı üretir: ağa istek gitmez, içerik
   assert.equal((await yanit).headers.get('content-type'), 'text/calendar; charset=utf-8');
   assert.equal(await (await yanit).text(), ics);
 });
+test('ana ekrana eklenmiş Kiloa’da Hatırlatmalar kutusu Takvim’e değil kendi ekranına gider', () => { assert.match(oku('js/iphone.js'), /if \(kurulu\(\)\) delete EKRAN\.hatirlatma;[\s\S]*EKRAN\[e\.target\.closest/); });
