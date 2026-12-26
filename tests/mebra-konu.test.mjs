@@ -30,3 +30,8 @@ test('etsiz istenince balık, tavuk ve et taşıyan tarif süzülür (bütün ta
   assert.ok(n > 300); const ET = /tavuk|dana|kuzu|kıymalı|palamut|mezgit|levrek|hamsi|somon|çipura|köfte/i;
   for (const f of F.FOODS) { const g = A.besinIcerik(f.id); if (g && ET.test(f.ad) && !/mercimek|çiğ köfte/i.test(f.ad)) assert.ok(['et', 'balik', 'kabuklu', 'yumusakca'].some((y) => g.has(y)), f.ad); }
 });
+test('tür adıyla tarif istenir: güveç, bowl, çorba; yalın içecek adları doğru kayda gider', () => {
+  for (const q of ['güveç tarifi', 'bowl tarifi', 'çorba tarifi lazım', 'köfte tarifi', 'hangi güveçler var']) assert.ok(['mutfakListe', 'mutfakTarif'].includes(son(q).niyet), q);
+  for (const [q, re] of [['şalgam kaç kalori', /Şalgam suyu/], ['ice latte kaç kalori', /Buzlu latte/], ['soğuk kahve kaç kalori', /Buzlu latte/], ['sıcak çay kaç kalori', /Şekersiz çay/], ['latte kaç kalori', /^Latte/], ['dondurma kaç kalori', /Vanilyalı dondurma/], ['burrito kaç kalori', /burrito/i]]) assert.match(son(q).metin, re, q);
+  assert.match(son('sıcak içecek öner').metin, /Ihlamur/);
+});
