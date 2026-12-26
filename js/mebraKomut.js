@@ -4,6 +4,7 @@
 // bardaktı"), yazarak onay / vazgeç / geri al ve kayıtlardan okuyan sorgular ("dün akşam ne yedim").
 // Kural: burada hiçbir şey yazılmaz. Her değişiklik onay kartıyla (w.tip 'eylemOnay') gelir, mebraEylem.eylemUygula ile
 // uygulanır ve "Geri al" önceki hâli birebir koyar. Hedef kilo, kalori hedefi ve hız burada değişmez (ekrana götürülür).
+import { pismisi } from './yalinAd.js';
 import { store, anahtar, gun, gunEkle, gunFarki, uid, saatEk, tartiKaydet, kalemKopya, OGUNLER } from './store.js';
 import { besinDeger, HAREKETLER, hareketKcal, adimKcal, kayitModu, suHedefi } from './calc.js';
 import { ayristir } from './ayristir.js';
@@ -124,8 +125,7 @@ function kalemAra(s, n, { t, ogun, bugun }) {
 }
 const olcekle = (k, oran) => { const y = { ...k, g: Math.round(k.g * oran), mik: Math.round(k.mik * oran * 100) / 100 }; for (const a of ['k', 'p', 'c', 'f', 'l', 's']) if (k[a] != null) y[a] = a === 'k' || a === 's' ? Math.round(k[a] * oran) : Math.round(k[a] * oran * 10) / 10; return y; };
 // "Bulgur yedim" pişmiş hâlidir; çiğ kayıt yalnız "çiğ" ya da "kuru" yazılınca
-const CIG_PISMIS = { 'bulgur-cig': 'bulgur-pilavi', 'pirinc-cig': 'pirinc-haslanmis', 'makarna-cig': 'makarna-sade', 'yesil-mercimek-cig': 'mercimek-haslanmis', 'nohut-cig': 'nohut-haslanmis' };
-const PISMIS = (x, m) => { const y = CIG_PISMIS[x.besin.id]; const f = y && !/(çiğ|cig|kuru)/i.test(m) && FOODS.find((b) => b.id === y); return f ? { ...x, besin: f, por: x.por.ad === 'gram' ? x.por : { ad: f.por[0][0], g: f.por[0][1] } } : x; };
+const PISMIS = (x, m) => { const f = !/(çiğ|cig|kuru)/i.test(m) && pismisi(x.besin); return f && f !== x.besin ? { ...x, besin: f, por: x.por.ad === 'gram' ? x.por : { ad: f.por[0][0], g: f.por[0][1] } } : x; };
 export function besinKalemleri(metin) {
   return ayristir(metin).filter((x) => x.besin && !/(^|-)su$/.test(x.besin.id || '')).map((x) => PISMIS(x, metin)).map((x) => { const g = x.por.ad === 'gram' ? x.mik : x.por.g * x.mik; return { fid: x.besin.id, ad: x.besin.ad, g: Math.round(g), por: x.por.ad, mik: Math.round(x.mik * 100) / 100, ...besinDeger(x.besin, g) }; });
 }
