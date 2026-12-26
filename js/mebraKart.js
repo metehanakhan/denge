@@ -10,6 +10,7 @@ import * as M from './mebra.js';
 import { tarifDetayi, sureYaz, hafifAnahtar, porsiyonKalemi, tarifBilgi, tarifGorsel } from './mebraTarif.js';
 import { olcekliTarif } from './mebraMutfak.js';
 import { wGunKart } from './mebraGunKart.js'; // bütün gün tek kart
+import { wSayim } from './mebraSayimKart.js'; // kaç ürün var, rafta ne var, tek tek say
 import { KUTULAR, besinFoto, ortala } from './mebraKutu.js'; // besin, menü, hafta, günün öğünleri
 import './mebraKutuGorsel.js'; // öğüt, seçilen yiyecekler, günün planı, uyku ve nabız, kilo, program
 import * as SG from './mebraSaglik.js'; // ==== 118/saglik ====
@@ -1246,7 +1247,7 @@ function wEylemOnay(w, x) {
   return k;
 }
 Object.assign(KARTLAR, { eylemOnay: wEylemOnay });
-Object.assign(KARTLAR, { gunKart: wGunKart });
+Object.assign(KARTLAR, { gunKart: wGunKart, sayim: wSayim });
 // ==== 118/eylem sonu ====
 
 // ==== 119/mebran-plan ====
