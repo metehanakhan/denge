@@ -16,6 +16,7 @@ import { gundelikVar, gundelikGenel, gunAra, turBul, tehlikePuan, sohbetSurdur, 
 const HAFIF_KONU = new Set(['satranc', 'sinav-var', 'bulasik-camasir', 'temizlik', 'oyun', 'mac', 'kitap', 'film', 'dizi', 'fatura', 'trafik', 'yemek-yapmak', 'odev', 'proje', 'tez']);
 import { besinKalemleri } from './mebraKomut.js';
 import { konuCevabi, konuHucre } from './mebraKonu.js';
+import { sabitSoz } from './mebraSabitSoz.js';
 import { tamamlaEk, kendiEk } from './mebraDevamEk.js';
 import { cerceve, tamamla, cerSec, KARTTA } from './mebraDevam.js';
 import { tarifAra, tarifBilgi, sureYaz } from './mebraTarif.js';
@@ -116,6 +117,8 @@ export function baglamli(ic, metin, s, b, sec) {
   };
   const ver = (c, ek) => bitir(huzunle(c), metin, b, kul, { hz, ...(deger ? { degerSor: deger } : {}), ...(degerAd ? { degerAd } : {}), ...ek });
   const yeni = (m, ek = {}) => ic(metin, s, b, { ...sec, zorla: { niyet: 'netlestir', metin: m, kartlar: [], ciplar: [], eylemler: [], adimlar: ['Konuşmanın öncesine baktım'], tepki: null, ...ek, metin: m } });
+  // Bebeğe ne verilir, donmuş et nerede çözülür, tutmayan yoğurt: yanlışı zarar vereceği için sabit cevap. Acil belirti önce gelir; "iyi misin" kuşkusu belirti sözü yoksa yerini bırakır
+  if (!b.krizSon && !hz && (!guvenli(ham) || (['iyiMisin', 'cocukDiyet'].includes(ham.niyet) && !/(ates|nefes|mor(ar|du)|yut(tu|mus)|zehir|kus(tu|uyo)|havale|bayil|uyanm|kan(ama|iyo|li)|bogul|tikan|dokun|zayifla|kilo)/.test(n)))) { const m = sabitSoz(n, (b.sozler || []).filter((x) => (b.sayac || 0) - x.s <= 2).map((x) => sadelestirZ(x.m)).reverse(), ham); if (m) return ver(yeni(m, { niyet: 'danisma', adimlar: ['Güvenlik kuralına baktım'] })); }
   // "Uygulama dondu", ardından "kapatıp açtım, yine aynı": ekran anlatılmaz, sırayla ne deneneceği söylenir
   if (!guvenli(ham) && !bagli) { const DON = /(^| )(uygulama|kiloa|ekran)[a-z]*( [a-z]+){0,2} (don(du|uyo|up)|takil(di|iyo)|kasiyo|acilmiyo|kapaniyo|cokuyo|coktu)[a-z]*( |$)/; const az = (b.sozler || []).some((x) => (b.sayac || 0) - x.s <= 3 && DON.test(sadelestirZ(x.m))); const soylendi = (m) => (b.sonlar || []).includes((m || '').slice(0, 80));
     const y0 = DON.test(n) ? ['nasil', 'olmadi'] : az && ((/(yine|hala|ayni|olmadi|duzelmedi|degismedi|gecmedi)/.test(n) && kel <= 6) || /^(simdi |peki )*(kapatip|kapattim|yeniden) (actim|baslattim|acdim)( ama)?$/.test(n)) ? ['olmadi', 'nerede'] : []; const m = y0.map((y) => konuHucre('uygulama-dondu', y)).find((x) => x && !soylendi(x));
