@@ -12,7 +12,8 @@ import { huzunHavasi, huzunCevabi, huzunCip } from './mebraHuzun.js';
 import { tahmin, sadelestirZ } from './mebraZeka.js';
 import { zekaHazir, konuyuAc, konununCumlesi } from './mebraDiyalog.js';
 import { uygAra } from './mebraUygulama.js';
-import { gundelikVar, gundelikGenel, gunAra, turBul, tehlikePuan, sohbetSurdur, gunSoru } from './mebraGundelik.js';
+import { gundelikVar, gundelikGenel, gunAra, turBul, tehlikePuan, sohbetSurdur, gunSoru, yumusatSor } from './mebraGundelik.js';
+const HAFIF_KONU = new Set(['satranc', 'sinav-var', 'bulasik-camasir', 'temizlik', 'oyun', 'mac', 'kitap', 'film', 'dizi', 'fatura', 'trafik', 'yemek-yapmak', 'odev', 'proje', 'tez']);
 import { besinKalemleri } from './mebraKomut.js';
 import { konuCevabi } from './mebraKonu.js';
 import { tamamlaEk, kendiEk } from './mebraDevamEk.js';
@@ -112,6 +113,8 @@ export function baglamli(ic, metin, s, b, sec) {
   if (['acilBelirti', 'acilSoru'].includes(ham.niyet) && b.gd && b.gd.yas <= 1 && !bagli) {
     const g = gunAra(metin, b.gd); if (g && g.guv.t < 0.45 && tehlikePuan(metin, n) < -1.4 && !/(nefes|bilinc|uyanm|kaniy|kan(ama|iyo)|gogs|gogus|zehir|yuttu|felc|uyus|havale|morar|parma[gk]|tirna[gk]|dudak|dudag|kopan|kopmus|olcer|alet|yakti|su topla|haslan|yanik|oksijen|sat[iu]rasyon|spo ?2)/.test(n)) { const z = sohbetSurdur({ b, metin, kesin: true, sec: (ad, l) => X(ad, l), saka: s.mebra?.saka !== false }); if (z) return ver(yeni(z.metin, { ...z })); }
   }
+  // Sınavı, satrancı, çamaşırı anlatırken söylenen ağır söz: tam uyarı yerine önce sorulur (açık sözde ve iki modelin emin olduğu yerde uyarı kalır)
+  if (ham.niyet === 'kriz' && !ham.sorar && !bagli && !hz && !ACIK_KRIZ.test(n)) { const g = gunAra(metin, b.gd); const bk = tahmin(metin, 5).find((x) => x.e === 'n:kriz')?.p || 0; const t0 = g?.l[0]; if (g && ((HAFIF_KONU.has(t0?.id) && t0.p > 0.5 && bk < 0.7) || (g.guv.kriz < 0.75 && bk < 0.4 && g.guv.masum > 0.04))) { const y = yumusatSor(metin, (ad, l) => X(ad, l)); if (y) return ver(yeni(y.metin, { ...y })); } }
   // Sohbet sürerken hafif kuşku: alarm sesi yerine sohbetin içinden tek kısa "iyi misin"
   const surdur = () => sohbetSurdur({ b, metin, kesin: true, sec: (ad, l) => X(ad, l), saka: false });
   if (b.gd && b.gd.yas <= 1 && !bagli && ['acilBelirti', 'acilSoru', 'kriz', 'iyiMisin'].includes(ham.niyet)) {
