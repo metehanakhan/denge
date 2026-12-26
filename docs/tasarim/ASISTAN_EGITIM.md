@@ -166,3 +166,11 @@ Kör puanlama: 240 görülmemiş konuşma, 1.287 cevap, üç ayrı tur (her turd
 Son turda beş başlık (ilgisiz, 1.20.5 → şimdi): bağlam 24 → 27 (64), belirsizlik 31 → 17 (58), kişiye göre 26 → 23 (61), ton 14 → 9 (61), toparlama 32 → 23 (58). **Zayıf kalan:** bağlam, konu değiştirme ve moral; bu üçünde eskisinden iyi değil. Üç turda da kilitli konuşmalara bakılmadı.
 
 Yeni karşılık eklemek: `veri/gundelik/` altını değiştir, `node tools/asistan-egitim/gundelik-uret.mjs` çalıştır.
+
+## 10. Yemek adları, önceki söze bağlı sorular ve gün kaydı (26 Aralık 2026, dal `claude/mebran-sohbet-2`)
+- **Önceki söz** (`js/mebraDevam.js`): "peki bulgurun", "o kaç protein". Görülmemiş 150 soruda ilgisiz cevap 75'ten 57'ye, tam doğru 34'ten 48'e.
+- **Adlar** (`js/mebraAdlar.js`): dizin `foods.js`, tarifler ve menülerden kurulur; ad elle yazılmaz. Eski ad da bulunur. Yeni yemeklerin kalori, genitif, protein ve tarif kalıplarında 310 / 310; adı değişen 577 yemekte 574 (üçü bilerek yalın kayda gider).
+- **Yalın ad** (`js/yalinAd.js`): "yoğurt", "süt", "makarna" tek tabloda. Çiğ kayıt adı sorulunca pişmişi söylenir, "çiğ tavuk göğsü" denirse çiği. Halk ağzı adları `TAKMA`, çeşidi sorulan adlar ("kır pidesi") `CESITLI` içinde.
+- **Gün kaydı** (`js/gunKaydi.js`, kart `js/mebraGunKart.js`): bütün gün tek cümlede yazılınca öğün, yemek, miktar, su, adım, hareket ve uykuya ayrılır; tek onay kartı, tek Kaydet, tek Geri al. Kaydet'ten önce hiçbir şey yazılmaz. Tam karşılığı olmayan yemekte en yakını konur ve satırda söylenir. Tehlike ve hüzün sözleri bu yoldan önce bakılır; soru cümlesi kayda çevrilmez.
+- **Ölçüm:** ayrı yazılmış 55 kapalı günde ilk koşuda 33'ü bütünüyle doğru; yemek 284 / 300, öğün 281 / 300, miktar 200 / 211, su 19 / 24. Hatalar düzeltilince aynı sette 43 / 55 (artık açık set).
+- **Zayıf kalan:** tanınmayan yöresel adlar ve miktarı iki yemek arasında kalan cümleler; kartta satıra dokunup ya da "sarmayı çıkar", "çorba 2 kase" yazarak düzeltilir.
