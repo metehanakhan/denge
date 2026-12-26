@@ -32,7 +32,7 @@ const TABLO = {
   'lahana-sarma-etli': [215, 12.2, 20.3, 9.7, 3.7, 64, 323],
   'imam-bayildi-firin': [157, 3.6, 20.4, 8.2, 8, 14, 345],
   'ezogelin-hafif': [148, 7.8, 25.2, 3, 5.8, 16, 188],
-  'ev-tavuk-durum': [387, 37, 39.2, 8.2, 2.8, 383, 568],
+  'ev-tavuk-durum': [387, 37, 39.2, 8.2, 2.8, 383, 633],
   'hunkar-hafif': [296, 24.5, 22.9, 13, 7.6, 149, 489],
   'izmir-kofte-firin': [291, 18.1, 21.7, 14.5, 3.4, 80, 379],
   'tas-kebabi-hafif': [270, 23.8, 19.8, 11, 3.3, 83, 378],
@@ -113,7 +113,7 @@ test('kart satırı: fark klasik sürümden hesaplanır; lahmacun ve çiğ köft
     if (s.hafif) assert.match(s.baslik, new RegExp(`^${t.hafif.kiyas} ${s.fark} kcal az: `), t.id);
   }
   const durum = satir(T.tarifBul('ev-tavuk-durum'));
-  assert.equal(durum.baslik, 'Dükkândakinden 181 kcal az: tavuk yağsız marine edildi');
+  assert.equal(durum.baslik, 'Dükkândakinden 246 kcal az: tavuk yağsız marine edildi');
   const lah = satir(T.tarifBul('lavas-lahmacun'));
   assert.equal(lah.hafif, false);
   assert.equal(lah.baslik, 'Dükkândakinden hafif değil: 21 kcal fazla');
