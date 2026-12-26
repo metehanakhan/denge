@@ -16,7 +16,7 @@ const GEMINI = [
 ];
 const EK = [
   ['bi kase yayla çorbası', [['yayla-corbasi', 250]]],
-  ['sabah 2 rafadan, bir dilim ezine, 5 zeytin', [['haslanmis-yumurta', 100], ['ezine-peyniri', 30], ['siyah-zeytin', 20]], 'kahvalti'],
+  ['sabah 2 rafadan, bir dilim ezine, 5 zeytin', [['yumurta-rafadan', 100], ['ezine-peyniri', 30], ['siyah-zeytin', 20]], 'kahvalti'],
   ['bir çay bardağı süt', [['sut-yarim-yagli', 100]]],
   ['bir tabak kuru pilav, bi ayran', [['kuru-fasulye', 250], ['pirinc-pilavi', 150], ['ayran', 200]]],
   ['kuşlukta bir avuç çerez', [['karisik-kuruyemis', 30]], 'ara'],
@@ -27,7 +27,7 @@ const EK = [
   ['bir tutam tuz', [['tuz', 1]]],
   ['2 top dondurma', [['dondurma', 100]]],
   ['ikindide çay simit', [['cay-sekersiz', 100], ['simit', 110]], 'ara'],
-  ['1 tas kebabı', [['tas-kebabi', 250]]],
+  ['1 tas kebabı', [['tas-kebabi', 430]]],
   ['tavuk dürüm, ayran', [['durum-doner-tavuk', 280], ['ayran', 200]]],
   ['bir parça baklava', [['baklava', 35]]],
   ['iki yaprak sarma', [['zeytinyagli-sarma', 40]]],
@@ -161,4 +161,22 @@ test('ölçü sözcüğü tek başına "anlaşılamadı"; "ince belli bardakta �
 
 test('sözlük sayısı gerçek: HALK_SAYI parçaların toplamı', () => {
   assert.equal(HALK_SAYI, Object.keys(HALK_AGZI).length + Object.keys(BILESIK).length + Object.keys(OGUN_ADI).length + HALK_BIRIM.length + 3);
+});
+
+test('fırın ürünleri (1206): küt böreği halk arasındaki adlarıyla da bulunur; açma ve kır pidesi içine göre ayrılır', async () => {
+  const { ayristir } = await import('../js/ayristir.js'); const { ara } = await import('../js/yemekSec.js');
+  const id = (q) => (ayristir(q).kalemler || ayristir(q)).map((x) => x.besin?.id);
+  for (const q of ['kürt böreği', 'küt böreği', 'sade börek']) { assert.deepEqual(id(q), ['kut-boregi'], q); assert.equal(ara(q, 5)[0]?.id, 'kut-boregi', q); }
+  assert.deepEqual(id('1 zeytinli açma'), ['acma-zeytinli']); assert.deepEqual(id('1 açma'), ['acma']);
+  assert.deepEqual(id('1 peynirli kır pidesi'), ['kir-pidesi-peynirli']); assert.deepEqual(id('kıymalı pide'), ['pide-kiymali']);
+});
+
+test('et sote (1206): "Dana kuşbaşı sote" kaydı Et sote ile birleşti; eski kimlik geçmişte ve eski tarifte kendi değeriyle durur', async () => {
+  const { ayristir } = await import('../js/ayristir.js'); const { ara } = await import('../js/yemekSec.js');
+  const { FOODS, kayitBul } = await import('../js/foods.js'); const { tarifHesapla } = await import('../js/tarif.js');
+  assert.ok(!FOODS.some((b) => b.id === 'dana-kusbasi')); assert.equal(kayitBul('dana-kusbasi').k, 215);
+  for (const q of ['dana kuşbaşı sote', 'et sote', 'dana kuşbaşı']) assert.equal(ara(q, 5)[0]?.id, 'et-sote', q);
+  assert.equal((ayristir('1 porsiyon et sote').kalemler || ayristir('1 porsiyon et sote'))[0].besin.id, 'et-sote');
+  assert.equal(tarifHesapla({ malzemeler: [{ fid: 'dana-kusbasi', g: 100 }], porsiyon: 1 }).toplam.k, 215);
+  for (const [q, id] of [['beğendili köfte', 'begendili-kofte'], ['beğendili tavuk sote', 'begendili-tavuk-sote'], ['palamut tava', 'palamut-tava'], ['ızgara palamut', 'palamut-izgara']]) assert.equal(ara(q, 5)[0]?.id, id, q);
 });

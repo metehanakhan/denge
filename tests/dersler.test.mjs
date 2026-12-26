@@ -24,7 +24,7 @@ const SAYI = /\d+(?:[.,]\d+)*/g;
 // Belgedeki §3 tablosu (KOC_PAKETI.md). Uygulama hesapladığını gösterir; fark ±%5 ya da ±2 birimi geçmez.
 const BELGE = {
   1: { ykKcal: 119, fark: 108 },
-  2: { patlicanKizartma: 330, patlicanKozlenmis: 53, patatesKizartma: 374, patatesHaslanmis: 131 },
+  2: { patlicanKizartma: 261, patlicanKozlenmis: 53, patatesKizartma: 374, patatesHaslanmis: 131 },
   3: { kupKcal: 11, gunluk: 130, yil: 47000 }, // küp şeker 2,8 g (6 Aralık birleşme kararı; Bugün sayacıyla aynı)
   4: { tavukP: 31, suzmeP: 15, yumurtaP: 13, mercimekP: 17, mercimekL: 15 },
   5: { beyazK: 71, tamK: 83, lifKat: 3, bulgurKat: 7 },

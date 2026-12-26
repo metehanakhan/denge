@@ -13,9 +13,9 @@ globalThis.CustomEvent = class {};
 globalThis.document = { querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, body: { classList: { add() {}, remove() {} }, appendChild() {} }, createElement: () => ({}) };
 
 const KOK = join(dirname(fileURLToPath(import.meta.url)), '..');
-const { FOODS } = await import('../js/foods.js');
+const { FOODS, TEKRAR } = await import('../js/foods.js');
 const { YEMEK_TARIFLERI, YEMEK_GORSELLERI, yemekTarifHesabi, yemekGorseli } = await import('../js/yemekTarifleri.js');
-const besin = new Map(FOODS.map((f) => [f.id, f]));
+const besin = new Map([...FOODS, ...TEKRAR].map((f) => [f.id, f]));
 const KAYNAKLAR = readFileSync(join(KOK, 'docs', 'gorsel', 'KAYNAKLAR.md'), 'utf8');
 
 test('kapsam: LISTE.md içindeki her tarifli kaydın tarifi var (G2 pilotu + G4)', () => {
@@ -99,7 +99,7 @@ test('fotoğraf: her tarifli pilot yemeğin kapağı ve küçüğü var, boyut s
 });
 
 test('lisans kaydı %100: her fotoğraf KAYNAKLAR.md\'de kaynak sayfa, fotoğrafçı ve lisansla', () => {
-  for (const id of Object.keys(YEMEK_GORSELLERI).filter((i) => !YEMEK_GORSELLERI[i].eksik && !YEMEK_GORSELLERI[i].dosya && !YEMEK_GORSELLERI[i].tarif)) {
+  for (const id of Object.keys(YEMEK_GORSELLERI).filter((i) => !YEMEK_GORSELLERI[i].yapay && !YEMEK_GORSELLERI[i].eksik && !YEMEK_GORSELLERI[i].dosya && !YEMEK_GORSELLERI[i].tarif)) {
     const satir = KAYNAKLAR.split('\n').find((s) => s.includes(`img/yemek/${id}.webp`));
     assert.ok(satir, id + ': KAYNAKLAR.md satırı yok');
     assert.match(satir, /https:\/\/www\.pexels\.com\/photo\/[a-z0-9-]+-\d+\/|https:\/\/unsplash\.com\/photos\/|https:\/\/commons\.wikimedia\.org\//, id + ': izinli kaynak sayfa');
@@ -113,19 +113,19 @@ test('lisans kaydı %100: her fotoğraf KAYNAKLAR.md\'de kaynak sayfa, fotoğraf
   assert.match(KAYNAKLAR, /indirme tarihi 6 Aralık 2026/);
 });
 
-test('temsilî paylaşım: dosya alanı fotoğraflı bir kayda bağlanır, etiket temsilî', () => {
+test('paylaşım: dosya alanı resimli bir kayda bağlanır; fotoğrafsa temsilî yazar, sahibinin ürettiği resimse yazı yok', () => {
   for (const [id, g] of Object.entries(YEMEK_GORSELLERI).filter(([i, x]) => x.dosya && !yemekGorseli(i).render)) { // bardak içecekler kendi görselimizde (tests/lisans.test.mjs)
     const h = YEMEK_GORSELLERI[g.dosya];
     assert.ok(h && !h.eksik && !h.dosya, id + ': paylaşılan dosya fotoğraflı ve kendisi paylaşım değil');
     const y = yemekGorseli(id);
-    assert.ok(y.temsili && y.kapak === `img/yemek/${g.dosya}.webp` && y.foto === h.foto, id + ': temsilî ve aynı künye');
+    assert.ok(!!y.temsili === !h.yapay && y.kapak === `img/yemek/${g.dosya}.webp` && y.foto === h.foto, id + ': temsilî ve aynı künye');
   }
 });
 
 test('ayar dosyası ile görsel kaydı aynı yemekleri kapsar', () => {
   const ayar = JSON.parse(readFileSync(join(KOK, 'tools', 'gorsel-ayar.json'), 'utf8'));
   const urun = JSON.parse(readFileSync(join(KOK, 'tools', 'urun-ayar.json'), 'utf8')).urunler.map((u) => u.id);
-  assert.deepEqual([...ayar.yemekler.map((y) => y.id), ...urun].sort(), Object.keys(YEMEK_GORSELLERI).filter((i) => !YEMEK_GORSELLERI[i].eksik && !YEMEK_GORSELLERI[i].dosya && !YEMEK_GORSELLERI[i].tarif && !YEMEK_GORSELLERI[i].kume).sort());
+  assert.deepEqual([...ayar.yemekler.map((y) => y.id), ...urun].sort(), Object.keys(YEMEK_GORSELLERI).filter((i) => !YEMEK_GORSELLERI[i].yapay && !YEMEK_GORSELLERI[i].eksik && !YEMEK_GORSELLERI[i].dosya && !YEMEK_GORSELLERI[i].tarif && !YEMEK_GORSELLERI[i].kume).sort());
   for (const id of urun) assert.ok(YEMEK_GORSELLERI[id].urun, id + ': ürün seti kaydı urun: true');
   for (const y of ayar.yemekler) assert.match(y.url, /^https:\/\/images\.pexels\.com\/photos\/\d+\/|^https:\/\/images\.unsplash\.com\/photo-[0-9a-f-]+$|^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
 });

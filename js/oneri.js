@@ -1,5 +1,5 @@
 // Akıllı öneriler: günün verisine bakıp kısa, uygulanabilir tavsiyeler üretir.
-import { FOODS } from './foods.js';
+import { FOODS, pismemis } from './foods.js';
 import { store, anahtar, gunOku, gunEkle, gunFarki } from './store.js';
 import { plan, gunToplam, suHedefi, haftalikHiz, hareketKcal, sonOlcumler, trend, gunHedefi, SU_AYAR, proteinOnerisiKapali } from './calc.js';
 import { sayi, ondalik, sade } from './ui.js';
@@ -66,7 +66,7 @@ export function yemekOnerileri({ kalan, proteinAcik, ogun, adet = 6, tarih = ana
   const ust = Math.min(kalan, ogun === 'ara' ? 300 : 750);
   const adaylar = [];
   for (const b of FOODS) {
-    if (!ogunUygun(b, ogun) || HARIC.test(b.ad) || b.k < 15) continue;
+    if (pismemis(b) || !ogunUygun(b, ogun) || HARIC.test(b.ad) || b.k < 15) continue;
     const [porAd, g] = b.por?.[0] || ['100 g', 100];
     const kcal = (b.k * g) / 100;
     if (kcal < 50 || kcal > ust) continue;

@@ -74,9 +74,10 @@ export const SURUM_NOTLARI = {
   ],
   '1.20.6': [
     { simge: 'ogun', baslik: 'Yemeklerin yeni yüzü', metin: 'Resimler ve adlar yenilendi.' },
-    { simge: 'tencere', baslik: 'Kahvaltılar ve mezeler', metin: 'Menüde artık çok daha fazlası var.' },
-    { simge: 'haftalik', baslik: 'Hazır menüler', metin: 'Şefin menüleriyle günün sofrasını seç.' },
-    { kure: true, baslik: 'Mebran’la uzun sohbet', metin: 'Önceki sorunu hesaba katıyor.' },
+    { simge: 'tencere', baslik: 'Kahvaltı, fırın, meze', metin: 'Beğendililer de menüde.' },
+    { simge: 'haftalik', baslik: 'Hazır menüler', metin: 'Şefin menüleriyle sofranı seç.' },
+    { kure: true, baslik: 'Gününü tek cümlede yaz', metin: 'Mebran resimli kartta öğünlere ayırır.' },
+    { kure: true, baslik: 'Mebran’la uzun sohbet', metin: 'Önceki sorunu hesaba katar.' },
   ],
 };
 // Ekrana çizilecek maddeler: bekleyen iş yazılmaz, ilk NOT_EN_COK

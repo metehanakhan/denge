@@ -11,7 +11,8 @@ import { tarifDersKutusu } from './dersler.js';
 import { tarifGorseli, yemekGorseli, TABAK_CIZIMI, fotoAltyazi, MALZEME_FOTOLARI, kalemGorseli } from './yemekGorsel.js';
 import { kesirYaz } from './menuler.js';
 import { alerjenYazi, icerikBul, tercihOku, tercihBos, tercihOzeti, tercihUyar } from './alerjen.js';
-import { FOODS } from './foods.js';
+import { FOODS, ilkPorsiyon } from './foods.js';
+import { eskiAd } from './yemekAd.js';
 import { sayfaAc, ikon, esc, sayi, ondalik, sade, bildir, titret, tarihYaz, onayla, ayrinti, icGrup, GUN_KISA, renkStili, sepetCizimi, veriKutu } from './ui.js';
 
 const OGUN_AD = Object.fromEntries(OGUNLER.map((o) => [o.id, o.ad]));
@@ -102,10 +103,9 @@ const besinBy = new Map(FOODS.map((f) => [f.id, f]));
 let klasikListe = null;
 async function klasikYukle() {
   if (klasikListe) return klasikListe;
-  const [K, yt] = await Promise.all([klasikler(), import('./yemekTarifleri.js')]);
+  const K = await klasikler();
   klasikListe = Object.entries(K).map(([id, t]) => {
-    const b = besinBy.get(id), h = yt.yemekTarifHesabi(id);
-    const g = Math.round(h.porsiyonG / 5) * 5;
+    const b = besinBy.get(id), g = ilkPorsiyon(b).g;
     return { id, ad: b.ad, sure: t.sure, k: (b.k * g) / 100, p: (b.p * g) / 100, malzemeler: t.malzemeler, icerik: icerikBul(t.malzemeler) };
   }).sort((x, y) => x.ad.localeCompare(y.ad, 'tr'));
   return klasikListe;
@@ -141,14 +141,14 @@ export function kutuphaneAc({ tarih = anahtar(), ogun = null, sec = null, tur = 
     let kartlar;
     if (klasik) {
       if (!klasikListe) { klasikYukle().then(() => { if (filtreTur === 'klasik') ciz(); }); return; }
-      kartlar = klasikListe.filter((t) => eslesir(t.ad, t.malzemeler) && tercihUyar(t.icerik, tercih))
+      kartlar = klasikListe.filter((t) => eslesir(`${t.ad} ${t.eski || eskiAd(t)}`, t.malzemeler) && tercihUyar(t.icerik, tercih))
         .map((t) => tarifKarti({ id: t.id, ad: t.ad, g: yemekGorseli(t.id), k: t.k, klasik: true, alt: `${t.sure} dk, ${ondalik(Math.round(t.p * 10) / 10)} g protein` }));
     } else {
       kartlar = (filtreTur === 'yan' ? tarifler().filter((t) => t.tur === 'yan') : anaTarifler())
         .filter((t) => filtreTur === 'hepsi' || t.tur === filtreTur)
         .filter((t) => !ogun || !sec || t.ogun.includes(ogun))
         .filter((t) => [...filtre].every((e) => t.etiket.includes(e)))
-        .filter((t) => eslesir(t.ad, t.malzemeler) && tercihUyar(t.icerik, tercih))
+        .filter((t) => eslesir(`${t.ad} ${t.eski || eskiAd(t)}`, t.malzemeler) && tercihUyar(t.icerik, tercih))
         // KOC_PAKETI §5.1: iki sütunlu ızgara, 4:3 fotoğraf, köşede kcal; fotoğrafı olmayan tarifte tabak çizimi
         .map((t) => tarifKarti({ id: t.id, ad: t.ad, g: tarifGorseli(t.id), k: t.deger.k, alt: `${sure(t)}, ${ondalik(t.deger.p)} g protein` }));
     }

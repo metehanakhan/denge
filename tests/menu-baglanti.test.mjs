@@ -159,3 +159,49 @@ test('öğün şeridi: ad ile görsel aynı iki kalem, baş yemek şeritte yinel
     for (const x of l) for (const y of x.ana.slice(0, 2)) assert.ok(x.ad.toLocaleLowerCase('tr').includes(y.ad.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s*,.*$/, '').trim().toLocaleLowerCase('tr')), x.ad);
   }
 });
+
+test('afiş: menüsü ve öğünü gerçek, dosyası var, 1040×650 ve en çok 150 KB; kart yalnız o öğünde afişi gösterir', async () => {
+  const { AFIS, afisYolu, afisSahnesi } = await import('../js/menuAfis.js');
+  const { readdirSync } = await import('node:fs');
+  for (const [id, og] of Object.entries(AFIS)) {
+    const m = M.MENULER.find((x) => x.id === id);
+    assert.ok(m?.ogunler[og]?.length, `${id}: ${og}`);
+    const d = readFileSync(new URL(`../${afisYolu(id)}`, import.meta.url)), i = d.indexOf('VP8 ');
+    assert.deepEqual([d.readUInt16LE(i + 14) & 0x3fff, d.readUInt16LE(i + 16) & 0x3fff], [1040, 650], id);
+    assert.ok(d.length <= 150 * 1024, `${id}: ${d.length}`);
+    assert.ok(afisSahnesi(m).includes(afisYolu(id)));
+  }
+  assert.deepEqual(readdirSync(new URL('../img/menu/', import.meta.url)).map((x) => x.replace('.webp', '')).sort(), Object.keys(AFIS).sort(), 'kaydı olmayan afiş dosyası yok');
+  assert.equal(afisSahnesi({ id: 'yok' }), '');
+  const K = await import('../js/katalogEkran.js');
+  await K.gorselHazir();
+  const html = (og) => { K.menuSetleri(og, '2026-12-22', { ...store.get(), profil: { ...store.get().profil, ...P } }); return K.menuSeridiHtml(og, '2026-12-22'); };
+  for (const og of ['kahvalti', 'ogle', 'aksam']) for (const [, id] of html(og).matchAll(/img\/menu\/([a-z-]+)\.webp/g)) assert.equal(AFIS[id], og, `${id} ${og}`);
+});
+
+test('Şefin menüleri: afişteki öğünün içeriği süzgeçlere doğru girer', () => {
+  const ic = (id) => M.menuOzellikleri(M.MENULER.find((m) => m.id === id)).icerik.alerjen;
+  const icOku = (id) => A.icerikBul([{ fid: id }]).alerjen;
+  assert.ok(['yumurta', 'sut'].every((a) => icOku('ispanak-pose-yumurta').includes(a)));
+  assert.ok(icOku('kuskonmazli-levrek').includes('balik') && !icOku('kuskonmazli-levrek').includes('sut'));
+  assert.deepEqual(icOku('portakalli-kinoa'), []);
+  assert.ok(['gluten', 'sut'].every((a) => icOku('begendili-incik').includes(a)));
+  assert.ok(['susam', 'soya', 'kuruyemis'].every((a) => icOku('guc-kasesi').includes(a)) && !icOku('guc-kasesi').includes('gluten'));
+  assert.ok(ic('deniz-esintisi').includes('balik') && ic('ege-sabahi').includes('kuruyemis'));
+});
+
+// Kullanıcı (26 Aralık): "resimler ile açıklamalar örtüşmeme durumu söz konusu". Kartta afişin altında duran ilk cümle o afişteki öğünü anlatır.
+test('hazır menü açıklaması: ilk cümle afişteki öğünün yemeklerini sayar, karta sığar', async () => {
+  const { AFIS } = await import('../js/menuAfis.js');
+  const { MENULER } = await import('../js/menuler.js');
+  const { kayitBul } = await import('../js/foods.js');
+  const { tarifBul } = await import('../js/tarifler.js');
+  const kok = (x) => x.toLocaleLowerCase('tr').split(/[^a-zçğıöşü]+/).filter((w) => w.length > 2 && !/^(hafif|light|yağ|tam|şeker|izgara|ızgara|fırında|yağsız|buğday)/.test(w)).map((w) => w.slice(0, 4));
+  for (const m of MENULER) {
+    assert.ok(m.aciklama.length <= 95 && /\.$/.test(m.aciklama), `${m.id}: ${m.aciklama.length}`);
+    const ilk = kok(m.aciklama.split('. ')[0]);
+    const adlar = m.ogunler[AFIS[m.id]].map(([f]) => (f.startsWith('t:') ? tarifBul(f.slice(2)) : kayitBul(f)).ad);
+    const yok = adlar.filter((ad) => !kok(ad).some((w) => ilk.includes(w)));
+    assert.ok(yok.length <= adlar.length / 3, `${m.id}: açıklamada yok: ${yok.join(', ')}`);
+  }
+});

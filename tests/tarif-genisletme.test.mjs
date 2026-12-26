@@ -90,7 +90,7 @@ test('alerjen: malzeme adından beklenen grup tabloyla uyuşur (süt ürünü, e
     if (b.kat === 'Süt Ürünleri' || /peynir|yoğurt|\blor\b|kefir|tereyağ|labne|çökelek/.test(ad)) assert.ok(i.has('sut'), `${f}: süt`);
     if (/ekmek|lavaş|yufka|makarna|bulgur|kuskus|buğday|yulaf|simit|kadayıf|bisküvi/.test(ad)) assert.ok(i.has('gluten'), `${f}: gluten`);
     if (/yumurta|mayonez/.test(ad)) assert.ok(i.has('yumurta'), `${f}: yumurta`);
-    if (/hamsi|mezgit|somon|levrek|uskumru|ton balığı/.test(ad)) assert.ok(i.has('balik'), `${f}: balık`);
+    if (/hamsi|mezgit|somon|levrek|uskumru|palamut|ton balığı/.test(ad)) assert.ok(i.has('balik'), `${f}: balık`);
     else if (/karides/.test(ad)) assert.ok(i.has('kabuklu'), `${f}: kabuklu`);
     else if (b.kat === 'Et, Tavuk & Balık') assert.ok(i.has('et'), `${f}: et`);
     if (/ceviz|badem|fındık|antep/.test(ad)) assert.ok(i.has('kuruyemis'), `${f}: kuruyemiş`);

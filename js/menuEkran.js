@@ -5,6 +5,7 @@ import { plan, gunHedefi } from './calc.js';
 import { MENU_TURLERI, MENU_SUZGEC, MENULER, menuListesi, menuOzellikleri, menuOlcekle, menuyuEkle, menuSlotlari, satirGosterim } from './menuler.js';
 import { DIYET, KACINILAN, alerjenAdi, tercihOku, tercihYaz, tercihBos } from './alerjen.js';
 import { kalemGorseli } from './yemekGorsel.js';
+import { AFIS, afisSahnesi } from './menuAfis.js';
 import { ikon, esc, sayi, tarihYaz, sayfaAc, bildir, titret, ayrinti, renkStili, veriKutu } from './ui.js';
 import { gunSahnesi, fotoImg } from './views/ogunler.js';
 import { sayiSatiri, tarifDetayAc, besinSayfasi, alerjenSatiri, alisveriseEkle, gunuPlanaKoy, haftalikMenuAc } from './haftalikEkran.js';
@@ -39,12 +40,13 @@ export function menuListesiAc(tarih, { plana = null } = {}) {
     sayfa.querySelector('[data-turler]').innerHTML = [['hepsi', 'Hepsi'], ...MENU_TURLERI.filter((x) => turler.has(x.id)).map((x) => [x.id, x.ad])]
       .map(([id, ad]) => `<button class="cip" data-tur-sec="${id}" aria-pressed="${id === tur}">${ad}</button>`).join('');
     sayfa.querySelector('[data-sayi]').innerHTML = sayiSatiri(`${l.length} menü, ${pl.kayit ? '≈' : ''}${sayi(hedef)} kcal`);
-    sayfa.querySelector('[data-liste]').innerHTML = l.map((m) => {
+    // Afişli menüler önce: fotoğrafı olan kart listenin başında
+    sayfa.querySelector('[data-liste]').innerHTML = [...l.filter((m) => AFIS[m.id]), ...l.filter((m) => !AFIS[m.id])].map((m) => {
       const o = menuOlcekle(m, hedef, s.profil);
       // Kart: ad ve kalori, altında günün üç tabağı kendi adıyla (fotoğraf ile yazı aynı yemeği gösterir)
       return `<button class="menu-kart" data-menu-ac="${m.id}">
-        <span class="mk-bas"><b>${esc(m.ad)}</b><span class="menu-toplam">${sayi(o.toplam)} kcal</span></span>
-        ${gunSahnesi(o)}
+        ${afisSahnesi(m)}<span class="mk-bas"><b>${esc(m.ad)}</b><span class="menu-toplam">${sayi(o.toplam)} kcal</span></span>
+        ${AFIS[m.id] ? `<span class="mk-ozet">${esc(m.aciklama)}</span>` : gunSahnesi(o)}
       </button>`;
     }).join('') || '<div class="bos-durum">Bu seçimde menü yok.</div>';
   };
@@ -76,7 +78,7 @@ export function menuDetayAc(id, tarih, { listeKapat = null, plana = null } = {})
     baslik: menu.ad,
     sinif: 'tam-boy as as-menu md-sayfa',
     icerik: `
-      ${gunSahnesi(o)}
+      ${afisSahnesi(menu) || gunSahnesi(o)}
       <div class="td-ust">
         <p class="td-kcal"><b>${sayi(o.toplam)}</b><span>kcal</span></p>
         <div class="tr-makro">${veriKutu({ simge: 'protein', ad: 'Protein', deger: sayi(protein), birim: 'g', oran: (protein * 4) / o.toplam })}${veriKutu({ simge: 'su', ad: 'Sodyum', deger: sayi(o.sodyum), birim: 'mg', oran: o.sodyum / 2000 })}</div>

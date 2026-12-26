@@ -1,7 +1,7 @@
 // Denge — hesaplamalar. Kaynaklar dosya sonunda.
 import { store, anahtar, gunEkle, gunFarki, gunOku, tarihten, OGUNLER, ramazanMi } from './store.js';
 import { modDurumu, modAcigi, RAMAZAN_DAGILIM } from './mod.js';
-import { FOODS } from './foods.js';
+import { FOODS, TEKRAR } from './foods.js';
 import { PROGRAM, kayitSorgusuKur } from './content.js'; // program uzunluğu (bütçe haftası) ve Sıra 0b kayıt sorgusu; content.js içe aktarım yapmaz
 
 import { yagOrani, kgEnerji, kalman, guvenDuzeyi, Hall } from './enerji.js';
@@ -447,7 +447,7 @@ export const SAYAC = {
   sebzeHedef: 5, // TÜBER 2022: günde en az 5 porsiyon sebze-meyve
   sebzePorsiyonG: 80,
 };
-const besinBy = new Map(FOODS.map((f) => [f.id, f]));
+const besinBy = new Map([...TEKRAR, ...FOODS].map((f) => [f.id, f])); // TEKRAR: listeden kalkan ama eski tarifte ve kayıtta duran kimlikler
 const dilimG = (id) => (besinBy.get(id)?.por.find(([a]) => /^1 dilim/.test(a)) || [0, 30])[1];
 
 // Sayaçların gün toplamına katkısı (kalori, makro, eklenen şeker).
