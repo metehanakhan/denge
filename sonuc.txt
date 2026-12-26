@@ -1,0 +1,32 @@
+✓ [5 sn] ağ kapalıyken ilk açılış {"apk":true,"surum":"1.20.6","gorus":"width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content, maximum-scale=1, user-scalable=no","ag":false,"W":393,"H":849,"dolu":232}
+profil yükleniyor
+  profil: 1669 ms
+profil yüklendi
+  bos1: 20 ms
+  rota: 481 ms
+  bos2: 1238 ms
+  tur: 2120 ms
+  [21 sn] sayfa hazır
+✓ [26 sn] uygulama önde (izin penceresi yok) 
+✓ [26 sn] alt barın altından sayfa akmıyor 
+✓ [30 sn] Bugün yakınlaşmaz {"ikiParmak":16}
+✓ [35 sn] üç alan ve resimleri 
+  [86 sn] dokunma sayfaya ulaşmadı (olay 0), 1. deneme yineleniyor
+✓ [123 sn] haritadaki il resimlerinin hepsi gelir ["119/8/11","122/11/11"]
+  tek resim süresi 10 ms
+✓ [123 sn] harita yakınlaşır, sayfa yakınlaşmaz {"ikiParmak":10,"sayfa":1,"once":2.5000577991915565,"sonra":1.5000347416228632}
+✓ [137 sn] ağ kapalı, açılmamış ilin hikâyesi resmiyle gelir (pakette) 
+✓ [147 sn] Efes Harabeleri yeni adı ve resmiyle 
+  Efes gökyüzü örneği {"koyuPiksel":0,"toplam":26000,"ornek":[147,210,232,255]}
+✓ [192 sn] pasaport: toplam, son ve istenen sayfa {"son":"103","a1":"103","a2":"11"}
+✓ [224 sn] Bahçem 12 yer çizer 
+✓ [225 sn] Bahçem büyüyünce Bugün ile aynı sayı 19bitkin büyüdü
+✓ [237 sn] bilgi kartının resmi ağsız açılır 
+  [247 sn] sayfa hazır
+✓ [260 sn] Mebran açılışı ve Su kutusu 
+✓ [270 sn] artı menüsünde Türkiye turu 
+✓ [270 sn] konsol hatası yok []
+BELLEK TOTAL PSS:   127898            TOTAL RSS:   278916      TOTAL SWAP (KB):        0
+  [280 sn] sayfa hazır
+✓ [280 sn] yeniden açılınca kayıtlar yerinde 
+SONUC temiz
