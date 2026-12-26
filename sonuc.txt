@@ -1,0 +1,5 @@
+firefox telefon-kucuk-acik izinler: {"bildirim":"sor","kamera":"sor","mikrofon":"sor","sayi":false,"push":true}
+firefox telefon-koyu izinler: {"bildirim":"sor","kamera":"sor","mikrofon":"sor","sayi":false,"push":true}
+firefox masaustu-acik izinler: {"bildirim":"sor","kamera":"sor","mikrofon":"sor","sayi":false,"push":true}
+firefox masaustu-genis-koyu izinler: {"bildirim":"sor","kamera":"sor","mikrofon":"sor","sayi":false,"push":true}
+kusur yok
