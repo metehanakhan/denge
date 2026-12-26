@@ -1,0 +1,6 @@
+webkit telefon-kucuk-acik izinler: {"bildirim":"yok","kamera":"sor","mikrofon":"yok","sayi":false,"push":false}
+webkit iphone-uygulama-koyu izinler: {"bildirim":"yok","kamera":"sor","mikrofon":"yok","sayi":false,"push":false}
+webkit telefon-koyu izinler: {"bildirim":"yok","kamera":"sor","mikrofon":"yok","sayi":false,"push":false}
+webkit masaustu-acik izinler: {"bildirim":"sor","kamera":"sor","mikrofon":"yok","sayi":false,"push":true}
+webkit masaustu-genis-koyu izinler: {"bildirim":"sor","kamera":"sor","mikrofon":"yok","sayi":false,"push":true}
+kusur yok
