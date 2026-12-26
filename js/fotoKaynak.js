@@ -2,7 +2,6 @@
 export const COMMONS = {
   'ahududu': 'Raspberries_(40971).jpg',
   'ananas': 'Ananas~May_2008-1.jpg',
-  'balik-ekmek': 'Balik_ekmek_Galata_Bridge.JPG',
   'bogurtlen': 'Blackberry_(Rubus_fruticosus).jpg',
   'can-erigi': 'Rusticani_ancora_acerbi.jpg',
   'carkifelek': 'Passiflora_edulis_fruit_on_white_background.jpg',
@@ -19,7 +18,6 @@ export const COMMONS = {
   'hindistan-cevizi-taze': 'Coconut_on_white_background.jpg',
   'jole-seker': 'Gummy_bears_(6101051794).jpg',
   'karadut': 'Mulberry.jpg',
-  'karides-guvec': 'Karides_güveç_from_the_Turkish_cuisine.jpg',
   'kumkuat': 'Kumquat-0245.jpg',
   'kuru-ananas': 'Candied_pineapple_rings.jpg',
   'kuru-armut': 'Ged%C3%B6rrte_Birne_(Seckel_pear).jpg',

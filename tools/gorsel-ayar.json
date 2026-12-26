@@ -14,78 +14,6 @@
       "alt": "Toprak kâsede fırın sütlaç, üstünde fındık, tam üstten"
     },
     {
-      "id": "lahmacun",
-      "kaynak": "pexels-37417603",
-      "url": "https://images.pexels.com/photos/37417603/pexels-photo-37417603.jpeg",
-      "daire": [
-        0.4778,
-        0.3248,
-        0.292
-      ],
-      "ek": false,
-      "alt": "Yuvarlak tahtada dilimlenmiş lahmacun, limon ve maydanozla, tam üstten"
-    },
-    {
-      "id": "pizza-karisik",
-      "kaynak": "pexels-18637736",
-      "url": "https://images.pexels.com/photos/18637736/pexels-photo-18637736.jpeg",
-      "daire": [
-        0.5099,
-        0.7981,
-        0.4184
-      ],
-      "ek": false,
-      "alt": "Tabakta karışık pizza, tam üstten"
-    },
-    {
-      "id": "pizza-margarita",
-      "kaynak": "pexels-24786266",
-      "url": "https://images.pexels.com/photos/24786266/pexels-photo-24786266.jpeg",
-      "daire": [
-        0.5053,
-        0.8947,
-        0.4315
-      ],
-      "ek": false,
-      "alt": "Ahşap tabakta margarita pizza, tam üstten"
-    },
-    {
-      "id": "hamburger",
-      "kaynak": "pexels-16241419",
-      "url": "https://images.pexels.com/photos/16241419/pexels-photo-16241419.jpeg",
-      "daire": [
-        0.4943,
-        0.4928,
-        0.4262
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta hamburger, tam üstten"
-    },
-    {
-      "id": "yulafli-kahvalti-kasesi",
-      "kaynak": "pexels-9027530",
-      "url": "https://images.pexels.com/photos/9027530/pexels-photo-9027530.jpeg",
-      "daire": [
-        0.5039,
-        0.5024,
-        0.4768
-      ],
-      "ek": false,
-      "alt": "Kâsede kuruyemiş ve meyveli yulaf, tam üstten"
-    },
-    {
-      "id": "tavuk-nugget",
-      "kaynak": "pexels-20535805",
-      "url": "https://images.pexels.com/photos/20535805/pexels-photo-20535805.jpeg",
-      "daire": [
-        0.5183,
-        0.3563,
-        0.3033
-      ],
-      "ek": false,
-      "alt": "Siyah tabakta tavuk nugget ve ketçap, tam üstten"
-    },
-    {
       "id": "kurabiye",
       "kaynak": "pexels-8189338",
       "url": "https://images.pexels.com/photos/8189338/pexels-photo-8189338.jpeg",
@@ -96,30 +24,6 @@
       ],
       "ek": false,
       "alt": "Cam tabakta çikolatalı kurabiyeler, tam üstten"
-    },
-    {
-      "id": "firin-tavuk-sebzeli",
-      "kaynak": "pexels-36480176",
-      "url": "https://images.pexels.com/photos/36480176/pexels-photo-36480176.jpeg",
-      "daire": [
-        0.4778,
-        0.572,
-        0.3804
-      ],
-      "ek": false,
-      "alt": "Beyaz tabakta sebzeli fırın tavuk, tam üstten"
-    },
-    {
-      "id": "durum-doner-tavuk",
-      "kaynak": "pexels-32538756",
-      "url": "https://images.pexels.com/photos/32538756/pexels-photo-32538756.jpeg",
-      "daire": [
-        0.513,
-        0.338,
-        0.282
-      ],
-      "ek": false,
-      "alt": "Tabakta tavuk dürüm ve patates kızartması, tam üstten"
     },
     {
       "id": "kinoa-salatasi",
@@ -158,19 +62,6 @@
         0.74,
         0.41
       ]
-    },
-    {
-      "id": "kumpir",
-      "kaynak": "commons-baked-beans-mature-cheddar-jacket-jonny-s-2026-06-12-jpg-duz",
-      "url": "https://commons.wikimedia.org/wiki/File:Baked_Beans_%26_Mature_Cheddar_Jacket_-_Jonny%27s_2026-06-12.jpg",
-      "daire": [
-        0.475,
-        0.527,
-        0.365
-      ],
-      "ek": false,
-      "alt": "Tabakta kumpir ve yeşillik, tam üstten",
-      "duzeltme": 0.74
     },
     {
       "id": "kuskus",

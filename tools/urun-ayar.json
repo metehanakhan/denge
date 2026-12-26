@@ -103,39 +103,9 @@
       "malzeme": "kirmizi-mercimek-cig"
     },
     {
-      "id": "beyaz-ekmek",
-      "malzeme": "beyaz-ekmek",
-      "alt": "Dilimlenmiş beyaz ekmek"
-    },
-    {
       "id": "makarna-cig",
       "malzeme": "makarna-cig",
       "alt": "Çiğ spagetti demeti"
-    },
-    {
-      "id": "tam-bugday-ekmek",
-      "no": 8599727,
-      "slug": "two-slices-of-brown-bread-on-a-white-surface",
-      "foto": "Polina Tankilevitch",
-      "mod": "nesne",
-      "alt": "İki dilim tam buğday ekmeği"
-    },
-    {
-      "id": "cavdar-ekmek",
-      "no": 8599726,
-      "slug": "a-brown-bread-on-white-surface",
-      "foto": "Polina Tankilevitch",
-      "mod": "nesne",
-      "alt": "Bir dilim çavdar ekmeği",
-      "oran": 0.6
-    },
-    {
-      "id": "kepekli-ekmek",
-      "no": 8599724,
-      "slug": "slices-of-brown-bread-on-white-surface",
-      "foto": "Polina Tankilevitch",
-      "mod": "nesne",
-      "alt": "Dilimlenmiş kepekli ekmek"
     },
     {
       "id": "pirinc-haslanmis",
@@ -608,34 +578,6 @@
       ]
     },
     {
-      "id": "galeta",
-      "no": 10838787,
-      "slug": "snacks-on-a-glass-container",
-      "foto": "Polverini Lian",
-      "mod": "nesne",
-      "alt": "Bardakta susamlı galeta, tek ürün"
-    },
-    {
-      "id": "pide-ekmegi",
-      "no": 7405058,
-      "slug": "persian-flatbread-on-a-wooden-shovel",
-      "foto": "Furkan Tumer",
-      "mod": "nesne",
-      "alt": "Pide ekmeği, tek ürün",
-      "temsili": true,
-      "not": "temsilî: fotoğrafta İran barbarisi, pideye çok benzer"
-    },
-    {
-      "id": "yulaf-ekmek",
-      "no": 1775043,
-      "slug": "sliced-bread-on-gray-surface",
-      "foto": "Mariana Kurnyk",
-      "mod": "nesne",
-      "alt": "Dilimlenmiş yulaflı ekmek, tek ürün",
-      "temsili": true,
-      "not": "temsilî: fotoğrafta dilimli somun ekmek"
-    },
-    {
       "id": "whey-protein",
       "no": 12625114,
       "slug": "photo-of-a-white-powder-and-a-scoop-lying-on-the-blue-background",
@@ -666,37 +608,6 @@
       "foto": "Aurelijus U.",
       "mod": "nesne",
       "alt": "Kadehte beyaz şarap, tek ürün"
-    },
-    {
-      "id": "lavas",
-      "no": 31009742,
-      "slug": "two-corn-tortillas-on-a-striped-background",
-      "foto": "Brunxs",
-      "mod": "daire",
-      "alt": "Katlanmış lavaş, tam üstten",
-      "temsili": true,
-      "not": "temsilî: fotoğrafta mısır tortillası",
-      "daire": [
-        0.5119,
-        0.7706,
-        0.3898
-      ],
-      "doldur": true
-    },
-    {
-      "id": "midye-dolma",
-      "no": 20051293,
-      "slug": "bowl-of-oysters-on-plate",
-      "foto": "Роман Нагаевский",
-      "mod": "daire",
-      "alt": "Tabakta midye, tam üstten",
-      "temsili": true,
-      "not": "temsilî: fotoğrafta kremalı midye",
-      "daire": [
-        0.5134,
-        0.6123,
-        0.4085
-      ]
     },
     {
       "id": "recel",
@@ -803,15 +714,6 @@
       "lisans": "CC BY-SA 4.0",
       "mod": "nesne",
       "alt": "Gofret, tek ürün"
-    },
-    {
-      "id": "balik-ekmek",
-      "kaynak": "commons-balik-ekmek-galata-bridge-jpg",
-      "sayfa": "https://commons.wikimedia.org/wiki/File:Balik_ekmek_Galata_Bridge.JPG",
-      "foto": "Benreis",
-      "lisans": "CC BY 3.0",
-      "mod": "nesne",
-      "alt": "Balık ekmek, tek ürün"
     },
     {
       "id": "hardal",
@@ -1357,16 +1259,6 @@
       "tek": true
     },
     {
-      "id": "kruvasan-bademli",
-      "kaynak": "pexels-4828336",
-      "sayfa": "https://www.pexels.com/photo/almond-croissant-on-white-round-surface-4828336/",
-      "foto": "Polina Tankilevitch",
-      "mod": "nesne",
-      "alt": "Üstü badem dilimli ve pudra şekerli bademli kruvasan",
-      "not": "1.20.1 ad ve görsel uyumu; kruvasan beyaz silindir kaide üstünde, açık gri zemin; ürün kadrajda küçük (yaklaşık 700 px)",
-      "tek": true
-    },
-    {
       "id": "dondurma-kulah-top",
       "kaynak": "pexels-5796721",
       "sayfa": "https://www.pexels.com/photo/ice-cream-with-chocolate-syrup-and-sprinkles-5796721/",
@@ -1388,35 +1280,6 @@
         0.3803,
         0.9593,
         0.3144
-      ]
-    },
-    {
-      "id": "falafel-durum",
-      "kaynak": "pexels-13778610",
-      "sayfa": "https://www.pexels.com/photo/cooked-food-on-blue-ceramic-plate-13778610/",
-      "foto": "Karina Ustiuzhanina",
-      "mod": "daire",
-      "alt": "Mavi tabakta lavaş üstünde falafel, domates, salatalık ve sos, tam üstten",
-      "not": "1.20.1 ad ve görsel uyumu; Dürüm henüz sarılmamış, açık lavaş üzerinde iki falafel. Tabak tam.",
-      "daire": [
-        0.5614,
-        0.5321,
-        0.3423
-      ]
-    },
-    {
-      "id": "karides-guvec",
-      "kaynak": "commons-e-karides-guvec",
-      "sayfa": "https://commons.wikimedia.org/wiki/File:Karides_güveç_from_the_Turkish_cuisine.jpg",
-      "foto": "E4024",
-      "lisans": "CC BY-SA 4.0",
-      "mod": "daire",
-      "alt": "Toprak güveç kabında kaşarlı karides güveç, tam üstten",
-      "not": "1.20.1 ad ve görsel uyumu; Kaynak 1920 px (Commons küçük boy; asıl 2560). Fotoğraf biraz loş.",
-      "daire": [
-        0.469,
-        0.337,
-        0.33
       ]
     },
     {
