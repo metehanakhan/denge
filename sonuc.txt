@@ -1,0 +1,7 @@
+chromium telefon-kucuk-acik izinler: {"bildirim":"ayar","kamera":"sor","mikrofon":"sor","sayi":false,"push":true}
+chromium telefon-koyu izinler: {"bildirim":"ayar","kamera":"sor","mikrofon":"sor","sayi":false,"push":true}
+chromium masaustu-genis-koyu izinler: {"bildirim":"ayar","kamera":"sor","mikrofon":"sor","sayi":false,"push":true}
+chromium masaustu-acik izinler: {"bildirim":"ayar","kamera":"sor","mikrofon":"sor","sayi":false,"push":true}
+bildirim izni granted
+bildirim plansız [["Kiloa","Bugünkü kaydın seni bekliyor.","bugun"]] planlı [["Tartı zamanı","Bir dakika sürer.","bugun?tarti=1"]]
+kusur yok
