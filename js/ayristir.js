@@ -76,7 +76,7 @@ export const HALK_AGZI = {
   // Yumurta ve kahvaltılık
   'kati yumurta': 'haslanmis-yumurta', 'haslama yumurta': 'haslanmis-yumurta', rafadan: 'yumurta-rafadan', 'kayisi yumurta': 'yumurta-kayisi', 'cirpilmis yumurta': 'yumurta-cirpma', 'scrambled egg': 'yumurta-cirpma',
   sahanda: 'sahanda-yumurta', 'yagda yumurta': 'sahanda-yumurta', 'tavada yumurta': 'sahanda-yumurta',
-  hellim: 'hellim-izgara', 'hellim peyniri': 'hellim-izgara', noodle: 'tavuklu-noodle', 'hazir noodle': 'tavuklu-noodle', 'kozlenmis biber': 'kozlenmis-biber-salatasi', biber: 'yesil-biber',
+  susi: 'sushi-maki', 'kuru kofte': 'izgara-kofte', hellim: 'hellim-izgara', 'hellim peyniri': 'hellim-izgara', noodle: 'tavuklu-noodle', 'hazir noodle': 'tavuklu-noodle', 'kozlenmis biber': 'kozlenmis-biber-salatasi', biber: 'yesil-biber',
   kuymak: 'mihlama', muhlama: 'mihlama', sucuklu: 'sucuklu-yumurta', 'ezine peyniri': 'ezine-peyniri', ezine: 'ezine-peyniri',
   'tam yagli peynir': 'beyaz-peynir', 'light peynir': 'beyaz-peynir-light', 'az yagli peynir': 'beyaz-peynir-light',
   tulum: 'tulum-peyniri', cecil: 'cecil-peyniri', 'cecil peyniri': 'cecil-peyniri', 'kurt boregi': 'kut-boregi', 'kurt borek': 'kut-boregi', 'kut borek': 'kut-boregi', 'sade borek': 'kut-boregi', 'tel peynir': 'dil-peyniri', 'eski kasar': 'kasar-eski',
