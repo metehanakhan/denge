@@ -15,6 +15,7 @@ function besinler(m, tek = false) { let l = []; try { l = besinKalemleri(m).map(
 
 /** Bir günde ne kadarı uygun: ev ölçüsü, sağlıklı yetişkin için */
 const MAKUL = [
+  [/(fistik|findik|badem) (ezme|krema)[a-z]*/, 'Günde bir yemek kaşığı güzel bir ölçü, spor yaptığın gün ikiye çıkabilir. Kaşığı silme doldur, kavanozdan yemek yerine ekmeğine sür.'],
   [/kuruyemis|badem|ceviz|findik|fistik|kaju/, 'Günde küçük bir avuç yeter, 25-30 gram: yirmi badem ya da dört beş tam ceviz. Kasede bırakma, avucuna alıp kalanını kaldır.'],
   [/muz/, 'Günde bir orta boy muz çoğu kişiye uygun. İkinciyi yersen o gün öbür meyveyi azaltman yeter.'],
   [/hurma/, 'Günde iki üç hurma iyi bir ölçü. Yanına ceviz ya da yoğurt koyarsan daha uzun tutar.'],

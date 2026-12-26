@@ -280,7 +280,7 @@ export function tercihUnut() {
 // Kendiliğinden önerilmeyenler: hazır yemek ağırlıklı, yağı ve tuzu yüksek tarifler (adıyla istenirse yine bulunur)
 const AGIR = /(burger|pizza|tantuni|kumpir|kokore[cç]|lahmacun|iskender|k[ıi]zart|sosisli|nugget|d[oö]ner|patates k[ıi]z|waffle|bazlama tost|kar[ıi][sş][ıi]k tost)/i;
 // istek: { hafif, pratik, etsiz } — cümlede istenen özellik ("hafif bir şey", "pratik", "etsiz"); uyan yeterince yoksa gevşer
-const ETLI = ['et', 'eti', 'etli', 'dana', 'kuzu', 'kiyma', 'kofte', 'tavuk', 'pilic', 'hindi', 'balik', 'somon', 'levrek', 'hamsi', 'ton', 'sucuk', 'pastirma', 'kavurma', 'ciger', 'karides', 'iskembe', 'kelle', 'jambon', 'salam', 'sosis', 'biftek', 'bonfile'];
+const ETLI = ['et', 'eti', 'etli', 'dana', 'kuzu', 'kiyma', 'kofte', 'tavuk', 'pilic', 'hindi', 'balik', 'somon', 'levrek', 'hamsi', 'ton', 'sucuk', 'pastirma', 'kavurma', 'ciger', 'karides', 'iskembe', 'kelle', 'jambon', 'salam', 'sosis', 'biftek', 'bonfile', 'mezgit', 'cipura', 'palamut', 'uskumru', 'lufer', 'istavrit', 'sardalya', 'midye', 'kalamar', 'alabalik', 'doner', 'kebap', 'kebabi', 'pirzola', 'incik', 'kusbasi', 'antrikot', 'tantuni', 'iskender', 'kokorec'];
 export const istekBul = (n) => ({ hafif: /(^| )(hafif|diyet|az kalori|dusuk kalori|fit)[a-z]*/.test(n), pratik: /(pratik|hizli|kolay|cabuk|yorgun|ugrastirma|bes dakika|10 dakika|15 dakika|usen|vaktim yok|zamanim yok)/.test(n), etsiz: /(etsiz|vejetaryen|vegan|et (yemiyorum|yemem|olmasin|istemiyorum))/.test(n) });
 export function oneriSec({ kalan = null, ogun = 'aksam', gosterilen = [], adet = 4, kat = null, rast = Math.random, tercih = tercihOku(), istek = {} } = {}) {
   const sevme = new Set(tercih.sevme), sev = new Set(tercih.sev);
@@ -340,8 +340,8 @@ export const EVET = /(^| )(evet|olur|tamam|isterim|ac|peki|tabii|tabi|guzel|olsu
 // hesaplar. Böylece öneri, yarının menüsü ve ara öğün seçimleri (hepsi tercihOku'yu okur) kendiliğinden dışarıda bırakır.
 // "=" ile başlayan tam sözcük, ötekiler sözcük başı (sade metin: ı→i, ş→s…).
 export const KACIN_GRUP = {
-  balik: ['balik', 'baligi', 'somon', 'levrek', 'hamsi', 'cupra', 'karides', 'midye', '=ton', 'sardalya', 'uskumru', 'palamut', 'kalamar', 'istavrit', 'lufer'],
-  kirmiziEt: ['kiyma', 'dana', 'kuzu', 'biftek', 'sucuk', 'pastirma', 'kavurma', '=et', '=eti', 'kusbasi', 'antrikot', 'bonfile', 'salam', 'sosis', 'ciger'],
+  balik: ['balik', 'baligi', 'somon', 'levrek', 'hamsi', 'cupra', 'karides', 'midye', '=ton', 'sardalya', 'uskumru', 'palamut', 'kalamar', 'istavrit', 'lufer', 'cipura', 'mezgit', 'alabalik', 'kalkan', '=barbun', '=tekir', 'torik', 'cinekop', 'sazan', 'ahtapot', 'yengec', 'istakoz', 'ancuez', 'havyar', 'surimi'],
+  kirmiziEt: ['kiyma', 'dana', 'kuzu', 'biftek', 'sucuk', 'pastirma', 'kavurma', '=et', '=eti', 'kusbasi', 'antrikot', 'bonfile', 'salam', 'sosis', 'ciger', 'jambon', 'doner', 'pirzola', 'incik', 'kaburga', 'gerdan', 'fume', 'tantuni', 'iskender', 'iskembe', 'kelle', 'kokorec'],
   tavuk: ['tavuk', 'pilic', 'hindi'],
   sakatat: ['ciger', 'iskembe', 'bobrek', 'beyin', 'kokorec', 'sakatat'],
   laktoz: ['sut', 'yogur', 'peynir', 'ayran', 'kefir', 'labne', '=lor', 'krema', 'kasar', 'cokelek', 'dondurma', 'mozarella', 'mozzarella', 'parmesan'],

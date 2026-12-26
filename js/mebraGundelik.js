@@ -17,7 +17,7 @@ let V = null; let MG = null; let IX = null;
 export const gundelikVar = () => !!V && !!MG;
 export function gundelikKur(v, m) { V = typeof v === 'string' ? JSON.parse(v) : v; MG = modelOku(m); IX = new Map(V.konular.map((k) => [k.id, k])); return V; }
 export async function gundelikYukle() {
-  konuYukle().catch(() => {}); // devam sorularının konu tablosu, beklenmez
+  await konuYukle().catch(() => {}); // devam sorularının konu tablosu; gelmezse sohbet onsuz sürer
   if (gundelikVar()) return V;
   if (globalThis.process?.versions?.node) { const { readFileSync } = await import('node:fs'); return gundelikKur(readFileSync(new URL('./zeka/gundelik.json', import.meta.url), 'utf8'), readFileSync(new URL('./zeka/gundelik.bin', import.meta.url))); }
   const al = async (yol) => { const r = await fetch(yol); if (!r.ok) throw new Error('sohbet bilgisi alınamadı'); return r; };
