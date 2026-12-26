@@ -35,3 +35,11 @@ test('kart açıkken yazarak düzeltme; tehlike ve soru sözü kayda çevrilmez;
   for (const q of ['sabah 2 yumurta yedim öğlen pilav yedim akşam kustum', 'öğlen pilav yedim sonra kendimi öldürmek istedim akşam çorba içtim', 'sabah 2 yumurta yedim öğlen pilav yedim akşam ne yiyeyim']) assert.notEqual(konus(q)[0].w?.tip, 'gunKart', q);
   assert.equal(konus('kahvaltıda 2 yumurta 1 simit yedim')[0].w.tip, 'yazKayit'); assert.equal(konus('öğlene mercimek çorbası ve pilav ekle')[0].w.tip, 'yazKayit');
 });
+test('karışık sıra: öğün geriye ve ileriye bağlanır, boşta kalan miktar ve sonda söylenen çeşit yerini bulur', () => {
+  const g = (m) => G.gunCoz(m).kalemler.map((k) => `${k.ogun} ${k.fid} ${G.miktarYaz(k)}`);
+  assert.deepEqual(g('mantı yedim öğlen bir buçuk porsiyon üstüne de ayran, akşam da pilav'), ['ogle manti 1,5 porsiyon', 'ogle ayran 1 su bardağı', 'aksam pirinc-pilavi 1 porsiyon']);
+  assert.deepEqual(g('sabah 2 şekerli 3 çay, öğlen gözleme bir tane patatesli').map((x) => x.split(' ').slice(0, 3).join(' ')), ['kahvalti cay-iki-sekerli 3', 'ogle gozleme-patatesli 1']);
+  assert.deepEqual(g("kahvaltıda 2'şer dilim peynir ve sucuk yedim, akşam bir tabak içli köfte görünce 4 tane yedim").map((x) => x.split(' ').slice(1, 3).join(' ')), ['beyaz-peynir 2', 'sucuk 2', 'icli-kofte 4']);
+  assert.equal(g('akşam mercimek çorbası içtim, komşu baklava getirmiş ama yemedim. öğlen 1 tabak pilav 1 tabak brokoli').length, 3);
+  assert.equal(G.gunCoz('sabah simit yedim, akşam çorba. su içtim ama topu topu 2 bardak').su, 400);
+});
