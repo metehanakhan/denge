@@ -37,3 +37,8 @@ test('adım iğnesi yalnız kilo vermek isteyene ve adım kaydı varsa; hassas s
   const cok = structuredClone(s); cok.gunler[g].adim = 9000; assert.match(hepsi(cok), /asansör|kazandın/); assert.doesNotMatch(hepsi(cok), /helal/i); assert.equal(sayimEspri('sonda', { s, b: { hassas: 2 }, n: 'x', bugun: g, saat: 20, N: 5000 }), null);
   const l = konus(['uygulamada kaç ürün var', 'bu ne biçim laf ya', 'kaç yemek var']); assert.match(l[1].metin, /kusura bakma/); assert.doesNotMatch(l[2].metin, /[😂😅😏😄]/u);
 });
+test('kart beklerken ya da tarif açıkken de sayar: canlıda çıkan kusur (26 Aralık)', () => {
+  const gun = 'bugün kahvaltıda 2 yumurta yedim 2 dilim kepek ekmeği öğlen tavuk pilav yedim akşam beğendili tavuk sote yedim 1 dilim cheesecake yedim 3 litre su içtim';
+  for (const once of [gun, '2 yumurta yedim', 'Hafif menemen tarifi']) for (const soru of ['kaç tatlı var?', 'kaç ürün var?', 'kaç çorba var']) { const r = konus([once, soru]).at(-1); assert.equal(r.niyet, 'sayim', `${once.slice(0, 20)} > ${soru}: ${r.metin}`); }
+  for (const [once, soru] of [[gun, 'kaç kalori var'], ['Hafif menemen tarifi', 'kaç yumurta var'], ['Hafif menemen tarifi', 'içinde kaç kalori var']]) assert.notEqual(konus([once, soru]).at(-1).niyet, 'sayim', `${soru} sayım değil`);
+});
