@@ -1,6 +1,6 @@
 # Mebran'ın kısa cevapları: kaynak denetimi (26 Aralık 2026)
 
-`js/zeka/konu.json` içindeki 3.431 kısa cevaptan yanlışı zarar verebilecek 1.664'ü (saklama, dondurma, pişme, hastalık, ilaç, gebelik, bebek, alerji, günlük sınır) tek tek okundu. Kalan 1.767 cevap ikinci bir süzgeçten geçti, sayı ya da risk sözü taşıyan 486'sı daha okundu. **60 kısa cevap düzeltildi.** Ayrıca tablo dışındaki 6 cümle aynı ölçüye getirildi (kahve ve gebelik, badem ve yulaf içeceği, hazırlanan yemekte pilav, haşlanmış baklagil).
+`js/zeka/konu.json` içindeki 3.431 kısa cevaptan yanlışı zarar verebilecek 1.664'ü (saklama, dondurma, pişme, hastalık, ilaç, gebelik, bebek, alerji, günlük sınır) tek tek okundu. Kalan 1.767 cevap ikinci bir süzgeçten geçti, sayı ya da risk sözü taşıyan 486'sı daha okundu. **60 kısa cevap düzeltildi.** Ayrıca tablo dışındaki 7 cümle aynı ölçüye getirildi (gebelikte ciğer, kahve ve gebelik, badem ve yulaf içeceği, hazırlanan yemekte pilav, haşlanmış baklagil).
 
 ## Ölçüler
 - Pişmiş yemek dolapta en çok 3-4 gün; pilav bir saatte dolaba, ertesi güne kadar, bir kez ısıtılır.
