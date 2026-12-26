@@ -76,7 +76,7 @@ export const SURUM_NOTLARI = {
     { simge: 'ogun', baslik: 'Yemeklerin yeni yüzü', metin: 'Resimler ve adlar yenilendi.' },
     { simge: 'tencere', baslik: 'Kahvaltı, fırın, meze', metin: 'Beğendililer de menüde.' },
     { simge: 'haftalik', baslik: 'Hazır menüler', metin: 'Şefin menüleriyle sofranı seç.' },
-    { kure: true, baslik: 'Gününü tek cümlede yaz', metin: 'Mebran resimli kartta öğünlere ayırır.' },
+    { kure: true, baslik: 'Gününü tek cümlede yaz', metin: 'Mebran resimli karta döker.' },
     { kure: true, baslik: 'Mebran’la uzun sohbet', metin: 'Önceki sorunu hesaba katar.' },
   ],
 };
