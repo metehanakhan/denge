@@ -640,11 +640,11 @@ test('tarif: 500 g kuru fasulye + 2 yk zeytinyağı + 1 yk salça + 1 soğan, 6 
 
 test('tarif: çiğ/pişmiş grupları doğru satırlara yönlendirir', async () => {
   const tr = await import('../js/tarif.js');
-  const { FOODS } = await import('../js/foods.js');
+  const { FOODS, kayitBul } = await import('../js/foods.js');
   for (const g of tr.CIG_PISMIS) {
     assert.ok(FOODS.find((x) => x.id === g.cig), g.cig);
-    assert.ok(FOODS.find((x) => x.id === g.pismis), g.pismis);
-    const c = FOODS.find((x) => x.id === g.cig), p = FOODS.find((x) => x.id === g.pismis);
+    assert.ok(kayitBul(g.pismis), g.pismis);
+    const c = FOODS.find((x) => x.id === g.cig), p = kayitBul(g.pismis);
     if (!/kiyma|kusbasi|tavuk/.test(g.cig)) assert.ok(c.k > p.k * 1.8, `${g.ad}: çiğ (${c.k}) pişmişten belirgin yoğun olmalı (${p.k})`);
   }
   assert.equal(tr.cigPismisGrubu('pirinc-pilavi'), null);
