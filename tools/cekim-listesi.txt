@@ -1,2 +1,5 @@
-# geçici: 304 resim çekimi
-node tools/yemek-menusu-cekim.mjs tserbet tpasta tkurabiye tsutlu twaffle dkap ikahve icay igazli isuyu bowl pizza durum detay-kola detay-kup detay-cay detay-ciger detay-latte detay-midye katalog sokak et
+# GitHub'daki "Denetim" iş akışının çekim adımı bu komutları sırayla koşar (satır başına bir komut)
+node tools/1204-gezinti.mjs
+node tools/1204-gezinti.mjs --cins k --tema koyu
+node tools/1204-gezinti.mjs --profil yeni --tema acik
+node tools/hamile-tarama.mjs --hepsi

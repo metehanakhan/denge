@@ -19,7 +19,7 @@ def olc(ad):
     d = (a > 200).astype(np.uint8)  # gölgenin saydamlığı en çok 107
     n, e, ist, _ = cv2.connectedComponentsWithStats(d); s = ist[1:]; b = s[s[:, 4].argmax()]; ana = (e == 1 + int(s[:, 4].argmax())).astype(np.uint8)
     kopuk = int(s[:, 4].sum() - b[4])
-    c, _ = cv2.findContours(ana, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); dolu = np.zeros_like(ana); cv2.drawContours(dolu, c, -1, 1, -1); delik = int(dolu.sum() - ana.sum())
+    c, _ = cv2.findContours(ana, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); dolu = np.zeros_like(ana); cv2.drawContours(dolu, c, -1, 1, -1); delik = int((dolu.sum() - ana.sum()) * (1200 / ana.shape[1]) ** 2)  # eşikler 1200 px kapağa göre
     # Kenar halkası: 3 piksel içeride, zemin grisine (nötr, orta parlak) benzeyen piksel oranı; gri tabak ve metal kapta doğaldır
     halka = (cv2.erode(ana, np.ones((3, 3), np.uint8)) - cv2.erode(ana, np.ones((9, 9), np.uint8))) > 0; p = x[halka][:, :3].astype(int)
     gri = float(((p.max(1) - p.min(1) < 12) & (abs(p.mean(1) - 135) < 30)).mean())
