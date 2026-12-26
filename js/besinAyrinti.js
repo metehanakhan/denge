@@ -180,7 +180,7 @@ export function besinAyrintiAc(besin, { tarih, ogun, onBitti, porsiyonAc } = {})
     icerik: `
       ${g?.eksik ? `<figure class="ba-kapak bos" role="img" aria-label="Fotoğraf bekliyor">${TABAK_CIZIMI}<figcaption>Fotoğraf bekliyor</figcaption></figure>` : ''}
       ${g && !g.eksik ? `<figure class="ba-kapak${g.render ? ' render' : ''}">
-        <img src="${g.kapak}" alt="${esc(g.alt)}" width="1200" height="1200" decoding="async" fetchpriority="high">
+        <img src="${g.kapak}" alt="${esc(g.alt)}" width="800" height="800" decoding="async" fetchpriority="high">
         ${g.temsili ? '<span class="ba-temsili">temsilî</span>' : ''}
         ${g.foto ? `<button type="button" class="foto-kaynak" data-foto-kaynak aria-expanded="false" aria-label="Fotoğraf kaynağı: ${esc(fotoKisa(g))}" title="${esc(fotoAltyazi(g))}">${esc(fotoKisa(g))}</button>
           <div class="foto-atif" data-foto-atif hidden><p>${esc(fotoAltyazi(g))}</p><button type="button" class="baglanti" data-foto-kaynaklari>Tüm fotoğraf kaynakları</button></div>` : ''}

@@ -15,7 +15,7 @@
 #   5. Ortak renk: beyaz dengesi yalnız tabak gibi nötr alanlardan; ortalama parlaklık hedefe (±%15). Doygunluk artırılmaz.
 #   6. Zemin dosyaya basılmaz: çıktı saydamdır; gece/gün zemini CSS'te (img/yemek/zemin-*.webp) gelir.
 #      Böylece iki tema için tek dosya yeter.
-# Çıktılar: img/yemek/<id>.webp (1200 px kapak, ≤120 KB), img/yemek/k/<id>.webp (400 px küçük, ≤25 KB),
+# Çıktılar: img/yemek/<id>.webp (800 px kapak, ≤90 KB; tools/gorsel-kucult.py), img/yemek/k/<id>.webp (400 px küçük, ≤25 KB),
 #           img/yemek/zemin-koyu.webp, img/yemek/zemin-acik.webp, docs/tasarim/onay/gorsel/pilot-*.jpg
 import json, os, sys, urllib.request
 import numpy as np
@@ -121,6 +121,8 @@ def hazirla(y):
 def kaydet_webp(img, yol, boyut, sinir_kb, alfa=70):
     os.makedirs(os.path.dirname(yol), exist_ok=True)
     x = img.resize((boyut, boyut), Image.LANCZOS) if img.width != boyut else img
+    if boyut <= 800:  # gölgenin saydamlığı dosyanın üçte biriydi (tools/gorsel-kucult.py)
+        from importlib import util as iu; m = iu.spec_from_file_location('kucult', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gorsel-kucult.py')); k = iu.module_from_spec(m); m.loader.exec_module(k); x = k.alfa_sadele(x); alfa = 100
     for q in (82, 76, 70, 64, 58, 52, 46, 40, 34):  # 40 ve 34: çok dokulu yemek (ıspanak) sınırı aşmasın
         x.save(yol, 'WEBP', quality=q, method=6, alpha_quality=alfa)
         if os.path.getsize(yol) <= sinir_kb * 1024:
