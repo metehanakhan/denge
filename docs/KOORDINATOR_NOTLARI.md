@@ -16,6 +16,7 @@ Kullanıcı (Deniz) uzakta; koordinatör (Cowork) Code'un sohbet ekranını gör
    - Bitmiş promptların ayrıntısını yeniden okuma; YOL_HARITASI'ndan yalnızca sıradaki promptun bölümünü oku.
 
 ## Koordinatör notları
+- **MEBRAN SAYIM KARTI ONAY BEKLİYOR (claude/mebran-sohbet-2, 26 Aralık).** Raf listesi kartı ve sayma şakaları; görüntüler `docs/tasarim/onay/mebran-sayim/`. Aynı dalda konu tablosu, gün cümlesi ikinci tur ve ad öğrenimi var (ayrıntı `docs/tasarim/ASISTAN_EGITIM.md` §11). Yayın, etiket ve birleştirme yok; 1.20.6 birleştirmesini bekler.
 - **İZİNLER VE WEB BİLDİRİMİ ONAY BEKLİYOR (claude/izinler-web, 24 Aralık).** Yayın, etiket ve birleştirme yok; v1.20.4 üstünden.
   - Kullanıcı: "Güzel yan iş olarak web uyumlululu iphone bildirimi önem ver ve uygulama da almamız gereken gerekli izinleri kullanıcıya hatırlat iste kullanıcı vermezse karşısına çıkarma tekrar tekrar düşmesin önüne".
   - Her izin yerinde ve bir kez istenir, ret kayıtla birlikte durur; Araçlar > İzinler ekranı. Kural ve tablo: docs/IZINLER.md. Yeni izin yalnız js/izin.js üzerinden istenir.
