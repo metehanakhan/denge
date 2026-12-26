@@ -26,6 +26,8 @@ export async function konuYukle() {
   if (V) return V; if (globalThis.process?.versions?.node) { const { readFileSync } = await import('node:fs'); return konuKur(JSON.parse(readFileSync(new URL('./zeka/konu.json', import.meta.url), 'utf8'))); }
   const r = await fetch(KONU_YOL); if (!r.ok) throw new Error('konu bilgisi alınamadı'); return konuKur(await r.json());
 }
+/** Tek hücre: konunun o yöndeki cevabı */
+export const konuHucre = (id, yon) => V?.k.find((x) => x.id === id)?.c[yon] || null;
 /** Yön adayları: [[yön, puan 0-1]], en güçlüden */
 export function yonBul(n, atla = -1) {
   if (!V) return []; const z = izler(n); let nb = 0; const p = new Map(); for (const t of z) { const a = V.idf(t); nb += a * a; for (const i of V.ters.get(t) || []) if (i !== atla) p.set(i, (p.get(i) || 0) + a * a); }

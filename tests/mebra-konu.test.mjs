@@ -35,3 +35,7 @@ test('tür adıyla tarif istenir: güveç, bowl, çorba; yalın içecek adları 
   for (const [q, re] of [['şalgam kaç kalori', /Şalgam suyu/], ['ice latte kaç kalori', /Buzlu latte/], ['soğuk kahve kaç kalori', /Buzlu latte/], ['sıcak çay kaç kalori', /Şekersiz çay/], ['latte kaç kalori', /^Latte/], ['dondurma kaç kalori', /Vanilyalı dondurma/], ['burrito kaç kalori', /burrito/i]]) assert.match(son(q).metin, re, q);
   assert.match(son('sıcak içecek öner').metin, /Ihlamur/);
 });
+test('kendi başına anlamlı soru önceki olaya çekilmez; donan uygulamada sırayla yol gösterilir', () => {
+  assert.equal(son('yarın akşam düğün var ne yapacağım', 'gece acıktım ne yesem').w?.tip, 'yiyecek'); assert.doesNotMatch(son('çay içtim', 'akşama ne pişirsem').metin, /çay/i);
+  const l = [['uygulama dondu'], ['uygulama dondu', 'kapatıp açtım'], ['uygulama dondu', 'kapatıp açtım', 'yine aynı']].map((m) => son(...m).metin); assert.equal(new Set(l).size, 3); assert.match(l[0], /kapatıp aç/); assert.match(l[2], /Sorun bildir/);
+});
