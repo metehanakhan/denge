@@ -27,7 +27,7 @@ const MAKUL = [
   [/ekmek/, 'Öğünde bir iki ince dilim iyi bir ölçü. Yanında pilav, makarna ya da patates varsa ekmeği o öğünde bırak.'],
   [/yesil cay/, 'Günde iki üç fincan çoğu yetişkine uygun. Uykun hafifse öğleden sonraya bırakma.'],
   [/(^| )cay/, 'Şekersiz çay günde üç dört bardağa kadar rahat. Demir eksikliğin varsa yemekten bir saat sonra iç.'],
-  [/kahve|espresso|latte|americano|kafein/, 'Sağlıklı yetişkin için günde üç dört fincan üst sınır sayılır. Uykunu bozmaması için son fincanı öğleden sonra ikiye üçe kadar iç; gebelikte iki fincanı geçme.'],
+  [/kahve|espresso|latte|americano|kafein/, 'Sağlıklı yetişkin için günde üç dört fincan üst sınır sayılır. Uykunu bozmaması için son fincanı öğleden sonra ikiye üçe kadar iç; gebelikte iki fincanı geçme, çayı ve kolayı da bu hesaba kat.'],
   [/kefir/, 'Evet, sade kefir her gün içilebilir; bir su bardağı yeter. Yeni başlıyorsan yarım bardakla dene, miden alışsın.'],
   [/yogurt/, 'Günde bir iki kase yoğurt iyi bir ölçü. Sadesini seç, meyveyi kendin kat.'],
   [/(^| )sut( |$|u|un)/, 'Günde bir iki bardak süt yeter; yoğurt ve peynir de yiyorsan bir bardakta kal.'],

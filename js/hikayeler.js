@@ -397,7 +397,7 @@ function gorev(b) {
       ['Kendi diktiğin daha iyi tutar', 'Kendi koyduğun kural, dışarıdan gelene göre daha kolay sürer.', C.surdurme()]]),
     checkup: adimlar([['Aile hekiminden dört tahlil', 'Açlık şekeri, HbA1c, kolesterol ve ALT iste.', C.tahlilKagidi([['Açlık şekeri', null], ['HbA1c', null], ['Kolesterol', null], ['ALT', null]])], ['Başlangıç fotoğrafın bu', 'Sonuçları Ölçüm > Sağlık > Kan tahlili’ne gir.', C.telefonEkran('form')],
       ['Üç ay sonra yeniden', 'Kilo verdikçe değerlerin nasıl düzeldiğini rakamla görürsün.', C.aylarSeridi([[0, 'şimdi'], [3, '3. ay']], { sahne: 'takvim' })]]),
-    hazirlik: adimlar([['Pazar günü kavanozları doldur', 'Haşlanmış baklagil buzdolabında 4–5 gün dayanır.', C.kavanozlar()], ['Üç kap, beş akşam', 'Tavuğu marine et, 6–8 yumurta haşla, sebzeleri yıkayıp doğra.', C.hazirlikKaplari()],
+    hazirlik: adimlar([['Pazar günü kavanozları doldur', 'Haşlanmış baklagil buzdolabında 3–4 gün dayanır.', C.kavanozlar()], ['Üç kap, beş akşam', 'Tavuğu marine et, 6–8 yumurta haşla, sebzeleri yıkayıp doğra.', C.hazirlikKaplari()],
       ['Hafta içi akşam 15 dakika', 'Yemek hızla hazır olur, dışarıdan söyleme isteği azalır.', C.kronometre(15, 'hazırlıklı akşam')]], E.menu()),
   };
 }

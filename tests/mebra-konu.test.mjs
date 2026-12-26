@@ -39,3 +39,17 @@ test('kendi başına anlamlı soru önceki olaya çekilmez; donan uygulamada sı
   assert.equal(son('yarın akşam düğün var ne yapacağım', 'gece acıktım ne yesem').w?.tip, 'yiyecek'); assert.doesNotMatch(son('çay içtim', 'akşama ne pişirsem').metin, /çay/i);
   const l = [['uygulama dondu'], ['uygulama dondu', 'kapatıp açtım'], ['uygulama dondu', 'kapatıp açtım', 'yine aynı']].map((m) => son(...m).metin); assert.equal(new Set(l).size, 3); assert.match(l[0], /kapatıp aç/); assert.match(l[2], /Sorun bildir/);
 });
+test('kısa cevaplar gıda güvenliği ve sağlık sınırlarını aşmaz (docs/tasarim/KISA_CEVAP_KAYNAK.md)', () => {
+  const v = JSON.parse(oku(yol('js/zeka/konu.json'), 'utf8')); const al = (t, id, y) => v.k.find((k) => (k.t === 'mutfak') === (t === 'mutfak') && k.id === id && k.c[y]).c[y];
+  // Pişmiş yemek dolapta 4 günü geçmez; tatlı, hamur, turşu, yoğurt, çiğ yumurta ve kuru gıda ayrı
+  const HARIC = /^(kek|kurabiye|brownie|revani|granola-yapimi|yogurt-mayalama|tursu-kurma|eksi-maya|ekmek-yapimi|haslanmis-yumurta)$/;
+  for (const k of v.k) { if (k.t !== 'mutfak' || HARIC.test(k.id) || !k.c.sakla) continue; for (const [, a, b] of k.c.sakla.matchAll(/(\d+)(?:-(\d+))? gün/g)) assert.ok(+(b || a) <= 4, `${k.id}: ${k.c.sakla}`); }
+  for (const c of [al('mutfak', 'pilav', 'sakla'), al('besin', 'pirinc', 'sakla'), al('besin', 'basmati', 'sakla')]) { assert.match(c, /ertesi güne kadar/, c); assert.match(c, /(1|bir) saat/, c); }
+  assert.match(al('mutfak', 'firinda-tavuk', 'sure'), /74 derece/); assert.match(al('mutfak', 'kofte', 'sure'), /71 derece/); assert.match(al('mutfak', 'yogurt-mayalama', 'kurtar'), /dök/);
+  for (const id of ['demir', 'kansizlik', 'b12']) assert.match(al('bilgi', id, 'gebe'), /ciğer/i, id);
+  for (const id of ['ceviz', 'badem', 'findik', 'patlamis-misir']) assert.match(al('besin', id, 'cocuk'), /(^|[^-])5 yaş/, id);
+  assert.match(al('besin', 'bal', 'cocuk'), /Bir yaşından küçük bebeğe bal kesinlikle verilmez/); assert.match(al('bilgi', 'su', 'cocuk'), /Altı aydan küçük bebeğe su verilmez/);
+  for (const [id, y] of [['odem', 'miktar'], ['bobrek-tasi', 'miktar'], ['gut-urik-asit', 'miktar']]) assert.match(al('bilgi', id, y), /böbrek/, id);
+  for (const [t, id, y] of [['bilgi', 'laktoz', 'belirti'], ['besin', 'kivi', 'zarar'], ['besin', 'findik', 'zarar'], ['besin', 'cilek', 'cocuk']]) assert.match(al(t, id, y), /nefes.*112/i, id);
+  assert.match(al('bilgi', 'gastrit', 'doktor'), /acile/); assert.match(al('bilgi', 'yuksek-tansiyon', 'doktor'), /13,5\/8,5/);
+});
